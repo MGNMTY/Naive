@@ -15,6 +15,12 @@
 //                     schema.replace(/^schema\//, ""), schema.startsWith("schema/"), "schema/".length, and in
 //                     Python startswith("schema/")
 //   python path       pathlib division by the folder: root / "schema" or root / "packages/naive/src/records/data-model.json"
+//   business path     framework code (packages/naive/src/engine and functions) that joins a logical path to the
+//                     business folder: join(dir, "operations/workers"), join(opts.venture, "venture.json"), or a
+//                     template `${dir}/${pattern}` in a file that never asks core/venture-paths.ts. Only the flat layout
+//                     keeps a record at its logical path, so on every other one such a reader finds nothing. A path no
+//                     layout moves (.naive/phase.lock) and one no record type names are not findings. A path held in a
+//                     variable is not seen; packages/naive/src/engine/layout-readers-test.ts runs those readers.
 // A bare name ("venture.schema.json") is not a path: packages/naive/src/records/validate.ts and the resolver look names up.
 // A message that mentions a path inside a sentence is not an argument by itself, so it is not a finding.
 
@@ -22,6 +28,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { hiddenPath, srcPath } from "../core/venture-paths.ts";
+import { globRegExp, readDataModel, venturePaths } from "../records/index.ts";
 
 export type Finding = { readonly file: string; readonly line: number; readonly kind: string; readonly text: string };
 
@@ -54,6 +62,31 @@ const PATTERNS: readonly { readonly kind: string; readonly re: RegExp; readonly 
   { kind: "stored prefix", re: new RegExp(`startswith\\(\\s*["']${F}\\/["']\\s*\\)`), py: true },
 ];
 
+const BUSINESS_PATH = "business path";
+/** The code that reads a business and has to ask where its layout keeps a record. Tests, layout moves and the scaffold write a layout on purpose. */
+const FRAMEWORK = /^packages\/naive\/src\/(engine|functions)\//;
+const LAYOUT_WRITERS = /(^|[/-])test\.ts$|\.steps\.ts$|\/engine\/(migrations\/|init-venture\.ts$)/;
+/** What code calls the business's folder. */
+const FOLDER = "(?:\\w+\\.)?(?:dir|venture)";
+const JOINED = new RegExp(`\\bjoin\\(\\s*${FOLDER}\\s*,\\s*((?:${Q}[^"'\`]*${Q}\\s*,?\\s*)+)`, "g");
+const TEMPLATE = new RegExp(`\`\\$\\{${FOLDER}\\}/\\$\\{`);
+const ASKS = /^import .*\/venture-paths\.ts"/m;
+
+/** Whether a logical path is a record type's and some layout keeps it elsewhere. */
+const recordMoves = ((): ((path: string) => boolean) => {
+  const globs = readDataModel().records.flatMap((r) => venturePaths(r));
+  return (path) => {
+    const at = path.replace(/\$\{[^}]*\}/g, "x");
+    return (hiddenPath(at) !== at || srcPath(at) !== at) && globs.some((g) => g.startsWith(`${at}/`) || globRegExp(g).test(at));
+  };
+})();
+
+/** Whether a line of framework code builds a record's path from the business folder. `asks`: its file uses the resolver. */
+function joinsBusinessPath(text: string, asks: boolean): boolean {
+  if (!asks && TEMPLATE.test(text)) return true;
+  return [...text.matchAll(JOINED)].some((m) => recordMoves([...(m[1] ?? "").matchAll(/["'`]([^"'`]*)["'`]/g)].map((x) => x[1]).join("/")));
+}
+
 function tracked(root: string): string[] {
   const out = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8" });
   if (out.status !== 0) throw new Error(`git ls-files failed: ${out.stderr}`);
@@ -68,10 +101,11 @@ export function scan(root: string, files: readonly string[] = tracked(root), all
     const full = join(root, file);
     if (!existsSync(full)) continue;
     const py = file.endsWith(".py");
-    readFileSync(full, "utf8").split("\n").forEach((text, i) => {
+    const code = readFileSync(full, "utf8"), reads = FRAMEWORK.test(file) && !LAYOUT_WRITERS.test(file), asks = ASKS.test(code);
+    code.split("\n").forEach((text, i) => {
       if (COMMENT.test(text)) return;
-      const hit = PATTERNS.find((p) => (p.py ?? false) === py && p.re.test(text));
-      if (hit) out.push({ file, line: i + 1, kind: hit.kind, text: text.trim().slice(0, 160) });
+      const kind = PATTERNS.find((p) => (p.py ?? false) === py && p.re.test(text))?.kind ?? (reads && joinsBusinessPath(text, asks) ? BUSINESS_PATH : null);
+      if (kind) out.push({ file, line: i + 1, kind, text: text.trim().slice(0, 160) });
     });
   }
   return out;
@@ -85,7 +119,9 @@ export function staleAllow(root: string, files: readonly string[] = tracked(root
 
 export function check(root: string, files: readonly string[] = tracked(root)): string[] {
   return [
-    ...scan(root, files).map((f) => `${f.file}:${f.line}: builds a record path from the folder name (${f.kind}); use ${RESOLVER}: ${f.text}`),
+    ...scan(root, files).map((f) => f.kind === BUSINESS_PATH
+      ? `${f.file}:${f.line}: joins a logical path to the business folder (${f.kind}); use ventureFile from packages/naive/src/core/venture-paths.ts: ${f.text}`
+      : `${f.file}:${f.line}: builds a record path from the folder name (${f.kind}); use ${RESOLVER}: ${f.text}`),
     ...staleAllow(root, files).map((f) => `${f}: is allowlisted in packages/naive/src/platform/check-record-paths.ts but is not tracked; remove its entry`),
   ];
 }
@@ -95,5 +131,5 @@ if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url))
   const problems = check(root);
   for (const p of problems) console.error(`FAIL  ${p}`);
   if (problems.length) process.exit(1);
-  console.log(`pass  record paths: no code outside ${RESOLVER} builds a schema or data-model path from the folder name`);
+  console.log(`pass  record paths: no code outside ${RESOLVER} builds a schema or data-model path from the folder name, and no framework code joins a logical path to the business folder`);
 }

@@ -30,6 +30,7 @@
 import { createHash } from "node:crypto";
 import { describe } from "../../../../kernel/src/machine/machine.ts";
 import type { Actor, EventSpec, Instant, KindId, NodeKind, NodeState, Outcome, Parsed, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import type {} from "../../platform/graph/naive-words.ts";
 
 const KIND = "noun" as KindId;
 

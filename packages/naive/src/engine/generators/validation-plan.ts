@@ -6,6 +6,7 @@
 // is what the discovery gate's validation-plan item measures. The draft goes to the write chain at validation/plan
 // (validation/plan.json).
 import { join } from "node:path";
+import { ventureFile } from "../../core/venture-paths.ts";
 import { cli, drop, questions, readJson, repo, schemaOf, slug, validate } from "./generate.ts";
 import type { PhaseGatePolicies, ValidationPlan } from "../../records/types/records.d.ts";
 import { now } from "../../platform/clock.ts";
@@ -26,7 +27,7 @@ export function draft(a: { assumptions?: Partial<Assumption>[], updated?: string
   if (!a.assumptions?.length) return { ok: false, record, errors: ["a validation plan needs at least one assumption, each with a statement, the gate item it bears on, a test, the result that passes and a date"] };
   const missing = a.assumptions.filter((x) => !x.statement || !x.item || !x.test || !x.pass || !x.by);
   if (missing.length) return { ok: false, record, errors: [`${missing.length} assumption(s) lack a statement, gate item, test, passing result or date`] };
-  const v0 = opts.venture ? readJson(join(opts.venture, "venture.json")) as { id?: string } | null : null;
+  const v0 = opts.venture ? readJson(ventureFile(opts.venture, "venture.json")) as { id?: string } | null : null;
   const items = gateItems();
   const seen = new Set<string>();
   const assumptions = a.assumptions.map((x) => {
