@@ -92,8 +92,8 @@
         "note": "A registered pre-registration, which every experiment has, public or not."
       },
       "exit": {
-        "requires": { "records": ["evidence"] },
-        "note": "A result for each experiment. Its verdict is a field on the experiment's pre-registration, which the requires shape cannot read: the shape says only that a record is live."
+        "requires": { "records": ["strategy/pre-registration#judged"] },
+        "note": "Every experiment started has a verdict. Record what was observed with naive prereg result, then judge it with naive prereg judge."
       },
       "unlocks": [
         "outreach",
