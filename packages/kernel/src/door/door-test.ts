@@ -13,8 +13,8 @@ import { signedBytes, Timeline, type Envelope, type TimelineShape } from "../por
 import { partDigest, payloadDigest, type Change, type Part } from "../reads/payload-parts.ts";
 import { worldAt, type World } from "../reads/world.ts";
 import { KERNEL_WORDS } from "../vocabulary/kernel-words.ts";
-import { merge } from "../vocabulary/vocabulary.ts";
-import { admit, Authority, Host, KeyInactive, Registry, Unsigned } from "./door.ts";
+import { registryOf, KindRegistry, type AnyKind } from "../registry/kind-registry.ts";
+import { admit, Authority, Edges, Host, KeyInactive, Unsigned } from "./door.ts";
 
 const any = <P,>() => (raw: unknown): Parsed<P> => ({ ok: true, value: raw as P });
 type Fields = Readonly<Record<string, unknown>>;
@@ -52,14 +52,12 @@ const budget: NodeKind<"absent" | "open" | "closed", Fields, { open: Fields; clo
   events: { open: { ...row, class: "act", by: { who: "anyone" }, agent: "hold", why: "" }, close: { ...row, class: "act", by: { who: "anyone" }, agent: "hold", why: "" } },
   moves: [{ from: "absent", on: "open", to: "open" }, { from: "open", on: "close", to: "closed" }],
 };
-const order = { ...budget, id: "shop:order" as KindId };
-const kinds = new Map([describe(payment), describe(budget), describe(order)].map((k) => [k.id, k]));
 const edgesOf = (own: World["own"]): readonly Edge[] => [...own.keys()].filter((id) => id.startsWith("payment/")).map((id) => ({
   kind: "requires", dependent: id, on: "budget/1" as NodeId, pin: null, valid: null, source: { from: "ref", at: "test" },
 }));
 
-const vocabulary = await Effect.runPromise(merge(KERNEL_WORDS, []));
-const model = { kinds, edgesOf, vocabulary };
+const registry = await Effect.runPromise(registryOf([{ product: "bank", words: [], kinds: [payment as unknown as AnyKind, budget as unknown as AnyKind] }]));
+const { kinds } = registry, model = { ...registry, edgesOf };
 
 const host = generateKeyPairSync("ed25519");
 const keys = new Map(["ada", "ben", "scout", "rover", "sync"].map((n) => [n, generateKeyPairSync("ed25519")]));
@@ -89,11 +87,11 @@ const shipped: number[] = [];
 const world = (over?: (t: TimelineShape) => TimelineShape) => {
   const store = memoryTimeline(), timeline = over ? Layer.effect(Timeline, Timeline.pipe(Effect.map(over))).pipe(Layer.provide(store)) : store;
   return Layer.mergeAll(timeline, TestClock.layer(), Layer.succeed(Authority, { proves: verdictOf }),
-    Layer.succeed(Registry, { ...model, enabled: () => false }),
+    Layer.succeed(KindRegistry, registry), Layer.succeed(Edges, { edgesOf }),
     Layer.succeed(Host, { source: "acme", key: host.privateKey, limits: { perSigner: { lines: 6, windowSeconds: 60 }, envelopeBytes: 4000 },
       open: (p) => Effect.sync(() => JSON.parse(p)), ship: (s) => Effect.sync(() => { shipped.push(s); }) }));
 };
-type All = typeof Timeline.Identifier | typeof Authority.Identifier | typeof Registry.Identifier | typeof Host.Identifier | TestClock.TestClock;
+type All = typeof Timeline.Identifier | typeof Authority.Identifier | KindRegistry | typeof Edges.Identifier | typeof Host.Identifier | TestClock.TestClock;
 const it = (what: string, body: Effect.Effect<void, unknown, All>, over?: (t: TimelineShape) => TimelineShape) =>
   test(what, () => { revoked = new Set(); return Effect.runPromise(body.pipe(Effect.provide(world(over))) as Effect.Effect<void, unknown>); });
 const day = 86_400_000;

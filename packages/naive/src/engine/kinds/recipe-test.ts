@@ -7,7 +7,7 @@
 //   node packages/naive/src/engine/kinds/recipe-test.ts
 
 import type { Actor, EventOf, Instant, NodeState, StepCtx } from "../../../../kernel/src/machine/machine.ts";
-import { kindProblems } from "../../platform/graph/registry.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { step } from "../../../../kernel/src/machine/machine.ts";
 import type { RecipeData, RecipeEvents, RecipeState } from "./recipe.ts";
 import { askRecipe, mayAct, recipe, RECIPE_STATES, recipeEvents, recipeStateOf, REGISTERED } from "./recipe.ts";

@@ -14,7 +14,7 @@ Everything an extension adds is named `<extension>:<id>`. A node id is `<kind>/<
 
 | Path | Holds |
 |---|---|
-| [`extension.ts`](./extension.ts) | `Extension.make`, the Effect Schema of a definition (id, version, Naive platform range, realizes, kinds, record types, checks, programs, connectors, variation points, migrations), `qualify`, `extensionOf`, `idsOf` and `load`, which puts an extension's kinds in the machine's one registry |
+| [`extension.ts`](./extension.ts) | `Extension.make`, the Effect Schema of a definition (id, version, Naive platform range, realizes, kinds, record types, checks, programs, connectors, variation points, migrations, and the words its kinds use), `qualify`, `extensionOf`, `idsOf` and `productOf`, the words and kinds a business's kind registry takes from an extension it enables |
 | [`rules.ts`](./rules.ts) | Rules E1 to E4 as pure functions, and `migrateState`, where a node lands after an upgrade |
 | [`extension-test.ts`](./extension-test.ts) | The acceptance test: each rule broken on a copy, and the nomigrate bug path of [models/extension](../../../../../docs/master/daedalus/models/extension/README.md) replayed |
 
@@ -34,7 +34,7 @@ The bundled extensions and their last released versions are listed in [`packages
 ## How it connects
 
 - Called by: [the door](../graph/admit.ts), whose enabled gate reads `extensionOf`, and [the install kind](../../engine/kinds/extension-install.ts).
-- Calls: [the machine](../../../../kernel/src/machine/machine.ts) (`register`).
+- Calls: [the kernel's kind registry](../../../../kernel/src/registry/kind-registry.ts), for the `Product` type.
 - Records: none. An extension is code; an install is a node.
 
 ## Not built
