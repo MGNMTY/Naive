@@ -1,0 +1,71 @@
+{
+  "id": "kernel-timeline-port",
+  "realizes": [
+    "kernel/timeline"
+  ],
+  "five_step": "2026-12-22-kernel-build",
+  "decisions": [
+    "EE-384",
+    "EE-500"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Context.ts",
+      "tools/repos/effect/packages/effect/src/Layer.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "models/judge-at-head",
+        "case": "a line judged before another landed is refused with HeadMoved and writes nothing",
+        "test": "packages/kernel/src/ports/timeline-memory-test.ts"
+      },
+      {
+        "source": "models/seen-by-signer",
+        "case": "an act on something its signer has not read is refused with SubjectMoved, whatever head it was judged at",
+        "test": "packages/kernel/src/ports/timeline-memory-test.ts"
+      },
+      {
+        "source": "models/held-draft",
+        "case": "a held draft is answered by one line, and a second answer is refused",
+        "test": "packages/kernel/src/ports/timeline-memory-test.ts"
+      },
+      {
+        "source": "models/kind",
+        "case": "every line keeps the table version of each event and the vocabulary it was judged under",
+        "test": "packages/kernel/src/ports/timeline-memory-test.ts"
+      },
+      {
+        "source": "models/replay-fix",
+        "case": "a deadline is read from the line that started it, so a changed rule moves no past deadline",
+        "test": "packages/kernel/src/ports/timeline-memory-test.ts"
+      },
+      {
+        "source": "models/restore",
+        "case": "a restored host starts from every shipped line, refuses a gap or a changed line, and reuses a sequence only for a line nobody was told about",
+        "test": "packages/kernel/src/ports/timeline-memory-test.ts"
+      },
+      {
+        "source": "EE-500",
+        "case": "the same signed act again is answered with its first line, and its id over other bytes is refused",
+        "test": "packages/kernel/src/ports/timeline-memory-test.ts"
+      },
+      {
+        "source": "EE-384",
+        "case": "a line edited, dropped or moved after it was written breaks the chain where it happened",
+        "test": "packages/kernel/src/ports/timeline-memory-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/ports/timeline-memory-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/ports/timeline-contract.ts",
+      "packages/kernel/src/ports/timeline-memory-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR"
+  }
+}
