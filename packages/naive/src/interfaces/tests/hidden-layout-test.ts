@@ -9,7 +9,7 @@
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { entries } from "../../core/provenance.ts";
 import { readBlob } from "../../core/blobs.ts";
 import { scopeOf } from "../../core/scope.ts";
@@ -109,6 +109,24 @@ for (const c of ["check-ventures", "check-people", "check-goals", "check-departm
   expect(`${c} sees the business on the hidden layout`, /\b1 venture/.test(r.stdout + r.stderr), (r.stdout + r.stderr).trim().split("\n")[0]);
 }
 
+// The platform's checks read what they check on this layout: each fails on a file planted broken where the store keeps it.
+const platform = (c: string, at: string) => spawnSync(process.execPath, [join(repo, `packages/naive/src/platform/${c}.ts`), at], { encoding: "utf8" });
+const planted = (path: string, text: string, check: string, says: RegExp): void => {
+  const at = ventureFile(fresh, path), was = existsSync(at) ? readFileSync(at, "utf8") : null;
+  mkdirSync(dirname(at), { recursive: true });
+  writeFileSync(at, text);
+  const r = platform(check, fresh);
+  expect(`${check} reads ${path} on the hidden layout`, r.status !== 0 && says.test(r.stdout + r.stderr), (r.stdout + r.stderr).trim().split("\n").slice(-2).join("\n      "));
+  if (was === null) rmSync(at); else writeFileSync(at, was);
+};
+planted("provenance.jsonl", "not a line\n", "check-provenance", /provenance\.jsonl:1/);
+planted("traces/broken.jsonl", "not a span\n", "check-traces", /broken\.jsonl:1: not JSON/);
+planted("knowledge/sources.json", JSON.stringify({ sources: [{ id: "x", connector: "no-such-connector" }] }), "check-sources", /no connector no-such-connector/);
+planted("knowledge/where-used.json", JSON.stringify({ facts: [{ id: "x", parent: { route: "no/such/route", pointer: "/a" }, children: [] }] }), "check-where-used", /is not a record route/);
+planted("validation/handoff.provenance.jsonl", "not a line\n", "check-provenance", /handoff/);
+const above = platform("check-timeline", ws);
+expect("check-timeline finds the business from the folder above it", /timeline: 1 ventures/.test(above.stdout + above.stderr), above.stdout + above.stderr);
+
 // The folder's records keep their logical paths, so the filter is the one it always was, and no machinery counts.
 const paths = folderPaths(fresh);
 expect("the folder lists its records by their logical path, not by where the store keeps them",
@@ -167,7 +185,7 @@ expect("the folder lists the same records before and after the move",
 expect("the provenance log keeps its chain and records the move",
   entries(dir).length === before.lines + 1 && /hidden layout/.test(String(entries(dir).at(-1)?.note)), String(entries(dir).at(-1)?.note));
 const chain = spawnSync(process.execPath, [join(repo, "packages/naive/src/platform/check-provenance.ts"), dir], { encoding: "utf8" });
-expect("check-provenance reads the moved log and its chain holds", chain.status === 0, (chain.stdout + chain.stderr).trim().split("\n").slice(-3).join("\n      "));
+expect("check-provenance reads the moved log and its chain holds", chain.status === 0 && /^1 provenance logs, [1-9]/m.test(chain.stdout), (chain.stdout + chain.stderr).trim().split("\n").slice(-3).join("\n      "));
 
 const again = naive("upgrade", dir, "--layout", "hidden");
 expect("a venture on the hidden layout is left alone", again.status === 0 && /already on the hidden layout/.test(again.stdout), again.stdout + again.stderr);
