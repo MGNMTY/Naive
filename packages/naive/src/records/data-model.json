@@ -4137,39 +4137,6 @@
       "note": "The register of what the venture ships as it is, in public/ (I-23, J-2, J-3, J-4): each file's source, license and credit, facts code reads from its bytes, alt text and who wrote it; remote images as links with a note in raw/; the hosts an agent may fetch from"
     },
     {
-      "id": "delivery",
-      "source_role": "of-record",
-      "layer": "operations",
-      "function": null,
-      "level": "venture",
-      "data": "transactional",
-      "schema": "packages/naive/src/records/delivery.schema.json",
-      "generator": "packages/naive/src/engine/generators/delivery.ts",
-      "route": "operations/deliveries",
-      "paths": [
-        "instance/**/operations/deliveries/*.json",
-        "packages/naive/src/records/examples/**/operations/deliveries/*.json"
-      ],
-      "refs": [
-        {
-          "field": "case",
-          "to": "support-case",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "interaction",
-          "to": "interaction",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "customer",
-          "to": "customer",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        }
-      ],
-      "note": "One thing the business sends to someone outside it, whichever function writes it, so its owner is the venture. Only a person approves one"
-    },
-    {
       "id": "request",
       "layer": "operations",
       "function": null,
@@ -7669,35 +7636,6 @@
         }
       ],
       "note": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them."
-    },
-    {
-      "id": "help-article",
-      "layer": "operations",
-      "function": "customer-service",
-      "level": "venture",
-      "data": "master",
-      "schema": "packages/naive/src/records/help-article.schema.json",
-      "generator": "packages/naive/src/engine/generators/help-article.ts",
-      "route": "support/articles",
-      "catalog": "packages/naive/src/functions/customer-service/record-types.json",
-      "paths": [
-        "instance/**/support/articles/*.json",
-        "packages/naive/src/records/examples/**/support/articles/*.json"
-      ],
-      "refs": [
-        {
-          "field": "captured_from",
-          "to": "support-case",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        },
-        {
-          "field": "product",
-          "to": "product",
-          "checked_by": "packages/naive/src/checks/check-record-references.ts"
-        }
-      ],
-      "note": "One answer a customer can read, written in the words the question was asked in: the issue, where it applies, the cause and the resolution. It is captured while a case is answered, a person approves it, and later replies cite it instead of being written again.",
-      "source_role": "of-record"
     }
   ],
   "ignore": [

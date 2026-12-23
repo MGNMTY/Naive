@@ -5,10 +5,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { elementId } from "../../core/element-id.ts";
-import { Delivery } from "../../records/types/delivery.record.ts";
+import { ReturnAuthorisation } from "../../records/types/return-authorisation.record.ts";
 import { Goal } from "../../records/types/goal.record.ts";
 import { Request } from "../../records/types/request.record.ts";
-import { HelpArticle } from "../../records/types/help-article.record.ts";
+import { KnowledgeArticle } from "../../records/types/knowledge-article.record.ts";
 import { ProductionOrder } from "../../records/types/production-order.record.ts";
 import { SupportCase } from "../../records/types/support-case.record.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
@@ -21,14 +21,14 @@ const owners = (type: string, value: Record<string, unknown>) => [...ownersOf(Su
 
 test("a record belongs to itself, to the subject a declared reference names, or to the one a request is raised for", () => {
   assert.deepEqual(owners(SupportCase.id, {}), ["x"]);
-  assert.deepEqual(owners(Delivery.id, { case: "m1" }), ["m1"]);
-  assert.deepEqual(owners(Request.id, { basis: ["support-case/m1", "delivery/d1", "support-case/m2"] }), ["m1", "m2"]);
+  assert.deepEqual(owners(ReturnAuthorisation.id, { case: "m1" }), ["m1"]);
+  assert.deepEqual(owners(Request.id, { basis: ["support-case/m1", "return-authorisation/d1", "support-case/m2"] }), ["m1", "m2"]);
 });
 
 test("a record that names no subject belongs to none, and a type with no way to name one is known", () => {
-  assert.deepEqual(owners(Delivery.id, {}), []);
+  assert.deepEqual(owners(ReturnAuthorisation.id, {}), []);
   assert.deepEqual(owners(Request.id, { basis: ["6.2.2@run"] }), []);
-  assert.equal(canName(SupportCase, Delivery.id), true); assert.equal(canName(SupportCase, Request.id), true);
+  assert.equal(canName(SupportCase, ReturnAuthorisation.id), true); assert.equal(canName(SupportCase, Request.id), true);
   assert.equal(canName(SupportCase, Goal.id), false);
 });
 
@@ -51,7 +51,7 @@ test("the activities that create the subject are the intake, and a program with 
   const empty = { title: "t", entry: unwritten, exit: unchecked };
   const activities = {
     "6.2.2.1": activity({ ...empty, tasks: { "6.2.2.1.N1": task.code.compute({ title: "open", act: create(SupportCase), reads: [], compute: () => [] }) } }),
-    "6.2.2.2": activity({ ...empty, tasks: { "6.2.2.2.N1": task.code.compute({ title: "reply", act: create(Delivery), reads: [], compute: () => [] }) } }),
+    "6.2.2.2": activity({ ...empty, tasks: { "6.2.2.2.N1": task.code.compute({ title: "reply", act: create(ReturnAuthorisation), reads: [], compute: () => [] }) } }),
   };
   const of = (subject?: typeof SupportCase) => programOf({ id: elementId("6.2.2"), level: 3 }, { activities, ...(subject ? { subject } : {}) });
   assert.deepEqual([activitiesOf(of(SupportCase), "intake"), activitiesOf(of(SupportCase), "subject")], [["6.2.2.1"], ["6.2.2.2"]]);
@@ -75,6 +75,6 @@ test("an activity with a person after its last create is split there, and one wi
 test("two records are about the same thing when both name one record, or the first names the second", () => {
   const rec = (id: string, value: object) => ({ id, value: { id, ...value } });
   const help = rec("help-1", { product: "bag" }), other = rec("help-2", { product: "box" }), order = rec("o1", { product: "bag" });
-  assert.deepEqual([help, other].map((s) => sameThing(HelpArticle, s, ProductionOrder.id, order)), [true, false]);
-  assert.deepEqual([[...ownersOf(HelpArticle, ProductionOrder.id, order)]], [[]], "and still the order does not belong to the article");
+  assert.deepEqual([help, other].map((s) => sameThing(KnowledgeArticle, s, ProductionOrder.id, order)), [true, false]);
+  assert.deepEqual([[...ownersOf(KnowledgeArticle, ProductionOrder.id, order)]], [[]], "and still the order does not belong to the article");
 });

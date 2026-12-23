@@ -20,8 +20,7 @@
     "survey",
     "survey-response",
     "recall",
-    "return-authorisation",
-    "help-article"
+    "return-authorisation"
   ],
   "schemas": [
     "packages/naive/src/records/support-policy.schema.json",
@@ -29,8 +28,7 @@
     "packages/naive/src/records/survey.schema.json",
     "packages/naive/src/records/survey-response.schema.json",
     "packages/naive/src/records/recall.schema.json",
-    "packages/naive/src/records/return-authorisation.schema.json",
-    "packages/naive/src/records/help-article.schema.json"
+    "packages/naive/src/records/return-authorisation.schema.json"
   ],
   "templates": [],
   "checks": [],

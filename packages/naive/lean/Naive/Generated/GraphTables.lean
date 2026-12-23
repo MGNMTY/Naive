@@ -404,44 +404,6 @@ def decision : Table := {
     { src := "decided", event := "reopen", to := some "open", guards := ["fluid"] }
   ]
 }
-/-- The delivery kind's table, as describe in machine.ts gives it. -/
-def delivery : Table := {
-  states := [
-    { name := "absent", stage := .absent, absorbing := false },
-    { name := "drafted", stage := .proposed, absorbing := false },
-    { name := "approved", stage := .«open», absorbing := false },
-    { name := "stale", stage := .proposed, absorbing := false },
-    { name := "sending", stage := .«open», absorbing := false },
-    { name := "sent", stage := .«open», absorbing := false },
-    { name := "delivered", stage := .done, absorbing := true },
-    { name := "failed", stage := .gone, absorbing := true },
-    { name := "withdrawn", stage := .gone, absorbing := true }
-  ],
-  events := [
-    { kind := "draft", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "change", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
-    { kind := "send", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
-    { kind := "take", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
-    { kind := "arrive", cls := .observation, fire := .system "naive:evidence", agent := .refuse, overridable := false },
-    { kind := "fail", cls := .observation, fire := .system "runner", agent := .refuse, overridable := false },
-    { kind := "withdraw", cls := .act, fire := .person, agent := .hold, overridable := false }
-  ],
-  moves := [
-    { src := "absent", event := "draft", to := some "drafted", guards := [] },
-    { src := "drafted", event := "approve", to := some "approved", guards := [] },
-    { src := "stale", event := "approve", to := some "approved", guards := [] },
-    { src := "approved", event := "change", to := some "stale", guards := [] },
-    { src := "approved", event := "send", to := some "sending", guards := [] },
-    { src := "sending", event := "take", to := some "sent", guards := [] },
-    { src := "sent", event := "arrive", to := some "delivered", guards := [] },
-    { src := "sending", event := "fail", to := some "failed", guards := [] },
-    { src := "sent", event := "fail", to := some "failed", guards := [] },
-    { src := "drafted", event := "withdraw", to := some "withdrawn", guards := [] },
-    { src := "approved", event := "withdraw", to := some "withdrawn", guards := [] },
-    { src := "stale", event := "withdraw", to := some "withdrawn", guards := [] }
-  ]
-}
 /-- The disclosure kind's table, as describe in machine.ts gives it. -/
 def disclosure : Table := {
   states := [
@@ -659,8 +621,6 @@ def goal : Table := {
 }
 /-- The hazardous-substance kind's table, as describe in machine.ts gives it. -/
 def hazardous_substance : Table := access_grant
-/-- The help-article kind's table, as describe in machine.ts gives it. -/
-def help_article : Table := advocacy_position
 /-- The idea-slot kind's table, as describe in machine.ts gives it. -/
 def idea_slot : Table := {
   states := [

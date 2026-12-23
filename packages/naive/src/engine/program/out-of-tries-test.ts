@@ -16,7 +16,7 @@ import { record } from "../../core/provenance.ts";
 import { PurchaseOrder } from "../../records/types/purchase-order.record.ts";
 import { Supplier } from "../../records/types/supplier.record.ts";
 import { SupportCase } from "../../records/types/support-case.record.ts";
-import { Delivery } from "../../records/types/delivery.record.ts";
+import { ReturnAuthorisation } from "../../records/types/return-authorisation.record.ts";
 import { create, placeOf } from "./acts.ts";
 import { freedBy, openProgramRuns, sawOf } from "./open-runs.ts";
 import { activity, every, has, process as program, task } from "./program.ts";
@@ -73,7 +73,7 @@ test("what another run wrote wakes nobody, until a person changes it", async () 
 });
 
 test("a record that belongs to another case frees nothing", async () => {
-  const b = business(), REPLIES = placeOf(Delivery), subject = { type: SupportCase.id, id: "m1" };
+  const b = business(), REPLIES = placeOf(ReturnAuthorisation), subject = { type: SupportCase.id, id: "m1" };
   const waits = { wait: "end-or-retry/6.2.2.2/1", since: "2026-12-23T00:00:00Z", lines: [{ wait: "end-or-retry/6.2.2.2/1", saw: sawOf([REPLIES], new Map(), subject) }] };
   const freed = () => Effect.runPromise(freedBy(b.dir, waits).pipe(Effect.provideService(VentureFs, nodeFs)));
   const reply = (id: string) => b.put(`${REPLIES}/reply-${id}.json`, { id: `reply-${id}`, case: id, body: "Hello", status: "drafted" });

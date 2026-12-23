@@ -2816,52 +2816,6 @@ export type Delegation = {
   }[];
 };
 
-/** One thing the business sends to someone outside it, at <business>/operations/deliveries/<id>.json (route operations/deliveries/[id]). It is the one kind for everything sent, bound to what it answers. A person approves the exact words before it goes, and any change after that needs a new approval (docs/master/C5-channels-activities-conversations-identity-and-con/activities-and-identity.md). Not built: no connection sends one yet, and nothing moves one to stale by itself. */
-export type Delivery = {
-  /** The business this record belongs to */
-  venture?: string;
-  /** The file name without .json */
-  id: string;
-  status: "drafted" | "approved" | "stale" | "sending" | "sent" | "delivered" | "failed" | "withdrawn";
-  /** The support case it answers, when it answers one */
-  case?: string;
-  /** The contact it answers, so it goes into that contact's own conversation and no other */
-  interaction?: string;
-  /** The customer it goes to, when there is a record for them */
-  customer?: string;
-  /** The channel it goes out on */
-  channel: "email" | "chat" | "phone" | "form" | "in-app" | "community" | "social";
-  /** The exact words that are sent */
-  text: string;
-  /** The records its words rest on. An empty list says the answer is new */
-  cites?: {
-    /** The record cited, as type/id (help-article/reset-a-password) */
-    record: string;
-    /** The record's own words it rests on, exactly as they stand there */
-    quote: string;
-  }[];
-  /** Whether it promises something on the business's behalf, such as money, a date or a fix */
-  commits?: boolean;
-  /** Whether every quote is in the record it cites and that record supports what is said */
-  supported?: boolean;
-  /** Whether it answers what the customer asked. Absent while nobody looked */
-  answers?: boolean;
-  /** The same words in the language the business works in, for the person who approves it, when the customer writes in another. It is never sent */
-  reading?: {
-    /** What the customer wrote */
-    asked: string;
-    /** What the reply says */
-    text: string;
-  };
-  /** Why a person said no to it, in their words, so the next draft does not repeat it */
-  withdrawn_because?: string;
-  /**
-   * When the channel took it
-   * @format date-time
-   */
-  sent_at?: string;
-};
-
 /** The departments a venture can import (EE-047): APQC Process Classification Framework categories, each tagged with its place in Porter's value chain and given need-now priors (EE-028). The framework's copy is packages/naive/src/functions/departments.json. */
 export type DepartmentCatalog = {
   version: string;
@@ -5133,45 +5087,6 @@ export type HazardousSubstance = {
    * @format date
    */
   expires?: string;
-  /**
-   * When it last changed
-   * @format date
-   */
-  updated?: string;
-};
-
-/** One answer a customer can read, written in the words the question was asked in: the issue, where it applies, the cause and the resolution. It is captured while a case is answered, a person approves it, and later replies cite it instead of being written again. At <business>/support/articles/<id>.json (Knowledge-Centered Service v6 (issue, environment, cause and resolution)). */
-export type HelpArticle = {
-  /** The business this record belongs to */
-  venture?: string;
-  id: string;
-  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
-  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
-  /** The question or symptom as a customer would say it */
-  title: string;
-  /** What the customer was trying to do and what happened instead, in their words and with no personal details */
-  issue: string;
-  /** Where it applies: the product, the version, the plan or the channel */
-  environment?: string;
-  /** Why it happens, when that is known */
-  cause?: string;
-  /** The steps that settle it, in order */
-  resolution: string;
-  /** Who may read it. A public article goes out through the publication policy */
-  audience: "customer" | "public";
-  /** The support case it was written from */
-  captured_from?: string;
-  /** Why a person said no to it, in their words. An article that has one waits for a person to rewrite it and is not put forward again by itself */
-  sent_back_because?: string;
-  /** The product it is about, when it is about one */
-  product?: string;
-  /** The person or role who answers for it */
-  owner?: string;
-  /**
-   * When it must be read again or retired
-   * @format date
-   */
-  review_due?: string;
   /**
    * When it last changed
    * @format date

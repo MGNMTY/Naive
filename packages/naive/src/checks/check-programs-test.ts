@@ -10,7 +10,7 @@ import { actProblems, bareTasks, holeCounts, programProblems, subjectProblems, t
 import { Bug } from "../records/types/bug.record.ts";
 import { elementId } from "../core/element-id.ts";
 import type { RecordHandle } from "../records/record-type.ts";
-import { Delivery } from "../records/types/delivery.record.ts";
+import { ReturnAuthorisation } from "../records/types/return-authorisation.record.ts";
 import { Goal } from "../records/types/goal.record.ts";
 import { SupportCase } from "../records/types/support-case.record.ts";
 
@@ -54,11 +54,11 @@ test("holes past the baseline fail, and the baseline only shrinks", () => {
 });
 
 // A program that runs once for each support case: 6.2.2 cut down to its intake and one activity of a case's own run.
-const names = new Map([SupportCase, Delivery, Goal].map((t) => [placeOf(t), t.id]));
+const names = new Map([SupportCase, ReturnAuthorisation, Goal].map((t) => [placeOf(t), t.id]));
 const makes = <T extends object>(t: RecordHandle & { readonly view: () => { readonly Type: T } }) => task.code.compute({ title: "make", act: create(t), reads: [], compute: () => [] });
 const perCase = (over: { readonly intake?: Activity["tasks"]; readonly own?: Partial<Activity>; readonly triggers?: readonly ProgramTrigger[] }) => subjectProblems(process({ id: elementId("6.2.2"), level: 3 }, { subject: SupportCase, triggers: over.triggers ?? [{ kind: "record-state", type: Bug, state: "created" }], activities: {
   "6.2.2.1": activity({ title: "open", entry: unwritten, exit: unchecked, tasks: { "6.2.2.1.N1": makes(SupportCase), ...over.intake } }),
-  "6.2.2.2": activity({ title: "reply", entry: has(placeOf(SupportCase)), exit: unchecked, tasks: { "6.2.2.2.N1": makes(Delivery) }, ...over.own }),
+  "6.2.2.2": activity({ title: "reply", entry: has(placeOf(SupportCase)), exit: unchecked, tasks: { "6.2.2.2.N1": makes(ReturnAuthorisation) }, ...over.own }),
 } }), (place) => names.get(place) ?? null);
 const ask = task.person({ title: "Allow the case", act: modify(SupportCase, ["status"]), reads: [SupportCase], asks: { id: "allow-case", text: "Allow it?" }, confirm: { status: "open" } });
 const everyCase: Check = { says: "every contact has a case", reads: [placeOf(SupportCase)], check: () => ({ ok: true, why: "" }) };

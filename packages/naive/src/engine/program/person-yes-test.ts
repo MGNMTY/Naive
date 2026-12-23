@@ -12,7 +12,7 @@ import { dirname, join } from "node:path";
 import { ManagedRuntime } from "effect";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
 import { ModelFake } from "../../core/effect/model.ts";
-import { HelpArticle } from "../../records/types/help-article.record.ts";
+import { KnowledgeArticle } from "../../records/types/knowledge-article.record.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { create, modify, placeOf } from "./acts.ts";
 import { activity, every, has, process, task, type Facts } from "./program.ts";
@@ -21,24 +21,24 @@ import { programLayer, runProgram, type RunTrace, type Said } from "./run.ts";
 // The router is reached by path, as door-migration-test.ts reaches it, so engine does not import router.
 await import(join(new URL("../../", import.meta.url).pathname, "router/router.ts"));
 
-const ARTICLES = placeOf(HelpArticle), REQUESTS = placeOf(Request);
+const ARTICLES = placeOf(KnowledgeArticle), REQUESTS = placeOf(Request);
 const wanted = (f: Facts): boolean => (f.records.get(REQUESTS) ?? []).some((r) => r.value["status"] === "requested");
-const program = process({ id: "6.2.2", level: 3 }, {
+const program = process({ id: "13.5.2", level: 3 }, {
   maxTries: 1,
-  activities: { "6.2.2.1": activity({ title: "Write", entry: has(REQUESTS), exit: every(ARTICLES, "is approved", (r) => (r.value["status"] === "approved" ? null : "not approved")), tasks: {
-    "6.2.2.1.N1": task.worker.generate({
-      title: "Write it", act: create(HelpArticle), reads: [Request], mayRead: [HelpArticle], fills: ["title", "issue", "resolution"], prompt: { id: "article", text: "WRITE" },
+  activities: { "13.5.2.1": activity({ title: "Write", entry: has(REQUESTS), exit: every(ARTICLES, "is approved", (r) => (r.value["status"] === "approved" ? null : "not approved")), tasks: {
+    "13.5.2.1.N1": task.worker.generate({
+      title: "Write it", act: create(KnowledgeArticle), reads: [Request], mayRead: [KnowledgeArticle], fills: ["title", "issue", "resolution"], prompt: { id: "article", text: "WRITE" },
       each: (f) => (f.records.get(ARTICLES)?.length ? [] : [{ about: "how", inputs: {}, fixed: { id: "how", status: "in-review", audience: "customer" } }]),
       finish: (d) => ({ ...d, value: { ...d.value, environment: "set by code" } }),
     }),
-    "6.2.2.1.N2": task.person({
-      title: "Approve it", act: modify(HelpArticle, ["status", "cause"]), reads: [HelpArticle, Request], asks: { id: "approve", text: "May this be shown?" }, confirm: { status: "approved" }, fill: ["cause"],
+    "13.5.2.1.N2": task.person({
+      title: "Approve it", act: modify(KnowledgeArticle, ["status", "cause"]), reads: [KnowledgeArticle, Request], asks: { id: "approve", text: "May this be shown?" }, confirm: { status: "approved" }, fill: ["cause"],
       only: (_r, f) => wanted(f), shows: (r) => `It is called ${JSON.stringify(r.value["title"])}.${r.value["cause"] === "Rust" ? " You said Rust." : ""}`,
       refuses: (r, f) => !wanted(f) ? "nobody wants it any more" : String(r.value["cause"]).trim() === "" ? "it does not say why it happens" : r.value["cause"] === "Rust" ? "rust does not do that" : null,
     }),
   } }) },
 });
-const ask = { id: "please", wants: "help-article", about: "how", from: "4.2.4", status: "requested" };
+const ask = { id: "please", wants: "knowledge-article", about: "how", from: "4.2.4", status: "requested" };
 const business = () => {
   const dir = mkdtempSync(join(tmpdir(), "naive-yes-"));
   const put = (rel: string, v: unknown): void => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), JSON.stringify(v)); };

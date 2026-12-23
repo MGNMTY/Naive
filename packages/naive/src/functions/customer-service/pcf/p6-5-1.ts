@@ -11,7 +11,6 @@ import { E1_2_7, E1_2_8, E1_3_1, E1_3_7 } from "../../strategy/pcf/handles.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../metamodel/sources.ts";
 import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../../metamodel/derivations.ts";
 import { AssessmentTemplate, FeedbackTemplate, IdeaTemplate, MetricTemplate } from "../../metamodel/head-nouns.ts";
-import { HelpArticle } from "../../../records/types/help-article.record.ts";
 import { MetricReading } from "../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../records/types/metric.record.ts";
 import { Product } from "../../../records/types/product.record.ts";
@@ -28,6 +27,7 @@ const QuestionClusterComputation = owed("question-cluster", "computation", "a co
 const OneDecisionPerClusterPerRoundControl = owed("one-decision-per-cluster-per-round", "control", "a rule the function views name, with no module yet", "rule that a cluster gets one decision in a round");
 const AnswerClusterDecision = owed("answer-cluster", "decision", "a decision kind with no module yet", "answer cluster");
 const HandlingSatisfaction = owed("handling-satisfaction", "record-type", "a derived record type with no module yet");
+const HelpArticle = owed("help-article", "record-type", "the function views name it; its schema is not built");
 const QuestionCluster = owed("question-cluster", "record-type", "a derived record type with no module yet");
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const AnswerClusterRequestRequest = owed("answer-cluster-request", "request", "a request kind with no module yet", "answer cluster");

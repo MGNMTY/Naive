@@ -7,7 +7,6 @@ import { controlsOfItsProcesses, inputsFromOutside, outputsOfItsProcesses, reade
 import { ProcessTemplate } from "../../metamodel/head-nouns.ts";
 import { Activity } from "../../../records/types/activity.record.ts";
 import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
-import { HelpArticle } from "../../../records/types/help-article.record.ts";
 import { Obligation } from "../../../records/types/obligation.record.ts";
 import { Process } from "../../../records/types/process.record.ts";
 import { Product } from "../../../records/types/product.record.ts";
@@ -22,6 +21,7 @@ const ComplaintSatisfactionComputation = owed("complaint-satisfaction", "computa
 const HandlingSatisfactionComputation = owed("handling-satisfaction", "computation", "a computation with no module yet");
 const IncidentReportDocument = owed("incident-report", "document-kind", "a document kind with no module yet", "incident report");
 const ReplyDocument = owed("reply", "document-kind", "a document kind with no module yet", "reply");
+const HelpArticle = owed("help-article", "record-type", "the function views name it; its schema is not built");
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10379, name: "Plan and manage customer service contacts"

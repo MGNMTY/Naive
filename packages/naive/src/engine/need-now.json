@@ -208,16 +208,6 @@
       ],
       "why": "Product roles only matter with more than one product"
     },
-    "delivery": {
-      "base": {
-        "discovery": 0.2,
-        "validation": 0.4,
-        "beachhead": 0.8,
-        "scale": 0.9,
-        "platform": 0.9
-      },
-      "why": "Anything sent in the business's name is read by a person first, and can be found again by what it answered"
-    },
     "request": {
       "base": {
         "discovery": 0.5,
@@ -2634,16 +2624,6 @@
         "platform": 0.6
       },
       "why": "Agents follow a stale instruction over the code, so each instruction file is kept as a record the steward checks and only a person retires"
-    },
-    "help-article": {
-      "base": {
-        "discovery": 0,
-        "validation": 0.1,
-        "beachhead": 0.5,
-        "scale": 0.8,
-        "platform": 0.8
-      },
-      "why": "The second customer who asks a question should get the first one's answer, already read by a person"
     }
   }
 }

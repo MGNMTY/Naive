@@ -12,7 +12,6 @@ import { CommunicationTemplate, IssueTemplate, NeedTemplate, RequestTemplate, Sa
 import { Activity } from "../../../records/types/activity.record.ts";
 import { Bug } from "../../../records/types/bug.record.ts";
 import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
-import { HelpArticle } from "../../../records/types/help-article.record.ts";
 import { KnowledgeArticle } from "../../../records/types/knowledge-article.record.ts";
 import { Opportunity } from "../../../records/types/opportunity.record.ts";
 import { PriceList } from "../../../records/types/price-list.record.ts";
@@ -27,6 +26,7 @@ import { owed } from "../../../records/record-type.ts";
 const QuestionClusterComputation = owed("question-cluster", "computation", "a computation with no module yet");
 const ConsentControl = owed("consent", "control", "a rule the function views name, with no module yet", "consent");
 const ReplyDocument = owed("reply", "document-kind", "a document kind with no module yet", "reply");
+const HelpArticle = owed("help-article", "record-type", "the function views name it; its schema is not built");
 const QuestionCluster = owed("question-cluster", "record-type", "a derived record type with no module yet");
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const FileBugRequest = owed("file-bug", "request", "a request kind with no module yet", "file bug");
