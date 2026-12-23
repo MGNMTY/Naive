@@ -236,11 +236,15 @@
         {
           "field": "part_of",
           "to": "product",
+          "edge": "contains",
+          "dependent": "other",
           "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "flows_to",
           "to": "product",
+          "edge": "naive:feeds",
+          "dependent": "other",
           "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
@@ -267,21 +271,27 @@
         {
           "field": "product",
           "to": "product",
+          "edge": "contains",
+          "dependent": "other",
           "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "parent",
           "to": "product-capability",
+          "edge": "contains",
+          "dependent": "other",
           "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "goals",
           "to": "goal",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "requirements",
           "to": "requirement",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-ventures.ts"
         }
       ]
@@ -347,11 +357,13 @@
         {
           "field": "products",
           "to": "product",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "party",
           "to": "party",
+          "edge": "inheres-in",
           "checked_by": "packages/naive/src/checks/check-ventures.ts"
         }
       ],
@@ -603,6 +615,7 @@
         {
           "field": "revenue_streams[].product",
           "to": "product",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -645,11 +658,13 @@
         {
           "field": "serves",
           "to": "goal",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "budget.source",
           "to": "budget",
+          "edge": "naive:feeds",
           "checked_by": null
         }
       ],
@@ -671,6 +686,7 @@
         {
           "field": "derives_from",
           "to": "goal",
+          "edge": "derives",
           "checked_by": "packages/naive/src/checks/check-goals.ts"
         }
       ],
@@ -2193,6 +2209,7 @@
         {
           "field": "product",
           "to": "product",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -2215,11 +2232,13 @@
         {
           "field": "client",
           "to": "customer",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "offer",
           "to": "service-offer",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -2297,6 +2316,7 @@
         {
           "field": "process",
           "to": "process",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -3232,16 +3252,19 @@
         {
           "field": "targets[].investor",
           "to": "investor",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "meetings[].investor",
           "to": "investor",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "decision",
           "to": "decision-record",
+          "edge": "naive:cites",
           "checked_by": null
         }
       ],
@@ -3306,6 +3329,7 @@
         {
           "field": "account",
           "to": "money-account",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -3329,6 +3353,7 @@
         {
           "field": "party",
           "to": "party",
+          "edge": "inheres-in",
           "checked_by": "packages/naive/src/checks/check-ventures.ts"
         }
       ],
@@ -3351,6 +3376,7 @@
         {
           "field": "supplier",
           "to": "supplier",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -3389,11 +3415,14 @@
         {
           "field": "spend",
           "to": "spend-register",
+          "edge": "on",
+          "dependent": "other",
           "checked_by": null
         },
         {
           "field": "lease",
           "to": "lease",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -3416,6 +3445,8 @@
         {
           "field": "spend",
           "to": "spend-register",
+          "edge": "on",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -4132,21 +4163,25 @@
         {
           "field": "account",
           "to": "account",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "customer",
           "to": "customer",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "icp",
           "to": "icp",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "outcome.competitor",
           "to": "competitor",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -4209,6 +4244,7 @@
         {
           "field": "capability",
           "to": "product-capability",
+          "edge": "on",
           "checked_by": "packages/naive/src/checks/check-ventures.ts"
         }
       ]
@@ -4732,6 +4768,7 @@
         {
           "field": "product",
           "to": "product",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -4794,11 +4831,13 @@
         {
           "field": "asset",
           "to": "fixed-asset",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "supplier",
           "to": "supplier",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -4810,6 +4849,8 @@
         {
           "field": "spend",
           "to": "spend-register",
+          "edge": "on",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -4841,6 +4882,7 @@
         {
           "field": "capital_lines[].replaces",
           "to": "fixed-asset",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -4872,16 +4914,19 @@
         {
           "field": "lease",
           "to": "lease",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "asset",
           "to": "fixed-asset",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "contractor",
           "to": "supplier",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -4907,6 +4952,7 @@
         {
           "field": "supplier",
           "to": "supplier",
+          "edge": "naive:feeds",
           "checked_by": null
         }
       ],
@@ -4931,11 +4977,13 @@
         {
           "field": "transporter",
           "to": "supplier",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "facility",
           "to": "supplier",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -4947,11 +4995,14 @@
         {
           "field": "assets",
           "to": "fixed-asset",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "spend",
           "to": "spend-register",
+          "edge": "on",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -4977,11 +5028,13 @@
         {
           "field": "contractor",
           "to": "supplier",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "lease",
           "to": "lease",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -5006,6 +5059,8 @@
         {
           "field": "lease",
           "to": "lease",
+          "edge": "derives",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -5062,6 +5117,7 @@
         {
           "field": "product",
           "to": "product",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5177,6 +5233,8 @@
         {
           "field": "obligations",
           "to": "obligation",
+          "edge": "derives",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -5314,6 +5372,8 @@
         {
           "field": "obligations",
           "to": "obligation",
+          "edge": "derives",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -5381,6 +5441,7 @@
         {
           "field": "products",
           "to": "product",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -5511,11 +5572,13 @@
         {
           "field": "supplier",
           "to": "supplier",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "order",
           "to": "purchase-order",
+          "edge": "derives",
           "checked_by": null
         },
         {
@@ -5527,11 +5590,14 @@
         {
           "field": "lines[].product",
           "to": "product",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "spend",
           "to": "spend-register",
+          "edge": "on",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -5573,6 +5639,8 @@
         {
           "field": "spend",
           "to": "spend-register",
+          "edge": "on",
+          "dependent": "other",
           "checked_by": null
         },
         {
@@ -5629,6 +5697,8 @@
         {
           "field": "spend",
           "to": "spend-register",
+          "edge": "on",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -5676,6 +5746,7 @@
         {
           "field": "lines[].product",
           "to": "product",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -5717,6 +5788,7 @@
         {
           "field": "collateral",
           "to": "fixed-asset",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -5747,6 +5819,8 @@
         {
           "field": "obligation",
           "to": "obligation",
+          "edge": "derives",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -6131,6 +6205,7 @@
         {
           "field": "workplaces[].asset",
           "to": "fixed-asset",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -6154,6 +6229,7 @@
         {
           "field": "rules[].obligation",
           "to": "obligation",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -6220,6 +6296,7 @@
         {
           "field": "supplier",
           "to": "supplier",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
@@ -6255,6 +6332,7 @@
         {
           "field": "supplier",
           "to": "supplier",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
@@ -6266,6 +6344,7 @@
         {
           "field": "fixed_asset",
           "to": "fixed-asset",
+          "edge": "naive:feeds",
           "checked_by": null
         },
         {
@@ -6328,6 +6407,8 @@
         {
           "field": "postmortem",
           "to": "postmortem",
+          "edge": "on",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -6422,6 +6503,7 @@
         {
           "field": "product",
           "to": "product",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -6681,11 +6763,13 @@
         {
           "field": "lines[].product",
           "to": "product",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "lines[].offer",
           "to": "service-offer",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -6716,6 +6800,8 @@
         {
           "field": "obligation",
           "to": "obligation",
+          "edge": "derives",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -6752,16 +6838,19 @@
         {
           "field": "supplier",
           "to": "supplier",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "opportunity",
           "to": "opportunity",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "lines[].product",
           "to": "product",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -6804,6 +6893,7 @@
         {
           "field": "opportunity",
           "to": "opportunity",
+          "edge": "derives",
           "checked_by": null
         },
         {
@@ -6815,11 +6905,14 @@
         {
           "field": "lines[].product",
           "to": "product",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "engagement",
           "to": "service-engagement",
+          "edge": "derives",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -7035,6 +7128,7 @@
         {
           "field": "obligations[]",
           "to": "obligation",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -7138,6 +7232,7 @@
         {
           "field": "obligation",
           "to": "obligation",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -7224,6 +7319,8 @@
         {
           "field": "obligations[]",
           "to": "obligation",
+          "edge": "derives",
+          "dependent": "other",
           "checked_by": null
         },
         {
@@ -7323,6 +7420,7 @@
         {
           "field": "obligation",
           "to": "obligation",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -7360,6 +7458,7 @@
         {
           "field": "obligation",
           "to": "obligation",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -7395,6 +7494,7 @@
         {
           "field": "offer",
           "to": "service-offer",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -7491,11 +7591,13 @@
         {
           "field": "product",
           "to": "product",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "supplier",
           "to": "supplier",
+          "edge": "naive:feeds",
           "checked_by": null
         }
       ],
@@ -7547,6 +7649,7 @@
         {
           "field": "purchase_order",
           "to": "purchase-order",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -7558,6 +7661,7 @@
         {
           "field": "carrier",
           "to": "supplier",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -7581,6 +7685,7 @@
         {
           "field": "product",
           "to": "product",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -7616,11 +7721,14 @@
         {
           "field": "suggested_supplier",
           "to": "supplier",
+          "edge": "on",
           "checked_by": null
         },
         {
           "field": "purchase_order",
           "to": "purchase-order",
+          "edge": "derives",
+          "dependent": "other",
           "checked_by": null
         }
       ],
@@ -7645,6 +7753,7 @@
         {
           "field": "suppliers",
           "to": "supplier",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -7674,6 +7783,7 @@
         {
           "field": "product",
           "to": "product",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -7692,6 +7802,7 @@
         {
           "field": "contract_manufacturer",
           "to": "supplier",
+          "edge": "on",
           "checked_by": null
         }
       ],
@@ -7721,6 +7832,7 @@
         {
           "field": "product",
           "to": "product",
+          "edge": "on",
           "checked_by": null
         },
         {
@@ -7738,6 +7850,7 @@
         {
           "field": "purchase_orders",
           "to": "purchase-order",
+          "edge": "derives",
           "checked_by": null
         }
       ],

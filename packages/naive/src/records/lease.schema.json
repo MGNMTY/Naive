@@ -4,34 +4,217 @@
   "title": "Lease",
   "description": "One lease or space commitment of the venture (a lease under ASC 842 and IFRS 16; APQC 10.1.3, provide workspace and facilities), at assets/leases/<id>.json (route assets/leases/[id]): premises, coworking or equipment, with its term, rent, notice and renewal dates and the terms that are hard to exit (a personal guarantee, auto-renewal). It abstracts the signed document and never replaces it. Signing, renewing or giving notice is a person's decision. The assets function owns it, and only the assets agent (role assets-agent) or a person writes it (writer function in packages/naive/src/records/data-model.json).",
   "type": "object",
-  "required": ["id", "kind", "counterparty", "start", "end", "rent", "auto_renews", "notice_days", "personal_guarantee", "status"],
+  "required": [
+    "id",
+    "kind",
+    "counterparty",
+    "start",
+    "end",
+    "rent",
+    "auto_renews",
+    "notice_days",
+    "personal_guarantee",
+    "status"
+  ],
   "additionalProperties": false,
   "properties": {
-    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The lease's id, the file name without .json" },
-    "kind": { "enum": ["premises", "coworking", "equipment", "vehicle"] },
-    "counterparty": { "type": "string", "minLength": 1, "description": "The landlord, coworking operator or lessor" },
-    "start": { "type": "string", "format": "date" },
-    "end": { "type": ["string", "null"], "format": "date", "description": "The last day of the current term, or null for month-to-month" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The lease's id, the file name without .json"
+    },
+    "kind": {
+      "enum": [
+        "premises",
+        "coworking",
+        "equipment",
+        "vehicle"
+      ]
+    },
+    "counterparty": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The landlord, coworking operator or lessor"
+    },
+    "start": {
+      "type": "string",
+      "format": "date"
+    },
+    "end": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "The last day of the current term, or null for month-to-month"
+    },
     "rent": {
       "type": "object",
-      "required": ["amount", "currency", "cadence"],
+      "required": [
+        "amount",
+        "currency",
+        "cadence"
+      ],
       "additionalProperties": false,
       "properties": {
-        "amount": { "type": "number", "minimum": 0 },
-        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
-        "cadence": { "enum": ["monthly", "quarterly", "annual"] },
-        "escalation": { "type": "string", "description": "How the rent rises, such as 3% each year" }
+        "amount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "cadence": {
+          "enum": [
+            "monthly",
+            "quarterly",
+            "annual"
+          ]
+        },
+        "escalation": {
+          "type": "string",
+          "description": "How the rent rises, such as 3% each year"
+        }
       }
     },
-    "deposit": { "type": "number", "minimum": 0 },
-    "auto_renews": { "type": "boolean", "description": "True when the term renews unless notice is given" },
-    "notice_days": { "type": "integer", "minimum": 0, "description": "Days of notice the venture must give to end the lease or not renew it" },
-    "break_clause": { "type": "string", "description": "When and how the venture may end early, and at what cost" },
-    "personal_guarantee": { "type": "boolean", "description": "True when a founder personally guarantees the rent. Signing one is always a founder decision" },
-    "insurance_required": { "type": "string", "description": "Cover the lease requires the venture to hold" },
-    "spend": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The spend register line that pays the rent, by id (finance/spend/<id>)" },
-    "document": { "type": "string", "description": "Where the signed lease is kept" },
-    "status": { "enum": ["proposed", "active", "notice-given", "ended"], "description": "proposed waits on the founder's decision to sign" },
-    "note": { "type": "string" }
-  }
+    "deposit": {
+      "type": "number",
+      "minimum": 0
+    },
+    "auto_renews": {
+      "type": "boolean",
+      "description": "True when the term renews unless notice is given"
+    },
+    "notice_days": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Days of notice the venture must give to end the lease or not renew it"
+    },
+    "break_clause": {
+      "type": "string",
+      "description": "When and how the venture may end early, and at what cost"
+    },
+    "personal_guarantee": {
+      "type": "boolean",
+      "description": "True when a founder personally guarantees the rent. Signing one is always a founder decision"
+    },
+    "insurance_required": {
+      "type": "string",
+      "description": "Cover the lease requires the venture to hold"
+    },
+    "spend": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The spend register line that pays the rent, by id (finance/spend/<id>)"
+    },
+    "document": {
+      "type": "string",
+      "description": "Where the signed lease is kept"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "notice-given",
+        "ended"
+      ],
+      "description": "proposed waits on the founder's decision to sign"
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Only a person signs a lease or gives notice; one that ran out is recorded as ended",
+      "states": {
+        "proposed": {
+          "stage": "proposed",
+          "says": "Waiting for a person to sign"
+        },
+        "active": {
+          "stage": "open",
+          "says": "Signed and in force"
+        },
+        "notice-given": {
+          "stage": "open",
+          "says": "It ends on the date the notice says"
+        },
+        "ended": {
+          "stage": "done",
+          "absorbing": true,
+          "says": "It ran out, or was never signed"
+        }
+      },
+      "events": {
+        "propose": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person writes down a lease for a person to decide on, and what an agent writes waits for one"
+        },
+        "sign": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person signs {id}, because it binds the business"
+        },
+        "decline": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person turns {id} down"
+        },
+        "give-notice": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person gives notice on {id}"
+        },
+        "withdraw-notice": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person takes the notice on {id} back"
+        },
+        "end": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records that {id} ran out, and what an agent writes waits for one"
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "propose",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "sign",
+          "to": "active"
+        },
+        {
+          "from": "proposed",
+          "on": "decline",
+          "to": "ended"
+        },
+        {
+          "from": "active",
+          "on": "give-notice",
+          "to": "notice-given"
+        },
+        {
+          "from": "notice-given",
+          "on": "withdraw-notice",
+          "to": "active"
+        },
+        {
+          "from": [
+            "active",
+            "notice-given"
+          ],
+          "on": "end",
+          "to": "ended"
+        }
+      ]
+    }
+  ]
 }

@@ -4,30 +4,103 @@
   "title": "Service engagement",
   "description": "One client engagement, at service-delivery/engagements/<id>.json (route service-delivery/engagements/[id]): the client, the offer it delivers, each deliverable with its acceptance criteria and due date, approved and pending change requests, the budget and the status. It follows APQC PCF 5.3 (deliver service to customer: initiate, execute and complete service delivery). The work itself runs as handoffs, which the engagement lists by id. The service-delivery function owns it, and only the service-delivery agent (role service-delivery-agent) or a person writes it. Signing the statement of work is a legal-or-terms decision, and the engagement only records that it was signed.",
   "type": "object",
-  "required": ["id", "client", "title", "deliverables", "status"],
+  "required": [
+    "id",
+    "client",
+    "title",
+    "deliverables",
+    "status"
+  ],
   "additionalProperties": false,
   "properties": {
-    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The engagement's id, the file name without .json" },
-    "client": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The client by reference: the id of a customer record (customers/<id>.json)" },
-    "offer": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The service offer it delivers, by id, or absent for custom work" },
-    "title": { "type": "string", "minLength": 1 },
-    "sow_signed": { "type": ["string", "null"], "format": "date", "description": "The date both sides signed the statement of work, or null before then" },
-    "start": { "type": ["string", "null"], "format": "date" },
-    "end": { "type": ["string", "null"], "format": "date", "description": "The planned end, or the actual end once closed" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The engagement's id, the file name without .json"
+    },
+    "client": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The client by reference: the id of a customer record (customers/<id>.json)"
+    },
+    "offer": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The service offer it delivers, by id, or absent for custom work"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sow_signed": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "The date both sides signed the statement of work, or null before then"
+    },
+    "start": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "end": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "The planned end, or the actual end once closed"
+    },
     "deliverables": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["id", "description", "acceptance", "status"],
+        "required": [
+          "id",
+          "description",
+          "acceptance",
+          "status"
+        ],
         "additionalProperties": false,
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
-          "description": { "type": "string", "minLength": 1 },
-          "acceptance": { "type": "string", "minLength": 1, "description": "The test the client applies to accept it. No deliverable starts without one" },
-          "due": { "type": ["string", "null"], "format": "date" },
-          "status": { "enum": ["planned", "in-progress", "delivered", "accepted", "rejected"] },
-          "evidence": { "type": "string", "description": "The evidence record that shows the client accepted it" }
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "acceptance": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The test the client applies to accept it. No deliverable starts without one"
+          },
+          "due": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "in-progress",
+              "delivered",
+              "accepted",
+              "rejected"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "description": "The evidence record that shows the client accepted it"
+          }
         }
       }
     },
@@ -36,23 +109,321 @@
       "description": "Change requests (APQC 5.3.2.4 to 5.3.2.5): every scope change, with its effect on price and date, approved before the work",
       "items": {
         "type": "object",
-        "required": ["id", "change", "status"],
+        "required": [
+          "id",
+          "change",
+          "status"
+        ],
         "additionalProperties": false,
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
-          "change": { "type": "string", "minLength": 1 },
-          "price_impact": { "type": "number", "description": "Added (or, negative, removed) price in the engagement's currency" },
-          "days_impact": { "type": "integer", "description": "Days added to (or, negative, removed from) the end date" },
-          "status": { "enum": ["requested", "approved", "rejected"] }
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "change": {
+            "type": "string",
+            "minLength": 1
+          },
+          "price_impact": {
+            "type": "number",
+            "description": "Added (or, negative, removed) price in the engagement's currency"
+          },
+          "days_impact": {
+            "type": "integer",
+            "description": "Days added to (or, negative, removed from) the end date"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "approved",
+              "rejected"
+            ]
+          }
         }
       }
     },
-    "price_model": { "enum": ["fixed", "value", "time-and-materials", "retainer", "subscription"] },
-    "budget": { "type": "number", "minimum": 0, "description": "The agreed price, or the cap for time and materials" },
-    "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code, such as USD" },
-    "handoffs": { "type": "array", "items": { "type": "string" }, "description": "The ids of the handoffs that carry the work (operations/handoffs/<id>.json)" },
-    "status": { "enum": ["proposed", "active", "paused", "closed", "cancelled"] },
-    "review": { "type": "string", "description": "The close review (APQC 5.3.3): what went well, why anything overran, what can be reused, the client's feedback" },
-    "note": { "type": "string" }
-  }
+    "price_model": {
+      "enum": [
+        "fixed",
+        "value",
+        "time-and-materials",
+        "retainer",
+        "subscription"
+      ]
+    },
+    "budget": {
+      "type": "number",
+      "minimum": 0,
+      "description": "The agreed price, or the cap for time and materials"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 4217 code, such as USD"
+    },
+    "handoffs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The ids of the handoffs that carry the work (operations/handoffs/<id>.json)"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "paused",
+        "closed",
+        "cancelled"
+      ]
+    },
+    "review": {
+      "type": "string",
+      "description": "The close review (APQC 5.3.3): what went well, why anything overran, what can be reused, the client's feedback"
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Work for a customer starts, closes and is cancelled by a person, and pauses when the work does",
+      "states": {
+        "proposed": {
+          "stage": "proposed",
+          "says": "Offered, and not agreed"
+        },
+        "active": {
+          "stage": "open",
+          "says": "Being worked"
+        },
+        "paused": {
+          "stage": "open",
+          "says": "Stopped for now"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true,
+          "says": "Delivered and settled"
+        },
+        "cancelled": {
+          "stage": "gone",
+          "absorbing": true,
+          "says": "Called off"
+        }
+      },
+      "events": {
+        "propose": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person writes an engagement down, and what an agent writes waits for one"
+        },
+        "start": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person starts {id}, because it binds the business to deliver"
+        },
+        "pause": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records that work on {id} stopped for now, and what an agent writes waits for one"
+        },
+        "resume": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records that work on {id} goes on, and what an agent writes waits for one"
+        },
+        "close": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person closes {id}"
+        },
+        "cancel": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person calls {id} off"
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "propose",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "start",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "pause",
+          "to": "paused"
+        },
+        {
+          "from": "paused",
+          "on": "resume",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": [
+            "proposed",
+            "active",
+            "paused"
+          ],
+          "on": "cancel",
+          "to": "cancelled"
+        }
+      ]
+    },
+    {
+      "field": "changes[].status",
+      "kind": "service-engagement-change",
+      "says": "A change to an engagement is asked for, and a person agrees to it or refuses it",
+      "states": {
+        "requested": {
+          "stage": "proposed",
+          "says": "Asked for"
+        },
+        "approved": {
+          "stage": "done",
+          "absorbing": true,
+          "says": "Agreed, with its price and its days"
+        },
+        "rejected": {
+          "stage": "gone",
+          "absorbing": true,
+          "says": "Refused; asking again is a new change"
+        }
+      },
+      "events": {
+        "request": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person asks for a change, and what an agent writes waits for one"
+        },
+        "approve": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person agrees to a change, because it moves the price or the date"
+        },
+        "reject": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person refuses a change"
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "request",
+          "to": "requested"
+        },
+        {
+          "from": "requested",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "requested",
+          "on": "reject",
+          "to": "rejected"
+        }
+      ]
+    },
+    {
+      "field": "deliverables[].status",
+      "kind": "service-engagement-deliverable",
+      "says": "A deliverable is worked and handed over; a person records that the customer accepted it",
+      "states": {
+        "planned": {
+          "stage": "proposed",
+          "says": "Agreed, and not started"
+        },
+        "in-progress": {
+          "stage": "open",
+          "says": "Being worked"
+        },
+        "delivered": {
+          "stage": "open",
+          "says": "With the customer"
+        },
+        "accepted": {
+          "stage": "done",
+          "absorbing": true,
+          "says": "The customer accepted it"
+        },
+        "rejected": {
+          "stage": "open",
+          "says": "The customer sent it back"
+        }
+      },
+      "events": {
+        "plan": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person adds a deliverable, and what an agent writes waits for one"
+        },
+        "start": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person starts work on it, and what an agent writes waits for one"
+        },
+        "deliver": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records that it went to the customer, and what an agent writes waits for one"
+        },
+        "accept": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person records that the customer accepted it"
+        },
+        "reject": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records that the customer sent it back, and what an agent writes waits for one"
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "plan",
+          "to": "planned"
+        },
+        {
+          "from": [
+            "planned",
+            "rejected"
+          ],
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": [
+            "planned",
+            "in-progress"
+          ],
+          "on": "deliver",
+          "to": "delivered"
+        },
+        {
+          "from": "delivered",
+          "on": "accept",
+          "to": "accepted"
+        },
+        {
+          "from": "delivered",
+          "on": "reject",
+          "to": "rejected"
+        }
+      ]
+    }
+  ]
 }

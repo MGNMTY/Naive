@@ -124,7 +124,7 @@
       },
       "refs": [
         { "field": "risks[]", "to": "risk", "edge": "on" },
-        { "field": "obligations[]", "to": "obligation" },
+        { "field": "obligations[]", "to": "obligation", "edge": "on" },
         { "field": "connection", "to": "connection", "edge": "naive:feeds" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.5, "scale": 0.6, "platform": 0.8 },
@@ -220,7 +220,7 @@
       "refs": [
         { "field": "audit", "to": "audit", "edge": "contains", "dependent": "other" },
         { "field": "control", "to": "control", "edge": "on" },
-        { "field": "obligation", "to": "obligation" },
+        { "field": "obligation", "to": "obligation", "edge": "on" },
         { "field": "risk", "to": "risk", "edge": "on" },
         { "field": "corrective_action", "to": "corrective-action", "edge": "on", "dependent": "other" }
       ],
@@ -351,7 +351,7 @@
       "refs": [
         { "field": "dependencies[].connection", "to": "connection", "edge": "naive:feeds" },
         { "field": "dependencies[].party", "to": "party", "edge": "naive:feeds" },
-        { "field": "obligations[]", "to": "obligation" },
+        { "field": "obligations[]", "to": "obligation", "edge": "derives", "dependent": "other" },
         { "field": "risks[]", "to": "risk", "edge": "on" },
         { "field": "decision", "to": "decision-record", "edge": "naive:cites" }
       ],
@@ -483,7 +483,7 @@
         "confirmation": { "type": "string", "description": "What proves it was received: the authority's confirmation reference, a receipt or a proof of mailing with its date" }
       },
       "refs": [
-        { "field": "obligation", "to": "obligation" },
+        { "field": "obligation", "to": "obligation", "edge": "on" },
         { "field": "money_account", "to": "money-account", "edge": "on" }
       ],
       "decision_class": "legal-or-terms",
@@ -522,7 +522,7 @@
       },
       "refs": [
         { "field": "filing", "to": "filing", "edge": "on" },
-        { "field": "obligation", "to": "obligation" },
+        { "field": "obligation", "to": "obligation", "edge": "on" },
         { "field": "decision", "to": "decision-record", "edge": "naive:cites" },
         { "field": "risk", "to": "risk", "edge": "on" }
       ],

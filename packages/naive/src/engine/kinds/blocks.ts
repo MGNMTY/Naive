@@ -77,6 +77,127 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire-proposed",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "contractor",
+        "kind": "supplier",
+        "edge": "on"
+      },
+      {
+        "field": "lease",
+        "kind": "lease",
+        "edge": "on"
+      }
+    ]
+  },
+  {
+    "kind": "account",
+    "record": "account",
+    "schema": "account.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "A customer business is a prospect, then buys, may pause, and is closed by a person",
+    "fallback": null,
+    "states": {
+      "prospect": {
+        "stage": "proposed",
+        "says": "Interested, and not buying yet"
+      },
+      "active": {
+        "stage": "open",
+        "says": "Buying from us"
+      },
+      "paused": {
+        "stage": "open",
+        "says": "Not buying for now, and still a customer"
+      },
+      "closed": {
+        "stage": "done",
+        "says": "The relationship ended"
+      }
+    },
+    "events": {
+      "add": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records a prospect, and what an agent writes waits for one"
+      },
+      "activate": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that {id} started buying, and what an agent writes waits for one"
+      },
+      "pause": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that {id} stopped buying for now, and what an agent writes waits for one"
+      },
+      "resume": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that {id} buys again, and what an agent writes waits for one"
+      },
+      "close": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person ends the relationship with {id}"
+      },
+      "reopen": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person takes {id} back as a customer"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "add",
+        "to": "prospect"
+      },
+      {
+        "from": "prospect",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "pause",
+        "to": "paused"
+      },
+      {
+        "from": "paused",
+        "on": "resume",
+        "to": "active"
+      },
+      {
+        "from": [
+          "prospect",
+          "active",
+          "paused"
+        ],
+        "on": "close",
+        "to": "closed"
+      },
+      {
+        "from": "closed",
+        "on": "reopen",
+        "to": "active"
+      }
+    ],
+    "refs": [
+      {
+        "field": "products",
+        "kind": "product",
+        "edge": "on"
+      },
+      {
+        "field": "party",
+        "kind": "party",
+        "edge": "inheres-in"
+      }
     ]
   },
   {
@@ -513,6 +634,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "edge": "on"
       },
       {
+        "field": "obligation",
+        "kind": "obligation",
+        "edge": "on"
+      },
+      {
         "field": "risk",
         "kind": "risk",
         "edge": "on"
@@ -636,6 +762,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "edge": "on"
       },
       {
+        "field": "obligation",
+        "kind": "obligation",
+        "edge": "on"
+      },
+      {
         "field": "decision",
         "kind": "decision",
         "edge": "naive:cites"
@@ -752,6 +883,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       }
     ],
     "refs": [
+      {
+        "field": "product",
+        "kind": "product",
+        "edge": "on"
+      },
       {
         "field": "supersedes",
         "kind": "bill-of-materials",
@@ -991,6 +1127,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         ],
         "on": "mark-duplicate",
         "to": "duplicate"
+      }
+    ],
+    "refs": [
+      {
+        "field": "capability",
+        "kind": "product-capability",
+        "edge": "on"
       }
     ]
   },
@@ -1408,8 +1551,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "supplier",
+        "kind": "supplier",
+        "edge": "naive:feeds"
+      },
+      {
         "field": "connection",
         "kind": "connection",
+        "edge": "naive:feeds"
+      },
+      {
+        "field": "fixed_asset",
+        "kind": "fixed-asset",
         "edge": "naive:feeds"
       },
       {
@@ -1541,6 +1694,12 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "edge": "naive:feeds"
       },
       {
+        "field": "obligations[]",
+        "kind": "obligation",
+        "edge": "derives",
+        "dependent": "other"
+      },
+      {
         "field": "risks[]",
         "kind": "risk",
         "edge": "on"
@@ -1669,6 +1828,12 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "field": "counterparty",
         "kind": "party",
         "edge": "on"
+      },
+      {
+        "field": "obligations",
+        "kind": "obligation",
+        "edge": "derives",
+        "dependent": "other"
       }
     ]
   },
@@ -1746,6 +1911,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       {
         "field": "risks[]",
         "kind": "risk",
+        "edge": "on"
+      },
+      {
+        "field": "obligations[]",
+        "kind": "obligation",
         "edge": "on"
       },
       {
@@ -2267,6 +2437,123 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "deal",
+    "record": "deal",
+    "schema": "deal.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "An investment is found, screened and looked into; only a person offers terms, invests or passes",
+    "fallback": null,
+    "states": {
+      "sourced": {
+        "stage": "proposed",
+        "says": "Found, and nobody has looked"
+      },
+      "screening": {
+        "stage": "open",
+        "says": "Checked against what we invest in"
+      },
+      "diligence": {
+        "stage": "open",
+        "says": "Its claims are being checked"
+      },
+      "term-sheet": {
+        "stage": "open",
+        "says": "Terms are offered"
+      },
+      "invested": {
+        "stage": "done",
+        "absorbing": true,
+        "says": "The money is in"
+      },
+      "passed": {
+        "stage": "gone",
+        "says": "A person said no"
+      }
+    },
+    "events": {
+      "source": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records a deal they found, and what an agent writes waits for one"
+      },
+      "screen": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person starts screening {id}, and what an agent writes waits for one"
+      },
+      "investigate": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person starts checking the claims of {id}, and what an agent writes waits for one"
+      },
+      "offer-terms": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person offers terms, because terms bind the business"
+      },
+      "invest": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person puts money into {id}"
+      },
+      "pass": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person passes on {id}"
+      },
+      "reopen": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person looks at {id} again"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "source",
+        "to": "sourced"
+      },
+      {
+        "from": "sourced",
+        "on": "screen",
+        "to": "screening"
+      },
+      {
+        "from": "screening",
+        "on": "investigate",
+        "to": "diligence"
+      },
+      {
+        "from": "diligence",
+        "on": "offer-terms",
+        "to": "term-sheet"
+      },
+      {
+        "from": "term-sheet",
+        "on": "invest",
+        "to": "invested"
+      },
+      {
+        "from": [
+          "sourced",
+          "screening",
+          "diligence",
+          "term-sheet"
+        ],
+        "on": "pass",
+        "to": "passed"
+      },
+      {
+        "from": "passed",
+        "on": "reopen",
+        "to": "sourced"
+      }
+    ]
+  },
+  {
     "kind": "disclosure",
     "record": "disclosure",
     "schema": "disclosure.schema.json",
@@ -2739,6 +3026,12 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "kind": "payment",
         "edge": "on",
         "dependent": "other"
+      },
+      {
+        "field": "spend",
+        "kind": "spend-register",
+        "edge": "on",
+        "dependent": "other"
       }
     ]
   },
@@ -2856,6 +3149,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "obligation",
+        "kind": "obligation",
+        "edge": "on"
+      },
+      {
         "field": "money_account",
         "kind": "money-account",
         "edge": "on"
@@ -2941,6 +3239,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       {
         "field": "money_account",
         "kind": "money-account",
+        "edge": "on"
+      },
+      {
+        "field": "collateral",
+        "kind": "fixed-asset",
         "edge": "on"
       }
     ]
@@ -3063,6 +3366,120 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "fixed-asset",
+    "record": "fixed-asset",
+    "schema": "fixed-asset.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "An asset is used, stored and repaired by whoever has it; only a person disposes of it",
+    "fallback": null,
+    "states": {
+      "in-use": {
+        "stage": "open",
+        "says": "At work"
+      },
+      "in-storage": {
+        "stage": "open",
+        "says": "Kept, and nobody uses it"
+      },
+      "in-repair": {
+        "stage": "open",
+        "says": "Being mended"
+      },
+      "disposed": {
+        "stage": "gone",
+        "absorbing": true,
+        "says": "Sold, scrapped or given away"
+      }
+    },
+    "events": {
+      "acquire": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records an asset the business got, and what an agent writes waits for one"
+      },
+      "store": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person puts {id} in storage, and what an agent writes waits for one"
+      },
+      "issue": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person takes {id} out of storage to use it, and what an agent writes waits for one"
+      },
+      "send-to-repair": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person sends {id} to be mended, and what an agent writes waits for one"
+      },
+      "return": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that {id} came back mended, and what an agent writes waits for one"
+      },
+      "dispose": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person disposes of {id}, because what is gone does not come back"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "acquire",
+        "to": "in-use"
+      },
+      {
+        "from": "in-use",
+        "on": "store",
+        "to": "in-storage"
+      },
+      {
+        "from": "in-storage",
+        "on": "issue",
+        "to": "in-use"
+      },
+      {
+        "from": [
+          "in-use",
+          "in-storage"
+        ],
+        "on": "send-to-repair",
+        "to": "in-repair"
+      },
+      {
+        "from": "in-repair",
+        "on": "return",
+        "to": "in-use"
+      },
+      {
+        "from": [
+          "in-use",
+          "in-storage",
+          "in-repair"
+        ],
+        "on": "dispose",
+        "to": "disposed"
+      }
+    ],
+    "refs": [
+      {
+        "field": "spend",
+        "kind": "spend-register",
+        "edge": "on",
+        "dependent": "other"
+      },
+      {
+        "field": "lease",
+        "kind": "lease",
+        "edge": "on"
+      }
+    ]
+  },
+  {
     "kind": "forecast",
     "record": "forecast",
     "schema": "forecast.schema.json",
@@ -3173,9 +3590,104 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "edge": "naive:feeds"
       },
       {
+        "field": "lines[].product",
+        "kind": "product",
+        "edge": "on"
+      },
+      {
         "field": "budget",
         "kind": "budget",
         "edge": "on"
+      }
+    ]
+  },
+  {
+    "kind": "founder-idea",
+    "record": "founder-idea",
+    "schema": "founder-idea.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "An idea is the founder's: only they start a business from it, shelve it or drop it",
+    "fallback": null,
+    "states": {
+      "open": {
+        "stage": "open",
+        "says": "Being thought about"
+      },
+      "in-venture": {
+        "stage": "done",
+        "says": "A business grew from it"
+      },
+      "shelved": {
+        "stage": "open",
+        "says": "Set aside, and not given up"
+      },
+      "dropped": {
+        "stage": "gone",
+        "says": "Given up, with why in its note"
+      }
+    },
+    "events": {
+      "capture": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person writes an idea down, and what an agent writes waits for one"
+      },
+      "found": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person starts a business from {id}"
+      },
+      "shelve": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person sets {id} aside"
+      },
+      "drop": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person gives {id} up"
+      },
+      "reopen": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person takes {id} up again"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "capture",
+        "to": "open"
+      },
+      {
+        "from": "open",
+        "on": "found",
+        "to": "in-venture"
+      },
+      {
+        "from": "open",
+        "on": "shelve",
+        "to": "shelved"
+      },
+      {
+        "from": [
+          "open",
+          "shelved"
+        ],
+        "on": "drop",
+        "to": "dropped"
+      },
+      {
+        "from": [
+          "shelved",
+          "dropped",
+          "in-venture"
+        ],
+        "on": "reopen",
+        "to": "open"
       }
     ]
   },
@@ -3528,6 +4040,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire-proposed",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "supplier",
+        "kind": "supplier",
+        "edge": "naive:feeds"
+      }
     ]
   },
   {
@@ -3656,6 +4175,12 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "field": "risk",
         "kind": "risk",
         "edge": "on"
+      },
+      {
+        "field": "postmortem",
+        "kind": "postmortem",
+        "edge": "on",
+        "dependent": "other"
       }
     ]
   },
@@ -3806,6 +4331,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire-proposed",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "product",
+        "kind": "product",
+        "edge": "on"
+      },
+      {
+        "field": "supplier",
+        "kind": "supplier",
+        "edge": "naive:feeds"
+      }
     ]
   },
   {
@@ -3927,9 +4464,30 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "edge": "on"
       },
       {
+        "field": "supplier",
+        "kind": "supplier",
+        "edge": "on"
+      },
+      {
+        "field": "order",
+        "kind": "purchase-order",
+        "edge": "derives"
+      },
+      {
         "field": "lines[].account",
         "kind": "ledger-account",
         "edge": "naive:feeds"
+      },
+      {
+        "field": "lines[].product",
+        "kind": "product",
+        "edge": "on"
+      },
+      {
+        "field": "spend",
+        "kind": "spend-register",
+        "edge": "on",
+        "dependent": "other"
       }
     ]
   },
@@ -4007,6 +4565,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       {
         "field": "holder",
         "kind": "party",
+        "edge": "on"
+      },
+      {
+        "field": "products",
+        "kind": "product",
         "edge": "on"
       }
     ]
@@ -4242,9 +4805,208 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "product",
+        "kind": "product",
+        "edge": "on"
+      },
+      {
         "field": "cases[]",
         "kind": "support-case",
         "edge": "naive:cites"
+      }
+    ]
+  },
+  {
+    "kind": "lead-plan-bet",
+    "record": "lead-plan",
+    "schema": "lead-plan.schema.json",
+    "field": "bets[].status",
+    "list": "bets",
+    "at": "status",
+    "part_id": "id",
+    "says": "A bet of a lead plan is proposed, and a person takes it on and says how it ended",
+    "fallback": null,
+    "states": {
+      "proposed": {
+        "stage": "proposed",
+        "says": "Written, and nobody has taken it on"
+      },
+      "active": {
+        "stage": "open",
+        "says": "Being worked"
+      },
+      "done": {
+        "stage": "done",
+        "says": "It ended as its measures say"
+      },
+      "dropped": {
+        "stage": "gone",
+        "says": "Given up"
+      }
+    },
+    "events": {
+      "propose": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person proposes a bet, and what an agent writes waits for one"
+      },
+      "activate": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person takes the bet on"
+      },
+      "complete": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person says the bet is done"
+      },
+      "drop": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person gives the bet up"
+      },
+      "reopen": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person reopens the bet"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "propose",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "complete",
+        "to": "done"
+      },
+      {
+        "from": [
+          "proposed",
+          "active"
+        ],
+        "on": "drop",
+        "to": "dropped"
+      },
+      {
+        "from": [
+          "done",
+          "dropped"
+        ],
+        "on": "reopen",
+        "to": "active"
+      }
+    ]
+  },
+  {
+    "kind": "lease",
+    "record": "lease",
+    "schema": "lease.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Only a person signs a lease or gives notice; one that ran out is recorded as ended",
+    "fallback": null,
+    "states": {
+      "proposed": {
+        "stage": "proposed",
+        "says": "Waiting for a person to sign"
+      },
+      "active": {
+        "stage": "open",
+        "says": "Signed and in force"
+      },
+      "notice-given": {
+        "stage": "open",
+        "says": "It ends on the date the notice says"
+      },
+      "ended": {
+        "stage": "done",
+        "absorbing": true,
+        "says": "It ran out, or was never signed"
+      }
+    },
+    "events": {
+      "propose": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person writes down a lease for a person to decide on, and what an agent writes waits for one"
+      },
+      "sign": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person signs {id}, because it binds the business"
+      },
+      "decline": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person turns {id} down"
+      },
+      "give-notice": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person gives notice on {id}"
+      },
+      "withdraw-notice": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person takes the notice on {id} back"
+      },
+      "end": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that {id} ran out, and what an agent writes waits for one"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "propose",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "sign",
+        "to": "active"
+      },
+      {
+        "from": "proposed",
+        "on": "decline",
+        "to": "ended"
+      },
+      {
+        "from": "active",
+        "on": "give-notice",
+        "to": "notice-given"
+      },
+      {
+        "from": "notice-given",
+        "on": "withdraw-notice",
+        "to": "active"
+      },
+      {
+        "from": [
+          "active",
+          "notice-given"
+        ],
+        "on": "end",
+        "to": "ended"
+      }
+    ],
+    "refs": [
+      {
+        "field": "spend",
+        "kind": "spend-register",
+        "edge": "on",
+        "dependent": "other"
       }
     ]
   },
@@ -4653,6 +5415,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "edge": "instance-of"
       },
       {
+        "field": "product",
+        "kind": "product",
+        "edge": "on"
+      },
+      {
         "field": "production_order",
         "kind": "production-order",
         "edge": "derives"
@@ -4660,6 +5427,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       {
         "field": "consumed_lots",
         "kind": "lot",
+        "edge": "derives"
+      },
+      {
+        "field": "purchase_orders",
+        "kind": "purchase-order",
         "edge": "derives"
       }
     ]
@@ -4772,6 +5544,14 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "cancel",
         "to": "cancelled"
       }
+    ],
+    "refs": [
+      {
+        "field": "obligation",
+        "kind": "obligation",
+        "edge": "derives",
+        "dependent": "other"
+      }
     ]
   },
   {
@@ -4882,6 +5662,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       {
         "field": "capital_lines[].goal",
         "kind": "goal",
+        "edge": "on"
+      },
+      {
+        "field": "capital_lines[].replaces",
+        "kind": "fixed-asset",
         "edge": "on"
       },
       {
@@ -5379,6 +6164,265 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "obligation",
+    "record": "obligation",
+    "schema": "obligation.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "A filing or duty comes due and is met or missed; only a person says one does not apply",
+    "fallback": null,
+    "states": {
+      "upcoming": {
+        "stage": "open",
+        "says": "Due, and not met yet"
+      },
+      "met": {
+        "stage": "done",
+        "says": "Done, with the evidence on the record"
+      },
+      "missed": {
+        "stage": "open",
+        "says": "Past its date, and still owed"
+      },
+      "not-applicable": {
+        "stage": "gone",
+        "says": "A person said it does not apply"
+      }
+    },
+    "events": {
+      "add": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records what the business owes, and what an agent writes waits for one"
+      },
+      "meet": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that {id} was met, with the evidence, and what an agent writes waits for one"
+      },
+      "miss": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that {id} passed its date, and what an agent writes waits for one"
+      },
+      "recur": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person sets {id} to its next due date, and what an agent writes waits for one"
+      },
+      "waive": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person says {id} does not apply to the business"
+      },
+      "apply": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person says {id} applies after all"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "add",
+        "to": "upcoming"
+      },
+      {
+        "from": [
+          "upcoming",
+          "missed"
+        ],
+        "on": "meet",
+        "to": "met"
+      },
+      {
+        "from": "upcoming",
+        "on": "miss",
+        "to": "missed"
+      },
+      {
+        "from": [
+          "met",
+          "missed"
+        ],
+        "on": "recur",
+        "to": "upcoming"
+      },
+      {
+        "from": [
+          "upcoming",
+          "missed"
+        ],
+        "on": "waive",
+        "to": "not-applicable"
+      },
+      {
+        "from": "not-applicable",
+        "on": "apply",
+        "to": "upcoming"
+      }
+    ]
+  },
+  {
+    "kind": "opportunity",
+    "record": "opportunity",
+    "schema": "opportunity.schema.json",
+    "field": "pipeline_stage",
+    "list": null,
+    "at": "pipeline_stage",
+    "part_id": null,
+    "says": "A sale moves through the pipeline as the work does; only a person says it is won",
+    "fallback": null,
+    "states": {
+      "lead": {
+        "stage": "proposed",
+        "says": "Interest shown, not yet qualified"
+      },
+      "qualified": {
+        "stage": "open",
+        "says": "The buyer, their criteria and a reason to act now are known"
+      },
+      "proposal": {
+        "stage": "open",
+        "says": "An offer was sent"
+      },
+      "negotiation": {
+        "stage": "open",
+        "says": "Terms are being agreed"
+      },
+      "won": {
+        "stage": "done",
+        "absorbing": true,
+        "says": "The buyer signed"
+      },
+      "lost": {
+        "stage": "gone",
+        "says": "The buyer said no, or went quiet"
+      }
+    },
+    "events": {
+      "add": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records a lead, and what an agent writes waits for one"
+      },
+      "qualify": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that {id} is qualified, and what an agent writes waits for one"
+      },
+      "offer": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that an offer was sent to {id}, and what an agent writes waits for one"
+      },
+      "negotiate": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that terms are being agreed with {id}, and what an agent writes waits for one"
+      },
+      "win": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person says {id} is won, because the business is bound by it"
+      },
+      "lose": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that {id} is lost, and what an agent writes waits for one"
+      },
+      "step-back": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person puts {id} back a stage when the last one did not hold, and what an agent writes waits for one"
+      },
+      "reopen": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person takes {id} up again, and what an agent writes waits for one"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "add",
+        "to": "lead"
+      },
+      {
+        "from": "lead",
+        "on": "qualify",
+        "to": "qualified"
+      },
+      {
+        "from": "qualified",
+        "on": "offer",
+        "to": "proposal"
+      },
+      {
+        "from": "proposal",
+        "on": "negotiate",
+        "to": "negotiation"
+      },
+      {
+        "from": [
+          "proposal",
+          "negotiation"
+        ],
+        "on": "win",
+        "to": "won"
+      },
+      {
+        "from": [
+          "lead",
+          "qualified",
+          "proposal",
+          "negotiation"
+        ],
+        "on": "lose",
+        "to": "lost"
+      },
+      {
+        "from": "negotiation",
+        "on": "step-back",
+        "to": "proposal"
+      },
+      {
+        "from": "proposal",
+        "on": "step-back",
+        "to": "qualified"
+      },
+      {
+        "from": "lost",
+        "on": "reopen",
+        "to": "lead"
+      }
+    ],
+    "refs": [
+      {
+        "field": "account",
+        "kind": "account",
+        "edge": "on"
+      },
+      {
+        "field": "customer",
+        "kind": "customer",
+        "edge": "on"
+      },
+      {
+        "field": "icp",
+        "kind": "icp",
+        "edge": "on"
+      },
+      {
+        "field": "outcome.competitor",
+        "kind": "competitor",
+        "edge": "on"
+      }
+    ]
+  },
+  {
     "kind": "org-unit",
     "record": "org-unit",
     "schema": "org-unit.schema.json",
@@ -5574,6 +6618,12 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "field": "agreement",
         "kind": "contract",
         "edge": "naive:cites"
+      },
+      {
+        "field": "obligations",
+        "kind": "obligation",
+        "edge": "derives",
+        "dependent": "other"
       }
     ]
   },
@@ -5847,6 +6897,12 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "edge": "derives"
       },
       {
+        "field": "spend",
+        "kind": "spend-register",
+        "edge": "on",
+        "dependent": "other"
+      },
+      {
         "field": "journal_entry",
         "kind": "journal-entry",
         "edge": "on",
@@ -5966,6 +7022,23 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "cancel-draft",
         "to": "cancelled"
+      }
+    ],
+    "refs": [
+      {
+        "field": "lease",
+        "kind": "lease",
+        "edge": "on"
+      },
+      {
+        "field": "asset",
+        "kind": "fixed-asset",
+        "edge": "on"
+      },
+      {
+        "field": "contractor",
+        "kind": "supplier",
+        "edge": "on"
       }
     ]
   },
@@ -6224,6 +7297,155 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "postmortem",
+    "record": "postmortem",
+    "schema": "postmortem.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "A postmortem is written, reviewed by a person, and closed when its actions are",
+    "fallback": null,
+    "states": {
+      "draft": {
+        "stage": "proposed",
+        "says": "Written, and nobody has reviewed it"
+      },
+      "reviewed": {
+        "stage": "open",
+        "says": "A person reviewed it, and its actions are being worked"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true,
+        "says": "Every action is done or dropped"
+      }
+    },
+    "events": {
+      "draft": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person writes a postmortem, and what an agent writes waits for one"
+      },
+      "review": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person reviews {id}"
+      },
+      "send-back": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person sends {id} back to be written again, and what an agent writes waits for one"
+      },
+      "close": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person closes {id} once every action is done or dropped, and what an agent writes waits for one"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "draft",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "review",
+        "to": "reviewed"
+      },
+      {
+        "from": "reviewed",
+        "on": "send-back",
+        "to": "draft"
+      },
+      {
+        "from": "reviewed",
+        "on": "close",
+        "to": "closed"
+      }
+    ],
+    "refs": [
+      {
+        "field": "process",
+        "kind": "process",
+        "edge": "on"
+      }
+    ]
+  },
+  {
+    "kind": "postmortem-action",
+    "record": "postmortem",
+    "schema": "postmortem.schema.json",
+    "field": "actions[].status",
+    "list": "actions",
+    "at": "status",
+    "part_id": "action",
+    "says": "An action of a postmortem is done or dropped, and only a person drops one",
+    "fallback": null,
+    "states": {
+      "open": {
+        "stage": "open",
+        "says": "Still to do"
+      },
+      "done": {
+        "stage": "done",
+        "says": "It was done"
+      },
+      "dropped": {
+        "stage": "gone",
+        "says": "A person decided against it"
+      }
+    },
+    "events": {
+      "add": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person adds an action, and what an agent writes waits for one"
+      },
+      "do": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that the action was done, and what an agent writes waits for one"
+      },
+      "drop": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person drops an action"
+      },
+      "reopen": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person opens the action again, and what an agent writes waits for one"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "add",
+        "to": "open"
+      },
+      {
+        "from": "open",
+        "on": "do",
+        "to": "done"
+      },
+      {
+        "from": "open",
+        "on": "drop",
+        "to": "dropped"
+      },
+      {
+        "from": [
+          "done",
+          "dropped"
+        ],
+        "on": "reopen",
+        "to": "open"
+      }
+    ]
+  },
+  {
     "kind": "press-release",
     "record": "press-release",
     "schema": "press-release.schema.json",
@@ -6465,9 +7687,92 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "edge": "on"
       },
       {
+        "field": "lines[].product",
+        "kind": "product",
+        "edge": "on"
+      },
+      {
+        "field": "lines[].offer",
+        "kind": "service-offer",
+        "edge": "on"
+      },
+      {
         "field": "supersedes",
         "kind": "price-list",
         "edge": "supersedes"
+      }
+    ]
+  },
+  {
+    "kind": "process",
+    "record": "process",
+    "schema": "process.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "A way of working is a draft until a person makes it the way of working",
+    "fallback": null,
+    "states": {
+      "draft": {
+        "stage": "proposed",
+        "says": "Written, and nobody works by it"
+      },
+      "active": {
+        "stage": "open",
+        "says": "How the work is done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true,
+        "says": "No longer how the work is done"
+      }
+    },
+    "events": {
+      "draft": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person writes a process down, and what an agent writes waits for one"
+      },
+      "activate": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person makes {id} the way of working"
+      },
+      "reopen": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person takes {id} back to a draft, for a person to approve again, and what an agent writes waits for one"
+      },
+      "retire": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person retires {id}"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "draft",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "reopen",
+        "to": "draft"
+      },
+      {
+        "from": [
+          "draft",
+          "active"
+        ],
+        "on": "retire",
+        "to": "retired"
       }
     ]
   },
@@ -6577,8 +7882,212 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "suppliers",
+        "kind": "supplier",
+        "edge": "on"
+      },
+      {
         "field": "risks",
         "kind": "risk",
+        "edge": "on"
+      }
+    ]
+  },
+  {
+    "kind": "product",
+    "record": "product",
+    "schema": "product.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "A product is an idea until a person decides to build it, and is sold once a person launches it",
+    "fallback": null,
+    "states": {
+      "idea": {
+        "stage": "proposed",
+        "says": "Thought of, and nobody has decided to build it"
+      },
+      "building": {
+        "stage": "open",
+        "says": "Being built"
+      },
+      "live": {
+        "stage": "done",
+        "says": "Sold to customers"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true,
+        "says": "No longer sold"
+      }
+    },
+    "events": {
+      "propose": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person writes a product idea down, and what an agent writes waits for one"
+      },
+      "build": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person decides to build {id}"
+      },
+      "launch": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person launches {id}"
+      },
+      "rebuild": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person takes {id} off sale to build it again"
+      },
+      "retire": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person retires {id}"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "propose",
+        "to": "idea"
+      },
+      {
+        "from": "idea",
+        "on": "build",
+        "to": "building"
+      },
+      {
+        "from": "building",
+        "on": "launch",
+        "to": "live"
+      },
+      {
+        "from": "live",
+        "on": "rebuild",
+        "to": "building"
+      },
+      {
+        "from": [
+          "idea",
+          "building",
+          "live"
+        ],
+        "on": "retire",
+        "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "part_of",
+        "kind": "product",
+        "edge": "contains",
+        "dependent": "other"
+      },
+      {
+        "field": "flows_to",
+        "kind": "product",
+        "edge": "naive:feeds",
+        "dependent": "other"
+      }
+    ]
+  },
+  {
+    "kind": "product-capability",
+    "record": "product-capability",
+    "schema": "product-capability.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "What a product can do is built, goes live and is retired; only a person puts it in front of customers",
+    "fallback": null,
+    "states": {
+      "building": {
+        "stage": "open",
+        "says": "Being built"
+      },
+      "live": {
+        "stage": "done",
+        "says": "Customers have it"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true,
+        "says": "Taken away"
+      }
+    },
+    "events": {
+      "start": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person starts building {id}, and what an agent writes waits for one"
+      },
+      "launch": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person puts {id} in front of customers"
+      },
+      "rebuild": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person takes {id} back to be built again, and what an agent writes waits for one"
+      },
+      "retire": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person takes {id} away"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "start",
+        "to": "building"
+      },
+      {
+        "from": "building",
+        "on": "launch",
+        "to": "live"
+      },
+      {
+        "from": "live",
+        "on": "rebuild",
+        "to": "building"
+      },
+      {
+        "from": [
+          "building",
+          "live"
+        ],
+        "on": "retire",
+        "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "product",
+        "kind": "product",
+        "edge": "contains",
+        "dependent": "other"
+      },
+      {
+        "field": "parent",
+        "kind": "product-capability",
+        "edge": "contains",
+        "dependent": "other"
+      },
+      {
+        "field": "goals",
+        "kind": "goal",
+        "edge": "on"
+      },
+      {
+        "field": "requirements",
+        "kind": "requirement",
         "edge": "on"
       }
     ]
@@ -6699,6 +8208,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "product",
+        "kind": "product",
+        "edge": "on"
+      },
+      {
         "field": "bill_of_materials",
         "kind": "bill-of-materials",
         "edge": "instance-of"
@@ -6708,6 +8222,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "kind": "lot",
         "edge": "derives",
         "dependent": "other"
+      },
+      {
+        "field": "contract_manufacturer",
+        "kind": "supplier",
+        "edge": "on"
       }
     ]
   },
@@ -6992,6 +8511,146 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "on": "retire-proposed",
         "to": "retired"
       }
+    ],
+    "refs": [
+      {
+        "field": "lease",
+        "kind": "lease",
+        "edge": "derives",
+        "dependent": "other"
+      }
+    ]
+  },
+  {
+    "kind": "purchase-order",
+    "record": "purchase-order",
+    "schema": "purchase-order.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Only a person approves the spend; the order then follows the supplier and the goods",
+    "fallback": null,
+    "states": {
+      "draft": {
+        "stage": "proposed",
+        "says": "Written, and no spend is approved"
+      },
+      "approved": {
+        "stage": "open",
+        "says": "A person approved the spend"
+      },
+      "sent": {
+        "stage": "open",
+        "says": "With the supplier"
+      },
+      "confirmed": {
+        "stage": "open",
+        "says": "The supplier said yes"
+      },
+      "received": {
+        "stage": "open",
+        "says": "The goods arrived"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true,
+        "says": "Paid and matched"
+      },
+      "cancelled": {
+        "stage": "gone",
+        "absorbing": true,
+        "says": "Called off"
+      }
+    },
+    "events": {
+      "draft": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person writes an order, and what an agent writes waits for one"
+      },
+      "approve": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person approves the spend of {id}"
+      },
+      "send": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person sends an approved {id} to the supplier, and what an agent writes waits for one"
+      },
+      "confirm": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that the supplier confirmed {id}, and what an agent writes waits for one"
+      },
+      "receive": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that the goods of {id} arrived, and what an agent writes waits for one"
+      },
+      "close": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person closes {id} once it is paid and matched, and what an agent writes waits for one"
+      },
+      "cancel": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person calls {id} off"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "draft",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "send",
+        "to": "sent"
+      },
+      {
+        "from": "sent",
+        "on": "confirm",
+        "to": "confirmed"
+      },
+      {
+        "from": [
+          "sent",
+          "confirmed"
+        ],
+        "on": "receive",
+        "to": "received"
+      },
+      {
+        "from": "received",
+        "on": "close",
+        "to": "closed"
+      },
+      {
+        "from": [
+          "draft",
+          "approved",
+          "sent",
+          "confirmed"
+        ],
+        "on": "cancel",
+        "to": "cancelled"
+      }
+    ],
+    "refs": [
+      {
+        "field": "supplier",
+        "kind": "supplier",
+        "edge": "on"
+      }
     ]
   },
   {
@@ -7118,9 +8777,341 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "edge": "on"
       },
       {
+        "field": "supplier",
+        "kind": "supplier",
+        "edge": "on"
+      },
+      {
+        "field": "opportunity",
+        "kind": "opportunity",
+        "edge": "on"
+      },
+      {
+        "field": "lines[].product",
+        "kind": "product",
+        "edge": "on"
+      },
+      {
         "field": "price_list",
         "kind": "price-list",
         "edge": "naive:cites"
+      }
+    ]
+  },
+  {
+    "kind": "raise",
+    "record": "raise",
+    "schema": "raise.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Only a person opens a raise, closes it or walks away from it",
+    "fallback": null,
+    "states": {
+      "planned": {
+        "stage": "proposed",
+        "says": "Not meeting investors about it yet"
+      },
+      "open": {
+        "stage": "open",
+        "says": "Meeting investors"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true,
+        "says": "The money is committed and signed"
+      },
+      "abandoned": {
+        "stage": "gone",
+        "says": "Stopped without closing"
+      }
+    },
+    "events": {
+      "plan": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person writes a raise down, and what an agent writes waits for one"
+      },
+      "open": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person opens {id} to investors"
+      },
+      "close": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person closes {id}"
+      },
+      "abandon": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person walks away from {id}"
+      },
+      "reopen": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person takes {id} up again"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "plan",
+        "to": "planned"
+      },
+      {
+        "from": "planned",
+        "on": "open",
+        "to": "open"
+      },
+      {
+        "from": "open",
+        "on": "close",
+        "to": "closed"
+      },
+      {
+        "from": [
+          "planned",
+          "open"
+        ],
+        "on": "abandon",
+        "to": "abandoned"
+      },
+      {
+        "from": "abandoned",
+        "on": "reopen",
+        "to": "planned"
+      }
+    ],
+    "refs": [
+      {
+        "field": "targets[].investor",
+        "kind": "investor",
+        "edge": "on"
+      },
+      {
+        "field": "meetings[].investor",
+        "kind": "investor",
+        "edge": "on"
+      },
+      {
+        "field": "decision",
+        "kind": "decision",
+        "edge": "naive:cites"
+      }
+    ]
+  },
+  {
+    "kind": "raise-material",
+    "record": "raise",
+    "schema": "raise.schema.json",
+    "field": "materials[].status",
+    "list": "materials",
+    "at": "status",
+    "part_id": "ref",
+    "says": "What investors are shown is a draft until a person approves it",
+    "fallback": null,
+    "states": {
+      "draft": {
+        "stage": "proposed",
+        "says": "Not to be shown yet"
+      },
+      "approved": {
+        "stage": "open",
+        "says": "Investors may be shown it"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true,
+        "says": "No longer shown"
+      }
+    },
+    "events": {
+      "add": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person adds a piece of material, and what an agent writes waits for one"
+      },
+      "approve": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person approves what investors are shown"
+      },
+      "reopen": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person takes the material back to a draft, for a person to approve again, and what an agent writes waits for one"
+      },
+      "retire": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person takes the material away"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "add",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "reopen",
+        "to": "draft"
+      },
+      {
+        "from": [
+          "draft",
+          "approved"
+        ],
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "raise-target",
+    "record": "raise",
+    "schema": "raise.schema.json",
+    "field": "targets[].status",
+    "list": "targets",
+    "at": "status",
+    "part_id": "investor",
+    "says": "An investor on a raise moves from a first contact to an answer; only a person takes their money",
+    "fallback": null,
+    "states": {
+      "to-contact": {
+        "stage": "proposed",
+        "says": "On the list"
+      },
+      "contacted": {
+        "stage": "open",
+        "says": "Written to"
+      },
+      "meeting": {
+        "stage": "open",
+        "says": "Talking"
+      },
+      "diligence": {
+        "stage": "open",
+        "says": "Checking our claims"
+      },
+      "term-sheet": {
+        "stage": "open",
+        "says": "They offered terms"
+      },
+      "committed": {
+        "stage": "done",
+        "absorbing": true,
+        "says": "Their money is committed"
+      },
+      "passed": {
+        "stage": "gone",
+        "says": "They said no"
+      }
+    },
+    "events": {
+      "add": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person puts an investor on the list, and what an agent writes waits for one"
+      },
+      "contact": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that the investor was written to, and what an agent writes waits for one"
+      },
+      "meet": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that we are talking, and what an agent writes waits for one"
+      },
+      "investigate": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that the investor is checking our claims, and what an agent writes waits for one"
+      },
+      "offer-terms": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records the terms the investor offered, and what an agent writes waits for one"
+      },
+      "commit": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person takes an investor's money"
+      },
+      "pass": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that the investor said no, and what an agent writes waits for one"
+      },
+      "return": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that the investor came back, and what an agent writes waits for one"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "add",
+        "to": "to-contact"
+      },
+      {
+        "from": "to-contact",
+        "on": "contact",
+        "to": "contacted"
+      },
+      {
+        "from": "contacted",
+        "on": "meet",
+        "to": "meeting"
+      },
+      {
+        "from": "meeting",
+        "on": "investigate",
+        "to": "diligence"
+      },
+      {
+        "from": [
+          "meeting",
+          "diligence"
+        ],
+        "on": "offer-terms",
+        "to": "term-sheet"
+      },
+      {
+        "from": [
+          "contacted",
+          "meeting",
+          "diligence",
+          "term-sheet"
+        ],
+        "on": "commit",
+        "to": "committed"
+      },
+      {
+        "from": [
+          "to-contact",
+          "contacted",
+          "meeting",
+          "diligence",
+          "term-sheet"
+        ],
+        "on": "pass",
+        "to": "passed"
+      },
+      {
+        "from": "passed",
+        "on": "return",
+        "to": "contacted"
       }
     ]
   },
@@ -7230,6 +9221,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "product",
+        "kind": "product",
+        "edge": "on"
+      },
+      {
         "field": "decision",
         "kind": "decision",
         "edge": "naive:cites"
@@ -7312,6 +9308,68 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "requested",
         "on": "withdraw",
         "to": "withdrawn"
+      }
+    ]
+  },
+  {
+    "kind": "requirement",
+    "record": "requirement",
+    "schema": "requirement.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "A requirement holds until a person deletes it, and the deleted one stays on the record",
+    "fallback": "active",
+    "states": {
+      "active": {
+        "stage": "open",
+        "says": "It constrains what it names"
+      },
+      "deleted": {
+        "stage": "gone",
+        "says": "It constrains nothing any more"
+      }
+    },
+    "events": {
+      "add": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person writes a requirement down, and what an agent writes waits for one"
+      },
+      "delete": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person deletes {id}"
+      },
+      "restore": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person puts {id} back"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "add",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "delete",
+        "to": "deleted"
+      },
+      {
+        "from": "deleted",
+        "on": "restore",
+        "to": "active"
+      }
+    ],
+    "refs": [
+      {
+        "field": "derives_from",
+        "kind": "goal",
+        "edge": "derives"
       }
     ]
   },
@@ -7434,6 +9492,17 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "field": "budget",
         "kind": "budget",
         "edge": "naive:feeds"
+      },
+      {
+        "field": "suggested_supplier",
+        "kind": "supplier",
+        "edge": "on"
+      },
+      {
+        "field": "purchase_order",
+        "kind": "purchase-order",
+        "edge": "derives",
+        "dependent": "other"
       }
     ]
   },
@@ -7877,9 +9946,25 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "edge": "on"
       },
       {
+        "field": "opportunity",
+        "kind": "opportunity",
+        "edge": "derives"
+      },
+      {
         "field": "quote",
         "kind": "quote",
         "edge": "derives"
+      },
+      {
+        "field": "lines[].product",
+        "kind": "product",
+        "edge": "on"
+      },
+      {
+        "field": "engagement",
+        "kind": "service-engagement",
+        "edge": "derives",
+        "dependent": "other"
       }
     ]
   },
@@ -8043,6 +10128,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "supplier",
+        "kind": "supplier",
+        "edge": "naive:feeds"
+      },
+      {
         "field": "connections[]",
         "kind": "connection",
         "edge": "naive:feeds"
@@ -8051,6 +10141,276 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "field": "configuration_items[]",
         "kind": "configuration-item",
         "edge": "naive:feeds"
+      }
+    ]
+  },
+  {
+    "kind": "service-engagement",
+    "record": "service-engagement",
+    "schema": "service-engagement.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Work for a customer starts, closes and is cancelled by a person, and pauses when the work does",
+    "fallback": null,
+    "states": {
+      "proposed": {
+        "stage": "proposed",
+        "says": "Offered, and not agreed"
+      },
+      "active": {
+        "stage": "open",
+        "says": "Being worked"
+      },
+      "paused": {
+        "stage": "open",
+        "says": "Stopped for now"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true,
+        "says": "Delivered and settled"
+      },
+      "cancelled": {
+        "stage": "gone",
+        "absorbing": true,
+        "says": "Called off"
+      }
+    },
+    "events": {
+      "propose": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person writes an engagement down, and what an agent writes waits for one"
+      },
+      "start": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person starts {id}, because it binds the business to deliver"
+      },
+      "pause": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that work on {id} stopped for now, and what an agent writes waits for one"
+      },
+      "resume": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that work on {id} goes on, and what an agent writes waits for one"
+      },
+      "close": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person closes {id}"
+      },
+      "cancel": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person calls {id} off"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "propose",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "start",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "pause",
+        "to": "paused"
+      },
+      {
+        "from": "paused",
+        "on": "resume",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "close",
+        "to": "closed"
+      },
+      {
+        "from": [
+          "proposed",
+          "active",
+          "paused"
+        ],
+        "on": "cancel",
+        "to": "cancelled"
+      }
+    ],
+    "refs": [
+      {
+        "field": "client",
+        "kind": "customer",
+        "edge": "on"
+      },
+      {
+        "field": "offer",
+        "kind": "service-offer",
+        "edge": "on"
+      }
+    ]
+  },
+  {
+    "kind": "service-engagement-change",
+    "record": "service-engagement",
+    "schema": "service-engagement.schema.json",
+    "field": "changes[].status",
+    "list": "changes",
+    "at": "status",
+    "part_id": "id",
+    "says": "A change to an engagement is asked for, and a person agrees to it or refuses it",
+    "fallback": null,
+    "states": {
+      "requested": {
+        "stage": "proposed",
+        "says": "Asked for"
+      },
+      "approved": {
+        "stage": "done",
+        "absorbing": true,
+        "says": "Agreed, with its price and its days"
+      },
+      "rejected": {
+        "stage": "gone",
+        "absorbing": true,
+        "says": "Refused; asking again is a new change"
+      }
+    },
+    "events": {
+      "request": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person asks for a change, and what an agent writes waits for one"
+      },
+      "approve": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person agrees to a change, because it moves the price or the date"
+      },
+      "reject": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person refuses a change"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "request",
+        "to": "requested"
+      },
+      {
+        "from": "requested",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "requested",
+        "on": "reject",
+        "to": "rejected"
+      }
+    ]
+  },
+  {
+    "kind": "service-engagement-deliverable",
+    "record": "service-engagement",
+    "schema": "service-engagement.schema.json",
+    "field": "deliverables[].status",
+    "list": "deliverables",
+    "at": "status",
+    "part_id": "id",
+    "says": "A deliverable is worked and handed over; a person records that the customer accepted it",
+    "fallback": null,
+    "states": {
+      "planned": {
+        "stage": "proposed",
+        "says": "Agreed, and not started"
+      },
+      "in-progress": {
+        "stage": "open",
+        "says": "Being worked"
+      },
+      "delivered": {
+        "stage": "open",
+        "says": "With the customer"
+      },
+      "accepted": {
+        "stage": "done",
+        "absorbing": true,
+        "says": "The customer accepted it"
+      },
+      "rejected": {
+        "stage": "open",
+        "says": "The customer sent it back"
+      }
+    },
+    "events": {
+      "plan": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person adds a deliverable, and what an agent writes waits for one"
+      },
+      "start": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person starts work on it, and what an agent writes waits for one"
+      },
+      "deliver": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that it went to the customer, and what an agent writes waits for one"
+      },
+      "accept": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person records that the customer accepted it"
+      },
+      "reject": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that the customer sent it back, and what an agent writes waits for one"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "plan",
+        "to": "planned"
+      },
+      {
+        "from": [
+          "planned",
+          "rejected"
+        ],
+        "on": "start",
+        "to": "in-progress"
+      },
+      {
+        "from": [
+          "planned",
+          "in-progress"
+        ],
+        "on": "deliver",
+        "to": "delivered"
+      },
+      {
+        "from": "delivered",
+        "on": "accept",
+        "to": "accepted"
+      },
+      {
+        "from": "delivered",
+        "on": "reject",
+        "to": "rejected"
       }
     ]
   },
@@ -8160,8 +10520,93 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "offer",
+        "kind": "service-offer",
+        "edge": "on"
+      },
+      {
         "field": "customer",
         "kind": "customer",
+        "edge": "on"
+      }
+    ]
+  },
+  {
+    "kind": "service-offer",
+    "record": "service-offer",
+    "schema": "service-offer.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "An offer is a draft until a person puts it on sale",
+    "fallback": null,
+    "states": {
+      "draft": {
+        "stage": "proposed",
+        "says": "Written, and not for sale"
+      },
+      "offered": {
+        "stage": "open",
+        "says": "For sale"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true,
+        "says": "No longer sold"
+      }
+    },
+    "events": {
+      "draft": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person writes an offer, and what an agent writes waits for one"
+      },
+      "offer": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person puts {id} on sale"
+      },
+      "reopen": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person takes {id} back to a draft, for a person to approve again, and what an agent writes waits for one"
+      },
+      "retire": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person retires {id}"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "draft",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "offer",
+        "to": "offered"
+      },
+      {
+        "from": "offered",
+        "on": "reopen",
+        "to": "draft"
+      },
+      {
+        "from": [
+          "draft",
+          "offered"
+        ],
+        "on": "retire",
+        "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "product",
+        "kind": "product",
         "edge": "on"
       }
     ]
@@ -8399,6 +10844,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "workplaces[].asset",
+        "kind": "fixed-asset",
+        "edge": "on"
+      },
+      {
         "field": "shifts[].person",
         "kind": "people",
         "edge": "naive:feeds",
@@ -8413,6 +10863,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "field": "shifts[].skill",
         "kind": "skill",
         "edge": "naive:feeds"
+      },
+      {
+        "field": "rules[].obligation",
+        "kind": "obligation",
+        "edge": "on"
       }
     ]
   },
@@ -8532,8 +10987,18 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "purchase_order",
+        "kind": "purchase-order",
+        "edge": "on"
+      },
+      {
         "field": "customer",
         "kind": "customer",
+        "edge": "on"
+      },
+      {
+        "field": "carrier",
+        "kind": "supplier",
         "edge": "on"
       }
     ]
@@ -8750,6 +11215,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "product",
+        "kind": "product",
+        "edge": "on"
+      },
+      {
         "field": "services[]",
         "kind": "service",
         "edge": "on"
@@ -8768,6 +11238,470 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "field": "incidents[]",
         "kind": "incident",
         "edge": "on"
+      }
+    ]
+  },
+  {
+    "kind": "spend-register",
+    "record": "spend-register",
+    "schema": "spend-register.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "A subscription runs until a person cancels it",
+    "fallback": null,
+    "states": {
+      "active": {
+        "stage": "open",
+        "says": "Being paid"
+      },
+      "cancel-requested": {
+        "stage": "open",
+        "says": "Waiting for a person to decide"
+      },
+      "cancelled": {
+        "stage": "gone",
+        "says": "No longer paid"
+      }
+    },
+    "events": {
+      "add": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records what the business pays for, and what an agent writes waits for one"
+      },
+      "request-cancel": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person asks for {id} to be cancelled, and what an agent writes waits for one"
+      },
+      "cancel": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person cancels {id}"
+      },
+      "keep": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person decides to keep paying for {id}"
+      },
+      "resubscribe": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person starts paying for {id} again"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "add",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "request-cancel",
+        "to": "cancel-requested"
+      },
+      {
+        "from": "cancel-requested",
+        "on": "cancel",
+        "to": "cancelled"
+      },
+      {
+        "from": "cancel-requested",
+        "on": "keep",
+        "to": "active"
+      },
+      {
+        "from": "cancelled",
+        "on": "resubscribe",
+        "to": "active"
+      }
+    ],
+    "refs": [
+      {
+        "field": "account",
+        "kind": "money-account",
+        "edge": "on"
+      }
+    ]
+  },
+  {
+    "kind": "stakeholder-update",
+    "record": "stakeholder-update",
+    "schema": "stakeholder-update.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "An update is a draft until a person approves it, and a person sends it",
+    "fallback": null,
+    "states": {
+      "draft": {
+        "stage": "proposed",
+        "says": "Written, and nobody has approved it"
+      },
+      "approved": {
+        "stage": "open",
+        "says": "A person approved the words"
+      },
+      "sent": {
+        "stage": "done",
+        "absorbing": true,
+        "says": "With its readers"
+      }
+    },
+    "events": {
+      "draft": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person writes an update, and what an agent writes waits for one"
+      },
+      "approve": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person approves {id}"
+      },
+      "reopen": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person takes {id} back to a draft, for a person to approve again, and what an agent writes waits for one"
+      },
+      "send": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person sends {id}, because what is sent cannot be taken back"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "draft",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "reopen",
+        "to": "draft"
+      },
+      {
+        "from": "approved",
+        "on": "send",
+        "to": "sent"
+      }
+    ]
+  },
+  {
+    "kind": "strategic-initiative",
+    "record": "strategic-initiative",
+    "schema": "strategic-initiative.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "An initiative is proposed, and a person commits the business to it and says how it ended",
+    "fallback": null,
+    "states": {
+      "proposed": {
+        "stage": "proposed",
+        "says": "Written, and nobody has committed to it"
+      },
+      "active": {
+        "stage": "open",
+        "says": "Being worked"
+      },
+      "done": {
+        "stage": "done",
+        "says": "It happened"
+      },
+      "dropped": {
+        "stage": "gone",
+        "says": "Given up"
+      }
+    },
+    "events": {
+      "propose": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person proposes an initiative, and what an agent writes waits for one"
+      },
+      "activate": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person commits the business to {id}"
+      },
+      "complete": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person says {id} is done"
+      },
+      "drop": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person gives {id} up"
+      },
+      "reopen": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person reopens {id}"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "propose",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "complete",
+        "to": "done"
+      },
+      {
+        "from": [
+          "proposed",
+          "active"
+        ],
+        "on": "drop",
+        "to": "dropped"
+      },
+      {
+        "from": [
+          "done",
+          "dropped"
+        ],
+        "on": "reopen",
+        "to": "active"
+      }
+    ],
+    "refs": [
+      {
+        "field": "serves",
+        "kind": "goal",
+        "edge": "on"
+      },
+      {
+        "field": "budget.source",
+        "kind": "budget",
+        "edge": "naive:feeds"
+      }
+    ]
+  },
+  {
+    "kind": "strategic-initiative-milestone",
+    "record": "strategic-initiative",
+    "schema": "strategic-initiative.schema.json",
+    "field": "milestones[].status",
+    "list": "milestones",
+    "at": "status",
+    "part_id": "name",
+    "says": "A milestone is ahead until a person says it was reached, missed or dropped",
+    "fallback": "planned",
+    "states": {
+      "planned": {
+        "stage": "open",
+        "says": "Ahead"
+      },
+      "reached": {
+        "stage": "done",
+        "says": "It happened"
+      },
+      "missed": {
+        "stage": "done",
+        "says": "Its date passed without it"
+      },
+      "dropped": {
+        "stage": "gone",
+        "says": "Given up"
+      }
+    },
+    "events": {
+      "plan": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person writes a milestone down, and what an agent writes waits for one"
+      },
+      "reach": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person says the milestone was reached"
+      },
+      "miss": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person says the milestone was missed"
+      },
+      "drop": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person gives the milestone up"
+      },
+      "reopen": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person reopens the milestone"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "plan",
+        "to": "planned"
+      },
+      {
+        "from": "planned",
+        "on": "reach",
+        "to": "reached"
+      },
+      {
+        "from": "planned",
+        "on": "miss",
+        "to": "missed"
+      },
+      {
+        "from": "planned",
+        "on": "drop",
+        "to": "dropped"
+      },
+      {
+        "from": [
+          "reached",
+          "missed",
+          "dropped"
+        ],
+        "on": "reopen",
+        "to": "planned"
+      }
+    ]
+  },
+  {
+    "kind": "supplier",
+    "record": "supplier",
+    "schema": "supplier.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "The business buys from a supplier once a person approves it",
+    "fallback": null,
+    "states": {
+      "candidate": {
+        "stage": "proposed",
+        "says": "Put forward, and nobody has approved it"
+      },
+      "approved": {
+        "stage": "open",
+        "says": "The business may buy from it"
+      },
+      "conditional": {
+        "stage": "open",
+        "says": "Approved with findings still open"
+      },
+      "suspended": {
+        "stage": "open",
+        "says": "No new orders for now"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true,
+        "says": "The business no longer buys from it"
+      }
+    },
+    "events": {
+      "add": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person puts a supplier forward, and what an agent writes waits for one"
+      },
+      "approve": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person approves {id}"
+      },
+      "set-conditions": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person lets the business buy from {id} while findings are open"
+      },
+      "suspend": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person stops new orders to {id}, and what an agent writes waits for one"
+      },
+      "reinstate": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person lets orders to {id} go on"
+      },
+      "retire": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person ends buying from {id}"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "add",
+        "to": "candidate"
+      },
+      {
+        "from": [
+          "candidate",
+          "conditional"
+        ],
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": [
+          "candidate",
+          "approved",
+          "suspended"
+        ],
+        "on": "set-conditions",
+        "to": "conditional"
+      },
+      {
+        "from": [
+          "approved",
+          "conditional"
+        ],
+        "on": "suspend",
+        "to": "suspended"
+      },
+      {
+        "from": "suspended",
+        "on": "reinstate",
+        "to": "approved"
+      },
+      {
+        "from": [
+          "candidate",
+          "approved",
+          "conditional",
+          "suspended"
+        ],
+        "on": "retire",
+        "to": "retired"
+      }
+    ],
+    "refs": [
+      {
+        "field": "party",
+        "kind": "party",
+        "edge": "inheres-in"
       }
     ]
   },
@@ -9098,6 +12032,94 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "field": "authority",
         "kind": "party",
         "edge": "on"
+      },
+      {
+        "field": "obligation",
+        "kind": "obligation",
+        "edge": "derives",
+        "dependent": "other"
+      }
+    ]
+  },
+  {
+    "kind": "team-plan-role",
+    "record": "team-plan",
+    "schema": "team-plan.schema.json",
+    "field": "roles[].status",
+    "list": "roles",
+    "at": "status",
+    "part_id": "id",
+    "says": "A seat is planned, opened, filled and vacated by a person",
+    "fallback": null,
+    "states": {
+      "planned": {
+        "stage": "proposed",
+        "says": "Wanted later"
+      },
+      "open": {
+        "stage": "open",
+        "says": "Being filled now"
+      },
+      "filled": {
+        "stage": "done",
+        "says": "Someone holds it"
+      }
+    },
+    "events": {
+      "plan": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person adds a seat to the plan, and what an agent writes waits for one"
+      },
+      "open": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person opens a seat"
+      },
+      "defer": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person puts a seat off"
+      },
+      "fill": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person fills a seat"
+      },
+      "vacate": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person records that a seat fell empty, and what an agent writes waits for one"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "plan",
+        "to": "planned"
+      },
+      {
+        "from": "planned",
+        "on": "open",
+        "to": "open"
+      },
+      {
+        "from": "open",
+        "on": "defer",
+        "to": "planned"
+      },
+      {
+        "from": [
+          "planned",
+          "open"
+        ],
+        "on": "fill",
+        "to": "filled"
+      },
+      {
+        "from": "filled",
+        "on": "vacate",
+        "to": "open"
       }
     ]
   },
@@ -9375,6 +12397,206 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "validation-plan-assumption",
+    "record": "validation-plan",
+    "schema": "validation-plan.schema.json",
+    "field": "assumptions[].status",
+    "list": "assumptions",
+    "at": "status",
+    "part_id": "id",
+    "says": "An assumption is tested, and only a person says whether it passed",
+    "fallback": "open",
+    "states": {
+      "open": {
+        "stage": "open",
+        "says": "Not tested yet"
+      },
+      "passed": {
+        "stage": "done",
+        "says": "It met its pass line"
+      },
+      "failed": {
+        "stage": "done",
+        "says": "It did not"
+      },
+      "dropped": {
+        "stage": "gone",
+        "says": "Not worth testing any more"
+      }
+    },
+    "events": {
+      "add": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person adds an assumption, and what an agent writes waits for one"
+      },
+      "pass": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person says the assumption passed"
+      },
+      "fail": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person says the assumption failed"
+      },
+      "drop": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person drops an assumption"
+      },
+      "reopen": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person tests the assumption again"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "add",
+        "to": "open"
+      },
+      {
+        "from": "open",
+        "on": "pass",
+        "to": "passed"
+      },
+      {
+        "from": "open",
+        "on": "fail",
+        "to": "failed"
+      },
+      {
+        "from": "open",
+        "on": "drop",
+        "to": "dropped"
+      },
+      {
+        "from": [
+          "passed",
+          "failed",
+          "dropped"
+        ],
+        "on": "reopen",
+        "to": "open"
+      }
+    ]
+  },
+  {
+    "kind": "validation-problem-form",
+    "record": "validation-problem",
+    "schema": "validation-problem.schema.json",
+    "field": "forms[].status",
+    "list": "forms",
+    "at": "status",
+    "part_id": "id",
+    "says": "One form of a problem is worked on at a time, and only a person says which",
+    "fallback": "open",
+    "states": {
+      "open": {
+        "stage": "open",
+        "says": "A live problem"
+      },
+      "target": {
+        "stage": "open",
+        "says": "The one being worked on now"
+      },
+      "parked": {
+        "stage": "open",
+        "says": "Live, and not now"
+      },
+      "dropped": {
+        "stage": "gone",
+        "says": "Ruled out by evidence"
+      }
+    },
+    "events": {
+      "add": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person adds a form of the problem, and what an agent writes waits for one"
+      },
+      "target": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person says which form is worked on"
+      },
+      "release": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person stops work on the form"
+      },
+      "park": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person sets the form aside"
+      },
+      "resume": {
+        "by": "person",
+        "agent": "hold",
+        "why": "a person takes a parked form back up, and what an agent writes waits for one"
+      },
+      "drop": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person rules the form out"
+      },
+      "reopen": {
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person takes the form back up"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "add",
+        "to": "open"
+      },
+      {
+        "from": [
+          "open",
+          "parked"
+        ],
+        "on": "target",
+        "to": "target"
+      },
+      {
+        "from": "target",
+        "on": "release",
+        "to": "open"
+      },
+      {
+        "from": [
+          "open",
+          "target"
+        ],
+        "on": "park",
+        "to": "parked"
+      },
+      {
+        "from": "parked",
+        "on": "resume",
+        "to": "open"
+      },
+      {
+        "from": [
+          "open",
+          "target",
+          "parked"
+        ],
+        "on": "drop",
+        "to": "dropped"
+      },
+      {
+        "from": "dropped",
+        "on": "reopen",
+        "to": "open"
+      }
+    ]
+  },
+  {
     "kind": "venture-data-model",
     "record": "venture-data-model",
     "schema": "venture-data-model.schema.json",
@@ -9600,9 +12822,30 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "transporter",
+        "kind": "supplier",
+        "edge": "on"
+      },
+      {
+        "field": "facility",
+        "kind": "supplier",
+        "edge": "on"
+      },
+      {
         "field": "wastes[].substance",
         "kind": "hazardous-substance",
         "edge": "on"
+      },
+      {
+        "field": "assets",
+        "kind": "fixed-asset",
+        "edge": "on"
+      },
+      {
+        "field": "spend",
+        "kind": "spend-register",
+        "edge": "on",
+        "dependent": "other"
       }
     ]
   },
@@ -9722,9 +12965,25 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ],
     "refs": [
       {
+        "field": "asset",
+        "kind": "fixed-asset",
+        "edge": "on"
+      },
+      {
+        "field": "supplier",
+        "kind": "supplier",
+        "edge": "on"
+      },
+      {
         "field": "plan",
         "kind": "maintenance-plan",
         "edge": "instance-of"
+      },
+      {
+        "field": "spend",
+        "kind": "spend-register",
+        "edge": "on",
+        "dependent": "other"
       }
     ]
   }
@@ -9777,7 +13036,7 @@ export const KEPT_RECORDS: readonly KeptRecord[] = [
   {"record":"alignment","schema":"alignment.schema.json","key":"one"},
   {"record":"board","schema":"board.schema.json","key":"one","refs":[{"field":"boards[].seats[].appointed_by","kind":"ownership","edge":"on","one":true}]},
   {"record":"budget","schema":"budget.schema.json","key":"id"},
-  {"record":"business-model","schema":"business-model.schema.json","key":"one","refs":[{"field":"cost_structure.budget","kind":"budget","edge":"naive:feeds"}]},
+  {"record":"business-model","schema":"business-model.schema.json","key":"one","refs":[{"field":"revenue_streams[].product","kind":"product","edge":"on"},{"field":"cost_structure.budget","kind":"budget","edge":"naive:feeds"}]},
   {"record":"competitor","schema":"competitor.schema.json","key":"id"},
   {"record":"constraints","schema":"constraints.schema.json","key":"one"},
   {"record":"customer","schema":"data-master.schema.json","key":"id","refs":[{"field":"party","kind":"party","edge":"inheres-in"}]},

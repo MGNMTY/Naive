@@ -4,27 +4,153 @@
   "title": "Validation plan",
   "description": "The assumptions a venture has not yet demonstrated, each with the test that would settle it, the result that counts as passing and a date (EE-156). The discovery gate's validation-plan item reads it: every gate item below high must be named by an assumption.",
   "type": "object",
-  "required": ["venture", "assumptions"],
+  "required": [
+    "venture",
+    "assumptions"
+  ],
   "properties": {
-    "venture": { "type": "string" },
-    "updated": { "type": "string", "format": "date" },
+    "venture": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date"
+    },
     "assumptions": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "statement", "item", "test", "pass", "by"],
+        "required": [
+          "id",
+          "statement",
+          "item",
+          "test",
+          "pass",
+          "by"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
-          "statement": { "type": "string", "description": "What must be true, stated so a test can show it false" },
-          "item": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The gate item it bears on, such as problem or economic-signal" },
-          "test": { "type": "string", "description": "How it will be tested" },
-          "pass": { "type": "string", "description": "The result that counts as passing, decided before the test" },
-          "by": { "type": "string", "format": "date" },
-          "status": { "enum": ["open", "passed", "failed", "dropped"], "default": "open" }
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "statement": {
+            "type": "string",
+            "description": "What must be true, stated so a test can show it false"
+          },
+          "item": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The gate item it bears on, such as problem or economic-signal"
+          },
+          "test": {
+            "type": "string",
+            "description": "How it will be tested"
+          },
+          "pass": {
+            "type": "string",
+            "description": "The result that counts as passing, decided before the test"
+          },
+          "by": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "passed",
+              "failed",
+              "dropped"
+            ],
+            "default": "open"
+          }
         },
         "additionalProperties": false
       }
     }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "transitions": [
+    {
+      "field": "assumptions[].status",
+      "kind": "validation-plan-assumption",
+      "says": "An assumption is tested, and only a person says whether it passed",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open",
+          "says": "Not tested yet"
+        },
+        "passed": {
+          "stage": "done",
+          "says": "It met its pass line"
+        },
+        "failed": {
+          "stage": "done",
+          "says": "It did not"
+        },
+        "dropped": {
+          "stage": "gone",
+          "says": "Not worth testing any more"
+        }
+      },
+      "events": {
+        "add": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person adds an assumption, and what an agent writes waits for one"
+        },
+        "pass": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person says the assumption passed"
+        },
+        "fail": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person says the assumption failed"
+        },
+        "drop": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person drops an assumption"
+        },
+        "reopen": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person tests the assumption again"
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "add",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "pass",
+          "to": "passed"
+        },
+        {
+          "from": "open",
+          "on": "fail",
+          "to": "failed"
+        },
+        {
+          "from": "open",
+          "on": "drop",
+          "to": "dropped"
+        },
+        {
+          "from": [
+            "passed",
+            "failed",
+            "dropped"
+          ],
+          "on": "reopen",
+          "to": "open"
+        }
+      ]
+    }
+  ]
 }

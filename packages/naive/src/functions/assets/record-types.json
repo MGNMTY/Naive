@@ -65,10 +65,10 @@
         }
       },
       "refs": [
-        { "field": "asset", "to": "fixed-asset" },
-        { "field": "supplier", "to": "supplier" },
+        { "field": "asset", "to": "fixed-asset", "edge": "on" },
+        { "field": "supplier", "to": "supplier", "edge": "on" },
         { "field": "plan", "to": "maintenance-plan", "edge": "instance-of" },
-        { "field": "spend", "to": "spend-register" }
+        { "field": "spend", "to": "spend-register", "edge": "on", "dependent": "other" }
       ],
       "decision_class": "spend-money",
       "writer": "function",
@@ -143,7 +143,7 @@
       },
       "refs": [
         { "field": "capital_lines[].goal", "to": "goal", "edge": "on" },
-        { "field": "capital_lines[].replaces", "to": "fixed-asset" },
+        { "field": "capital_lines[].replaces", "to": "fixed-asset", "edge": "on" },
         { "field": "budget", "to": "budget", "edge": "naive:feeds" }
       ],
       "decision_class": "spend-money",
@@ -197,9 +197,9 @@
         "conditions": { "type": "string", "description": "What it requires of the venture while it holds it. Anything that outlives the work goes to risk and compliance as an obligation" }
       },
       "refs": [
-        { "field": "lease", "to": "lease" },
-        { "field": "asset", "to": "fixed-asset" },
-        { "field": "contractor", "to": "supplier" }
+        { "field": "lease", "to": "lease", "edge": "on" },
+        { "field": "asset", "to": "fixed-asset", "edge": "on" },
+        { "field": "contractor", "to": "supplier", "edge": "on" }
       ],
       "decision_class": "legal-or-terms",
       "writer": "function",
@@ -241,7 +241,7 @@
         "location": { "type": "string", "description": "Where it is kept" },
         "expires": { "type": "string", "format": "date", "description": "When it must leave, by its own shelf life or by a rule on how long it may be held" }
       },
-      "refs": [{ "field": "supplier", "to": "supplier" }],
+      "refs": [{ "field": "supplier", "to": "supplier", "edge": "naive:feeds" }],
       "writer": "function",
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.1, "scale": 0.3, "platform": 0.3 },
       "why": "A business that holds batteries, solvents, aerosols or gas has to know what it holds before it can ship it, store it lawfully or dispose of it"
@@ -304,11 +304,11 @@
         "evidence": { "type": "string", "description": "Where the signed copy, the weight receipt and any certificate of destruction are kept. These are asked for years later" }
       },
       "refs": [
-        { "field": "transporter", "to": "supplier" },
-        { "field": "facility", "to": "supplier" },
+        { "field": "transporter", "to": "supplier", "edge": "on" },
+        { "field": "facility", "to": "supplier", "edge": "on" },
         { "field": "wastes[].substance", "to": "hazardous-substance", "edge": "on" },
-        { "field": "assets", "to": "fixed-asset" },
-        { "field": "spend", "to": "spend-register" }
+        { "field": "assets", "to": "fixed-asset", "edge": "on" },
+        { "field": "spend", "to": "spend-register", "edge": "on", "dependent": "other" }
       ],
       "decision_class": "legal-or-terms",
       "writer": "function",
@@ -347,8 +347,8 @@
         "last_reviewed": { "type": "string", "format": "date", "description": "When the list was last read against the people record (A.5.18). Anything held by someone who has left goes to a person to revoke" }
       },
       "refs": [
-        { "field": "contractor", "to": "supplier" },
-        { "field": "lease", "to": "lease" }
+        { "field": "contractor", "to": "supplier", "edge": "on" },
+        { "field": "lease", "to": "lease", "edge": "on" }
       ],
       "writer": "function",
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.3, "scale": 0.5, "platform": 0.5 },
@@ -429,7 +429,7 @@
         },
         "lease": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The lease record it became, by id, once a person took it" }
       },
-      "refs": [{ "field": "lease", "to": "lease" }],
+      "refs": [{ "field": "lease", "to": "lease", "edge": "derives", "dependent": "other" }],
       "writer": "function",
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.3, "scale": 0.3, "platform": 0.2 },
       "why": "Space is the hardest commitment to undo after people, so the options have to sit side by side with the cost of leaving each one before anyone is in a room with a landlord"

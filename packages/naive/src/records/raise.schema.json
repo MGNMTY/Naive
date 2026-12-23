@@ -4,39 +4,141 @@
   "title": "Raise",
   "description": "One fundraise run as a bounded project, at investor-relations/raises/<id>.json (route investor-relations/raises/[id]): the ask and the milestone it pays for, the opening and stop dates, the securities exemption it relies on, the materials investors see, the target investors with each one's pipeline status, and every meeting with its follow-up. It follows APQC PCF 12.1 (build investor relationships) and the practice that a venture is either raising or not, with a start, a target and a stop date (Graham, How to Raise Money, 2013). The external-relationships function owns it, and only its agent (external-relationships-agent) or a person writes it (writer function). Investors are named by investor record id (investors/<id>.json); the raise never copies their contact details. Accepting a term sheet is never recorded here as done by an agent: it is an ownership-or-control decision a person takes.",
   "type": "object",
-  "required": ["id", "title", "status", "ask", "milestone"],
+  "required": [
+    "id",
+    "title",
+    "status",
+    "ask",
+    "milestone"
+  ],
   "additionalProperties": false,
   "properties": {
-    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The raise's id, the file name without .json, such as pre-seed-2027" },
-    "title": { "type": "string", "minLength": 1 },
-    "status": { "enum": ["planned", "open", "closed", "abandoned"], "description": "planned: not yet meeting investors about it. open: between opens and closes. closed: money committed and signed. abandoned: stopped without closing" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The raise's id, the file name without .json, such as pre-seed-2027"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "planned",
+        "open",
+        "closed",
+        "abandoned"
+      ],
+      "description": "planned: not yet meeting investors about it. open: between opens and closes. closed: money committed and signed. abandoned: stopped without closing"
+    },
     "ask": {
       "type": "object",
-      "required": ["amount", "currency", "instrument"],
+      "required": [
+        "amount",
+        "currency",
+        "instrument"
+      ],
       "additionalProperties": false,
       "properties": {
-        "amount": { "type": "number", "minimum": 0, "description": "The amount the venture asks for" },
-        "minimum": { "type": "number", "minimum": 0, "description": "The least that still reaches the milestone" },
-        "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code, such as USD" },
-        "instrument": { "enum": ["safe", "convertible-note", "priced-equity", "grant", "debt", "revenue-based", "other"] },
-        "terms": { "type": "string", "description": "Proposed terms in a sentence (cap, discount, valuation), as proposed, never as agreed" }
+        "amount": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The amount the venture asks for"
+        },
+        "minimum": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The least that still reaches the milestone"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "ISO 4217 code, such as USD"
+        },
+        "instrument": {
+          "enum": [
+            "safe",
+            "convertible-note",
+            "priced-equity",
+            "grant",
+            "debt",
+            "revenue-based",
+            "other"
+          ]
+        },
+        "terms": {
+          "type": "string",
+          "description": "Proposed terms in a sentence (cap, discount, valuation), as proposed, never as agreed"
+        }
       }
     },
-    "milestone": { "type": "string", "minLength": 1, "description": "What the money reaches that changes the venture's value, in a sentence" },
-    "exemption": { "enum": ["reg-d-506b", "reg-d-506c", "reg-cf", "reg-a", "non-us", "none", "unknown"], "description": "The securities exemption the raise relies on (US Regulation D Rules 506(b) and 506(c), Regulation Crowdfunding, Regulation A). Under 506(b) nothing public may say the venture is raising (Rule 502(c))" },
-    "opens": { "type": ["string", "null"], "format": "date", "description": "The day the raise opens" },
-    "closes": { "type": ["string", "null"], "format": "date", "description": "The stop date: the raise closes or stops on it, whatever was committed" },
+    "milestone": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the money reaches that changes the venture's value, in a sentence"
+    },
+    "exemption": {
+      "enum": [
+        "reg-d-506b",
+        "reg-d-506c",
+        "reg-cf",
+        "reg-a",
+        "non-us",
+        "none",
+        "unknown"
+      ],
+      "description": "The securities exemption the raise relies on (US Regulation D Rules 506(b) and 506(c), Regulation Crowdfunding, Regulation A). Under 506(b) nothing public may say the venture is raising (Rule 502(c))"
+    },
+    "opens": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "The day the raise opens"
+    },
+    "closes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "The stop date: the raise closes or stops on it, whatever was committed"
+    },
     "materials": {
       "type": "array",
       "description": "What investors see, by path or link; a person approves each before it is sent",
       "items": {
         "type": "object",
-        "required": ["kind", "ref", "status"],
+        "required": [
+          "kind",
+          "ref",
+          "status"
+        ],
         "additionalProperties": false,
         "properties": {
-          "kind": { "enum": ["deck", "memo", "one-pager", "financial-model", "data-room", "other"] },
-          "ref": { "type": "string", "minLength": 1, "description": "A venture path or a link" },
-          "status": { "enum": ["draft", "approved", "retired"] }
+          "kind": {
+            "enum": [
+              "deck",
+              "memo",
+              "one-pager",
+              "financial-model",
+              "data-room",
+              "other"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A venture path or a link"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "approved",
+              "retired"
+            ]
+          }
         }
       }
     },
@@ -45,14 +147,42 @@
       "description": "The investors this raise approaches, with each one's status in the pipeline",
       "items": {
         "type": "object",
-        "required": ["investor", "status"],
+        "required": [
+          "investor",
+          "status"
+        ],
         "additionalProperties": false,
         "properties": {
-          "investor": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "An investor record id (investors/<id>.json)" },
-          "status": { "enum": ["to-contact", "contacted", "meeting", "diligence", "term-sheet", "committed", "passed"] },
-          "priority": { "type": "integer", "minimum": 1, "description": "1 is approached first" },
-          "warm_path": { "type": "string", "description": "Who can introduce the venture, by name or people record id" },
-          "amount": { "type": "number", "minimum": 0, "description": "The amount committed or discussed, in the ask's currency" }
+          "investor": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "An investor record id (investors/<id>.json)"
+          },
+          "status": {
+            "enum": [
+              "to-contact",
+              "contacted",
+              "meeting",
+              "diligence",
+              "term-sheet",
+              "committed",
+              "passed"
+            ]
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1 is approached first"
+          },
+          "warm_path": {
+            "type": "string",
+            "description": "Who can introduce the venture, by name or people record id"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The amount committed or discussed, in the ask's currency"
+          }
         }
       }
     },
@@ -61,28 +191,354 @@
       "description": "Every meeting with an investor about this raise, in date order",
       "items": {
         "type": "object",
-        "required": ["investor", "date", "kind"],
+        "required": [
+          "investor",
+          "date",
+          "kind"
+        ],
         "additionalProperties": false,
         "properties": {
-          "investor": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
-          "date": { "type": "string", "format": "date" },
-          "kind": { "enum": ["intro", "pitch", "partner-meeting", "diligence", "follow-up", "relationship"] },
-          "notes": { "type": "string" },
-          "promised": { "type": "string", "description": "What the founder said would be true by the next meeting, with its date, so the next meeting can grade it (Suster, lines, not dots)" },
+          "investor": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "enum": [
+              "intro",
+              "pitch",
+              "partner-meeting",
+              "diligence",
+              "follow-up",
+              "relationship"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          },
+          "promised": {
+            "type": "string",
+            "description": "What the founder said would be true by the next meeting, with its date, so the next meeting can grade it (Suster, lines, not dots)"
+          },
           "follow_up": {
             "type": "object",
-            "required": ["action", "due", "done"],
+            "required": [
+              "action",
+              "due",
+              "done"
+            ],
             "additionalProperties": false,
             "properties": {
-              "action": { "type": "string", "minLength": 1 },
-              "due": { "type": "string", "format": "date" },
-              "done": { "type": "boolean" }
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "due": {
+                "type": "string",
+                "format": "date"
+              },
+              "done": {
+                "type": "boolean"
+              }
             }
           }
         }
       }
     },
-    "decision": { "type": "string", "description": "The id of the decision record that accepts or declines the terms, once a person takes it" },
-    "note": { "type": "string" }
-  }
+    "decision": {
+      "type": "string",
+      "description": "The id of the decision record that accepts or declines the terms, once a person takes it"
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Only a person opens a raise, closes it or walks away from it",
+      "states": {
+        "planned": {
+          "stage": "proposed",
+          "says": "Not meeting investors about it yet"
+        },
+        "open": {
+          "stage": "open",
+          "says": "Meeting investors"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true,
+          "says": "The money is committed and signed"
+        },
+        "abandoned": {
+          "stage": "gone",
+          "says": "Stopped without closing"
+        }
+      },
+      "events": {
+        "plan": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person writes a raise down, and what an agent writes waits for one"
+        },
+        "open": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person opens {id} to investors"
+        },
+        "close": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person closes {id}"
+        },
+        "abandon": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person walks away from {id}"
+        },
+        "reopen": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person takes {id} up again"
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "plan",
+          "to": "planned"
+        },
+        {
+          "from": "planned",
+          "on": "open",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": [
+            "planned",
+            "open"
+          ],
+          "on": "abandon",
+          "to": "abandoned"
+        },
+        {
+          "from": "abandoned",
+          "on": "reopen",
+          "to": "planned"
+        }
+      ]
+    },
+    {
+      "field": "materials[].status",
+      "kind": "raise-material",
+      "part_id": "ref",
+      "says": "What investors are shown is a draft until a person approves it",
+      "states": {
+        "draft": {
+          "stage": "proposed",
+          "says": "Not to be shown yet"
+        },
+        "approved": {
+          "stage": "open",
+          "says": "Investors may be shown it"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true,
+          "says": "No longer shown"
+        }
+      },
+      "events": {
+        "add": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person adds a piece of material, and what an agent writes waits for one"
+        },
+        "approve": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person approves what investors are shown"
+        },
+        "reopen": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person takes the material back to a draft, for a person to approve again, and what an agent writes waits for one"
+        },
+        "retire": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person takes the material away"
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "add",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "reopen",
+          "to": "draft"
+        },
+        {
+          "from": [
+            "draft",
+            "approved"
+          ],
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    },
+    {
+      "field": "targets[].status",
+      "kind": "raise-target",
+      "part_id": "investor",
+      "says": "An investor on a raise moves from a first contact to an answer; only a person takes their money",
+      "states": {
+        "to-contact": {
+          "stage": "proposed",
+          "says": "On the list"
+        },
+        "contacted": {
+          "stage": "open",
+          "says": "Written to"
+        },
+        "meeting": {
+          "stage": "open",
+          "says": "Talking"
+        },
+        "diligence": {
+          "stage": "open",
+          "says": "Checking our claims"
+        },
+        "term-sheet": {
+          "stage": "open",
+          "says": "They offered terms"
+        },
+        "committed": {
+          "stage": "done",
+          "absorbing": true,
+          "says": "Their money is committed"
+        },
+        "passed": {
+          "stage": "gone",
+          "says": "They said no"
+        }
+      },
+      "events": {
+        "add": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person puts an investor on the list, and what an agent writes waits for one"
+        },
+        "contact": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records that the investor was written to, and what an agent writes waits for one"
+        },
+        "meet": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records that we are talking, and what an agent writes waits for one"
+        },
+        "investigate": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records that the investor is checking our claims, and what an agent writes waits for one"
+        },
+        "offer-terms": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records the terms the investor offered, and what an agent writes waits for one"
+        },
+        "commit": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person takes an investor's money"
+        },
+        "pass": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records that the investor said no, and what an agent writes waits for one"
+        },
+        "return": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records that the investor came back, and what an agent writes waits for one"
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "add",
+          "to": "to-contact"
+        },
+        {
+          "from": "to-contact",
+          "on": "contact",
+          "to": "contacted"
+        },
+        {
+          "from": "contacted",
+          "on": "meet",
+          "to": "meeting"
+        },
+        {
+          "from": "meeting",
+          "on": "investigate",
+          "to": "diligence"
+        },
+        {
+          "from": [
+            "meeting",
+            "diligence"
+          ],
+          "on": "offer-terms",
+          "to": "term-sheet"
+        },
+        {
+          "from": [
+            "contacted",
+            "meeting",
+            "diligence",
+            "term-sheet"
+          ],
+          "on": "commit",
+          "to": "committed"
+        },
+        {
+          "from": [
+            "to-contact",
+            "contacted",
+            "meeting",
+            "diligence",
+            "term-sheet"
+          ],
+          "on": "pass",
+          "to": "passed"
+        },
+        {
+          "from": "passed",
+          "on": "return",
+          "to": "contacted"
+        }
+      ]
+    }
+  ]
 }

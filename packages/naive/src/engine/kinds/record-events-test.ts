@@ -46,9 +46,11 @@ const run = <A,>(body: Effect.Effect<A, unknown, All>): Promise<A> => Effect.run
 /** Every example record Naive ships whose type goes through the door. A file whose name starts with _ is worked out from others. */
 const EXAMPLES = (() => {
   const files = globSync("**/*.json", { cwd: ROOT, exclude: (f) => ["node_modules", "dist", ".git", "tools"].includes(typeof f === "string" ? f : (f as { name: string }).name) });
+  // A file is the type whose path says most about it: a department's file for the products function is no product.
+  const says = (glob: string) => glob.replace(/\*/g, "").length, model = readDataModel().records.map((r) => ({ id: r.id, paths: (r.paths ?? []).map((p) => ({ is: globRegExp(p), says: says(p) })) }));
+  const typeOf = new Map(files.map((f) => [f, model.flatMap((r) => r.paths.filter((p) => p.is.test(f)).map((p) => ({ id: r.id, says: p.says }))).sort((a, b) => b.says - a.says)[0]?.id]));
   return readDataModel().records.filter((r) => WRITTEN_AS_EVENTS.has(r.id)).flatMap((r) => {
-    const at = (r.paths ?? []).map(globRegExp);
-    return files.filter((f) => !basename(f).startsWith("_") && at.some((g) => g.test(f))).map((file) => ({ record: r.id, file, body: JSON.parse(readFileSync(join(ROOT, file), "utf8")) as Fields }));
+    return files.filter((f) => !basename(f).startsWith("_") && typeOf.get(f) === r.id).map((file) => ({ record: r.id, file, body: JSON.parse(readFileSync(join(ROOT, file), "utf8")) as Fields }));
   });
 })();
 
@@ -60,7 +62,7 @@ test("every example record goes through the door and reads back as it was writte
         const place = file.split("/").slice(-2).join("~"), key = recordKey(record, body, place)!, w = eventsOf(record, null, body, [], place);
         const a: Answer = yield* send(w);
         assert.equal(a.outcome._tag, "moved");
-        assert.deepEqual(recordFrom(record, key, (yield* read).own), { ...(KEPT_RECORDS.some((k) => k.record === record) ? {} : { status: record === "role" ? "durable" : BLOCKS.find((b) => b.kind === record)?.fallback ?? "declared" }), ...body });
+        assert.deepEqual(recordFrom(record, key, (yield* read).own), { ...(KEPT_RECORDS.some((k) => k.record === record) ? {} : { [BLOCKS.find((b) => b.kind === record)?.at ?? "status"]: record === "role" ? "durable" : BLOCKS.find((b) => b.kind === record)?.fallback ?? "declared" }), ...body });
       }));
     } catch (e) { bad.push(`${file}: ${(e as Error).message?.slice(0, 200)} ${JSON.stringify(e).slice(0, 200)}`); }
   }
@@ -84,7 +86,7 @@ test("a record of every type is first written in each of its states, but one a s
       if (byHand(b, s)) assert.deepEqual([got, recordFrom(b.record, id, (yield* read).own)], ["moved", body], `${b.kind} ${s}`);
       else assert.match(got, new RegExp(`^wrong-party: .*${id}`), `${b.kind} ${s}`);
     }
-    assert.ok(n > 380, String(n));
+    assert.ok(n > 470, String(n));
   }));
 });
 
@@ -239,7 +241,7 @@ test("a write that is no event says why", () => {
   assert.match(String(why("policy", { ...POLICY, status: "lost" }, POLICY)), /does not know, so the write is refused: fix the file first/);
   assert.match(String(why("policy", null, { ...POLICY, status: "lost" })), /is one of draft/);
   assert.match(String(why("policy", null, { status: "draft" })), /with no id is no node/);
-  assert.match(String(why("supplier", null, { id: "a" })), /has no lifecycle/);
+  assert.match(String(why("framework", null, { id: "a" })), /has no lifecycle/);
   assert.equal(recordFrom("policy", "refunds", new Map()), null);
 });
 

@@ -4,40 +4,232 @@
   "title": "Product capability",
   "description": "One capability of a product, or a category that groups capabilities, at <venture>/product/capabilities/<id>.json (EE-224). Capabilities form a tree under the products function: a category's parent is another category or null (it sits directly under the products function), and a capability always has a category as its parent. Each names the agent role that owns it, the one that keeps its words and its site or docs containers current. A capability is live, building or retired, and nothing under a retired category is live or building (node packages/naive/src/checks/check-ventures.ts). A feature report (naive features, packages/naive/src/engine/feature-report.ts, EE-228) reads it with the records that name it.",
   "type": "object",
-  "required": ["id", "name", "product", "kind", "parent", "owner", "status"],
+  "required": [
+    "id",
+    "name",
+    "product",
+    "kind",
+    "parent",
+    "owner",
+    "status"
+  ],
   "additionalProperties": false,
   "properties": {
-    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
-    "venture": { "type": "string" },
-    "name": { "type": "string", "minLength": 1, "description": "The capability as a customer would name it, for example Time travel" },
-    "product": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The product it belongs to: a product card's id in product/ or products/" },
-    "kind": { "enum": ["category", "capability"], "description": "A category groups capabilities and other categories; a capability is one thing the product does" },
-    "parent": { "type": ["string", "null"], "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The category it sits under, or null for a category directly under the products function" },
-    "owner": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The agent role that owns it: <capability>-agent for a capability, the category agent for a category. A container in a site's containers.json names the same role as its owner" },
-    "status": { "enum": ["live", "building", "retired"] },
-    "summary": { "type": "string", "description": "What it does, in one or two plain sentences" },
-    "since": { "type": "string", "format": "date", "description": "When it reached its status" },
-    "note": { "type": "string" },
-    "goals": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)?$" }, "description": "The goals it serves, each a goal id in strategy/goals or goal/measure for one measure of it (EE-228). The feature report reads each goal's status from its record" },
-    "requirements": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "The requirements it meets, each a requirement id in strategy/requirements (EE-228)" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "venture": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The capability as a customer would name it, for example Time travel"
+    },
+    "product": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "The product it belongs to: a product card's id in product/ or products/"
+    },
+    "kind": {
+      "enum": [
+        "category",
+        "capability"
+      ],
+      "description": "A category groups capabilities and other categories; a capability is one thing the product does"
+    },
+    "parent": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "The category it sits under, or null for a category directly under the products function"
+    },
+    "owner": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "The agent role that owns it: <capability>-agent for a capability, the category agent for a category. A container in a site's containers.json names the same role as its owner"
+    },
+    "status": {
+      "enum": [
+        "live",
+        "building",
+        "retired"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "description": "What it does, in one or two plain sentences"
+    },
+    "since": {
+      "type": "string",
+      "format": "date",
+      "description": "When it reached its status"
+    },
+    "note": {
+      "type": "string"
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)?$"
+      },
+      "description": "The goals it serves, each a goal id in strategy/goals or goal/measure for one measure of it (EE-228). The feature report reads each goal's status from its record"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "The requirements it meets, each a requirement id in strategy/requirements (EE-228)"
+    },
     "rice": {
       "type": "object",
-      "required": ["reach", "impact", "confidence", "effort", "set_by", "at"],
+      "required": [
+        "reach",
+        "impact",
+        "confidence",
+        "effort",
+        "set_by",
+        "at"
+      ],
       "additionalProperties": false,
       "description": "A person's RICE inputs for it (Intercom's method): the score is reach times impact times confidence over effort, computed by the feature report and never stored (EE-228). Naive ships no value: each is the venture's own estimate",
       "properties": {
-        "reach": { "type": "number", "minimum": 0, "description": "How many people or events it reaches in one period" },
-        "reach_unit": { "type": "string", "description": "What reach counts, for example customers per quarter" },
-        "impact": { "enum": [0.25, 0.5, 1, 2, 3], "description": "Intercom's scale: 3 massive, 2 high, 1 medium, 0.5 low, 0.25 minimal" },
-        "confidence": { "type": "number", "minimum": 0, "maximum": 1, "description": "How sure the estimates are, as a share: 1 is 100%" },
-        "effort": { "type": "number", "exclusiveMinimum": 0, "description": "Work to build it, in person-months" },
-        "set_by": { "type": "string", "minLength": 1, "description": "The person who set these inputs" },
-        "at": { "type": "string", "format": "date", "description": "When they were set" },
-        "note": { "type": "string" }
+        "reach": {
+          "type": "number",
+          "minimum": 0,
+          "description": "How many people or events it reaches in one period"
+        },
+        "reach_unit": {
+          "type": "string",
+          "description": "What reach counts, for example customers per quarter"
+        },
+        "impact": {
+          "enum": [
+            0.25,
+            0.5,
+            1,
+            2,
+            3
+          ],
+          "description": "Intercom's scale: 3 massive, 2 high, 1 medium, 0.5 low, 0.25 minimal"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How sure the estimates are, as a share: 1 is 100%"
+        },
+        "effort": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Work to build it, in person-months"
+        },
+        "set_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The person who set these inputs"
+        },
+        "at": {
+          "type": "string",
+          "format": "date",
+          "description": "When they were set"
+        },
+        "note": {
+          "type": "string"
+        }
       }
     }
   },
   "allOf": [
-    { "if": { "properties": { "kind": { "const": "capability" } } }, "then": { "properties": { "parent": { "type": "string" } } } }
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "capability"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "parent": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "field": "status",
+      "says": "What a product can do is built, goes live and is retired; only a person puts it in front of customers",
+      "states": {
+        "building": {
+          "stage": "open",
+          "says": "Being built"
+        },
+        "live": {
+          "stage": "done",
+          "says": "Customers have it"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true,
+          "says": "Taken away"
+        }
+      },
+      "events": {
+        "start": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person starts building {id}, and what an agent writes waits for one"
+        },
+        "launch": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person puts {id} in front of customers"
+        },
+        "rebuild": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person takes {id} back to be built again, and what an agent writes waits for one"
+        },
+        "retire": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person takes {id} away"
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "start",
+          "to": "building"
+        },
+        {
+          "from": "building",
+          "on": "launch",
+          "to": "live"
+        },
+        {
+          "from": "live",
+          "on": "rebuild",
+          "to": "building"
+        },
+        {
+          "from": [
+            "building",
+            "live"
+          ],
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
   ]
 }

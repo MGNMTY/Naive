@@ -47,7 +47,7 @@
         { "field": "party", "to": "party", "edge": "inheres-in" },
         { "field": "contacts[].party", "to": "party", "edge": "on" },
         { "field": "agreement", "to": "contract", "edge": "naive:cites" },
-        { "field": "obligations", "to": "obligation" }
+        { "field": "obligations", "to": "obligation", "edge": "derives", "dependent": "other" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.8 },
       "why": "Once a business depends on bodies it does not control, it needs one place saying who each is, what each decides for it, what each costs and when each is next up for renewal"
@@ -250,7 +250,7 @@
       "refs": [
         { "field": "counterparty", "to": "party", "edge": "on" },
         { "field": "document", "to": "artifact" },
-        { "field": "obligations", "to": "obligation" }
+        { "field": "obligations", "to": "obligation", "edge": "derives", "dependent": "other" }
       ],
       "decision_class": "legal-or-terms",
       "need_now": { "discovery": 0.0, "validation": 0.5, "beachhead": 0.6, "scale": 0.8, "platform": 0.8 },
@@ -331,7 +331,7 @@
       },
       "refs": [
         { "field": "holder", "to": "party", "edge": "on" },
-        { "field": "products", "to": "product" }
+        { "field": "products", "to": "product", "edge": "on" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
       "why": "A business that ships a product owns names, code and written work, and the register is what shows who holds each on paper before anyone has a reason to argue"

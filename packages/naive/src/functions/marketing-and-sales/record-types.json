@@ -237,8 +237,8 @@
       },
       "refs": [
         { "field": "segment", "to": "segment", "edge": "on" },
-        { "field": "lines[].product", "to": "product" },
-        { "field": "lines[].offer", "to": "service-offer" },
+        { "field": "lines[].product", "to": "product", "edge": "on" },
+        { "field": "lines[].offer", "to": "service-offer", "edge": "on" },
         { "field": "supersedes", "to": "price-list", "edge": "supersedes" }
       ],
       "decision_class": "strategy-or-constitution",
@@ -285,7 +285,7 @@
         "obligation": { "type": "string", "description": "The legal obligation id the published terms created, when counsel recorded one" },
         "owner": { "type": "string", "description": "The person or role who answers for it" }
       },
-      "refs": [{ "field": "obligation", "to": "obligation" }],
+      "refs": [{ "field": "obligation", "to": "obligation", "edge": "derives", "dependent": "other" }],
       "decision_class": "public-commitment",
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.3, "scale": 0.6, "platform": 0.6 },
       "why": "A business with repeat customers eventually promises them something for coming back, and that promise has to be written once rather than remembered differently by each person who answers a member"
@@ -339,9 +339,9 @@
       "refs": [
         { "field": "party", "to": "party", "edge": "on" },
         { "field": "customer", "to": "customer", "edge": "on" },
-        { "field": "supplier", "to": "supplier" },
-        { "field": "opportunity", "to": "opportunity" },
-        { "field": "lines[].product", "to": "product" },
+        { "field": "supplier", "to": "supplier", "edge": "on" },
+        { "field": "opportunity", "to": "opportunity", "edge": "on" },
+        { "field": "lines[].product", "to": "product", "edge": "on" },
         { "field": "price_list", "to": "price-list", "edge": "naive:cites" }
       ],
       "decision_class": "legal-or-terms",
@@ -405,10 +405,10 @@
       "refs": [
         { "field": "customer", "to": "customer", "edge": "on" },
         { "field": "party", "to": "party", "edge": "on" },
-        { "field": "opportunity", "to": "opportunity" },
+        { "field": "opportunity", "to": "opportunity", "edge": "derives" },
         { "field": "quote", "to": "quote", "edge": "derives" },
-        { "field": "lines[].product", "to": "product" },
-        { "field": "engagement", "to": "service-engagement" }
+        { "field": "lines[].product", "to": "product", "edge": "on" },
+        { "field": "engagement", "to": "service-engagement", "edge": "derives", "dependent": "other" }
       ],
       "decision_class": "legal-or-terms",
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.6, "scale": 0.8, "platform": 0.8 },

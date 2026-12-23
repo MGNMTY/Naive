@@ -159,11 +159,11 @@
       },
       "refs": [
         { "field": "customer", "to": "customer", "edge": "on" },
-        { "field": "supplier", "to": "supplier" },
-        { "field": "order", "to": "purchase-order" },
+        { "field": "supplier", "to": "supplier", "edge": "on" },
+        { "field": "order", "to": "purchase-order", "edge": "derives" },
         { "field": "lines[].account", "to": "ledger-account", "edge": "naive:feeds" },
-        { "field": "lines[].product", "to": "product" },
-        { "field": "spend", "to": "spend-register" }
+        { "field": "lines[].product", "to": "product", "edge": "on" },
+        { "field": "spend", "to": "spend-register", "edge": "on", "dependent": "other" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.3, "beachhead": 0.8, "scale": 0.9, "platform": 0.9 },
       "why": "The first sale and the first supplier bill both have to be written down somewhere a person can check them against what was ordered and what was paid"
@@ -196,7 +196,7 @@
         { "field": "money_account", "to": "money-account", "edge": "on" },
         { "field": "counterparty", "to": "party", "edge": "on" },
         { "field": "invoice", "to": "invoice", "edge": "derives" },
-        { "field": "spend", "to": "spend-register" },
+        { "field": "spend", "to": "spend-register", "edge": "on", "dependent": "other" },
         { "field": "journal_entry", "to": "journal-entry", "edge": "on", "dependent": "other" }
       ],
       "decision_class": "spend-money",
@@ -241,7 +241,7 @@
         { "field": "lines[].account", "to": "ledger-account", "edge": "naive:feeds" },
         { "field": "money_account", "to": "money-account", "edge": "on" },
         { "field": "payment", "to": "payment", "edge": "on", "dependent": "other" },
-        { "field": "spend", "to": "spend-register" }
+        { "field": "spend", "to": "spend-register", "edge": "on", "dependent": "other" }
       ],
       "decision_class": "spend-money",
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.6, "platform": 0.6 },
@@ -305,7 +305,7 @@
       },
       "refs": [
         { "field": "lines[].account", "to": "ledger-account", "edge": "naive:feeds" },
-        { "field": "lines[].product", "to": "product" },
+        { "field": "lines[].product", "to": "product", "edge": "on" },
         { "field": "budget", "to": "budget", "edge": "on" }
       ],
       "need_now": { "discovery": 0.1, "validation": 0.3, "beachhead": 0.6, "scale": 0.7, "platform": 0.7 },
@@ -338,7 +338,7 @@
       "refs": [
         { "field": "counterparty", "to": "party", "edge": "on" },
         { "field": "money_account", "to": "money-account", "edge": "on" },
-        { "field": "collateral", "to": "fixed-asset" }
+        { "field": "collateral", "to": "fixed-asset", "edge": "on" }
       ],
       "decision_class": "legal-or-terms",
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
@@ -366,7 +366,7 @@
         "exemption_reason": { "type": "string", "description": "Why the business is exempt or zero rated, where it is" },
         "obligation": { "type": "string", "description": "The obligation id that tracks the duty this registration creates" }
       },
-      "refs": [{ "field": "authority", "to": "party", "edge": "on" }, { "field": "obligation", "to": "obligation" }],
+      "refs": [{ "field": "authority", "to": "party", "edge": "on" }, { "field": "obligation", "to": "obligation", "edge": "derives", "dependent": "other" }],
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.7, "scale": 0.8, "platform": 0.8 },
       "why": "A missed registration or a missed due date costs a small business real money, and the list of what it is registered for has to live outside the founder's memory"
     },

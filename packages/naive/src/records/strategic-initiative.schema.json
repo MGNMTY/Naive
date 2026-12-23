@@ -120,5 +120,172 @@
       "format": "date",
       "description": "When a person last changed it"
     }
-  }
+  },
+  "transitions": [
+    {
+      "field": "milestones[].status",
+      "kind": "strategic-initiative-milestone",
+      "part_id": "name",
+      "says": "A milestone is ahead until a person says it was reached, missed or dropped",
+      "default": "planned",
+      "states": {
+        "planned": {
+          "stage": "open",
+          "says": "Ahead"
+        },
+        "reached": {
+          "stage": "done",
+          "says": "It happened"
+        },
+        "missed": {
+          "stage": "done",
+          "says": "Its date passed without it"
+        },
+        "dropped": {
+          "stage": "gone",
+          "says": "Given up"
+        }
+      },
+      "events": {
+        "plan": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person writes a milestone down, and what an agent writes waits for one"
+        },
+        "reach": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person says the milestone was reached"
+        },
+        "miss": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person says the milestone was missed"
+        },
+        "drop": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person gives the milestone up"
+        },
+        "reopen": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person reopens the milestone"
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "plan",
+          "to": "planned"
+        },
+        {
+          "from": "planned",
+          "on": "reach",
+          "to": "reached"
+        },
+        {
+          "from": "planned",
+          "on": "miss",
+          "to": "missed"
+        },
+        {
+          "from": "planned",
+          "on": "drop",
+          "to": "dropped"
+        },
+        {
+          "from": [
+            "reached",
+            "missed",
+            "dropped"
+          ],
+          "on": "reopen",
+          "to": "planned"
+        }
+      ]
+    },
+    {
+      "field": "status",
+      "says": "An initiative is proposed, and a person commits the business to it and says how it ended",
+      "states": {
+        "proposed": {
+          "stage": "proposed",
+          "says": "Written, and nobody has committed to it"
+        },
+        "active": {
+          "stage": "open",
+          "says": "Being worked"
+        },
+        "done": {
+          "stage": "done",
+          "says": "It happened"
+        },
+        "dropped": {
+          "stage": "gone",
+          "says": "Given up"
+        }
+      },
+      "events": {
+        "propose": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person proposes an initiative, and what an agent writes waits for one"
+        },
+        "activate": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person commits the business to {id}"
+        },
+        "complete": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person says {id} is done"
+        },
+        "drop": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person gives {id} up"
+        },
+        "reopen": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person reopens {id}"
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "propose",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "complete",
+          "to": "done"
+        },
+        {
+          "from": [
+            "proposed",
+            "active"
+          ],
+          "on": "drop",
+          "to": "dropped"
+        },
+        {
+          "from": [
+            "done",
+            "dropped"
+          ],
+          "on": "reopen",
+          "to": "active"
+        }
+      ]
+    }
+  ]
 }

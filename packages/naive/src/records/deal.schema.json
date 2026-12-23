@@ -76,5 +76,117 @@
     "note": {
       "type": "string"
     }
-  }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "An investment is found, screened and looked into; only a person offers terms, invests or passes",
+      "states": {
+        "sourced": {
+          "stage": "proposed",
+          "says": "Found, and nobody has looked"
+        },
+        "screening": {
+          "stage": "open",
+          "says": "Checked against what we invest in"
+        },
+        "diligence": {
+          "stage": "open",
+          "says": "Its claims are being checked"
+        },
+        "term-sheet": {
+          "stage": "open",
+          "says": "Terms are offered"
+        },
+        "invested": {
+          "stage": "done",
+          "absorbing": true,
+          "says": "The money is in"
+        },
+        "passed": {
+          "stage": "gone",
+          "says": "A person said no"
+        }
+      },
+      "events": {
+        "source": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records a deal they found, and what an agent writes waits for one"
+        },
+        "screen": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person starts screening {id}, and what an agent writes waits for one"
+        },
+        "investigate": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person starts checking the claims of {id}, and what an agent writes waits for one"
+        },
+        "offer-terms": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person offers terms, because terms bind the business"
+        },
+        "invest": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person puts money into {id}"
+        },
+        "pass": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person passes on {id}"
+        },
+        "reopen": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person looks at {id} again"
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "source",
+          "to": "sourced"
+        },
+        {
+          "from": "sourced",
+          "on": "screen",
+          "to": "screening"
+        },
+        {
+          "from": "screening",
+          "on": "investigate",
+          "to": "diligence"
+        },
+        {
+          "from": "diligence",
+          "on": "offer-terms",
+          "to": "term-sheet"
+        },
+        {
+          "from": "term-sheet",
+          "on": "invest",
+          "to": "invested"
+        },
+        {
+          "from": [
+            "sourced",
+            "screening",
+            "diligence",
+            "term-sheet"
+          ],
+          "on": "pass",
+          "to": "passed"
+        },
+        {
+          "from": "passed",
+          "on": "reopen",
+          "to": "sourced"
+        }
+      ]
+    }
+  ]
 }

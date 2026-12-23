@@ -131,5 +131,115 @@
         }
       }
     }
-  }
+  },
+  "transitions": [
+    {
+      "field": "forms[].status",
+      "kind": "validation-problem-form",
+      "says": "One form of a problem is worked on at a time, and only a person says which",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open",
+          "says": "A live problem"
+        },
+        "target": {
+          "stage": "open",
+          "says": "The one being worked on now"
+        },
+        "parked": {
+          "stage": "open",
+          "says": "Live, and not now"
+        },
+        "dropped": {
+          "stage": "gone",
+          "says": "Ruled out by evidence"
+        }
+      },
+      "events": {
+        "add": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person adds a form of the problem, and what an agent writes waits for one"
+        },
+        "target": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person says which form is worked on"
+        },
+        "release": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person stops work on the form"
+        },
+        "park": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person sets the form aside"
+        },
+        "resume": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person takes a parked form back up, and what an agent writes waits for one"
+        },
+        "drop": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person rules the form out"
+        },
+        "reopen": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person takes the form back up"
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "add",
+          "to": "open"
+        },
+        {
+          "from": [
+            "open",
+            "parked"
+          ],
+          "on": "target",
+          "to": "target"
+        },
+        {
+          "from": "target",
+          "on": "release",
+          "to": "open"
+        },
+        {
+          "from": [
+            "open",
+            "target"
+          ],
+          "on": "park",
+          "to": "parked"
+        },
+        {
+          "from": "parked",
+          "on": "resume",
+          "to": "open"
+        },
+        {
+          "from": [
+            "open",
+            "target",
+            "parked"
+          ],
+          "on": "drop",
+          "to": "dropped"
+        },
+        {
+          "from": "dropped",
+          "on": "reopen",
+          "to": "open"
+        }
+      ]
+    }
+  ]
 }

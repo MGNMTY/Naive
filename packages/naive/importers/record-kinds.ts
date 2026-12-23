@@ -133,7 +133,7 @@ export function joined(own: readonly ResolvedBlock[], keepers: readonly KeptReco
  */
 export function keptFrom(model: unknown, blocks: readonly ResolvedBlock[], schemas: ReadonlyMap<string, unknown>, exceptions: Readonly<Record<string, string>>): readonly KeptRecord[] {
   const records = isObj(model) && Array.isArray(model["records"]) ? model["records"] as { id: string; data?: string; schema?: string; paths?: string[] }[] : [];
-  const own = new Set([...blocks.map((b) => b.record), ...Object.keys(BY_HAND), ...Object.keys(NOT_ONE_NODE)]);
+  const own = new Set([...blocks.filter((b) => b.list === null).map((b) => b.record), ...Object.keys(BY_HAND), ...Object.keys(NOT_ONE_NODE)]);
   const owed = new Set(Object.entries(exceptions).filter(([k, why]) => why.startsWith("not-built") && /#[a-z_]+$/.test(k)).map(([k]) => k.slice("schema:".length, k.indexOf("#"))));
   return records.flatMap((r): KeptRecord[] => {
     const file = r.schema?.replace(/^.*\//, "") ?? "", schema = schemas.get(file), paths = (r.paths ?? []).filter((p) => !p.includes("/examples/"));

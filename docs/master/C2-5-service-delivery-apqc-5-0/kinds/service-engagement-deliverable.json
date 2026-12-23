@@ -1,0 +1,200 @@
+{
+  "kind": "service-engagement-deliverable",
+  "machine": {
+    "from_schema": "service-engagement-deliverable"
+  },
+  "events": [
+    {
+      "kind": "plan",
+      "payload": "the item of service-engagement's deliverables, named by its id",
+      "sender": "person"
+    },
+    {
+      "kind": "start",
+      "payload": "the item of service-engagement's deliverables, named by its id",
+      "sender": "person"
+    },
+    {
+      "kind": "deliver",
+      "payload": "the item of service-engagement's deliverables, named by its id",
+      "sender": "person"
+    },
+    {
+      "kind": "accept",
+      "payload": "the item of service-engagement's deliverables, named by its id",
+      "sender": "person"
+    },
+    {
+      "kind": "reject",
+      "payload": "the item of service-engagement's deliverables, named by its id",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a state only a person's event reaches was reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire in packages/kernel/src/machine/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts: every event of the deliverables[].status block of packages/naive/src/records/service-engagement.schema.json is by person"
+    },
+    {
+      "name": "a model never moves it",
+      "tla": "AgentNeverMoves",
+      "predicate": "the agent column of every event in the service-engagement-deliverable table is hold, so an agent's write is a draft and the status does not move"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write service-engagement (its deliverables)",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "no row leaves the state it is in for the state written",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "an agent sends any of its events",
+          "error": "none: the write is held as a draft for a person to accept",
+          "recovery": "request"
+        },
+        {
+          "failure": "the record changed after the writer read it",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the file cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "service-delivery/engagements/<id>.json with the version the writer read",
+      "span": "door.write",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "event",
+        "actor",
+        "held"
+      ]
+    },
+    {
+      "name": "read service-engagement (its deliverables)",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "no record at the route",
+          "error": "NotFound",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the bytes are not JSON",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "door.read",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "as_of"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "RecordValidator",
+      "methods": [
+        "validate"
+      ],
+      "test_layer": "RecordValidatorOver"
+    },
+    {
+      "service": "Gate",
+      "methods": [
+        "evaluate"
+      ],
+      "test_layer": "rulesGate"
+    },
+    {
+      "service": "Provenance",
+      "methods": [
+        "record"
+      ],
+      "test_layer": "ProvenanceLog over MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "service-engagement",
+      "route": "service-delivery/engagements/<id>.json, the item in deliverables[]",
+      "writer": "5.3.2",
+      "owner": "5.3",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/status-rules-test.ts",
+      "scenario": "an agent sends accept on a service engagement deliverable that is delivered, and then a person does",
+      "end_state": "the agent's write is held and the service engagement deliverable stays delivered; the person's moves it to accepted"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/record-events-test.ts",
+      "scenario": "every row of the service engagement's tables is sent through the door as one write",
+      "end_state": "each lands, and the record reads back as it was written"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the event's place on the business's one timeline",
+    "concurrent_writes": "the door re-reads the record before it writes; when the bytes changed since the base the writer read, nothing is written and the writer reads again and retries (writeRecordInner in packages/naive/src/router/router.ts)"
+  },
+  "terms": [
+    "service engagement deliverable",
+    "record type",
+    "node kind",
+    "held draft"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/service-engagement.schema.json",
+      "packages/naive/src/engine/kinds/blocks.ts"
+    ],
+    "non_goals": [
+      "a guard that reads another record before a move"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of the service engagement deliverable is computed from its other fields; every field is written"
+    },
+    {
+      "item": 9,
+      "reason": "no model step is designed: an agent's write of this record is held for a person, so no model output moves the kind"
+    }
+  ]
+}

@@ -146,7 +146,7 @@
         "reuse_count": { "type": "integer", "minimum": 0, "description": "How many times it has been used to answer someone, which is what says whether keeping it pays" }
       },
       "refs": [
-        { "field": "product", "to": "product" },
+        { "field": "product", "to": "product", "edge": "on" },
         { "field": "cases[]", "to": "support-case", "edge": "naive:cites" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.7 },

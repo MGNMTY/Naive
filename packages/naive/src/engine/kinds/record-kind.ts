@@ -225,7 +225,7 @@ export function kindFrom(b: ResolvedBlock): RecordNodeKind {
     id: b.kind as KindId,
     source: "events",
     states,
-    initial: { s: ABSENT, data: b.silent ? {} : { id: "" } },
+    initial: { s: ABSENT, data: b.silent ? {} : { [b.part_id ?? "id"]: "" } },
     events,
     moves: b.moves.map((m) => ({ from: Array.isArray(m.from) ? [...m.from] : m.from, on: m.on, to: m.to })),
     // A move carries the fields its write set. A write that only changes what the record says is `amend` or `revise`.
@@ -239,7 +239,7 @@ export function kindFrom(b: ResolvedBlock): RecordNodeKind {
         if (s === null) return null;
         const id = isObj(body) ? body[b.part_id ?? "id"] : null;
         const says = isObj(body) ? saysOf(b, body) : {};
-        return { s, data: b.silent ? says : { ...says, id: typeof id === "string" ? id : "" } };
+        return { s, data: b.silent ? says : { ...says, [b.part_id ?? "id"]: typeof id === "string" ? id : "" } };
       },
       write: (state: NodeState<string, BlockData>): Readonly<Record<string, unknown>> => (b.silent ? {} : { [b.at]: state.s }),
     },

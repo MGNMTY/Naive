@@ -33,7 +33,7 @@
         "supplier": { "type": "string", "description": "The approved supplier id it is bought from" },
         "counted_on": { "type": "string", "format": "date", "description": "When a count last confirmed on_hand" }
       },
-      "refs": [{ "field": "product", "to": "product" }, { "field": "supplier", "to": "supplier" }],
+      "refs": [{ "field": "product", "to": "product", "edge": "on" }, { "field": "supplier", "to": "supplier", "edge": "naive:feeds" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.5, "scale": 0.7, "platform": 0.7 },
       "why": "A business that holds physical goods needs one list of what it holds, how much of it is free to sell and where it is"
     },
@@ -100,7 +100,7 @@
           "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
         }
       },
-      "refs": [{ "field": "purchase_order", "to": "purchase-order" }, { "field": "customer", "to": "customer", "edge": "on" }, { "field": "carrier", "to": "supplier" }],
+      "refs": [{ "field": "purchase_order", "to": "purchase-order", "edge": "on" }, { "field": "customer", "to": "customer", "edge": "on" }, { "field": "carrier", "to": "supplier", "edge": "on" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.5, "scale": 0.7, "platform": 0.7 },
       "why": "A business that moves goods needs each consignment tracked to the door, because the date it arrived is the supplier's real lead time and the carrier's real score"
     },
@@ -141,7 +141,7 @@
         "supersedes": { "type": "string", "description": "The bill of materials id this revision replaces" },
         "note": { "type": "string" }
       },
-      "refs": [{ "field": "product", "to": "product" }, { "field": "supersedes", "to": "bill-of-materials", "edge": "supersedes" }],
+      "refs": [{ "field": "product", "to": "product", "edge": "on" }, { "field": "supersedes", "to": "bill-of-materials", "edge": "supersedes" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.6, "platform": 0.6 },
       "why": "A business that makes a physical product prices it, buys for it and tests it against one agreed list of what goes into it"
     },
@@ -181,7 +181,7 @@
         "purchase_order": { "type": "string", "description": "The purchase order id raised to fulfil it" },
         "note": { "type": "string" }
       },
-      "refs": [{ "field": "budget", "to": "budget", "edge": "naive:feeds" }, { "field": "suggested_supplier", "to": "supplier" }, { "field": "purchase_order", "to": "purchase-order" }],
+      "refs": [{ "field": "budget", "to": "budget", "edge": "naive:feeds" }, { "field": "suggested_supplier", "to": "supplier", "edge": "on" }, { "field": "purchase_order", "to": "purchase-order", "edge": "derives", "dependent": "other" }],
       "decision_class": "spend-money",
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.6, "platform": 0.6 },
       "why": "Once more than one person can ask the business to buy something, the ask is written down and approved before any money moves"
@@ -229,7 +229,7 @@
         "owner": { "type": "string", "description": "The person or role who answers for it" },
         "review_due": { "type": "string", "format": "date" }
       },
-      "refs": [{ "field": "suppliers", "to": "supplier" }, { "field": "risks", "to": "risk", "edge": "on" }],
+      "refs": [{ "field": "suppliers", "to": "supplier", "edge": "on" }, { "field": "risks", "to": "risk", "edge": "on" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.3, "scale": 0.6, "platform": 0.6 },
       "why": "Once the business buys the same things again and again, it is cheaper to plan a category than to price each order on its own"
     },
@@ -256,7 +256,7 @@
         "contract_manufacturer": { "type": "string", "description": "The supplier id that made it, when someone else did" },
         "note": { "type": "string" }
       },
-      "refs": [{ "field": "product", "to": "product" }, { "field": "bill_of_materials", "to": "bill-of-materials", "edge": "instance-of" }, { "field": "lot", "to": "lot", "edge": "derives", "dependent": "other" }, { "field": "contract_manufacturer", "to": "supplier" }],
+      "refs": [{ "field": "product", "to": "product", "edge": "on" }, { "field": "bill_of_materials", "to": "bill-of-materials", "edge": "instance-of" }, { "field": "lot", "to": "lot", "edge": "derives", "dependent": "other" }, { "field": "contract_manufacturer", "to": "supplier", "edge": "on" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.6, "platform": 0.6 },
       "why": "A business that makes units in batches needs each batch on the record, because yield, cost and traceability are all read from it"
     },
@@ -284,9 +284,9 @@
         "note": { "type": "string" }
       },
       "refs": [
-        { "field": "item", "to": "inventory-item", "edge": "instance-of" }, { "field": "product", "to": "product" },
+        { "field": "item", "to": "inventory-item", "edge": "instance-of" }, { "field": "product", "to": "product", "edge": "on" },
         { "field": "production_order", "to": "production-order", "edge": "derives" }, { "field": "consumed_lots", "to": "lot", "edge": "derives" },
-        { "field": "purchase_orders", "to": "purchase-order" }
+        { "field": "purchase_orders", "to": "purchase-order", "edge": "derives" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.6, "platform": 0.6 },
       "why": "Given one unit a customer returns, the business has to name the lot, its materials and every other unit affected, and only a lot record answers that"

@@ -292,11 +292,11 @@
         "owner": { "type": "string", "description": "The person or role who answers for the schedule" }
       },
       "refs": [
-        { "field": "workplaces[].asset", "to": "fixed-asset" },
+        { "field": "workplaces[].asset", "to": "fixed-asset", "edge": "on" },
         { "field": "shifts[].person", "to": "people", "edge": "naive:feeds" },
         { "field": "shifts[].role", "to": "role", "edge": "naive:feeds" },
         { "field": "shifts[].skill", "to": "skill", "edge": "naive:feeds" },
-        { "field": "rules[].obligation", "to": "obligation" }
+        { "field": "rules[].obligation", "to": "obligation", "edge": "on" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.5, "platform": 0.5 },
       "why": "A business whose work is covered in shifts needs one approved answer to who works when and where, and it is the plan the hours are then recorded against"

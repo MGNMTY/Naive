@@ -153,5 +153,83 @@
         }
       }
     }
-  }
+  },
+  "transitions": [
+    {
+      "field": "roles[].status",
+      "kind": "team-plan-role",
+      "says": "A seat is planned, opened, filled and vacated by a person",
+      "states": {
+        "planned": {
+          "stage": "proposed",
+          "says": "Wanted later"
+        },
+        "open": {
+          "stage": "open",
+          "says": "Being filled now"
+        },
+        "filled": {
+          "stage": "done",
+          "says": "Someone holds it"
+        }
+      },
+      "events": {
+        "plan": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person adds a seat to the plan, and what an agent writes waits for one"
+        },
+        "open": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person opens a seat"
+        },
+        "defer": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person puts a seat off"
+        },
+        "fill": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person fills a seat"
+        },
+        "vacate": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records that a seat fell empty, and what an agent writes waits for one"
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "plan",
+          "to": "planned"
+        },
+        {
+          "from": "planned",
+          "on": "open",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "defer",
+          "to": "planned"
+        },
+        {
+          "from": [
+            "planned",
+            "open"
+          ],
+          "on": "fill",
+          "to": "filled"
+        },
+        {
+          "from": "filled",
+          "on": "vacate",
+          "to": "open"
+        }
+      ]
+    }
+  ]
 }

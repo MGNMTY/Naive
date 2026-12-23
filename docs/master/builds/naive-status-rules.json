@@ -44,7 +44,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/status-rules-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "36543ba0d91745320cad178a8424956760fa7272",
     "frozen": [
       "packages/naive/src/engine/kinds/status-rules-test.ts"
     ],

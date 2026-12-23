@@ -173,8 +173,8 @@ expect("a field with two lists in it is an error", "error" in resolve({ field: "
   expect("blocks.ts matches a fresh run", readFileSync(join(root, "packages/naive/src/engine/kinds/blocks.ts"), "utf8") === renderBlocks(blocks, kept, life));
   const coverage = JSON.parse(readFileSync(join(root, "packages/naive/src/checks/graph-coverage.json"), "utf8")) as { covered: Record<string, string>; exceptions: Record<string, string> };
   const next = withCoverage(coverage, blocks);
-  const at = new Set([...blocks.map((b) => b.record), ...kept.map((k) => k.record)]);
-  expect("no record type is on two lifecycles", at.size === new Set(blocks.map((b) => b.record)).size + kept.length);
+  const whole = blocks.filter((b) => b.list === null), at = new Set([...whole.map((b) => b.record), ...kept.map((k) => k.record)]);
+  expect("no record type is on two lifecycles", at.size === new Set(whole.map((b) => b.record)).size + kept.length);
   expect("every block's key is covered by its kind", blocks.every((b) => next.covered[coverageKey(b)] === b.kind));
   expect("no block's key is still an exception", blocks.every((b) => !(coverageKey(b) in next.exceptions)));
   expect("the committed coverage already holds them", blocks.every((b) => coverage.covered[coverageKey(b)] === b.kind && !(coverageKey(b) in coverage.exceptions)));

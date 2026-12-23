@@ -262,5 +262,88 @@
       }
     }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "transitions": [
+    {
+      "field": "status",
+      "says": "A product is an idea until a person decides to build it, and is sold once a person launches it",
+      "states": {
+        "idea": {
+          "stage": "proposed",
+          "says": "Thought of, and nobody has decided to build it"
+        },
+        "building": {
+          "stage": "open",
+          "says": "Being built"
+        },
+        "live": {
+          "stage": "done",
+          "says": "Sold to customers"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true,
+          "says": "No longer sold"
+        }
+      },
+      "events": {
+        "propose": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person writes a product idea down, and what an agent writes waits for one"
+        },
+        "build": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person decides to build {id}"
+        },
+        "launch": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person launches {id}"
+        },
+        "rebuild": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person takes {id} off sale to build it again"
+        },
+        "retire": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person retires {id}"
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "propose",
+          "to": "idea"
+        },
+        {
+          "from": "idea",
+          "on": "build",
+          "to": "building"
+        },
+        {
+          "from": "building",
+          "on": "launch",
+          "to": "live"
+        },
+        {
+          "from": "live",
+          "on": "rebuild",
+          "to": "building"
+        },
+        {
+          "from": [
+            "idea",
+            "building",
+            "live"
+          ],
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
 }

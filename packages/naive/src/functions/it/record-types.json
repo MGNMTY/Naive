@@ -33,7 +33,7 @@
         "support": { "type": "string", "description": "How a person gets help with it and where a request for it goes" }
       },
       "refs": [
-        { "field": "supplier", "to": "supplier" },
+        { "field": "supplier", "to": "supplier", "edge": "naive:feeds" },
         { "field": "connections[]", "to": "connection", "edge": "naive:feeds" },
         { "field": "configuration_items[]", "to": "configuration-item", "edge": "naive:feeds" }
       ],
@@ -65,9 +65,9 @@
         "criticality": { "enum": ["low", "medium", "high"], "description": "How much is lost while it is down, which decides how closely it is controlled" }
       },
       "refs": [
-        { "field": "supplier", "to": "supplier" },
+        { "field": "supplier", "to": "supplier", "edge": "naive:feeds" },
         { "field": "connection", "to": "connection", "edge": "naive:feeds" },
-        { "field": "fixed_asset", "to": "fixed-asset" },
+        { "field": "fixed_asset", "to": "fixed-asset", "edge": "naive:feeds" },
         { "field": "depends_on[]", "to": "configuration-item", "edge": "naive:feeds" },
         { "field": "services[]", "to": "service", "edge": "naive:feeds", "dependent": "other" }
       ],
@@ -103,7 +103,7 @@
         { "field": "configuration_items[]", "to": "configuration-item", "edge": "naive:affects", "dependent": "other" },
         { "field": "connection", "to": "connection", "edge": "naive:feeds" },
         { "field": "risk", "to": "risk", "edge": "on" },
-        { "field": "postmortem", "to": "postmortem" }
+        { "field": "postmortem", "to": "postmortem", "edge": "on", "dependent": "other" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.5, "scale": 0.8, "platform": 0.9 },
       "why": "From the first customer who can be let down, every interruption needs a dated record with its cause, or the same one happens again unseen"
@@ -216,7 +216,7 @@
       },
       "refs": [
         { "field": "version_scope", "to": "version-scope" },
-        { "field": "product", "to": "product" },
+        { "field": "product", "to": "product", "edge": "on" },
         { "field": "services[]", "to": "service", "edge": "on" },
         { "field": "configuration_items[]", "to": "configuration-item", "edge": "on" },
         { "field": "changes[]", "to": "change-request", "edge": "contains" },

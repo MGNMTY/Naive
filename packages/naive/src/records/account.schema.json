@@ -80,5 +80,97 @@
       "type": "string"
     }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "transitions": [
+    {
+      "field": "status",
+      "says": "A customer business is a prospect, then buys, may pause, and is closed by a person",
+      "states": {
+        "prospect": {
+          "stage": "proposed",
+          "says": "Interested, and not buying yet"
+        },
+        "active": {
+          "stage": "open",
+          "says": "Buying from us"
+        },
+        "paused": {
+          "stage": "open",
+          "says": "Not buying for now, and still a customer"
+        },
+        "closed": {
+          "stage": "done",
+          "says": "The relationship ended"
+        }
+      },
+      "events": {
+        "add": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records a prospect, and what an agent writes waits for one"
+        },
+        "activate": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records that {id} started buying, and what an agent writes waits for one"
+        },
+        "pause": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records that {id} stopped buying for now, and what an agent writes waits for one"
+        },
+        "resume": {
+          "by": "person",
+          "agent": "hold",
+          "why": "a person records that {id} buys again, and what an agent writes waits for one"
+        },
+        "close": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person ends the relationship with {id}"
+        },
+        "reopen": {
+          "by": "person",
+          "agent": "hold",
+          "why": "only a person takes {id} back as a customer"
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "add",
+          "to": "prospect"
+        },
+        {
+          "from": "prospect",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "pause",
+          "to": "paused"
+        },
+        {
+          "from": "paused",
+          "on": "resume",
+          "to": "active"
+        },
+        {
+          "from": [
+            "prospect",
+            "active",
+            "paused"
+          ],
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "closed",
+          "on": "reopen",
+          "to": "active"
+        }
+      ]
+    }
+  ]
 }
