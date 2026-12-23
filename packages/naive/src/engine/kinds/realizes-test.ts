@@ -1,17 +1,18 @@
 // Tests the `realizes` edge of propagate.ts (EE-354, D14): a module realizes the view that declares it.
 //
-//   node packages/naive/src/platform/graph/realizes-test.ts
+//   node packages/naive/src/engine/kinds/realizes-test.ts
 //
 // Each case is a step of docs/master/daedalus/models/realizes/Realizes.tla, run through `propagate` with the real
-// EDGE_RULES. The view moves, is deleted or is retired, and a build lands; the module reads what its one edge
+// rule, which Daedalus's word declares. The view moves, is deleted or is retired, and a build lands; the module reads what its one edge
 // brings. Two cases are the model's bug paths: goneonly.cfg (a deleted view reads as a node nothing knows, stage
 // absent, and must still orphan the module) and autolink.cfg (the edge never re-pins itself).
 
 import assert from "node:assert/strict";
-import { nodeId } from "./machine.ts";
-import type { Cause, Effective, Instant, KindId, NodeId, Sha } from "./machine.ts";
-import { EDGE_RULES, propagate } from "./propagate.ts";
-import type { Edge, OwnView } from "./propagate.ts";
+import { nodeId } from "../../platform/graph/machine.ts";
+import type { Cause, Effective, Instant, KindId, NodeId, Sha } from "../../platform/graph/machine.ts";
+import { DAEDALUS_WORDS, type DaedalusEdge } from "../../../../daedalus/src/words.ts";
+import { edgeRules, propagate } from "../../platform/graph/propagate.ts";
+import type { Edge, OwnView } from "../../platform/graph/propagate.ts";
 
 let passed = 0;
 const test = (name: string, fn: () => void): void => { fn(); passed++; console.log(`ok ${name}`); };
@@ -19,16 +20,17 @@ const test = (name: string, fn: () => void): void => { fn(); passed++; console.l
 const AT = "2026-12-17T00:00:00Z" as Instant;
 const MODULE: NodeId = nodeId("module" as KindId, "packages/daedalus");
 const VIEW: NodeId = nodeId("view" as KindId, "D14");
+const RULES = edgeRules<DaedalusEdge>(DAEDALUS_WORDS.words);
 const sha = (s: string): Sha => s as Sha;
 
 const module_: OwnView = { id: MODULE, own: { s: "built", data: null, causes: [] }, stage: "done", level: null, version: null };
 const view = (o: { version: string; stage?: OwnView["stage"] }): OwnView =>
   ({ id: VIEW, own: { s: "verified", data: null, causes: [] }, stage: o.stage ?? "done", level: null, version: sha(o.version) });
-const realizes = (pin: string): Edge => ({
-  kind: "realizes", dependent: MODULE, on: VIEW, pin: sha(pin), valid: null, source: { from: "link", at: "module.json" },
+const realizes = (pin: string): Edge<DaedalusEdge> => ({
+  kind: "daedalus:realizes", dependent: MODULE, on: VIEW, pin: sha(pin), valid: null, source: { from: "link", at: "module.json" },
 });
 
-const read = (own: readonly OwnView[], pin: string): Effective => propagate(own, [realizes(pin)], EDGE_RULES, AT).get(MODULE) as Effective;
+const read = (own: readonly OwnView[], pin: string): Effective => propagate(own, [realizes(pin)], RULES, AT).get(MODULE) as Effective;
 const kinds = (e: Effective): readonly string[] => e.causes.map((c) => `${c.kind}:${c.weight}`);
 
 test("a module built against the view as it is carries nothing", () => {
@@ -62,8 +64,7 @@ test("a build lands against the moved view and declares the new pin, and the mod
 });
 
 test("autolink.cfg: the edge is declared only, so nothing but a build moves its pin", () => {
-  const row = EDGE_RULES.realizes;
-  assert.equal(row.kind, "realizes");
+  const row = RULES["daedalus:realizes"];
   assert.equal(row.link, "declared-only");
   assert.equal(row.acyclic, true);
   assert.equal(row.level_slack, null);

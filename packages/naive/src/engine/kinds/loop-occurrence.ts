@@ -85,7 +85,7 @@ export const loopOccurrence: NodeKind<OccurrenceState, Empty, OccurrenceEvents> 
     ask: loop("the loop files one question per due occurrence, start it now or skip it"),
     start: loop("the loop starts the workflow as its function agent"),
     skip: loop("the loop records a person's skip, which settles the occurrence"),
-    "run-failed": { class: "reaction", by: { who: "system", id: "evidence" }, agent: "refuse", refuse_rule: "wrong-party", why: "the run log says the run the loop started failed", parse: asIs<OccurrencePayload>() },
+    "run-failed": { class: "reaction", by: { who: "system", id: "naive:evidence" }, agent: "refuse", refuse_rule: "wrong-party", why: "the run log says the run the loop started failed", parse: asIs<OccurrencePayload>() },
   },
   moves: [
     { from: "due", on: "ask", to: "asked", when: ["asks"] },
@@ -126,7 +126,7 @@ const described: RegisteredKind = describe(loopOccurrence);
 export const REGISTERED: readonly RegisteredKind[] = [described];
 
 const NO_CLOCK = "" as Instant;
-const ACTORS: Record<"loop" | "evidence", Actor> = { loop: { kind: "agent", id: "loop", session: null }, evidence: { kind: "system", id: "evidence" } };
+const ACTORS: Record<"loop" | "evidence", Actor> = { loop: { kind: "agent", id: "loop", session: null }, evidence: { kind: "system", id: "naive:evidence" } };
 
 /** One step of the machine as the loop asks it. Total: a move the table lacks, or a guard that fails, leaves the state as it was with the reason. */
 export function transition(from: OccurrenceState, event: OccurrenceEvent, payload: OccurrencePayload, by: "loop" | "evidence" = "loop"):

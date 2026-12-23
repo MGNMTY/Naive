@@ -73,7 +73,7 @@ export function roadmapItemState(depends: (edge: EdgeKind) => readonly Effective
   const at = (l: ViewLevel) => views.filter((v) => level(v) === l).map((v) => v.id);
   const gates: readonly (readonly [RoadmapState, readonly NodeId[]])[] = [
     ["standing", of("standing/").map((d) => d.id)],
-    ["waiting", depends("follows").filter((d) => d.stage !== "done").map((d) => d.id)],
+    ["waiting", depends("naive:follows").filter((d) => d.stage !== "done").map((d) => d.id)],
     ["waiting-on-person", open("person/")],
   ];
   for (const [s, failing] of gates) if (failing.length > 0) return { s, data: { gate: GATE[s], failing } };
@@ -104,7 +104,7 @@ export const roadmapItem: DerivedKind<RoadmapState, RoadmapData> = {
     undesigned: { stage: "proposed" }, undecided: { stage: "proposed" }, gapped: { stage: "open" },
     building: { stage: "open" }, built: { stage: "open" }, done: { stage: "done" }, standing: { stage: "open" },
   },
-  reads: ["follows", "requires"],
+  reads: ["naive:follows", "requires"],
   after: [],
   derive: (depends) => roadmapItemState(depends),
 };

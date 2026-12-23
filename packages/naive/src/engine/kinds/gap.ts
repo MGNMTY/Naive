@@ -49,7 +49,7 @@ export type GapEvents = {
 const asIs = <P,>(): ((raw: unknown) => Parsed<P>) => (raw: unknown): Parsed<P> => ({ ok: true, value: raw as P });
 /** A reading the evidence reader fires. An observation of the world is never refused: it already happened. */
 const react = <P,>(why: string): EventSpec<P> =>
-  ({ class: "reaction", by: { who: "system", id: "evidence" }, agent: "refuse", refuse_rule: "wrong-party", why, parse: asIs<P>() });
+  ({ class: "reaction", by: { who: "system", id: "naive:evidence" }, agent: "refuse", refuse_rule: "wrong-party", why, parse: asIs<P>() });
 /** A choice only a person makes, on the gap's own decision record. */
 const choice = <P,>(why: string, rule: RefuseRule): EventSpec<P> =>
   ({ class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: rule, why, parse: asIs<P>() });
@@ -100,7 +100,7 @@ export const GAP = describe(gap);
 /** Whether a gap in this state holds a gated part back: it is open, or a person chose to change the thing and the evidence does not match yet. `unread` holds nothing, and no reading leaves a gap there. */
 export const holds = (s: GapState): boolean => s === "open" || s === "changing_thing";
 
-const EVIDENCE: Actor = { kind: "system", id: "evidence" };
+const EVIDENCE: Actor = { kind: "system", id: "naive:evidence" };
 const agent: Actor = { kind: "agent", id: "an agent", session: null };
 const personNamed = (id: string | null): Actor => ({ kind: "person", id: id ?? "a person", verified: true });
 

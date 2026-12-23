@@ -19,7 +19,7 @@ import type { Answer, Catalog, NounData, NounEvent, NounFile, NounState, NounTex
 const AT = "2026-12-18T00:00:00.000Z" as Instant;
 const ada: Actor = { kind: "person", id: "ada", verified: true };
 const agent: Actor = { kind: "agent", id: "terms-agent", session: null };
-const evaluator: Actor = { kind: "system", id: "evaluator" };
+const evaluator: Actor = { kind: "system", id: "naive:evaluator" };
 
 const CUSTOMER: NounText = { noun: "customer", meaning: "a party that buys from the business", broader: "party", standard: "APQC" };
 const START: NodeState<NounState, NounData> = { s: "absent", data: EMPTY, causes: [] };

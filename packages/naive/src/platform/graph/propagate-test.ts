@@ -31,7 +31,7 @@ const own = (key: string, o: { down?: boolean; level?: number | null; version?: 
 });
 
 const feeds = (dependent: string, on: string): Edge => ({
-  kind: "feeds", dependent: id(dependent), on: id(on), pin: null, valid: null,
+  kind: "naive:feeds", dependent: id(dependent), on: id(on), pin: null, valid: null,
   source: { from: "workflow", at: "test" },
 });
 
@@ -143,7 +143,7 @@ test("requires brings a node down while what it requires is not done", () => {
 });
 
 test("a pinned edge raises stale only once the dependency's bytes have moved", () => {
-  const pinned: Edge = { ...feeds("page", "fact"), kind: "binds", pin: "sha-1" as Edge["pin"] };
+  const pinned: Edge = { ...feeds("page", "fact"), kind: "naive:binds", pin: "sha-1" as Edge["pin"] };
   const same = propagate([own("page"), own("fact", { version: "sha-1" })], [pinned], EDGE_RULES, AT);
   assert.deepEqual((same.get(id("page")) as Effective).causes, []);
   const moved = propagate([own("page"), own("fact", { version: "sha-2" })], [pinned], EDGE_RULES, AT);
@@ -182,7 +182,7 @@ test("an edge naming a node nothing knows reads it as absent, and never throws",
 });
 
 test("a rule that raises nothing brings nothing", () => {
-  const quiet: Edge = { ...feeds("b", "a"), kind: "follows" };
+  const quiet: Edge = { ...feeds("b", "a"), kind: "naive:follows" };
   const got = propagate([own("a", { down: true }), own("b")], [quiet], EDGE_RULES, AT);
   assert.deepEqual((got.get(id("b")) as Effective).causes, []);
 });
@@ -196,7 +196,7 @@ test("two lines of one rule are one cause, whichever order they are written in",
   assert.equal(b.causes.length, 1);
   const reversed: Record<string, EdgeRule> = {
     ...EDGE_RULES,
-    feeds: { ...EDGE_RULES.feeds, raises: [...EDGE_RULES.feeds.raises].reverse() },
+    "naive:feeds": { ...EDGE_RULES["naive:feeds"], raises: [...EDGE_RULES["naive:feeds"].raises].reverse() },
   };
   const back = propagate([gone, own("b")], [feeds("b", "a")], reversed as typeof EDGE_RULES, AT);
   assert.deepEqual(back.get(id("b")), b);

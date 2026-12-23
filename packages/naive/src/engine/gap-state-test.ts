@@ -19,7 +19,7 @@ const expect = (name: string, ok: boolean, detail: unknown = ""): void => { cons
 const AT = "2026-11-29T00:00:00Z" as Instant;
 const PERSON: Actor = { kind: "person", id: "Torian", verified: true };
 const AGENT: Actor = { kind: "agent", id: "strategy-agent", session: null };
-const EVIDENCE: Actor = { kind: "system", id: "evidence" };
+const EVIDENCE: Actor = { kind: "system", id: "naive:evidence" };
 const ctx = (actor: Actor): StepCtx => ({ actor, at: AT, depends: () => [], override: null, party: () => false, admitted: false });
 const from = (s: GapState): NodeState<GapState, GapData> => ({ s, data: { decision: null, reason: null, differed: 0 }, causes: [] });
 const fire = (s: GapState, kind: keyof GapEvents, payload: unknown, actor: Actor = EVIDENCE) =>

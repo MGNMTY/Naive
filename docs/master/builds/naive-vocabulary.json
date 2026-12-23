@@ -32,7 +32,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/naive-words-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "022cd738f350b9f9b27d84380e3cd085221177d3",
     "frozen": [
       "packages/naive/src/engine/kinds/naive-words-test.ts"
     ],

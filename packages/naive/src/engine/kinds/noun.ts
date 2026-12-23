@@ -128,7 +128,7 @@ export const noun: NodeKind<NounState, NounData, NounEvents> = {
   events: {
     propose: anyone("anyone proposes a noun; an agent's wording waits in its pull request for the verifier and a person"),
     amend: anyone("anyone rewords a proposed noun; the term engine's verdict goes stale and runs again"),
-    check: { class: "observation", by: { who: "system", id: "evaluator" }, agent: "refuse", refuse_rule: "wrong-party", why: "the term engine and the catalog checks run on the noun's current text; code decides whether they pass", parse: asIs() },
+    check: { class: "observation", by: { who: "system", id: "naive:evaluator" }, agent: "refuse", refuse_rule: "wrong-party", why: "the term engine and the catalog checks run on the noun's current text; code decides whether they pass", parse: asIs() },
     admit: person("a decided decision of the Decisions view admits it; only a person decides"),
     reject: person("a decided decision rejects it; designs that cite it drop it in the same change"),
     reopen: person("reopening the admission decision returns it to proposed, refused while code cites it or a retired noun points to it"),

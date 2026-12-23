@@ -11,7 +11,7 @@ export const ok: KernelKind<"open" | "paid", null, M> = {
   initial: { s: "open", data: null },
   events: { pay: { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why: "a person pays", parse: (r) => ({ ok: true, value: r as { amount: number } }) } },
   moves: [{ from: "open", on: "pay", to: "paid", when: ["funded"] }],
-  guards: { funded: guard(["feeds"], ({ depends }) => (depends("feeds").length ? null : "no funds")) },
+  guards: { funded: guard(["naive:feeds"], ({ depends }) => (depends("naive:feeds").length ? null : "no funds")) },
   effects: [{ on: "pay", program: Transfer, reconcile: ReadBack, bound: { seconds: 60 }, undo: "irreversible", approval: "person" }],
   visibility: none("public-to-box"),
 };

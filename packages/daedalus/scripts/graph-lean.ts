@@ -75,7 +75,7 @@ function actsFor(by: Authority, overridable: boolean): readonly ActCase[] {
   ];
   const named: SystemId = by.who === "system" ? by.id : "clock";
   out.push({ principal: "system", system: named, party: false, overriding: false });
-  if (by.who === "system") out.push({ principal: "system", system: named === "clock" ? "judge" : "clock", party: false, overriding: false });
+  if (by.who === "system") out.push({ principal: "system", system: named === "clock" ? "door" : "clock", party: false, overriding: false });
   if (overridable) {
     out.push({ principal: "person", system: "", party: false, overriding: true });
     out.push({ principal: "agent", system: "", party: false, overriding: true });

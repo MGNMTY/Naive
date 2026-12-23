@@ -2,18 +2,18 @@
 
 Up: [The shared kernel](../README.md)
 
-The vocabulary is the set of words an executable model's kinds may use: stages, standing, causes, edge kinds, actors and refusal reasons. A word belongs to the kernel only when every product needs it with the same meaning. Any other word belongs to the product that needs it and carries its prefix (`naive:period-closed`, `daedalus:realizes`). Agreed by Torian on 2026-12-22 at 04:02Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv87mrzjwX2QGZsQHhqM9Kyik`). This view replaces the closed unions in `machine.ts` with one open, checked vocabulary per executable model.
+The vocabulary is the set of words an executable model's kinds may use: stages, standing, causes, edge kinds, actors and refusal reasons. A word belongs to the kernel only when every product needs it with the same meaning. Any other word belongs to the product that needs it and carries its prefix (`naive:period-closed`, `daedalus:realizes`). Agreed by Torian on 2026-12-22 at 04:02Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv87mrzjwX2QGZsQHhqM9Kyik`). One open, checked vocabulary per executable model takes the place of the closed unions `machine.ts` had.
 
 | Field | Value |
 |---|---|
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Metamodel of the machine's words |
 | Layer (MOF) | M2 for the kernel's words; M1 for each product's words |
 | Platform (MDA, relative) | Independent of every product and every store; white box specific to the Effect platform (`Schema`) |
-| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition; today's words are in operation as closed unions in `machine.ts` |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition; the words are in operation |
 | Verification method | inspection by Torian (the rule, 04:02Z); analysis: [models/vocabulary-merge](../models/vocabulary-merge/VocabularyMerge.tla) (design holds in 340 distinct states, `nostore.cfg` and `noprefix.cfg` break) |
-| Evidence | `packages/naive/src/platform/graph/machine.ts` lines 70 to 153 (today's unions) |
+| Evidence | `packages/kernel/src/vocabulary/kernel-words.ts`, `packages/naive/src/platform/graph/naive-words.ts` and `packages/daedalus/src/words.ts` |
 | Encoded as schema | `Vocabulary` in `packages/kernel/src/vocabulary/vocabulary.ts` and `Word` in `word.ts` beside it, Effect Schema |
-| Implemented | partly: the kernel's words, the schema and the merge; kinds still use the unions in `machine.ts` |
+| Implemented | the kernel's words, the schema, the merge, Naive's and Daedalus's words, and the rule that holds a kind to them |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-353](../../../decisions/EE-353.json) (extension ids `<extension>:<id>`), [EE-491](../../../decisions/EE-491.json); Torian 2026-12-22 04:02Z |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line |
 | Serves | FD1 (stateful objects on one graph) |
@@ -123,7 +123,7 @@ From one vocabulary the kernel generates, per executable model (the kernel's wor
 
 ### Structure
 
-Bound to `packages/naive/src/platform/graph/machine.ts` (`SystemId`, `CauseKind`, `EdgeKind`, `RefuseRule`, `Stage`, `Weight`) and `packages/naive/src/platform/graph/propagate.ts` (`EDGE_RULES`, which split by owner: an edge word brings its rule). The schema is `Vocabulary` in `packages/kernel/src/vocabulary/vocabulary.ts`, and the kernel's words with their meanings and edge rules are `KERNEL_WORDS` in `kernel-words.ts` beside it. The machine still reads its own unions, and holding it to the merged vocabulary is not built.
+Bound to `packages/naive/src/platform/graph/machine.ts` (`SystemId`, `CauseKind`, `EdgeKind`, `RefuseRule`, `Stage`, `Weight`) and `packages/naive/src/platform/graph/propagate.ts` (`EDGE_RULES`, which split by owner: an edge word brings its rule). The schema is `Vocabulary` in `packages/kernel/src/vocabulary/vocabulary.ts`, and the kernel's words with their meanings and edge rules are `KERNEL_WORDS` in `kernel-words.ts` beside it. Naive declares its words in `naive-words.ts` beside the machine, and Daedalus in `packages/daedalus/src/words.ts`.
 
 ### Derivation
 
@@ -142,7 +142,7 @@ Each line carries the vocabulary hash and kernel version it was written under ([
 - **part-of:** [the shared kernel](../README.md).
 - **refines:** the Structure face of [Purpose and context](../purpose-and-context/README.md).
 - **uses:** the extension gate and `qualify` of EE-353.
-- **verify:** `kindProblems` in `machine.ts` gains one rule, a kind uses only words of its executable model's vocabulary (not built).
+- **verify:** `kindProblems` in `machine.ts` holds each kind to its vocabulary: the systems that fire its events, its refusal reasons and the edges it reads. A cause a kind raises is held by its type (`CauseKind`).
 
 ## Runtime view
 
@@ -198,7 +198,7 @@ The prefix follows the extension ids of EE-353. Words follow EE-014: an establis
 
 | Decision | Enforcer |
 |---|---|
-| [EE-498](../../../decisions/EE-498.json) the vocabulary rule (Torian 04:02Z) | the merge's `VocabularyClash`; the `kindProblems` rule is not built |
+| [EE-498](../../../decisions/EE-498.json) the vocabulary rule (Torian 04:02Z) | the merge's `VocabularyClash`, and the `kindProblems` rule |
 | [EE-525](../../../decisions/EE-525.json) four more kernel words: suspect, run-failed, runner, release | the kernel's own views use them |
 | [EE-519](../../../decisions/EE-519.json) what a node is, the category of a kind, three edge words | [models/node-test](../models/node-test/NodeTest.tla) |
 
@@ -221,5 +221,6 @@ The prefix follows the extension ids of EE-353. Words follow EE-014: an establis
 
 ## Open work
 
-- Open the unions in `machine.ts` to the merged vocabulary, with the `kindProblems` rule that a kind uses only its words (not built).
-- Move Naive's and Daedalus's words to their packages in one wave, with a codemod (not built).
+- Move the `worker` actor out of the machine's `Actor` and into Naive (not built).
+- Hold a kind to the vocabulary of the executable model that registers it, not to Naive's (not built).
+- Generate the Lean types and the published JSON Schema from the vocabulary (not built).

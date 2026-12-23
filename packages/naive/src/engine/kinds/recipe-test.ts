@@ -17,8 +17,8 @@ const expect = (name: string, ok: boolean, detail: unknown = ""): void => { cons
 
 const PERSON: Actor = { kind: "person", id: "p", verified: true };
 const AGENT: Actor = { kind: "agent", id: "strategy-researcher", session: null };
-const EVALUATOR: Actor = { kind: "system", id: "evaluator" };
-const MONITOR: Actor = { kind: "system", id: "monitor" };
+const EVALUATOR: Actor = { kind: "system", id: "naive:evaluator" };
+const MONITOR: Actor = { kind: "system", id: "naive:monitor" };
 const ACTORS = [PERSON, AGENT, EVALUATOR, MONITOR];
 const ctx = (actor: Actor): StepCtx => ({ actor, at, depends: () => [], override: null, party: () => false, admitted: false });
 const state = (s: RecipeState, data: Partial<RecipeData> = {}): NodeState<RecipeState, RecipeData> => ({ s, data: { ...recipe.initial.data, ...data }, causes: [] });

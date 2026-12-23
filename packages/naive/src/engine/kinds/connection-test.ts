@@ -21,7 +21,7 @@ const ACTORS = ["person", "agent", "system"] as const;
 type Who = typeof ACTORS[number];
 
 const ctxOf = (who: Who): StepCtx => ({
-  actor: who === "system" ? { kind: "system", id: "evidence" } : actorOf(who, null),
+  actor: who === "system" ? { kind: "system", id: "naive:evidence" } : actorOf(who, null),
   at, depends: () => [], override: null, party: () => false, admitted: false,
 });
 /** One step of the machine as the door asks it: the state, the event and who fired it. */
@@ -55,7 +55,7 @@ expect("the record's bytes say which state they claim, a record with no status c
   && connection.stored?.read({ cluster: "money-and-books" })?.s === "declared"
   && connection.stored?.read({ status: "planned" }) === null && connection.stored?.read("not a record") === null,
   connection.stored?.read({ status: "planned" }));
-expect("the projection the kind owns is the status", JSON.stringify(connection.stored?.write({ s: "failing", data: connection.initial.data, causes: [] }, { at, actor: { kind: "system", id: "evidence" } })) === JSON.stringify({ status: "failing" }));
+expect("the projection the kind owns is the status", JSON.stringify(connection.stored?.write({ s: "failing", data: connection.initial.data, causes: [] }, { at, actor: { kind: "system", id: "naive:evidence" } })) === JSON.stringify({ status: "failing" }));
 expect("why the calls failed is what the event carried, and recovering clears it",
   connection.reduce?.(connection.initial.data, { kind: "fail", payload: { id: "mailer", why: "a timeout" } }, "failing").failed_why === "a timeout"
   && connection.reduce?.({ cluster: "x", failed_why: "a timeout" }, { kind: "recover", payload: { id: "mailer" } }, "connected").failed_why === null);
@@ -73,8 +73,8 @@ expect("a revoked connection stays revoked, for a person too", /was revoked and 
 expect("a move no row makes is refused for a person too", /a connection does not go from declared to failing/.test(admitted(record("declared"), record("failing"), true) ?? ""));
 expect("a stored status the kind does not know names naive upgrade", /holds a status the connection kind does not know/.test(admitted(record("planned"), record("connected"), true) ?? ""));
 expect("an input that claims a status the kind does not know is refused", /claims a status that is not one of/.test(admitted(record("declared"), record("planned"), true) ?? ""));
-expect("the admission names the connection and the event it decoded", JSON.stringify(connectionAdmission(record("connected"), record("failing"), { kind: "system", id: "evidence" })) === JSON.stringify({ then: "pass", events: [{ node: "connection/mailer", kind: "fail", payload: { id: "mailer", cluster: "messaging-delivery", why: "" } }] }),
-  connectionAdmission(record("connected"), record("failing"), { kind: "system", id: "evidence" }));
+expect("the admission names the connection and the event it decoded", JSON.stringify(connectionAdmission(record("connected"), record("failing"), { kind: "system", id: "naive:evidence" })) === JSON.stringify({ then: "pass", events: [{ node: "connection/mailer", kind: "fail", payload: { id: "mailer", cluster: "messaging-delivery", why: "" } }] }),
+  connectionAdmission(record("connected"), record("failing"), { kind: "system", id: "naive:evidence" }));
 
 console.log(failed ? `\n${failed} failed` : "\nconnection kind: all passed");
 process.exit(failed ? 1 : 0);

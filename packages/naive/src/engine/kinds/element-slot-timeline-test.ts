@@ -16,11 +16,11 @@ import {
 
 const DIR = "/v";
 const AT = "2026-12-20T18:00:00.000Z";
-const JUDGE: Actor = { kind: "system", id: "judge" };
+const JUDGE: Actor = { kind: "system", id: "naive:judge" };
 const AGENT: Actor = { kind: "agent", id: "builder", session: "s1" };
 const PERSON: Actor = { kind: "person", id: "torian", verified: true };
 const WORKER: Actor = { kind: "worker", id: "w1", role: "analyst", token: null };
-const EVIDENCE: Actor = { kind: "system", id: "evidence" };
+const EVIDENCE: Actor = { kind: "system", id: "naive:evidence" };
 const CLOCK: Actor = { kind: "system", id: "clock" };
 
 const at = (s: SlotState, method: "producer" | "person" | null = null) => ({ s, data: { source: null, method } });

@@ -28,6 +28,10 @@
 
 import { createHash } from "node:crypto";
 import { chartOf, configAt, legal, macrostep, microstep, ROOT, type Chart, type Config, type Root, type StateShape, type Trace, type Transition } from "./macrostep.ts";
+import type { KernelCause, KernelEdge, KernelSystem } from "../../../../kernel/src/vocabulary/kernel-words.ts";
+import { unknownWords, type Use } from "../../../../kernel/src/vocabulary/vocabulary.ts";
+import type { Word } from "../../../../kernel/src/vocabulary/word.ts";
+import { WORDS, type NaiveCause, type NaiveEdge, type NaiveSystem } from "./naive-words.ts";
 import { timersAfter, type Waiting } from "./timers.ts";
 
 declare const brand: unique symbol;
@@ -69,7 +73,7 @@ export function parseNodeId(raw: string): { readonly kind: KindId; readonly key:
 }
 
 /** The systems that fire events of their own. No system is a person, and none holds a grant. */
-export type SystemId = "clock" | "projector" | "evidence" | "evaluator" | "monitor" | "release" | "sync" | "judge" | "runner" | "door" | "cleanup";
+export type SystemId = KernelSystem | NaiveSystem;
 /** Who fired an event. One shape replaces every scattered test of whether a person or an agent is acting. */
 export type Actor =
   | { readonly kind: "person"; readonly id: string; readonly verified: boolean }
@@ -87,9 +91,7 @@ export type Weight = "note" | "impaired" | "down";
 /** What a node's edges bring. Propagation gives it; `sound` is no cause at all. */
 export type Standing = "sound" | Weight;
 /** The reasons a node is not sound, named once for every kind. */
-export type CauseKind =
-  | "run-failed" | "overdue" | "expired" | "stale" | "upstream" | "blocked" | "undecided"
-  | "orphaned" | "unsupported" | "hole" | "deprecated" | "unowned" | "period-closed" | "anomaly" | "held";
+export type CauseKind = KernelCause | NaiveCause;
 /** A cause's key: its kind and what it is about, so one reason is held once. */
 export type CauseKey = Brand<string, "CauseKey">;
 /** One reason a node is not sound. `roots` are the nodes whose own state started it. */
@@ -155,9 +157,7 @@ export interface Effective<S extends string = string, D = unknown> {
  * The rules over them, and propagation itself, are `propagate.ts`; the machine names the kinds because a guard
  * reads what its node depends on.
  */
-export type EdgeKind =
-  | "contains" | "instance-of" | "feeds" | "requires" | "derives" | "cites" | "binds"
-  | "decides" | "follows" | "supersedes" | "accountable" | "on" | "relates" | "realizes" | "uses";
+export type EdgeKind = KernelEdge | NaiveEdge;
 
 export type EventClass = "act" | "observation" | "timer" | "reaction";
 /** Who may fire an event. */
@@ -285,13 +285,13 @@ export interface NodeKind<S extends string, D, M extends Record<string, unknown>
  * A node kind with no events of its own: its state is a pure function of what it depends on. `after` orders the
  * derived pass, and `kindProblems` fails on a cycle among derived kinds, so that pass is one walk and never a loop.
  */
-export interface DerivedKind<S extends string, D> {
+export interface DerivedKind<S extends string, D, E extends string = EdgeKind> {
   readonly id: KindId;
   readonly source: "edges";
   readonly states: Readonly<Record<S, StateSpec<S, D>>>;
-  readonly reads: readonly EdgeKind[];
+  readonly reads: readonly E[];
   readonly after: readonly KindId[];
-  readonly derive: (depends: (edge: EdgeKind) => readonly Effective[], on: Instant) => { readonly s: S; readonly data: D };
+  readonly derive: (depends: (edge: E) => readonly Effective[], on: Instant) => { readonly s: S; readonly data: D };
 }
 
 /** Why an event did not move a node. `rule` is the machine's own reason, not a gate rule. */
@@ -682,12 +682,22 @@ export const kinds = (): ReadonlyMap<KindId, RegisteredKind> => new Map(REGISTRY
 
 const STAGES: readonly Stage[] = ["absent", "proposed", "open", "done", "gone"];
 
+/** Every word a kind's table uses, and where: its events' systems and refusal reasons, the edges it reads. */
+const wordsUsed = (k: RegisteredKind): readonly Use[] => [
+  ...k.table.events.flatMap((e): readonly Use[] => [
+    ...(e.by.who === "system" ? [{ group: "system", word: e.by.id, at: `${k.id}: the event ${e.kind}` } as const] : []),
+    ...(e.refuse_rule !== null ? [{ group: "refusal-reason", word: e.refuse_rule, at: `${k.id}: the event ${e.kind}` } as const] : []),
+  ]),
+  ...k.reads.map((edge): Use => ({ group: "edge", word: edge, at: `${k.id}: what it reads` })),
+];
+
 /**
  * Every rule the tables are held to, as one list of sentences, empty when they all hold. A table that breaks one of
  * these is a bug in the kind, not in a venture, so a check on it belongs in the test suite and in the generator.
+ * `words` is the vocabulary the kinds are written in, Naive's unless another is given (EE-498).
  */
-export function kindProblems(all: ReadonlyMap<KindId, RegisteredKind>): readonly string[] {
-  const out: string[] = [];
+export function kindProblems(all: ReadonlyMap<KindId, RegisteredKind>, words: readonly Word[] = WORDS): readonly string[] {
+  const out: string[] = unknownWords({ words }, [...all.values()].flatMap(wordsUsed)).map((u) => `${u.at} uses the ${u.group} ${u.word}, which is not a word of its vocabulary`);
   for (const [id, k] of all) {
     if (k.id !== id) out.push(`${id}: the registry holds it under another id, ${k.id}`);
     const { states, events, moves } = k.table;

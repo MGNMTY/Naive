@@ -332,7 +332,7 @@ export function derive(r: Roadmap, f: Facts, rank: ReadonlyMap<string, number> =
     if (known) return known;
     const i = byId.get(id)!;
     const follows = i.after.map((a) => effective(`roadmap-item/${a}`, stateOf(a).state));
-    const edges: Partial<Record<EdgeKind, Effective[]>> = { follows, requires: requiresOf(i, f) };
+    const edges: Partial<Record<EdgeKind, Effective[]>> = { "naive:follows": follows, requires: requiresOf(i, f) };
     const k = roadmapItemState((e) => edges[e] ?? []);
     const levels = Object.fromEntries(list(i.views).map((v) => [v, viewLevel(f.views.get(v))] as const));
     const verificationLevel = resolveVerificationLevel(i);

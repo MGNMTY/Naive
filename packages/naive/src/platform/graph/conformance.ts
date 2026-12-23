@@ -67,7 +67,7 @@ export const conformance: NodeKind<ConformanceState, ConformanceData, Conformanc
     propose: { class: "act", by: { who: "anyone" }, agent: "hold", refuse_rule: null, why: "anyone proposes a conformance node", parse: asIs() },
     start: { class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: "grants-reach", why: "only a person starts it, because starting grants it reach", parse: asIs() },
     handover: { class: "act", by: { who: "party", field: f("owner") }, agent: "refuse", refuse_rule: "wrong-party", why: "only the owner hands it over", parse: asIs() },
-    observe: { class: "observation", by: { who: "system", id: "evidence" }, agent: "refuse", refuse_rule: "wrong-party", why: "the evidence reader says this happened", parse: asIs() },
+    observe: { class: "observation", by: { who: "system", id: "naive:evidence" }, agent: "refuse", refuse_rule: "wrong-party", why: "the evidence reader says this happened", parse: asIs() },
     lapse: { class: "timer", by: { who: "system", id: "clock" }, agent: "refuse", refuse_rule: "wrong-party", why: "it lapses when business time passes its expires field", parse: asIs() },
     settle: { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why: "a person settles it once it is ready", overridable: true, parse: asIs() },
     close: { class: "act", by: { who: "anyone" }, agent: "hold", refuse_rule: null, why: "anyone closes it, with a reason", parse: asIs() },

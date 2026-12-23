@@ -13,10 +13,10 @@ const view = (id: string, s: string): Effective => ({
 const edges = (m: Partial<Record<EdgeKind, Effective[]>>) => (e: EdgeKind) => m[e] ?? [];
 
 test("done when it waits on nothing and every view is done", () => {
-  assert.deepEqual(roadmapItemState(edges({ follows: [item("roadmap-item/a", true)], requires: [view("view/B1", "done")] })), { s: "done", data: { gate: null, failing: [] } });
+  assert.deepEqual(roadmapItemState(edges({ "naive:follows": [item("roadmap-item/a", true)], requires: [view("view/B1", "done")] })), { s: "done", data: { gate: null, failing: [] } });
 });
 test("waiting comes first, and names the items it waits on", () => {
-  const r = roadmapItemState(edges({ follows: [item("roadmap-item/a", false)], requires: [view("view/B1", "undesigned")] }));
+  const r = roadmapItemState(edges({ "naive:follows": [item("roadmap-item/a", false)], requires: [view("view/B1", "undesigned")] }));
   assert.equal(r.s, "waiting");
   assert.deepEqual(r.data.failing, ["roadmap-item/a"]);
 });
@@ -31,11 +31,11 @@ test("an unknown view level counts as undesigned", () => {
   assert.equal(roadmapItemState(edges({ requires: [view("view/X", "whatever")] })).s, "undesigned");
 });
 test("a milestone is done once what it follows is done; an item that lists nothing is unplanned", () => {
-  assert.equal(roadmapItemState(edges({ follows: [item("roadmap-item/a", true)], requires: [view("milestone/m", "done")] })).s, "done");
-  assert.equal(roadmapItemState(edges({ follows: [item("roadmap-item/a", true)] })).s, "unplanned");
+  assert.equal(roadmapItemState(edges({ "naive:follows": [item("roadmap-item/a", true)], requires: [view("milestone/m", "done")] })).s, "done");
+  assert.equal(roadmapItemState(edges({ "naive:follows": [item("roadmap-item/a", true)] })).s, "unplanned");
 });
 test("standing comes before every gate, a person gate after the items it follows, and builds gate building", () => {
-  assert.equal(roadmapItemState(edges({ follows: [item("roadmap-item/a", false)], requires: [view("standing/fixes", "open")] })).s, "standing");
+  assert.equal(roadmapItemState(edges({ "naive:follows": [item("roadmap-item/a", false)], requires: [view("standing/fixes", "open")] })).s, "standing");
   assert.equal(roadmapItemState(edges({ requires: [view("person/Torian", "open"), view("build/w", "done")] })).s, "waiting-on-person");
   assert.equal(roadmapItemState(edges({ requires: [view("build/w", "open")] })).s, "building");
   assert.equal(roadmapItemState(edges({ requires: [view("decision/EE-1", "open"), view("build/w", "open")] })).s, "undecided");
@@ -43,8 +43,8 @@ test("standing comes before every gate, a person gate after the items it follows
 });
 test("the TLC bug path: when an earlier item regresses, the later item shows waiting again, because nothing is stored", () => {
   const later = { requires: [view("view/B2", "done")] };
-  assert.equal(roadmapItemState(edges({ ...later, follows: [item("roadmap-item/a", true)] })).s, "done");
-  assert.equal(roadmapItemState(edges({ ...later, follows: [item("roadmap-item/a", false)] })).s, "waiting");
+  assert.equal(roadmapItemState(edges({ ...later, "naive:follows": [item("roadmap-item/a", true)] })).s, "done");
+  assert.equal(roadmapItemState(edges({ ...later, "naive:follows": [item("roadmap-item/a", false)] })).s, "waiting");
 });
 test("a phase takes the earliest state among its items", () => {
   assert.equal(rollup(["done", "built", "gapped"]), "gapped");

@@ -79,7 +79,7 @@ const one = (artifact: ArtifactFacts, hashes: ReadonlyMap<string, string>) =>
   (r: string): RungInput => (r === "reading-copy" ? { artifact, hashes } : { artifact: null, hashes: new Map() });
 {
   const edges = rungEdges(catalog(), "site-copy", one(built, new Map([["a.json", "aa"], ["b.json", "bb"]])));
-  const binds = edges.filter((e) => e.kind === "binds");
+  const binds = edges.filter((e) => e.kind === "naive:binds");
   expect("a rung binds each record it was built from, pinned to the hash it was built against",
     binds.map((e) => `${e.on}=${e.pin}`).join() === "record/a.json=aa,record/b.json=bb", binds);
   expect("and requires the rung below it, which the first rung has none of",
@@ -87,7 +87,7 @@ const one = (artifact: ArtifactFacts, hashes: ReadonlyMap<string, string>) =>
       === "document/site-copy#interactive>document/site-copy#reading-copy,document/site-copy#live>document/site-copy#interactive",
     edges.filter((e) => e.kind === "requires"));
   expect("an entry with no hash hangs on nothing, because nothing recorded what it was",
-    rungEdges(catalog(), "site-copy", one({ built_from: [{ record: "a.json" }] }, new Map())).filter((e) => e.kind === "binds").length === 0);
+    rungEdges(catalog(), "site-copy", one({ built_from: [{ record: "a.json" }] }, new Map())).filter((e) => e.kind === "naive:binds").length === 0);
 }
 {
   const views = boundViews(catalog(), "site-copy", one(built, new Map([["a.json", "zz"], ["b.json", "bb"]])));

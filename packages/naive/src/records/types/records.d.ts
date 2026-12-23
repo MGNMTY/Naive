@@ -6492,7 +6492,7 @@ export type LifecycleCatalogState = {
 
 /** Who may fire the event (Authority in machine.ts) */
 export type LifecycleCatalogBy = "anyone" | "person" | {
-  system: "clock" | "projector" | "evidence" | "evaluator" | "release" | "sync" | "judge" | "runner";
+  system: "clock" | "projector" | "naive:evidence" | "naive:evaluator" | "release" | "sync" | "naive:judge" | "runner";
 } | {
   /** The field path of the field that names the actor, such as requested_by */
   party: string;
@@ -6615,7 +6615,7 @@ export type LifecycleShapes = {
         to: string;
         who: "person" | "anyone" | "system";
         /** For a system row, which system reports it */
-        system?: "clock" | "projector" | "evidence" | "evaluator" | "release" | "sync" | "judge" | "runner";
+        system?: "clock" | "projector" | "naive:evidence" | "naive:evaluator" | "release" | "sync" | "naive:judge" | "runner";
       }[];
     };
   };

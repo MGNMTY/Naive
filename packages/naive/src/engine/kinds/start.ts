@@ -89,7 +89,7 @@ export const start: NodeKind<Phase, StartData, StartEvents> = {
     claim: act({ by: { who: "anyone" }, agent: "hold", refuse_rule: null, why: "a run claims a folder that holds nothing with its lock" }),
     finish: act({ by: claimant, agent: "refuse", refuse_rule: "wrong-party", why: OWNER }),
     fail: act({ by: claimant, agent: "refuse", refuse_rule: "wrong-party", why: OWNER }),
-    die: { class: "observation", by: { who: "system", id: "evidence" }, agent: "refuse", refuse_rule: "wrong-party", why: "the pid the lock names is gone on this host: its run died with no exit handler", parse: asIs() },
+    die: { class: "observation", by: { who: "system", id: "naive:evidence" }, agent: "refuse", refuse_rule: "wrong-party", why: "the pid the lock names is gone on this host: its run died with no exit handler", parse: asIs() },
   },
   moves: [
     { from: ["unclaimed", "undone", "stale"], on: "claim", to: "writing", when: ["empty"] },

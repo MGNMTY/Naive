@@ -25,7 +25,7 @@ const AT = "2026-01-01T00:00:00Z" as Instant;
 const PERSON: Actor = { kind: "person", id: "torian", verified: true };
 const AGENT: Actor = { kind: "agent", id: "strategy-agent", session: null };
 const WORKER: Actor = { kind: "worker", id: "w1", role: "strategy-agent", token: null };
-const EVIDENCE: Actor = { kind: "system", id: "evidence" };
+const EVIDENCE: Actor = { kind: "system", id: "naive:evidence" };
 const CLOCK: Actor = { kind: "system", id: "clock" };
 
 /** A door's context: nothing admitted, no override, nobody the party, unless the case says otherwise. */
@@ -352,7 +352,7 @@ test("two acts that carry one pair of statuses need the write to name the event"
 
 test("a derived kind that runs after an unregistered kind, and a cycle among derived kinds", () => {
   const derived = (id: string, after: readonly string[]): RegisteredKind => describe({
-    id: id as KindId, source: "edges", states: { a: { stage: "open" } }, reads: ["feeds"],
+    id: id as KindId, source: "edges", states: { a: { stage: "open" } }, reads: ["naive:feeds"],
     after: after as readonly KindId[], derive: () => ({ s: "a", data: null }),
   });
   const one = derived("one", ["missing"]);

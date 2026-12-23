@@ -124,7 +124,7 @@ export function inputFromEdges(depends: (edge: EdgeKind) => readonly Effective[]
     target: number(field(target, "value")),
     bands: bandsOf(field(raw, "bands")),
   };
-  const readings = depends("feeds").map((node) => readingOf(node.own.data));
+  const readings = depends("naive:feeds").map((node) => readingOf(node.own.data));
   const sources = new Map(depends("requires").map((node) => [node.id, text(field(node.own.data, "version"))]));
   return { definition, readings, sources };
 }
@@ -137,7 +137,7 @@ export const metricStateKind: DerivedKind<MetricState, MetricData> = {
     stale: { stage: "open" }, within: { stage: "open" }, warning: { stage: "open" }, breach: { stage: "open" },
     superseded: { stage: "done" },
   },
-  reads: ["derives", "feeds", "requires"],
+  reads: ["derives", "naive:feeds", "requires"],
   after: [],
   derive: (depends) => metricState(inputFromEdges(depends)),
 };

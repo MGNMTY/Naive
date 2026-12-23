@@ -8,11 +8,12 @@
   "imports_only": {
     "packages/naive/src/platform": {
       "units": [
+        "packages/kernel",
         "packages/naive/src/core",
         "packages/naive/src/records",
         "packages/naive/src/store"
       ],
-      "why": "the record store, layer A, sits on core, records and store and never on the framework, the harnesses or the agents"
+      "why": "the record store, layer A, sits on the kernel, core, records and store and never on the framework, the harnesses or the agents"
     }
   },
   "private": {

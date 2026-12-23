@@ -37,7 +37,7 @@ const CARDS: readonly string[] = [ISO_CARD, HELD_CARD, OWN_CARD];
 const AT = "2026-12-22T03:34:00.000Z" as Instant;
 const person: Actor = { kind: "person", id: "torian", verified: true };
 const agent: Actor = { kind: "agent", id: "terms-agent", session: null };
-const evaluator: Actor = { kind: "system", id: "evaluator" };
+const evaluator: Actor = { kind: "system", id: "naive:evaluator" };
 
 /** Each admitted noun: the card that admitted it, its one top category and the standard its meaning rests on. */
 const ADMITTED: readonly { readonly noun: string; readonly card: string; readonly top: string; readonly standard: string }[] = [

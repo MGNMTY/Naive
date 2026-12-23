@@ -12,7 +12,7 @@ Edges have one source of truth. An edge that a node's own state already implies 
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for propagation over given edges; architecture definition for producers, relations and the Effect `Graph` |
 | Verification method | analysis: [models/edges](../models/edges/Edges.tla) (design settles in 7 distinct states; `unstratified.cfg` oscillates in 2 steps); [Propagate.tla and Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/) (TLC); `Naive/Graph/Propagate.lean` (least fixpoint, proved) |
 | Evidence | the models above; `propagate-test.ts` |
-| Encoded as schema | partial: `Edge`, `EdgeRule`, `EDGE_RULES` in `propagate.ts`; producers and the relation kind are not built |
+| Encoded as schema | partial: `Edge` in `propagate.ts` and `EdgeRule` in the kernel's `word.ts`; producers and the relation kind are not built |
 | Implemented | partial: propagation, `whatIf` and `graphStates` over caller-given edges |
 | Sources | [EE-188](../../../decisions/EE-188.json), [EE-300](../../../decisions/EE-300.json), [EE-354](../../../decisions/EE-354.json); EE-493 (open PR 1484) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line. Takes over `A1-the-box-and-its-zones/models/graph-propagation` by the five-step pass |
@@ -122,7 +122,7 @@ After a line on node n, only n and the nodes that depend on n (those that reach 
 
 ### Structure
 
-Bound to `packages/naive/src/platform/graph/propagate.ts` (`Edge`, `EDGE_RULES`) and to Effect's `Graph` at `tools/repos/effect/packages/effect/src/Graph.ts`, which `packages/daedalus/src/graph.ts` already uses. Moving the machine's edges into `Graph` is not built.
+Bound to `packages/naive/src/platform/graph/propagate.ts` (`Edge`, and `EDGE_RULES` read off the vocabulary's edge words) and to Effect's `Graph` at `tools/repos/effect/packages/effect/src/Graph.ts`, which `packages/daedalus/src/graph.ts` already uses. Moving the machine's edges into `Graph` is not built.
 
 ### Derivation
 

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/edges-and-propagation/README.md",
+  "anchor": "18156a4c0f949594",
+  "owner": "F-master",
+  "text": "Bound to `packages/naive/src/platform/graph/propagate.ts` (`Edge`, and `EDGE_RULES` read off the vocabulary's edge words) and to Effect's `Graph` at `tools/repos/effect/packages/effect/src/Graph.ts`, which `packages/daedalus/src/graph.ts` already uses. Moving the machine's edges into `Graph` is not built."
+}

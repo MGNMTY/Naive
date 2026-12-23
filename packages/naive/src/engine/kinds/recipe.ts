@@ -68,13 +68,13 @@ export const recipe: NodeKind<RecipeState, RecipeData, RecipeEvents> = {
   },
   initial: { s: "none", data: { live: null, held: null, previous: null, rollback: null } },
   events: {
-    keep: { class: "observation", by: { who: "system", id: "evaluator" }, agent: "refuse", refuse_rule: "wrong-party",
+    keep: { class: "observation", by: { who: "system", id: "naive:evaluator" }, agent: "refuse", refuse_rule: "wrong-party",
       why: "the evaluator scores an agent's write inside it, and its keep makes the candidate the tip a person still has to accept", parse: asIs() },
     "own-write": { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null,
       why: "only a person's own write lands a recipe live: an agent's keep is held as a draft for a person, whatever the gate says", parse: asIs() },
     accept: { class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: "person-originates",
       why: "only a person accepts a recipe: an agent never accepts its own work", parse: asIs() },
-    "propose-rollback": { class: "observation", by: { who: "system", id: "monitor" }, agent: "refuse", refuse_rule: "wrong-party",
+    "propose-rollback": { class: "observation", by: { who: "system", id: "naive:monitor" }, agent: "refuse", refuse_rule: "wrong-party",
       why: "the forward check files a rollback question for a person and changes nothing else", parse: asIs() },
     "decide-rollback": { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null,
       why: "only a person answers a rollback question, on its decision record", parse: asIs() },
@@ -145,8 +145,8 @@ export interface RecipeSeen {
 
 export const PERSON: Actor = { kind: "person", id: "a person", verified: true };
 export const AGENT: Actor = { kind: "agent", id: "an agent", session: null };
-const EVALUATOR: Actor = { kind: "system", id: "evaluator" };
-const MONITOR: Actor = { kind: "system", id: "monitor" };
+const EVALUATOR: Actor = { kind: "system", id: "naive:evaluator" };
+const MONITOR: Actor = { kind: "system", id: "naive:monitor" };
 type Fired = { readonly event: EventOf<RecipeEvents>; readonly actor: Actor };
 
 /**

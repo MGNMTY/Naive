@@ -27,7 +27,7 @@ export type BuildState = typeof STATUSES[number];
 export const GATES = [
   { edge: "requires", prefixes: ["build-record", "view/", "five-step/"], fails: "unplanned", gate: "every realized view is on main and verified" },
   { edge: "contains", prefixes: ["path/"], fails: "designed", gate: "every changed code path is covered by a five-step line on main" },
-  { edge: "cites", prefixes: ["decision/"], fails: "passed", gate: "every cited decision is in force on main" },
+  { edge: "naive:cites", prefixes: ["decision/"], fails: "passed", gate: "every cited decision is in force on main" },
   { edge: "requires", prefixes: ["spec/", "model/"], fails: "decided", gate: "every model the spec names holds its design config and fails each bug config" },
   { edge: "requires", prefixes: ["skeleton/", "agreed/", "spec-hash/"], fails: "modeled", gate: "the skeleton commit is an ancestor of the head, a person agreed the spec, and the spec is unchanged since the skeleton" },
   { edge: "requires", prefixes: ["test/", "frozen/"], fails: "encoded", gate: "every acceptance test failed at the skeleton and passes at the head, and no frozen path changed after it" },

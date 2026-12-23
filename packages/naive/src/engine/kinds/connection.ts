@@ -73,7 +73,7 @@ const personAct = <P,>(why: string, rule: RefuseRule): EventSpec<P> =>
   ({ class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: rule, why, parse: asIs<P>() });
 /** What the calls said. An observation of the world is never refused when the system it names fires it. */
 const observed = <P,>(why: string): EventSpec<P> =>
-  ({ class: "observation", by: { who: "system", id: "evidence" }, agent: "refuse", refuse_rule: "wrong-party", why, parse: asIs<P>() });
+  ({ class: "observation", by: { who: "system", id: "naive:evidence" }, agent: "refuse", refuse_rule: "wrong-party", why, parse: asIs<P>() });
 
 const CONNECT = "a person connects it by writing the connection with status connected (mentura it/connections/{id} write --as person)";
 

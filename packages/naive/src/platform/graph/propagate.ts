@@ -28,6 +28,8 @@ import type {
   Cause, CauseKind, CauseSeed, EdgeKind, Effective, Instant, KindId, NodeId, NodeState, RegisteredKind, Sha,
   Stage, Standing, Weight,
 } from "./machine.ts";
+import type { EdgeRule as WordRule, Word } from "../../../../kernel/src/vocabulary/word.ts";
+import { WORDS } from "./naive-words.ts";
 import { parseNodeId, raiseCauses, standingOf } from "./machine.ts";
 
 /** The venture's clock at a read, and nothing else a propagation needs of time. */
@@ -37,8 +39,8 @@ export type { Instant };
  * One edge. `dependent` depends on `on`, so harm flows from `on` to `dependent`. An edge from a node to itself
  * is dropped: a node is not upstream of itself, whatever a catalog says.
  */
-export interface Edge {
-  readonly kind: EdgeKind;
+export interface Edge<E extends string = EdgeKind> {
+  readonly kind: E;
   readonly dependent: NodeId;
   readonly on: NodeId;
   /** The version of `on` the dependent was written against, for `cites` and `binds`. Null is no pin. */
@@ -62,73 +64,16 @@ export interface OwnView {
   readonly version: Sha | null;
 }
 
-/** One line of a rule: when the dependency is so, the dependent carries this cause. Every named part must hold. */
-export interface Raise {
-  readonly when: {
-    readonly stage?: readonly Stage[];
-    /** The dependency's effective standing is at least this bad. */
-    readonly standing?: Weight;
-    /** The dependency's bytes are not the ones the edge pinned. */
-    readonly moved_past_pin?: true;
-  };
-  readonly cause: CauseKind;
-  readonly weight: Weight;
-}
+/** How harm travels along one edge kind: the rule its word declares, with its causes among the words of the product. */
+export type EdgeRule = Omit<WordRule, "raises"> & { readonly raises: readonly (Omit<WordRule["raises"][number], "cause"> & { readonly cause: CauseKind })[] };
+/** One rule for every edge kind an edge may carry. */
+export type EdgeRules<E extends string = EdgeKind> = Readonly<Record<E, EdgeRule>>;
 
-export interface EdgeRule {
-  readonly kind: EdgeKind;
-  readonly raises: readonly Raise[];
-  /** The dependent's level is capped at the dependency's plus this. Null is no link between levels. */
-  readonly level_slack: number | null;
-  readonly link: "declared-only" | "auto" | "person";
-  readonly acyclic: boolean;
-}
-
-const rule = (
-  kind: EdgeKind, raises: readonly Raise[],
-  rest: { level_slack?: number; link?: EdgeRule["link"]; acyclic?: boolean } = {},
-): EdgeRule => ({
-  kind, raises, level_slack: rest.level_slack ?? null, link: rest.link ?? "declared-only", acyclic: rest.acyclic ?? true,
-});
-
-/** The rules of EE-300 section 6, as data, one line per row of that table, and the `realizes` row of EE-354. */
-export const EDGE_RULES: Readonly<Record<EdgeKind, EdgeRule>> = {
-  feeds: rule("feeds", [
-    { when: { stage: ["absent", "gone"] }, cause: "upstream", weight: "impaired" },
-    { when: { standing: "impaired" }, cause: "upstream", weight: "impaired" },
-  ], { level_slack: 1, acyclic: false }),
-  requires: rule("requires", [{ when: { stage: ["absent", "proposed", "open"] }, cause: "blocked", weight: "down" }]),
-  derives: rule("derives", [
-    { when: { stage: ["gone"] }, cause: "orphaned", weight: "impaired" },
-    { when: { stage: ["proposed"] }, cause: "unsupported", weight: "note" },
-  ], { link: "person" }),
-  cites: rule("cites", [
-    { when: { moved_past_pin: true }, cause: "stale", weight: "note" },
-    { when: { stage: ["gone"] }, cause: "unsupported", weight: "impaired" },
-  ], { link: "auto" }),
-  binds: rule("binds", [{ when: { moved_past_pin: true }, cause: "stale", weight: "note" }]),
-  contains: rule("contains", [{ when: { stage: ["absent"] }, cause: "hole", weight: "note" }]),
-  "instance-of": rule("instance-of", [{ when: { stage: ["gone"] }, cause: "orphaned", weight: "impaired" }]),
-  decides: rule("decides", [{ when: { stage: ["proposed", "open"] }, cause: "undecided", weight: "note" }], { link: "person" }),
-  follows: rule("follows", []),
-  supersedes: rule("supersedes", [], { link: "person" }),
-  accountable: rule("accountable", [{ when: { stage: ["absent", "gone"] }, cause: "unowned", weight: "note" }]),
-  on: rule("on", [{ when: { stage: ["gone"] }, cause: "deprecated", weight: "note" }], { link: "person" }),
-  relates: rule("relates", [], { link: "auto" }),
-  // A module realizes the view that declares it (EE-354, D14). A view deleted from main is not read, so the edge's
-  // `on` is `unknownNode`, stage absent: absent orphans as gone does (models/realizes, goneonly.cfg). Declared only,
-  // so its pin moves when a build lands and never on its own (autolink.cfg).
-  realizes: rule("realizes", [
-    { when: { moved_past_pin: true }, cause: "stale", weight: "note" },
-    { when: { stage: ["absent", "gone"] }, cause: "orphaned", weight: "impaired" },
-  ]),
-  // A consumer uses a published interface member or Daedalus capability pinned to its deterministic member hash
-  // (EE-379, EE-437). A deleted or retired target orphans the consumer; moving past the pin makes it stale.
-  uses: rule("uses", [
-    { when: { moved_past_pin: true }, cause: "stale", weight: "note" },
-    { when: { stage: ["absent", "gone"] }, cause: "orphaned", weight: "impaired" },
-  ]),
-};
+/** The rules of a set of words. `merge` has held that every cause a rule raises is itself a word. */
+export const edgeRules = <E extends string>(words: readonly Word[]): EdgeRules<E> =>
+  Object.fromEntries(words.flatMap((w) => (w.group === "edge" ? [[w.word, w.rule]] : []))) as EdgeRules<E>;
+/** The rules of EE-300 section 6, each declared with its word: the kernel's in its package and Naive's in `naive-words.ts`. */
+export const EDGE_RULES: EdgeRules = edgeRules(WORDS);
 
 const WEIGHTS: readonly Weight[] = ["note", "impaired", "down"];
 /** Whether a standing is at least as bad as a weight. `sound` is never as bad as anything. */
@@ -137,7 +82,7 @@ const atLeast = (s: Standing, w: Weight): boolean => s !== "sound" && WEIGHTS.in
 const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 const byId = (a: NodeId, b: NodeId): number => byText(a, b);
 /** An edge holds when the clock is inside its window. An edge with no window always holds. */
-const holdsAt = (e: Edge, on: Instant): boolean =>
+const holdsAt = (e: Edge<string>, on: Instant): boolean =>
   e.valid === null || (e.valid.from <= on && (e.valid.to === null || on < e.valid.to));
 
 /** A node nothing knows: absent, with no data and no causes. Every reader gets the same answer for one. */
@@ -174,7 +119,7 @@ const heavier = (a: Weight, b: Weight): Weight => (WEIGHTS.indexOf(a) >= WEIGHTS
  * cause, with the heavier weight and the roots of both, so the order the lines are written in cannot change the
  * answer any more than the order the nodes are visited in can.
  */
-function alongEdge(e: Edge, dep: Effective, r: EdgeRule, version: Sha | null): readonly CauseSeed[] {
+function alongEdge(e: Edge<string>, dep: Effective, r: EdgeRule, version: Sha | null): readonly CauseSeed[] {
   const out = new Map<CauseKind, { weight: Weight; roots: NodeId[] }>();
   for (const raise of r.raises) {
     const byStage = raise.when.stage === undefined || raise.when.stage.includes(dep.stage);
@@ -210,8 +155,8 @@ const same = (a: Effective, b: Effective): boolean =>
  *
  * A node an edge names that no own view has is read as absent, so a dangling edge is a hole and never a throw.
  */
-export function propagate(
-  own: readonly OwnView[], edges: readonly Edge[], rules: Readonly<Record<EdgeKind, EdgeRule>>, on: Instant,
+export function propagate<E extends string = EdgeKind>(
+  own: readonly OwnView[], edges: readonly Edge<E>[], rules: EdgeRules<NoInfer<E>>, on: Instant,
 ): ReadonlyMap<NodeId, Effective> {
   const base = new Map<NodeId, Effective>();
   const versions = new Map<NodeId, Sha | null>();
@@ -224,7 +169,7 @@ export function propagate(
     for (const id of [e.dependent, e.on]) if (!base.has(id)) base.set(id, unknownNode(id));
   }
   const ids = [...base.keys()].sort(byId);
-  const incoming = new Map<NodeId, Edge[]>();
+  const incoming = new Map<NodeId, Edge<E>[]>();
   for (const e of live) incoming.set(e.dependent, [...(incoming.get(e.dependent) ?? []), e]);
 
   let round = new Map(base);
@@ -260,8 +205,8 @@ export function propagate(
 }
 
 /** What one node's own view being different would do downstream: every node whose effective state moves. */
-export function whatIf(
-  own: readonly OwnView[], edges: readonly Edge[], rules: Readonly<Record<EdgeKind, EdgeRule>>, on: Instant,
+export function whatIf<E extends string = EdgeKind>(
+  own: readonly OwnView[], edges: readonly Edge<E>[], rules: EdgeRules<NoInfer<E>>, on: Instant,
   change: OwnView,
 ): readonly { readonly id: NodeId; readonly now: Effective; readonly then: Effective }[] {
   const now = propagate(own, edges, rules, on);
@@ -280,7 +225,7 @@ export interface GraphInput {
   readonly edges: readonly Edge[];
   readonly kinds: ReadonlyMap<KindId, RegisteredKind>;
   readonly on: Instant;
-  readonly rules?: Readonly<Record<EdgeKind, EdgeRule>>;
+  readonly rules?: EdgeRules;
 }
 
 /** The derived kinds in `after` order. `kindProblems` keeps them a DAG, so this is one walk and never a loop. */

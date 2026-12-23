@@ -68,7 +68,7 @@
           "class": "reaction",
           "by": {
             "who": "system",
-            "id": "evidence"
+            "id": "naive:evidence"
           },
           "agent": "refuse",
           "refuse_rule": "wrong-party",

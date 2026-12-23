@@ -34,7 +34,7 @@
       "description": "Who may fire the event (Authority in machine.ts)",
       "oneOf": [
         { "enum": ["anyone", "person"] },
-        { "type": "object", "required": ["system"], "additionalProperties": false, "properties": { "system": { "enum": ["clock", "projector", "evidence", "evaluator", "release", "sync", "judge", "runner"] } } },
+        { "type": "object", "required": ["system"], "additionalProperties": false, "properties": { "system": { "enum": ["clock", "projector", "naive:evidence", "naive:evaluator", "release", "sync", "naive:judge", "runner"] } } },
         { "type": "object", "required": ["party"], "additionalProperties": false, "properties": { "party": { "type": "string", "minLength": 1, "description": "The field path of the field that names the actor, such as requested_by" } } }
       ]
     },

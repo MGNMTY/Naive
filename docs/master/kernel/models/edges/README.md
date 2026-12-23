@@ -18,4 +18,4 @@ Not modelled: more than one edge kind; `Naive/Graph/Propagate.lean` proves the f
 
 ## The code it is held to
 
-- [Propagation runs over the edges its caller passes](../../../../../packages/naive/src/platform/graph/propagate.ts#L213-L215), the round of `Round`; the producers of EE-501 are not built.
+- [Propagation runs over the edges its caller passes](../../../../../packages/naive/src/platform/graph/propagate.ts#L158-L160), the round of `Round`; the producers of EE-501 are not built.
