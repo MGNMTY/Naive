@@ -1,0 +1,67 @@
+{
+  "id": "naive-runs-door",
+  "realizes": [
+    "kernel/door-and-entry-classes"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-217",
+    "EE-227",
+    "EE-497"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "a program does not start before what it needs is there, for a person too, and says all it waits for",
+        "test": "packages/naive/src/engine/kinds/run-door-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "the sender's word that a program is ready counts for nothing",
+        "test": "packages/naive/src/engine/kinds/run-door-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "a goal nobody agreed, and a meeting that closed without its goal, are not ground to stand on",
+        "test": "packages/naive/src/engine/kinds/run-door-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "a record taken out of use is no ground for the next run, and does not stop the one under way",
+        "test": "packages/naive/src/engine/kinds/run-door-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "a business opens and adds to what a program waits for",
+        "test": "packages/naive/src/engine/kinds/run-door-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "the runner reports each step, a person answers theirs, and the run finishes",
+        "test": "packages/naive/src/engine/kinds/run-door-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "only the runner says how a run goes: an agent, a person and another system are turned away",
+        "test": "packages/naive/src/engine/kinds/run-door-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/run-lifecycle.md",
+        "case": "a rerun carries only what the run it reruns settled, whatever the write says",
+        "test": "packages/naive/src/engine/kinds/run-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/run-door-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/kinds/run-door-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
