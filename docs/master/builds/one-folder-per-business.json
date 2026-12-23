@@ -1,0 +1,43 @@
+{
+  "id": "one-folder-per-business",
+  "realizes": [
+    "B18"
+  ],
+  "five_step": "2026-12-23-founder-first-hours",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-23-founder-first-hours",
+        "case": "a write made in a business whose copy sits beside it stays in that business",
+        "test": "packages/naive/src/interfaces/tests/venture-copy-test.ts"
+      },
+      {
+        "source": "2026-12-23-founder-first-hours",
+        "case": "a write made in the copy stays in the copy",
+        "test": "packages/naive/src/interfaces/tests/venture-copy-test.ts"
+      },
+      {
+        "source": "2026-12-23-founder-first-hours",
+        "case": "a name two folders answer to writes nothing and says which folders",
+        "test": "packages/naive/src/interfaces/tests/venture-copy-test.ts"
+      },
+      {
+        "source": "2026-12-23-founder-first-hours",
+        "case": "a folder named as another business's id is not guessed at",
+        "test": "packages/naive/src/interfaces/tests/venture-copy-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/venture-copy-test.ts"
+    ],
+    "skeleton": "479daa409646ced9647850038065356c7c5c4262",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/venture-copy-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8LA7Cv7fQBtD1jfW7Rqzsnk"
+  }
+}

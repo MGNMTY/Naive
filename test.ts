@@ -701,6 +701,7 @@ export const steps: Step[] = [
   ["generated inventory block checker catches drift and structural marker errors and --fix rewrites only marker spans (EE-472)", "node", ["packages/daedalus/src/checks/check-generated-blocks-test.ts"]],
   ["record writer: a valid record is written and logged with its bytes, an invalid one is refused, a version reads back as of its time", "node", ["packages/naive/src/store/record-write-test.ts"]],
   ["Markdown renders reach a reader that waits, whole: check-nouns --md and check-data-model --md flush stdout before they exit", "node", ["packages/naive/src/checks/md-render-flush-test.ts"]],
+  ["a copy of a business folder beside it: a write lands in the folder it ran in, and a name two folders answer to writes nothing", "node", ["packages/naive/src/interfaces/tests/venture-copy-test.ts"]],
   ["knowledge connectors: contract evals", "node", ["packages/naive/src/store/connectors/eval.ts"]],
   ["knowledge connectors in Effect: the Effect versions on an in-memory VentureFs (EE-125)", "node", ["packages/naive/src/store/connectors/effects-test.ts"]],
   ["Connectors as a service: the registry with no layer, a source map, a host replacing it", "node", ["packages/naive/src/store/connectors/service-test.ts"]],
