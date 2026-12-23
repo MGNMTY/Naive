@@ -19,5 +19,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [The line that starts a timer records its due date, and replay reads it](../../../../../packages/naive/src/platform/graph/compare-append.ts#L84-L86), the variable `RECORD`.
-- [A release compares every history's replay under old and new code](../../../../../packages/naive/src/platform/graph/compare-append.ts#L95-L104), the variables `GATE` and `EVERY`.
+- [The line that starts a timer records its due date, and replay reads it](../../../../../packages/kernel/src/ports/timeline.ts#L33), the variable `RECORD`.
+- [A release compares every history's replay under old and new code](../../../../../packages/naive/src/platform/graph/compare-append.ts#L32-L41), the variables `GATE` and `EVERY`.
