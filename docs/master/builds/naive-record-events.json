@@ -1,0 +1,56 @@
+{
+  "id": "naive-record-events",
+  "realizes": [
+    "kernel/door-and-entry-classes"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-497",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "every example record with a lifecycle goes through the door and reads back as it was written",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a first write lands in every state a person can reach, and one a system reports is refused with the record's own name in the sentence",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "every move of every record type is one write that may also change fields and take one away",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "an agent's change to an approved policy is held and the policy stands, and a person's lands",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "an agenda item is a node of its own, and an item left out leaves the meeting",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a write that is no event is refused with the reason",
+        "test": "packages/naive/src/engine/kinds/record-events-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/record-events-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/kinds/record-events-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
