@@ -182,7 +182,7 @@ sequenceDiagram
 
 ### Failure scenario: a kernel release that breaks old history
 
-A release drops a row an executable model's lines used. The executable model's pin move is refused because the lines carry the old table version and no upcaster reads them under the new one ([models/kind](../models/kind/KindVersion.tla)). End state: the executable model stays on its pinned kernel until the release ships the upcaster.
+A release drops a row an executable model's lines used. The executable model's pin move is refused because the lines carry the old table version, and the release neither lists that version of the kind nor ships an upcaster for its lines ([models/kind](../models/kind/KindVersion.tla)). End state: the executable model stays on its pinned kernel until the release ships one of the two.
 
 ### Failure scenario: a line lands during the check (TLC bug path of models/pin-move)
 
@@ -198,6 +198,7 @@ The check replays the history and finds no difference. A line then lands that th
 | Model | Role |
 |---|---|
 | [models/kind](../models/kind/KindVersion.tla) | old lines under a new table |
+| [models/earlier-table](../models/earlier-table/EarlierTable.tla) | how a node's state goes from the old table to the new one ([the machine](../the-machine/README.md#earlier-tables)) |
 | [models/pin-move](../models/pin-move/PinMove.tla) | a pin moved with no person changes no recorded result; `nocheck.cfg`, `stalecheck.cfg` and `versioned.cfg` break it |
 
 ## Quality

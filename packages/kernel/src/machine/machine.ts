@@ -306,6 +306,17 @@ export interface NodeKind<S extends string, D, M extends Record<string, unknown>
   readonly level?: (state: NodeState<S, D>) => number;
   /** What its events do to the world outside the kernel. The door writes on each line which programs it starts. */
   readonly effects?: readonly SideEffect<keyof M & string>[];
+  /** Moved up when a fold, a cause or a deadline's rule changes and no row does, so the kind still gets another table. */
+  readonly version?: number;
+  /** The version before this one, for as long as a timeline may hold a line judged under it. */
+  readonly earlier?: Earlier<S, D>;
+}
+/** A kind as it was before its table changed, and how a node goes from it to the version after. */
+export interface Earlier<S extends string, D> {
+  // Its states and events are another version's, so nothing here can name their types.
+  readonly kind: NodeKind<string, never, never>;
+  /** The state a node is in under the next table. Pure, and it reads the state alone. A nested kind gives its configuration. */
+  readonly carry: (from: { readonly s: string; readonly data: unknown; readonly cfg?: Configuration<string> }) => { readonly s: S; readonly data: D; readonly cfg?: Configuration<S> };
 }
 /**
  * A node kind with no events of its own: its state is a pure function of what it depends on. `after` orders the
@@ -548,6 +559,8 @@ export interface Occurrence {
   readonly timers?: readonly StartedAt[];
   /** The answers of its guards, when the line recorded them (`answersFrom`). */
   readonly guards?: (name: string) => boolean;
+  /** The table its line was judged under. Absent, it is the kind's own. */
+  readonly table?: string;
 }
 /** A timer that fired and moved the node: its event, its date, the state it belonged to, and how many logged events came before it. */
 export interface FiredTimer { readonly timer: string; readonly fires: string; readonly due: Instant; readonly state: string; readonly before: number }
@@ -633,12 +646,18 @@ export interface MachineTable {
   readonly moves: readonly { readonly from: string; readonly on: string; readonly to: string; readonly when: readonly string[]; readonly history?: true; readonly internal?: true }[];
   /** The guards the kind defines, sorted. A row naming one it does not define is a `kindProblems` sentence. */
   readonly guards: readonly string[];
+  /** There only for a kind that names its version. */
+  readonly version?: number;
 }
 export interface RegisteredKind {
   readonly id: KindId;
   readonly source: "events" | "edges";
   /** The sha256 of the kind's table as canonical JSON. A checkpoint under another table is not read. */
   readonly machine: Sha;
+  /** This version and every earlier one it lists, by table. A line under any other table cannot be read. */
+  readonly versions: ReadonlyMap<string, RegisteredKind>;
+  /** The version before this one. */
+  readonly earlier: RegisteredKind | null;
   readonly stageOf: (s: string) => Stage;
   /** `step` with the types erased, so one registry holds every kind. A derived kind refuses every event. */
   readonly stepRaw: (state: NodeState<string, unknown>, kind: string, payload: unknown, ctx: StepCtx) => Outcome<string, unknown>;
@@ -702,7 +721,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
     ? [...kind.moves, ...(kind.done ?? [])].flatMap((m) => froms(m).map((f) => ({ from: f as string, on: m.on as string, to: m.to as string, when: [...(m.when ?? [])], ...(m.history ? { history: m.history } : {}), ...(m.internal ? { internal: m.internal } : {}) })))
     : [];
   const guards = kind.source === "events" ? Object.keys(kind.guards ?? {}).sort() : [];
-  const table: MachineTable = { states, events, moves, guards };
+  const table: MachineTable = { states, events, moves, guards, ...(kind.source === "events" && kind.version !== undefined ? { version: kind.version } : {}) };
   /** Every guard name the driven step answers: the ones the kind defines and the ones its rows name. */
   const named = [...new Set([...guards, ...moves.flatMap((m) => m.when)])];
   const stageOf = (s: string): Stage => {
@@ -744,19 +763,41 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
   const initial: NodeState<string, unknown> | null = kind.source === "events"
     ? arriveAt(kind, kind.initial.s, kind.initial.data) as NodeState<string, unknown>
     : null;
-  const replayRaw = kind.source === "events"
-    ? (events: readonly Occurrence[], on: Instant, from?: NodeState<string, unknown>): Replayed<string, unknown> =>
-      replay(
-        kind as NodeKind<string, unknown, Record<string, unknown>>, events, on,
-        from as NodeState<string, unknown> | undefined,
-      )
-    : null;
-  return {
-    id: kind.id, source: kind.source, machine: shaOf(table), stageOf, stepRaw, stepByGuards, table, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
+  const machine = shaOf(table), earlier = kind.source === "events" && kind.earlier ? { ...kind.earlier, kind: describe(kind.earlier.kind) } : null;
+  const alone = (events: readonly Occurrence[], on: Instant, from?: NodeState<string, unknown>): Replayed<string, unknown> =>
+    replay(kind as NodeKind<string, unknown, Record<string, unknown>>, events, on, from as NodeState<string, unknown> | undefined);
+  /** A node's state under this table. A timer still running keeps its date where a state it is in has that timer. */
+  const carried = (was: NodeState<string, unknown>): NodeState<string, unknown> => {
+    const to = earlier!.carry(was), node = arriveAt(kind as NodeKind<S, D, M>, to.s, to.data) as NodeState<string, unknown>;
+    const cfg = to.cfg ?? node.cfg, active = cfg?.active ?? [to.s];
+    const waiting = (was.waiting ?? []).flatMap((w) => {
+      const state = active.find((x) => kind.states[x as S].timers?.some((t) => t.timer === w.timer));
+      return state === undefined ? [] : [{ ...w, state }];
+    });
+    return { s: to.s, data: to.data, causes: was.causes, ...(cfg ? { cfg } : {}), ...(waiting.length ? { waiting } : {}) };
+  };
+  /** Each line is stepped under the table it was judged under. The state is carried once, when the first line under this
+   * table lands, after what fell due before it (models/earlier-table). A read before then carries only what it returns. */
+  const across = (events: readonly Occurrence[], on: Instant, from?: NodeState<string, unknown>): Replayed<string, unknown> => {
+    const mine = events.findIndex((e) => e.table === undefined || e.table === machine), old = mine === -1 ? events : events.slice(0, mine);
+    if (!earlier || from || !old.length) return alone(events, on, from);
+    const rest = events.slice(old.length), at = rest[0] && rest[0].at < on ? rest[0].at : on;
+    const was = earlier.kind.replayRaw!(old, at), state = carried(was.state);
+    if (!rest.length) return { ...was, state };
+    const now = alone(rest, on, state), owed = [was.owed, now.owed].filter((d): d is Instant => d !== null && d > on).sort()[0] ?? null;
+    const back = rest.filter((e) => e.table !== undefined && e.table !== machine).map((e) => ({ at: e.at, kind: e.kind, refusal: { rule: "no-row", why: `a line under an earlier table of ${kind.id} follows one under this table`, refuse_rule: null } as const }));
+    return { state: now.state, fired: [...was.fired, ...now.fired.map((f) => ({ ...f, before: f.before + old.length }))], next_timer: now.next_timer, owed, anomalies: [...was.anomalies, ...now.anomalies, ...back] };
+  };
+  const replayRaw = kind.source === "events" ? across : null;
+  const versions = new Map<string, RegisteredKind>(earlier?.kind.versions);
+  const registered: RegisteredKind = {
+    id: kind.id, source: kind.source, machine, versions, earlier: earlier?.kind ?? null, stageOf, stepRaw, stepByGuards, table, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
     after: kind.source === "edges" ? kind.after : [], reads: kind.source === "edges" ? kind.reads : [], derive,
     effects: kind.source === "events" ? kind.effects ?? [] : [],
     produces: kind.source === "events" ? (kind.produces as Producer<string, unknown> | undefined) ?? null : null, stored,
   };
+  versions.set(machine, registered);
+  return registered;
 }
 
 const STAGES: readonly Stage[] = ["absent", "proposed", "open", "done", "gone"];
@@ -780,6 +821,8 @@ export function kindProblems(all: ReadonlyMap<KindId, RegisteredKind>, words: re
   const out: string[] = unknownWords({ words }, [...all.values()].flatMap(wordsUsed)).map((u) => `${u.at} uses the ${u.group} ${u.word}, which is not a word of its vocabulary`);
   for (const [id, k] of all) {
     if (k.id !== id) out.push(`${id}: the registry holds it under another id, ${k.id}`);
+    for (const [at, v] of k.versions) if (v.id !== id) out.push(`${id}: its earlier version ${at.slice(0, 8)} is of another kind, ${v.id}`);
+    for (let v = k; v.earlier; v = v.earlier) if (v.earlier.versions.has(v.machine)) out.push(`${id}: two of its versions have one table, so no line says which it was judged under; give the later one a \`version\``);
     const { states, events, moves } = k.table;
     if (!states.length) out.push(`${id}: a kind has at least one state`);
     const names = new Set(states.map((s) => s.s));

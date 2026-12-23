@@ -387,3 +387,15 @@ it("a line judged under a table this release does not have is never read under a
   assert.equal((yield* (yield* Timeline).head).seq, 3);
   assert.equal(yield* s("payment/1"), "approved");
 }));
+
+it("a release that lists the table before goes on from where a person left the payment, and its lines name the new one", Effect.gen(function* () {
+  yield* start;
+  yield* admit(signed({ by: "ada", event: "approve", seen: 1 }));
+  const listed = { ...payment, moves: payment.moves.map((m) => (m.on === "remind" ? { ...m, from: "approved" as const } : m)), earlier: { kind: payment as never, carry: ({ s, data }: { s: string; data: unknown }) => ({ s: s as "draft", data: data as Fields }) } };
+  const after = yield* Effect.promise(() => Effect.runPromise(registryOf([{ product: "bank", words: [], kinds: [listed as unknown as AnyKind, budget as unknown as AnyKind] }])));
+  const a = yield* admit(signed({ by: "scout", event: "remind" })).pipe(Effect.provideService(KindRegistry, after));
+  assert.deepEqual([a.seq, a.outcome._tag], [4, "moved"]);
+  const lines = yield* (yield* Timeline).read(0), read = worldAt(lines, () => [NONE], after, "2026-01-01T00:00:00.000Z" as Instant);
+  assert.deepEqual([read.broken, read.own.get("payment/1" as NodeId)?.s], [[], "approved"]);
+  assert.deepEqual(lines.slice(1).map((l) => l.tableVersions[0]), [kinds.get("payment" as KindId)!.machine, kinds.get("payment" as KindId)!.machine, after.kinds.get("payment" as KindId)!.machine]);
+}));

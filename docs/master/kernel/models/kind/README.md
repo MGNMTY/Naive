@@ -14,8 +14,8 @@ A kind's table changes in a release while its nodes have lines on the timeline (
 TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.ts docs/master/kernel/models/kind design.cfg
 ```
 
-Not modelled: upcasters, which are the other way to keep an old line readable (EE-391).
+Not modelled: upcasters, which are the other way to keep an old line readable (EE-391). How a state goes from the old table to the new one is [models/earlier-table](../earlier-table/README.md).
 
 ## The code it is held to
 
-- [Replay folds every line with the one current kind](../../../../../packages/kernel/src/machine/machine.ts#L577-L580), the read in `ReadVersion` when `STAMP` is false.
+- [Each line is stepped under the table it names, when the kind lists it](../../../../../packages/kernel/src/machine/machine.ts#L781-L790), the read in `ReadVersion` when `STAMP` is true.

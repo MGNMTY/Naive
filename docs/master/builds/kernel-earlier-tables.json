@@ -51,7 +51,7 @@
     "acceptance": [
       "packages/kernel/src/machine/earlier-tables-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "f59b9472f4fae7db225841efcc965ac3b38ac894",
     "frozen": [
       "packages/kernel/src/machine/earlier-tables-test.ts"
     ],

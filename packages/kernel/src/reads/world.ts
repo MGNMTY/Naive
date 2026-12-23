@@ -45,14 +45,14 @@ export const worldFrom = (own: World["own"], model: Model, at: Instant, broken: 
 };
 
 /**
- * The first event of a moved line that was judged under another table of its kind than this release has. Its row may be
- * gone or lead elsewhere, so reading it here could undo what a person approved (models/kind, nostamp). A kind of a
- * product that is off has no table here, and its nodes stay unread.
+ * The first event of a moved line that was judged under a table its kind here neither has nor lists as an earlier one.
+ * Its row may be gone or lead elsewhere, so reading it here could undo what a person approved (models/kind, nostamp). A
+ * kind of a product that is off has no table here, and its nodes stay unread.
  */
 export const unreadable = (lines: readonly Line[], kinds: Kinds): { readonly seq: number; readonly node: string; readonly kind: string } | null => {
   for (const l of lines) {
     if (l.outcome._tag !== "moved") continue;
-    const e = l.envelope.events.find((x, i) => { const kind = kinds.get(x.kind as KindId); return kind !== undefined && kind.machine !== l.tableVersions[i]; });
+    const e = l.envelope.events.find((x, i) => { const kind = kinds.get(x.kind as KindId); return kind !== undefined && !kind.versions.has(l.tableVersions[i]!); });
     if (e) return { seq: l.seq, node: e.node, kind: e.kind };
   }
   return null;
@@ -66,11 +66,11 @@ export const worldAt = (lines: readonly Line[], opened: (l: Line) => readonly (C
     if (l.outcome._tag !== "moved") continue;
     const changes = opened(l), did: readonly MovedEvent[] = l.outcome.events;
     for (const [i, e] of l.envelope.events.entries()) {
-      const node = e.node as NodeId, kind = kinds.get(e.kind as KindId), moved = did[i]!;
+      const node = e.node as NodeId, table = l.tableVersions[i]!, kind = kinds.get(e.kind as KindId)?.versions.get(table), moved = did[i]!;
       if (!events.has(node)) { events.set(node, []); from.set(node, []); }
       from.get(node)!.push({ after: l, index: i });
       events.get(node)!.push({
-        node, kind: e.event, payload: payloadOf(kind, e.event, changes[i]), actor: actorOf(l.envelope), at: l.recordedAt as Instant, override: null,
+        node, kind: e.event, payload: payloadOf(kind, e.event, changes[i]), actor: actorOf(l.envelope), at: l.recordedAt as Instant, override: null, table,
         guards: answersFrom(moved),
         timers: moved.timers.map((t) => ({ timer: t.timer, due: new Date(t.due).toISOString() as Instant })),
       });
