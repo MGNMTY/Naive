@@ -13,8 +13,8 @@ import { basename, join } from "node:path";
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { CannotRun, type IoError, type NotFound } from "../../kernel/src/ports/errors.ts";
-import { Files } from "../../kernel/src/ports/fs.ts";
-import { runProcess } from "../../kernel/src/ports/process.ts";
+import { Files, NodeFs } from "../../kernel/src/ports/fs.ts";
+import { NodeProcessLive, runProcess } from "../../kernel/src/ports/process.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
 
 /** The pinned TLC: the same jar the pstack statechart skill pins. */
@@ -43,7 +43,11 @@ export function moduleFor(files: readonly string[], cfg: string): string | undef
 const cannot = (message: string) => (e: IoError | NotFound) => new CannotRun({ message: `${message}: ${e.message}`, cause: e });
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
-/** The pinned jar's path, downloaded to the cache on first use. Its checksum is checked every time. */
+/**
+ * The pinned jar's path, downloaded to the cache on first use. Its checksum is checked every time. It brings its own
+ * services, because a released kit's canary calls it (packages/daedalus/src/testing/runner.ts) and that kit may know
+ * them by other keys.
+ */
 export const tlaJar = Effect.fn("tla.jar")(function* () {
   const fs = yield* Files;
   const given = process.env["TLA2TOOLS"];
@@ -62,7 +66,7 @@ export const tlaJar = Effect.fn("tla.jar")(function* () {
     return yield* new CannotRun({ message: `tla: ${jar} has sha256 ${sum}, not the pinned tla2tools ${TLA2TOOLS_PIN.version} (${TLA2TOOLS_PIN.sha256})` });
   }
   return jar;
-});
+}, Effect.provide([NodeFs, NodeProcessLive]));
 
 /** Runs TLC on one config of the model in `folder` (an absolute path) and says whether it holds. */
 export const tlc = Effect.fn("tla.tlc")(function* (folder: string, cfg: string) {

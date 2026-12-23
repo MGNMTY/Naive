@@ -194,7 +194,8 @@ const commitAll = Effect.fnUntraced(function* (dir: string, edits: readonly Edit
 // scripts/, and scripts/ already imports the units this package imports (a cycle, packages/daedalus/scripts/dependency-rules.ts).
 interface Tla {
   readonly moduleFor: (files: readonly string[], cfg: string) => string | undefined;
-  readonly tlaJar: () => Effect.Effect<string, { readonly message: string }, "kernel/Files" | "kernel/Process">;
+  /** Needs no service: the checkout may name its services by other keys than this kit. */
+  readonly tlaJar: () => Effect.Effect<string, { readonly message: string }>;
 }
 const tlaOf = (root: string) =>
   Effect.tryPromise({
