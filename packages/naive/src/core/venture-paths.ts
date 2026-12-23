@@ -18,7 +18,7 @@
 //     every other folder (decisions/, evidence/, raw/, governance/ ...)             at the top, beside src/
 //   hidden (venture.json layout: "hidden"): the whole store moves under .naive/, so the folder a person opens holds
 //           no machinery:
-//     AGENTS.md and the harness rule folders (.claude/, .cursor/, .codex/)   at the top, where every harness looks (VISIBLE)
+//     AGENTS.md and the harness rule folders (.claude/, .cursor/)   at the top, where every harness looks (VISIBLE)
 //     an AGENTS.md in any folder (Strategy/AGENTS.md)                where it is, because a harness reads the rules
 //                                                                   of the folder it works in (isAgentRules)
 //     package.json, the lockfiles and node_modules/                 at the top, the one place npm and npx read a
@@ -159,7 +159,7 @@ export const RESERVED = ["business.json", "config.json", "records", "rules", "hi
  *  a project's manifest only at its root: `.mcp.json` runs the store's one door as `npx naive mcp` with the business
  *  folder as its working directory, and npx finds the `naive` bin in `./node_modules/.bin` and its ancestors, never
  *  in a folder below. Everything else moves into the hidden store. */
-export const VISIBLE = new Set(["AGENTS.md", "README.md", ".gitignore", ".claude", ".cursor", ".codex", ".mcp.json", ".git", ".vscode",
+export const VISIBLE = new Set(["AGENTS.md", "README.md", ".gitignore", ".claude", ".cursor", ".mcp.json", ".git", ".vscode",
   "package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb", "node_modules", "repo", CODEBASE]);
 
 /** The rules for agents, which every harness reads at the top of the folder it works in (the business folder,

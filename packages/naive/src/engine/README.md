@@ -910,7 +910,7 @@ flowchart LR
   cx --> out
 ```
 
-`naive sandbox claude-code --install [--worker <id> | --element <id>]` installs the settings through `installSandbox` in [`../interfaces/rules.ts`](../interfaces/README.md), by the rules installer's marker, so a rerun writes nothing and a file a person changed is kept. On the hidden layout a plain install is the rules install and one for a worker or an element is refused. Installing Codex's settings alone is refused and only printed, because the rules install already writes `.codex/config.toml` in a business folder on the hidden layout.
+`naive sandbox claude-code --install [--worker <id> | --element <id>]` installs the settings through `installSandbox` in [`../interfaces/rules.ts`](../interfaces/README.md), by the rules installer's marker, so a rerun writes nothing and a file a person changed is kept. On the hidden layout a plain install is the rules install and one for a worker or an element is refused. Installing Codex's settings is refused, because Codex reads `~/.codex/config.toml`, outside the business folder.
 
 ## Agents
 
