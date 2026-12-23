@@ -1,0 +1,58 @@
+{
+  "id": "kernel-one-way-in",
+  "realizes": [
+    "kernel/door-and-entry-classes"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-497",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a payload that does not open is refused as not what was signed, whatever it holds",
+        "test": "packages/kernel/src/index-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a model whose lines are in a folder goes on where the one before it stopped",
+        "test": "packages/kernel/src/index-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "an agent claims work a person agreed, because the claim is its own to write (models/own-fields, content)",
+        "test": "packages/kernel/src/own-fields-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "the holder is who signed the claim, whatever name the claim carries (models/own-fields, sender)",
+        "test": "packages/kernel/src/own-fields-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "no other event writes the holder, for a person too (models/own-fields, anywrite)",
+        "test": "packages/kernel/src/own-fields-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a claim that also rewrites what was agreed waits for a person (models/own-fields, wide)",
+        "test": "packages/kernel/src/own-fields-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/index-test.ts",
+      "packages/kernel/src/own-fields-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/index-test.ts",
+      "packages/kernel/src/own-fields-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}
