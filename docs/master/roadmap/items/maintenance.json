@@ -29,6 +29,7 @@
     "ci-paths-docs-catalog",
     "repo-urls-readme-cleanup",
     "daedalus-repository-url",
+    "frame-exit",
     "daedalus-configuration-management-guardrails",
     "daedalus-upgrade-baseline-exemption",
     "daedalus-build-1-walking-skeleton",
@@ -56,6 +57,8 @@
     "view-lost-sentences",
     "preflight-nothing-lost",
     "tlc-own-folder",
+    "due-new-business",
+    "one-folder-per-business",
     "one-folder-per-business",
     "checks-find-hidden-business"
   ],

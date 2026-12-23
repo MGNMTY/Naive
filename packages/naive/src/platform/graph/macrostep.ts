@@ -146,10 +146,11 @@ export const microstep = <S extends string, E extends string>(c: Chart<S, E>, cf
   }
   // A state that never left is not entered again.
   const entered = order.filter((s) => enter.has(s) && !active.has(s));
-  for (const s of entered) active.add(s);
-  // Entering a final child finishes its compound parent, and then each parallel above whose regions are all done.
+  // Entering a final child finishes its compound parent, and then each parallel above whose regions are all done. It is
+  // asked state by state as each is entered, so a parallel finishes with its last region and never before it.
   const done: S[] = [];
   for (const s of entered) {
+    active.add(s);
     if (c.states[s].type !== "final") continue;
     let p = c.states[s].parent;
     if (p === null || c.states[p].type !== "compound") continue;

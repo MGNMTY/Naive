@@ -568,6 +568,8 @@ export interface RegisteredKind {
   readonly table: MachineTable;
   /** The state a node of this kind is in before its first event. A derived kind has none. */
   readonly initial: NodeState<string, unknown> | null;
+  /** The state the kind says a node starts in, as written. Null for a derived kind. */
+  readonly started: string | null;
   /**
    * `replay` with the types erased, so one pass folds every node of every kind. Null for a derived kind, whose
    * state comes from `derive` once the kinds before it have settled.
@@ -662,7 +664,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
       )
     : null;
   return {
-    id: kind.id, source: kind.source, machine: shaOf(table), stageOf, stepRaw, stepByGuards, table, initial, replayRaw,
+    id: kind.id, source: kind.source, machine: shaOf(table), stageOf, stepRaw, stepByGuards, table, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
     after: kind.source === "edges" ? kind.after : [], reads: kind.source === "edges" ? kind.reads : [], derive, stored,
   };
 }
@@ -694,7 +696,7 @@ export function kindProblems(all: ReadonlyMap<KindId, RegisteredKind>): readonly
     const absorbing = new Set(states.filter((s) => s.absorbing).map((s) => s.s));
     const kinds_ = new Map(events.map((e) => [e.kind, e]));
     for (const s of states) if (!STAGES.includes(s.stage)) out.push(`${id}: the state ${s.s} has no stage, it has ${JSON.stringify(s.stage)}`);
-    out.push(...treeProblems(id, k.table), ...timerProblems(id, k));
+    out.push(...treeProblems(id, k.table, k.started), ...timerProblems(id, k));
     for (const m of moves) {
       if (!names.has(m.from)) out.push(`${id}: the row ${m.from} on ${m.on} comes from a state the kind lacks`);
       if (m.to !== "same" && !names.has(m.to)) out.push(`${id}: the row ${m.from} on ${m.on} goes to a state the kind lacks, ${m.to}`);
@@ -730,9 +732,10 @@ export function kindProblems(all: ReadonlyMap<KindId, RegisteredKind>): readonly
 }
 
 /** The rules of a tree of states, which a flat kind meets by having no parent and no child. */
-function treeProblems(id: KindId, { states, moves }: MachineTable): readonly string[] {
+function treeProblems(id: KindId, { states, moves }: MachineTable, initial: string | null): readonly string[] {
   const out: string[] = [];
   const shape = new Map(states.map((s) => [s.s, s.nested ?? {}] as readonly [string, StateShape<string>]));
+  if (initial !== null && shape.get(initial)?.parent !== undefined) out.push(`${id}: a node starts in ${initial}, which is nested: it starts in a top-level state, and that state's own start leads down`);
   const typeOf = (s: string) => shape.get(s)?.type ?? "atomic";
   for (const { s, absorbing } of states) {
     const n = shape.get(s)!;

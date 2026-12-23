@@ -11,6 +11,7 @@ import Naive.Gaps
 import Naive.Generated.ElementCases
 import Naive.Generated.GraphCases
 import Naive.Generated.GraphTables
+import Naive.Generated.StatechartCases
 import Naive.Generated.SubphaseCases
 import Naive.Generated.Ontology
 import Naive.Generated.RecordPlacementCases
@@ -19,6 +20,7 @@ import Naive.Graph.Causes
 import Naive.Graph.Machine
 import Naive.Graph.Propagate
 import Naive.Graph.Realizes
+import Naive.Graph.Statechart
 import Naive.IdeaSlots
 import Naive.Labels
 import Naive.Layer
