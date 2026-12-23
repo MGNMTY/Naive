@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { recordType } from "./record-type.ts";
-import { fits, needsOf, store, togetherProblems, UNSTATED, unstatedProblems, type DeclaredNeeds, type NeedsOf, type Unmet } from "./storage-needs.ts";
+import { fits, lookupProblems, needsOf, store, togetherProblems, UNSTATED, unstatedProblems, type DeclaredLookup, type DeclaredNeeds, type NeedsOf, type Unmet } from "./storage-needs.ts";
 import { BusinessFolder } from "./stores/business-folder.store.ts";
 import { FileStore } from "./stores/file-store.store.ts";
 import { HostedBox } from "./stores/hosted-box.store.ts";
@@ -85,6 +85,33 @@ let threw = false;
 try { fits(frozen, Object.freeze({ ...FileStore, provides: Object.freeze({ ...FileStore.provides }) })); needsOf(frozen); } catch { threw = true; }
 expect("SN-9: the answer comes from frozen inputs", !threw);
 
+// SN-10: the fields a type is looked up by.
+const contact = { properties: {
+  id: { type: "string" }, side: { enum: ["in", "out"] }, open: { type: "boolean" }, size: { type: ["integer", "null"] }, tags: { type: "array", items: { type: "string" } }, whole: { type: "object" },
+  at: { type: "string", format: "date-time" }, day: { type: "string", format: "date" }, address: { type: "string" }, either: { anyOf: [{ type: "string" }] },
+} };
+const problemsOf = (...lookups: readonly DeclaredLookup[]) => lookupProblems(made("contact", "transactional", { lookups }), contact);
+expect("SN-10: ids, closed lists, numbers and dates of the schema may be declared, up to three together and four lookups", problemsOf({ by: ["id"], personal: false }, { by: ["side", "open", "size"], newestBy: "at", personal: false }, { by: ["side"], newestBy: "day", personal: false }, { by: ["address"], personal: true }).length === 0);
+expect("SN-10: a type that declares no lookup has no problem", lookupProblems(customer, {}).length === 0 && needsOf(customer)?.lookups.length === 0);
+expect("SN-10: the declared lookups are among a type's needs", needsOf(made("found", "master", { lookups: [{ by: ["id"], personal: false }] }))?.lookups[0]?.by[0] === "id");
+for (const [what, says, ...lookups] of [
+  ["a field the schema does not have", "name", { by: ["name"], personal: false }],
+  ["a list", "tags", { by: ["tags"], personal: false }],
+  ["an object", "whole", { by: ["id", "whole"], personal: false }],
+  ["a field whose schema does not say plainly what it holds", "either", { by: ["either"], personal: false }],
+  ["four fields together", "three", { by: ["id", "side", "open", "size"], personal: false }],
+  ["one field twice", "twice", { by: ["id", "id"], personal: false }],
+  ["an order by a field that is no date", "address", { by: ["id"], newestBy: "address", personal: false }],
+  ["a fifth lookup", "four", { by: ["id"], personal: false }, { by: ["side"], personal: false }, { by: ["open"], personal: false }, { by: ["size"], personal: false }, { by: ["address"], personal: true }],
+  ["the same fields twice, in another order", "side", { by: ["id", "side"], personal: false }, { by: ["side", "id"], newestBy: "at", personal: false }],
+  ["a personal closed list", "side", { by: ["side"], personal: true }],
+  ["a personal yes or no", "open", { by: ["open"], personal: true }],
+  ["a personal lookup in order of a date", "at", { by: ["address"], newestBy: "at", personal: true }],
+] as const satisfies readonly (readonly [string, string, ...DeclaredLookup[]])[]) {
+  const found = problemsOf(...lookups);
+  expect(`SN-10: ${what} is refused, naming the type`, found.length === 1 && found[0]!.startsWith("contact ") && found[0]!.includes(says), show(found));
+}
+
 // The real modules.
 const here = new URL(".", import.meta.url).pathname;
 const modules = readdirSync(join(here, "types")).filter((f) => f.endsWith(".record.ts"));
@@ -98,6 +125,8 @@ expect("real: every record type module gives one handle", real.length === module
 expect("real: the types that state no need are exactly the listed ones (SN-2)", unstatedProblems(real, listed).length === 0, show(unstatedProblems(real, listed)));
 expect("real: every together is named back (SN-8)", togetherProblems(real).length === 0, show(togetherProblems(real)));
 expect("real: every type with a category the page gives a default states its needs (SN-1)", real.filter((t) => t.data === "master" || t.data === "reference" || t.data === "transactional").every((t) => needsOf(t) !== null));
+const looked = real.filter((t) => t.needs?.lookups !== undefined);
+expect("real: the support case and the interaction declare the fields they are looked up by", ["interaction", "support-case"].every((id) => looked.some((t) => t.id === id)) && show(looked.find((t) => t.id === "interaction")?.needs) === show({ lookups: [{ by: ["direction", "channel"], newestBy: "happened_at", personal: false }] }), ids(looked));
 const atRest = real.filter((t) => (t.data === "master" || t.data === "reference") && t.needs === undefined);
 expect("real: every master and reference type with no declared need fits a business folder", atRest.length > 0 && atRest.every((t) => fits(t, BusinessFolder) === "fits"), atRest.filter((t) => fits(t, BusinessFolder) !== "fits").map((t) => t.id).join(" "));
 expect("real: every type that states a need fits the hosted box or names what it lacks", real.every((t) => { const a = fits(t, HostedBox); return a === "fits" || a === UNSTATED || (Array.isArray(a) && a.length > 0); }));

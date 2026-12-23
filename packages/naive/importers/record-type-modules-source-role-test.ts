@@ -18,6 +18,10 @@ expect("the role follows the schema line", mirrored.includes('  schema: "bank-li
 expect("an of-record role is written the same way", renderModule({ ...base, source_role: "of-record" }).includes('  sourceRole: "of-record",\n'));
 expect("a type that declares none gets no role line", !renderModule(base).includes("sourceRole"));
 
+const looked = renderModule({ ...base, needs: { lookups: [{ by: ["account"], newestBy: "booked", personal: false }] } });
+expect("the fields a type is looked up by are written into the module after its schema (SN-10)", looked.includes('  schema: "bank-line.schema.json",\n  needs: {"lookups":[{"by":["account"],"newestBy":"booked","personal":false}]},\n'), looked);
+expect("a type that declares no need gets no needs line", !renderModule(base).includes("needs:"));
+
 const plain = recordType<{ id: string }>()({ id: "made", function: null, data: null, route: null, paths: [], schema: "venture.schema.json" });
 expect("a handle made with no role reads null", plain.sourceRole === null);
 const declared = recordType<{ id: string }>()({ id: "made", function: null, data: null, route: null, paths: [], schema: "venture.schema.json", sourceRole: "mirrored" });
