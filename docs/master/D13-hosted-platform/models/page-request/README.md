@@ -1,6 +1,6 @@
 # Page request model
 
-Up: [D13 Hosted platform](../../README.md)
+Up: [D13, the hosted Naive platform](../../README.md)
 
 One request at the passkey page: a command line asks for it, a page answers it, and the command line collects a session. A thief learns the page's address, or the address and the code. The rules are in [One request at the passkey page](../../signing-in.md#one-request-at-the-passkey-page).
 
@@ -25,4 +25,4 @@ Not modelled: a person who is talked into touching their own passkey for somebod
 - [The code is not in the address](../../../../../packages/hosted/src/accounts/accounts.ts#L146), and [the page opens with both](../../../../../packages/hosted/src/accounts/accounts.ts#L282), the constant `TYPED`.
 - [Only the first answer counts](../../../../../packages/hosted/src/accounts/accounts.ts#L190), the constant `HOLDSONCE`.
 - [The yes or no at the command line](../../../../../packages/hosted/src/accounts/accounts.ts#L205), the constant `ASKS`.
-- [The refusals on the running platform](../../../../../packages/hosted/tests/refusals-test.ts).
+- [The refusals on the running Naive platform](../../../../../packages/hosted/tests/refusals-test.ts).

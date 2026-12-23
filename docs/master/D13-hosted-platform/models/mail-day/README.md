@@ -1,6 +1,6 @@
 # Mail of one day model
 
-Up: [D13 Hosted platform](../../README.md)
+Up: [D13, the hosted Naive platform](../../README.md)
 
 What one day's sign-in codes are spent on while somebody asks for as many as they can. The day is 14 codes and three hours long, and the numbers stand to each other as the live ones do. The rules are in [Who gets a sign-in code](../../signing-in.md#who-gets-a-sign-in-code).
 
@@ -28,4 +28,4 @@ Not modelled: the limit on one address, the wide network around a place, and the
 - [The numbers](../../../../../packages/hosted/src/accounts/limits.ts#L25), which the constants of the model stand for.
 - [One statement looks at every count and adds to all or to none](../../../../../packages/hosted/src/accounts/limits.ts#L62), the constant `FREE` and the rule `WithinTheDay`.
 - [The share of new addresses, and the half of it](../../../../../packages/hosted/src/accounts/limits.ts#L87), the constants `KEEPS`, `OPENS` and `FIRSTAHEAD`.
-- [The cases on the running platform](../../../../../packages/hosted/tests/limits-test.ts).
+- [The cases on the running Naive platform](../../../../../packages/hosted/tests/limits-test.ts).

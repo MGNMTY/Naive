@@ -30,4 +30,4 @@ Not modelled: the ends of sessions at the accounts, the 12 hours of a device's k
 - [A removal looks again as it is written](../../../../../packages/hosted/src/accounts/passkeys.ts#L95), the constant `CHECKSNOW` and the action `Remove`.
 - [A box is told every change it missed, in order](../../../../../packages/naive/src/interfaces/sign-up/in-boxes.ts#L114), the constant `JOURNAL`.
 - [A box keeps its last passkey](../../../../../packages/naive/src/interfaces/hosted/judge.ts#L157), the rule `OneIsLeft`.
-- [The cases on the running platform](../../../../../packages/hosted/tests/passkeys-test.ts), one for each row above.
+- [The cases on the running Naive platform](../../../../../packages/hosted/tests/passkeys-test.ts), one for each row above.
