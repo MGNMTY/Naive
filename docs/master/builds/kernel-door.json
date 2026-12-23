@@ -101,12 +101,17 @@
         "source": "models/kind",
         "case": "a line judged under a table this release does not have is never read under another, and nothing is judged on it",
         "test": "packages/kernel/src/door/door-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a node's state and its content agree on a field taken away, and a move takes none away",
+        "test": "packages/kernel/src/door/door-test.ts"
       }
     ],
     "acceptance": [
       "packages/kernel/src/door/door-test.ts"
     ],
-    "skeleton": "81c5ceba22a14dd7e9cc33985b34901b10baf931",
+    "skeleton": "5959b1a1af02537784405677f393fad97ca449b6",
     "frozen": [
       "packages/kernel/src/door/door-test.ts"
     ],
