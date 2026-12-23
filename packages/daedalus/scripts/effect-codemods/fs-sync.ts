@@ -1,4 +1,4 @@
-// fs-sync: a synchronous node:fs call becomes a VentureFs call yielded inside an Effect (EE-125).
+// fs-sync: a synchronous node:fs call becomes a Files call yielded inside an Effect (EE-125).
 //
 //   readFileSync(p, "utf8")   ->  yield* fs.readText(p)
 //   writeFileSync(p, t)       ->  yield* fs.writeText(p, t)
@@ -18,7 +18,7 @@
 //   - a converted function whose name is used as a value (`[f].map(...)`, `export default f`), because the value is
 //     now an Effect and the caller would have to yield it;
 //   - `readdirSync(d, { withFileTypes: true })` whose entries are used anywhere but in a callback chained straight
-//     off the call, because VentureFs gives `{ name, isDirectory }` and not a Dirent with methods;
+//     off the call, because Files gives `{ name, isDirectory }` and not a Dirent with methods;
 //   - a call whose arguments it does not recognise, such as `readFileSync(p, { encoding })` or `rmSync(p)` inside a
 //     try that means to see the error.
 //
@@ -34,13 +34,13 @@ const FS = "packages/naive/src/core/effect/fs.ts";
 const RUN = "packages/naive/src/core/effect/run.ts";
 const ERRORS = "packages/naive/src/core/effect/errors.ts";
 
-/** One node:fs call and the VentureFs call that replaces it. */
+/** One node:fs call and the Files call that replaces it. */
 type Op = { readonly op: string; readonly errors: readonly string[]; readonly args?: readonly string[]; readonly note?: string };
 
 const IO: readonly string[] = ["IoError"];
 const READ: readonly string[] = ["IoError", "NotFound"];
 
-/** The VentureFs call one node:fs call becomes, or why the codemod will not rewrite it. */
+/** The Files call one node:fs call becomes, or why the codemod will not rewrite it. */
 export function opFor(src: ts.SourceFile, call: ts.CallExpression, name: string): Op | { readonly refuse: string } {
   const args = call.arguments.map((a) => a.getText(src));
   const second = call.arguments[1];
@@ -48,36 +48,36 @@ export function opFor(src: ts.SourceFile, call: ts.CallExpression, name: string)
     case "readFileSync":
       if (args.length === 1) return { op: "readBytes", errors: READ, args: [args[0]] };
       if (args.length === 2 && /^["'`]utf-?8["'`]$/.test(args[1])) return { op: "readText", errors: READ, args: [args[0]] };
-      return { refuse: `readFileSync(${args.join(", ")}): only readFileSync(p) and readFileSync(p, "utf8") map onto VentureFs` };
+      return { refuse: `readFileSync(${args.join(", ")}): only readFileSync(p) and readFileSync(p, "utf8") map onto Files` };
     case "writeFileSync":
       if (args.length === 2) return { op: "writeText", errors: IO, args };
-      return { refuse: `writeFileSync with ${args.length} arguments: VentureFs.writeText takes a path and the text` };
+      return { refuse: `writeFileSync with ${args.length} arguments: Files.writeText takes a path and the text` };
     case "appendFileSync":
       if (args.length === 2) return { op: "append", errors: IO, args };
-      return { refuse: `appendFileSync with ${args.length} arguments: VentureFs.append takes a path and the text` };
+      return { refuse: `appendFileSync with ${args.length} arguments: Files.append takes a path and the text` };
     case "existsSync":
       return { op: "exists", errors: [], args };
     case "renameSync":
       return { op: "rename", errors: IO, args };
     case "rmSync":
-      return { op: "remove", errors: IO, args: [args[0]], note: "VentureFs.remove is always recursive and never complains about a path that is gone" };
+      return { op: "remove", errors: IO, args: [args[0]], note: "Files.remove is always recursive and never complains about a path that is gone" };
     case "mkdirSync":
-      return { op: "makeDirectory", errors: IO, args: [args[0]], note: "VentureFs.makeDirectory always makes the folders above it" };
+      return { op: "makeDirectory", errors: IO, args: [args[0]], note: "Files.makeDirectory always makes the folders above it" };
     case "readdirSync": {
-      if (args.length === 1) return { op: "list", errors: IO, args, note: "VentureFs.list sorts the names and gives nothing for a folder that is not there, where readdirSync throws" };
+      if (args.length === 1) return { op: "list", errors: IO, args, note: "Files.list sorts the names and gives nothing for a folder that is not there, where readdirSync throws" };
       if (second === undefined || !ts.isObjectLiteralExpression(second)) return { refuse: `readdirSync(${args.join(", ")}): its options are not an object literal this codemod reads` };
       const keys = second.properties.map((p) => (p.name !== undefined && ts.isIdentifier(p.name) ? p.name.text : "?"));
       const on = (key: string): boolean => second.properties.some((p) => ts.isPropertyAssignment(p) && p.name !== undefined && ts.isIdentifier(p.name) && p.name.text === key && p.initializer.kind === ts.SyntaxKind.TrueKeyword);
       if (keys.every((k) => ["withFileTypes"].includes(k)) && on("withFileTypes")) {
-        return { op: "listEntries", errors: IO, args: [args[0]], note: "VentureFs.listEntries gives { name, isDirectory } and not a Dirent" };
+        return { op: "listEntries", errors: IO, args: [args[0]], note: "Files.listEntries gives { name, isDirectory } and not a Dirent" };
       }
       if (keys.every((k) => ["recursive", "encoding"].includes(k)) && on("recursive")) {
-        return { op: "listTree", errors: IO, args: [args[0]], note: "VentureFs.listTree sorts the paths and gives nothing for a folder that is not there" };
+        return { op: "listTree", errors: IO, args: [args[0]], note: "Files.listTree sorts the paths and gives nothing for a folder that is not there" };
       }
-      return { refuse: `readdirSync with options { ${keys.join(", ")} }: VentureFs has list, listEntries and listTree and nothing else` };
+      return { refuse: `readdirSync with options { ${keys.join(", ")} }: Files has list, listEntries and listTree and nothing else` };
     }
     default:
-      return { refuse: `${name} has no VentureFs call` };
+      return { refuse: `${name} has no Files call` };
   }
 }
 
@@ -236,7 +236,7 @@ function rewriteFile(file: string, text: string, unit: Readonly<Record<string, s
       for (const call of used.inside) direntEdits.push({ from: call.expression.end, to: call.end, text: "" });
     }
     if (own === "main") { mainSeeded = true; continue; }
-    if (own.effectful) { refusals.push(at(site.call, site.name, `${own.name} is already an Effect, and this codemod does not add \`const fs = yield* VentureFs\` to one; add that line by hand and run it again`)); continue; }
+    if (own.effectful) { refusals.push(at(site.call, site.name, `${own.name} is already an Effect, and this codemod does not add \`const fs = yield* Files\` to one; add that line by hand and run it again`)); continue; }
     const errors = seeds.get(own.name) ?? new Set<string>();
     for (const e of site.op.errors) errors.add(e);
     seeds.set(own.name, errors);
@@ -310,8 +310,8 @@ function rewriteFile(file: string, text: string, unit: Readonly<Record<string, s
   for (const [name, errors] of reached) {
     const fn = named.get(name);
     if (fn === undefined) continue;
-    const prelude = needFs.has(name) ? ["const fs = yield* VentureFs;"] : [];
-    const made = convertFunction(src, fn, { errors, services: ["naive/VentureFs"], prelude });
+    const prelude = needFs.has(name) ? ["const fs = yield* Files;"] : [];
+    const made = convertFunction(src, fn, { errors, services: ["kernel/Files"], prelude });
     if ("refuse" in made) { refusals.push({ file, line: lineOf(src, fn.decl.getStart(src)), what: name, why: made.refuse }); continue; }
     for (const e of made.edits) edits.push(e);
   }
@@ -342,7 +342,7 @@ function rewriteFile(file: string, text: string, unit: Readonly<Record<string, s
     if (applied.overlap !== undefined) return { refusals: [{ file, line: 0, what: "the file", why: "two of its edits overlap, which is a bug in the codemod" }], notes, exported: nothing };
     const indent = indentAt(src, guard.getStart(src));
     const moved = applied.text.replace(/^\n/, "").trimEnd().split("\n").map((l) => (l.trim() === "" ? l : `  ${l}`)).join("\n");
-    const prelude = needFs.has("main") ? `${indent}    const fs = yield* VentureFs;\n` : "";
+    const prelude = needFs.has("main") ? `${indent}    const fs = yield* Files;\n` : "";
     mainText = `\n${indent}  await runMain(Effect.gen(function* () {\n${prelude}${moved}\n${indent}  }));\n${indent}`;
     edits.length = 0;
     for (const e of rest) edits.push(e);
@@ -350,7 +350,7 @@ function rewriteFile(file: string, text: string, unit: Readonly<Record<string, s
   }
 
   const wanted: Edit[] = [...addImport(src, "effect", ["Effect"])];
-  if (needFs.size > 0) for (const e of addImport(src, importPath(file, FS), ["VentureFs"])) wanted.push(e);
+  if (needFs.size > 0) for (const e of addImport(src, importPath(file, FS), ["Files"])) wanted.push(e);
   if (mainText !== undefined) for (const e of addImport(src, importPath(file, RUN), ["runMain"])) wanted.push(e);
   if (errorNames.size > 0) for (const e of addImport(src, importPath(file, ERRORS), [...errorNames].sort())) wanted.push(e);
   const stillUsed = new Set<string>();
@@ -370,7 +370,7 @@ function rewriteFile(file: string, text: string, unit: Readonly<Record<string, s
 
 export const fsSync: Codemod = {
   id: "fs-sync",
-  says: "a synchronous node:fs call becomes a VentureFs call yielded inside an Effect, and every caller in the unit becomes an Effect with it",
+  says: "a synchronous node:fs call becomes a Files call yielded inside an Effect, and every caller in the unit becomes an Effect with it",
   run: (unit, outside = {}) => {
     // Every test of the repository is planned too, wherever it sits: a test is an edge, so it never becomes an
     // Effect, and the one `runSync` it gains is what keeps it running once the unit it calls has moved.

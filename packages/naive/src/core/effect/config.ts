@@ -22,7 +22,7 @@ export type NaiveConfigShape = {
 export const NaiveConfig = Context.Service<"naive/NaiveConfig", NaiveConfigShape>("naive/NaiveConfig");
 
 /** The default layer: each venture's naive.config.json, read through VentureFs. */
-export const NaiveConfigFile: Layer.Layer<"naive/NaiveConfig", never, "naive/VentureFs"> = Layer.effect(NaiveConfig, Effect.gen(function* () {
+export const NaiveConfigFile: Layer.Layer<"naive/NaiveConfig", never, "kernel/Files"> = Layer.effect(NaiveConfig, Effect.gen(function* () {
   const fs = yield* VentureFs;
   return {
     read: Effect.fnUntraced(function* (dir) {

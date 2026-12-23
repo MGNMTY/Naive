@@ -74,7 +74,7 @@ export const where = ({ product }: Level) => product
   : { file: BUSINESS_FILE, route: BUSINESS_ROUTE, base: "target-business", at: "strategy/target", name: "business", what: "the business target" };
 
 /** Every catalog of the pattern library, in file name order, each with its blocks in the catalog's own order. */
-export const catalogsEffect = Effect.fnUntraced(function* (): Effect.fn.Return<Partial<PatternCatalog>[], NaiveError, "naive/VentureFs"> {
+export const catalogsEffect = Effect.fnUntraced(function* (): Effect.fn.Return<Partial<PatternCatalog>[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const base = root();
   const out: Partial<PatternCatalog>[] = [];
@@ -83,7 +83,7 @@ export const catalogsEffect = Effect.fnUntraced(function* (): Effect.fn.Return<P
 });
 
 /** The sub-matrices of the Venture Anatomy Matrix, the columns of the Product Anatomy Matrix and the library's blocks. */
-export const knownEffect = Effect.fn("knownEffect")(function* (): Effect.fn.Return<Known, NaiveError, "naive/VentureFs"> {
+export const knownEffect = Effect.fn("knownEffect")(function* (): Effect.fn.Return<Known, NaiveError, "kernel/Files"> {
   const base = root();
   const anatomy = yield* readJson(join(base, ANATOMY));
   const submatrices = new Set<string>(isObject(anatomy) && Array.isArray(anatomy.submatrices) ? anatomy.submatrices.flatMap((s: unknown) => (isObject(s) && typeof s.id === "string" ? [s.id] : [])) : []);
@@ -128,7 +128,7 @@ export function partErrors(p: Part, level: "business" | "product", known: Known,
 }
 
 /** Why a linked part's record is missing, or null: the telos, goal, requirement or bet its route names. */
-export const linkError = Effect.fnUntraced(function* (dir: string, p: Part): Effect.fn.Return<string | null, never, "naive/VentureFs"> {
+export const linkError = Effect.fnUntraced(function* (dir: string, p: Part): Effect.fn.Return<string | null, never, "kernel/Files"> {
   if (!("record" in p.slot)) return null;
   const fs = yield* VentureFs;
   const route = p.slot.record;
@@ -137,7 +137,7 @@ export const linkError = Effect.fnUntraced(function* (dir: string, p: Part): Eff
 });
 
 /** The stored target of a level, or null when the file does not exist. */
-export const readTarget = Effect.fnUntraced(function* (dir: string, level: Level): Effect.fn.Return<Partial<TargetArchitecture> | null, NaiveError, "naive/VentureFs"> {
+export const readTarget = Effect.fnUntraced(function* (dir: string, level: Level): Effect.fn.Return<Partial<TargetArchitecture> | null, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const f = ventureFile(dir, where(level).file);
   if (!(yield* fs.exists(f))) return null;
@@ -146,7 +146,7 @@ export const readTarget = Effect.fnUntraced(function* (dir: string, level: Level
 });
 
 /** The products that have a target, by file name. */
-export const productTargets = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], NaiveError, "naive/VentureFs"> {
+export const productTargets = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const d = ventureFile(dir, "strategy/target/products");
   if (!(yield* fs.isDirectory(d))) return [];
@@ -166,7 +166,7 @@ const partOf = (c: NonNullable<DecisionRecord["candidates"]>[number]): Part | nu
 };
 
 /** One filed decision with the parts its candidates propose. */
-const filedAt = Effect.fnUntraced(function* (dir: string, file: string): Effect.fn.Return<Filed, NaiveError, "naive/VentureFs"> {
+const filedAt = Effect.fnUntraced(function* (dir: string, file: string): Effect.fn.Return<Filed, NaiveError, "kernel/Files"> {
   const record = (yield* readJson(ventureFile(dir, file))) as DecisionRecord;
   const parts = (record.candidates ?? []).flatMap((c) => {
     const part = partOf(c);
@@ -176,7 +176,7 @@ const filedAt = Effect.fnUntraced(function* (dir: string, file: string): Effect.
 });
 
 /** Every decision filed for a target, oldest first: base, base-2, base-3 and so on, while one exists. */
-const filedFor = Effect.fnUntraced(function* (dir: string, level: Level): Effect.fn.Return<Filed[], NaiveError, "naive/VentureFs"> {
+const filedFor = Effect.fnUntraced(function* (dir: string, level: Level): Effect.fn.Return<Filed[], NaiveError, "kernel/Files"> {
   const { base } = where(level);
   const out: Filed[] = [];
   for (let n = 1; ; n++) {
@@ -188,7 +188,7 @@ const filedFor = Effect.fnUntraced(function* (dir: string, level: Level): Effect
 });
 
 /** The open borrow decisions of the business target (target-borrow-<slot>, borrowed-parts.ts), whose candidates a person accepts too. */
-const openBorrowed = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Filed[], NaiveError, "naive/VentureFs"> {
+const openBorrowed = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Filed[], NaiveError, "kernel/Files"> {
   const out: Filed[] = [];
   for (const file of decisionFiles(dir).filter((f) => /(^|\/)strategy\/target\/decisions\/business\.borrow-[a-z0-9-]+\.decision\.json$/.test(f)).sort()) {
     const f = yield* filedAt(dir, file);
@@ -205,7 +205,7 @@ const openOf = (filed: Filed[], base: string): { open: Filed | null; next: strin
 };
 
 /** Why a product target cannot be written yet, or null: the product's card and the business target come first. */
-const nestingError = Effect.fnUntraced(function* (dir: string, level: Level): Effect.fn.Return<string | null, never, "naive/VentureFs"> {
+const nestingError = Effect.fnUntraced(function* (dir: string, level: Level): Effect.fn.Return<string | null, never, "kernel/Files"> {
   if (!level.product) return null;
   const fs = yield* VentureFs;
   if (!(yield* fs.exists(ventureFile(dir, `products/${level.product}.json`)))) return `the venture has no product ${level.product} (products/${level.product}.json): a product target is for a product card the venture holds`;
@@ -214,7 +214,7 @@ const nestingError = Effect.fnUntraced(function* (dir: string, level: Level): Ef
 });
 
 /** Every finding for a part someone means to put in a target: its shape, its slot, its block and its link. */
-const proposalErrors = Effect.fnUntraced(function* (dir: string, part: unknown, level: Level): Effect.fn.Return<{ part: Part | null; errors: string[] }, NaiveError, "naive/VentureFs"> {
+const proposalErrors = Effect.fnUntraced(function* (dir: string, part: unknown, level: Level): Effect.fn.Return<{ part: Part | null; errors: string[] }, NaiveError, "kernel/Files"> {
   if (!isObject(part)) return { part: null, errors: ["a part is a JSON object with an id, a slot and an origin"] };
   const p = { origin: { kind: "original" }, ...part } as Part;
   const conops = p.id === CONOPS_ID;
@@ -245,7 +245,7 @@ export type Proposed = { decision: string; part: string; added: boolean; why?: s
  * A part already in the target as it is, or already proposed on the open decision as it is, adds nothing. A different
  * proposal under an id the open decision already has is refused, so two ideas never share one id.
  */
-export const proposePart = Effect.fn("proposePart")(function* (dir: string, input: unknown, opts: Level & { by?: string; via?: string } = {}): Effect.fn.Return<Proposed, NaiveError, "naive/VentureFs"> {
+export const proposePart = Effect.fn("proposePart")(function* (dir: string, input: unknown, opts: Level & { by?: string; via?: string } = {}): Effect.fn.Return<Proposed, NaiveError, "kernel/Files"> {
   const level: Level = { product: opts.product };
   const w = where(level);
   if (isObject(input) && ("accepted_by" in input || "accepted_at" in input)) return yield* new Refused({ rule: "target-acceptance", message: `only a person accepts a part of the target, so a proposal carries no accepted_by or accepted_at: propose it without them, and a person runs naive target accept ${String(input.id ?? "<part>")} --by <person>` });
@@ -295,7 +295,7 @@ export type Accepted = { part: string; target: string; accepted_by: string; acce
  * decision a person decided otherwise is put on the open decision first, in the person's name. Refuses an acting
  * agent, anyone who is not a person of the venture and a part already accepted as it is.
  */
-export const acceptPart = Effect.fn("acceptPart")(function* (dir: string, id: string, opts: Level & { by?: string; via?: string } = {}): Effect.fn.Return<Accepted, NaiveError, "naive/VentureFs"> {
+export const acceptPart = Effect.fn("acceptPart")(function* (dir: string, id: string, opts: Level & { by?: string; via?: string } = {}): Effect.fn.Return<Accepted, NaiveError, "kernel/Files"> {
   const level: Level = { product: opts.product };
   const w = where(level);
   const by = opts.by;
@@ -360,7 +360,7 @@ export type Shown = {
 };
 
 /** A target as it stands, the parts waiting on its open decision, and on the business target the products with one. */
-export const show = Effect.fn("show")(function* (dir: string, level: Level = {}): Effect.fn.Return<Shown, NaiveError, "naive/VentureFs"> {
+export const show = Effect.fn("show")(function* (dir: string, level: Level = {}): Effect.fn.Return<Shown, NaiveError, "kernel/Files"> {
   const w = where(level);
   const stored = yield* readTarget(dir, level);
   const filed = yield* filedFor(dir, level);
@@ -375,7 +375,7 @@ export const show = Effect.fn("show")(function* (dir: string, level: Level = {})
 });
 
 /** Every finding for one venture's targets at rest. The check (packages/naive/src/checks/check-target.ts) prints them. */
-export const targetErrors = Effect.fn("targetErrors")(function* (dir: string): Effect.fn.Return<{ errors: string[]; checked: number }, NaiveError, "naive/VentureFs"> {
+export const targetErrors = Effect.fn("targetErrors")(function* (dir: string): Effect.fn.Return<{ errors: string[]; checked: number }, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const known = yield* knownEffect();
   const errors: string[] = [];
@@ -425,7 +425,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const usage = "usage: node packages/naive/src/engine/target.ts <venture dir> show [--product <id>] [--json]\n"
     + "       node packages/naive/src/engine/target.ts <venture dir> propose --part <file.json> [--product <id>] [--by <person>] [--json]\n"
     + "       node packages/naive/src/engine/target.ts <venture dir> accept <part> --by <person> [--product <id>] [--json]";
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (!dir || !["show", "propose", "accept"].includes(cmd) || (cmd === "accept" && !id) || (cmd === "propose" && !flag("--part"))) return yield* new CannotRun({ message: usage });
     if (cmd === "show") {
       const s = yield* show(dir, { product });

@@ -7,9 +7,9 @@
 import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { MemoryFs, NodeFs } from "../../core/effect/fs.ts";
-import type { StepContext } from "../workflow-module.ts";
+import type { StepContext } from "../program/code.ts";
 import * as own from "./supply-chain.ts";
-import { codeStep, keyOf } from "./index.ts";
+import { codeStep, keyOf } from "../program/code.ts";
 
 const { CODE_STEPS, buildEquipmentFailed, holdsBuildEquipment, usesThirdPartyLogistics } = own;
 
@@ -18,8 +18,8 @@ const expect = (name: string, ok: boolean, detail: unknown = ""): void => { cons
 
 /** The coaching example venture, a real business folder: eight suppliers, none a 3PL, and two production assets in use. */
 const COACHING = fileURLToPath(new URL("../../records/examples/coaching/ventures/steadfast", import.meta.url));
-const onDisk = <A>(e: Effect.Effect<A, unknown, "naive/VentureFs">): A => Effect.runSync(e.pipe(Effect.provide(NodeFs)));
-const inMemory = <A>(files: Record<string, unknown>, e: Effect.Effect<A, unknown, "naive/VentureFs">): A =>
+const onDisk = <A>(e: Effect.Effect<A, unknown, "kernel/Files">): A => Effect.runSync(e.pipe(Effect.provide(NodeFs)));
+const inMemory = <A>(files: Record<string, unknown>, e: Effect.Effect<A, unknown, "kernel/Files">): A =>
   Effect.runSync(e.pipe(Effect.provide(MemoryFs(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]))))));
 const ctx = (dir: string, workflow: string, step: string): StepContext => ({ dir, workflow, run: "r1", step });
 

@@ -91,7 +91,7 @@ export function dueIn(j: WatchJournal, every: Duration.Duration, now: string): D
 }
 
 /** The venture's journal. A missing or unreadable file is an empty journal. */
-export const readJournal = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<WatchJournal, NaiveError, "naive/VentureFs"> {
+export const readJournal = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<WatchJournal, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const file = ventureFile(dir, JOURNAL);
   if (!(yield* fs.exists(file))) return EMPTY;
@@ -99,26 +99,26 @@ export const readJournal = Effect.fnUntraced(function* (dir: string): Effect.fn.
 });
 
 /** Writes the journal whole. */
-export const writeJournal = Effect.fnUntraced(function* (dir: string, j: WatchJournal): Effect.fn.Return<WatchJournal, NaiveError, "naive/VentureFs"> {
+export const writeJournal = Effect.fnUntraced(function* (dir: string, j: WatchJournal): Effect.fn.Return<WatchJournal, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   yield* fs.writeText(ventureFile(dir, JOURNAL), JSON.stringify(j, null, 2) + "\n");
   return j;
 });
 
 /** Writes down a start before the harness is asked, so a process that stops mid-start leaves it behind. */
-export const beginStart = Effect.fnUntraced(function* (dir: string, e: StartedEntry): Effect.fn.Return<WatchJournal, NaiveError, "naive/VentureFs"> {
+export const beginStart = Effect.fnUntraced(function* (dir: string, e: StartedEntry): Effect.fn.Return<WatchJournal, NaiveError, "kernel/Files"> {
   const j = yield* readJournal(dir);
   return yield* writeJournal(dir, { ...j, started: [...j.started.filter((x) => x.occurrence !== e.occurrence), e] });
 });
 
 /** Drops a start once it has returned and its run is recorded, or is open on a person (exit 4). */
-export const endStart = Effect.fnUntraced(function* (dir: string, occurrence: string): Effect.fn.Return<WatchJournal, NaiveError, "naive/VentureFs"> {
+export const endStart = Effect.fnUntraced(function* (dir: string, occurrence: string): Effect.fn.Return<WatchJournal, NaiveError, "kernel/Files"> {
   const j = yield* readJournal(dir);
   return yield* writeJournal(dir, { ...j, started: j.started.filter((x) => x.occurrence !== occurrence) });
 });
 
 /** Writes the position after a tick: when it ran, and when the next one is due. */
-export const noteTick = Effect.fnUntraced(function* (dir: string, at: string, every: Duration.Duration): Effect.fn.Return<WatchJournal, NaiveError, "naive/VentureFs"> {
+export const noteTick = Effect.fnUntraced(function* (dir: string, at: string, every: Duration.Duration): Effect.fn.Return<WatchJournal, NaiveError, "kernel/Files"> {
   const j = yield* readJournal(dir);
   const ms = Duration.toMillis(every);
   return yield* writeJournal(dir, { ...j, every_ms: ms, last_tick: at, next_tick: new Date(Date.parse(at) + ms).toISOString() });
@@ -130,7 +130,7 @@ export const noteTick = Effect.fnUntraced(function* (dir: string, at: string, ev
  * so nothing in it is ever started again. A workflow the venture no longer lists cannot be recorded, so its entry is
  * dropped with that reason.
  */
-export const recoverStarts = Effect.fnUntraced(function* (dir: string, now: string): Effect.fn.Return<Recovered[], NaiveError, "naive/VentureFs"> {
+export const recoverStarts = Effect.fnUntraced(function* (dir: string, now: string): Effect.fn.Return<Recovered[], NaiveError, "kernel/Files"> {
   const j = yield* readJournal(dir);
   if (!j.started.length) return [];
   const runs = yield* readRuns(dir);

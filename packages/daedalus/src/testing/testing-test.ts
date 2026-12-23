@@ -7,7 +7,7 @@ import { argvOf, Case, judge, readExit, readTlc } from "./case.ts";
 import { coverage, type Baseline, type Tree } from "./coverage.ts";
 import { checkOf, due, EVERY, issuePlan, titleOf } from "./health.ts";
 import { applyEdit, coverageCorpus, type Corpus } from "./runner.ts";
-import { MemoryFs, VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { MemoryFs, Files } from "../../../kernel/src/ports/fs.ts";
 
 const decode = Schema.decodeUnknownSync(Case);
 const good = decode({ id: "good", check: "daedalus:x", source: { _tag: "seed" }, about: "main", expect: "pass" });
@@ -145,7 +145,7 @@ test("edits write, replace and remove a file of the checkout", () => {
     yield* applyEdit("/w", { replace: "a.txt", from: "one, two", to: "one" });
     yield* applyEdit("/w", { write: "c/d.txt", text: "new" });
     yield* applyEdit("/w", { remove: "b.txt" });
-    const fs = yield* VentureFs;
+    const fs = yield* Files;
     return [yield* fs.readText("/w/a.txt"), yield* fs.readText("/w/c/d.txt"), yield* fs.exists("/w/b.txt")];
   });
   assert.deepEqual(Effect.runSync(program.pipe(Effect.provide(MemoryFs(files)))), ["one", "new", false]);

@@ -129,7 +129,7 @@ export function fileErrors(path: string, text: string, ctx: { detectors: Shipped
 const cannot = (file: string) => (e: NaiveError) => new CannotRun({ message: `${file}: ${describe(e)}`, cause: e });
 
 /** Every file under a folder whose name ends with a suffix, by repository path. */
-const walk = Effect.fnUntraced(function* (dir: string, suffix: string): Effect.fn.Return<string[], CannotRun, "naive/VentureFs"> {
+const walk = Effect.fnUntraced(function* (dir: string, suffix: string): Effect.fn.Return<string[], CannotRun, "kernel/Files"> {
   const fs = yield* VentureFs;
   const out: string[] = [];
   for (const name of (yield* fs.list(join(root, dir)).pipe(Effect.mapError(cannot(dir)))).sort()) {

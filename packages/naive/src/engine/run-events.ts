@@ -140,7 +140,7 @@ export function pageOf(run: string, events: readonly RunEvent[], recorded: Recor
  * another line under the same id (`naive workflow resume`), and the last one is the run as it stands, which is the
  * line `verifyRunById` reads too.
  */
-const recordedRun = Effect.fnUntraced(function* (dir: string, run: string): Effect.fn.Return<Recorded | null, NaiveError, "naive/VentureFs"> {
+const recordedRun = Effect.fnUntraced(function* (dir: string, run: string): Effect.fn.Return<Recorded | null, NaiveError, "kernel/Files"> {
   const line = (yield* readRuns(dir)).filter((r) => r.run === run).at(-1);
   if (!line) return null;
   const flows = new Map((yield* workflowsOf(dir)).map((w) => [`${w.function}/${w.id}`, w]));
@@ -151,7 +151,7 @@ const recordedRun = Effect.fnUntraced(function* (dir: string, run: string): Effe
  * One page of a run's events: the ones past `after`, the run's state, and whether it ended. It reads the two
  * journals and, once the run line is there, verifies the run once to get each step's verdict.
  */
-export const readRunEvents = Effect.fnUntraced(function* (dir: string, run: string, after = 0): Effect.fn.Return<RunEventPage, NaiveError, "naive/VentureFs"> {
+export const readRunEvents = Effect.fnUntraced(function* (dir: string, run: string, after = 0): Effect.fn.Return<RunEventPage, NaiveError, "kernel/Files"> {
   const recorded = yield* recordedRun(dir, run);
   return pageOf(run, runEventsOf(run, yield* entriesEffect(dir), recorded), recorded, after);
 });
@@ -179,7 +179,7 @@ export const FOR = 300_000;
  * One run's events as they land, in timeline order. Read-only: it writes nothing, and a read that finds no new
  * event emits nothing. Following ends when the run reaches a state it never leaves, or when `for` has passed.
  */
-export const runEventStream = (dir: string, run: string, options: RunEventOptions = {}): Stream.Stream<RunEvent, NaiveError, "naive/VentureFs"> => {
+export const runEventStream = (dir: string, run: string, options: RunEventOptions = {}): Stream.Stream<RunEvent, NaiveError, "kernel/Files"> => {
   const every = Math.max(Math.trunc(options.every ?? EVERY), 1);
   const reads = options.follow === true ? Math.max(Math.ceil(Math.max(options.for ?? FOR, 0) / every), 1) : 1;
   return Stream.paginate({ after: Math.max(Math.trunc(options.after ?? 0), 0), left: reads, first: true }, (s) =>

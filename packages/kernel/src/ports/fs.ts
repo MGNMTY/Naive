@@ -1,13 +1,13 @@
 // Neutral shared Effect file system service (EE-125, EE-511).
 // Uses node:fs/promises inside Effect.tryPromise (zero sync filesystem calls).
-// Both packages/naive and packages/daedalus share this exact VentureFs Context.Service tag and VentureFsShape.
+// Both packages/naive and packages/daedalus share this exact Files Context.Service tag and FilesShape.
 import { Context, Effect, Layer, Predicate } from "effect";
 import { access, appendFile, chmod, link, mkdir, mkdtemp, open, readdir, readFile, rename, rm, rmdir, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { IoError, NotFound, ParseError } from "./errors.ts";
 
-export type VentureFsShape = {
+export type FilesShape = {
   readonly exists: (path: string) => Effect.Effect<boolean>;
   readonly readText: (path: string) => Effect.Effect<string, IoError | NotFound>;
   readonly writeText: (path: string, text: string | Buffer) => Effect.Effect<void, IoError>;
@@ -34,8 +34,8 @@ export type VentureFsShape = {
   readonly link: (from: string, to: string) => Effect.Effect<void, IoError>;
 };
 
-/** The file system service. Yield it inside Effect.gen: `const fs = yield* VentureFs`. */
-export const VentureFs = Context.Service<"naive/VentureFs", VentureFsShape>("naive/VentureFs");
+/** The file system service. Yield it inside Effect.gen: `const fs = yield* Files`. */
+export const Files = Context.Service<"kernel/Files", FilesShape>("kernel/Files");
 
 const codeOf = (e: unknown): string | undefined =>
   Predicate.isObject(e) && "code" in e && typeof e.code === "string" ? e.code : undefined;
@@ -46,7 +46,7 @@ const readOrNotFound = (path: string) => (cause: unknown): IoError | NotFound =>
   codeOf(cause) === "ENOENT" ? new NotFound({ what: "file", path }) : new IoError({ path, op: "read", cause });
 
 /** Async Node implementation backed by node:fs/promises (zero sync filesystem calls). */
-export const nodeFs: VentureFsShape = {
+export const nodeFs: FilesShape = {
   exists: (path) =>
     Effect.tryPromise({ try: () => access(path).then(() => true), catch: () => false }).pipe(
       Effect.catch(() => Effect.succeed(false)),
@@ -160,9 +160,9 @@ export const nodeFs: VentureFsShape = {
   link: (from, to) => Effect.tryPromise({ try: () => link(from, to), catch: io(to, "link") }),
 };
 
-export const NodeFs = Layer.succeed(VentureFs, nodeFs);
+export const NodeFs = Layer.succeed(Files, nodeFs);
 
-export const memoryFs = (files: Record<string, string> = {}): VentureFsShape & { files: Map<string, string> } => {
+export const memoryFs = (files: Record<string, string> = {}): FilesShape & { files: Map<string, string> } => {
   const map = new Map(Object.entries(files));
   const mtimes = new Map<string, number>();
   let inode = 0;
@@ -216,17 +216,17 @@ export const memoryFs = (files: Record<string, string> = {}): VentureFsShape & {
   };
 };
 
-export const MemoryFs = (files: Record<string, string> = {}) => Layer.succeed(VentureFs, memoryFs(files));
+export const MemoryFs = (files: Record<string, string> = {}) => Layer.succeed(Files, memoryFs(files));
 
-/** Read and parse a JSON file through VentureFs. */
-export const readJson = Effect.fnUntraced(function* (path: string): Effect.fn.Return<unknown, IoError | NotFound | ParseError, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+/** Read and parse a JSON file through Files. */
+export const readJson = Effect.fnUntraced(function* (path: string): Effect.fn.Return<unknown, IoError | NotFound | ParseError, "kernel/Files"> {
+  const fs = yield* Files;
   const text = yield* fs.readText(path);
   return yield* Effect.try({ try: (): unknown => JSON.parse(text), catch: (cause) => new ParseError({ path, cause }) });
 });
 
 /** Write a value as JSON with a trailing newline, the way every Naive record is written. */
-export const writeJson = Effect.fnUntraced(function* (path: string, value: unknown): Effect.fn.Return<void, IoError, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const writeJson = Effect.fnUntraced(function* (path: string, value: unknown): Effect.fn.Return<void, IoError, "kernel/Files"> {
+  const fs = yield* Files;
   yield* fs.writeText(path, `${JSON.stringify(value, null, 2)}\n`);
 });

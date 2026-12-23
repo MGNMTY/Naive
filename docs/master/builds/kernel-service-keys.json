@@ -1,0 +1,30 @@
+{
+  "id": "kernel-service-keys",
+  "realizes": [
+    "kernel/releases-and-consumers"
+  ],
+  "five_step": "2026-12-22-kernel-service-keys",
+  "decisions": [
+    "EE-511"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-511",
+        "case": "each driven port's service key sits under kernel/, so no product's word names a port of the kernel",
+        "test": "packages/kernel/src/ports/ports-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/ports/ports-test.ts"
+    ],
+    "skeleton": "3fd61be1b1763f69afd9fa82fa139a3f389359bc",
+    "frozen": [
+      "packages/kernel/src/ports/ports-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8JtaKManDceMhjBzGiWrzCk"
+  }
+}

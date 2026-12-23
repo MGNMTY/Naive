@@ -250,7 +250,7 @@ export function mergeListeners(s: ListenerSources): { listeners: Merged[]; probl
 type ListenerConfig = ListenerSources["config"] & { kits?: string[] };
 
 /** The venture's listeners, read through VentureFs: its naive.config.json and each kit it lists under NAIVE_KITS. */
-export const listenersOfEffect = Effect.fn("listenersOf")(function* (dir: string, kitsRoot: string | undefined = process.env.NAIVE_KITS): Effect.fn.Return<{ listeners: Merged[]; problems: string[] }, IoError | ParseError, "naive/VentureFs" | "naive/NaiveConfig"> {
+export const listenersOfEffect = Effect.fn("listenersOf")(function* (dir: string, kitsRoot: string | undefined = process.env.NAIVE_KITS): Effect.fn.Return<{ listeners: Merged[]; problems: string[] }, IoError | ParseError, "kernel/Files" | "naive/NaiveConfig"> {
   const cfg: ListenerConfig = yield* configOf(dir);
   const listed: ListedKit[] = [];
   for (const name of cfg.kits ?? []) {

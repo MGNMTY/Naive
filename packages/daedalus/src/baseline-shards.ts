@@ -9,12 +9,12 @@
 // The directory may only shrink as a whole, the same as the old file: the check that owns it compares what it finds
 // with what the shards list, and preflight-baselines.ts compares the directory's total size with main.
 //
-// Reads go through VentureFs, so the tests run on an in-memory tree.
+// Reads go through Files, so the tests run on an in-memory tree.
 
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../kernel/src/ports/fs.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
 import { describe } from "../../kernel/src/ports/run.ts";
 
 /** The baselines split into one file per subject: the old monolithic file, and the directory that replaces it. */
@@ -35,7 +35,7 @@ const cannot = (path: string) => (e: Parameters<typeof describe>[0]) => new Cann
 
 /** Every shard of a directory, as [file name, parsed body], sorted by name. Empty when the directory is gone. */
 export const readShards = Effect.fn("baselineShards.readShards")(function* (root: string, dir: string) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const names = (yield* fs.list(join(root, dir)).pipe(Effect.mapError(cannot(dir)))).filter((n) => n.endsWith(".json")).sort();
   const out: { name: string; body: Record<string, unknown> }[] = [];
   for (const name of names) {
@@ -51,7 +51,7 @@ export const readShards = Effect.fn("baselineShards.readShards")(function* (root
 /** Writes the shards a baseline holds now: one per key, removing shards whose key is gone and rewriting only changed
  *  ones, so a --fix touches only the subjects it lowers. */
 export const writeShards = Effect.fn("baselineShards.writeShards")(function* (root: string, dir: string, shards: ReadonlyMap<string, Record<string, unknown>>) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   yield* fs.makeDirectory(join(root, dir)).pipe(Effect.mapError(cannot(dir)));
   const want = new Map([...shards].map(([key, body]) => [shardName(key), JSON.stringify(body, null, 2) + "\n"]));
   const have = (yield* fs.list(join(root, dir)).pipe(Effect.mapError(cannot(dir)))).filter((n) => n.endsWith(".json"));

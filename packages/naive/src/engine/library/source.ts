@@ -166,7 +166,7 @@ const readSubmissions = Effect.fnUntraced(function* (dir: string) {
 });
 
 /** Reads a full-records business folder. A file the dataset has not written yet is read as empty and said so. */
-export const readSource = Effect.fn("readSource")(function* (dir: string): Effect.fn.Return<ObservedSource, IoError | NotFound, "naive/VentureFs"> {
+export const readSource = Effect.fn("readSource")(function* (dir: string): Effect.fn.Return<ObservedSource, IoError | NotFound, "kernel/Files"> {
   const manifest = (yield* readJson(join(dir, "manifest.json"))) as Manifest;
   const id = manifest.business_id ?? dir.split("/").filter(Boolean).at(-1) ?? "business";
   const entity = entityOf(id, manifest, yield* readSubmissions(dir), (yield* readJson(join(dir, "industry.json"))) as Industry);

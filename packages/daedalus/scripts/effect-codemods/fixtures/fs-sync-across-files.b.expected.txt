@@ -4,7 +4,7 @@ import { runMain } from "../core/effect/run.ts";
 import { IoError, NotFound } from "../core/effect/errors.ts";
 
 /** How many scopes the catalog names. */
-export const count = Effect.fnUntraced(function* (root: string): Effect.fn.Return<number, IoError | NotFound, "naive/VentureFs"> {
+export const count = Effect.fnUntraced(function* (root: string): Effect.fn.Return<number, IoError | NotFound, "kernel/Files"> {
   return (yield* scopes(root)).length;
 });
 

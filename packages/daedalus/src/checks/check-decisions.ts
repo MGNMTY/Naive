@@ -23,14 +23,14 @@
 //   enforcer-model    a bug-path target that is not a .cfg under a `models/` folder of docs/master
 //   enforcer-owner    a needs-judgment owner that docs/debt/README.md does not list
 //
-// It reads through VentureFs (EE-125): a file it cannot read, and a log with no decisions array, fail with CannotRun
+// It reads through Files (EE-125): a file it cannot read, and a log with no decisions array, fail with CannotRun
 // and exit 2, and the CLI runs that one Effect at the edge.
 
 import { Effect } from "effect";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../../kernel/src/ports/fs.ts";
+import { readJson, Files, writeJson } from "../../../kernel/src/ports/fs.ts";
 import { runMain } from "../../../kernel/src/ports/run.ts";
 import { readOwners } from "./check-not-built.ts";
 
@@ -59,8 +59,8 @@ const read = (file: string) => readJson(file).pipe(Effect.mapError(() => new Can
 const MODEL_CFG = /^docs\/master\/[^/]+\/models\/[^/]+\//;
 
 /** The repeated decision ids at a path: one decision per file in a folder, else one log's decisions array. */
-export const checkDecisions = Effect.fn("checkDecisions")(function* (path: string): Effect.fn.Return<Found, CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const checkDecisions = Effect.fn("checkDecisions")(function* (path: string): Effect.fn.Return<Found, CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   if (yield* fs.isDirectory(path)) {
     const files = (yield* fs.list(path).pipe(Effect.orElseSucceed((): string[] => []))).filter((f) => f.endsWith(".json") && f !== "log.json" && f !== "decisions.json");
     const where = new Map<string, string[]>();
@@ -121,8 +121,8 @@ export function lowered(decisions: readonly Decision[], listed: Listed): Listed 
 }
 
 /** The enforcer findings for the repository at root, and the list as --fix would write it. */
-export const checkEnforcers = Effect.fn("checkEnforcers")(function* (root: string): Effect.fn.Return<{ errors: string[]; next: Listed }, CannotRun, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
+export const checkEnforcers = Effect.fn("checkEnforcers")(function* (root: string): Effect.fn.Return<{ errors: string[]; next: Listed }, CannotRun, "kernel/Files"> {
+  const fs = yield* Files;
   const dir = join(root, "docs/decisions");
   const names = (yield* fs.list(dir).pipe(Effect.orElseSucceed((): string[] => []))).filter((f) => f.endsWith(".json") && f !== "log.json" && f !== "decisions.json");
   const decisions: Decision[] = [];

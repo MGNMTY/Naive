@@ -51,7 +51,7 @@ export type Connected = { source: Source; connector: Connector };
  * A JSON file Naive ships or a venture keeps, read as the type its schema gives it. The file is trusted here, as
  * Naive's other readers trust a schema-governed file; check-sources and validate.ts are what check it.
  */
-export const readTyped = <T>(path: string): Effect.Effect<T, NaiveError, "naive/VentureFs"> => Effect.map(readJson(path), (v): T => v as T);
+export const readTyped = <T>(path: string): Effect.Effect<T, NaiveError, "kernel/Files"> => Effect.map(readJson(path), (v): T => v as T);
 
 const repo = new URL("../../../../..", import.meta.url).pathname;
 const INTEGRATIONS = "packages/naive/src/records/layers/knowledge/tooling/integrations.json";
@@ -96,7 +96,7 @@ export function registerConnector(id: string, entry: ConnectorEntry): void {
 }
 
 /** The connector registry as an Effect. */
-export const registryEffect = Effect.fnUntraced(function* (): Effect.fn.Return<Map<string, Registered>, NaiveError, "naive/VentureFs"> {
+export const registryEffect = Effect.fnUntraced(function* (): Effect.fn.Return<Map<string, Registered>, NaiveError, "kernel/Files"> {
   const tools = yield* readTyped<Integration[]>(join(repo, INTEGRATIONS));
   const own = tools.flatMap((t): [string, Registered][] => (t.connector ? [[t.id, { id: t.id, name: t.name, ...t.connector }]] : []));
   return new Map([...own, ...registered]);
@@ -107,7 +107,7 @@ export const registryEffect = Effect.fnUntraced(function* (): Effect.fn.Return<M
 export function registry(): Map<string, Registered> { return runSync(registryEffect()); }
 
 /** A venture's source map, with the implicit venture source first. */
-export const sourcesOfEffect = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<SourceMap, NaiveError, "naive/VentureFs"> {
+export const sourcesOfEffect = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<SourceMap, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const mapped = yield* fs.exists(ventureFile(dir, MAP));
   const own: Partial<KnowledgeSources> = mapped ? yield* readTyped<Partial<KnowledgeSources>>(ventureFile(dir, MAP)) : { sources: [], records: {} };
@@ -118,7 +118,7 @@ export const sourcesOfEffect = Effect.fnUntraced(function* (dir: string): Effect
 export function sourcesOf(dir: string): SourceMap { return runSync(sourcesOfEffect(dir)); }
 
 /** The venture's phase from venture.json, or undefined when it cannot be read. */
-const phaseOf = (dir: string): Effect.Effect<string | undefined, never, "naive/VentureFs"> => readTyped<Partial<Venture> | null>(join(dir, "venture.json")).pipe(
+const phaseOf = (dir: string): Effect.Effect<string | undefined, never, "kernel/Files"> => readTyped<Partial<Venture> | null>(join(dir, "venture.json")).pipe(
   Effect.map((v) => v?.phase),
   Effect.orElseSucceed(() => undefined),
 );
@@ -129,7 +129,7 @@ const badMap = (message: string) => new CannotRun({ message });
  * The source a record type lives in, for a context (EE-042), as an Effect. Fails with CannotRun when
  * rules tie or name a source the map does not have.
  */
-export const sourceForEffect = Effect.fnUntraced(function* (dir: string, recordType: string, context: Record<string, string> = {}): Effect.fn.Return<Source, NaiveError, "naive/VentureFs"> {
+export const sourceForEffect = Effect.fnUntraced(function* (dir: string, recordType: string, context: Record<string, string> = {}): Effect.fn.Return<Source, NaiveError, "kernel/Files"> {
   const m = yield* sourcesOfEffect(dir);
   const phase = yield* phaseOf(dir);
   const hit = resolveRule(m, { record: recordType, ...(phase ? { phase } : {}), ...context });
@@ -148,7 +148,7 @@ export const sourceForEffect = Effect.fnUntraced(function* (dir: string, recordT
 export function sourceFor(dir: string, recordType: string, context: Record<string, string> = {}): Source { return runSync(sourceForEffect(dir, recordType, context)); }
 
 /** attributeSources as an Effect. */
-export const attributeSourcesEffect = Effect.fnUntraced(function* (dir: string, recordType: string, context: Record<string, string> = {}): Effect.fn.Return<{ attribute: string; source: Source }[], NaiveError, "naive/VentureFs"> {
+export const attributeSourcesEffect = Effect.fnUntraced(function* (dir: string, recordType: string, context: Record<string, string> = {}): Effect.fn.Return<{ attribute: string; source: Source }[], NaiveError, "kernel/Files"> {
   const m = yield* sourcesOfEffect(dir);
   const whole = yield* sourceForEffect(dir, recordType, context);
   const phase = yield* phaseOf(dir);
@@ -188,7 +188,7 @@ const cache = new Map<string, unknown>();
  * A connected connector for one source of one venture, as an Effect. The connector it gives is the
  * contract's, with Promise methods, whichever module made it.
  */
-export const connectEffect = Effect.fnUntraced(function* (source: ConnectSource, dir: string): Effect.fn.Return<Connector, NaiveError, "naive/VentureFs"> {
+export const connectEffect = Effect.fnUntraced(function* (source: ConnectSource, dir: string): Effect.fn.Return<Connector, NaiveError, "kernel/Files"> {
   const reg = (yield* registryEffect()).get(String(source.connector));
   if (!reg) return yield* Effect.fail(new CannotRun({ message: `no connector ${source.connector}: ${INTEGRATIONS} has ${[...(yield* registryEffect()).keys()].join(", ")}` }));
   const mod: unknown = cache.get(reg.module) ?? (yield* Effect.tryPromise({
@@ -216,7 +216,7 @@ export const connect = (source: ConnectSource | undefined, dir: string): Promise
   : Effect.fail(new Refused({ rule: "no-source", message: "connect: no source to connect" })));
 
 /** Every source of a venture, connected, as an Effect. */
-export const connectAllEffect = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Connected[], NaiveError, "naive/VentureFs"> {
+export const connectAllEffect = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Connected[], NaiveError, "kernel/Files"> {
   const { sources } = yield* sourcesOfEffect(dir);
   return yield* Effect.forEach(sources, (s) => Effect.map(connectEffect(s, dir), (connector) => ({ source: s, connector })), { concurrency: "unbounded" });
 });

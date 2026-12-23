@@ -25,6 +25,7 @@
     "partition-view-ids",
     "kernel-restore-and-pin",
     "kernel-package",
+    "kernel-service-keys",
     "kernel-scxml-order",
     "lost-sentences-partitions"
   ],

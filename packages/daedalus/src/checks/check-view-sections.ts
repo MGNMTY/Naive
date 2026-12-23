@@ -32,7 +32,7 @@
 import { dirname, join, normalize } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { readViews, root, type View } from "./check-design-docs-baseline.ts";
 import { NOT_VIEWS, PARTITIONS, type Partition } from "../manifest.ts";
@@ -226,7 +226,7 @@ export function bindingRefs(text: string): Array<{ ref: string; kind: "link" | "
 /** One partition's views: every folder of docs/master/<partition>/ with a README.md, but builds and models. Each id is
  *  `<partition>/<folder>`, so it never collides with a Naive view's id. */
 export const readPartitionViews = Effect.fn("readPartitionViews")(function* (partition: Partition) {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const dir = `docs/master/${partition}`;
   const cannot = (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${dir}: ${describe(e)}`, cause: e });
   const entries = yield* fs.listEntries(join(root, dir)).pipe(Effect.mapError(cannot));
@@ -252,7 +252,7 @@ export const readAllPartitionViews = Effect.fn("readAllPartitionViews")(function
 /** Every view's misses as the repository holds them now, the Naive views and every partition's; each one is an error. */
 export const checkViewSections = Effect.fn("checkViewSections")(function* () {
   const views = [...(yield* readViews()), ...(yield* readAllPartitionViews())];
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const folders = new Map(views.map((v) => [v.id, v.folder] as const));
   const present = new Set<string>();
   for (const v of views) {

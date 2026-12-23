@@ -336,7 +336,7 @@ export function folderWarnings(folder: Folder): Warning[] {
 const MACHINERY = /^(\.naive\/|\.git\/|\.git$)/;
 
 /** Reads a folder once, through VentureFs. Fails with CannotRun when the path is no folder. */
-export const readFolder = Effect.fn("readFolder")(function* (dir: string): Effect.fn.Return<Folder, CannotRun, "naive/VentureFs"> {
+export const readFolder = Effect.fn("readFolder")(function* (dir: string): Effect.fn.Return<Folder, CannotRun, "kernel/Files"> {
   const fs = yield* VentureFs;
   if (!(yield* fs.isDirectory(dir))) return yield* new CannotRun({ message: `${dir} is no folder` });
   const paths = logicalFiles(dir).filter((p) => !MACHINERY.test(p)).sort();
@@ -356,12 +356,12 @@ export const readFolder = Effect.fn("readFolder")(function* (dir: string): Effec
 });
 
 /** Checks one folder: reads it, then applies every rule. */
-export const checkFolder = Effect.fn("checkFolder")(function* (dir: string): Effect.fn.Return<Finding[], CannotRun, "naive/VentureFs"> {
+export const checkFolder = Effect.fn("checkFolder")(function* (dir: string): Effect.fn.Return<Finding[], CannotRun, "kernel/Files"> {
   return folderProblems(yield* readFolder(dir));
 });
 
 /** Checks one folder and also returns its warnings and the drafts with fields still to fill. */
-export const checkFolderWithWarnings = Effect.fn("checkFolderWithWarnings")(function* (dir: string): Effect.fn.Return<{ findings: Finding[]; warnings: Warning[]; to_fill: ToFill[] }, CannotRun, "naive/VentureFs"> {
+export const checkFolderWithWarnings = Effect.fn("checkFolderWithWarnings")(function* (dir: string): Effect.fn.Return<{ findings: Finding[]; warnings: Warning[]; to_fill: ToFill[] }, CannotRun, "kernel/Files"> {
   const folder = yield* readFolder(dir);
   return { findings: folderProblems(folder), warnings: folderWarnings(folder), to_fill: folderToFill(folder) };
 });

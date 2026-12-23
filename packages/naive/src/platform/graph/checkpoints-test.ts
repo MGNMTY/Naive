@@ -19,7 +19,7 @@ import { CHECKPOINTS, checkState, graphOf, readAll, stateOf, timelineOf } from "
 import type { Edge } from "./propagate.ts";
 
 const DIR = "/v";
-const on = <A, E>(fs: ReturnType<typeof memoryFs>, effect: Effect.Effect<A, E, "naive/VentureFs">): A => {
+const on = <A, E>(fs: ReturnType<typeof memoryFs>, effect: Effect.Effect<A, E, "kernel/Files">): A => {
   const exit = Effect.runSyncExit(Effect.provideService(effect, VentureFs, fs));
   if (exit._tag === "Failure") throw exit.cause;
   return exit.value;

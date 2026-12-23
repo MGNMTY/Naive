@@ -14,7 +14,7 @@ export type TimelineAppend = (
   _events: readonly TimelineEventIn[],
   _key: string,
   _seq?: number,
-) => Effect.Effect<JournalWrite, IoError | ParseError | ChainBroken | Refused, "naive/VentureFs">;
+) => Effect.Effect<JournalWrite, IoError | ParseError | ChainBroken | Refused, "kernel/Files">;
 
 let current: TimelineAppend | null = null;
 

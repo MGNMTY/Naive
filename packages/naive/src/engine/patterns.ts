@@ -45,7 +45,7 @@ export function patternsView(catalogs: readonly Catalog[], ref?: string): Patter
 }
 
 /** The view for a reference, read from the library on disk; a reference that names nothing fails NotFound. */
-export const patternsEffect = Effect.fnUntraced(function* (ref?: string): Effect.fn.Return<PatternsView, NaiveError, "naive/VentureFs"> {
+export const patternsEffect = Effect.fnUntraced(function* (ref?: string): Effect.fn.Return<PatternsView, NaiveError, "kernel/Files"> {
   const view = patternsView(yield* catalogsEffect(), ref);
   if (!view) return yield* new NotFound({ what: "pattern catalog or block (<catalog> or <catalog>/<block>)", path: ref });
   return view;

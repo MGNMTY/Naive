@@ -146,7 +146,7 @@ export const namingProblems = (box: ExitBox, facts: ExitFacts): CriterionVerdict
  * the values a person recorded. The liveness of a record is read the way the prerequisite lock reads it, so the two
  * agree on what live means.
  */
-export const exitFacts = Effect.fn("exitFacts")(function* (dir: string, boxes: readonly ExitBox[]): Effect.fn.Return<ExitFacts, NaiveError, "naive/VentureFs"> {
+export const exitFacts = Effect.fn("exitFacts")(function* (dir: string, boxes: readonly ExitBox[]): Effect.fn.Return<ExitFacts, NaiveError, "kernel/Files"> {
   const criteria = criteriaOf(boxes);
   const known = knownRoutes(boxes);
   const live = known.size ? (yield* gatherFacts(dir, [...known].map((ref) => ({ kind: "record" as const, ref })))).live : new Set<string>();
@@ -160,7 +160,7 @@ export const TIME_BOXES = "operations/time-boxes";
 export type TimeBoxRecord = TimeBox & { exit?: TimeBoxExit };
 
 /** The venture's time boxes, by file name, as they are written. A missing folder is none. */
-export const readTimeBoxFiles = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<TimeBoxRecord[], NaiveError, "naive/VentureFs"> {
+export const readTimeBoxFiles = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<TimeBoxRecord[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const folder = ventureFile(dir, TIME_BOXES);
   const out: TimeBoxRecord[] = [];
@@ -169,7 +169,7 @@ export const readTimeBoxFiles = Effect.fnUntraced(function* (dir: string): Effec
 });
 
 /** The venture's time boxes, each with the verdict on its criteria. This is what `naive due` and `naive loop` read. */
-export const readTimeBoxes = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<TimeBoxRecord[], NaiveError, "naive/VentureFs"> {
+export const readTimeBoxes = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<TimeBoxRecord[], NaiveError, "kernel/Files"> {
   const boxes = yield* readTimeBoxFiles(dir);
   if (!criteriaOf(boxes).length) return boxes;
   const facts = yield* exitFacts(dir, boxes);
@@ -177,7 +177,7 @@ export const readTimeBoxes = Effect.fnUntraced(function* (dir: string): Effect.f
 });
 
 /** Each time box of the venture with its verdict and its state at `now`. */
-export const exitsFor = Effect.fnUntraced(function* (dir: string, now: string): Effect.fn.Return<{ box: TimeBoxRecord; exit: TimeBoxExit; state: BoxState }[], NaiveError, "naive/VentureFs"> {
+export const exitsFor = Effect.fnUntraced(function* (dir: string, now: string): Effect.fn.Return<{ box: TimeBoxRecord; exit: TimeBoxExit; state: BoxState }[], NaiveError, "kernel/Files"> {
   const boxes = yield* readTimeBoxes(dir);
   return boxes.map((box) => {
     const exit = box.exit ?? { criteria: [], met: false };
@@ -192,7 +192,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const [dir, cmd = "list"] = args.filter((a, i) => !a.startsWith("--") && !valued.includes(args[i - 1]));
   const at = flag("--at") ?? clockNow().toISOString();
   const usage = "usage: node packages/naive/src/engine/time-box-exit.ts <venture dir> [list] [--at <iso>] [--json]";
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (!dir || cmd !== "list" || Number.isNaN(Date.parse(at))) return yield* new CannotRun({ message: usage });
     const now = new Date(at).toISOString();
     const found = yield* exitsFor(dir, now);

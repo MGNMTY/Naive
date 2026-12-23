@@ -8,7 +8,7 @@ An executable model is one organization: one door, one timeline, one key set, on
 |---|---|
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Deployment and tenancy |
 | Layer (MOF) | M1: hosts and adapters |
-| Platform (MDA, relative) | Specific per host: files (`VentureFs`), Cloudflare Durable Objects (`@effect/platform-cloudflare`, `@effect/sql-sqlite-do`), Postgres (`@effect/sql-pg`) |
+| Platform (MDA, relative) | Specific per host: files (`Files`), Cloudflare Durable Objects (`@effect/platform-cloudflare`, `@effect/sql-sqlite-do`), Postgres (`@effect/sql-pg`) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for the file host; architecture definition for the others and for messages |
 | Verification method | analysis: [models/two-doors](../models/two-doors/TwoDoors.tla) (design holds in 7 distinct states; `sendfirst.cfg` breaks Cited in 2 steps, `unkeyed.cfg` breaks Once in 5 steps); the executable model lifecycle models of [the view of the hosted Naive platform](../../D13-hosted-platform/README.md) |
 | Evidence | the models above; draft PR 638 (spike: the door in one Durable Object per executable model, do not merge) |

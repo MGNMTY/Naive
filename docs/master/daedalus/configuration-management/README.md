@@ -21,7 +21,7 @@ Configuration management keeps every controlled item of a repository bound to on
 ## Stakeholders and concerns
 
 - **Torian (owner and decision authority).** Needs repository identity, package structure, plugin manifests, and operational docs to stay truthful automatically, with zero new waiver lists hiding drift.
-- **Builders and coding agents.** Rely on operational docs (`AGENTS.md`, `BUILDERS.md`, `SPEC-WRITERS.md`, `packages/daedalus/work-instructions/`, and READMEs) to locate scripts, schemas, and packages without hitting stale paths.
+- **Builders and coding agents.** Rely on operational docs (`AGENTS.md`, `BUILDERS.md`, `SPEC-WRITERS.md`, `packages/daedalus/skills/`, and READMEs) to locate scripts, schemas, and packages without hitting stale paths.
 - **Spec writers.** Need one authoritative source for slow-changing repository identity and top-level structure so inventories are never copy-pasted by hand.
 - **Outside consumers pinning a Daedalus release.** Need checks to read each consumer's canonical manifest so any repository pinning Daedalus gets the same drift and referential-integrity guarantees ([EE-371](../../../decisions/EE-371.json)).
 - **Independent verifiers.** Need fast, deterministic CI checks that run on docs-only pull requests without running the full test suite.
@@ -62,7 +62,7 @@ flowchart LR
 | Function | Validate the canonical manifest, regenerate or diff marked inventory blocks, validate `package.json` and `plugin.json` metadata against the manifest and filesystem, verify backticked paths across all nine top-level roots and operational docs, and enforce single authoritative source for registered items. |
 | Authority | Deterministic Daedalus program under [EE-408](../../../decisions/EE-408.json). Code decides pass or fail; only a person may change manifest identity, allowed top-level folders, or check rules. No agent may add a waiver entry. |
 | Behavior | On every pull request (including docs-only), CI runs manifest, inventory-drift, metadata, and prose-reference checks. Any mismatch fails CI until the source, generated block, metadata, or prose is fixed. |
-| Structure | Four controlled surfaces: (1) canonical repository manifest (slow-changing identity and top-level structure only), (2) marker-bounded generated inventory blocks, (3) `package.json` and `plugin.json` metadata, and (4) operational prose (`packages/daedalus/work-instructions/`, `BUILDERS.md`, `SPEC-WRITERS.md`, `AGENTS.md`, READMEs) plus backticked paths across all nine roots. |
+| Structure | Four controlled surfaces: (1) canonical repository manifest (slow-changing identity and top-level structure only), (2) marker-bounded generated inventory blocks, (3) `package.json` and `plugin.json` metadata, and (4) operational prose (`packages/daedalus/skills/`, `BUILDERS.md`, `SPEC-WRITERS.md`, `AGENTS.md`, READMEs) plus backticked paths across all nine roots. |
 | Derivation | Generated inventory blocks derive purely from the canonical manifest and filesystem; `package.json` and `plugin.json` identity fields validate against the manifest; backticked paths resolve against the live tree. |
 | Effects | Check mode is read-only. Explicit generator mode (`--fix`) rewrites only bytes strictly inside declared inventory marker blocks in tracked Markdown files. |
 | Observation | Deterministic exit code, JSON findings (`file`, `line`, `rule`, `claim`, `expected`), and unified diff on inventory drift. |
@@ -122,7 +122,7 @@ The marker-based inventory generator and CI drift check live in [check-generated
 1. **Manifest and top-level folder check.** [check-config-manifest.ts](../../../../packages/daedalus/src/checks/check-config-manifest.ts) validates `daedalus.manifest.json` and fails if any unexpected top-level folder exists outside `allowedTopLevelFolders` (ignoring `.gitignore` outputs like `dist/` and `node_modules/`).
 2. **`package.json` and `plugin.json` metadata validation.** [check-config-manifest.ts](../../../../packages/daedalus/src/checks/check-config-manifest.ts) validates root and workspace `package.json` files and `.claude-plugin/plugin.json` (plus `plugin-mcp.json`) against the canonical manifest and filesystem: repository URL, owner, package name, version alignment, `bin`, `exports`, `files`, `skills`, and `mcpServers` paths.
 3. **All-root backticked path check.** [check-docs-claims.ts](../../../../packages/daedalus/src/checks/check-docs-claims.ts) verifies backticked paths across all nine top-level roots: `scripts/`, `tools/`, `company/`, `.github/`, `packages/`, `docs/`, `schema/`, `interface/`, and `purpose/`. <!-- claim-ok: root prefixes checked by REPO_DIRS -->
-4. **Operational doc coverage.** [check-docs-claims.ts](../../../../packages/daedalus/src/checks/check-docs-claims.ts) scans `packages/daedalus/work-instructions/`, `BUILDERS.md`, `SPEC-WRITERS.md`, `AGENTS.md`, `CLAUDE.md`, and every `README.md` and `SKILL.md` (excluding `tools/repos/` and `dist/`), with zero new waiver lists; only tracked `not built` entries and `<placeholder>` tokens stay allowed ([EE-473](../../../decisions/EE-473.json)).
+4. **Operational doc coverage.** [check-docs-claims.ts](../../../../packages/daedalus/src/checks/check-docs-claims.ts) scans `packages/daedalus/skills/`, `BUILDERS.md`, `SPEC-WRITERS.md`, `AGENTS.md`, `CLAUDE.md`, and every `README.md` and `SKILL.md` (excluding `tools/repos/` and `dist/`), with zero new waiver lists; only tracked `not built` entries and `<placeholder>` tokens stay allowed ([EE-473](../../../decisions/EE-473.json)).
 
 ### Single authoritative source per configuration item
 
@@ -167,7 +167,7 @@ stateDiagram-v2
 
 ### Flow 2: Editing operational docs or READMEs
 
-1. An author edits `AGENTS.md`, `BUILDERS.md`, `SPEC-WRITERS.md`, `packages/daedalus/work-instructions/`, or a `README.md`.
+1. An author edits `AGENTS.md`, `BUILDERS.md`, `SPEC-WRITERS.md`, `packages/daedalus/skills/`, or a `README.md`.
 2. Fast docs-only CI runs `check-docs-claims.ts` across all nine top-level roots listed in [Hard CI checks](#hard-ci-checks-with-no-new-waiver-lists), relative links, and pinned code claims.
 3. If every reference resolves (or says `not built` with a `docs/debt/not-built/` entry), CI exits 0.
 

@@ -90,7 +90,7 @@ const loadKnown = (dir: string) => Effect.tryPromise({
  * surface (no reception, or noise nobody probed: nobody was shown it). An outcome that already stands for the record
  * and signal is superseded by the new one.
  */
-export const recordOutcome = Effect.fn("recordOutcome")(function* (dir: string, o: OutcomeInput): Effect.fn.Return<Recorded, NaiveError, "naive/VentureFs"> {
+export const recordOutcome = Effect.fn("recordOutcome")(function* (dir: string, o: OutcomeInput): Effect.fn.Return<Recorded, NaiveError, "kernel/Files"> {
   if (!o.by) return yield* new Refused({ rule: "person-only", message: "an outcome is a person's: name them with --by <person>" });
   const agent = actingAgent(o.by);
   if (agent) return yield* new Refused({ rule: "person-only", message: `an agent (${agent}) is acting: only a person records what they made of a signal` });
@@ -163,7 +163,7 @@ const surfacedBy = Effect.fn("surfacedBy")(function* (source: string, which: str
  * sandbox at each file's render, with the input the render gave (every heard signal observed by then, and the facts
  * as of then), and surfaces what it calls salient there. A recipe that does not run refuses the estimate.
  */
-export const estimateProbes = Effect.fn("estimateProbes")(function* (dir: string, pattern: string, candidate: string): Effect.fn.Return<ProbeEstimate, NaiveError, "naive/VentureFs"> {
+export const estimateProbes = Effect.fn("estimateProbes")(function* (dir: string, pattern: string, candidate: string): Effect.fn.Return<ProbeEstimate, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const liveFile = ventureFile(dir, `${pattern}.recipe.ts`);
   if (!(yield* fs.exists(liveFile))) return yield* new NotFound({ what: "live recipe", path: `${pattern}.recipe.ts` });
@@ -199,7 +199,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const args = rest.filter((a, i) => !a.startsWith("--") && !valued.has(rest[i - 1] ?? ""));
   const round = (x: number | null) => (x === null ? "none" : String(Math.round(x * 1e4) / 1e4));
   const usage = "usage: naive recipes outcome <record> <signal> <0..1> --by <person> [--json] | naive recipes estimate <pattern> --candidate <file> [--json]";
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (!dir || (cmd !== "outcome" && cmd !== "estimate")) return yield* new CannotRun({ message: usage });
     if (cmd === "outcome") {
       const [record, signal, value] = args;

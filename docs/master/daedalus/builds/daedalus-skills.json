@@ -1,0 +1,66 @@
+{
+  "id": "daedalus-skills",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-23-daedalus-skills",
+  "decisions": [
+    "EE-527",
+    "EE-406",
+    "EE-413"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "DS-1: if a draft outside docs/master lacks a section, a header row, a valid gap table or a walked run, then the command names each and exits 1",
+        "test": "packages/daedalus/src/checks/check-draft-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "DS-2: an open gap table row that says what is not built is counted and not failed, because the ledger can hold only a landed file",
+        "test": "packages/daedalus/src/checks/check-draft-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "DS-3: if no landing view is named, then links are not checked and the output says so; if the name is no view, then the command cannot run",
+        "test": "packages/daedalus/src/checks/check-draft-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "DS-4: a page owes the page rule and none of the thirteen sections",
+        "test": "packages/daedalus/src/checks/check-draft-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "DS-5: every view on main, read as a draft of itself, misses no section, so the command and the check on docs/master agree",
+        "test": "packages/daedalus/src/checks/check-draft-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "DS-6: if a skill links a file that is not there, a skill is not named by the way in, or a second copy sits in the old folder, then the test fails",
+        "test": "packages/daedalus/src/checks/daedalus-skills-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "DS-7: if the plugin is not listed in the marketplace or not enabled beside pstack, or the startup instructions do not name it, then the test fails",
+        "test": "packages/daedalus/src/checks/daedalus-skills-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-draft-test.ts",
+      "packages/daedalus/src/checks/daedalus-skills-test.ts"
+    ],
+    "skeleton": "5a598a1879a5afa831ee067500636bb64b6fc9d2",
+    "frozen": [
+      "packages/daedalus/src/checks/check-draft-test.ts",
+      "packages/daedalus/src/checks/daedalus-skills-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8R4XZDzUaKdrB1CSNwLno4b"
+  }
+}

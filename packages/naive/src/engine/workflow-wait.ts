@@ -72,21 +72,21 @@ export function waitQuestion(flow: DueWorkflow & { goal?: string }, step: Step, 
 type Asked = { status?: unknown; answer?: unknown; question?: unknown; options?: unknown; provenance?: { approved_by?: unknown; approved_at?: unknown; drafted_by?: { id?: unknown } } };
 
 /** The decision a step waits on as it stands, or null while this run has filed none. */
-const askedRecord = Effect.fnUntraced(function* (dir: string, id: string): Effect.fn.Return<Asked | null, NaiveError, "naive/VentureFs"> {
+const askedRecord = Effect.fnUntraced(function* (dir: string, id: string): Effect.fn.Return<Asked | null, NaiveError, "kernel/Files"> {
   const file = yield* Effect.try({ try: () => decisionFile(dir, id), catch: (cause) => new CannotRun({ message: `cannot look for the decision ${id} in ${dir}`, cause }) });
   if (!file) return null;
   return (yield* readJson(ventureFile(dir, file))) as Asked;
 });
 
 /** A person's answer on a decision, or null while it is open, deferred, withdrawn or not filed at all. */
-export const answerOf = Effect.fnUntraced(function* (dir: string, id: string): Effect.fn.Return<Answered | null, NaiveError, "naive/VentureFs"> {
+export const answerOf = Effect.fnUntraced(function* (dir: string, id: string): Effect.fn.Return<Answered | null, NaiveError, "kernel/Files"> {
   const d = yield* askedRecord(dir, id);
   if (d === null || d.status !== "decided") return null;
   return { answer: typeof d.answer === "string" ? d.answer : "", by: typeof d.provenance?.approved_by === "string" ? d.provenance.approved_by : "", at: typeof d.provenance?.approved_at === "string" ? d.provenance.approved_at : "" };
 });
 
 /** The status of a decision a step waits on, for a report: open, decided, deferred, withdrawn or none. */
-export const askedState = Effect.fnUntraced(function* (dir: string, id: string): Effect.fn.Return<string, NaiveError, "naive/VentureFs"> {
+export const askedState = Effect.fnUntraced(function* (dir: string, id: string): Effect.fn.Return<string, NaiveError, "kernel/Files"> {
   const d = yield* askedRecord(dir, id);
   if (d === null) return "none";
   return typeof d.status === "string" ? d.status : "open";
@@ -144,7 +144,7 @@ export type RunInFlight = {
  * A child run is left out: it is held under `child:<its id>`, which names no workflow, and a child is picked up
  * with its parent (reading a waiting child from its parent's run is not built).
  */
-export const runsInFlight = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<RunInFlight[], NaiveError, "naive/VentureFs"> {
+export const runsInFlight = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<RunInFlight[], NaiveError, "kernel/Files"> {
   const open = (yield* openRuns(dir, "workflows")).filter((r) => !r.name.startsWith("child:"));
   if (!open.length) return [];
   const flows = new Map((yield* workflowsOf(dir)).map((w) => [`${w.function}/${w.id}`, w]));

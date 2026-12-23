@@ -2,7 +2,7 @@
 //
 //   node packages/naive/importers/run-program.ts <business dir> <process id> [--subject <id>] [--fixtures <answers.json>] [--answer <wait>=retry|end|confirm:<person>|reject:<person>] [--json]
 //
-// The program is packages/naive/src/functions/<function>/programs/p<process>.ts. Every write goes through the door,
+// The program is found by its process id in packages/naive/src/functions/programs.ts. Every write goes through the door,
 // so the router is loaded here. With --fixtures the model is a stand-in that replays saved answers by prompt id (the
 // generate and judge tasks' fixtures slot), and cited pages are read from the file's `pages` (a URL not there cannot be
 // read); without it the business's configured model answers and cited pages are read over fetch. The run lives on the
@@ -17,7 +17,6 @@
 // does a start while another process holds the run's claim: the loop (packages/naive/src/engine/loop.ts) reads 5 as a
 // run already under way. Exit 0 is a done run, and 1 a failed one.
 
-import { fileURLToPath } from "node:url";
 import { Effect, ManagedRuntime } from "effect";
 import { CannotRun } from "../src/core/effect/errors.ts";
 import { readJson } from "../src/core/effect/fs.ts";
@@ -25,13 +24,12 @@ import { ModelFake } from "../src/core/effect/model.ts";
 import { out } from "../src/core/effect/print.ts";
 import { runMain } from "../src/core/effect/run.ts";
 import type { Program } from "../src/engine/program/program.ts";
+import { allPrograms } from "../src/functions/programs.ts";
 import { SourceReaderFake } from "../src/engine/program/sources.ts";
-import { durableProgramEngine, functionOf, programLayer, runProgram, versionOf, type RunTrace, type WaitAnswer } from "../src/engine/program/run.ts";
+import { durableProgramEngine, functionOf, programKey, programLayer, runProgram, versionOf, type RunTrace, type WaitAnswer } from "../src/engine/program/run.ts";
 import { recordRun, type WorkflowRun } from "../src/engine/due.ts";
 import { now } from "../src/platform/clock.ts";
 import "../src/router/router.ts";
-
-const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
 /** A stand-in model that answers each prompt from saved answers, found by which prompt's text the request holds. */
 export const fixtureModel = (p: Program, answers: Readonly<Record<string, readonly string[]>>) => {
@@ -63,7 +61,7 @@ export const runLine = (p: Program, t: RunTrace, at: string): WorkflowRun | null
   if (t.outcome === "waiting" && t.waitsOn) return null;
   const met = [...new Set(t.lines.filter((l) => l.state === "met").map((l) => l.activity))];
   const done = t.outcome === "done" && Object.keys(p.activities).length > 0;
-  return { workflow: `${functionOf(p)}/${p.id}`, at, outcome: done ? "done" : "failed", by: `${functionOf(p)}-agent`, steps: met, program: { version: t.version } };
+  return { workflow: programKey(p), at, outcome: done ? "done" : "failed", by: `${functionOf(p)}-agent`, steps: met, program: { version: t.version } };
 };
 
 /**
@@ -91,13 +89,8 @@ const main = Effect.gen(function* () {
   const flag = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const [dir, id] = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1]?.startsWith("--") && args[i - 1] !== "--json"));
   if (!dir || !id) return yield* new CannotRun({ message: "usage: node packages/naive/importers/run-program.ts <business dir> <process id> [--subject <id>] [--fixtures <file>] [--answer <wait>=retry|end|confirm:<person>|reject:<person>] [--json]" });
-  const fn = functionOf({ id } as Program);
-  // Compiled into the package's dist/ (EE-159) this file is .mjs, and so is every program beside it.
-  const ext = import.meta.url.endsWith(".mjs") ? ".mjs" : ".ts";
-  const path = `${ROOT}packages/naive/src/functions/${fn}/programs/p${id.replaceAll(".", "-")}${ext}`;
-  const mod = yield* Effect.tryPromise({ try: () => import(path) as Promise<{ program?: Program }>, catch: (cause) => new CannotRun({ message: `cannot load ${path}`, cause }) });
-  if (!mod.program) return yield* new CannotRun({ message: `${path} exports no program` });
-  const p = mod.program;
+  const p = allPrograms.find((x) => x.id === id);
+  if (!p) return yield* new CannotRun({ message: `no program ${id}: a program belongs to a level 3 process, such as 6.2.2` });
   const fixtures = flag("--fixtures");
   const saved = fixtures ? (yield* readJson(fixtures)) as { answers?: Record<string, string[]>; pages?: Record<string, string> } : null;
   const layer = saved

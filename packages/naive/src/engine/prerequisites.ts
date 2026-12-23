@@ -305,7 +305,7 @@ export const MEETING_ROUTE = "operations/meeting/[id]";
 const UNREADABLE: unique symbol = Symbol("unreadable");
 
 /** The facts the venture can offer about the entries asked about. Anything it cannot answer is recorded as unresolved, so it fails closed. */
-export const gatherFacts = Effect.fn("gatherFacts")(function* (dir: string, reqs: readonly Requirement[]): Effect.fn.Return<Facts, NaiveError, "naive/VentureFs"> {
+export const gatherFacts = Effect.fn("gatherFacts")(function* (dir: string, reqs: readonly Requirement[]): Effect.fn.Return<Facts, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const live = new Set<string>(), known = new Set<string>();
   const unresolved = new Map<RequireKind, string>();
@@ -346,7 +346,7 @@ export const gatherFacts = Effect.fn("gatherFacts")(function* (dir: string, reqs
 });
 
 /** Whether a program may run in this venture. Fails closed on anything it cannot resolve. */
-export const prerequisitesOfEffect = Effect.fnUntraced(function* (dir: string, workflow: string, step?: string): Effect.fn.Return<Prerequisites, NaiveError, "naive/VentureFs"> {
+export const prerequisitesOfEffect = Effect.fnUntraced(function* (dir: string, workflow: string, step?: string): Effect.fn.Return<Prerequisites, NaiveError, "kernel/Files"> {
   const { reqs, off } = yield* requirementsOf(dir, workflow, step);
   if (!reqs.length) return MET;
   return judge(reqs, yield* gatherFacts(dir, reqs), off);
@@ -359,7 +359,7 @@ export const prerequisitesOfEffect = Effect.fnUntraced(function* (dir: string, w
 export const prerequisitesOf = (dir: string, workflow: string, step?: string): Prerequisites => runSync(prerequisitesOfEffect(dir, workflow, step));
 
 /** Every program of the functions the venture lists, with its verdict. The facts are gathered once for all of them. */
-export const blockedForEffect = Effect.fn("blockedForEffect")(function* (dir: string): Effect.fn.Return<Map<string, Prerequisites>, NaiveError, "naive/VentureFs"> {
+export const blockedForEffect = Effect.fn("blockedForEffect")(function* (dir: string): Effect.fn.Return<Map<string, Prerequisites>, NaiveError, "kernel/Files"> {
   const mine = [...allFlows().keys()].filter((id) => functionsOf(dir).includes(id.split("/")[0]));
   const each = new Map<string, { reqs: Requirement[]; off: Set<string> }>();
   for (const id of mine) each.set(id, yield* requirementsOf(dir, id));
@@ -374,7 +374,7 @@ export const blockedForEffect = Effect.fn("blockedForEffect")(function* (dir: st
  * Whether a worker may be started on a program: it fails with why not when a prerequisite is missing (EE-217) or when a
  * tool the program's role requires is out of reach (EE-487). What starts a worker by hand or by a runner asks it.
  */
-export const mayStartWorkerEffect = Effect.fn("mayStartWorkerEffect")(function* (dir: string, workflow: string): Effect.fn.Return<void, NaiveError, "naive/VentureFs"> {
+export const mayStartWorkerEffect = Effect.fn("mayStartWorkerEffect")(function* (dir: string, workflow: string): Effect.fn.Return<void, NaiveError, "kernel/Files"> {
   const p = yield* prerequisitesOfEffect(dir, workflow);
   if (!p.met) return yield* new CannotRun({ message: `${workflow} is blocked, so it was not run: ${p.missing.map((m) => m.why).join("; ")}. Run naive blocked to see what unblocks it first.` });
   const held = workerRefusal(workflow, (yield* toolLocksOf(dir, [workflow])).get(workflow));
@@ -397,7 +397,7 @@ const heldWriters = (dir: string, route: string, table?: string): string[] => {
  * Whether a write to a route is locked: null when some workflow that writes it may run, or when no workflow writes it
  * at all, and the lock when every workflow that writes it is blocked. Decisions and handoffs are never locked.
  */
-export const blockedWriteEffect = Effect.fn("blockedWriteEffect")(function* (dir: string, { route, table }: { route: string; table?: string }): Effect.fn.Return<BlockedWrite | null, NaiveError, "naive/VentureFs"> {
+export const blockedWriteEffect = Effect.fn("blockedWriteEffect")(function* (dir: string, { route, table }: { route: string; table?: string }): Effect.fn.Return<BlockedWrite | null, NaiveError, "kernel/Files"> {
   const writers = heldWriters(dir, route, table);
   if (!writers.length) return null;
   const verdicts = new Map<string, Prerequisites>();
@@ -425,7 +425,7 @@ export type ToolLockedWrite = { readonly rule: "tool-lock"; readonly source: "ro
  * its tools, or when the prerequisites lock already holds every one. Decisions and handoffs are never locked, so the
  * request to connect a tool always gets through. A person's write is never asked.
  */
-export const toolLockedWriteEffect = Effect.fn("toolLockedWriteEffect")(function* (dir: string, { route, table }: { route: string; table?: string }): Effect.fn.Return<ToolLockedWrite | null, NaiveError, "naive/VentureFs"> {
+export const toolLockedWriteEffect = Effect.fn("toolLockedWriteEffect")(function* (dir: string, { route, table }: { route: string; table?: string }): Effect.fn.Return<ToolLockedWrite | null, NaiveError, "kernel/Files"> {
   const locks = yield* toolLocksOf(dir, heldWriters(dir, route, table));
   if (![...locks.values()].some((l) => l.state === "locked")) return null;
   // A program the prerequisites lock holds may not run either, so it does not open the route.
@@ -458,7 +458,7 @@ export type BlockedRow = {
 };
 
 /** The venture's workflows in hierarchical order: the phase that first lists one as active, then its function, then the module's order. */
-export const blockedList = Effect.fn("blockedList")(function* (dir: string): Effect.fn.Return<BlockedRow[], NaiveError, "naive/VentureFs"> {
+export const blockedList = Effect.fn("blockedList")(function* (dir: string): Effect.fn.Return<BlockedRow[], NaiveError, "kernel/Files"> {
   const verdicts = yield* blockedForEffect(dir);
   const tools = yield* toolLocksOf(dir, [...verdicts.keys()]);
   const phase = new Map<string, string>();
@@ -560,7 +560,7 @@ export function prerequisiteProblems(cfg: PrerequisiteConfig | undefined, mine: 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const dir = args.find((a) => !a.startsWith("--"));
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (!dir) return yield* new CannotRun({ message: "usage: node packages/naive/src/engine/prerequisites.ts <venture dir> [--json]" });
     const rows = yield* blockedList(dir);
     if (args.includes("--json")) { console.log(JSON.stringify({ blocked: rows.filter((r) => !r.met).length, workflows: rows }, null, 2)); return; }

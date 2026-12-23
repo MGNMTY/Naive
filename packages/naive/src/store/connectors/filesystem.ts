@@ -33,11 +33,11 @@ import { git as runGit } from "../../core/runtime.ts";
 /** The filesystem connector with Effect methods. Each needs VentureFs and fails with a tagged error. */
 export type EffectConnector = {
   id: string; kind: "filesystem"; writes: string; root: string;
-  list: (prefix?: string) => Effect.Effect<Listed[], NaiveError, "naive/VentureFs">;
-  read: (p: string) => Effect.Effect<Item | null, NaiveError, "naive/VentureFs">;
-  version: (p: string) => Effect.Effect<string | null, NaiveError, "naive/VentureFs">;
-  search: (query: string, opts?: { limit?: number }) => Effect.Effect<Listed[], NaiveError, "naive/VentureFs">;
-  write: (p: string, content: string | Buffer, opts?: WriteOptions) => Effect.Effect<Listed, NaiveError, "naive/VentureFs">;
+  list: (prefix?: string) => Effect.Effect<Listed[], NaiveError, "kernel/Files">;
+  read: (p: string) => Effect.Effect<Item | null, NaiveError, "kernel/Files">;
+  version: (p: string) => Effect.Effect<string | null, NaiveError, "kernel/Files">;
+  search: (query: string, opts?: { limit?: number }) => Effect.Effect<Listed[], NaiveError, "kernel/Files">;
+  write: (p: string, content: string | Buffer, opts?: WriteOptions) => Effect.Effect<Listed, NaiveError, "kernel/Files">;
 };
 /**
  * The filesystem connector as the contract has it, with its kind and root. `writes` is the option as given, so a
@@ -52,7 +52,7 @@ const LOCK_STALE_MS = 30_000;
 const LOCK_TRIES = 200;
 
 /** Runs an Effect while holding an exclusive lock file for the item f it writes. */
-const withLock = Effect.fnUntraced(function*<A, E>(f: string, use: Effect.Effect<A, E, "naive/VentureFs">): Effect.fn.Return<A, E | NaiveError, "naive/VentureFs"> {
+const withLock = Effect.fnUntraced(function*<A, E>(f: string, use: Effect.Effect<A, E, "kernel/Files">): Effect.fn.Return<A, E | NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const lock = join(dirname(f), `.${basename(f)}.lock`);
   for (let i = 0; ; i++) {
@@ -76,7 +76,7 @@ const effectConnector = ({ id = "venture", root, writes = "direct", venture = fa
   if (writes === "pull-request") return new Refused({ rule: "filesystem-options", message: "the filesystem connector writes direct or none" });
   const top = root;
 
-  const walk = Effect.fnUntraced(function* (d: string, rel: string = ""): Effect.fn.Return<string[], NaiveError, "naive/VentureFs"> {
+  const walk = Effect.fnUntraced(function* (d: string, rel: string = ""): Effect.fn.Return<string[], NaiveError, "kernel/Files"> {
     const fs = yield* VentureFs;
     if (!(yield* fs.exists(d))) return [];
     const out: string[] = [];
@@ -96,7 +96,7 @@ const effectConnector = ({ id = "venture", root, writes = "direct", venture = fa
   // by their logical paths, and list them that way, so routes never see the layout.
   const structured = venture && layoutOf(top) !== "flat"; // structured (EE-086) or src (EE-118 step 8)
   const file = (p: string) => Effect.map(safePathEffect(p), (safe) => (structured ? ventureFile(top, safe) : join(top, safe)));
-  const listed = (): Effect.Effect<string[], NaiveError, "naive/VentureFs"> => structured
+  const listed = (): Effect.Effect<string[], NaiveError, "kernel/Files"> => structured
     ? Effect.sync(() => logicalFiles(top).filter((r) => !r.split("/").some((s) => s.startsWith(".")) && !r.startsWith("_") && !r.startsWith("node_modules/")))
     : walk(top);
   const git = (...args: string[]) => runGit("reading a record's last commit", ["-C", top, ...args], { encoding: "utf8" });

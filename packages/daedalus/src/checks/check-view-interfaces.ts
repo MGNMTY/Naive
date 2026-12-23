@@ -29,7 +29,7 @@
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { readJson, VentureFs, writeJson } from "../../../kernel/src/ports/fs.ts";
+import { readJson, Files, writeJson } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { MASTER, readViews, root, viewId, type View } from "./check-design-docs-baseline.ts";
 import { NOT_VIEWS } from "../manifest.ts";
@@ -187,7 +187,7 @@ const cannot = (what: string) => (e: Parameters<typeof describe>[0]) => new Cann
 
 /** The Daedalus partition's views, docs/master/daedalus/<folder>/README.md, skipping record and model folders. */
 export const readDaedalusViews = Effect.fn("readDaedalusViews")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const base = join(root, MASTER, "daedalus");
   if (!(yield* fs.exists(base))) return [] as View[];
   const entries = yield* fs.listEntries(base).pipe(Effect.mapError(cannot(`${MASTER}/daedalus`)));
@@ -206,7 +206,7 @@ export const readDaedalusViews = Effect.fn("readDaedalusViews")(function* () {
 
 /** Every view's face as the repository holds it now. */
 export const readFaces = Effect.fn("readFaces")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const faces: Face[] = [];
   for (const view of [...(yield* readViews()), ...(yield* readDaedalusViews())]) {
     const dir = join(root, MASTER, view.folder);

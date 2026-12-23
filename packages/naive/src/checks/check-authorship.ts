@@ -117,7 +117,7 @@ const jsonIn = Effect.fnUntraced(function* (dir: string) {
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** One venture's products and artifacts, its people and the roles it may name, read from disk. */
-export const authorshipOf = Effect.fn("authorshipOf")(function* (dir: string, venture: string, shared: { spdx: SpdxIds, credit: ReadonlySet<string> }): Effect.fn.Return<AuthorshipInputs, NaiveError, "naive/VentureFs"> {
+export const authorshipOf = Effect.fn("authorshipOf")(function* (dir: string, venture: string, shared: { spdx: SpdxIds, credit: ReadonlySet<string> }): Effect.fn.Return<AuthorshipInputs, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const records: Authored[] = [];
   // A product card sits in product/ or products/, as check-ventures reads them; an artifact in artifacts/.
@@ -159,7 +159,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const [dir] = args.filter((a) => !a.startsWith("--"));
   const json = args.includes("--json");
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (!dir) return yield* new CannotRun({ message: "usage: node packages/naive/src/checks/check-authorship.ts <workspace or venture dir> [--json]" });
     const roots = yield* venturesIn(dir);
     if (!roots.length) return yield* new CannotRun({ message: `no venture.json in ${dir} or below it` });

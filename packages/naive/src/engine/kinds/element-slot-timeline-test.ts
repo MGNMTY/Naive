@@ -26,10 +26,10 @@ const CLOCK: Actor = { kind: "system", id: "clock" };
 const at = (s: SlotState, method: "producer" | "person" | null = null) => ({ s, data: { source: null, method } });
 const proposal = { source: "evidence: 9.2.1 outputs", p: 0.85 };
 
-const runOk = <A, E>(eff: Effect.Effect<A, E, "naive/VentureFs">, fs = MemoryFs({})): A =>
+const runOk = <A, E>(eff: Effect.Effect<A, E, "kernel/Files">, fs = MemoryFs({})): A =>
   Effect.runSync(eff.pipe(Effect.provide(fs)));
 
-const runErr = <A, E>(eff: Effect.Effect<A, E, "naive/VentureFs">, fs = MemoryFs({})): E =>
+const runErr = <A, E>(eff: Effect.Effect<A, E, "kernel/Files">, fs = MemoryFs({})): E =>
   Effect.runSync(Effect.flip(eff).pipe(Effect.provide(fs)));
 
 test("judge proposal succeeds and emits an element-slot event to the timeline", () => {

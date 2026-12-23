@@ -247,12 +247,12 @@ const marker = (dir: string) => join(dir, MARKER);
  * page yet. A marker that cannot be read at all is an IoError and fails the run, because a render that cannot read
  * its own list would refuse every page it wrote last time as somebody else's file.
  */
-const markerBody = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<unknown, IoError, "naive/VentureFs"> {
+const markerBody = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<unknown, IoError, "kernel/Files"> {
   return yield* Effect.catchTags(readJson(marker(dir)), { NotFound: () => Effect.succeed(null), ParseError: () => Effect.succeed(null) });
 });
 
 /** What the last run wrote, from the marker, or nothing when there is none. */
-export const lastRun = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], IoError, "naive/VentureFs"> {
+export const lastRun = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], IoError, "kernel/Files"> {
   const body = yield* markerBody(dir);
   const wrote = isObj(body) ? body.wrote : null;
   return Array.isArray(wrote) ? wrote.filter((p): p is string => typeof p === "string") : [];
@@ -267,14 +267,14 @@ export const pageSha = (text: string): string => createHash("sha256").update(tex
  * records can tell apart: either way the page and the records disagree. A page the marker names with no sha was
  * claimed by a run that did not finish writing it, and has none until the next render.
  */
-export const lastPages = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Map<string, string>, IoError, "naive/VentureFs"> {
+export const lastPages = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Map<string, string>, IoError, "kernel/Files"> {
   const body = yield* markerBody(dir);
   const pages = isObj(body) && isObj(body.pages) ? body.pages : {};
   return new Map(Object.entries(pages).filter((e): e is [string, string] => typeof e[1] === "string"));
 });
 
 /** The sha of the words the renderer last wrote on a question it then left as a person wrote it. */
-const lastBasis = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Map<string, string>, IoError, "naive/VentureFs"> {
+const lastBasis = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Map<string, string>, IoError, "kernel/Files"> {
   const body = yield* markerBody(dir);
   const basis = isObj(body) && isObj(body.basis) ? body.basis : {};
   return new Map(Object.entries(basis).filter((e): e is [string, string] => typeof e[1] === "string"));
@@ -327,7 +327,7 @@ export const readFolders = Effect.fnUntraced(function* (dir: string, { at = nowI
  * find, which the renderer shows as a hole; one that cannot be read fails the run, because a page that left a fact
  * out for an unreadable file would read as a business that has not written it.
  */
-const readSection = Effect.fnUntraced(function* (dir: string, from: string): Effect.fn.Return<{ path: string; body: unknown }[], IoError, "naive/VentureFs"> {
+const readSection = Effect.fnUntraced(function* (dir: string, from: string): Effect.fn.Return<{ path: string; body: unknown }[], IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const held = (file: string) => Effect.catchTags(readJson(file), { NotFound: () => Effect.succeed(null), ParseError: () => Effect.succeed(null) });
   if (!from.includes("*")) {

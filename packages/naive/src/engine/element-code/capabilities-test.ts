@@ -8,17 +8,17 @@
 import { Effect } from "effect";
 import { fileURLToPath } from "node:url";
 import { MemoryFs, NodeFs } from "../../core/effect/fs.ts";
-import type { StepContext } from "../workflow-module.ts";
+import type { StepContext } from "../program/code.ts";
 import * as own from "./capabilities.ts";
-import { keyOf } from "./index.ts";
+import { keyOf } from "../program/code.ts";
 
 const { CODE_STEPS, moreThanOnePerson, processesWithChecks, staleProcess, threeOrMoreFunctions, threeOrMorePeople } = own;
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };
-const on = <A>(files: Record<string, unknown>, e: Effect.Effect<A, unknown, "naive/VentureFs">): A =>
+const on = <A>(files: Record<string, unknown>, e: Effect.Effect<A, unknown, "kernel/Files">): A =>
   Effect.runSync(e.pipe(Effect.provide(MemoryFs(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]))))));
-const onDisk = <A>(e: Effect.Effect<A, unknown, "naive/VentureFs">): A => Effect.runSync(e.pipe(Effect.provide(NodeFs)));
+const onDisk = <A>(e: Effect.Effect<A, unknown, "kernel/Files">): A => Effect.runSync(e.pipe(Effect.provide(NodeFs)));
 const ctx = (step: string, dir = "/v"): StepContext => ({ dir, workflow: "capabilities/x", run: "r2", step });
 const coaching = fileURLToPath(new URL("../../records/examples/coaching/ventures/steadfast", import.meta.url));
 const day = (offset: number): string => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);

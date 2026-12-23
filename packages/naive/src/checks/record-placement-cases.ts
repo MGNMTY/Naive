@@ -88,7 +88,7 @@ export const render = (cases: readonly Case[]): string => [
   "",
 ].join("\n");
 
-const main = Effect.fnUntraced(function* (check: boolean): Effect.fn.Return<void, NaiveError, "naive/VentureFs"> {
+const main = Effect.fnUntraced(function* (check: boolean): Effect.fn.Return<void, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const cases = casesOf(yield* shippedSource());
   const fresh = render(cases);

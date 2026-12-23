@@ -17,6 +17,6 @@ const root = new URL("../../../../../", import.meta.url).pathname;
 export const kept: { facts?: ProgramFacts } = {};
 
 /** Every program as the engine reads it, read once per process. */
-export const readProgramFacts = Effect.fn("readProgramFacts")(function* (): Effect.fn.Return<ProgramFacts, NaiveError, "naive/VentureFs"> {
+export const readProgramFacts = Effect.fn("readProgramFacts")(function* (): Effect.fn.Return<ProgramFacts, NaiveError, "kernel/Files"> {
   return kept.facts ??= (yield* readJson(join(root, FACTS_FILE))) as ProgramFacts;
 });

@@ -29,7 +29,7 @@ export const kit = (name: string): InstalledKit | null => kits().find((k) => k.n
 
 /** The kit in one folder, read through VentureFs, or null when it holds no kit.json. A kit.json that is not a JSON
  *  object fails with ParseError. */
-const readKit = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<InstalledKit | null, IoError | ParseError, "naive/VentureFs"> {
+const readKit = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<InstalledKit | null, IoError | ParseError, "kernel/Files"> {
   const path = join(dir, "kit.json");
   if (!(yield* (yield* VentureFs).exists(path))) return null;
   const value = yield* readJson(path).pipe(Effect.catchTag("NotFound", () => Effect.succeed(null)));
@@ -40,7 +40,7 @@ const readKit = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Inst
 });
 
 /** Every installed kit, read through VentureFs from the folder NAIVE_KITS names, by folder name. None without a root. */
-export const kitsEffect = Effect.fnUntraced(function* (root: string | undefined = process.env.NAIVE_KITS): Effect.fn.Return<InstalledKit[], IoError | ParseError, "naive/VentureFs"> {
+export const kitsEffect = Effect.fnUntraced(function* (root: string | undefined = process.env.NAIVE_KITS): Effect.fn.Return<InstalledKit[], IoError | ParseError, "kernel/Files"> {
   if (!root) return [];
   const out: InstalledKit[] = [];
   for (const name of yield* (yield* VentureFs).list(root)) {
@@ -51,7 +51,7 @@ export const kitsEffect = Effect.fnUntraced(function* (root: string | undefined 
 });
 
 /** One installed kit by name, read through VentureFs: <root>/<name>/kit.json when its name is that name, else null. */
-export const kitEffect = Effect.fnUntraced(function* (name: string, root: string | undefined = process.env.NAIVE_KITS): Effect.fn.Return<InstalledKit | null, IoError | ParseError, "naive/VentureFs"> {
+export const kitEffect = Effect.fnUntraced(function* (name: string, root: string | undefined = process.env.NAIVE_KITS): Effect.fn.Return<InstalledKit | null, IoError | ParseError, "kernel/Files"> {
   if (!root) return null;
   const k = yield* readKit(join(root, name));
   return k && k.name === name ? k : null;

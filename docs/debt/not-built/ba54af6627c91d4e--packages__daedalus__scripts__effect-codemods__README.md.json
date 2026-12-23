@@ -1,0 +1,6 @@
+{
+  "file": "packages/daedalus/scripts/effect-codemods/README.md",
+  "anchor": "ba54af6627c91d4e",
+  "owner": "V3",
+  "text": "- The codemods do not add `const fs = yield* Files` to a function that is already an Effect, so an `fs` call"
+}

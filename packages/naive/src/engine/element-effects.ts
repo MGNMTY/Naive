@@ -181,7 +181,7 @@ export function whatIfs(g: ElementGraph, reports: readonly ElementReport[], elem
 }
 
 /** Every element-retirement record in a venture, each with its path relative to the venture. */
-const retirementRecords = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<{ path: string, record: unknown }[], NaiveError, "naive/VentureFs"> {
+const retirementRecords = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<{ path: string, record: unknown }[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const out: { path: string, record: unknown }[] = [];
   for (const glob of venturePaths(readDataModel().records.find((r) => r.id === "element-retirement"))) {
@@ -192,7 +192,7 @@ const retirementRecords = Effect.fnUntraced(function* (dir: string): Effect.fn.R
 });
 
 /** Reads a venture's evidence at now. */
-export const evidenceOf = Effect.fn("evidenceOf")(function* (dir: string, now: string): Effect.fn.Return<VentureEvidence, NaiveError, "naive/VentureFs"> {
+export const evidenceOf = Effect.fn("evidenceOf")(function* (dir: string, now: string): Effect.fn.Return<VentureEvidence, NaiveError, "kernel/Files"> {
   yield* readJson(ventureFile(dir, "venture.json"));
   const writes = (yield* entriesEffect(dir)).flatMap((e) => {
     if (!e.route || !e.at || !LIVE.has(e.activity)) return [];
@@ -218,7 +218,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const i = args.indexOf("--at");
   const at = i < 0 ? clockNow().toISOString() : args[i + 1];
   const usage = "usage: node packages/naive/src/engine/element-effects.ts <venture dir> [<element>] [--at <iso>] [--json]";
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (!dir || stray.length || !at || Number.isNaN(Date.parse(at)) || args.some((a) => a.startsWith("--") && !["--at", "--json"].includes(a))) return yield* new CannotRun({ message: usage });
     const now = new Date(at).toISOString();
     const g = effectsGraph(yield* shippedInput());

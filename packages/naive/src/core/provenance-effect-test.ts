@@ -13,7 +13,7 @@ const results: [string, boolean][] = [];
 const test = async (name: string, fn: () => void | Promise<void>) => {
   try { await fn(); results.push([name, true]); } catch (e) { results.push([name, false]); console.error(name, e); }
 };
-const on = <A, E>(fs: ReturnType<typeof memoryFs>, effect: Effect.Effect<A, E, "naive/VentureFs">) =>
+const on = <A, E>(fs: ReturnType<typeof memoryFs>, effect: Effect.Effect<A, E, "kernel/Files">) =>
   Effect.runSyncExit(Effect.provideService(effect, VentureFs, fs));
 
 await test("the lock file holds this process's pid while the work runs and is gone after", () => {

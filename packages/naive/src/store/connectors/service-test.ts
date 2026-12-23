@@ -14,7 +14,7 @@ const results: [string, boolean][] = [];
 const test = async (name: string, fn: () => void | Promise<void>) => {
   try { await fn(); results.push([name, true]); } catch (e) { results.push([name, false]); console.error(name, e); }
 };
-const run = <A, E>(eff: Effect.Effect<A, E, "naive/VentureFs">) => Effect.runPromise(Effect.provide(eff, NodeFs));
+const run = <A, E>(eff: Effect.Effect<A, E, "kernel/Files">) => Effect.runPromise(Effect.provide(eff, NodeFs));
 
 await test("with no layer, the registry's filesystem connector reads and writes the venture's records", async () => {
   const dir = mkdtempSync(join(tmpdir(), "naive-connectors-"));

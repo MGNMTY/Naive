@@ -75,7 +75,7 @@ const closed = (res: ServerResponse): Effect.Effect<void> =>
  * Answers `GET /ventures/<venture>/runs/<run>/events` with the run's events as they land, and says false when the
  * path is not this endpoint's, which leaves the request to the API's JSON path. It never writes a record.
  */
-export const runEventsSse = Effect.fnUntraced(function* (input: StreamRequest): Effect.fn.Return<boolean, never, "naive/VentureFs"> {
+export const runEventsSse = Effect.fnUntraced(function* (input: StreamRequest): Effect.fn.Return<boolean, never, "kernel/Files"> {
   const named = match(input.path);
   if (!named) return false;
   if (input.method !== "GET") return yield* end(input.res, 405, { ok: false, error: "this endpoint takes GET" });

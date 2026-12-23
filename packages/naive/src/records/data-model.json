@@ -7700,8 +7700,12 @@
       "reason": "The Claude Code marketplace for a clone of the repository (EE-084); not a record"
     },
     {
+      "path": "packages/daedalus/.claude-plugin/plugin.json",
+      "reason": "The Claude Code plugin manifest of Daedalus: its skills for an agent (EE-527); not a record"
+    },
+    {
       "path": ".claude/settings.json",
-      "reason": "Claude Code project settings for the builder (EE-111): the cursor/plugins marketplace and pstack only. Not a record"
+      "reason": "Claude Code project settings for the builder (EE-111): the cursor/plugins marketplace with pstack, and this repository's own with Daedalus (EE-527). Not a record"
     },
     {
       "path": "packages/naive/src/platform/direct-writes.json",

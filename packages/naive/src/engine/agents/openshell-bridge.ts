@@ -449,7 +449,7 @@ function item(transition: Transition, action: SandboxAction, sandboxId: string |
 /** The business's connections as providerProfiles reads them (EE-310). A file that does not parse is left out,
  *  the way the proposals path leaves one out: check-connections.ts is where a broken connection is reported. Any other
  *  failure to read one fails the program. harness-sandbox.ts reads them through this too. */
-export const profileConnections = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<ProfileConnection[], NaiveError, "naive/VentureFs"> {
+export const profileConnections = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<ProfileConnection[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const folder = ventureFile(dir, "it/connections");
   if (!(yield* fs.exists(folder))) return [];
@@ -467,7 +467,7 @@ export const profileConnections = Effect.fnUntraced(function* (dir: string): Eff
  * Dry-run returns the actions and writes nothing. A worker whose create is refused blocks its later actions.
  * Hosted, with no agent hook, this fails with the missingHook refusal.
  */
-export const syncSandboxes = Effect.fn("syncSandboxes")(function* (dir: string, opts: SyncOptions): Effect.fn.Return<SyncReport, NaiveError | HostedRefusal, "naive/VentureFs"> {
+export const syncSandboxes = Effect.fn("syncSandboxes")(function* (dir: string, opts: SyncOptions): Effect.fn.Return<SyncReport, NaiveError | HostedRefusal, "kernel/Files"> {
   // The sandbox half of the agent hook: a host that registered the reasoning loop alone creates no sandbox.
   const found = isHosted() ? sandboxHook(hostHook("agent")) : openShellAgent(opts.run ?? spawnOpenShell);
   if (!found) return yield* Effect.fail(missingHook("syncing a worker sandbox", "agent", "it creates, stops and deletes a worker sandbox"));
@@ -632,7 +632,7 @@ export const syncSandboxes = Effect.fn("syncSandboxes")(function* (dir: string, 
 });
 
 /** The sandbox recorded for one worker. A worker with no line has none. */
-export const sandboxOf = Effect.fn("sandboxOf")(function* (dir: string, id: string): Effect.fn.Return<SandboxView, NaiveError, "naive/VentureFs"> {
+export const sandboxOf = Effect.fn("sandboxOf")(function* (dir: string, id: string): Effect.fn.Return<SandboxView, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const file = ventureFile(dir, `${WORKERS}/${id}.json`);
   if (!(yield* fs.exists(file))) return yield* new NotFound({ what: `worker ${id}`, path: `${WORKERS}/${id}.json` });
@@ -763,7 +763,7 @@ function parseRuleLine(value: unknown): RuleLogLine | null {
 }
 
 /** The sandboxes that are running now, one per worker. */
-export const runningSandboxes = Effect.fn("runningSandboxes")(function* (dir: string): Effect.fn.Return<{ worker: string; sandbox_id: string }[], NaiveError, "naive/VentureFs"> {
+export const runningSandboxes = Effect.fn("runningSandboxes")(function* (dir: string): Effect.fn.Return<{ worker: string; sandbox_id: string }[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const logPath = ventureFile(dir, SANDBOX_LOG);
   if (!(yield* fs.exists(logPath))) return [];
@@ -777,7 +777,7 @@ export const runningSandboxes = Effect.fn("runningSandboxes")(function* (dir: st
 });
 
 /** The rules recorded for one worker. Allow and deny are both kept, so a rerun does not ask again. */
-export const rulesFor = Effect.fn("rulesFor")(function* (dir: string, worker: string): Effect.fn.Return<RuleLogLine[], NaiveError, "naive/VentureFs"> {
+export const rulesFor = Effect.fn("rulesFor")(function* (dir: string, worker: string): Effect.fn.Return<RuleLogLine[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const logPath = ventureFile(dir, RULES_LOG);
   if (!(yield* fs.exists(logPath))) return [];
@@ -807,7 +807,7 @@ async function runRule(run: CommandRunner, args: readonly string[]): Promise<{ e
  * A rerun files nothing already filed, in any status, and runs approve or reject only once.
  * The worker record is not written.
  */
-export const syncProposals = Effect.fn("syncProposals")(function* (dir: string, opts: ProposalSyncOptions = {}): Effect.fn.Return<ProposalReport, NaiveError, "naive/VentureFs"> {
+export const syncProposals = Effect.fn("syncProposals")(function* (dir: string, opts: ProposalSyncOptions = {}): Effect.fn.Return<ProposalReport, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const venturePath = ventureFile(dir, "venture.json");
   if (!(yield* fs.exists(venturePath))) return yield* new NotFound({ what: "venture.json", path: "venture.json" });

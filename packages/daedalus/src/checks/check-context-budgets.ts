@@ -10,7 +10,7 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { VentureFs } from "../../../kernel/src/ports/fs.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { readKeyedNumbers, writeKeyedNumbers } from "../baseline-shards.ts";
 import { NOT_VIEWS } from "../manifest.ts";
 import { runMain } from "../../../kernel/src/ports/run.ts";
@@ -76,7 +76,7 @@ const cannot = (what: string) => (e: unknown) => new CannotRun({ message: `${wha
 
 /** Every file a budget covers in this repository, with its size in bytes. */
 export const readSizes = Effect.fn("context-budgets.sizes")(function* () {
-  const fs = yield* VentureFs;
+  const fs = yield* Files;
   const sizes = new Map<string, number>();
   const size = (path: string) => fs.readBytes(join(root, path)).pipe(Effect.map((b) => b.length), Effect.mapError(cannot(path)));
   sizes.set("AGENTS.md", yield* size("AGENTS.md"));

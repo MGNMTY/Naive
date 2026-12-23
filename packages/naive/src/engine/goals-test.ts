@@ -26,7 +26,7 @@ const dir = join(ws, "own");
 const goal = (over: Partial<Goal> = {}): Goal => ({ id: "end", statement: "Ten customers pay", kind: "venture", ...over });
 const rec = (g: Goal, draft = false): GoalRecord => ({ goal: g, file: `${GOALS}/${g.id}.json`, draft });
 /** Why an Effect refused, or "" when it succeeded. runPromise throws the tagged error itself. */
-const refusal = async (e: Effect.Effect<unknown, { message: string }, "naive/VentureFs">): Promise<string> => {
+const refusal = async (e: Effect.Effect<unknown, { message: string }, "kernel/Files">): Promise<string> => {
   try { await runPromise(e); return ""; } catch (err) { return (err as Error).message; }
 };
 

@@ -70,7 +70,7 @@ export const stringReferences = (sources: readonly Source[], model: DataModel): 
 export const stringProblems = (now: Counts, baseline: Baseline): string[] => KINDS.flatMap((k) => now[k] > (baseline.counts[k] ?? 0)
   ? [`${k}: ${now[k]} strings stand for a thing, more than the baseline ${baseline.counts[k] ?? 0} in ${BASELINE}; name the thing by importing its module or handle`] : []);
 
-const check = Effect.fnUntraced(function* (lower: boolean, print: boolean): Effect.fn.Return<void, CannotRun | Refused, "naive/VentureFs"> {
+const check = Effect.fnUntraced(function* (lower: boolean, print: boolean): Effect.fn.Return<void, CannotRun | Refused, "kernel/Files"> {
   const fs = yield* VentureFs;
   const io = <A, E>(e: Effect.Effect<A, E>) => e.pipe(Effect.mapError((x) => new CannotRun({ message: String(x) })));
   const sources: Source[] = [];

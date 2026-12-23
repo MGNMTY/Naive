@@ -65,7 +65,7 @@ const modelOf = (v: unknown): ModelRecord[] => {
 };
 
 /** The shipped repository's evidence: every JSON file under the examples, and every workflow test beside its module. */
-export const loadExercised = Effect.fn("loadExercised")(function* (root: string = repoRoot): Effect.fn.Return<Exercised, NaiveError, "naive/VentureFs"> {
+export const loadExercised = Effect.fn("loadExercised")(function* (root: string = repoRoot): Effect.fn.Return<Exercised, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const model = modelOf(recordsIn(root).readDataModel());
   const examples: ExampleFile[] = [];

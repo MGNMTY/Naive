@@ -655,7 +655,7 @@ export function frameworkLinks(facts: FrameworkFacts): Pick<GraphInput, "skills"
 
 /** The workers of one business, from operations/workers/*.json. A file that is not an object is skipped. `element`
  *  is read when the record names one. The worker schema does not have the field yet (not built). */
-export const readWorkers = Effect.fn("readWorkers")(function* (dir: string): Effect.fn.Return<GraphWorker[], NaiveError, "naive/VentureFs"> {
+export const readWorkers = Effect.fn("readWorkers")(function* (dir: string): Effect.fn.Return<GraphWorker[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const folder = join(dir, "operations/workers");
   if (!(yield* fs.isDirectory(folder))) return [];
@@ -672,7 +672,7 @@ export const readWorkers = Effect.fn("readWorkers")(function* (dir: string): Eff
 /** The input for the shipped function modules: PCF 8.0, the activity catalog, every workflow, the route table, the role
  *  library, the document catalog, the anatomy links and the element-anatomy records' practices and controls (EE-302).
  *  Workers stay empty here: they belong to one business. */
-export const shippedInput = Effect.fn("shippedInput")(function* (): Effect.fn.Return<GraphInput, NaiveError, "naive/VentureFs"> {
+export const shippedInput = Effect.fn("shippedInput")(function* (): Effect.fn.Return<GraphInput, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const pcf: Pcf = yield* readPcf();
   const catalog: ActivityCatalog = yield* readCatalog();
@@ -731,7 +731,7 @@ export function anatomyLinks(records: readonly Pick<ElementAnatomy, "element" | 
 
 let cachedGraph: ElementGraph | undefined;
 /** The shipped element graph, built once per process. The read is an Effect; the graph after it is pure. */
-export const shippedGraph = Effect.fnUntraced(function* (): Effect.fn.Return<ElementGraph, NaiveError, "naive/VentureFs"> {
+export const shippedGraph = Effect.fnUntraced(function* (): Effect.fn.Return<ElementGraph, NaiveError, "kernel/Files"> {
   if (cachedGraph) return cachedGraph;
   cachedGraph = buildGraph(yield* shippedInput());
   return cachedGraph;
@@ -803,7 +803,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const flag = (name: string): string | undefined => { const i = args.indexOf(name); return i < 0 ? undefined : args[i + 1]; };
   const usage = "usage: node packages/naive/src/engine/element-graph.ts [--venture <dir>] [--function <id> | --element <id> | --role <id>] [--json] [--mermaid]";
-  const program: Effect.Effect<void, NaiveError, "naive/VentureFs"> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     const valued = ["--function", "--element", "--role", "--venture"];
     const known = new Set([...valued, "--json", "--mermaid"]);
     const stray = args.filter((a, i) => !known.has(a) && !valued.includes(args[i - 1]));

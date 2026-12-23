@@ -12,8 +12,7 @@ import { localDate, now, zoneOf } from "../../platform/clock.ts";
 import type { DataMaster, MarketAnatomy, Opportunity, SupportCase, ValidationInterview, Venture } from "../../records/types/records.d.ts";
 import { openBox } from "../due.ts";
 import { readTimeBoxes } from "../time-box-exit.ts";
-import type { StepContext } from "../workflow-module.ts";
-import type { CodeStep } from "./types.ts";
+import type { CodeStep, StepContext } from "../program/code.ts";
 
 // ---- Readers the steps share (they were workflow-records.ts beside the workflows).
 

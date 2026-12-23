@@ -94,7 +94,7 @@ export type WatchReport = {
 };
 
 /** Reads every record of the business and returns the ones no provenance line explains. */
-export const scan = Effect.fn("scan")(function* (dir: string): Effect.fn.Return<{ checked: number; found: Unattributed[] }, NaiveError, "naive/VentureFs"> {
+export const scan = Effect.fn("scan")(function* (dir: string): Effect.fn.Return<{ checked: number; found: Unattributed[] }, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   if (!(yield* fs.exists(ventureFile(dir, "venture.json")))) return yield* new CannotRun({ message: `${dir} has no venture.json` });
   const lines = yield* entriesEffect(dir);
@@ -110,7 +110,7 @@ const parse = (b: Buffer | string | null): Record<string, unknown> | null => {
 };
 
 /** Scans, and unless list is set files one decision per unattributed JSON record not filed before. */
-export const watchOnce = Effect.fn("watchOnce")(function* (dir: string, { list = false, via = "cli" }: { list?: boolean; via?: string } = {}): Effect.fn.Return<WatchReport, NaiveError, "naive/VentureFs"> {
+export const watchOnce = Effect.fn("watchOnce")(function* (dir: string, { list = false, via = "cli" }: { list?: boolean; via?: string } = {}): Effect.fn.Return<WatchReport, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const { checked, found } = yield* scan(dir);
   const out: WatchReport["unattributed"][number][] = [];
@@ -150,7 +150,7 @@ export const watchOnce = Effect.fn("watchOnce")(function* (dir: string, { list =
  * explains. The engine names no surface, which is why the step is handed in rather than imported. A step that fails
  * is reported as a scan's failure is, and the scan still runs.
  */
-export const watch = <R = never>(dir: string, every: Duration.Input, report: (r: WatchReport | string) => void, before?: Effect.Effect<unknown, NaiveError, R>): Effect.Effect<void, never, "naive/VentureFs" | R> =>
+export const watch = <R = never>(dir: string, every: Duration.Input, report: (r: WatchReport | string) => void, before?: Effect.Effect<unknown, NaiveError, R>): Effect.Effect<void, never, "kernel/Files" | R> =>
   (before ? before.pipe(Effect.catch((e: NaiveError) => Effect.sync(() => report(e.message)))) : Effect.void).pipe(
     Effect.andThen(watchOnce(dir)),
     Effect.match({ onFailure: (e) => report(e.message), onSuccess: report }),
