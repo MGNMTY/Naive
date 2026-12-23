@@ -534,6 +534,24 @@ function upgradeFramework(dir: string): number {
   return spawnSync(pm, args, { cwd: dir, stdio: "inherit" }).status ?? 1;
 }
 
+/** Every command's own lines from the top of this file, then the record commands' from mentura.ts, each named naive. */
+const help = (): string[] => {
+  const lines = (file: URL, from: string): string[] => readFileSync(file, "utf8").split("\n").filter((l) => l.startsWith("//   ")).map((l) => (from ? l.slice(5).replace(from, "naive ") : l.slice(5)));
+  return [...lines(new URL(import.meta.url), ""), "", "Record commands (the same as mentura <command>):", ...lines(new URL("./mentura.ts", import.meta.url), "mentura ")];
+};
+/** One command's lines with the lines that continue them, or none when no line names it. */
+const helpFor = (command: string): string[] => {
+  let ours = false;
+  return help().filter((l) => { if (/^\S/.test(l)) ours = l === `naive ${command}` || l.startsWith(`naive ${command} `); return ours && l !== ""; });
+};
+
+// Asking what a command does never runs it. naive new prints its own help (packages/create-venture/index.mjs).
+if (cmd && cmd !== "new" && rest.includes("--help")) {
+  const own = helpFor(cmd);
+  console.error((own.length ? own : help()).join("\n"));
+  process.exit(0);
+}
+
 if (cmd === "dev") await dev(here());
 else if (cmd === "check") process.exit(check(here()));
 else if (cmd === "types") {
@@ -1043,13 +1061,11 @@ else if (cmd === "build" || cmd === "start") {
   if (rest[0] !== "retrieval") { console.error("usage: naive export retrieval [<venture dir>] --out <folder> [--format jsonl|md] [--json]"); process.exit(2); }
   const args = rest.slice(1);
   process.exit(run("packages/naive/src/engine/retrieval-export.ts", args.length && !args[0].startsWith("--") ? args : [here(), ...args]));
-} else if (cmd && cmd !== "help" && cmd !== "--help" && !rest.includes("--help")) {
+} else if (cmd && cmd !== "help" && cmd !== "--help") {
   // Every other command is a record command: the routes, drafts, decisions and freshness over the router (EE-030).
   // They live in mentura.ts, and naive runs them, so one CLI covers the whole venture; mentura stays as an alias.
   process.exit(run("packages/naive/src/interfaces/cli/mentura.ts", [cmd, ...rest]));
 } else {
-  const lines = (file: URL, from: string): string[] => readFileSync(file, "utf8").split("\n").filter((l) => l.startsWith("//   ")).map((l) => (from ? l.slice(5).replace(from, "naive ") : l.slice(5)));
-  const records = lines(new URL("./mentura.ts", import.meta.url), "mentura ");
-  console.error([...lines(new URL(import.meta.url), ""), "", "Record commands (the same as mentura <command>):", ...records].join("\n"));
-  process.exit(cmd && cmd !== "help" && cmd !== "--help" ? 1 : cmd ? 0 : 2);
+  console.error(help().join("\n"));
+  process.exit(cmd ? 0 : 2);
 }

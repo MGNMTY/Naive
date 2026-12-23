@@ -6,6 +6,7 @@
   "after": [],
   "standing": true,
   "builds": [
+    "settled-draft",
     "person-act",
     "preflight-shrink",
     "step8-plan",
@@ -28,9 +29,11 @@
     "ci-paths-docs-catalog",
     "repo-urls-readme-cleanup",
     "daedalus-repository-url",
+    "frame-exit",
     "daedalus-configuration-management-guardrails",
     "daedalus-upgrade-baseline-exemption",
     "daedalus-build-1-walking-skeleton",
+    "help-never-acts",
     "daedalus-effect-core-migration",
     "daedalus-lifecycle-roadmap",
     "daedalus-baseline-shards",
@@ -54,7 +57,9 @@
     "watchdog-silent-stalls",
     "view-lost-sentences",
     "preflight-nothing-lost",
-    "tlc-own-folder"
+    "tlc-own-folder",
+    "due-new-business",
+    "one-folder-per-business"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
