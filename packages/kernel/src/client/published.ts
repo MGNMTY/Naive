@@ -51,7 +51,7 @@ export const vectors = () => ({
 
 const HOME = new URL("../../published/", import.meta.url).pathname;
 export const published = (): readonly (readonly [string, string])[] =>
-  ([["envelope.schema.json", envelopeSchema()], ["envelope-vectors.json", vectors()]] as const).map(([name, value]) => [`${HOME}${name}`, `${JSON.stringify(value, null, 2)}\n`]);
+  ([["envelope-schema.json", envelopeSchema()], ["envelope-vectors.json", vectors()]] as const).map(([name, value]) => [`${HOME}${name}`, `${JSON.stringify(value, null, 2)}\n`]);
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   runMain(Effect.gen(function* () {
