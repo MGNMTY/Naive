@@ -256,6 +256,33 @@ export interface Stored<S extends string, D, M> {
   readonly write: (state: NodeState<S, D>, by: { readonly at: Instant; readonly actor: Actor }) => Readonly<Record<string, unknown>>;
 }
 
+/** When an edge holds in the world. Null is always. */
+export type Window = { readonly from: Instant; readonly to: Instant | null } | null;
+/**
+ * An edge a node's own state implies. The producer names the other end, and the node itself is the end left out: a
+ * payment names what it depends `on`, and a slot names the `dependent` that contains it.
+ */
+export type Produced<E extends string = EdgeKind> = {
+  readonly kind: E;
+  /** The version of `on` the node was written against. Left out for an edge with no pin. */
+  readonly pin?: Sha;
+  readonly valid?: Window;
+  /** The field of the data that names the other node, which a reader is shown as where the edge comes from. */
+  readonly at: FieldPath;
+} & ({ readonly on: NodeId; readonly dependent?: never } | { readonly dependent: NodeId; readonly on?: never });
+/**
+ * What a kind's nodes depend on, read off each node's own state (EE-501). `of` is given the node's id, state and
+ * data and nothing that arrives along an edge, so an edge never comes and goes with harm and propagation settles
+ * (docs/master/kernel/models/edges, `unstratified.cfg`).
+ */
+export interface Producer<S extends string, D, E extends string = EdgeKind> {
+  /** Every edge word `of` may use. `producer` holds `of` to it, and a registry holds it to the vocabulary. */
+  readonly edges: readonly E[];
+  readonly of: (own: { readonly id: NodeId; readonly s: S; readonly data: D; readonly cfg?: Configuration<S> }) => readonly Produced<E>[];
+}
+/** A producer, with its edge words inferred from `edges`, so tsc refuses one that `of` uses and `edges` does not name. */
+export const producer = <S extends string, D, const E extends EdgeKind>(edges: readonly E[], of: Producer<S, D, E>["of"]): Producer<S, D, E> => ({ edges, of });
+
 /** A node kind whose state is replayed from its own events. */
 export interface NodeKind<S extends string, D, M extends Record<string, unknown>> {
   readonly id: KindId;
@@ -273,6 +300,8 @@ export interface NodeKind<S extends string, D, M extends Record<string, unknown>
   readonly clears?: (event: EventOf<M>, to: S) => readonly CauseKey[];
   readonly fields?: Partial<Readonly<Record<S, FieldRules>>>;
   readonly stored?: Stored<S, D, M>;
+  /** The edges a node's own state implies. A kind whose data names no other node leaves it out. */
+  readonly produces?: Producer<S, D>;
   readonly level?: (state: NodeState<S, D>) => number;
 }
 /**
@@ -629,6 +658,8 @@ export interface RegisteredKind {
    * them. Null for a kind with events, whose state comes from `replay`.
    */
   readonly derive: ((depends: (edge: EdgeKind) => readonly Effective[], on: Instant) => NodeState<string, unknown>) | null;
+  /** The kind's producer with its types erased, or null for a kind that names no other node. */
+  readonly produces: Producer<string, unknown> | null;
   readonly stored: { readonly record: string; readonly parts: FieldPath | null; readonly names_events: boolean } | null;
 }
 
@@ -708,7 +739,8 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
     : null;
   return {
     id: kind.id, source: kind.source, machine: shaOf(table), stageOf, stepRaw, stepByGuards, table, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
-    after: kind.source === "edges" ? kind.after : [], reads: kind.source === "edges" ? kind.reads : [], derive, stored,
+    after: kind.source === "edges" ? kind.after : [], reads: kind.source === "edges" ? kind.reads : [], derive,
+    produces: kind.source === "events" ? (kind.produces as Producer<string, unknown> | undefined) ?? null : null, stored,
   };
 }
 
@@ -721,6 +753,7 @@ const wordsUsed = (k: RegisteredKind): readonly Use[] => [
     ...(e.refuse_rule !== null ? [{ group: "refusal-reason", word: e.refuse_rule, at: `${k.id}: the event ${e.kind}` } as const] : []),
   ]),
   ...k.reads.map((edge): Use => ({ group: "edge", word: edge, at: `${k.id}: what it reads` })),
+  ...(k.produces?.edges ?? []).map((edge): Use => ({ group: "edge", word: edge, at: `${k.id}: what it produces` })),
 ];
 
 /**

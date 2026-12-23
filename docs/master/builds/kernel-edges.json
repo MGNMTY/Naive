@@ -76,7 +76,7 @@
     "acceptance": [
       "packages/kernel/src/graph/model-graph-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "30b0e64509e23183425cafd235650be6a3e29927",
     "frozen": [
       "packages/kernel/src/graph/model-graph-test.ts"
     ],

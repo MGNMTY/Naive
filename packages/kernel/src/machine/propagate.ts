@@ -26,7 +26,7 @@
 
 import type {
   Cause, CauseKind, CauseSeed, EdgeKind, Effective, Instant, KindId, NodeId, NodeState, RegisteredKind, Sha,
-  Stage, Standing, Weight,
+  Stage, Standing, Weight, Window,
 } from "./machine.ts";
 import type { EdgeRule as WordRule, Word } from "../vocabulary/word.ts";
 import { parseNodeId, raiseCauses, standingOf } from "./machine.ts";
@@ -44,9 +44,9 @@ export interface Edge<E extends string = EdgeKind> {
   readonly on: NodeId;
   /** The version of `on` the dependent was written against, for `cites` and `binds`. Null is no pin. */
   readonly pin: Sha | null;
-  /** When the edge holds in the world. Null is always. */
-  readonly valid: { readonly from: Instant; readonly to: Instant | null } | null;
-  readonly source: { readonly from: "ref" | "workflow" | "catalog" | "phase" | "link"; readonly at: string };
+  readonly valid: Window;
+  /** Where the edge comes from: `state` is the dependent's own state, by its kind's producer, and `relation` a relation node. */
+  readonly source: { readonly from: "state" | "relation" | "ref" | "workflow" | "catalog" | "phase" | "link"; readonly at: string };
 }
 
 /**
@@ -167,20 +167,29 @@ export function propagate<E extends string = EdgeKind>(
   }
   const ids = [...base.keys()].sort(byId);
   const incoming = new Map<NodeId, Edge<E>[]>();
-  for (const e of live) incoming.set(e.dependent, [...(incoming.get(e.dependent) ?? []), e]);
+  const dependents = new Map<NodeId, NodeId[]>();
+  for (const e of live) {
+    const ins = incoming.get(e.dependent);
+    if (ins) ins.push(e); else incoming.set(e.dependent, [e]);
+    const outs = dependents.get(e.on);
+    if (outs) outs.push(e.dependent); else dependents.set(e.on, [e.dependent]);
+  }
+  for (const ins of incoming.values()) ins.sort((a, b) => byId(a.on, b.on) || (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0));
 
-  let round = new Map(base);
+  const round = new Map(ids.map((id) => [id, base.get(id) as Effective]));
+  // What a node becomes depends on its own view and on what it depends on, and nothing else. So a round works out
+  // only the nodes that depend on one the round before changed, and gives what working out every node would.
+  let due: readonly NodeId[] = ids;
   // The height of the lattice: each node may gain a cause per edge and lose its level step by step.
   const bound = ids.length * (live.length + 8) + 2;
   for (let i = 0; i <= bound; i++) {
-    const next = new Map<NodeId, Effective>();
-    for (const id of ids) {
+    const changed: Effective[] = [];
+    for (const id of due) {
       const node = base.get(id) as Effective;
-      const ins = (incoming.get(id) ?? []).slice().sort((a, b) => byId(a.on, b.on) || (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0));
       const seeds: CauseSeed[] = [];
       let level = node.level;
       const capped: NodeId[] = [];
-      for (const e of ins) {
+      for (const e of incoming.get(id) ?? []) {
         const dep = round.get(e.on) ?? unknownNode(e.on);
         seeds.push(...alongEdge(e, dep, rules[e.kind], versions.get(e.on) ?? null));
         const slack = rules[e.kind].level_slack;
@@ -190,10 +199,12 @@ export function propagate<E extends string = EdgeKind>(
         else if (cap === level && node.level !== null && cap < node.level && !capped.includes(e.on)) capped.push(e.on);
       }
       const causes = raiseCauses(node.causes, seeds);
-      next.set(id, { ...node, causes, standing: standingOf(causes), level, capped_by: capped });
+      const now = { ...node, causes, standing: standingOf(causes), level, capped_by: capped };
+      if (!same(now, round.get(id) as Effective)) changed.push(now);
     }
-    if (ids.every((id) => same(next.get(id) as Effective, round.get(id) as Effective))) return next;
-    round = next;
+    if (!changed.length) return round;
+    for (const n of changed) round.set(n.id, n);
+    due = [...new Set(changed.flatMap((n) => dependents.get(n.id) ?? []))];
   }
   // Unreachable: every round is at or above the one before on a lattice no higher than `bound`, so one of them
   // changes nothing (`settles` in packages/naive/lean/Naive/Graph/Propagate.lean). Returning the last round
