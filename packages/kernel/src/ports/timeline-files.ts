@@ -58,6 +58,7 @@ export const filesTimeline = (dir: string) => Layer.effect(Timeline, Effect.gen(
   return {
     append,
     head: current().pipe(Effect.map((lines) => snapshotOf(lines).head)),
+    lines: current(),
     read: (seq) => after([]).pipe(Effect.map((lines) => lines.slice(seq))),
   };
 }));

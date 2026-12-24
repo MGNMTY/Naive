@@ -173,6 +173,8 @@ export interface TimelineShape {
   readonly append: (judged: Judged, expected: number) => Effect.Effect<Line, HeadMoved | SubjectMoved | IdReused | DraftAnswered | ChainBroken | StoreFailed>;
   /** The lines after a sequence, in order, checked against the chain. */
   readonly read: (after: number) => Effect.Effect<readonly Line[], ChainBroken | StoreFailed>;
+  /** Every line, for a judgment or a look: what this process checked before is not read again, and what landed since is, whoever wrote it. `read` checks the whole store. */
+  readonly lines: Effect.Effect<readonly Line[], ChainBroken | StoreFailed>;
   readonly head: Effect.Effect<Head, ChainBroken | StoreFailed>;
 }
 export const Timeline = Context.Service<"kernel/Timeline", TimelineShape>("kernel/Timeline");

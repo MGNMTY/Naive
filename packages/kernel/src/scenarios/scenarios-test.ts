@@ -249,7 +249,7 @@ const SCENARIOS: readonly Scenario[] = [
     assert.deepEqual([(yield* look("2026-01-03T00:00:00.000Z" as Instant)).s(PLAN), (yield* look()).s(PLAN)], ["draft", "agreed"]);
   })) },
   { aspect: "derivation", it: "a page built from the timeline is thrown away and rebuilt the same", open: "projections: the port that keeps a table or a file built from the timeline", run: missing("projector") },
-  { aspect: "derivation", it: "a business with 5,000 lines of history answers an act within a second", open: "reading less than the whole history on every act: over files the door reads every line several times for one act", run: ({ b }) => Effect.gen(function* () {
+  { aspect: "derivation", it: "a business with 5,000 lines of history answers an act within a second", run: ({ b }) => Effect.gen(function* () {
     const first = yield* process(b, Effect.gen(function* () { yield* at(0); yield* say({ by: "ada", on: "plan/0", event: "write" }); return yield* lines; }));
     const long: Line[] = [...first];
     for (let i = 1; i < 5_000; i++) {

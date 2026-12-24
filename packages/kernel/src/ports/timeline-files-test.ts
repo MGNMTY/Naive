@@ -35,6 +35,17 @@ onDisk("two processes on one folder: one lands per sequence, and each sees the o
   assert.deepEqual((yield* (yield* Files).list(dir)).length, 20);
 }));
 
+onDisk("whoever writes next, the lines each process keeps are the ones on disk", (dir) => Effect.gen(function* () {
+  const all = [yield* open(dir), yield* open(dir), yield* open(dir)];
+  for (let seq = 0, seed = 7; seq < 60; seq++) {
+    seed = (seed * 48271) % 2147483647;
+    yield* all[seed % 3]!.append(act(`${seq}`, { entryclass: "observation" }), seq);
+    // One of them looks only now and then, so it has several lines to catch up on.
+    const looks = seed % 5 ? all.slice(0, 2) : all, whole = yield* (yield* open(dir)).read(0);
+    for (const t of looks) assert.deepEqual(yield* t.lines, whole);
+  }
+}));
+
 onDisk("one act sent by two processes at once lands once, and both get its line", (dir) => Effect.gen(function* () {
   const both = yield* Effect.forEach([yield* open(dir), yield* open(dir)], (t) => t.append(act("a"), 0), { concurrency: "unbounded" });
   assert.deepEqual(both[0], both[1]);
