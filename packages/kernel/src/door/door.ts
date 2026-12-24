@@ -3,17 +3,20 @@
 // kept outside the host.
 
 import { createPublicKey, type KeyObject } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { Clock, Context, Data, Effect, Schema } from "effect";
-import type { Instant, NodeId } from "../machine/machine.ts";
+import { parseNodeId, type Instant } from "../machine/machine.ts";
 import { Refused } from "../ports/errors.ts";
 import { newKey, type Keyring } from "../ports/keyring.ts";
 import { receiptFor } from "../ports/timeline-proofs.ts";
 import { answers, canonical, IdReused, movedSince, signedBytes, snapshotOf, SubjectMoved, Timeline, Envelope, type Judged, type Line, type Outcome, StoreFailed } from "../ports/timeline.ts";
-import { erasedIn, keptParts, openParts, peopleOf, sealPart, sentParts, unreadable, unsealPart, worldAt, type Change, type Model, type Part } from "../reads/index.ts";
+import { ERASURE, erasedIn, fold, isPrefix, keptParts, linesToOpen, openParts, peopleOf, planFold, sealPart, sentParts, tombstonesIn, unreadable, unsealPart, worldOf, type Change, type Folded, type Opens, type Part } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
+import { RUN } from "../runs/run-key.ts";
 import { judge, notTheirs, type Verdict } from "./judge.ts";
 import { limitRefusal, type Limits } from "./limits.ts";
-import { notTheirMessage, Peers, TooEarly, waitsFor, type Answer } from "./message.ts";
+import { notTheirMessage, NotNow, Peers, TooEarly, waitsFor, type Answer } from "./message.ts";
+import { dropSaved, forget, heldBy, hold, markOf, writeWhenDue, type Saved } from "./saved.ts";
 
 /** The envelope's signature is not its actor's. */
 export class Unsigned extends Data.TaggedError("Unsigned")<{ readonly actor: string; readonly why: string }> {}
@@ -34,8 +37,13 @@ export interface HostShape {
   readonly keys: Keyring;
   /** Returns once every line through this one is kept outside the host. */
   readonly ship: (through: number) => Effect.Effect<void, StoreFailed>;
+  /** The last fold, kept. Left out, every act folds the whole timeline. */
+  readonly saved?: Saved;
 }
 export const Host = Context.Service<"kernel/Host", HostShape>("kernel/Host");
+
+/** What a host keeps beside the lines for whoever reads there. `rewrite` returns once every page is what the model says now. Left out, there are none. */
+export const Pages = Context.Reference<{ readonly rewrite: Effect.Effect<void, StoreFailed> }>("kernel/Pages", { defaultValue: () => ({ rewrite: Effect.void }) });
 
 /** The public half of the key this model signs receipts with. A caller elsewhere gets it from the host once, and keeps it. */
 export const receiptKey = Effect.map(Host, ({ key }) => createPublicKey(key));
@@ -50,64 +58,130 @@ const changesIn = Effect.fnUntraced(function* (e: Envelope, digests: readonly st
   if (out._tag === "NotAChange") return yield* new Unsigned({ actor: e.actor, why: `part ${out.part} of the payload is not a change: it says which fields are \`set\` and which are \`removed\`` });
   return out;
 });
+/** One sentence for the act and for the read, because both are asked again. */
+const keyless = (person: string) => new NotNow({ why: `what is said of ${person} is sealed under a key that cannot be read now` });
 /**
- * Opens the envelopes lines keep, asking for each person's key once. Someone erased since has none, also in the moment
- * before their key is destroyed and also in a read of the lines from before.
+ * Opens the envelopes lines keep, asking for each person's key once. The timeline says who was erased, and the keyring is
+ * not asked for theirs: it may still give it for a while, and an older line is read the same way as the newest.
  */
 export const opener = Effect.fnUntraced(function* () {
-  const { keys } = yield* Host, held = new Map<string | null, KeyObject | null>([...erasedIn(yield* (yield* Timeline).lines), null].map((who) => [who, null]));
+  const { keys } = yield* Host, held = new Map<string | null, KeyObject | "destroyed">([...erasedIn(yield* (yield* Timeline).lines), null].map((who) => [who, "destroyed"]));
   return Effect.fnUntraced(function* (e: Envelope) {
     const { digests, parts } = keptParts(e.payload), opened: (Part | null)[] = [];
     for (const p of parts) {
       if (!("sealed" in p)) { opened.push(p); continue; }
-      if (!held.has(p.of)) held.set(p.of, yield* keys.keyOf(p.of!));
-      const key = held.get(p.of) ?? null;
+      const key = held.get(p.of) ?? (yield* keys.keyOf(p.of!));
+      if (key === null) return yield* keyless(p.of!);
+      held.set(p.of, key);
       // A key that is there and does not open the part is another one, so the host has lost the right one.
-      opened.push(key && (yield* Effect.try({ try: () => unsealPart(p.sealed, key), catch: (cause) => new StoreFailed({ op: "open a sealed part", cause }) })));
+      opened.push(key === "destroyed" ? null : yield* Effect.try({ try: () => unsealPart(p.sealed, key), catch: (cause) => new StoreFailed({ op: "open a sealed part", cause }) }));
     }
-    return { ...(yield* changesIn(e, digests, opened)), of: parts.map((p) => ("sealed" in p ? p.of : null)) };
+    return yield* changesIn(e, digests, opened);
   });
 });
-/** The model after these lines, opened with the keys the host still holds. */
-export const modelAt = Effect.fnUntraced(function* (lines: readonly Line[], at: Instant) {
+
+/** What the whole check found: the nodes a kept fold had otherwise, or why the timeline cannot be read. */
+export type Finding = { readonly _tag: "Differs"; readonly nodes: readonly string[] } | { readonly _tag: "Unread"; readonly why: Effect.Error<ReturnType<typeof checkSaved>> };
+/**
+ * Runs the whole check a while after a start and then once a day, for as long as the model runs. Nobody has to ask. A kept
+ * fold that differs is let go, so the next act is right, and `found` tells whoever runs the host.
+ */
+export const keepChecked = Effect.fnUntraced(function* (found: (f: Finding) => Effect.Effect<void> = (f) => Effect.logError("the whole check of this model found something wrong", f)) {
+  const { saved } = yield* Host;
+  yield* Effect.sleep("1 minute");
+  for (;;) {
+    const f = yield* checkSaved().pipe(Effect.map((nodes): Finding => ({ _tag: "Differs", nodes })), Effect.catch((why) => Effect.succeed<Finding>({ _tag: "Unread", why })));
+    if (f._tag === "Unread" || f.nodes.length) { if (saved) yield* forget(saved); yield* found(f); }
+    yield* Effect.sleep("1 day");
+  }
+});
+
+const foldOn = Effect.fnUntraced(function* (held: Folded | null, lines: readonly Line[], at: Instant) {
   const model = yield* KindRegistry, other = unreadable(lines, model.kinds);
   if (other) return yield* new Unreadable(other);
-  const open = yield* opener(), opened = new Map<number, readonly (Change | null | "erased")[]>(), people = new Map<NodeId, string>(), wordless = new Set<NodeId>();
-  for (const l of lines) {
-    if (l.outcome._tag !== "moved") continue;
-    const { changes, erased, of } = yield* open(l.envelope);
-    opened.set(l.seq, changes.map((c, i) => (erased.includes(i) ? "erased" : c)));
-    for (const [i, { node }] of l.envelope.events.entries()) {
-      if (of[i]) people.set(node as NodeId, of[i]);
-      if (erased.includes(i)) wordless.add(node as NodeId);
-    }
-  }
-  return { ...worldAt(lines, (l) => opened.get(l.seq) ?? [], model, at), people, wordless };
+  const plan = planFold(held, lines, model, at), opened = new Map<number, ReturnType<Opens>>(), open = yield* opener();
+  for (const l of linesToOpen(plan)) { const { changes, erased } = yield* open(l.envelope); opened.set(l.seq, changes.map((c, i) => (erased.includes(i) ? "erased" : c))); }
+  return fold(plan, (l) => opened.get(l.seq) ?? [], model);
 });
-/** Destroys the key of everyone these lines erased. Asked again it changes nothing, so a host that stopped in between finishes when it starts. */
-export const destroyKeys = Effect.fnUntraced(function* (lines: readonly Line[]) {
-  const { keys } = yield* Host;
-  for (const person of erasedIn(lines)) yield* keys.destroy(person);
+/** What is kept, under the mark of the whole timeline. Asked before the lines are opened: whoever is erased in between is in a fold nobody reads again. */
+const kept = Effect.gen(function* () {
+  const { saved } = yield* Host;
+  if (!saved) return null;
+  const mark = markOf(yield* (yield* Timeline).lines);
+  return { saved, mark, folded: yield* heldBy(saved, mark) };
+});
+/** The model after these lines, from the last fold the host kept where it still holds. The lines start at the timeline's first. */
+export const modelAt = Effect.fnUntraced(function* (lines: readonly Line[], at: Instant) {
+  const held = yield* kept, folded = yield* foldOn(held?.folded ?? null, lines, at);
+  if (held) yield* hold(held.saved, held.mark, folded, lines);
+  return worldOf(folded, lines, yield* KindRegistry);
+});
+/** The model as it stood after some of the lines. What the host keeps is of the newest, so this one is not kept. */
+export const modelThen = Effect.fnUntraced(function* (lines: readonly Line[], at: Instant) {
+  return worldOf(yield* foldOn(null, lines, at), lines, yield* KindRegistry);
+});
+/**
+ * The whole check, for a host to run when it chooses and not on an act: every line read from the store again and checked
+ * against the chain, then every node folded from its first line. It gives the nodes the kept fold has otherwise, which is
+ * none unless something is wrong, and writes nothing.
+ */
+export const checkSaved = Effect.fn("kernel/check-saved")(function* () {
+  const lines = yield* (yield* Timeline).read(0), at = new Date(yield* Clock.currentTimeMillis).toISOString() as Instant;
+  const had = yield* foldOn((yield* kept)?.folded ?? null, lines, at), whole = yield* foldOn(null, lines, at);
+  const same = ({ state, broken, fired, about, wordless }: NonNullable<ReturnType<Folded["nodes"]["get"]>>) => ({ state, broken, fired, about, wordless });
+  return [...new Set([...whole.nodes.keys(), ...had.nodes.keys()])].filter((id) => {
+    const a = whole.nodes.get(id), b = had.nodes.get(id);
+    return !a || !b || !isDeepStrictEqual(same(a), same(b));
+  });
+});
+
+/** The erasures this process has finished, by the line of each tombstone. */
+const finished = new WeakMap<HostShape, Set<number>>();
+/**
+ * What the host owes for each tombstone of these lines, once the line is kept outside it: the person's key goes first,
+ * which every copy of the lines hangs on, then the kept fold, then the pages. Each step is safe to do again, so a host
+ * that stopped between any two does all of them when it starts. Sealed segments are left as they are: they hold her
+ * words under that key and no other way, and rewriting one would break every proof of the lines in it.
+ */
+export const finishErasures = Effect.fnUntraced(function* (lines: readonly Line[]) {
+  const host = yield* Host, done = finished.get(host) ?? new Set(), owed = tombstonesIn(lines).filter((l) => !done.has(l.seq));
+  if (!owed.length) return;
+  for (const person of erasedIn(owed)) yield* host.keys.destroy(person);
+  if (host.saved) yield* dropSaved(host.saved, owed, yield* (yield* Timeline).lines);
+  yield* (yield* Pages).rewrite;
+  finished.set(host, new Set([...done, ...finished.get(host) ?? [], ...owed.map((l) => l.seq)]));
 });
 
 const SAYS_NOTHING = canonical({ set: {}, removed: [] } satisfies Change);
+/** A person's word that drops work, and nothing else. It says nothing of anybody, so it lands for work about somebody erased too. */
+const drops = (e: Envelope, parts: readonly Part[]): boolean => e.entryclass === "act" && e.events.every((x) => x.kind === RUN && x.event === "cancel" && x.override === null) && parts.every(saysNothing);
+const saysNothing = (p: Part): boolean => canonical(JSON.parse(p.text)) === SAYS_NOTHING;
 /**
  * An envelope as its line keeps it: every part that says something under the key of the person it is about. What is
  * about somebody erased, or about nobody can say whom, is sealed under a key that is kept nowhere. `erased` is a node
  * about the first, and `unnamed` one about the second.
  */
-const sealed = Effect.fnUntraced(function* (e: Envelope, { digests, parts }: { readonly digests: readonly string[]; readonly parts: readonly Part[] }, people: ReturnType<typeof peopleOf>, erased: ReadonlySet<string>) {
-  const { keys } = yield* Host, kept: object[] = [];
+const sealed = Effect.fnUntraced(function* (e: Envelope, { digests, parts }: { readonly digests: readonly string[]; readonly parts: readonly Part[] }, people: ReturnType<typeof peopleOf>, had: ReadonlySet<string>, erased: ReadonlySet<string>) {
+  const { keys } = yield* Host, out: object[] = [];
   let gone: string | null = null, unnamed: string | null = null;
   for (const [i, part] of parts.entries()) {
-    const person = people[i], node = e.events[i]!.node, key = typeof person !== "string" || erased.has(person) ? null : yield* keys.keyOf(person);
-    if (typeof person === "string" && !key) gone ??= node;
-    if (person === null || canonical(JSON.parse(part.text)) === SAYS_NOTHING) { kept.push(part); continue; }
+    const person = people[i], node = e.events[i]!.node, silent = saysNothing(part);
+    // Whoever has a sealed part on the timeline has a key. A second one would leave the first part unread for ever, so none is made.
+    const key = typeof person !== "string" ? null : erased.has(person) ? "destroyed" : had.has(person) ? (yield* keys.keyOf(person)) ?? (yield* keyless(person)) : silent ? null : yield* keys.make(person);
+    if (key === "destroyed") gone ??= node;
+    if (person === null || silent) { out.push(part); continue; }
     if (person === undefined) unnamed ??= node;
-    kept.push({ of: person ?? null, sealed: sealPart(part, key ?? newKey()) });
+    out.push({ of: person ?? null, sealed: sealPart(part, key === null || key === "destroyed" ? newKey() : key) });
   }
-  return { envelope: { ...e, payload: canonical({ digests, parts: kept }) }, erased: gone, unnamed };
+  return { envelope: { ...e, payload: canonical({ digests, parts: out }) }, erased: gone, unnamed };
 });
+
+/**
+ * Whom an erasure names that this timeline knows nothing of, or null. An id mistyped would read as done, while what is
+ * kept of the person meant stays. Somebody who erases themselves has proved who they are, seen before or not.
+ */
+const unknownIn = (e: Envelope, had: ReadonlySet<string>, lines: readonly Line[]): string | null =>
+  e.events.flatMap((x) => (x.kind === ERASURE ? [parseNodeId(x.node)!.key] : [])).find((who) => who !== e.actor && !had.has(who) && !lines.some((l) => l.envelope.actor === who)) ?? null;
 
 /** A field an envelope does not have would land with the line, and no later read of the timeline could decode it. */
 const whole = Schema.decodeUnknownEffect(Envelope, { onExcessProperty: "error" });
@@ -119,8 +193,9 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   const model = yield* KindRegistry;
   const answer = Effect.fnUntraced(function* (line: Line) {
     yield* host.ship(line.seq);
-    yield* destroyKeys([line]);
-    const receipt = receiptFor(host.source, (yield* timeline.lines).slice(0, line.seq), host.key)!;
+    yield* finishErasures([line]);
+    const upTo = (yield* timeline.lines).slice(0, line.seq), held = (yield* kept)?.folded;
+    const receipt = receiptFor(host.source, upTo, host.key, held && isPrefix(held, upTo) ? held.tree : undefined)!;
     yield* Effect.annotateCurrentSpan({ "kernel.outcome": line.outcome._tag, "kernel.seq": line.seq, ...(line.outcome._tag === "refused" ? { "kernel.rule": line.outcome.rule } : {}) });
     return { seq: line.seq, outcome: line.outcome, receipt } satisfies Answer;
   });
@@ -133,7 +208,9 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   if (!isInstant(envelope.time)) return yield* new Unsigned({ actor: envelope.actor, why: `its time is ${JSON.stringify(envelope.time)}, and an instant is written as 2026-01-31T09:30:00.000Z` });
 
   const now = new Date(yield* Clock.currentTimeMillis).toISOString() as Instant;
-  const recent = (yield* timeline.lines).map((l) => ({ signer: l.envelope.actor, at: l.recordedAt as Instant }));
+  // Record times never go back, so the lines still in the window are the last ones.
+  const all = yield* timeline.lines, opens = new Date(Date.parse(now) - host.limits.perSigner.windowSeconds * 1000).toISOString();
+  const recent = all.slice(all.findLastIndex((l) => l.recordedAt <= opens) + 1).map((l) => ({ signer: l.envelope.actor, at: l.recordedAt as Instant }));
   const over = limitRefusal(host.limits, recent, { signer: envelope.actor, at: now, bytes: Buffer.byteLength(JSON.stringify(envelope)) });
   if (over) return yield* over._tag === "TooLarge" ? refuse("too-large", `${over.bytes} bytes is over the limit of ${over.max}`) : refuse("rate-limited", `${envelope.actor} has added ${over.inWindow} lines, the limit is ${over.max}`, `again after ${over.retryAfter}`);
 
@@ -160,9 +237,9 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
     // The time judged at is the time recorded, so replay fires the timers the judgment saw and no other.
     const clock = new Date(yield* Clock.currentTimeMillis).toISOString(), last = snap.head.recordedAt;
     const recordedAt = last !== null && last > clock ? last : clock;
-    const world = yield* modelAt(lines, recordedAt as Instant), kept = yield* sealed(envelope, sent, peopleOf(model, world, envelope, changes), erasedIn(lines));
+    const world = yield* modelAt(lines, recordedAt as Instant), stored = yield* sealed(envelope, sent, peopleOf(model, world, envelope, changes), world.sealed, erasedIn(lines));
     const land = (outcome: Outcome) => timeline.append({
-      envelope: kept.envelope, outcome, recordedAt, vocabulary: model.vocabulary.hash,
+      envelope: stored.envelope, outcome, recordedAt, vocabulary: model.vocabulary.hash,
       tableVersions: envelope.events.map((e) => model.kinds.get(e.kind as never)?.machine ?? ""),
     } satisfies Judged, snap.head.seq);
 
@@ -178,8 +255,10 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
     const judged = judge(envelope, changes, world, model);
     const refused = (rule: string, why: string): Verdict => ({ _tag: "Refuse", refusal: { rule, why, node: null } });
     // What a system saw did happen, so it still moves the node, and nobody reads what it said.
-    const verdict = kept.erased !== null && envelope.entryclass !== "observation" ? refused("erased", `${kept.erased} is about a person whose data was erased`)
-      : kept.unnamed !== null && judged._tag === "Line" ? refused("no-event", `${kept.unnamed} does not say whom it is about, and what is said of a person is kept under their key`) : judged;
+    const nobody = judged._tag === "Line" ? unknownIn(envelope, world.sealed, lines) : null;
+    const verdict = stored.erased !== null && envelope.entryclass !== "observation" && !drops(envelope, sent.parts) ? refused("erased", `${stored.erased} is about a person whose data was erased`)
+      : nobody !== null ? refused("unknown-person", `nothing here is signed by ${nobody} or kept of them, so there is nobody to erase: check the id`)
+      : stored.unnamed !== null && judged._tag === "Line" ? refused("no-event", `${stored.unnamed} does not say whom it is about, and what is said of a person is kept under their key`) : judged;
     if (verdict._tag === "Line") {
       const { outcome } = verdict;
       // An agent that decides under a right decides on what it read, as a person does.
@@ -192,5 +271,7 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
     return yield* refuse(verdict.refusal.rule, verdict.refusal.why);
   });
   const landed: Effect.Effect<Line, Effect.Error<typeof once>, Effect.Services<typeof once>> = once.pipe(Effect.catchTag("HeadMoved", () => landed));
-  return yield* answer(yield* landed);
+  const line = yield* landed;
+  if (host.saved) yield* writeWhenDue(host.saved);
+  return yield* answer(line);
 }, Effect.tapError((e) => Effect.annotateCurrentSpan({ "kernel.outcome": "refused", "kernel.rule": e._tag === "Refused" ? e.rule : e._tag })));

@@ -44,7 +44,9 @@ export interface Happened { readonly seq: number; readonly at: string; readonly 
  * (`visibility`). With no reader it gives only what anyone in the model may read, so a host that forgets to say who
  * asks shows too little and never too much.
  */
-export const look = Effect.fn("kernel/look")(function* (reader: Reader | null = null) {
+export const look = (reader: Reader | null = null) => Effect.map(lookUntil(reader), ({ view }) => view);
+/** The same, with the time it holds until when no line lands. A host waits by that time and shows it to no reader, because it may be a hidden node's. */
+export const lookUntil = Effect.fn("kernel/look")(function* (reader: Reader | null) {
   const lines = yield* (yield* Timeline).lines, snap = snapshotOf(lines);
   const world = yield* modelAt(lines, new Date(yield* Clock.currentTimeMillis).toISOString() as Instant);
   const model = yield* KindRegistry, sight = sightOf(model, world.own, reader), open = yield* opener();
@@ -62,7 +64,7 @@ export const look = Effect.fn("kernel/look")(function* (reader: Reader | null = 
     const asks = e.events.map(({ node, event }, i): Ask => ({ node, event, seen: snap.nodeSeq(node), ...changes[i] }));
     return { seq, by: e.actor, at: recordedAt, asks: erased.length ? null : asks, stale: e.events.some(({ node, seen }) => snap.nodeSeq(node) !== seen) } satisfies Waiting;
   }));
-  return {
+  const view = {
     seq: snap.head.seq,
     /** The own state of every node they may read, for a product that reads its records off its nodes. */
     own: new Map([...world.own].flatMap(([id, state]) => (sight.node(id) ? [[id, { ...state, data: sight.data(id, state.data) as unknown, causes: sight.causes(state.causes) }] as const] : []))),
@@ -74,5 +76,6 @@ export const look = Effect.fn("kernel/look")(function* (reader: Reader | null = 
     history: (id: string): readonly Happened[] => (sight.history(id) ? lines.flatMap(({ seq, recordedAt, outcome, envelope: e }) =>
       (outcome._tag === "moved" ? e.events.flatMap(({ node, event }) => (node === id ? [{ seq, at: recordedAt, by: e.actor, as: e.entryclass, event }] : [])) : [])) : []),
   };
+  return { view, until: world.next() };
 });
-export type View = Effect.Success<ReturnType<typeof look>>;
+export type View = Effect.Success<ReturnType<typeof lookUntil>>["view"];

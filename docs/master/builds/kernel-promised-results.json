@@ -1,0 +1,42 @@
+{
+  "id": "kernel-promised-results",
+  "realizes": [
+    "kernel/edges-and-propagation",
+    "kernel/vocabulary"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-501"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "agreed work whose promised result was never made, or was taken back, does not count as done, and what waits on it is blocked",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "two nodes that promised each other are done once each has done its part, in any order",
+        "test": "packages/kernel/src/machine/promises-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a newer result in the place of one that is gone counts",
+        "test": "packages/kernel/src/machine/promises-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/machine/promises-test.ts",
+      "packages/kernel/src/scenarios/scenarios-test.ts"
+    ],
+    "skeleton": "dad4a300df09a5934ce31bb123c780eeb17a4ee3",
+    "frozen": [
+      "packages/kernel/src/machine/promises-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XyHu7BK2MZnNxzSKk8y5wu"
+  }
+}

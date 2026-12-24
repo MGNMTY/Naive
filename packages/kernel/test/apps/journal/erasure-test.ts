@@ -310,9 +310,13 @@ test("nobody lands words it cannot read: a part copied from the lines still seal
   }));
 });
 
-test("a keyring that lost a key stops the model, and never shows a journal with holes", async () => {
+test("a keyring that shows no key where the lines say there is one stops the model, and never shows a journal with holes or makes a second key", async () => {
   const at = place(), other = place();
   await running(opened(at), kept);
-  const e = await running(opened({ ...at, keys: other.keys }), Effect.flip(look({ actor: "ada", as: "act" })));
-  assert.deepEqual([e._tag, e._tag === "StoreFailed" && e.op], ["StoreFailed", "open a sealed part"]);
+  await running(opened({ ...at, keys: other.keys }), Effect.gen(function* () {
+    const read = yield* Effect.flip(look({ actor: "ada", as: "act" })), act_ = yield* Effect.flip(admit(yield* signed("ada", "entry/a", "write", { words: "My sister wrote." })));
+    assert.deepEqual([read._tag, act_._tag], ["NotNow", "NotNow"]);
+  }));
+  assert.deepEqual(existsSync(other.keys) ? readdirSync(other.keys) : [], []);
+  await running(opened(at), Effect.map(look({ actor: "ada", as: "act" }), (v) => assert.equal(v.nodes("entry").length, 1)));
 });
