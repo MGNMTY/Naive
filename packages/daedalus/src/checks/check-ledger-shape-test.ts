@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { entryId, formatEntry } from "./check-not-built.ts";
 import { checkLedgerShape, ledgerShapeErrors, SPLIT_FILES } from "./check-ledger-shape.ts";
 import { SHARDED } from "../baseline-shards.ts";
-import { runMain } from "../../../kernel/src/ports/run.ts";
+import { runMain } from "../../../effect-core/src/run.ts";
 
 const entry = { file: "a/README.md", anchor: "0123456789abcdef", owner: "V1", text: "The lock is not built." };
 

@@ -17,5 +17,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [A product's word must carry its own prefix](../../../../../packages/kernel/src/vocabulary/vocabulary.ts#L49-L52), the `Offers` of `PREFIX`.
-- [A vocabulary is stored once under its hash and a line is read with it](../../../../../packages/kernel/src/vocabulary/vocabulary.ts#L62-L66), the action `Write` and `ReadWith`.
+- [A product's word must carry its own prefix](../../../../../packages/statechart/src/vocabulary.ts#L49-L52), the `Offers` of `PREFIX`.
+- [A vocabulary is stored once under its hash and a line is read with it](../../../../../packages/statechart/src/vocabulary.ts#L62-L66), the action `Write` and `ReadWith`.

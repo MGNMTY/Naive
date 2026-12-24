@@ -33,10 +33,10 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { Files } from "../../../kernel/src/ports/fs.ts";
+import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { Files } from "../../../effect-core/src/fs.ts";
 import { readMembers, writeMembers } from "../baseline-shards.ts";
-import { describe, runMain } from "../../../kernel/src/ports/run.ts";
+import { describe, runMain } from "../../../effect-core/src/run.ts";
 import { KINDS } from "../../../naive/src/engine/kinds/index.ts";
 import { anchorOf, entryId, LEDGER } from "./check-not-built.ts";
 import { designPages, MASTER, tablesIn, viewFolders, type Page, type Subject, type Table } from "./gap-tables.ts";

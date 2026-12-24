@@ -1,7 +1,7 @@
 // NaiveTracer (EE-161, phase 5; EE-511).
 import { resolve } from "node:path";
 import { Cause, Exit, Option, Tracer } from "effect";
-import { asKind as coreAsKind, inSession, KIND_ATTRIBUTE, SESSION_ATTRIBUTE } from "../../../../kernel/src/ports/tracer.ts";
+import { asKind as coreAsKind, inSession, KIND_ATTRIBUTE, SESSION_ATTRIBUTE } from "../../../../effect-core/src/tracer.ts";
 import { currentSpan, SPAN_KINDS, span as writeSpan, type SpanKind, tracing } from "../instrumentation.ts";
 
 export { inSession };

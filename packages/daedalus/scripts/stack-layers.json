@@ -88,7 +88,8 @@
     "packages/naive/src/interfaces/harness/citation-hook.ts": "harness",
     "packages/naive/src/engine/cascade.ts": "model",
     "packages/naive/src/engine/recipes/sandbox.ts": "runtime",
-    "packages/kernel": "knowledge",
+    "packages/effect-core": "knowledge",
+    "packages/statechart": "knowledge",
     "packages/daedalus/src/ports": "harness"
   }
 }

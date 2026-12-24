@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { derive, mermaid, planChanges, problems, report, roadmapState, type Facts, type Item, type Roadmap } from "./roadmap-state.ts";
-import { runPromise } from "../../kernel/src/ports/run.ts";
+import { runPromise } from "../../effect-core/src/run.ts";
 
 const AGREED = "cmsg_agreed";
 const root = new URL("../../..", import.meta.url).pathname;

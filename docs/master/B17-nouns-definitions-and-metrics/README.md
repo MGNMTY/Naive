@@ -188,7 +188,7 @@ The white-box view: how each face above is met, taken from the same kind contrac
 | Behavior | the metric record schema's transitions (the kind is generated from the schema); the noun kind's move table in [its contract](kinds/noun.json) |
 | Structure | `metric` and `metric-reading`, owned by Capabilities (13.0); `noun` files, owned and written by IT (8.0) through merged pull requests ([metric](kinds/metric.json), [noun](kinds/noun.json)) |
 | Derivation | state (5 worked examples) and reading (1); noun state (5 worked examples) and citations (1); [the metric state kind](../../../packages/naive/src/engine/kinds/metric-state.ts) |
-| Effects | `NotFound` raises a request, `VersionConflict` retries, `SchemaInvalid` parks or fails; a noun read fails closed; `VentureFs` readText, exists and listEntries ([the file service](../../../packages/kernel/src/ports/fs.ts)) |
+| Effects | `NotFound` raises a request, `VersionConflict` retries, `SchemaInvalid` parks or fails; a noun read fails closed; `VentureFs` readText, exists and listEntries ([the file service](../../../packages/effect-core/src/fs.ts)) |
 | Observation | ordering by the door's timeline position of the reading; a noun's by the git commit that changed its file ([the graph machine](../../../packages/naive/src/platform/graph/README.md)) |
 
 ### 6b. The noun kind (EE-382, EE-404)

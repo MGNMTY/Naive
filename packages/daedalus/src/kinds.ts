@@ -16,7 +16,7 @@
 //             cites     the one record node the kind is about, whose data holds the facts read from that record
 
 import type { DaedalusEdge } from "./words.ts";
-import type { DerivedKind, EdgeKind as NaiveEdgeKind, Effective, KindId } from "../../kernel/src/machine/machine.ts";
+import type { DerivedKind, EdgeKind as NaiveEdgeKind, Effective, KindId } from "../../statechart/src/machine.ts";
 import { qualify } from "../../naive/src/platform/extensions/extension.ts";
 
 export const EXTENSION = "daedalus";

@@ -5,10 +5,10 @@
 //
 //   node packages/naive/src/platform/extensions/extension-test.ts
 
-import type { EventSpec, KindId, NodeKind } from "../../../../kernel/src/machine/machine.ts";
+import type { EventSpec, KindId, NodeKind } from "../../../../statechart/src/machine.ts";
 import { Effect } from "effect";
-import { KERNEL_WORDS } from "../../../../kernel/src/vocabulary/kernel-words.ts";
-import { merge } from "../../../../kernel/src/vocabulary/vocabulary.ts";
+import { KERNEL_WORDS } from "../../../../statechart/src/kernel-words.ts";
+import { merge } from "../../../../statechart/src/vocabulary.ts";
 import type { Extension as Ext } from "./extension.ts";
 import { Extension, extensionOf, idsOf, qualify } from "./extension.ts";
 import type { Core } from "./rules.ts";

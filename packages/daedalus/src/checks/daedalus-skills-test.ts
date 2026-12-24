@@ -4,8 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join, normalize } from "node:path";
 import { Effect, Schema } from "effect";
-import { readJson, Files } from "../../../kernel/src/ports/fs.ts";
-import { runPromise } from "../../../kernel/src/ports/run.ts";
+import { readJson, Files } from "../../../effect-core/src/fs.ts";
+import { runPromise } from "../../../effect-core/src/run.ts";
 import { root } from "./check-design-docs-baseline.ts";
 
 const KIT = "packages/daedalus";

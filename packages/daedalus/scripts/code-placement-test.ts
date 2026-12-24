@@ -6,8 +6,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Effect, Layer } from "effect";
-import { MemoryFs, NodeFs } from "../../kernel/src/ports/fs.ts";
-import { NodeProcessLive, ProcessFake } from "../../kernel/src/ports/process.ts";
+import { MemoryFs, NodeFs } from "../../effect-core/src/fs.ts";
+import { NodeProcessLive, ProcessFake } from "../../effect-core/src/process.ts";
 import { BASELINES } from "./preflight-baselines.ts";
 import { checkCodePlacement, compare, LIST, lowerList, lowestCommon, messageOf, misplaced, readTree, treeOf, usersOf, verdicts, type Reason, type Tree } from "./code-placement.ts";
 import { parseLayers } from "./layer-rules.ts";
@@ -102,8 +102,8 @@ test("a collector of three folders' indexes sits above them", () => {
 });
 
 test("a file another package imports is its package's surface", () => {
-  const t = tree({ "packages/kernel/src/ports/fs.ts": "", "packages/daedalus/src/a.ts": uses("../../kernel/src/ports/fs.ts") });
-  assert.equal(reason(t, "packages/kernel/src/ports/fs.ts"), "package-surface");
+  const t = tree({ "packages/effect-core/src/fs.ts": "", "packages/daedalus/src/a.ts": uses("../../effect-core/src/fs.ts") });
+  assert.equal(reason(t, "packages/effect-core/src/fs.ts"), "package-surface");
 });
 
 test("a documented inner unit may offer a file built on its own files, and not a file that uses none of them", () => {

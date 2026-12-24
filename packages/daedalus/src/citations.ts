@@ -16,10 +16,10 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../kernel/src/ports/errors.ts";
-import { Files } from "../../kernel/src/ports/fs.ts";
+import { CannotRun } from "../../effect-core/src/errors.ts";
+import { Files } from "../../effect-core/src/fs.ts";
 import { readKeyedLists, writeKeyedLists } from "./baseline-shards.ts";
-import { describe, runMain } from "../../kernel/src/ports/run.ts";
+import { describe, runMain } from "../../effect-core/src/run.ts";
 import { PATTERNS } from "../../naive/src/terms/standards/check-adopted.ts";
 
 export const MASTER = "docs/master";

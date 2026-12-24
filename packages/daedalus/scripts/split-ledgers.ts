@@ -21,10 +21,10 @@
 
 import { Effect } from "effect";
 import { join } from "node:path";
-import { CannotRun, type KernelError } from "../../kernel/src/ports/errors.ts";
-import { readJson, Files } from "../../kernel/src/ports/fs.ts";
-import { Process } from "../../kernel/src/ports/process.ts";
-import { describe, runMain } from "../../kernel/src/ports/run.ts";
+import { CannotRun, type KernelError } from "../../effect-core/src/errors.ts";
+import { readJson, Files } from "../../effect-core/src/fs.ts";
+import { Process } from "../../effect-core/src/process.ts";
+import { describe, runMain } from "../../effect-core/src/run.ts";
 import { COMBINED_LEDGER, entryId, formatEntry, ledgerBytes, ledgerDelta, sameEntries, SAYS, type Entry, type Ledger } from "../src/checks/check-not-built.ts";
 import { COMBINED_LOG, formatDecisionLog, type DecisionEntry } from "../../naive/src/engine/decision-log.ts";
 

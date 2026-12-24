@@ -5,8 +5,8 @@
 //
 //   node packages/naive/src/engine/kinds/extension-install-test.ts
 
-import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, NodeState } from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, NodeState } from "../../../../statechart/src/machine.ts";
+import { describe, nodeId } from "../../../../statechart/src/machine.ts";
 import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { admit, actorOf } from "../../platform/graph/admit.ts";
 import type { InstallData, InstallEvent, InstallState } from "./extension-install.ts";

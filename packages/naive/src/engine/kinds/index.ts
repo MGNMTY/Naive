@@ -7,7 +7,7 @@
 // `node packages/naive/importers/record-kinds.ts` and turned into a kind here by `kindFrom`; adding one of those is a data-only
 // change to a schema, never a line here (packages/naive/src/engine/kinds/README.md).
 
-import { describe, type KindId, type RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import { describe, type KindId, type RegisteredKind } from "../../../../statechart/src/machine.ts";
 /** The words those kinds are written in (`kindProblems`). */
 export { WORDS } from "../../platform/graph/naive-words.ts";
 import { BLOCKS } from "./blocks.ts";

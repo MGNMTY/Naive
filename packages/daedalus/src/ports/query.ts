@@ -1,10 +1,10 @@
 // Architecture graph query port (driving-ports/README.md, daedalus-ports.json, EE-354, EE-392).
 // Pure queries over the Daedalus architecture graph plus Effect loading from a repository checkout.
-// Zero imports from packages/naive; Effect primitives come only from packages/kernel.
+// Zero imports from packages/naive; Effect primitives come only from packages/effect-core.
 import { join } from "node:path";
 import { Effect, Graph, Schema } from "effect";
-import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { Files } from "../../../kernel/src/ports/fs.ts";
+import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { Files } from "../../../effect-core/src/fs.ts";
 import { type ArchEdge, type ArchNode, architectureGraph, moduleNode, viewNode } from "../graph.ts";
 import type { ModuleState } from "../kinds.ts";
 import { place, readRepository } from "../placement.ts";

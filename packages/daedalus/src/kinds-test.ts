@@ -3,7 +3,7 @@
 // the edges the machine hands it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { Effective, NodeId, Stage } from "../../kernel/src/machine/machine.ts";
+import type { Effective, NodeId, Stage } from "../../statechart/src/machine.ts";
 import { check, checkState, module, moduleState, standard, standardState, view, viewState, REALIZES, type EdgeKind, type ModuleFacts } from "./kinds.ts";
 
 /** `State` of docs/master/daedalus/models/arch-graph/ArchGraph.tla, written out from the model. */

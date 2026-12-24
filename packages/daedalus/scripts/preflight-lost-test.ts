@@ -3,9 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { Files } from "../../kernel/src/ports/fs.ts";
-import { runProcess } from "../../kernel/src/ports/process.ts";
-import { runPromise } from "../../kernel/src/ports/run.ts";
+import { Files } from "../../effect-core/src/fs.ts";
+import { runProcess } from "../../effect-core/src/process.ts";
+import { runPromise } from "../../effect-core/src/run.ts";
 import { lostLines, nothingLost } from "./preflight-lost.ts";
 
 const PREFLIGHT = new URL("./preflight.ts", import.meta.url).pathname;

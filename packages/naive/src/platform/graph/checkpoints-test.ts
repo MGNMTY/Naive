@@ -11,10 +11,10 @@ import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { memoryFs, VentureFs } from "../../core/effect/fs.ts";
 import { blobHash, blobRel } from "../../core/blobs.ts";
-import { describe, nodeId, producer } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, producer } from "../../../../statechart/src/machine.ts";
 import type {
   FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, RegisteredKind,
-} from "../../../../kernel/src/machine/machine.ts";
+} from "../../../../statechart/src/machine.ts";
 import { upstream } from "./model-graph.ts";
 import { CHECKPOINTS, checkState, graphOf, readAll, stateOf, timelineOf } from "./checkpoints.ts";
 

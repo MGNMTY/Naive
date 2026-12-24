@@ -105,7 +105,7 @@
       "name": "xstate",
       "kind": "library",
       "version": "5.33.5",
-      "purpose": "The reference the kernel's statechart is compared with in tests: an independent interpreter of SCXML's rules. No product code imports it.",
+      "purpose": "The reference our statechart is compared with in tests: an independent interpreter of SCXML's rules. No product code imports it.",
       "view": "none",
       "standard": null,
       "status": "adopted",

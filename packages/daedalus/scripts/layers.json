@@ -122,7 +122,8 @@
     "packages/naive/src/phases": "B",
     "packages/naive/src/roles": "B",
     "packages/naive/src/terms": "B",
-    "packages/kernel": "A",
+    "packages/effect-core": "A",
+    "packages/statechart": "A",
     "packages/daedalus/src/ports": "C"
   }
 }

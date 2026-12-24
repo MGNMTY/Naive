@@ -8,8 +8,8 @@
  *   effective({ own, kinds, rules, on }) every node's effective state, over the edges its own read gives
  */
 import { Graph } from "effect";
-import { parseNodeId, type Effective, type Instant, type KindId, type NodeId, type NodeState, type RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
-import { graphStates, type Edge, type EdgeRules, type OwnView } from "../../../../kernel/src/machine/propagate.ts";
+import { parseNodeId, type Effective, type Instant, type KindId, type NodeId, type NodeState, type RegisteredKind } from "../../../../statechart/src/machine.ts";
+import { graphStates, type Edge, type EdgeRules, type OwnView } from "../../../../statechart/src/propagate.ts";
 
 type Kinds = ReadonlyMap<KindId, RegisteredKind>;
 /** Every node's own state, by its id: what replay gives. */

@@ -9,7 +9,7 @@ import { Effect } from "effect";
 import { DAEDALUS } from "../src/extension.ts";
 import { Bundled, bundle } from "../../naive/src/platform/extensions/bundled.ts";
 import { Extension } from "../../naive/src/platform/extensions/extension.ts";
-import { NodeFs } from "../../kernel/src/ports/fs.ts";
+import { NodeFs } from "../../effect-core/src/fs.ts";
 import { checkExtensions } from "../../naive/src/engine/kinds/extension-install-check.ts";
 import { daedalusBundle } from "./check-extensions.ts";
 

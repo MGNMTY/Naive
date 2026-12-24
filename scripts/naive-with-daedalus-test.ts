@@ -5,9 +5,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Effect } from "effect";
-import { describe, kindProblems, type KindId, type RegisteredKind } from "../packages/kernel/src/machine/machine.ts";
-import { KERNEL_WORDS } from "../packages/kernel/src/vocabulary/kernel-words.ts";
-import { merge } from "../packages/kernel/src/vocabulary/vocabulary.ts";
+import { describe, kindProblems, type KindId, type RegisteredKind } from "../packages/statechart/src/machine.ts";
+import { KERNEL_WORDS } from "../packages/statechart/src/kernel-words.ts";
+import { merge } from "../packages/statechart/src/vocabulary.ts";
 import { REGISTERED } from "../packages/naive/src/engine/kinds/index.ts";
 import { NAIVE_WORDS } from "../packages/naive/src/platform/graph/naive-words.ts";
 import { DAEDALUS } from "../packages/daedalus/src/extension.ts";

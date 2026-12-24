@@ -11,7 +11,7 @@
 // Findings exit 1; a file that cannot be read exits 2.
 
 import { Effect } from "effect";
-import { runMain } from "../../../kernel/src/ports/run.ts";
+import { runMain } from "../../../effect-core/src/run.ts";
 import { report } from "./check-design-docs-baseline.ts";
 import { MODEL_GATES, modelFindings } from "./check-design-docs-models.ts";
 import { TEXT_GATES, textFindings } from "./check-design-docs-text.ts";

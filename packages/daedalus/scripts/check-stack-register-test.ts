@@ -6,8 +6,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect, Exit, Layer } from "effect";
-import { MemoryFs } from "../../kernel/src/ports/fs.ts";
-import { Process, fakeProcess } from "../../kernel/src/ports/process.ts";
+import { MemoryFs } from "../../effect-core/src/fs.ts";
+import { Process, fakeProcess } from "../../effect-core/src/process.ts";
 import { REGISTER, checkStackRegister, report, type Result } from "./check-stack-register.ts";
 
 type Json = Record<string, unknown>;

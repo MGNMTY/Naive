@@ -1,8 +1,8 @@
 // Effect runner dispatch for the unified Daedalus Rule Registry (EE-392, EE-431, EE-434).
-// Uses only packages/kernel primitives; zero packages/naive imports.
+// Uses only packages/effect-core primitives; zero packages/naive imports.
 import { Effect } from "effect";
-import { CannotRun, Refused } from "../../../kernel/src/ports/errors.ts";
-import { runProcess } from "../../../kernel/src/ports/process.ts";
+import { CannotRun, Refused } from "../../../effect-core/src/errors.ts";
+import { runProcess } from "../../../effect-core/src/process.ts";
 import { findRule, RULES } from "./registry.ts";
 import type { Lands, Rule, Severity } from "./schema.ts";
 

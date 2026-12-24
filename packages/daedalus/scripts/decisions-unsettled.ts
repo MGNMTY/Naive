@@ -8,9 +8,9 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../kernel/src/ports/errors.ts";
-import { Files, readJson, writeJson } from "../../kernel/src/ports/fs.ts";
-import { runMain } from "../../kernel/src/ports/run.ts";
+import { CannotRun } from "../../effect-core/src/errors.ts";
+import { Files, readJson, writeJson } from "../../effect-core/src/fs.ts";
+import { runMain } from "../../effect-core/src/run.ts";
 
 export const BASELINE = "packages/daedalus/scripts/decisions-unsettled.json";
 export const DECISIONS = "docs/decisions";

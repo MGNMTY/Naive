@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/projections-and-reads/README.md",
-  "anchor": "b8a04c7d726ed814",
-  "owner": "F-master",
-  "text": "Performance after [ISO/IEC 25010](ref:iso-iec-25010): an as-of read before the newest checkpoint should not replay from line one; periodic checkpoints inside the append are the answer (not built)."
-}

@@ -5,9 +5,9 @@ import { Graph } from "effect";
 import {
   describe, kindProblems, nodeId, producer, type EdgeKind, type EventSpec, type FieldPath, type Instant, type KindId, type NodeId, type NodeKind,
   type NodeState, type RegisteredKind, type Window,
-} from "../../../../kernel/src/machine/machine.ts";
-import { edgeRules, type EdgeRules, type OwnView } from "../../../../kernel/src/machine/propagate.ts";
-import { KERNEL_WORDS } from "../../../../kernel/src/vocabulary/kernel-words.ts";
+} from "../../../../statechart/src/machine.ts";
+import { edgeRules, type EdgeRules, type OwnView } from "../../../../statechart/src/propagate.ts";
+import { KERNEL_WORDS } from "../../../../statechart/src/kernel-words.ts";
 import { downstream, edgesOf, effective, modelGraph, upstream, type OwnStates } from "./model-graph.ts";
 
 const T = (n: number): Instant => `2026-12-${String(n).padStart(2, "0")}T00:00:00.000Z` as Instant;

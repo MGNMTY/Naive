@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { ProcessFake } from "../../kernel/src/ports/process.ts";
+import { ProcessFake } from "../../effect-core/src/process.ts";
 import { globRegExp } from "../../../packages/naive/src/records/index.ts";
 import { kindOf, noSpecAdded, preflight, readiness, report, specHash, verified, viewFolder, wellFormedAgreement, type BuildRecord, type BuildSpec, type FiveStepEntry, type Main, type SpecEvidence } from "./preflight.ts";
 

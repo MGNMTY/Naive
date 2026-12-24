@@ -12,8 +12,8 @@
 // The rules a definition is held to when the platform is built, E1 to E4, are rules.ts beside this one.
 
 import { Schema } from "effect";
-import type { DerivedKind, NodeKind } from "../../../../kernel/src/machine/machine.ts";
-import { Word } from "../../../../kernel/src/vocabulary/word.ts";
+import type { DerivedKind, NodeKind } from "../../../../statechart/src/machine.ts";
+import { Word } from "../../../../statechart/src/word.ts";
 import type {} from "../graph/naive-words.ts";
 
 /** The separator of a namespaced id: `<extension>:<id>`. */

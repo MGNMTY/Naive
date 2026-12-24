@@ -6,9 +6,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Cause, Effect, Exit } from "effect";
-import { NodeFs, Files } from "../../../kernel/src/ports/fs.ts";
-import { ProcessFake, runProcess } from "../../../kernel/src/ports/process.ts";
-import { exitCode, runPromise } from "../../../kernel/src/ports/run.ts";
+import { NodeFs, Files } from "../../../effect-core/src/fs.ts";
+import { ProcessFake, runProcess } from "../../../effect-core/src/process.ts";
+import { exitCode, runPromise } from "../../../effect-core/src/run.ts";
 import { declaredIn, gateOf, hashOf, lostSentences, lostSentencesGate, pairsOf, sentencesOf, verdictLines, viewOfPage, type Facts } from "./check-lost-sentences.ts";
 
 const root = new URL("../../../..", import.meta.url).pathname;

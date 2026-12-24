@@ -10,9 +10,9 @@
 
 import { Effect } from "effect";
 import { join } from "node:path";
-import { CannotRun, Refused, type KernelError } from "../../kernel/src/ports/errors.ts";
-import { Files } from "../../kernel/src/ports/fs.ts";
-import { runMain } from "../../kernel/src/ports/run.ts";
+import { CannotRun, Refused, type KernelError } from "../../effect-core/src/errors.ts";
+import { Files } from "../../effect-core/src/fs.ts";
+import { runMain } from "../../effect-core/src/run.ts";
 import { COMBINED_LOG, DECISION_DIR, readDecisionLog } from "../../../packages/naive/src/engine/decision-log.ts";
 import { validateValue } from "../../../packages/naive/src/records/validate.ts";
 

@@ -9,9 +9,9 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect } from "effect";
-import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { readJson, Files } from "../../../kernel/src/ports/fs.ts";
-import { runMain } from "../../../kernel/src/ports/run.ts";
+import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { readJson, Files } from "../../../effect-core/src/fs.ts";
+import { runMain } from "../../../effect-core/src/run.ts";
 import { readViews, root } from "../checks/check-design-docs-baseline.ts";
 import { readAllPartitionViews } from "../checks/check-view-sections.ts";
 import { againstBaseline, findingsOf, rowOf, tableOf, type Finding, type Research } from "./practice.ts";

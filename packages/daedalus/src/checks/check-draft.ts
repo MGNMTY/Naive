@@ -20,9 +20,9 @@
 
 import { join, resolve } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { Files } from "../../../kernel/src/ports/fs.ts";
-import { describe, runMain } from "../../../kernel/src/ports/run.ts";
+import { CannotRun } from "../../../effect-core/src/errors.ts";
+import { Files } from "../../../effect-core/src/fs.ts";
+import { describe, runMain } from "../../../effect-core/src/run.ts";
 import { PARTITIONS } from "../manifest.ts";
 import { MASTER, readViews, root, viewId, type View } from "./check-design-docs-baseline.ts";
 import { runtimeViewFindings } from "./check-design-docs-models.ts";
