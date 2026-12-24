@@ -1,7 +1,7 @@
 // A whole host for the made-up product: real keys, a timeline in a real store, the real door, effect's workflow engine
 // and an outside world that counts what was done to it. Everything a scenario does goes in through `act`.
 
-import { generateKeyPairSync, sign, verify, type KeyObject } from "node:crypto";
+import { createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify, type KeyObject } from "node:crypto";
 import { Clock, Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
@@ -22,6 +22,9 @@ import { Announce, Pay, type Fields } from "./studio.ts";
 /** ada and ben are people, scout is an agent, sync is an outside system and runner reports on effects. */
 const people = new Set(["ada", "ben"]), systems = new Set(["sync", "runner"]);
 const NAMES = ["ada", "ben", "scout", "sync", "runner", "host"], made = new Map<string, ReturnType<typeof generateKeyPairSync>>();
+/** The keys a host that has died before is given back, as text. A business signed by others is not its own. */
+export const keysAsText = (): Readonly<Record<string, string>> => Object.fromEntries(NAMES.map((n) => [n, String((keys.get(n) as { privateKey: KeyObject }).privateKey.export({ type: "pkcs8", format: "pem" }))]));
+export const giveKeys = (all: Readonly<Record<string, string>>): void => { for (const [n, pem] of Object.entries(all)) made.set(n, { privateKey: createPrivateKey(pem), publicKey: createPublicKey(pem) } as never); };
 /** Made when first asked for, because Cloudflare's engine lets nothing make a key before a request comes. */
 const keys = { get: (n: string) => { if (!made.has(n) && NAMES.includes(n)) made.set(n, generateKeyPairSync("ed25519")); return made.get(n); } };
 const classOf = (who: string): Envelope["entryclass"] => (people.has(who) ? "act" : systems.has(who) ? "observation" : "draft");
@@ -75,7 +78,8 @@ export const envelope = (a: Ask, seenOf: (node: string) => number, source: strin
 };
 
 export interface Business { readonly dir: string; readonly source: string; readonly registry: Registry; readonly world: Outside; /** How many lines a segment holds, and how many land between two saved states. */ readonly block?: number; readonly every?: number;
-  /** Where it is kept. A folder, unless the scenario says otherwise. */ readonly store?: Store }
+  /** Where it is kept. A folder, unless the scenario says otherwise. */ readonly store?: Store;
+  /** The host's alarm, for one that sleeps. */ readonly alarm?: (typeof Runner.Service)["alarm"] }
 /** The key the host signs receipts, segments and its saved state with. */
 export const signsFor = (b: Pick<Business, "source">): Signs => ({ source: b.source, key: keys.get("host")!.privateKey });
 export const storeOf = (b: Pick<Business, "store">): Store => b.store ?? inFiles;
@@ -93,12 +97,14 @@ export const store = (b: Business) => Layer.unwrap(Effect.map(storeOf(b).open(b.
     ship: () => Effect.void, saved: savedIn(saved, signsFor(b), b.every) }),
   Layer.succeed(Runner, {
     sign: (r) => Effect.sync(() => envelope({ by: "runner", on: r.events[0]!.node, event: r.events[0]!.event, id: r.id }, () => 0, r.source, r.changes, r.time)),
-    alarm: () => Effect.void,
+    alarm: b.alarm ?? (() => Effect.void),
   }),
 )));
+/** A whole host over the business, whose programs reach the world as `reach` has them. */
+export const hostOf = (b: Business, reach: ReturnType<typeof programs> = programs(b.world)) => Layer.provideMerge(reach, Layer.provideMerge(Layer.mergeAll(layerMemory, ticketsLayer), store(b)));
 /** One process over the business: its engine and its programs. Run a second over the same files and the first has crashed. */
 export const process = <A, E, R>(b: Business, body: Effect.Effect<A, E, R>) =>
-  body.pipe(Effect.provide(Layer.provideMerge(programs(b.world), Layer.provideMerge(Layer.mergeAll(layerMemory, ticketsLayer), store(b))) as unknown as Layer.Layer<never>)) as Effect.Effect<A, unknown>;
+  body.pipe(Effect.provide(hostOf(b) as unknown as Layer.Layer<never>)) as Effect.Effect<A, unknown>;
 
 // ---------------------------------------------------------------- what a scenario calls
 
