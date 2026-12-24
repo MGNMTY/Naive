@@ -1,0 +1,73 @@
+{
+  "id": "kernel-failed-effects",
+  "realizes": [
+    "kernel/durable-work"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-501"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "Activity.make",
+      "Workflow.make"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/durable-work/README.md",
+        "case": "a node whose effect failed shows it, and names the run",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "models/side-effect",
+        "case": "the node shows the failure until a later try of that run succeeds, and the success of another run clears nothing",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "models/side-effect",
+        "case": "each try has its own key, is really made, and is made once through a crash before it or in the middle of it",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "models/side-effect",
+        "case": "a step that nothing can undo is never called again, through any number of tries",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "models/side-effect",
+        "case": "an agent's retry is held, and a person's signature approves the one try it is for",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "models/side-effect",
+        "case": "a cancel asked of one try is not asked of the next, and a cancel of a new try undoes what it did",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "models/side-effect",
+        "case": "two people who retry at once start one try, and a retry signed before a later failure is refused",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/durable-work/README.md",
+        "case": "a person closes a failure nobody will try again, and the world is never asked about it after",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a withdrawn requirement blocks what was built on it, and one replaced by an agreed newer one does not",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/scenarios/scenarios-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/scenarios/scenarios-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XyHu7BK2MZnNxzSKk8y5wu"
+  }
+}

@@ -15,7 +15,7 @@ import { look as read } from "../client/index.ts";
 import { upstream } from "../graph/index.ts";
 import type { Instant, NodeId } from "../machine/machine.ts";
 import { lineFile } from "../ports/timeline-files.ts";
-import { hashOf, type Line } from "../ports/timeline.ts";
+import { hashOf, snapshotOf, type Line } from "../ports/timeline.ts";
 import { memoryTracer } from "../ports/tracer.ts";
 import { at, lines, look, outside, process, quiet, runsAre, say, settle, type Business, type Outside } from "./host.ts";
 import { studio, studioNext } from "./studio.ts";
@@ -40,6 +40,7 @@ const gated = Effect.gen(function* () {
   yield* say({ by: "ada", on: "relation/r1", event: "propose", set: { edge: "requires", dependent: GATE, on: PLAN, valid: null } });
   yield* say({ by: "ada", on: "relation/r1", event: "assert" });
 });
+const standing = Effect.map(look(), (l) => l.states.get(LAUNCH as NodeId)!.standing), failing = Effect.map(look(), (l) => l.runs.find((r) => r.own.s === "failed")!.id as string);
 const missing = (what: string) => () => Effect.sync(() => assert.fail(`the kernel has no ${what}`));
 const inOne = <R,>(body: Effect.Effect<void, unknown, R>) => ({ b }: Given) => process(b, body);
 const withWorld = <R,>(body: (w: Outside) => Effect.Effect<void, unknown, R>) => ({ b, w }: Given) => process(b, body(w));
@@ -199,17 +200,129 @@ const SCENARIOS: readonly Scenario[] = [
     const now = yield* look(), launch = now.states.get(LAUNCH as NodeId)!, run = now.runs[0]!.id;
     assert.deepEqual([launch.standing, launch.causes.map((c) => [c.kind, c.roots])], ["impaired", [["run-failed", [run]]]]);
   })) },
-  { aspect: "effects", it: "a failure stays on its node until a person settles it, and a later success does not hide it", run: withWorld((w) => Effect.gen(function* () {
+  { aspect: "effects", it: "a person tries a failed effect again, the node shows the failure until that succeeds, and then it is sound (models/side-effect, early)", run: ({ b, w }) => Effect.gen(function* () {
+    w.behave["email"] = "no";
+    yield* process(b, Effect.gen(function* () {
+      yield* approved; yield* runsAre(["failed"]);
+      w.behave["email"] = "hangs";
+      yield* say({ by: "ada", on: yield* failing, event: "retry" });
+      assert.deepEqual([yield* runsAre(["running"]), yield* standing], [["running"], "impaired"]);
+    }));
+    delete w.behave["email"];
+    yield* process(b, Effect.gen(function* () { yield* settle(); assert.deepEqual([yield* runsAre(["done"]), yield* standing, w.posts], [["done"], "sound", 1]); }));
+  }) },
+  { aspect: "effects", it: "only the failed run's own success clears its failure (models/side-effect, anysuccess)", run: withWorld((w) => Effect.gen(function* () {
     w.behave["charge"] = "no";
     yield* approved; yield* say({ by: "ada", on: LAUNCH, event: "pay" }); yield* runsAre(["done", "failed"]);
     delete w.behave["charge"];
-    yield* say({ by: "ada", on: LAUNCH, event: "pay" }); assert.deepEqual(yield* runsAre(["done", "done", "failed"]), ["done", "done", "failed"]);
-    const standing = Effect.map(look(), (l) => l.states.get(LAUNCH as NodeId)!.standing), failed = (yield* look()).runs.find((r) => r.own.s === "failed")!.id;
-    assert.equal(yield* standing, "impaired");
-    assert.equal((yield* say({ by: "scout", on: failed, event: "settle" })).is, "held");
-    assert.equal(yield* standing, "impaired");
-    yield* say({ by: "ada", on: failed, event: "settle" }); yield* settle(); yield* quiet;
-    assert.deepEqual([yield* standing, w.spent, (yield* look()).runs.length], ["sound", 1, 3]);
+    yield* say({ by: "ada", on: LAUNCH, event: "pay" });
+    assert.deepEqual([yield* runsAre(["done", "done", "failed"]), yield* standing], [["done", "done", "failed"], "impaired"]);
+    yield* say({ by: "ada", on: yield* failing, event: "retry" });
+    assert.deepEqual([yield* runsAre(["done", "done", "done"]), yield* standing], [["done", "done", "done"], "sound"]);
+  })) },
+  { aspect: "effects", it: "a person closes a failure nobody will try again, and it is left alone after", run: ({ b, w }) => Effect.gen(function* () {
+    w.behave["charge"] = "no";
+    yield* process(b, Effect.gen(function* () {
+      yield* approved; yield* say({ by: "ada", on: LAUNCH, event: "pay" }); yield* runsAre(["done", "failed"]);
+      const run = yield* failing;
+      assert.deepEqual([(yield* say({ by: "scout", on: run, event: "settle" })).is, yield* standing], ["held", "impaired"]);
+      yield* say({ by: "ada", on: run, event: "settle" }); yield* settle(); yield* quiet;
+      assert.deepEqual([yield* standing, (yield* say({ by: "ada", on: run, event: "retry" })).is, w.spent], ["sound", "Refused", 0]);
+    }));
+    const calls = w.calls.length;
+    yield* process(b, Effect.gen(function* () { yield* settle(); yield* quiet; assert.deepEqual([yield* standing, w.calls.length, w.asks], ["sound", calls, []]); }));
+  }) },
+  { aspect: "effects", it: "each try is really made, under a key of its own, and once however often the host looks (models/side-effect, samekey)", run: withWorld((w) => Effect.gen(function* () {
+    w.behave["charge"] = "no";
+    yield* approved; yield* say({ by: "ada", on: LAUNCH, event: "pay" }); yield* runsAre(["done", "failed"]);
+    delete w.behave["charge"];
+    yield* say({ by: "ada", on: yield* failing, event: "retry" }); yield* runsAre(["done", "done"]);
+    for (let i = 0; i < 3; i++) { yield* settle(); yield* quiet; }
+    const charges = w.keys.filter((k) => k.startsWith("charge"));
+    assert.deepEqual([charges.length, new Set(charges).size, w.spent, (yield* look()).runs.length], [2, 2, 1, 2]);
+  })) },
+  { aspect: "effects", it: "the process dies before a new try starts, or in the middle of it, and the try is made once (models/side-effect, unkeyed)", run: ({ b, w }) => Effect.gen(function* () {
+    w.behave["charge"] = "no";
+    yield* process(b, Effect.gen(function* () { yield* approved; yield* say({ by: "ada", on: LAUNCH, event: "pay" }); yield* runsAre(["done", "failed"]); }));
+    w.revoked.add("runner"); w.behave["charge"] = "hangs";
+    yield* process(b, Effect.gen(function* () { yield* say({ by: "ada", on: yield* failing, event: "retry" }); yield* quiet; }));
+    assert.equal(w.spent, 0);
+    w.revoked.delete("runner");
+    yield* process(b, Effect.gen(function* () { yield* settle(); yield* runsAre(["done", "running"]); for (let i = 0; i < 50 && w.spent === 0; i++) yield* quiet; }));
+    delete w.behave["charge"];
+    yield* process(b, Effect.gen(function* () { yield* settle(); assert.deepEqual(yield* runsAre(["done", "done"]), ["done", "done"]); }));
+    assert.deepEqual([w.spent, w.calls.filter((c) => c === "charge").length], [1, 2]);
+  }) },
+  { aspect: "effects", it: "a step that stands is never done again, through any number of tries (models/side-effect, recall and drop)", run: ({ b, w }) => Effect.gen(function* () {
+    w.behave["receipt"] = "no";
+    const stays = Effect.map(look(), (l) => (l.runs.find((r) => r.own.s === "failed")!.own.data as { stays: readonly string[] }).stays);
+    yield* process(b, Effect.gen(function* () {
+      yield* approved; yield* say({ by: "ada", on: LAUNCH, event: "pay" });
+      for (let i = 0; i < 2; i++) {
+        yield* runsAre(["done", "failed"]);
+        assert.deepEqual(yield* stays, ["charge"]);
+        yield* say({ by: "ada", on: yield* failing, event: "retry" }); yield* quiet;
+      }
+      yield* runsAre(["done", "failed"]);
+      w.behave["receipt"] = "hangs";
+      yield* say({ by: "ada", on: yield* failing, event: "retry" }); yield* runsAre(["done", "running"]);
+      for (let i = 0; i < 50 && w.calls.filter((c) => c === "receipt").length < 4; i++) yield* quiet;
+    }));
+    yield* process(b, Effect.gen(function* () { yield* settle(); assert.deepEqual(yield* runsAre(["done", "done"]), ["done", "done"]); }));
+    assert.deepEqual([w.spent, w.calls.filter((c) => c === "charge" || c === "receipt")], [1, ["charge", "receipt", "receipt", "receipt", "receipt"]]);
+  }) },
+  { aspect: "effects", it: "an agent's retry waits for a person, whose yes is for that try (models/side-effect, agent)", run: withWorld((w) => Effect.gen(function* () {
+    w.behave["charge"] = "no";
+    yield* approved; yield* say({ by: "ada", on: LAUNCH, event: "pay" }); yield* runsAre(["done", "failed"]);
+    delete w.behave["charge"];
+    const run = yield* failing, held = yield* say({ by: "scout", on: run, event: "retry" });
+    yield* quiet;
+    assert.deepEqual([held.is, w.spent, yield* runsAre(["done", "failed"])], ["held", 0, ["done", "failed"]]);
+    yield* say({ by: "ada", on: run, event: "retry", accepts: held.seq });
+    assert.deepEqual([yield* runsAre(["done", "done"]), w.spent], [["done", "done"], 1]);
+  })) },
+  { aspect: "effects", it: "a try that fails shows as failed again, with its own reason", run: withWorld((w) => Effect.gen(function* () {
+    w.behave["post"] = "no";
+    yield* approved; yield* runsAre(["failed"]);
+    delete w.behave["post"]; w.behave["email"] = "no";
+    const why = Effect.map(look(), (l) => (l.runs[0]!.own.data as { why: string }).why);
+    assert.equal(yield* why, "post was declined");
+    yield* say({ by: "ada", on: yield* failing, event: "retry" }); yield* quiet;
+    assert.deepEqual([yield* runsAre(["failed"]), yield* why, yield* standing, w.posts], [["failed"], "email was declined", "impaired", 0]);
+  })) },
+  { aspect: "effects", it: "a person cancels a new try, which stops at its next step and undoes what it did", run: withWorld((w) => Effect.gen(function* () {
+    w.behave["email"] = "no";
+    yield* approved; yield* runsAre(["failed"]);
+    delete w.behave["email"]; w.behave["post"] = "hangs";
+    const run = yield* failing;
+    yield* say({ by: "ada", on: run, event: "retry" });
+    for (let i = 0; i < 50 && w.posts === 0; i++) yield* quiet;
+    assert.match((yield* say({ by: "ben", on: run, event: "retry" })).why, /^no-row/);
+    assert.equal((yield* say({ by: "ada", on: run, event: "cancel" })).is, "moved");
+    yield* TestClock.adjust("31 seconds");
+    assert.deepEqual([yield* runsAre(["cancelled"]), w.posts, w.calls.filter((c) => c === "email").length], [["cancelled"], 0, 1]);
+    assert.equal((yield* say({ by: "ada", on: run, event: "retry" })).is, "Refused");
+  })) },
+  { aspect: "effects", it: "a cancel asked of a try that then failed does not stop the next one (models/side-effect, oldcancel)", run: withWorld((w) => Effect.gen(function* () {
+    w.behave["post"] = "vanishes";
+    yield* approved; yield* runsAre(["running"]);
+    for (let i = 0; i < 50 && w.calls.length === 0; i++) yield* quiet;
+    yield* say({ by: "ada", on: (yield* look()).runs[0]!.id, event: "cancel" });
+    yield* TestClock.adjust("31 seconds");
+    assert.deepEqual(yield* runsAre(["failed"]), ["failed"]);
+    delete w.behave["post"];
+    yield* say({ by: "ada", on: yield* failing, event: "retry" });
+    assert.deepEqual([yield* runsAre(["done"]), w.posts], [["done"], 1]);
+  })) },
+  { aspect: "effects", it: "two people try a failed effect again at once, and one try is made (models/side-effect, twice)", run: withWorld((w) => Effect.gen(function* () {
+    w.behave["charge"] = "no";
+    yield* approved; yield* say({ by: "ada", on: LAUNCH, event: "pay" }); yield* runsAre(["done", "failed"]);
+    const run = yield* failing, seen = snapshotOf(yield* lines).nodeSeq(run);
+    const both = yield* Effect.all([say({ by: "ada", on: run, event: "retry", seen }), say({ by: "ben", on: run, event: "retry", seen })], { concurrency: "unbounded" });
+    yield* quiet; yield* runsAre(["done", "failed"]);
+    // The second try has failed too, and a retry signed before it is still not taken.
+    assert.equal((yield* say({ by: "ben", on: run, event: "retry", seen })).is, "SubjectMoved");
+    assert.deepEqual([both.map((x) => x.is).sort(), w.calls.filter((c) => c === "charge").length], [["SubjectMoved", "moved"], 2]);
   })) },
 
   // ---------------------------------------------------------------- derivation
