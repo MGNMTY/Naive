@@ -17,7 +17,8 @@ import { checkSaved, modelAt } from "../door/index.ts";
 import type { Instant, NodeId } from "../machine/machine.ts";
 import { Timeline, type Line } from "../ports/timeline.ts";
 import type { World } from "../reads/index.ts";
-import { at, outside, process, quiet, replayed, savedPath, say, settle, type Ask, type Business } from "./host.ts";
+import { at, outside, process, quiet, replayed, say, settle, storeOf, type Ask, type Business } from "./host.ts";
+import { STORES, type Store } from "./stores.ts";
 import { studio, type Fields } from "./studio.ts";
 
 const registry = await Effect.runPromise(studio);
@@ -38,11 +39,11 @@ interface Window { readonly from: string; readonly to: string | null }
 /** Each event that moved something, oldest first. */
 const movedIn = (lines: readonly Line[]) => lines.flatMap((l) => (l.outcome._tag === "moved" ? l.envelope.events.map((e) => ({ ...e, line: l })) : []));
 
-const history = Effect.fnUntraced(function* (seed: number, dir: string) {
+const history = Effect.fnUntraced(function* (seed: number, dir: string, store: Store) {
   let r = (seed * 7919 + 1) * 48271 % 2147483647 * 48271 % 2147483647, day = 0, ids = 0;
   const below = (n: number): number => { r = (r * 48271) % 2147483647; return r % n; };
   const pick = <A,>(of: readonly A[]): A => of[below(of.length)]!;
-  const world = outside(), b: Business = { dir, source: "acme", registry, world, block: 5 + below(20), every: 1 + below(9) };
+  const world = outside(), b: Business = { dir, store, source: "acme", registry, world, block: 5 + below(20), every: 1 + below(9) };
   /** Who each contact was written down as seen by, which never changes after. Its name says which contact it is. */
   const withBen = new Set([1, 3]), contact = (i: number) => `contact/c${i}`, plan = (i: number) => `plan/p${i}`, launch = (i: number) => `launch/l${i}`;
   const seen = new Set<string>();
@@ -137,7 +138,7 @@ const history = Effect.fnUntraced(function* (seed: number, dir: string) {
   });
 
   for (let start = 0; start < 4; start++) {
-    if (below(4) === 0) rmSync(savedPath(b), { force: true });
+    if (below(4) === 0) storeOf(b).save(b.dir, null);
     yield* process(b, Effect.gen(function* () {
       yield* at(day); yield* settle();
       if (start === 0) yield* say({ by: "ada", on: "goal/budget", event: "set", set: { limit: 50 + below(100) } });
@@ -180,9 +181,9 @@ const history = Effect.fnUntraced(function* (seed: number, dir: string) {
 });
 
 const SEEDS = Number(globalThis.process.env["SEEDS"] ?? 16), FROM = Number(globalThis.process.env["FROM"] ?? 1), did = new Set<string>();
-for (let seed = FROM; seed < FROM + SEEDS; seed++) test(`a long history keeps every promise at every step: history ${seed}`, async () => {
+for (const store of STORES) for (let seed = FROM; seed < FROM + SEEDS; seed++) test(`a long history keeps every promise at every step, over ${store.named}: history ${seed}`, async () => {
   const dir = mkdtempSync(join(tmpdir(), "kernel-long-"));
-  try { const h = await Effect.runPromise(history(seed, dir).pipe(Effect.provide(TestClock.layer()), Effect.scoped) as Effect.Effect<{ lines: number; seen: Set<string> }, unknown>); for (const e of h.seen) did.add(e); assert.ok(h.lines > 5); }
+  try { const h = await Effect.runPromise(history(seed, dir, store).pipe(Effect.provide(TestClock.layer()), Effect.scoped) as Effect.Effect<{ lines: number; seen: Set<string> }, unknown>); for (const e of h.seen) did.add(e); assert.ok(h.lines > 5); }
   finally { rmSync(dir, { recursive: true }); }
 });
 test("between them the histories reach every event", () => {

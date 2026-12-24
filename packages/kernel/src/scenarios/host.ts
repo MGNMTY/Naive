@@ -1,23 +1,21 @@
-// A whole host for the made-up product: real keys, a timeline in real files, the real door, effect's workflow engine
+// A whole host for the made-up product: real keys, a timeline in a real store, the real door, effect's workflow engine
 // and an outside world that counts what was done to it. Everything a scenario does goes in through `act`.
 
 import { generateKeyPairSync, sign, verify, type KeyObject } from "node:crypto";
-import { join } from "node:path";
 import { Clock, Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
-import { Authority, Host, KeyInactive, openChanges, savedFile, savedIn, Unsigned } from "../door/index.ts";
+import { Authority, Host, KeyInactive, openChanges, savedIn, Unsigned } from "../door/index.ts";
 import { act, layer, Lost, NotDone, perform, Runner, settle, ticketsLayer } from "../durable/durable.ts";
 import { effective } from "../graph/index.ts";
 import { parseNodeId, type Instant, type NodeId } from "../machine/machine.ts";
 import { edgeRules } from "../machine/propagate.ts";
-import { NodeFs, nodeFs } from "../ports/fs.ts";
-import { filesTimeline } from "../ports/timeline-files.ts";
 import type { Signs } from "../ports/timeline-proofs.ts";
 import { signedBytes, snapshotOf, Timeline, type Envelope, type Line } from "../ports/timeline.ts";
 import { partDigest, payloadDigest, worldAt, type Change, type Part } from "../reads/index.ts";
 import { KindRegistry, type Registry } from "../registry/kind-registry.ts";
 import { idOf, RUN, type RunKey } from "../runs/run-key.ts";
+import { BLOCK, inFiles, type Store } from "./stores.ts";
 import { Announce, Pay, type Fields } from "./studio.ts";
 
 /** ada and ben are people, scout is an agent, sync is an outside system and runner reports on effects. */
@@ -73,14 +71,14 @@ export const envelope = (a: Ask, seenOf: (node: string) => number, source: strin
   return { ...e, signature: sign(null, Buffer.from(signedBytes(e)), (keys.get(a.signedBy ?? a.by) as { privateKey: KeyObject }).privateKey).toString("base64") };
 };
 
-export interface Business { readonly dir: string; readonly source: string; readonly registry: Registry; readonly world: Outside; /** How many lines a segment holds, and how many land between two saved states. */ readonly block?: number; readonly every?: number }
-/** Where the last fold is kept: beside the lines, and no line. */
-export const savedPath = (b: Pick<Business, "dir">): string => join(b.dir, "saved-state");
+export interface Business { readonly dir: string; readonly source: string; readonly registry: Registry; readonly world: Outside; /** How many lines a segment holds, and how many land between two saved states. */ readonly block?: number; readonly every?: number;
+  /** Where it is kept. A folder, unless the scenario says otherwise. */ readonly store?: Store }
 /** The key the host signs receipts, segments and its saved state with. */
 export const signsFor = (b: Pick<Business, "source">): Signs => ({ source: b.source, key: keys.get("host")!.privateKey });
-/** What stays when a process dies: the files. */
-export const store = (b: Business) => Layer.mergeAll(
-  Layer.provide(filesTimeline(b.dir, { signs: signsFor(b), ...(b.block ? { block: b.block } : {}) }), NodeFs),
+export const storeOf = (b: Pick<Business, "store">): Store => b.store ?? inFiles;
+/** What stays when a process dies: what its store holds. */
+export const store = (b: Business) => Layer.unwrap(Effect.map(storeOf(b).open(b.dir, signsFor(b), b.block ?? BLOCK, Effect.sync(() => JSON.stringify([...b.world.erased]))), ({ timeline, saved }) => Layer.mergeAll(
+  timeline,
   Layer.succeed(KindRegistry, b.registry),
   Layer.succeed(Authority, { proves: (e) => {
     const key = keys.get(e.actor);
@@ -89,12 +87,12 @@ export const store = (b: Business) => Layer.mergeAll(
   } }),
   Layer.succeed(Host, { source: b.source, key: keys.get("host")!.privateKey, limits: { perSigner: { lines: 1_000_000, windowSeconds: 60 }, envelopeBytes: 9000 },
     open: (p) => Effect.sync(() => { const { digests, parts } = JSON.parse(p) as { digests: string[]; parts: Part[] }; return { digests, parts: parts.map((x) => ([...b.world.erased].some((who) => x.text.includes(who)) ? null : x)) }; }),
-    ship: () => Effect.void, saved: savedIn(savedFile(nodeFs, savedPath(b), Effect.sync(() => JSON.stringify([...b.world.erased]))), signsFor(b), b.every) }),
+    ship: () => Effect.void, saved: savedIn(saved, signsFor(b), b.every) }),
   Layer.succeed(Runner, {
     sign: (r) => Effect.sync(() => envelope({ by: "runner", on: r.events[0]!.node, event: r.events[0]!.event, id: r.id }, () => 0, r.source, r.changes, r.time)),
     alarm: () => Effect.void,
   }),
-);
+)));
 /** One process over the business: its engine and its programs. Run a second over the same files and the first has crashed. */
 export const process = <A, E, R>(b: Business, body: Effect.Effect<A, E, R>) =>
   body.pipe(Effect.provide(Layer.provideMerge(programs(b.world), Layer.provideMerge(Layer.mergeAll(layerMemory, ticketsLayer), store(b))) as unknown as Layer.Layer<never>)) as Effect.Effect<A, unknown>;

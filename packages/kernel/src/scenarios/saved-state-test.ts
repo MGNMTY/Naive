@@ -4,7 +4,7 @@
 // seed, so one that fails can be run again alone.
 
 import assert from "node:assert/strict";
-import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -15,7 +15,8 @@ import type { Instant, NodeId } from "../machine/machine.ts";
 import { checkpointOf, provesKept } from "../ports/timeline-proofs.ts";
 import { snapshotOf, Timeline } from "../ports/timeline.ts";
 import type { Folded, World } from "../reads/index.ts";
-import { at, envelope, outside, process, replayed, savedPath, say, signsFor, type Ask, type Business } from "./host.ts";
+import { at, envelope, outside, process, replayed, say, signsFor, storeOf, type Ask, type Business } from "./host.ts";
+import { STORES, type Store } from "./stores.ts";
 import { studio, studioNext } from "./studio.ts";
 
 const registry = await Effect.runPromise(studio), next = await Effect.runPromise(studioNext);
@@ -29,12 +30,12 @@ const same = Effect.gen(function* () {
   return lines;
 });
 
-const history = Effect.fnUntraced(function* (seed: number, dir: string) {
+const history = Effect.fnUntraced(function* (seed: number, dir: string, store: Store) {
   let r = seed * 7919 + 1, day = 0;
   const below = (n: number): number => { r = (r * 48271) % 2147483647; return r % n; };
   const pick = <A,>(of: readonly A[]): A => of[below(of.length)]!;
   const world = outside(), base = { dir, source: "acme", world, block: 4 + below(8), every: 1 + below(6) };
-  let b: Business = { ...base, registry };
+  let b: Business = { ...base, registry, store };
   const ask = (held: readonly number[]): Ask => {
     const by = pick(["ada", "ben", "scout"]), i = below(5);
     if (held.length && below(4) === 0) { const draft = pick(held); return below(2) ? { by: "ada", on: `plan/${i}`, event: "agree", accepts: draft } : { by: "ada", on: `plan/${i}`, event: "agree", declines: draft }; }
@@ -47,7 +48,7 @@ const history = Effect.fnUntraced(function* (seed: number, dir: string) {
     ]);
   };
   for (let start = 0; start < 5; start++) {
-    if (below(3) === 0) rmSync(savedPath(b), { force: true });
+    if (below(3) === 0) storeOf(b).save(b.dir, null);
     if (start === 3) b = { ...b, registry: next };
     // A second process is open over the same files all along, and now and then it is the one that acts.
     yield* process(b, Effect.gen(function* () {
@@ -66,14 +67,14 @@ const history = Effect.fnUntraced(function* (seed: number, dir: string) {
 });
 
 const SEEDS = Number(globalThis.process.env["SEEDS"] ?? 12), FROM = Number(globalThis.process.env["FROM"] ?? 1);
-for (let seed = FROM; seed < FROM + SEEDS; seed++) test(`after every step, a read from the last fold is a replay from the first line: history ${seed}`, async () => {
+for (const store of STORES) for (let seed = FROM; seed < FROM + SEEDS; seed++) test(`after every step, a read from the last fold is a replay from the first line, over ${store.named}: history ${seed}`, async () => {
   const dir = mkdtempSync(join(tmpdir(), "kernel-saved-"));
-  try { assert.ok(await Effect.runPromise(history(seed, dir).pipe(Effect.provide(TestClock.layer()), Effect.scoped) as Effect.Effect<number, unknown>) > 0); }
+  try { assert.ok(await Effect.runPromise(history(seed, dir, store).pipe(Effect.provide(TestClock.layer()), Effect.scoped) as Effect.Effect<number, unknown>) > 0); }
   finally { rmSync(dir, { recursive: true }); }
 });
 
-test("an act sent again gets a receipt that holds, right after a look and beside another business's saved state", async () => {
-  const dirs = [0, 1].map(() => mkdtempSync(join(tmpdir(), "kernel-saved-"))), [a, b] = dirs.map((dir): Business => ({ dir, source: "acme", registry, world: outside(), every: 1 })) as [Business, Business];
+for (const store of STORES) test(`an act sent again gets a receipt that holds, right after a look and beside another business's saved state, over ${store.named}`, async () => {
+  const dirs = [0, 1].map(() => mkdtempSync(join(tmpdir(), "kernel-saved-"))), [a, b] = dirs.map((dir): Business => ({ dir, source: "acme", registry, world: outside(), every: 1, store })) as [Business, Business];
   const mine = envelope({ by: "ada", on: "plan/1", event: "write", set: { title: "mine" } }, () => 0, "acme"), theirs = envelope({ by: "ada", on: "plan/1", event: "write", set: { title: "theirs" } }, () => 0, "acme");
   const holds = Effect.gen(function* () {
     const again = yield* admit(mine), lines = (yield* (yield* Timeline).read(0)).slice(0, again.seq);
@@ -84,7 +85,7 @@ test("an act sent again gets a receipt that holds, right after a look and beside
     // The first line's state is written as the second lands, so a start holds the tree over one line and makes it two.
     for (const [x, e] of [[a, theirs], [b, mine]] as const) yield* process(x, say({ by: "ada", on: "plan/0", event: "write", set: { title: x === a ? "theirs" : "mine" } }).pipe(Effect.andThen(admit(e))));
     assert.deepEqual(yield* process(b, Effect.gen(function* () { yield* same; return [yield* holds, yield* checkSaved()]; })), [true, []]);
-    copyFileSync(savedPath(a), savedPath(b));
+    storeOf(b).copySaved(a.dir, b.dir);
     assert.equal(yield* process(b, holds), true);
     assert.equal(((yield* process(b, Effect.andThen(same, modelAt(yield* process(b, same), "2026-01-01T00:00:00.000Z" as Instant)))).own.get("plan/1" as NodeId)!.data as { title: string }).title, "mine");
   }).pipe(Effect.provide(TestClock.layer())) as Effect.Effect<void, unknown>);

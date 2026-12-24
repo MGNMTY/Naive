@@ -1,12 +1,11 @@
 // What the runtime must do before a product is blamed for anything: every scenario here goes in through the door of a
-// whole host over real files, with a made-up product (studio.ts) and no code of a real one.
+// whole host over each store, with a made-up product (studio.ts) and no code of a real one.
 //
 // The list is the finish line. `open` says what is missing where a scenario does not hold yet. An open scenario that
 // starts to hold fails this file until its `open` is taken away, so the list of open ones only shrinks.
 
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -17,16 +16,16 @@ import { erasedWith, upstream } from "../graph/index.ts";
 import type { Instant, KindId, NodeId } from "../machine/machine.ts";
 import { checkSaved, keepChecked, type Finding } from "../door/index.ts";
 import { NodeFs } from "../ports/fs.ts";
-import { lineFile, SEGMENT, segmentFile, segmentText } from "../ports/timeline-files.ts";
 import { ChainBroken, hashOf, snapshotOf, Timeline, type Line } from "../ports/timeline.ts";
 import { memoryTracer } from "../ports/tracer.ts";
 import { project, type Projection } from "../projections/projection.ts";
 import { filesProjector } from "../projections/projector-files.ts";
-import { at, lines, look, outside, process, quiet, runsAre, savedPath, say, settle, signsFor, type Business, type Outside } from "./host.ts";
+import { at, lines, look, outside, process, quiet, runsAre, say, settle, signsFor, storeOf, type Business, type Outside } from "./host.ts";
+import { STORES } from "./stores.ts";
 import { studio, studioNext, type Fields } from "./studio.ts";
 
 type Aspect = "structure" | "behavior" | "function" | "effects" | "derivation" | "authority" | "observation" | "purpose";
-interface Given { readonly b: Business; readonly w: Outside; readonly other: Business; readonly files: () => readonly string[] }
+interface Given { readonly b: Business; readonly w: Outside; readonly other: Business }
 interface Scenario { readonly aspect: Aspect; readonly it: string; readonly open?: string; readonly run: (given: Given) => Effect.Effect<void, unknown, never> }
 const registry = await Effect.runPromise(studio), next = await Effect.runPromise(studioNext);
 
@@ -75,9 +74,7 @@ const longHistory = Effect.fnUntraced(function* (b: Business, n: number) {
     const l = first!, node = `plan/${i}`, line = { ...l, seq: i + 1, prev: long[i - 1]!.hash, nodeSeqs: { [node]: 1 }, envelope: { ...l.envelope, id: `h${i}`, events: [{ ...l.envelope.events[0]!, node }] } };
     long.push({ ...line, hash: hashOf(line) });
   }
-  const whole = n - (n % SEGMENT);
-  for (let end = SEGMENT; end <= whole; end += SEGMENT) writeFileSync(join(b.dir, segmentFile(end)), segmentText(long.slice(end - SEGMENT, end), signsFor(b)));
-  for (const l of long.slice(whole)) writeFileSync(join(b.dir, lineFile(l.seq)), `${JSON.stringify(l)}\n`);
+  storeOf(b).fill(b.dir, long, signsFor(b));
   assert.equal((yield* process(b, say({ by: "ada", on: "plan/before", event: "write" }))).is, "moved");
 });
 const missing = (what: string) => () => Effect.sync(() => assert.fail(`the kernel has no ${what}`));
@@ -114,10 +111,10 @@ const SCENARIOS: readonly Scenario[] = [
     assert.deepEqual(before, ["agreed", { title: "Spring" }, "draft", { plan: PLAN, goal: GOAL, cost: 40 }]);
     assert.deepEqual(yield* process(b, Effect.gen(function* () { const l = yield* look(); return [l.s(PLAN), l.data(PLAN), l.s(LAUNCH), l.data(LAUNCH)]; })), before);
   }) },
-  { aspect: "behavior", it: "an event that is not allowed is refused, says why, and writes nothing", run: ({ b, files }) => process(b, Effect.gen(function* () {
+  { aspect: "behavior", it: "an event that is not allowed is refused, says why, and writes nothing", run: ({ b }) => process(b, Effect.gen(function* () {
     yield* agreed;
-    const kept = files().length, no = yield* say({ by: "ada", on: PLAN, event: "write" });
-    assert.deepEqual([no.is, no.why.startsWith("no-row"), files().length, (yield* look()).s(PLAN)], ["Refused", true, kept, "agreed"]);
+    const kept = (yield* lines).length, no = yield* say({ by: "ada", on: PLAN, event: "write" });
+    assert.deepEqual([no.is, no.why.startsWith("no-row"), (yield* lines).length, (yield* look()).s(PLAN)], ["Refused", true, kept, "agreed"]);
   })) },
   { aspect: "behavior", it: "what is over cannot be brought back", run: inOne(Effect.gen(function* () {
     yield* agreed; yield* say({ by: "ada", on: PLAN, event: "withdraw" });
@@ -440,11 +437,11 @@ const SCENARIOS: readonly Scenario[] = [
   }) })),
   ...(["a release that changes a kind", "somebody's erasure", "a lost saved state", "a saved state somebody edited", "a copy put back from before the state was saved"] as const).map((why): Scenario => ({ aspect: "derivation", it: `a business with 20,000 lines answers within a second after ${why}`, run: ({ b, w }) => Effect.gen(function* () {
     yield* longHistory(b, 20_000);
-    const saved = readFileSync(savedPath(b), "utf8"), then = why.startsWith("a release") ? { ...b, registry: next } : b;
+    const saved = storeOf(b).saved(b.dir)!, then = why.startsWith("a release") ? { ...b, registry: next } : b;
     if (why === "somebody's erasure") w.erased.add("Zora");
-    if (why === "a lost saved state") rmSync(savedPath(b));
-    if (why === "a saved state somebody edited") writeFileSync(savedPath(b), saved.replace('"draft"', '"agreed"'));
-    if (why.startsWith("a copy")) { rmSync(join(b.dir, lineFile(20_001))); rmSync(join(b.dir, segmentFile(20_000))); }
+    if (why === "a lost saved state") storeOf(b).save(b.dir, null);
+    if (why === "a saved state somebody edited") storeOf(b).save(b.dir, saved.replace('"draft"', '"agreed"'));
+    if (why.startsWith("a copy")) storeOf(b).cut(b.dir, 19_000, 20_001);
     const took = yield* process(then, Effect.forEach(["first", "second"], (which) => Effect.gen(function* () {
       const t = performance.now(), a = yield* say({ by: "ada", on: `plan/${which}`, event: "write" });
       assert.equal(a.is, "moved");
@@ -456,10 +453,10 @@ const SCENARIOS: readonly Scenario[] = [
   { aspect: "derivation", it: "the saved state is lost, cut short or edited, and every answer is the same", run: ({ b }) => Effect.gen(function* () {
     const often = { ...b, every: 1 }, all = Effect.gen(function* () { const v = yield* read({ actor: "ada", as: "act" }); return { seq: v.seq, own: [...v.own] }; });
     yield* process(often, approved.pipe(Effect.andThen(say({ by: "ada", on: "plan/other", event: "write", set: { title: "Autumn" } }))));
-    const was = yield* process(often, all), text = readFileSync(savedPath(b), "utf8");
+    const was = yield* process(often, all), text = storeOf(b).saved(b.dir)!;
     assert.match(text, /"plan\/spring"/);
     for (const bad of [null, "", text.slice(0, 200), text.replace('"agreed"', '"draft"'), "{}"]) {
-      if (bad === null) rmSync(savedPath(b)); else writeFileSync(savedPath(b), bad);
+      storeOf(b).save(b.dir, bad);
       assert.deepEqual(yield* process(often, all), was);
     }
   }) },
@@ -517,10 +514,9 @@ const SCENARIOS: readonly Scenario[] = [
     yield* say({ by: "ada", on: "plan/other", event: "write", set: { title: "Autumn" } }); yield* quiet; assert.deepEqual(heard, ["draft"]);
     yield* say({ by: "ada", on: PLAN, event: "agree" }); yield* quiet; assert.deepEqual(heard, ["draft", "agreed"]);
   }))) },
-  { aspect: "observation", it: "history that somebody edited is caught", run: ({ b, files }) => Effect.gen(function* () {
+  { aspect: "observation", it: "history that somebody edited is caught", run: ({ b }) => Effect.gen(function* () {
     yield* process(b, agreed);
-    const f = join(b.dir, files()[1]!);
-    writeFileSync(f, readFileSync(f, "utf8").replace("Spring", "Summer").replace('"scout"', '"ada"'));
+    storeOf(b).edit(b.dir, 2, (l) => l.replace("Spring", "Summer").replace('"scout"', '"ada"'));
     const read = yield* Effect.exit(process(b, look()));
     assert.ok(Exit.isFailure(read) && Cause.pretty(read.cause).includes("ChainBroken"));
   }) },
@@ -542,32 +538,30 @@ const SCENARIOS: readonly Scenario[] = [
 
   { aspect: "observation", it: "an old line edited between two starts is caught, though the second starts from a saved state", run: ({ b }) => Effect.gen(function* () {
     yield* longHistory(b, 2_500);
-    const old = join(b.dir, segmentFile(1_000)), sealed = readFileSync(old, "utf8"), start = process(b, Effect.flip(Effect.gen(function* () { return yield* (yield* Timeline).lines; })));
-    const edited = sealed.replace('"id":"h700"', '"id":"h7OO"'), body = edited.slice(edited.indexOf("\n") + 1), hash = createHash("sha256").update(body).digest("hex");
-    // The edit alone, then with the segment's hash written again to match.
-    for (const bad of [edited, `${hash} ${sealed.split("\n")[0]!.split(" ")[1]!}\n${body}`]) {
-      writeFileSync(old, bad);
+    const start = process(b, Effect.flip(Effect.gen(function* () { return yield* (yield* Timeline).lines; })));
+    // The edit alone, then with the block's hash written again to match.
+    for (const forged of [false, true]) {
+      const back = storeOf(b).edit(b.dir, 701, (l) => l.replace('"id":"h700"', '"id":"h7OO"'), forged);
       assert.deepEqual(yield* start, new ChainBroken({ seq: 701 }));
+      back();
     }
-    writeFileSync(old, sealed);
     assert.deepEqual(yield* process(b, checkSaved()), []);
   }) },
   { aspect: "observation", it: "old lines swapped for other ones the host signed too are caught at the next start", run: ({ b, other }) => Effect.gen(function* () {
     yield* longHistory(b, 2_500); yield* longHistory(other, 2_500);
-    const first = join(b.dir, segmentFile(1_000)), second = join(b.dir, segmentFile(2_000)), was = [readFileSync(first, "utf8"), readFileSync(second, "utf8")] as const;
-    const start = process(b, Effect.flip(Effect.gen(function* () { return yield* (yield* Timeline).lines; })));
-    writeFileSync(second, was[0]); assert.deepEqual(yield* start, new ChainBroken({ seq: 1_001 }));
-    writeFileSync(second, was[1]); writeFileSync(first, readFileSync(join(other.dir, segmentFile(1_000)))); assert.deepEqual(yield* start, new ChainBroken({ seq: 1 }));
-    writeFileSync(first, was[0]); assert.deepEqual(yield* process(b, checkSaved()), []);
+    const kept = storeOf(b), start = process(b, Effect.flip(Effect.gen(function* () { return yield* (yield* Timeline).lines; })));
+    let back = kept.swap(b.dir, 2_000, { dir: b.dir, end: 1_000 }); assert.deepEqual(yield* start, new ChainBroken({ seq: 1_001 })); back();
+    back = kept.swap(b.dir, 1_000, { dir: other.dir, end: 1_000 }); assert.deepEqual(yield* start, new ChainBroken({ seq: 1 })); back();
+    assert.deepEqual(yield* process(b, checkSaved()), []);
   }) },
   { aspect: "observation", it: "the whole check runs by itself, and tells the host when an old line was edited while the business ran", run: ({ b }) => Effect.gen(function* () {
     yield* longHistory(b, 1_500);
-    const found: Finding[] = [], day = Effect.andThen(TestClock.adjust("1 day"), quiet), old = join(b.dir, segmentFile(1_000)), sealed = readFileSync(old, "utf8");
+    const found: Finding[] = [], day = Effect.andThen(TestClock.adjust("1 day"), quiet);
     yield* process(b, Effect.scoped(Effect.gen(function* () {
       yield* Effect.forkScoped(keepChecked((f) => Effect.sync(() => { found.push(f); })));
       yield* say({ by: "ada", on: "plan/running", event: "write" }); yield* day;
       assert.deepEqual(found, []);
-      writeFileSync(old, sealed.replace('"id":"h700"', '"id":"h7OO"')); yield* day;
+      storeOf(b).edit(b.dir, 701, (l) => l.replace('"id":"h700"', '"id":"h7OO"')); yield* day;
       assert.deepEqual(found, [{ _tag: "Unread", why: new ChainBroken({ seq: 701 }) }]);
     })));
   }) },
@@ -584,7 +578,7 @@ const SCENARIOS: readonly Scenario[] = [
   { aspect: "authority", it: "a person's data erased between two starts is in no answer after, though a state was saved with it", run: ({ b, w }) => Effect.gen(function* () {
     const often = { ...b, every: 1 }, title = Effect.map(read(), (v) => (v.node(PLAN)!.data as Record<string, unknown>)["title"]);
     yield* process(often, drafted.pipe(Effect.andThen(say({ by: "ada", on: GOAL, event: "change", set: { limit: 200 } }))));
-    assert.deepEqual([yield* process(often, title), readFileSync(savedPath(b), "utf8").includes("Spring")], ["Spring", true]);
+    assert.deepEqual([yield* process(often, title), storeOf(b).saved(b.dir)!.includes("Spring")], ["Spring", true]);
     w.erased.add("Spring");
     assert.equal(yield* process(often, title), undefined);
   }) },
@@ -724,12 +718,11 @@ const SCENARIOS: readonly Scenario[] = [
   })) },
 ];
 
-for (const s of SCENARIOS) {
-  test(`${s.aspect}: ${s.it}`, async (t) => {
+for (const store of STORES) for (const s of SCENARIOS) {
+  test(`${s.aspect}: ${s.it}, over ${store.named}`, async (t) => {
     const dirs = [0, 1].map(() => mkdtempSync(join(tmpdir(), "kernel-scenario-"))), w = outside();
-    const b: Business = { dir: dirs[0]!, source: "acme", registry, world: w }, other: Business = { dir: dirs[1]!, source: "other", registry, world: outside() };
-    const files = () => readdirSync(b.dir).filter((f) => /^\d+\.json$/.test(f)).sort();
-    const done = await Effect.runPromiseExit(s.run({ b, w, other, files }).pipe(Effect.provide(TestClock.layer())) as Effect.Effect<void, unknown, never | Scope.Scope> as Effect.Effect<void, unknown>);
+    const b: Business = { dir: dirs[0]!, source: "acme", registry, world: w, store }, other: Business = { dir: dirs[1]!, source: "other", registry, world: outside(), store };
+    const done = await Effect.runPromiseExit(s.run({ b, w, other }).pipe(Effect.provide(TestClock.layer())) as Effect.Effect<void, unknown, never | Scope.Scope> as Effect.Effect<void, unknown>);
     for (const d of dirs) rmSync(d, { recursive: true });
     if (s.open && Exit.isSuccess(done)) throw new Error("it holds now, so take its `open` away");
     if (s.open) t.todo(s.open);

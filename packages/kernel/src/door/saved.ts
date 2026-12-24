@@ -7,6 +7,7 @@ import { Effect, Ref } from "effect";
 import type { NodeId } from "../machine/machine.ts";
 import type { FilesShape } from "../ports/fs.ts";
 import { openText, signText, type Signs } from "../ports/timeline-proofs.ts";
+import type { SqlStorage } from "../ports/timeline-sql.ts";
 import { StoreFailed, type Line } from "../ports/timeline.ts";
 import { isPrefix, type Folded, type Folding } from "../reads/index.ts";
 
@@ -40,6 +41,26 @@ export const savedFile = (fs: FilesShape, path: string, mark: SavedStore["mark"]
     mark,
     read: fs.readText(path).pipe(Effect.catchTag("NotFound", () => Effect.succeed(null)), Effect.mapError(failed)),
     write: (text) => fs.writeText(`${path}.new`, text).pipe(Effect.andThen(fs.rename(`${path}.new`, path)), Effect.mapError(failed)),
+  };
+};
+
+/** A row holds at most 2 MB in a Durable Object, and a character takes at most three bytes there. */
+const PART = 500_000;
+/** Rows in a Durable Object's database, written in one transaction, so a reader sees a whole text. */
+export const savedRows = (storage: SqlStorage, mark: SavedStore["mark"]): SavedStore => {
+  const attempt = <A>(body: () => A) => Effect.try({ try: () => storage.transactionSync(() => { storage.sql.exec("CREATE TABLE IF NOT EXISTS saved (part INTEGER PRIMARY KEY, body TEXT NOT NULL)"); return body(); }), catch: (cause) => new StoreFailed({ op: "saved state", cause }) });
+  return {
+    mark,
+    read: attempt(() => { const rows = storage.sql.exec("SELECT body FROM saved ORDER BY part").toArray(); return rows.length ? rows.map((r) => r["body"] as string).join("") : null; }),
+    write: (text) => attempt(() => {
+      storage.sql.exec("DELETE FROM saved");
+      for (let at = 0, part = 0; at < text.length || part === 0; part++) {
+        // The two halves of one character are never put in two rows, because each half alone is stored as another character.
+        const cut = at + PART, end = cut < text.length && /[\uD800-\uDBFF]/.test(text[cut - 1]!) ? cut - 1 : cut;
+        storage.sql.exec("INSERT INTO saved (part, body) VALUES (?, ?)", part, text.slice(at, end));
+        at = end;
+      }
+    }),
   };
 };
 
