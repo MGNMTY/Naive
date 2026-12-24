@@ -12,6 +12,8 @@ export { Refused } from "./ports/errors.ts";
 export { DraftAnswered, IdReused, SubjectMoved, Timeline, type Envelope, type Line, type LineRef } from "./ports/timeline.ts";
 export { memoryTimeline } from "./ports/timeline-memory.ts";
 export { filesTimeline } from "./ports/timeline-files.ts";
+export { keepProjected, project, Projector, type Projection } from "./projections/projection.ts";
+export { filesProjector } from "./projections/projector-files.ts";
 export { NodeFs } from "./ports/fs.ts";
 export { provesKept, type Receipt } from "./ports/timeline-proofs.ts";
 export { KindRegistry, type AnyKind, type Product } from "./registry/kind-registry.ts";

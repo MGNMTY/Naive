@@ -3,11 +3,11 @@
 // line, never asked again, because what it read may have changed since (models/replay-guard).
 
 import { createHash } from "node:crypto";
-import { parseNodeId, type Actor, type EdgeKind, type Effective, type FiredTimer, type Instant, type KindId, type NodeId, type NodeState, type Occurrence, type RegisteredKind, type Sha } from "../machine/machine.ts";
-import { answersFrom } from "../machine/index.ts";
+import { parseNodeId, type Actor, type EdgeKind, type Effective, type FiredTimer, type Instant, type KindId, type NodeId, type NodeState, type RegisteredKind, type Sha } from "../machine/machine.ts";
 import { edgeRules, graphStates, unknownNode } from "../machine/propagate.ts";
-import { canonical, type Envelope, type Line, type MovedEvent } from "../ports/timeline.ts";
+import { canonical, type Envelope, type Line } from "../ports/timeline.ts";
 import type { Registry } from "../registry/kind-registry.ts";
+import { fold, planFold, type Folded } from "./fold.ts";
 import type { Change } from "./payload-parts.ts";
 
 export type Kinds = Registry["kinds"];
@@ -18,6 +18,8 @@ export interface World {
   readonly at: Instant;
   readonly own: ReadonlyMap<NodeId, NodeState<string, unknown>>;
   readonly depends: (node: NodeId, edge: EdgeKind) => readonly Effective[];
+  /** The next time any state or edge changes though no line lands: the first deadline ahead, or the first end of an edge's window. */
+  readonly next: () => Instant | null;
   /** Every node of a kind that something was written of, or null for a kind this model does not have. A node only an edge names is none. */
   readonly nodes: (kind: string) => readonly Effective[] | null;
   /** The nodes with a line their kind could not replay. The door admits no such line, so any is a fault. */
@@ -47,19 +49,25 @@ export const payloadOf = (kind: RegisteredKind | undefined, event: string, chang
 export const versionOf = (kind: Pick<RegisteredKind, "says">, own: NodeState<string, unknown>): Sha =>
   createHash("sha256").update(canonical(kind.says ? kind.says(own) : { s: own.s, data: own.data, ...(own.cfg ? { active: own.cfg.active } : {}) })).digest("hex") as Sha;
 
-/** The world from every node's own state. */
+/** The world from every node's own state. The graph is worked out when something first asks for it, because most acts ask for none. */
 export const worldFrom = (own: World["own"], model: Model, at: Instant, broken: readonly NodeId[] = [], fired: readonly Fired[] = []): World => {
-  const { kinds, vocabulary } = model, edges = model.edgesOf(own);
-  // Only a node some edge pins is hashed, because nothing else compares a version.
-  const pinned = new Set(edges.flatMap((e) => (e.pin === null ? [] : [e.on])));
-  const views = [...own].map(([id, state]) => {
-    const kind = kinds.get(parseNodeId(id)!.kind)!;
-    return { id, own: state, stage: kind.stageOf(state.s), level: null, version: pinned.has(id) ? versionOf(kind, state) : null };
+  const { kinds, vocabulary } = model;
+  const graph = once(() => {
+    const edges = model.edgesOf(own);
+    // Only a node some edge pins is hashed, because nothing else compares a version.
+    const pinned = new Set(edges.flatMap((e) => (e.pin === null ? [] : [e.on])));
+    const views = [...own].map(([id, state]) => {
+      const kind = kinds.get(parseNodeId(id)!.kind)!;
+      return { id, own: state, stage: kind.stageOf(state.s), level: null, version: pinned.has(id) ? versionOf(kind, state) : null };
+    });
+    return { edges, states: graphStates({ own: views, edges, kinds, on: at, rules: edgeRules(vocabulary.words) }) };
   });
-  const states = graphStates({ own: views, edges, kinds, on: at, rules: edgeRules(vocabulary.words) });
-  return { at, own, broken, fired, depends: (node, edge) => edges.filter((e) => e.dependent === node && e.kind === edge).map((e) => states.get(e.on) ?? unknownNode(e.on)),
-    nodes: (kind) => (kinds.has(kind as KindId) ? [...states].flatMap(([id, node]) => (own.has(id) && parseNodeId(id)?.kind === kind ? [node] : [])) : null) };
+  const next = (): Instant | null => [...[...own.values()].flatMap((n) => (n.waiting ?? []).map((w) => w.due)), ...graph().edges.flatMap((e) => (e.valid ? [e.valid.from, e.valid.to] : []))]
+    .filter((t): t is Instant => t !== null && t > at).sort()[0] ?? null;
+  return { at, own, broken, fired, next, depends: (node, edge) => graph().edges.filter((e) => e.dependent === node && e.kind === edge).map((e) => graph().states.get(e.on) ?? unknownNode(e.on)),
+    nodes: (kind) => (kinds.has(kind as KindId) ? [...graph().states].flatMap(([id, node]) => (own.has(id) && parseNodeId(id)?.kind === kind ? [node] : [])) : null) };
 };
+const once = <A,>(f: () => A): (() => A) => { let had: { readonly a: A } | null = null; return () => (had ??= { a: f() }).a; };
 
 /**
  * The first event of a moved line that was judged under a table its kind here neither has nor lists as an earlier one.
@@ -76,30 +84,15 @@ export const unreadable = (lines: readonly Line[], kinds: Kinds): { readonly seq
 };
 
 /** The model after these lines, with every timer due by `at` fired. `opened` gives a line's payload, one change per event. */
-export const worldAt = (lines: readonly Line[], opened: (l: Line) => readonly (Change | null)[], model: Model, at: Instant): World => {
-  const { kinds } = model;
-  const events = new Map<NodeId, Occurrence[]>(), from = new Map<NodeId, { readonly after: Line; readonly index: number }[]>(), fired: Fired[] = [];
-  for (const l of lines) {
-    if (l.outcome._tag !== "moved") continue;
-    const changes = opened(l), did: readonly MovedEvent[] = l.outcome.events;
-    for (const [i, e] of l.envelope.events.entries()) {
-      const node = e.node as NodeId, table = l.tableVersions[i]!, kind = kinds.get(e.kind as KindId)?.versions.get(table), moved = did[i]!;
-      if (!events.has(node)) { events.set(node, []); from.set(node, []); }
-      from.get(node)!.push({ after: l, index: i });
-      events.get(node)!.push({
-        node, kind: e.event, payload: payloadOf(kind, e.event, changes[i]), actor: actorOf(l.envelope), at: l.recordedAt as Instant, override: null, table,
-        guards: answersFrom(moved),
-        timers: moved.timers.map((t) => ({ timer: t.timer, due: new Date(t.due).toISOString() as Instant })),
-      });
-    }
+export const worldAt = (lines: readonly Line[], opened: (l: Line) => readonly (Change | null)[], model: Model, at: Instant): World =>
+  worldOf(fold(planFold(null, lines, model, at), opened, model), lines, model);
+/** The model a fold of these lines gives. */
+export const worldOf = (folded: Folded, lines: readonly Line[], model: Model): World => {
+  const own = new Map<NodeId, NodeState<string, unknown>>(), broken: NodeId[] = [], fired: Fired[] = [];
+  for (const [node, n] of folded.nodes) {
+    if (n.state) own.set(node, n.state);
+    if (n.broken) broken.push(node);
+    for (const { place: [seq, index], ...f } of n.fired) fired.push({ ...f, node, index, after: lines[seq - 1]! });
   }
-  const own = new Map<NodeId, NodeState<string, unknown>>(), broken: NodeId[] = [];
-  for (const [id, log] of events) {
-    const now = kinds.get(parseNodeId(id)!.kind)?.replayRaw?.(log, at);
-    if (now) own.set(id, now.state);
-    // No timer runs before a node's first line, because no event enters its first state.
-    for (const f of now?.fired ?? []) fired.push({ ...f, node: id, ...from.get(id)![f.before - 1]! });
-    if (!now || now.anomalies.length) broken.push(id);
-  }
-  return worldFrom(own, model, at, broken, fired);
+  return worldFrom(own, model, folded.clock, broken, fired);
 };

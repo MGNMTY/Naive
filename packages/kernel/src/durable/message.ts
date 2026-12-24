@@ -4,7 +4,7 @@
 import { sign } from "node:crypto";
 import { Effect } from "effect";
 import { envelopeOf } from "../client/sign.ts";
-import { Host, modelAt } from "../door/index.ts";
+import { Host, modelAt, modelThen } from "../door/index.ts";
 import type { Instant, NodeId } from "../machine/machine.ts";
 import { receiptFor } from "../ports/timeline-proofs.ts";
 import { Timeline, type Line } from "../ports/timeline.ts";
@@ -47,7 +47,7 @@ const before = ({ rank: a }: Place, { rank: b }: Place): number => { const i = a
 export const messageOf = Effect.fnUntraced(function* (key: RunKey, now: Instant) {
   const lines = yield* (yield* Timeline).lines, { source, key: signs } = yield* Host, registry = yield* KindRegistry;
   const says = Effect.fnUntraced(function* ({ key: { node, program }, seq, at }: Place) {
-    const { s, data } = (yield* modelAt(lines.slice(0, seq), at as Instant)).own.get(node as NodeId)!;
+    const { s, data } = (yield* modelThen(lines.slice(0, seq), at as Instant)).own.get(node as NodeId)!;
     return effectOf(registry, program)!.message!({ id: node as NodeId, s, data }, { source, seq });
   });
   const mine = placeOf(lines, key), { to, events, after } = yield* says(mine);

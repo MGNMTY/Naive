@@ -98,7 +98,7 @@ One table per kind of row, keyed by executable model and sequence. Compare and a
 
 Each executable model has its own key set (people's keys and connector keys), checked by the authority port at its door; the hosted Naive platform keeps them per executable model ([the hosted Naive platform](../../D13-hosted-platform/README.md)). A message never carries authority from another executable model: it is an observation, and its actor is the model that sent it. An event names that model by a field of its own node (`by: { who: "party", field }`), which a person of the receiving model set, so no other model fires it.
 
-The door proves a message itself (`notTheirMessage` in `packages/kernel/src/door/message.ts`): the sender's key, from `Peers`, signed it, it is for this model and no other, and the receipt it carries proves the line it cites. Any other envelope of another model is refused and leaves no line.
+The door proves a message itself (`notTheirMessage` in `packages/kernel/src/door/message.ts`): the sender's key, from `Peers`, signed it, it is for this model and no other, and the receipt it carries proves the line it cites. Any other envelope of another model is refused and leaves no line. `Peers` gives no key for a model it does not know. When it cannot read a key at the moment it answers `NotNow`, and so does the door: that is no refusal, it leaves no line, and the sender sends the message again.
 
 ### Behavior
 

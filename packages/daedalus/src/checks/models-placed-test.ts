@@ -136,6 +136,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["outside-work", "kernel"],
   ["statechart", "kernel"],
   ["timer", "kernel"],
+  ["sealed-lines", "kernel"],
   ["two-doors", "kernel"],
   ["version-pin", "B1-levels-0-to-6"],
   ["webapp", "D10-the-web-app"],

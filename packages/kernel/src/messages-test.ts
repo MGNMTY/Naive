@@ -49,6 +49,7 @@ const pair = () => generateKeyPairSync("ed25519");
 const ada = pair(), bot = pair();
 type Services = Layer.Success<ReturnType<typeof localModel>>;
 type Deliver = kernel.PeersShape["deliver"];
+type Key = kernel.PeersShape["key"];
 
 /** Lets every fiber run until none has more to do. It counts turns of the event loop and no clock. */
 const turn = Effect.promise(() => new Promise((r) => setTimeout(r, 0)));
@@ -58,7 +59,7 @@ const later = (ms: number) => TestClock.adjust(ms).pipe(Effect.andThen(quiet));
 /** The models of one test, and the network between them, which the test may break. */
 const network = Effect.gen(function* () {
   const peers = localPeers(), sent: kernel.Envelope[] = [], keys = new Map<string, ReturnType<typeof pair>>(), stores = new Map<string, typeof Timeline.Service>();
-  const wire: { through: (deliver: Deliver) => Deliver } = { through: (deliver) => deliver };
+  const wire: { through: (deliver: Deliver) => Deliver; key: (key: Key, whoAsks: Name) => Key } = { through: (deliver) => deliver, key: (key) => key };
   const deliver: Deliver = (to, m) => { sent.push(m); return wire.through(peers.deliver)(to, m); };
   const all = yield* Effect.scope;
   /** Starts a process that runs the model. Its timeline and its key outlive it, and its engine's memory does not. */
@@ -66,7 +67,7 @@ const network = Effect.gen(function* () {
     if (!stores.has(name)) { keys.set(name, pair()); stores.set(name, yield* Effect.provide(Timeline, memoryTimeline())); }
     const scope = yield* Scope.fork(all);
     const context: Context.Context<Services> = yield* Layer.buildWithScope(localModel({
-      source: name, products: [MODELS[name]], peers: { ...peers, deliver }, receipts: keys.get(name)!.privateKey, timeline: Layer.succeed(Timeline, stores.get(name)!),
+      source: name, products: [MODELS[name]], peers: { ...peers, deliver, key: (source) => wire.key(peers.key, name)(source) }, receipts: keys.get(name)!.privateKey, timeline: Layer.succeed(Timeline, stores.get(name)!),
       signers: [{ actor: "ada", as: "act", publicKey: ada.publicKey }, { actor: "bot", as: "draft", publicKey: bot.publicKey }, { actor: "bot", as: "observation", publicKey: bot.publicKey }],
     }), scope);
     yield* quiet;
@@ -172,6 +173,28 @@ it("an answer that does not prove the message was kept there is no answer", Effe
   yield* court.say("issue", "ruling/77", issue); yield* quiet;
   assert.deepEqual([yield* states(court), (yield* court.runs)[0]?.data["why"], yield* heard(shop)], [["reconciling"], "the answer is not shop's receipt for this message", []]);
   wire.through = (deliver) => deliver;
+  yield* later(MINUTE);
+  assert.deepEqual([yield* states(court), yield* heard(shop)], [["done"], [["court", 1, "moved"]]]);
+}));
+
+it("a model that cannot read its sender's key now says so and leaves no line, and takes the same message once it can", Effect.gen(function* () {
+  const { court, shop, sent, wire } = yield* both, before = (yield* shop.lines).length;
+  wire.key = (key, whoAsks) => (whoAsks === "shop" ? () => Effect.fail(new NotNow({ why: "the key store does not answer" })) : key);
+  yield* court.say("issue", "ruling/77", issue); yield* quiet;
+  const no = yield* shop.run(act(sent[0]!)).pipe(Effect.flip);
+  assert.deepEqual([no._tag, (yield* shop.lines).length, yield* states(court)], ["NotNow", before, ["reconciling"]]);
+  wire.key = (key) => key;
+  yield* later(MINUTE);
+  assert.deepEqual([yield* states(court), yield* heard(shop)], [["done"], [["court", 1, "moved"]]]);
+  assert.deepEqual(sent[1], sent[0]);
+}));
+
+it("a sender that cannot read the other's key now has no answer yet, and asks again until it can check the receipt", Effect.gen(function* () {
+  const { court, shop, wire } = yield* both;
+  wire.key = (key, whoAsks) => (whoAsks === "court" ? () => Effect.fail(new NotNow({ why: "the key store does not answer" })) : key);
+  yield* court.say("issue", "ruling/77", issue); yield* quiet;
+  assert.deepEqual([yield* states(court), (yield* court.runs)[0]?.data["why"], yield* heard(shop)], [["reconciling"], "the key store does not answer", [["court", 1, "moved"]]]);
+  wire.key = (key) => key;
   yield* later(MINUTE);
   assert.deepEqual([yield* states(court), yield* heard(shop)], [["done"], [["court", 1, "moved"]]]);
 }));

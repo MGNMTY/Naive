@@ -94,6 +94,23 @@ const bytesOf = (c: Checkpoint): Buffer => Buffer.from(JSON.stringify(["kernel/c
 /** The id a signed act names the same key by. */
 export const keyId = (key: KeyObject): string => `key-${hex(sha((key.type === "private" ? createPublicKey(key) : key).export({ type: "spki", format: "der" }))).slice(0, 16)}`;
 
+/** The tree over a timeline's first `size` lines as the roots of its full subtrees, largest first: all a later line needs of the lines before it. */
+export interface Grown { readonly size: number; readonly peaks: readonly string[] }
+export const NO_TREE: Grown = { size: 0, peaks: [] };
+/** The tree with these lines after it. */
+export const grow = (tree: Grown, lines: readonly Pick<Line, "hash">[]): Grown => {
+  const peaks: Buffer[] = tree.peaks.map((p) => Buffer.from(p, "hex"));
+  for (const [i, l] of lines.entries()) {
+    let node = leafOf(Buffer.from(l.hash, "hex"));
+    // Two subtrees of one size become one, as a carry does when 1 is added to a binary number.
+    for (let n = tree.size + i; n % 2 === 1; n = Math.floor(n / 2)) node = nodeOf(peaks.pop()!, node);
+    peaks.push(node);
+  }
+  return { size: tree.size + lines.length, peaks: peaks.map(hex) };
+};
+/** The hashes from the newest subtree to the oldest, folded into the root. */
+const rootOfGrown = ({ peaks }: Grown): string => hex(peaks.map((p): Buffer => Buffer.from(p, "hex")).reduceRight((right, left) => nodeOf(left, right)));
+
 /** The checkpoint of a whole timeline, from its first line. */
 export const checkpointOf = (source: string, lines: readonly Line[]): Checkpoint => ({ source, size: lines.length, root: hex(rootOf(leavesOf(lines))) });
 export const signCheckpoint = (checkpoint: Checkpoint, key: KeyObject): SignedCheckpoint => ({ checkpoint, key: keyId(key), signature: sign(null, bytesOf(checkpoint), key).toString("base64") });
@@ -101,12 +118,14 @@ export const checkpointHolds = (signed: SignedCheckpoint, key: KeyObject): boole
   signed.key === keyId(key) && verify(null, bytesOf(signed.checkpoint), key, Buffer.from(signed.signature, "base64"));
 
 /** The receipt for the last of these lines, which start at the timeline's first. Null when there is none. It leaves
- *  the host only once that line is shipped (`mayLeave`). */
-export const receiptFor = (source: string, lines: readonly Line[], key: KeyObject): Receipt | null => {
+ *  the host only once that line is shipped (`mayLeave`). `held` is the tree over the first of them, where it is known. */
+export const receiptFor = (source: string, lines: readonly Line[], key: KeyObject, held: Grown = NO_TREE): Receipt | null => {
   const last = lines.at(-1);
   if (last === undefined) return null;
-  const { envelope: _e, hash, ...beside } = last;
-  return { signed: signCheckpoint(checkpointOf(source, lines), key), line: hash, proof: inclusionOf(lines.length - 1, leavesOf(lines)).map(hex), beside };
+  const { envelope: _e, hash, ...beside } = last, from = held.size < lines.length ? held : NO_TREE;
+  // The last leaf hangs beside each full subtree before it, so those are its proof, nearest first.
+  const before = grow(from, lines.slice(from.size, -1)), all = grow(before, [last]);
+  return { signed: signCheckpoint({ source, size: all.size, root: rootOfGrown(all) }, key), line: hash, proof: [...before.peaks].reverse(), beside };
 };
 export const receiptHolds = (receipt: Pick<Receipt, "signed" | "line" | "proof">, key: KeyObject): boolean => {
   const { checkpoint } = receipt.signed, line = unhex(receipt.line), root = unhex(checkpoint.root), proof = unhexAll(receipt.proof);
@@ -119,6 +138,21 @@ export const provesKept = (envelope: Envelope, answer: { readonly seq: number; r
   const { receipt, seq, outcome } = answer;
   return receipt.beside.seq === seq && receipt.signed.checkpoint.size === seq && isDeepStrictEqual(receipt.beside.outcome, outcome)
     && hashOf({ ...receipt.beside, envelope, hash: "" }) === receipt.line && receiptHolds(receipt, key);
+};
+
+/** Whose texts a host keeps: the model's name, its receipt key, and the public half of every key it had before. */
+export interface Signs { readonly source: string; readonly key: KeyObject; readonly earlier?: readonly KeyObject[] }
+const textBytes = (signs: Signs, what: string, sha: string): Buffer => Buffer.from(JSON.stringify(["kernel/text/v1", signs.source, what, sha]));
+/** A text a host will read back, under a first line that holds its hash and the host's signature over the hash and `what` the text is. With no key, the hash alone. */
+export const signText = (signs: Signs | null, what: string, body: string): string => {
+  const hash = createHash("sha256").update(body).digest("hex");
+  return `${hash} ${signs ? sign(null, textBytes(signs, what, hash), signs.key).toString("base64") : "-"}\n${body}`;
+};
+/** The text under the first line, and whether it is whole and this host signed it as `what`. Nothing is believed of one it did not. */
+export const openText = (signs: Signs | null, what: string, text: string): { readonly body: string; readonly ours: boolean } => {
+  const end = text.indexOf("\n"), [hash = "", signature = ""] = text.slice(0, Math.max(0, end)).split(" "), body = text.slice(end + 1);
+  return { body, ours: signs !== null && createHash("sha256").update(body).digest("hex") === hash
+    && [createPublicKey(signs.key), ...signs.earlier ?? []].some((k) => verify(null, textBytes(signs, what, hash), k, Buffer.from(signature, "base64"))) };
 };
 
 /** The proof that the first `size` of these lines are what a checkpoint of that size saw. */
