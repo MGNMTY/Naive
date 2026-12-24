@@ -26,7 +26,7 @@ Not modelled: two records or two vendors at once, a legal hold that is placed af
 
 ## The code it is held to
 
-- [A part whose key is gone reads as erased, and the others are still proved](../../../../../packages/naive/src/platform/graph/payload-parts.ts#L26-L32), the actions `DestroyFirst` and `DestroySecond`.
-- [Nothing about a line leaves before the line is stored outside its host](../../../../../packages/kernel/src/ports/timeline.ts#L130), the action `Ship`.
+- [A part whose key is gone reads as erased, and the others are still proved](../../../../../packages/kernel/src/reads/payload-parts.ts#L25-L31), the actions `DestroyFirst` and `DestroySecond`.
+- [Nothing about a line leaves before the line is stored outside its host](../../../../../packages/kernel/src/ports/timeline.ts#L155), the action `Ship`.
 
 The keys of people, the keeping periods, the question to a vendor and the copy under a second key are not built.

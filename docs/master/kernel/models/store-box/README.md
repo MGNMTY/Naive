@@ -26,7 +26,7 @@ Not modelled: the cache of folded records, which [Cache.tla](../../../A1-the-box
 
 ## The code it is held to
 
-- [Nothing about a line leaves before the line is shipped](../../../../../packages/kernel/src/ports/timeline.ts#L130), the constant `READSHIPPED` and the action `Receipt`.
-- [Shipped lines are taken back in order, and a gap is refused](../../../../../packages/kernel/src/ports/timeline.ts#L134-L140), the action `Wake`.
+- [Nothing about a line leaves before the line is shipped](../../../../../packages/kernel/src/ports/timeline.ts#L155), the constant `READSHIPPED` and the action `Receipt`.
+- [Shipped lines are taken back in order, and a gap is refused](../../../../../packages/kernel/src/ports/timeline.ts#L159-L165), the action `Wake`.
 
 [The kernel's README](../../../../../packages/kernel/README.md) says what is built of shipping, the check on waking and files by hash. The run's saved act is not built.

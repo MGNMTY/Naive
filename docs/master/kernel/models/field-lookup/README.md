@@ -26,7 +26,7 @@ Not modelled: a record with parts about two people, pages, a second put-back, a 
 
 ## The code it is held to
 
-- [A reader outside sees shipped lines only](../../../../../packages/kernel/src/ports/timeline.ts#L130), the constant `SHIPPED`.
-- [Shipped lines are taken back in order, and a gap is refused](../../../../../packages/kernel/src/ports/timeline.ts#L134-L140), the action `Wake`.
+- [A reader outside sees shipped lines only](../../../../../packages/kernel/src/ports/timeline.ts#L155), the constant `SHIPPED`.
+- [Shipped lines are taken back in order, and a gap is refused](../../../../../packages/kernel/src/ports/timeline.ts#L159-L165), the action `Wake`.
 
 The lookup itself is not built.

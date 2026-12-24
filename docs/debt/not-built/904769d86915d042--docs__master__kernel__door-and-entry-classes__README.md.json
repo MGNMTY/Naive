@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/door-and-entry-classes/README.md",
+  "anchor": "904769d86915d042",
+  "owner": "V5",
+  "text": "The field `files` is not built: the schema in the code does not know it, so the door refuses an envelope that carries it. The door also writes on the line whether each event moves its node or only corrects it ([why](../timeline/README.md#what-the-payload-holds)), and that is not built either."
+}

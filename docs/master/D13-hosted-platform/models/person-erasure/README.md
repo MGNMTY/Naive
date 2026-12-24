@@ -24,7 +24,7 @@ Not modelled: two people erased at once, a key of an index that no row names any
 
 ## The code it is held to
 
-- [A part whose key is gone reads as erased, and the others are still proved](../../../../../packages/naive/src/platform/graph/payload-parts.ts#L26-L32), the action `DestroyKey`.
-- [Nothing about a line leaves before the line is stored outside its host](../../../../../packages/kernel/src/ports/timeline.ts#L130), the action `Ship` and the constant `LINEFIRST`.
+- [A part whose key is gone reads as erased, and the others are still proved](../../../../../packages/kernel/src/reads/payload-parts.ts#L25-L31), the action `DestroyKey`.
+- [Nothing about a line leaves before the line is stored outside its host](../../../../../packages/kernel/src/ports/timeline.ts#L155), the action `Ship` and the constant `LINEFIRST`.
 
 The erasure act, the keys of people and the steps after the line are not built.
