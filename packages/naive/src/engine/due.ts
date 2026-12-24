@@ -7,13 +7,29 @@
 //
 //   schedule once   due until it has run once (what the old intake workflows were).
 //   schedule        due when it has never run, or when the cadence has passed since its last finished run.
-//   record state    due when a record of its type went live after its last finished run. A draft held for a person
-//                   does not count until the person accepts it. The provenance line does not carry the record's
-//                   state, so any live write of the type counts (matching the named state is not built).
+//   record state    due when a record of its type went live after its last finished run began, unless that run wrote it
+//                   itself. A change made while a run is open may be one the run did not read, and a run that waits on a
+//                   person is open for days, so it counts (docs/master/B15-programs/models/subject-runs/, sr-end.cfg is the bug).
+//                   A run recorded with no start is counted from its end. A draft held for a person
+//                   does not count until the person accepts it. A write counts when it took the record into the state
+//                   the trigger names: `created` is a record's first write, any other name a change of `status` to it.
+//                   A write whose content was not kept counts, so a program is started once too often, never missed.
 //   request         never due on its own: a lead or a person hands it off.
 //
 // A program may have several triggers. Each is worked out on its own, and the entry reports the most pressing: due,
 // then not due, then on request; on the same status the one next due sooner, then the first in the program's order.
+//
+// A program that runs once for each record of a type (`subject`, program/subject.ts) has one entry for its intake, the
+// run that makes those records, and one for each live record that is due or waits. Its triggers are worked out for each
+// from that record's own runs. A write starts the run of the record it is, or of the records it names; one that names
+// none starts the intake when the intake reads its type, and every live record's run otherwise. What the intake writes on
+// a record always starts that record's run. Where the intake only begins an activity and each record's own run finishes it
+// (program/intake.ts), a write also starts the run of each live record for the same thing, such as the standards of the
+// product an order names, and a record that ends starts the intake, which may owe a new one in its place
+// (docs/master/B15-programs/models/split-intake/, si-far.cfg and si-forgets.cfg are the bugs).
+//
+// A run that waits on a person is `waiting`, whatever its triggers say: it is under way, and the entry names the
+// question. What changed since is read when it ends.
 //
 // Whatever its triggers say, a program whose prerequisites are not met is blocked, never due (EE-217,
 // packages/naive/src/engine/prerequisites.ts): its entry carries what it waits on, and the loop never starts it.
@@ -40,22 +56,31 @@
 // activities a reporting run left out.
 //
 //   node packages/naive/src/engine/due.ts <venture dir> [--at <iso>] [--function <id>] [--json]
-//   node packages/naive/src/engine/due.ts <venture dir> record <function>/<process> [--outcome done|failed|skipped] [--by <who>] [--at <iso>] [--steps a,b]
+//   node packages/naive/src/engine/due.ts <venture dir> record <function>/<process> [--for <subject id>] [--outcome done|failed|skipped] [--by <who>] [--at <iso>] [--steps a,b]
 //   naive due [record ...]
 //
 // due() is pure. Reading and writing files is an Effect through VentureFs (EE-125).
 
+import { isDeepStrictEqual } from "node:util";
 import { Effect } from "effect";
 import { VentureFs, readJson } from "../core/effect/fs.ts";
 import { CannotRun, IoError, Refused } from "../core/effect/errors.ts";
 import type { NaiveError } from "../core/effect/errors.ts";
 import { runMain } from "../core/effect/run.ts";
+import { readBlobEffect } from "../core/blobs.ts";
 import { entriesEffect } from "../core/provenance.ts";
 import { freshKey } from "../core/timeline-port.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { loadPhase } from "../phases/phases.ts";
 import { programFacts } from "./agents/function-spec.ts";
 import { programKeyOf, type ProgramFact, type ProgramFacts, type TriggerFact } from "./program/facts.ts";
+import { openProgramRuns } from "./program/open-runs.ts";
+import { DEFAULT_TRIES } from "./program/program.ts";
+import { waitingLine } from "./program/questions.ts";
+import { readType, typeAt } from "./program/records.ts";
+import type { Rec } from "./program/program.ts";
+import { isLive, ownersOf, sameThing } from "./program/subject.ts";
+import { runOfSession } from "../records/door-migration-store.ts";
 import { blockedForEffect } from "./prerequisites.ts";
 import type { Missing, Prerequisites } from "./prerequisites.ts";
 import { toolLocksOf, workerRefusal } from "./tool-lock.ts";
@@ -73,7 +98,7 @@ export const LIVE = new Set(["write", "accept", "merge", "rollback"]);
 
 export type Cadence = "daily" | "weekly" | "monthly" | "quarterly";
 /** The part of a program due reads (programs-facts.json). */
-export type DueProgram = Pick<ProgramFact, "key" | "function" | "title" | "triggers">;
+export type DueProgram = Pick<ProgramFact, "key" | "function" | "title" | "triggers" | "subject"> & { readonly activities?: ProgramFact["activities"]; readonly asks_model?: ProgramFact["asks_model"] };
 /**
  * One line of the run log. `steps` is the step ids the run finished, when it reported them (the older form, which
  * proves nothing). `run`, `started`, `results` and `observed` are the run's package (EE-227,
@@ -81,7 +106,7 @@ export type DueProgram = Pick<ProgramFact, "key" | "function" | "title" | "trigg
  * log, and whether the runner observed each step's window itself.
  */
 export type WorkflowRun = {
-  workflow: string; at: string; outcome: "done" | "failed" | "skipped"; by: string; steps?: readonly string[];
+  workflow: string; at: string; outcome: "done" | "failed" | "skipped" | "incomplete"; by: string; steps?: readonly string[];
   run?: string; started?: string; results?: readonly StepResult[]; observed?: boolean;
   /** What this run was about, for a workflow that runs once per thing (`subject`): the subject's id, as --for named it. */
   for?: string;
@@ -94,14 +119,28 @@ export type WorkflowRun = {
    * durable engine's, so a done line means every activity's exit check passed.
    */
   program?: { version: string };
+  /** Set on a skipped run the runner closed because the record it was for had ended. Nobody skipped it and no work is left. */
+  subject_ended?: true;
+  /** Set on an incomplete run, which ended with nothing failed because records it needs are missing: the record types it waits for. */
+  waits_for?: readonly string[];
   /** Its place in the run log's hash chain (packages/naive/src/platform/run-chain.ts), set by recordRun. */
   prev?: string; hash?: string;
   /** Set on a run another working copy of this business finished and a sync pull brought down (core/log-sync.ts). */
   rechained_from?: { hash: string; prev: string; working_copy: string; seq?: number; timeline_key?: string };
 };
-/** A write the provenance log holds: the route written and when. */
-export type Written = { route: string; at: string };
-export type DueStatus = "due" | "not-due" | "on-request" | "blocked";
+/**
+ * A write the provenance log holds: the route written, when, and the states it took the record into (`created` on a
+ * first write, and its new `status`), or none when the content was not kept, so the state cannot be told. `changed` is the
+ * fields a later write gave another value, or none when either content was not kept. `run` is the run
+ * that wrote it, `names` the subjects its content names, by the place of the subject's type, and `near` the live subjects
+ * for the same thing, where a program's intake and its subjects' runs share an activity.
+ */
+export type Written = { route: string; at: string; reached?: readonly string[]; changed?: readonly string[]; holds?: Readonly<Record<string, unknown>>; run?: string; names?: Readonly<Record<string, readonly string[]>>; near?: Readonly<Record<string, readonly string[]>> };
+export type DueStatus = "due" | "not-due" | "on-request" | "blocked" | "waiting";
+/** A run that waits on a person: its program's key, the record it is for or null, the question, since when, the record somebody wrote that lets it go on unanswered, if one does, and whether what it may read has changed since it asked. */
+export type WaitingRun = { readonly workflow: string; readonly subject: string | null; readonly wait: string; readonly since: string; readonly freed?: string | null; readonly moved?: boolean };
+/** What stands beside the logs: the ids of the live records of each type a program runs once for, by place, the ids of all of them where a program runs for ended ones too, and the runs that wait. */
+export type Standing = { readonly live: ReadonlyMap<string, readonly string[]>; readonly all?: ReadonlyMap<string, readonly string[]>; readonly waits: readonly WaitingRun[]; readonly unread?: ReadonlyMap<string, string> };
 /**
  * The part of a time box this reads (time-box.schema.json). `exit` is the verdict on its exit criteria (EE-264),
  * attached by readTimeBoxes and never written to the file: a time box whose every criterion is met covers nothing
@@ -113,6 +152,10 @@ export type CoveringBox = { readonly id: string, readonly kind: TimeBox["kind"],
 export interface DueEntry {
   /** The program's key, `<function>/<process>`, the way a phase module names it. */
   readonly workflow: string,
+  /** The record it is for, by id, in a program that runs once for each record of a type. Null for its intake and for any other program. */
+  readonly subject: string | null,
+  /** The person's question its open run waits on, or null. */
+  readonly waits_on: string | null,
   readonly function: string,
   readonly title: string,
   /** The role that runs it. */
@@ -122,10 +165,16 @@ export interface DueEntry {
   readonly status: DueStatus,
   /** One sentence a person can read. */
   readonly why: string,
-  /** When it last finished or a person skipped it, or null. */
+  /** When it last finished, found its records missing or a person skipped it, or null. */
   readonly last_done: string | null,
   /** When its last run failed, if nothing has settled it since, or null. */
   readonly last_failed: string | null,
+  /** Why a person is asked before it starts, though nothing failed; unset when nobody needs to be. */
+  readonly asks?: string,
+  /** Set when its run asks no model, so the loop may start it where none is named. */
+  readonly no_model?: true,
+  /** Set when none of its steps is written, so there is nothing to start whatever its triggers say. */
+  readonly unwritten?: true,
   /** For a schedule that has run: when it is next due. */
   readonly next_due: string | null,
   /** Whether the venture's phase lists it as active. */
@@ -171,59 +220,146 @@ export function routeMatches(pattern: string, route: string): boolean {
 }
 
 /** How pressing a status is, before prerequisites: due, then not due, then on request. */
-const RANK: Readonly<Record<DueStatus, number>> = { "due": 0, "blocked": 0, "not-due": 1, "on-request": 2 };
+const RANK: Readonly<Record<DueStatus, number>> = { "due": 0, "blocked": 0, "waiting": 0, "not-due": 1, "on-request": 2 };
 
 /**
  * Whether one trigger's entry is more pressing than another's: a better status, or on the same status the one next
  * due sooner (a once trigger that has run is never due again, so a cadence beside it says when the program next is).
- * On a full tie the earlier trigger stays. Pure.
+ * Of two that are due, a record that arrived says more than a date that passed. On a full tie the earlier trigger stays. Pure.
  */
-const pressing = (e: Pick<DueEntry, "status" | "next_due">, m: Pick<DueEntry, "status" | "next_due">): boolean =>
-  RANK[e.status] !== RANK[m.status] ? RANK[e.status] < RANK[m.status] : e.next_due !== null && (m.next_due === null || e.next_due < m.next_due);
+const pressing = (e: Pick<DueEntry, "status" | "next_due" | "trigger">, m: Pick<DueEntry, "status" | "next_due" | "trigger">): boolean =>
+  RANK[e.status] !== RANK[m.status] ? RANK[e.status] < RANK[m.status] : e.status === "due" && (e.trigger.kind === "record-state") !== (m.trigger.kind === "record-state") ? e.trigger.kind === "record-state" : e.next_due !== null && (m.next_due === null || e.next_due < m.next_due);
 
-/** What is due at `now`, one entry per program, due ones first and then in the order given. */
-export function due(programs: readonly DueProgram[], runs: readonly WorkflowRun[], written: readonly Written[], now: string, active: ReadonlySet<string> = new Set(), boxes: readonly DueBox[] = [], blocked: ReadonlyMap<string, Prerequisites> = new Map(), tools: ReadonlyMap<string, ToolLock> = new Map()): DueEntry[] {
-  const out = programs.map((p): DueEntry => {
-    const key = p.key;
-    const cover = openBox(boxes, key, now);
-    const boxOf = (b: DueBox | null): CoveringBox | null => b ? { id: b.id, kind: b.kind, loop_mode: b.loop_mode ?? null, set_by: b.set_by?.person ?? null } : null;
-    // Each trigger on its own. Due-ness and a record state's window follow a box of the trigger's kind. The entry
-    // names the later open box that covers the program, of any kind, and the loop takes that box's mode.
-    const each = (p.triggers.length ? p.triggers : [{ kind: "request" } as const]).map((t): DueEntry => {
-      const during = t.kind === "request" ? undefined : t.during;
-      const duringBox = during ? openBox(boxes, key, now, during) : null;
-      const time_box = boxOf(during ? (duringBox ? cover : null) : cover);
-      const entry = dueOne(p, t, runs, written, now, active, duringBox ? duringBox.starts : null);
-      if (!during || entry.status === "on-request") return { ...entry, time_box, missing: [] };
-      if (!duringBox) return { ...entry, status: "not-due", why: `It runs only while a ${during} that lists it is open, and none is.`, next_due: null, time_box, missing: [] };
-      return { ...entry, why: `${entry.why} The ${during} ${duringBox.id} is open until ${duringBox.ends.slice(0, 10)}.`, time_box, missing: [] };
-    });
-    const best = each.reduce((m, e) => (pressing(e, m) ? e : m));
-    // Prerequisites (EE-217): a program whose ground is not there is blocked, not due, whatever its triggers say.
-    const v = blocked.get(key);
-    if (!v || v.met || best.status !== "due") {
-      // The tool lock (EE-487) holds workers only, so the program stays due and says what holds a worker.
-      const t = tools.get(key);
-      if (t?.state === "locked") return { ...best, why: `${best.why} ${workerRefusal(key, t)}.`, tools: t };
-      return t?.state === "degraded" ? { ...best, why: `${best.why} Its tools are degraded: ${t.why}.`, tools: t } : best;
+/** One thing a program runs for: all of it (`subject` null, which is the intake where there is one), or one record, with that lane's own runs, the writes that start it, and in `about` every write that is not about another record, which is what a run that found records missing waits for. */
+type Lane = { readonly about: readonly Written[]; readonly subject: string | null; readonly runs: readonly WorkflowRun[]; readonly written: readonly Written[]; readonly handed: ReadonlySet<Written> };
+
+/** Whether a program's intake only begins an activity that each subject's own run finishes (./program/intake.ts). Pure. */
+const isSplit = (p: Pick<DueProgram, "activities">): boolean => p.activities?.some((a) => a.intake === "part") ?? false;
+
+/** The lanes of one program. A program with no subject has one, with every run and every write. Pure. */
+function lanesOf(p: DueProgram, runs: readonly WorkflowRun[], written: readonly Written[], live: Standing["live"]): Lane[] {
+  const mine = runs.filter((r) => r.workflow === p.key), none: ReadonlySet<Written> = new Set();
+  if (!p.subject) return [{ subject: null, runs: mine, written, about: written, handed: none }];
+  const { place, intake } = p.subject, ids = live.get(place) ?? [];
+  const intakeRuns = mine.filter((r) => r.for === undefined), intakeIds = new Set(intakeRuns.flatMap((r) => r.run ?? []));
+  const toIntake: Written[] = [], toAll: Written[] = [], unnamed: Written[] = [], to = new Map<string, Written[]>(ids.map((id) => [id, []])), handed = new Set<Written>(), ended = new Set<Written>();
+  const split = isSplit(p);
+  for (const w of written) {
+    const own = w.route.startsWith(`${place}/`) && ofType(place, w.route), id = w.route.slice(place.length + 1);
+    const names = own ? [id] : w.names?.[place] ?? [], begun = own && w.run !== undefined && intakeIds.has(w.run);
+    if (begun) handed.add(w);
+    if (split && own && !to.has(id)) { ended.add(w); toIntake.push(w); }
+    if (!names.length) unnamed.push(w);
+    if (!own && !names.length && !intake.some((t) => ofType(t, w.route))) { toAll.push(w); continue; }
+    if (!names.length) toIntake.push(w);
+    // A draft the intake makes is for its own run alone, so it wakes no other for the same thing.
+    for (const x of new Set([...names, ...(split && !begun ? w.near?.[place] ?? [] : [])])) to.get(x)?.push(w);
+  }
+  const byAt = (a: Written, b: Written): number => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0);
+  return [
+    { subject: null, runs: intakeRuns, written: toIntake, about: unnamed, handed: ended },
+    ...ids.map((id): Lane => ({ subject: id, runs: mine.filter((r) => r.for === id), written: toAll.length ? [...to.get(id)!, ...toAll].sort(byAt) : to.get(id)!, about: [...new Set([...to.get(id)!, ...unnamed])].sort(byAt), handed })),
+  ];
+}
+
+/** What is due at `now`, one entry per program and one for each record a program runs for that is due or waits: due ones first and then in the order given. */
+export function due(programs: readonly DueProgram[], runs: readonly WorkflowRun[], written: readonly Written[], now: string, active: ReadonlySet<string> = new Set(), boxes: readonly DueBox[] = [], blocked: ReadonlyMap<string, Prerequisites> = new Map(), tools: ReadonlyMap<string, ToolLock> = new Map(), standing: Standing = { live: new Map(), waits: [] }): DueEntry[] {
+  const out = programs.flatMap((p) => {
+    // Which subjects are live is unknown while one of them cannot be read, so nothing of the program starts and its entry names the record.
+    const broken = p.subject && standing.unread?.get(p.subject.place);
+    if (p.subject && broken !== undefined) {
+      const [first] = lanesOf(p, runs, written, new Map()).map((lane) => laneEntry(p, lane, now, active, boxes, blocked, tools, standing.waits));
+      return [{ ...first!, status: "blocked" as const, why: `It runs once for each record of ${p.subject.place}, and ${broken}.`, next_due: null, missing: [{ kind: "record" as const, ref: p.subject.place, why: broken, state: "unresolved" as const }] }];
     }
-    return { ...best, status: "blocked", why: `${best.why} It is blocked: ${v.missing.map((m) => m.why).join("; ")}.`, missing: v.missing };
+    const lanes = lanesOf(p, runs, written, p.subject?.evenEnded ? standing.all ?? standing.live : standing.live).map((lane) => laneEntry(p, lane, now, active, boxes, blocked, tools, standing.waits));
+    if (!p.subject) return lanes;
+    // A program whose subject another process makes has no intake, so its first entry only says that nothing is due.
+    const [first, ...rest] = lanes, each = rest.filter((e) => e.status === "due" || e.status === "blocked" || e.status === "waiting");
+    if (p.activities?.some((a) => a.intake)) return [first!, ...each];
+    return each.length ? each : [{ ...first!, status: "not-due" as const, why: `It runs once for each record of ${p.subject.place}, and none is due.`, next_due: null, missing: [] }];
   });
   return [...out.filter((e) => e.status === "due"), ...out.filter((e) => e.status !== "due")];
 }
 
-/** One trigger's entry, before time boxes. With `from`, a record state counts only from then. */
-function dueOne(p: DueProgram, t: TriggerFact, runs: readonly WorkflowRun[], written: readonly Written[], now: string, active: ReadonlySet<string>, from: string | null): Omit<DueEntry, "time_box" | "missing" | "tools"> {
+/** The entry of one lane: its most pressing trigger, unless its run waits on a person or its prerequisites are not met. */
+function laneEntry(p: DueProgram, lane: Lane, now: string, active: ReadonlySet<string>, boxes: readonly DueBox[], blocked: ReadonlyMap<string, Prerequisites>, tools: ReadonlyMap<string, ToolLock>, waits: readonly WaitingRun[]): DueEntry {
   const key = p.key;
-  const mine = runs.filter((r) => r.workflow === key && r.at <= now);
+  const cover = openBox(boxes, key, now);
+  const boxOf = (b: DueBox | null): CoveringBox | null => b ? { id: b.id, kind: b.kind, loop_mode: b.loop_mode ?? null, set_by: b.set_by?.person ?? null } : null;
+  // Each trigger on its own. Due-ness and a record state's window follow a box of the trigger's kind. The entry
+  // names the later open box that covers the program, of any kind, and the loop takes that box's mode.
+  const each = (p.triggers.length ? p.triggers : [{ kind: "request" } as const]).map((t): DueEntry => {
+    const during = t.kind === "request" ? undefined : t.during;
+    const duringBox = during ? openBox(boxes, key, now, during) : null;
+    const time_box = boxOf(during ? (duringBox ? cover : null) : cover);
+    const entry = dueOne(p, t, lane, now, active, duringBox ? duringBox.starts : null);
+    if (!during || entry.status === "on-request") return { ...entry, time_box, missing: [] };
+    if (!duringBox) return { ...entry, status: "not-due", why: `It runs only while a ${during} that lists it is open, and none is.`, next_due: null, time_box, missing: [] };
+    return { ...entry, why: `${entry.why} The ${during} ${duringBox.id} is open until ${duringBox.ends.slice(0, 10)}.`, time_box, missing: [] };
+  });
+  const first = shortOf(each.reduce((m, e) => (pressing(e, m) ? e : m)), lane, now);
+  const best = first.unwritten && first.status === "due" ? { ...first, why: `${first.last_failed ? "" : `${first.why} `}Its steps are not in Naive yet, so there is nothing to start.` } : first;
+  const wait = waits.find((w) => w.workflow === key && w.subject === lane.subject && w.since <= now);
+  // A run out of tries is due again once somebody wrote by hand what it could not (./program/open-runs.ts, freedBy).
+  if (wait?.freed) return { ...best, status: "due", waits_on: wait.wait, why: `Its run ran out of tries, and ${wait.freed} was written since, so it goes on.`, next_due: null };
+  // A question is held against the records again once they change, however they were written: it may be settled, or miss what is new.
+  if (wait?.moved) return { ...best, status: "due", waits_on: wait.wait, why: `What it may read has changed since it asked a person at ${wait.wait}, so it looks at the records again.`, next_due: null };
+  if (wait) return { ...best, status: "waiting", waits_on: wait.wait, why: `Its run has waited on a person since ${wait.since.slice(0, 10)}. naive process shows what it asks.`, next_due: null };
+  // Prerequisites (EE-217): a program whose ground is not there is blocked, not due, whatever its triggers say.
+  const v = blocked.get(key);
+  if (!v || v.met || best.status !== "due") {
+    // The tool lock (EE-487) holds workers only, so the program stays due and says what holds a worker.
+    const t = tools.get(key);
+    if (t?.state === "locked") return { ...best, why: `${best.why} ${workerRefusal(key, t)}.`, tools: t };
+    return t?.state === "degraded" ? { ...best, why: `${best.why} Its tools are degraded: ${t.why}.`, tools: t } : best;
+  }
+  return { ...best, status: "blocked", why: `${best.why} It is blocked: ${v.missing.map((m) => m.why).join("; ")}.`, missing: v.missing };
+}
+
+/** How many runs in a row may find their records missing, started by other programs' writes alone, before a person is asked. An unvalidated prior. */
+const SHORT_RUNS = DEFAULT_TRIES;
+
+/**
+ * The entry of a lane whose last run found its records missing (Programs view, models/missing-records). It is due again
+ * once one of them is written after that run began, by anybody but the run itself, and waits until then. A write by hand
+ * always starts it; writes by programs start it at most SHORT_RUNS times in a row, and then a person is asked, so
+ * two programs that wait on each other never start each other without end. Pure.
+ */
+function shortOf(best: DueEntry, lane: Lane, now: string): DueEntry {
+  const mine = lane.runs.filter((r) => r.at <= now).toSorted((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)), last = mine.at(-1);
+  if (last?.outcome !== "incomplete" || !last.waits_for?.length) return best;
+  const from = last.started ?? last.at, types = last.waits_for, missing = `its last run, on ${last.at.slice(0, 10)}, found records missing and waits for ${types.join(", ")}`;
+  const watched = lane.about.filter((e) => e.at <= now && types.some((t) => ofType(t, e.route)));
+  const arrived = watched.filter((e) => e.at > from && (e.run === undefined || e.run !== last.run));
+  if (!arrived.length) return best.status === "due" ? best : { ...best, status: "waiting", why: `Nothing failed: ${missing}. It starts again when one of them is written.`, next_due: best.next_due };
+  const byHand = watched.filter((e) => e.run === undefined).at(-1)?.at ?? "";
+  const inARow = mine.slice(mine.findLastIndex((r) => r.outcome !== "incomplete") + 1).filter((r) => (r.started ?? r.at) >= byHand).length;
+  const why = `${arrived.at(-1)!.route} was written since, and ${missing}.`;
+  return { ...best, status: "due", why, next_due: null, ...(inARow >= SHORT_RUNS ? { asks: `It found its records missing in ${inARow} runs in a row` } : {}) };
+}
+
+/** Whether a program is known by its title alone: none of its activities is written. A program given with no activities at all, as a caller may, says nothing about it. Pure. */
+const isUnwritten = (p: DueProgram): boolean => p.activities !== undefined && !p.activities.some((a) => a.written);
+
+/** Whether a run did all that is written of its program: it stopped only because the parts after that are not written. Once one of them is, the same run no longer counts. Pure. */
+const didAllThereIs = (p: DueProgram, r: WorkflowRun): boolean => {
+  const written = (p.activities ?? []).filter((a) => a.written);
+  return written.length > 0 && written.length < p.activities!.length && written.every((a) => r.steps?.includes(a.id));
+};
+
+/** One trigger's entry, before time boxes. With `from`, a record state counts only from then. */
+function dueOne(p: DueProgram, t: TriggerFact, lane: Lane, now: string, active: ReadonlySet<string>, from: string | null): Omit<DueEntry, "time_box" | "missing" | "tools"> {
+  const mine = lane.runs.filter((r) => r.at <= now);
   const last = mine.reduce<string | null>((m, r) => (m === null || r.at > m ? r.at : m), null);
-  const last_done = mine.filter((r) => r.outcome !== "failed").reduce<string | null>((m, r) => (m === null || r.at > m ? r.at : m), null);
+  const settled = mine.filter((r) => r.outcome !== "failed" || didAllThereIs(p, r)).reduce<WorkflowRun | null>((m, r) => (m === null || r.at > m.at ? r : m), null);
+  const last_done = settled?.at ?? null;
   const failed = last !== null && last !== last_done;
-  const base = { workflow: key, function: p.function, title: p.title, role: `${p.function}-agent`, trigger: t, last_done, last_failed: failed ? last : null, in_phase: active.has(key) };
+  const base = { workflow: p.key, subject: lane.subject, waits_on: null, function: p.function, title: p.title, role: `${p.function}-agent`, trigger: t, last_done, last_failed: failed ? last : null, in_phase: active.has(p.key),
+    ...(isUnwritten(p) ? { unwritten: true as const } : {}), ...(p.activities && !p.asks_model?.includes(lane.subject === null ? "intake" : "subject") ? { no_model: true as const } : {}) };
   if (t.kind === "request") return { ...base, status: "on-request", why: "It starts when a lead or a person hands it off.", next_due: null };
   if (t.kind === "schedule" && t.every === "once") {
     return last_done
-      ? { ...base, status: "not-due", why: `It runs once, and ran on ${last_done.slice(0, 10)}.`, next_due: null }
+      ? { ...base, status: "not-due", why: `It runs once, and ran on ${last_done.slice(0, 10)}.${settled!.outcome === "failed" ? " Its later parts are not in Naive yet." : ""}`, next_due: null }
       : { ...base, status: "due", why: failed ? "It runs once and has not finished: its last run failed." : "It runs once and has not run.", next_due: null };
   }
   if (t.kind === "schedule") {
@@ -234,11 +370,27 @@ function dueOne(p: DueProgram, t: TriggerFact, runs: readonly WorkflowRun[], wri
       ? { ...base, status: "due", why: `It runs ${cadence}, last finished on ${last_done.slice(0, 10)} and was due on ${next_due.slice(0, 10)}${failed ? "; its last run failed" : ""}.`, next_due }
       : { ...base, status: "not-due", why: `It runs ${cadence}, last finished on ${last_done.slice(0, 10)} and is next due on ${next_due.slice(0, 10)}.`, next_due };
   }
-  const hits = written.filter((e) => e.at <= now && (last_done === null || e.at > last_done) && (from === null || Date.parse(e.at) >= Date.parse(from)) && ofType(t.type, e.route));
+  // What the last run read, it read after it began. Anything later may have been missed, except what the run wrote itself.
+  const read = settled?.program && settled.started !== undefined ? settled.started : last_done, own = new Set(mine.flatMap((r) => r.run ?? []));
+  const hits = lane.written.filter((e) => e.at <= now && (read === null || e.at > read) && !(e.run !== undefined && own.has(e.run)) && (from === null || Date.parse(e.at) >= Date.parse(from))
+    && (lane.handed.has(e) || (ofType(t.type, e.route) && (starts(e, t)))));
+  const since = last_done === null ? "the start" : read === last_done ? `it last finished on ${last_done.slice(0, 10)}` : `its last run began on ${read!.slice(0, 10)}`;
+  const latest = hits.at(-1);
+  if (latest && lane.subject === null && lane.handed.has(latest)) return { ...base, status: "due", why: `${latest.route} ended since ${since}, so what it was for is looked at again.`, next_due: null };
   return hits.length
-    ? { ...base, status: "due", why: `${hits.length} ${hits.length === 1 ? "write" : "writes"} to ${t.type} since ${last_done ? `it last finished on ${last_done.slice(0, 10)}` : "the start"}, the latest to ${hits[hits.length - 1].route}; it starts when a record of it is ${t.state}.`, next_due: null }
-    : { ...base, status: "not-due", why: `Nothing was written to ${t.type}${last_done ? ` since it last finished on ${last_done.slice(0, 10)}` : ""}; it starts when a record of it is ${t.state}.`, next_due: null };
+    ? { ...base, status: "due", why: `${hits.length} ${hits.length === 1 ? "write" : "writes"} to ${t.type} since ${since}, the latest to ${hits[hits.length - 1].route}; it starts when ${listensFor(t)}.`, next_due: null }
+    : { ...base, status: "not-due", why: `Nothing was written to ${t.type}${last_done ? ` since ${since}` : ""}; it starts when ${listensFor(t)}.`, next_due: null };
 }
+
+type StateTrigger = Extract<TriggerFact, { readonly kind: "record-state" }>;
+/** Whether a write is one the trigger listens for. A write whose content was not kept counts, because it cannot be told. Pure. */
+const starts = (e: Written, t: StateTrigger): boolean => Object.entries(t.where ?? {}).every(([f, any]) => e.holds === undefined || any.includes(String(e.holds[f]))) && (t.fields === undefined
+  ? e.reached === undefined || e.reached.includes(t.state)
+  : e.changed === undefined ? e.reached === undefined || !e.reached.includes("created") : t.fields.some((f) => e.changed!.includes(f)));
+const listensFor = (t: StateTrigger): string => {
+  const which = `a record of it${Object.entries(t.where ?? {}).map(([f, any]) => ` whose ${f} is ${any.join(" or ")}`).join("")}`;
+  return t.fields === undefined ? `${which} is ${t.state}` : `${t.fields.join(" or ")} of ${which} changes`;
+};
 
 /** Whether a written route is a record of a type: the type itself, or one item under it (`support/cases/c-1`). Pure. */
 export const ofType = (type: string, route: string): boolean => route === type || routeMatches(`${type}/[id]`, route);
@@ -273,7 +425,7 @@ export const readRuns = Effect.fnUntraced(function* (dir: string): Effect.fn.Ret
  * that became one of them, which the observed runner still records until the workflow files are deleted (row D2).
  */
 export const knownKeys = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], NaiveError, "kernel/Files"> {
-  // A business that lists no functions yet, as every new one does, may run any of them by hand.
+  // A business that lists no functions yet, as every new one on the structured layout, may run any of them by hand.
   const keys = ((yield* functionsOfEffect(dir)).length ? yield* programsOf(dir) : programFacts().programs).map((p) => p.key);
   const mine = new Set(keys);
   return [...keys, ...Object.entries(programFacts().renamed).filter(([, to]) => mine.has(to)).map(([from]) => from)];
@@ -314,35 +466,110 @@ export const reportedPackage = Effect.fnUntraced(function* (dir: string, { file,
   return { run, started: new Date(started).toISOString(), results, observed: false };
 });
 
+/** A record's status, or null when it has none. Pure. */
+const statusOf = (value: Readonly<Record<string, unknown>>): string | null => typeof value.status === "string" ? value.status : null;
+
+/** The JSON record a text holds, or undefined when it holds none. Pure. */
+const recordIn = (text: string): Readonly<Record<string, unknown>> | undefined => {
+  try {
+    const v: unknown = JSON.parse(text);
+    return typeof v === "object" && v !== null ? v as Record<string, unknown> : undefined;
+  } catch { return undefined; }
+};
+
+/**
+ * Every live write of the log, in order, with the run that made it. For the types a trigger listens for, each says which
+ * states it took its record into, the values of the fields a trigger asks about (`told`), and which of the `subjects` (places of the types programs run once for) it names, read
+ * from the content the log keeps (../core/blobs.ts). `shared` holds the live subjects of each split program, by place.
+ */
+export const writtenOf = Effect.fnUntraced(function* (dir: string, listened: ReadonlySet<string>, subjects: ReadonlySet<string>, shared: ReadonlyMap<string, readonly Rec[]> = new Map(), told: ReadonlyMap<string, readonly string[]> = new Map()) {
+  const before = new Map<string, Readonly<Record<string, unknown>> | undefined>(), out: Written[] = [];
+  for (const e of yield* entriesEffect(dir)) {
+    if (!e.route || !e.at || !LIVE.has(e.activity)) continue;
+    const { route, at } = e, run = runOfSession(e.agent?.session), line: Written = { route, at, ...(run === null ? {} : { run }) };
+    const type = [...listened].find((t) => ofType(t, route));
+    if (type === undefined) { out.push(line); continue; }
+    const first = !before.has(route), old = before.get(route), was = old === undefined ? undefined : statusOf(old);
+    const value = e.sha256 ? yield* readBlobEffect(dir, e.sha256).pipe(Effect.map((b) => recordIn(b.toString("utf8"))), Effect.orElseSucceed(() => undefined)) : undefined;
+    before.set(route, value);
+    if (value === undefined) { out.push(line); continue; }
+    const status = statusOf(value), changed = old && [...new Set([...Object.keys(old), ...Object.keys(value)])].filter((k) => !isDeepStrictEqual(old[k], value[k]));
+    const rec = { id: route.slice(type.length + 1), value };
+    const byPlace = (places: Iterable<string>, idsAt: (_place: string) => readonly string[]) => Object.fromEntries([...places].flatMap((place) => { const ids = idsAt(place); return ids.length ? [[place, ids]] : []; }));
+    const names = byPlace(subjects, (place) => [...ownersOf({ id: typeAt(place) }, typeAt(type), rec)]);
+    const near = byPlace(shared.keys(), (place) => shared.get(place)!.filter((s) => sameThing({ id: typeAt(place) }, s, typeAt(type), rec)).map((s) => s.id));
+    out.push({ ...line, reached: [...(first ? ["created"] : []), ...(status !== null && status !== was ? [status] : [])], ...(changed ? { changed } : {}), ...(told.has(type) ? { holds: Object.fromEntries(told.get(type)!.map((f) => [f, value[f]])) } : {}), ...(Object.keys(names).length ? { names } : {}), ...(Object.keys(near).length ? { near } : {}) });
+  }
+  return out;
+});
+
+/** What stands beside the logs: the live records of each type the programs run once for, those of a split program in full (`shared`), and the runs that wait on a person. */
+const standingOf = Effect.fnUntraced(function* (dir: string, programs: readonly ProgramFact[]) {
+  const live = new Map<string, readonly string[]>(), shared = new Map<string, readonly Rec[]>(), unread = new Map<string, string>(), keys = new Map(programs.map((p) => [p.process, p.key]));
+  const ended = new Set(programs.flatMap((p) => p.subject?.evenEnded ? [p.subject.place] : [])), all = new Map<string, readonly string[]>();
+  for (const place of new Set(programs.flatMap((p) => p.subject?.place ?? []))) {
+    const got = yield* readType(dir, place).pipe(Effect.catchTag("SchemaInvalid", (e) => Effect.sync(() => { unread.set(place, e.errors.join("; ")); return []; })));
+    const now = got.filter((r) => isLive({ id: typeAt(place) }, r));
+    live.set(place, now.map((r) => r.id));
+    if (programs.some((p) => p.subject?.place === place && isSplit(p))) shared.set(place, now);
+    if (ended.has(place)) all.set(place, got.map((r) => r.id));
+  }
+  const waits = (yield* openProgramRuns(dir)).flatMap((r): WaitingRun[] => {
+    const workflow = keys.get(r.process);
+    return r.wait && workflow !== undefined ? [{ workflow, subject: r.subject, ...r.wait }] : [];
+  });
+  return { live, all, waits, unread, shared };
+});
+
 /** The programs the venture's phase lists as active, by key; none before it has a phase. */
-const activeIn = Effect.fnUntraced(function* (dir: string, facts: ProgramFacts) {
+const activeIn = Effect.fnUntraced(function* (dir: string) {
   const { phase } = (yield* readJson(ventureFile(dir, "venture.json"))) as { phase?: string };
-  return phase ? new Set((yield* loadPhase(phase)).workflows.map((w) => programKeyOf(facts, w))) : new Set<string>();
+  return phase ? new Set((yield* loadPhase(phase)).workflows.map(programKey)) : new Set<string>();
 });
 
 /**
  * What is due for a venture at `now`, of the functions it lists, or of the one named. A new business lists none yet, so
- * what its phase lists as active is read instead: otherwise a founder's first `naive due` would say there is nothing to do.
+ * what its phase lists as active, and what it has run before, is read instead: otherwise a founder's first `naive due` would say there is nothing to do.
  */
 export const dueFor = Effect.fnUntraced(function* (dir: string, now: string, only?: string): Effect.fn.Return<DueEntry[], NaiveError, "kernel/Files"> {
-  const facts = programFacts(), active = yield* activeIn(dir, facts);
-  const written = (yield* entriesEffect(dir)).flatMap((e) => (e.route && e.at && LIVE.has(e.activity) ? [{ route: e.route, at: e.at }] : []));
+  const none = only === undefined && !(yield* functionsOfEffect(dir)).length, active = none ? yield* activeIn(dir) : null;
+  if (!active) return yield* dueAmong(dir, now, yield* programsOf(dir, only));
+  // A process it ran, or has under way, is one it uses, whatever its phase names.
+  const ran = new Set(underPrograms(yield* readRuns(dir)).map((r) => r.workflow)), open = new Set((yield* openProgramRuns(dir)).map((r) => r.process));
+  return yield* dueAmong(dir, now, programFacts().programs.filter((p) => active.has(p.key) || ran.has(p.key) || open.has(p.process)));
+});
+
+/** What of these programs is due at `now`, whether or not the venture lists their function: a person may start any of them. */
+export const dueAmong = Effect.fnUntraced(function* (dir: string, now: string, programs: readonly ProgramFact[]): Effect.fn.Return<DueEntry[], NaiveError, "kernel/Files"> {
+  const facts = programFacts();
+  const active = yield* activeIn(dir);
   // A time box written before the programs names old workflow keys; each is read under its program.
   const boxes = (yield* readTimeBoxes(dir)).map((b) => (b.workflows ? { ...b, workflows: b.workflows.map((w) => programKeyOf(facts, w)) } : b));
-  const none = only === undefined && !(yield* functionsOfEffect(dir)).length;
-  const programs = none ? facts.programs.filter((p) => active.has(p.key)) : yield* programsOf(dir, only);
-  return due(programs, underPrograms(yield* readRuns(dir), facts), written, now, active, boxes, yield* blockedForEffect(dir), yield* toolLocksOf(dir, programs.map((p) => p.key)));
+  const standing = yield* standingOf(dir, programs);
+  const told = new Map<string, readonly string[]>();
+  for (const t of programs.flatMap((p) => p.triggers)) if (t.kind === "record-state" && t.where) told.set(t.type, [...(told.get(t.type) ?? []), ...Object.keys(t.where)]);
+  const written = yield* writtenOf(dir, new Set(programs.flatMap((p) => p.triggers.flatMap((t) => (t.kind === "record-state" ? [t.type] : [])))), new Set(programs.flatMap((p) => p.subject?.place ?? [])), standing.shared, told);
+  return due(programs, underPrograms(yield* readRuns(dir), facts), written, now, active, boxes, yield* blockedForEffect(dir), yield* toolLocksOf(dir, programs.map((p) => p.key)), standing);
 });
+
+/** Whether an entry is worth a founder's reading now: work the phase names that can start or is stuck, work a record or a waiting question asks for, and work due again that the business has done before, whatever the phase. Pure. */
+export const isNews = (e: Pick<DueEntry, "status" | "in_phase" | "trigger" | "unwritten"> & { readonly last_done?: string | null }): boolean => !e.unwritten && wouldBeNews(e);
+/** The same, for a process whose steps may not be written yet, which is named apart because nothing of it can start. Pure. */
+const wouldBeNews = (e: Pick<DueEntry, "status" | "in_phase" | "trigger"> & { readonly last_done?: string | null }): boolean =>
+  e.status === "waiting" || (e.status === "due" && (e.in_phase || e.trigger.kind === "record-state" || Boolean(e.last_done))) || (e.status === "blocked" && e.in_phase);
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const flag = (name: string): string | undefined => { const i = args.indexOf(name); return i < 0 ? undefined : args[i + 1]; };
-  const valued = ["--at", "--function", "--outcome", "--by", "--steps", "--run", "--started", "--results"];
+  const valued = ["--at", "--function", "--outcome", "--by", "--steps", "--run", "--started", "--results", "--for"];
   const [dir, cmd, target] = args.filter((a, i) => !a.startsWith("--") && !valued.includes(args[i - 1]));
   const at = flag("--at") ?? clockNow().toISOString();
-  const usage = "usage: node packages/naive/src/engine/due.ts <venture dir> [--at <iso>] [--function <id>] [--json]\n       node packages/naive/src/engine/due.ts <venture dir> record <function>/<process> [--outcome done|failed|skipped] [--by <who>] [--at <iso>] [--steps a,b] [--run <id> --started <iso> --results <file.json>]";
+  const usage = "usage: naive due [<function>] [--at <iso>] [--all] [--json]\n       naive due record <function>/<process> [--for <subject id>] [--outcome done|failed|skipped] [--by <who>] [--at <iso>] [--steps a,b] [--run <id> --started <iso> --results <file.json>]";
   const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
-    if (!dir || Number.isNaN(Date.parse(at)) || (cmd !== undefined && cmd !== "record") || (cmd === "record" && !target)) return yield* new CannotRun({ message: usage });
+    if (!dir || Number.isNaN(Date.parse(at)) || (cmd === "record" && !target)) return yield* new CannotRun({ message: usage });
+    // A function may be named alone, as `naive due products`, because that is what a founder types.
+    const only = flag("--function") ?? (cmd === "record" ? undefined : cmd), known = [...new Set(programFacts().programs.map((p) => p.function))].toSorted();
+    if (only !== undefined && !known.includes(only)) return yield* new CannotRun({ message: `there is no function named "${only}". The functions are ${known.join(", ")}` });
     const now = new Date(at).toISOString();
     if (cmd === "record") {
       const outcome = flag("--outcome") ?? "done";
@@ -354,14 +581,20 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const resultsFile = flag("--results");
       const pkg = resultsFile ? yield* reportedPackage(dir, { file: resultsFile, run: flag("--run"), started: flag("--started") }) : null;
       if (resultsFile && !pkg) return yield* new CannotRun({ message: usage });
-      const run = yield* recordRun(dir, { workflow: target, at: now, outcome, by, ...(steps.length ? { steps } : {}), ...(pkg ?? {}) });
-      console.log(args.includes("--json") ? JSON.stringify(run) : `recorded ${run.workflow} ${run.outcome} at ${run.at} by ${run.by}${run.steps ? `, having finished ${run.steps.join(", ")}` : ""}${run.results ? `, with ${run.results.length} step results (run ${run.run}): naive runs verify ${run.run}` : ""}`);
+      const run = yield* recordRun(dir, { workflow: target, ...(flag("--for") === undefined ? {} : { for: flag("--for")! }), at: now, outcome, by, ...(steps.length ? { steps } : {}), ...(pkg ?? {}) });
+      console.log(args.includes("--json") ? JSON.stringify(run) : `recorded ${run.workflow}${run.for ? ` for ${run.for}` : ""} ${run.outcome} at ${run.at} by ${run.by}${run.steps ? `, having finished ${run.steps.join(", ")}` : ""}${run.results ? `, with ${run.results.length} step results (run ${run.run}): naive runs verify ${run.run}` : ""}`);
       return;
     }
-    const found = yield* dueFor(dir, now, flag("--function"));
+    const found = yield* dueFor(dir, now, only);
     if (args.includes("--json")) { console.log(JSON.stringify({ at: now, due: found }, null, 2)); return; }
     if (!found.length) console.log("Nothing is due: this business lists no function, and its phase names no process as active.");
-    for (const e of found) console.log(`${e.status.padEnd(10)} ${e.workflow.padEnd(28)} ${e.title.slice(0, 48).padEnd(48)} ${e.why}${e.in_phase ? "" : "  (not listed as active in this phase)"}`);
+    const shown = args.includes("--all") ? found : found.filter(isNews);
+    for (const e of shown) console.log(`${e.status.padEnd(10)} ${(e.subject === null ? e.workflow : `${e.workflow} ${e.subject}`).padEnd(28)} ${e.title.slice(0, 48).padEnd(48)} ${e.why}${e.in_phase ? "" : "  (not listed as active in this phase)"}`);
+    const later = args.includes("--all") ? [] : found.filter((e) => e.unwritten && wouldBeNews(e)), hidden = found.length - shown.length - later.length;
+    if (later.length) console.log(`${shown.length ? "" : "Nothing needs you now. "}${later.length} more ${later.length === 1 ? "belongs" : "belong"} to this phase and ${later.length === 1 ? "is" : "are"} not in Naive yet, so there is nothing to start: ${later.map((e) => `${e.workflow} ${e.title}`).join("; ")}.`);
+    if (hidden) console.log(`${shown.length + later.length ? "" : "Nothing needs you now. "}${hidden} more ${hidden === 1 ? "process waits" : "processes wait"} for a later phase, a later date or somebody to ask. naive due --all lists them.`);
+    const waiting = yield* waitingLine(dir);
+    if (waiting) console.log(waiting);
   });
   await runMain(program);
 }

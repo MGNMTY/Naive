@@ -67,7 +67,8 @@ appendFileSync(${JSON.stringify(asked)}, JSON.stringify(req) + "\\n");
 const a = JSON.parse(readFileSync(${JSON.stringify(answers)}, "utf8"));
 console.log(JSON.stringify({ model: "jev-stand-in-1", usage: { input_tokens: 42 }, answers: Object.fromEntries(Object.keys(req.questions).filter((k) => k in a).map((k) => [k, a[k]])) }));
 `);
-// The stand-in agent: logs each step it was handed with its task, writes one competitor in identify-alternatives.
+// The stand-in agent: logs each step it was handed with its task, writes one competitor in identify-alternatives. Its write
+// waits as a draft, and a finding is a record that is live, so Ana writes the competitor in the same run.
 writeFileSync(harness, `import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { call } from ${JSON.stringify(join(repo, "packages/naive/src/router/router.ts"))};
 let prompt = ""; for await (const c of process.stdin) prompt += c;
@@ -77,6 +78,11 @@ const say = (r) => writeFileSync(process.env.NAIVE_STEP_RESULT, JSON.stringify(r
 if (step === "identify-alternatives") {
   const r = await call({ workspace: ${JSON.stringify(ws)}, venture: "v", route: "purpose/competitor/acme", action: "write", actor: "agent", actor_id: process.env.MENTURA_ACTOR_ID, input: { id: "acme", name: "Acme Robotics", stance: "Watch: sells the same arm to the same shops at half our price" } });
   if (!r.ok) { console.error(r.error); process.exit(3); }
+  // Ana's own shell, which carries nothing of the agent's.
+  for (const k of ["MENTURA_ACTOR_ID", "MENTURA_ACTOR"]) delete process.env[k];
+  process.env.MENTURA_SESSION = \`run:\${process.env.NAIVE_RUN}/ana\`;
+  const p = await call({ workspace: ${JSON.stringify(ws)}, venture: "v", route: "purpose/competitor/acme", action: "write", actor: "person", actor_id: "Ana", input: { id: "acme", name: "Acme Robotics", stance: "Watch: sells the same arm to the same shops at half our price" } });
+  if (!p.ok) { console.error(p.error); process.exit(3); }
   say({ status: "done" });
 } else if (step === "feed-decisions" || step === "feed-decisions-write") say({ status: "nothing-to-record", why: "the stand-in agent found nothing to attach" });
 else say({ status: "skipped", why: "the stand-in agent does only what this test needs" });

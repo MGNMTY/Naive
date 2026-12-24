@@ -74,7 +74,7 @@ export function findings(file: string, text: string): Finding[] {
 /** Checks who decides in every tracked module under packages/naive/src, and who appends in every package. */
 export const check = Effect.fn("checkAuthority")(function* (root: string): Effect.fn.Return<Finding[], CannotRun, "kernel/Files"> {
   const fs = yield* VentureFs;
-  const listed = spawnSync("git", ["ls-files", "packages"], { cwd: root, encoding: "utf8" });
+  const listed = spawnSync("git", ["ls-files", "packages"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
   if (listed.status !== 0) return yield* new CannotRun({ message: `git ls-files failed: ${listed.stderr}` });
   const out: Finding[] = [];
   for (const f of listed.stdout.split("\n").filter(Boolean)) {

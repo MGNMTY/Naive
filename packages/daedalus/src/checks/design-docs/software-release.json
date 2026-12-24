@@ -1,6 +1,0 @@
-{
-  "subject": "software-release",
-  "gates": {
-    "contract-2": 2
-  }
-}

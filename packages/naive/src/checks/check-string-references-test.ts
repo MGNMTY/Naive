@@ -1,18 +1,27 @@
 // Tests check-string-references' counts on copies: today's code matches the baseline, and one more string of each kind fails (EE-483).
+import { runSync } from "../core/effect/run.ts";
+import { nodeFs, VentureFs } from "../core/effect/fs.ts";
+import { asInPcf, elementModules, flatName, homeOf } from "./element-modules.ts";
+import { Effect } from "effect";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
-import { homeOf, KINDS, stringProblems, stringReferences, type Baseline, type DataModel, type Source } from "./check-string-references.ts";
+import { readFileSync } from "node:fs";
+import { KINDS, stringProblems, stringReferences, type Baseline, type DataModel, type Source } from "./check-string-references.ts";
 
 const root = new URL("../../../..", import.meta.url).pathname;
 const fns = `${root}packages/naive/src/functions`;
-const sources: Source[] = readdirSync(fns, { recursive: true, encoding: "utf8" }).flatMap((file) => {
-  const home = homeOf(file);
-  return home ? [{ home, file, text: readFileSync(`${fns}/${file}`, "utf8") }] : [];
-});
+const sources: readonly Source[] = runSync(elementModules(fns).pipe(Effect.provideService(VentureFs, nodeFs)));
 const model = JSON.parse(readFileSync(`${root}packages/naive/src/records/data-model.json`, "utf8")) as DataModel;
 const baseline = JSON.parse(readFileSync(`${root}packages/naive/src/checks/string-references.json`, "utf8")) as Baseline;
 const results: [string, boolean][] = [];
 const test = (name: string, fn: () => void) => { try { fn(); results.push([name, true]); } catch (e) { results.push([name, false]); console.error(name, e); } };
+test("a module reads the same from its own folder as from the flat one", () => {
+  const at = "strategy/1.1-define/1.1.1-assess/1.1.1.1-identify/element.ts";
+  assert.deepEqual([homeOf(at), homeOf("strategy/element.ts"), homeOf("strategy/pcf/p1-1.ts"), homeOf("strategy/1.1-define/1.1.1-assess/program.ts"), homeOf("metamodel/element.ts")], ["pcf", "pcf", "pcf", "programs", null]);
+  assert.deepEqual([flatName(at, 1), flatName("strategy/element.ts", 1)], ["p1-1-1-1.ts", "p1-0.ts"]);
+  const one = (to: string) => asInPcf(at, `import { x } from "${to}";`, () => 1).slice(19, -2);
+  assert.deepEqual([one("../element.ts"), one("../../../handles.ts"), one("../../../../products/pcf/handles.ts"), one("../../../../../records/types/icp.record.ts"), one("../../../../metamodel/pairs.ts")], ["./p1-1-1.ts", "./handles.ts", "../../products/pcf/handles.ts", "../../../records/types/icp.record.ts", "../../metamodel/pairs.ts"]);
+});
+test("both homes are read, wherever their files are", () => { for (const home of ["programs", "pcf"] as const) assert.ok(sources.filter((s) => s.home === home).length > 300, home); });
 const none: DataModel = { records: [] };
 const count = (home: Source["home"], text: string, m: DataModel = none) => stringReferences([{ home, file: "x", text }], m);
 

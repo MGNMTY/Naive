@@ -1,11 +1,12 @@
 // strategy 1.2.5 "Create organizational design". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e1_2_5 } from "../../pcf/p1-2-5.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/strategy.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e1_2_5 } from "./element.ts";
+import { developRoleActivityDiagramsToAssessHandOffActivityRule } from "./1.2.5.3-develop-role-activity-diagrams-to-assess-hand-off-activity/handoffs-open.ts";
+import { performOrganizationRedesignWorkshopsRule } from "./1.2.5.4-perform-organization-redesign-workshops/someone-besides-the-founders.ts";
+import { designTheRelationshipsBetweenOrganizationalUnitsRule } from "./1.2.5.5-design-the-relationships-between-organizational-units/more-than-two-functions.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E1_1_1 } from "../../pcf/handles.ts";
+import { E1_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 
@@ -28,21 +29,21 @@ export const program = process(e1_2_5, {
       title: "Develop role activity diagrams to assess hand-off activity",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "strategy/1-2-5-create-organizational-design", "develop-role-activity-diagrams-to-assess-hand-off-activity", "test"))],
+      when: [asWhen(developRoleActivityDiagramsToAssessHandOffActivityRule)],
       tasks: {},
     }),
     "1.2.5.4": activity({
       title: "Perform organization redesign workshops",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "strategy/1-2-5-create-organizational-design", "perform-organization-redesign-workshops", "test"))],
+      when: [asWhen(performOrganizationRedesignWorkshopsRule)],
       tasks: {},
     }),
     "1.2.5.5": activity({
       title: "Design the relationships between organizational units",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "strategy/1-2-5-create-organizational-design", "design-the-relationships-between-organizational-units", "test"))],
+      when: [asWhen(designTheRelationshipsBetweenOrganizationalUnitsRule)],
       tasks: {},
     }),
     "1.2.5.6": activity({

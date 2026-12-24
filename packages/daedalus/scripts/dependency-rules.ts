@@ -3,13 +3,16 @@
 //   node packages/daedalus/scripts/dependency-rules.ts            check, exit 1 on a broken rule
 //   node packages/daedalus/scripts/dependency-rules.ts --graph    print the import graph between units
 //
-// Five rules:
+// Six rules:
 //
 //   acyclic       Units import each other without cycles. A unit is a folder of a package's src, a package's own
 //                 scripts folder, another folder of packages/naive, another package under packages/, or else a
 //                 tracked top-level folder. Today's cycles are listed in
 //                 packages/daedalus/scripts/dependency-rules.json as known, so the check passes now and fails on any new cycle, on a
 //                 known cycle that grew, and on a known cycle that is gone but still listed (so the list only shrinks).
+//                 A test file (`-test.ts`, or `-for-tests.ts` for what tests share) is in no unit: it sits beside what
+//                 it tests, and only running it loads it, so it can make no cycle in the code that ships.
+//   test only     Code that ships imports no test file, which is what makes leaving tests out of the cycles safe.
 //   one version   Every package.json of the workspace (the root and each workspace in its `workspaces`, where a
 //                 trailing `/*` names every folder under it with a package.json) asks for a shared dependency by the
 //                 same version, across dependencies, devDependencies, peerDependencies and optionalDependencies.
@@ -47,12 +50,14 @@ export type Rules = {
   readonly forbidden?: Readonly<Record<string, ForbiddenBound>>;
 };
 export type Graph = ReadonlyMap<string, ReadonlyMap<string, number>>;
-export type Finding = { readonly rule: "acyclic" | "one-version" | "leaf" | "imports-only" | "private" | "forbidden"; readonly detail: string };
+export type Finding = { readonly rule: "acyclic" | "one-version" | "leaf" | "imports-only" | "private" | "forbidden" | "test-only"; readonly detail: string };
 
 const readText = (path: string): string => readFileSync(path, "utf8");
 const fileExists = (path: string): boolean => existsSync(path);
 
 export const CODE = /\.(mjs|cjs|js|ts|tsx)$/;
+/** A test, or what tests share. It sits beside what it tests and nothing that ships may import it. */
+export const isTest = (path: string): boolean => /-(?:test|for-tests)\.(?:mjs|cjs|js|ts|tsx)$/.test(path);
 const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s+)["'](\.{1,2}\/[^"']+)["']/g;
 const TYPE_ONLY = /\b(?:import|export)\s+type\s+[^;]*?\bfrom\s*["'][^"']+["']/g;
 
@@ -62,7 +67,7 @@ export const specifiers = (text: string): IterableIterator<RegExpMatchArray> => 
 export const allSpecifiers = (text: string): IterableIterator<RegExpMatchArray> => text.matchAll(SPECIFIER);
 
 export function tracked(root: string): string[] {
-  const out = spawnSync("git", ["ls-files"], { cwd: root, encoding: "utf8" });
+  const out = spawnSync("git", ["ls-files"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
   if (out.status !== 0) throw new Error(`git ls-files failed: ${out.stderr}`);
   return out.stdout.split("\n").filter(Boolean);
 }
@@ -89,7 +94,7 @@ export function unitOf(path: string): string {
 export function graph(root: string, files = tracked(root)): Graph {
   const g = new Map<string, Map<string, number>>();
   for (const file of files) {
-    if (!CODE.test(file) || file.includes("node_modules/")) continue;
+    if (!CODE.test(file) || isTest(file) || file.includes("node_modules/")) continue;
     const full = join(root, file);
     if (!existsSync(full)) continue;
     const from = unitOf(file);
@@ -189,6 +194,14 @@ export function checkLeaves(root: string, leaves: Readonly<Record<string, string
 export function checkImportsOnly(root: string, folders: Readonly<Record<string, Bound>>, files = tracked(root), leaves: readonly string[] = []): Finding[] {
   return Object.keys(folders).sort().flatMap((folder) =>
     checkBound(root, folder, { ...folders[folder], units: [...folders[folder].units, ...leaves] }, "imports-only", "imports_only", files));
+}
+
+/** Findings for the test-only rule: a file that ships, outside a `test` folder, imports a test file, type-only imports included. */
+export function checkTestOnly(root: string, files = tracked(root)): Finding[] {
+  return files.filter((f) => CODE.test(f) && !isTest(f) && !/(?:^|\/)(?:test|node_modules)\//.test(f) && !f.startsWith("tools/repos/") && fileExists(join(root, f))).flatMap((file) =>
+    [...allSpecifiers(readText(join(root, file)))].map((m) => normalize(join(dirname(file), m[1])))
+      .filter((target) => isTest(target) && fileExists(join(root, target)))
+      .map((target): Finding => ({ rule: "test-only", detail: `${file} imports ${target}, a test: move what it needs into a file that ships` })));
 }
 
 /** The front doors of a private folder: the module of the same name beside it. */
@@ -298,7 +311,7 @@ export function checkVersions(root: string): Finding[] {
 
 export function check(root: string): Finding[] {
   const rules = JSON.parse(readFileSync(join(root, "packages/daedalus/scripts/dependency-rules.json"), "utf8")) as Rules;
-  return [...checkCycles(cycles(graph(root)), rules), ...checkLeaves(root, rules.leaves ?? {}), ...checkImportsOnly(root, rules.imports_only ?? {}, undefined, Object.keys(rules.leaves ?? {})), ...checkPrivate(root, rules.private ?? {}), ...checkForbidden(root, rules.forbidden ?? {}), ...checkVersions(root)];
+  return [...checkCycles(cycles(graph(root)), rules), ...checkTestOnly(root), ...checkLeaves(root, rules.leaves ?? {}), ...checkImportsOnly(root, rules.imports_only ?? {}, undefined, Object.keys(rules.leaves ?? {})), ...checkPrivate(root, rules.private ?? {}), ...checkForbidden(root, rules.forbidden ?? {}), ...checkVersions(root)];
 }
 
 if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url)) === "") {
@@ -313,6 +326,6 @@ if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url))
     const findings = check(root);
     for (const f of findings) console.log(`FAIL  ${f.rule}: ${f.detail}`);
     if (findings.length) process.exit(1);
-    console.log("pass  dependency rules: no new cycle between units, leaf folders import nothing else, bounded folders import only the units they name, private folders are imported only through their front door, one version per shared dependency");
+    console.log("pass  dependency rules: no new cycle between units, nothing that ships imports a test, leaf folders import nothing else, bounded folders import only the units they name, private folders are imported only through their front door, one version per shared dependency");
   }
 }

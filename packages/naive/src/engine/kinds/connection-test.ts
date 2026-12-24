@@ -69,6 +69,12 @@ expect("a new connection that claims connected is refused, naming the two steps"
 expect("a person connects a declared connection and an agent may not", admitted(record("declared"), record("connected"), true) === null && /only a person connects a tool/.test(admitted(record("declared"), record("connected"), false) ?? ""));
 expect("a write that changes no status is admitted for either, so the contract's other fields are the venture's own",
   admitted(record("connected"), record("connected", { note: "a new note" }), false) === null && admitted(record("declared"), record("declared", { title: "Product email" }), false) === null);
+expect("an agent does not change what a person connected: what it reads, does or reaches is the person's, before or after it fails",
+  /change to actions waits for a person/.test(admitted(record("connected"), record("connected", { actions: [{ id: "send" }] }), false) ?? "")
+  && /change to access waits for a person/.test(admitted(record("failing", { access: ["read"] }), record("failing", { access: ["read", "write"] }), false) ?? "")
+  && admitted(record("connected"), record("connected", { actions: [{ id: "send" }] }), true) === null
+  && admitted(record("declared"), record("declared", { actions: [{ id: "send" }] }), false) === null
+  && admitted(record("connected"), record("connected", { external_id: { last_synced: "2026-12-23T00:00:00Z" } }), false) === null);
 expect("a revoked connection stays revoked, for a person too", /was revoked and stays revoked/.test(admitted(record("revoked"), record("declared"), true) ?? "") && /was revoked and stays revoked/.test(admitted(record("revoked"), record("connected"), false) ?? ""));
 expect("a move no row makes is refused for a person too", /a connection does not go from declared to failing/.test(admitted(record("declared"), record("failing"), true) ?? ""));
 expect("a stored status the kind does not know names naive upgrade", /holds a status the connection kind does not know/.test(admitted(record("planned"), record("connected"), true) ?? ""));

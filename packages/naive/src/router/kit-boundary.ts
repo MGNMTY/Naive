@@ -69,8 +69,8 @@ export function wrap(kit: BoundedKit, call: typeof routerCall = routerCall) {
     const act = args.action === "write" ? "write" : "read";
     const ok = act === "write" ? any(b.writes, route) : reachable(b, route);
     if (!ok) return { ok: false, outcome: "expected", error: `kit ${kit.name} declares no ${act} of ${route} (boundary.${act === "write" ? "writes" : "reads"} in its kit.json)` };
-    // The kit's workflow is an agent, whatever the caller passed.
-    return call({ ...args, actor: "agent", actor_id: actorOf(kit), provenance: { ...(args.provenance ?? {}), note: `kit ${kit.name}${args.provenance?.note ? `: ${args.provenance.note}` : ""}` } });
+    // The kit's workflow is an agent, whatever the caller passed, and never one of Naive's own programs.
+    return call({ ...args, via: "router", actor: "agent", actor_id: actorOf(kit), provenance: { ...(args.provenance ?? {}), note: `kit ${kit.name}${args.provenance?.note ? `: ${args.provenance.note}` : ""}` } });
   };
 }
 

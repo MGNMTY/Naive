@@ -15,20 +15,25 @@
   "affects": [
     {
       "kind": "path",
-      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "target": "packages/naive/src/engine/gate-program.ts",
       "root": "repo",
       "expect": "exists"
     },
     {
       "kind": "path",
-      "target": "packages/naive/src/router/gate-hooks.ts",
+      "target": "packages/naive/src/core/effect/program-run.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/program-drafts.md",
       "root": "repo",
       "expect": "exists"
     }
   ],
   "enforcer": {
-    "kind": "needs-judgment",
-    "breaks": "A write that is not a program's own run lands live on a record of a decision class, or a program's write lands on such a record after its proposed stage or after a person acted on it. The runner's own tests replace this judgment when the runner lands.",
-    "owner": "F-workflows"
+    "kind": "test",
+    "target": "packages/naive/src/engine/program/program-draft-test.ts"
   }
 }

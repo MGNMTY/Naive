@@ -1,11 +1,15 @@
 // Tests check-element-imports' rules on copies: today's modules pass, and each broken copy fails naming its rule (EE-483).
+import { runSync } from "../core/effect/run.ts";
+import { nodeFs, VentureFs } from "../core/effect/fs.ts";
+import { elementModules } from "./element-modules.ts";
+import { Effect } from "effect";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { crossCounts, elementOf, importFindings, importProblems, levelOf, parentFile, type Baseline, type Source } from "./check-element-imports.ts";
 
 const root = new URL("../../../..", import.meta.url).pathname;
 const fns = `${root}packages/naive/src/functions`;
-const sources: Source[] = readdirSync(fns).flatMap((fn) => { try { return readdirSync(`${fns}/${fn}/pcf`).filter((f) => /^p[0-9-]+\.ts$/.test(f)).map((file) => ({ fn, file, text: readFileSync(`${fns}/${fn}/pcf/${file}`, "utf8") })); } catch { return []; } });
+const sources: readonly Source[] = runSync(elementModules(fns).pipe(Effect.provideService(VentureFs, nodeFs))).filter((m) => m.home === "pcf");
 const baseline = JSON.parse(readFileSync(`${root}packages/naive/src/checks/element-imports.json`, "utf8")) as Baseline;
 const results: [string, boolean][] = [];
 const test = (name: string, fn: () => void) => { try { fn(); results.push([name, true]); } catch (e) { results.push([name, false]); console.error(name, e); } };
@@ -31,6 +35,10 @@ test("a sibling's full module fails, and no list can hold it", () => {
   const f = importFindings(one("p5-1-1.ts", 'import { e5_4_2 } from "./p5-4-2.ts";'));
   assert.deepEqual(f.map((x) => x.rule), ["full-import"]);
   assert.ok(importProblems(f, { says: "", cross_function: { "service-delivery": 9999 } }).length === 1);
+});
+test("what an element hands down is read by the elements inside it, and by no other", () => {
+  assert.deepEqual(rules(one("p1-1-4-1.ts", 'import { fromParent } from "./p1-1.from-parent.ts";')), []);
+  assert.deepEqual(rules(one("p1-2-1.ts", 'import { fromParent } from "./p1-1.from-parent.ts";')), ["full-import"]);
 });
 test("a child's full module fails", () => assert.deepEqual(rules(one("p5-1.ts", 'import { e5_1_1 } from "./p5-1-1.ts";')), ["full-import"]));
 test("another function's full module fails", () => assert.deepEqual(rules(one("p5-1-1.ts", 'import { e8_6_1 } from "../../it/pcf/p8-6-1.ts";')), ["not-allowed"]));

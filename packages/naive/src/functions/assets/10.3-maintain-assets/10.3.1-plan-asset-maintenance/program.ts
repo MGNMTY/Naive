@@ -1,11 +1,10 @@
 // assets 10.3.1 "Plan asset maintenance". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e10_3_1 } from "../../pcf/p10-3-1.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/assets.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e10_3_1 } from "./element.ts";
+import { specifyMaintenancePoliciesRule } from "./10.3.1.3-specify-maintenance-policies/needs-servicing.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E10_1_1 } from "../../pcf/handles.ts";
+import { E10_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 
@@ -28,7 +27,7 @@ export const program = process(e10_3_1, {
       title: "Specify maintenance policies",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "assets/10-3-1-plan-asset-maintenance", "specify-maintenance-policies", "test"))],
+      when: [asWhen(specifyMaintenancePoliciesRule)],
       tasks: {},
     }),
     "10.3.1.4": activity({

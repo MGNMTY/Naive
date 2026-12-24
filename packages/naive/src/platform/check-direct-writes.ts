@@ -38,14 +38,14 @@ export const LIST = "packages/naive/src/platform/direct-writes.json";
  *  packages/naive/src/checks and still write the docs claims lock and the Effect foundation baseline (EE-359). */
 export const SCOPE: readonly string[] = ["platform", "engine", "checks", "functions", "terms", "records", "store", "interfaces"].map((u) => `packages/naive/src/${u}/`).concat("packages/daedalus/src/checks/");
 
-const SKIP = /(-test\.ts$|\/test\.ts$|\/tests\/|\.steps\.ts$|\/fixtures\/|\/examples\/|\.d\.ts$|^packages\/naive\/src\/store\/connectors\/)/;
+const SKIP = /(-(?:test|for-tests)\.ts$|\/test\.ts$|\/tests\/|\.steps\.ts$|\/fixtures\/|\/examples\/|\.d\.ts$|^packages\/naive\/src\/store\/connectors\/)/;
 const COMMENT = /^\s*(\/\/|\/\*|\*)/;
 const CALL = /\b(?:writeFileSync|appendFileSync|renameSync|cpSync|copyFileSync)\s*\(|\.(?:writeText|append|rename)\s*\(/g;
 /** Calls named append that put nothing on disk. */
 const NOT_A_FILE = /\b(?:searchParams|params|headers|form|formData|body|parent|el|node|list)\.append\s*\(/g;
 
 function tracked(root: string): string[] {
-  const out = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8" });
+  const out = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
   if (out.status !== 0) throw new Error(`git ls-files failed: ${out.stderr}`);
   return out.stdout.split("\n").filter(Boolean);
 }

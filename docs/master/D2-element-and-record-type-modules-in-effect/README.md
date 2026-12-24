@@ -86,7 +86,7 @@ How the binding meets each face, one row per aspect, each naming its binding.
 
 ### 1. The element declaration
 
-Every element of levels 0 to 5 is a value of the `Element` schema ([`functions/metamodel/element.ts`](../../../packages/naive/src/functions/metamodel/element.ts), EE-336). Declarations are data, not programs. Each function's `pcf/` folder holds one file per process group and one per process; each process file holds the process with its activities and tasks ([`functions/strategy/pcf/p1-2-1.ts`](../../../packages/naive/src/functions/strategy/pcf/p1-2-1.ts)). `packages/naive/importers/generate-pcf-elements.ts` wrote the files once from APQC's PCF (EE-337). From then on each file is source; pull requests fill its holes.
+Every element of levels 0 to 5 is a value of the `Element` schema ([`functions/metamodel/element.ts`](../../../packages/naive/src/functions/metamodel/element.ts), EE-336). Declarations are data, not programs. Each element has its own folder, inside its parent's, with its declaration in `element.ts` ([`1.2.1`](../../../packages/naive/src/functions/strategy/1.2-develop-business-strategy/1.2.1-develop-overall-mission-statement/element.ts)). `packages/naive/importers/generate-pcf-elements.ts` wrote the files once from APQC's PCF (EE-337). From then on each file is source; pull requests fill its holes.
 
 - The tree has one owner of each edge: a child names its `parent`. No element lists its children.
 - APQC's name and definition stay verbatim in `apqc`, as notes never deciding anything.
@@ -127,7 +127,7 @@ Strategy is the pilot. After it, the other 12 run in parallel; the dependency or
 A process group owns its master record ([B7](../B7-ownership-and-master-records/README.md)), and its children are wired by their `arrows` slots. A level 3 process gets one Effect program, in a module beside its declaration that names the declaration by id. The program imports only what its parent hands it. Shape only, not built:
 
 ```ts
-// functions/strategy/programs/1.2.1.ts (shape only, not built; declaration e1_2_1 in pcf/p1-2-1.ts)
+// functions/strategy/programs/1.2.1.ts (shape only, not built; declaration e1_2_1 in the element.ts beside it)
 export const program = Effect.fn("strategy/1.2.1")(function* () {
   const problem  = yield* importRecord("strategy/validation-problem")   // handed by 1.2
   const customer = yield* importRecord("strategy/stakeholder-profile")  // wired from 1.2.8

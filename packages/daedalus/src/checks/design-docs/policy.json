@@ -1,6 +1,0 @@
-{
-  "subject": "policy",
-  "gates": {
-    "contract-2": 3
-  }
-}

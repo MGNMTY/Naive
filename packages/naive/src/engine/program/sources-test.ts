@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { addressProblem, SourceReader, SourceReaderLive, urlProblem } from "./sources.ts";
+import { addressProblem, notRead, SourceReader, SourceReaderLive, urlProblem } from "./sources.ts";
 
 test("public addresses pass, and every non-public range is refused", () => {
   for (const a of ["93.184.216.34", "8.8.8.8", "172.32.0.1", "100.128.0.1", "2606:4700::1111"]) assert.equal(addressProblem(a), null, a);
@@ -33,4 +33,11 @@ test("the live reader refuses a local URL without fetching it", async () => {
     assert.equal(r.ok, false, u);
     if (!r.ok) assert.match(r.why, /not a public/, u);
   }
+});
+
+test("a page that is there and refuses programs is said to be there, and one that is gone to be gone", () => {
+  assert.equal(notRead(200), null);
+  for (const s of [401, 403, 429, 451]) assert.match(notRead(s) ?? "", /is there, and the site does not let a program read it.*a person has to open it/, String(s));
+  for (const s of [404, 410]) assert.match(notRead(s) ?? "", /is not there/, String(s));
+  assert.match(notRead(503) ?? "", /could not be read \(status 503\)/);
 });

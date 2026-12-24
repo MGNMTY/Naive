@@ -201,8 +201,8 @@ export const evidenceOf = Effect.fn("evidenceOf")(function* (dir: string, now: s
     return r && r.kind === "record" && r.record ? [{ path: e.entity, record: r.record, data: dataOf(r.record), at: e.at }] : [];
   });
   const entries = yield* dueFor(dir, now);
-  const overdue = entries.filter((d) => d.trigger.kind === "schedule" && d.status === "due" && d.last_done !== null).map((d) => d.workflow);
-  const blocked = entries.filter((d) => d.status === "blocked").map((d) => d.workflow);
+  const overdue = [...new Set(entries.filter((d) => d.trigger.kind === "schedule" && d.status === "due" && d.last_done !== null).map((d) => d.workflow))];
+  const blocked = [...new Set(entries.filter((d) => d.status === "blocked").map((d) => d.workflow))];
   const fresh = yield* Effect.tryPromise({ try: () => freshness(dir, { now, light: true }), catch: (cause) => new CannotRun({ message: `freshness could not be read: ${String(cause)}`, cause }) });
   const stale = fresh.items.filter((i) => i.state !== "fresh").map((i) => ({ path: i.path, record: i.record }));
   const retirements = retirementsOf(yield* retirementRecords(dir));

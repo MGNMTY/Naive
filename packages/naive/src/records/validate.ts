@@ -36,7 +36,7 @@ export type DraftVerdict = { failures: Failure[]; to_fill: string[] };
 export type DraftResult = CheckResult & { to_fill: string[] };
 
 /** Keywords that only annotate: they never fail. */
-const ANNOTATIONS = new Set(["$schema", "$id", "$comment", "$defs", "definitions", "title", "description", "default", "examples", "deprecated", "readOnly", "writeOnly", "x-note", "note", "mappings", "transitions"]);
+const ANNOTATIONS = new Set(["$schema", "$id", "$comment", "$defs", "definitions", "title", "description", "default", "examples", "deprecated", "readOnly", "writeOnly", "x-note", "note", "mappings", "transitions", "x-schema-version"]);
 /** Keywords this validator applies. "then" and "else" are applied through "if". */
 const APPLIED = new Set(["$ref", "type", "enum", "const", "properties", "additionalProperties", "required", "propertyNames", "dependentRequired", "minProperties", "maxProperties",
   "items", "minItems", "maxItems", "uniqueItems", "contains", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength",

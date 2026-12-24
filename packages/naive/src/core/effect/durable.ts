@@ -10,6 +10,11 @@
 // Each kind of durable work (handoffs, signals, recipes, triggers) keeps its own SQLite file, so a write inside one
 // kind's workflow that starts another kind's (a trigger after a handoff's evidence, say) never waits on the first
 // one's shard locks. The workflow and cluster modules load only here, and only when a caller asks for an engine.
+//
+// Effect's SingleRunner is for one process, so two processes must never open one SQLite file. A kind whose runs are
+// driven by several processes at once (the level 3 programs) gives each run a file of its own (`runEngine`), and the
+// run's claim lets one process hold it at a time. On Postgres the runs share the host's database, so a host drives
+// them from one process. Not built: Effect's runner for several processes.
 
 import { mkdirSync, readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
@@ -42,16 +47,16 @@ export const isDurable = (dir: string) => durableEngine(dir) !== "memory";
 /** The SQLite file one kind of durable work keeps: durable.sqlite for handoffs, durable-<kind>.sqlite for the rest. */
 export const durableFile = (dir: string, kind = "handoffs") => join(dir, ".naive", kind === "handoffs" ? "durable.sqlite" : `durable-${kind}.sqlite`);
 
-/** The workflow engine layer for a venture's durable work of one kind. */
-export async function engineLayer(dir: string, kind = "handoffs", engine: DurableEngine = durableEngine(dir)): Promise<Layer.Layer<WorkflowEngine>> {
+/** The workflow engine layer for a venture's durable work of one kind, over `file` when the engine is SQLite. */
+export async function engineLayer(dir: string, kind = "handoffs", engine: DurableEngine = durableEngine(dir), file: string = durableFile(dir, kind)): Promise<Layer.Layer<WorkflowEngine>> {
   if (engine === "memory") return (await import("effect/workflow/WorkflowEngine")).layerMemory;
   const [ClusterWorkflowEngine, SingleRunner, Digest, SqlClient] = await Promise.all([
     import("effect/cluster/ClusterWorkflowEngine"), import("effect/cluster/SingleRunner"), import("effect/crypto/Digest"), import("effect/sql/SqlClient"),
   ]);
   let sql;
   if (engine === "sqlite") {
-    mkdirSync(dirname(durableFile(dir, kind)), { recursive: true });
-    sql = NodeSqlite(durableFile(dir, kind));
+    mkdirSync(dirname(file), { recursive: true });
+    sql = NodeSqlite(file);
   } else {
     const hook = hostHook("sql");
     if (!hook) throw missingHook("durable.engine postgres", "sql", "Naive ships no Postgres driver, so the host provides the client");
@@ -93,6 +98,17 @@ export async function activityStep(): Promise<(_context: Context.Context<Workflo
 
 /** Where the open run of one kind of durable work is kept. */
 const runFile = (dir: string, kind: string, name: string): string => join(dir, ".naive", "durable-runs", `${kind}-${name.replace(/[^a-zA-Z0-9._-]/g, "_")}.json`);
+
+/** The SQLite file that keeps the steps of one run, for a kind whose runs each have their own (`runEngine`). */
+const storeFile = (dir: string, kind: string, name: string): string => runFile(dir, kind, name).replace(/\.json$/, ".sqlite");
+
+/**
+ * The engine of one run, over a store no other run shares: the host's Postgres when naive.config.json says so, else a
+ * SQLite file beside the open run. Never the in-memory engine, which forgets a waiting run when the process ends. Take
+ * the run's claim first; `closeRunEffect` deletes the file.
+ */
+export const runEngine = (dir: string, kind: string, name: string): Layer.Layer<WorkflowEngine> =>
+  Layer.unwrap(Effect.promise(() => engineLayer(dir, kind, durableEngine(dir) === "postgres" ? "postgres" : "sqlite", storeFile(dir, kind, name))));
 
 /** The claim on one run of one kind of durable work: a lock file beside the open run, which openRuns does not list. */
 export const claimFile = (dir: string, kind: string, name: string): string => runFile(dir, kind, name).replace(/\.json$/, ".lock");
@@ -137,10 +153,55 @@ export const openRunVersion = Effect.fnUntraced(function* (dir: string, kind: st
   return typeof open?.version === "string" ? open.version : null;
 });
 
-/** Closes the open run of one kind of durable work, so the next run starts afresh. */
+/** What an open run waits on: the wait's name, since when, what the run had done by then as the kind keeps it, and what it had read, as the kind keeps it. */
+export type RunWait = { readonly wait: string; readonly since: string; readonly lines: readonly unknown[]; readonly saw?: unknown };
+/**
+ * Where an open run stands, as its file says: its id, what it waits on, and the last answer it was given, kept until the
+ * run says what it waits on next. The file is the one place this is written, so any process reads it without driving
+ * the run.
+ */
+export type RunStanding = { readonly id: string; readonly waits: RunWait | null; readonly answer: unknown; readonly again: unknown };
+
+/** Where the open run of one name stands, or null when none is open. */
+export const runStanding = Effect.fnUntraced(function* (dir: string, kind: string, name: string): Effect.fn.Return<RunStanding | null, IoError, "kernel/Files"> {
+  const open = (yield* readJson(runFile(dir, kind, name)).pipe(Effect.orElseSucceed(() => null))) as { id?: unknown; waits?: RunWait | null; answer?: unknown; again?: unknown } | null;
+  return typeof open?.id === "string" ? { id: open.id, waits: open.waits ?? null, answer: open.answer ?? null, again: open.again ?? null } : null;
+});
+
+/** Writes on the open run what it waits on, before the process that drove it says so. The answer it was given is spent. */
+export const noteRunWait = Effect.fnUntraced(function* (dir: string, kind: string, name: string, waits: RunWait): Effect.fn.Return<void, IoError, "kernel/Files"> {
+  yield* onOpenRun(dir, kind, name, { waits, answer: null });
+});
+
+/**
+ * Writes on the open run the answer it was given, before the engine is told. The run waits on nobody from here, so a
+ * second answer is refused, and a process that dies now leaves the answer for the next one to hand over.
+ */
+export const noteRunAnswer = Effect.fnUntraced(function* (dir: string, kind: string, name: string, answer: unknown): Effect.fn.Return<void, IoError, "kernel/Files"> {
+  yield* onOpenRun(dir, kind, name, { waits: null, answer });
+});
+
+/** Writes on the open run the answer a person takes back with it, so whichever process picks the run up asks the same question. */
+export const noteRunAgain = Effect.fnUntraced(function* (dir: string, kind: string, name: string, again: unknown): Effect.fn.Return<void, IoError, "kernel/Files"> {
+  yield* onOpenRun(dir, kind, name, { again });
+});
+
+/** Changes some fields of an open run's file. With no open run nothing is written. */
+const onOpenRun = Effect.fnUntraced(function* (dir: string, kind: string, name: string, change: Readonly<Record<string, unknown>>): Effect.fn.Return<void, IoError, "kernel/Files"> {
+  const f = runFile(dir, kind, name);
+  const open = (yield* readJson(f).pipe(Effect.orElseSucceed(() => null))) as Record<string, unknown> | null;
+  if (open !== null) yield* (yield* VentureFs).writeText(f, JSON.stringify({ ...open, ...change }) + "\n");
+});
+
+/**
+ * Closes the open run of one kind of durable work, so the next run starts afresh, and deletes the store it had to itself.
+ * The engine must be shut first. The run's file goes before its store: a process that dies between the two leaves a store
+ * no run reads, and never an open run that lost its steps.
+ */
 export const closeRunEffect = Effect.fnUntraced(function* (dir: string, kind: string, name: string): Effect.fn.Return<void, IoError, "kernel/Files"> {
   const fs = yield* VentureFs;
   yield* fs.remove(runFile(dir, kind, name));
+  for (const end of ["", "-wal", "-shm"]) yield* fs.remove(storeFile(dir, kind, name) + end);
 });
 
 /**
@@ -158,8 +219,8 @@ export const claimedRun = <A, E, R>(dir: string, kind: string, name: string, dri
     Effect.scoped,
   );
 
-/** One open run of one kind of durable work: its id, the name it is held by, and when it was opened. */
-export type OpenRun = { id: string; name: string; opened?: string };
+/** One open run of one kind of durable work: its id, the name it is held by, when it was opened, and what it waits on. */
+export type OpenRun = { id: string; name: string; opened?: string; waits?: RunWait };
 
 /**
  * When a step of the open run first began, kept beside the open run: the moment given is written the first time and
@@ -192,7 +253,7 @@ export const openRuns = Effect.fnUntraced(function* (dir: string, kind: string):
   const out: OpenRun[] = [];
   for (const f of names.filter((n) => n.startsWith(`${kind}-`) && n.endsWith(".json"))) {
     const r = (yield* readJson(join(folder, f)).pipe(Effect.orElseSucceed(() => null))) as Partial<OpenRun> | null;
-    if (r?.id) out.push({ id: r.id, name: r.name ?? f.slice(kind.length + 1, -".json".length), ...(r.opened ? { opened: r.opened } : {}) });
+    if (r?.id) out.push({ id: r.id, name: r.name ?? f.slice(kind.length + 1, -".json".length), ...(r.opened ? { opened: r.opened } : {}), ...(r.waits ? { waits: r.waits } : {}) });
   }
   return out;
 });

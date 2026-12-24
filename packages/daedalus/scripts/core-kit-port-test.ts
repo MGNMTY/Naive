@@ -37,7 +37,7 @@ test("checkExtensions reads the bundle in scope: a broken extension provided by 
 });
 
 test("no file of the product imports the build kit, and the core's old bundle list is gone", () => {
-  const files = execFileSync("git", ["ls-files", "packages/naive"], { cwd: root, encoding: "utf8" }).split("\n").filter((f) => /\.(ts|mts|mjs)$/.test(f));
+  const files = execFileSync("git", ["ls-files", "packages/naive"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter((f) => /\.(ts|mts|mjs)$/.test(f));
   const importsKit = /(?:from|import)\s*\(?\s*["'][^"']*\/daedalus\//;
   const offenders = files.filter((f) => { try { return importsKit.test(readFileSync(`${root}${f}`, "utf8")); } catch { return false; } });
   assert.deepEqual(offenders, []);

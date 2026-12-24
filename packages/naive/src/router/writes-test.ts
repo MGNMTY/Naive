@@ -100,6 +100,10 @@ expect("M-3: it names the records that move now because of it", ch?.moves_now?.s
 // naive#71: a record that names another venture is refused, and nothing is written.
 const wrongVenture = await c<Written>("strategy/problem", "write", { venture: "other", input: problem, actor: "person" });
 expect("a record whose venture field names another venture is refused", !wrongVenture.ok && /names venture acme, but it is being written to other/.test(wrongVenture.error ?? ""), wrongVenture);
+// A type that requires the venture's name gets it from the folder, so nobody types it.
+const unnamed = await c<Written>("strategy/problem", "write", { input: { statement: problem.statement, segment: problem.segment, evidence: [] }, actor: "person" });
+const readBack = await c<{ venture?: string }>("strategy/problem", "read");
+expect("a record that leaves its venture out is written under the venture it is in", unnamed.ok && JSON.stringify(readBack.result).includes('"venture":"acme"'), [unnamed, readBack.result]);
 expect("M-3: it names the need-now rows it settled", ch?.need_now?.some((n: Row) => n.record === "validation-problem" && n.from === "suggest now" && n.to === "held"), ch?.need_now);
 expect("M-17: a write answers with the next route: the next required record in its package", w1.result?.next?.route === "strategy/icp/[id]" && w1.result.next.action === "write" && /mentura strategy\/icp\/<id> write --venture acme/.test(w1.result.next.command), w1.result?.next);
 const w2 = await c<Written>("validation/solution", "write", { input: { venture: "acme", statement: "Online booking", alternatives: ["a receptionist"], evidence: [] } });

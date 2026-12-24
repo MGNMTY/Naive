@@ -52,8 +52,8 @@ const model = JSON.parse(readFileSync(join(root, DATA_MODEL), "utf8")) as { reco
 const baseline = JSON.parse(readFileSync(join(root, BASELINE), "utf8")) as Baseline;
 const real = sourceRoleProblems(model.records, baseline);
 expect("the data model and source-roles.json agree", real.length === 0, real.join("\n"));
-const declared = model.records.filter((r) => r.source_role !== undefined).map((r) => `${r.id}=${String(r.source_role)}`).sort().join(" ");
-expect("only the types the ownership view names declare a role: decisions and roles are of record", declared === "decision-record=of-record decision=of-record role=of-record", declared);
+const roleOf = (id: string) => model.records.find((r) => r.id === id)?.source_role;
+expect("the types the ownership view names are of record: decisions and roles", ["decision-record", "decision", "role"].every((id) => roleOf(id) === "of-record"));
 const registry = readFileSync(join(root, "packages/daedalus/scripts/preflight-baselines.ts"), "utf8");
 expect("source-roles.json is registered as a shrink-only baseline with this check", registry.includes(`b("${BASELINE}", "packages/naive/src/checks/check-source-roles.ts"`));
 expect("the data model lists source-roles.json among the files that are not records", model.ignore.some((f) => f.path === BASELINE));

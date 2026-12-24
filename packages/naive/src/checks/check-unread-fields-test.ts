@@ -55,6 +55,10 @@ test("a shape written as a type is read the same way, through the shapes it name
   assert.deepEqual(unread(`import type { Def } from "./element.ts"; export const f = (d: Def) => d.task.asks;`, contract, "Def"), ["Person.deadline", "Person.only"]);
   assert.deepEqual(fieldsOf(programOf({ "/element.ts": contract }), "/element.ts", "Def").map((f) => f.name), ["Def.task", "Person.asks", "Person.deadline", "Person.only"]);
 });
+test("a shape written as another shape `&` its own fields states its own fields too", () => {
+  const contract = `type Acting = { readonly right?: string };\nexport type Person = Acting & { readonly asks: string; readonly deadline?: string };\nexport type Def = { readonly task: Person };`;
+  assert.deepEqual(unread(`import type { Def } from "./element.ts"; export const f = (d: Def) => d.task.asks;`, contract, "Def"), ["Acting.right", "Person.deadline"]);
+});
 test("a member two shapes of a union share is read for both", () => {
   const contract = `type A = { readonly kind: "a"; readonly reads: string };\ntype B = { readonly kind: "b"; readonly reads: string };\nexport type Def = { readonly t: A | B };\n`;
   assert.deepEqual(unread(`import type { Def } from "./element.ts"; export const f = (d: Def) => [d.t.kind, d.t.reads];`, contract, "Def"), []);
@@ -67,7 +71,7 @@ test("a value handed on and read nowhere is still unread", () => {
   assert.ok(unread(`import type { Element } from "./element.ts"; const run = (_e: { readonly id: string }) => 1; export const f = (e: Element) => run(e);`).includes("Element.id"));
 });
 test("tests, checks, the metamodel, the element declarations and the importers do not count as code that runs", () => {
-  for (const f of ["engine/run-test.ts", "checks/test.ts", "checks/check-pcf-elements.ts", "records/check-private.ts", "functions/metamodel/prose.ts", "functions/strategy/pcf/p1-1.ts", "functions/strategy/level-1-contract.ts", "records/types/records.d.ts"]) assert.equal(isRunning(f), false, f);
+  for (const f of ["engine/run-test.ts", "checks/test.ts", "checks/check-pcf-elements.ts", "records/check-private.ts", "functions/metamodel/prose.ts", "functions/strategy/1.1-define/element.ts", "functions/strategy/level-1-contract.ts", "records/types/records.d.ts"]) assert.equal(isRunning(f), false, f);
   for (const f of ["engine/program/run.ts", "router/router.ts", "functions/customer-service/6.2-plan/6.2.2-manage/6.2.2.2-analyze/case-triage.ts"]) assert.equal(isRunning(f), true, f);
 });
 const field = (name: string): Field => ({ name, file: "element.ts", line: 1 });

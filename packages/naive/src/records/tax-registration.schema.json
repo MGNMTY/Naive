@@ -114,9 +114,9 @@
       "events": {
         "create": {
           "class": "act",
-          "by": "anyone",
+          "by": "code-or-person",
           "agent": "hold",
-          "why": "anyone writes {id} first as proposed"
+          "why": "Naive's code or a person writes {id} first as proposed"
         },
         "activate": {
           "class": "act",
@@ -128,13 +128,13 @@
           "class": "act",
           "by": "person",
           "agent": "hold",
-          "why": "Only a person retires {id}, because retiring takes it out of force."
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
         },
         "retire-proposed": {
           "class": "act",
-          "by": "anyone",
+          "by": "code-or-person",
           "agent": "hold",
-          "why": "Only a person retires {id}, because retiring takes it out of force."
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
         }
       },
       "moves": [

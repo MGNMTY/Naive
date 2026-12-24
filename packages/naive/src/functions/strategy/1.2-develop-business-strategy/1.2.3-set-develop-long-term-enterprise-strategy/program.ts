@@ -1,11 +1,11 @@
 // strategy 1.2.3 "Set/Develop long-term enterprise strategy". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e1_2_3 } from "../../pcf/p1-2-3.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/strategy.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e1_2_3 } from "./element.ts";
+import { developInnovationStrategyRule } from "./1.2.3.4-develop-innovation-strategy/develop-innovation-strategy.ts";
+import { developSharedServicesStrategyRule } from "./1.2.3.6-develop-shared-services-strategy/runs-several-lines.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E1_1_1 } from "../../pcf/handles.ts";
+import { E1_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
 
@@ -34,7 +34,7 @@ export const program = process(e1_2_3, {
       title: "Develop innovation strategy",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "strategy/1-2-3-set-develop-long-term-enterprise-strategy", "develop-innovation-strategy", "test"))],
+      when: [asWhen(developInnovationStrategyRule)],
       tasks: {},
     }),
     "1.2.3.5": activity({
@@ -47,7 +47,7 @@ export const program = process(e1_2_3, {
       title: "Develop shared services strategy",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "strategy/1-2-3-set-develop-long-term-enterprise-strategy", "develop-shared-services-strategy", "test"))],
+      when: [asWhen(developSharedServicesStrategyRule)],
       tasks: {},
     }),
     "1.2.3.7": activity({

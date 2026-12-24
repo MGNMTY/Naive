@@ -1,11 +1,10 @@
 // strategy 1.2.2 "Define and evaluate strategic options to achieve the mission". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e1_2_2 } from "../../pcf/p1-2-2.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/strategy.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e1_2_2 } from "./element.ts";
+import { evaluateInnovationOptionsRule } from "./1.2.2.7-evaluate-innovation-options/evaluate-innovation-options.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E1_1_1 } from "../../pcf/handles.ts";
+import { E1_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 
@@ -57,7 +56,7 @@ export const program = process(e1_2_2, {
       title: "Evaluate innovation options",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "strategy/1-2-2-define-and-evaluate-strategic-options-to-achieve", "evaluate-innovation-options", "test"))],
+      when: [asWhen(evaluateInnovationOptionsRule)],
       tasks: {},
     }),
     "1.2.2.8": activity({

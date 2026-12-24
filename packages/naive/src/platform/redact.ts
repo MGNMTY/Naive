@@ -45,6 +45,49 @@ export function findSecrets(text: unknown) {
   return found;
 }
 
+const PHONE = /(?<![\w-])(?:(?:\+|00)[1-9](?:[\s().-]{0,2}\d){7,14}|(?:\(\d{3}\)\s?|\d{3}[\s.-])\d{3}[\s.-]\d{4}|\(?0\d{2,4}\)?[\s.-]\d{3,4}[\s.-]?\d{3,4}|07\d{9}|\d{3}[.-]\d{4})(?![\w-])/g;
+/** A short number people call by what they write before it: "my phone is 555 0142". */
+const CALLED = /(?<=\b(?:phone|mobile|cell|telephone|tel|number|call|ring|text)(?:\s+(?:is|me|us|them|him|her|on|at|number|no))*[\s.:]+)(?!\d{4}-\d{2}-\d{2})\+?\d[\d\s().-]{5,}\d(?![\w-])/gi;
+const CONTACTS = new Set(["base64", "hex", "password-line", "assignment", "cookie"]);
+
+/**
+ * A customer's own words without what reaches or signs in as them: e-mail addresses, phone numbers and credentials.
+ * Narrower than `redact`, whose broad patterns would take a sentence about a password or a long product id with them.
+ * It cannot tell a name from any other word, nor most phone numbers written as bare digits from an order number, so both stay in. A British mobile is told by its 07.
+ */
+export const withoutContacts = (text: string): string =>
+  PATTERNS.filter(([kind]) => !CONTACTS.has(kind)).reduce((out, [kind, re]) => out.replace(re, `[${kind} left out]`), withoutAccounts(text)).replace(PHONE, "[phone number left out]").replace(CALLED, "[phone number left out]");
+
+/** The digits of a payment card, by the first digits card schemes use and the check digit every card number ends in (ISO/IEC 7812-1). */
+const isCard = (digits: string): boolean => /^(?:3[0-9]|4|5[1-5]|2[2-7]|6)/.test(digits) && [...digits].toReversed().reduce((sum, d, i) => sum + (i % 2 ? (Number(d) * 2 > 9 ? Number(d) * 2 - 9 : Number(d) * 2) : Number(d)), 0) % 10 === 0;
+/** An international bank account number, by its two check digits (ISO 13616). */
+const isIban = (said: string): boolean => { const c = said.replace(/\s/g, "").toUpperCase(); return [...`${c.slice(4)}${c.slice(0, 4)}`].reduce((rest, ch) => Number(`${rest}${parseInt(ch, 36)}`) % 97, 0) === 1; };
+const CARD = /(?<![\w.-])\d(?:[ -]?\d){12,18}(?![\w-]|\.\d)/g;
+const IBAN = /\b[A-Za-z]{2}\d{2}(?: ?[A-Za-z0-9]{4}){2,7}(?: ?[A-Za-z0-9]{1,3})?\b/g;
+/** Numbers no check digit proves, told by the words before them. */
+const NAMED: readonly (readonly [string, RegExp])[] = [
+  ["social security number", /(?<![\w-])(?!000|666|9)\d{3}-(?!00)\d{2}-(?!0000)\d{4}(?![\w-])/g],
+  ["social security number", /(?<=\b(?:ssn|social security(?: number)?)(?:\s+is)?[\s:#]+)\d{3}[ -]?\d{2}[ -]?\d{4}(?![\w-])/gi],
+  ["bank number", /(?<=\b(?:account|acct|routing|sort code|aba)(?:\s+(?:number|no|num))?\.?(?:\s+is)?[\s:#]+)\d(?:[ -]?\d){5,16}(?![\w-])/gi],
+  ["card code", /(?<=\b(?:cvv2?|cvc2?|security code)(?:\s+is)?[\s:#]+)\d{3,4}(?!\w)/gi],
+];
+/** The credentials a model or a record never needs: the patterns with a shape of their own, not the broad ones. */
+const KEYS = new Set([...CONTACTS, "email"]);
+
+/**
+ * A text without the numbers that open an account or prove who somebody is: keys, payment cards, bank accounts and social
+ * security numbers. Every question to a model or a judge passes through it, and so do a person's words in an answer, since
+ * a no is where people paste things. Contacts stay, because some work is about them; `withoutContacts` takes those too.
+ * It knows numbers and not sentences: a street address or a word about somebody's health stays in.
+ */
+export const withoutAccounts = (text: string): string =>
+  NAMED.reduce((out, [kind, re]) => out.replace(re, `[${kind} left out]`),
+    PATTERNS.filter(([kind]) => !KEYS.has(kind)).reduce((out, [kind, re]) => out.replace(re, `[${kind} left out]`), text)
+      .replace(IBAN, (m) => isIban(m) ? "[bank number left out]" : m).replace(CARD, (m) => isCard(m.replace(/\D/g, "")) ? "[card number left out]" : m));
+/** The same for every text inside a value. */
+export const withoutAccountsIn = <T>(v: T): T => typeof v === "string" ? withoutAccounts(v) as T : Array.isArray(v) ? v.map(withoutAccountsIn) as T
+  : typeof v === "object" && v !== null ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, withoutAccountsIn(x)])) as T : v;
+
 const SECRET = "[REDACTED:secret]";
 const KEEP_PREFIX = new Set(["url-credentials", "cookie", "cli-flag", "cli-user", "mysql-password", "sshpass-password", "password-line"]);
 

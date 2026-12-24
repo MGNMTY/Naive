@@ -1,6 +1,0 @@
-{
-  "subject": "tax-registration",
-  "gates": {
-    "contract-2": 2
-  }
-}

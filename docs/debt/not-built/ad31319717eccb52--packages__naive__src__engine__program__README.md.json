@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/engine/program/README.md",
-  "anchor": "ad31319717eccb52",
-  "owner": "F-workflows",
-  "text": "- A program whose activities are still holes runs and ends waiting on records, so `packages/naive/importers/run-program.ts` records it failed and the loop asks a person before it starts it again. Until each function's tasks are written (row B6), a run does less than the old workflow's prose steps asked an agent to do; the tasks themselves are not built."
-}

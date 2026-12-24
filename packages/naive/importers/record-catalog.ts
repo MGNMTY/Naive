@@ -51,11 +51,13 @@ export const plan = Effect.fn("plan")(function* (root: string) {
   const nn = yield* readJson<NeedNow>(nnPath);
   const cs = yield* catalogs(root);
   const generatedIds = new Set(cs.flatMap((c) => c.types.map((t) => t.id)));
-  const known = new Set(dm.records.map((r) => r.id).filter((id) => !generatedIds.has(id)));
+  // A ref may name a type of any catalog, so a function can point at a record another function writes.
+  const known = new Set([...dm.records.filter((r) => !r.catalog).map((r) => r.id), ...generatedIds]);
   const owner = (folder: string) => PACKAGE_FUNCTION[folder.split("/")[0] ?? ""] ?? null;
   const problems = cs.flatMap((c) => catalogProblems(c, shapes, known, owner));
   for (const id of generatedIds) if (dm.records.some((r) => r.id === id && !r.catalog)) problems.push(`${id}: a record type by that name already exists`);
   if (problems.length) return { problems, files: [] as { path: string; text: string }[] };
+
 
   const files: { path: string; text: string }[] = [];
   const entries: { id: string; catalog?: string }[] = [];

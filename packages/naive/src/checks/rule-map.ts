@@ -71,7 +71,7 @@ export interface Corpus {
   readonly coverage: Readonly<Record<string, string>> | null;
 }
 
-const isTest = (p: string): boolean => /-test\.(ts|mjs)$|\/tests?\//.test(p) || /\/test\.ts$/.test(p);
+const isTest = (p: string): boolean => /-(?:test|for-tests)\.(ts|mjs)$|\/tests?\//.test(p) || /\/test\.ts$/.test(p);
 const testsNaming = (tests: readonly TextFile[], needle: string): string[] => tests.filter((t) => t.text.includes(needle)).map((t) => t.path);
 
 /** Every TypeScript and mjs file under `dir`, depth first, skipping node_modules and fixtures. */
@@ -143,6 +143,7 @@ const principal = (by: unknown): string => {
   if (b.who === "party") return `the party named in ${b.field}`;
   if (b.who === "system") return `the system (${b.id})`;
   if (b.who === "person") return "a person";
+  if (b.who === "code-or-person") return "Naive's code or a person";
   return b.who ?? JSON.stringify(b);
 };
 

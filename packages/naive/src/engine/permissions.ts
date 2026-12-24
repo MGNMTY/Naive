@@ -25,7 +25,7 @@
 // arrives as `reachOf` in the ceiling rather than by an import, the way runtime-policy.ts takes a role's reach.
 //
 // Two ceilings, both the founder's. The write globs may not pass the reach the role derives with no permission
-// record (`derivedReach` in agents/reach.ts), so a record never hands a role a route its function does not own. The
+// record (`derivedReach` in agents/reach.ts), so a record never hands a role a route its function neither owns nor acts on. The
 // decision classes may not pass the grants governance/delegation.json makes to that role: each class is backed by a
 // live grant to the role, in a scope at least as wide and ending no later, and never a one-way door. A role whose
 // derived reach cannot be read, because nothing is ever deployed as it, is unknown: the record is not activated and

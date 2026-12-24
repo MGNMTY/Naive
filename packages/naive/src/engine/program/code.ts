@@ -1,13 +1,13 @@
 // The shape of a hand-written rule a program runs (B15, EE-340): Effect code that settles a task by rule (a body) or
 // says whether an activity is needed at all (a test). It reads records and writes none. A rule lives in the folder of
-// the element it serves, and that element's program imports it. The rules of the functions not merged yet are in
-// packages/naive/src/engine/element-code/, and their programs find one with `codeStep`.
+// the element it serves, and that element's program imports it.
+// `codeStep` finds one in a function's list by the workflow and step it came from.
 
 import type { Effect } from "effect";
 import { Refused, type NaiveError } from "../../core/effect/errors.ts";
 
-/** What a rule is given: the business, the program (`<function>/<process>`, as the run log names it), its run and the step. */
-export type StepContext = { readonly dir: string; readonly workflow: string; readonly run: string; readonly step: string };
+/** What a rule is given: the business, the program (`<function>/<process>`, as the run log names it), its run, the step, and the id of the record the run is for when it is for one. */
+export type StepContext = { readonly dir: string; readonly workflow: string; readonly run: string; readonly step: string; readonly subject?: string };
 /** A body's answer: the rule held, with what it found, or it did not, with why. */
 export type CodeResult = { readonly ok: boolean; readonly why: string };
 export type CodeBody = (ctx: StepContext) => Effect.Effect<CodeResult, NaiveError, "kernel/Files">;

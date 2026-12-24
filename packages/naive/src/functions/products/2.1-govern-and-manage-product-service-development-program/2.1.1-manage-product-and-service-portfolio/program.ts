@@ -1,9 +1,9 @@
 // products 2.1.1 "Manage product and service portfolio". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e2_1_1 } from "../../pcf/p2-1-1.ts";
+import { e2_1_1 } from "./element.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E1_1_1 } from "../../../strategy/pcf/handles.ts";
+import { E1_1_1 } from "../../../strategy/handles.ts";
 import { Bug } from "../../../../records/types/bug.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";

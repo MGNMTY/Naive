@@ -10,8 +10,8 @@
 //
 // The customer is read from strategy/icp today: the contract names the stakeholder profile, which has no record type yet.
 
-import { e1_1_2 } from "../../pcf/p1-1-2.ts";
-import { E1_1_1 } from "../../pcf/handles.ts";
+import { e1_1_2 } from "./element.ts";
+import { E1_1_1 } from "../../handles.ts";
 import { activity, allOf, both, every, has, met, process, task, type Check, type Rec } from "../../../../engine/program/program.ts";
 import { NONE_FOUND } from "../1.1.1-assess-the-external-environment/program.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";

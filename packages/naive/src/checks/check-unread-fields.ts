@@ -41,8 +41,8 @@ export type Baseline = { readonly says: string; readonly fields: readonly string
 
 /** True for a file of packages/naive/src that does a business's work, by its path under that folder. Pure. */
 export const isRunning = (path: string): boolean =>
-  path.endsWith(".ts") && !path.endsWith(".d.ts") && !path.endsWith("-test.ts")
-  && !/^checks\/|(?:^|\/)check-[^/]*$|^functions\/metamodel\/|^functions\/[^/]+\/pcf\/|\/level-1-contract\.ts$/.test(path);
+  path.endsWith(".ts") && !path.endsWith(".d.ts") && !path.endsWith("-test.ts") && !path.endsWith("-for-tests.ts")
+  && !/^checks\/|(?:^|\/)check-[^/]*$|^functions\/metamodel\/|(?:^|\/)element\.ts$|^functions\/[^/]+\/(?:handles|elements)\.ts$|\/level-1-contract\.ts$/.test(path);
 
 /** Every field of a contract, from its root shape through each shape of the same file it names. Pure over the program. */
 export const fieldsOf = (program: ts.Program, file: string, root: string): Declared[] => {
@@ -62,7 +62,8 @@ export const fieldsOf = (program: ts.Program, file: string, root: string): Decla
     const node = shapes.get(shape);
     if (!node || seen.has(shape)) return;
     seen.add(shape);
-    walk(node, shape);
+    // `Acting & { ... }`: the literal beside `&` states this shape's own fields.
+    for (const part of ts.isIntersectionTypeNode(node) ? node.types : [node]) walk(part, shape);
   };
   const field = (n: ts.PropertyAssignment | ts.PropertySignature, path: string, value: ts.Node | undefined): void => {
     const name = `${path}.${n.name.getText(source)}`;
@@ -71,7 +72,7 @@ export const fieldsOf = (program: ts.Program, file: string, root: string): Decla
   };
   const walk = (n: ts.Node, path: string): void => {
     if (ts.isFunctionTypeNode(n) || ts.isArrowFunction(n)) return;
-    // Schema.declare names an imported type with its own module, and a literal beside `&` narrows one: neither states a field here.
+    // Schema.declare names an imported type with its own module, and a literal beside `&` inside a field narrows one: neither states a field here.
     if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === "declare") return;
     if (ts.isIntersectionTypeNode(n)) return n.types.forEach((t) => { if (!ts.isTypeLiteralNode(t)) walk(t, path); });
     if (ts.isPropertyAssignment(n)) return field(n, path, n.initializer);

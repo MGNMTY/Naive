@@ -110,17 +110,17 @@ const metTriage = (t: { lines: readonly { activity: string; state?: string }[] }
 {
   const b = business({ ...sure, "escalate:complaint": { type: "noul", noul: 0.35 } }), t = await b.run();
   ok("a case that may match an escalation rule waits on a person", t.outcome === "waiting" && t.waitsOn === "confirm/6.2.2.2.N2/1" && !metTriage(t) && b.read().status === "new", t);
-  const done = await b.run({ wait: "confirm/6.2.2.2.N2/1", answer: "confirm", by: "ana" });
+  const done = await b.run({ run: t.run!, wait: "confirm/6.2.2.2.N2/1", answer: "confirm", by: "ana" });
   ok("the person takes it on, in their own name, and the activity is met", metTriage(done) && b.read().status === "open" && b.calls.at(-1)?.actor === "person" && b.calls.at(-1)?.actor_id === "ana", done);
   await b.close();
 }
 {
   const b = business(null), t = await b.run();
   ok("with no consent nothing is asked or written, the run says why, and the case waits on a person", b.calls.length === 0 && t.waitsOn === "confirm/6.2.2.2.N2/1" && t.lines.some((l) => /not asked \(not-consented\)/.test(l.note)), t);
-  const unfilled = await b.run({ wait: "confirm/6.2.2.2.N2/1", answer: "confirm", by: "ana" });
+  const unfilled = await b.run({ run: t.run!, wait: "confirm/6.2.2.2.N2/1", answer: "confirm", by: "ana" });
   ok("taken on but still with no reason, the activity stays unmet and names what is missing", !metTriage(unfilled) && unfilled.waitsOn === "end-or-retry/6.2.2.2/1" && /c3 has no reason and no severity/.test(JSON.stringify(unfilled.lines)), unfilled);
   b.put("support/cases/c3.json", { ...b.read(), reason: "billing", severity: "P3" });
-  ok("once the person fills them in and tries again, it is met", metTriage(await b.run({ wait: "end-or-retry/6.2.2.2/1", answer: "retry" })));
+  ok("once the person fills them in and tries again, it is met", metTriage(await b.run({ run: t.run!, wait: "end-or-retry/6.2.2.2/1", answer: "retry" })));
   await b.close();
 }
 

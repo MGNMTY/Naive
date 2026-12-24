@@ -7,6 +7,7 @@ import { elementId } from "../core/element-id.ts";
 import { runPromise } from "../core/effect/run.ts";
 import { controlLines, controlProblems, controlsOf, everyAction, fanOut, readFanOut, unorderedWriters, FanOutSetting } from "../engine/action-controls.ts";
 import type { Action } from "../engine/action-effects.ts";
+import { create, modify, modifyRaised, placeOf, type ModifyAct } from "../engine/program/acts.ts";
 import { activity, process, task, unchecked, unwritten, type Program, type ProgramTrigger, type Task } from "../engine/program/program.ts";
 import { allPrograms } from "../functions/programs.ts";
 import type { RecordHandle } from "../records/record-type.ts";
@@ -15,6 +16,7 @@ import { Bet } from "../records/types/bet.record.ts";
 import { Budget } from "../records/types/budget.record.ts";
 import { Forecast } from "../records/types/forecast.record.ts";
 import { Goal } from "../records/types/goal.record.ts";
+import { Request } from "../records/types/request.record.ts";
 import { asWritten, typeOfPlace } from "./check-programs.ts";
 
 const asked: ProgramTrigger = { kind: "request" };
@@ -26,12 +28,14 @@ type Shape = {
   readonly requires?: readonly string[];
   /** A generate task that writes only these keys of a goal, or a whole goal when the list is empty. */
   readonly goal?: readonly string[];
+  /** A compute task that only makes new goals. */
+  readonly makes?: boolean;
 };
 const signs: Task = task.person({ title: "sign", reads: [], writes: "signed", asks: { id: "p", text: "Sign?" }, confirm: {} });
 const drafts = (owns: readonly string[]): Task => task.worker.generate({ title: "draft", reads: [], writes: Goal.id, schema: Goal.schema, prompt: { id: "g", text: "Draft" }, ...(owns.length ? { owns } : {}) });
-const prog = (id: string, { on = [asked], reads = [], writes = [], person = false, requires = [], goal }: Shape): Program =>
+const prog = (id: string, { on = [asked], reads = [], writes = [], person = false, requires = [], goal, makes = false }: Shape): Program =>
   process({ id: elementId(id), level: 3 }, {
-    activities: { [`${id}.N1`]: activity({ title: "a", entry: unwritten, exit: unchecked, tasks: { ...(person ? { [`${id}.N1.N1`]: signs } : {}), ...(goal ? { [`${id}.N1.N2`]: drafts(goal) } : {}) } }) },
+    activities: { [`${id}.N1`]: activity({ title: "a", entry: unwritten, exit: unchecked, tasks: { ...(person ? { [`${id}.N1.N1`]: signs } : {}), ...(goal ? { [`${id}.N1.N2`]: drafts(goal) } : {}), ...(makes ? { [`${id}.N1.N3`]: task.code.compute({ title: "make", act: create(Goal), reads: [], compute: () => [] }) } : {}) } }) },
     triggers: on,
     requires: { meetings: requires.map((r) => elementId(r)) },
     inputs: reads.map((r) => ({ type: r.id, required: true })),
@@ -116,6 +120,54 @@ test("fo-keys: writers of different keys of one record pass; the same key, a key
   assert.deepEqual(races(fork({ goal: ["cell"] }, { goal: ["cells"] }), start(A)), [], "one name that starts another is not inside it");
   assert.deepEqual(races(fork({ goal: ["cells.rivalry"] }), start(A)), [`${B} ${C} goal`]);
   assert.deepEqual(races(fork({ goal: ["cells.rivalry"] }, { goal: ["title"], writes: [Goal] }), start(A)), [`${B} ${C} goal`], "a carried write is the whole record");
+});
+test("fo-creates: two programs that only make new records pass; one that also changes the record, or carries it, fails", () => {
+  const typeOf = (place: string): string => place === placeOf(Goal) ? Goal.id : place;
+  const made = (b: Shape, c: Shape): string[] => {
+    const programs = asWritten([prog(A, { writes: [Budget] }), prog(B, { on: [listens(Budget)], makes: true, ...b }), prog(C, { on: [listens(Budget)], makes: true, ...c })], typeOf);
+    return unorderedWriters(programs, fanOut(programs)(start(A))).map((r) => `${r.writers.join(" ")} ${r.record}`);
+  };
+  assert.deepEqual(made({}, {}), []);
+  assert.deepEqual(made({}, { makes: false, goal: ["title"] }), [`${B} ${C} goal`], "a create and a change of one type have no order");
+  assert.deepEqual(made({}, { writes: [Goal] }), [`${B} ${C} goal`], "a carried write is the whole record");
+});
+test("fo-own: a program that only makes records and one that changes only its own subject's pass; two that both change, or a change with no subject, fail", () => {
+  const typeOf = (place: string): string => place === placeOf(Goal) ? Goal.id : place;
+  const changes = (id: string, subject: boolean): Program => process({ id: elementId(id), level: 3 }, {
+    ...(subject ? { subject: Budget } : {}), triggers: [listens(Budget)],
+    activities: { [`${id}.N1`]: activity({ title: "a", entry: unwritten, exit: unchecked, tasks: { [`${id}.N1.N1`]: task.code.compute({ title: "change", act: modify(Goal, ["status"]), reads: [], compute: () => [] }) } }) },
+  });
+  const made = (b: Program, c: Program): string[] => { const programs = asWritten([prog(A, { writes: [Budget] }), b, c], typeOf); return unorderedWriters(programs, fanOut(programs)(start(A))).map((r) => `${r.writers.join(" ")} ${r.record}`); };
+  const makes = prog(B, { on: [listens(Budget)], makes: true });
+  assert.deepEqual(made(makes, changes(C, true)), []);
+  assert.deepEqual(made(makes, changes(C, false)), [`${B} ${C} goal`]);
+  assert.deepEqual(made(changes(B, true), changes(C, true)), [`${B} ${C} goal`], "one record may name the subjects of both");
+});
+test("fo-raised: two programs that each correct only what they raised pass, and one that changes that field of any record fails", () => {
+  const typeOf = (place: string): string => place === placeOf(Request) ? Request.id : place;
+  const both = (id: string, act: ModifyAct): Program => process({ id: elementId(id), level: 3 }, {
+    subject: Budget, triggers: [listens(Budget)],
+    activities: { [`${id}.N1`]: activity({ title: "a", entry: unwritten, exit: unchecked, tasks: {
+      [`${id}.N1.N1`]: task.code.compute({ title: "ask", act: create(Request), reads: [], compute: () => [] }),
+      [`${id}.N1.N2`]: task.code.compute({ title: "correct", act, reads: [], compute: () => [] }),
+    } }) },
+  });
+  const race = (b: ModifyAct, c: ModifyAct): number => { const programs = asWritten([prog(A, { writes: [Budget] }), both(B, b), both(C, c)], typeOf); return unorderedWriters(programs, fanOut(programs)(start(A))).length; };
+  assert.equal(race(modifyRaised(Request, ["about"]), modifyRaised(Request, ["about"])), 0);
+  assert.equal(race(modifyRaised(Request, ["about"]), modify(Request, ["status"])), 0);
+  assert.equal(race(modifyRaised(Request, ["about"]), modify(Request, ["about"])), 1);
+});
+
+test("fo-ids: two programs that each say how their records are named pass when no name fits both; one that does not say, or a name inside the other's, fails", () => {
+  const typeOf = (place: string): string => place === placeOf(Goal) ? Goal.id : place;
+  const changes = (id: string, ids?: readonly [string, ...string[]]): Program => process({ id: elementId(id), level: 3 }, {
+    triggers: [listens(Budget)],
+    activities: { [`${id}.N1`]: activity({ title: "a", entry: unwritten, exit: unchecked, tasks: { [`${id}.N1.N1`]: task.code.compute({ title: "change", act: modify(Goal, ["status"], ids ? { ids } : {}), reads: [], compute: () => [] }) } }) },
+  });
+  const made = (b: Program, c: Program): string[] => { const programs = asWritten([prog(A, { writes: [Budget] }), b, c], typeOf); return unorderedWriters(programs, fanOut(programs)(start(A))).map((r) => `${r.writers.join(" ")} ${r.record}`); };
+  assert.deepEqual(made(changes(B, ["recall-"]), changes(C, ["pay-", "engage-"])), []);
+  assert.deepEqual(made(changes(B, ["recall-"]), changes(C)), [`${B} ${C} goal`]);
+  assert.deepEqual(made(changes(B, ["pay-"]), changes(C, ["pay-late-"])), [`${B} ${C} goal`]);
 });
 test("two writers of one record type that no one action starts together pass, and so does one started only after a person acts", () => {
   assert.deepEqual(problems([prog(A, { writes: [Goal] }), prog(B, { writes: [Goal] })]), []);

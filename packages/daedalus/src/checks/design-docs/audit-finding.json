@@ -1,6 +1,0 @@
-{
-  "subject": "audit-finding",
-  "gates": {
-    "contract-2": 4
-  }
-}
