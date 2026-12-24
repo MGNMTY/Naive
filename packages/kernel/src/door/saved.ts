@@ -10,7 +10,11 @@ import { openText, signText, type Signs } from "../ports/timeline-proofs.ts";
 import { StoreFailed, type Line } from "../ports/timeline.ts";
 import { isPrefix, type Folded, type Folding } from "../reads/index.ts";
 
-/** Where a host keeps the text, sealed as it seals a payload, because it holds what the nodes say. */
+/**
+ * Where a host keeps the text, sealed as it seals a payload, because it holds what the nodes say. A reader whose lines
+ * stop before the door's has its own: with the door's every answer is still right, and each of the two makes the other
+ * fold from the first line again.
+ */
 export interface SavedStore {
   /**
    * The keys destroyed so far, in any form that differs once another is. Under another mark nothing a node says is read, so an

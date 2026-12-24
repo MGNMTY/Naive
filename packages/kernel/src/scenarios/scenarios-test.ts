@@ -10,15 +10,18 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { Cause, Effect, Exit, type Scope } from "effect";
+import { Cause, Effect, Exit, Layer, Stream, type Scope } from "effect";
 import { TestClock } from "effect/testing";
-import { look as read } from "../client/index.ts";
+import { look as read, watch } from "../client/index.ts";
 import { upstream } from "../graph/index.ts";
 import type { Instant, KindId, NodeId } from "../machine/machine.ts";
 import { checkSaved, keepChecked, type Finding } from "../door/index.ts";
+import { NodeFs } from "../ports/fs.ts";
 import { lineFile, SEGMENT, segmentFile, segmentText } from "../ports/timeline-files.ts";
 import { ChainBroken, hashOf, snapshotOf, Timeline, type Line } from "../ports/timeline.ts";
 import { memoryTracer } from "../ports/tracer.ts";
+import { project, type Projection } from "../projections/projection.ts";
+import { filesProjector } from "../projections/projector-files.ts";
 import { at, lines, look, outside, process, quiet, runsAre, savedPath, say, settle, signsFor, type Business, type Outside } from "./host.ts";
 import { studio, studioNext } from "./studio.ts";
 
@@ -378,7 +381,18 @@ const SCENARIOS: readonly Scenario[] = [
     yield* drafted; yield* at(5); yield* say({ by: "ada", on: PLAN, event: "agree" });
     assert.deepEqual([(yield* look("2026-01-03T00:00:00.000Z" as Instant)).s(PLAN), (yield* look()).s(PLAN)], ["draft", "agreed"]);
   })) },
-  { aspect: "derivation", it: "a page built from the timeline is thrown away and rebuilt the same", open: "projections: the port that keeps a table or a file built from the timeline", run: missing("projector") },
+  { aspect: "derivation", it: "a page built from the timeline is thrown away and rebuilt the same", run: ({ b }) => Effect.gen(function* () {
+    const root = join(b.dir, "pages"), page = join(root, "plans", "spring.md"), kept = Layer.provide(filesProjector(root), NodeFs);
+    const plans: Projection = { name: "plans", reader: null, show: (v) => Object.fromEntries(v.nodes("plan").map((p) => [`${p.id.slice(5)}.md`, `# ${String(p.data["title"])}\n\n${p.s}\n`])) };
+    yield* process(b, drafted);
+    yield* process(b, project(plans).pipe(Effect.provide(kept)));
+    const was = readFileSync(page, "utf8");
+    assert.equal(was, "# Spring\n\ndraft\n");
+    rmSync(root, { recursive: true });
+    assert.deepEqual(yield* process(b, project(plans).pipe(Effect.provide(kept))), ["spring.md"]);
+    assert.equal(readFileSync(page, "utf8"), was);
+    assert.deepEqual(yield* process(b, project(plans).pipe(Effect.provide(kept))), []);
+  }) },
   ...[5_000, 20_000].map((n): Scenario => ({ aspect: "derivation", it: `a business with ${n.toLocaleString("en")} lines of history answers its first act after a start within a second, and every later one`, run: ({ b }) => Effect.gen(function* () {
     yield* longHistory(b, n);
     const took = yield* process(b, Effect.forEach(["first", "second", "third"], (which) => Effect.gen(function* () {
@@ -459,7 +473,14 @@ const SCENARIOS: readonly Scenario[] = [
     assert.deepEqual(root, [PLAN]);
     assert.deepEqual(view.history(PLAN).map((h) => [h.seq, h.by, h.event]), [[2, "scout", "write"]]);
   })) },
-  { aspect: "observation", it: "a reader watches a node and hears when it changes, without asking again", open: "a way to watch: a reader must call look again to learn that anything moved", run: missing("way to watch a node") },
+  { aspect: "observation", it: "a reader watches a node and hears when it changes, without asking again", run: inOne(Effect.scoped(Effect.gen(function* () {
+    yield* drafted;
+    const heard: (string | undefined)[] = [];
+    yield* Effect.forkScoped(Stream.runForEach(watch(null, (v) => v.node(PLAN)?.s), (s) => Effect.sync(() => { heard.push(s); })));
+    yield* quiet; assert.deepEqual(heard, ["draft"]);
+    yield* say({ by: "ada", on: "plan/other", event: "write", set: { title: "Autumn" } }); yield* quiet; assert.deepEqual(heard, ["draft"]);
+    yield* say({ by: "ada", on: PLAN, event: "agree" }); yield* quiet; assert.deepEqual(heard, ["draft", "agreed"]);
+  }))) },
   { aspect: "observation", it: "history that somebody edited is caught", run: ({ b, files }) => Effect.gen(function* () {
     yield* process(b, agreed);
     const f = join(b.dir, files()[1]!);

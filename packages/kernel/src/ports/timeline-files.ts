@@ -16,7 +16,7 @@
 
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
-import { Effect, Layer, Schema } from "effect";
+import { Effect, Layer, Schema, Stream, SubscriptionRef } from "effect";
 import { Files } from "./fs.ts";
 import { openText, signText, type Signs } from "./timeline-proofs.ts";
 import { brokenAt, ChainBroken, Line, planAppend, snapshotOf, StoreFailed, Timeline } from "./timeline.ts";
@@ -34,6 +34,8 @@ const decode = Schema.decodeUnknownOption(Schema.fromJsonString(Line), { onExces
 export const SEGMENT = 1_000;
 /** How many files are read at once. 5,000 take 360 ms one by one and 110 ms at 32, and more at once gains little. */
 const AT_ONCE = 32;
+/** How often a process that waits asks the folder what another process wrote. Its own lines it hears of at once. */
+const ASK_EVERY = "250 millis";
 
 /** `signs` is the host's key. Without it no segment is believed, so every start checks every line, which is right for a few thousand and slow after. */
 export const filesTimeline = (dir: string, { signs = null, block = SEGMENT }: { readonly signs?: Signs | null; readonly block?: number } = {}) => Layer.effect(Timeline, Effect.gen(function* () {
@@ -102,11 +104,13 @@ export const filesTimeline = (dir: string, { signs = null, block = SEGMENT }: { 
 
   // What this process has read and checked. An append reads only what landed since.
   let known: readonly Line[] = [], sealedTo = 0, swept = false;
+  const landed = yield* SubscriptionRef.make(0);
+  const keep = (lines: readonly Line[]) => Effect.suspend(() => { known = lines; return SubscriptionRef.set(landed, lines.length); });
   const current = Effect.fnUntraced(function* () {
     const base = known, more = yield* after(base, false);
     if (!more.length) return base;
     const lines = [...base, ...more];
-    if (lines.length > known.length) known = lines;
+    if (lines.length > known.length) yield* keep(lines);
     return lines;
   });
   /** Gives every full block its segment. Its line files go only once the segment is read back whole. */
@@ -136,13 +140,17 @@ export const filesTimeline = (dir: string, { signs = null, block = SEGMENT }: { 
     // The block was full and sealed while this writer was behind: what it wrote took the place of nothing and no reader takes it.
     const sealed = yield* textOf(segmentFile(endOf(line.seq)));
     if (sealed !== null && !sealed.includes(line.hash)) { yield* fs.remove(join(dir, lineFile(line.seq))).pipe(Effect.mapError(failed("append"))); return yield* append(judged, expected); }
-    if (known.length === line.seq - 1) known = [...known, line];
+    if (known.length === line.seq - 1) yield* keep([...known, line]);
     return line;
   });
   return {
     append,
     head: current().pipe(Effect.map((lines) => snapshotOf(lines).head)),
     lines: current(),
+    past: (seq) => Effect.raceFirst(
+      SubscriptionRef.changes(landed).pipe(Stream.filter((n) => n > seq), Stream.take(1), Stream.runDrain),
+      current().pipe(Effect.andThen(Effect.sleep(ASK_EVERY)), Effect.forever),
+    ),
     read: (seq) => after([], true).pipe(Effect.map((lines) => lines.slice(seq))),
   };
 }));
