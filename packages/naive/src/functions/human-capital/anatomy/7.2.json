@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Screen and select candidates",
-      "ref": "packages/naive/src/functions/human-capital/programs/p7-2-3.ts",
+      "ref": "packages/naive/src/functions/human-capital/7.2-recruit-source-and-select-employees/7.2.3-screen-and-select-candidates/program.ts",
       "note": "Candidates are scored on evidence of the work itself against criteria recorded first."
     }
   ],

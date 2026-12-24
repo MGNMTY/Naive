@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "ISO/IEC/IEEE 42010 architecture description",
-      "ref": "packages/naive/src/functions/it/programs/p8-5-3.ts",
+      "ref": "packages/naive/src/functions/it/8.5-develop-and-manage-services-solutions/8.5.3-develop-and-manage-service-solution-architecture/program.ts",
       "note": "Each architectural decision records the concern it answers, and the rejected options go on the handoff because Naive has no route for an ADR."
     }
   ],

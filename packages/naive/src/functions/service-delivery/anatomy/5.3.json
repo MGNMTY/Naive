@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Startup dry run",
-      "ref": "packages/naive/src/functions/service-delivery/programs/p5-3-2.ts",
+      "ref": "packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.2-perform-service-delivery-system-startup/program.ts",
       "note": "Before the first deliverable every prerequisite is checked and the procedure is run once on something that is not the client's work."
     }
   ],

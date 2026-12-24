@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Initiate service delivery",
-      "ref": "packages/naive/src/functions/service-delivery/programs/p5-4-1.ts",
+      "ref": "packages/naive/src/functions/service-delivery/5.4-deliver-service-to-customer/5.4.1-initiate-service-delivery/program.ts",
       "note": "The signed statement of work is read into the engagement record before any work starts."
     }
   ],

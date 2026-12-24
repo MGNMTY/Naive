@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Production and materials strategy program",
-      "ref": "packages/naive/src/functions/supply-chain/programs/p4-1-1.ts",
+      "ref": "packages/naive/src/functions/supply-chain/4.1-plan-for-and-align-supply-chain-resources/4.1.1-develop-production-and-materials-strategies/program.ts",
       "note": "The make or buy choice, its policies and the capacity come first, because every later plan in the group takes them as input."
     }
   ],

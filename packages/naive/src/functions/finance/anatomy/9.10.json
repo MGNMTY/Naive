@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "ASC 830 and IAS 21 translation",
-      "ref": "packages/naive/src/functions/finance/programs/p9-10-1.ts",
+      "ref": "packages/naive/src/functions/finance/9.10-manage-international-funds-consolidation/9.10.1-monitor-international-rates/program.ts",
       "note": "A transaction is translated at the rate on its day and a balance at the period-end rate, and the venture writes down which rule it follows."
     }
   ],

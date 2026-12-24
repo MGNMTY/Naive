@@ -7992,7 +7992,7 @@
       "reason": "EE-484: the most runs one action may start and the actions agreed to pass it, read by packages/naive/src/checks/check-programs.ts and naive sets-off; a setting a person sets that may only shrink, not a record"
     },
     {
-      "path": "packages/naive/src/functions/strategy/programs/fixtures/p1-1-1.json",
+      "path": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/fixtures/p1-1-1.json",
       "reason": "EE-340: saved model answers for the 1.1.1 program, read by packages/naive/importers/run-program.ts --fixtures; a fixture, not a record"
     },
     {

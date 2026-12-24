@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Communicate with shareholders",
-      "ref": "packages/naive/src/functions/external-relationships/programs/p12-1-3.ts",
+      "ref": "packages/naive/src/functions/external-relationships/12.1-build-investor-relationships/12.1.3-communicate-with-shareholders/program.ts",
       "note": "The shareholder update is drafted from the records, and the founder sends it."
     },
     {
       "name": "Weekly raise review",
-      "ref": "packages/naive/src/functions/finance/programs/p9-7-4.ts",
+      "ref": "packages/naive/src/functions/finance/9.7-manage-treasury-operations/9.7.4-manage-debt-and-investment/program.ts",
       "note": "Every meeting on an open raise gets a follow-up, and a passed stop date goes to the founder as a decision."
     }
   ],

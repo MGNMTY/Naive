@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Define and manage organizational performance",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-7-1.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.7-measure-and-benchmark/13.7.1-define-and-manage-organizational-performance-strategy/program.ts",
       "note": "A measure's definition is a record, and a changed definition is dated and its old series kept apart."
     },
     {
       "name": "Benchmark performance",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-7-2.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.7-measure-and-benchmark/13.7.2-benchmark-performance/program.ts",
       "note": "Comparisons use public sources and are made like for like."
     }
   ],

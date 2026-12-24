@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Assess KM capabilities",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-5-2.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.5-develop-and-manage-enterprise-wide-knowledge-management-km-capability/13.5.2-assess-km-capabilities/program.ts",
       "note": "An honest reading of what is current and findable comes before any new capture step."
     }
   ],

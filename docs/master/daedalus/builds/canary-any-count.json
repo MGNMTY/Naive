@@ -1,0 +1,38 @@
+{
+  "id": "canary-any-count",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-359",
+    "EE-371"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-359",
+        "case": "a pull request lowers a count that a released case repeats: the case still runs, because it sets its own low baseline",
+        "test": "packages/daedalus/src/testing/counted-cases-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "a new case finds its place by a count, or expects one in what the check says: the test names the case",
+        "test": "packages/daedalus/src/testing/counted-cases-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/counted-cases-test.ts"
+    ],
+    "skeleton": "8226fb56192587f62f278dd7ac19a58c8e2afb6e",
+    "frozen": [
+      "packages/daedalus/src/testing/counted-cases-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}

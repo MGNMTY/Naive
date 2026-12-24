@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Design and prototype program",
-      "ref": "packages/naive/src/functions/products/programs/p2-3-1.ts",
+      "ref": "packages/naive/src/functions/products/2.3-develop-products-and-services/2.3.1-design-and-prototype-products-and-services/program.ts",
       "note": "Build only the small thing that answers an open risk, test it in house and with people, and record each quality problem found."
     }
   ],

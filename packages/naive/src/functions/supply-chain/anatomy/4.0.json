@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Monthly supply review",
-      "ref": "packages/naive/src/functions/supply-chain/programs/p4-2-5.ts",
+      "ref": "packages/naive/src/functions/supply-chain/4.2-procure-materials-and-services/4.2.5-manage-suppliers/program.ts",
       "note": "Once a month the orders are brought up to date, suppliers due for re-evaluation get a prepared decision and single sources get a proposed response."
     }
   ],

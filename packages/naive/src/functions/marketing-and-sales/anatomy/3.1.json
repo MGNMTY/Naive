@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Market intelligence program",
-      "ref": "packages/naive/src/functions/marketing-and-sales/programs/p3-1-1.ts",
+      "ref": "packages/naive/src/functions/marketing-and-sales/3.1-understand-markets-customers-and-capabilities/3.1.1-perform-customer-and-market-intelligence-analysis/program.ts",
       "note": "Research runs only for a waiting decision or live goal, and each finding about buyers, segments, trends and competitors is attached to that decision."
     }
   ],

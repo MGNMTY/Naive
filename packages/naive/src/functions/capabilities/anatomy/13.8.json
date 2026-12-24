@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Develop and manage hypotheses",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-8-3.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.8-develop-manage-and-deliver-analytics/13.8.3-develop-and-manage-hypotheses/program.ts",
       "note": "Hypotheses and method are written before the data is read, so a result cannot be chosen after the fact."
     },
     {
       "name": "Report on analysis",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-8-10.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.8-develop-manage-and-deliver-analytics/13.8.10-report-on-analysis/program.ts",
       "note": "Counts and gaps sit beside the answer, and the person who asked holds the decision."
     }
   ],

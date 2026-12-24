@@ -25,9 +25,9 @@ import { OUR_DEFINITIONS } from "../functions/metamodel/our-definitions.ts";
 import { OURS, ourDefinition, ourName, valueOf } from "../functions/metamodel/prose.ts";
 import { rewriteProblems } from "../functions/metamodel/rewritten.ts";
 import { elements } from "../functions/strategy/pcf/index.ts";
-import { program as p111 } from "../functions/strategy/programs/p1-1-1.ts";
-import { program as p112 } from "../functions/strategy/programs/p1-1-2.ts";
-import { program as p113 } from "../functions/strategy/programs/p1-1-3.ts";
+import { program as p111 } from "../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/program.ts";
+import { program as p112 } from "../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/program.ts";
+import { program as p113 } from "../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.3-assess-the-internal-environment/program.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 const group = elements.filter((e) => e.id === "1.1" || e.id.startsWith("1.1."));

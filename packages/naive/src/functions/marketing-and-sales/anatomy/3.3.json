@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Measures program",
-      "ref": "packages/naive/src/functions/marketing-and-sales/programs/p3-3-1.ts",
+      "ref": "packages/naive/src/functions/marketing-and-sales/3.3-develop-and-manage-marketing-plans/3.3.1-establish-goals-objectives-and-measures-for-products-services-by-channel-segment/program.ts",
       "note": "Start from the live goals, propose one measure per product, channel and segment pair, and ask the founder for each target."
     }
   ],

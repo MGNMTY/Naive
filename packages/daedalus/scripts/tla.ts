@@ -16,6 +16,9 @@ import { CannotRun, type IoError, type NotFound } from "../../kernel/src/ports/e
 import { Files, NodeFs } from "../../kernel/src/ports/fs.ts";
 import { NodeProcessLive, runProcess } from "../../kernel/src/ports/process.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
+import { tlcArgs } from "../src/testing/case.ts";
+
+export { tlcArgs };
 
 /** The pinned TLC: the same jar the pstack statechart skill pins. */
 export const TLA2TOOLS_PIN = {
@@ -42,14 +45,6 @@ export function moduleFor(files: readonly string[], cfg: string): string | undef
 
 const cannot = (message: string) => (e: IoError | NotFound) => new CannotRun({ message: `${message}: ${e.message}`, cause: e });
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
-
-/**
- * Java's arguments for one run of TLC, pure. TLC unpacks its standard modules (Naturals.tla) into Java's temporary folder
- * under fixed names, so that folder is the run's own: two runs that share one can read a file the other is still writing.
- */
-export function tlcArgs(jar: string, meta: string, cfg: string, module: string): string[] {
-  return ["-XX:+UseParallelGC", `-Djava.io.tmpdir=${meta}`, "-cp", jar, "tlc2.TLC", "-workers", "1", "-metadir", meta, "-config", cfg, module];
-}
 
 /** Where one run writes the jar while it downloads: a file of its own beside the jar, so the rename stays on one disk. Pure. */
 export function partFor(jar: string, pid: number): string {

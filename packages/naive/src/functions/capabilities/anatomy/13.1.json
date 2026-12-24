@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Weekly process review",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-1-4.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.1-manage-business-processes/13.1.4-manage-process-performance/program.ts",
       "note": "Each week the measures are read from the handoffs and exactly one change is proposed with the measure that will show whether it worked."
     },
     {
       "name": "Define processes",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-1-3.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.1-manage-business-processes/13.1.3-define-processes/program.ts",
       "note": "A process record leaves draft with its boundaries, its SIPOC and its control points marked."
     }
   ],

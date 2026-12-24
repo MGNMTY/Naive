@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Separation",
-      "ref": "packages/naive/src/functions/human-capital/programs/p7-6-2.ts",
+      "ref": "packages/naive/src/functions/human-capital/7.6-redeploy-and-retire-employees/7.6.2-manage-separation/program.ts",
       "note": "Each ending records its reason and date, closes access, completes handover and settles final pay and notice."
     },
     {
       "name": "Promotion and demotion",
-      "ref": "packages/naive/src/functions/human-capital/programs/p7-6-1.ts",
+      "ref": "packages/naive/src/functions/human-capital/7.6-redeploy-and-retire-employees/7.6.1-manage-promotion-and-demotion-process/program.ts",
       "note": "Each change of role, level or pay is judged against a written test and decided by the founder."
     }
   ],

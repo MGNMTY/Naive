@@ -19,6 +19,12 @@ expect("the function-module check is three parts", open.filter((step) => step[2]
 expect("no step is planned over 12 minutes", open.every((step) => stepSeconds(step) <= 12 * 60), open.filter((step) => stepSeconds(step) > 12 * 60).map((step) => `${step[0]} ${(stepSeconds(step) / 60).toFixed(1)}m`).join("; "));
 expect("the planned slowest shard is under 18 minutes, leaving room for npm ci", slowest <= 18 * 60, `${(slowest / 60).toFixed(1)} min`);
 
+// The canary fills a whole runner, so the planner has to know its time: counted as a short step, it lands beside a full shard (EE-371).
+for (const canary of ["the build kit's canary: every case", "the branch's own canary"]) {
+  const known = Object.entries(SHARD_SECONDS.steps).filter(([name]) => name.startsWith(canary)).map(([, seconds]) => seconds);
+  expect(`the planner holds a measured time for ${canary}`, known.length === 1 && (known[0] ?? 0) > SHARD_SECONDS.defaultSeconds, `${known.length} times recorded`);
+}
+
 for (const [shard, seconds] of makespan.entries()) console.log(`shard ${shard + 1}  ${(seconds / 60).toFixed(1)} min`);
 
 if (failed) { console.log(`\n${failed} failing`); process.exit(1); }

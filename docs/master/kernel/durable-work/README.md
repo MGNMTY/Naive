@@ -15,7 +15,7 @@ The machine is pure, so anything that touches the world happens beside it, as du
 | Encoded as schema | `RunKey`, the run kind and `SideEffect` in `packages/kernel/src/runs/` |
 | Implemented | the kernel's programs, runs, held drafts and timer wake-ups (`packages/kernel/src/durable/durable.ts`); Naive's own runs do not use them |
 | Sources | [EE-300](../../../decisions/EE-300.json) (reactions, the relate loop); project rule: durable work uses `effect/workflow` and waiting on a person uses `DurableDeferred` |
-| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line |
+| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line. The five additions of [EE-529](../../../decisions/EE-529.json) came after that and were agreed by Torian 2026-12-23 18:53Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8WGwvn9hta3Ydh4vcNq4cqU`), who said to go with the recommendations after a summary and a list of the five. He did not say he read the changed lines |
 | Serves | FD2 (work as Effect programs), FD3 (only a person decides) |
 
 ## Stakeholders and concerns
@@ -253,7 +253,7 @@ Reliability after [ISO/IEC 25010](ref:iso-iec-25010): no program is lost or doub
 |---|---|
 | Durable work is `effect/workflow`; a wait on a person is `DurableDeferred` (project rule) | `packages/kernel/src/runs/program.ts`: a side effect takes only an `effect/workflow` value, by type |
 | [EE-502](../../../decisions/EE-502.json) program keys come from the timeline, a timer's key with its due date ([EE-525](../../../decisions/EE-525.json)) | [models/timer](../models/timer/Timer.tla) |
-| [EE-529](../../../decisions/EE-529.json) (proposed) what a run's key names, what a line records, and how a lost answer is read back | [`durable-test.ts`](../../../../packages/kernel/src/durable/durable-test.ts) |
+| [EE-529](../../../decisions/EE-529.json) what a run's key names, what a line records, and how a lost answer is read back | [`durable-test.ts`](../../../../packages/kernel/src/durable/durable-test.ts) |
 
 ## Gap table
 

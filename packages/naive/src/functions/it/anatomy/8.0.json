@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Least-privilege access review",
-      "ref": "packages/naive/src/functions/it/programs/p8-3-8.ts",
+      "ref": "packages/naive/src/functions/it/8.3-develop-and-manage-it-resilience-and-risk/8.3.8-manage-it-user-identity-and-authorization/program.ts",
       "note": "Each quarter the IT agent removes scopes no role used and opens every widening as a decision only a person answers."
     },
     {

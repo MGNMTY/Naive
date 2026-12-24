@@ -4,6 +4,8 @@
 // packages/naive/src/functions/programs-facts.json by its key, `<function>/<process>`. Three kinds, and nothing else:
 //
 //   records    a route whose record is live in the venture. A draft the gate holds is not live: a person accepts it.
+//              A route may end in `#<status>`, such as strategy/pre-registration#judged: then at least one record there
+//              has that status, and none stands one step before it. Only a pre-registration's statuses are read so far.
 //   meetings   a program a meeting walked, closed with its goal reached. The meeting record is EE-200. A meeting
 //              written before the programs names an old workflow key, and is read under the program it became.
 //   decisions  a decision a person has decided.
@@ -47,6 +49,7 @@ import { programFacts } from "./agents/function-spec.ts";
 import { programKeyOf } from "./program/facts.ts";
 import { readConfig } from "./naive-config.ts";
 import { functionsOf } from "./research-programs.ts";
+import { NEXT as PRE_REGISTRATION_NEXT } from "./pre-registration.ts";
 import { notJudged, toolLocksOf, workerRefusal } from "./tool-lock.ts";
 import type { ToolLock } from "./tool-lock.ts";
 
@@ -88,6 +91,16 @@ export type Override = { readonly by?: string; readonly why?: string };
 export type OverrideRecord = { rule: string; by: string; why: string; missing: string[] };
 
 const MET: Prerequisites = { met: true, missing: [] };
+/** A record entry's route and the status it waits for, or no status when the record only has to be live. Pure. */
+export const recordRef = (ref: string): { route: string; status: string | null } => {
+  const at = ref.indexOf("#");
+  return at < 0 ? { route: ref, status: null } : { route: ref.slice(0, at), status: ref.slice(at + 1) };
+};
+/** The statuses each record type's writes move through, for the types an entry may ask a status of. */
+const STATUS_NEXT: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = { "pre-registration": PRE_REGISTRATION_NEXT };
+/** Whether the records at a route are settled at a status: one has it, and none can still move straight to it. Pure. */
+export const settledAt = (next: Readonly<Record<string, readonly string[]>>, status: string, held: readonly (string | null)[]): boolean =>
+  held.includes(status) && !held.some((s) => s === null || (s !== status && (next[s] ?? []).includes(status)));
 const list = (v: readonly string[] | undefined): readonly string[] => v ?? [];
 
 /** The entries of a `requires`, in kind order: records, then meetings, then decisions. */
@@ -116,6 +129,7 @@ export function judge(reqs: readonly Requirement[], facts: Facts, off: ReadonlyS
     const block = (why: string, state: MissingState = "missing") => missing.push({ kind, ref, why, state });
     if (kind === "record") {
       if (!facts.known.has(ref)) block(`${ref} is no record route in this install, so nothing can say whether it exists`, "unresolved");
+      else if (!facts.live.has(ref) && recordRef(ref).status) block(`every record at ${recordRef(ref).route} that was started must be ${recordRef(ref).status}, and at least one: finish the open one`);
       else if (!facts.live.has(ref)) block(`no record is live at ${ref}: write it, and a person accepts it if the gate holds the draft`);
       continue;
     }
@@ -184,7 +198,7 @@ export const routeKey = (route: string): string => route.replace(/\/(\[[^\]]+\]|
  * route (product/[id]); both are matched at the collection, so one place has one set of writers. Pure.
  */
 export function writersOf(route: string, table?: string): string[] {
-  const keys = new Set([routeKey(route), ...(table ? [routeKey(table)] : [])]);
+  const keys = new Set([routeKey(recordRef(route).route), ...(table ? [routeKey(table)] : [])]);
   const out: string[] = [];
   for (const [id, w] of allFlows()) if (flowWrites(w).some((x) => keys.has(routeKey(x)))) out.push(id);
   return out;
@@ -284,6 +298,19 @@ const liveAt = Effect.fnUntraced(function* (fs: VentureFsShape, dir: string, ref
   return false;
 });
 
+/** The status of every record in a route's folders. A record that cannot be read is null, so it settles nothing. */
+const statusesAt = Effect.fnUntraced(function* (fs: VentureFsShape, dir: string, files: readonly string[]) {
+  const out: (string | null)[] = [];
+  for (const folder of new Set(files.map((f) => f.slice(0, f.lastIndexOf("/"))))) {
+    const at = ventureFile(dir, folder);
+    for (const name of (yield* Effect.orElseSucceed(fs.list(at), () => [])).filter((n) => n.endsWith(".json"))) {
+      const rec = (yield* Effect.orElseSucceed(readJson(join(at, name)), () => null)) as { status?: string } | null;
+      out.push(rec?.status ?? null);
+    }
+  }
+  return out;
+});
+
 /** Whether any file under `at` matches the rest of a pattern's segments, where `*` stands for one name. */
 const anyFile = Effect.fnUntraced(function* (fs: VentureFsShape, at: string, segs: readonly string[]): Effect.fn.Return<boolean> {
   const [head, ...rest] = segs;
@@ -310,10 +337,18 @@ export const gatherFacts = Effect.fn("gatherFacts")(function* (dir: string, reqs
   const live = new Set<string>(), known = new Set<string>();
   const unresolved = new Map<RequireKind, string>();
   for (const ref of new Set(reqs.filter((r) => r.kind === "record").map((r) => r.ref))) {
-    const r = resolve(ref).r;
+    const { route, status } = recordRef(ref);
+    const r = resolve(route).r;
     if (!r || r.kind !== "record") continue;
+    if (status === null) {
+      known.add(ref);
+      if (yield* liveAt(fs, dir, route)) live.add(ref);
+      continue;
+    }
+    const next = STATUS_NEXT[r.record];
+    if (next?.[status] === undefined) continue;
     known.add(ref);
-    if (yield* liveAt(fs, dir, ref)) live.add(ref);
+    if (settledAt(next, status, yield* statusesAt(fs, dir, r.files))) live.add(ref);
   }
   const meetings: MeetingFact[] = [];
   if (reqs.some((r) => r.kind === "meeting")) {

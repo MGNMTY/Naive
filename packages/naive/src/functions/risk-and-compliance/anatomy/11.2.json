@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Weekly compliance check",
-      "ref": "packages/naive/src/functions/risk-and-compliance/programs/p11-2-2.ts",
+      "ref": "packages/naive/src/functions/risk-and-compliance/11.2-manage-compliance/11.2.2-manage-regulatory-compliance/program.ts",
       "note": "Each week the register is read for duties past their alert date and for new grants or leases that create duties."
     }
   ],
