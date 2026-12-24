@@ -13,7 +13,7 @@ import { test } from "node:test";
 import { Cause, Effect, Exit, Layer, Stream, type Scope } from "effect";
 import { TestClock } from "effect/testing";
 import { look as read, watch } from "../client/index.ts";
-import { upstream } from "../graph/index.ts";
+import { erasedWith, upstream } from "../graph/index.ts";
 import type { Instant, KindId, NodeId } from "../machine/machine.ts";
 import { checkSaved, keepChecked, type Finding } from "../door/index.ts";
 import { NodeFs } from "../ports/fs.ts";
@@ -23,7 +23,7 @@ import { memoryTracer } from "../ports/tracer.ts";
 import { project, type Projection } from "../projections/projection.ts";
 import { filesProjector } from "../projections/projector-files.ts";
 import { at, lines, look, outside, process, quiet, runsAre, savedPath, say, settle, signsFor, type Business, type Outside } from "./host.ts";
-import { studio, studioNext } from "./studio.ts";
+import { studio, studioNext, type Fields } from "./studio.ts";
 
 type Aspect = "structure" | "behavior" | "function" | "effects" | "derivation" | "authority" | "observation" | "purpose";
 interface Given { readonly b: Business; readonly w: Outside; readonly other: Business; readonly files: () => readonly string[] }
@@ -45,6 +45,25 @@ const gated = Effect.gen(function* () {
   yield* say({ by: "ada", on: "relation/r1", event: "propose", set: { edge: "requires", dependent: GATE, on: PLAN, valid: null } });
   yield* say({ by: "ada", on: "relation/r1", event: "assert" });
 });
+const ANN = "contact/ann", ANNE = "contact/anne", ADA = { actor: "ada", as: "act" } as const, BEN = { actor: "ben", as: "act" } as const;
+/** One person written down twice, both trusted, and a gate that needs each. */
+const twice = Effect.gen(function* () {
+  yield* at(0);
+  for (const [on, name, seenBy] of [[ANN, "Ann", ["ada", "ben"]], [ANNE, "Anne L.", ["ada"]]] as const) {
+    yield* say({ by: "ada", on, event: "meet", set: { name, with: seenBy } }); yield* say({ by: "ada", on, event: "trust" });
+  }
+  for (const [i, on] of [ANN, ANNE].entries()) {
+    yield* say({ by: "ada", on: `relation/g${i}`, event: "propose", set: { edge: "requires", dependent: `gate/g${i}`, on, valid: null } }); yield* say({ by: "ada", on: `relation/g${i}`, event: "assert" });
+  }
+});
+const pairs = (id: string, kept: string, other: string, by = "scout") => say({ by, on: `same/${id}`, event: "propose", set: { kept, other, why: "one address" } });
+/** What a person signs to join two: what they read of both, as it stands. */
+const reads = (kept: string, other: string) => Effect.map(read(ADA), (v) => ({ ...v.asOne(kept, other)! }));
+const join2 = Effect.fnUntraced(function* (id: string, kept: string, other: string) {
+  yield* pairs(id, kept, other, "ada");
+  return yield* say({ by: "ada", on: `same/${id}`, event: "join", set: yield* reads(kept, other) });
+});
+const part = (id: string, set: Fields = { starts: [], leaves: [] }) => say({ by: "ada", on: `same/${id}`, event: "part", set: { why: "two people after all", ...set } });
 const standing = Effect.map(look(), (l) => l.states.get(LAUNCH as NodeId)!.standing), failing = Effect.map(look(), (l) => l.runs.find((r) => r.own.s === "failed")!.id as string);
 /** A business with this much behind it, as its host leaves it: whole segments, the newest lines, and the state it saved. */
 const longHistory = Effect.fnUntraced(function* (b: Business, n: number) {
@@ -569,6 +588,122 @@ const SCENARIOS: readonly Scenario[] = [
   }) },
 
   // ---------------------------------------------------------------- purpose
+  { aspect: "structure", it: "two nodes that are one thing are joined by a person, everything that named either reads the one, and parting them gives back both", run: inOne(Effect.gen(function* () {
+    yield* twice; const before = yield* look();
+    assert.equal((yield* join2("s1", ANN, ANNE)).is, "moved");
+    const one = yield* look();
+    assert.deepEqual([one.states.has(ANNE as NodeId), upstream(one.graph, "gate/g1" as NodeId), (yield* read(ADA)).node(ANNE)?.id], [false, [ANN], ANN]);
+    assert.deepEqual([...(yield* read(ADA)).own.keys()].filter((id) => id.startsWith("contact/")), [ANN]);
+    const no = yield* say({ by: "ada", on: ANNE, event: "note", set: { phone: "1" } });
+    assert.deepEqual([no.is, no.why.includes(ANN)], ["Refused", true]);
+    yield* say({ by: "ada", on: ANN, event: "note", set: { phone: "2" } });
+    assert.equal((yield* part("s1")).is, "moved");
+    const after = yield* look();
+    assert.deepEqual([after.states.get(ANNE as NodeId), upstream(after.graph, "gate/g1" as NodeId), after.data(ANN)["phone"]], [before.states.get(ANNE as NodeId), [ANNE], "2"]);
+  })) },
+  { aspect: "authority", it: "an agent may only suggest that two nodes are one, and a kind that did not say so is never joined", run: inOne(Effect.gen(function* () {
+    yield* twice;
+    assert.equal((yield* pairs("s1", ANN, ANNE)).is, "moved", "a suggestion changes no read");
+    yield* pairs("s2", ANN, ANNE, "ada");
+    assert.equal((yield* say({ by: "scout", on: "same/s2", event: "join", set: yield* reads(ANN, ANNE) })).is, "held");
+    assert.equal((yield* look()).states.has(ANNE as NodeId), true);
+    yield* say({ by: "ada", on: "plan/a", event: "write" }); yield* say({ by: "ada", on: "plan/b", event: "write" });
+    for (const [i, [a, b]] of [["plan/a", "plan/b"], ["relation/g0", "relation/g1"], ["same/s1", "same/s2"], [ANN, "plan/a"], [ANN, ANN], [ANN, "contact/nobody"]].entries()) {
+      yield* pairs(`n${i}`, a!, b!, "ada");
+      const no = yield* say({ by: "ada", on: `same/n${i}`, event: "join", set: { saw: { kept: "x", other: "x" }, differs: [] } });
+      assert.match(no.why, [/plan is never joined/, /relation is never joined/, /same is never joined/, /two kinds/, /absent|suggest|row|it names/, /nothing was written of contact\/nobody/][i]!, `${a} and ${b}`);
+    }
+  })) },
+  { aspect: "authority", it: "two joins that race never make a chain, a circle or the same join twice, and the refusal says what to do", run: inOne(Effect.gen(function* () {
+    yield* twice; yield* say({ by: "ada", on: "contact/c", event: "meet", set: { name: "A. Lee", with: ["ada"] } });
+    for (const [i, [kept, other]] of [[ANN, "contact/c"], [ANNE, ANN], [ANN, ANNE], ["contact/c", ANNE], ["contact/c", ANN]].entries()) {
+      yield* pairs(`a${i}`, ANN, ANNE, "ada"); yield* pairs(`b${i}`, kept!, other!, "ada");
+      const first = yield* reads(ANN, ANNE), second = yield* reads(kept!, other!);
+      const both = yield* Effect.all([say({ by: "ada", on: `same/a${i}`, event: "join", set: first }), say({ by: "ben", on: `same/b${i}`, event: "join", set: second })], { concurrency: "unbounded" });
+      // Three written down for one person are two joins that keep the same one, so the first of these is no race.
+      assert.deepEqual(both.map((x) => x.is).sort(), i === 0 ? ["moved", "moved"] : ["Refused", "moved"], `${kept} and ${other}`);
+      for (const x of both) if (x.is === "Refused") assert.match(x.why, /part same\/[ab]\d first|keep contact\//);
+      yield* part(`a${i}`); yield* part(`b${i}`);
+    }
+  })) },
+  { aspect: "authority", it: "a join is refused until the person says what differs, and again when either node moved after they read it", run: inOne(Effect.gen(function* () {
+    yield* twice; yield* say({ by: "ada", on: ANNE, event: "complain" }); yield* pairs("s1", ANN, ANNE, "ada");
+    const join = (set: Fields) => say({ by: "ada", on: "same/s1", event: "join", set }), saw = yield* reads(ANN, ANNE);
+    assert.deepEqual(saw.differs, ["cause anomaly:a complaint", "name", "with"]);
+    const bare = yield* join({ saw: saw.saw, differs: [] });
+    assert.deepEqual([bare.is, /name/.test(bare.why), /a complaint/.test(bare.why), /Anne L/.test(bare.why)], ["Refused", true, true, false]);
+    for (const on of [ANN, ANNE]) {
+      const old = yield* reads(ANN, ANNE);
+      yield* say({ by: "ada", on, event: "note", set: { phone: on } });
+      const late = yield* join(old);
+      assert.deepEqual([late.is, /subject-moved/.test(late.why), late.why.includes(on)], ["Refused", true, true]);
+    }
+    assert.equal((yield* join(yield* reads(ANN, ANNE))).is, "moved");
+  })) },
+  { aspect: "structure", it: "what harms or blocks the other still counts toward the one kept, until a person settles it", run: inOne(Effect.gen(function* () {
+    yield* twice; yield* say({ by: "ada", on: PLAN, event: "write" });
+    yield* say({ by: "ada", on: ANNE, event: "complain" }); yield* say({ by: "ada", on: ANNE, event: "note", set: { needs: PLAN } });
+    yield* join2("s1", ANN, ANNE);
+    const kept = Effect.map(look(), (l) => l.states.get(ANN as NodeId)!), was = yield* kept;
+    assert.deepEqual([was.standing === "sound", was.causes.map((c) => c.kind).sort()], [false, ["anomaly", "blocked"]]);
+    assert.equal((yield* say({ by: "ada", on: "same/s1", event: "settle", set: { settled: ["nothing like it"] } })).is, "Refused");
+    yield* say({ by: "ada", on: "same/s1", event: "settle", set: { settled: [`anomaly:a complaint:${ANNE}`, PLAN] } });
+    assert.deepEqual([(yield* kept).standing, (yield* kept).causes], ["sound", []]);
+    yield* part("s1");
+    assert.equal((yield* look()).states.get(ANNE as NodeId)!.causes.length, 2, "it is there again on the other");
+  })) },
+  { aspect: "effects", it: "a node whose work is under way is not joined away, and the refusal names the run to cancel", run: inOne(Effect.gen(function* () {
+    yield* twice; yield* say({ by: "scout", on: ANNE, event: "bill" }); yield* settle(); yield* quiet;
+    const run = (yield* look()).runs[0]!.id;
+    const no = yield* join2("s1", ANN, ANNE);
+    assert.deepEqual([no.is, no.why.includes(run)], ["Refused", true]);
+    yield* say({ by: "ada", on: run, event: "cancel" }); yield* quiet;
+    assert.equal((yield* join2("s2", ANN, ANNE)).is, "moved");
+  })) },
+  { aspect: "effects", it: "a deadline that passes while a node is joined starts nothing, and after they part only what the person says", run: ({ b, w }) => process(b, Effect.gen(function* () {
+    for (const [i, says] of ["leaves", "starts"].entries()) {
+      const a = `contact/a${i}`, c = `contact/c${i}`;
+      yield* at(i * 100);
+      yield* say({ by: "ada", on: a, event: "meet", set: { with: ["ada"] } }); yield* say({ by: "ada", on: a, event: "trust" }); yield* say({ by: "ada", on: c, event: "meet", set: { with: ["ada"] } });
+      yield* join2(`s${i}`, a, c);
+      yield* at(i * 100 + 11); yield* settle(); yield* quiet;
+      assert.equal(w.posts, 0);
+      const no = yield* part(`s${i}`), passed = /ten-days \S+/.exec(no.why)?.[0];
+      assert.deepEqual([no.is, passed !== undefined], ["Refused", true]);
+      assert.equal((yield* part(`s${i}`, { starts: [], leaves: [], [says]: [passed] })).is, "moved"); yield* settle(); yield* quiet;
+      assert.deepEqual([(yield* look()).s(c), w.posts], ["reminded", i]);
+    }
+  })) },
+  { aspect: "authority", it: "erasing somebody on either of two joined nodes covers both, parting brings nothing back, and an erased node is not joined", run: ({ b, w }) => process(b, Effect.gen(function* () {
+    yield* twice; yield* join2("s1", ANN, ANNE);
+    const both = erasedWith((yield* look()).own, ANNE as NodeId);
+    assert.deepEqual([...both].sort(), [ANN, ANNE]);
+    for (const [on, name] of [[ANN, "Ann"], [ANNE, "Anne L."]]) if (both.includes(on as NodeId)) w.erased.add(`"name":"${name}"`);
+    yield* part("s1");
+    const l = yield* look();
+    assert.deepEqual([l.data(ANN)["name"], l.data(ANNE)["name"], erasedWith(l.own, ANNE as NodeId)], [undefined, undefined, [ANNE]]);
+    yield* say({ by: "ada", on: "contact/c", event: "meet", set: { with: ["ada"] } }); yield* pairs("s2", "contact/c", ANNE, "ada");
+    const no = yield* say({ by: "ada", on: "same/s2", event: "join", set: { saw: { kept: "x", other: "x" }, differs: [] } });
+    assert.deepEqual([no.is, /erased/.test(no.why)], ["Refused", true]);
+  })) },
+  { aspect: "authority", it: "joining lets nobody read or do more than they could", run: inOne(Effect.gen(function* () {
+    yield* twice; yield* say({ by: "ada", on: ANNE, event: "complain" });
+    assert.equal((yield* read(BEN)).asOne(ANN, ANNE), null);
+    yield* join2("s1", ANN, ANNE);
+    const ben = yield* read(BEN), seen = JSON.stringify([[...ben.own], ben.node(ANN), ben.nodes("same"), ben.history(ANN)]);
+    assert.deepEqual([ben.node(ANN)?.data["name"], ben.node(ANNE), seen.includes(ANNE), ben.node(ANN)?.causes.map((c) => c.kind)], ["Ann", null, false, ["anomaly"]]);
+    assert.deepEqual((yield* read(ADA)).history(ANN).map((h) => [h.node, h.event]), [[ANN, "meet"], [ANN, "trust"], [ANNE, "meet"], [ANNE, "trust"], [ANNE, "complain"]]);
+  })) },
+  { aspect: "observation", it: "a day before a join reads two nodes, the days it held read one, and who watches either hears both the join and the part", run: ({ b }) => process(b, Effect.scoped(Effect.gen(function* () {
+    yield* twice;
+    const heard: unknown[] = [];
+    yield* Effect.forkScoped(Stream.runForEach(watch(ADA, (v) => v.node(ANNE)?.id), (x) => Effect.sync(() => { heard.push(x); }))); yield* quiet;
+    yield* at(2); yield* join2("s1", ANN, ANNE); yield* quiet;
+    yield* at(4); yield* part("s1"); yield* quiet;
+    assert.deepEqual(heard, [ANNE, ANN, ANNE]);
+    const has = (day: number) => Effect.map(look(new Date(Date.UTC(2026, 0, 1 + day)).toISOString() as Instant), (l) => l.states.has(ANNE as NodeId));
+    assert.deepEqual([yield* has(1), yield* has(3), yield* has(5)], [true, false, true]);
+  }))) },
   { aspect: "purpose", it: "a decision reads the goal a person set, and is refused when it breaks it", run: inOne(Effect.gen(function* () {
     yield* agreed;
     yield* say({ by: "ada", on: GOAL, event: "change", set: { limit: 10 } });
