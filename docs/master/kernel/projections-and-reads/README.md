@@ -44,7 +44,7 @@ Provided: any question about the executable model's state has one computed answe
 
 ### Function
 
-Provided: `stateOf(node, at)`, `graphOf(box, at)`, `look(reader, { known, on })`, `checkState()` (cached read against full replay), `watch(reader, pick)` (what a reader sees, each time it changes), and `project(projection)`. Required: each product's projections (which files, for which reader), and the host's `Projector` (where they are kept).
+Provided: `stateOf(node, at)`, `graphOf(box, at)`, `look(reader, { known, on })`, `checkState()` (cached read against full replay), `watch(reader, pick)` (what a reader sees, each time it changes) and `watchStep` (one step of it), and `project(projection)`. Required: each product's projections (which files, for which reader), and the host's `Projector` (where they are kept).
 
 ### Authority
 
@@ -134,11 +134,13 @@ Bound to `packages/kernel/src/ports/fs.ts`.
 
 #### The projector port
 
-A `Projection` is a name, a reader and `show`, which turns what that reader sees into files by their paths. `Projector` is the driven port that keeps them (`kept`, `put`, and `sweep` for what a stopped writer left), and `filesProjector` keeps them in a folder. `project` compares what is kept with what the model says now, writes only what differs, and looks again until nothing does. So a page that was edited, lost or left over is put right, and of two writers the slower one puts right what it wrote over the newer. A store that does not keep what it is given fails after three tries.
+A `Projection` is a name, a reader and `show`, which turns what that reader sees into files by their paths. `Projector` is the driven port that keeps them (`mark`, `kept`, `put`, and `sweep` for what a stopped writer left), and `filesProjector` keeps them in a folder. `project` compares the mark of each kept file with the mark of what the model says now, so it reads no whole page back, writes only what differs, and looks again until nothing does. So a page that was edited, lost or left over is put right, and of two writers the slower one puts right what it wrote over the newer. A store that does not keep what it is given fails after three tries.
 
 A host takes the layer `projected` (`pages` of `localModel`), which writes every page again before an erasure is answered as done, and runs `keepProjected` beside the model: it follows `watch` and projects each time what the reader sees changes. The record is a projection, never an authority. A store that fails is tried again, at most a minute later, and never undoes or blocks an admission.
 
 `watch` gives a reader what `pick` takes from their view, now and each time it is another. A line another process landed is news, and so is a deadline that comes with no line. A change they may not see is not. Somebody slow gets the newest and not each one between, so every step of a node is in its `history` and not here.
+
+`watch` holds a stream open, which a host that is billed while it is awake cannot afford. It is built on `watchStep(reader, pick, had)`, which looks once and gives whether that is news, and what the reader now has: what was shown, the last line, and `until`, when to look again though no line lands. Such a host keeps that as text, sleeps, and takes the next step after a line lands or when its alarm rings at `until`.
 
 An erased person's data stays unreadable in a cached read, because the cache is sealed under a key that erasure deletes ([Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)).
 

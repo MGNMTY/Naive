@@ -5,12 +5,13 @@
 import { createPublicKey, type KeyObject } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { Clock, Context, Data, Effect, Schema } from "effect";
+import { SAME } from "../graph/index.ts";
 import { parseNodeId, type Instant } from "../machine/machine.ts";
 import { Refused } from "../ports/errors.ts";
 import { newKey, type Keyring } from "../ports/keyring.ts";
 import { receiptFor } from "../ports/timeline-proofs.ts";
 import { answers, canonical, IdReused, movedSince, signedBytes, snapshotOf, SubjectMoved, Timeline, Envelope, type Judged, type Line, type Outcome, StoreFailed } from "../ports/timeline.ts";
-import { ERASURE, erasedIn, fold, isPrefix, keptParts, linesToOpen, openParts, peopleOf, planFold, sealPart, sentParts, tombstonesIn, unreadable, unsealPart, worldAt, worldOf, type Change, type Folded, type Opens, type Part } from "../reads/index.ts";
+import { ERASURE, erasedIn, fold, isPrefix, keptParts, linesToOpen, openParts, peopleOf, planFold, sealPart, sentParts, tombstonesIn, unreadable, unsealPart, worldAt, worldOf, type Change, type Folded, type Opens, type Part, type Read } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
 import { RUN } from "../runs/run-key.ts";
 import { judge, notTheirs, type Verdict } from "./judge.ts";
@@ -197,6 +198,10 @@ const unknownIn = (e: Envelope, had: ReadonlySet<string>, lines: readonly Line[]
 const whole = Schema.decodeUnknownEffect(Envelope, { onExcessProperty: "error" });
 export const isInstant = (time: string): boolean => { const at = new Date(time); return !Number.isNaN(at.getTime()) && at.toISOString() === time; };
 
+/** What only the lines say of two nodes an envelope joins: the work they started, and whether somebody they are about was erased. */
+const fromLines = (envelope: Envelope, lines: readonly Line[], source: string, world: Read) =>
+  (envelope.events.some((e) => e.kind === SAME && e.event === "join") ? { source, lines, erased: world.wordless } : undefined);
+
 export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   const timeline = yield* Timeline, host = yield* Host, authority = yield* Authority;
   yield* whole(envelope).pipe(Effect.mapError((e) => new Unsigned({ actor: String(envelope?.actor), why: `it is not an envelope: ${e.message}` })));
@@ -262,7 +267,7 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
       if (envelope.entryclass === "draft" && snap.at(draft!)?.envelope.actor !== envelope.actor) return yield* refuse("authority", "only the agent that drafted it withdraws it");
       return yield* land({ _tag: "refused", rule: envelope.entryclass === "act" ? "rejected" : "withdrawn" });
     }
-    const judged = judge(envelope, changes, world, model);
+    const judged = judge(envelope, changes, world, model, fromLines(envelope, lines, host.source, world));
     const refused = (rule: string, why: string): Verdict => ({ _tag: "Refuse", refusal: { rule, why, node: null } });
     // What a system saw did happen, so it still moves the node, and nobody reads what it said.
     const nobody = judged._tag === "Line" ? unknownIn(envelope, world.sealed, lines) : null;

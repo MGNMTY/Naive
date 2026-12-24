@@ -12,7 +12,7 @@ import { KindRegistry, type Registry } from "../registry/kind-registry.ts";
 import type { SideEffect } from "../runs/program.ts";
 import { attemptOf, idOf, runNode, type RunKey } from "../runs/run-key.ts";
 import type { RunData } from "../runs/run-kind.ts";
-import { runsOwed } from "./owed.ts";
+import { runsOwed } from "../reads/index.ts";
 
 const MINUTE = 60_000;
 export const GIVE_UP_MS = 7 * 24 * 60 * MINUTE;

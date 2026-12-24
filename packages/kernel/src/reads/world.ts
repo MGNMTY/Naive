@@ -4,6 +4,7 @@
 
 import { createHash } from "node:crypto";
 import { parseNodeId, type Actor, type EdgeKind, type Effective, type FiredTimer, type Instant, type KindId, type NodeId, type NodeState, type RegisteredKind, type Sha } from "../machine/machine.ts";
+import { joinsOf, readAsOne } from "../graph/same.ts";
 import { edgeRules, graphStates, unknownNode } from "../machine/propagate.ts";
 import { canonical, type Envelope, type Line } from "../ports/timeline.ts";
 import type { Registry } from "../registry/kind-registry.ts";
@@ -28,7 +29,11 @@ export interface World {
   readonly broken: readonly NodeId[];
   /** Every timer that fired, with the node's last line before it and that line's event. */
   readonly fired: readonly Fired[];
+  /** Every timer that fired while its node was joined to another, and that nobody said starts its work. It starts nothing. */
+  readonly quiet: readonly Fired[];
 }
+/** What a person calls a timer that fired when they part two nodes. */
+export const firedName = (f: Pick<FiredTimer, "timer" | "due">): string => `${f.timer} ${f.due}`;
 export interface Fired extends FiredTimer { readonly node: NodeId; readonly after: Line; readonly index: number }
 
 /** A world and what it was read from. */
@@ -60,13 +65,13 @@ export const versionOf = (kind: Pick<RegisteredKind, "says">, own: NodeState<str
   createHash("sha256").update(canonical(kind.says ? kind.says(own) : { s: own.s, data: own.data, ...(own.cfg ? { active: own.cfg.active } : {}) })).digest("hex") as Sha;
 
 /** The world from every node's own state. The graph is worked out when something first asks for it, because most acts ask for none. */
-export const worldFrom = (own: World["own"], model: Model, at: Instant, broken: readonly NodeId[] = [], fired: readonly Fired[] = []): World => {
+export const worldFrom = (own: World["own"], model: Model, at: Instant, broken: readonly NodeId[] = [], fired: readonly Fired[] = [], quiet: readonly Fired[] = []): World => {
   const { kinds, vocabulary } = model;
   const graph = once(() => {
     const edges = model.edgesOf(own);
     // Only a node some edge pins is hashed, because nothing else compares a version.
     const pinned = new Set(edges.flatMap((e) => (e.pin === null ? [] : [e.on])));
-    const views = [...own].map(([id, state]) => {
+    const views = [...readAsOne(own)].map(([id, state]) => {
       const kind = kinds.get(parseNodeId(id)!.kind)!;
       return { id, own: state, stage: kind.stageOf(state.s), level: null, version: pinned.has(id) ? versionOf(kind, state) : null };
     });
@@ -74,7 +79,7 @@ export const worldFrom = (own: World["own"], model: Model, at: Instant, broken: 
   });
   const next = (): Instant | null => [...[...own.values()].flatMap((n) => (n.waiting ?? []).map((w) => w.due)), ...graph().edges.flatMap((e) => (e.valid ? [e.valid.from, e.valid.to] : []))]
     .filter((t): t is Instant => t !== null && t > at).sort()[0] ?? null;
-  return { at, own, broken, fired, next, depends: (node, edge) => graph().edges.filter((e) => e.dependent === node && e.kind === edge).map((e) => graph().states.get(e.on) ?? unknownNode(e.on)),
+  return { at, own, broken, fired, quiet, next, depends: (node, edge) => graph().edges.filter((e) => e.dependent === node && e.kind === edge).map((e) => graph().states.get(e.on) ?? unknownNode(e.on)),
     nodes: (kind) => (kinds.has(kind as KindId) ? [...graph().states].flatMap(([id, node]) => (own.has(id) && parseNodeId(id)?.kind === kind ? [node] : [])) : null) };
 };
 const once = <A,>(f: () => A): (() => A) => { let had: { readonly a: A } | null = null; return () => (had ??= { a: f() }).a; };
@@ -129,5 +134,6 @@ export const worldOf = (folded: Folded, lines: readonly Line[], model: Model, co
     if (n.broken) broken.push(node);
     for (const { place: [seq, index], ...f } of n.fired) fired.push({ ...f, node, index, after: lines[seq - 1]! });
   }
-  return { ...worldFrom(own, model, folded.clock, broken, fired), people, wordless, sealed: new Set(folded.sealed), lines: counted, folded: folded.nodes };
+  const joins = joinsOf(own), isQuiet = (f: Fired): boolean => joins.some((j) => j.same.other === f.node && j.joined < f.due && (j.parted === null || (f.due <= j.parted && !j.starts.includes(firedName(f)))));
+  return { ...worldFrom(own, model, folded.clock, broken, fired.filter((f) => !isQuiet(f)), fired.filter(isQuiet)), people, wordless, sealed: new Set(folded.sealed), lines: counted, folded: folded.nodes };
 };

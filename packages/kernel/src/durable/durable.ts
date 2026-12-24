@@ -14,7 +14,7 @@ import { answers, Timeline, type Envelope } from "../ports/timeline.ts";
 import type { Change } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
 import { effectOf, messageOf, prevOf, SEND, sendAgainAt } from "./message.ts";
-import { runsOwed } from "./owed.ts";
+import { runsOwed } from "../reads/index.ts";
 import { Cancelled, Failed, type Program } from "../runs/program.ts";
 import { attemptOf, idOf, RUN, runNode, RunKey } from "../runs/run-key.ts";
 import type { RunData, RunState } from "../runs/run-kind.ts";

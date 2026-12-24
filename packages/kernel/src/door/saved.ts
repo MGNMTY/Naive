@@ -15,7 +15,10 @@ import { openText, signText, type Signs } from "../ports/timeline-proofs.ts";
 import { StoreFailed, type Line } from "../ports/timeline.ts";
 import { isPrefix, sealPart, tombstonesIn, unsealPart, type Folded, type Folding } from "../reads/index.ts";
 
-/** Where a host keeps the text. */
+/**
+ * Where a host keeps the text. A reader whose lines stop before the door's has its own: with the door's every answer is
+ * still right, and each of the two makes the other fold from the first line again.
+ */
 export interface SavedStore {
   readonly read: Effect.Effect<string | null, StoreFailed>;
   readonly write: (text: string) => Effect.Effect<void, StoreFailed>;

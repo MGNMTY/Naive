@@ -19,7 +19,15 @@ export interface Projection {
 
 /** Where projections are kept: the host fills it with a folder, a bucket or a table. */
 export const Projector = Context.Service<"kernel/Projector", {
-  /** Every file kept under a projection's name, as it is now. */
+  /**
+   * The mark of a text. Two texts with one mark are the same text, so it is the text itself or a hash nobody can make
+   * collide. A store others can read keys the hash, because a short text can be guessed from a plain one. Left out, the text.
+   */
+  readonly mark?: (text: string) => string;
+  /**
+   * The mark of every file kept under a projection's name, taken from what is stored now and never from a note of what
+   * was last written, so a page somebody edited is seen. A file whose mark the store cannot tell gets one no text has.
+   */
   readonly kept: (name: string) => Effect.Effect<ReadonlyMap<string, string>, StoreFailed>;
   /** Puts a whole file at a path, or takes the file away for null. */
   readonly put: (name: string, path: string, text: string | null) => Effect.Effect<void, StoreFailed>;
@@ -36,11 +44,11 @@ const TIMES = 3;
  * A store that does not keep what it is given, such as a folder in which `A` and `a` are one file, fails and is not asked forever.
  */
 export const project = Effect.fn("kernel/project")(function* (p: Projection) {
-  const projector = yield* Projector, changed = new Set<string>();
+  const projector = yield* Projector, mark = projector.mark ?? ((text: string) => text), changed = new Set<string>();
   let had: ReadonlyMap<string, string> | null = null, times = 0;
   for (;;) {
-    const want = new Map(Object.entries(p.show(yield* look(p.reader)))), kept = yield* projector.kept(p.name);
-    const wrong = [...new Set([...want.keys(), ...kept.keys()])].filter((path) => want.get(path) !== kept.get(path));
+    const want = new Map(Object.entries(p.show(yield* look(p.reader)))), marks = new Map([...want].map(([path, text]) => [path, mark(text)])), kept = yield* projector.kept(p.name);
+    const wrong = [...new Set([...marks.keys(), ...kept.keys()])].filter((path) => marks.get(path) !== kept.get(path));
     if (!wrong.length) return [...changed].sort();
     times = isDeepStrictEqual(want, had) ? times + 1 : 1; had = want;
     if (times > TIMES) return yield* new StoreFailed({ op: "project", cause: `${p.name} does not keep ${wrong.join(", ")}` });
@@ -51,7 +59,7 @@ export const project = Effect.fn("kernel/project")(function* (p: Projection) {
 /** Starts quickly after one failure and asks a store that stays down once a minute. */
 const AGAIN = Schedule.min([Schedule.exponential("100 millis"), Schedule.spaced("1 minute")]);
 
-/** Keeps every projection in step with the model for as long as it runs. A host that keeps pages takes the `projected` layer, which forks this beside the model. */
+/** Keeps every projection in step with the model for as long as it runs. A host that stays awake takes the `projected` layer, which forks this beside the model. One with an alarm calls `project` itself, after a line lands and when `watchStep` says to look again. */
 export const keepProjected = (projections: readonly Projection[], write = project) => Effect.forEach(projections, (p) =>
   Stream.runForEach(watch(p.reader, p.show), () => write(p)).pipe(
     Effect.tapError((e) => Effect.logWarning(`the projection ${p.name} is behind and is tried again`, e)),

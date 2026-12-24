@@ -6,3 +6,4 @@ export * from "./field-path.ts";
 export * from "./visible.ts";
 export * from "./erasure.ts";
 export * from "./needs.ts";
+export * from "./owed.ts";

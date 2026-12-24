@@ -6,6 +6,7 @@ import { isInstant, modelAt, modelThen, opener } from "../door/index.ts";
 import { parseNodeId, type Effective, type Instant, type NodeId } from "../machine/machine.ts";
 import { Refused } from "../ports/errors.ts";
 import { snapshotOf, Timeline, type Envelope } from "../ports/timeline.ts";
+import { compare, readAsOne, standsFor, type Compared } from "../graph/index.ts";
 import { mayStill, sightOf, sightOfBoth, wouldSay, type Reader } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
 import { RUN } from "../runs/run-key.ts";
@@ -46,8 +47,8 @@ export interface Waiting {
   readonly stale: boolean;
 }
 
-/** One thing that happened to a node: which event, whose, and the line that holds it. */
-export interface Happened { readonly seq: number; readonly at: string; readonly by: string; readonly as: Envelope["entryclass"]; readonly event: string }
+/** One thing that happened to a node: which event, whose, and the line that holds it. `node` is the one it was signed for, also when it is read as another now. */
+export interface Happened { readonly node: string; readonly seq: number; readonly at: string; readonly by: string; readonly as: Envelope["entryclass"]; readonly event: string }
 
 /** An action of a node that needs a service: the event that starts it, its program, and its run once it has begun. */
 export interface Needing { readonly node: NodeId; readonly on: string; readonly program: string; readonly run: NodeId | null }
@@ -86,14 +87,19 @@ export const lookUntil = Effect.fn("kernel/look")(function* (reader: Reader | nu
     const asks = e.events.map(({ node, event }, i): Ask => ({ node, event, seen: count(node), ...changes[i] }));
     return { seq, by: e.actor, at: recordedAt, asks: erased.length ? null : asks, stale: e.events.some(({ node, seen }) => count(node) !== seen) } satisfies Waiting;
   }));
+  const read = readAsOne(world.own), as = standsFor(world.own);
+  /** The node to read for one, when they may read the one that was joined away too. */
+  const one = (id: string): string => (sight.node(id) ? as.get(id as NodeId) ?? id : id);
   const view = {
     /** The last line recorded by then. */
     seq: recorded.at(-1)?.seq ?? 0,
     /** The own state of every node they may read, for a product that reads its records off its nodes. */
-    own: new Map([...world.own].flatMap(([id, state]) => (sight.node(id) ? [[id, { ...state, data: sight.data(id, state.data) as unknown, causes: sight.causes(state.causes) }] as const] : []))),
+    own: new Map([...read].flatMap(([id, state]) => (sight.node(id) ? [[id, { ...state, data: sight.data(id, state.data) as unknown, causes: sight.causes(state.causes) }] as const] : []))),
     nodes,
     /** One node, or null when nothing was written of it or it is not theirs to read. */
-    node: (id: string): Seen | null => nodes(parseNodeId(id)?.kind ?? "").find((n) => n.id === id) ?? null,
+    node: (id: string): Seen | null => nodes(parseNodeId(id)?.kind ?? "").find((n) => n.id === one(id)) ?? null,
+    /** What a person signs to join two nodes: what they read of each, and the name of all that differs. Null unless they may read all of both. */
+    asOne: (kept: string, other: string): Compared | null => (sight.whole(kept) && sight.whole(other) ? compare(world.own, { kept: kept as NodeId, other: other as NodeId }) : null),
     waiting: waiting.flatMap((w) => w ?? []),
     /** What stops while a service is down, by the service's id: every action that needs it and has a run not yet over, or that its node may still start. */
     needing: (service: string): readonly Needing[] => [...model.kinds.values()].flatMap((kind) => kind.effects.filter((e) => e.program.needs.some((s) => s.key === service)).flatMap(({ on, program: { _tag: program } }) => {
@@ -103,9 +109,12 @@ export const lookUntil = Effect.fn("kernel/look")(function* (reader: Reader | nu
         ...(mayStill(kind.table, n.active, on) ? [{ node: n.id, on, program, run: null }] : []),
       ]);
     })),
-    /** What moved a node, oldest first. Empty when it is not theirs to read. */
-    history: (id: string): readonly Happened[] => (count(id) > 0 && sight.history(id) ? world.lines.flatMap(({ seq, recordedAt, outcome, envelope: e }) =>
-      (outcome._tag === "moved" ? e.events.flatMap(({ node, event }) => (node === id ? [{ seq, at: recordedAt, by: e.actor, as: e.entryclass, event }] : [])) : [])) : []),
+    /** What moved a node, and each node joined to it that they may read, oldest first. Empty when it is not theirs to read. */
+    history: (id: string): readonly Happened[] => {
+      const of = [id, ...[...as].flatMap(([other, kept]) => (kept === id ? [other] : []))].filter((x) => count(x) > 0 && sight.history(x));
+      return of.includes(id) ? world.lines.flatMap(({ seq, recordedAt, outcome, envelope: e }) =>
+        (outcome._tag === "moved" ? e.events.flatMap(({ node, event }) => (of.includes(node) ? [{ node, seq, at: recordedAt, by: e.actor, as: e.entryclass, event }] : [])) : [])) : [];
+    },
   };
   return { view, until: world.next() };
 });

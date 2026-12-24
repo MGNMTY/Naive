@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/edges-and-propagation/README.md",
+  "anchor": "64528fe76efda414",
+  "owner": "F-master",
+  "text": "- **Whoever is erased on one is erased on both.** `erasedWith` gives the nodes to erase together. A node somebody was erased from is joined to nothing. The act that erases is not built."
+}

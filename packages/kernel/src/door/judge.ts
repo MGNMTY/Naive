@@ -10,6 +10,7 @@ import type { Envelope, MovedEvent, Outcome } from "../ports/timeline.ts";
 import { changeOf } from "./content-change.ts";
 import type { Registry } from "../registry/kind-registry.ts";
 import { fieldsOf } from "./field-rules.ts";
+import { readsAsAnother, sameProblem, type FromLines } from "./same-rules.ts";
 
 export interface Refusal { readonly rule: string; readonly why: string; readonly node: string | null }
 export type Verdict =
@@ -66,7 +67,7 @@ export const notTheirs = (drafted: Envelope, changes: readonly (Change | null)[]
 const changesOf = (change: Change | null | undefined, sets: readonly string[] = []): readonly string[] =>
   change ? [...Object.keys(change.set), ...change.removed].filter((f) => !sets.includes(f)) : [];
 
-export const judge = (envelope: Envelope, changes: readonly (Change | null)[], start: World, model: Model & Pick<Registry, "holds">): Verdict => {
+export const judge = (envelope: Envelope, changes: readonly (Change | null)[], start: World, model: Model & Pick<Registry, "holds">, from?: FromLines): Verdict => {
   const actor = actorOf(envelope), did: MovedEvent[] = [];
   let world = start;
   for (const [i, e] of envelope.events.entries()) {
@@ -82,7 +83,8 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
 
     // No kept decision undoes an erasure, so nobody asks for another's but whom the product lets.
     if (e.kind === ERASURE && actor.kind === "person" && parsed.key !== actor.id && !model.holds(ERASES_OTHERS, actor, (of) => world.nodes(of) ?? [])) return refuse("authority", `only ${parsed.key}, or a person let to erase others, erases what is said of ${parsed.key}`);
-    const node = e.node as NodeId, state = world.own.get(node) ?? initial, change = changes[i];
+    const node = e.node as NodeId, state = world.own.get(node) ?? initial, change = changes[i], another = readsAsAnother(node, world);
+    if (another !== null) return refuse("guard", another);
     // A move hands its kind only the fields it set, so a field it took away would be gone from the content and not from the state.
     if (spec && change && change.removed.length > 0) return refuse("no-event", `${e.event} takes no field away: that is a change of its own, amend or revise, beside it in the envelope`);
     // Asked of the state before the write, also when the write moves it, so no move carries a change past an approval.
@@ -107,6 +109,8 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
     }
     const payload = payloadOf(kind, e.event, change), unread = kind.unread(e.event, payload);
     if (unread !== null) return refuse("no-event", `${e.node} cannot read this ${e.event}: ${unread}`);
+    const apart = state.s === "absent" ? null : sameProblem(e, payload, envelope, world, start, model, actor, (of, by) => keptFrom(model, world, of, by.id) === null, from);
+    if (apart !== null && envelope.entryclass === "act") return refuse(apart.rule, apart.why);
     const named = envelope.entryclass === "act" ? e.override : null;
     const ctx: StepCtx = {
       node, actor, at: world.at, admitted: false, override: named?.reason ?? null, passes: named ? [named.guard] : [],
