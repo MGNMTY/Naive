@@ -577,6 +577,7 @@ export const steps: Step[] = [
   ["a guard reads every node of a kind from the timeline, never from what the sender claims (EE-500)", "node", ["packages/kernel/src/door/guard-reads-test.ts"]],
   ["an edge pinned to what a node said goes stale once the node says something else (EE-501)", "node", ["packages/kernel/src/door/node-version-test.ts"]],
   ["the kernel's door holds the rules a kind gives its fields: frozen, append only, never widens, only a person's (EE-500)", "node", ["packages/kernel/src/door/field-rules-test.ts"]],
+  ["the runtime's scenarios: a made-up product through the whole kernel over real files, one list with what does not hold yet marked open", "node", ["packages/kernel/src/scenarios/scenarios-test.ts"]],
   ["kernel design: door limits refuse an oversized envelope and a signer past its window, counted from the timeline", "node", ["packages/kernel/src/door/limits-test.ts"]],
   ["kernel goal: a person declares met only when the measures say reached, missed needs a passed due date, and progress is computed", "node", ["packages/naive/src/platform/graph/kernel-goal-test.ts"]],
   ["kernel design: a sealed segment and the live tail replay to what every line does, at every cut (models/archive)", "node", ["packages/naive/src/platform/graph/durable-design-test.ts"]],
