@@ -199,6 +199,18 @@ onDisk("a writer that stops at any step of any append loses no line, and never l
   }
 }));
 
+onDisk("two acts at once in a process that has just started count each full block once, and no line goes", (dir) => Effect.gen(function* () {
+  const fs = yield* Files, over = (block: number) => Timeline.pipe(Effect.provide(filesTimeline(dir, { signs, block }))), first = yield* over(100);
+  // Eight lines, and none has its segment yet, so both acts find the blocks to seal and the last two lines beside them.
+  for (let i = 0; i < 8; i++) yield* first.append(act(`${i}`, { entryclass: "observation" }), i);
+  const t = yield* over(3), both = yield* Effect.forEach(["a", "b"], (id) => t.append(act(id, { entryclass: "observation" }), 8).pipe(Effect.result), { concurrency: "unbounded" });
+  assert.deepEqual(both.map((x) => (x._tag === "Success" ? "landed" : x.failure._tag)).sort(), ["HeadMoved", "landed"]);
+  assert.deepEqual(yield* fs.list(dir), [...[3, 6].map(segmentFile), ...[7, 8, 9].map(lineFile)]);
+  assert.equal((yield* (yield* over(3)).read(0)).length, 9);
+  yield* t.append(act("c", { entryclass: "observation" }), 9);
+  assert.deepEqual(yield* fs.list(dir), [...[3, 6, 9].map(segmentFile), lineFile(10)]);
+}));
+
 onDisk("a start reads no line file that a segment covers, and a store that keeps a segment wrong loses no line file", (dir) => Effect.gen(function* () {
   const fs = yield* Files, over = (files: typeof fs) => Timeline.pipe(Effect.provide(filesTimeline(dir, { signs, block: 3 })), Effect.provideService(Files, files)), t = yield* over(fs);
   for (let i = 0; i < 3; i++) yield* t.append(act(`${i}`, { entryclass: "observation" }), i);

@@ -92,15 +92,16 @@ export const sightOfBoth = (then: Sight, now: Sight): Sight => ({
 });
 
 /**
- * What each node would say once an envelope about it is in, so its audience and the person it is about can be asked
- * before it is. The guards are the door's to ask: here every one holds. An event its kind cannot read says nothing.
+ * What each node would say after each event of an envelope, so its audience and the person it is about can be asked
+ * before it is in. The guards are the door's to ask: here every one holds. An event its kind cannot read says nothing.
  */
-export const wouldSay = (model: Pick<Model, "kinds">, world: Pick<World, "own" | "at">, e: Envelope, changes: readonly (Change | null)[]): ReadonlyMap<string, unknown> => {
+export const wouldSayAfterEach = (model: Pick<Model, "kinds">, world: Pick<World, "own" | "at">, e: Envelope, changes: readonly (Change | null)[]): readonly ReadonlyMap<string, unknown>[] => {
   const states = new Map<string, NodeState<string, unknown>>();
-  for (const [i, { node, event }] of e.events.entries()) {
+  return e.events.map(({ node, event }, i) => {
     const kind = model.kinds.get(parseNodeId(node)?.kind as KindId), from = states.get(node) ?? world.own.get(node as NodeId) ?? kind?.initial, payload = payloadOf(kind, event, changes[i]);
-    if (!kind || !from || !changes[i] || kind.unread(event, payload) !== null) continue;
-    states.set(node, kind.stepRaw(from, event, payload, { node: node as NodeId, actor: actorOf(e), at: world.at, admitted: true, override: null, guards: () => true, party: () => true, depends: () => [] }).to);
-  }
-  return new Map([...states].map(([id, state]) => [id, state.data]));
+    if (kind && from && changes[i] && kind.unread(event, payload) === null) states.set(node, kind.stepRaw(from, event, payload, { node: node as NodeId, actor: actorOf(e), at: world.at, admitted: true, override: null, guards: () => true, party: () => true, depends: () => [] }).to);
+    return new Map([...states].map(([id, state]) => [id, state.data]));
+  });
 };
+/** What each node would say once the whole envelope is in. */
+export const wouldSay = (...of: Parameters<typeof wouldSayAfterEach>): ReadonlyMap<string, unknown> => wouldSayAfterEach(...of).at(-1) ?? new Map();

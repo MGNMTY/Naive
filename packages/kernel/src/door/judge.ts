@@ -69,7 +69,7 @@ const changesOf = (change: Change | null | undefined, sets: readonly string[] = 
 
 export const judge = (envelope: Envelope, changes: readonly (Change | null)[], start: World, model: Model & Pick<Registry, "holds">, from?: FromLines): Verdict => {
   const actor = actorOf(envelope), did: MovedEvent[] = [];
-  let world = start;
+  let world = start, held = false;
   for (const [i, e] of envelope.events.entries()) {
     const refuse = (rule: string, why: string): Verdict => ({ _tag: "Refuse", refusal: { rule, why, node: e.node } });
     const parsed = parseNodeId(e.node), kind = parsed ? model.kinds.get(parsed.kind) : undefined;
@@ -128,16 +128,19 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
     if (out.refused) return refuse(out.refused.refuse_rule ?? out.refused.rule, told(out.refused.why));
     // Only an agent drafts. A person who may not make a move is told so, and asks nobody to sign it for them.
     if (out.held && envelope.entryclass !== "draft") return refuse("authority", told(spec?.why ?? ""));
-    if (out.held || kept !== null || said?.then === "hold" || fields?.then === "hold") return { _tag: "Line", outcome: { _tag: "held" } };
+    // The events after a held one are judged as if a person had said yes to it. One that breaks a rule for everyone is
+    // refused here, because nobody could accept the draft, and some could not even be shown to anyone.
+    held ||= out.held || kept !== null || said?.then === "hold" || fields?.then === "hold";
+    const { to } = out.held ? kind.stepRaw(state, e.event, payload, { ...ctx, admitted: true }) : out;
     const before = state.waiting ?? [];
     const starts: Record<string, string[]> = {};
     for (const x of kind.effects) if (x.on === e.event || kind.table.events.some((t) => t.class === "timer" && t.kind === x.on)) (starts[x.on] ??= []).push(x.program._tag);
     did.push({
       guardsHeld: out.guards.held, overridden: named && out.guards.failed.includes(named.guard) ? [named] : [],
-      timers: (out.to.waiting ?? []).filter((w) => !before.includes(w)).map((w) => ({ timer: w.timer, due: Date.parse(w.due) })),
+      timers: (to.waiting ?? []).filter((w) => !before.includes(w)).map((w) => ({ timer: w.timer, due: Date.parse(w.due) })),
       ...(Object.keys(starts).length ? { starts } : {}), ...(right === undefined ? {} : { right }),
     });
-    world = worldFrom(new Map(world.own).set(node, out.to), model, world.at);
+    world = worldFrom(new Map(world.own).set(node, to), model, world.at);
   }
-  return { _tag: "Line", outcome: { _tag: "moved", events: did } };
+  return { _tag: "Line", outcome: held ? { _tag: "held" } : { _tag: "moved", events: did } };
 };

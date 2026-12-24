@@ -6,6 +6,7 @@
 //   node packages/kernel/src/scenarios/random-histories-test.ts                       the committed seeds, about a minute
 //   node packages/kernel/src/scenarios/random-histories-test.ts --from 1000 --minutes 1    as many seeds as fit
 //   node packages/kernel/src/scenarios/random-histories-test.ts --from 1017 --seeds 1 --say    one seed, step by step
+//   node packages/kernel/src/scenarios/random-histories-test.ts --these '[{"what":"act","r":7}]' --say    the steps a failure printed
 //
 // A history that fails is run again with steps left out until no step can go, and the short one is what the failure
 // says. Files are really read and written, so a history that turns on a race may need more than one run to fail again.
@@ -130,7 +131,10 @@ const filesOf = (dir: string, texts: Map<string, string> = new Map()): Files => 
     } catch (e) { if (tries > 50) throw e; } // A line's file went into its segment between the listing and the read.
   }
 };
-const rawOf = (h: History, b: Business = h.b): readonly RawLine[] => linesIn(filesOf(b.dir, h.texts));
+/** Every line there is. A folder listed while a block takes the place of its lines may show neither, so one with a gap is listed again. A gap that stays is a fault. */
+const rawOf = (h: History, b: Business = h.b): readonly RawLine[] => {
+  for (let tries = 0; ; tries++) { const lines = linesIn(filesOf(b.dir, h.texts)); if (tries > 50 || (lines.at(-1)?.seq ?? 0) === lines.length) return lines; }
+};
 const readingOfAll = (h: History, raw: readonly RawLine[], b: Business = h.b) => readingWith(filesOf(b.keys), raw, h.opened);
 /** The time a line that lands now is recorded at. */
 const timeAfter = (now: number, lines: readonly RawLine[]): number => Math.max(now, Date.parse(lines.at(-1)?.recordedAt ?? "") || 0);
@@ -293,9 +297,11 @@ const check = Effect.fnUntraced(function* (h: History, c: Chance, pasts = 2) {
   // Reads as of a past line: the last line recorded by a time, so no other line shares it.
   const ends = mine.filter((l, i) => mine[i + 1]?.recordedAt !== l.recordedAt);
   for (const l of pasts > ends.length ? ends : Array.from({ length: pasts }, () => c.pick(ends))) {
-    const view = yield* read(ada, { known: l.recordedAt }), raws = rawOf(h);
-    viewHolds(view, standAfter(raws.slice(0, l.seq), Date.parse(l.recordedAt), readingOfAll(h, raws)), standAfter(raws, timeAfter(now, raws), readingOfAll(h, raws)), `as of line ${l.seq}`);
-    assert.equal(view.seq, l.seq); views.push(JSON.stringify([...view.own, view.waiting]));
+    const view = yield* read(ada, { known: l.recordedAt }), raws = rawOf(h), more = raws[view.seq];
+    // While it is still that time, the work under way may land more lines at it, before the read or after it.
+    assert.ok(view.seq >= l.seq && raws[view.seq - 1]!.recordedAt === l.recordedAt && (more === undefined || more.recordedAt > l.recordedAt || (l === mine.at(-1) && Date.parse(l.recordedAt) >= now)), `as of line ${l.seq} it reads up to line ${view.seq}`);
+    viewHolds(view, standAfter(raws.slice(0, view.seq), Date.parse(l.recordedAt), readingOfAll(h, raws)), standAfter(raws, timeAfter(now, raws), readingOfAll(h, raws)), `as of line ${view.seq}`);
+    views.push(JSON.stringify([...view.own, view.waiting]));
   }
   const upTo = rawOf(h).length, view = yield* read(ada), late = rawOf(h);
   if (view.seq === upTo && late.length === upTo) {
@@ -425,10 +431,10 @@ const history = Effect.fnUntraced(function* (h: History, steps: readonly Step[])
 const run = (steps: readonly Step[], say = false): Promise<number> => {
   const dirs = [0, 1, 2, 3].map(() => mkdtempSync(join(tmpdir(), "kernel-random-"))), shared = outside(), down = new Set<string>(), stop = new AbortController();
   const w: Outworld = { say, how: {}, log: [], wires: new Map(), lines: () => Math.max(0, ...readdirSync(dirs[0]!).filter((n) => /^\d{12}\.(json|segment)$/.test(n)).map((n) => Number(n.slice(0, 12)))) };
-  const other: Business = { dir: dirs[1]!, keys: dirs[3]!, source: "other", registry, world: outside(), peers: () => [] };
+  const other: Business = { dir: dirs[1]!, keys: dirs[3]!, source: "other", registry, world: outside(), peers: () => [b] };
   const b: Business = { dir: dirs[0]!, keys: dirs[2]!, source: "acme", registry, world: shared, bodies: bodiesOf(w, shared), peers: () => (down.has("other") ? [] : [other]), block: 4 + (steps.length % 9), every: 1 + (steps.length % 5) };
   // Each folder is there before the first line is written, so that it can be listed.
-  const h: History = { b, other: { ...other, peers: () => [b] }, w, down, sent: [], forged: new Set(), saw: new Map(), old: [], words: new Map(), saves: [], texts: new Map(), opened: new Map(), checked: 0, say };
+  const h: History = { b, other, w, down, sent: [], forged: new Set(), saw: new Map(), old: [], words: new Map(), saves: [], texts: new Map(), opened: new Map(), checked: 0, say };
   const timer = setTimeout(() => stop.abort(), ONE_MS);
   return Effect.runPromise(history(h, steps).pipe(Effect.provide(TestClock.layer()), Effect.scoped) as Effect.Effect<number, unknown>, { signal: stop.signal })
     .catch((e: unknown) => { throw stop.signal.aborted ? new Error(`it never ended: no answer in ${ONE_MS / 1000} seconds`) : e; })
@@ -449,7 +455,7 @@ const shrink = async (steps: readonly Step[], first: unknown): Promise<{ readonl
   return { steps: short, why };
 };
 
-const { values: args } = parseArgs({ options: { from: { type: "string" }, seeds: { type: "string" }, minutes: { type: "string" }, say: { type: "boolean" }, steps: { type: "string" } }, strict: false });
+const { values: args } = parseArgs({ options: { from: { type: "string" }, seeds: { type: "string" }, minutes: { type: "string" }, say: { type: "boolean" }, these: { type: "string" }, steps: { type: "string" } }, strict: false });
 const number = (x: unknown, otherwise: number): number => (typeof x === "string" ? Number(x) : otherwise);
 const from = number(args["from"], FROM), seeds = args["minutes"] === undefined ? number(args["seeds"], SEEDS) : Infinity, until = Date.now() + number(args["minutes"], Infinity) * 60_000;
 let histories = 0, landed = 0;
@@ -461,6 +467,9 @@ const one = async (seed: number): Promise<void> => {
     throw new Error(`history ${seed} fails: ${(e as Error).message}\n${short.length} of its ${steps.length} steps still fail: ${(why as Error).message}\nrun it again with --from ${seed} --seeds 1 --say, or these steps alone: ${JSON.stringify(short)}`, { cause: why });
   }
 };
-if (seeds === Infinity) {
+if (typeof args["these"] === "string") {
+  const these = JSON.parse(args["these"]) as readonly Step[];
+  test("these steps", () => run(these, args["say"] === true));
+} else if (seeds === Infinity) {
   test(`histories from seed ${from}, as many as fit`, async () => { let seed = from; try { for (; Date.now() < until; seed++) await one(seed); } finally { console.log(`${histories} histories and ${landed} lines, seeds ${from} to ${seed}`); } });
 } else for (let seed = from; seed < from + seeds; seed++) test(`a made-up history holds to the oracle at every step: seed ${seed}`, () => one(seed));

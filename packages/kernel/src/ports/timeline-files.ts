@@ -113,10 +113,12 @@ export const filesTimeline = (dir: string, { signs = null, block = SEGMENT }: { 
     if (lines.length > known.length) yield* keep(lines);
     return lines;
   });
-  /** Gives every full block its segment. Its line files go only once the segment is read back whole. */
+  /**
+   * Gives every full block its segment. Its line files go only once the segment is read back whole. Two acts of one
+   * process may both be in here, so each counts its blocks for itself, and `sealedTo` only says how far one has come.
+   */
   const seal = Effect.fnUntraced(function* () {
-    for (; sealedTo + block <= known.length; sealedTo += block) {
-      const end = sealedTo + block;
+    for (let end = sealedTo + block; end <= known.length; sealedTo = Math.max(sealedTo, end), end += block) {
       if (yield* fs.exists(join(dir, segmentFile(end)))) continue;
       const text = segmentText(known.slice(end - block, end), signs);
       if (!(yield* place(segmentFile(end), text))) continue;

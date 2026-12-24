@@ -9,7 +9,7 @@ import { parseNodeId, type FieldPath, type KindId, type NodeId, type NodeKind } 
 import type { Envelope, Line } from "../ports/timeline.ts";
 import { valuesAt } from "./field-path.ts";
 import type { Change } from "./payload-parts.ts";
-import { wouldSay } from "./visible.ts";
+import { wouldSayAfterEach } from "./visible.ts";
 import type { Model, World } from "./world.ts";
 
 export const ERASURE = "erasure" as KindId;
@@ -41,18 +41,19 @@ export const erasedIn = (lines: readonly Line[]): ReadonlySet<string> =>
   new Set(lines.flatMap(({ outcome, envelope }) => (outcome._tag === "moved" ? envelope.events.flatMap((e) => (e.kind === ERASURE ? [parseNodeId(e.node)!.key] : [])) : [])));
 
 /**
- * Whom each event of an envelope is about, by what its node says once the event is in, or by what the node's lines were
- * sealed for when nothing it says is left. Null where it is about nobody, and undefined where nobody can say. Pure.
+ * Whom each event of an envelope is about, by what its node says once that event is in, or by what the node's lines were
+ * sealed for when nothing it says is left. A later event that names another person does not change whom an earlier one
+ * was about, and one that names the first person says it for those before it. Null where it is about nobody, and undefined where nobody can say. Pure.
  */
 export const peopleOf = (model: Pick<Model, "kinds">, world: Pick<World, "own" | "at"> & Pick<People, "people">, e: Envelope, changes: readonly (Change | null)[]): readonly (string | null | undefined)[] => {
-  const after = wouldSay(model, world, e, changes);
-  const personOf = (node: string, through: readonly string[]): string | null | undefined => {
+  const after = wouldSayAfterEach(model, world, e, changes);
+  const personOf = (says: ReadonlyMap<string, unknown>, node: string, through: readonly string[]): string | null | undefined => {
     const kind = model.kinds.get(parseNodeId(node)?.kind as KindId), about = kind?.about;
     if (!about) return kind ? null : undefined;
-    const [named] = valuesAt(after.get(node) ?? world.own.get(node as NodeId)?.data, "person" in about ? about.person : about.node), before = world.people.get(node as NodeId);
+    const [named] = valuesAt(says.get(node) ?? world.own.get(node as NodeId)?.data, "person" in about ? about.person : about.node), before = world.people.get(node as NodeId);
     if (typeof named !== "string" || named === "") return before;
     // A node nobody wrote yet, or that this model cannot read, is about nobody so far.
-    return "person" in about ? named : through.includes(node) ? null : personOf(named, [...through, node]) ?? null;
+    return "person" in about ? named : through.includes(node) ? null : personOf(says, named, [...through, node]) ?? null;
   };
-  return e.events.map(({ node }) => personOf(node, []));
+  return e.events.map(({ node }, i) => { for (const says of after.slice(i)) { const who = personOf(says, node, []); if (who !== undefined) return who; } return undefined; });
 };

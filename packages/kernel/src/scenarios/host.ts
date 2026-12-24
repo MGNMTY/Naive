@@ -117,9 +117,12 @@ export const store = (b: Business) => Layer.mergeAll(
     alarm: () => Effect.void,
   }),
 );
-/** One process over the business: its engine and its programs. Run a second over the same files and the first has crashed. */
+/**
+ * One process over the business: its engine and its programs. Run a second over the same files and the first has crashed.
+ * `local`, because one started inside another would otherwise share its engine, and with it the bodies of its programs.
+ */
 export const process = <A, E, R>(b: Business, body: Effect.Effect<A, E, R>) =>
-  Effect.andThen(ready, body).pipe(Effect.provide(Layer.provideMerge(b.bodies ?? programs(b.world), Layer.provideMerge(Layer.mergeAll(layerMemory, processLayer), store(b))) as unknown as Layer.Layer<never>)) as Effect.Effect<A, unknown>;
+  Effect.andThen(ready, body).pipe(Effect.provide(Layer.provideMerge(b.bodies ?? programs(b.world), Layer.provideMerge(Layer.mergeAll(layerMemory, processLayer), store(b))) as unknown as Layer.Layer<never>, { local: true })) as Effect.Effect<A, unknown>;
 
 // ---------------------------------------------------------------- what a scenario calls
 

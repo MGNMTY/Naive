@@ -4,7 +4,7 @@
 import { sign } from "node:crypto";
 import { Effect } from "effect";
 import { envelopeOf } from "../client/sign.ts";
-import { Host, modelAt } from "../door/index.ts";
+import { Host, modelAt, modelThen } from "../door/index.ts";
 import { runsOwed } from "../reads/index.ts";
 import type { Instant, NodeId } from "../machine/machine.ts";
 import { receiptFor } from "../ports/timeline-proofs.ts";
@@ -43,9 +43,21 @@ const placeOf = (lines: readonly Line[], key: RunKey): Place => {
 };
 const before = ({ rank: a }: Place, { rank: b }: Place): number => { const i = a.findIndex((x, k) => x !== b[k]); return i === -1 ? 0 : a[i]! < b[i]! ? -1 : 1; };
 
+/**
+ * The lines up to where a run started. When its act says more of the node after that, the last line stops at the event
+ * that started it, so an act that tells twice sends two messages. Null when nothing has to be left out.
+ */
+const upToEvent = (lines: readonly Line[], { key: { cause, node }, seq }: Place): readonly Line[] | null => {
+  const line = lines[seq - 1]!, { events } = line.envelope;
+  if (cause._tag !== "Line" || line.outcome._tag !== "moved" || !events.slice(cause.index + 1).some((e) => e.node === node)) return null;
+  const some = <A,>(all: readonly A[]): readonly A[] => all.slice(0, cause.index + 1);
+  return [...lines.slice(0, seq - 1), { ...line, envelope: { ...line.envelope, events: some(events) }, tableVersions: some(line.tableVersions), outcome: { ...line.outcome, events: some(line.outcome.events) } }];
+};
 /** What a run says to the other model, from its node as it stood where the run started. Null once somebody the node is about was erased. */
-const saysAt = Effect.fnUntraced(function* (lines: readonly Line[], { key: { source, node, program }, seq, at }: Place) {
-  const { own, wordless } = yield* modelAt(lines.slice(0, seq), at as Instant);
+const saysAt = Effect.fnUntraced(function* (lines: readonly Line[], place: Place) {
+  const { key: { source, node, program }, seq, at } = place, part = upToEvent(lines, place);
+  // A line cut short has the whole one's hash, so its fold is never kept.
+  const { own, wordless } = yield* part ? modelThen(part, at as Instant) : modelAt(lines.slice(0, seq), at as Instant);
   if (wordless.has(node as NodeId)) return null;
   const { s, data } = own.get(node as NodeId)!;
   return effectOf(yield* KindRegistry, program)!.message!({ id: node as NodeId, s, data }, { source, seq });

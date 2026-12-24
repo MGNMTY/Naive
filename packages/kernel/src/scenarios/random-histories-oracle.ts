@@ -246,12 +246,17 @@ const differs = (at: Pick<Stand, "things">, kept: string, other: string): readon
   const a = of(kept), b = of(other);
   return [...new Set([...a.keys(), ...b.keys()])].filter((k) => !isDeepStrictEqual(a.get(k), b.get(k))).sort();
 };
+const KINDS = new Set(["goal", "plan", "launch", "gate", "partner", "erasure", "same"]);
 /** Whom a node is about, once this much is said of it. Undefined when nobody can say. */
 const personOf = (at: Pick<Stand, "things">, node: string): string | null | undefined => {
-  const kind = kindOf(node), t = thingOf(at, node), key = kind === "run" ? t.data["key"] as { node: string } | null : null;
+  const kind = kindOf(node), t = thingOf(at, node);
   if (kind === "contact" || kind === "client") { const name = t.data["name"]; return typeof name === "string" && name ? name : t.person ?? undefined; }
-  if (kind !== "run") return null;
-  return key ? personOf(at, key.node) ?? null : t.person ?? undefined;
+  // A run is about whom its node is, and a relation about whom the node it hangs on is.
+  if (kind === "run" || kind === "relation") {
+    const of = kind === "run" ? (t.data["key"] as { node: string } | null)?.node : (t.data["related"] as { dependent: string } | null)?.dependent;
+    return of ? personOf(at, of) ?? null : t.person ?? undefined;
+  }
+  return KINDS.has(kind) ? null : undefined;
 };
 
 /** Every run the lines and the deadlines have started, by the id its cause gives it. */
@@ -300,7 +305,8 @@ const judge = (at: Stand, a: Asked, i: number, source: string): readonly [Said, 
   }
   if (next(kind, was, e.event) === null) return no("no row");
   if (kind === "erasure" && writes) return no("a tombstone says nothing");
-  if (kind === "same" && was.s !== "absent") { const why = sameWrong(at, a, i, source); if (why) return no(why); }
+  // An agent may ask for a join that cannot land yet. Whoever signs it is told so.
+  if (kind === "same" && was.s !== "absent" && person) { const why = sameWrong(at, a, i, source); if (why) return no(why); }
   if (row === "launch approve") {
     const passes = person ? e.override?.guard : undefined;
     if (passes !== "plan-agreed" && !requires(at, e.node).every((p) => isDone(at, p))) return no("its plan is not agreed");
@@ -343,10 +349,13 @@ const walk = (at: Stand, a: Asked, seq: number, source: string): { readonly said
   let said: Said = "moved", why = "";
   for (const [i, e] of a.envelope.events.entries()) {
     const change = a.changes[i]!;
-    if (said === "moved") { const [is, because] = judge(now, a, i, source); if (is !== "moved") [said, why] = [is, `${e.event} on ${e.node}: ${because}`]; }
+    // A held event stops nothing: one after it that breaks a rule for everyone still refuses the whole.
+    if (said !== "refused") { const [is, because] = judge(now, a, i, source); if (is === "refused" || (is === "held" && said === "moved")) [said, why] = [is, `${e.event} on ${e.node}: ${because}`]; }
     if (change !== "erased" && (next(kindOf(e.node), thingOf(now, e.node), e.event) !== null || CONTENT.has(e.event))) now.things.set(e.node, { ...after(kindOf(e.node), thingOf(now, e.node), e.event, change, a.envelope.actor, at.at, { seq, index: i, table: "" }), person: thingOf(now, e.node).person });
     people.push(personOf(now, e.node));
   }
+  // What is said before the envelope names anybody is about the first it names for that node.
+  for (const [i, { node }] of a.envelope.events.entries()) people[i] = people.find((p, j) => j >= i && p !== undefined && a.envelope.events[j]!.node === node);
   return { said, why, people };
 };
 const quietPart = (c: Opened): boolean => c !== "erased" && !Object.keys(c.set).length && !c.removed.length;
@@ -446,7 +455,7 @@ export const stuckIn = (at: Stand, source: string): readonly string[] => owedIn(
   // Nothing starts for somebody erased.
   if (REST.has(s) || s === "failed" || (wordless && ["absent", "pending", "held"].includes(s))) return [];
   if (s === "held" && (data["why"] !== null || (!signed && data["approved"] !== true))) return [];
-  return [`${id.slice(0, 12)} (${program} for ${node}) is ${s}`];
+  return [`${id.slice(0, 12)} (${program} for ${node}) is ${s}: ${String(data["why"])}`];
 });
 
 /** Holds what the other business heard to what this one told it, once every message has come to rest. */
