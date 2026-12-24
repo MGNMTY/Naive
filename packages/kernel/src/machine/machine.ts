@@ -962,7 +962,7 @@ export function kindProblems(all: ReadonlyMap<KindId, RegisteredKind>, words: re
 /** The kinds whose nodes let somebody read a node with these rules. */
 function granting(v: Visibility | null): readonly KindId[] {
   const by = (who: Audience): readonly KindId[] => (who.who === "granted" ? [who.by] : who.who === "any" ? who.of.flatMap(by) : []);
-  return v ? [v.node, v.history, ...Object.values(v.fields ?? {})].flatMap(by) : [];
+  return v ? [v.node, v.history, ...Object.values(v.fields ?? {})].flatMap((who) => (who ? by(who) : [])) : [];
 }
 
 /** The rules of a tree of states, which a flat kind meets by having no parent and no child. */

@@ -4,10 +4,10 @@ import { generateKeyPairSync } from "node:crypto";
 import test from "node:test";
 import { Effect, Fiber, Layer, Stream } from "effect";
 import { TestClock } from "effect/testing";
-import { act, localModel, look, perform, producer, program, sign, watch, type AnyKind, type Ask, type FieldPath, type Instant, type KindId, type NodeId, type NodeKind, type Parsed, type Reader, type Signer } from "../index.ts";
-import { memoryTimeline } from "../ports/timeline-memory.ts";
-import { Timeline, type Line } from "../ports/timeline.ts";
-import { registryOf } from "../registry/kind-registry.ts";
+import { act, localModel, look, perform, producer, program, sign, watch, type AnyKind, type Ask, type FieldPath, type Instant, type KindId, type NodeId, type NodeKind, type Parsed, type Reader, type Signer } from "./index.ts";
+import { memoryTimeline } from "./ports/timeline-memory.ts";
+import { Timeline, type Line } from "./ports/timeline.ts";
+import { registryOf } from "./registry/kind-registry.ts";
 
 type Data = Readonly<Record<string, unknown>>;
 const parse = (raw: unknown): Parsed<Data> => ({ ok: true, value: raw as Data }), days = (n: number) => (at: Instant) => new Date(Date.parse(at) + n * 86_400_000).toISOString() as Instant;

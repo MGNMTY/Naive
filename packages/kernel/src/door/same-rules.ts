@@ -1,7 +1,7 @@
 // What the door asks of two nodes that are said to be one thing, at the moment the join, the settling or the part lands.
 // Pure. Each rule is a constant of the model same-thing, and leaving one out is a bug path there.
 
-import { runsOwed } from "../durable/owed.ts";
+import { runsOwed } from "../reads/owed.ts";
 import { brings, compare, joinsOf, SAME, standsFor, type Compared, type Same, type SameData } from "../graph/same.ts";
 import { parseNodeId, type Actor, type KindId, type NodeId } from "../machine/machine.ts";
 import type { Envelope, Line } from "../ports/timeline.ts";

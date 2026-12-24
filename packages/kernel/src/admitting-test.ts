@@ -4,15 +4,15 @@ import { generateKeyPairSync, verify } from "node:crypto";
 import test from "node:test";
 import { Effect, Fiber, Layer, Ref } from "effect";
 import { TestClock } from "effect/testing";
-import { look, sign, type Ask, type Signer } from "../client/index.ts";
-import { producer, type FieldPath, type Instant, type KindId, type NodeId, type NodeKind, type Parsed } from "../machine/machine.ts";
-import { memoryTimeline } from "../ports/timeline-memory.ts";
-import { signedBytes, snapshotOf, StoreFailed, Timeline, type Envelope } from "../ports/timeline.ts";
-import { memoryTracer } from "../ports/tracer.ts";
-import { KindRegistry, type AnyKind } from "../registry/kind-registry.ts";
-import { program } from "../runs/program.ts";
-import { admit, Authority, checkSaved, Host, keepChecked, modelAt, Unsigned, type Finding, type HostShape } from "./door.ts";
-import { forget, savedIn, writeWhenDue, type SavedStore } from "./saved.ts";
+import { look, sign, type Ask, type Signer } from "./client/index.ts";
+import { producer, type FieldPath, type Instant, type KindId, type NodeId, type NodeKind, type Parsed } from "./machine/machine.ts";
+import { memoryTimeline } from "./ports/timeline-memory.ts";
+import { signedBytes, snapshotOf, StoreFailed, Timeline, type Envelope } from "./ports/timeline.ts";
+import { memoryTracer } from "./ports/tracer.ts";
+import { KindRegistry, type AnyKind } from "./registry/kind-registry.ts";
+import { program } from "./runs/program.ts";
+import { admit, Authority, checkSaved, Host, keepChecked, modelAt, Unsigned, type Finding, type HostShape } from "./door/door.ts";
+import { forget, savedIn, writeWhenDue, type SavedStore } from "./door/saved.ts";
 
 type Data = Readonly<Record<string, unknown>>;
 const row = { refuse_rule: null, why: "a rule", agent: "hold", parse: (raw: unknown): Parsed<Data> => ({ ok: true, value: raw as Data }) } as const;
@@ -133,7 +133,7 @@ const S = "same/s";
 const proposed = (kept: string, other: string, node = S): Ask => ({ node, event: "propose", set: { kept, other, why: "one address" } });
 /** Everything that differs, as `look` would show it. */
 const joins = Effect.fnUntraced(function* (node = S, change: (d: readonly string[]) => readonly string[] = (d) => d) {
-  const { compare } = yield* Effect.promise(() => import("../graph/same.ts")), { own } = yield* model, pair = (own.get(node as NodeId)!.data as { same: never }).same;
+  const { compare } = yield* Effect.promise(() => import("./graph/same.ts")), { own } = yield* model, pair = (own.get(node as NodeId)!.data as { same: never }).same;
   const read = compare(own, pair) ?? { saw: { kept: "", other: "" }, differs: [] };
   return { node, event: "join", set: { ...read, differs: change(read.differs) } } satisfies Ask;
 });

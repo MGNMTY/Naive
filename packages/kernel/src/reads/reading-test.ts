@@ -21,7 +21,7 @@ const kind = (name: string, more: Partial<NodeKind<"absent" | "open" | "over", D
   events: { write: row }, moves: [{ from: "absent", on: "write", to: "open" }], reduce: (d, e) => ({ ...d, ...e.payload }), ...more,
 }) satisfies NodeKind<"absent" | "open" | "over", Data, { write: Data }>;
 const seen = (node: Audience, fields?: Record<string, Audience>) => ({ visibility: { node, history: node, ...(fields ? { fields } : {}) } });
-const needs = { produces: producer(["requires"], ({ data }) => (typeof data["needs"] === "string" ? [{ kind: "requires", on: data["needs"] as NodeId, at: f("needs") }] : [])) };
+const needs = { produces: producer(["requires"], ({ data }: { readonly data: Data }) => (typeof data["needs"] === "string" ? [{ kind: "requires", on: data["needs"] as NodeId, at: f("needs") }] : [])) };
 const ANYONE: Audience = { who: "anyone" };
 const model = await Effect.runPromise(registryOf([{ product: "desk", words: [], kinds: [
   kind("note"), kind("task", needs), kind("diary", seen({ who: "party", field: f("owner") })), kind("payslip", seen({ who: "role", role: "books" })),
@@ -104,7 +104,7 @@ test("an event hands its kind the fields it set, and an amend its whole change, 
 });
 
 test("a node in several states at once has another version in each", () => {
-  const at = (...active: string[]) => versionOf({ says: undefined }, { ...node("open", {}), cfg: { active, history: {} } } as never);
+  const at = (...active: string[]) => versionOf({ says: null }, { ...node("open", {}), cfg: { active, history: {} } } as never);
   assert.notEqual(at("open", "a"), at("open", "b"));
 });
 
@@ -137,7 +137,7 @@ test("a producer is told every state its node is in", () => {
 const pair = (kept: string, other: string, more: Data = {}) => node("joined", { same: { kept, other }, why: "x", joined: day(1), parted: null, settled: [], starts: [], ...more });
 
 test("each answer about a pair is kept beside the ones before it", () => {
-  const step = (data: Data, kindOf: string, payload: Data) => SameKind.reduce(data as never, { kind: kindOf, payload } as never, "joined", { at: day(5) } as never) as unknown as Data;
+  const step = (data: Data, kindOf: string, payload: Data) => SameKind.reduce!(data as never, { kind: kindOf, payload } as never, "joined", { at: day(5) } as never) as unknown as Data;
   const joined = pair("note/1", "note/2").data as Data;
   assert.deepEqual(step(step(joined, "settle", { settled: ["a"] }), "settle", { settled: ["b", "a"] })["settled"], ["a", "b"]);
   assert.deepEqual(step(joined, "reject", { why: "two people" }), { ...joined, why: "two people" });

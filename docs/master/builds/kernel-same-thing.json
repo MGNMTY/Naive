@@ -64,16 +64,16 @@
       {
         "source": "docs/master/kernel/edges-and-propagation/README.md",
         "case": "only a deadline between the join and the part is quiet",
-        "test": "packages/kernel/src/graph/same-test.ts"
+        "test": "packages/kernel/src/same-test.ts"
       }
     ],
     "acceptance": [
-      "packages/kernel/src/graph/same-test.ts",
+      "packages/kernel/src/same-test.ts",
       "packages/kernel/src/scenarios/scenarios-test.ts"
     ],
-    "skeleton": "374b5a725764cde57de6570f9f71f571712d0ffe",
+    "skeleton": "adc2e96acd0e9406f1e6dc4d84ae37e48c4fb2f3",
     "frozen": [
-      "packages/kernel/src/graph/same-test.ts"
+      "packages/kernel/src/same-test.ts"
     ],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XyHu7BK2MZnNxzSKk8y5wu"
   }

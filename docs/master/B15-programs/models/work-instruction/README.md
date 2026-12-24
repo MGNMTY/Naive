@@ -20,8 +20,8 @@ Not modelled: retiring a superseded version while a run still pins it (that is [
 
 ## Where the code holds each action today
 
-- `Start`'s pin leans on the program version: [`versionOf` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L87-L94) hashes every prompt, question and title a program holds, and a run records the version it started on, so a prompt is pinned with its program.
-- A prompt is a work instruction of a worker or person step today: [`Prompt` in program.ts](../../../../../packages/naive/src/engine/program/program.ts#L147-L148) keeps its id and text beside the task that sends it.
+- `Start`'s pin leans on the program version: [`versionOf` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L88-L95) hashes every prompt, question and title a program holds, and a run records the version it started on, so a prompt is pinned with its program.
+- A prompt is a work instruction of a worker or person step today: [`Prompt` in program.ts](../../../../../packages/naive/src/engine/program/program.ts#L148-L149) keeps its id and text beside the task that sends it.
 
 Not built: the work instruction as its own node kind, its approval act, and the check that every instruction is used by a step (owner F-master). Today a prompt changes only by a pull request, which a person's merge rule covers.
 

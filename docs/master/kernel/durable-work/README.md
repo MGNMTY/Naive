@@ -87,7 +87,7 @@ Bound to `packages/kernel/src/door/door.ts` and `tools/repos/effect/packages/eff
 
 ### Behavior
 
-Bound to `packages/kernel/src/machine/machine.ts` (`Replayed.fired`, every timer that fired), `packages/kernel/src/durable/owed.ts` (`runsOwed`) and `packages/kernel/src/runs/run-kind.ts`, the run's own statechart:
+Bound to `packages/kernel/src/machine/machine.ts` (`Replayed.fired`, every timer that fired), `packages/kernel/src/reads/owed.ts` (`runsOwed`) and `packages/kernel/src/runs/run-kind.ts`, the run's own statechart:
 
 ```mermaid
 stateDiagram-v2
@@ -131,7 +131,7 @@ The program and the event's place in its line are in the key because one event m
 
 ### Derivation
 
-Bound to `packages/kernel/src/durable/owed.ts`.
+Bound to `packages/kernel/src/reads/owed.ts`.
 
 ### Effects
 

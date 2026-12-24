@@ -19,5 +19,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [Who keeps a node](../../../../../packages/kernel/src/door/judge.ts#L31-L34), the operator `Keeps`, asked of a change and an edge in `judge`.
-- [Who answers a draft](../../../../../packages/kernel/src/door/judge.ts#L49-L64), the condition of `Accept` and `Decline`.
+- [Who keeps a node](../../../../../packages/kernel/src/door/judge.ts#L32-L35), the operator `Keeps`, asked of a change and an edge in `judge`.
+- [Who answers a draft](../../../../../packages/kernel/src/door/judge.ts#L50-L65), the condition of `Accept` and `Decline`.
