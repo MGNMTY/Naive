@@ -104,6 +104,7 @@ stateDiagram-v2
   running --> done: finish
   running --> failed: fail
   reconciling --> failed: fail
+  reconciling --> held: giveup (a message nobody answered)
   cancelling --> cancelled: stop
   reconciling --> cancelled: stop (cancel asked)
   held --> cancelled: cancel (person)
@@ -111,6 +112,8 @@ stateDiagram-v2
 ```
 
 A person may also cancel while the outcome is unknown: the run remembers it and stops once the world has answered. A program whose last step finished ends `done`, also when a cancel came during that step.
+
+A run brings the node it works for a cause (`broughtByRuns` in `packages/kernel/src/runs/run-kind.ts`): `run-failed` while the last run of a program on that node is `failed`, and `stale` while a message nobody answered waits for a person.
 
 ### Structure
 
@@ -138,6 +141,8 @@ Bound to `tools/repos/effect/packages/effect/src/workflow/Activity.ts` and `tool
 A kind declares its side effects (`NodeKind.effects`, `SideEffect` in `packages/kernel/src/runs/program.ts`): the event that starts each one, the `effect/workflow` program by import, how long one call to the world may take and what it may cost, and how it is undone. The program calls the world only through `step`, and each step gives its call, how the world is asked whether it happened, and its undo; tsc refuses a step without them. An irreversible one must name a person's approval, and tsc refuses it otherwise (`packages/naive/src/platform/graph/kind-aspects-probe-test.ts`). A line a person signed is their approval of what it starts; a timer and an agent's line approve nothing, so their irreversible runs are held. After the line is admitted, `settle` starts the program under the line's `RunKey`; replay never starts it again. An unknown outcome is read back, never retried blind ([models/side-effect](../models/side-effect/SideEffect.tla)): a call that ran past its bound, that broke, or that the host stopped in the middle of leaves the step unknown, the world is asked until it answers, and the program goes on if the step happened. If it did not, the run fails, and the finished steps before it are undone. A failed or cancelled run names every finished step that nothing can undo.
 
 A call is made only by the process that took a ticket for it, so an engine that repeats an unfinished activity after a restart asks the world instead of calling it again. An engine that lost its own store finds the run already started on the timeline. It then asks the world about every step, also after a cancel or after a step that did not happen, so the run's end leaves out nothing that stands ([models/outside-work](../models/outside-work/OutsideWork.tla)). The kernel takes only `effect/workflow` values (`Program` in `packages/kernel/src/runs/program.ts`), so a workflow written as JSON cannot be registered.
+
+A side effect with a `message` tells another executable model, and the kernel gives its program its body: [the relay](../hosts-and-boxes/README.md#behavior-1).
 
 #### Held drafts
 

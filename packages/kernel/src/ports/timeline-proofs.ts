@@ -108,7 +108,7 @@ export const receiptFor = (source: string, lines: readonly Line[], key: KeyObjec
   const { envelope: _e, hash, ...beside } = last;
   return { signed: signCheckpoint(checkpointOf(source, lines), key), line: hash, proof: inclusionOf(lines.length - 1, leavesOf(lines)).map(hex), beside };
 };
-export const receiptHolds = (receipt: Receipt, key: KeyObject): boolean => {
+export const receiptHolds = (receipt: Pick<Receipt, "signed" | "line" | "proof">, key: KeyObject): boolean => {
   const { checkpoint } = receipt.signed, line = unhex(receipt.line), root = unhex(checkpoint.root), proof = unhexAll(receipt.proof);
   return line !== null && root !== null && proof !== null && checkpointHolds(receipt.signed, key)
     && includes(leafOf(line), checkpoint.size - 1, checkpoint.size, proof, root);

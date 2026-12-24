@@ -27,8 +27,10 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`src/door/judge.ts`](./src/door/judge.ts) | `judge`, what the door says of an envelope against the model as it stands. Pure |
 | [`src/door/content-change.ts`](./src/door/content-change.ts), [`src/door/content-change-test.ts`](./src/door/content-change-test.ts) | Which states are settled, worked out from the kind's table, and who may change what a node says in each |
 | [`src/durable/durable.ts`](./src/durable/durable.ts), [`src/durable/durable-test.ts`](./src/durable/durable-test.ts) | Work that touches the world: `settle` starts what the timeline owes, `perform` gives a program its body and the `step` it calls the world through, `answerTo` waits on a held draft, and `Runner` is what a host fills |
-| [`src/runs/program.ts`](./src/runs/program.ts) | `program`, which names a program, and `SideEffect`, how a kind says which event starts it |
-| [`src/runs/run-kind.ts`](./src/runs/run-kind.ts) | A run as a node, with its own statechart |
+| [`src/durable/message.ts`](./src/durable/message.ts) | A message to another executable model, made from this one's timeline: `messageOf` signs the same bytes for the same line each time and names the message before it, and `sendAgainAt` says when one nobody answered is sent again. The relay that sends it is in `durable.ts` |
+| [`src/door/message.ts`](./src/door/message.ts), [`src/messages-test.ts`](./src/messages-test.ts) | `Peers`, what a host fills to reach other models, and what the door asks of their messages: whose, for whom, from which line, and after which others. The test runs two and three models in one process, over a network it breaks |
+| [`src/runs/program.ts`](./src/runs/program.ts) | `program`, which names a program, `SideEffect`, how a kind says which event starts it, and `Message`, what it tells another model |
+| [`src/runs/run-kind.ts`](./src/runs/run-kind.ts) | A run as a node, with its own statechart, and the causes it brings the node it works for |
 | [`src/durable/owed.ts`](./src/durable/owed.ts), [`src/runs/run-key.ts`](./src/runs/run-key.ts) | Which runs a timeline has started, and the key that names each. Pure |
 | [`src/door/guard-reads-test.ts`](./src/door/guard-reads-test.ts) | What a guard may read of the other nodes, and that the sender of an event cannot answer for them |
 | [`src/door/node-version-test.ts`](./src/door/node-version-test.ts) | An edge pinned to what a node said goes stale once the node says something else |
@@ -68,6 +70,7 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 - `node packages/kernel/src/ports/ports-test.ts` runs the ports' tests; `node test.ts` runs it as the step named `packages/kernel`.
 - `node packages/kernel/src/door/door-test.ts` runs the door whole, with real signatures over a timeline in memory.
 - `node packages/kernel/src/durable/durable-test.ts` runs durable work whole, over effect's workflow engine in memory, and `node packages/naive/src/core/effect/kernel-restart-test.ts` kills a real host in the middle of a payment and starts another.
+- `node packages/kernel/src/messages-test.ts` runs messages between executable models whole, each with its own timeline, keys and engine. The network is this process.
 - `node packages/kernel/src/vocabulary/vocabulary-test.ts` runs the vocabulary's tests.
 - `node packages/kernel/src/registry/kind-registry-test.ts` runs the registry's tests, and `node scripts/naive-with-daedalus-test.ts` runs it over Naive with and without Daedalus.
 - `node packages/kernel/src/graph/model-graph-test.ts` runs the graph's and the relation kind's tests.

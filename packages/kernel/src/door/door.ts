@@ -6,13 +6,14 @@ import { createPublicKey, type KeyObject } from "node:crypto";
 import { Clock, Context, Data, Effect, Schema } from "effect";
 import type { Instant } from "../machine/machine.ts";
 import { Refused } from "../ports/errors.ts";
-import { receiptFor, type Receipt } from "../ports/timeline-proofs.ts";
+import { receiptFor } from "../ports/timeline-proofs.ts";
 import { answers, IdReused, movedSince, signedBytes, snapshotOf, SubjectMoved, Timeline, Envelope, type Judged, type Line, type Outcome, type StoreFailed } from "../ports/timeline.ts";
 import { openParts, Part, type Change } from "../reads/index.ts";
 import { unreadable, worldAt, type Model } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
 import { judge, notTheirs } from "./judge.ts";
 import { limitRefusal, type Limits } from "./limits.ts";
+import { notTheirMessage, Peers, TooEarly, waitsFor, type Answer } from "./message.ts";
 
 /** The envelope's signature is not its actor's. */
 export class Unsigned extends Data.TaggedError("Unsigned")<{ readonly actor: string; readonly why: string }> {}
@@ -41,8 +42,6 @@ export const Host = Context.Service<"kernel/Host", HostShape>("kernel/Host");
 
 /** The public half of the key this model signs receipts with. A caller elsewhere gets it from the host once, and keeps it. */
 export const receiptKey = Effect.map(Host, ({ key }) => createPublicKey(key));
-
-export interface Answer { readonly seq: number; readonly outcome: Outcome; readonly receipt: Receipt }
 
 const refuse = (rule: string, message: string, hint?: string) => new Refused({ rule, message, ...(hint === undefined ? {} : { hint }) });
 
@@ -89,10 +88,12 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   const over = limitRefusal(host.limits, recent, { signer: envelope.actor, at: now, bytes: Buffer.byteLength(JSON.stringify(envelope)) });
   if (over) return yield* over._tag === "TooLarge" ? refuse("too-large", `${over.bytes} bytes is over the limit of ${over.max}`) : refuse("rate-limited", `${envelope.actor} has added ${over.inWindow} lines, the limit is ${over.max}`, `again after ${over.retryAfter}`);
 
-  yield* authority.proves(envelope);
+  const foreign = envelope.source !== host.source || envelope.message !== undefined;
+  if (foreign) {
+    const why = notTheirMessage(envelope, host.source, yield* (yield* Peers).key(envelope.source));
+    if (why !== null) return yield* new Unsigned({ actor: envelope.actor, why });
+  } else yield* authority.proves(envelope);
   if (already) return yield* new IdReused({ id: envelope.id, seq: already.seq });
-  const foreign = envelope.source !== host.source;
-  if (foreign && envelope.entryclass !== "observation") return yield* new Unsigned({ actor: envelope.actor, why: `signed for ${envelope.source}, not ${host.source}` });
   const draft = answers(envelope), closes = envelope.declines !== null;
   if (closes !== (envelope.events.length === 0) || (closes && envelope.accepts !== null)) return yield* refuse("no-event", "an envelope carries events, or it declines a draft and carries none");
   if (draft !== null && envelope.entryclass !== (closes ? envelope.entryclass : "act")) return yield* refuse("authority", "only a person accepts a draft");
@@ -105,6 +106,8 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
     const lines = yield* timeline.read(0), snap = snapshotOf(lines);
     const moved = movedSince(envelope, snap.nodeSeq);
     if (moved) return yield* moved;
+    const waits = foreign ? waitsFor(lines, envelope) : null;
+    if (waits !== null) return yield* new TooEarly({ waits });
     // The time judged at is the time recorded, so replay fires the timers the judgment saw and no other.
     const clock = new Date(yield* Clock.currentTimeMillis).toISOString(), last = snap.head.recordedAt;
     const recordedAt = last !== null && last > clock ? last : clock;

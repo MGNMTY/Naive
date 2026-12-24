@@ -19,4 +19,6 @@ Not modelled: more than two executable models, ordering across senders, a closed
 
 ## The code it is held to
 
-- [The append that puts a line on a box's timeline](../../../../../packages/naive/src/platform/graph/timeline.ts#L166-L168), the action `AppendA` an outbox reads after; the relay and keyed admission of EE-502 are not built.
+- [What an append does](../../../../../packages/kernel/src/ports/timeline.ts#L152-L166), the action `AppendA`, and at the receiver the same message again answered with the line it has, the constant `KEYED`.
+- [The relay](../../../../../packages/kernel/src/durable/durable.ts#L122-L145), the actions `Relay` and `Retry`: it runs only for a line that is kept, the constant `OUTBOX`.
+- Its bug paths run against that code in [messages-test.ts](../../../../../packages/kernel/src/messages-test.ts).

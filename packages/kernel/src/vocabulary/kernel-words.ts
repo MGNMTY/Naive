@@ -67,7 +67,7 @@ const PRINCIPALS = {
 const CAUSES = {
   upstream: "something the node depends on is impaired",
   blocked: "something the node requires is not done",
-  stale: "something the node pinned has moved past the pin",
+  stale: "something the node pinned has moved past the pin, or a message it sent got no answer in time",
   expired: "the node's own date for ending has passed",
   overdue: "the node's own date for being done has passed",
   orphaned: "what the node was made from, or is an instance of, is gone",

@@ -4,12 +4,12 @@
  * hosted Naive platform does it for a real one, and `localModel` in this process.
  */
 export * from "./client/index.ts";
-export { localModel, type Known, type LocalModel } from "./local/local.ts";
-export { admit, Authority, Host, KeyInactive, receiptKey, Unreadable, Unsigned, type Answer } from "./door/index.ts";
+export { localModel, localPeers, type Known, type LocalModel, type LocalPeers, type ReceiverState } from "./local/local.ts";
+export { admit, Authority, Gone, Host, KeyInactive, NotNow, Peers, receiptKey, TooEarly, Unreadable, Unsigned, type Answer, type PeersShape } from "./door/index.ts";
 export { act, answerTo, Lost, NotDone, perform, Runner, settle, type Step } from "./durable/durable.ts";
-export { program, Cancelled, Failed, type SideEffect } from "./runs/program.ts";
+export { program, Cancelled, Failed, type Message, type SideEffect } from "./runs/program.ts";
 export { Refused } from "./ports/errors.ts";
-export { DraftAnswered, IdReused, SubjectMoved, Timeline, type Envelope, type Line } from "./ports/timeline.ts";
+export { DraftAnswered, IdReused, SubjectMoved, Timeline, type Envelope, type Line, type LineRef } from "./ports/timeline.ts";
 export { memoryTimeline } from "./ports/timeline-memory.ts";
 export { filesTimeline } from "./ports/timeline-files.ts";
 export { NodeFs } from "./ports/fs.ts";

@@ -2,7 +2,7 @@
 
 Up: [The shared kernel](../README.md)
 
-An executable model is one organization: one door, one timeline, one key set, one kind registry, one vocabulary (EE-389). A host runs executable models: the file host runs one executable model in a folder for tests and the laptop, the hosted Naive platform runs one executable model per Durable Object with SQLite (EE-344), and a Postgres host runs executable models for products that keep their history there (Polity's act log, later). A node id inside an executable model is `<kind>/<key>#<part>`; across executable models it is `<box>::<kind>/<key>`. One executable model never writes into another. A message travels as an act in the sending executable model, relayed from its outbox, and admitted in the receiving executable model as an observation keyed by the sender's executable model and sequence. This view refines the allocation of [Purpose and context](../purpose-and-context/README.md) and gives EE-389 the two-door model it asked for.
+An executable model is one organization: one door, one timeline, one key set, one kind registry, one vocabulary (EE-389). A host runs executable models: the file host runs one executable model in a folder for tests and the laptop, the hosted Naive platform runs one executable model per Durable Object with SQLite (EE-344), and a Postgres host runs executable models for products that keep their history there (Polity's act log, later). A node id inside an executable model is `<kind>/<key>#<part>`; across executable models it is `<box>::<kind>/<key>`. One executable model never writes into another. A message travels as an act in the sending executable model, relayed by a program its line starts, and admitted in the receiving executable model as an observation that cites the sender's executable model and sequence. This view refines the allocation of [Purpose and context](../purpose-and-context/README.md) and gives EE-389 the two-door model it asked for.
 
 | Field | Value |
 |---|---|
@@ -13,7 +13,7 @@ An executable model is one organization: one door, one timeline, one key set, on
 | Verification method | analysis: [models/two-doors](../models/two-doors/TwoDoors.tla) (design holds in 7 distinct states; `sendfirst.cfg` breaks Cited in 2 steps, `unkeyed.cfg` breaks Once in 5 steps); the executable model lifecycle models of [the view of the hosted Naive platform](../../D13-hosted-platform/README.md) |
 | Evidence | the models above; draft PR 638 (spike: the door in one Durable Object per executable model, do not merge) |
 | Encoded as schema | no |
-| Implemented | partial: the file host |
+| Implemented | partial: the file host, and messages between executable models of one process |
 | Sources | [EE-344](../../../decisions/EE-344.json), [EE-383](../../../decisions/EE-383.json), [EE-389](../../../decisions/EE-389.json) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line |
 | Serves | the executable model as tenant ([EE-383](../../../decisions/EE-383.json)) |
@@ -50,7 +50,7 @@ Provided: every organization gets its own executable model on whichever host fit
 
 ### Function
 
-Provided: `openBox(id, host layer)`, and `send(to box, message)` which is an act in the sender's executable model. Required: a host layer giving the timeline adapter, the authority adapter, the scheduler and the workflow engine.
+Provided: `localModel`, a whole executable model in one process, and `message` on a kind's side effect, which says that an event sends a message, to whom and what it says. Nobody calls a send: an act in the sender's executable model starts it. Required: a host layer giving the timeline adapter, the authority adapter, the scheduler and the workflow engine, and `Peers`, how the host reaches the doors of the models it knows and which key each one signs with.
 
 ### Authority
 
@@ -58,7 +58,7 @@ Provided: a message decides nothing in the receiving executable model: it is an 
 
 ### Behavior
 
-Provided: the outbox: the relay sends only lines on the sender's timeline and retries until the receiver acknowledges; the receiver admits each `(box, sequence)` once. Required: none.
+Provided: the relay sends only lines on the sender's timeline and retries until the receiver acknowledges; the receiver admits each message once. Required: none.
 
 ### Structure
 
@@ -70,7 +70,7 @@ Provided: a view across executable models (consolidated books, a founder's sever
 
 ### Effects
 
-Provided: the relay is a durable program per executable model ([durable work](../durable-work/README.md)). Required: none.
+Provided: the relay is a durable program per message, whose run is a node on the sender's timeline ([durable work](../durable-work/README.md)). Required: none.
 
 ### Observation
 
@@ -96,38 +96,33 @@ One table per kind of row, keyed by executable model and sequence. Compare and a
 
 ### Authority
 
-Each executable model has its own key set (people's keys and connector keys), checked by the authority port at its door; the hosted Naive platform keeps them per executable model ([the hosted Naive platform](../../D13-hosted-platform/README.md)). A message never carries authority from another executable model: it is an observation.
+Each executable model has its own key set (people's keys and connector keys), checked by the authority port at its door; the hosted Naive platform keeps them per executable model ([the hosted Naive platform](../../D13-hosted-platform/README.md)). A message never carries authority from another executable model: it is an observation, and its actor is the model that sent it. An event names that model by a field of its own node (`by: { who: "party", field }`), which a person of the receiving model set, so no other model fires it.
+
+The door proves a message itself (`notTheirMessage` in `packages/kernel/src/door/message.ts`): the sender's key, from `Peers`, signed it, it is for this model and no other, and the receipt it carries proves the line it cites. Any other envelope of another model is refused and leaves no line.
 
 ### Behavior
 
-Bound to `packages/kernel/src/machine/macrostep.ts` (the chart) and `packages/naive/src/platform/graph/messages.ts` (the receiver's order rule). The outbox relay, per outbound line:
+Bound to `packages/kernel/src/durable/durable.ts` (`relay`), `packages/kernel/src/durable/message.ts` and `packages/kernel/src/door/message.ts` (`waitsFor`). A message has no chart of its own. It is the work of a run, so where it is on its way is the state of [the run's statechart](../durable-work/README.md#behavior):
 
-```ts
-const relay: Chart<"msg" | "queued" | "sent" | "acknowledged" | "refused" | "stale", "send" | "ack" | "lost" | "refuse" | "giveup"> = {
-  root: "msg",
-  states: {
-    msg: { type: "compound", parent: null, initial: "queued" },
-    queued: { type: "atomic", parent: "msg" },
-    sent: { type: "atomic", parent: "msg" },
-    acknowledged: { type: "final", parent: "msg" },
-    refused: { type: "final", parent: "msg" },
-    stale: { type: "final", parent: "msg" },
-  },
-  transitions: [
-    { from: "queued", on: "send", to: "sent" },
-    { from: "sent", on: "ack", to: "acknowledged" },
-    { from: "sent", on: "lost", to: "queued" },
-    { from: "sent", on: "refuse", to: "refused" },
-    { from: "queued", on: "giveup", to: "stale" },
-  ],
-};
-```
+| The message is | The run is | What moves it |
+|---|---|---|
+| sent, not answered yet | `running` | the line starts it |
+| lost, to be sent again | `reconciling` | no answer: the receiver is paused, closing, out of reach or waits for an earlier message, or what came back does not prove that the message was kept |
+| acknowledged | `done` | the receiver's receipt for this message |
+| refused | `failed` | the receiver judged it and refused, or is deleted |
+| stale | `held` | seven days without an answer. A person says to send it again (`approve`) or drops it (`cancel`) |
 
-`lost` is a timeout, and the relay sends the same `(box, sequence)` again; the receiver admits it once. `relayNext` in `packages/naive/src/platform/graph/messages.ts` sets when: the wait doubles from one minute up to one hour, for seven days from the first send, and then `giveup` makes the message `stale`, raising the stale cause on the sending node so a person decides whether to send it again or drop it (Torian, 2026-12-22 10:58Z). `refused` is final, never retried, and raises the `run-failed` cause on the sending node. A receiver that is paused or closing can come back, because a person may resume it or cancel the close, so its door answers "not now" (`receiverAnswer` in the same file). The relay treats that as `lost` and keeps trying. Only a deleted receiver refuses at its door, so only then does the message go `refused` without the receiver judging it ([models/closing-receiver](../models/closing-receiver/ClosingReceiver.tla)). The grace period after a close is 30 days and the relay stops after seven, so a message to a closing receiver can go `stale` first, and a person then decides about it. The relay sends a line's message only once the line is shipped outside the host ([a restore loses nothing anyone was told](../timeline/README.md#a-restore-loses-nothing-anyone-was-told)). There is no total order across senders: each sender's messages to one receiver keep their order through `prev`, and causes come first through `after` ([models/causal-order](../models/causal-order/CausalOrder.tla)).
+Sending again is always the same message under the same id, the id of its run, so the receiver admits it once. The sequence alone is no key: one line may hold two events that each send a message. The bytes are the same too, whoever makes them: what a message says is worked out from the node as its line left it, and never from what the node says later. An answer counts only when its receipt proves this very message (`provesKept`).
+
+`sendAgainAt` in `packages/kernel/src/durable/message.ts` sets when: the wait doubles from one minute up to one hour, for seven days from the first send (Torian, 2026-12-22 10:58Z). Then nothing is sent until a person answers, and the sending node has the stale cause. Sent again, it has another seven days. A refusal is final, never retried, and brings the `run-failed` cause to the sending node until a later run of the same program on that node ends otherwise. A person may cancel a message that is still on its way, and then it is not sent again; its run names `send` among what stays, because nobody knows whether it arrived.
+
+A receiver that is paused or closing can come back, because a person may resume it or cancel the close, so its host answers "not now". Only a deleted receiver refuses at its door, so only then does a message fail without the receiver judging it ([models/closing-receiver](../models/closing-receiver/ClosingReceiver.tla)). The grace period after a close is 30 days and the relay stops after seven, so a message to a closing receiver can go stale first, and a person then decides about it. A line's message is sent only once the line is shipped outside the host ([a restore loses nothing anyone was told](../timeline/README.md#a-restore-loses-nothing-anyone-was-told)): `settle` ships before it starts a run.
+
+There is no total order across senders. Each sender's messages to one receiver keep their order through `prev`, the id of its message before this one, and causes come first through `after`, lines of other models that the kind names ([models/causal-order](../models/causal-order/CausalOrder.tla)). The receiver keeps no message that waits: it answers `TooEarly`, writes no line, and the sender sends again. A message nobody will send, because it is stale, dropped or waits for a person, is left out of `prev`, so it keeps none after it waiting.
 
 ### Structure
 
-Bound to `packages/kernel/src/machine/machine.ts` (`nodeId`, `parseNodeId`). A model-qualified id is `<box>::<kind>/<key>`, with `BoxId` a branded string like `KindId`; inside an executable model the short form is used, and `parseNodeId` reads both. An id from another executable model is never resolved locally: it names a node only through a message.
+Bound to `packages/kernel/src/machine/machine.ts` (`nodeId`, `parseNodeId`). A model-qualified id is `<box>::<kind>/<key>`; inside an executable model the short form is used. An id from another executable model is never resolved locally: it names a node only through a message.
 
 ### Derivation
 
@@ -135,11 +130,18 @@ A person's account reads each executable model through that executable model's o
 
 ### Effects
 
-Bound to `tools/repos/effect/packages/effect/src/workflow/Workflow.ts`. The relay is an `effect/workflow` program keyed by the sender's executable model and sequence: it sends, waits for the receipt with a durable sleep, and sends again on timeout.
+Bound to `packages/kernel/src/runs/program.ts` (`SideEffect.message`) and `tools/repos/effect/packages/effect/src/workflow/Workflow.ts`. The relay runs in the workflow of [the run](../durable-work/README.md#structure) its line starts, keyed by that line: it sends, sleeps durably when there is no answer, and sends again. A message cannot be taken back, so one a person did not start by their own signed act waits for a person, unless its kind says it is compensated. The kind gives a name for the run and no body:
+
+```ts
+effects: [{ on: "issue", program: program("court/Issue"), bound: { seconds: 30 }, undo: "irreversible", approval: "person",
+  message: ({ data }, line) => ({ to: data.shop, events: [{ node: data.on, event: "ruled", set: { text: data.text, said: line } }] }) }]
+```
+
+`line` is the sender's line. A model that is told of it can name it in `after` when it tells a third.
 
 ### Observation
 
-Bound to `packages/naive/src/platform/graph/timeline.ts` (the line). The receiver's line cites the sender's executable model, sequence and the receipt the sender signed, so either side can prove the message.
+Bound to `packages/kernel/src/ports/timeline.ts` (`Envelope.message`). The receiver's line cites the sender's executable model, its sequence and the proof that the line is on the sender's timeline, under the sender's key. The proof holds the line's hash and nothing it says, so the receiver learns only the message, and whoever is shown the line can hash it and compare. A message a date sent cites the node's last line before the date.
 
 ## Relationships
 
@@ -157,24 +159,25 @@ sequenceDiagram
   actor Clerk as Clerk (person in executable model P)
   participant DP as Door of executable model P
   participant TP as Timeline of executable model P
-  participant Rel as Outbox relay of P
+  participant Rel as Relay of P
   participant DA as Door of executable model A
   participant TA as Timeline of executable model A
   actor Owner as Owner (person in executable model A)
   Clerk->>DP: act: polity:ruling/77 issued, message to executable model A
   DP->>TP: append at seq 310
-  Rel->>TP: read lines after the last acknowledged
-  Rel->>DA: observation (executable model P, seq 310, prev none, receipt)
-  DA->>DA: seen (P, 310)? no. prev on A's timeline? none: P's first message to A
-  DA->>TA: append observation citing P::polity:ruling/77
-  DA-->>Rel: acknowledged
+  TP->>Rel: line 310 starts a run
+  Rel->>DA: observation (executable model P, for A, seq 310, prev none, receipt)
+  DA->>DA: P's key, for A, receipt proves 310. Seen? no. prev: none, P's first message to A
+  DA->>TA: append observation citing P, 310
+  DA-->>Rel: outcome, sequence and A's receipt
+  Rel->>TP: the run is done
   Owner->>DA: act in executable model A in response (the ruling decided nothing in A by itself)
 ```
 
 ### Failure scenarios (TLC bug paths of models/two-doors)
 
 1. **Send before append** (`sendfirst.cfg`, rule Cited, 2 steps): executable model A sends, B admits, and A's append then fails: B holds a fact A never recorded. The relay sends only committed lines.
-2. **Retry without a key** (`unkeyed.cfg`, rule Once, 5 steps): A appends, the relay delivers, B admits, the acknowledgement is lost, the relay retries, and B admits it again. B keys each message by `(box, sequence)`.
+2. **Retry without a key** (`unkeyed.cfg`, rule Once, 5 steps): A appends, the relay delivers, B admits, the acknowledgement is lost, the relay retries, and B admits it again. B keys each message by its id, the same on every retry.
 
 ### Failure scenario: a reply before its cause (TLC bug path of models/causal-order)
 
@@ -182,11 +185,11 @@ C sends c1 to A and to B. A admits c1 and replies a1 to B. The network brings a1
 
 ### Failure scenario: a refused cause (TLC bug path of models/causal-order)
 
-B's guard refuses c1. If a refusal left no line at B (`norefusedline.cfg`), a1, which names c1 in `after`, would wait forever, and so would every later message from C naming c1 as `prev`. B writes a refused line for c1 that moves no state, so c1 is decided on B's timeline and a1 is decided next (`packages/naive/src/platform/graph/messages.ts`, `admitMessage`, its test `messages-test.ts`). End state: c1 refused, a1 decided.
+B's guard refuses c1. If a refusal left no line at B (`norefusedline.cfg`), a1, which names c1 in `after`, would wait forever, and so would every later message from C naming c1 as `prev`. B writes a refused line for c1 that moves no state, so c1 is decided on B's timeline and a1 is decided next. End state: c1 refused, a1 decided.
 
 ### Failure scenario: a message to a paused receiver (TLC bug path of models/closing-receiver)
 
-A sends a message while B is paused. If B refused it (`refuseclosing.cfg`, 3 states), the relay's `refused` state would be final, and the message would be lost when a person resumes B. B answers "not now" instead, and the relay sends again. End state: acknowledged once B is back, `refused` if B is deleted, or `stale` and before a person after seven days. Without that bound (`nobound.cfg`) a message to a receiver that stays paused would be retried forever.
+A sends a message while B is paused. If B refused it (`refuseclosing.cfg`, 3 states), the relay's `refused` state would be final, and the message would be lost when a person resumes B. B answers "not now" instead, and the relay sends again. End state: acknowledged once B is back, refused if B is deleted, or stale and before a person after seven days. Without that bound (`nobound.cfg`) a message to a receiver that stays paused would be retried forever.
 
 ## Models
 
@@ -199,7 +202,7 @@ A sends a message while B is paused. If B refused it (`refuseclosing.cfg`, 3 sta
 
 ## Quality
 
-Security after [ISO/IEC 25010](ref:iso-iec-25010): no executable model reads another executable model's storage, checked by the host's isolation (one Durable Object per executable model). Performance: messages are delivered at least once and admitted once; latency is measured when the relay is built. Each executable model's door limits the lines a signer may write in a window and the size of an envelope, and a message enters the receiver through that door ([rate and size limits](../door-and-entry-classes/README.md#rate-and-size-limits)).
+Security after [ISO/IEC 25010](ref:iso-iec-25010): no executable model reads another executable model's storage, checked by the host's isolation (one Durable Object per executable model). Performance: messages are delivered at least once and admitted once. A message kept waiting by an earlier one, or by an outage, is sent again after a wait of at most an hour. Each executable model's door limits the lines a signer may write in a window and the size of an envelope, and a message enters the receiver through that door ([rate and size limits](../door-and-entry-classes/README.md#rate-and-size-limits)).
 
 ## Standards
 
@@ -209,7 +212,7 @@ NIST SP 800-145 (multi-tenancy, EE-383); the transactional outbox pattern; Cloud
 
 | Decision | Enforcer |
 |---|---|
-| [EE-389](../../../decisions/EE-389.json) one executable model per organization, messages only | [models/two-doors](../models/two-doors/TwoDoors.tla); builds not started |
+| [EE-389](../../../decisions/EE-389.json) one executable model per organization, messages only | [models/two-doors](../models/two-doors/TwoDoors.tla); [messages-test.ts](../../../../packages/kernel/src/messages-test.ts) |
 | [EE-344](../../../decisions/EE-344.json) one Durable Object per executable model | the view of the hosted Naive platform |
 
 ## Gap table
@@ -219,16 +222,16 @@ NIST SP 800-145 (multi-tenancy, EE-383); the transactional outbox pattern; Cloud
 | 1 | answered | The definition changes while an instance is live: each executable model has its own kind registry, so a release changes one executable model's definitions; a message is judged at the receiver under the receiver's own table, and its line carries the table version it was judged under ([KindVersion.tla](../models/kind/KindVersion.tla)) |
 | 2 | answered | Something it read changes: a receiver reads only a committed line on the sender's timeline, which never changes; a correction is a new line and a new message ([TwoDoors.tla](../models/two-doors/TwoDoors.tla), [Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla)) |
 | 3 | answered | What starts it, and can it start itself: the relay starts only from a line already on the sender's timeline, and a message never starts anything in the receiver by itself, because it is an observation ([TwoDoors.tla](../models/two-doors/TwoDoors.tla)) |
-| 4 | answered | An input is missing: a message whose `prev` or a message in its `after` is not yet on the receiver's timeline is held until it is ([CausalOrder.tla](../models/causal-order/CausalOrder.tla), [messages-test.ts](../../../../packages/naive/src/platform/graph/messages-test.ts)) |
-| 5 | answered | A person or outside party answers late or never: a lost acknowledgement is a timeout, the relay sends the same `(box, sequence)` again and the receiver admits it once; a message the receiver refuses still leaves a refused line, so nothing after it waits forever ([TwoDoors.tla](../models/two-doors/TwoDoors.tla), [CausalOrder.tla](../models/causal-order/CausalOrder.tla)) |
-| 6 | answered | The same event arrives twice: the receiver keys each message by the sender's executable model and sequence and admits it once ([TwoDoors.tla](../models/two-doors/TwoDoors.tla), [messages-test.ts](../../../../packages/naive/src/platform/graph/messages-test.ts)) |
+| 4 | answered | An input is missing: a message whose `prev` or a message in its `after` is not yet on the receiver's timeline is held until it is ([CausalOrder.tla](../models/causal-order/CausalOrder.tla), [messages-test.ts](../../../../packages/kernel/src/messages-test.ts)) |
+| 5 | answered | A person or outside party answers late or never: a lost acknowledgement is a timeout, the relay sends the same message again and the receiver admits it once; a message the receiver refuses still leaves a refused line, so nothing after it waits forever ([TwoDoors.tla](../models/two-doors/TwoDoors.tla), [CausalOrder.tla](../models/causal-order/CausalOrder.tla)) |
+| 6 | answered | The same event arrives twice: the receiver keys each message by its id, which names the sender's line that sent it, and admits it once ([TwoDoors.tla](../models/two-doors/TwoDoors.tla), [messages-test.ts](../../../../packages/kernel/src/messages-test.ts)) |
 | 7 | answered | An answer is wrong, and how that is caught: a receiver can never hold a fact the sender did not record, because the relay sends only committed lines (rule Cited), and the receiver's line cites the sender's executable model, sequence and signed receipt, so either side can prove the message ([TwoDoors.tla](../models/two-doors/TwoDoors.tla)) |
 | 8 | answered | What bounds its cost and time: a message enters the receiver through its door, which refuses a signer over its line count in a window and an envelope over its size ([limits-test.ts](../../../../packages/kernel/src/door/limits-test.ts)) |
 | 9 | answered | What leaves the box and cannot be undone: a message, once the receiver admits it, is on the receiver's timeline for good; that is why the relay sends only lines the sender has committed ([TwoDoors.tla](../models/two-doors/TwoDoors.tla)) |
 | 10 | answered | Two of it run at once on the same thing: two writers to one executable model are serialized by compare and append (one request at a time in a Durable Object, an advisory lock in Postgres), and a relay retrying alongside a first delivery is admitted once by its key ([Admit.tla](../models/admit/Admit.tla), [timeline-contract.ts](../../../../packages/kernel/src/ports/timeline-contract.ts), [TwoDoors.tla](../models/two-doors/TwoDoors.tla)) |
-| 11 | answered | It is ended, cancelled or retired part way: an executable model that is closed keeps a grace period, and is deleted only after an archive written after the close; a message to a paused or closing receiver is answered "not now" and retried, because the receiver can come back, and only a deleted receiver refuses it for good ([Box.tla](../../D13-hosted-platform/models/box-lifecycle/Box.tla), [ClosingReceiver.tla](../models/closing-receiver/ClosingReceiver.tla), [messages-test.ts](../../../../packages/naive/src/platform/graph/messages-test.ts)) |
-| 12 | answered | Who may act on it, and who decides: a message decides nothing in the receiver; it is an observation fired by the system its authority names, and anything it should change there needs that executable model's own person to act with that executable model's own keys ([machine-test.ts](../../../../packages/kernel/src/machine/machine-test.ts)) |
+| 11 | answered | It is ended, cancelled or retired part way: an executable model that is closed keeps a grace period, and is deleted only after an archive written after the close; a message to a paused or closing receiver is answered "not now" and retried, because the receiver can come back, and only a deleted receiver refuses it for good ([Box.tla](../../D13-hosted-platform/models/box-lifecycle/Box.tla), [ClosingReceiver.tla](../models/closing-receiver/ClosingReceiver.tla), [messages-test.ts](../../../../packages/kernel/src/messages-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: a message decides nothing in the receiver; it is an observation fired by the model a field of the receiving node names, and anything it should change there needs that executable model's own person to act with that executable model's own keys ([machine-test.ts](../../../../packages/kernel/src/machine/machine-test.ts)) |
 
 ## Open work
 
-- Box-qualified ids, the outbox relay, keyed admission, the Durable Object and Postgres hosts (not built).
+- Box-qualified ids, `Peers` over a network, the Durable Object and Postgres hosts (not built).

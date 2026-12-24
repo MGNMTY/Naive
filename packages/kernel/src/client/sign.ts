@@ -27,6 +27,8 @@ interface About {
   /** When it happened in the world. Left out, now. */
   readonly time?: string;
   readonly traceparent?: string;
+  /** What a message to another model carries, which only the model's own relay signs. */
+  readonly message?: Envelope["message"];
 }
 /** Events, which may accept a held draft; or the rejection of one, which carries none. */
 export type Act = About & ({ readonly events: readonly Ask[]; readonly accepts?: number } | { readonly declines: number });
@@ -43,6 +45,7 @@ export const envelopeOf = (signer: Signer, act: Act, id: string, time: string, s
     events: events.map((e) => ({ node: e.node, kind: e.node.slice(0, e.node.indexOf("/")), event: e.event, seen: e.seen ?? 0, override: e.override ?? null })),
     accepts: "events" in act ? act.accepts ?? null : null, declines: "events" in act ? null : act.declines,
     payloadDigest: payloadDigest(parts.map(partDigest)), payload: payloadText(parts), traceparent: act.traceparent ?? null, signature: "",
+    ...(act.message ? { message: act.message } : {}),
   };
   return { ...unsigned, signature: signature(null, Buffer.from(signedBytes(unsigned)), signer.key).toString("base64") };
 };

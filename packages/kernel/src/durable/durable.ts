@@ -7,13 +7,15 @@ import * as Activity from "effect/workflow/Activity";
 import * as DurableClock from "effect/workflow/DurableClock";
 import * as DurableDeferred from "effect/workflow/DurableDeferred";
 import * as Workflow from "effect/workflow/Workflow";
-import { admit, Host, modelAt } from "../door/index.ts";
+import { admit, Host, modelAt, Peers } from "../door/index.ts";
 import type { Instant } from "../machine/machine.ts";
-import { answers, Timeline, type Envelope } from "../ports/timeline.ts";
+import { provesKept } from "../ports/timeline-proofs.ts";
+import { answers, Envelope, Timeline } from "../ports/timeline.ts";
 import type { Change } from "../reads/index.ts";
-import { KindRegistry, type Registry } from "../registry/kind-registry.ts";
+import { KindRegistry } from "../registry/kind-registry.ts";
+import { effectOf, messageOf, SEND, sendAgainAt } from "./message.ts";
 import { runsOwed } from "./owed.ts";
-import { Cancelled, Failed, type Program, type SideEffect } from "../runs/program.ts";
+import { Cancelled, Failed, type Program } from "../runs/program.ts";
 import { idOf, RUN, runNode, RunKey } from "../runs/run-key.ts";
 import type { RunData, RunState } from "../runs/run-kind.ts";
 
@@ -32,8 +34,6 @@ export class ProgramMissing extends Data.TaggedError("ProgramMissing")<{ readonl
 /** The door refused how a run ended, so the run would read as open for ever. */
 export class EndRefused extends Data.TaggedError("EndRefused")<{ readonly run: string; readonly end: string }> {}
 
-const effectOf = (registry: Registry, program: string): SideEffect | undefined =>
-  [...registry.kinds.values()].flatMap((k) => k.effects).find((x) => x.program._tag === program);
 const nowIs = Effect.map(Clock.currentTimeMillis, (t) => new Date(t).toISOString() as Instant);
 
 /** One run as the timeline has it. */
@@ -60,7 +60,15 @@ const tell = Effect.fnUntraced(function* (key: RunKey, event: string, set: Chang
 
 /** The program that carries one run from its cause to its end. */
 const Run = Workflow.make("kernel/Run", { payload: RunKey, idempotencyKey: idOf });
-const Approval = DurableDeferred.make("approval", { success: Schema.Literals(["approved", "cancelled"]) });
+/** What a person says to a run that waits for them, for each time it asks. */
+const approval = (asked: number) => DurableDeferred.make(`approval/${asked}`, { success: Schema.Literals(["approved", "cancelled"]) });
+/** Where the run stands, as the timeline has it now. `since` is when it last started. */
+const Stands = Schema.Struct({ s: Schema.String, cancel: Schema.Boolean, asked: Schema.Int, since: Schema.Number });
+const stands = (key: RunKey, when: string | number) => Activity.make({ name: `stands/${when}`, success: Stands, execute: until(Effect.gen(function* () {
+  const { s, data } = yield* readRun(key), lines = yield* (yield* Timeline).read(0), node = runNode(key);
+  const start = lines.findLast((l) => l.outcome._tag === "moved" && l.envelope.events.some((e) => e.node === node && e.event === "start"));
+  return { s, cancel: data?.cancel ?? false, asked: data?.asked ?? 0, since: start ? Date.parse(start.recordedAt) : 0 };
+})) });
 
 const run = Effect.fnUntraced(function* (key: RunKey) {
   const effect = effectOf(yield* KindRegistry, key.program);
@@ -74,19 +82,67 @@ const run = Effect.fnUntraced(function* (key: RunKey) {
   yield* tell(key, "owe", { key, needs_person, approved });
   if (needs_person && !approved) {
     yield* tell(key, "hold");
-    if ((yield* DurableDeferred.await(Approval)) === "cancelled") return;
+    if ((yield* DurableDeferred.await(approval((yield* stands(key, "held")).asked))) === "cancelled") return;
   }
   // Refused, the run is past its start, so the engine that started it is gone: what the steps did is read back.
   if (!(yield* tell(key, "start"))) {
     yield* tell(key, "lose", { why: FORGOT });
     yield* tell(key, "ask");
   }
-  const outcome = yield* effect.program.execute(key).pipe(Effect.match({ onSuccess: () => null, onFailure: (e) => e }));
+  const outcome = yield* Effect.gen(function* () { yield* effect.message ? relay(key, effect.bound.seconds) : effect.program.execute(key); }).pipe(Effect.match({ onSuccess: () => null, onFailure: (e) => e }));
   const ended = yield* outcome === null ? tell(key, "finish")
     : outcome._tag === "Failed" ? tell(key, "fail", { why: outcome.why, stays: outcome.stays })
     : tell(key, "stop", { stays: outcome.stays });
-  if (!ended) return yield* Effect.die(new EndRefused({ run: runNode(key), end: outcome?._tag ?? "Done" }));
+  // A person dropped a message nobody answered, and their act ended the run.
+  if (!ended && (yield* stands(key, "end")).s !== "cancelled") return yield* Effect.die(new EndRefused({ run: runNode(key), end: outcome?._tag ?? "Done" }));
 });
+
+// ---------------------------------------------------------------- a message to another model
+
+const Said = Schema.Struct({ is: Schema.Literals(["kept", "refused", "gone", "early", "nothing"]), why: Schema.String, at: Schema.Number });
+/** Hands the message to the other model once. Its line was kept outside this host before the run began (`settle`). What does not prove it was kept there is no answer. */
+const send = Effect.fnUntraced(function* (message: Envelope, seconds: number) {
+  const peers = yield* Peers, { to } = message.message!;
+  const said = (is: typeof Said.Type["is"], why = "") => ({ is, why });
+  const what = yield* Effect.gen(function* () {
+    const answer = yield* peers.deliver(to, message), key = yield* peers.key(to);
+    if (key === null || !provesKept(message, answer, key)) return said("nothing", `the answer is not ${to}'s receipt for this message`);
+    return answer.outcome._tag === "refused" ? said("refused", `${to} refused it: ${answer.outcome.rule}`) : said("kept");
+  }).pipe(
+    Effect.timeoutOrElse({ duration: Duration.seconds(seconds), orElse: () => Effect.succeed(said("nothing", `no answer in ${seconds} seconds`)) }),
+    Effect.catchTags({ NotNow: (e) => Effect.succeed(said("nothing", e.why)), TooEarly: (e) => Effect.succeed(said("early", `${to} waits for ${e.waits}`)), Gone: () => Effect.succeed(said("gone", `${to} is deleted`)) }),
+    Effect.catchDefect((d) => Effect.succeed(said("nothing", `the call broke: ${String(d)}`))),
+  );
+  return { ...what, at: yield* Clock.currentTimeMillis };
+});
+/**
+ * Sends a run's message until the other model answers, a person cancels it, or seven days are over and a person says
+ * whether to go on. Sending it again is safe, because the other door admits one id once (models/two-doors, unkeyed).
+ */
+const relay = Effect.fnUntraced(function* (key: RunKey, seconds: number) {
+  const make = (n: number) => Activity.make({ name: `message/${n}`, success: Envelope, execute: until(Effect.flatMap(nowIs, (now) => messageOf(key, now))) });
+  let message = yield* make(0);
+  for (let n = 0, attempts = 0; ; n++) {
+    const now = yield* stands(key, n), asking = now.s === "reconciling";
+    if (now.s === "held") {
+      if ((yield* DurableDeferred.await(approval(now.asked))) === "cancelled") return yield* new Cancelled({ stays: [SEND] });
+      yield* tell(key, "start", {}, `${n}`);
+      attempts = 0;
+      continue;
+    }
+    if (now.cancel) return yield* new Cancelled({ stays: asking ? [SEND] : [] });
+    const said = yield* Activity.make({ name: `${SEND}/${n}`, success: Said, execute: send(message, seconds) });
+    if (said.is === "refused") return yield* new Failed({ why: said.why, stays: [SEND] });
+    if (said.is === "gone") return yield* new Failed({ why: said.why, stays: [] });
+    if (said.is === "kept") { if (asking) yield* tell(key, "resume", {}, `${n}`); return; }
+    if (!asking) { yield* tell(key, "lose", { why: said.why }, `${n}`); yield* tell(key, "ask", {}, `${n}`); }
+    const again = sendAgainAt(now.since, said.at, attempts++);
+    if (again === null) { yield* tell(key, "giveup", { why: `no answer in seven days: ${said.why}`, stays: [SEND] }, `${n}`); continue; }
+    yield* DurableClock.sleep({ name: `again/${n}`, duration: Duration.millis(again - said.at) });
+    // The other door has no line for one it calls early, so what this one waits for may be named afresh.
+    if (said.is === "early") message = yield* make(n + 1);
+  }
+}, Effect.catchDefect((d) => Effect.fail(new Failed({ why: `the message broke: ${String(d)}`, stays: [] }))));
 
 // ---------------------------------------------------------------- what a program calls
 
@@ -188,7 +244,8 @@ export const settle = Effect.fn("kernel/settle")(function* () {
     if (!effectOf(registry, key.program)) return yield* new ProgramMissing({ program: key.program, node: key.node });
     if (s !== "cancelled") yield* Run.execute(key, { discard: true });
     const data = world.own.get(runNode(key))?.data as RunData | undefined;
-    if (!data?.needs_person || !(data.approved || s === "cancelled")) continue;
+    if (!data?.asked || !(data.approved || s === "cancelled")) continue;
+    const Approval = approval(data.asked);
     yield* DurableDeferred.succeed(Approval, { token: yield* DurableDeferred.tokenFromPayload(Approval, { workflow: Run, payload: key }), value: s === "cancelled" ? "cancelled" : "approved" });
   }
   for (const l of lines) {

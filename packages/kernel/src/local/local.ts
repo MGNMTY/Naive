@@ -1,12 +1,12 @@
 // A whole executable model in this process, for an application's own tests and its first run. It is the kernel's real
 // door, timeline and durable work. What it leaves out is what a host is for: it keeps no key, nothing it holds is sealed, and no line is kept anywhere but the timeline it is given.
 
-import { generateKeyPairSync, randomUUID, sign as signature, verify, type KeyObject } from "node:crypto";
-import { Clock, Effect, Layer, Option, Queue, Schema } from "effect";
+import { createPublicKey, generateKeyPairSync, randomUUID, sign as signature, verify, type KeyObject } from "node:crypto";
+import { Clock, type Context, Effect, Layer, Option, Queue, Schema, type Scope } from "effect";
 import * as WorkflowEngine from "effect/workflow/WorkflowEngine";
 import { payloadText, type Signer } from "../client/index.ts";
-import { Authority, Host, Opened, Unsigned, type HostShape } from "../door/index.ts";
-import { layer as kernelPrograms, Runner, settle, ticketsLayer, type Report } from "../durable/durable.ts";
+import { Authority, Gone, Host, NotNow, Opened, Peers, Unsigned, type Answer, type HostShape, type PeersShape, type TooEarly } from "../door/index.ts";
+import { act, layer as kernelPrograms, Runner, settle, ticketsLayer, type Report } from "../durable/durable.ts";
 import type { Instant } from "../machine/machine.ts";
 import { memoryTimeline } from "../ports/timeline-memory.ts";
 import { signedBytes, type Envelope } from "../ports/timeline.ts";
@@ -25,9 +25,35 @@ export interface LocalModel<P> {
   /** Left out, the lines are in memory. */
   readonly timeline?: ReturnType<typeof memoryTimeline>;
   readonly limits?: HostShape["limits"];
+  /** The models it exchanges messages with. Left out, none. */
+  readonly peers?: LocalPeers;
   /** The private key its receipts are signed with. Left out, one that dies with the process, so a receipt from before is checked by nobody. */
   readonly receipts?: KeyObject;
 }
+
+/** A receiver's host answers for it by its state. One that is paused or closing may come back, so only a deleted one says so (models/closing-receiver). */
+export type ReceiverState = "active" | "paused" | "closing" | "deleted";
+type Door = (message: Envelope) => Effect.Effect<Answer, TooEarly | NotNow>;
+/** Models in one process that reach each other's doors. A real host fills `Peers` over a network, and keeps the keys it trusts. */
+export interface LocalPeers extends PeersShape {
+  readonly set: (source: string, state: ReceiverState) => void;
+  /** Lets a running model be reached until its scope closes. Its key stays known after that. */
+  readonly join: (source: string, key: KeyObject, door: Door) => Effect.Effect<void, never, Scope.Scope>;
+}
+export const localPeers = (): LocalPeers => {
+  const keys = new Map<string, KeyObject>(), doors = new Map<string, Door>(), states = new Map<string, ReceiverState>();
+  return {
+    key: (source) => Effect.sync(() => keys.get(source) ?? null),
+    deliver: Effect.fnUntraced(function* (to, message) {
+      const state = states.get(to) ?? "active", door = doors.get(to);
+      if (state === "deleted") return yield* new Gone({ source: to });
+      if (state !== "active" || !door) return yield* new NotNow({ why: `${to} is ${state === "active" ? "not running" : state}` });
+      return yield* door(message);
+    }),
+    set: (source, state) => { states.set(source, state); },
+    join: (source, key, door) => Effect.acquireRelease(Effect.sync(() => { keys.set(source, key); doors.set(source, door); }), () => Effect.sync(() => { if (doors.get(source) === door) doors.delete(source); })),
+  };
+};
 
 const RUNNER = "runner";
 const opened = Schema.decodeUnknownOption(Schema.fromJsonString(Opened));
@@ -68,8 +94,17 @@ export const localModel = <P = never>(m: LocalModel<P>) => {
         due = next._tag === "Some" ? next.value : yield* Queue.take(rings);
       }
     });
-    return Layer.effectDiscard(Effect.forkScoped(ringing)).pipe(Layer.provideMerge(Layer.mergeAll(kernelPrograms, m.programs ?? Layer.empty)), Layer.provideMerge(host_runner));
+    /** Other models reach this one's door with this one's services, and nothing of the workflow that sends. */
+    const joining = Effect.gen(function* () {
+      if (!m.peers) return;
+      const mine = yield* Effect.context<Effect.Services<ReturnType<typeof act>> | Scope.Scope>();
+      yield* m.peers.join(m.source, createPublicKey(receipts), (message) => act(message).pipe(
+        Effect.catch((e) => Effect.fail(e._tag === "TooEarly" ? e : new NotNow({ why: `${m.source} did not take it: ${"why" in e ? e.why : e.message || e._tag}` }))),
+        Effect.updateContext((_: Context.Context<never>) => mine),
+      ));
+    });
+    return Layer.effectDiscard(Effect.andThen(Effect.forkScoped(ringing), joining)).pipe(Layer.provideMerge(Layer.mergeAll(kernelPrograms, m.programs ?? Layer.empty)), Layer.provideMerge(host_runner));
   }));
-  const base = Layer.mergeAll(host, authority, m.timeline ?? memoryTimeline(), KindRegistry.layer(m.products), ticketsLayer, WorkflowEngine.layerMemory);
+  const base = Layer.mergeAll(host, authority, m.timeline ?? memoryTimeline(), KindRegistry.layer(m.products), ticketsLayer, WorkflowEngine.layerMemory, m.peers ? Layer.succeed(Peers, m.peers) : Layer.empty);
   return Layer.provideMerge(running, base);
 };
