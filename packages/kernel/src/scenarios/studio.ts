@@ -78,4 +78,4 @@ const gate: DerivedKind<"locked" | "open", { readonly locks: readonly NodeId[] }
 const of = (kinds: readonly unknown[]) => registryOf([{ product: "studio", words: [], kinds: kinds as readonly AnyKind[] }]);
 export const studio = of([goal, plan, launch, gate]);
 /** The next release: a person may put an agreed plan back to a draft. Every line written before stays legal under it. */
-export const studioNext = of([goal, { ...plan, events: { ...plan.events, reopen: person("only a person reopens a plan") }, moves: [...plan.moves, { from: "agreed", on: "reopen", to: "draft" }] }, launch, gate]);
+export const studioNext = of([goal, { ...plan, events: { ...plan.events, reopen: person("only a person reopens a plan") }, moves: [...plan.moves, { from: "agreed", on: "reopen", to: "draft" }], earlier: { kind: plan, carry: (was: unknown) => was } }, launch, gate]);

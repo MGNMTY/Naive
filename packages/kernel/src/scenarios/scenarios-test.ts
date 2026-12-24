@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { Cause, Effect, Exit, type Scope } from "effect";
 import { TestClock } from "effect/testing";
+import { look as read } from "../client/index.ts";
 import { upstream } from "../graph/index.ts";
 import type { Instant, NodeId } from "../machine/machine.ts";
 import { lineFile } from "../ports/timeline-files.ts";
@@ -112,7 +113,7 @@ const SCENARIOS: readonly Scenario[] = [
     const l = yield* look();
     assert.deepEqual([l.s(PLAN), l.s(LAUNCH)], ["agreed", "approved"]);
   })) },
-  { aspect: "behavior", it: "the product's rules change, and what was written under the old ones still reads", open: "reading lines written under an older version of a kind's rules", run: ({ b }) => Effect.gen(function* () {
+  { aspect: "behavior", it: "the product's rules change, and what was written under the old ones still reads", run: ({ b }) => Effect.gen(function* () {
     yield* process(b, agreed);
     yield* process({ ...b, registry: next }, Effect.gen(function* () {
       assert.equal((yield* look()).s(PLAN), "agreed");
@@ -213,6 +214,11 @@ const SCENARIOS: readonly Scenario[] = [
     const after = (yield* look()).states.get("goal/after" as NodeId)!;
     assert.deepEqual([after.standing, JSON.stringify(after.causes).includes(LAUNCH)], ["down", true]);
   })) },
+  { aspect: "derivation", it: "what was approved on a plan shows it when that plan is withdrawn", open: "harm along `requires` when the other node is gone: the word raises `blocked` only while it is absent, proposed or open", run: inOne(Effect.gen(function* () {
+    yield* approved; yield* runsAre(["done"]);
+    yield* say({ by: "ada", on: PLAN, event: "withdraw" });
+    assert.notEqual((yield* look()).states.get(LAUNCH as NodeId)!.standing, "sound");
+  })) },
   { aspect: "derivation", it: "the state on an earlier day reads as it was that day", run: inOne(Effect.gen(function* () {
     yield* drafted; yield* at(5); yield* say({ by: "ada", on: PLAN, event: "agree" });
     assert.deepEqual([(yield* look("2026-01-03T00:00:00.000Z" as Instant)).s(PLAN), (yield* look()).s(PLAN)], ["draft", "agreed"]);
@@ -270,7 +276,15 @@ const SCENARIOS: readonly Scenario[] = [
   })) },
 
   // ---------------------------------------------------------------- observation
-  { aspect: "observation", it: "asking why a node is as it is names the exact events, on it and on what it depends on", open: "a read that answers why: the lines are there, and nothing gathers the ones behind a state", run: missing("read that answers why") },
+  { aspect: "observation", it: "asking why a node is as it is names the exact events, on it and on what it depends on", run: inOne(Effect.gen(function* () {
+    yield* drafted;
+    yield* say({ by: "ada", on: LAUNCH, event: "approve", override: { guard: "plan-agreed", reason: "the plan is agreed on paper" } });
+    const view = yield* read({ actor: "ada", as: "act" });
+    assert.deepEqual(view.history(LAUNCH).map((h) => [h.seq, h.by, h.event]), [[3, "scout", "draft"], [4, "ada", "approve"]]);
+    const root = view.node(LAUNCH)!.causes.flatMap((c) => c.roots);
+    assert.deepEqual(root, [PLAN]);
+    assert.deepEqual(view.history(PLAN).map((h) => [h.seq, h.by, h.event]), [[2, "scout", "write"]]);
+  })) },
   { aspect: "observation", it: "history that somebody edited is caught", run: ({ b, files }) => Effect.gen(function* () {
     yield* process(b, agreed);
     const f = join(b.dir, files()[1]!);
