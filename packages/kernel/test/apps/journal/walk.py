@@ -33,12 +33,12 @@ class Host:
     """The kernel in a process of its own, over a folder that outlives it."""
 
     def __init__(self, folder: str) -> None:
-        self.folder = Path(folder)
+        self.folder, self.keys = Path(folder) / "lines", Path(folder) / "keys"
         self.start()
 
     def start(self) -> None:
         known = json.dumps({s.actor: s.public for s in (ada, ben, reader)})
-        self.process = subprocess.Popen(["node", str(HERE / "serve.ts"), str(self.folder), known], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.process = subprocess.Popen(["node", str(HERE / "serve.ts"), str(self.folder), str(self.keys), known], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         self.process.stdin.write(operator.private_bytes(pem.Encoding.PEM, pem.PrivateFormat.PKCS8, pem.NoEncryption()).decode())
         self.process.stdin.close()
         self.door = Door(f"http://127.0.0.1:{self.process.stdout.readline().strip()}/")
@@ -214,7 +214,7 @@ with tempfile.TemporaryDirectory() as folder:
         kept = sign(ada, [ask("entry/d", "write", host.node("entry/d")["seen"], words="after")])
         before = host.door.nodes(ada)
         host.kill()
-        (Path(folder) / ".half-written").write_text("{")
+        (host.folder / ".half-written").write_text("{")
         host.start()
         check("every node is as it was", host.door.nodes(ada) == before)
         print(f"   ada's next act, signed before the crash -> {told(host.door.send(kept))}")
@@ -246,6 +246,26 @@ with tempfile.TemporaryDirectory() as folder:
             if all(found.values()):
                 break
         check(f"killed {found[False]} times before the line landed and {found[True]} after, and sent again, each is on the timeline once", all(found.values()))
+
+        print("# Ada is erased")
+        def on_disk() -> str:
+            return "".join(p.read_text() for p in host.folder.iterdir())
+        hers = ("sister", "Work was slow", "while it dies")
+        check("her words are in no file, and she still reads them", not any(w in on_disk() for w in hers) and "sister" in json.dumps(host.door.nodes(ada)))
+        refused("ben asks for it", sign(ben, [ask("erasure/ada", "erase")]), "authority", "only ada")
+        refused("the model asks for it", sign(reader, [ask("erasure/ada", "erase")]), "person-originates")
+        bens, waiting = host.door.nodes(ben), sign(ada, [ask("entry/b", "write", host.node("entry/b")["seen"], words="And slower still.")])
+        tombstone = sign(ada, [ask("erasure/ada", "erase")])
+        print(f"ada erase erasure/ada\n   -> {told(host.door.send(tombstone))}")
+        for process in ("the process that did it", "one started since"):
+            check(f"{process} gives her words to nobody", all(host.door.nodes(who) == {} for who in (ada, reader, stranger)) and host.door.nodes(ben) == bens)
+            host.kill()
+            host.start()
+        refused("an act she signed before, sent after", waiting, "erased")
+        refused("a new entry of hers", sign(ada, [ask("entry/new", "start", words="my sister")]), "erased")
+        check("the receipts she kept still hold, and so does the chain", provably_kept(confirmed, again[0][1], operator.public_key()) and provably_kept(kept, answer[1], operator.public_key()))
+        check("the same erasure sent again is answered and not done twice", host.door.send(tombstone)[1]["seq"] == len(host.lines()))
+        check("one key is left, which is ben's", len(list(host.keys.glob("*.key"))) == 1 and not any(w in on_disk() for w in hers))
         print(f"{len(host.lines())} lines, chained, and {failures} failures")
     finally:
         host.kill()

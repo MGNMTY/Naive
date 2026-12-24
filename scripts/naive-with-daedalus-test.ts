@@ -7,6 +7,7 @@ import test from "node:test";
 import { Effect } from "effect";
 import { RUN } from "../packages/kernel/src/runs/run-key.ts";
 import { RELATION } from "../packages/kernel/src/graph/relation.ts";
+import { ERASURE } from "../packages/kernel/src/reads/erasure.ts";
 import { KindRegistry } from "../packages/kernel/src/registry/kind-registry.ts";
 import { REGISTERED, registryFor } from "../packages/naive/src/engine/kinds/index.ts";
 import { DAEDALUS } from "../packages/daedalus/src/extension.ts";
@@ -17,7 +18,7 @@ const ours = DAEDALUS.kinds.map((k) => k.id);
 test("a business with Daedalus off has Naive's kinds and the kernel's alone, and one with it on has both", () => {
   const off = Effect.runSync(registry([])), on = Effect.runSync(registry([DAEDALUS]));
   assert.ok(ours.length > 0);
-  assert.deepEqual([...off.kinds.keys()].sort(), [...REGISTERED.keys(), RELATION, RUN].sort());
+  assert.deepEqual([...off.kinds.keys()].sort(), [...REGISTERED.keys(), ERASURE, RELATION, RUN].sort());
   assert.deepEqual(ours.filter((id) => off.kinds.has(id)), []);
   assert.deepEqual(ours.filter((id) => !on.kinds.has(id)), []);
   assert.equal(on.kinds.size, off.kinds.size + ours.length);

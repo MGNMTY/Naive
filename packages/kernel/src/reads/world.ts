@@ -85,7 +85,8 @@ export const unreadable = (lines: readonly Line[], kinds: Kinds): { readonly seq
   return null;
 };
 
-type Opens = (l: Line) => readonly (Change | null)[];
+/** A line's payload, one change per event, and "erased" for one whose key was destroyed. */
+type Opens = (l: Line) => readonly (Change | null | "erased")[];
 /** Every node's own state after these lines, with its timers due by `until` fired. A node with no such time is left out. */
 const fold = (lines: readonly Line[], opened: Opens, kinds: Kinds, until: (node: string) => Instant | null) => {
   const events = new Map<NodeId, Occurrence[]>(), folded = new Map<NodeId, Place[]>(), fired: Fired[] = [];
@@ -93,12 +94,12 @@ const fold = (lines: readonly Line[], opened: Opens, kinds: Kinds, until: (node:
     if (l.outcome._tag !== "moved") continue;
     const changes = opened(l), did: readonly MovedEvent[] = l.outcome.events;
     for (const [i, e] of l.envelope.events.entries()) {
-      const node = e.node as NodeId, table = l.tableVersions[i]!, kind = kinds.get(e.kind as KindId)?.versions.get(table), moved = did[i]!;
+      const node = e.node as NodeId, table = l.tableVersions[i]!, kind = kinds.get(e.kind as KindId)?.versions.get(table), moved = did[i]!, change = changes[i], erased = change === "erased";
       if (until(node) === null) continue;
       if (!events.has(node)) { events.set(node, []); folded.set(node, []); }
       folded.get(node)!.push({ after: l, index: i });
       events.get(node)!.push({
-        node, kind: e.event, payload: payloadOf(kind, e.event, changes[i]), actor: actorOf(l.envelope), at: l.recordedAt as Instant, override: null, table,
+        node, kind: e.event, payload: payloadOf(kind, e.event, erased ? null : change), ...(erased ? { erased } : {}), actor: actorOf(l.envelope), at: l.recordedAt as Instant, override: null, table,
         guards: answersFrom(moved),
         timers: moved.timers.map((t) => ({ timer: t.timer, due: new Date(t.due).toISOString() as Instant })),
       });

@@ -2,7 +2,7 @@
 // Or the same of a time gone by.
 
 import { Clock, Effect } from "effect";
-import { isInstant, modelAt, openChanges } from "../door/index.ts";
+import { isInstant, modelAt, opener } from "../door/index.ts";
 import { parseNodeId, type Effective, type Instant, type NodeId } from "../machine/machine.ts";
 import { Refused } from "../ports/errors.ts";
 import { snapshotOf, Timeline, type Envelope } from "../ports/timeline.ts";
@@ -54,15 +54,15 @@ export interface Happened { readonly seq: number; readonly at: string; readonly 
  *
  * With a time it is the model as it stood then, to whoever might read it then and may read it now, so a grant taken
  * back shows nothing of yesterday and one given today shows nothing from before it. For a `known` gone by, no line
- * added later changes it, but for what the reader may no longer see.
+ * added later changes it, but for what the reader may no longer see and what was said of somebody erased since.
  */
 export const look = Effect.fn("kernel/look")(function* (reader: Reader | null = null, { known, on }: Time = {}) {
-  const all = yield* (yield* Timeline).read(0), clock = new Date(yield* Clock.currentTimeMillis).toISOString() as Instant;
+  const all = yield* (yield* Timeline).lines, clock = new Date(yield* Clock.currentTimeMillis).toISOString() as Instant;
   for (const time of [known, on]) if (time !== undefined && !isInstant(time)) return yield* new Refused({ rule: "no-instant", message: `${JSON.stringify(time)} is no instant: one is written as 2026-01-31T09:30:00.000Z` });
   if (known !== undefined && known > clock && known > (all.at(-1)?.recordedAt ?? "")) return yield* new Refused({ rule: "not-yet", message: `nobody knows yet what will be recorded by ${known}`, hint: "leave `known` out to read what is known now" });
   const recorded = known === undefined ? all : all.filter((l) => l.recordedAt <= known);
   const world = yield* modelAt(recorded, (known ?? clock) as Instant, on as Instant | undefined), snap = snapshotOf(world.lines);
-  const model = yield* KindRegistry, then = sightOf(model, world.own, reader);
+  const model = yield* KindRegistry, then = sightOf(model, world.own, reader), open = yield* opener();
   const sight = known === undefined && on === undefined ? then : sightOfBoth(then, sightOf(model, (yield* modelAt(all, clock)).own, reader));
   /** Counted, because a read `on` a time may pass over an event with later ones counted. */
   const count = (id: string): number => world.folded.get(id as NodeId)?.length ?? 0;
@@ -73,7 +73,7 @@ export const look = Effect.fn("kernel/look")(function* (reader: Reader | null = 
   /** Every node of a kind that something was written of and they may read. */
   const nodes = (kind: string): readonly Seen[] => (world.nodes(kind) ?? []).flatMap((n) => (sight.node(n.id) ? [seen(n)] : []));
   const waiting = yield* Effect.forEach(world.lines.filter((l) => l.outcome._tag === "held" && !snap.answerTo(l.seq)), Effect.fnUntraced(function* ({ seq, recordedAt, envelope: e }) {
-    const { changes, erased } = yield* openChanges(e);
+    const { changes, erased } = yield* open(e);
     // Who signs an accept signs all of it, so a draft is shown whole or not at all. Who drafted it knows it already.
     const would = wouldSay(model, world, e, changes), shown = e.events.every(({ node }) => sight.whole(node, would.get(node)));
     if (!shown && !(reader?.as === "draft" && reader.actor === e.actor)) return null;

@@ -186,6 +186,11 @@ export interface Visibility<D = Readonly<Record<string, unknown>>, R extends str
   readonly history: Audience<R>;
   readonly fields?: Partial<Readonly<Record<keyof D & string, Audience<R>>>>;
 }
+/**
+ * Whom a node is about: the person a field names, or whoever the node a field names is about, as a run is about the
+ * person of the node it works for.
+ */
+export type About = { readonly person: FieldPath } | { readonly node: FieldPath };
 /** Why an agent's attempt is refused rather than held. The four reasons of the design's section 3.6. */
 export type RefuseRule = "door-elsewhere" | "person-originates" | "grants-reach" | "wrong-party";
 export type Parsed<P> = { readonly ok: true; readonly value: P } | { readonly ok: false; readonly why: string };
@@ -357,6 +362,11 @@ export interface NodeKind<S extends string, D, M extends Record<string, unknown>
    * down an agent's draft of either. Left out, any person may, as in a business where one founder decides.
    */
   readonly keepers?: FieldPath;
+  /**
+   * Whom its nodes are about, named from their first event on. What their events say is kept under that person's key.
+   * Once they are erased the kind meets the data a node starts with, in whatever state the node is. Left out, nobody.
+   */
+  readonly about?: About;
   /** Who may read its nodes. Left out, anyone the host lets into the model. */
   readonly visibility?: Visibility<D>;
   readonly stored?: Stored<S, D, M>;
@@ -366,7 +376,7 @@ export interface NodeKind<S extends string, D, M extends Record<string, unknown>
   /** What another node builds on when it pins this one, such as a text and not who approved it. Left out, all it says and its state. */
   readonly says?: (state: NodeState<S, D>) => unknown;
   /** What its events do to the world outside the kernel. The door writes on each line which programs it starts. */
-  readonly effects?: readonly SideEffect<keyof M & string>[];
+  readonly effects?: readonly SideEffect<keyof M & string, S, D>[];
   /** Moved up when a fold, a cause or a deadline's rule changes and no row does, so the kind still gets another table. */
   readonly version?: number;
   /** The version before this one, for as long as a timeline may hold a line judged under it. */
@@ -441,6 +451,8 @@ export interface StepCtx {
   readonly admitted: boolean;
   /** The dates the event's line recorded for the timers it started. A recorded date is read and its rule never runs again. */
   readonly started?: readonly StartedAt[];
+  /** What the event said was erased. It still moves the node, and nothing of the kind's reads its payload. */
+  readonly erased?: boolean;
 }
 /** A timer a line started, with its date as the rule gave it then. */
 export interface StartedAt { readonly timer: string; readonly due: Instant }
@@ -485,10 +497,10 @@ const arriveAt = <S extends string, D, M extends Record<string, unknown>>(kind: 
 };
 /** What a node waits on after one microstep, as the field its state carries, which is absent while it waits on nothing. */
 const waitingAfter = <S extends string, D, M extends Record<string, unknown>>(
-  kind: NodeKind<S, D, M>, node: NodeState<S, D>, trace: Trace<S>, ctx: Pick<StepCtx, "at" | "started">,
+  kind: NodeKind<S, D, M>, node: NodeState<S, D>, trace: Trace<S>, ctx: Pick<StepCtx, "at" | "started" | "erased">,
 ): { readonly waiting?: readonly Waiting<S, Instant>[] } => {
   const rules = trace.entered.flatMap((state) => (kind.states[state]?.timers ?? []).map((t) => ({
-    state, timer: t.timer, fires: t.fires, due: (at: Instant) => ctx.started?.find((x) => x.timer === t.timer)?.due ?? t.due(at, node.data),
+    state, timer: t.timer, fires: t.fires, due: (at: Instant) => ctx.started?.find((x) => x.timer === t.timer)?.due ?? (ctx.erased ? null : t.due(at, node.data)),
   })));
   const waiting = timersAfter(rules, node.waiting ?? [], [trace], ctx.at);
   return waiting.length ? { waiting } : {};
@@ -530,7 +542,7 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
     return { to: arriveAt(kind, read.s, read.data, ctx), moved: true, held: false, refused: null, guards: NO_GUARDS };
   }
   const spec: EventSpec<unknown> | undefined = kind.events[event.kind];
-  if (!spec && isContentEvent(event.kind) && !ownsItsContent(kind)) return changeContent(kind, state, event.payload, event.kind);
+  if (!spec && isContentEvent(event.kind) && !ownsItsContent(kind)) return ctx.erased ? { to: state, moved: true, held: false, refused: null, guards: NO_GUARDS } : changeContent(kind, state, event.payload, event.kind);
   if (!spec) return stay(state, { rule: "no-event", why: `${kind.id} has no event ${event.kind}`, refuse_rule: null });
   const k = chartFor(kind as never);
   const from = configOf(k, state as NodeState<string, unknown>);
@@ -576,7 +588,7 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
   }
 
   const act = (action: Action<D> | undefined, on: { readonly kind: string; readonly payload: unknown }): void => {
-    if (!action) return;
+    if (!action || ctx.erased) return;
     now = { ...now, data: action.reduce?.(now.data, on) ?? now.data, causes: raiseCauses(clearCauses(now.causes, action.clears?.(on) ?? []), action.raises?.(on) ?? []) };
   };
   // An override passes the guards of the event a person named, never those of a done event it leads to.
@@ -632,6 +644,8 @@ export interface Occurrence {
   readonly guards?: (name: string) => boolean;
   /** The table its line was judged under. Absent, it is the kind's own. */
   readonly table?: string;
+  /** Its payload was erased with the person it was about. */
+  readonly erased?: boolean;
 }
 /** A timer that fired and moved the node: its event, its date, the state it belonged to, and how many logged events came before it. */
 export interface FiredTimer { readonly timer: string; readonly fires: string; readonly due: Instant; readonly state: string; readonly before: number }
@@ -695,7 +709,7 @@ export function replay<S extends string, D, M extends Record<string, unknown>>(
   for (const e of events) {
     fireTimers(e.at < on ? e.at : on);
     before++;
-    const out = step(kind, state, { kind: e.kind, payload: e.payload } as EventOf<M>, { ...ctx(e.actor, e.at, e.override), ...(e.timers ? { started: e.timers } : {}), ...(e.guards ? { guards: e.guards } : {}) });
+    const out = step(kind, state, { kind: e.kind, payload: e.payload } as EventOf<M>, { ...ctx(e.actor, e.at, e.override), ...(e.timers ? { started: e.timers } : {}), ...(e.guards ? { guards: e.guards } : {}), ...(e.erased ? { erased: true } : {}) });
     if (out.moved) state = out.to;
     else if (out.refused) anomalies.push({ at: e.at, kind: e.kind, refusal: out.refused });
   }
@@ -749,6 +763,8 @@ export interface RegisteredKind {
   readonly fields: Readonly<Record<string, FieldRules>>;
   /** The field that names its keepers, or null when any person is one. Asked by the door as `fields` is, never by replay. */
   readonly keepers: FieldPath | null;
+  /** Whom its nodes are about, or null when nobody. Asked by the door when it seals a line. */
+  readonly about: About | null;
   /** Who may read its nodes, or null when anyone in the model may. Asked by a read, never by replay or the door. */
   readonly visibility: Visibility | null;
   /** The state a node of this kind is in before its first event. A derived kind has none. */
@@ -879,7 +895,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
   const replayRaw = kind.source === "events" ? across : null;
   const versions = new Map<string, RegisteredKind>(earlier?.kind.versions);
   const registered: RegisteredKind = {
-    id: kind.id, source: kind.source, machine, versions, earlier: earlier?.kind ?? null, stageOf, stepRaw, unread, stepByGuards, table, fields: kind.source === "events" ? (kind.fields ?? {}) as Readonly<Record<string, FieldRules>> : {}, keepers: kind.source === "events" ? kind.keepers ?? null : null, visibility: kind.source === "events" ? (kind.visibility as Visibility | undefined) ?? null : null, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
+    id: kind.id, source: kind.source, machine, versions, earlier: earlier?.kind ?? null, stageOf, stepRaw, unread, stepByGuards, table, fields: kind.source === "events" ? (kind.fields ?? {}) as Readonly<Record<string, FieldRules>> : {}, keepers: kind.source === "events" ? kind.keepers ?? null : null, about: kind.source === "events" ? kind.about ?? null : null, visibility: kind.source === "events" ? (kind.visibility as Visibility | undefined) ?? null : null, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
     after: kind.source === "edges" ? kind.after : [], reads: kind.source === "edges" ? kind.reads : [], derive,
     effects: kind.source === "events" ? kind.effects ?? [] : [],
     produces: kind.source === "events" ? (kind.produces as Producer<string, unknown> | undefined) ?? null : null, stored,
@@ -918,6 +934,8 @@ export function kindProblems(all: ReadonlyMap<KindId, RegisteredKind>, words: re
     const absorbing = new Set(states.filter((s) => s.absorbing).map((s) => s.s));
     const kinds_ = new Map(events.map((e) => [e.kind, e]));
     for (const s of states) if (!STAGES.includes(s.stage)) out.push(`${id}: the state ${s.s} has no stage, it has ${JSON.stringify(s.stage)}`);
+    // A part is sealed under one key, so a list would leave out all but one of the people it names.
+    if (k.about && "person" in k.about && k.about.person.includes("[]")) out.push(`${id}: its nodes are about whoever ${k.about.person} names, and a node is about one person`);
     out.push(...treeProblems(id, k.table, k.started), ...timerProblems(id, k));
     for (const m of moves) {
       if (!names.has(m.from)) out.push(`${id}: the row ${m.from} on ${m.on} comes from a state the kind lacks`);

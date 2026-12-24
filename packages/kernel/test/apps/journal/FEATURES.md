@@ -62,7 +62,15 @@ It prints each act, each answer and each check, and exits 1 when a check fails. 
 ## Lines in a folder: `filesTimeline`
 
 - **What is it?** The timeline as one file per line, each chained to the one before.
-- **How does the app reach it?** `localModel({ timeline: filesTimeline(folder).pipe(Layer.provide(NodeFs)) })`.
+- **How does the app reach it?** `localModel({ timeline: filesTimeline(folder).pipe(Layer.provide(NodeFs)), keys })`, with the keys below.
 - **How do I run it?** The walk, "The process dies between two acts".
 - **What proves it works?** Killed before the write and after it, and sent the same envelope again, the act is there once. Python checks every hash in the chain itself.
-- **What goes wrong?** Nothing is sealed: the journal's words are in the files.
+- **What goes wrong?** What is not in a payload is in the open: who signed, which node, which event and when.
+
+## Erasing a person: `about`, the keyring and `erase`
+
+- **What is it?** What a person's nodes say is sealed under a key of their own, and the act `erase` on `erasure/<person>` destroys it. Their lines stay, and every signature, receipt and hash still holds.
+- **How does the app reach it?** `about: { person: "owner" }` on each kind, and `keys: filesKeyring(folder)` in `localModel` beside `timeline`, in a folder of its own. A client signs as before.
+- **How do I run it?** `node packages/kernel/test/apps/journal/erasure-test.ts`, and the walk, "Ada is erased".
+- **What proves it works?** Once ada is erased no reader, history, waiting draft or run says her words, and neither do the bytes of the folder nor any key left. Ben's journal reads as before, and an old copy of the lines gives nothing.
+- **What goes wrong?** A backup that holds the keys brings her words back, so the keys' folder is never backed up with history. Ada's words in a node about ben are ben's, and stay.

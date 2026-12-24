@@ -5,15 +5,15 @@ import { test } from "node:test";
 import { Effect } from "effect";
 import * as kernel from "./index.ts";
 
-const { act, localModel, memoryTimeline, provesKept, receiptKey, sign } = kernel;
+const { act, localModel, provesKept, receiptKey, sign } = kernel;
 const ada = generateKeyPairSync("ed25519");
 const note: kernel.NodeKind<"absent" | "written", object, { write: object }> = {
   id: "note" as kernel.KindId, source: "events", states: { absent: { stage: "absent" }, written: { stage: "open" } }, initial: { s: "absent", data: {} },
   events: { write: { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why: "a person writes a note", parse: (raw) => ({ ok: true, value: raw as object }) } },
   moves: [{ from: "absent", on: "write", to: "written" }], reduce: (_, e) => e.payload,
 };
-const model = (more: Partial<kernel.LocalModel<never>> = {}) => localModel({
-  source: "notes", products: [{ product: "notes", words: [], kinds: [note as unknown as kernel.AnyKind] }], timeline: memoryTimeline(),
+const model = (more: Pick<kernel.LocalModel<never>, "receipts"> = {}) => localModel({
+  source: "notes", products: [{ product: "notes", words: [], kinds: [note as unknown as kernel.AnyKind] }],
   signers: [{ actor: "ada", as: "act", publicKey: ada.publicKey }, { actor: "ada", as: "draft", publicKey: ada.publicKey }], ...more,
 });
 const write = (n: number, as: "act" | "draft" = "act") => sign({ actor: "ada", as, key: ada.privateKey }, { source: "notes", events: [{ node: `note/${n}`, event: "write", set: { n } }] });

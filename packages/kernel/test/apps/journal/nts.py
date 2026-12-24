@@ -112,7 +112,10 @@ def kept(envelope: dict, answer: dict, key: Ed25519PublicKey) -> bool:
     beside, signed = receipt["beside"], receipt["signed"]["checkpoint"]
     if not (beside["seq"] == signed["size"] == seq and beside["outcome"] == answer["outcome"]):
         return False
-    line = sha(canonical({**beside, "envelope": envelope}))
+    if sha(canonical([sha(canonical([p["salt"], p["text"]])) for p in json.loads(envelope["payload"])["parts"]])) != envelope["payloadDigest"]:
+        return False
+    # The line keeps the same payload sealed.
+    line = sha(canonical({**beside, "envelope": {**envelope, "payload": receipt["payload"]}}))
     # The tree of RFC 9162: a leaf is hashed after a 0, a pair after a 1. This is the last leaf, so each step has it on the right.
     root = hashlib.sha256(b"\0" + bytes.fromhex(line)).digest()
     for left in receipt["proof"]:

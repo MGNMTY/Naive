@@ -6,7 +6,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { test } from "node:test";
 import { Clock, Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
-import { act, localModel, look, memoryTimeline, sign, Timeline, type AnyKind, type Line, type Product, type Reader, type Time, type View } from "../../src/index.ts";
+import { act, localModel, look, memoryKeyring, memoryTimeline, sign, Timeline, type AnyKind, type Keyring, type Line, type Product, type Reader, type Time, type View } from "../../src/index.ts";
 import { entry, NTS } from "./journal/kinds.ts";
 import { begins, date, DIG, LINE, lines, polity, ROPE, say, seenBy, send, signed, WELL, wording, type Told, type Who } from "./polity/model.ts";
 
@@ -172,8 +172,8 @@ it("an act signed on a read of a time gone by is sent back, because its node has
 
 const keys = { ada: generateKeyPairSync("ed25519"), reader: generateKeyPairSync("ed25519") };
 const ADA: Reader = { actor: "ada", as: "act" }, MODEL: Reader = { actor: "reader", as: "draft" }, E = "entry/1", G = "grant/g";
-const journal = (product: Product = NTS, from: readonly Line[] = []) => localModel({
-  source: "journal", products: [product], timeline: memoryTimeline(from),
+const journal = (product: Product = NTS, from: readonly Line[] = [], ring: Keyring = memoryKeyring()) => localModel({
+  source: "journal", products: [product], timeline: memoryTimeline(from), keys: Effect.succeed(ring),
   signers: [{ ...ADA, publicKey: keys.ada.publicKey }, { ...MODEL, publicKey: keys.reader.publicKey }],
 }).pipe(Layer.provideMerge(TestClock.layer()));
 const does = Effect.fnUntraced(function* (node: string, event: string, set: Told["set"] = {}, time?: string) {
@@ -234,6 +234,30 @@ test("a correction shows from the day it is stated for, without what came betwee
   assert.deepEqual([read.seen, (yield* look(ADA)).node(E)?.seen], [3, 4]);
 }).pipe(Effect.provide(journal()))));
 
+const HERS = /I missed my sister/;
+/** Anyone may read an entry here, so nothing keeps her words from a reader but that they are gone. */
+const OPEN = { ...NTS, kinds: [{ ...entry, visibility: undefined } as unknown as AnyKind, ...NTS.kinds.slice(1)] };
+/** Each time ada's words were there to read, by the day the door had them and by the day they were true. */
+const TIMES: readonly (Time | undefined)[] = [undefined, ...[1, 2, 4, 6].flatMap((d) => [{ known: day(d) }, { on: day(d) }, { known: day(d), on: day(1) }])];
+for (const [when, ring] of [["once her key is destroyed", memoryKeyring()], ["also in the moment before her key is", { ...memoryKeyring(), destroy: () => Effect.void }]] as const) {
+  test(`somebody erased is gone from every day gone by, ${when} (models/box-erasure)`, () => Effect.runPromise(Effect.gen(function* () {
+    yield* at(1);
+    yield* does(E, "start", { words: "I missed my sister" });
+    yield* does(G, "give", { to: "reader", entries: [E] });
+    yield* at(3);
+    yield* does(E, "write", { words: "I missed my sister again" });
+    const read = Effect.forEach(TIMES, (time) => Effect.forEach([ADA, MODEL], (who) => Effect.map(look(who, time), all)));
+    yield* at(6);
+    assert.match(JSON.stringify(yield* read), HERS);
+    assert.match(JSON.stringify(all(yield* look(MODEL, { known: day(2) }))), HERS);
+    yield* does("erasure/ada", "erase");
+    yield* at(7);
+    assert.doesNotMatch(JSON.stringify(yield* read), HERS);
+    assert.deepEqual([yield* entryAt(ADA, { known: day(2) }), yield* entryAt(MODEL, { on: day(4) })], [{}, {}]);
+    assert.deepEqual((yield* look(ADA, { known: day(4) })).history(E).map((h) => h.event), ["start", "write"]);
+  }).pipe(Effect.provide(journal(OPEN, [], ring)))));
+}
+
 /** A release in which an open entry is called `writing`. */
 const later = {
   ...entry, states: { absent: { stage: "absent" }, writing: { stage: "open" }, closed: { stage: "done", absorbing: true } }, moves: [{ from: "absent", on: "start", to: "writing" }, { from: "writing", on: "write", to: "same" }, { from: "writing", on: "close", to: "closed" }],
@@ -241,20 +265,21 @@ const later = {
 } as unknown as AnyKind;
 
 test("a day before a release is read under the rules its lines were judged by, in today's words", async () => {
+  const ring = memoryKeyring();
   const before = await Effect.runPromise(Effect.gen(function* () {
     yield* at(1);
     yield* does(E, "start", { words: "one" });
     yield* at(3);
     yield* does(E, "write", { words: "two" });
     return yield* lines;
-  }).pipe(Effect.provide(journal())));
+  }).pipe(Effect.provide(journal(NTS, [], ring))));
   await Effect.runPromise(Effect.gen(function* () {
     yield* at(5);
     yield* does(E, "close");
     const read = (time?: Time) => Effect.map(look(ADA, time), (v) => [v.node(E)?.s, v.node(E)?.data["parts"]]);
     assert.notEqual((yield* lines)[0]!.tableVersions[0], (yield* lines)[2]!.tableVersions[0]);
     assert.deepEqual([yield* read({ known: day(2) }), yield* read({ on: day(2) }), yield* read({ known: day(4) }), yield* read()], [["writing", ["one"]], ["writing", ["one"]], ["writing", ["one", "two"]], ["closed", ["one", "two"]]]);
-  }).pipe(Effect.provide(journal({ ...NTS, kinds: [later, ...NTS.kinds.slice(1)] }, before))));
+  }).pipe(Effect.provide(journal({ ...NTS, kinds: [later, ...NTS.kinds.slice(1)] }, before, ring))));
 });
 
 // ---------------------------------------------------------------- any history
@@ -282,7 +307,7 @@ const history = (seed: number) => Effect.gen(function* () {
   return yield* lines;
 });
 /** A plain read of these lines and no others, at a moment of its own. */
-const plain = (who: Who, of: readonly Line[], now: string) => TestClock.setTime(Date.parse(now)).pipe(Effect.andThen(seenBy(who)), Effect.provideService(Timeline, { read: (after) => Effect.succeed(of.slice(after)), append: () => Effect.die("this one is only read"), head: Effect.die("this one is only read") }), Effect.provide(TestClock.layer()));
+const plain = (who: Who, of: readonly Line[], now: string) => TestClock.setTime(Date.parse(now)).pipe(Effect.andThen(seenBy(who)), Effect.provideService(Timeline, { read: (after) => Effect.succeed(of.slice(after)), lines: Effect.succeed(of), append: () => Effect.die("this one is only read"), head: Effect.die("this one is only read") }), Effect.provide(TestClock.layer()));
 
 const SEEDS = Array.from({ length: 25 }, (_, i) => i + 1);
 test("in any history, what was known by the time of a line is the plain read of the lines up to it", async () => {

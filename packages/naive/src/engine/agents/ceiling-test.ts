@@ -7,6 +7,7 @@ import { TestClock } from "effect/testing";
 import { admit, Authority, Host } from "../../../../kernel/src/door/index.ts";
 import type { Instant } from "../../../../kernel/src/machine/machine.ts";
 import { memoryTimeline } from "../../../../kernel/src/ports/timeline-memory.ts";
+import { memoryKeyring } from "../../../../kernel/src/ports/keyring.ts";
 import { snapshotOf, Timeline, type Envelope } from "../../../../kernel/src/ports/timeline.ts";
 import { partDigest, payloadDigest, worldAt, type Part } from "../../../../kernel/src/reads/index.ts";
 import { KindRegistry } from "../../../../kernel/src/registry/kind-registry.ts";
@@ -25,7 +26,7 @@ const MEASURE = await Effect.runPromise(libraryCeiling().pipe(Effect.provide(Nod
 
 /** One business with an empty timeline, whose registry measures a permission with what Naive ships, or with nothing. */
 const business = (measure: Measure | null) => Layer.mergeAll(memoryTimeline(), TestClock.layer(), registryFor([], measure ? { measure } : {}), Layer.succeed(Authority, { proves: () => Effect.void }),
-  Layer.succeed(Host, { source: "magnanimity", key: host.privateKey, limits: { perSigner: { lines: 100, windowSeconds: 60 }, envelopeBytes: 1_000_000 }, open: (p) => Effect.sync(() => JSON.parse(p)), ship: () => Effect.void }));
+  Layer.succeed(Host, { source: "magnanimity", key: host.privateKey, limits: { perSigner: { lines: 100, windowSeconds: 60 }, envelopeBytes: 1_000_000 }, keys: memoryKeyring(), ship: () => Effect.void }));
 const run = <A,>(body: Effect.Effect<A, unknown, Layer.Success<ReturnType<typeof business>>>, measure: Measure | null = MEASURE): Promise<A> =>
   Effect.runPromise(body.pipe(Effect.provide(business(measure))) as Effect.Effect<A, unknown>);
 

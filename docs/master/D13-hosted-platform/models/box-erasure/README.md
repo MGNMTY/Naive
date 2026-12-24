@@ -2,7 +2,7 @@
 
 Up: [the master design](../../../README.md)
 
-The model behind erasing one person's data from a box ([the hosted Naive platform view, section 4.1](../../README.md#41-erasing-one-persons-data-ee-386), EE-386). A box's timeline is append-only and signed checkpoints of it leave the box, so erasure cannot remove a line. Each person's data is written under that person's own key, and erasure deletes the key and appends a tombstone.
+The model behind erasing one person's data from a box ([the hosted Naive platform view, section 4.1](../../README.md#41-erasing-one-persons-data-ee-386), EE-386). A box's timeline is append-only and signed checkpoints of it leave the box, so erasure cannot remove a line. Each person's data is written under that person's own key, and erasure appends a tombstone and deletes the key.
 
 ## Erasure.tla: erased data is unreadable in every copy, and the chain still verifies
 
@@ -20,6 +20,7 @@ Not modelled: several people in one line, a key that is restored from backup, an
 ## Where the code holds each action today
 
 - Every line is chained to the one before: [`chainLine` in run-chain.ts](../../../../../packages/naive/src/core/run-chain.ts#L24-L28). Dropping a line changes every later hash, which is why `Erase` appends a tombstone instead.
-- Keys today are signing keys kept off the box: [the key store](../../../../../packages/naive/src/platform/key-store.ts#L1-L3) never writes a private key into a business folder, git or a log. Per-person data keys are a separate kind of key.
+- `Erase`, a part sealed under its person's key, and the copy that holds no keys are the kernel's ([Erasing a person](../../../kernel/timeline/README.md#erasing-a-person)). [erasure-test.ts](../../../../../packages/kernel/test/apps/journal/erasure-test.ts) replays each config above on real files.
+- Signing keys are another kind of key, kept off the box: [the key store](../../../../../packages/naive/src/platform/key-store.ts#L1-L3) never writes a private key into a business folder, git or a log.
 
 Run with `node packages/daedalus/scripts/tla.ts docs/master/D13-hosted-platform/models/box-erasure <cfg>`.

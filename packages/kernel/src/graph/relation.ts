@@ -51,6 +51,8 @@ export const relation: NodeKind<RelationState, RelationData, RelationEvents> = {
   source: "events",
   // It names both its ends, so whoever may not read one of them does not read it.
   visibility: { node: ENDS, history: ENDS },
+  // An edge is part of what its dependent rests on, and so are the reasons given for it.
+  about: { node: "related.dependent" as FieldPath },
   states: { absent: { stage: "absent" }, proposed: { stage: "proposed" }, active: { stage: "done" }, retracted: { stage: "gone", absorbing: true } },
   initial: { s: "absent", data: { related: null, observed: false } },
   events: {

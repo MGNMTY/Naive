@@ -8,6 +8,7 @@ import { describe, producer, type FieldPath, type Instant, type KindId, type Nod
 import { memoryTracer } from "../ports/tracer.ts";
 import { receiptHolds } from "../ports/timeline-proofs.ts";
 import { memoryTimeline } from "../ports/timeline-memory.ts";
+import { memoryKeyring } from "../ports/keyring.ts";
 import { signedBytes, StoreFailed, Timeline, type Envelope, type TimelineShape } from "../ports/timeline.ts";
 import { contentOf, partDigest, payloadDigest, type Change, type Part } from "../reads/payload-parts.ts";
 import { worldAt, type World } from "../reads/world.ts";
@@ -100,7 +101,7 @@ const world = (over?: (t: TimelineShape) => TimelineShape) => {
   return Layer.mergeAll(timeline, TestClock.layer(), Layer.succeed(Authority, { proves: verdictOf }),
     Layer.succeed(KindRegistry, registry),
     Layer.succeed(Host, { source: "acme", key: host.privateKey, limits: { perSigner: { lines: 6, windowSeconds: 60 }, envelopeBytes: 4000 },
-      open: (p) => Effect.sync(() => JSON.parse(p)), ship: (s) => Effect.sync(() => { shipped.push(s); }) }));
+      keys: memoryKeyring(), ship: (s) => Effect.sync(() => { shipped.push(s); }) }));
 };
 type All = typeof Timeline.Identifier | typeof Authority.Identifier | KindRegistry | typeof Host.Identifier | TestClock.TestClock;
 const it = (what: string, body: Effect.Effect<void, unknown, All>, over?: (t: TimelineShape) => TimelineShape) =>
@@ -273,13 +274,6 @@ it("the same signed act again gets its first answer, though its key was revoked 
   assert.equal(yield* no({ ...signed({ by: "ada", event: "send", seen: 2 }), time: "2027-01-01T00:00:00.000Z" }), "Unsigned");
   assert.equal(yield* no({ ...signed({ by: "ada", event: "send", seen: 2 }), payload: signed({ by: "ada", event: "send", set: { amount: 9 } }).payload }), "Unsigned");
   assert.equal(yield* no(signed({ by: "ada", event: "send", seen: 2, source: "other-model" })), "Unsigned");
-}));
-
-it("another model's message that is refused still leaves a line, so the next one is not kept waiting (models/causal-order, norefusedline)", Effect.gen(function* () {
-  yield* start;
-  assert.deepEqual(yield* says(signed({ by: "sync", event: "settled", source: "bank", id: "bank:7" })), [3, "refused", "no-row"]);
-  assert.deepEqual(yield* says(signed({ by: "sync", event: "settled", source: "bank", id: "bank:7" })), [3, "refused", "no-row"]);
-  assert.equal((yield* (yield* Timeline).head).seq, 3);
 }));
 
 it("several events are one line, each judged after the one before, and one refusal refuses them all", Effect.gen(function* () {

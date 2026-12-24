@@ -18,5 +18,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [Where the door asks for the right](../../../../../packages/kernel/src/door/judge.ts#L119-L122), the action `Judge`, with `Lands` as its condition.
-- [An agent decides on what it read](../../../../../packages/kernel/src/door/door.ts#L128-L130), as a person does.
+- [Where the door asks for the right](../../../../../packages/kernel/src/door/judge.ts#L121-L124), the action `Judge`, with `Lands` as its condition.
+- [An agent decides on what it read](../../../../../packages/kernel/src/door/door.ts#L185-L187), as a person does.

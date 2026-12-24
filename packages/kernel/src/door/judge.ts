@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from "node:util";
 import { mayFire, parseNodeId, type FieldPath, type KindId, type NodeId, type StepCtx } from "../machine/machine.ts";
 import type { Change } from "../reads/index.ts";
 import { RELATION, type RelationData } from "../graph/relation.ts";
-import { actorOf, contentOnly, payloadOf, valuesAt, worldFrom, type Model, type World } from "../reads/index.ts";
+import { actorOf, contentOnly, ERASES_OTHERS, ERASURE, payloadOf, valuesAt, worldFrom, type Model, type World } from "../reads/index.ts";
 import type { Envelope, MovedEvent, Outcome } from "../ports/timeline.ts";
 import { changeOf } from "./content-change.ts";
 import type { Registry } from "../registry/kind-registry.ts";
@@ -80,6 +80,8 @@ export const judge = (envelope: Envelope, changes: readonly (Change | null)[], s
     if (spec && (spec.class === "timer" || spec.class === "reaction")) return refuse("authority", `${e.event} is raised by replay, never sent`);
     if (envelope.entryclass === "observation" && spec?.class === "act") return refuse("authority", `an observation reports what happened, and ${e.event} is a decision`);
 
+    // No kept decision undoes an erasure, so nobody asks for another's but whom the product lets.
+    if (e.kind === ERASURE && actor.kind === "person" && parsed.key !== actor.id && !model.holds(ERASES_OTHERS, actor, (of) => world.nodes(of) ?? [])) return refuse("authority", `only ${parsed.key}, or a person let to erase others, erases what is said of ${parsed.key}`);
     const node = e.node as NodeId, state = world.own.get(node) ?? initial, change = changes[i];
     // A move hands its kind only the fields it set, so a field it took away would be gone from the content and not from the state.
     if (spec && change && change.removed.length > 0) return refuse("no-event", `${e.event} takes no field away: that is a change of its own, amend or revise, beside it in the envelope`);
