@@ -79,6 +79,8 @@
 //                                                   what each function's APQC process groups need from a person: the
 //                                                   activities a person performs or approves, and how many are the
 //                                                   agent's (EE-180)
+//   naive approve [<number|id>] [--no-wait]         what waits for you in plain words, and the page where you say yes or
+//                                                   no with your passkey; nothing in a terminal can answer for you
 //   naive goals [list] [--json]                     the goal tree: each goal under the goal it serves, its status,
 //                                                   measures and owner, with the goals waiting as drafts (EE-210)
 //   naive goals show <id> [--at <iso>] [--json]     one goal, as it is now or as it stood at a transaction time
@@ -750,6 +752,9 @@ else if (cmd === "build" || cmd === "start") {
   // Starting a process, reading what it asks and answering it, as a person (packages/naive/src/interfaces/cli/process.ts).
   const args = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");
   process.exit(run("packages/naive/src/interfaces/cli/process.ts", [here(), ...args]));
+} else if (cmd === "approve") {
+  // What waits for this person, and the page where their passkey answers it (packages/naive/src/interfaces/approve/cli.ts).
+  process.exit(run("packages/naive/src/interfaces/approve/cli.ts", rest));
 } else if (cmd === "runs") {
   // Proof of work (packages/naive/src/engine/run-proof.ts, EE-227): every run's package checked against the provenance
   // log and the blob store, or one run by id, or the run log's hash chain (chain). --workflow and --json pass through.
