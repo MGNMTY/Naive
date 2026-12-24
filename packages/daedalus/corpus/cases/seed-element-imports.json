@@ -14,15 +14,14 @@
     "source": {
       "_tag": "seed"
     },
-    "about": "Strategy's baseline is one lower than its count of names of another function's elements below level 1.",
+    "about": "Every function's baseline is lower than its count of names of another function's elements below level 1, whatever the counts are.",
     "edits": [
       {
-        "replace": "packages/naive/src/checks/element-imports.json",
-        "from": "\"strategy\": 87",
-        "to": "\"strategy\": 86"
+        "write": "packages/naive/src/checks/element-imports.json",
+        "text": "{\"says\": \"No function may name another's elements.\", \"cross_function\": {\"assets\": 0, \"capabilities\": 0, \"customer-service\": 0, \"external-relationships\": 0, \"finance\": 0, \"human-capital\": 0, \"it\": 0, \"marketing-and-sales\": 0, \"products\": 0, \"risk-and-compliance\": 0, \"service-delivery\": 0, \"strategy\": 0, \"supply-chain\": 0}}\n"
       }
     ],
     "expect": "fail",
-    "says": "strategy: 87 names of another function's elements below level 1"
+    "says": "names of another function's elements below level 1"
   }
 ]

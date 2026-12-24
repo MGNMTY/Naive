@@ -14,12 +14,11 @@
     "source": {
       "_tag": "seed"
     },
-    "about": "A listed file is larger than the size the shrink-only list holds for it.",
+    "about": "A listed file is larger than the size the shrink-only list holds for it, whatever its size is.",
     "edits": [
       {
-        "replace": "packages/daedalus/src/checks/context-budgets/.claude~2fskills~2fship-loop~2fSKILL.md.json",
-        "from": "\"bytes\": 12889",
-        "to": "\"bytes\": 12000"
+        "write": "packages/daedalus/src/checks/context-budgets/.claude~2fskills~2fship-loop~2fSKILL.md.json",
+        "text": "{\"path\": \".claude/skills/ship-loop/SKILL.md\", \"bytes\": 1}\n"
       }
     ],
     "expect": "fail",
