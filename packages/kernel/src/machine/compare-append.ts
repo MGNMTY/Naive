@@ -1,26 +1,12 @@
 /**
- * What replay does with a line, and what a release must pass before a pin moves. Design for the kernel, not wired.
- * The envelope, the line and compare and append are the timeline port's: packages/kernel/src/ports/timeline.ts.
+ * What replay reads off a line instead of asking again, and what a release must pass before a pin moves. The release
+ * half is design for the kernel, not wired. Replay over the lines is packages/kernel/src/reads/world.ts.
  */
-import type { MovedEvent, Outcome } from "../ports/timeline.ts";
-
-/** Replay steps only a moved line. */
-export const stepsOnReplay = (o: Outcome): boolean => o._tag === "moved";
+import type { MovedEvent } from "../ports/timeline.ts";
 
 /** The guard answers replay takes from a moved event: a held guard and an overridden one both allowed the row. Replay
  * then runs the row's reduce, raises and clears as the live step did; only the guards are read from the line. */
 export const answersFrom = (e: MovedEvent) => (guard: string): boolean => e.guardsHeld.includes(guard) || e.overridden.some((o) => o.guard === guard);
-
-/** Several events in one line are judged in order, each against the state the one before left, all or nothing. */
-export const judgeAll = <S, E>(start: S, events: readonly E[], step: (s: S, e: E) => S | { readonly refused: string }): { readonly _tag: "Moved"; readonly end: S } | { readonly _tag: "Refused"; readonly at: number; readonly rule: string } => {
-  let s = start;
-  for (const [i, e] of events.entries()) {
-    const r = step(s, e);
-    if (typeof r === "object" && r !== null && "refused" in r) return { _tag: "Refused", at: i, rule: r.refused };
-    s = r as S;
-  }
-  return { _tag: "Moved", end: s };
-};
 
 /**
  * A release replays recorded histories under the old and the new code (Torian, 2026-12-22 11:09Z). Where any line's

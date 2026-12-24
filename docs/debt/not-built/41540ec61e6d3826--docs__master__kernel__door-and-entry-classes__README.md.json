@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/door-and-entry-classes/README.md",
-  "anchor": "41540ec61e6d3826",
-  "owner": "F-master",
-  "text": "| Encoded as schema | partial: `Authority`, `RefuseRule`, `EventSpec` exist; the envelope, entry class and receipt schemas are not built |"
-}
