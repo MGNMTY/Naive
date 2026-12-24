@@ -122,6 +122,9 @@ const server = createServer((req, res) => {
   res.writeHead(a.status, { "content-type": a.type, "cache-control": "no-cache", ...(a.allow ? { allow: a.allow } : {}) });
   res.end(req.method === "HEAD" ? undefined : a.body);
 });
+// An idle connection stays open until its client closes it. By default Node closes one after five seconds, and a client on
+// this machine that was busy for longer loses its next request.
+server.keepAliveTimeout = 0;
 server.listen(port, "127.0.0.1", () => {
   const m = readRelease(dir);
   console.log(`serving release ${m?.release} of ${m?.venture} read-only at http://127.0.0.1:${(server.address() as import("node:net").AddressInfo).port}/`);
