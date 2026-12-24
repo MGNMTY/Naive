@@ -64,7 +64,7 @@
     "acceptance": [
       "packages/kernel/src/scenarios/scenarios-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "ab7d13e3bcbad34923d4d799bb879dcbfd06dee4",
     "frozen": [
       "packages/kernel/src/scenarios/scenarios-test.ts"
     ],
