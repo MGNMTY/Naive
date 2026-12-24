@@ -1,0 +1,36 @@
+{
+  "id": "shard-planned-times",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-359",
+    "EE-371"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-359",
+        "case": "the same step takes up to twice as long on a slower runner, so a planned time is the middle of several runs and never one run's",
+        "test": "packages/daedalus/scripts/shard-balance-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "a part of the function-module check is planned at its own measured time, not at a share of what the whole check took before it was split",
+        "test": "packages/daedalus/scripts/shard-balance-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/shard-balance-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/shard-balance-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}

@@ -1,5 +1,4 @@
 // The suite is packed onto eight shards by the seconds each step took on a runner, two workers a shard.
-// Four shards of two workers cannot finish 201 minutes of steps in 20 minutes.
 import { exclusive, planShards, SHARD_SECONDS, stepSeconds, steps } from "../../../test.ts";
 
 let failed = 0;
@@ -23,6 +22,12 @@ expect("the planned slowest shard is under 18 minutes, leaving room for npm ci",
 for (const canary of ["the build kit's canary: every case", "the branch's own canary"]) {
   const known = Object.entries(SHARD_SECONDS.steps).filter(([name]) => name.startsWith(canary)).map(([, seconds]) => seconds);
   expect(`the planner holds a measured time for ${canary}`, known.length === 1 && (known[0] ?? 0) > SHARD_SECONDS.defaultSeconds, `${known.length} times recorded`);
+}
+
+// One run's times are off by up to twice on a slower runner, and a part planned from another step's total goes stale without anybody seeing it.
+expect("the planned times come from at least three runs", (SHARD_SECONDS.sourceRuns ?? []).length >= 3);
+for (const step of open.filter((s) => s[2][0]?.endsWith("check-functions-test.ts"))) {
+  expect(`the planner reads a measured time for ${step[0].split(":")[0]}`, SHARD_SECONDS.steps[step[0]] !== undefined && stepSeconds(step) === SHARD_SECONDS.steps[step[0]]);
 }
 
 for (const [shard, seconds] of makespan.entries()) console.log(`shard ${shard + 1}  ${(seconds / 60).toFixed(1)} min`);
