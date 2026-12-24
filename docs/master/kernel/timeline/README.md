@@ -222,6 +222,13 @@ A line is admitted, shipped, and its message is sent; the receiver admits it und
 
 Two lines are appended and the host seals both, but folds only the first into the checkpoint (`offbyone.cfg`, 3 states). The second line is in the archive and not in the checkpoint, so replay from the checkpoint loses it. The design folds every line up to and including the segment's last.
 
+### Failure scenarios: two writers and a full block (TLC bug paths of models/sealed-lines)
+
+- **A slow writer is told a lost line landed** (`nocheck.cfg`, 13 states): a writer reads the timeline and pauses. Others fill the block, seal it and remove its line files. The slow one now finds its place free, writes its line there and tells its sender it landed, while every reader takes the segment. The design looks for the segment after it writes, takes its file away and tries again at the new end.
+- **Blocks are never sealed** (`sealafter.cfg`, 8 states): a writer that seals after its line stops just before it does, starts again and does the same, so line files pile up without end. The design seals every full block before it places a line.
+- **A block goes before its segment is there** (`clearfirst.cfg`, 9 states): the first line file is removed, the writer stops, and a line somebody was told of is gone. The design writes the segment, reads it back and only then removes a file.
+- **A reader trusts a file under a segment** (`loosefirst.cfg`, 12 states): a slow writer's file sits where a sealed line was, and a reader that prefers line files takes it for that line. The design takes the segment.
+
 ## Models
 
 | Model | Rule | Holds | Breaks |
