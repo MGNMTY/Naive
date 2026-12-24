@@ -79,6 +79,8 @@ export interface Business {
   readonly peers?: () => readonly Business[];
   /** How many lines a segment holds, and how many land between two saved states. */
   readonly block?: number; readonly every?: number;
+  /** The bodies of its programs, for a test with an outside world of its own. Left out, the ones here. */
+  readonly bodies?: ReturnType<typeof programs>;
 }
 /** `lost` in what an outside does with `tell`: the other business keeps the message, and its answer never comes. */
 const peersOf = (b: Business): PeersShape => {
@@ -117,7 +119,7 @@ export const store = (b: Business) => Layer.mergeAll(
 );
 /** One process over the business: its engine and its programs. Run a second over the same files and the first has crashed. */
 export const process = <A, E, R>(b: Business, body: Effect.Effect<A, E, R>) =>
-  Effect.andThen(ready, body).pipe(Effect.provide(Layer.provideMerge(programs(b.world), Layer.provideMerge(Layer.mergeAll(layerMemory, processLayer), store(b))) as unknown as Layer.Layer<never>)) as Effect.Effect<A, unknown>;
+  Effect.andThen(ready, body).pipe(Effect.provide(Layer.provideMerge(b.bodies ?? programs(b.world), Layer.provideMerge(Layer.mergeAll(layerMemory, processLayer), store(b))) as unknown as Layer.Layer<never>)) as Effect.Effect<A, unknown>;
 
 // ---------------------------------------------------------------- what a scenario calls
 
