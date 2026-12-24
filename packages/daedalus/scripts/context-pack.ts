@@ -10,10 +10,10 @@
 import { Effect } from "effect";
 import { join } from "node:path";
 import { partitionViewOf } from "../src/manifest.ts";
-import { CannotRun } from "../../effect-core/src/errors.ts";
-import { Files } from "../../effect-core/src/fs.ts";
-import { Process } from "../../effect-core/src/process.ts";
-import { runMain } from "../../effect-core/src/run.ts";
+import { CannotRun } from "../../effect-base/src/errors.ts";
+import { Files } from "../../effect-base/src/fs.ts";
+import { Process } from "../../effect-base/src/process.ts";
+import { runMain } from "../../effect-base/src/run.ts";
 
 /** The most a pack may hold, in tokens, to start (EE-415). */
 export const BUDGET = 40_000;

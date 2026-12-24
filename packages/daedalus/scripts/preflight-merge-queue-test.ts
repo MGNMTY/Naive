@@ -7,9 +7,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { Files } from "../../effect-core/src/fs.ts";
-import { runProcess } from "../../effect-core/src/process.ts";
-import { runPromise } from "../../effect-core/src/run.ts";
+import { Files } from "../../effect-base/src/fs.ts";
+import { runProcess } from "../../effect-base/src/process.ts";
+import { runPromise } from "../../effect-base/src/run.ts";
 import { lands, resolveSkeleton, type BuildSpec } from "./preflight.ts";
 
 const root = new URL("../../..", import.meta.url).pathname;

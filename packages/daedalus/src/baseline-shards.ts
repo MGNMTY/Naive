@@ -13,9 +13,9 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../effect-core/src/errors.ts";
-import { Files } from "../../effect-core/src/fs.ts";
-import { describe } from "../../effect-core/src/run.ts";
+import { CannotRun } from "../../effect-base/src/errors.ts";
+import { Files } from "../../effect-base/src/fs.ts";
+import { describe } from "../../effect-base/src/run.ts";
 
 /** The baselines split into one file per subject: the old monolithic file, and the directory that replaces it. */
 export const SHARDED: readonly { readonly legacy: string; readonly dir: string }[] = [

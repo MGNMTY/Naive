@@ -17,8 +17,8 @@
       "description": "Daedalus, the build kit: the architecture graph, configuration management, monorepo management, preflight, claims and the checks every package is built under (EE-359, EE-491)."
     },
     {
-      "name": "effect-core",
-      "path": "packages/effect-core",
+      "name": "effect-base",
+      "path": "packages/effect-base",
       "description": "The Effect primitives every package shares (EE-539): tagged errors, files, processes, tracing and running an effect."
     },
     {

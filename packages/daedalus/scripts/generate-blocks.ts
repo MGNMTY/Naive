@@ -10,9 +10,9 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect } from "effect";
-import { CannotRun } from "../../effect-core/src/errors.ts";
-import { Files } from "../../effect-core/src/fs.ts";
-import { describe, runMain } from "../../effect-core/src/run.ts";
+import { CannotRun } from "../../effect-base/src/errors.ts";
+import { Files } from "../../effect-base/src/fs.ts";
+import { describe, runMain } from "../../effect-base/src/run.ts";
 import { checkGeneratedBlocks, formatBlockFindings } from "../src/checks/check-generated-blocks.ts";
 
 const isMain = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;

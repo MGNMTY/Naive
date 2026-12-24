@@ -1,7 +1,7 @@
 {
   "id": "EE-539",
   "date": "2026-12-24",
-  "decision": "The shared kernel is not on main. Its door, timeline port, durable work, hosts, reads, kind registry and relation kind, with their tests and the seven views that describe them, are in the kernel's own repository, copied whole before they left here. What Naive's functions and Daedalus use stays, in the lowest folder that holds both: packages/effect-core has the Effect primitives (tagged errors, files, processes, tracing, running an effect), and packages/statechart has the state rules (the machine, its timers, propagation over edges, and the words they are typed in). Neither imports Naive or Daedalus. The graph of a model's nodes is used by Naive alone, so it is in packages/naive/src/platform/graph. The service keys kernel/Files and kernel/Process, the names KernelError and KERNEL_WORDS, and the folder docs/master/kernel keep their names. EE-497, EE-500, EE-502, EE-518 and EE-529 govern the kernel in its own repository, and EE-511 keeps its service keys and error names but not its folder.",
+  "decision": "The shared kernel is not on main. Its door, timeline port, durable work, hosts, reads, kind registry and relation kind, with their tests and the seven views that describe them, are in the kernel's own repository, copied whole before they left here. What Naive's functions and Daedalus use stays, in the lowest folder that holds both: packages/effect-base has the Effect primitives (tagged errors, files, processes, tracing, running an effect), and packages/statechart has the state rules (the machine, its timers, propagation over edges, and the words they are typed in). Neither imports Naive or Daedalus. The graph of a model's nodes is used by Naive alone, so it is in packages/naive/src/platform/graph. The service keys kernel/Files and kernel/Process, the names KernelError and KERNEL_WORDS, and the folder docs/master/kernel keep their names. EE-497, EE-500, EE-502, EE-518 and EE-529 govern the kernel in its own repository, and EE-511 keeps its service keys and error names but not its folder.",
   "why": "Torian agreed on 2026-12-24 at 04:23Z (cmsg_01TRojivaFzywKqAKrsycdv8TtXKFwEBtY9mmhFfdkpyNi) that the kernel comes out of main after he has judged the first process on the new stack of Postgres and Effect, and said at 04:17Z that everything expected to come back stays and mainly the kernel moves. He has not seen this change or agreed where the files that stay live, so this record is proposed until he does. Only 18 of the kernel's files were used outside it, so keeping the rest would keep a second timeline and a second door that nothing calls. Two packages and not one, because Naive's and Daedalus's readers use the Effect primitives without the state rules.",
   "status": "proposed",
   "related": [
@@ -44,7 +44,7 @@
     },
     {
       "kind": "path",
-      "target": "packages/effect-core/README.md",
+      "target": "packages/effect-base/README.md",
       "root": "repo",
       "expect": "exists"
     },

@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { orderItems, rankItems, readItemRank } from "./roadmap-rank.ts";
 import { derive, fsReader, planChart, readRoadmap, report, type Facts, type Item, type Roadmap } from "./roadmap-state.ts";
-import { runPromise } from "../../effect-core/src/run.ts";
-import { NodeFs } from "../../effect-core/src/fs.ts";
+import { runPromise } from "../../effect-base/src/run.ts";
+import { NodeFs } from "../../effect-base/src/fs.ts";
 
 const root = new URL("../../..", import.meta.url).pathname;
 const item = (id: string, o: Partial<Item> = {}): Item => ({ id, product: "naive", phase: 0, title: id, after: [], builds: [id], agreed_by: "EE-1", ...o });

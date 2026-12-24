@@ -1,4 +1,4 @@
-# effect-core
+# effect-base
 
 Up: [the repository](../../README.md)
 
@@ -15,13 +15,13 @@ The Effect primitives every package shares: the tagged errors, and the services 
 | [`src/process.ts`](./src/process.ts) | The `Process` service, `NodeProcessLive`, `ProcessFake` and `runProcess` |
 | [`src/tracer.ts`](./src/tracer.ts) | Span attribute helpers (`inSession`, `asKind`) and `memoryTracer` for tests |
 | [`src/run.ts`](./src/run.ts) | `CoreServices`, `CoreLive`, `exitCode`, `describe`, `runIn`, `unwrapExit`, `runPromise`, `runMain` and `runCliEffect`, for entry points only |
-| [`src/effect-core-test.ts`](./src/effect-core-test.ts) | The tests of the files above, and the check that none of them imports Naive or Daedalus |
+| [`src/effect-base-test.ts`](./src/effect-base-test.ts) | The tests of the files above, and the check that none of them imports Naive or Daedalus |
 
 The service keys are `kernel/Files` and `kernel/Process`, and the union of errors is `KernelError`: the names they had in the kernel, which every program that asks for them states.
 
 ## Run and test
 
-- `node packages/effect-core/src/effect-core-test.ts` runs the tests; `node test.ts` runs it as the step named `packages/effect-core`.
+- `node packages/effect-base/src/effect-base-test.ts` runs the tests; `node test.ts` runs it as the step named `packages/effect-base`.
 - `node packages/daedalus/scripts/dependency-rules.ts` holds the package as a leaf unit: it imports nothing from the repository.
 
 ## How it connects

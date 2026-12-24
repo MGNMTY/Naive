@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkGapTable, gapErrors, tablesIn, viewId, type Subject } from "./check-gap-table.ts";
 import { anchorOf, entryId } from "./check-not-built.ts";
-import { runMain } from "../../../effect-core/src/run.ts";
+import { runMain } from "../../../effect-base/src/run.ts";
 
 const FILE = "docs/master/B9-x/README.md";
 const row = (n: number, state = "answered", answer = "[s1](#s1)") => `| ${n} | ${state} | ${answer} |`;

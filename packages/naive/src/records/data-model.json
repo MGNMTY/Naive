@@ -7888,7 +7888,7 @@
       "reason": "The build kit's npm manifest (EE-359); not a record"
     },
     {
-      "path": "packages/effect-core/package.json",
+      "path": "packages/effect-base/package.json",
       "reason": "The shared Effect primitives package's npm manifest (EE-539); not a record"
     },
     {

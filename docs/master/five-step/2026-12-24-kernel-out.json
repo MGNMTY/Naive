@@ -9,7 +9,7 @@
       "why": "Nothing outside it uses its door, timeline port, durable work, hosts, reads, registry or relation kind (EE-539). The files that are used move to the two packages below."
     },
     {
-      "paths": "packages/effect-core/**",
+      "paths": "packages/effect-base/**",
       "verdict": "add",
       "why": "The Effect primitives Naive and Daedalus share move here from the kernel's ports, because neither product may import the other."
     },
@@ -21,42 +21,42 @@
     {
       "paths": "packages/naive/src/platform/**",
       "verdict": "keep",
-      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-core. The graph of a model's nodes moves in beside its only reader, the checkpoints."
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base. The graph of a model's nodes moves in beside its only reader, the checkpoints."
     },
     {
       "paths": "packages/naive/src/engine/**",
       "verdict": "keep",
-      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-core. The registry of one business goes, because only tests called it."
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base. The registry of one business goes, because only tests called it."
     },
     {
       "paths": "packages/naive/src/functions/**",
       "verdict": "keep",
-      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-core."
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base."
     },
     {
       "paths": "packages/naive/src/records/**",
       "verdict": "keep",
-      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-core."
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base."
     },
     {
       "paths": "packages/naive/src/router/**",
       "verdict": "keep",
-      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-core."
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base."
     },
     {
       "paths": "packages/naive/src/terms/**",
       "verdict": "keep",
-      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-core."
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base."
     },
     {
       "paths": "packages/naive/src/core/**",
       "verdict": "keep",
-      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-core. The test that kills a host in the middle of a payment goes with the durable work it tests."
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base. The test that kills a host in the middle of a payment goes with the durable work it tests."
     },
     {
       "paths": "packages/naive/src/checks/**",
       "verdict": "keep",
-      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-core. The authority check loses the rule about the kernel's timeline, which no code can append to any more."
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base. The authority check loses the rule about the kernel's timeline, which no code can append to any more."
     },
     {
       "paths": "packages/naive/importers/**",
@@ -71,7 +71,7 @@
     {
       "paths": "packages/daedalus/**",
       "verdict": "keep",
-      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-core. Its rule lists, registries and corpus name the two packages and drop the models that left."
+      "why": "Imports the state rules from packages/statechart and the Effect primitives through packages/effect-base. Its rule lists, registries and corpus name the two packages and drop the models that left."
     },
     {
       "paths": "scripts/naive-with-daedalus-test.ts",

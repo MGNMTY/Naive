@@ -7,7 +7,7 @@ import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { IoError, NotFound } from "./errors.ts";
-import { Files, type FilesShape, memoryFs, MemoryFs, readJson, writeJson } from "../../../../effect-core/src/fs.ts";
+import { Files, type FilesShape, memoryFs, MemoryFs, readJson, writeJson } from "../../../../effect-base/src/fs.ts";
 // Files is the kernel's name for the port (EE-511). VentureFs is the same service, for the importers written before it.
 export { Files, Files as VentureFs, type FilesShape, type FilesShape as VentureFsShape, memoryFs, MemoryFs, readJson, writeJson };
 

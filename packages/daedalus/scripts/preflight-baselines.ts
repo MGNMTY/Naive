@@ -20,9 +20,9 @@
 // Test: node packages/daedalus/scripts/preflight-baselines-test.ts
 
 import { Effect } from "effect";
-import { CannotRun } from "../../effect-core/src/errors.ts";
-import { runProcess } from "../../effect-core/src/process.ts";
-import { runMain } from "../../effect-core/src/run.ts";
+import { CannotRun } from "../../effect-base/src/errors.ts";
+import { runProcess } from "../../effect-base/src/process.ts";
+import { runMain } from "../../effect-base/src/run.ts";
 
 /** A file a fix to a baseline may touch besides the docs: a glob, and when given, the only fields it may change. */
 export interface FixTarget { readonly paths: string; readonly fields?: readonly string[] }

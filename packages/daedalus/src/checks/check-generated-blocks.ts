@@ -14,9 +14,9 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect, Schema } from "effect";
-import { CannotRun } from "../../../effect-core/src/errors.ts";
-import { readJson, Files } from "../../../effect-core/src/fs.ts";
-import { describe, runMain } from "../../../effect-core/src/run.ts";
+import { CannotRun } from "../../../effect-base/src/errors.ts";
+import { readJson, Files } from "../../../effect-base/src/fs.ts";
+import { describe, runMain } from "../../../effect-base/src/run.ts";
 import { DaedalusManifest, MANIFEST_PATH } from "./check-config-manifest.ts";
 
 const START_RE = /^\s*<!--\s*generated:([a-z0-9-]+)\s+start\s*-->\s*$/;

@@ -11,7 +11,7 @@
   "affects": [
     {
       "kind": "path",
-      "target": "packages/effect-core/src/fs.ts",
+      "target": "packages/effect-base/src/fs.ts",
       "root": "repo",
       "expect": "exists"
     }

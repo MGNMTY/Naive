@@ -5,9 +5,9 @@
 
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import { CannotRun } from "../../../effect-core/src/errors.ts";
-import { readJson, Files, writeJson } from "../../../effect-core/src/fs.ts";
-import { describe, runMain } from "../../../effect-core/src/run.ts";
+import { CannotRun } from "../../../effect-base/src/errors.ts";
+import { readJson, Files, writeJson } from "../../../effect-base/src/fs.ts";
+import { describe, runMain } from "../../../effect-base/src/run.ts";
 import { edgesOf, readFaces, type Edge } from "../checks/check-view-interfaces.ts";
 import { RULES } from "../rules/registry.ts";
 import {

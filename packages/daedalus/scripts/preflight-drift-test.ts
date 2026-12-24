@@ -6,9 +6,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { Files } from "../../effect-core/src/fs.ts";
-import { runProcess } from "../../effect-core/src/process.ts";
-import { runPromise } from "../../effect-core/src/run.ts";
+import { Files } from "../../effect-base/src/fs.ts";
+import { runProcess } from "../../effect-base/src/process.ts";
+import { runPromise } from "../../effect-base/src/run.ts";
 import { drifted, specInputs, specNodes, type BuildRecord, type SpecEvidence } from "./preflight.ts";
 import { claimable } from "./claims.ts";
 

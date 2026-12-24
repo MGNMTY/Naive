@@ -12,10 +12,10 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect, Layer } from "effect";
-import { CannotRun } from "../../../effect-core/src/errors.ts";
-import { NodeFs } from "../../../effect-core/src/fs.ts";
-import { NodeProcessLive } from "../../../effect-core/src/process.ts";
-import { runCliEffect } from "../../../effect-core/src/run.ts";
+import { CannotRun } from "../../../effect-base/src/errors.ts";
+import { NodeFs } from "../../../effect-base/src/fs.ts";
+import { NodeProcessLive } from "../../../effect-base/src/process.ts";
+import { runCliEffect } from "../../../effect-base/src/run.ts";
 import type { ModuleState } from "../kinds.ts";
 import { formatRulesHuman, formatRulesJson } from "../rules/registry.ts";
 import type { Lands, Severity, Subject } from "../rules/schema.ts";

@@ -1,4 +1,4 @@
-// Unit tests for packages/effect-core (EE-511).
+// Unit tests for packages/effect-base (EE-511).
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -11,12 +11,12 @@ import { fakeProcess, Process, ProcessFake, runProcess } from "./process.ts";
 import { describe, exitCode, runMain, runPromise } from "./run.ts";
 import { asKind, inSession, memoryTracer } from "./tracer.ts";
 
-test("packages/effect-core exposes canonical Context.Service keys", () => {
+test("packages/effect-base exposes canonical Context.Service keys", () => {
   assert.equal(Files.key, "kernel/Files");
   assert.equal(Process.key, "kernel/Process");
 });
 
-test("packages/effect-core source files never import packages/naive or packages/daedalus", () => {
+test("packages/effect-base source files never import packages/naive or packages/daedalus", () => {
   const IMPORT_SPEC = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["']([^"']+)["']/g;
   const srcDir = fileURLToPath(new URL(".", import.meta.url));
   const files = readdirSync(srcDir).filter((f) => f.endsWith(".ts"));

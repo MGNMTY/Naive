@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { Effect, Layer, Schema } from "effect";
-import { NodeFs } from "../../../effect-core/src/fs.ts";
-import { Process, type ProcessRun } from "../../../effect-core/src/process.ts";
+import { NodeFs } from "../../../effect-base/src/fs.ts";
+import { Process, type ProcessRun } from "../../../effect-base/src/process.ts";
 import { Case, type CheckEntry } from "./case.ts";
 import { runCorpus, type Corpus } from "./runner.ts";
 

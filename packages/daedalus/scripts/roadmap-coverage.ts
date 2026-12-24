@@ -6,9 +6,9 @@
 //   node packages/daedalus/scripts/roadmap-coverage.ts [--fix]
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../effect-core/src/errors.ts";
-import { readJson, Files, writeJson } from "../../effect-core/src/fs.ts";
-import { describe, runMain } from "../../effect-core/src/run.ts";
+import { CannotRun } from "../../effect-base/src/errors.ts";
+import { readJson, Files, writeJson } from "../../effect-base/src/fs.ts";
+import { describe, runMain } from "../../effect-base/src/run.ts";
 import { buildRecords } from "../src/builds.ts";
 import { viewId } from "../src/placement.ts";
 import { fsReader, readRoadmap, type Item } from "./roadmap-state.ts";

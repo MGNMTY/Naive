@@ -1,10 +1,10 @@
 // Six-stage Daedalus build method as a typed Effect program (D14, EE-369, EE-445, EE-448, EE-475).
-// Imports only Effect and packages/effect-core; zero packages/naive imports.
+// Imports only Effect and packages/effect-base; zero packages/naive imports.
 import { join } from "node:path";
 import { Clock, Context, Duration, Effect, Layer, Option, Ref, Schedule, Schema } from "effect";
-import { CannotRun, NotFound, Refused, type IoError, type ParseError } from "../../../effect-core/src/errors.ts";
-import { readJson, Files, writeJson } from "../../../effect-core/src/fs.ts";
-import { Process, runProcess } from "../../../effect-core/src/process.ts";
+import { CannotRun, NotFound, Refused, type IoError, type ParseError } from "../../../effect-base/src/errors.ts";
+import { readJson, Files, writeJson } from "../../../effect-base/src/fs.ts";
+import { Process, runProcess } from "../../../effect-base/src/process.ts";
 import { DEFAULT_STAGE_BUDGETS, validateStageBudgets, type StageBudgetConfig } from "./config.ts";
 import type { Finding } from "../research/practice.ts";
 import { resolvePinnedPrompt, type PromptBundle } from "./prompts.ts";
@@ -63,7 +63,7 @@ export function makeMemoryBaseCommitPort(initial: {
   };
 }
 
-/** Real git BaseCommitPort backed by Process from packages/effect-core. */
+/** Real git BaseCommitPort backed by Process from packages/effect-base. */
 export function makeGitBaseCommitPort(
   repoRoot: string,
   mainRef = "HEAD",

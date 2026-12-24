@@ -7,7 +7,7 @@ import { argvOf, Case, judge, readExit, readTlc } from "./case.ts";
 import { coverage, type Baseline, type Tree } from "./coverage.ts";
 import { checkOf, due, EVERY, issuePlan, titleOf } from "./health.ts";
 import { applyEdit, coverageCorpus, type Corpus } from "./runner.ts";
-import { MemoryFs, Files } from "../../../effect-core/src/fs.ts";
+import { MemoryFs, Files } from "../../../effect-base/src/fs.ts";
 
 const decode = Schema.decodeUnknownSync(Case);
 const good = decode({ id: "good", check: "daedalus:x", source: { _tag: "seed" }, about: "main", expect: "pass" });

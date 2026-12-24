@@ -113,4 +113,4 @@ Code here sits below `packages/naive/src/platform`, which imports `core`, `recor
 
 ## The shared Effect primitives (EE-539)
 
-Low-level primitives (`errors.ts`, `fs.ts`, `process.ts`, `tracer.ts`, and `run.ts`) re-export their shared types and `Context.Service` tags from `packages/effect-core` so `packages/daedalus` and `packages/naive` share one neutral Effect core without `packages/daedalus` importing `packages/naive`.
+Low-level primitives (`errors.ts`, `fs.ts`, `process.ts`, `tracer.ts`, and `run.ts`) re-export their shared types and `Context.Service` tags from `packages/effect-base` so `packages/daedalus` and `packages/naive` share one neutral Effect core without `packages/daedalus` importing `packages/naive`.

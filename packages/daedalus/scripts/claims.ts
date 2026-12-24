@@ -28,10 +28,10 @@ import { Context, Data, Effect, Layer, Schema } from "effect";
 import { join } from "node:path";
 import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
 import { isDocsPath } from "./ci-paths.ts";
-import { CannotRun, Refused } from "../../effect-core/src/errors.ts";
-import { Process } from "../../effect-core/src/process.ts";
-import { Files } from "../../effect-core/src/fs.ts";
-import { runMain } from "../../effect-core/src/run.ts";
+import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
+import { Process } from "../../effect-base/src/process.ts";
+import { Files } from "../../effect-base/src/fs.ts";
+import { runMain } from "../../effect-base/src/run.ts";
 import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import type { Instant } from "../../statechart/src/machine.ts";
 import {

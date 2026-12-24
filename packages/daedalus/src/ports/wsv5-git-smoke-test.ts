@@ -9,8 +9,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Effect, Layer } from "effect";
-import { NodeFs } from "../../../effect-core/src/fs.ts";
-import { NodeProcessLive } from "../../../effect-core/src/process.ts";
+import { NodeFs } from "../../../effect-base/src/fs.ts";
+import { NodeProcessLive } from "../../../effect-base/src/process.ts";
 import { RealGitRepoPort } from "./driven.ts";
 import { DaedalusKit, DaedalusKitLive } from "./kit.ts";
 

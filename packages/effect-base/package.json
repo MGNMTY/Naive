@@ -1,5 +1,5 @@
 {
-  "name": "effect-core",
+  "name": "effect-base",
   "version": "0.1.0",
   "private": true,
   "description": "The Effect primitives every package shares: tagged errors, files, processes, tracing and running an effect.",
@@ -8,7 +8,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MGNMTY/Naive.git",
-    "directory": "packages/effect-core"
+    "directory": "packages/effect-base"
   },
   "engines": {
     "node": ">=22.19.0"

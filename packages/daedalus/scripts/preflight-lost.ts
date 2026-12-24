@@ -24,8 +24,8 @@
 // commits first, so a wider window finds no more of them.
 
 import { Effect, Schema } from "effect";
-import { CannotRun } from "../../effect-core/src/errors.ts";
-import { runProcess } from "../../effect-core/src/process.ts";
+import { CannotRun } from "../../effect-base/src/errors.ts";
+import { runProcess } from "../../effect-base/src/process.ts";
 
 /** How many of main's commits below the change are applied again. */
 export const WINDOW = 20;

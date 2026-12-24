@@ -5,9 +5,9 @@
 
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import { CannotRun } from "../../../effect-core/src/errors.ts";
-import { Files } from "../../../effect-core/src/fs.ts";
-import { describe } from "../../../effect-core/src/run.ts";
+import { CannotRun } from "../../../effect-base/src/errors.ts";
+import { Files } from "../../../effect-base/src/fs.ts";
+import { describe } from "../../../effect-base/src/run.ts";
 import { BLOCK_KINDS, REGISTERED } from "../../../naive/src/engine/kinds/index.ts";
 import { buildRecords } from "../builds.ts";
 import { MASTER, root } from "./check-design-docs-baseline.ts";

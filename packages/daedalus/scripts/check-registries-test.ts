@@ -3,8 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Effect, Layer } from "effect";
-import { MemoryFs } from "../../effect-core/src/fs.ts";
-import { Process, fakeProcess } from "../../effect-core/src/process.ts";
+import { MemoryFs } from "../../effect-base/src/fs.ts";
+import { Process, fakeProcess } from "../../effect-base/src/process.ts";
 import { MANIFEST, checkRegistries, covers, manifestProblems, owed, report, unlisted, type Manifest, type Registry } from "./check-registries.ts";
 
 const tests: Registry = { id: "test-steps", says: "every test runs", in: ["test.ts"], covers: ["**/*-test.ts"], except: ["company/site/**"], listed: "path" };

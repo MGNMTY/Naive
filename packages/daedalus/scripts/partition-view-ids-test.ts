@@ -4,8 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect, Layer } from "effect";
-import { MemoryFs } from "../../effect-core/src/fs.ts";
-import { ProcessFake } from "../../effect-core/src/process.ts";
+import { MemoryFs } from "../../effect-base/src/fs.ts";
+import { ProcessFake } from "../../effect-base/src/process.ts";
 import { decodeManifest, place, readRepository } from "../src/placement.ts";
 import { topicOf } from "./catch-up.ts";
 import { designOf } from "./context-pack.ts";
@@ -23,7 +23,7 @@ test("a kernel build waits until a person has verified the kernel view it realiz
   const build: BuildRecord = { id: "k", realizes: ["kernel/the-machine"], five_step: "f", decisions: [] };
   const lines = [{ paths: "packages/statechart/**" }] as never;
   const main = (verified: boolean) => ({ views: new Map([["kernel/the-machine", verified]]), fiveStep: new Map([["f", { lines } as never]]), decisions: new Map(), noSpec: new Set(["k"]) });
-  assert.match(JSON.stringify(readiness(["packages/statechart/src/x.ts"], [build], main(false)).failing), /kernel\/timeline/);
+  assert.match(JSON.stringify(readiness(["packages/statechart/src/x.ts"], [build], main(false)).failing), /kernel\/the-machine/);
   assert.equal(readiness(["packages/statechart/src/x.ts"], [build], main(true)).state, "ready");
 });
 

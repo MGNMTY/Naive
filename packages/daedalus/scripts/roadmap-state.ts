@@ -28,10 +28,10 @@
 
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import { CannotRun, Refused } from "../../effect-core/src/errors.ts";
-import { NodeFs, Files } from "../../effect-core/src/fs.ts";
-import { runProcess } from "../../effect-core/src/process.ts";
-import { runMain } from "../../effect-core/src/run.ts";
+import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
+import { NodeFs, Files } from "../../effect-base/src/fs.ts";
+import { runProcess } from "../../effect-base/src/process.ts";
+import { runMain } from "../../effect-base/src/run.ts";
 import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import { STATUSES, rollup, roadmapItemState, type RoadmapData, type RoadmapState, type ViewLevel } from "../../../packages/naive/src/engine/kinds/roadmap-item.ts";
 import type { EdgeKind, Effective, Instant, NodeId } from "../../statechart/src/machine.ts";

@@ -9,9 +9,9 @@ import { readFileSync } from "node:fs";
 import { Effect, Exit, Cause } from "effect";
 import { answersOf, catchUpGate, EXCUSED, gateOf, overlaps, topicOf, type OpenWork, type WorkRef } from "./catch-up.ts";
 import { BASELINES } from "./preflight-baselines.ts";
-import { ProcessFake } from "../../effect-core/src/process.ts";
-import { NodeFs } from "../../effect-core/src/fs.ts";
-import { exitCode } from "../../effect-core/src/run.ts";
+import { ProcessFake } from "../../effect-base/src/process.ts";
+import { NodeFs } from "../../effect-base/src/fs.ts";
+import { exitCode } from "../../effect-base/src/run.ts";
 
 const root = new URL("../../..", import.meta.url).pathname;
 const B15 = "docs/master/B15-programs/README.md";
