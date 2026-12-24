@@ -404,18 +404,19 @@ export const DESIGN: readonly string[] = [
   "docs/decisions/*.json",
 ];
 
-/** Why a build's spec is not complete enough to claim (gate 9), pure: `missing` holds the view-shape misses per view id. */
+/**
+ * Why a build cannot be claimed yet (gate 9), pure. Its design must run (EE-542): a skeleton of typed code, a test that
+ * says when it is done, and a contract for each kind. How much its view says in words does not hold it back.
+ */
 export function specGaps(
-  build: { readonly realizes: readonly string[]; readonly spec?: { readonly kinds: readonly { readonly kind: string }[] } },
-  missing: ReadonlyMap<string, readonly string[]>, contracts: ReadonlySet<string>,
+  build: { readonly realizes: readonly string[]; readonly spec?: { readonly kinds: readonly { readonly kind: string }[]; readonly skeleton: string; readonly acceptance: readonly string[] } },
+  views: ReadonlySet<string>, contracts: ReadonlySet<string>,
 ): string[] {
   const out: string[] = [];
   if (!build.spec) return ["the build has no spec, so a builder has nothing closed to build against"];
-  for (const v of build.realizes) {
-    const misses = missing.get(v);
-    if (misses === undefined) out.push(`view ${v} is not a view the view-shape check reads`);
-    else if (misses.length) out.push(`view ${v} misses ${misses.length} sections or aspects of the full view shape (${misses.slice(0, 4).join(", ")}${misses.length > 4 ? ", ..." : ""}); complete the view first`);
-  }
+  if (build.spec.skeleton === "") out.push("it has no skeleton: write its shape as typed code first");
+  if (build.spec.acceptance.length === 0) out.push("it lists no acceptance test, so nothing says when it is done");
+  for (const v of build.realizes) if (!views.has(v)) out.push(`view ${v} is not a view the view-shape check reads`);
   for (const k of build.spec.kinds) if (!contracts.has(k.kind)) out.push(`kind ${k.kind} has no contract (docs/master/<view>/kinds/${k.kind}.json); write it first`);
   return out;
 }
@@ -543,18 +544,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         }
         const { BuildRecord } = yield* Effect.promise(() => import("./preflight.ts"));
         const record = yield* Schema.decodeUnknownEffect(BuildRecord)(JSON.parse(stdout)).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
-        const { checkViewSections } = yield* Effect.promise(() => import("../src/checks/check-view-sections.ts"));
-        const sections = yield* checkViewSections();
-        const missing = new Map<string, string[]>();
-        for (const v of record.realizes) missing.set(v, []);
-        for (const m of sections.misses) if (missing.has(m.view)) missing.get(m.view)!.push(m.section);
+        const { readViews } = yield* Effect.promise(() => import("../src/checks/check-design-docs-baseline.ts"));
+        const { readAllPartitionViews } = yield* Effect.promise(() => import("../src/checks/check-view-sections.ts"));
+        const views = new Set([...(yield* readViews()), ...(yield* readAllPartitionViews())].map((v) => v.id));
         const listed = yield* proc.run({ feature: "claims", command: "git", args: ["ls-tree", "-r", "--name-only", "origin/main", "docs/master/"], cwd: root });
         const contracts = new Set(lines(listed.stdout).flatMap((f) => { const m = /\/kinds\/([^/]+)\.json$/.exec(f); return m ? [m[1]!] : []; }));
-        const gaps = specGaps(record, missing, contracts);
+        const gaps = specGaps(record, views, contracts);
         // EE-415: a builder reads only its context pack, so a pack that misses an entry or passes its budget blocks the claim.
         const { buildPack, packGaps } = yield* Effect.promise(() => import("./context-pack.ts"));
         gaps.push(...packGaps(yield* buildPack(root, build, head ?? undefined)));
-        if (gaps.length) ready = `spec incomplete: ${gaps.join("; ")}`;
+        if (gaps.length) ready = `not a design that runs yet: ${gaps.join("; ")}`;
       }
       // --dry-run: every check a take runs, and no claim ref written (an open build is cut only when this says ready).
       if (args.includes("--dry-run")) {

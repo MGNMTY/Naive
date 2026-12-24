@@ -7,7 +7,7 @@ description: "Use before and during any build in Naive (or a project on its grap
 
 Extends pstack's `principle-sequence-verifiable-units`.
 
-master-design says how a design is made and how much detail it needs. master-build says what must hold before any code is written, and what every build pull request meets. Design comes first, then build. They are used together: a build realizes one or more master design views, and ends by updating their status.
+master-design says how a design is made and how much detail it needs. master-build says what must hold before any code is written, and what every build pull request meets. The design is itself code that runs ([EE-542](../../../../docs/decisions/EE-542.json)), and the build finishes it. They are used together: a build realizes one or more master design views, and ends by updating their status.
 
 Start every build by loading pstack's poteto-mode and reading its harness adapter (project instruction). The gates below name the pstack skill or principle that runs each one.
 
@@ -20,15 +20,15 @@ Start every build by loading pstack's poteto-mode and reading its harness adapte
 ## How we build (Torian, 2026-12-17)
 
 - Work the critical path first: the views that running our own business in a box depends on (the box and its zones with the hosted platform, authority and threat model, programs, the element contract with element and record-type modules in Effect, the business folder, decisions). Once views declare their `uses` edges, take the order from the roadmap state's critical-path rank, not from judgment.
-- Complete spec before build: every view a build realizes passes the full view-shape check (context, black box and white box across the eight aspects, all 13 sections), and each kind it builds has a kind contract. Build readiness enforces this as a gate. A missing section is a design task, never a builder's.
+- A running design before a build: the build's shape is typed code (the skeleton), its claims are scenarios that were seen to fail, and each kind it builds has a kind contract. `claims.ts take` refuses a build without them. How many of a view's sections are written does not hold a build back. A missing claim is a design task, never a builder's.
 - Builders never design. A builder fills bodies and the docs lines its spec names. If a frozen test, a kind contract or a view looks wrong, it stops and writes down why, and a person agrees a spec amendment.
 - Route by judgment. Work that needs judgment (specs, reviews, decisions) goes to a person or Claude. Work a check decides (builds with frozen tests, shrink-only lists) goes to any agent, including local ones such as Hermes, through the builder work list. Each work item says which it is.
 - A builder that may pause leaves a "where I stopped" note on its pull request.
 - Every new rule ships with its check, and the check ships with a shrink-only list: today's violations are recorded, a new violation fails, the list may only shrink, and a fixed item still listed fails until the list is trimmed. Register each list so preflight refuses growth and the builder work list offers it as checkable work. Never add a line to a shrink-only list to get a pull request green; fix the code or ask a person.
 
-## Gate 1: the design is on main
+## Gate 1: the design runs
 
-- Every view the build realizes is installed in `docs/master/`, verified by Torian, merged. A design that lives only in project files or a thread does not count (master-design, rule 4).
+- The shape, the failing scenarios and the version Torian picked are on a branch. A design that lives only in project files, a thread or a view's text does not count (master-design, rule 4).
 - Name the views and the drivers (A0) the build serves. No view, no build.
 
 ## Gate 2: the five-step pass on current main

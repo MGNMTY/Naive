@@ -273,7 +273,7 @@ Four sorts exist, all one kind:
 1. **A configuration item.** Each work instruction has an id, a version (the hash of its text) and a status: drafted, in force, superseded or retired, retired by the one retire act ([8.7](#87-one-retire-act-for-everything-that-ends)). This is configuration management in the sense of [ISO 10007](ref:iso-10007).
 3. **A run pins the version.** A run reads the version in force when it starts, and every step of that run reads the pinned text. Today this holds through the program version, which hashes every prompt ([8.1](#81-a-run-is-pinned-to-the-program-version-it-started-on)).
 5. **Builder work instructions are enforced in structure.** Naive's own builders are actors holding builder roles in Naive's own box (EE-411), and their work instructions sit in AGENTS.md today. Three are checked by code, not only written:
-   - Claim only complete specs: `claims.ts take` refuses a build whose spec misses part of a view's shape or a kind contract (gate 9).
+   - Claim only a design that runs: `claims.ts take` refuses a build with no skeleton of typed code, no acceptance test or no kind contract (gate 9, EE-542).
    - Never design in a build: on an open build, the claim check fails a change after the skeleton to a kind contract, a model, a view or a decision (gate 10).
    - Shrink-only baselines: a new check that starts on a repository already breaking its rule ships a baseline of today's violations that may only shrink, registered with the check that decides it and the files a fix may touch; the preflight fails a baseline that grows or is not registered (EE-409). Work that only lowers a baseline is shrink work and needs no build record.
 

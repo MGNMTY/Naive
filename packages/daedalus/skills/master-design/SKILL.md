@@ -7,18 +7,18 @@ description: "Use when writing, changing, folding or reviewing any part of Naive
 
 Extends pstack's `principle-foundational-thinking`.
 
-Naive's master design is an architecture description under ISO/IEC/IEEE 42010: a set of views, each answering one set of concerns under one viewpoint. It is documentation of intent and status. The READMEs beside the code document what is built, and each README links up to the view it realizes (ISO/IEC/IEEE 29148 traceability). Each fact is written once, in the right place.
+Naive's master design is an architecture description under ISO/IEC/IEEE 42010: a set of views, each answering one set of concerns under one viewpoint. It records why, and what running code has shown ([EE-542](../../../../docs/decisions/EE-542.json)). It does not come before that code. The READMEs beside the code document what is built, and each README links up to the view it realizes (ISO/IEC/IEEE 29148 traceability). Each fact is written once, in the right place.
 
 ## Rules that never bend
 
 1. **Verify before write.** Nothing enters the master design until Torian has verified it. Discuss in the thread; keep drafts outside the views; install only after his yes, and record the time of his yes in the view header.
 2. **Never claim done without evidence.** Status is a 15288 stage plus a verification method plus a link. No link, no claim.
 3. **Standard terms first.** Use a standard's term with its standard meaning before coining one. Cite the standard.
-4. **Design on main, then five steps, then decisions, then build.** Before any build that follows design work, in this order and never skipping one:
-   1. Push the master design to main: every verified view and fold installed in `docs/master/`, in a docs-only pull request, merged. A design that lives only in project files or a thread does not count.
+4. **Shape, claims, choices, then words.** In this order and never skipping one:
+   1. Write the shape as typed code with empty bodies, where it will live, and a scenario for each claim that is seen to fail.
    2. Run the 5-step algorithm (question, delete, simplify, accelerate, automate) against current main and the updated design, to prepare the code base for what the design changed. Cover every existing artifact the design touches (old workflows, scaffolds, earlier modules), with one keep, merge or delete line each, and name duplicates.
-   3. Settle every open decision the pass raised, one card at a time, and record each.
-   4. Only then write the build roadmap and build. A person's "build" or "go" approves the build; it never skips steps 1 to 3. If they are not done, say so and do them first.
+   3. Settle every open decision by running something small, show the versions that run, and record what a person picked.
+   4. Finish the code until the scenarios pass, and write the view last: why, who decided, and a link from each claim to what showed it. A person's "build" or "go" approves the build; it never skips steps 1 to 3.
 5. **Say which platform.** "Platform" always names one: the Naive platform, the Effect platform, or a named harness or tool platform (MDA: a platform is the set of resources a system is realized on, and independence is always relative to a named platform).
 
 ## Where a fact goes

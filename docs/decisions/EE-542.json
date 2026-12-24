@@ -1,0 +1,48 @@
+{
+  "id": "EE-542",
+  "date": "2026-12-24",
+  "decision": "A design is code that runs. Its shape is typed code, its claims are scenarios that pass or fail, and its choices are versions a person has seen running. Words record why, and what the code has already shown. (1) A design starts as typed code with empty bodies in the folder it will live in, with scenarios that were seen to fail; a person picks between versions that run; the view is written last. (2) The draft command runs every test and model an answered gap table row links: one that fails or is missing is a finding, and a row that links neither is shown as unproven. This amends EE-527, by which the command held no rule of its own. (3) The rule that only a complete spec is claimable, named in EE-409, ends: a build is claimable when it has a skeleton of typed code, an acceptance test and a contract for each kind, and the sections of its view do not hold it back. (4) Purpose, law and what we chose not to do cannot be run, so they carry a reason and a person's name; a state model that was checked counts as running; a prototype is thrown away or finished, never shipped as it is; a view written before this is converted when it is next changed, and until then its unproven rows are shown.",
+  "why": "On 2026-12-24 a few lines of code broke answers the kernel's views marked as answered: an approval landed on a payment whose cost had changed after it was read. Of the 1,060 answered gap table rows on this branch that day, 242 linked a test or a model. It is derived from pstack's architect, principle-exhaust-the-design-space and principle-prove-it-works. Torian agreed at 03:09Z (cmsg_01TRojivaFzywKqAKrsycdv84Db3g5SzbPJU2PohhgUe8z).",
+  "status": "in-force",
+  "related": [
+    "EE-409",
+    "EE-527",
+    "EE-541"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/checks/design-proofs.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/skills/daedalus/SKILL.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/skills/master-build/SKILL.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/skills/master-design/SKILL.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/skills/check-design/SKILL.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/daedalus/src/checks/design-proofs-test.ts"
+  }
+}

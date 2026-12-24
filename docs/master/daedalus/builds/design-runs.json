@@ -1,0 +1,46 @@
+{
+  "id": "design-runs",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-24-design-runs",
+  "decisions": [
+    "EE-542",
+    "EE-527",
+    "EE-409"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "an answered row that links no test and no model is unproven and is shown",
+        "test": "packages/daedalus/src/checks/design-proofs-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a linked test that fails or is gone is a finding, and a model TLC cannot run never counts as holding",
+        "test": "packages/daedalus/src/checks/design-proofs-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a build with no skeleton, no acceptance test or no kind contract cannot be claimed, and missing sections of a view do not hold it back",
+        "test": "packages/daedalus/scripts/claims-spec-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/design-proofs-test.ts",
+      "packages/daedalus/scripts/claims-spec-test.ts"
+    ],
+    "skeleton": "5ad1ed7e5f3f02e379724d1488f7e7ac1b4c95c5",
+    "frozen": [
+      "packages/daedalus/src/checks/design-proofs-test.ts",
+      "packages/daedalus/scripts/claims-spec-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84Db3g5SzbPJU2PohhgUe8z"
+  }
+}

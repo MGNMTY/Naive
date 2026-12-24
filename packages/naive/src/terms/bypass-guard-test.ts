@@ -127,6 +127,8 @@ export const REGISTRY: Registry = {
   "packages/daedalus/src/checks/check-view-interfaces-test.ts": plain("breaks each rule of check-view-interfaces.ts on in-memory views, and runs it on the repository"),
   "packages/daedalus/src/checks/check-draft.ts": plain("Daedalus's design checks on one draft (EE-527): hands the draft's text to the rules of the checks on docs/master and prints what they find; it holds no rule and decides no term"),
   "packages/daedalus/src/checks/check-draft-test.ts": plain("breaks each rule of check-draft.ts on in-memory drafts, and runs it on every view of the repository"),
+  "packages/daedalus/src/checks/design-proofs.ts": plain("runs each test and model an answered gap table row links (EE-542) and prints what happened; it decides no term"),
+  "packages/daedalus/src/checks/design-proofs-test.ts": plain("runs design-proofs.ts on in-memory tables, two small tests in a temporary folder and a stand-in for TLC"),
   "packages/daedalus/src/checks/daedalus-skills-test.ts": plain("reads the Daedalus plugin's manifest, its skills' front matter and their links; it compares file names"),
   "packages/daedalus/src/checks/check-view-sections.ts": plain("the 13 sections of each master design view (EE-355): matches level 2 and 3 headings against a fixed table of section names and fails on every miss; it matches literals, so no term is decided"),
   "packages/daedalus/src/checks/check-view-sections-test.ts": plain("breaks each rule of check-view-sections.ts on in-memory views, and runs it on the repository"),

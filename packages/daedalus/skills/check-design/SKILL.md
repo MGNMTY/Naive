@@ -5,7 +5,7 @@ description: Run Daedalus's design checks on a draft, wherever the file sits, an
 
 # Check a design
 
-Daedalus says what a finished design must contain. Its checks read only `docs/master/`, so a draft kept anywhere else used to pass unread. This skill runs the same rules on the draft itself.
+A design is code that runs (EE-542), so this skill runs it. Daedalus's checks read only `docs/master/`, so a draft kept anywhere else used to pass unread. This skill runs the same rules on the draft itself.
 
 Extends pstack's `principle-prove-it-works`.
 
@@ -21,15 +21,20 @@ node packages/daedalus/src/checks/check-draft.ts <file> --as <view>
 - Add `--page` when the draft is one page beside a view's README. A whole view owes thirteen sections, and a page owes a gap table.
 - `ERR_MODULE_NOT_FOUND` means the checkout has no packages yet: run `npm install` at its root, about 25 seconds.
 
+- It then runs every test and model that an answered gap table row links, and says how many rows are proven. A failing or missing one is a finding. A row that links neither is printed as `unproven`, and one that links only a model as `model only`: once the code exists, that row needs a test too.
+- Models need Java 21 and take seconds each. A model that cannot run stops the command with exit code 2, and never counts as holding.
+
 ## 2. Fix every finding
 
 Fix the draft and run it again until it reports 0 findings. Do not explain a finding away. If a rule is wrong for this design, say so to Torian in the same message that shows the design.
+
+For each `unproven` row, write the scenario or the model that shows the answer, and link it. Only a reason that cannot be run (purpose, law, or what we chose not to do) may stay in words, with the name of the person who decided it. Never link a test that does not show what the row says.
 
 A section that does not apply says so with its reason. A heading with filler under it passes the command and is worse than a missing one.
 
 ## 3. Answer what the command cannot
 
-It finds missing text, never a wrong answer. Read the draft and answer these yourself:
+It finds missing text and claims that fail when run. It cannot tell whether a test shows what its row says, or what nobody asked. Read the draft and answer these yourself:
 
 1. For each of the eight aspects (structure, behavior, function, effects, derivation, authority, observation, purpose): does the text answer it for the system itself, and for what the system lets its parts express?
    Then ask each aspect the question of its good (EE-541), and name every one the design cannot answer yes to:
@@ -47,4 +52,4 @@ It finds missing text, never a wrong answer. Read the draft and answer these you
 
 ## 4. Report it
 
-Show the command's first line as printed, then each gap that question 1 to 4 left, in the message itself. Never write "complete" because the command reports 0 findings: write "no section is missing", and name what is still open.
+Show the command's first line as printed, then its `proofs` line and every unproven row, then each gap that question 1 to 4 left, in the message itself. Never write "complete" because the command reports 0 findings: write "no section is missing", and name what is still open.

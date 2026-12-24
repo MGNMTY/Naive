@@ -14,7 +14,10 @@
 // (check-design-docs-text.ts). An open row in a gap table needs an owner in the not-built ledger once it lands; a
 // draft's open rows are counted, not failed.
 //
-// Findings exit 1; a file or a view that cannot be read exits 2.
+// Then it runs the design (EE-542, design-proofs.ts): each test and model an answered gap table row links. One that fails
+// or is missing is a finding. An answered row that links neither is shown as unproven, and is not a finding.
+//
+// Findings exit 1; a file or a view that cannot be read, or a model TLC cannot run, exits 2.
 //
 // What it does not prove: that an answer is right or whole. It finds a section with no text, never a wrong one.
 
@@ -29,6 +32,7 @@ import { runtimeViewFindings } from "./check-design-docs-models.ts";
 import { bindingFindings, effectModules, isBOrC, platformFindings } from "./check-design-docs-text.ts";
 import { pageErrors, tableErrors } from "./check-gap-table.ts";
 import { anchorOf, entryId } from "./check-not-built.ts";
+import { claimsIn, proofLines, runProofs } from "./design-proofs.ts";
 import { driversIn, headerOf, linkTargets, resolveFrom, viewFindings } from "./check-view-header.ts";
 import { bindingPath, bindingRefs, readAllPartitionViews, sectionMisses } from "./check-view-sections.ts";
 import { pageOf, tablesIn, type Table } from "./gap-tables.ts";
@@ -189,8 +193,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const args = parseArgs(process.argv.slice(2));
     if (args === null) return yield* new CannotRun({ message: USAGE });
     const { draft, report } = yield* checkDraft(args.file, args);
-    if (args.json) console.log(JSON.stringify({ file: draft.file, ...report }, null, 2));
-    else for (const line of printed(draft, report)) console.log(line);
-    process.exitCode = report.findings.length ? 1 : 0;
+    const landed = viewOf(draft);
+    const claims = claimsIn(tablesIn(draft.file, landed.id, draft.text), landed.folder);
+    const ran = report.linksChecked ? yield* runProofs(claims, root) : [];
+    if (args.json) console.log(JSON.stringify({ file: draft.file, ...report, claims, ran }, null, 2));
+    else for (const line of [...printed(draft, report), ...(report.linksChecked ? proofLines(claims, ran) : ["  proofs: none run, because links are read from the view it lands in"])]) console.log(line);
+    process.exitCode = report.findings.length || ran.some((r) => r.is !== "holds") ? 1 : 0;
   }));
 }

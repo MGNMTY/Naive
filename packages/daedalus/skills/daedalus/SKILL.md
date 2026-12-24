@@ -1,11 +1,33 @@
 ---
 name: daedalus
-description: The way into Daedalus, the framework every design here follows. Load it with pstack's poteto-mode at the start of any design, spec, view, plan, roadmap, review or build, to see which Daedalus skill each step needs. pstack says how to work; Daedalus says what a finished design must contain.
+description: The way into Daedalus, the framework every design here follows. Load it with pstack's poteto-mode at the start of any design, spec, view, plan, roadmap, review or build, to see which Daedalus skill each step needs. pstack says how to work; Daedalus says what a finished design must show.
 ---
 
 # Daedalus
 
-pstack is how we work. Daedalus is what the work must contain: thirteen sections for each view, eight aspects inside and out, a run walked from start to end, a gap table, and checks that fail when a part is missing. Use both. Where they seem to disagree on a design's content, Daedalus wins.
+pstack is how we work. Daedalus is what the work must show. Use both.
+
+## A design is code that runs (EE-542)
+
+A design is code that runs. Its shape is typed code, its claims are scenarios that pass or fail, and its choices are versions a person has seen running. Words record why, and what the code has already shown.
+
+It comes from three pstack skills: `architect` (sketch types, signatures and module boundaries, in two shapes, before the logic), `principle-exhaust-the-design-space` (two or three working prototypes where nothing like it exists) and `principle-prove-it-works` (check the real thing, not a stand-in for it).
+
+Make a design in this order:
+
+1. **Shape.** Typed code with empty bodies, in the folder it will live in.
+2. **Claims.** One scenario for each thing the design promises, run and seen to fail.
+3. **Choices.** Versions that run. A person picks from what they saw, never from a description.
+4. **Words.** The view comes last: why it is so, who decided, what we chose not to do, and a link from each claim to the test or model that shows it.
+
+Four limits:
+
+- Purpose, law and what we chose not to do cannot be run. They carry a reason and a person's name.
+- A demonstration can miss two things happening at once. A state model that was checked counts as running, but it shows the design holds and not the code: once the code exists, the claim needs a scenario too.
+- Passing scenarios prove only what somebody thought to ask, so `gap-hunt` and the aspect questions still run.
+- A prototype is thrown away or finished to the standard of any other code. It is never shipped as it is.
+
+A view written before this rule is converted when it is next changed. Until then its unproven rows are shown as unproven.
 
 Extends pstack's `principle-encode-lessons-in-structure`.
 
@@ -47,4 +69,5 @@ An account skill with the same name as one of these is an older copy. Read the o
 - Only a person agrees a design, and nothing enters `docs/master/` before that yes.
 - A gap in a core system goes in the first message to Torian, never only in a file.
 - No design is shown before `check-design` has run on it.
-- A check that passes proves the text is there. It never proves the design is complete.
+- A check that passes proves the text is there and that what it links ran. It never proves the design is complete.
+- An answer counts only when it points to something that ran, or gives a reason and the name of the person who decided.

@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-24-design-runs",
+  "date": "2026-12-24",
+  "about": "Five-step pass for a design is code that runs (EE-542). Question: the draft command found missing text and never ran a claim. Delete: the rule that a view's sections must be whole before a build. Simplify: one command runs the text rules and the claims. Accelerate and automate: each linked test and model runs once, four at a time.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/**",
+      "verdict": "keep",
+      "why": "Gains design-proofs.ts and its test; the draft command runs the links, the claim gate reads the code of a design, and four skills say so."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Lists the new file and its test in the EE-095 bypass guard."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    },
+    {
+      "paths": "AGENTS.md",
+      "verdict": "keep",
+      "why": "Says when a build can be claimed."
+    }
+  ]
+}
