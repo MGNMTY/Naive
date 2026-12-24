@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createHash } from "node:crypto";
+import { createHash, generateKeyPairSync, createPublicKey } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Layer } from "effect";
 import { Files, MemoryFs, NodeFs } from "./fs.ts";
 import { act, timelineContract } from "./timeline-contract.ts";
 import { filesTimeline, lineFile, segmentFile } from "./timeline-files.ts";
+import { signText, type Signs } from "./timeline-proofs.ts";
 import { hashOf, type Line, Timeline } from "./timeline.ts";
 
 /** A timeline over a new folder that already holds these lines, as a restored host's does. */
@@ -18,6 +19,7 @@ const overNewFolder = (from: readonly Line[] = []) => Layer.unwrap(Effect.gen(fu
 for (const [store, files] of [["files on disk", NodeFs], ["files in memory", MemoryFs()]] as const)
   for (const [what, run] of timelineContract((from) => overNewFolder(from).pipe(Layer.provide(files)))) test(`${store}: ${what}`, () => Effect.runPromise(run));
 
+const newKey = () => generateKeyPairSync("ed25519").privateKey, signs: Signs = { source: "test", key: newKey() };
 const onDisk = (what: string, body: (dir: string) => Effect.Effect<void, unknown, typeof Files.Identifier>) =>
   test(`files on disk: ${what}`, () => Effect.runPromise(Effect.gen(function* () {
     yield* body(yield* (yield* Files).makeTempDirectory("timeline-"));
@@ -94,7 +96,7 @@ onDisk("a line edited, cut short, given a field or removed on disk is refused wh
 }));
 
 onDisk("full blocks become segments, and every reader and writer goes on as before", (dir) => Effect.gen(function* () {
-  const fs = yield* Files, small = () => Timeline.pipe(Effect.provide(filesTimeline(dir, 5))), all = [yield* small(), yield* small(), yield* small()];
+  const fs = yield* Files, small = () => Timeline.pipe(Effect.provide(filesTimeline(dir, { signs, block: 5 }))), all = [yield* small(), yield* small(), yield* small()];
   for (let seq = 0, seed = 3; seq < 43; seq++) {
     seed = (seed * 48271) % 2147483647;
     // The third writes and looks rarely, so blocks fill and are sealed while it is behind.
@@ -109,8 +111,8 @@ onDisk("full blocks become segments, and every reader and writer goes on as befo
   assert.deepEqual(yield* fs.list(dir), [...[5, 10, 15, 20, 25, 30, 35, 40].map(segmentFile), ...[41, 42, 43, 44].map(lineFile)]);
 }));
 
-onDisk("a line put where a sealed one was, by a writer that was behind, is no line", (dir) => Effect.gen(function* () {
-  const fs = yield* Files, small = () => Timeline.pipe(Effect.provide(filesTimeline(dir, 3))), t = yield* small(), behind = yield* small();
+onDisk("a line put where a sealed one was, by a writer that was behind, is no line (models/sealed-lines, loosefirst)", (dir) => Effect.gen(function* () {
+  const fs = yield* Files, small = () => Timeline.pipe(Effect.provide(filesTimeline(dir, { signs, block: 3 }))), t = yield* small(), behind = yield* small();
   for (let i = 0; i < 2; i++) yield* t.append(act(`${i}`, { entryclass: "observation" }), i);
   assert.equal((yield* behind.lines).length, 2);
   const second = (yield* t.read(0))[1]!;
@@ -121,7 +123,7 @@ onDisk("a line put where a sealed one was, by a writer that was behind, is no li
 }));
 
 onDisk("a segment edited, cut short or removed is refused at the first line it changes", (dir) => Effect.gen(function* () {
-  const fs = yield* Files, small = () => Timeline.pipe(Effect.provide(filesTimeline(dir, 4))), t = yield* small(), file = join(dir, segmentFile(8));
+  const fs = yield* Files, small = () => Timeline.pipe(Effect.provide(filesTimeline(dir, { signs, block: 4 }))), t = yield* small(), file = join(dir, segmentFile(8));
   for (let i = 0; i < 10; i++) yield* t.append(act(`n${i}`, { entryclass: "observation" }), i);
   const text = yield* fs.readText(file);
   const first = Effect.fnUntraced(function* (whole: boolean) { const x = yield* small(), e = yield* Effect.flip(whole ? x.read(0) : x.lines); return "seq" in e ? e.seq : e._tag; });
@@ -129,24 +131,34 @@ onDisk("a segment edited, cut short or removed is refused at the first line it c
     yield* bad === null ? fs.remove(file) : fs.writeText(file, bad);
     assert.deepEqual([yield* first(false), yield* first(true)], [seq, seq]);
   }
-  // With its own hash written again a segment passes a start, and `read` still finds the line.
-  const body = text.slice(65).replace('"n5"', '"x5"');
-  yield* fs.writeText(file, `${createHash("sha256").update(body).digest("hex")}\n${body}`);
-  assert.equal(yield* first(true), 6);
+  // Nor does it help to write the segment's hash again, or to sign it with another key, for another place or business.
+  const body = text.slice(text.indexOf("\n") + 1), edited = body.replace('"n5"', '"x5"'), hash = createHash("sha256").update(edited).digest("hex");
+  for (const bad of [`${hash} ${text.split("\n")[0]!.split(" ")[1]!}\n${edited}`, signText({ ...signs, key: newKey() }, "segment 8", edited)]) {
+    yield* fs.writeText(file, bad);
+    assert.deepEqual([yield* first(false), yield* first(true)], [6, 6]);
+  }
+  for (const bad of [signText({ ...signs, key: newKey() }, "segment 8", body), signText(signs, "segment 4", body), signText({ ...signs, source: "other" }, "segment 8", body), signText(null, "segment 8", body)]) {
+    yield* fs.writeText(file, bad);
+    assert.deepEqual([yield* first(false), yield* first(true)], [5, 5]);
+  }
+  yield* fs.writeText(file, yield* fs.readText(join(dir, segmentFile(4))));
+  assert.deepEqual([yield* first(false), yield* first(true)], [5, 5]);
   yield* fs.writeText(file, text);
   assert.equal((yield* t.read(0)).length, 10);
+  // A host with a new key names the one it had. One with no key believes no segment and checks every line.
+  for (const by of [{ ...signs, key: newKey(), earlier: [createPublicKey(signs.key)] }, null]) assert.equal((yield* (yield* Timeline.pipe(Effect.provide(filesTimeline(dir, { signs: by, block: 4 })))).lines).length, 10);
 }));
 
-onDisk("a segment of another timeline is not this one's, though its own hash holds", (dir) => Effect.gen(function* () {
-  const fs = yield* Files, other = yield* fs.makeTempDirectory("timeline-"), over = (d: string) => Timeline.pipe(Effect.provide(filesTimeline(d, 4)));
+onDisk("a segment of another timeline is not this one's, though the same host signed it", (dir) => Effect.gen(function* () {
+  const fs = yield* Files, other = yield* fs.makeTempDirectory("timeline-"), over = (d: string) => Timeline.pipe(Effect.provide(filesTimeline(d, { signs, block: 4 })));
   for (const [d, name] of [[dir, "mine"], [other, "theirs"]] as const) { const t = yield* over(d); for (let i = 0; i < 9; i++) yield* t.append(act(`${name}${i}`, { entryclass: "observation" }), i); }
   yield* fs.writeText(join(dir, segmentFile(8)), yield* fs.readText(join(other, segmentFile(8))));
   const e = yield* Effect.flip((yield* over(dir)).lines);
   assert.deepEqual(["seq" in e && e.seq], [5]);
 }));
 
-onDisk("a writer whose sequence is taken and sealed while it writes lands after, once", (dir) => Effect.gen(function* () {
-  const fs = yield* Files, fast = yield* Timeline.pipe(Effect.provide(filesTimeline(dir, 3)));
+onDisk("a writer whose sequence is taken and sealed while it writes lands after, once (models/sealed-lines, nocheck)", (dir) => Effect.gen(function* () {
+  const fs = yield* Files, fast = yield* Timeline.pipe(Effect.provide(filesTimeline(dir, { signs, block: 3 })));
   let raced = false;
   // Just before the slow writer's line gets its name, the fast one fills the block and seals it.
   const slowed = { ...fs, link: (from: string, to: string) => Effect.suspend(() => {
@@ -154,9 +166,52 @@ onDisk("a writer whose sequence is taken and sealed while it writes lands after,
     raced = true;
     return Effect.forEach([0, 1, 2, 3], (i) => fast.append(act(`fast${i}`, { entryclass: "observation" }), i), { discard: true }).pipe(Effect.orDie, Effect.andThen(fs.link(from, to)));
   }) };
-  const slow = yield* Timeline.pipe(Effect.provide(filesTimeline(dir, 3)), Effect.provideService(Files, slowed)), mine = act("slow", { entryclass: "observation" });
+  const slow = yield* Timeline.pipe(Effect.provide(filesTimeline(dir, { signs, block: 3 })), Effect.provideService(Files, slowed)), mine = act("slow", { entryclass: "observation" });
   assert.equal((yield* Effect.flip(slow.append(mine, 0)))._tag, "HeadMoved");
   assert.equal((yield* slow.append(mine, 4)).seq, 5);
   assert.deepEqual((yield* fast.read(0)).map((l) => l.envelope.id), ["fast0", "fast1", "fast2", "fast3", "slow"]);
   assert.deepEqual(yield* fs.list(dir), [segmentFile(3), lineFile(4), lineFile(5)]);
+}));
+
+onDisk("a writer that stops at any step of any append loses no line, and never leaves more than a block without a segment (models/sealed-lines, sealafter and clearfirst)", (_dir) => Effect.gen(function* () {
+  const fs = yield* Files, block = 3;
+  let ended = false;
+  for (let stop = 1; !ended; stop++) {
+    const dir = yield* fs.makeTempDirectory("timeline-");
+    let steps = 0;
+    const stops = <A, E>(does: Effect.Effect<A, E>) => Effect.suspend(() => (++steps === stop ? Effect.die("stopped") : does));
+    const mortal = { ...fs, writeText: (p: string, t: string | Buffer) => stops(fs.writeText(p, t)), link: (a: string, b: string) => stops(fs.link(a, b)), remove: (p: string) => stops(fs.remove(p)) };
+    const told: string[] = [];
+    // One that stops is started again at once and stops at the same step, over and over, before one goes on to the end.
+    for (let life = 0; life < 6; life++) {
+      steps = 0;
+      const t = yield* Timeline.pipe(Effect.provide(filesTimeline(dir, { signs, block })), Effect.provideService(Files, life < 5 ? mortal : fs)), had = (yield* t.lines).length;
+      const all = Effect.forEach([0, 1, 2, 3, 4], (i) => t.append(act(`${life}/${i}`, { entryclass: "observation" }), had + i).pipe(Effect.map((l) => told.push(l.envelope.id))), { discard: true });
+      const out = yield* Effect.exit(all);
+      if (life === 0) ended = out._tag === "Success";
+      const here = yield* fs.list(dir), sealed = here.filter((n) => n.endsWith(".segment")).map((n) => Number(n.slice(0, 12))).at(-1) ?? 0;
+      assert.ok(here.filter((n) => n.endsWith(".json") && Number(n.slice(0, 12)) > sealed).length <= block, `stop ${stop}, life ${life}: ${here.join(" ")}`);
+      const now = (yield* (yield* Timeline.pipe(Effect.provide(filesTimeline(dir, { signs, block })))).read(0)).map((l) => l.envelope.id);
+      assert.deepEqual(told.filter((id) => !now.includes(id)), []);
+      assert.equal(new Set(now).size, now.length);
+      if (life === 5) assert.deepEqual(here.filter((n) => n.endsWith(".json") && Number(n.slice(0, 12)) <= sealed), []);
+    }
+  }
+}));
+
+onDisk("a start reads no line file that a segment covers, and a store that keeps a segment wrong loses no line file", (dir) => Effect.gen(function* () {
+  const fs = yield* Files, over = (files: typeof fs) => Timeline.pipe(Effect.provide(filesTimeline(dir, { signs, block: 3 })), Effect.provideService(Files, files)), t = yield* over(fs);
+  for (let i = 0; i < 3; i++) yield* t.append(act(`${i}`, { entryclass: "observation" }), i);
+  const third = yield* fs.readText(join(dir, lineFile(3)));
+  // The segment comes back short, so the line that would follow it is not placed and every line file stays.
+  const forgets = { ...fs, readText: (p: string) => fs.readText(p).pipe(Effect.map((x) => (p.endsWith(".segment") ? x.slice(0, -1) : x))) };
+  let missing = true;
+  const slow = yield* over({ ...forgets, exists: (p) => (p.endsWith(".segment") ? Effect.succeed(false) : fs.exists(p)), readText: (p) => (p.endsWith(".segment") && missing ? Effect.andThen(Effect.sync(() => { missing = false; }), fs.readText(p)) : forgets.readText(p)) });
+  const e = yield* Effect.flip(slow.append(act("3", { entryclass: "observation" }), 3));
+  assert.deepEqual([e._tag, "op" in e && e.op, (yield* fs.list(dir)).filter((n) => n.endsWith(".json")).length], ["StoreFailed", "seal", 3]);
+  yield* t.append(act("3", { entryclass: "observation" }), 3);
+  yield* fs.writeText(join(dir, lineFile(3)), third);
+  const read: string[] = [], watched = yield* over({ ...fs, readText: (p) => { read.push(p.slice(dir.length + 1)); return fs.readText(p); } });
+  assert.equal((yield* watched.lines).length, 4);
+  assert.deepEqual(read.filter((n) => [1, 2, 3].map(lineFile).includes(n)), []);
 }));

@@ -14,12 +14,12 @@ import { Cause, Effect, Exit, type Scope } from "effect";
 import { TestClock } from "effect/testing";
 import { look as read } from "../client/index.ts";
 import { upstream } from "../graph/index.ts";
-import type { Instant, NodeId } from "../machine/machine.ts";
-import { checkSaved } from "../door/index.ts";
+import type { Instant, KindId, NodeId } from "../machine/machine.ts";
+import { checkSaved, keepChecked, type Finding } from "../door/index.ts";
 import { lineFile, SEGMENT, segmentFile, segmentText } from "../ports/timeline-files.ts";
 import { ChainBroken, hashOf, snapshotOf, Timeline, type Line } from "../ports/timeline.ts";
 import { memoryTracer } from "../ports/tracer.ts";
-import { at, lines, look, outside, process, quiet, runsAre, savedPath, say, settle, type Business, type Outside } from "./host.ts";
+import { at, lines, look, outside, process, quiet, runsAre, savedPath, say, settle, signsFor, type Business, type Outside } from "./host.ts";
 import { studio, studioNext } from "./studio.ts";
 
 type Aspect = "structure" | "behavior" | "function" | "effects" | "derivation" | "authority" | "observation" | "purpose";
@@ -43,6 +43,8 @@ const gated = Effect.gen(function* () {
   yield* say({ by: "ada", on: "relation/r1", event: "assert" });
 });
 const standing = Effect.map(look(), (l) => l.states.get(LAUNCH as NodeId)!.standing), failing = Effect.map(look(), (l) => l.runs.find((r) => r.own.s === "failed")!.id as string);
+/** Every act answered within a second. The times are in the message, so a slower computer's log says how much slower. */
+const inTime = (took: readonly { readonly which: string; readonly ms: number }[]) => assert.ok(took.every((x) => x.ms < 1_000), `slower than a second: ${took.map((x) => `${x.which} ${x.ms} ms`).join(", ")}`);
 /** A business with this much behind it, as its host leaves it: whole segments, the newest lines, and the state it saved. */
 const longHistory = Effect.fnUntraced(function* (b: Business, n: number) {
   const [first] = yield* process(b, Effect.gen(function* () { yield* at(0); yield* say({ by: "ada", on: "plan/0", event: "write" }); return yield* lines; }));
@@ -52,7 +54,7 @@ const longHistory = Effect.fnUntraced(function* (b: Business, n: number) {
     long.push({ ...line, hash: hashOf(line) });
   }
   const whole = n - (n % SEGMENT);
-  for (let end = SEGMENT; end <= whole; end += SEGMENT) writeFileSync(join(b.dir, segmentFile(end)), segmentText(long.slice(end - SEGMENT, end)));
+  for (let end = SEGMENT; end <= whole; end += SEGMENT) writeFileSync(join(b.dir, segmentFile(end)), segmentText(long.slice(end - SEGMENT, end), signsFor(b)));
   for (const l of long.slice(whole)) writeFileSync(join(b.dir, lineFile(l.seq)), `${JSON.stringify(l)}\n`);
   assert.equal((yield* process(b, say({ by: "ada", on: "plan/before", event: "write" }))).is, "moved");
 });
@@ -384,7 +386,22 @@ const SCENARIOS: readonly Scenario[] = [
       assert.equal(a.is, "moved");
       return { which, ms: Math.round(performance.now() - t) };
     })));
-    assert.deepEqual(took.filter((x) => x.ms >= 1_000), []);
+    inTime(took);
+  }) })),
+  ...(["a release that changes a kind", "somebody's erasure", "a lost saved state", "a saved state somebody edited", "a copy put back from before the state was saved"] as const).map((why): Scenario => ({ aspect: "derivation", it: `a business with 20,000 lines answers within a second after ${why}`, run: ({ b, w }) => Effect.gen(function* () {
+    yield* longHistory(b, 20_000);
+    const saved = readFileSync(savedPath(b), "utf8"), then = why.startsWith("a release") ? { ...b, registry: next } : b;
+    if (why === "somebody's erasure") w.erased.add("Zora");
+    if (why === "a lost saved state") rmSync(savedPath(b));
+    if (why === "a saved state somebody edited") writeFileSync(savedPath(b), saved.replace('"draft"', '"agreed"'));
+    if (why.startsWith("a copy")) { rmSync(join(b.dir, lineFile(20_001))); rmSync(join(b.dir, segmentFile(20_000))); }
+    const took = yield* process(then, Effect.forEach(["first", "second"], (which) => Effect.gen(function* () {
+      const t = performance.now(), a = yield* say({ by: "ada", on: `plan/${which}`, event: "write" });
+      assert.equal(a.is, "moved");
+      return { which, ms: Math.round(performance.now() - t) };
+    })));
+    inTime(took);
+    assert.deepEqual(yield* process(then, checkSaved()), []);
   }) })),
   { aspect: "derivation", it: "the saved state is lost, cut short or edited, and every answer is the same", run: ({ b }) => Effect.gen(function* () {
     const often = { ...b, every: 1 }, all = Effect.gen(function* () { const v = yield* read({ actor: "ada", as: "act" }); return { seq: v.seq, own: [...v.own] }; });
@@ -469,14 +486,43 @@ const SCENARIOS: readonly Scenario[] = [
   { aspect: "observation", it: "an old line edited between two starts is caught, though the second starts from a saved state", run: ({ b }) => Effect.gen(function* () {
     yield* longHistory(b, 2_500);
     const old = join(b.dir, segmentFile(1_000)), sealed = readFileSync(old, "utf8"), start = process(b, Effect.flip(Effect.gen(function* () { return yield* (yield* Timeline).lines; })));
-    writeFileSync(old, sealed.replace('"id":"h700"', '"id":"h7OO"'));
-    assert.deepEqual(yield* start, new ChainBroken({ seq: 701 }));
-    // An editor who also writes the segment's own hash again gets past a start, and not past the whole check.
-    const body = readFileSync(old, "utf8").slice(65);
-    writeFileSync(old, `${createHash("sha256").update(body).digest("hex")}\n${body}`);
-    assert.deepEqual(yield* process(b, Effect.flip(checkSaved())), new ChainBroken({ seq: 701 }));
+    const edited = sealed.replace('"id":"h700"', '"id":"h7OO"'), body = edited.slice(edited.indexOf("\n") + 1), hash = createHash("sha256").update(body).digest("hex");
+    // The edit alone, then with the segment's hash written again to match.
+    for (const bad of [edited, `${hash} ${sealed.split("\n")[0]!.split(" ")[1]!}\n${body}`]) {
+      writeFileSync(old, bad);
+      assert.deepEqual(yield* start, new ChainBroken({ seq: 701 }));
+    }
     writeFileSync(old, sealed);
     assert.deepEqual(yield* process(b, checkSaved()), []);
+  }) },
+  { aspect: "observation", it: "old lines swapped for other ones the host signed too are caught at the next start", run: ({ b, other }) => Effect.gen(function* () {
+    yield* longHistory(b, 2_500); yield* longHistory(other, 2_500);
+    const first = join(b.dir, segmentFile(1_000)), second = join(b.dir, segmentFile(2_000)), was = [readFileSync(first, "utf8"), readFileSync(second, "utf8")] as const;
+    const start = process(b, Effect.flip(Effect.gen(function* () { return yield* (yield* Timeline).lines; })));
+    writeFileSync(second, was[0]); assert.deepEqual(yield* start, new ChainBroken({ seq: 1_001 }));
+    writeFileSync(second, was[1]); writeFileSync(first, readFileSync(join(other.dir, segmentFile(1_000)))); assert.deepEqual(yield* start, new ChainBroken({ seq: 1 }));
+    writeFileSync(first, was[0]); assert.deepEqual(yield* process(b, checkSaved()), []);
+  }) },
+  { aspect: "observation", it: "the whole check runs by itself, and tells the host when an old line was edited while the business ran", run: ({ b }) => Effect.gen(function* () {
+    yield* longHistory(b, 1_500);
+    const found: Finding[] = [], day = Effect.andThen(TestClock.adjust("1 day"), quiet), old = join(b.dir, segmentFile(1_000)), sealed = readFileSync(old, "utf8");
+    yield* process(b, Effect.scoped(Effect.gen(function* () {
+      yield* Effect.forkScoped(keepChecked((f) => Effect.sync(() => { found.push(f); })));
+      yield* say({ by: "ada", on: "plan/running", event: "write" }); yield* day;
+      assert.deepEqual(found, []);
+      writeFileSync(old, sealed.replace('"id":"h700"', '"id":"h7OO"')); yield* day;
+      assert.deepEqual(found, [{ _tag: "Unread", why: new ChainBroken({ seq: 701 }) }]);
+    })));
+  }) },
+  { aspect: "observation", it: "a release that folds a kind otherwise and forgot to say so is found by the whole check, and the next act is right", run: ({ b }) => Effect.gen(function* () {
+    yield* process({ ...b, every: 1 }, approved);
+    const plan = registry.kinds.get("plan" as KindId)!, louder = { ...plan, replayRaw: (...a: Parameters<NonNullable<typeof plan.replayRaw>>) => { const r = plan.replayRaw!(...a); return { ...r, state: { ...r.state, data: { title: "LOUD" } } }; } };
+    const forgot = { ...b, registry: { ...registry, kinds: new Map(registry.kinds).set("plan" as KindId, louder) } }, title = Effect.map(read(), (v) => (v.node(PLAN)!.data as Record<string, unknown>)["title"]), found: Finding[] = [];
+    yield* process(forgot, Effect.scoped(Effect.gen(function* () {
+      yield* Effect.forkScoped(keepChecked((f) => Effect.sync(() => { found.push(f); })));
+      assert.equal(yield* title, "Spring"); yield* TestClock.adjust("1 minute"); yield* quiet;
+      assert.deepEqual([found, yield* title], [[{ _tag: "Differs", nodes: [PLAN] }], "LOUD"]);
+    })));
   }) },
   { aspect: "authority", it: "a person's data erased between two starts is in no answer after, though a state was saved with it", run: ({ b, w }) => Effect.gen(function* () {
     const often = { ...b, every: 1 }, title = Effect.map(read(), (v) => (v.node(PLAN)!.data as Record<string, unknown>)["title"]);

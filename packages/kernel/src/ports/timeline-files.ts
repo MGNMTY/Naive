@@ -2,17 +2,23 @@
 // sequence, written under another name and then linked to its own. A link never replaces a file, so of two writers at
 // one sequence, in one process or two, exactly one lands. There is no lock to leave behind and no counter to repair.
 //
-// Once a block of lines is full, one file takes the place of its line files: the segment of the timeline view. It opens
-// with the hash of the rest, so a start checks 1,000 old lines with one read and one hash. A segment edited since it was
-// sealed misses that hash, and is then checked line by line against the chain, which names the line that changed.
+// Once a block of lines is full, one file takes the place of its line files: the segment of the timeline view, signed
+// with the host's key. A line is placed only after every full block before it has its segment, so whatever stops when,
+// no more than one block of lines is ever without one, and a start reads that many files and the segments
+// (docs/master/kernel/models/sealed-lines, checked with two writers that may stop between any two steps).
 //
-//   lines   checks what this process has not read yet: a segment by its hash, any other line against the chain
-//   read    checks every line of the store against the chain, whatever a segment says of itself
+//   lines   checks what this process has not read yet. A segment the host signed is taken whole, by its hash. One it did
+//           not sign is refused, and the line that changed is named where the chain shows it. A line that has no segment
+//           yet is checked against the chain
+//   read    checks every line of the store against the chain, and every segment's signature
+//
+// Neither can tell a whole folder put back as it was earlier: only a checkpoint kept outside the host shows that.
 
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Layer, Schema } from "effect";
 import { Files } from "./fs.ts";
+import { openText, signText, type Signs } from "./timeline-proofs.ts";
 import { brokenAt, ChainBroken, Line, planAppend, snapshotOf, StoreFailed, Timeline } from "./timeline.ts";
 
 /** Fixed width, so the folder lists in order. */
@@ -20,8 +26,8 @@ const named = (seq: number): string => String(seq).padStart(12, "0");
 export const lineFile = (seq: number): string => `${named(seq)}.json`;
 /** The segment that ends at this sequence. */
 export const segmentFile = (end: number): string => `${named(end)}.segment`;
-const shaOf = (text: string): string => createHash("sha256").update(text).digest("hex");
-export const segmentText = (lines: readonly Line[]): string => { const body = lines.map((l) => `${JSON.stringify(l)}\n`).join(""); return `${shaOf(body)}\n${body}`; };
+const segmentName = (end: number): string => `segment ${end}`;
+export const segmentText = (lines: readonly Line[], signs: Signs | null): string => signText(signs, segmentName(lines.at(-1)!.seq), lines.map((l) => `${JSON.stringify(l)}\n`).join(""));
 const decode = Schema.decodeUnknownOption(Schema.fromJsonString(Line), { onExcessProperty: "error" });
 
 /** How many lines a segment holds. */
@@ -29,7 +35,8 @@ export const SEGMENT = 1_000;
 /** How many files are read at once. 5,000 take 360 ms one by one and 110 ms at 32, and more at once gains little. */
 const AT_ONCE = 32;
 
-export const filesTimeline = (dir: string, block: number = SEGMENT) => Layer.effect(Timeline, Effect.gen(function* () {
+/** `signs` is the host's key. Without it no segment is believed, so every start checks every line, which is right for a few thousand and slow after. */
+export const filesTimeline = (dir: string, { signs = null, block = SEGMENT }: { readonly signs?: Signs | null; readonly block?: number } = {}) => Layer.effect(Timeline, Effect.gen(function* () {
   const fs = yield* Files;
   const failed = (op: string) => (cause: unknown) => new StoreFailed({ op, cause });
   const textOf = (name: string) => fs.readText(join(dir, name)).pipe(Effect.catchTag("NotFound", () => Effect.succeed(null)), Effect.mapError(failed("read")));
@@ -63,21 +70,27 @@ export const filesTimeline = (dir: string, block: number = SEGMENT) => Layer.eff
       return Effect.void;
     });
     const segment = Effect.fnUntraced(function* (text: string, end: number) {
-      const at = known.length + found.length, from = at - (end - block), body = text.slice(65);
-      if (!whole && text[64] === "\n" && shaOf(body) === text.slice(0, 64)) {
-        const lines = (JSON.parse(`[${body.trimEnd().replaceAll("\n", ",")}]`) as Line[]).slice(from), prev = (found.at(-1) ?? known.at(-1))?.hash ?? null;
-        if (lines.length === end - at && lines[0]!.seq === at + 1 && lines[0]!.prev === prev) { for (const l of lines) found.push(l); return; }
+      const at = known.length + found.length, from = at - (end - block), { body, ours } = openText(signs, segmentName(end), text);
+      if (!whole && ours) {
+        const lines = (JSON.parse(`[${body.trimEnd().replaceAll("\n", ",")}]`) as Line[]).slice(from);
+        if (lines[0]!.prev !== ((found.at(-1) ?? known.at(-1))?.hash ?? null)) return yield* new ChainBroken({ seq: at + 1 });
+        for (const l of lines) found.push(l);
+        return;
       }
       const texts = body.split("\n").slice(0, -1);
       yield* take(texts.slice(from));
       if (texts.length !== block) return yield* new ChainBroken({ seq: end - block + texts.length + 1 });
+      // Every line follows, and still this host never sealed them so.
+      if (signs && !ours) return yield* new ChainBroken({ seq: end - block + 1 });
     });
     for (;;) {
       const next = known.length + found.length + 1, end = endOf(next), texts: string[] = [];
+      // Line files that a stopped writer left under a segment are nothing, and a segment never goes, so none is opened.
+      const covered = there.has(segmentFile(end));
       let ahead = next;
-      while (ahead <= end && there.has(lineFile(ahead))) ahead++;
+      while (!covered && ahead <= end && there.has(lineFile(ahead))) ahead++;
       for (const text of yield* Effect.forEach(Array.from({ length: ahead - next }, (_, i) => next + i), (seq) => textOf(lineFile(seq)), { concurrency: AT_ONCE })) { if (text === null) break; texts.push(text); }
-      while (next + texts.length <= end) { const text = yield* textOf(lineFile(next + texts.length)); if (text === null) break; texts.push(text); }
+      while (!covered && next + texts.length <= end) { const text = yield* textOf(lineFile(next + texts.length)); if (text === null) break; texts.push(text); }
       // Asked after its lines were read, because a segment is there before the first of its line files goes, and before
       // a writer that was behind could put another line where one was.
       const sealed = yield* textOf(segmentFile(end));
@@ -88,7 +101,7 @@ export const filesTimeline = (dir: string, block: number = SEGMENT) => Layer.eff
   });
 
   // What this process has read and checked. An append reads only what landed since.
-  let known: readonly Line[] = [], sealedTo = 0;
+  let known: readonly Line[] = [], sealedTo = 0, swept = false;
   const current = Effect.fnUntraced(function* () {
     const base = known, more = yield* after(base, false);
     if (!more.length) return base;
@@ -96,21 +109,27 @@ export const filesTimeline = (dir: string, block: number = SEGMENT) => Layer.eff
     if (lines.length > known.length) known = lines;
     return lines;
   });
-  /** Puts one segment in the place of the oldest full block of line files. A line file goes only once the segment is read back whole. */
+  /** Gives every full block its segment. Its line files go only once the segment is read back whole. */
   const seal = Effect.fnUntraced(function* () {
-    while (sealedTo + block <= known.length && (yield* fs.exists(join(dir, segmentFile(sealedTo + block))))) sealedTo += block;
-    const end = sealedTo + block;
-    if (end > known.length) return;
-    const text = segmentText(known.slice(end - block, end));
-    yield* place(segmentFile(end), text);
-    if ((yield* textOf(segmentFile(end))) !== text) return;
-    yield* Effect.forEach(Array.from({ length: block }, (_, i) => end - i), (seq) => fs.remove(join(dir, lineFile(seq))), { concurrency: AT_ONCE, discard: true });
-    sealedTo = end;
+    // Acts at once share `sealedTo`, so each sets it to the block it saw sealed. Adding one each would count a block nobody sealed, and the sweep below would delete it.
+    for (let end = sealedTo + block; end <= known.length; sealedTo = Math.max(sealedTo, end), end += block) {
+      if (yield* fs.exists(join(dir, segmentFile(end)))) continue;
+      const text = segmentText(known.slice(end - block, end), signs);
+      if (!(yield* place(segmentFile(end), text))) continue;
+      if ((yield* textOf(segmentFile(end))) !== text) return yield* new StoreFailed({ op: "seal", cause: `${segmentFile(end)} does not read back as it was written` });
+      yield* Effect.forEach(Array.from({ length: block }, (_, i) => end - i), (seq) => fs.remove(join(dir, lineFile(seq))), { concurrency: AT_ONCE, discard: true }).pipe(Effect.mapError(failed("seal")));
+    }
+    if (swept) return;
+    // What a writer that stopped while it cleared a block left behind.
+    for (const n of yield* fs.list(dir).pipe(Effect.mapError(failed("list")))) if (/^\d{12}\.json$/.test(n) && Number(n.slice(0, 12)) <= sealedTo) yield* fs.remove(join(dir, n)).pipe(Effect.mapError(failed("seal")));
+    swept = true;
   });
   const append: (typeof Timeline.Service)["append"] = Effect.fnUntraced(function* (judged, expected) {
     const plan = planAppend(snapshotOf(yield* current()), judged, expected);
     if (plan._tag === "Already") return plan.line;
     if (plan._tag !== "Write") return yield* Effect.fail(plan);
+    // Before the line and not after it: a writer that stopped after each line would otherwise never seal one.
+    yield* seal();
     const { line } = plan, landed = yield* place(lineFile(line.seq), `${JSON.stringify(line)}\n`);
     // Another writer took the sequence first, so the rules answer again over what it wrote.
     if (!landed) return yield* append(judged, expected);
@@ -118,8 +137,6 @@ export const filesTimeline = (dir: string, block: number = SEGMENT) => Layer.eff
     const sealed = yield* textOf(segmentFile(endOf(line.seq)));
     if (sealed !== null && !sealed.includes(line.hash)) { yield* fs.remove(join(dir, lineFile(line.seq))).pipe(Effect.mapError(failed("append"))); return yield* append(judged, expected); }
     if (known.length === line.seq - 1) known = [...known, line];
-    // The line has landed whatever becomes of the segment, which the next append tries again.
-    yield* seal().pipe(Effect.ignore);
     return line;
   });
   return {

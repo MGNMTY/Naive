@@ -733,6 +733,7 @@ export const steps: Step[] = [
   ["the kernel's durable work: a run starts once, waits for a person, reads a lost answer back, stops at a cancel and says what still stands (EE-502, models outside-work, side-effect, cancel and timer)", "node", ["packages/kernel/src/durable/durable-test.ts"]],
   ["the kernel's durable work across a killed host: a payment is made once, and the bank is asked (EE-502, model outside-work)", "node", ["packages/naive/src/core/effect/kernel-restart-test.ts"]],
   ["the timeline port: its contract over the memory adapter (EE-500, models judge-at-head, seen-by-signer, held-draft, replay-fix and restore)", "node", ["packages/kernel/src/ports/timeline-memory-test.ts"]],
+  ["acts at once in one process: each lands, and no line of a full block is lost while it is sealed (models/sealed-lines, twice)", "node", ["packages/kernel/src/ports/timeline-together-test.ts"]],
   ["the timeline in a folder: the same contract over real files, two processes on one folder, and a line changed on disk refused (EE-500)", "node", ["packages/kernel/src/ports/timeline-files-test.ts"]],
   ["the timeline's proofs: the published Certificate Transparency roots, every inclusion and consistency proof up to 33 lines, and a rewritten history caught (EE-384, model Checkpoints)", "node", ["packages/kernel/src/ports/timeline-proofs-test.ts"]],
   ["the vocabulary: the kernel's words, whose word is whose, one hash in any order, and a word's life (EE-498, models/vocabulary-merge)", "node", ["packages/kernel/src/vocabulary/vocabulary-test.ts"]],
@@ -847,7 +848,9 @@ export const exclusive = new Set([
   "leak canaries: every internal record seeded, facts and both artifacts built through the publish build, only known leaks",
   // It writes a probe schema into packages/naive/src/records for quick-check to find, which "data model and kits"
   // reads as a schema no record type names when the two run at once.
-  "record schema catalog check (B1 R5): frozen acceptance tests of b1-wire-schema-check, checkSchemaCatalog over the real record schemas against main's copies in test.ts and quick-check with a shrink-only baseline"
+  "record schema catalog check (B1 R5): frozen acceptance tests of b1-wire-schema-check, checkSchemaCatalog over the real record schemas against main's copies in test.ts and quick-check with a shrink-only baseline",
+  // It holds every start of a business with 20,000 lines to a second, and beside other steps it would time those too.
+  "the runtime's scenarios: a made-up product through the whole kernel over real files, one list with what does not hold yet marked open",
 ]);
 
 for (const name of exclusive) if (!steps.some(([n]) => n === name)) throw new Error(`no step named: ${name}`);
@@ -927,7 +930,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const report = ([name]: Step, { ok, output, ms }: Result) => {
     if (!ok) failed++;
     console.log(`${ok ? "pass" : "FAIL"}  ${name}  ${(ms / 1000).toFixed(1)}s`);
-    if (!ok) console.log(output.trim().split("\n").filter((l) => /FAIL|✗|error|Error|not /.test(l)).slice(0, 8).map((l) => `      ${l}`).join("\n"));
+    // A test marked as still open fails on purpose, so what it prints never takes the place of a real failure.
+    if (!ok) console.log(output.trim().replace(/^[ ]*not ok .*# TODO.*\n(?:(?![ ]*(?:not )?ok ).*\n?)*/gm, "").split("\n").filter((l) => /FAIL|✗|error|Error|not /.test(l) && !/^\s*(?:ok \d|# Subtest:)/.test(l)).slice(0, 8).map((l) => `      ${l}`).join("\n"));
   };
 
   const runAll = async (list: Step[], size: number) => {
