@@ -263,14 +263,17 @@ const personOf = (at: Pick<Stand, "things">, node: string): string | null | unde
 export interface Owed { readonly id: string; readonly node: string; readonly program: string; readonly seq: number; /** A person signed the act that caused it. */ readonly signed: boolean; readonly needsPerson: boolean; readonly text: unknown }
 const PROGRAMS: Readonly<Record<string, string>> = { "launch approve": "studio/Announce", "launch pay": "studio/Pay", "contact bill": "studio/Pay", "contact remind": "studio/Announce", "partner tell": "studio/Tell" };
 export const owedIn = (at: Stand, source: string): readonly Owed[] => {
-  const owed = (node: string, event: string, table: string, cause: Json, seq: number, signed: boolean, text: unknown = null): readonly Owed[] => {
+  const owed = (node: string, event: string, table: string, cause: Json, seq: number, signed: boolean, text?: unknown): readonly Owed[] => {
     const program = PROGRAMS[`${kindOf(node)} ${event}`];
     return program ? [{ id: `run/${sha(canonical({ source, node, program, cause, table }))}`, node, program, seq, signed, needsPerson: program !== "studio/Announce", text }] : [];
   };
+  // An act that tells and names no text says again what this one said last.
+  const last = new Map<string, unknown>();
   return [
     ...at.lines.flatMap((l) => (l.outcome._tag !== "moved" ? [] : l.envelope.events.flatMap((e, index) => {
       const change = at.reading.parts(l)[index]!.change;
-      return owed(e.node, e.event, l.tableVersions[index]!, { _tag: "Line", envelope: l.envelope.id, index }, l.seq, l.envelope.entryclass === "act", change === "erased" ? null : change.set["text"]);
+      if (e.event !== "hear" && change !== "erased" && "text" in change.set) last.set(e.node, change.set["text"]);
+      return owed(e.node, e.event, l.tableVersions[index]!, { _tag: "Line", envelope: l.envelope.id, index }, l.seq, l.envelope.entryclass === "act", last.get(e.node));
     }))),
     ...at.rang.filter((r) => r.timer === "ten-days" && !isQuiet(at, r)).flatMap((r) => owed(r.node, "remind", r.after.table, { _tag: "Timer", timer: r.timer, after: r.after.seq, due: r.due }, r.after.seq, false)),
   ];
