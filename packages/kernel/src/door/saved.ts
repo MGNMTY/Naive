@@ -13,7 +13,7 @@ import { isPrefix, type Folded, type Folding } from "../reads/index.ts";
 /** Where a host keeps the text, sealed as it seals a payload, because it holds what the nodes say. */
 export interface SavedStore {
   /**
-   * The keys destroyed so far, in any form that differs once another is. Under another mark nothing kept is read, so an
+   * The keys destroyed so far, in any form that differs once another is. Under another mark nothing a node says is read, so an
    * erased person is gone from the next answer. Erasing also removes the text. A release needs no mark: each node is kept
    * under its kind's table, so only the kinds a release changes are folded again.
    */
@@ -48,18 +48,21 @@ const asText = ({ nodes, ...rest }: Folded, mark: string, signs: Signs): string 
   for (const [, n] of nodes) { if (!isDeepStrictEqual(kept[i]![1], n)) kept[i]![1] = { ...kept[i]![1], machine: "not kept" }; i++; }
   return signText(signs, FORMAT, JSON.stringify({ mark, ...rest, nodes: kept }));
 };
-/** Null for anything but a whole text this host signed under this mark. Its signature is what says so, so nothing in it is checked again. */
+/** The same fold with nothing any node says, for another mark: each node is folded again from its first line, and the tree, which holds only the hashes of the lines, stands. */
+const unsaid = (f: Folded | null): Folded | null => f && { ...f, nodes: new Map([...f.nodes].map(([id, n]) => [id, { ...n, state: null, machine: "not kept", fired: [] }])) };
+/** Null for anything but a whole text this host signed. Under another mark it gives nothing a node says. Its signature is what says so, so nothing in it is checked again. */
 const fromText = (text: string | null, mark: string, signs: Signs): Folded | null => {
   const { body, ours } = openText(signs, FORMAT, text ?? "");
   if (!ours) return null;
   const { mark: under, nodes, ...rest } = JSON.parse(body) as Omit<Folded, "nodes"> & { mark: string; nodes: [NodeId, Folding][] };
-  return under === mark ? { ...rest, nodes: new Map(nodes) } : null;
+  const folded = { ...rest, nodes: new Map(nodes) };
+  return under === mark ? folded : unsaid(folded);
 };
 
 /** What was folded last under the mark as it is now, or null. A store that fails to give its text is one that has none. */
 export const heldBy = Effect.fnUntraced(function* (saved: Saved) {
   const mark = yield* saved.store.mark, had = yield* Ref.get(saved.held);
-  if (had.written !== null) return { mark, folded: had.mark === mark ? had.folded : null };
+  if (had.written !== null) return { mark, folded: had.mark === mark ? had.folded : unsaid(had.folded) };
   const folded = fromText(yield* saved.store.read.pipe(Effect.orElseSucceed(() => null)), mark, saved.signs);
   yield* Ref.update(saved.held, (now) => (now.written === null ? { mark, folded, written: folded?.through ?? 0 } : now));
   return { mark, folded };
