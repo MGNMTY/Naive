@@ -243,15 +243,15 @@
       "events": {
         "create": {
           "class": "act",
-          "by": "anyone",
+          "by": "code-or-person",
           "agent": "hold",
-          "why": "anyone writes {id} first as draft"
+          "why": "Naive's code or a person writes {id} first as draft"
         },
         "submit": {
           "class": "act",
-          "by": "anyone",
+          "by": "code-or-person",
           "agent": "hold",
-          "why": "Anyone puts {id} forward for a person to look at."
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
         },
         "approve": {
           "class": "act",
@@ -267,21 +267,21 @@
         },
         "fulfil": {
           "class": "act",
-          "by": "anyone",
+          "by": "person",
           "agent": "hold",
-          "why": "Anyone records that an approved {id} was carried out."
+          "why": "Only a person records that an approved {id} was carried out."
         },
         "cancel": {
           "class": "act",
           "by": "person",
           "agent": "hold",
-          "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+          "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
         },
         "cancel-draft": {
           "class": "act",
-          "by": "anyone",
+          "by": "code-or-person",
           "agent": "hold",
-          "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+          "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
         }
       },
       "moves": [

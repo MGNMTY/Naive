@@ -6485,13 +6485,15 @@ export type LifecycleCatalogStage = "proposed" | "open" | "done" | "gone";
 
 export type LifecycleCatalogState = {
   stage: LifecycleCatalogStage;
+  /** The fields nobody has approved yet in this state, which Naive's own code may still write. Every other field a person approved is changed by a person, and an agent's change to any of them is held */
+  still_open?: string[];
   /** Nothing leaves this state: no row may come from it, and no overridable event may reach it */
   absorbing?: true;
   says?: string;
 };
 
 /** Who may fire the event (Authority in machine.ts) */
-export type LifecycleCatalogBy = "anyone" | "person" | {
+export type LifecycleCatalogBy = "anyone" | "person" | "code-or-person" | {
   system: "clock" | "projector" | "naive:evidence" | "naive:evaluator" | "release" | "sync" | "naive:judge" | "runner";
 } | {
   /** The field path of the field that names the actor, such as requested_by */
@@ -6613,7 +6615,8 @@ export type LifecycleShapes = {
         event: string;
         from: string;
         to: string;
-        who: "person" | "anyone" | "system";
+        /** person: only a person. code-or-person: a draft, which Naive's own code or a person writes. An agent's attempt at either is held for a person */
+        who: "person" | "code-or-person" | "system";
         /** For a system row, which system reports it */
         system?: "clock" | "projector" | "naive:evidence" | "naive:evaluator" | "release" | "sync" | "naive:judge" | "runner";
       }[];
@@ -10880,6 +10883,16 @@ export type RecordTypeCatalog = {
     data: "master" | "reference" | "transactional";
     /** A shape of packages/naive/src/records/lifecycle-shapes.json, or null for a dated fact appended and never moved */
     lifecycle: string | null;
+    /** The drafts of its lifecycle, by event name, that only a person writes for this type, as its build contract declares (EE-348) */
+    person_events?: string[];
+    /** By state of its lifecycle: the fields nobody has approved yet there, which Naive's own code may still write */
+    still_open?: {
+      [key: string]: string[];
+    };
+    /** The person's events of its lifecycle, by event name, that Naive's own code may fire for this type too, never an agent, as its build contract declares (EE-348) */
+    code_events?: string[];
+    /** The version of its fields, left out for the first. A breaking change raises it and adds a migration (packages/naive/src/records/record-migrations.ts) */
+    version?: number;
     /** The standard its fields follow */
     standard: string;
     /** Its own fields as JSON Schema, beside venture, id, status and updated, which every catalog record carries */

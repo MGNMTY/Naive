@@ -97,6 +97,11 @@ export type CapabilityState = {
   readonly workflows: readonly string[];
 };
 
+/** What a person types to meet a need no plain write meets, by the need. */
+const TYPED: Readonly<Record<string, string>> = {
+  "strategy/goals": `To set a goal, put your own words in this and run it: echo '{"id": "first", "kind": "learning", "statement": "What I want to have learned"}' | naive strategy/goals/first write --input - --as person --by <your name>`,
+  "strategy/pre-registration#registered+": "To set your standard of proof, run naive prereg draft first --experiment customer-interview --by <your name>, then naive prereg register first --by <your name>, which tells you what it still needs from you",
+};
 /** What a capability's own `requires` still misses, judged by the EE-217 lock's own code. Empty when it has none. */
 const ownNeeds = (dir: string, c: Capability): readonly Missing[] => {
   const reqs: Requirement[] = requirementsIn(c.requires);
@@ -168,9 +173,10 @@ export function refusal(dir: string, route: string, table: string, ctx: { readon
   }
   const shut = states.find((s) => !s.open);
   if (!shut) return null;
+  const how = shut.needs.flatMap((n) => TYPED[n.ref] ?? []);
   return {
     ok: false,
-    error: `${route} is part of ${shut.id} (${shut.what}), which is not open yet: ${shut.why}${shut.needs.length ? `. It needs ${shut.needs.map((n) => `${n.kind} ${n.ref}`).join(", ")}` : ""}`,
+    error: `${route} is part of ${shut.id} (${shut.what}), which is not open yet: ${shut.why}${shut.needs.length ? `. It needs ${shut.needs.map((n) => `${n.kind} ${n.ref}`).join(", ")}` : ""}${how.length ? `. ${how.join(". ")}` : ""}`,
     capability_locked: shut.id,
     fix: {
       capability: shut.id, unlocked_by: shut.unlocked_by,

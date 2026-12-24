@@ -25,7 +25,7 @@
               "type": "object",
               "required": ["event", "from", "to", "who"],
               "additionalProperties": false,
-              "properties": { "event": { "type": "string" }, "from": { "type": "string" }, "to": { "type": "string" }, "who": { "enum": ["person", "anyone", "system"] }, "system": { "enum": ["clock", "projector", "naive:evidence", "naive:evaluator", "release", "sync", "naive:judge", "runner"], "description": "For a system row, which system reports it" } }
+              "properties": { "event": { "type": "string" }, "from": { "type": "string" }, "to": { "type": "string" }, "who": { "enum": ["person", "code-or-person", "system"], "description": "person: only a person. code-or-person: a draft, which Naive's own code or a person writes. An agent's attempt at either is held for a person" }, "system": { "enum": ["clock", "projector", "naive:evidence", "naive:evaluator", "release", "sync", "naive:judge", "runner"], "description": "For a system row, which system reports it" } }
             }
           }
         }

@@ -1,6 +1,0 @@
-{
-  "subject": "policy-exception",
-  "gates": {
-    "contract-2": 4
-  }
-}

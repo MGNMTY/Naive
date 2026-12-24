@@ -76,6 +76,10 @@ export const TOOLS = [
     task: { type: "string", description: "The task in plain words, for the judge to label when functions is not given" },
     measure: { type: "string", description: "The telos measure the task serves, when there is one" },
     classes: { type: "array", items: { type: "string" }, description: "The decision classes the task needs, such as spend-money" }, venture } } },
+  // A process (packages/naive/src/interfaces/cli/process.ts): the text a person reads in the terminal, and no way to answer.
+  { name: "mentura_process", description: "Start one of the business's processes, such as 1.1.1, or carry it on, and get back what it did and what it asks the person. With no process, every question that waits on the person. Show each question to the person in its own words: only they answer, in their own terminal, with the command printed beside it, and this tool takes no answer. mentura_run on system/need-now lists what is due.", inputSchema: { type: "object", properties: {
+    venture, process: { type: "string", description: "The process's id, such as 1.1.1. Leave it out to list the questions that wait" },
+    for: { type: "string", description: "For a process that runs once for each record of a type: the record's name or id. Leave it out to run it for every record that is due" } }, required: ["venture"] } },
   // Memory search (packages/naive/src/engine/memory-search.ts): the memory the business holds, narrowed to the caller.
   { name: "mentura_memory_search", description: "Search the memory the business holds across runs: every digital worker's own dated entries (operations/workers/<id>/memory.json, EE-277) and every closed meeting's takeaways (EE-263). The matching is plain terms, lower-cased, a term matching a word that is it or starts with it, ranked by how many distinct terms matched; there is no vector search. Each hit cites the record path and the entry inside it, so you can check it. You are given only the memory that is yours: your own worker memory and the takeaways addressed to your role, never another worker's, which is the rule your brief follows. Call it before a run to pick up what an earlier run learned.", inputSchema: { type: "object", properties: {
     venture, q: { type: "string", description: "The words to find, such as pricing objections" },
@@ -102,7 +106,7 @@ type Args = {
   confidence?: number, model?: string, id?: string, answer?: string, function?: string, system?: string, address?: string, frame?: string,
   text?: string, lookup?: unknown, render?: string[], value?: number | string, as_is?: boolean, role?: string, functions?: unknown,
   measure?: string, classes?: string[], q?: string, kind?: string, company?: string, limit?: number, document?: string, concept?: string, person?: string,
-  run?: string, after?: number, worker?: string, meeting?: string,
+  run?: string, after?: number, worker?: string, meeting?: string, process?: string, for?: string,
 };
 /** A JSON-RPC 2.0 message from the client: only the fields this server reads. */
 export type Message = {
@@ -142,7 +146,7 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
     case "initialize":
       if (ctx === undefined) client = params.clientInfo ? [params.clientInfo.name, params.clientInfo.version].filter(Boolean).join(" ") : null;
       return reply({ protocolVersion: PROTOCOL, capabilities: { tools: {}, resources: {} }, serverInfo: { name: "mentura", version: "0.1.0" },
-        instructions: "Start with mentura_decisions to see which decisions are due and what is held, then mentura_run on system/need-now to see what a venture needs now, so you build only that. Read before you write. Gated records are drafts until a person accepts them." });
+        instructions: "Start with mentura_decisions to see which decisions are due and what is held, then mentura_run on system/need-now to see what a venture needs now, so you build only that. Start a process with mentura_process and show the person what it asks: only they answer. Read before you write. Gated records are drafts until a person accepts them." });
     case "notifications/initialized": case "notifications/cancelled": return null;
     case "ping": return reply({});
     case "tools/list": return reply({ tools: TOOLS });
@@ -211,6 +215,15 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
           const { readRunEvents } = await import("../../engine/run-events.ts");
           const { runPromise } = await import("../../core/effect/run.ts");
           r = { ok: true, result: await runPromise(readRunEvents(dir, String(a.run), Number(a.after ?? 0))) };
+          break;
+        }
+        case "mentura_process": {
+          const dir = ventureDir(a.venture);
+          if (!dir) { r = { ok: false, error: `no venture ${a.venture}` }; break; }
+          const { processForAssistant } = await import("../cli/process.ts");
+          const { runPromise } = await import("../../core/effect/run.ts");
+          try { r = { ok: true, result: await runPromise(processForAssistant(dir, { process: a.process, for: a.for })) }; }
+          catch (e) { r = { ok: false, error: (e as Error).message }; }
           break;
         }
         // Memory search (packages/naive/src/engine/memory-search.ts, build item 10). Every caller here is an agent, so

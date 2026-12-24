@@ -141,6 +141,9 @@ expect("a field with two lists in it is an error", "error" in resolve({ field: "
   const person: Actor = { kind: "person", id: "torian", verified: true };
   const agent: Actor = { kind: "agent", id: "products-agent", session: null };
   expect("a write that keeps the status passes", recordAdmission(b, k, { id: "a", status: "active" }, { id: "a", status: "active" }, agent).then === "pass");
+  const was = { id: "a", status: "done", words: "as approved" }, said = { ...was, words: "reworded" };
+  const worker: Actor = { kind: "worker", id: "w-1", role: "a-role", token: null };
+  expect("an agent's or a worker's change to what a person approved is held, and a person's passes", [agent, worker].every((a) => recordAdmission(b, k, was, said, a).then === "hold") && recordAdmission(b, k, was, said, person).then === "pass");
   expect("a move the table has a row for passes for a person", recordAdmission(b, k, { id: "a", status: "active" }, { id: "a", status: "done" }, person).then === "pass");
   expect("a person's move by an agent is held", recordAdmission(b, k, { id: "a", status: "active" }, { id: "a", status: "done" }, agent).then === "hold");
   expect("a move no row carries is refused for a person too", recordAdmission(b, k, { id: "a", status: "done" }, { id: "a", status: "planned" }, person).then === "refuse");

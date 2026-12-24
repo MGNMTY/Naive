@@ -92,9 +92,15 @@ t("a command finds a hidden venture and reads its venture record in the store", 
   assert.match(r.stdout, /kettle/, r.stdout);
 });
 
-t("an unknown command still fails with usage", () => {
+t("an unknown command is named, and the help is not printed over it", () => {
   const r = naive(root, "no-such-command");
-  assert.notEqual(r.status, 0);
+  assert.equal(r.status, 2);
+  assert.equal(r.stderr.trim(), "there is no command no-such-command. naive help lists the commands");
+});
+t("a name that no person's call carries is refused, never dropped", () => {
+  const r = naive(root, "strategy/problem", "write", "--venture", "kettle", "--value", "x", "--by", "someone");
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /add --as person/);
 });
 
 // Output larger than a pipe's buffer reaches a slow reader whole: naive routes was cut at 65,536 bytes before.

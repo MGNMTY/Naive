@@ -1,6 +1,0 @@
-{
-  "subject": "corporate-transaction",
-  "gates": {
-    "contract-2": 3
-  }
-}

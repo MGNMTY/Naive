@@ -3,6 +3,7 @@
 //
 //   functionWrites("finance")              // ["decisions/*", "operations/handoff/*", "operations/requests/*", "finance/budget/*", ..., "money/*"]
 //   functionOfAgent("finance-agent")       // "finance"; null for a lead, a researcher or any other role
+//   namesAnAgent("finance-agent", dir)     // Effect of true: a call may not say it is a person and give this name
 //   reachRefusal({ role, route, table })   // a refusal naming the agent, the route and its patterns, or null
 //
 // A digital worker (EE-235) is the same rule with a narrower list, a status and an expiry. Its id is the role it acts
@@ -39,10 +40,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { Effect } from "effect";
 import { runSync } from "../../core/effect/run.ts";
+import type { IoError, NotFound, ParseError } from "../../core/effect/errors.ts";
+import { VentureFs, readJson } from "../../core/effect/fs.ts";
 import type { VentureServices } from "../../core/effect/runtime.ts";
 import { readDataModel } from "../../records/index.ts";
 import { routes } from "../../records/routes/routes.ts";
-import { PLANS, SHARED_WRITES, narrowWrites, routeGlob, within } from "../../platform/access.ts";
+import { PLANS, SHARED_WRITES, narrowWrites, roleOf, routeGlob, within } from "../../platform/access.ts";
 import { catalog } from "../departments.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { elementWork, shippedGraph } from "../element-graph.ts";
@@ -50,8 +53,10 @@ import { reachOf } from "../kinds/worker.ts";
 import { reachOf as permissionReach } from "../kinds/permission.ts";
 import { PERMISSIONS, readPermission } from "../permissions.ts";
 import { isPersonRole, loadRoles } from "../../roles/roles.ts";
-import type { DataModel, Worker } from "../../records/types/records.d.ts";
+import type { DataModel, People, Worker } from "../../records/types/records.d.ts";
 import { nowIso } from "../../platform/clock.ts";
+import type { ProgramFacts } from "../program/facts.ts";
+import { readProgramFacts } from "../program/read-facts.ts";
 
 const cache = new Map<string, string[]>();
 
@@ -74,12 +79,23 @@ export function functionOfAgent(role: string | undefined | null): string | null 
 }
 
 /**
+ * The record types a function's agent writes because a task of one of the function's programs has an act on them, read
+ * from programs-facts.json. A type its elements list but no task acts on yet is not here: the agent asks its owner for
+ * it with a request. Pure.
+ */
+export const actedTypes = (facts: ProgramFacts, fn: string): ReadonlySet<string> =>
+  new Set(facts.programs.filter((p) => p.function === fn).flatMap((p) => p.acts ?? []));
+
+/**
  * The write globs of one function's agent: decisions/* (to raise a question), operations/handoff/* (to hand work to
  * another function, as its workflows do; the handoff claim rules then limit who edits it), operations/requests/* (to
- * ask for a record type another function owns, B8, EE-345; only a person answers one) plus every concrete write route of a
- * record type the data model gives this function, [id] as *, minus any route whose files include a team-plan file
- * (PLANS) and any route only the signal projector writes (writer projection, which writerRule refuses to every other
- * actor). The record type's function, not the folder its file sits in, decides. Derived once per process.
+ * ask for a record type another function owns, B8, EE-345; only a person answers one) plus every concrete write route,
+ * [id] as *, of a record type the data model gives this function and of one a task of its programs has an act on (`actedTypes`). Left
+ * out: any route whose files include a team-plan file (PLANS), any route only the signal projector writes (writer
+ * projection), and, for a type that is another function's or nobody's, any the data model gives a writer, because
+ * writerRule refuses those to this agent anyway. The record type's function, not the folder its file sits in,
+ * decides. A route in reach may still be held for a person: the gate decides that after this rule. Derived once per
+ * process.
  */
 export function functionWrites(fn: string, dir?: string | null): string[] {
   const configured = permissionWrites(`${fn}-agent`, dir);
@@ -88,9 +104,10 @@ export function functionWrites(fn: string, dir?: string | null): string[] {
   if (hit) return hit;
   const model: DataModel = readDataModel();
   const mine = new Set(model.records.filter((r) => r.function === fn).map((r) => r.id));
+  const acted = actedTypes(sync(readProgramFacts()), fn);
   const all: { route: string; record?: string; actions?: string[]; files?: string[]; writer?: string }[] = routes();
-  const owned = all.filter((r) => r.actions?.includes("write") && r.files?.length && r.record && mine.has(r.record)
-    && r.writer !== "projection" && !r.files.some((f) => PLANS.includes(f)));
+  const owned = all.filter((r) => r.actions?.includes("write") && r.files?.length && r.record
+    && (mine.has(r.record) ? r.writer !== "projection" : acted.has(r.record) && !r.writer) && !r.files.some((f) => PLANS.includes(f)));
   // Deduplicated: a function that owns the handoff record type would otherwise list operations/handoff/* twice.
   const writes = [...new Set([...SHARED_WRITES, ...[...new Set(owned.map((r) => r.route.replace("[id]", "*")))].sort()])];
   cache.set(fn, writes);
@@ -134,6 +151,23 @@ export function workerOfAgent(role: string | undefined | null): { stem: string; 
   const [, stem, slug] = m;
   return { stem, slug, function: catalog().some((d) => d.id === stem) ? stem : null };
 }
+
+/**
+ * Whether an id is an agent's own name: a function agent, a function's researcher, a digital worker the business has a
+ * record for, or a role only an agent holds. A role id the business gives to a person, in its people or its team plan,
+ * is that person's name, except a function agent's, which no person ever holds.
+ */
+export const namesAnAgent = Effect.fnUntraced(function* (id: string, dir: string): Effect.fn.Return<boolean, IoError | NotFound | ParseError, "kernel/Files"> {
+  if (functionOfAgent(id)) return true;
+  const fs = yield* VentureFs;
+  if (/^[a-z0-9][a-z0-9-]*$/.test(id) && (yield* fs.exists(ventureFile(dir, `${WORKERS}/${id}.json`)))) return true;
+  if (id.endsWith("-researcher") && catalog().some((d) => `${d.id}-researcher` === id)) return true;
+  const planned = roleOf(dir, id)?.occupant;
+  if (planned) return planned === "agent";
+  const file = ventureFile(dir, "people/people.json");
+  const listed = (yield* fs.exists(file)) ? ((yield* readJson(file)) as Partial<People>).people ?? [] : [];
+  return !listed.some((p) => p.id === id) && loadRoles(dir).get(id)?.kind === "agent";
+});
 
 // Glob containment is route arithmetic, so it sits beside routeGlob in packages/naive/src/platform/access.ts, where
 // the framework can read it without reaching into the agents. Re-exported here for the callers that always had it.
@@ -280,7 +314,7 @@ export function reachRefusal({ role, route, table, dir, now }: { role?: string |
     const writes = functionWrites(fn, dir);
     if (matches(writes)) return null;
     return { then: "refuse", rule: "agent-reach", source: "function agent", matched: ["agent-reach"], writes,
-      why: `${role} may not write ${route}: a function agent writes only its reach (decisions, handoffs, requests and the routes of the record types the data model gives ${fn}), which is ${writes.join(", ")}; hand the change to the function that owns ${route} through a handoff, or a person writes it` };
+      why: `${role} may not write ${route}: a function agent writes only its reach (decisions, handoffs, requests and the routes of the record types the data model gives ${fn} or a task of its programs writes), which is ${writes.join(", ")}; ask the function that owns ${route} for it with a request or a handoff, or a person writes it` };
   }
   if (!workerOfAgent(role)) return null;
   const refuse = (why: string, writes: string[] = []) => ({ then: "refuse" as const, rule: "worker-reach", source: "digital worker", matched: ["worker-reach"], writes, why });

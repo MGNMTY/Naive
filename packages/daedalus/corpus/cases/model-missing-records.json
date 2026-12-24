@@ -1,0 +1,81 @@
+[
+  {
+    "id": "model-missing-records-deaf",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "missing-records",
+      "cfg": "mr-deaf.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/missing-records",
+      "mr-deaf.cfg"
+    ],
+    "about": "missing-records/mr-deaf.cfg breaks a temporal property, as its README says.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  },
+  {
+    "id": "model-missing-records-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "missing-records",
+      "cfg": "mr-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/missing-records",
+      "mr-design.cfg"
+    ],
+    "about": "missing-records/mr-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-missing-records-echo",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "missing-records",
+      "cfg": "mr-echo.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/missing-records",
+      "mr-echo.cfg"
+    ],
+    "about": "missing-records/mr-echo.cfg breaks Bounded, as its README says.",
+    "expect": "fail",
+    "says": "breaks Bounded"
+  },
+  {
+    "id": "model-missing-records-end",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "missing-records",
+      "cfg": "mr-end.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/missing-records",
+      "mr-end.cfg"
+    ],
+    "about": "missing-records/mr-end.cfg breaks a temporal property, as its README says.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  },
+  {
+    "id": "model-missing-records-failed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "missing-records",
+      "cfg": "mr-failed.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/missing-records",
+      "mr-failed.cfg"
+    ],
+    "about": "missing-records/mr-failed.cfg breaks NothingFailed, as its README says.",
+    "expect": "fail",
+    "says": "breaks NothingFailed"
+  }
+]

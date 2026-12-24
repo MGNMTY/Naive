@@ -109,11 +109,18 @@ export function actorOf(principal: "person" | "agent", id: string | null): Actor
 
 /**
  * The actor a router call is. An agent wearing a person's name stays an agent. The comparison lives here, so a
- * write path does not decide who may act by reading the actor itself.
+ * write path does not decide who may act by reading the actor itself. `program` says the write is a program's own:
+ * code made it, and checked whatever a model drafted, so it is the runner's and not an agent's (models/record-types/Acts.tla).
  */
-export function actorFromCall(actor: string, acting: boolean, id: string | null): Actor {
+export function actorFromCall(actor: string, acting: boolean, id: string | null, program = false): Actor {
+  if (program && actor !== "person") return { kind: "system", id: "runner" };
   return actorOf(actor === "person" && !acting ? "person" : "agent", id);
 }
+
+/** Whether the write is Naive's own code's: the runner's, as `actorFromCall` names it. */
+export const isRunner = (actor: Actor): boolean => actor.kind === "system" && actor.id === "runner";
+/** Whether an edit of what a person approved waits for a person when this actor makes it: an agent's and a worker's do, and the runner's, because a model may have worded it. A person's own does not, nor does a system's report of what it saw. */
+export const editWaits = (actor: Actor): boolean => isRunner(actor) || (actor.kind !== "person" && actor.kind !== "system");
 
 /** A person the call counts. Unverified counts unless the input says not to. */
 function countsAsPerson(actor: Actor, unverifiedCounts: boolean): boolean {
@@ -250,6 +257,23 @@ export function leaveDraftRefusal(record: string, schema: string, before: unknow
 }
 
 /**
+ * Whether a record body stands at its lifecycle's proposed stage, as its kind says. Layer B registers the answer, for the
+ * reason registerLeaveDraft gives.
+ */
+export type ProposedStage = (record: string, body: unknown) => boolean;
+let proposedStage: ProposedStage | null = null;
+
+/** Registers the answer. Registering twice replaces. */
+export function registerProposedStage(at: ProposedStage): void {
+  proposedStage = at;
+}
+
+/** Whether a body is at the proposed stage. False when no kind answers, so a missing kind holds a write and admits none. */
+export function inProposedStage(record: string, body: unknown): boolean {
+  return proposedStage?.(record, body) ?? false;
+}
+
+/**
  * Admits one record write, or null when no kind has registered that record type. The router treats null on a
  * record it asked about as a refusal, so a kind that failed to load never becomes a pass.
  */
@@ -263,6 +287,6 @@ export function admitRecord(record: string, before: unknown, after: unknown, act
  * `dir` is the business folder the write lands in and `delegation` is that business's delegation as the write path
  * read it, which a decoder measures its rule against, as the permission configuration's ceiling is.
  */
-export function admitWrite(record: string, before: unknown, after: unknown, call: { readonly actor: string; readonly acting: boolean; readonly id: string | null; readonly dir?: string | null; readonly delegation?: unknown; readonly facts?: unknown }): Admission | null {
-  return admitRecord(record, before, after, actorFromCall(call.actor, call.acting, call.id), { dir: call.dir ?? null, delegation: call.delegation ?? null, facts: call.facts ?? null });
+export function admitWrite(record: string, before: unknown, after: unknown, call: { readonly actor: string; readonly acting: boolean; readonly id: string | null; readonly program?: boolean; readonly dir?: string | null; readonly delegation?: unknown; readonly facts?: unknown }): Admission | null {
+  return admitRecord(record, before, after, actorFromCall(call.actor, call.acting, call.id, call.program), { dir: call.dir ?? null, delegation: call.delegation ?? null, facts: call.facts ?? null });
 }

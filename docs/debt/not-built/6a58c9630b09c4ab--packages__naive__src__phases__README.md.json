@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/phases/README.md",
+  "anchor": "6a58c9630b09c4ab",
+  "owner": "V5",
+  "text": "- A checkpoint's `requires` says that a record is live, or with `strategy/pre-registration#judged` that every experiment started has its verdict, or with `strategy/pre-registration#registered+` that one test plan was registered, because a draft sets no standard of proof (EE-220). A count a pre-registration set is named in the checkpoint's `note` and read by what comes next, not by the lock."
+}

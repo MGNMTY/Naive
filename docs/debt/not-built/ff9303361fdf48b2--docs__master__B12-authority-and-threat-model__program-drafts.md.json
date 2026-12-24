@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B12-authority-and-threat-model/program-drafts.md",
+  "anchor": "ff9303361fdf48b2",
+  "owner": "F-master",
+  "text": "| 7 | open | A wrong draft is caught by the activity's exit check or by the person who approves it. A guard that asks only that a record exists opens on a proposed one: `1.1.3.1` and `1.1.5.1` ask that goals exist, and no program writes goals yet. A check that names such guards is not built |"
+}

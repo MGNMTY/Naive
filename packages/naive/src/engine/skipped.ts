@@ -50,7 +50,7 @@ import type { ProgramFact } from "./program/facts.ts";
 import { nowIso } from "../platform/clock.ts";
 
 /** The part of a program the ledger reads. */
-export type SkippedProgram = Pick<ProgramFact, "key" | "function" | "title" | "activities">;
+export type SkippedProgram = Pick<ProgramFact, "key" | "function" | "title" | "activities" | "subject">;
 /** What an item blocks: one element its activity feeds, and the record types the feed runs on. */
 export interface Blocked { readonly element: string, readonly name: string, readonly records: readonly string[] }
 
@@ -132,7 +132,8 @@ export function skipped(programs: readonly SkippedProgram[], runs: readonly Work
   for (const p of programs) {
     const key = p.key;
     const category = h.category[p.function] ?? "";
-    const all = runs.filter((r) => (renamed[r.workflow] ?? r.workflow) === key && r.at <= now);
+    // A run closed because its subject had ended left nothing to do, and nobody skipped it.
+    const all = runs.filter((r) => (renamed[r.workflow] ?? r.workflow) === key && r.at <= now && !r.subject_ended);
     // Runs that say what they were about (`for`) are read per subject: one experiment's run neither hides what
     // another left behind nor stands for it. A run with no subject groups on its own.
     for (const subject of [...new Set(all.map((r) => r.for ?? null))]) {
@@ -159,7 +160,9 @@ export function skipped(programs: readonly SkippedProgram[], runs: readonly Work
       if (!run) continue;
       const met = metActivities(run);
       for (const [i, a] of p.activities.entries()) {
-        if (met.has(a.id)) continue;
+        // In a program with a subject the intake owes the activities that create it, and a subject's run the others. One the
+        // intake only begins (`part`) is the subject's run to finish.
+        if (met.has(a.id) || (p.subject !== undefined && (a.intake === true) !== (subject === null))) continue;
         const id = `${at}#${a.id}`;
         const count = own.filter((r) => reports(r) && !metActivities(r).has(a.id)).length;
         out.push({

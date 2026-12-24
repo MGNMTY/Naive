@@ -472,7 +472,8 @@ export async function batch({ venture, workspace, calls = [], actor_id, via = "r
   onProgress: (p: Progress) => void = () => {}) {
   const results: { route: string; action: string; ok: boolean; result?: unknown; error?: string }[] = [];
   for (const [i, c] of calls.entries()) {
-    const r = await safeCall({ venture, workspace, actor_id, via, ...c });
+    // `via` comes last: the door trusts it to tell a program's own write from an agent's, so a listed call may not set it.
+    const r = await safeCall({ venture, workspace, actor_id, ...c, via });
     results.push({ route: c.route, action: c.action, ok: r.ok, ...(r.ok ? { result: r.result } : { error: r.error }) });
     onProgress({ progress: i + 1, total: calls.length, message: `${c.action} ${c.route}: ${r.ok ? "ok" : "failed"}` });
   }
