@@ -8,7 +8,7 @@
 import { createHash } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { Context, Effect, Layer, Stream } from "effect";
-import { FetchHttpClient, HttpClient } from "effect/http";
+import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { IoError, Refused } from "../../core/effect/errors.ts";
 
 /** One read of a page: its sha256, or that it could not be read and why. */
@@ -84,6 +84,14 @@ const publicOnly = Effect.fn("SourceReader.publicOnly")(function* (url: string) 
   if (wrong) return yield* Effect.fail(new Refused({ rule: "public-source", message: wrong }));
 });
 
+/** Who the reader says it is. Some public sites, such as eia.gov, refuse a program that gives no name in the form crawlers use. */
+const READER = "Mozilla/5.0 (compatible; NaivePageReader/1.0)";
+/** Why an answer with this status was not read, or null when it was. A page that is there and refuses programs is not a page that is missing. Pure. */
+export const notRead = (status: number): string | null =>
+  status >= 200 && status < 300 ? null
+    : status === 401 || status === 403 || status === 429 || status === 451 ? `is there, and the site does not let a program read it (status ${status}), so a person has to open it`
+    : status === 404 || status === 410 ? `is not there (status ${status})` : `could not be read (status ${status})`;
+
 /**
  * The reader over fetch. It reads public pages only: the URL and every redirect hop (at most 5) must name a public
  * host, whose addresses are looked up first, and a page longer than MAX_PAGE_BYTES is not read. A GET whose status is
@@ -93,11 +101,13 @@ export const SourceReaderLive: Layer.Layer<"naive/SourceReader"> = Layer.effect(
   const client = (yield* HttpClient.HttpClient).pipe(
     HttpClient.transform((response, request) => Effect.andThen(publicOnly(request.url), response)),
     HttpClient.followRedirects(5),
-    HttpClient.filterStatusOk,
+    HttpClient.mapRequest(HttpClientRequest.setHeader("user-agent", READER)),
   );
   const read = Effect.fn("SourceReader.read")(function* (url: string) {
     return yield* client.get(url).pipe(
       Effect.flatMap((r) => {
+        const no = notRead(r.status);
+        if (no) return Effect.fail(new Refused({ rule: "public-source", message: `${url} ${no}` }));
         const declared = Number(r.headers["content-length"] ?? "0");
         if (declared > MAX_PAGE_BYTES) return Effect.fail(new Refused({ rule: "public-source", message: `${url} is longer than ${MAX_PAGE_BYTES} bytes` }));
         const hash = createHash("sha256");

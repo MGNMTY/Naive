@@ -6,7 +6,7 @@
 //
 //   node packages/naive/src/router/orchestration/pre-registration.ts <venture dir> show [<id>] [--json]
 //   node packages/naive/src/router/orchestration/pre-registration.ts <venture dir> draft <id> --experiment <catalog id>
-//   node packages/naive/src/router/orchestration/pre-registration.ts <venture dir> register <id> --by <person>
+//   node packages/naive/src/router/orchestration/pre-registration.ts <venture dir> register <id> --by <person> [--line <m>="<operator> <value>"]... [--judged-by <date>]
 //   node packages/naive/src/router/orchestration/pre-registration.ts <venture dir> result <id> --measure <m>=<value>... [--evidence <ref>]... [--by <person>]
 //   node packages/naive/src/router/orchestration/pre-registration.ts <venture dir> judge <id> --outcome <pass|fail|mixed|inconclusive> --by <person> [--action <persevere|pivot|stop>] [--why <text>]
 //
@@ -60,10 +60,16 @@ export async function show(dir: string, id?: string): Promise<PreRegList> {
   return { ok: true, result: list };
 }
 
-/** The record as the router holds it, or null when the route has none. */
-async function read(dir: string, id: string): Promise<PreRegistration | null> {
-  const answer = await call({ venture: idOf(dir), workspace: dir, route: route(id), action: "read" });
-  return answer.ok && answer.result ? answer.result as PreRegistration : null;
+/** The command that sets the lines and the date a plan still lacks, with every measure that needs one in it. Pure. */
+const missing = (rec: PreRegistration, id: string, by: string): readonly string[] => {
+  const lineless = (rec.measures ?? []).filter((m) => !m.threshold), dateless = (rec.measures ?? []).some((m) => !m.judged_by);
+  return lineless.length || dateless ? [`to set ${lineless.length ? "the lines" : ""}${lineless.length && dateless ? " and " : ""}${dateless ? "the date" : ""} yourself: naive prereg register ${id} --by ${JSON.stringify(by)}${lineless.map((m) => ` --line ${m.id}=">= <your number>"`).join("")}${dateless ? " --judged-by <the day you decide, such as 2026-03-31>" : ""}`] : [];
+};
+
+/** The record as the router holds it, or null when the route has none, and whether an agent's draft of it waits for a person. */
+async function read(dir: string, id: string): Promise<{ readonly rec: PreRegistration | null; readonly waits: boolean }> {
+  const answer: { ok: boolean; result?: unknown; pending_draft?: unknown } = await call({ venture: idOf(dir), workspace: dir, route: route(id), action: "read" });
+  return { rec: answer.ok && answer.result ? answer.result as PreRegistration : null, waits: answer.pending_draft !== undefined };
 }
 
 /**
@@ -80,7 +86,7 @@ export async function draft(dir: string, id: string, o: { experiment?: string; b
   const catalog = runSync(readCatalog(o.root));
   const experiment = experimentById(catalog, o.experiment);
   if (!experiment) return { ok: false, error: `${o.experiment} is no experiment in ${CATALOG}`, errors: [`the catalog holds ${catalog.experiments.length}, ${catalog.experiments.slice(0, 6).map((e) => e.id).join(", ")} among them`] };
-  const stored = await read(dir, id);
+  const { rec: stored } = await read(dir, id);
   if (stored && stored.status !== "draft") return { ok: false, error: `${id} is ${stored.status}, and a registered plan is never redrafted: draft a new id, which supersedes this one with a reason` };
   if (stored && stored.experiment && stored.experiment !== experiment.id) return { ok: false, error: `${id} is a draft of the ${stored.experiment} experiment, so drafting the ${experiment.id} experiment over it would lose that plan: name another id` };
   const input = planFrom(experiment, id);
@@ -89,20 +95,37 @@ export async function draft(dir: string, id: string, o: { experiment?: string; b
   return answer.ok ? { ok: true, result: { drafted: route(id), experiment: experiment.id, measures: (input.measures ?? []).map((m) => m.id), draft: (answer.result as { draft?: boolean } | undefined)?.draft } } : { ok: false, error: errorOf(answer) };
 }
 
+const OPERATORS = [">=", "<=", "==", "!=", ">", "<"] as const;
+/** A line as a person types it, such as ">= 0.6" or ">=5", or null when it is none. Pure. */
+export const lineTyped = (text: string): { operator: (typeof OPERATORS)[number]; value: number | string } | null => {
+  const operator = OPERATORS.find((o) => text.trim().startsWith(o)), value = operator ? text.trim().slice(operator.length).trim() : "";
+  return operator && value ? { operator, value: Number.isFinite(Number(value)) ? Number(value) : value } : null;
+};
+
 /**
  * A person registers one pre-registration: status registered, with the time and the person who did it. From then on
  * its thesis, assumptions, method, measures, thresholds, dates, exclusions and decision rules never change, and the
- * router refuses a write that moves one.
+ * router refuses a write that moves one. The person may set the lines and the date in the same command, so nobody has to
+ * write the whole record again to add them.
  */
-export async function register(dir: string, id: string, o: { by?: string; now?: string } = {}): Promise<PreRegAnswer> {
-  if (!o.by) return { ok: false, error: "a pre-registration is registered by a person: name them with --by <person>" };
+export async function register(dir: string, id: string, o: { by?: string; now?: string; lines?: readonly { measure: string; line: string }[]; judgedBy?: string } = {}): Promise<PreRegAnswer> {
+  if (!o.by) return { ok: false, error: `a pre-registration is registered by a person: naive prereg register ${id} --by <your name>` };
   const agent = actingAgent(o.by);
   if (agent) return { ok: false, error: `an agent (${agent}) is acting: a person registers a pre-registration, because registering it fixes the standard of proof` };
-  const rec = await read(dir, id);
-  if (!rec) return { ok: false, error: `no pre-registration ${id} in ${ROUTE}` };
+  const { rec: stored, waits } = await read(dir, id);
+  if (!stored) return { ok: false, error: waits ? `${id} is drafted and waits for you to accept it. Run naive accept ${route(id)}, then this again` : `no pre-registration ${id} in ${ROUTE}. To draft one: naive prereg draft ${id} --experiment customer-interview --by <your name>` };
+  const lines = new Map((o.lines ?? []).map((x) => [x.measure, x.line]));
+  for (const [measure, line] of lines) {
+    if (!stored.measures?.some((m) => m.id === measure)) return { ok: false, error: `${id} has no measure ${measure}: it measures ${(stored.measures ?? []).map((m) => m.id).join(", ") || "nothing"}` };
+    if (!lineTyped(line)) return { ok: false, error: `${JSON.stringify(line)} is no line for ${measure}: write how it is compared and then the value, such as --line ${measure}=">= 5"` };
+  }
+  const rec: PreRegistration = { ...stored, ...(stored.measures ? { measures: stored.measures.map((m) => {
+    const line = lineTyped(lines.get(m.id) ?? "");
+    return { ...m, ...(line ? { threshold: { ...line, set_by: o.by! } } : {}), ...(o.judgedBy ? { judged_by: o.judgedBy } : {}) };
+  }) } : {}) };
   if (rec.status !== "draft") return { ok: false, error: `${id} is ${rec.status}, and only a draft is registered` };
   const gaps = registrationGaps(rec);
-  if (gaps.length) return { ok: false, error: `${id} is not ready to register`, errors: gaps };
+  if (gaps.length) return { ok: false, error: `${id} is not ready to register`, errors: [...gaps, ...missing(rec, id, o.by)] };
   const at = o.now ?? nowIso();
   const next = { ...rec, status: "registered", registered_at: at, registered_by: o.by };
   const answer = await call({ venture: idOf(dir), workspace: dir, route: route(id), action: "write", actor: "person", input: next,
@@ -117,7 +140,7 @@ export async function register(dir: string, id: string, o: { by?: string; now?: 
 export async function result(dir: string, id: string, o: { measures?: readonly { measure: string; value: string }[]; evidence?: string[]; by?: string; note?: string; now?: string } = {}): Promise<PreRegAnswer> {
   const asked = o.measures ?? [];
   if (!asked.length) return { ok: false, error: "a result names a measure and what was observed: --measure <measure id>=<value>, once per measure" };
-  const rec = await read(dir, id);
+  const { rec } = await read(dir, id);
   if (!rec) return { ok: false, error: `no pre-registration ${id} in ${ROUTE}` };
   const at = o.now ?? nowIso();
   const entries: { measure: string; observed: number | string; verdict: "pass" | "fail"; at: string }[] = [];
@@ -157,7 +180,7 @@ export const judge = Effect.fn("judge")(function* (dir: string, id: string, o: {
   const outcome = oneOf(OUTCOMES, o.outcome);
   if (!outcome) return yield* unjudged("outcome", `a verdict says how the test came out: --outcome ${OUTCOMES.join("|")}`);
   const asked = <A,>(what: () => Promise<A>) => Effect.tryPromise({ try: what, catch: (e) => unjudged("router", e instanceof Error ? e.message : String(e)) });
-  const rec = yield* asked(() => read(dir, id));
+  const { rec } = yield* asked(() => read(dir, id));
   if (!rec) return yield* unjudged("missing", `no pre-registration ${id} in ${ROUTE}`);
   if (rec.status !== "registered") return yield* unjudged("status", `${id} is ${rec.status}, and only a registered test is judged`);
   const seen = new Set((rec.results ?? []).map((x) => x.measure));
@@ -182,7 +205,7 @@ function print(what: string, a: PreRegAnswer): void {
   if (!a.ok) { console.error(`FAIL  ${a.error}`); for (const e of a.errors ?? []) console.error(`      ${e}`); return; }
   if (what === "show") {
     const list = (a.result ?? []) as PreRegistration[];
-    if (!list.length) { console.log("no pre-registration yet: naive <route> template strategy/pre-registration/[id] gives the shape, and a person registers it"); return; }
+    if (!list.length) { console.log("no pre-registration yet: naive prereg draft <id> --experiment <catalog id> writes one, and a person registers it"); return; }
     for (const rec of list) {
       console.log(`${rec.id}  ${rec.status}${rec.registered_by ? ` (registered by ${rec.registered_by} at ${rec.registered_at})` : ""}`);
       console.log(`  thesis     ${rec.thesis?.statement ?? ""}`);
@@ -211,14 +234,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const opt = (n: string) => { const i = a.indexOf(`--${n}`); return i >= 0 ? a[i + 1] : undefined; };
   const all = (n: string) => a.flatMap((x, i) => (x === `--${n}` ? [a[i + 1]] : []));
   const json = a.includes("--json");
-  const usage = "usage: node packages/naive/src/router/orchestration/pre-registration.ts <venture dir> show [<id>] | draft <id> --experiment <catalog id> | register <id> --by <person> | result <id> --measure <measure>=<value> [--measure <measure>=<value>...] [--evidence <ref>] [--by <person>] | judge <id> --outcome <pass|fail|mixed|inconclusive> --by <person> [--action <persevere|pivot|stop>] [--why <text>]";
+  const usage = "usage: node packages/naive/src/router/orchestration/pre-registration.ts <venture dir> show [<id>] | draft <id> --experiment <catalog id> | register <id> --by <person> [--line <measure>=\">= <value>\"...] [--judged-by <date>] | result <id> --measure <measure>=<value> [--measure <measure>=<value>...] [--evidence <ref>] [--by <person>] | judge <id> --outcome <pass|fail|mixed|inconclusive> --by <person> [--action <persevere|pivot|stop>] [--why <text>]";
   if (!dir || !isVentureDir(dir)) { console.error(usage); process.exit(2); }
   const [what = "show", id] = a.filter((x, i) => !x.startsWith("--") && !a[i - 1]?.startsWith("--"));
   const now = opt("now");
   let r: PreRegAnswer;
   if (what === "show") r = await show(dir, id);
   else if (what === "draft") { if (!id) { console.error(usage); process.exit(2); } r = await draft(dir, id, { experiment: opt("experiment"), by: opt("by"), root: opt("root") }); }
-  else if (what === "register") { if (!id) { console.error(usage); process.exit(2); } r = await register(dir, id, { by: opt("by"), now }); }
+  else if (what === "register") { if (!id) { console.error(usage); process.exit(2); } r = await register(dir, id, { by: opt("by"), now, judgedBy: opt("judged-by"), lines: all("line").filter(Boolean).map((pair) => { const [measure, ...line] = pair.split("="); return { measure, line: line.join("=") }; }) }); }
   else if (what === "result") {
     if (!id) { console.error(usage); process.exit(2); }
     const measures = all("measure").filter(Boolean).map((pair) => { const [measure, ...value] = pair.split("="); return { measure, value: value.join("=") }; });

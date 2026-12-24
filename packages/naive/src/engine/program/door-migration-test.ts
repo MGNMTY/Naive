@@ -150,7 +150,7 @@ test("door 2 (B1 7.1, vp-noupcast.cfg): a resumed run pinned to v1 has its write
 
   publishV2(dir);
 
-  const second = await inRun(dir, { answer: { wait: first.waitsOn!, answer: "confirm", by: "founder" } });
+  const second = await inRun(dir, { answer: { run: first.run!, wait: first.waitsOn!, answer: "confirm", by: "founder" } });
   assert.equal(second.outcome, "done", JSON.stringify(second.lines.at(-1)));
   const stored = storedBudget(dir);
   assert.equal(stored.currency_code, "USD", "the door migrated the v1 write to v2 before storing");
@@ -198,7 +198,7 @@ test("door 5 (vp-noguard.cfg): retiring v1 is refused while a live run pins it, 
   assert.match(String(refused.cause), /VersionInUse/);
   assert.match(String(refused.cause), new RegExp(run), "the refusal names the live run");
 
-  const second = await inRun(dir, { answer: { wait: first.waitsOn!, answer: "confirm", by: "founder" } });
+  const second = await inRun(dir, { answer: { run: first.run!, wait: first.waitsOn!, answer: "confirm", by: "founder" } });
   assert.equal(second.outcome, "done");
   const retired = await onDisk(retireRecordSchemaVersion(dir, 1));
   assert.ok(Exit.isSuccess(retired), `retire v1 succeeds once no live run pins it: ${Exit.isFailure(retired) ? String(retired.cause) : ""}`);

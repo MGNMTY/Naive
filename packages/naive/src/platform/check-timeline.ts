@@ -90,7 +90,7 @@ export function checkVenture(dir: string): Omit<TimelineReport, "ventures"> {
   let lines = 0, explained = 0, baseline = 0;
   if (existsSync(log)) {
     const raw = readFileSync(log, "utf8").split("\n").filter((l) => l.trim());
-    const last = new Map<string, { payload: unknown; fromLog: boolean; line: number }>();
+    const last = new Map<string, { payload: unknown; fromLog: boolean; line: number; withdrawn: boolean }>();
     const accepted = new Map<string, number>();
     raw.forEach((text, i) => {
       const where = `${id}/provenance.jsonl:${i + 1}`;
@@ -115,13 +115,14 @@ export function checkVenture(dir: string): Omit<TimelineReport, "ventures"> {
       const decoded = decodeProvenance(line, blobs, live);
       if (decoded.ok === false) { errors.push(`${where}: ${decoded.why}`); return; }
       const payload = decoded.value[0]?.payload;
-      if (entity) last.set(entity, { payload, fromLog: fileHash !== null && fileHash === logged, line: i });
+      if (entity) last.set(entity, { payload, fromLog: fileHash !== null && fileHash === logged, line: i, withdrawn: line.activity === "withdraw" });
       if (entity && line.activity === "accept") accepted.set(entity, i);
     });
     for (const [entity, held] of last) {
       const file = ventureFile(dir, entity);
       if (!existsSync(file)) {
         const waits = draftedRecord(entity);
+        if (waits !== null && held.withdrawn) continue;
         if (waits === null || (accepted.get(waits) ?? -1) <= held.line) errors.push(`${id}: ${entity} is named by the log and is not in the venture`);
         continue;
       }

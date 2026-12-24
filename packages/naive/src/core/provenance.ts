@@ -19,6 +19,7 @@ import { basename, dirname, join } from "node:path";
 import { Effect, Option } from "effect";
 import type { Scope } from "effect/Scope";
 import { blobHash, writeBlobEffect } from "./blobs.ts";
+import { lineTime } from "./clock-port.ts";
 import { IoError, ParseError, Refused, type NotFound } from "./effect/errors.ts";
 import { VentureFs } from "./effect/fs.ts";
 import { runSync } from "./effect/run.ts";
@@ -292,7 +293,7 @@ export const recordEffect = Effect.fnUntraced(function* (dir: string, { entity, 
   const effectSpan = yield* Effect.option(Effect.currentSpan);
   const cur = currentSpan() ?? Option.match(effectSpan, { onNone: () => null, onSome: (s) => traceContextOf(s, dir) });
   const span = cur ? { trace_id: cur.trace_id, span_id: cur.span_id, ...(cur.session && cur.session !== cur.trace_id ? { session: cur.session } : {}) } : undefined;
-  const at = new Date().toISOString();
+  const at = lineTime();
   const fields: Record<string, unknown> = { at, entity, route, activity, agent,
     derived_from: derived_from?.length ? derived_from : undefined, span, decision, note, override, confidence, confidence_by, agent_confidence, source, statement, statements, sha256: hash,
     // The act the call was signed with, inside the line's hash, when the

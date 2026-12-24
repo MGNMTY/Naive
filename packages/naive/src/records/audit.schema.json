@@ -133,9 +133,9 @@
       "events": {
         "create": {
           "class": "act",
-          "by": "anyone",
+          "by": "code-or-person",
           "agent": "hold",
-          "why": "anyone writes {id} first as proposed"
+          "why": "Naive's code or a person writes {id} first as proposed"
         },
         "activate": {
           "class": "act",
@@ -145,9 +145,9 @@
         },
         "pause": {
           "class": "act",
-          "by": "anyone",
+          "by": "person",
           "agent": "hold",
-          "why": "Anyone pauses {id}."
+          "why": "Only a person pauses {id}."
         },
         "resume": {
           "class": "act",
@@ -157,15 +157,15 @@
         },
         "complete": {
           "class": "act",
-          "by": "anyone",
+          "by": "person",
           "agent": "hold",
-          "why": "Anyone marks {id} completed."
+          "why": "Only a person marks {id} completed."
         },
         "cancel": {
           "class": "act",
           "by": "person",
           "agent": "hold",
-          "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+          "why": "Only a person cancels {id}."
         }
       },
       "moves": [

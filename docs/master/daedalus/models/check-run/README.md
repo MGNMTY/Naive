@@ -21,4 +21,4 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/daedalus/
 ## Where the code holds each action
 
 - `Finish` against the commit the run pinned: [`checkPlacement` in placement.ts](../../../../../packages/daedalus/src/placement.ts#L178-L180) reads the working folder it is given and names no commit, so the pin `VerdictPinned` asks for is not built.
-- `Fix`, the one write: [the `--fix` write in placement.ts](../../../../../packages/daedalus/src/placement.ts#L191-L194) lowers the shrink-only list and never adds a line. Who asked for it is not recorded, and the run, its handle and its states are not built.
+- `Fix`, the one write: [the `--fix` write in placement.ts](../../../../../packages/daedalus/src/placement.ts#L195-L198) lowers the shrink-only list and never adds a line. Who asked for it is not recorded, and the run, its handle and its states are not built.

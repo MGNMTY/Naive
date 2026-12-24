@@ -165,9 +165,9 @@
       "events": {
         "create": {
           "class": "act",
-          "by": "anyone",
+          "by": "code-or-person",
           "agent": "hold",
-          "why": "anyone writes {id} first as planned"
+          "why": "Naive's code or a person writes {id} first as planned"
         },
         "approve": {
           "class": "act",
@@ -177,9 +177,9 @@
         },
         "start": {
           "class": "act",
-          "by": "anyone",
+          "by": "person",
           "agent": "hold",
-          "why": "Anyone starts work on {id}."
+          "why": "Only a person starts {id}."
         },
         "finish": {
           "class": "observation",
@@ -203,7 +203,7 @@
           "class": "act",
           "by": "person",
           "agent": "hold",
-          "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+          "why": "Only a person cancels {id}."
         }
       },
       "moves": [

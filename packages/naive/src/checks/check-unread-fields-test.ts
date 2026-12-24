@@ -55,6 +55,10 @@ test("a shape written as a type is read the same way, through the shapes it name
   assert.deepEqual(unread(`import type { Def } from "./element.ts"; export const f = (d: Def) => d.task.asks;`, contract, "Def"), ["Person.deadline", "Person.only"]);
   assert.deepEqual(fieldsOf(programOf({ "/element.ts": contract }), "/element.ts", "Def").map((f) => f.name), ["Def.task", "Person.asks", "Person.deadline", "Person.only"]);
 });
+test("a shape written as another shape `&` its own fields states its own fields too", () => {
+  const contract = `type Acting = { readonly right?: string };\nexport type Person = Acting & { readonly asks: string; readonly deadline?: string };\nexport type Def = { readonly task: Person };`;
+  assert.deepEqual(unread(`import type { Def } from "./element.ts"; export const f = (d: Def) => d.task.asks;`, contract, "Def"), ["Acting.right", "Person.deadline"]);
+});
 test("a member two shapes of a union share is read for both", () => {
   const contract = `type A = { readonly kind: "a"; readonly reads: string };\ntype B = { readonly kind: "b"; readonly reads: string };\nexport type Def = { readonly t: A | B };\n`;
   assert.deepEqual(unread(`import type { Def } from "./element.ts"; export const f = (d: Def) => [d.t.kind, d.t.reads];`, contract, "Def"), []);

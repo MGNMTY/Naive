@@ -12,7 +12,7 @@
 //
 // A tick recovers that list before it plans anything (`recoverStarts`, which the tick runs inside its lock). An
 // entry whose workflow has a run line at or after the entry's time settled itself and is dropped. An entry with no
-// such line is recorded as a failed run, because the loop cannot prove the run it began ever ran, and a failed run is
+// such line whose run waits on a person is under way, so it is dropped too. Any other entry is recorded as a failed run, because the loop cannot prove the run it began ever ran, and a failed run is
 // never started again on the loop's own word: the next tick asks a person first. So an occurrence the loop began is
 // never started twice and is never lost, which is what the TLA+ model's NoDoubleRun and NoneLost say
 // (docs/master/B15-programs/models/loop/Loop.tla, LoopExact.cfg; LoopNoJournal.cfg is the same model with no journal, and it
@@ -30,6 +30,7 @@ import { VentureFs, readJson } from "../core/effect/fs.ts";
 import type { NaiveError } from "../core/effect/errors.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { readRuns, recordRun } from "./due.ts";
+import { openProgramRuns } from "./program/open-runs.ts";
 
 /** Where the watch keeps its position and the starts it has not settled. */
 export const JOURNAL = ".naive/loop-watch.json";
@@ -40,6 +41,8 @@ export const RECOVERED_BY = "loop (restarted)";
 export interface StartedEntry {
   /** `<function>/<workflow>`. */
   readonly workflow: string;
+  /** The record the run is for, in a program that runs once for each record of a type. */
+  readonly subject?: string;
   /** The occurrence's question, as `askId` in loop.ts names it. */
   readonly occurrence: string;
   /** When the tick wrote this entry, before it asked the harness. */
@@ -65,7 +68,8 @@ const text = (v: unknown): string | null => (typeof v === "string" && v.trim() ?
 const entry = (v: unknown): StartedEntry | null => {
   if (!isObject(v)) return null;
   const workflow = text(v.workflow), occurrence = text(v.occurrence), at = text(v.at);
-  return workflow && occurrence && at ? { workflow, occurrence, at, role: text(v.role) ?? "" } : null;
+  const subject = text(v.subject);
+  return workflow && occurrence && at ? { workflow, ...(subject ? { subject } : {}), occurrence, at, role: text(v.role) ?? "" } : null;
 };
 
 /** The journal as read, with anything it cannot read left out: a journal nobody can parse is an empty one. */
@@ -126,19 +130,21 @@ export const noteTick = Effect.fnUntraced(function* (dir: string, at: string, ev
 
 /**
  * Settles every start the journal still holds, before a tick plans anything. A start whose workflow has a run line at
- * or after it settled itself; one with no line is recorded as a failed run at `now`. The list is emptied either way,
+ * or after it, for the same subject, settled itself, and one whose run waits on a person is under way; one with neither is recorded as a failed run at `now`. The list is emptied either way,
  * so nothing in it is ever started again. A workflow the venture no longer lists cannot be recorded, so its entry is
  * dropped with that reason.
  */
 export const recoverStarts = Effect.fnUntraced(function* (dir: string, now: string): Effect.fn.Return<Recovered[], NaiveError, "kernel/Files"> {
   const j = yield* readJournal(dir);
   if (!j.started.length) return [];
-  const runs = yield* readRuns(dir);
+  const runs = yield* readRuns(dir), open = yield* openProgramRuns(dir);
   const out: Recovered[] = [];
   for (const e of j.started) {
-    const settled = runs.some((r) => r.workflow === e.workflow && Date.parse(r.at) >= Date.parse(e.at));
+    const settled = runs.some((r) => r.workflow === e.workflow && (e.subject === undefined || r.for === e.subject) && Date.parse(r.at) >= Date.parse(e.at));
     if (settled) { out.push({ ...e, recorded: false, why: `Its run was recorded, so ${e.occurrence} is settled and the entry is dropped.` }); continue; }
-    const line = yield* recordRun(dir, { workflow: e.workflow, at: now, outcome: "failed", by: RECOVERED_BY }).pipe(
+    const waits = open.find((r) => r.wait && r.process === e.workflow.split("/")[1] && r.subject === (e.subject ?? null))?.wait;
+    if (waits) { out.push({ ...e, recorded: false, why: `Its run waits on a person at ${waits.wait}, so it is under way and the entry is dropped.` }); continue; }
+    const line = yield* recordRun(dir, { workflow: e.workflow, ...(e.subject === undefined ? {} : { for: e.subject }), at: now, outcome: "failed", by: RECOVERED_BY }).pipe(
       Effect.catchTag("Refused", () => Effect.succeed(null)),
     );
     out.push(line === null

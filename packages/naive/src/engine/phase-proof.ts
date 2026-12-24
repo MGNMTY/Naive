@@ -146,7 +146,7 @@ export const phaseProof = Effect.fn("phaseProof")(function* (dir: string, phaseI
       const verified = check?.verdict === "verified";
       // A run whose claims do not check out blocks whatever else holds: it is a false record of work until rerun.
       const ok = check ? verified : !intake || met;
-      const again = `node packages/naive/importers/run-program.ts <business> ${program.process}${subject ? ` --subject ${subject}` : ""}`;
+      const again = `naive process ${program.process}${subject ? ` --for ${subject}` : ""}`;
       const before = oldKey && !check ? ` Its run under ${oldKey} was recorded before the programs and cannot be checked.` : "";
       const why = check && !verified
         ? `its latest run (${check.run}) does not verify: ${check.problems.slice(0, 3).join("; ")}${check.problems.length > 3 ? "; and more" : ""}. Run it again with ${again}`

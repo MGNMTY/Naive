@@ -39,6 +39,7 @@
     "packages/naive/src/engine/caching.ts": "knowledge",
     "packages/naive/src/engine/freshness.ts": "knowledge",
     "packages/naive/src/engine/gate-drafts.ts": "knowledge",
+    "packages/naive/src/engine/gate-program.ts": "knowledge",
     "packages/naive/src/engine/gate-service.ts": "knowledge",
     "packages/naive/src/engine/gate.ts": "knowledge",
     "packages/naive/src/engine/library": "knowledge",

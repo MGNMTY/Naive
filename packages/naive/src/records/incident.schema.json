@@ -135,27 +135,27 @@
       "events": {
         "create": {
           "class": "act",
-          "by": "anyone",
+          "by": "code-or-person",
           "agent": "hold",
-          "why": "anyone writes {id} first as open"
+          "why": "Naive's code or a person writes {id} first as open"
         },
         "start": {
           "class": "act",
-          "by": "anyone",
+          "by": "person",
           "agent": "hold",
-          "why": "Anyone starts work on {id}."
+          "why": "Only a person takes {id} on."
         },
         "resolve": {
           "class": "act",
-          "by": "anyone",
+          "by": "person",
           "agent": "hold",
-          "why": "Anyone marks {id} resolved once the work is done."
+          "why": "Only a person marks {id} resolved once the work is done."
         },
         "reopen": {
           "class": "act",
-          "by": "anyone",
+          "by": "person",
           "agent": "hold",
-          "why": "Anyone reopens {id} when the resolution did not hold."
+          "why": "Only a person reopens {id} when the resolution did not hold."
         },
         "close": {
           "class": "act",

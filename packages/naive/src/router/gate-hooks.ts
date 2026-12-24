@@ -13,7 +13,7 @@ import type { Override, OverrideRecord } from "../engine/prerequisites.ts";
 import { runSync } from "../core/effect/run.ts";
 import type { NaiveError } from "../core/effect/errors.ts";
 import { trialOf, writeHeld } from "../engine/gate-drafts.ts";
-import { reachRefusal } from "../engine/agents/reach.ts";
+import { namesAnAgent, reachRefusal } from "../engine/agents/reach.ts";
 import { entries as provEntries } from "../core/provenance.ts";
 import { checksFor, configFor } from "../engine/naive-config.ts";
 import { ventureFile } from "../core/venture-paths.ts";
@@ -86,7 +86,7 @@ export const prerequisiteOfWriteEffect = Effect.fnUntraced(function* ({ dir, r, 
  * A function agent's write reach, checked on every write before the schema: an agent acting as <function>-agent
  * (a function in departments.json) writes only a route its derived write globs match (functionWrites in
  * packages/naive/src/engine/agents/reach.ts: decisions/* and the routes of the record types the data model gives
- * its function). A digital worker (<stem>-worker-<slug>, EE-235; a migrated <function>-specialist-<slug>) writes only
+ * its function or a task of its programs has an act on). A digital worker (<stem>-worker-<slug>, EE-235; a migrated <function>-specialist-<slug>) writes only
  * its deployment record's globs that its role's reach and its deployer's cover too, and only while it is active and
  * unexpired, which is why `dir` is read here. A person's call made while the process says an agent is acting counts as the agent's. A person, the
  * projector and every other role (leads, researchers, the chief of staff, plain agent) are not checked here.
@@ -99,6 +99,17 @@ export function reachOfWrite({ dir, r, route, projector, actor = "agent", acting
   const v = reachRefusal({ role, route, table: r.route, dir });
   return v ? { ok: false, error: v.why, gate_rule: v.rule, refused_by: v.source, may_write: v.writes } : null;
 }
+
+/**
+ * Why a call that says it is a person does not count as one, checked before a write is judged: the name it gives, as
+ * who acted or as the role it acts in, is an agent's own. Null when the name could be a person's, or it gives none.
+ */
+export const agentClaimingPerson = Effect.fnUntraced(function* (dir: string, names: readonly (string | undefined)[]): Effect.fn.Return<Refusal | null, NaiveError, "kernel/Files"> {
+  for (const name of new Set(names)) {
+    if (name !== undefined && (yield* namesAnAgent(name, dir))) return { ok: false, error: `${name} is an agent, so it does not act as a person: make this call as the agent, and a person confirms what it drafts`, gate_rule: "agent-as-person", refused_by: "authority" };
+  }
+  return null;
+});
 
 /**
  * The gate's verdict on a local write, or null when it passes. A person is never held, only
@@ -136,10 +147,10 @@ export function gateWrite(args: GateWriteArgs): Verdict | null {
 }
 
 /** Stores an agent's held draft: its sidecar, the owner it was sent to, and variants side by side. */
-export function heldDraft(dir: string, { draft, file, text, verdict, route, agent, trial }: {
-  draft: string; file: string; text: string; verdict: Verdict | null; route: string; agent?: { id?: string; kind?: string }; trial?: string;
+export function heldDraft(dir: string, { draft, file, text, verdict, route, agent, trial, revises }: {
+  draft: string; file: string; text: string; verdict: Verdict | null; route: string; agent?: { id?: string; kind?: string }; trial?: string; revises?: boolean;
 }) {
-  return writeHeld(dir, { draft, file, text, verdict, route, agent, trial });
+  return writeHeld(dir, { draft, file, text, verdict, route, agent, trial, ...(revises ? { revises } : {}) });
 }
 
 /** The gate's detector: its question is "does this write need a person?". Its file is the venture's to keep. */

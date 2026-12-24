@@ -39,6 +39,7 @@ import { memo } from "./caching.ts";
 import { roles as ventureRoles } from "./venture-type.ts";
 import { VENTURE_ROLES, isPersonRole, knownRoles, loadRoles } from "../roles/roles.ts";
 import { impact } from "./impact.ts";
+import { waitsOnDraft } from "./gate-drafts.ts";
 import { mark } from "./stale.ts";
 import { changedReasons, citesOf, stamp } from "./reasons.ts";
 import { grantBacked, isVentureDir, layoutOf, liveGrant, logicalFiles, readDelegation, scopeWithin, ventureFile } from "../core/venture-paths.ts";
@@ -258,6 +259,8 @@ function decisionsAt(dir: string, now = Date.parse(process.env.DECISIONS_NOW ?? 
   // An agent's draft of a gated record waits for a person to accept it.
   const drafts = existsSync(join(ventureFile(dir, "_drafts"))) ? readdirSync(join(ventureFile(dir, "_drafts"))).filter((f) => f.endsWith(".draft")).sort() : [];
   for (const d of drafts) {
+    // One that waits only for the draft it was built on goes live or is taken back with it, so the founder is asked once.
+    if (waitsOnDraft(dir, `_drafts/${d}`, drafts.map((x) => `_drafts/${x}`))) continue;
     const path = d.replace(/\.draft$/, "").replace(/__/g, "/");
     const record = recordOf(path);
     // A draft of a strategy record is settled through its statement, which says to accept it. A statement names
@@ -487,7 +490,7 @@ export const decisionStatus = (dir: string, id: string): string | null => {
 const inside = (f: unknown) => typeof f === "string" && f !== "" && !isAbsolute(f) && !/^[a-zA-Z]:/.test(f) && !f.split(/[\\/]/).some((x) => ["", ".", ".."].includes(x));
 
 /** What a proposal may not change on a decision an agent did not draft: who may decide it, what it locks and what it writes to. */
-const AUTHORITY_FIELDS = ["class", "door", "boundary", "unlocks", "blocks", "applies_to", "decides", "parent", "candidates", "assigned_to", "publish", "detector_trial",
+const AUTHORITY_FIELDS = ["class", "door", "boundary", "unlocks", "runs", "blocks", "applies_to", "decides", "parent", "candidates", "assigned_to", "publish", "detector_trial",
   "decided_by", "decided_at", "withdrawn_by", "withdrawn_at", "reopened"] as const;
 
 /** An agent proposes a decision, or new wording for an open one. It stays open until a person
@@ -728,10 +731,48 @@ export function refusedPerson(dir: string, by: string | undefined): string | nul
   try { return notAPerson(dir, delegationOf(dir), by, { rosterRequired: false }); } catch (e) { return `${(e as Error).message}: no one writes until it is fixed`; }
 }
 
+/** The person somebody at a terminal means, by the name the business has for them: their id or name as it is written, or,
+ *  where only one person fits, in small letters or by a first name. Else why it names nobody, with the people there are. */
+export function personMeant(dir: string, said: string): { readonly by: string } | { readonly why: string } {
+  const why = refusedPerson(dir, said);
+  if (why === null) return { by: said };
+  if (actingAgent(said)) return { why };
+  try {
+    const roster = rosterOf(dir), low = said.trim().toLowerCase(), listed = new Set(roster.flatMap((p) => [p.id, p.name]));
+    const others = [...peopleOf(dir)].filter((n) => !listed.has(n)), names = [...roster.map((p) => p.name || p.id), ...others].filter((n) => refusedPerson(dir, n) === null);
+    if (!names.length) return { why };
+    const fits = names.filter((n) => n.toLowerCase() === low || n.toLowerCase().split(/\s+/)[0] === low || roster.some((p) => p.name === n && p.id.toLowerCase() === low));
+    if (fits.length === 1) return { by: fits[0]! };
+    return { why: `${fits.length ? `${said} is the name of more than one person here` : `${said} is nobody this business knows`}. It knows ${names.join(", ")}` };
+  } catch { return { why }; }
+}
+
 /** Why id does not name a person of this venture, or null, whoever is acting: a worker's sponsor is named by
  *  whoever deploys it, an agent included, so this is refusedPerson without the acting-agent check. */
 export function notVenturePerson(dir: string, id: string): string | null {
   try { return notNamedPerson(dir, delegationOf(dir), id, { rosterRequired: false }); } catch (e) { return `${(e as Error).message}: no one is named until it is fixed`; }
+}
+
+/** Why a name is nobody's in this venture, or null. One the business lists among its people is a person's, whatever role
+ *  it also names, and a venture that records no one refuses no one. */
+export function notListedPerson(dir: string, name: string): string | null {
+  try {
+    const people = peopleOf(dir);
+    return !people.size || people.has(name) ? null : `${name} is not a person in people/people.json or a founder in governance/delegation.json`;
+  } catch (e) { return `${(e as Error).message}: no one writes until it is fixed`; }
+}
+
+/** Why a person may not give a yes that needs a decision right (a class of governance/decision-rights.json), or null. A
+ *  founder may, and so may somebody whose role holds a live grant of that class over where the record sits. With no founder
+ *  named the first person signs for the business, and a venture that records no one refuses no one, as `notListedPerson`. */
+export function lacksRight(dir: string, by: string, cls: string, place: string, today = clockNow().toISOString().slice(0, 10)): string | null {
+  let del: Delegation | null;
+  try { del = delegationOf(dir); } catch (e) { return `${(e as Error).message}: no one approves until it is fixed`; }
+  if (!peopleOf(dir).size || signers(dir).has(by)) return null;
+  const roles = rosterOf(dir).filter((p) => p.id === by || p.name === by).map((p) => p.role);
+  const oneWay = new Set([...oneWayClasses(), ...(del?.one_way_doors ?? [])]);
+  const granted = del !== null && !oneWay.has(cls) && (del.grants ?? []).some((g) => roles.includes(g.to) && (g.classes ?? []).includes(cls) && liveGrant(g, today) && grantBacked(del, g, today).ok && scopeWithin(place, g.scope));
+  return granted ? null : `${by} may not say yes to this: it needs a founder${oneWay.has(cls) ? "" : `, or somebody a founder gave the right ${cls}`} (${[...signers(dir)].join(", ")})`;
 }
 
 /** Who may merge a decided version. A person may (with no grant, only the founder merges), and only a
@@ -820,6 +861,28 @@ export function rollback(dir: string, id: string, to: string | number, { by, via
   return { ok: true, result: { decided: id, version: out.version, restored: Number(to), provenance: e.hash, next: out.applies_to?.length ? `mentura merge ${id}` : null } };
 }
 
+type Drafter = NonNullable<DecisionRecord["provenance"]>["drafted_by"];
+/** Whether the person who decides took the drafted words, changed them or wrote their own. Pure. */
+const wordingOf = (was: string | null | undefined, drafted: Drafter, by: string, answer?: string | null): "own" | "changed" | "approved" =>
+  !was || drafted.kind === "framework" ? "own" : answer && answer !== was ? (drafted.kind === "person" && drafted.id === by ? "own" : "changed") : drafted.kind === "person" ? "own" : "approved";
+
+/**
+ * A decision a person step of a program settles, signed as `approve` signs one: who decided, when, in which phase,
+ * whose words it is, and its reasons with each cited file as it was. A withdrawal carries who withdrew it and when. `was` is the decision they were asked about. Refused
+ * for a name that is not a person's here, or while an agent is acting, so an agent's answer signs nothing.
+ */
+export function signed(dir: string, was: Partial<DecisionRecord>, next: DecisionRecord, by: string, via: string): DoorResult<DecisionRecord> {
+  const refused = refusedPerson(dir, by);
+  if (refused) return { ok: false, error: `only a person approves a decision: ${refused}` };
+  const at = clockNow().toISOString().replace(/\.\d+Z$/, "Z");
+  if (next.status === "withdrawn") return { ok: true, result: { ...next, withdrawn_by: by, withdrawn_at: at } };
+  if (next.status !== "decided") return { ok: true, result: next };
+  const drafted = was.provenance?.drafted_by ?? { kind: "person" as const, id: by };
+  const frozen = next.reasons?.length ? stamp(dir, next.reasons, { keep: false }) : null;
+  const { reasons: _old, signer: _signer, signer_account: _account, ...pv } = was.provenance ?? {};
+  return { ok: true, result: { ...next, ...(frozen ? { reasons: frozen } : {}), provenance: { ...pv, drafted_by: drafted, approved_by: by, approved_at: at, phase: load(ventureFile(dir, "venture.json")).phase, wording: wordingOf(was.answer, drafted, by, next.answer), via, ...(frozen ? { reasons: frozen } : {}) } } };
+}
+
 /** A person approves a decision: as worded, or with their own answer. unverified marks an approval
  *  from a door with no sign-in: the records say the signer is unverified and claim no wording.
  *  account marks one from a door that checked a sign-in: the records name that account as the signer. */
@@ -855,7 +918,7 @@ export function approve(dir: string, id: string, { by, answer, via = "cli", note
   }
   if (!answer && !d.answer) return { ok: false, error: `${id} has no wording to approve; give an answer` };
   const drafted = d.provenance?.drafted_by ?? { kind: "person", id: by };
-  const wording = !d.answer || drafted.kind === "framework" ? "own" : answer && answer !== d.answer ? (drafted.kind === "person" && drafted.id === by ? "own" : "changed") : drafted.kind === "person" ? "own" : "approved";
+  const wording = wordingOf(d.answer, drafted, by, answer);
   const phase = load(ventureFile(dir, "venture.json")).phase;
   // Reasons given at approval join the drafted ones and freeze into this version's provenance, each local
   // citation with its sha256 now. On a later version every reason in d.reasons is inherited and keeps the

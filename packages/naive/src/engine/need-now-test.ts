@@ -90,7 +90,7 @@ expect("a draft the gate holds does not clear a checkpoint, so the record stays 
 // D1's three records, live: D2's three regions open at once, so there are three next checkpoints.
 write("people/founders/torian.json", { venture: "acme", id: "torian", name: "Torian" });
 write("strategy/goals/first.json", { venture: "acme", id: "first", goal: "Learn whether the problem is real." });
-write("strategy/pre-registration/first-test.json", { venture: "acme", id: "first-test", thesis: "Teams want one-step installs." });
+write("strategy/pre-registration/first-test.json", { venture: "acme", id: "first-test", thesis: "Teams want one-step installs.", status: "registered" });
 const d2 = needNow(dir);
 expect("a parallel group's open regions each put their own checkpoint in the way, in the module's order",
   [...new Set(d2.needs.map((n) => n.subphase))].join() === "d2-customer,d2-problem,d2-alternatives", d2.needs.map((n) => `${n.subphase} ${n.ref}`));
@@ -143,6 +143,11 @@ expect("a venture at its gate has no checkpoint in the way, so nothing is ranked
   atGate.at_gate && atGate.needs.length === 0 && atGate.rows.every((x) => x.needed_by === null) && priorsOrder(atGate.rows.map((x) => x.type)), { at_gate: atGate.at_gate, needs: atGate.needs.length });
 expect("and the command says so, where a person decides go, recycle or stop",
   /No checkpoint stands in the way: the venture stands at its phase gate/.test(node([join(repo, "packages/naive/src/engine/need-now.ts"), dir]).stdout));
+
+// The router reads the answer through a pipe. One that is read slowly must still arrive whole, past the 64 KB a pipe holds.
+const whole = node([join(repo, "packages/naive/src/engine/need-now.ts"), dir, "--json"]).stdout.length;
+const slow = spawnSync("sh", ["-c", '"$0" "$1" "$2" --json | (sleep 2; wc -c)', process.execPath, join(repo, "packages/naive/src/engine/need-now.ts"), dir], { encoding: "utf8" });
+expect("the JSON answer is longer than a pipe holds, and a slow reader gets all of it", whole > 65_536 && Math.abs(Number(slow.stdout) - whole) < whole / 100, { whole, slow: slow.stdout.trim() });
 
 // A phase that is no phase of the lifecycle has no position, so the priors alone rank, as they already fall back to Discovery.
 write("venture.json", ventureJson("nowhere"));

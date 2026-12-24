@@ -32,6 +32,11 @@
           "s": "abandoned",
           "stage": "gone",
           "absorbing": true
+        },
+        {
+          "s": "incomplete",
+          "stage": "gone",
+          "absorbing": true
         }
       ],
       "events": [
@@ -151,6 +156,18 @@
           "refuse_rule": "wrong-party",
           "overridable": false,
           "why": "every step of the workflow settled"
+        },
+        {
+          "kind": "stop-short",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "runner"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "no activity is open and the records the closed ones need are missing"
         },
         {
           "kind": "abandon",
@@ -313,6 +330,15 @@
         },
         {
           "from": "running",
+          "on": "stop-short",
+          "to": "incomplete",
+          "when": [
+            "pinned-version",
+            "names-what-is-missing"
+          ]
+        },
+        {
+          "from": "running",
           "on": "abandon",
           "to": "abandoned",
           "when": [
@@ -337,6 +363,7 @@
         "every-step-settled",
         "group-joined",
         "has-reason",
+        "names-what-is-missing",
         "one-child-per-step",
         "pinned-version",
         "prerequisites-met"
@@ -395,6 +422,11 @@
       "sender": "person"
     },
     {
+      "kind": "stop-short",
+      "payload": "workflow-run",
+      "sender": "code"
+    },
+    {
       "kind": "abandon",
       "payload": "workflow-run",
       "sender": "person"
@@ -440,6 +472,11 @@
       "name": "a rerun carries only proven steps",
       "tla": "RerunCarriesOnlyProven",
       "predicate": "the carries-only-proven guard on rerun"
+    },
+    {
+      "name": "a run that only found its records missing is never on record as failed",
+      "tla": "NothingFailed",
+      "predicate": "the names-what-is-missing guard on stop-short, which only leads to incomplete"
     }
   ],
   "operations": [

@@ -1,5 +1,5 @@
 {
-  "note": "The lifecycle shapes catalog record types share (F-record-types), each model-checked once under TLC. A row's who is person (only a person fires it; an agent's attempt is held), anyone, or system (an observation the system reports).",
+  "note": "The lifecycle shapes catalog record types share (F-record-types), each model-checked once under TLC. A row's who is person (only a person fires it), code-or-person (a draft: Naive's own code or a person writes it) or system (an observation the system reports; where a system reports every row, its report also writes the record first). An agent's attempt at a person's or a draft's row is held for a person.",
   "shapes": {
     "document": {
       "start": "draft",
@@ -12,13 +12,13 @@
           "event": "submit",
           "from": "draft",
           "to": "in-review",
-          "who": "anyone"
+          "who": "code-or-person"
         },
         {
           "event": "revise",
           "from": "in-review",
           "to": "draft",
-          "who": "anyone"
+          "who": "code-or-person"
         },
         {
           "event": "approve",
@@ -53,8 +53,8 @@
         "retired": "gone"
       },
       "why": {
-        "submit": "Anyone puts {id} forward for a person to look at.",
-        "revise": "Anyone takes {id} back to rework it.",
+        "submit": "Naive's code or a person puts {id} forward for a person to look at.",
+        "revise": "Naive's code or a person takes {id} back to rework it.",
         "approve": "Only a person approves {id}, because approving is the business standing behind it.",
         "supersede": "Only a person replaces an approved {id} with a newer one.",
         "retire": "Only a person retires {id}, because retiring takes it out of force."
@@ -71,19 +71,19 @@
           "event": "start",
           "from": "open",
           "to": "in-progress",
-          "who": "anyone"
+          "who": "person"
         },
         {
           "event": "resolve",
           "from": "in-progress",
           "to": "resolved",
-          "who": "anyone"
+          "who": "person"
         },
         {
           "event": "reopen",
           "from": "resolved",
           "to": "in-progress",
-          "who": "anyone"
+          "who": "person"
         },
         {
           "event": "close",
@@ -112,9 +112,9 @@
         "withdrawn": "gone"
       },
       "why": {
-        "start": "Anyone starts work on {id}.",
-        "resolve": "Anyone marks {id} resolved once the work is done.",
-        "reopen": "Anyone reopens {id} when the resolution did not hold.",
+        "start": "Only a person takes {id} on.",
+        "resolve": "Only a person marks {id} resolved once the work is done.",
+        "reopen": "Only a person reopens {id} when the resolution did not hold.",
         "close": "Only a person closes {id}, confirming the resolution.",
         "withdraw": "Only a person withdraws {id}."
       }
@@ -131,7 +131,7 @@
           "event": "submit",
           "from": "draft",
           "to": "submitted",
-          "who": "anyone"
+          "who": "code-or-person"
         },
         {
           "event": "approve",
@@ -149,7 +149,7 @@
           "event": "fulfil",
           "from": "approved",
           "to": "fulfilled",
-          "who": "anyone"
+          "who": "person"
         },
         {
           "event": "cancel",
@@ -161,7 +161,7 @@
           "event": "cancel",
           "from": "draft",
           "to": "cancelled",
-          "who": "anyone"
+          "who": "code-or-person"
         }
       ],
       "stages": {
@@ -173,11 +173,11 @@
         "cancelled": "gone"
       },
       "why": {
-        "submit": "Anyone puts {id} forward for a person to look at.",
+        "submit": "Naive's code or a person puts {id} forward for a person to look at.",
         "approve": "Only a person approves {id}, because approving is the business standing behind it.",
         "reject": "Only a person turns {id} down.",
-        "fulfil": "Anyone records that an approved {id} was carried out.",
-        "cancel": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "fulfil": "Only a person records that an approved {id} was carried out.",
+        "cancel": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       }
     },
     "commitment": {
@@ -204,7 +204,7 @@
           "event": "dispute",
           "from": "issued",
           "to": "disputed",
-          "who": "anyone"
+          "who": "person"
         },
         {
           "event": "settle",
@@ -229,7 +229,7 @@
           "event": "void",
           "from": "draft",
           "to": "void",
-          "who": "anyone"
+          "who": "code-or-person"
         }
       ],
       "stages": {
@@ -242,8 +242,8 @@
       "why": {
         "issue": "Only a person issues {id}, because issuing commits the business to it.",
         "settle": "{id} is settled when the records that settle it show it; the system reports it.",
-        "dispute": "Anyone records that {id} is disputed.",
-        "void": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "dispute": "Only a person records that {id} is disputed.",
+        "void": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       }
     },
     "program": {
@@ -263,7 +263,7 @@
           "event": "pause",
           "from": "active",
           "to": "on-hold",
-          "who": "anyone"
+          "who": "person"
         },
         {
           "event": "resume",
@@ -275,7 +275,7 @@
           "event": "complete",
           "from": "active",
           "to": "completed",
-          "who": "anyone"
+          "who": "person"
         },
         {
           "event": "cancel",
@@ -305,10 +305,10 @@
       },
       "why": {
         "activate": "Only a person puts {id} in force.",
-        "pause": "Anyone pauses {id}.",
+        "pause": "Only a person pauses {id}.",
         "resume": "Only a person resumes {id}.",
-        "complete": "Anyone marks {id} completed.",
-        "cancel": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "complete": "Only a person marks {id} completed.",
+        "cancel": "Only a person cancels {id}."
       }
     },
     "register": {
@@ -333,7 +333,7 @@
           "event": "retire",
           "from": "proposed",
           "to": "retired",
-          "who": "anyone"
+          "who": "code-or-person"
         }
       ],
       "stages": {
@@ -343,7 +343,7 @@
       },
       "why": {
         "activate": "Only a person puts {id} in force.",
-        "retire": "Only a person retires {id}, because retiring takes it out of force."
+        "retire": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "run": {
@@ -364,7 +364,7 @@
           "event": "start",
           "from": "approved",
           "to": "running",
-          "who": "anyone"
+          "who": "person"
         },
         {
           "event": "finish",
@@ -403,10 +403,10 @@
       },
       "why": {
         "approve": "Only a person approves {id}, because approving is the business standing behind it.",
-        "start": "Anyone starts work on {id}.",
+        "start": "Only a person starts {id}.",
         "finish": "The runner reports that {id} finished.",
         "fail": "The runner reports that {id} failed.",
-        "cancel": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "cancel": "Only a person cancels {id}."
       }
     }
   }

@@ -419,7 +419,7 @@ const PACKAGE_ROUTE: Readonly<Record<string, string>> = {
   "validation-team": "people/team", "team-plan": "people/team-plan", "marketing-sitemap": "marketing/sitemap", "marketing-content": "marketing/content", "marketing-message": "marketing/message",
   "publish-terms": "marketing/publish-terms",
   "idea-dump": "raw/dump", "idea-map": "ideas/map", "idea-graph": "ideas/graph", product: "product", evidence: "evidence",
-  "anatomy-answers": "product/anatomy-answers", "anatomy-input": "product/anatomy", "venture-package": ".release/venture-package",
+  "anatomy-answers": "product/anatomy-answers", "venture-package": ".release/venture-package",
   "decision-record": "decisions",
   "validation-interview": "validation/interviews", "validation-feedback": "validation/feedback", bug: "product/bugs", "product-capability": "product/capabilities", "version-scope": "product/versions",
   customer: "customers", investor: "investors", party: "parties", "saved-view": "views", "document-passages": "documents", "money-account": "money", "raw-source": "raw/sources", triage: "raw/triage",

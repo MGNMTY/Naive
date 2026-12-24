@@ -68,7 +68,7 @@ const run = async (answers: Record<string, string>, then: (_t: RunTrace) => Wait
 test("no competitor found: the run waits on a person, and once they approve the searches 1.1.1.1 is met graded lower (E1)", async () => {
   let asked = 0;
   const { traces, calls } = await run({ identifyCompetitors: "[]", noneFound: JSON.stringify([synthesis]) },
-    (t) => t.waitsOn?.startsWith("confirm/") && asked++ === 0 ? { wait: t.waitsOn, answer: "confirm", by: "maya" } : null);
+    (t) => t.waitsOn?.startsWith("confirm/") && asked++ === 0 ? { run: t.run!, wait: t.waitsOn, answer: "confirm", by: "maya" } : null);
   const [first, last] = [traces[0]!, traces.at(-1)!];
   assert.equal(first.outcome, "waiting");
   assert.equal(first.waitsOn, "confirm/1.1.1.1.N5/1");
@@ -83,7 +83,7 @@ test("no competitor found: the run waits on a person, and once they approve the 
 
 test("a person who rejects the searches leaves 1.1.1.1 unmet, so a none found is never met unapproved (NoneMetOnlyApproved)", async () => {
   const { traces, calls } = await run({ identifyCompetitors: "[]", noneFound: JSON.stringify([synthesis]) },
-    (t) => t.waitsOn?.startsWith("confirm/") ? { wait: t.waitsOn, answer: "reject", by: "maya" } : null);
+    (t) => t.waitsOn?.startsWith("confirm/") ? { run: t.run!, wait: t.waitsOn, answer: "reject", by: "maya" } : null);
   const last = traces.at(-1)!;
   assert.equal(last.waitsOn, "end-or-retry/1.1.1.1/1");
   assert.ok(last.lines.some((l) => l.state === "unmet" && /competitors-none-found is not approved by a person/.test(l.note)));
