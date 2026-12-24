@@ -24,14 +24,14 @@ const underWay = (node: NodeId, world: World, model: Model, { source, lines }: F
   return runsOwed(source, lines, world.fired).filter((k) => k.node === node).map(runNode).find((run) => !over(run)) ?? null;
 };
 
-const joinProblem = (id: NodeId, pair: Same, said: Compared, world: World, model: Model, from: FromLines | undefined): Problem | null => {
+const joinProblem = (pair: Same, said: Compared, world: World, model: Model, from: FromLines | undefined): Problem | null => {
   const no = (why: string): Problem => ({ rule: "guard", why }), { kept, other } = pair, kindOf = (x: NodeId) => parseNodeId(x)!.kind as KindId;
   if (kindOf(kept) !== kindOf(other)) return no(`${kept} and ${other} are of two kinds`);
   if (!model.kinds.get(kindOf(kept))?.joinable) return no(`a ${kindOf(kept)} is never joined to another: its kind does not say it may be`);
   const read = compare(world.own, pair);
   if (!read) return no(`nothing was written of ${world.own.has(kept) ? other : kept}`);
   for (const j of joinsOf(world.own)) {
-    if (j.parted !== null || j.id === id) continue;
+    if (j.parted !== null) continue;
     if (j.same.other === other || j.same.other === kept) return no(`${j.same.other} is joined to ${j.same.kept} already, so part ${j.id} first`);
     if (j.same.kept === other) return no(`${j.same.other} is joined to ${other}, so keep ${other}, or part ${j.id} first`);
   }
@@ -56,7 +56,7 @@ export const sameProblem = (e: Envelope["events"][number], payload: unknown, env
   if (envelope.events.some((x) => x.node !== e.node)) return { rule: "guard", why: `a ${e.event} is signed alone` };
   const not = [pair.kept, pair.other].find((node) => !keeps(node, actor));
   if (not) return { rule: "authority", why: `only whoever keeps ${not} says what it is one thing with, and ${actor.id} does not` };
-  if (e.event === "join") return joinProblem(e.node as NodeId, pair, payload as Compared, world, model, from);
+  if (e.event === "join") return joinProblem(pair, payload as Compared, world, model, from);
   if (e.event === "settle") {
     const may = brings(world.own, model.kinds, pair), unknown = (payload as { settled: readonly string[] }).settled.find((x) => !may.includes(x));
     return unknown === undefined ? null : { rule: "guard", why: `${pair.other} brings no ${unknown}. It brings ${may.join(", ") || "nothing"}` };

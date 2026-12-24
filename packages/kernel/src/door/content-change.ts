@@ -35,7 +35,7 @@ export const settledStates = (table: Table, initial: string, by: readonly Author
   enter(initial);
   for (let size = 0; size !== open.size;) {
     size = open.size;
-    for (const m of table.moves) if (m.to !== "same" && open.has(m.from) && free(m.on)) enter(m.to);
+    for (const m of table.moves) if (open.has(m.from) && free(m.on)) enter(m.to);
   }
   return new Set(table.states.map((x) => x.s).filter((s) => !open.has(s)));
 };

@@ -7,13 +7,11 @@
  */
 import { isDeepStrictEqual } from "node:util";
 import { personOrHeld, type Actor, type FieldPath, type FieldRules } from "../machine/machine.ts";
-import type { Change } from "../reads/index.ts";
+import { valuesAt, type Change } from "../reads/index.ts";
 
 type Fields = Readonly<Record<string, unknown>>;
-const isObj = (x: unknown): x is Fields => x !== null && typeof x === "object" && !Array.isArray(x);
-const at = (data: unknown, path: FieldPath): unknown => path.split(".").reduce<unknown>((v, step) => (isObj(v) ? v[step] : undefined), data);
-/** What a field that may hold many holds: a list's items, one value, or nothing. */
-const items = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]);
+/** What a path holds, where it holds many or one: the items of a list, one value, or nothing. */
+const items = (data: unknown, path: FieldPath): readonly unknown[] => valuesAt(data, path).flatMap((v) => (Array.isArray(v) ? v : v === null ? [] : [v]));
 
 export type FieldAnswer =
   | { readonly then: "pass" | "hold" }
@@ -21,19 +19,19 @@ export type FieldAnswer =
 
 /** The answer of every rule in force. The first one that refuses speaks, then the first that holds. Pure. */
 export const fieldsOf = (rules: readonly FieldRules[], data: unknown, change: Change, actor: Pick<Actor, "kind">): FieldAnswer => {
-  const before = isObj(data) ? data : {};
+  const before = (data ?? {}) as Fields;
   const after = { ...Object.fromEntries(Object.entries(before).filter(([k]) => !change.removed.includes(k))), ...change.set };
   const refuse = (rule: string, why: string): FieldAnswer => ({ then: "refuse", rule, why });
-  const moved = (path: FieldPath): boolean => !isDeepStrictEqual(at(before, path), at(after, path));
+  const moved = (path: FieldPath): boolean => !isDeepStrictEqual(valuesAt(before, path), valuesAt(after, path));
   let held = false;
   for (const r of rules) {
     for (const f of r.frozen ?? []) if (moved(f)) return refuse("frozen", `${f} stays as it was`);
     for (const f of r.append_only ?? []) {
-      const now = items(at(after, f));
-      if (!items(at(before, f)).every((v, i) => isDeepStrictEqual(v, now[i]))) return refuse("append-only", `${f} may be added to, and what it says already stays`);
+      const now = items(after, f);
+      if (!items(before, f).every((v, i) => isDeepStrictEqual(v, now[i]))) return refuse("append-only", `${f} may be added to, and what it says already stays`);
     }
     for (const f of r.never_widens ?? []) {
-      const had = items(at(before, f)), wider: readonly unknown[] = r.wider ? r.wider(f, at(before, f), at(after, f)) : items(at(after, f)).filter((v) => !had.some((h) => (r.covers ?? isDeepStrictEqual)(h, v)));
+      const had = items(before, f), wider: readonly unknown[] = r.wider ? r.wider(f, valuesAt(before, f)[0], valuesAt(after, f)[0]) : items(after, f).filter((v) => !had.some((h) => (r.covers ?? isDeepStrictEqual)(h, v)));
       if (wider.length) return refuse("never-widens", `${f} never widens: ${wider.map((v) => (typeof v === "string" ? v : JSON.stringify(v))).join(", ")} is not in what it was given`);
     }
     const own = r.person_only;

@@ -28,7 +28,7 @@
       "packages/kernel/src/door/every-rule-test.ts",
       "packages/kernel/src/ports/fs-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "8873c561f92fdfbb3ee10ea85335ebe2fd6a1fab",
     "frozen": [
       "packages/kernel/src/door/every-rule-test.ts",
       "packages/kernel/src/ports/fs-test.ts"
