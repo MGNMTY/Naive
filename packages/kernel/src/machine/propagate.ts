@@ -146,6 +146,18 @@ const same = (a: Effective, b: Effective): boolean =>
   && a.capped_by.length === b.capped_by.length && a.capped_by.every((x, i) => x === b.capped_by[i])
   && sameCauses(a.causes, b.causes);
 
+/** The node in force in a node's place: itself unless it is gone and a newer one supersedes it, and so on up the line. */
+const successors = (edges: readonly Edge<string>[], base: ReadonlyMap<NodeId, Effective>) => {
+  const newer = new Map<NodeId, NodeId>();
+  for (const e of edges) if (e.kind === "supersedes" && !(byId(newer.get(e.on) ?? e.dependent, e.dependent) < 0)) newer.set(e.on, e.dependent);
+  return (id: NodeId): NodeId => {
+    const seen = new Set<NodeId>();
+    let at = id;
+    for (let next = newer.get(at); base.get(at)?.stage === "gone" && next !== undefined && !seen.has(next); next = newer.get(at)) { seen.add(at); at = next; }
+    return at;
+  };
+};
+
 /**
  * The least fixpoint of the edge rules over the own views. Pure, deterministic, and terminating on cycles: every
  * round only adds causes and only lowers levels, and each round reads the round before alone.
@@ -161,10 +173,15 @@ export function propagate<E extends string = EdgeKind>(
     base.set(o.id, effectiveOf(o));
     versions.set(o.id, o.version);
   }
-  const live = edges.filter((e) => e.dependent !== e.on && holdsAt(e, on));
-  for (const e of live) {
+  const holds = edges.filter((e) => e.dependent !== e.on && holdsAt(e, on));
+  for (const e of holds) {
     for (const id of [e.dependent, e.on]) if (!base.has(id)) base.set(id, unknownNode(id));
   }
+  const inForce = successors(holds, base);
+  const live = holds.flatMap((e) => {
+    const now = rules[e.kind].through_successor ? inForce(e.on) : e.on;
+    return now === e.dependent ? [] : [now === e.on ? e : { ...e, on: now }];
+  });
   const ids = [...base.keys()].sort(byId);
   const incoming = new Map<NodeId, Edge<E>[]>();
   const dependents = new Map<NodeId, NodeId[]>();

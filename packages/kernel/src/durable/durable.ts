@@ -184,7 +184,7 @@ export const settle = Effect.fn("kernel/settle")(function* () {
   const world = yield* modelAt(lines, now), stateOf = (key: RunKey) => world.own.get(runNode(key))?.s as RunState | undefined;
   for (const key of runsOwed(host.source, lines, world.fired)) {
     const s = stateOf(key);
-    if (s === "done" || s === "failed") continue;
+    if (s === "done" || s === "failed" || s === "settled") continue;
     if (!effectOf(registry, key.program)) return yield* new ProgramMissing({ program: key.program, node: key.node });
     if (s !== "cancelled") yield* Run.execute(key, { discard: true });
     const data = world.own.get(runNode(key))?.data as RunData | undefined;

@@ -40,6 +40,8 @@ export const EdgeRule = Schema.Struct({
   raises: Schema.Array(Raise),
   /** The dependent's level is capped at the other node's plus this. Null is no link between levels. */
   level_slack: Schema.NullOr(Schema.Int),
+  /** When the other node is gone and a newer one supersedes it, harm comes from the newer one. */
+  through_successor: Schema.optionalKey(Schema.Literal(true)),
   link: Schema.Literals(["declared-only", "auto", "person"]),
   acyclic: Schema.Boolean,
 });

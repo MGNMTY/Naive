@@ -2,10 +2,10 @@
 // person approves or cancels it. Models: side-effect, cancel.
 
 import { Schema } from "effect";
-import type { Audience, EventSpec, FieldPath, NodeKind, Parsed } from "../machine/machine.ts";
+import { producer, type Audience, type EventSpec, type FieldPath, type NodeId, type NodeKind, type Parsed } from "../machine/machine.ts";
 import { RUN, RunKey } from "./run-key.ts";
 
-export type RunState = "absent" | "pending" | "held" | "running" | "cancelling" | "unknown" | "reconciling" | "done" | "failed" | "cancelled";
+export type RunState = "absent" | "pending" | "held" | "running" | "cancelling" | "unknown" | "reconciling" | "done" | "failed" | "settled" | "cancelled";
 export interface RunData {
   readonly key: RunKey | null;
   /** Whether a person must approve it before it starts, and whether one has. */
@@ -24,7 +24,7 @@ const Fails = Schema.Struct({ why: Schema.String, stays: Schema.Array(Schema.Str
 const Nothing = Schema.Struct({});
 export interface RunEvents extends Record<string, unknown> {
   owe: typeof Owed.Type; hold: object; approve: object; start: object; finish: object; cancel: object;
-  fail: typeof Fails.Type; lose: typeof Why.Type; ask: object; resume: object; stop: typeof Stays.Type;
+  fail: typeof Fails.Type; lose: typeof Why.Type; ask: object; resume: object; settle: object; stop: typeof Stays.Type;
 }
 
 const parse = <P>(schema: Schema.Schema<P>) => {
@@ -43,7 +43,7 @@ export const RunKind: NodeKind<RunState, RunData, RunEvents> = {
   states: {
     absent: { stage: "absent" }, pending: { stage: "open" }, held: { stage: "proposed" }, running: { stage: "open" }, cancelling: { stage: "open" },
     unknown: { stage: "open" }, reconciling: { stage: "open" },
-    done: { stage: "done", absorbing: true }, failed: { stage: "gone", absorbing: true }, cancelled: { stage: "gone", absorbing: true },
+    done: { stage: "done", absorbing: true }, failed: { stage: "open" }, settled: { stage: "gone", absorbing: true }, cancelled: { stage: "gone", absorbing: true },
   },
   initial: { s: "absent", data: { key: null, needs_person: true, approved: false, cancel: false, why: null, stays: [] } },
   events: {
@@ -58,6 +58,7 @@ export const RunKind: NodeKind<RunState, RunData, RunEvents> = {
     stop: reports("the runner reports what a cancelled program left behind", Stays),
     approve: decides("only a person approves work that cannot be undone"),
     cancel: decides("only a person cancels a run"),
+    settle: decides("only a person says a failure is dealt with"),
   },
   moves: [
     { from: "absent", on: "owe", to: "pending" },
@@ -76,6 +77,7 @@ export const RunKind: NodeKind<RunState, RunData, RunEvents> = {
     { from: "reconciling", on: "resume", to: "running", when: ["not-asked-to-stop"] },
     { from: "reconciling", on: "finish", to: "done" },
     { from: "reconciling", on: "fail", to: "failed" },
+    { from: "failed", on: "settle", to: "settled" },
   ],
   guards: {
     "person-first": ({ state: { data } }) => (!data.needs_person || data.approved ? null : "a person has not approved it"),
@@ -83,6 +85,8 @@ export const RunKind: NodeKind<RunState, RunData, RunEvents> = {
     "not-asked-to-stop": ({ state: { data } }) => (data.cancel ? "a person cancelled it" : null),
     "waits-for-a-person": ({ state: { data } }) => (data.needs_person && !data.approved ? null : "it waits for nobody"),
   },
+  // The node that started a run shows its failure until a person settles it, so nobody reads the node as fine.
+  produces: producer(["started"], ({ s, data }) => (s === "failed" && data.key ? [{ kind: "started", dependent: data.key.node as NodeId, at: "key.node" as FieldPath }] : [])),
   reduce: (data, e) => e.kind === "owe" ? { ...data, ...(e.payload as typeof Owed.Type) }
     : e.kind === "approve" ? { ...data, approved: true }
     : e.kind === "cancel" ? { ...data, cancel: true }

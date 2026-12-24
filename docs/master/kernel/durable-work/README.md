@@ -104,11 +104,14 @@ stateDiagram-v2
   running --> done: finish
   running --> failed: fail
   reconciling --> failed: fail
+  failed --> settled: settle (person)
   cancelling --> cancelled: stop
   reconciling --> cancelled: stop (cancel asked)
   held --> cancelled: cancel (person)
   pending --> cancelled: cancel (person)
 ```
+
+A failed run gives its node a `started` edge, which brings the `run-failed` cause, so the node reads as impaired. It stays so until a person settles the failure, also when a later run of the same program succeeds.
 
 A person may also cancel while the outcome is unknown: the run remembers it and stops once the world has answered. A program whose last step finished ends `done`, also when a cancel came during that step.
 
