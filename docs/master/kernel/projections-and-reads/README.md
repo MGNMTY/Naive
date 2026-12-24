@@ -110,11 +110,11 @@ Bound to `packages/kernel/src/reads/fold.ts` (`planFold`, `fold`) and `packages/
 | the table | per node, so a release that changes one kind folds only that kind's nodes again | NoMachine: a rebuilt kind answers from its old states |
 | the clock | per node, until the first timer the fold held back. A line recorded before the fold's clock folds its node again from its first line | NoClock: a deadline that passed is not seen |
 
-A host gives a fourth, its `mark`: the release that runs and the keys destroyed so far. Both change answers and neither is on the timeline or in a table. Under another mark nothing kept is read, so an erased person is gone from the next answer. The host keeps the text sealed as it keeps a payload, and erasing removes it.
+A host gives a fourth, its `mark`: the keys destroyed so far, which change answers and are not in the lines. Under another mark nothing kept is read, so an erased person is gone from the next answer. The host keeps the text sealed as it keeps a payload, and erasing removes it. A release needs no mark, because a kind that folds otherwise has another table: its author moves `version` up when no row changes.
 
-The text is never a fact. It opens with its own hash, and one that is missing, cut short, edited or another business's is not read: every line is folded from the first, and the answer is the same, only slower (`packages/kernel/src/scenarios/saved-state-test.ts`, `packages/kernel/src/reads/fold-test.ts`).
+The text is never a fact. The host's key signs it, and one that is missing, cut short, edited, signed by another key or another business's is not read: every line is folded from the first, and the answer is the same, only slower (`packages/kernel/src/scenarios/saved-state-test.ts`, `packages/kernel/src/reads/fold-test.ts`).
 
-`checkSaved` is the whole check: it reads every line of the store against the chain, folds every node from its first line, and gives the nodes the kept fold has otherwise. It writes nothing, and a host runs it on its own schedule, because on an act it would cost what the fold saves.
+`checkSaved` is the whole check: it reads every line of the store against the chain, folds every node from its first line, and gives the nodes the kept fold has otherwise. It writes nothing. `keepChecked` runs it a minute after a start and then once a day. A fold that differs is let go, so the next act folds from the first line, and the host is told, for example of a kind whose fold changed under the same table.
 
 ### Derivation
 

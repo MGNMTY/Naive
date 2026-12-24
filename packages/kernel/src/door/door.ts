@@ -14,7 +14,7 @@ import { fold, isPrefix, linesToOpen, planFold, unreadable, worldOf, type Folded
 import { KindRegistry } from "../registry/kind-registry.ts";
 import { judge, notTheirs } from "./judge.ts";
 import { limitRefusal, type Limits } from "./limits.ts";
-import { heldBy, hold, writeWhenDue, type Saved } from "./saved.ts";
+import { forget, heldBy, hold, writeWhenDue, type Saved } from "./saved.ts";
 
 /** The envelope's signature is not its actor's. */
 export class Unsigned extends Data.TaggedError("Unsigned")<{ readonly actor: string; readonly why: string }> {}
@@ -57,6 +57,22 @@ export const openChanges = Effect.fnUntraced(function* (e: Envelope) {
   if (out._tag === "NotAChange") return yield* new Unsigned({ actor: e.actor, why: `part ${out.part} of the payload is not a change: it says which fields are \`set\` and which are \`removed\`` });
   return out;
 });
+/** What the whole check found: the nodes a kept fold had otherwise, or why the timeline cannot be read. */
+export type Finding = { readonly _tag: "Differs"; readonly nodes: readonly string[] } | { readonly _tag: "Unread"; readonly why: Effect.Error<ReturnType<typeof checkSaved>> };
+/**
+ * Runs the whole check a while after a start and then once a day, for as long as the model runs. Nobody has to ask. A kept
+ * fold that differs is let go, so the next act is right, and `found` tells whoever runs the host.
+ */
+export const keepChecked = (found: (f: Finding) => Effect.Effect<void> = (f) => Effect.logError("the whole check of this model found something wrong", f)) => Effect.gen(function* () {
+  const { saved } = yield* Host;
+  yield* Effect.sleep("1 minute");
+  for (;;) {
+    const f = yield* checkSaved().pipe(Effect.map((nodes): Finding => ({ _tag: "Differs", nodes })), Effect.catch((why) => Effect.succeed<Finding>({ _tag: "Unread", why })));
+    if (f._tag === "Unread" || f.nodes.length) { if (saved) yield* forget(saved); yield* found(f); }
+    yield* Effect.sleep("1 day");
+  }
+});
+
 const foldOn = Effect.fnUntraced(function* (held: Folded | null, lines: readonly Line[], at: Instant) {
   const model = yield* KindRegistry, other = unreadable(lines, model.kinds);
   if (other) return yield* new Unreadable(other);

@@ -13,6 +13,7 @@ import { parseNodeId, type Instant, type NodeId } from "../machine/machine.ts";
 import { edgeRules } from "../machine/propagate.ts";
 import { NodeFs, nodeFs } from "../ports/fs.ts";
 import { filesTimeline } from "../ports/timeline-files.ts";
+import type { Signs } from "../ports/timeline-proofs.ts";
 import { signedBytes, snapshotOf, Timeline, type Envelope, type Line } from "../ports/timeline.ts";
 import { partDigest, payloadDigest, worldAt, type Change, type Part } from "../reads/index.ts";
 import { KindRegistry, type Registry } from "../registry/kind-registry.ts";
@@ -75,9 +76,11 @@ export const envelope = (a: Ask, seenOf: (node: string) => number, source: strin
 export interface Business { readonly dir: string; readonly source: string; readonly registry: Registry; readonly world: Outside; /** How many lines a segment holds, and how many land between two saved states. */ readonly block?: number; readonly every?: number }
 /** Where the last fold is kept: beside the lines, and no line. */
 export const savedPath = (b: Pick<Business, "dir">): string => join(b.dir, "saved-state");
+/** The key the host signs receipts, segments and its saved state with. */
+export const signsFor = (b: Pick<Business, "source">): Signs => ({ source: b.source, key: keys.get("host")!.privateKey });
 /** What stays when a process dies: the files. */
 export const store = (b: Business) => Layer.mergeAll(
-  Layer.provide(filesTimeline(b.dir, b.block), NodeFs),
+  Layer.provide(filesTimeline(b.dir, { signs: signsFor(b), ...(b.block ? { block: b.block } : {}) }), NodeFs),
   Layer.succeed(KindRegistry, b.registry),
   Layer.succeed(Authority, { proves: (e) => {
     const key = keys.get(e.actor);
@@ -86,7 +89,7 @@ export const store = (b: Business) => Layer.mergeAll(
   } }),
   Layer.succeed(Host, { source: b.source, key: keys.get("host")!.privateKey, limits: { perSigner: { lines: 1_000_000, windowSeconds: 60 }, envelopeBytes: 9000 },
     open: (p) => Effect.sync(() => { const { digests, parts } = JSON.parse(p) as { digests: string[]; parts: Part[] }; return { digests, parts: parts.map((x) => ([...b.world.erased].some((who) => x.text.includes(who)) ? null : x)) }; }),
-    ship: () => Effect.void, saved: savedIn(savedFile(nodeFs, savedPath(b), Effect.sync(() => JSON.stringify([...b.world.erased]))), b.every) }),
+    ship: () => Effect.void, saved: savedIn(savedFile(nodeFs, savedPath(b), Effect.sync(() => JSON.stringify([...b.world.erased]))), signsFor(b), b.every) }),
   Layer.succeed(Runner, {
     sign: (r) => Effect.sync(() => envelope({ by: "runner", on: r.events[0]!.node, event: r.events[0]!.event, id: r.id }, () => 0, r.source, r.changes, r.time)),
     alarm: () => Effect.void,

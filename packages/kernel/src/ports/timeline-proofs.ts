@@ -140,6 +140,21 @@ export const provesKept = (envelope: Envelope, answer: { readonly seq: number; r
     && hashOf({ ...receipt.beside, envelope, hash: "" }) === receipt.line && receiptHolds(receipt, key);
 };
 
+/** Whose texts a host keeps: the model's name, its receipt key, and the public half of every key it had before. */
+export interface Signs { readonly source: string; readonly key: KeyObject; readonly earlier?: readonly KeyObject[] }
+const textBytes = (signs: Signs, what: string, sha: string): Buffer => Buffer.from(JSON.stringify(["kernel/text/v1", signs.source, what, sha]));
+/** A text a host will read back, under a first line that holds its hash and the host's signature over the hash and `what` the text is. With no key, the hash alone. */
+export const signText = (signs: Signs | null, what: string, body: string): string => {
+  const hash = createHash("sha256").update(body).digest("hex");
+  return `${hash} ${signs ? sign(null, textBytes(signs, what, hash), signs.key).toString("base64") : "-"}\n${body}`;
+};
+/** The text under the first line, and whether it is whole and this host signed it as `what`. Nothing is believed of one it did not. */
+export const openText = (signs: Signs | null, what: string, text: string): { readonly body: string; readonly ours: boolean } => {
+  const end = text.indexOf("\n"), [hash = "", signature = ""] = text.slice(0, Math.max(0, end)).split(" "), body = text.slice(end + 1);
+  return { body, ours: signs !== null && createHash("sha256").update(body).digest("hex") === hash
+    && [createPublicKey(signs.key), ...signs.earlier ?? []].some((k) => verify(null, textBytes(signs, what, hash), k, Buffer.from(signature, "base64"))) };
+};
+
 /** The proof that the first `size` of these lines are what a checkpoint of that size saw. */
 export const proveExtends = (size: number, lines: readonly Line[]): readonly string[] => consistencyOf(size, leavesOf(lines)).map(hex);
 /** An auditor's whole question: both checkpoints are this source's own, and nothing the older one covers changed. */
