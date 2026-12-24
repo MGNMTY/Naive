@@ -1,0 +1,38 @@
+{
+  "id": "kernel-every-rule",
+  "realizes": [
+    "kernel/door-and-entry-classes",
+    "kernel/timeline"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-501"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/door-and-entry-classes/README.md",
+        "case": "a rule on a field of a list's items holds for every item, and each rule of the door is asked",
+        "test": "packages/kernel/src/door/every-rule-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/timeline/README.md",
+        "case": "a file moved, linked or removed is the same in memory as on disk, and a lock that cannot be made is no lock somebody holds",
+        "test": "packages/kernel/src/ports/fs-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/door/every-rule-test.ts",
+      "packages/kernel/src/ports/fs-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/door/every-rule-test.ts",
+      "packages/kernel/src/ports/fs-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XyHu7BK2MZnNxzSKk8y5wu"
+  }
+}
