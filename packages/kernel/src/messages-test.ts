@@ -285,6 +285,25 @@ it("a person tries a failed message again, which is the same message, and it lan
   assert.deepEqual([sent.length, new Set(sent.map((m) => JSON.stringify(m))).size, (yield* court.runs).length], [4, 1, 1]);
 }));
 
+it("a message that landed is known again though the one before it was dropped since, and a new process sends it (models/two-doors, unkeyed)", Effect.gen(function* () {
+  const net = yield* both, { shop, sent, wire } = net;
+  wire.through = (deliver) => (to, m) => Effect.andThen(deliver(to, m), Effect.fail(new NotNow({ why: "the line dropped" })));
+  yield* net.court.say("issue", "ruling/1", issue); yield* quiet; yield* net.court.say("issue", "ruling/2", { ...issue, on: "case/8" }); yield* quiet;
+  assert.deepEqual([yield* events(shop), sent[1]?.message?.prev], [["ruled case/7", "ruled case/8"], sent[0]?.id]);
+  // After seven days a person drops the first and not the second, and then the host starts again.
+  for (let hour = 0; hour < 24 * 7 + 1; hour++) yield* later(DAY / 24);
+  const [first, second] = yield* net.court.runs;
+  assert.deepEqual([first!.s, second!.s], ["held", "held"]);
+  yield* net.court.say("cancel", first!.id); yield* quiet; yield* net.court.stop;
+  wire.through = (deliver) => deliver;
+  const court = yield* net.start("court"), before = sent.length;
+  yield* court.say("approve", second!.id); yield* quiet;
+  assert.deepEqual([yield* states(court), sent.length - before, sent.at(-1)?.message?.prev, (yield* events(shop)).length], [["cancelled", "done"], 1, null, 2]);
+  // Other words under its id are no answer to it, and another act is still no message.
+  const { message, ...own } = sent.at(-1)!;
+  assert.equal((yield* Effect.flip(shop.run(kernel.admit(yield* sign({ actor: "court", as: "observation", key: net.keys.get("court")!.privateKey }, { source: "court", id: own.id, time: own.time, events: [{ node: "case/8", event: "ruled", set: { text: "pay by June" } }], message: message! })))))._tag, "IdReused");
+}));
+
 it("a message that never arrived keeps no later one waiting, whether or not a person settled it", Effect.gen(function* () {
   const { court, shop, peers, sent } = yield* both;
   peers.set("shop", "deleted");

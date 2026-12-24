@@ -5,7 +5,7 @@
 import { verify, type KeyObject } from "node:crypto";
 import { Context, Data, Effect } from "effect";
 import { receiptHolds, type Receipt } from "../ports/timeline-proofs.ts";
-import { signedBytes, type Envelope, type Line, type LineRef, type Outcome } from "../ports/timeline.ts";
+import { canonical, signedBytes, type Envelope, type Line, type LineRef, type Outcome } from "../ports/timeline.ts";
 
 /** What the door answers: the line's place, what the judgment left and the receipt that proves both. */
 export interface Answer { readonly seq: number; readonly outcome: Outcome; readonly receipt: Receipt }
@@ -36,6 +36,15 @@ export const notTheirMessage = (e: Envelope, here: string, key: KeyObject | null
   if (!verify(null, Buffer.from(signedBytes(e)), key, Buffer.from(e.signature, "base64"))) return `the signature is not ${e.source}'s`;
   const { seq, receipt } = e.message, { checkpoint } = receipt.signed;
   return checkpoint.source === e.source && checkpoint.size === seq && receiptHolds(receipt, key) ? null : `its receipt does not prove line ${seq} of ${e.source}`;
+};
+
+/**
+ * Whether two envelopes are one message. Which one it was sent after is said afresh by a sender that forgot, or once an
+ * earlier one was dropped, so that alone makes it no other message. Pure.
+ */
+export const sameMessage = (a: Envelope, b: Envelope): boolean => {
+  const bytes = (e: Envelope): string => canonical({ ...e, payload: null, signature: null, message: { ...e.message, prev: null } });
+  return a.message !== undefined && b.message !== undefined && bytes(a) === bytes(b);
 };
 
 /**

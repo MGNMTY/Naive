@@ -7,13 +7,12 @@ import * as Activity from "effect/workflow/Activity";
 import * as DurableClock from "effect/workflow/DurableClock";
 import * as DurableDeferred from "effect/workflow/DurableDeferred";
 import * as Workflow from "effect/workflow/Workflow";
-import { provesKept } from "../client/kept.ts";
 import { admit, destroyKeys, Host, modelAt, Peers } from "../door/index.ts";
 import type { Instant, NodeId } from "../machine/machine.ts";
 import { answers, Timeline, type Envelope } from "../ports/timeline.ts";
 import { runsOwed, type Change } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
-import { effectOf, messageOf, prevOf, SEND, sendAgainAt } from "./message.ts";
+import { effectOf, messageOf, prevOf, provesItsOwn, SEND, sendAgainAt } from "./message.ts";
 import { Cancelled, Failed, type Program } from "../runs/program.ts";
 import { attemptOf, idOf, RUN, runNode, RunKey } from "../runs/run-key.ts";
 import type { RunData, RunState } from "../runs/run-kind.ts";
@@ -115,7 +114,7 @@ const send = Effect.fnUntraced(function* (key: RunKey, prev: string | null, seco
   const peers = yield* Peers, { to } = message.message!;
   const what = yield* Effect.gen(function* () {
     const answer = yield* peers.deliver(to, message), theirs = yield* peers.key(to);
-    if (theirs === null || !provesKept(message, answer, theirs)) return said("nothing", `the answer is not ${to}'s receipt for this message`);
+    if (theirs === null || !(yield* until(provesItsOwn(key, message, answer, theirs)))) return said("nothing", `the answer is not ${to}'s receipt for this message`);
     return answer.outcome._tag === "refused" ? said("refused", `${to} refused it: ${answer.outcome.rule}`) : said("kept");
   }).pipe(
     Effect.timeoutOrElse({ duration: Duration.seconds(seconds), orElse: () => Effect.succeed(said("nothing", `no answer in ${seconds} seconds`)) }),

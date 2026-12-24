@@ -15,7 +15,7 @@ import { erasedIn, fold, isPrefix, keptParts, linesToOpen, openParts, peopleOf, 
 import { KindRegistry } from "../registry/kind-registry.ts";
 import { judge, notTheirs, type Verdict } from "./judge.ts";
 import { limitRefusal, type Limits } from "./limits.ts";
-import { notTheirMessage, Peers, TooEarly, waitsFor, type Answer } from "./message.ts";
+import { notTheirMessage, Peers, sameMessage, TooEarly, waitsFor, type Answer } from "./message.ts";
 import { forget, heldBy, hold, writeWhenDue, type Saved } from "./saved.ts";
 
 /** The envelope's signature is not its actor's. */
@@ -194,6 +194,8 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
     const why = notTheirMessage(envelope, host.source, yield* (yield* Peers).key(envelope.source));
     if (why !== null) return yield* new Unsigned({ actor: envelope.actor, why });
   } else yield* authority.proves(envelope);
+  // Its sender proved it is theirs just above. The receipt says which one it was sent after when it landed.
+  if (already && foreign && sameMessage(already.envelope, envelope)) return yield* answer(already);
   if (already) return yield* new IdReused({ id: envelope.id, seq: already.seq });
   const draft = answers(envelope), closes = envelope.declines !== null;
   if (closes !== (envelope.events.length === 0) || (closes && envelope.accepts !== null)) return yield* refuse("no-event", "an envelope carries events, or it declines a draft and carries none");

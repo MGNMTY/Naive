@@ -1,14 +1,15 @@
 // A message to another executable model, made from this model's own timeline: the same line gives the same signed bytes,
 // whoever makes it and however often. Models: two-doors, causal-order, closing-receiver.
 
-import { sign } from "node:crypto";
-import { Effect } from "effect";
+import { sign, type KeyObject } from "node:crypto";
+import { Clock, Effect } from "effect";
+import { provesKept } from "../client/kept.ts";
 import { envelopeOf } from "../client/sign.ts";
-import { Host, modelAt, modelThen } from "../door/index.ts";
+import { Host, modelAt, modelThen, type Answer } from "../door/index.ts";
 import { runsOwed } from "../reads/index.ts";
 import type { Instant, NodeId } from "../machine/machine.ts";
 import { receiptFor } from "../ports/timeline-proofs.ts";
-import { Timeline, type Line } from "../ports/timeline.ts";
+import { signedBytes, Timeline, type Envelope, type Line } from "../ports/timeline.ts";
 import { KindRegistry, type Registry } from "../registry/kind-registry.ts";
 import type { SideEffect } from "../runs/program.ts";
 import { attemptOf, idOf, runNode, type RunKey } from "../runs/run-key.ts";
@@ -75,6 +76,20 @@ export const prevOf = Effect.fnUntraced(function* (key: RunKey, now: Instant) {
   // One whose own message cannot be made was never sent.
   while (to !== undefined && earlier.length) { const p = earlier.pop()!; if ((yield* saysAt(lines, p).pipe(Effect.catchDefect(() => Effect.succeed(null))))?.to === to) return idOf(p.key); }
   return null;
+});
+
+/**
+ * Whether the answer proves the other model keeps this message, sent after whichever one. A try that forgot, or one
+ * after an earlier message was dropped, may name another than the one it landed with.
+ */
+export const provesItsOwn = Effect.fnUntraced(function* (key: RunKey, message: Envelope, answer: Answer, theirs: KeyObject) {
+  if (provesKept(message, answer, theirs)) return true;
+  const lines = yield* (yield* Timeline).lines, host = yield* Host, mine = placeOf(lines, key), { signature: _s, ...unsigned } = message;
+  const { fired } = yield* modelAt(lines, new Date(yield* Clock.currentTimeMillis).toISOString() as Instant);
+  return [null, ...runsOwed(key.source, lines, fired).filter((k) => before(placeOf(lines, k), mine) < 0).map(idOf)].some((prev) => {
+    const as = { ...unsigned, signature: "", message: { ...message.message!, prev } };
+    return provesKept({ ...as, signature: sign(null, Buffer.from(signedBytes(as)), host.key).toString("base64") }, answer, theirs);
+  });
 });
 
 /** The signed message a run sends, under one id for all its tries. Null when its words were erased. */
