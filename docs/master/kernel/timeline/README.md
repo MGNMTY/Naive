@@ -136,7 +136,7 @@ Both are written in one transaction with the rules of the append. `body` is the 
 
 When an executable model's live timeline passes the host's size, the host seals its oldest lines into a segment: the segment's last sequence, its Merkle root and a checkpoint of everything up to and including that line are written together, then the lines move to the archive store (R2 on the hosted Naive platform). Replay starts from the newest checkpoint and folds the live tail; an as-of read before the cut fetches the segment and checks it against its root. Replay from the checkpoint and the tail equals replay of every line, and the archive and the tail together are the whole timeline in order ([models/archive](../models/archive/Archive.tla)).
 
-The folder adapter does the first half. Once 1,000 lines are full, one file takes the place of their line files. It opens with the hash of the rest and the host's signature over that hash, the model's name and the segment's place, so a start checks 1,000 old lines with one read, one hash and one signature. A line is placed only after every full block before it has its segment, so however often a writer stops, no more than 1,000 lines are ever without one ([models/sealed-lines](../models/sealed-lines/SealedLines.tla)). A line file goes only after the segment that holds it is read back whole, and a line that a slow writer puts where a sealed one was is no line. A start therefore never reads thousands of line files. What each read checks:
+The folder adapter does the first half. Once 1,000 lines are full, one file takes the place of their line files. It opens with the hash of the rest and the host's signature over that hash, the model's name and the segment's place, so a start checks 1,000 old lines with one read, one hash and one signature. A line is placed only after every full block before it has its segment, so however often a writer stops, no more than 1,000 lines are ever without one ([models/sealed-lines](../models/sealed-lines/SealedLines.tla)). Acts that run at once in one process share the count of what is sealed, so each sets it to the block it saw sealed and never adds one to it. A line file goes only after the segment that holds it is read back whole, and a line that a slow writer puts where a sealed one was is no line. A start therefore never reads thousands of line files. What each read checks:
 
 | Read | A segment | A line with no segment yet | It does not check |
 |---|---|---|---|
@@ -224,16 +224,17 @@ Two lines are appended and the host seals both, but folds only the first into th
 
 ### Failure scenarios: two writers and a full block (TLC bug paths of models/sealed-lines)
 
-- **A slow writer is told a lost line landed** (`nocheck.cfg`, 13 states): a writer reads the timeline and pauses. Others fill the block, seal it and remove its line files. The slow one now finds its place free, writes its line there and tells its sender it landed, while every reader takes the segment. The design looks for the segment after it writes, takes its file away and tries again at the new end.
+- **A slow writer is told a lost line landed** (`nocheck.cfg`, 16 states): a writer reads the timeline and pauses. Others fill the block, seal it and remove its line files. The slow one now finds its place free, writes its line there and tells its sender it landed, while every reader takes the segment. The design looks for the segment after it writes, takes its file away and tries again at the new end.
 - **Blocks are never sealed** (`sealafter.cfg`, 8 states): a writer that seals after its line stops just before it does, starts again and does the same, so line files pile up without end. The design seals every full block before it places a line.
-- **A block goes before its segment is there** (`clearfirst.cfg`, 9 states): the first line file is removed, the writer stops, and a line somebody was told of is gone. The design writes the segment, reads it back and only then removes a file.
-- **A reader trusts a file under a segment** (`loosefirst.cfg`, 12 states): a slow writer's file sits where a sealed line was, and a reader that prefers line files takes it for that line. The design takes the segment.
+- **A block goes before its segment is there** (`clearfirst.cfg`, 11 states): the first line file is removed, the writer stops, and a line somebody was told of is gone. The design writes the segment, reads it back and only then removes a file.
+- **A reader trusts a file under a segment** (`loosefirst.cfg`, 15 states): a slow writer's file sits where a sealed line was, and a reader that prefers line files takes it for that line. The design takes the segment.
+- **Two acts at once count one block twice** (`twice.cfg`, 19 states): two acts of one process both find the first block full. Each adds one to the count they share, so the process counts two blocks sealed where one is, and the sweep for line files left behind removes the lines of the second, which are nowhere else. The design sets the count to the block that was sealed.
 
 ## Models
 
 | Model | Rule | Holds | Breaks |
 |---|---|---|---|
-| [models/sealed-lines](../models/sealed-lines/SealedLines.tla) | no more than a block of lines is without a segment, and a line somebody was told of stays | `design.cfg` | `sealafter.cfg`, `nocheck.cfg`, `clearfirst.cfg`, `loosefirst.cfg` |
+| [models/sealed-lines](../models/sealed-lines/SealedLines.tla) | no more than a block of lines is without a segment, and a line somebody was told of stays | `design.cfg` | `sealafter.cfg`, `nocheck.cfg`, `clearfirst.cfg`, `loosefirst.cfg`, `twice.cfg` |
 | [models/archive](../models/archive/Archive.tla) | replay from a checkpoint equals replay of every line; nothing is lost | `design.cfg` | `offbyone.cfg` |
 | [models/kind](../models/kind/KindVersion.tla) | replay never meets a line its table has no row for | `design.cfg` | `nostamp.cfg` |
 | [Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla) | a rewritten log is caught from outside checkpoints | `Checkpoints-design.cfg` | `Checkpoints-inside.cfg`, `Checkpoints-noreceipt.cfg` |

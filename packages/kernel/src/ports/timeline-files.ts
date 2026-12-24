@@ -115,8 +115,8 @@ export const filesTimeline = (dir: string, { signs = null, block = SEGMENT }: { 
   });
   /** Gives every full block its segment. Its line files go only once the segment is read back whole. */
   const seal = Effect.fnUntraced(function* () {
-    for (; sealedTo + block <= known.length; sealedTo += block) {
-      const end = sealedTo + block;
+    // Acts at once share `sealedTo`, so each sets it to the block it saw sealed. Adding one each would count a block nobody sealed, and the sweep below would delete it.
+    for (let end = sealedTo + block; end <= known.length; sealedTo = Math.max(sealedTo, end), end += block) {
       if (yield* fs.exists(join(dir, segmentFile(end)))) continue;
       const text = segmentText(known.slice(end - block, end), signs);
       if (!(yield* place(segmentFile(end), text))) continue;

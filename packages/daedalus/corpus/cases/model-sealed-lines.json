@@ -77,5 +77,21 @@
     "about": "sealed-lines/loosefirst.cfg is a bug config: TLC must find Kept broken.",
     "expect": "fail",
     "says": "breaks Kept"
+  },
+  {
+    "id": "model-sealed-lines-twice",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sealed-lines",
+      "cfg": "twice.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/sealed-lines",
+      "twice.cfg"
+    ],
+    "about": "sealed-lines/twice.cfg is a bug config: TLC must find Kept broken.",
+    "expect": "fail",
+    "says": "breaks Kept"
   }
 ]
