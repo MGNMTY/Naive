@@ -1,0 +1,42 @@
+{
+  "id": "kernel-lasting-engine",
+  "realizes": [
+    "kernel/durable-work"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-502"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/durable-work/README.md",
+        "case": "a process killed before or after any step, undo or line, or while it recovers, is followed by one that finishes the work, and no step is done while it stands",
+        "test": "packages/kernel/src/scenarios/killed-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/durable-work/README.md",
+        "case": "an engine that lost its store asks the world about every step, and a person's retry does the work once",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/durable-work/README.md",
+        "case": "the engine's store holds no word an outside service said about a person once they are erased",
+        "test": "packages/kernel/test/apps/journal/erasure-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/scenarios/killed-test.ts",
+      "packages/kernel/src/scenarios/scenarios-test.ts",
+      "packages/kernel/test/apps/journal/erasure-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/scenarios/killed-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XyHu7BK2MZnNxzSKk8y5wu"
+  }
+}

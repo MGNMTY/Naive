@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { createSecretKey, generateKeyPairSync, sign as signature, verify } from "node:crypto";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { Deferred, Effect, Layer } from "effect";
 import * as kernel from "../../../src/index.ts";
@@ -17,7 +17,7 @@ import { signedBytes } from "../../../src/ports/timeline.ts";
 import { keptParts, openParts, unsealPart } from "../../../src/reads/index.ts";
 import { NTS } from "./kinds.ts";
 
-const { act, admit, filesKeyring, filesTimeline, localModel, look, NodeFs, none, NotDone, perform, program, provesKept, receiptKey, sign, Timeline } = kernel;
+const { act, admit, filesEngine, filesKeyring, filesTimeline, localModel, look, NodeFs, none, NotDone, perform, program, provesKept, receiptKey, sign, Timeline } = kernel;
 const path = (p: string) => p as kernel.FieldPath;
 const person = <P,>(parse: kernel.EventSpec<P>["parse"]): kernel.EventSpec<P> => ({ class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why: "a person says so", parse });
 const asIs = <P,>() => (raw: unknown): kernel.Parsed<P> => ({ ok: true, value: raw as P });
@@ -48,8 +48,8 @@ const signer = (actor: Who, key = keys.get(actor)!.privateKey): kernel.Signer =>
 const root = mkdtempSync(join(tmpdir(), "erased-"));
 after(() => rmSync(root, { recursive: true }));
 let n = 0;
-interface Place { readonly lines: string; readonly keys: string }
-const place = (): Place => { const at = join(root, `${++n}`); return { lines: join(at, "lines"), keys: join(at, "keys") }; };
+interface Place { readonly lines: string; readonly keys: string; readonly work: string }
+const place = (): Place => { const at = join(root, `${++n}`); return { lines: join(at, "lines"), keys: join(at, "keys"), work: join(at, "work", "runs.sqlite") }; };
 
 /** What the post office does with a letter. By default it sends it back, and says what was in it. */
 interface Office { asked: number; readonly carries: Effect.Effect<void, InstanceType<typeof NotDone>> }
@@ -58,7 +58,7 @@ const office = (carries: Office["carries"] = Effect.fail(new NotDone({ why: "sen
 const opened = (at: Place, post = office(), over: (k: kernel.Keyring) => kernel.Keyring = (k) => k) => localModel({
   source: "journal", products: [NTS, POST], receipts: operator,
   signers: Object.entries(as).map(([actor, cls]) => ({ actor, as: cls, publicKey: keys.get(actor)!.publicKey })),
-  timeline: filesTimeline(at.lines).pipe(Layer.provide(NodeFs)), keys: filesKeyring(at.keys).pipe(Effect.map(over), Effect.provide(NodeFs)),
+  timeline: filesTimeline(at.lines).pipe(Layer.provide(NodeFs)), keys: filesKeyring(at.keys).pipe(Effect.map(over), Effect.provide(NodeFs)), engine: filesEngine(at.work).pipe(Layer.provide(NodeFs)),
   programs: perform(Post, (_, step) => step({ name: "post", run: Effect.suspend(() => { post.asked++; return post.carries; }), happened: Effect.succeed(false), undo: "stays" })),
 });
 const running = <A, E>(model: ReturnType<typeof opened>, body: Effect.Effect<A, E, Layer.Success<ReturnType<typeof opened>>>) => Effect.runPromise(body.pipe(Effect.provide(model)));
@@ -168,7 +168,7 @@ test("once she is erased no reader, no line and no copy gives her words, and all
     // Her own old act sent again is answered as it was, and the answer has none of it.
     assert.doesNotMatch(JSON.stringify(yield* act(sent[0]![0])), HERS);
   }));
-  for (const words of [bytes(at.lines), bytes(copy.lines), openable(at), openable({ ...copy, keys: at.keys })]) assert.doesNotMatch(words, HERS);
+  for (const words of [bytes(at.lines), bytes(copy.lines), bytes(dirname(at.work)), openable(at), openable({ ...copy, keys: at.keys })]) assert.doesNotMatch(words, HERS);
   assert.match(openable(at), /walked the dog/u);
 });
 
