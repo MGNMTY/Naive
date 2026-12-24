@@ -91,7 +91,7 @@ const SYSTEMS = {
 const EDGES = {
   contains: edgeWord("the dependent has the other node as a part", [{ when: { stage: ["absent"] }, cause: "hole", weight: "note" }]),
   "instance-of": edgeWord("the dependent is one instance of the other node, its definition", [{ when: { stage: ["gone"] }, cause: "orphaned", weight: "impaired" }]),
-  requires: edgeWord("the dependent cannot go on until the other node is done", [{ when: { stage: ["absent", "proposed", "open"] }, cause: "blocked", weight: "down" }]),
+  requires: edgeWord("the dependent cannot go on until the other node is done", [{ when: { stage: ["absent", "proposed", "open", "gone"] }, cause: "blocked", weight: "down" }], { through_successor: true }),
   derives: edgeWord("the dependent was made from the other node", [
     { when: { stage: ["gone"] }, cause: "orphaned", weight: "impaired" },
     { when: { stage: ["proposed"] }, cause: "unsupported", weight: "note" },
@@ -102,6 +102,11 @@ const EDGES = {
   // A bearer's end moves what inheres in it to gone. That is a move of the node and not a cause, so no line raises one.
   "inheres-in": edgeWord("the dependent exists only in the other node, its bearer", []),
   "member-of": edgeWord("the dependent belongs to the other node, an aggregate", []),
+  // The run's kind gives this edge only once the run has failed, or its message got no answer in time and waits for a person.
+  started: edgeWord("the other node is a run of a program that an event of the dependent started", [
+    { when: { stage: ["open"] }, cause: "run-failed", weight: "impaired" },
+    { when: { stage: ["proposed"] }, cause: "stale", weight: "impaired" },
+  ]),
   "participates-in": edgeWord("the dependent takes part in the other node, a process", []),
 } as const satisfies Readonly<Record<string, EdgeWord>>;
 

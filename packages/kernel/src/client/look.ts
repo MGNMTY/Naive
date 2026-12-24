@@ -45,7 +45,7 @@ export interface Happened { readonly seq: number; readonly at: string; readonly 
  * asks shows too little and never too much.
  */
 export const look = Effect.fn("kernel/look")(function* (reader: Reader | null = null) {
-  const lines = yield* (yield* Timeline).read(0), snap = snapshotOf(lines);
+  const lines = yield* (yield* Timeline).lines, snap = snapshotOf(lines);
   const world = yield* modelAt(lines, new Date(yield* Clock.currentTimeMillis).toISOString() as Instant);
   const model = yield* KindRegistry, sight = sightOf(model, world.own, reader);
   const seen = (n: Effective): Seen => ({

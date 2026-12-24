@@ -1,0 +1,44 @@
+{
+  "id": "kernel-read-once",
+  "realizes": [
+    "kernel/timeline"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-501"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "Effect.forEach"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/timeline/README.md",
+        "case": "over 5,000 lines in files, the first act of a process and a later one each take under a second",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/timeline/README.md",
+        "case": "the lines a process keeps are the ones on disk, whichever process wrote last",
+        "test": "packages/kernel/src/ports/timeline-files-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/timeline/README.md",
+        "case": "a line edited, cut short, given a field or removed is refused at the first place it is wrong, also when files are read many at once",
+        "test": "packages/kernel/src/ports/timeline-files-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/scenarios/scenarios-test.ts",
+      "packages/kernel/src/ports/timeline-files-test.ts"
+    ],
+    "skeleton": "4d6ec757a563338b39f24347bbf633aac863d421",
+    "frozen": [
+      "packages/kernel/src/scenarios/scenarios-test.ts",
+      "packages/kernel/src/ports/timeline-files-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XyHu7BK2MZnNxzSKk8y5wu"
+  }
+}

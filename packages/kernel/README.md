@@ -15,7 +15,7 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`src/ports/process.ts`](./src/ports/process.ts) | The `Process` service, `NodeProcessLive`, `ProcessFake` and `runProcess` |
 | [`src/ports/tracer.ts`](./src/ports/tracer.ts) | Span attribute helpers (`inSession`, `asKind`) and `memoryTracer` for tests |
 | [`src/ports/run.ts`](./src/ports/run.ts) | `CoreServices`, `CoreLive`, `exitCode`, `describe`, `runIn`, `unwrapExit`, `runPromise`, `runMain` and `runCliEffect`, for entry points only |
-| [`src/ports/timeline.ts`](./src/ports/timeline.ts) | The timeline port: the envelope, the line, `planAppend`, which holds every rule of an append, `brokenAt`, which finds a broken chain, `mayLeave` and `restoreFrom`, which keep a restored host honest, and the `Timeline` service every store fills |
+| [`src/ports/timeline.ts`](./src/ports/timeline.ts) | The timeline port: the envelope, the line, `lines`, which reads each stored line once in a process, `planAppend`, which holds every rule of an append, `brokenAt`, which finds a broken chain, `mayLeave` and `restoreFrom`, which keep a restored host honest, and the `Timeline` service every store fills |
 | [`src/ports/timeline-contract.ts`](./src/ports/timeline-contract.ts) | The tests every adapter of the timeline port must pass |
 | [`src/ports/timeline-memory.ts`](./src/ports/timeline-memory.ts), [`src/ports/timeline-memory-test.ts`](./src/ports/timeline-memory-test.ts) | The adapter in memory, for tests, and its run of the contract |
 | [`src/ports/timeline-files.ts`](./src/ports/timeline-files.ts), [`src/ports/timeline-files-test.ts`](./src/ports/timeline-files-test.ts) | The adapter in a folder, one file per line, for a laptop and for tests over real files, and its run of the contract |
@@ -30,7 +30,7 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`src/durable/message.ts`](./src/durable/message.ts) | A message to another executable model, made from this one's timeline: `messageOf` signs the same bytes for the same line each time and names the message before it, and `sendAgainAt` says when one nobody answered is sent again. The relay that sends it is in `durable.ts` |
 | [`src/door/message.ts`](./src/door/message.ts), [`src/messages-test.ts`](./src/messages-test.ts) | `Peers`, what a host fills to reach other models, and what the door asks of their messages: whose, for whom, from which line, and after which others. The test runs two and three models in one process, over a network it breaks |
 | [`src/runs/program.ts`](./src/runs/program.ts) | `program`, which names a program, `SideEffect`, how a kind says which event starts it, and `Message`, what it tells another model |
-| [`src/runs/run-kind.ts`](./src/runs/run-kind.ts) | A run as a node, with its own statechart, and the causes it brings the node it works for |
+| [`src/runs/run-kind.ts`](./src/runs/run-kind.ts) | A run as a node, with its own statechart, and the edge that shows the node it works for a failure or a message nobody answered |
 | [`src/durable/owed.ts`](./src/durable/owed.ts), [`src/runs/run-key.ts`](./src/runs/run-key.ts) | Which runs a timeline has started, and the key that names each. Pure |
 | [`src/door/guard-reads-test.ts`](./src/door/guard-reads-test.ts) | What a guard may read of the other nodes, and that the sender of an event cannot answer for them |
 | [`src/door/node-version-test.ts`](./src/door/node-version-test.ts) | An edge pinned to what a node said goes stale once the node says something else |
@@ -39,6 +39,7 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`test/apps/build-kit.ts`](./test/apps/build-kit.ts) | Daedalus as an application of the kernel: a build is cut, claimed, checked, merged and published |
 | [`test/apps/polity/`](./test/apps/polity/FEATURES.md) | An application of the kernel in which no person decides for another: a contract among three equals, walked from empty to its end, and what must not happen between them |
 | [`test/apps/journal/`](./test/apps/journal/FEATURES.md) | An application written in Python: a journal, readings of it that a person confirms, and a grant they revoke, all signed outside the kernel's own language. It needs Python's `cryptography`, so CI does not run it |
+| [`src/scenarios/scenarios-test.ts`](./src/scenarios/scenarios-test.ts), [`src/scenarios/host.ts`](./src/scenarios/host.ts), [`src/scenarios/studio.ts`](./src/scenarios/studio.ts) | What the runtime must do before a product is blamed: a list of scenarios by aspect, run through a whole host over real files with a made-up product. A scenario that does not hold yet says what is missing in `open`, and fails the file once it holds until `open` is taken away |
 | [`src/reads/index.ts`](./src/reads/index.ts), [`src/door/index.ts`](./src/door/index.ts), [`src/machine/index.ts`](./src/machine/index.ts) | The way into each folder for the folders beside it |
 | [`src/reads/world.ts`](./src/reads/world.ts) | `worldAt`, every node's state after a timeline's lines, and what its edges bring. The door judges against it. `versionOf` is the hash of what a node says, which an edge may pin |
 | [`src/reads/visible.ts`](./src/reads/visible.ts), [`src/reads/field-path.ts`](./src/reads/field-path.ts), [`src/visible-test.ts`](./src/visible-test.ts) | `sightOf`, what one reader may see of a model by each kind's `visibility`, which every read goes through. The test changes what a reader may not read and holds what they read to stay the same |
@@ -71,6 +72,7 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 - `node packages/kernel/src/door/door-test.ts` runs the door whole, with real signatures over a timeline in memory.
 - `node packages/kernel/src/durable/durable-test.ts` runs durable work whole, over effect's workflow engine in memory, and `node packages/naive/src/core/effect/kernel-restart-test.ts` kills a real host in the middle of a payment and starts another.
 - `node packages/kernel/src/messages-test.ts` runs messages between executable models whole, each with its own timeline, keys and engine. The network is this process.
+- `node packages/kernel/src/scenarios/scenarios-test.ts` runs the runtime's scenarios and names the open ones.
 - `node packages/kernel/src/vocabulary/vocabulary-test.ts` runs the vocabulary's tests.
 - `node packages/kernel/src/registry/kind-registry-test.ts` runs the registry's tests, and `node scripts/naive-with-daedalus-test.ts` runs it over Naive with and without Daedalus.
 - `node packages/kernel/src/graph/model-graph-test.ts` runs the graph's and the relation kind's tests.

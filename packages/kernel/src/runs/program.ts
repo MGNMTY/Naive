@@ -7,8 +7,8 @@ import type { NodeId } from "../machine/machine.ts";
 import type { LineRef } from "../ports/timeline.ts";
 import { idOf, RunKey } from "./run-key.ts";
 
-/** The work did not happen, every step that can be undone was, and `stays` names the finished ones nothing can undo. */
-export class Failed extends Schema.TaggedError<Failed>()("Failed", { why: Schema.String, stays: Schema.Array(Schema.String) }) {}
+/** The work did not happen, every step that can be undone was, and `stays` names the finished ones nothing can undo. `final` when no later try can end otherwise. */
+export class Failed extends Schema.TaggedError<Failed>()("Failed", { why: Schema.String, stays: Schema.Array(Schema.String), final: Schema.optionalKey(Schema.Literal(true)) }) {}
 /** A person cancelled the run between two steps. The same is undone, and the same stays. */
 export class Cancelled extends Schema.TaggedError<Cancelled>()("Cancelled", { stays: Schema.Array(Schema.String) }) {}
 const Ended = Schema.Union([Failed, Cancelled]);

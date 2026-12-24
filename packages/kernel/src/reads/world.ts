@@ -3,12 +3,11 @@
 // line, never asked again, because what it read may have changed since (models/replay-guard).
 
 import { createHash } from "node:crypto";
-import { parseNodeId, raiseCauses, type Actor, type EdgeKind, type Effective, type FiredTimer, type Instant, type KindId, type NodeId, type NodeState, type Occurrence, type RegisteredKind, type Sha } from "../machine/machine.ts";
+import { parseNodeId, type Actor, type EdgeKind, type Effective, type FiredTimer, type Instant, type KindId, type NodeId, type NodeState, type Occurrence, type RegisteredKind, type Sha } from "../machine/machine.ts";
 import { answersFrom } from "../machine/index.ts";
 import { edgeRules, graphStates, unknownNode } from "../machine/propagate.ts";
 import { canonical, type Envelope, type Line, type MovedEvent } from "../ports/timeline.ts";
 import type { Registry } from "../registry/kind-registry.ts";
-import { broughtByRuns } from "../runs/run-kind.ts";
 import type { Change } from "./payload-parts.ts";
 
 export type Kinds = Registry["kinds"];
@@ -48,15 +47,14 @@ export const payloadOf = (kind: RegisteredKind | undefined, event: string, chang
 export const versionOf = (kind: Pick<RegisteredKind, "says">, own: NodeState<string, unknown>): Sha =>
   createHash("sha256").update(canonical(kind.says ? kind.says(own) : { s: own.s, data: own.data, ...(own.cfg ? { active: own.cfg.active } : {}) })).digest("hex") as Sha;
 
-/** The world from every node's own state, what its runs bring it among its causes. */
+/** The world from every node's own state. */
 export const worldFrom = (own: World["own"], model: Model, at: Instant, broken: readonly NodeId[] = [], fired: readonly Fired[] = []): World => {
   const { kinds, vocabulary } = model, edges = model.edgesOf(own);
   // Only a node some edge pins is hashed, because nothing else compares a version.
   const pinned = new Set(edges.flatMap((e) => (e.pin === null ? [] : [e.on])));
-  const brought = broughtByRuns(own);
   const views = [...own].map(([id, state]) => {
-    const kind = kinds.get(parseNodeId(id)!.kind)!, seeds = brought.get(id);
-    return { id, own: seeds ? { ...state, causes: raiseCauses(state.causes, seeds) } : state, stage: kind.stageOf(state.s), level: null, version: pinned.has(id) ? versionOf(kind, state) : null };
+    const kind = kinds.get(parseNodeId(id)!.kind)!;
+    return { id, own: state, stage: kind.stageOf(state.s), level: null, version: pinned.has(id) ? versionOf(kind, state) : null };
   });
   const states = graphStates({ own: views, edges, kinds, on: at, rules: edgeRules(vocabulary.words) });
   return { at, own, broken, fired, depends: (node, edge) => edges.filter((e) => e.dependent === node && e.kind === edge).map((e) => states.get(e.on) ?? unknownNode(e.on)),

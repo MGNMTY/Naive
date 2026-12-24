@@ -7,6 +7,7 @@ import { brokenAt, ChainBroken, type Line, planAppend, snapshotOf, Timeline } fr
 export const memoryTimeline = (from: readonly Line[] = []) => Layer.sync(Timeline, () => {
   const lines: Line[] = [...from];
   return {
+    lines: Effect.sync(() => [...lines]),
     head: Effect.sync(() => snapshotOf(lines).head),
     read: (after) => Effect.suspend(() => {
       const broken = brokenAt(lines, null);

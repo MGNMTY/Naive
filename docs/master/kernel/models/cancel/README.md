@@ -17,5 +17,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [A step starts only if nobody cancelled the run](../../../../../packages/kernel/src/durable/durable.ts#L192), the guard `CHECK` puts on `Start`.
-- [Finished steps that can be undone are undone, newest first](../../../../../packages/kernel/src/durable/durable.ts#L221), the action `Compensate`.
+- [A step starts only if nobody cancelled the run](../../../../../packages/kernel/src/durable/durable.ts#L200), the guard `CHECK` puts on `Start`.
+- [Finished steps that can be undone are undone, newest first](../../../../../packages/kernel/src/durable/durable.ts#L230), the action `Compensate`.

@@ -247,8 +247,44 @@ it("a message the other model refuses leaves a refused line there, its sender is
   assert.deepEqual([same.outcome, (yield* shop.lines).length], [{ _tag: "refused", rule: "wrong-party" }, lines]);
   yield* later(DAY);
   assert.equal(sent.length, 2);
+  // The same message would get the same answer, so a person says it again with a new event and settles this one.
+  const run = (yield* court.runs)[0]!.id, no = yield* court.say("retry", run).pipe(Effect.flip);
+  assert.match(no.message, /^the other model has refused this message/);
   yield* court.say("issue", "ruling/1", { ...issue, on: "case/8" }); yield* quiet;
-  assert.deepEqual([yield* states(court), yield* causes(court, "ruling/1")], [["failed", "done", "done"], []]);
+  assert.deepEqual([yield* states(court), yield* causes(court, "ruling/1")], [["failed", "done", "done"], ["run-failed"]]);
+  yield* court.say("settle", run); yield* quiet;
+  assert.deepEqual([yield* states(court), yield* causes(court, "ruling/1"), sent.length], [["settled", "done", "done"], [], 3]);
+}));
+
+it("a person tries a failed message again, which is the same message, and it lands once though it had landed before (models/two-doors, unkeyed)", Effect.gen(function* () {
+  const net = yield* both, { shop, peers, sent, wire } = net;
+  wire.through = (deliver) => (to, m) => Effect.andThen(deliver(to, m), Effect.fail(new NotNow({ why: "the line dropped" })));
+  yield* net.court.say("issue", "ruling/77", issue); yield* quiet;
+  wire.through = (deliver) => deliver;
+  peers.set("shop", "deleted"); yield* later(MINUTE);
+  assert.deepEqual([yield* states(net.court), yield* causes(net.court, "ruling/77"), yield* heard(shop)], [["failed"], ["run-failed"], [["court", 1, "moved"]]]);
+  const run = (yield* net.court.runs)[0]!.id;
+  // Still deleted, the second try fails as the first did, and the node shows it all along.
+  yield* net.court.say("retry", run); yield* quiet;
+  assert.deepEqual([yield* states(net.court), yield* causes(net.court, "ruling/77"), sent.length], [["failed"], ["run-failed"], 3]);
+  peers.set("shop", "active"); yield* later(DAY);
+  assert.equal(sent.length, 3);
+  // A process that never saw the first tries makes the same bytes.
+  yield* net.court.stop;
+  const court = yield* net.start("court");
+  yield* court.say("retry", run); yield* quiet;
+  assert.deepEqual([yield* states(court), yield* causes(court, "ruling/77"), yield* heard(shop)], [["done"], [], [["court", 1, "moved"]]]);
+  assert.deepEqual([sent.length, new Set(sent.map((m) => JSON.stringify(m))).size, (yield* court.runs).length], [4, 1, 1]);
+}));
+
+it("a message that never arrived keeps no later one waiting, whether or not a person settled it", Effect.gen(function* () {
+  const { court, shop, peers, sent } = yield* both;
+  peers.set("shop", "deleted");
+  yield* court.say("issue", "ruling/1", issue); yield* quiet; yield* court.say("issue", "ruling/2", issue); yield* quiet;
+  yield* court.say("settle", (yield* court.runs)[1]!.id);
+  peers.set("shop", "active");
+  yield* court.say("issue", "ruling/3", issue); yield* quiet;
+  assert.deepEqual([yield* states(court), yield* events(shop), sent[2]?.message?.prev], [["failed", "settled", "done"], ["ruled case/7"], null]);
 }));
 
 it("a model that is paused or closing answers not now, and takes the message as it was when it comes back (models/closing-receiver, refuseclosing)", Effect.gen(function* () {

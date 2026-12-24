@@ -18,5 +18,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [A call is made only with a ticket this process issued](../../../../../packages/kernel/src/durable/durable.ts#L197), the constant `TICKET`.
-- [An engine that forgot the run asks the world about every step](../../../../../packages/kernel/src/durable/durable.ts#L212), the constants `DOUBT` and `ASKALL`.
+- [A call is made only with a ticket this process issued](../../../../../packages/kernel/src/durable/durable.ts#L206), the constant `TICKET`.
+- [An engine that forgot the run asks the world about every step](../../../../../packages/kernel/src/durable/durable.ts#L221), the constants `DOUBT` and `ASKALL`.

@@ -105,15 +105,17 @@ stateDiagram-v2
   running --> failed: fail
   reconciling --> failed: fail
   reconciling --> held: giveup (a message nobody answered)
+  failed --> pending: retry (person)
+  failed --> settled: settle (person)
   cancelling --> cancelled: stop
   reconciling --> cancelled: stop (cancel asked)
   held --> cancelled: cancel (person)
   pending --> cancelled: cancel (person)
 ```
 
-A person may also cancel while the outcome is unknown: the run remembers it and stops once the world has answered. A program whose last step finished ends `done`, also when a cancel came during that step.
+A failed run gives its node a `started` edge, which brings the `run-failed` cause, so the node reads as impaired. It stays so until a later try of that same run succeeds, or a person closes the failure with `settle`. The success of another run clears nothing. A message nobody answered in time is `held` with its reason, and the same edge then brings the `stale` cause until a person says to send it again or drops it.
 
-A run brings the node it works for a cause (`broughtByRuns` in `packages/kernel/src/runs/run-kind.ts`): `run-failed` while the last run of a program on that node is `failed`, and `stale` while a message nobody answered waits for a person.
+A person may also cancel while the outcome is unknown: the run remembers it and stops once the world has answered. A program whose last step finished ends `done`, also when a cancel came during that step.
 
 ### Structure
 
@@ -143,6 +145,12 @@ A kind declares its side effects (`NodeKind.effects`, `SideEffect` in `packages/
 A call is made only by the process that took a ticket for it, so an engine that repeats an unfinished activity after a restart asks the world instead of calling it again. An engine that lost its own store finds the run already started on the timeline. It then asks the world about every step, also after a cancel or after a step that did not happen, so the run's end leaves out nothing that stands ([models/outside-work](../models/outside-work/OutsideWork.tla)). The kernel takes only `effect/workflow` values (`Program` in `packages/kernel/src/runs/program.ts`), so a workflow written as JSON cannot be registered.
 
 A side effect with a `message` tells another executable model, and the kernel gives its program its body: [the relay](../hosts-and-boxes/README.md#behavior-1).
+
+#### Trying again
+
+A person's `retry` takes a failed run back to pending as its next try, and their signature approves that try; an agent's retry is held. Each try has its own key (`attempt` in `RunKey`), so the workflow engine makes it afresh and the outside world can tell it from the one before, while the run stays one node. A finished step that nothing can undo is not called or asked about again: the timeline says it stands, and each later try carries it on. A step that was undone is done again. A cancel asked of one try is not asked of the next, and a retry sent while a try is under way is refused, so two people who retry at once start one try. The node shows the failure until the try succeeds ([models/side-effect](../models/side-effect/SideEffect.tla)).
+
+A message is the one exception to a key for each try: every try sends the same message under the run's own id, because the other model lands one id once ([models/two-doors](../models/two-doors/TwoDoors.tla)). So a retry helps where the message was never judged: the other model was deleted and is back, or a release can now make a message that could not be made. A message the other model refused is decided there for good, and the same id gets the same answer, so the door refuses its retry and says why. A person says it again with a new event and settles the refused one.
 
 #### Held drafts
 

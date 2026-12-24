@@ -10,7 +10,7 @@ import { receiptFor } from "../ports/timeline-proofs.ts";
 import { Timeline, type Line } from "../ports/timeline.ts";
 import { KindRegistry, type Registry } from "../registry/kind-registry.ts";
 import type { SideEffect } from "../runs/program.ts";
-import { idOf, runNode, type RunKey } from "../runs/run-key.ts";
+import { attemptOf, idOf, runNode, type RunKey } from "../runs/run-key.ts";
 import type { RunData } from "../runs/run-kind.ts";
 import { runsOwed } from "./owed.ts";
 
@@ -43,9 +43,9 @@ const placeOf = (lines: readonly Line[], key: RunKey): Place => {
 };
 const before = ({ rank: a }: Place, { rank: b }: Place): number => { const i = a.findIndex((x, k) => x !== b[k]); return i === -1 ? 0 : a[i]! < b[i]! ? -1 : 1; };
 
-/** The signed message a run sends. Its `prev` leaves out a message that is not on its way, so one nobody sends keeps no other waiting. */
+/** The signed message a run sends, under one id for all its tries. Its `prev` leaves out a message that is not on its way, so one nobody sends keeps no other waiting. */
 export const messageOf = Effect.fnUntraced(function* (key: RunKey, now: Instant) {
-  const lines = yield* (yield* Timeline).read(0), { source, key: signs } = yield* Host, registry = yield* KindRegistry;
+  const lines = yield* (yield* Timeline).lines, { source, key: signs } = yield* Host, registry = yield* KindRegistry;
   const says = Effect.fnUntraced(function* ({ key: { node, program }, seq, at }: Place) {
     const { s, data } = (yield* modelAt(lines.slice(0, seq), at as Instant)).own.get(node as NodeId)!;
     return effectOf(registry, program)!.message!({ id: node as NodeId, s, data }, { source, seq });
@@ -54,13 +54,13 @@ export const messageOf = Effect.fnUntraced(function* (key: RunKey, now: Instant)
   const { own, fired } = yield* modelAt(lines, now);
   const dropped = (k: RunKey): boolean => {
     const run = own.get(runNode(k)), data = run?.data as RunData | undefined;
-    return run?.s === "held" || run?.s === "cancelled" || (run?.s === "failed" && !data!.stays.includes(SEND));
+    return run?.s === "held" || run?.s === "cancelled" || ((run?.s === "failed" || run?.s === "settled") && !data!.stays.includes(SEND));
   };
   const earlier = runsOwed(source, lines, fired).filter((k) => effectOf(registry, k.program)?.message && !dropped(k)).map((k) => placeOf(lines, k)).filter((p) => before(p, mine) < 0).sort(before);
   let prev: string | null = null;
   // One whose own message cannot be made was never sent.
   while (prev === null && earlier.length) { const p = earlier.pop()!; if ((yield* says(p).pipe(Effect.catchDefect(() => Effect.succeed(null))))?.to === to) prev = idOf(p.key); }
-  const { signed, line, proof } = receiptFor(source, lines.slice(0, mine.seq), signs)!, id = idOf(key);
+  const { signed, line, proof } = receiptFor(source, lines.slice(0, mine.seq), signs)!, id = idOf(attemptOf(key, 1));
   let n = 0;
   // Only this model can make the salts, and it makes the same ones each time.
   const salt = () => sign(null, Buffer.from(JSON.stringify(["kernel/salt/v1", id, n++])), signs).toString("base64");
