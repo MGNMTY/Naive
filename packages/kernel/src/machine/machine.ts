@@ -567,7 +567,7 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
     }
     return null;
   };
-  const blocked = microstep(k.chart, from, event.kind, (t) => failed(t) === null) === null;
+  const first = microstep(k.chart, from, event.kind, (t) => failed(t) === null), blocked = first === null;
   const overridden = blocked && mayPass && ctx.passes === undefined;
   if (blocked && !overridden) return stay(state, { rule: "guard", why: failed(rows[0]!) ?? "a guard failed", refuse_rule: null }, guards);
   if (!ctx.admitted && !mayFire(spec.by, ctx)) {
@@ -589,7 +589,7 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
     if (on === event.kind) act({ reduce: (data) => (kind.reduce ? kind.reduce(data, event, at.s, { by: ctx.actor, at: ctx.at }) : data), clears: () => kind.clears?.(event, at.s) ?? [], raises: () => kind.raises?.(event, at.s) ?? [] }, cause);
     for (const s of did.trace.entered) act(kind.states[s as S]?.entry, cause);
     now = { ...now, ...waitingAfter(kind, waiting ? { ...now, waiting } : now, did.trace as Trace<S>, ctx) };
-  });
+  }, first ?? undefined);
   if (out._tag !== "Moved") return stay(state, { rule: "no-end", why: `${event.kind} sets off done events of ${kind.id} that never settle`, refuse_rule: null }, guards);
   return { to: now, moved: true, held: false, refused: null, guards };
 }
