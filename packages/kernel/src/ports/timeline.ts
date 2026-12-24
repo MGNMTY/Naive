@@ -19,6 +19,24 @@ export const EnvelopeEvent = Schema.Struct({
   override: Schema.NullOr(Override),
 });
 
+/** A line of a model's timeline. */
+export const LineRef = Schema.Struct({ source: Schema.String, seq: Schema.Int });
+export type LineRef = typeof LineRef.Type;
+/** What proves the line at a checkpoint's end is on the timeline of whoever signed it. Whoever holds the line hashes it and compares. */
+export const LineProof = Schema.Struct({
+  signed: Schema.Struct({ checkpoint: Schema.Struct({ source: Schema.String, size: Schema.Int, root: Sha }), key: Schema.String, signature: Schema.String }),
+  line: Sha, proof: Schema.Array(Sha),
+});
+/** What an envelope says beside its events when another model sends it. */
+export const Message = Schema.Struct({
+  /** The model it is for, so no other takes it as its own. */
+  to: Schema.String,
+  /** The sender's line it comes from, and the proof that the line is on the sender's timeline. */
+  seq: Schema.Int, receipt: LineProof,
+  /** The id of the sender's message before it to this model, and the lines of any model that caused it. */
+  prev: Schema.NullOr(Schema.String), after: Schema.Array(LineRef),
+});
+
 /** What the signer signs. `signature` covers every other field but `payload`, which it covers by its salted digest. */
 export const Envelope = Schema.Struct({
   id: Schema.String, source: Schema.String, events: Schema.Array(EnvelopeEvent), time: Instant,
@@ -28,6 +46,8 @@ export const Envelope = Schema.Struct({
   /** The held line this envelope closes without a move: a person rejects it, or the agent that drafted it withdraws it. It carries no event. */
   declines: Schema.NullOr(Schema.Int),
   payloadDigest: Sha, payload: Schema.String, traceparent: Schema.NullOr(Schema.String), signature: Schema.String,
+  /** There only on a message from another model, which is then `source` and `actor`. */
+  message: Schema.optionalKey(Message),
 });
 export type Envelope = typeof Envelope.Type;
 
@@ -173,6 +193,8 @@ export interface TimelineShape {
   readonly append: (judged: Judged, expected: number) => Effect.Effect<Line, HeadMoved | SubjectMoved | IdReused | DraftAnswered | ChainBroken | StoreFailed>;
   /** The lines after a sequence, in order, checked against the chain. */
   readonly read: (after: number) => Effect.Effect<readonly Line[], ChainBroken | StoreFailed>;
+  /** Every line, for a judgment or a look: what this process checked before is not read again, and what landed since is, whoever wrote it. `read` checks the whole store. */
+  readonly lines: Effect.Effect<readonly Line[], ChainBroken | StoreFailed>;
   readonly head: Effect.Effect<Head, ChainBroken | StoreFailed>;
 }
 export const Timeline = Context.Service<"kernel/Timeline", TimelineShape>("kernel/Timeline");

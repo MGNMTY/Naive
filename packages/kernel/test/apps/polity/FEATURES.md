@@ -85,6 +85,14 @@ stateDiagram-v2
 - **What proves it.** "a stranger reads no contract, no duty under it, no run for one and no draft of one, and a party reads them all".
 - **What goes wrong.** The host says who the reader is, so a host that takes a name on trust shows a contract to whoever claims to be a party. `look()` with no reader shows only the members.
 
+## A past date
+
+- **What it is.** The whole model as the door had recorded it by `known`, counting what was true by `on`.
+- **How the application reaches it.** `look({ actor, as }, { known, on })`, each an instant, either left out.
+- **How to run it.** `node packages/kernel/test/apps/as-of-test.ts`. cyd misses the 14th, says on the 16th that it was done on the 13th, and ben leaves on the 17th.
+- **What proves it.** "a contract as it stood before a date was missed, while it was, and before a party left", and "what was known by the time of a line is the plain read of the lines up to it" over generated histories.
+- **What goes wrong.** An act signed with a time of its own is true from that time, but never from before the last move of the duty, a missed date included. So cyd's duty reads repaired from the 14th and never done on the 13th. A party a new wording leaves out reads none of the contract's past, and one it brings in reads nothing from before it.
+
 ## An agent that drafts
 
 - **What it is.** An agent's act that waits as a held line until a person signs it as their own.

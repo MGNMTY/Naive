@@ -2,7 +2,7 @@
 
 Up: [the master design](../../../README.md)
 
-The model of a publication under the business's AI publication policy ([B9](../../README.md), section "AI publication controls"). It adds a cap and a second-approver line to the `publication` kind's request and deploy moves, read by [the publication move table in publication.ts](../../../../../packages/naive/src/engine/kinds/publication.ts#L94-L95): today a request needs only new bytes and a deploy needs only a decided decision.
+The model of a publication under the business's AI publication policy ([B9](../../README.md), section "AI publication controls"). It adds a cap and a second-approver line to the `publication` kind's request and deploy moves, read by [the publication move table in publication.ts](../../../../../packages/naive/src/engine/kinds/publication.ts#L96-L97): today a request needs only new bytes and a deploy needs only a decided decision.
 
 | Config | Result |
 |---|---|

@@ -9,6 +9,7 @@ import { edgeRules, graphStates, unknownNode } from "../machine/propagate.ts";
 import { canonical, type Envelope, type Line, type MovedEvent } from "../ports/timeline.ts";
 import type { Registry } from "../registry/kind-registry.ts";
 import type { Change } from "./payload-parts.ts";
+import { linesAsOf, type TimedLine } from "./valid-time.ts";
 
 export type Kinds = Registry["kinds"];
 /** What a model is read by: its kinds, its edges, and the words whose rules carry harm along them. */
@@ -25,7 +26,16 @@ export interface World {
   /** Every timer that fired, with the node's last line before it and that line's event. */
   readonly fired: readonly Fired[];
 }
-export interface Fired extends FiredTimer { readonly node: NodeId; readonly after: Line; readonly index: number }
+/** One event of one line. */
+interface Place { readonly after: Line; readonly index: number }
+export interface Fired extends FiredTimer, Place { readonly node: NodeId }
+/** A world and what it was read from. */
+export interface Read extends World {
+  /** The lines that count in it. */
+  readonly lines: readonly Line[];
+  /** The events each node's state is folded from, in record order. */
+  readonly folded: ReadonlyMap<NodeId, readonly Place[]>;
+}
 
 /** Who a line says acted. The authority port proved it when the line was admitted. */
 export const actorOf = (e: Pick<Envelope, "entryclass" | "actor">): Actor =>
@@ -75,19 +85,21 @@ export const unreadable = (lines: readonly Line[], kinds: Kinds): { readonly seq
   return null;
 };
 
-/** The model after these lines, with every timer due by `at` fired. `opened` gives a line's payload, one change per event. */
-export const worldAt = (lines: readonly Line[], opened: (l: Line) => readonly (Change | null)[], model: Model, at: Instant): World => {
-  const { kinds } = model;
-  const events = new Map<NodeId, Occurrence[]>(), from = new Map<NodeId, { readonly after: Line; readonly index: number }[]>(), fired: Fired[] = [];
+/** A line's payload, one change per event, and "erased" for one whose key was destroyed. */
+type Opens = (l: Line) => readonly (Change | null | "erased")[];
+/** Every node's own state after these lines, with its timers due by `until` fired. A node with no such time is left out. */
+const fold = (lines: readonly Line[], opened: Opens, kinds: Kinds, until: (node: string) => Instant | null) => {
+  const events = new Map<NodeId, Occurrence[]>(), folded = new Map<NodeId, Place[]>(), fired: Fired[] = [];
   for (const l of lines) {
     if (l.outcome._tag !== "moved") continue;
     const changes = opened(l), did: readonly MovedEvent[] = l.outcome.events;
     for (const [i, e] of l.envelope.events.entries()) {
-      const node = e.node as NodeId, table = l.tableVersions[i]!, kind = kinds.get(e.kind as KindId)?.versions.get(table), moved = did[i]!;
-      if (!events.has(node)) { events.set(node, []); from.set(node, []); }
-      from.get(node)!.push({ after: l, index: i });
+      const node = e.node as NodeId, table = l.tableVersions[i]!, kind = kinds.get(e.kind as KindId)?.versions.get(table), moved = did[i]!, change = changes[i], erased = change === "erased";
+      if (until(node) === null) continue;
+      if (!events.has(node)) { events.set(node, []); folded.set(node, []); }
+      folded.get(node)!.push({ after: l, index: i });
       events.get(node)!.push({
-        node, kind: e.event, payload: payloadOf(kind, e.event, changes[i]), actor: actorOf(l.envelope), at: l.recordedAt as Instant, override: null, table,
+        node, kind: e.event, payload: payloadOf(kind, e.event, erased ? null : change), ...(erased ? { erased } : {}), actor: actorOf(l.envelope), at: l.recordedAt as Instant, override: null, table,
         guards: answersFrom(moved),
         timers: moved.timers.map((t) => ({ timer: t.timer, due: new Date(t.due).toISOString() as Instant })),
       });
@@ -95,11 +107,38 @@ export const worldAt = (lines: readonly Line[], opened: (l: Line) => readonly (C
   }
   const own = new Map<NodeId, NodeState<string, unknown>>(), broken: NodeId[] = [];
   for (const [id, log] of events) {
-    const now = kinds.get(parseNodeId(id)!.kind)?.replayRaw?.(log, at);
+    const now = kinds.get(parseNodeId(id)!.kind)?.replayRaw?.(log, until(id)!);
     if (now) own.set(id, now.state);
     // No timer runs before a node's first line, because no event enters its first state.
-    for (const f of now?.fired ?? []) fired.push({ ...f, node: id, ...from.get(id)![f.before - 1]! });
+    for (const f of now?.fired ?? []) fired.push({ ...f, node: id, ...folded.get(id)![f.before - 1]! });
     if (!now || now.anomalies.length) broken.push(id);
   }
-  return worldFrom(own, model, at, broken, fired);
+  return { own, broken, fired, folded };
+};
+
+/**
+ * The model after these lines, with every timer due by `at` fired. `opened` gives a line's payload, one change per
+ * event. With `on`, it is what these lines say was true by then (models/valid-time), and a deadline still counts only
+ * when it had fired by `at`: that a date passes with nothing done is not known before it does.
+ */
+export const worldAt = (lines: readonly Line[], opened: Opens, model: Model, at: Instant, on?: Instant): Read => {
+  const { kinds } = model, all = fold(lines, opened, kinds, () => at);
+  if (on === undefined) return { ...worldFrom(all.own, model, at, all.broken, all.fired), lines, folded: all.folded };
+  const correction = (e: Envelope["events"][number], table: string) => { const kind = kinds.get(e.kind as KindId)?.versions.get(table); return kind !== undefined && contentOnly(kind, e.event); };
+  const moving = new Set(lines.filter((l) => l.outcome._tag === "moved" && !l.envelope.events.every((e, i) => correction(e, l.tableVersions[i]!))));
+  const rang = new Map<Line, Fired[]>();
+  for (const f of all.fired) rang.set(f.after, [...rang.get(f.after) ?? [], f]);
+  const then = linesAsOf(lines.flatMap((line): readonly (TimedLine & { readonly line?: Line })[] => [
+    { line, valid: line.envelope.time, moves: moving.has(line), nodes: line.envelope.events.map((e) => e.node) },
+    ...(rang.get(line) ?? []).map((f) => ({ valid: f.due, moves: true, nodes: [f.node] })),
+  ]), on).flatMap(({ line }) => line ?? []);
+  // A correction stated for before its node began corrects nothing yet, so only a move begins one. A move the door
+  // recorded stopped the timers it left behind, also when it is stated for later, so none of them fires in between.
+  const counts = new Set(then), until = new Map<string, Instant>(), stopped = new Set<string>();
+  for (const l of moving) for (const { node } of l.envelope.events) {
+    if (counts.has(l)) until.set(node, on < at ? on : at);
+    else if (until.has(node) && !stopped.has(node)) { stopped.add(node); if (l.recordedAt < until.get(node)!) until.set(node, l.recordedAt as Instant); }
+  }
+  const read = fold(then, opened, kinds, (node) => until.get(node) ?? null);
+  return { ...worldFrom(read.own, model, on, read.broken, read.fired), lines: then, folded: read.folded };
 };

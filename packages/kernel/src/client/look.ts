@@ -1,12 +1,20 @@
 // What a caller reads before it signs: every node as it stands now, with what reaches it, and the drafts that wait.
+// Or the same of a time gone by.
 
 import { Clock, Effect } from "effect";
-import { modelAt, openChanges } from "../door/index.ts";
+import { isInstant, modelAt, opener } from "../door/index.ts";
 import { parseNodeId, type Effective, type Instant, type NodeId } from "../machine/machine.ts";
+import { Refused } from "../ports/errors.ts";
 import { snapshotOf, Timeline, type Envelope } from "../ports/timeline.ts";
-import { sightOf, wouldSay, type Reader } from "../reads/index.ts";
+import { sightOf, sightOfBoth, wouldSay, type Reader } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
 import type { Ask } from "./sign.ts";
+
+/**
+ * The time of a read, each an instant written as 2026-01-31T09:30:00.000Z. `known` is what the door had recorded by.
+ * Left out, now. `on` is what was true by, going by when each line says it happened. Left out, every line known counts.
+ */
+export interface Time { readonly known?: string; readonly on?: string }
 
 /** One node, as the door would judge it now. */
 export interface Seen {
@@ -18,7 +26,7 @@ export interface Seen {
   readonly standing: Effective["standing"];
   readonly causes: Effective["causes"];
   readonly data: Readonly<Record<string, unknown>>;
-  /** The node's last line. A signer hands it back as `seen`. */
+  /** How many events the node had in this read. A signer hands it back, and an act signed on what is no longer so is sent back. */
   readonly seen: number;
   /** Its next deadline, or null. */
   readonly due: Instant | null;
@@ -43,27 +51,38 @@ export interface Happened { readonly seq: number; readonly at: string; readonly 
  * The model as one reader may see it. The host proves who the reader is, and each kind says who may read its nodes
  * (`visibility`). With no reader it gives only what anyone in the model may read, so a host that forgets to say who
  * asks shows too little and never too much.
+ *
+ * With a time it is the model as it stood then, to whoever might read it then and may read it now, so a grant taken
+ * back shows nothing of yesterday and one given today shows nothing from before it. For a `known` gone by, no line
+ * added later changes it, but for what the reader may no longer see and what was said of somebody erased since.
  */
-export const look = Effect.fn("kernel/look")(function* (reader: Reader | null = null) {
-  const lines = yield* (yield* Timeline).read(0), snap = snapshotOf(lines);
-  const world = yield* modelAt(lines, new Date(yield* Clock.currentTimeMillis).toISOString() as Instant);
-  const model = yield* KindRegistry, sight = sightOf(model, world.own, reader);
+export const look = Effect.fn("kernel/look")(function* (reader: Reader | null = null, { known, on }: Time = {}) {
+  const all = yield* (yield* Timeline).lines, clock = new Date(yield* Clock.currentTimeMillis).toISOString() as Instant;
+  for (const time of [known, on]) if (time !== undefined && !isInstant(time)) return yield* new Refused({ rule: "no-instant", message: `${JSON.stringify(time)} is no instant: one is written as 2026-01-31T09:30:00.000Z` });
+  if (known !== undefined && known > clock && known > (all.at(-1)?.recordedAt ?? "")) return yield* new Refused({ rule: "not-yet", message: `nobody knows yet what will be recorded by ${known}`, hint: "leave `known` out to read what is known now" });
+  const recorded = known === undefined ? all : all.filter((l) => l.recordedAt <= known);
+  const world = yield* modelAt(recorded, (known ?? clock) as Instant, on as Instant | undefined), snap = snapshotOf(world.lines);
+  const model = yield* KindRegistry, then = sightOf(model, world.own, reader), open = yield* opener();
+  const sight = known === undefined && on === undefined ? then : sightOfBoth(then, sightOf(model, (yield* modelAt(all, clock)).own, reader));
+  /** Counted, because a read `on` a time may pass over an event with later ones counted. */
+  const count = (id: string): number => world.folded.get(id as NodeId)?.length ?? 0;
   const seen = (n: Effective): Seen => ({
     id: n.id, s: n.own.s, active: n.own.cfg?.active ?? [n.own.s], stage: n.stage, standing: n.standing, causes: sight.causes(n.causes),
-    data: sight.data(n.id, n.own.data), seen: snap.nodeSeq(n.id), due: (n.own.waiting ?? []).map((w) => w.due).sort()[0] ?? null,
+    data: sight.data(n.id, n.own.data), seen: count(n.id), due: (n.own.waiting ?? []).map((w) => w.due).sort()[0] ?? null,
   });
   /** Every node of a kind that something was written of and they may read. */
   const nodes = (kind: string): readonly Seen[] => (world.nodes(kind) ?? []).flatMap((n) => (sight.node(n.id) ? [seen(n)] : []));
-  const waiting = yield* Effect.forEach(lines.filter((l) => l.outcome._tag === "held" && !snap.answerTo(l.seq)), Effect.fnUntraced(function* ({ seq, recordedAt, envelope: e }) {
-    const { changes, erased } = yield* openChanges(e);
+  const waiting = yield* Effect.forEach(world.lines.filter((l) => l.outcome._tag === "held" && !snap.answerTo(l.seq)), Effect.fnUntraced(function* ({ seq, recordedAt, envelope: e }) {
+    const { changes, erased } = yield* open(e);
     // Who signs an accept signs all of it, so a draft is shown whole or not at all. Who drafted it knows it already.
     const would = wouldSay(model, world, e, changes), shown = e.events.every(({ node }) => sight.whole(node, would.get(node)));
     if (!shown && !(reader?.as === "draft" && reader.actor === e.actor)) return null;
-    const asks = e.events.map(({ node, event }, i): Ask => ({ node, event, seen: snap.nodeSeq(node), ...changes[i] }));
-    return { seq, by: e.actor, at: recordedAt, asks: erased.length ? null : asks, stale: e.events.some(({ node, seen }) => snap.nodeSeq(node) !== seen) } satisfies Waiting;
+    const asks = e.events.map(({ node, event }, i): Ask => ({ node, event, seen: count(node), ...changes[i] }));
+    return { seq, by: e.actor, at: recordedAt, asks: erased.length ? null : asks, stale: e.events.some(({ node, seen }) => count(node) !== seen) } satisfies Waiting;
   }));
   return {
-    seq: snap.head.seq,
+    /** The last line recorded by then. */
+    seq: recorded.at(-1)?.seq ?? 0,
     /** The own state of every node they may read, for a product that reads its records off its nodes. */
     own: new Map([...world.own].flatMap(([id, state]) => (sight.node(id) ? [[id, { ...state, data: sight.data(id, state.data) as unknown, causes: sight.causes(state.causes) }] as const] : []))),
     nodes,
@@ -71,8 +90,8 @@ export const look = Effect.fn("kernel/look")(function* (reader: Reader | null = 
     node: (id: string): Seen | null => nodes(parseNodeId(id)?.kind ?? "").find((n) => n.id === id) ?? null,
     waiting: waiting.flatMap((w) => w ?? []),
     /** What moved a node, oldest first. Empty when it is not theirs to read. */
-    history: (id: string): readonly Happened[] => (sight.history(id) ? lines.flatMap(({ seq, recordedAt, outcome, envelope: e }) =>
-      (outcome._tag === "moved" ? e.events.flatMap(({ node, event }) => (node === id ? [{ seq, at: recordedAt, by: e.actor, as: e.entryclass, event }] : [])) : [])) : []),
+    history: (id: string): readonly Happened[] => (sight.history(id) ? (world.folded.get(id as NodeId) ?? []).map(({ after: { seq, recordedAt, envelope: e }, index }) =>
+      ({ seq, at: recordedAt, by: e.actor, as: e.entryclass, event: e.events[index]!.event })) : []),
   };
 });
 export type View = Effect.Success<ReturnType<typeof look>>;

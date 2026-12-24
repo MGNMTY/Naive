@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/models/consumer/README.md",
+  "anchor": "177054a8a5ee4a37",
+  "owner": "F-master",
+  "text": "- `Flagged`, the derived finding, mirrors the orphan line of the module rule: [`moduleState` in packages/daedalus/src/kinds.ts](../../../../../packages/daedalus/src/kinds.ts#L83-L88) derives a module's state from typed facts and stores nothing. The capability kind that derives `Flagged` the same way is not built."
+}

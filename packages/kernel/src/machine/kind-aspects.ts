@@ -21,7 +21,7 @@ export const none = <const R extends NoneReason>(why: R): None<R> => ({ _tag: "N
 export const isNone = (slot: unknown): slot is None => typeof slot === "object" && slot !== null && (slot as { readonly _tag?: unknown })._tag === "None";
 
 /** What a kind's events do outside the kernel. An empty list says nothing, so it is no value. */
-export type Effects<E extends string> = readonly [SideEffect<E>, ...SideEffect<E>[]] | None<(typeof NO_EFFECTS)[number]>;
+export type Effects<E extends string, S extends string, D> = readonly [SideEffect<E, S, D>, ...SideEffect<E, S, D>[]] | None<(typeof NO_EFFECTS)[number]>;
 /** Who may read a kind's nodes. `public-to-box` is anyone the host lets into the model. */
 export type Readers<D> = Visibility<D> | None<(typeof NO_READERS)[number]>;
 

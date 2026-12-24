@@ -61,7 +61,7 @@ These files are the shared kernel's design written as the code it is ([the kerne
 | Path | Holds |
 |---|---|
 | [`kernel-goal.ts`](./kernel-goal.ts) | The goal kind: measures that read kinds, the person's `life` region and the computed `progress` region, and which goals a kind serves; [`kernel-goal-test.ts`](./kernel-goal-test.ts) holds each guard |
-| [`messages.ts`](./messages.ts), [`archive.ts`](./archive.ts) | The receiver's order rule for messages and what its door answers while it is paused or closing (`receiverAnswer`), and sealing a segment. Tested by [`durable-design-test.ts`](./durable-design-test.ts) and [`messages-test.ts`](./messages-test.ts) |
+| [`archive.ts`](./archive.ts) | Sealing a segment. Tested by [`durable-design-test.ts`](./durable-design-test.ts) |
 
 ## The three strata of a read
 

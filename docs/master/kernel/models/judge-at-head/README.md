@@ -18,4 +18,4 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [An append lands only at the model's last sequence the writer read](../../../../../packages/kernel/src/ports/timeline.ts#L137), the test `Moved` in `Append1`.
+- [An append lands only at the model's last sequence the writer read](../../../../../packages/kernel/src/ports/timeline.ts#L157), the test `Moved` in `Append1`.

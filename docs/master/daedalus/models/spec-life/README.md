@@ -2,7 +2,7 @@
 
 Up: [the master design](../../../README.md)
 
-The model of a build spec's life from agreement to deletion ([D14](../../../D14-the-build-method-in-effect/README.md)). The spec gates it extends are gates 4 and 5 of [`GATES` in build.ts](../../../../../packages/naive/src/engine/kinds/build.ts#L28-L35).
+The model of a build spec's life from agreement to deletion ([D14](../../../D14-the-build-method-in-effect/README.md)). The spec gates it extends are gates 4 and 5 of [`GATES` in build.ts](../../../../../packages/naive/src/engine/kinds/build.ts#L29-L36).
 
 | Config | Result |
 |---|---|

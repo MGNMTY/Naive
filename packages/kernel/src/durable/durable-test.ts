@@ -5,10 +5,12 @@ import { test } from "node:test";
 import { Cause, Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
+import { look } from "../client/index.ts";
 import { Authority, Host } from "../door/door.ts";
 import { none } from "../machine/kind-aspects.ts";
 import type { Instant, KindId, NodeId, NodeKind, Parsed } from "../machine/machine.ts";
 import { memoryTimeline } from "../ports/timeline-memory.ts";
+import { memoryKeyring } from "../ports/keyring.ts";
 import { snapshotOf, Timeline, type Envelope } from "../ports/timeline.ts";
 import { partDigest, payloadDigest, type Change, type Part } from "../reads/payload-parts.ts";
 import { worldAt } from "../reads/world.ts";
@@ -93,7 +95,7 @@ const key = generateKeyPairSync("ed25519").privateKey;
 /** A process: its engine, its tickets and its programs. Two processes over one store are a restart that lost the engine. */
 const store = (w: World, alarms: (string | null)[], reg = registry) => Layer.mergeAll(
   Layer.succeed(Authority, { proves: () => Effect.void }), Layer.succeed(KindRegistry, reg),
-  Layer.succeed(Host, { source: "acme", key, limits: { perSigner: { lines: 1000, windowSeconds: 60 }, envelopeBytes: 9000 }, open: (p) => Effect.sync(() => JSON.parse(p)), ship: (seq) => Effect.sync(() => { w.shipped.push(seq); }) }),
+  Layer.succeed(Host, { source: "acme", key, limits: { perSigner: { lines: 1000, windowSeconds: 60 }, envelopeBytes: 9000 }, keys: memoryKeyring(), ship: (seq) => Effect.sync(() => { w.shipped.push(seq); }) }),
   Layer.succeed(Runner, {
     sign: (r) => Effect.sync(() => signed({ id: r.id, source: r.source, time: r.time, actor: "runner", entryclass: "observation", events: r.events, accepts: null, declines: null }, r.changes)),
     alarm: (at) => Effect.sync(() => { alarms.push(at); }),
@@ -149,7 +151,7 @@ it("a line a person signed starts its program once, however often the host settl
 it("an agent's line starts nothing irreversible until a person approves the run, and the door refuses a start before it (models/side-effect, noapproval)", (w) => Effect.gen(function* () {
   yield* open; yield* say(["scout", "pay"]); yield* quiet;
   const [run] = yield* runs;
-  assert.deepEqual([run!.s, w.calls], ["held", []]);
+  assert.deepEqual([run!.s, w.calls, (yield* look({ actor: "ada", as: "act" })).node("invoice/1")?.causes], ["held", [], []]);
   yield* later(40 * day); yield* settle(); yield* quiet;
   assert.equal((yield* runs).find((r) => r.id === run!.id)!.s, "held");
   yield* say(["ada", "approve", { on: run!.id }]); yield* quiet;

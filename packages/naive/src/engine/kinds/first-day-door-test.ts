@@ -13,7 +13,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
-import { act, filesTimeline, localModel, look, sign, type Ask, type Signer, type View } from "../../../../kernel/src/index.ts";
+import { act, filesKeyring, filesTimeline, localModel, look, sign, type Ask, type Signer, type View } from "../../../../kernel/src/index.ts";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { naiveOver } from "./index.ts";
 import { eventsOf, pinsOf, recordFrom } from "./record-events.ts";
@@ -24,14 +24,14 @@ const names = { ana: "act", "strategy-agent": "draft", "products-agent": "draft"
 type Who = keyof typeof names;
 const pairs = new Map(Object.keys(names).map((n) => [n, generateKeyPairSync("ed25519")]));
 const signer = (actor: Who): Signer => ({ actor, as: names[actor], key: pairs.get(actor)!.privateKey });
-const folder = mkdtempSync(join(tmpdir(), "first-day-"));
+const folder = mkdtempSync(join(tmpdir(), "first-day-")), keyFolder = mkdtempSync(join(tmpdir(), "first-day-keys-"));
 
 const library = await Effect.runPromise(shipped().pipe(Effect.provide(NodeFs)) as Effect.Effect<Effect.Success<ReturnType<typeof shipped>>, unknown>);
 /** The business's model over its folder. Opened twice, it is the same business after a restart. */
 const open = () => localModel({
   source: "steadfast", products: [naiveOver(library)],
   signers: Object.entries(names).map(([actor, as]) => ({ actor, as, publicKey: pairs.get(actor)!.publicKey })),
-  timeline: filesTimeline(folder).pipe(Layer.provide(NodeFs)),
+  timeline: filesTimeline(folder).pipe(Layer.provide(NodeFs)), keys: filesKeyring(keyFolder).pipe(Effect.provide(NodeFs)),
 }).pipe(Layer.provideMerge(TestClock.layer()));
 
 const at = (hour: number) => TestClock.setTime(Date.parse("2026-12-23T00:00:00.000Z") + hour * 3_600_000);
@@ -129,7 +129,7 @@ const day = Effect.gen(function* () {
 });
 
 test("a founder's first day, from an empty model to an approved page, reads the same after a restart", { timeout: 60_000 }, async (t) => {
-  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  t.after(() => { for (const f of [folder, keyFolder]) rmSync(f, { recursive: true, force: true }); });
   const all = Effect.map(look(), (v) => ({ seq: v.seq, waiting: v.waiting, nodes: [...v.own.keys()].map((id) => v.node(id)) }));
   const before = await Effect.runPromise(Effect.andThen(day, all).pipe(Effect.provide(open())) as Effect.Effect<Effect.Success<typeof all>, unknown>);
   const after = await Effect.runPromise(Effect.andThen(at(12), all).pipe(Effect.provide(open())) as Effect.Effect<typeof before, unknown>);

@@ -56,12 +56,21 @@ It prints each act, each answer and each check, and exits 1 when a check fails. 
 - **How does the app reach it?** `visibility` on each kind says who. `GET /` with the reader's signature, which is `Door.nodes(who)` in `nts.py`, and `serve.ts` hands the reader it proved to `look`.
 - **How do I run it?** The walk reads after every act.
 - **What proves it works?** The model reads nothing before the grant, one entry under it and nothing once it is revoked. Ben reads none of ada's nodes, and ada's name over another key reads nothing. After a restart every node is as before, from nothing but the files.
+- **And yesterday?** `look(reader, { known })` gives the journal as it stood. In [`as-of-test.ts`](../as-of-test.ts) the model reads an entry of yesterday only while the grant is live, and nothing from before it was given. `serve.ts` does not offer it.
 - **What goes wrong?** The kernel takes the host's word for who reads, so a host that proves nobody shows a journal to whoever asks. What a model read under a grant it has read: revoking stops the next read.
 
 ## Lines in a folder: `filesTimeline`
 
 - **What is it?** The timeline as one file per line, each chained to the one before.
-- **How does the app reach it?** `localModel({ timeline: filesTimeline(folder).pipe(Layer.provide(NodeFs)) })`.
+- **How does the app reach it?** `localModel({ timeline: filesTimeline(folder).pipe(Layer.provide(NodeFs)), keys })`, with the keys below.
 - **How do I run it?** The walk, "The process dies between two acts".
 - **What proves it works?** Killed before the write and after it, and sent the same envelope again, the act is there once. Python checks every hash in the chain itself.
-- **What goes wrong?** Nothing is sealed: the journal's words are in the files.
+- **What goes wrong?** What is not in a payload is in the open: who signed, which node, which event and when.
+
+## Erasing a person: `about`, the keyring and `erase`
+
+- **What is it?** What a person's nodes say is sealed under a key of their own, and the act `erase` on `erasure/<person>` destroys it. Their lines stay, and every signature, receipt and hash still holds.
+- **How does the app reach it?** `about: { person: "owner" }` on each kind, and `keys: filesKeyring(folder)` in `localModel` beside `timeline`, in a folder of its own. A client signs as before.
+- **How do I run it?** `node packages/kernel/test/apps/journal/erasure-test.ts`, and the walk, "Ada is erased".
+- **What proves it works?** Once ada is erased no reader, history, waiting draft or run says her words, and neither do the bytes of the folder nor any key left. Ben's journal reads as before, and an old copy of the lines gives nothing.
+- **What goes wrong?** A backup that holds the keys brings her words back, so the keys' folder is never backed up with history. Ada's words in a node about ben are ben's, and stay.

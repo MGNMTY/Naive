@@ -10,10 +10,10 @@ An executable model has one timeline: an append-only log of every admitted event
 | Layer (MOF) | M2 for the port and the line; M1 for each adapter |
 | Platform (MDA, relative) | Port independent of any store; adapters specific to files (`Files`), SQLite in a Durable Object (`@effect/sql-sqlite-do`) and Postgres (`@effect/sql-pg`) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for the file timeline and upcasters; architecture definition for the port, the envelope, the Merkle log and the other adapters |
-| Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (table version per line); [box-history](../../D13-hosted-platform/models/box-history/README.md) (Checkpoints.tla, Bitemporal.tla); [box-erasure](../../D13-hosted-platform/models/box-erasure/README.md); test: `packages/kernel/src/ports/timeline-memory-test.ts`, `packages/kernel/src/ports/timeline-files-test.ts`, `packages/kernel/src/ports/timeline-proofs-test.ts`, `timeline-test.ts`, `upcasters-test.ts`, `wire-timeline-versions-test.ts` |
+| Verification method | analysis: [models/kind](../models/kind/KindVersion.tla) (table version per line); [box-history](../../D13-hosted-platform/models/box-history/README.md) (Checkpoints.tla, Bitemporal.tla); [box-erasure](../../D13-hosted-platform/models/box-erasure/README.md); test: `packages/kernel/src/ports/timeline-memory-test.ts`, `packages/kernel/src/ports/timeline-files-test.ts`, `packages/kernel/src/ports/timeline-proofs-test.ts`, `packages/kernel/test/apps/journal/erasure-test.ts`, `timeline-test.ts`, `upcasters-test.ts`, `wire-timeline-versions-test.ts` |
 | Evidence | the models and tests above |
 | Encoded as schema | the envelope, the outcome and the line as Effect Schema in `packages/kernel/src/ports/timeline.ts` |
-| Implemented | partial: the port and its adapters in memory and in a folder, the Merkle tree with its signed checkpoints, receipts and proofs, the file timeline Naive writes today, the shared counter and lock, crash repair, upcasters and signed snapshots |
+| Implemented | partial: the port and its adapters in memory and in a folder, the Merkle tree with its signed checkpoints, receipts and proofs, the payload sealed per person and the erasure of one, the file timeline Naive writes today, the shared counter and lock, crash repair, upcasters and signed snapshots |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json), [EE-385](../../../decisions/EE-385.json), [EE-386](../../../decisions/EE-386.json), [EE-391](../../../decisions/EE-391.json) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line. [What the payload holds](#what-the-payload-holds) and [the SQL adapter's tables](#the-sql-adapters-tables) were added after that. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
 | Serves | FD1, and the executable model as system of record ([EE-383](../../../decisions/EE-383.json)) |
@@ -59,7 +59,7 @@ Required: an adapter per store.
 
 ### Authority
 
-Provided: only the door calls `append`; `check-authority.ts` fails any other caller. Erasure is a signed act that deletes one person's key and appends a tombstone. Required: none.
+Provided: only the door calls `append`; `check-authority.ts` fails any other caller. Erasure is a signed act that appends a tombstone and deletes one person's key. Required: none.
 
 ### Behavior
 
@@ -93,7 +93,7 @@ Bound to `packages/kernel/src/ports/timeline.ts` (the port `Timeline`, `planAppe
 
 ### Authority
 
-Bound to `packages/naive/src/platform/graph/admit.ts` (the only writer through the router today). The erasure act is not built.
+Bound to `packages/naive/src/platform/graph/admit.ts` (the only writer through the router today). Who may erase whom is in [Erasing a person](#erasing-a-person).
 
 ### Behavior
 
@@ -119,9 +119,37 @@ Bound to `packages/kernel/src/ports/timeline-proofs.ts` (the Merkle tree over th
 
 The port reads the payload as one string. Opened, it is one part per event, in the events' order (`packages/kernel/src/reads/payload-parts.ts`, tested in `payload-parts-test.ts`):
 
-- **Each part has its own key**, that of the person it is about. One act can touch two people's records, and under one key, erasing one person would make the other's part unreadable.
+- **Each part has its own key**, that of the person it is about. One act can touch two people's records, and under one key, erasing one person would make the other's part unreadable. A kind's `about` names the field that holds the person, or the node whose person it shares, as a run shares that of the node it works for. A kind with no `about` is about nobody, and its parts stay as signed. So does a part that sets and removes nothing.
+- **The door seals.** A signer sends its parts as they are and signs their digests, so no client needs a key. The line keeps each part as the person's name beside AES-256-GCM of the salt and the text, and the receipt carries that payload, so the sender can still hash its line (`provesKept` in `packages/kernel/src/client/kept.ts`). A write that does not say whom it is about is refused with `no-event`.
 - **Each part has its own salt and digest.** The digests stay in the open beside the encrypted parts, and the envelope's signed `payloadDigest` covers the list of them. With one digest over the whole payload, erasing one part would leave nothing to prove the parts that remain.
 - **A part holds what its event changed**, the fields set and the fields removed, never the whole content. A correction stated for January but recorded in April would otherwise carry March's facts into a read as of February. A node's content is folded from its changes (`contentAsOf`), and a checkpoint caches it.
+
+#### Erasing a person
+
+The act is the event `erase` on the node `erasure/<person>`, a kind of the kernel's own (`packages/kernel/src/reads/erasure.ts`), and its line is the tombstone: it says who asked and when, and nothing else. A person asks for themselves. Another person asks only where the product's `holds` gives them `erase-others`. An agent never does, and it leaves no draft either.
+
+```mermaid
+sequenceDiagram
+  actor Ada
+  participant Door
+  participant TL as Timeline
+  participant Out as Storage outside the host
+  participant K as Keyring
+  Ada->>Door: erase, on erasure/ada
+  Door->>TL: the tombstone
+  Note over Door,TL: from here no read opens her parts, and no write about her lands
+  Door->>Out: ship
+  Door->>K: destroy her key
+  Door-->>Ada: receipt
+```
+
+- **The tombstone comes before the key goes.** A host that dies in between shows none of her words, and `settle` destroys the key when the host starts. The other order would leave a journal nobody can read and no line that says why.
+- **The keys live apart from the lines** (`Keyring`, `packages/kernel/src/ports/keyring.ts`). A keyring remembers whose key it destroyed and never makes them another, so an old copy of the lines put back opens nothing and takes nothing new of hers. A keyring that lost a key it did not destroy fails the read.
+- **Her nodes stay, and say nothing.** Replay moves them by the guards and the dates on their lines, and hands the kind no event whose part is gone. Work owed for her that has not started never starts.
+- **A message about her is not sent again.** The sender keeps none beside its lines: each send makes it from them, so once her words are gone there is none to send, its run ends as failed and the next message waits for nothing. One given up after seven days stays held, and nobody can answer it. What the receiver was told is the receiver's, to be erased there.
+- **What comes later is refused** with the rule `erased`: an act, a draft or an accept about her, whoever signs it. What a system saw did happen, so its report lands, sealed under a key kept nowhere.
+
+What stands on the line outside the payload stays readable: the person's id, node ids, event names, and the reason of an override. So does what was written before its kind had an `about`.
 
 #### The SQL adapter's tables
 
@@ -253,10 +281,10 @@ CloudEvents 1.0, W3C PROV, [RFC 9162](ref:rfc-9162), SQL:2011, Ed25519 signature
 | 6 | answered | The same event arrives twice: a retry under the same key returns the line already written and takes no new sequence ([`timeline-test.ts`](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
 | 7 | answered | An answer is wrong, and how that is caught: a line edited after it was chained fails the chain, a sequence number two journals share fails `check-timeline.ts`, a tampered snapshot fails its signature, and a rewritten log is caught against checkpoints held outside the executable model ([`check-timeline-test.ts`](../../../../packages/naive/src/platform/check-timeline-test.ts), [`upcasters-test.ts`](../../../../packages/naive/src/platform/graph/upcasters-test.ts), [Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla)) |
 | 8 | answered | What bounds its cost and time: the live timeline is cut by sealing old segments into the archive, so replay starts from the newest checkpoint and folds only the live tail; a repeated read comes from the checkpoint cache; and the door limits each signer's lines in a window and each envelope's size ([Archive.tla](../models/archive/Archive.tla), [`durable-design-test.ts`](../../../../packages/naive/src/platform/graph/durable-design-test.ts), [`checkpoints-test.ts`](../../../../packages/naive/src/platform/graph/checkpoints-test.ts), [`limits-test.ts`](../../../../packages/kernel/src/door/limits-test.ts)) |
-| 9 | answered | What leaves the box and cannot be undone: the signed receipt given at admission and the signed checkpoints handed outside; they cannot be called back, which is why nothing about a line leaves before it is shipped outside the host, no line is ever removed and erasure deletes a person's key and appends a tombstone instead ([Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla), [Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
+| 9 | answered | What leaves the box and cannot be undone: the signed receipt given at admission and the signed checkpoints handed outside; they cannot be called back, which is why nothing about a line leaves before it is shipped outside the host, no line is ever removed and erasure appends a tombstone and deletes a person's key instead ([Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla), [Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
 | 10 | answered | Two of it run at once on the same thing: two writers on one node race at compare and append and the second is refused and judged again; two journals take their numbers from one counter under one lock ([Admit.tla](../models/admit/Admit.tla), [timeline-contract.ts](../../../../packages/kernel/src/ports/timeline-contract.ts), [`timeline-test.ts`](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
 | 11 | answered | It is ended, cancelled or retired part way: a crash after the line and before the counter is repaired from the journal's tail on the next append, a ledger crash leaves a gap and never a number twice, and a seal folds every line up to and including the segment's last, so a seal cut short loses nothing; a host restored to an earlier point replays every shipped line ([Archive.tla](../models/archive/Archive.tla), [Restore.tla](../models/restore/Restore.tla), [timeline-contract.ts](../../../../packages/kernel/src/ports/timeline-contract.ts), [`timeline-test.ts`](../../../../packages/naive/src/platform/graph/timeline-test.ts)) |
-| 12 | answered | Who may act on it, and who decides: only the door appends; the release pin that decides which table versions are read moves by a person's act, or by the host's observation when no result and no table version changes ([PinMove.tla](../models/pin-move/PinMove.tla)); erasure is a person's signed act ([`wire-timeline-versions-test.ts`](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts), [Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
+| 12 | answered | Who may act on it, and who decides: only the door appends; the release pin that decides which table versions are read moves by a person's act, or by the host's observation when no result and no table version changes ([PinMove.tla](../models/pin-move/PinMove.tla)); erasure is the signed act of that person, or of one the product lets ([`erasure-test.ts`](../../../../packages/kernel/test/apps/journal/erasure-test.ts), [`wire-timeline-versions-test.ts`](../../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts), [Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
 
 ## Open work
 

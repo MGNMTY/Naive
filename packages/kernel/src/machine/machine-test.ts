@@ -15,7 +15,7 @@ import {
   replay, standingOf, step,
 } from "./machine.ts";
 import type {
-  Actor, Cause, CauseKey, EventOf, Instant, KindId, NodeKind, NodeState, Occurrence, Outcome, Parsed, RegisteredKind,
+  Actor, Cause, CauseKey, EventOf, FieldPath, Instant, KindId, NodeKind, NodeState, Occurrence, Outcome, Parsed, RegisteredKind,
   StepCtx,
 } from "./machine.ts";
 import { KERNEL_WORDS } from "../vocabulary/kernel-words.ts";
@@ -323,6 +323,7 @@ test("kindProblems names every rule a table breaks", () => {
   only(spec({ by: { who: "person" }, refuse_rule: "grants-reach" }), /holds and names a refuse rule/);
   only(spec({ refuse_rule: "grants-reach" }), /is anyone's and names a refuse rule/);
   only({ guards: { ready: guard({}, () => null) } }, /a dead guard/);
+  only({ about: { person: "parties[]" as FieldPath } }, /a node is about one person/);
 });
 
 test("an overridable event never reaches an absorbing state", () => {
@@ -398,6 +399,35 @@ test("a kind that defines one content event itself does not take the machine's o
   };
   const revised = step(kind, { s: "open", data: { n: 1 }, causes: [] }, { kind: "revise" as "amend", payload: { set: { n: 9 }, removed: [] } as never }, ctx(AGENT));
   assert.deepEqual([revised.moved, revised.refused?.rule], [false, "no-event"]);
+});
+
+test("an event whose payload was erased still moves the node and starts the timers its line says, and hands the kind nothing", () => {
+  type M = { open: { words: string; until: Instant }; close: object; lapse: object };
+  // Every slot that reads the payload, or the data it left, throws when the words are not there.
+  const kind: NodeKind<"absent" | "open" | "closed" | "lapsed", { words: string; until: Instant } | null, M> = {
+    id: "letter" as KindId, source: "events", effects: none("no-outside-world"), visibility: none("public-to-box"),
+    states: {
+      absent: { stage: "absent" }, closed: { stage: "done" }, lapsed: { stage: "gone" },
+      open: { stage: "open", entry: { reduce: (data, e) => ({ ...data!, words: (e.payload as M["open"]).words.trim() }) }, timers: [
+        { timer: "until", fires: "lapse", due: (_at, data) => data!.until }, { timer: "none", fires: "lapse", due: (_at, data) => (data!.words === "" ? AT : null) }] },
+    },
+    initial: { s: "absent", data: null },
+    events: Object.fromEntries(["open", "close", "lapse"].map((e) => [e, { class: e === "lapse" ? "timer" : "act", by: { who: "anyone" }, agent: "hold", refuse_rule: null, why: "", parse: (raw: unknown) => ({ ok: true, value: raw }) }])) as never,
+    moves: [{ from: "absent", on: "open", to: "open" }, { from: "open", on: "close", to: "closed" }, { from: "open", on: "lapse", to: "lapsed" }],
+    reduce: (data, e) => (e.kind === "open" ? { ...e.payload, words: e.payload.words.toUpperCase() } : data),
+    raises: (e) => (e.kind === "open" ? [{ kind: "anomaly", about: e.payload.words.toUpperCase(), weight: "note" }] : []),
+    clears: (e) => (e.kind === "open" ? [causeKey("anomaly", e.payload.words.toUpperCase())] : []),
+  };
+  const until = "2026-01-05T00:00:00Z" as Instant, day3 = "2026-01-03T00:00:00Z" as Instant, day9 = "2026-01-09T00:00:00Z" as Instant;
+  const logged = (kindOf: string, payload: unknown, erased: boolean): Occurrence =>
+    ({ node: nodeId(kind.id, "1"), kind: kindOf, payload: erased ? {} : payload, actor: PERSON, at: AT, override: null, timers: kindOf === "open" ? [{ timer: "until", due: until }] : [], ...(erased ? { erased } : {}) });
+  const read = (erased: boolean, on: Instant) => replay(kind, [logged("open", { words: "dear", until }, erased), logged("revise", { set: { words: "dearest" }, removed: [] }, erased)], on);
+  for (const on of [day3, day9]) {
+    const [whole, erased] = [read(false, on), read(true, on)];
+    assert.deepEqual([erased.state.s, erased.state.waiting, erased.fired, erased.anomalies], [whole.state.s, whole.state.waiting, whole.fired, []]);
+    assert.deepEqual([erased.state.data, erased.state.causes], [null, []]);
+  }
+  assert.deepEqual([read(true, day3).state.s, read(true, day9).state.s], ["open", "lapsed"]);
 });
 
 console.log(`\n${passed} tests passed`);

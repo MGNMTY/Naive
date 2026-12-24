@@ -4,7 +4,7 @@ Up: [the master design](../../../README.md)
 
 A lifecycle of [Aspects and the registry](../../aspects-and-registry/README.md).
 
-The code it mirrors today: [the decide move of the decision kind](../../../../../packages/naive/src/engine/kinds/decision.ts#L86-L86). The model itself is not built in code.
+The code it mirrors today: [the decide move of the decision kind](../../../../../packages/naive/src/engine/kinds/decision.ts#L93). The model itself is not built in code.
 
 [`Recommendation.tla`](Recommendation.tla). Code ranks options in a slot from answers and fresh facts, a person decides, and a pick below the top asks what decided it.
 

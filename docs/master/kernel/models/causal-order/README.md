@@ -17,4 +17,4 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [A message waits for its sender's previous message to this receiver and for every message in `after`](../../../../../packages/naive/src/platform/graph/messages.ts#L12-L16), the guard on `DeliverB`.
+- [A message waits for its sender's previous message to this receiver and for every message in `after`](../../../../../packages/kernel/src/door/message.ts#L45-L51), the guard on `DeliverB`.

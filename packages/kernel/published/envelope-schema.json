@@ -120,6 +120,117 @@
     },
     "signature": {
       "type": "string"
+    },
+    "message": {
+      "type": "object",
+      "properties": {
+        "to": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "signed": {
+              "type": "object",
+              "properties": {
+                "checkpoint": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "root": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "size",
+                    "root"
+                  ],
+                  "additionalProperties": false
+                },
+                "key": {
+                  "type": "string"
+                },
+                "signature": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "checkpoint",
+                "key",
+                "signature"
+              ],
+              "additionalProperties": false
+            },
+            "line": {
+              "type": "string"
+            },
+            "proof": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "signed",
+            "line",
+            "proof"
+          ],
+          "additionalProperties": false
+        },
+        "prev": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "source",
+              "seq"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "to",
+        "seq",
+        "receipt",
+        "prev",
+        "after"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

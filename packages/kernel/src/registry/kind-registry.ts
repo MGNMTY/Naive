@@ -11,6 +11,7 @@
 import { Context, Data, Effect, Layer } from "effect";
 import { skippedAspects } from "../machine/kind-aspects.ts";
 import { edgesOf, relation, unproduced, type OwnStates, type Unproduced } from "../graph/index.ts";
+import { erasure } from "../reads/erasure.ts";
 import { RunKind } from "../runs/run-kind.ts";
 import { describe, kindProblems, type Actor, type DerivedKind, type Effective, type KindId, type NodeKind, type RegisteredKind } from "../machine/machine.ts";
 import type { Edge } from "../machine/propagate.ts";
@@ -23,7 +24,8 @@ export type AnyKind = NodeKind<string, unknown, Record<string, unknown>> | Deriv
 export interface Product extends ProductWords { readonly kinds: readonly AnyKind[]; readonly holds?: Holds }
 /**
  * Whether a person gave this actor a class of decision to make alone, read off the model's own nodes at the head the
- * door judges at. Where such rights are kept is the product's: no kernel kind holds one.
+ * door judges at. It is asked of a person too, before they erase somebody else (`ERASES_OTHERS`). Where such rights are
+ * kept is the product's: no kernel kind holds one.
  */
 export type Holds = (right: string, actor: Actor, nodes: (kind: string) => readonly Effective[]) => boolean;
 
@@ -38,8 +40,8 @@ export interface Registry {
   readonly unproduced: (own: OwnStates) => readonly Unproduced[];
 }
 
-/** The kernel's own kinds, which every executable model has: a relation between two nodes of any product, and a run of a program. */
-const KERNEL_KINDS: readonly RegisteredKind[] = [describe(relation), describe(RunKind)];
+/** The kernel's own kinds, which every executable model has: a relation between two nodes of any product, a run of a program, and the erasure of a person. */
+const KERNEL_KINDS: readonly RegisteredKind[] = [describe(relation), describe(RunKind), describe(erasure)];
 
 /** The kinds do not make a registry: every rule they break, each naming its kind. */
 export class KindsRefused extends Data.TaggedError("KindsRefused")<{ readonly problems: readonly string[]; readonly message: string }> {

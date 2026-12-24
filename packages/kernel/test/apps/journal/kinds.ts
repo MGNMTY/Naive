@@ -22,6 +22,8 @@ const theirs = <P,>(does: string, schema: Schema.Codec<P>, sets: readonly string
 
 /** The person it belongs to keeps it: nobody else touches what it says or relates anything to it. */
 const keepers = "owner" as FieldPath;
+/** All of it is about the person it belongs to, a reading that quotes them too, so erasing them takes it all. */
+const about = { person: keepers };
 /** A journal is read by the person it belongs to. */
 const THEIRS: Audience = { who: "party", field: keepers }, visibility = { node: THEIRS, history: THEIRS };
 /** An entry is read by a model too, for as long as a grant of its owner's covers it. */
@@ -29,7 +31,7 @@ const LENT: Audience = { who: "any", of: [THEIRS, { who: "granted", by: "grant" 
 
 interface Entry { readonly owner?: string; readonly parts?: readonly string[] }
 export const entry: NodeKind<"absent" | "open" | "closed", Entry, { start: Words; write: Words; close: Nothing }> = {
-  id: "entry" as KindId, source: "events", effects: none("no-outside-world"), keepers, visibility: { node: LENT, history: THEIRS },
+  id: "entry" as KindId, source: "events", effects: none("no-outside-world"), keepers, about, visibility: { node: LENT, history: THEIRS },
   states: { absent: { stage: "absent" }, open: { stage: "open" }, closed: { stage: "done", absorbing: true } },
   initial: { s: "absent", data: {} },
   events: {
@@ -43,7 +45,7 @@ export const entry: NodeKind<"absent" | "open" | "closed", Entry, { start: Words
 
 interface Grant { readonly owner?: string; readonly to?: string; readonly entries?: readonly string[] }
 export const grant: NodeKind<"absent" | "live" | "revoked", Grant, { give: Given; revoke: Nothing }> = {
-  id: "grant" as KindId, source: "events", effects: none("no-outside-world"), keepers, visibility,
+  id: "grant" as KindId, source: "events", effects: none("no-outside-world"), keepers, about, visibility,
   states: { absent: { stage: "absent" }, live: { stage: "open" }, revoked: { stage: "gone", absorbing: true } },
   initial: { s: "absent", data: {} },
   events: { give: starts("a person lets the model read their own entries", Given, ["owner", "to", "entries"]), revoke: theirs("takes this grant back", Nothing) },
@@ -65,7 +67,7 @@ type Reads = "absent" | "proposed" | "confirmed" | "declined" | "kept" | "remove
 const plain = (s: string): string => s.normalize("NFC").split(/\s+/).join(" ").toLowerCase();
 const at = <K extends "grant" | "entry">(c: GuardCtx<Reads, Reading, never, K>, kind: K, id: string) => c.nodes(kind).find((n) => n.id === id);
 export const reading: NodeKind<Reads, Reading, { propose: Read; confirm: Nothing; decline: Nothing; keep: Nothing; remove: Nothing }> = {
-  id: "reading" as KindId, source: "events", effects: none("no-outside-world"), keepers, visibility,
+  id: "reading" as KindId, source: "events", effects: none("no-outside-world"), keepers, about, visibility,
   states: {
     absent: { stage: "absent" }, proposed: { stage: "proposed" }, confirmed: { stage: "done" }, declined: { stage: "gone", absorbing: true },
     kept: { stage: "done", absorbing: true }, removed: { stage: "gone", absorbing: true },

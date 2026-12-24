@@ -10,6 +10,7 @@ import { admit, Authority, Host } from "../../../../kernel/src/door/index.ts";
 import { edgesOf } from "../../../../kernel/src/graph/model-graph.ts";
 import type { Instant, NodeId } from "../../../../kernel/src/machine/machine.ts";
 import { memoryTimeline } from "../../../../kernel/src/ports/timeline-memory.ts";
+import { memoryKeyring } from "../../../../kernel/src/ports/keyring.ts";
 import { snapshotOf, Timeline, type Envelope } from "../../../../kernel/src/ports/timeline.ts";
 import { partDigest, payloadDigest, worldAt, type Part } from "../../../../kernel/src/reads/index.ts";
 import { KindRegistry } from "../../../../kernel/src/registry/kind-registry.ts";
@@ -25,7 +26,7 @@ const ANA: By = { actor: "ana", entryclass: "act" }, AGENT: By = { actor: "strat
 const NOW = "2026-12-23T12:00:00.000Z", host = generateKeyPairSync("ed25519"), library = await runPromise(shipped());
 const business = (own: Library) => Layer.mergeAll(memoryTimeline(), TestClock.layer(), registryFor([], own),
   Layer.succeed(Authority, { proves: () => Effect.void }),
-  Layer.succeed(Host, { source: "magnanimity", key: host.privateKey, limits: { perSigner: { lines: 200, windowSeconds: 60 }, envelopeBytes: 1_000_000 }, open: (p) => Effect.sync(() => JSON.parse(p)), ship: () => Effect.void }));
+  Layer.succeed(Host, { source: "magnanimity", key: host.privateKey, limits: { perSigner: { lines: 200, windowSeconds: 60 }, envelopeBytes: 1_000_000 }, keys: memoryKeyring(), ship: () => Effect.void }));
 const run = <A,>(body: Effect.Effect<A, unknown, Layer.Success<ReturnType<typeof business>>>, own: Library = library): Promise<A> =>
   Effect.runPromise(body.pipe(Effect.provide(business(own))) as Effect.Effect<A, unknown>);
 
