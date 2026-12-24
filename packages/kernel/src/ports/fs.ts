@@ -75,12 +75,11 @@ export const nodeFs: FilesShape = {
     Effect.tryPromise({
       try: () =>
         mkdir(dirname(path), { recursive: true })
-          .then(() => open(path, "wx"))
-          .then((fh) => fh.close().then(() => true))
-          .catch((e: unknown) => {
+          // Only the file's own name being taken is an answer. A folder of it that is a file is a fault.
+          .then(() => open(path, "wx").then((fh) => fh.close().then(() => true), (e: unknown) => {
             if (codeOf(e) === "EEXIST") return false;
             throw e;
-          }),
+          })),
       catch: io(path, "create"),
     }),
   stat: (path) =>
@@ -167,7 +166,9 @@ export const memoryFs = (files: Record<string, string> = {}): FilesShape & { fil
   const mtimes = new Map<string, number>();
   let inode = 0;
   const inodes = new Map<string, number>();
-  const touch = (path: string) => { mtimes.set(path, Date.now()); if (!inodes.has(path)) inodes.set(path, ++inode); };
+  /** Which file a name holds, wherever the text came from: one given at the start has a number too, which it keeps when moved. */
+  const inodeOf = (path: string): number => { if (!inodes.has(path)) inodes.set(path, ++inode); return inodes.get(path)!; };
+  const touch = (path: string) => { mtimes.set(path, Date.now()); inodeOf(path); };
   const under = (dir: string) => [...map.keys()].filter((k) => k.startsWith(dir.endsWith("/") ? dir : `${dir}/`));
   return {
     files: map,
@@ -179,7 +180,7 @@ export const memoryFs = (files: Record<string, string> = {}): FilesShape & { fil
     append: (path, text) => Effect.sync(() => { map.set(path, (map.get(path) ?? "") + String(text)); touch(path); }),
     createExclusive: (path) => Effect.sync(() => { if (map.has(path)) return false; map.set(path, ""); touch(path); return true; }),
     stat: (path) => Effect.sync(() => (map.has(path)
-      ? { ino: inodes.get(path) ?? 0, mtimeMs: mtimes.get(path) ?? 0, isDirectory: false }
+      ? { ino: inodeOf(path), mtimeMs: mtimes.get(path) ?? 0, isDirectory: false }
       : under(path).length > 0 ? { ino: 0, mtimeMs: 0, isDirectory: true } : null)),
     list: (dir) => Effect.sync(() => [...new Set(under(dir).map((k) => k.slice(dir.replace(/\/$/, "").length + 1).split("/")[0]))].sort()),
     listEntries: (dir) => Effect.sync(() => {
@@ -203,14 +204,23 @@ export const memoryFs = (files: Record<string, string> = {}): FilesShape & { fil
     makeDirectory: () => Effect.void,
     makeTempDirectory: (prefix) => Effect.sync(() => `/tmp/${prefix}${++inode}`),
     isDirectory: (path) => Effect.sync(() => under(path).length > 0),
-    rename: (from, to) => Effect.sync(() => { const t = map.get(from); if (t !== undefined) { map.delete(from); map.set(to, t); } }),
-    remove: (path) => Effect.sync(() => { map.delete(path); mtimes.delete(path); inodes.delete(path); for (const k of under(path)) map.delete(k); }),
+    rename: (from, to) => Effect.suspend(() => {
+      const moved = [...(map.has(from) ? [from] : []), ...under(from)];
+      if (!moved.length) return Effect.fail(new IoError({ path: from, op: "rename", cause: "missing" }));
+      for (const k of moved) {
+        const at = to + k.slice(from.length);
+        map.set(at, map.get(k)!); inodes.set(at, inodeOf(k)); mtimes.set(at, mtimes.get(k) ?? 0);
+        map.delete(k); inodes.delete(k); mtimes.delete(k);
+      }
+      return Effect.void;
+    }),
+    remove: (path) => Effect.sync(() => { map.delete(path); mtimes.delete(path); inodes.delete(path); for (const k of under(path)) { map.delete(k); mtimes.delete(k); inodes.delete(k); } }),
     // Folders are implied by the files under them, so an empty folder is already gone.
     removeEmptyDir: (path) => Effect.sync(() => !map.has(path) && under(path).length === 0),
     link: (from, to) => Effect.suspend(() => {
       const t = map.get(from);
       if (t === undefined || map.has(to)) return Effect.fail(new IoError({ path: from, op: "link", cause: t === undefined ? "missing" : "exists" }));
-      map.set(to, t); inodes.set(to, inodes.get(from) ?? ++inode); mtimes.set(to, mtimes.get(from) ?? Date.now());
+      map.set(to, t); inodes.set(to, inodeOf(from)); mtimes.set(to, mtimes.get(from) ?? 0);
       return Effect.void;
     }),
   };

@@ -208,7 +208,7 @@ export function propagate<E extends string = EdgeKind>(
     const outs = dependents.get(e.on);
     if (outs) outs.push(e.dependent); else dependents.set(e.on, [e.dependent]);
   }
-  for (const ins of incoming.values()) ins.sort((a, b) => byId(a.on, b.on) || (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0));
+  for (const ins of incoming.values()) ins.sort((a, b) => byId(a.on, b.on));
 
   const round = new Map(ids.map((id) => [id, base.get(id) as Effective]));
   // What a node becomes depends on its own view and on what it depends on, and nothing else. So a round works out
