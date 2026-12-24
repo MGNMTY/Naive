@@ -1,0 +1,45 @@
+import { E3_5_3 } from "../../../handles.ts";
+import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../../../../metamodel/derivations.ts";
+import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
+import { DecisionTemplate } from "../../../../metamodel/head-nouns.ts";
+import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
+import { CustomerContract, Founder, IssueQuoteDecision } from "../../../../shared/owed.ts";
+import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { Obligation } from "../../../../../records/types/obligation.record.ts";
+import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
+import { Quote } from "../../../../../records/types/quote.record.ts";
+
+// APQC PCF 8.0, element 20017, name: "Manage internal approvals"
+// APQC PCF 8.0, element 20017, definition: "Obtaining required company-internal authorizations."
+// Ours, printed from the slots below, name: "Make the decision about whether a quote may be sent"
+// Ours, printed from the slots below, definition: "Make the decision about whether a quote may be sent, so that the choice about whether a quote may be sent is made once, by the one who may make it, for reasons that can be read later. The question is stated by the issue quote decision. What could be chosen is stated by the issue quote decision. The options are judged by the obligation record and the opportunity record. What is known about each option is stated by the issue quote decision and the quote record. Who may decide is stated by the decision rights record. What follows from it is stated by the issue quote decision and the customer contract record. It starts when the quote record is written or the opportunity record is written. It reads the issue quote, quote, opportunity and obligation records. It is held to the decision rights record. The founder performs it. It writes the customer contract record. It records the issue quote decision."
+export const e3_5_3_12: Element = {
+  id: "3.5.3.12", level: 4, parent: E3_5_3,
+  pcf_id: 20017,
+  verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.6), content: proposed("make", TEMPLATE_DRAFT) },
+  object: proposed(objectOf(DecisionTemplate, { of: Quote, words: "whether a quote may be sent" }, {
+    question: proposed({ decision: IssueQuoteDecision }, TEMPLATE_DRAFT),
+    options: proposed({ decision: IssueQuoteDecision }, TEMPLATE_DRAFT),
+    criteria: proposed([{ record: Obligation }, { record: Opportunity }], TEMPLATE_DRAFT),
+    evidence: proposed([{ decision: IssueQuoteDecision }, { record: Quote }], TEMPLATE_DRAFT),
+    decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
+    consequences: proposed([{ decision: IssueQuoteDecision }, { record: CustomerContract }], TEMPLATE_DRAFT),
+  }), TEMPLATE_DRAFT),
+  outputs: proposed([
+    { record: CustomerContract, type: "stored", place: "inside" },
+    { record: IssueQuoteDecision, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: IssueQuoteDecision, place: "inside" },
+    { record: Quote, place: "inside" },
+    { record: Opportunity, place: "inside" },
+    { record: Obligation, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: DecisionRights, source: E3_5_3 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
+  trigger: derived(opensOnWhatItReads),
+  conditions: derived(readsAndWritesExist),
+  purpose: derived(servesItsParent),
+  arrows: derived(readersOfWhatItWrites),
+};

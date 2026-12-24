@@ -1,11 +1,12 @@
 // human-capital 7.1.2 "Develop and implement workforce planning, policies, and strategies". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e7_1_2 } from "../../pcf/p7-1-2.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/human-capital.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e7_1_2 } from "./element.ts";
+import { developLeadershipProgramsRule } from "./7.1.2.4-develop-high-performers-leadership-programs/someone-to-lead.ts";
+import { designTalentDevelopmentProgramRule } from "./7.1.2.8-design-talent-development-program/design-talent-development-program.ts";
+import { manageJobFamiliesRule } from "./7.1.2.15-manage-job-families/more-than-two-people.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E7_1_1 } from "../../pcf/handles.ts";
+import { E7_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e7_1_2, {
@@ -43,7 +44,7 @@ export const program = process(e7_1_2, {
       title: "Develop high performers/leadership programs",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "human-capital/7-1-2-develop-and-implement-workforce-planning-policies", "develop-leadership-programs", "test"))],
+      when: [asWhen(developLeadershipProgramsRule)],
       tasks: {},
     }),
     "7.1.2.5": activity({
@@ -68,7 +69,7 @@ export const program = process(e7_1_2, {
       title: "Design talent development program",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "human-capital/7-1-2-develop-and-implement-workforce-planning-policies", "design-talent-development-program", "test"))],
+      when: [asWhen(designTalentDevelopmentProgramRule)],
       tasks: {},
     }),
     "7.1.2.9": activity({
@@ -111,7 +112,7 @@ export const program = process(e7_1_2, {
       title: "Manage job families",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "human-capital/7-1-2-develop-and-implement-workforce-planning-policies", "manage-job-families", "test"))],
+      when: [asWhen(manageJobFamiliesRule)],
       tasks: {},
     }),
     "7.1.2.16": activity({

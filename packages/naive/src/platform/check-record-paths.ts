@@ -88,7 +88,7 @@ function joinsBusinessPath(text: string, asks: boolean): boolean {
 }
 
 function tracked(root: string): string[] {
-  const out = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8" });
+  const out = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
   if (out.status !== 0) throw new Error(`git ls-files failed: ${out.stderr}`);
   return out.stdout.split("\n").filter(Boolean);
 }

@@ -27,7 +27,7 @@ const strict = run("tsconfig.strict.json");
 const failing = [...all.errors, ...strict.errors];
 
 // tools/repos/ is vendored reference source (AGENTS.md, Vendored repositories), excluded in tsconfig.json too.
-const tracked = spawnSync("git", ["ls-files", "*.mjs", "*.ts", ":!tools/repos"], { cwd: root, encoding: "utf8" }).stdout.split("\n");
+const tracked = spawnSync("git", ["ls-files", "*.mjs", "*.ts", ":!tools/repos"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).stdout.split("\n");
 const suppressed = tracked.filter((f) => f && !f.startsWith("company/site/") && existsSync(join(root, f))
   && new RegExp(SUPPRESS).test(readFileSync(join(root, f), "utf8")));
 

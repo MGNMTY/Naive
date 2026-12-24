@@ -316,7 +316,7 @@
   "records": [
     {
       "type": "element declaration",
-      "route": "packages/naive/src/functions/<function>/pcf/<element>.ts",
+      "route": "packages/naive/src/functions/<function>/<element folders>/element.ts",
       "writer": "8.0",
       "owner": "8.0",
       "version": 1,

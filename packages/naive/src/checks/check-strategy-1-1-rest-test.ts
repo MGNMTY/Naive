@@ -8,6 +8,8 @@
 // sets off (EE-484), and to the done conditions of its process on records.
 //
 // Frozen by build spec strategy-1-1-rest (docs/master/builds/strategy-1-1-rest.json).
+import { elementFile } from "../../importers/element-folder.ts";
+import { APQC_NAME } from "../functions/metamodel/apqc-names.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -26,7 +28,7 @@ import { pcfElements } from "../functions/metamodel/pcf-elements.ts";
 import { ourDefinition, ourName, oursComment, valueOf } from "../functions/metamodel/prose.ts";
 import { rewriteProblems, unwritten as notRewritten } from "../functions/metamodel/rewritten.ts";
 import { allPrograms } from "../functions/programs.ts";
-import { e5_1_1 } from "../functions/service-delivery/pcf/p5-1-1.ts";
+import { e5_1_1 } from "../functions/service-delivery/5.1-establish-service-delivery-governance-and-strategies/5.1.1-establish-service-delivery-governance/element.ts";
 import { Vision } from "../records/types/vision.record.ts";
 import { BUSINESS } from "../core/element-id.ts";
 import { asWritten, contractProblems, triggerCycles, typeOfPlace, unionProblems } from "./check-programs.ts";
@@ -113,10 +115,7 @@ const strings = (v: unknown, at: string): string[] => {
   });
 };
 
-const moduleOf = (id: string): string => {
-  const at = id.split(".").slice(0, 3).join("-");
-  return readFileSync(`${ROOT}packages/naive/src/functions/strategy/pcf/p${at}.ts`, "utf8");
-};
+const moduleOf = (id: string): string => readFileSync(`${ROOT}packages/naive/src/functions/strategy/${elementFile(id, (i) => APQC_NAME[i] ?? "")}`, "utf8");
 
 for (const [group, nouns] of Object.entries(NOUNS)) {
   for (const [id, wanted] of Object.entries(nouns)) {

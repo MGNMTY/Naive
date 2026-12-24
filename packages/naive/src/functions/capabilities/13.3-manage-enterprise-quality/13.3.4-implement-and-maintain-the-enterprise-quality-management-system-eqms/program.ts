@@ -1,11 +1,10 @@
 // capabilities 13.3.4 "Implement and maintain the enterprise quality management system (EQMS)". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e13_3_4 } from "../../pcf/p13-3-4.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/capabilities.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e13_3_4 } from "./element.ts";
+import { planAndDeployEqmsScopeRule } from "./13.3.4.2-plan-and-deploy-the-eqms-scope-targets-and-goals/processes-with-checks.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E13_1_1 } from "../../pcf/handles.ts";
+import { E13_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
@@ -23,7 +22,7 @@ export const program = process(e13_3_4, {
       title: "Plan and deploy the EQMS scope, targets, and goals",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "capabilities/13-3-4-implement-and-maintain-the-enterprise-quality", "plan-and-deploy-eqms-scope", "test"))],
+      when: [asWhen(planAndDeployEqmsScopeRule)],
       tasks: {},
     }),
     "13.3.4.3": activity({

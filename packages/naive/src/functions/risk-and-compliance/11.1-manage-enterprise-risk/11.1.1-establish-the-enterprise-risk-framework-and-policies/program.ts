@@ -1,9 +1,9 @@
 // risk-and-compliance 11.1.1 "Establish the enterprise risk framework and policies". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e11_1_1 } from "../../pcf/p11-1-1.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/risk-and-compliance.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e11_1_1 } from "./element.ts";
+import { reportEnterpriseRiskRule } from "./11.1.1.5-prepare-and-report-enterprise-risk-to-executive-management-and-board/report-enterprise-risk.ts";
+import { reportEnterpriseRiskCheckCitationsRule } from "./owes-a-risk-report.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
@@ -43,11 +43,11 @@ export const program = process(e11_1_1, {
       title: "Prepare and report enterprise risk to executive management and board",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "risk-and-compliance/11-1-1-establish-the-enterprise-risk-framework-and", "report-enterprise-risk", "test"))],
+      when: [asWhen(reportEnterpriseRiskRule)],
       tasks: {},
     }),
   },
-  unplaced: [codeStep(CODE_STEPS, "risk-and-compliance/11-1-1-establish-the-enterprise-risk-framework-and", "report-enterprise-risk-check-citations", "test")],
+  unplaced: [reportEnterpriseRiskCheckCitationsRule],
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
   writes: [DecisionRecord, Obligation, Risk, Handoff],
 });

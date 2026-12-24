@@ -1,0 +1,42 @@
+import { E3_5_4_2 } from "../../../../handles.ts";
+import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../../../../../metamodel/derivations.ts";
+import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
+import { InformationTemplate } from "../../../../../metamodel/head-nouns.ts";
+import { CONTRACT_CHOICE, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
+import { AccessAndRetentionDecision, CustomerAccount, Founder } from "../../../../../shared/owed.ts";
+import { owed } from "../../../../../../records/record-type.ts";
+import { Connection } from "../../../../../../records/types/connection.record.ts";
+import { Interaction } from "../../../../../../records/types/interaction.record.ts";
+import { SalesOrder } from "../../../../../../records/types/sales-order.record.ts";
+
+const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+
+// APQC PCF 8.0, element 10204, name: "Record address details"
+// APQC PCF 8.0, element 10204, definition: "Documenting address information."
+// Ours, printed from the slots below, name: "Record the information about where a customer is and where their orders go"
+// Ours, printed from the slots below, definition: "Record the information about where a customer is and where their orders go, so that anyone who may see it can rely on what is on record about where a customer is and where their orders go. What it says is stated by the customer account record and the connection record. Where it comes from is stated by the interaction record. What it is used for is stated by the sales order record. That it is right is shown by nothing, because nothing checks a customer's address before an order is sent. Who may see and change it is stated by the access and retention decision. How long it is kept is stated by the access and retention decision. It starts when the relationship record is written. It reads the customer account and relationship records. It is held to the decision rights record and the rule that only a person accepts an order or commits a relationship. The founder performs it. It writes the customer account record."
+export const e3_5_4_2_4: Element = {
+  id: "3.5.4.2.4", level: 5, parent: E3_5_4_2,
+  pcf_id: 10204,
+  verb: { generic: proposed("create", TEMPLATE_DRAFT), content: proposed("record", NAME_PARSE, null, ["grounded"]) },
+  object: proposed(objectOf(InformationTemplate, { of: CustomerAccount, words: "where a customer is and where their orders go" }, {
+    holds: proposed([{ record: CustomerAccount }, { record: Connection }], TEMPLATE_DRAFT),
+    source: proposed({ record: Interaction }, TEMPLATE_DRAFT),
+    used_for: proposed({ record: SalesOrder }, TEMPLATE_DRAFT),
+    correct: proposed({ none: "nothing checks a customer's address before an order is sent" }, TEMPLATE_DRAFT),
+    access: proposed({ decision: AccessAndRetentionDecision }, TEMPLATE_DRAFT),
+    kept_until: proposed({ decision: AccessAndRetentionDecision }, TEMPLATE_DRAFT),
+  }), TEMPLATE_DRAFT),
+  outputs: proposed([{ record: CustomerAccount, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: CustomerAccount, place: "inside" },
+    { record: Relationship, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: derived(heldLikeItsParent),
+  mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
+  trigger: derived(opensOnWhatItReads),
+  conditions: derived(readsAndWritesExist),
+  purpose: derived(servesItsParent),
+  arrows: derived(readersOfWhatItWrites),
+};

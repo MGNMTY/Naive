@@ -1,11 +1,11 @@
 // it 8.7.5 "Define service support planning". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e8_7_5 } from "../../pcf/p8-7-5.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/it.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e8_7_5 } from "./element.ts";
+import { supportLearningRule } from "./8.7.5.4-maintain-service-support-learning/any-case-since-last-run.ts";
+import { externalProvidersRule } from "./8.7.5.8-coordinate-with-external-support-providers/pays-or-depends-on-a-provider.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E8_1_1 } from "../../pcf/handles.ts";
+import { E8_1_1 } from "../../handles.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
@@ -35,7 +35,7 @@ export const program = process(e8_7_5, {
       title: "Maintain service support learning",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "it/8-7-5-define-service-support-planning", "support-learning", "test"))],
+      when: [asWhen(supportLearningRule)],
       tasks: {},
     }),
     "8.7.5.5": activity({
@@ -60,7 +60,7 @@ export const program = process(e8_7_5, {
       title: "Coordinate with external support providers",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "it/8-7-5-define-service-support-planning", "external-providers", "test"))],
+      when: [asWhen(externalProvidersRule)],
       tasks: {},
     }),
     "8.7.5.9": activity({

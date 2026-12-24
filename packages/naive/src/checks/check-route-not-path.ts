@@ -60,7 +60,7 @@ export function findingsIn(file: string, text: string, table: readonly WriteRout
 
 /** The files the check reads, by path from the root: every tracked SKILL.md and the harness adapters. */
 export function filesUnder(root: string): string[] {
-  const tracked = execFileSync("git", ["ls-files", "*SKILL.md", "packages/naive/src/interfaces/adapters/*.json"], { cwd: root, encoding: "utf8" });
+  const tracked = execFileSync("git", ["ls-files", "*SKILL.md", "packages/naive/src/interfaces/adapters/*.json"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
   return tracked.split("\n").filter((f) => f && !f.startsWith("tools/repos/")).sort();
 }
 

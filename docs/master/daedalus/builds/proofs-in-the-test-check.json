@@ -1,0 +1,45 @@
+{
+  "id": "proofs-in-the-test-check",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-23-proofs-in-ci",
+  "decisions": [
+    "EE-515"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/D11-build-readiness/README.md",
+        "case": "a proof starts the Lean build",
+        "test": "packages/daedalus/scripts/ci-paths-test.ts"
+      },
+      {
+        "source": "docs/master/D11-build-readiness/README.md",
+        "case": "a terms change does not start the Lean build",
+        "test": "packages/daedalus/scripts/ci-paths-test.ts"
+      },
+      {
+        "source": "docs/master/D11-build-readiness/README.md",
+        "case": "the required test check fails when the proofs do",
+        "test": "packages/daedalus/scripts/ci-paths-test.ts"
+      },
+      {
+        "source": "docs/master/D11-build-readiness/README.md",
+        "case": "the test workflow builds the proofs on a ready pull request that changes one, however it became ready",
+        "test": "packages/daedalus/scripts/ci-paths-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ci-paths-test.ts"
+    ],
+    "skeleton": "66e4d6b8ff147c2a56778f072fdeb35e5c7db047",
+    "frozen": [
+      "packages/daedalus/scripts/ci-paths-test.ts"
+    ],
+    "agreed_by": "EE-515"
+  }
+}

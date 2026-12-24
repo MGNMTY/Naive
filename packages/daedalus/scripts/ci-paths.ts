@@ -2,7 +2,7 @@
 //
 //   node packages/daedalus/scripts/ci-paths.ts gate --labels "<names>" --actor "<login>" -- <file>...
 //
-// Prints docs_only, label (docs-only or code) and site, one key per line.
+// Prints docs_only, label (docs-only or code), site and lean, one key per line.
 
 /** Files the site imports from naive-framework (file:../..), as source paths. The site names the .mjs or .ts
  *  export. dist/ is not committed, so a change that can affect the build is the source file. */
@@ -90,6 +90,11 @@ export function isPlanData(path: string): boolean {
   return file.endsWith(".json") && (file.startsWith("docs/master/") || file.startsWith("docs/decisions/"));
 }
 
+/** True when a changed file is one the Lean build reads. */
+export function touchesLean(files: readonly string[]): boolean {
+  return files.some((file) => LEAN_PATHS.some((path) => (path.endsWith("/**") ? file.startsWith(path.slice(0, -2)) : file === path)));
+}
+
 /** True when a changed file is the website or a Naive file the site imports by name. */
 export function touchesSite(files: readonly string[]): boolean {
   return files.some((file) => file.startsWith("company/site/") || SITE_SOURCES.includes(file));
@@ -101,6 +106,7 @@ export interface Gate {
   readonly docsOnly: boolean;
   readonly label: PathLabel;
   readonly site: boolean;
+  readonly lean: boolean;
 }
 
 /** docs-only skips the suite, unless a file is plan data. run-ci forces it. A person's docs-only label skips it even when a file is code.
@@ -113,7 +119,7 @@ export function gateFor(files: readonly string[], labels: readonly string[], doc
   const docs = files.length > 0 && files.every((f) => isDocsPath(f) && !isPlanData(f));
   const personLabel = labeled && docsOnlyActor !== DOCS_LABEL_BOT;
   const docsOnly = !runCi && (docs || personLabel);
-  return { docsOnly, label: docsOnly ? "docs-only" : "code", site };
+  return { docsOnly, label: docsOnly ? "docs-only" : "code", site, lean: touchesLean(files) };
 }
 
 function opt(name: string): string {
@@ -127,5 +133,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const labels = opt("--labels").split(/\s+/).filter((label) => label !== "");
   const actor = opt("--actor");
   const gate = gateFor(files, labels, actor);
-  process.stdout.write(`docs_only=${gate.docsOnly ? "true" : "false"}\nlabel=${gate.label}\nsite=${gate.site ? "true" : "false"}\n`);
+  process.stdout.write(`docs_only=${gate.docsOnly ? "true" : "false"}\nlabel=${gate.label}\nsite=${gate.site ? "true" : "false"}\nlean=${gate.lean ? "true" : "false"}\n`);
 }

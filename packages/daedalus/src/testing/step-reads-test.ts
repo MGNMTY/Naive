@@ -53,7 +53,7 @@ test("a traced run of the view sections test selects it for a new Daedalus view,
     });
     assert.equal(r.status, 0, r.stderr);
     const lines: TraceLine[] = readFileSync(trace, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
-    const files = new Set(spawnSync("git", ["ls-files"], { cwd: root, encoding: "utf8" }).stdout.split("\n").filter(Boolean));
+    const files = new Set(spawnSync("git", ["ls-files"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).stdout.split("\n").filter(Boolean));
     const dirs = new Set<string>([""]);
     for (const f of files) for (let d = f.slice(0, f.lastIndexOf("/")); d && !dirs.has(d); d = d.includes("/") ? d.slice(0, d.lastIndexOf("/")) : "") dirs.add(d);
     const map = readsOf(fold(lines, files, dirs, "HEAD"));

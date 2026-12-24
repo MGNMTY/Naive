@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { E5, E5_1, E5_3_4 } from "../functions/service-delivery/pcf/handles.ts";
+import { E5, E5_1, E5_3_4 } from "../functions/service-delivery/handles.ts";
 import { hole, open, objectOf, proposed, type Element } from "../functions/metamodel/element.ts";
 import { Governance } from "../functions/metamodel/head-nouns.ts";
 import { computation } from "../records/computation.ts";
@@ -145,12 +145,12 @@ test("--json gives the totals, the counts and every place, and they agree", () =
   assert.ok(j.owed.length > 0 && j.owed.every((o) => o.at.length > 0 && o.functions.length > 0));
 });
 
-test("every module that owes a name is one whose values the check reads: an element module or a function's level 1 contract", () => {
+test("every module that owes a name is one whose values the check reads: an element module, what elements share or a function's level 1 contract", () => {
   const src = `${root}packages/naive/src/`;
   const files = (readdirSync(src, { recursive: true }) as string[]).filter((f) => f.endsWith(".ts") && !f.endsWith("-test.ts") && !f.endsWith(".d.ts"));
   const owing = files.filter((f) => /^import \{[^}]*\bowed\b[^}]*\} from "[^"]*record-type\.ts";$/m.test(readFileSync(src + f, "utf8")));
   assert.ok(owing.length > 0, `${owing.length} modules owe a name`);
-  assert.deepEqual(owing.filter((f) => !/^functions\/[a-z-]+\/(pcf\/p[0-9-]+|level-1-contract)\.ts$/.test(f)), []);
+  assert.deepEqual(owing.filter((f) => !/^functions\/(?:[a-z-]+\/(?:(?:\d[^/]*\/)*(?:element|from-parent)|level-1-contract)|shared\/owed)\.ts$/.test(f)), []);
 });
 
 test("the report is no shrink-only list: the preflight does not register it, and the data model says it is not a record", () => {

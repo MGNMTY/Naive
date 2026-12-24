@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { check, checkCycles, checkForbidden, checkImportsOnly, checkLeaves, checkPrivate, checkVersions, cycles, graph } from "./dependency-rules.ts";
+import { check, checkCycles, checkForbidden, checkImportsOnly, checkLeaves, checkPrivate, checkTestOnly, checkVersions, cycles, graph } from "./dependency-rules.ts";
 
 const root = new URL("../../..", import.meta.url).pathname;
 let passed = 0;
@@ -42,6 +42,26 @@ test("imports between units are edges, imports inside a unit and npm packages ar
   assert.deepEqual([...g.get("a")!], [["b", 2]]);
   assert.deepEqual([...g.get("b")!], [["c", 1]]);
   assert.deepEqual(cycles(g), []);
+});
+
+test("a test beside what it tests is in no unit, so its imports make no cycle", () => {
+  const r = repo({
+    "a/x.ts": "export const x = 1;",
+    "a/x-test.ts": `import { x } from "./x.ts";\nimport { b } from "../b/y.ts";\nimport { start } from "./start-for-tests.ts";`,
+    "a/start-for-tests.ts": `export { b as start } from "../b/y.ts";`,
+    "b/y.ts": `import { x } from "../a/x.ts";\nexport const b = x;`,
+  });
+  assert.deepEqual(cycles(graph(r.dir, r.paths)), []);
+  assert.deepEqual(checkTestOnly(r.dir, r.paths), []);
+});
+
+test("code that ships and imports a test, or what tests share, fails", () => {
+  const r = repo({
+    "a/x.ts": `import { t } from "../b/y-test.ts";\nimport type { S } from "../b/start-for-tests.ts";`,
+    "b/y-test.ts": "export const t = 1;",
+    "b/start-for-tests.ts": "export type S = 1;",
+  });
+  assert.deepEqual(checkTestOnly(r.dir, r.paths).map((f) => [f.rule, f.detail.split(",")[0]]), [["test-only", "a/x.ts imports b/y-test.ts"], ["test-only", "a/x.ts imports b/start-for-tests.ts"]]);
 });
 
 test("a package's scripts folder is a unit of its own, so a tool there may read the package without a cycle", () => {

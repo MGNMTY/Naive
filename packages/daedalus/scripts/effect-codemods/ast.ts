@@ -61,7 +61,7 @@ export function nodes(src: ts.SourceFile): ts.Node[] {
 export type Fn = ts.FunctionDeclaration | ts.FunctionExpression | ts.ArrowFunction | ts.MethodDeclaration;
 
 /** A test file. The ratchet does not read one, so no codemod rewrites a test except to keep it running (fs-sync). */
-export const isTest = (file: string): boolean => /-test\.(ts|mts|mjs|cjs|js)$|(^|\/)test\.ts$|\.steps\.(ts|mjs)$/.test(file);
+export const isTest = (file: string): boolean => /-(?:test|for-tests)\.(ts|mts|mjs|cjs|js)$|(^|\/)test\.ts$|\.steps\.(ts|mjs)$/.test(file);
 
 export const isFn = (n: ts.Node): n is Fn =>
   ts.isFunctionDeclaration(n) || ts.isFunctionExpression(n) || ts.isArrowFunction(n) || ts.isMethodDeclaration(n);

@@ -15,8 +15,8 @@ Each program's activities come from the level 4 elements, each an entry guard an
 `node packages/naive/importers/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them.
 How a program is written, run and read is in [the program README](../../engine/program/README.md).
 
-The function's hand-written code steps, each a body that settles a step by rule or a test that says whether a step is needed, are in [`engine/element-code/products.ts`](../../engine/element-code/products.ts), and [`engine/element-code/products-test.ts`](../../engine/element-code/products-test.ts) tests them.
-A program attaches each one to its element ([the element code README](../../engine/element-code/README.md)).
+The function's hand-written code steps, each a body that settles a step by rule or a test that says whether a step is needed, are each in the folder of the element they serve, listed in [`code-steps.ts`](./code-steps.ts), and [`code-steps-test.ts`](./code-steps-test.ts) tests them.
+A program imports the ones its elements run ([the shape of a rule](../../engine/program/code.ts)).
 
 | Path | Holds |
 |---|---|
@@ -25,4 +25,4 @@ A program attaches each one to its element ([the element code README](../../engi
 
 ## Its APQC elements as code
 
-[`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
+Each element of levels 1 to 5 has its own folder here, with its description in `element.ts` (EE-337) and its program, effects and tests beside it; [`elements.ts`](./elements.ts) lists them all. In a description, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
