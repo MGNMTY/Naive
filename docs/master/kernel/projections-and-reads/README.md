@@ -32,7 +32,7 @@ flowchart LR
   CC[(Checkpoint cache, derived, deletable)] <--> RP
   RP --> ST[Strata 2 and 3: effective state]
   ST --> RD[Readers]
-  Door -- admitted event --> PJ[Projector port]
+  RD -- what one reader sees, each time it changes --> PJ[Projector port]
   PJ --> REC[Product record fields: status, who, when, marked derived]
 ```
 
@@ -44,11 +44,11 @@ Provided: any question about the executable model's state has one computed answe
 
 ### Function
 
-Provided: `stateOf(node, at)`, `graphOf(box, at)`, `asOf({ known, on })`, `checkState()` (cached read against full replay), and the projector port `project(node, state)`. Required: each product's projector adapter (which fields its record shows).
+Provided: `stateOf(node, at)`, `graphOf(box, at)`, `asOf({ known, on })`, `checkState()` (cached read against full replay), `watch(reader, pick)` (what a reader sees, each time it changes), and `project(projection)`. Required: each product's projections (which files, for which reader), and the host's `Projector` (where they are kept).
 
 ### Authority
 
-Provided: only the door calls the projector, after an admitted event; a write to a projected field from anywhere else is refused by the door's field rules. Required: none.
+Provided: a projection holds what `look` gives its reader and nothing else, so what they may not see is not in the store either; a write to a projected field from anywhere else is refused by the door's field rules. Required: none.
 
 ### Behavior
 
@@ -126,7 +126,13 @@ Bound to `packages/kernel/src/ports/fs.ts`.
 
 #### The projector port
 
-`Projector` is a driven port: after a line is admitted, the host calls `project(node, fields)` with what `Stored.write` gives, and the adapter writes the record (files, R2, Postgres). The record is a projection, never an authority. A failed projection is retried by the outbox and never undoes or blocks the admission; replay can always write it again. An erased person's data stays unreadable in a cached read, because the cache holds the same ciphertext as the line, under the key that erasure deletes ([Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)).
+A `Projection` is a name, a reader and `show`, which turns what that reader sees into files by their paths. `Projector` is the driven port that keeps them (`kept`, `put`), and `filesProjector` keeps them in a folder. `project` compares what is kept with what the model says now, writes only what differs, and looks again until nothing does. So a page that was edited, lost or left over is put right, and of two writers the slower one puts right what it wrote over the newer. A store that does not keep what it is given fails after three tries.
+
+`keepProjected` runs beside the model: it follows `watch` and projects each time what the reader sees changes. The record is a projection, never an authority. A store that fails is tried again, at most a minute later, and never undoes or blocks an admission.
+
+`watch` gives a reader what `pick` takes from their view, now and each time it is another. A line another process landed is news, and so is a deadline that comes with no line. A change they may not see is not. Somebody slow gets the newest and not each one between, so every step of a node is in its `history` and not here.
+
+An erased person's data stays unreadable in a cached read, because the cache holds the same ciphertext as the line, under the key that erasure deletes ([Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)).
 
 #### Caching effective state
 
@@ -200,17 +206,19 @@ SQL:2011 application and system time.
 |---|---|---|
 | 1 | answered | The definition changes while an instance is live: a kind's table rebuilt while a checkpoint holds its old state drops the checkpoint, because the table sha is one of its three keys, and the read replays instead ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [Cache.lean](../../../../packages/naive/lean/Naive/Graph/Cache.lean), [checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
 | 2 | answered | Something it read changes: a prefix rechained under a checkpoint drops it through the chain-head key, and a late correction is a new line with an earlier valid time, so a past as-of answer never changes ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla)) |
-| 3 | answered | What starts it, and can it start itself: a read starts only when a reader asks, and writes nothing; a projection starts only when the door admits a line. Neither starts itself: business time passing a timer only ends the checkpoint's clock window, and the next read fires the timer ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
+| 3 | answered | What starts it, and can it start itself: a read starts only when a reader asks, and writes nothing; a projection starts when its host does, and again when a line lands or a deadline comes that changes what its reader sees. Neither starts itself: business time passing a timer only ends the checkpoint's clock window, and the next read fires the timer ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
 | 4 | answered | An input is missing: a node of a kind the reader does not have is reported and never thrown, and an old line with no events is read as one observation from the blob it names ([checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
-| 5 | answered | A person or outside party answers late or never: a fact a person states late enters as a new line with an earlier valid time, and an answer already read as of a passed record time never changes; a projector adapter that answers late is retried by the outbox and never holds the admission ([Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla)) |
-| 6 | answered | The same event arrives twice: a read folds lines by sequence, and the door never puts one envelope on the timeline twice, so a projection sees each event once; a cached read is keyed by the last sequence it folded, so folding again from it adds nothing ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [timeline-contract.ts](../../../../packages/kernel/src/ports/timeline-contract.ts)) |
+| 5 | answered | A person or outside party answers late or never: a fact a person states late enters as a new line with an earlier valid time, and an answer already read as of a passed record time never changes; a store that answers late or fails is tried again, at most a minute later, and never holds the admission ([Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla)) |
+| 6 | answered | The same event arrives twice: a read folds lines by sequence, and the door never puts one envelope on the timeline twice, and a projection is written from the whole view, so the same event twice changes nothing; a cached read is keyed by the last sequence it folded, so folding again from it adds nothing ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [timeline-contract.ts](../../../../packages/kernel/src/ports/timeline-contract.ts)) |
 | 7 | answered | An answer is wrong, and how that is caught: `checkState` replays every node in full and reports each one where the cache differs, writing nothing ([checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
 | 8 | answered | What bounds its cost and time: a read starts from the node's newest checkpoint whose three keys hold and folds only the lines after it; without one it replays from the node's first line ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts)) |
 | 9 | answered | What leaves the box and cannot be undone: an answer a reader took away, such as a sent report or a filing; so an as-of read for a record time already passed gives the same answer forever ([Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla)) |
 | 10 | answered | Two of it run at once on the same thing: a write moves the node's checkpoint forward inside the same lock as its line, so a read between any writes, rechains, rebuilds and clock ticks equals a full replay ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla)) |
 | 11 | answered | It is ended, cancelled or retired part way: a read stopped part way leaves nothing, because reads write nothing and the cache is safe to delete; an erased person's lines are written under their own key, so once the key is deleted no copy reads them ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
-| 12 | answered | Who may act on it, and who decides: no reader decides anything, since a read and `checkState` write nothing; only the door, through the `projector` system actor, writes a projection, and an event fired by a system its authority does not name is refused ([checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts), [machine-test.ts](../../../../packages/kernel/src/machine/machine-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: no reader decides anything, since a read and `checkState` write nothing; a projection is written by its host and is never read back as what is so, and an event fired by a system its authority does not name is refused ([checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts), [machine-test.ts](../../../../packages/kernel/src/machine/machine-test.ts)) |
 
 ## Open work
 
-- Projector port, whole-box as-of, cached effective state (not built).
+- Whole-box as-of, cached effective state (not built).
+- The projector over R2 and Postgres (not built). A folder is.
+- Erasing does not yet write the projections again by itself: the host that erases calls `project`.

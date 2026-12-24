@@ -18,6 +18,8 @@ export interface World {
   readonly at: Instant;
   readonly own: ReadonlyMap<NodeId, NodeState<string, unknown>>;
   readonly depends: (node: NodeId, edge: EdgeKind) => readonly Effective[];
+  /** The next time any state or edge changes though no line lands: the first deadline ahead, or the first end of an edge's window. */
+  readonly next: () => Instant | null;
   /** Every node of a kind that something was written of, or null for a kind this model does not have. A node only an edge names is none. */
   readonly nodes: (kind: string) => readonly Effective[] | null;
   /** The nodes with a line their kind could not replay. The door admits no such line, so any is a fault. */
@@ -60,7 +62,9 @@ export const worldFrom = (own: World["own"], model: Model, at: Instant, broken: 
     });
     return { edges, states: graphStates({ own: views, edges, kinds, on: at, rules: edgeRules(vocabulary.words) }) };
   });
-  return { at, own, broken, fired, depends: (node, edge) => graph().edges.filter((e) => e.dependent === node && e.kind === edge).map((e) => graph().states.get(e.on) ?? unknownNode(e.on)),
+  const next = (): Instant | null => [...[...own.values()].flatMap((n) => (n.waiting ?? []).map((w) => w.due)), ...graph().edges.flatMap((e) => (e.valid ? [e.valid.from, e.valid.to] : []))]
+    .filter((t): t is Instant => t !== null && t > at).sort()[0] ?? null;
+  return { at, own, broken, fired, next, depends: (node, edge) => graph().edges.filter((e) => e.dependent === node && e.kind === edge).map((e) => graph().states.get(e.on) ?? unknownNode(e.on)),
     nodes: (kind) => (kinds.has(kind as KindId) ? [...graph().states].flatMap(([id, node]) => (own.has(id) && parseNodeId(id)?.kind === kind ? [node] : [])) : null) };
 };
 const once = <A,>(f: () => A): (() => A) => { let had: { readonly a: A } | null = null; return () => (had ??= { a: f() }).a; };

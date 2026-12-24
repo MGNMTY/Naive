@@ -47,7 +47,7 @@
       "packages/kernel/src/scenarios/watch-test.ts",
       "packages/kernel/src/scenarios/scenarios-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "604906a9a24a82ab921a493156ce53a872c15bc8",
     "frozen": [
       "packages/kernel/src/scenarios/watch-test.ts"
     ],
