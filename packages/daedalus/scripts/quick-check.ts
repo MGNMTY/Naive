@@ -284,7 +284,7 @@ const isBuild = (name: string) => name.startsWith("site: build") || name.startsW
 const report = (name: string, { ok, output }: { ok: boolean, output: string }) => {
   if (!ok) failed++;
   console.log(`${ok ? "pass" : "FAIL"}  ${name}`);
-  if (!ok) console.log(output.trim().split("\n").filter((l) => /FAIL|✗|error|Error|not /.test(l)).slice(0, 12).map((l) => `      ${l}`).join("\n"));
+  if (!ok) console.log(output.trim().split("\n").filter((l) => /FAIL|✗|error|Error|not /.test(l) && !/^\s*(?:ok \d|# Subtest:)/.test(l)).slice(0, 12).map((l) => `      ${l}`).join("\n"));
 };
 const runAll = async (list: typeof plan, size: number) => {
   let next = 0;
