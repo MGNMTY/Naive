@@ -594,7 +594,7 @@ export const steps: Step[] = [
   ["watching: a node, a page and what is written to a folder, each only when it changes", "node", ["packages/kernel/src/scenarios/watch-test.ts"]],
   ["watching for a host that sleeps between looks, one step at a time", "node", ["packages/kernel/src/scenarios/watch-step-test.ts"]],
   ["two nodes that are one thing: what the door asks before a person joins them, and what a read of the pair gives (EE-501)", "node", ["packages/kernel/src/same-test.ts"]],
-  ["every test of the kernel is run: each file has a step of its own here", "node", ["scripts/kernel-tests-listed-test.ts"]],
+  ["every test of the kernel is run: each file has a step of its own here", "node", ["packages/kernel/test/listed-test.ts"]],
   ["the runtime's scenarios: a made-up product through the whole kernel over real files, one list with what does not hold yet marked open", "node", ["packages/kernel/src/scenarios/scenarios-test.ts"]],
   ["kernel design: door limits refuse an oversized envelope and a signer past its window, counted from the timeline", "node", ["packages/kernel/src/door/limits-test.ts"]],
   ["kernel goal: a person declares met only when the measures say reached, missed needs a passed due date, and progress is computed", "node", ["packages/naive/src/platform/graph/kernel-goal-test.ts"]],
