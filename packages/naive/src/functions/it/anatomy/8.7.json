@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "ITIL 4 service desk and incident management",
-      "ref": "packages/naive/src/functions/it/programs/p8-7-8.ts",
+      "ref": "packages/naive/src/functions/it/8.7-create-and-manage-support-services-solutions/8.7.8-operate-it-user-support/program.ts",
       "note": "The work uses ITIL 4 for the service desk and incidents, with three ratings and a line between what an agent answers and what reaches a person."
     }
   ],

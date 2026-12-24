@@ -1,10 +1,13 @@
 // Seconds each step took on GitHub Actions run 48459625839, from the pass lines.
+// The two canaries came later, as planning weights: each fills a whole runner, so neither may count as a short step.
 // A step with no entry is a short one. The function-module check is split from its entry in test.ts.
 export const SHARD_SECONDS = {
   "sourceRun": "48459625839",
   "defaultSeconds": 15,
   "cheapSeconds": 76,
   "steps": {
+    "the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)": 584.4,
+    "the branch's own canary: the kit under test runs its own corpus on this checkout, because this change touches packages/daedalus (EE-371)": 224.4,
     "eslint (npm run lint)": 54.9,
     "types (tsc checkJs, every file)": 68.9,
     "the compiled package: dist/ builds (npm run build, EE-159)": 15.9,

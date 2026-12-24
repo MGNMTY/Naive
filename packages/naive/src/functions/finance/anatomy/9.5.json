@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Segregation of duties in payroll",
-      "ref": "packages/naive/src/functions/finance/programs/p9-5-2.ts",
+      "ref": "packages/naive/src/functions/finance/9.5-process-payroll/9.5.2-manage-pay/program.ts",
       "note": "The agent prepares the pay run and the founder approves and makes every payment, so the one who prepares never pays."
     }
   ],

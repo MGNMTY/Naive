@@ -60,7 +60,7 @@ Every write goes through the door. Every step names its node and that node's sta
 ## 4. The code shape (sketch: types and signatures only, bodies not written)
 
 ```ts
-// functions/strategy/programs/p1-1-1.ts  (generated; prompts and rules filled by PR)
+// functions/strategy/…/1.1.1-assess-the-external-environment/program.ts  (generated; prompts and rules filled by PR)
 export const program = process(e1_1_1, {
   activities: {
     "1.1.1.1": activity({

@@ -39,7 +39,7 @@
     {
       "name": "a finding the judge named is never silent",
       "tla": "NamedNeverSilent",
-      "predicate": "the requested exit check in packages/naive/src/functions/strategy/programs/p1-1-1.ts (1.1.1.5.N3, 1.1.1.10.N3)"
+      "predicate": "the requested exit check in packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/program.ts (1.1.1.5.N3, 1.1.1.10.N3)"
     }
   ],
   "operations": [
@@ -158,12 +158,12 @@
   ],
   "fixtures": [
     {
-      "path": "packages/naive/src/functions/strategy/programs/p1-1-1-test.ts",
+      "path": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/program-test.ts",
       "scenario": "ObligationRequest.tla: a named obligation with no request leaves 1.1.1.5 unmet (NamedNeverSilent)",
       "end_state": "1.1.1.5 unmet until a request for obligation from 1.1.1.5 exists"
     },
     {
-      "path": "packages/naive/src/functions/strategy/programs/p1-1-1-test.ts",
+      "path": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/program-test.ts",
       "scenario": "a request for the wrong record type does not cover the finding",
       "end_state": "1.1.1.10 unmet"
     }
@@ -174,7 +174,7 @@
       "prompt": "prompts.raiseObligations and prompts.raiseInfringements in the 1.1.1 program",
       "output": "request",
       "check": "decode against request.schema.json, then the requested exit check (1.1.1.5.N3, 1.1.1.10.N3)",
-      "fixture": "packages/naive/src/functions/strategy/programs/fixtures/p1-1-1.json"
+      "fixture": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/fixtures/p1-1-1.json"
     }
   ],
   "time": {

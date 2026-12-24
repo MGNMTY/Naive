@@ -26,6 +26,16 @@ test("the manifest's pin and its legacy alias name one version (EE-478)", () => 
   assert.equal(alias.version, manifest.daedalusVersion, `${PIN} and ${MANIFEST_PIN} name two versions, so a reader of either may run the wrong kit`);
 });
 
+test("the pin is 0.3.4 or later, the first kit whose canary gives each TLC run its own temporary folder and runs several cases at once (EE-371)", () => {
+  const { version } = resolvePinFromObjects(read(MANIFEST_PIN), read(PIN));
+  assert.ok(version !== null && notNewer("0.3.4", version), `the pin is ${version ?? "none"}`);
+});
+
+test("the pin is 0.3.5 or later, the first kit whose seeded cases find a file at the place it moved to (EE-371, EE-538)", () => {
+  const { version } = resolvePinFromObjects(read(MANIFEST_PIN), read(PIN));
+  assert.ok(version !== null && notNewer("0.3.5", version), `the pin is ${version ?? "none"}`);
+});
+
 test("resolvePinFromObjects prefers daedalusVersion in daedalus.manifest.json over company/daedalus.json (EE-478)", () => {
   const resolved = resolvePinFromObjects({ daedalusVersion: "0.3.0" }, { version: "0.2.0" });
   assert.deepEqual(resolved, { source: MANIFEST_PIN, version: "0.3.0", tag: "daedalus-v0.3.0" });

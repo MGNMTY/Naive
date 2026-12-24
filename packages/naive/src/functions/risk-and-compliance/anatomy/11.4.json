@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Test continuous business operations",
-      "ref": "packages/naive/src/functions/risk-and-compliance/programs/p11-4-3.ts",
+      "ref": "packages/naive/src/functions/risk-and-compliance/11.4-manage-business-resiliency/11.4.3-test-continuous-business-operations/program.ts",
       "note": "Only what can be tested without touching live data or customers is tested, and the founder approves anything else."
     }
   ],

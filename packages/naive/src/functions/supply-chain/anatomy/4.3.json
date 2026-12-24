@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Quality testing program",
-      "ref": "packages/naive/src/functions/supply-chain/programs/p4-3-3.ts",
+      "ref": "packages/naive/src/functions/supply-chain/4.3-produce-assemble-test-product/4.3.3-perform-quality-testing/program.ts",
       "note": "Test each lot against the written standard, record the result, and run a root cause analysis on each failure."
     }
   ],

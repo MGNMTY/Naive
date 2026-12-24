@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "ASC 606 and IFRS 15 revenue recognition",
-      "ref": "packages/naive/src/functions/finance/programs/p9-2-2.ts",
+      "ref": "packages/naive/src/functions/finance/9.2-perform-revenue-accounting/9.2.2-invoice-customer/program.ts",
       "note": "Revenue is recognized when the venture has satisfied its obligation to the customer, not when the invoice is raised or the cash arrives."
     }
   ],

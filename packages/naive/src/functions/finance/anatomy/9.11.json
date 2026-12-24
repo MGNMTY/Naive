@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Sanctioned party screening",
-      "ref": "packages/naive/src/functions/finance/programs/p9-11-1.ts",
+      "ref": "packages/naive/src/functions/finance/9.11-perform-global-trade-services/9.11.1-screen-sanctioned-party-list/program.ts",
       "note": "Any party the venture takes money from abroad is screened against the lists with a dated result, and the agent never contacts a screened party."
     },
     {
       "name": "Harmonized System and Incoterms",
-      "ref": "packages/naive/src/functions/finance/programs/p9-11-3.ts",
+      "ref": "packages/naive/src/functions/finance/9.11-perform-global-trade-services/9.11.3-classify-products/program.ts",
       "note": "A code is confirmed against the destination country's schedule, and delivery terms use the ICC's Incoterms, with the founder and a broker confirming."
     }
   ],

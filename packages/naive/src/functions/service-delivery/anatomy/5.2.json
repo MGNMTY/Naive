@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Demand forecast reconciliation",
-      "ref": "packages/naive/src/functions/service-delivery/programs/p5-2-1.ts",
+      "ref": "packages/naive/src/functions/service-delivery/5.2-manage-service-delivery-resources/5.2.1-manage-service-delivery-resource-demand/program.ts",
       "note": "An arithmetic baseline from signed and weighted work is reconciled with the founder's expectation into one figure, and the last forecast's error is kept."
     },
     {
       "name": "Resource plan",
-      "ref": "packages/naive/src/functions/service-delivery/programs/p5-2-2.ts",
+      "ref": "packages/naive/src/functions/service-delivery/5.2-manage-service-delivery-resources/5.2.2-create-and-manage-resource-plan/program.ts",
       "note": "Deliverables, not people, are assigned, and committed hours are compared with available hours week by week."
     }
   ],

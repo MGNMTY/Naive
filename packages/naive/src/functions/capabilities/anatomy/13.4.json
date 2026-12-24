@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Plan for change",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-4-1.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.4-manage-change/13.4.1-plan-for-change/program.ts",
       "note": "The plan names who the change touches and the current state read from real runs."
     },
     {
       "name": "Sustain improvement",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-4-4.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.4-manage-change/13.4.4-sustain-improvement/program.ts",
       "note": "Weeks after a change lands, adoption is measured as a share of runs, and the founder decides whether to roll back."
     }
   ],

@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Leads and opportunities program",
-      "ref": "packages/naive/src/functions/marketing-and-sales/programs/p3-5-1.ts",
+      "ref": "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.1-manage-leads-opportunities/program.ts",
       "note": "Collect each lead with its source, qualify it, and move it only where the qualification fields support the move."
     }
   ],

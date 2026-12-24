@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Reliability-centered maintenance",
-      "ref": "packages/naive/src/functions/assets/programs/p10-3-1.ts",
+      "ref": "packages/naive/src/functions/assets/10.3-maintain-assets/10.3.1-plan-asset-maintenance/program.ts",
       "note": "The policy for each class comes from what losing the item would cost, not from its age, so a cheap item may be run until it fails."
     }
   ],

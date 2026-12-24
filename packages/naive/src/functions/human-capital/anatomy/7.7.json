@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Employee data",
-      "ref": "packages/naive/src/functions/human-capital/programs/p7-7-3.ts",
+      "ref": "packages/naive/src/functions/human-capital/7.7-manage-employee-information-and-analytics/7.7.3-manage-and-maintain-employee-data/program.ts",
       "note": "One record per person, each field sourced and dated, with access and retention written down and removals left to the founder."
     },
     {
       "name": "Workforce analytics",
-      "ref": "packages/naive/src/functions/human-capital/programs/p7-7-7.ts",
+      "ref": "packages/naive/src/functions/human-capital/7.7-manage-employee-information-and-analytics/7.7.7-develop-workforce-analytics/program.ts",
       "note": "An analysis starts only from a decision with a date and a method the founder chose."
     }
   ],

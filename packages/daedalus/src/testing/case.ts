@@ -28,11 +28,14 @@ export const CheckEntry = Schema.Struct({
 });
 export type CheckEntry = typeof CheckEntry.Type;
 
-/** One change to a file of the checkout, made before the check runs. */
+/**
+ * One change to a file of the checkout, made before the check runs. `or` is where a replaced file is once it has moved, so
+ * one release judges the tree before the move and after it. It is read only when no file is at `replace`.
+ */
 export const Edit = Schema.Union([
   Schema.Struct({ write: Schema.String, text: Schema.String }),
   Schema.Struct({ remove: Schema.String }),
-  Schema.Struct({ replace: Schema.String, from: Schema.String, to: Schema.String }),
+  Schema.Struct({ replace: Schema.String, from: Schema.String, to: Schema.String, or: Schema.optional(Schema.String) }),
 ]);
 export type Edit = typeof Edit.Type;
 
@@ -88,6 +91,14 @@ export function judge(c: Case, seen: Observed): Outcome {
 /** Reads a command's exit status: 0 pass, 1 fail, anything else (a signal, 2 for cannot run) cannot run. Pure. */
 export function readExit(status: number | null, text: string): Observed {
   return { verdict: status === 0 ? "pass" : status === 1 ? "fail" : "cannot-run", text };
+}
+
+/**
+ * Java's arguments for one run of TLC, pure. TLC unpacks its standard modules (Naturals.tla) into Java's temporary folder
+ * under fixed names, so that folder is the run's own: two runs that share one can read a file the other is still writing.
+ */
+export function tlcArgs(jar: string, meta: string, cfg: string, module: string): string[] {
+  return ["-XX:+UseParallelGC", `-Djava.io.tmpdir=${meta}`, "-cp", jar, "tlc2.TLC", "-workers", "1", "-metadir", meta, "-config", cfg, module];
 }
 
 /** Reads TLC's output: no error is a pass, a broken invariant, property or deadlock a fail naming it. Pure. */

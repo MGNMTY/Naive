@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Report financial results",
-      "ref": "packages/naive/src/functions/external-relationships/programs/p12-3-1.ts",
+      "ref": "packages/naive/src/functions/external-relationships/12.3-manage-relations-with-board-of-directors/12.3.1-report-financial-results/program.ts",
       "note": "The results are drafted as a board update from the finance records, and the founder approves and sends it."
     }
   ],

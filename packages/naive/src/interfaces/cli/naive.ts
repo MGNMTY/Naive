@@ -36,6 +36,8 @@
 //   naive phase [<next phase>] [--meet <criterion> --evidence <text>] [--reason] [--override <why>]
 //                                                   the venture development lifecycle: where the venture is, its gate's exit
 //                                                   criteria, and moving to the next phase once a person has met them
+//   naive phase --require "<what must be true>" --by <person>
+//                                                   a person adds one exit criterion to the phase the venture is in
 //   naive phase recycle <earlier phase> --by <person> --why <text> [--items <a,b>]
 //                                                   the gate's recycle outcome (EE-264): a person moves the venture back to an
 //                                                   earlier phase, recorded as a decided decision with its reason
@@ -174,7 +176,10 @@
 //                                                   never change, and a change is a deviation or a new version
 //   naive prereg result <id> --measure <m>=<value> [--evidence <ref>] [--by <person>]
 //                                                   what was observed for one measure, with its pass or fail against
-//                                                   the registered threshold; the verdict over the test is a person's
+//                                                   the registered threshold
+//   naive prereg judge <id> --outcome <pass|fail|mixed|inconclusive> --by <person> [--action <persevere|pivot|stop>] [--why <text>]
+//                                                   a person's verdict over the whole test, written once, and what the
+//                                                   venture does next: the registered action unless --why says another
 //   naive staffing [status|draft|apply] [--json]   the specification gates, SAD's 0A to 1B asked of the venture's records,
 //                                                   then the staffing plan: draft files one decision a lead drafts with
 //                                                   proposed workers, refused while a gate is missing, and apply --by
@@ -628,15 +633,15 @@ else if (cmd === "build" || cmd === "start") {
   process.exit(run("packages/naive/src/engine/roadmaps.ts", ["list"]));
 } else if (cmd === "phase") {
   // The venture development lifecycle (packages/naive/src/engine/lifecycle.ts): where the venture is, its gate, moving on, and going back.
-  // naive phase | naive phase --meet <criterion> [--evidence <text>] | naive phase <next> [--reason] [--override]
+  // naive phase | naive phase --require "<what must be true>" | naive phase --meet <criterion> [--evidence <text>] | naive phase <next> [--reason] [--override]
   // naive phase recycle <earlier phase> --by <person> --why <text> [--items <a,b>]   the gate's recycle outcome (EE-264)
   const back = rest[0] === "recycle";
   const args = back ? rest.slice(1) : rest;
-  const flags = ["--venture", "--meet", "--evidence", "--reason", "--override", "--by", "--why", "--items"];
+  const flags = ["--venture", "--meet", "--require", "--evidence", "--reason", "--override", "--by", "--why", "--items"];
   const target = args.find((a, i) => !a.startsWith("--") && !flags.includes(args[i - 1]));
   const pass = ["evidence", "reason", "override", "by", "why", "items"].flatMap((k) => { const v = opt(k); return v !== undefined ? [`--${k}`, v] : []; });
-  const meet = opt("meet");
-  process.exit(run("packages/naive/src/engine/lifecycle.ts", [here(), ...(back ? ["recycle", target ?? ""] : meet ? ["meet", meet] : target ? ["advance", target] : []), ...pass, ...(rest.includes("--json") ? ["--json"] : [])]));
+  const meet = opt("meet"), require = opt("require");
+  process.exit(run("packages/naive/src/engine/lifecycle.ts", [here(), ...(back ? ["recycle", target ?? ""] : meet ? ["meet", meet] : require !== undefined ? ["require", require] : target ? ["advance", target] : []), ...pass, ...(rest.includes("--json") ? ["--json"] : [])]));
 } else if (cmd === "setup") {
   // Setup in the model's harness (EE-083): the state, the artifact, and the founder confirming relayed answers.
   process.exit(run("packages/naive/src/router/orchestration/setup.ts", [here(), ...(rest.length ? rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture") : ["state"])]));
