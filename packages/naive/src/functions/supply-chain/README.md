@@ -10,7 +10,7 @@ The supply chain function (APQC 4.0, Manage Supply Chain for Physical Products).
 
 ## Where things are
 
-This function's work is its level 3 programs, one per APQC level 3 process of its category, in [`programs/`](./programs/) (B15, EE-340).
+This function's work is its level 3 programs, one per APQC level 3 process of its category, each in the folder of its element and all listed in [`programs.ts`](./programs.ts) (B15, EE-340, EE-524).
 Each program's activities come from the level 4 elements, each an entry guard and an exit check over the records, and its tasks name who performs them.
 `node packages/naive/importers/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them.
 How a program is written, run and read is in [the program README](../../engine/program/README.md).

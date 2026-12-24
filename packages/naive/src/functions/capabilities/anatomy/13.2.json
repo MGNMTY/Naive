@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Manage portfolio",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-2-1.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.2-manage-portfolio-program-and-project/13.2.1-manage-portfolio/program.ts",
       "note": "The portfolio is every piece of work set against the goal it serves, read from the handoffs rather than a separate plan."
     },
     {
       "name": "Manage projects",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-2-3.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.2-manage-portfolio-program-and-project/13.2.3-manage-projects/program.ts",
       "note": "A project is one handoff chain from scope to close, and its evidence is the evidence of those handoffs."
     }
   ],

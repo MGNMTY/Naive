@@ -66,6 +66,10 @@ export const stringReferences = (sources: readonly Source[], model: DataModel): 
   return c;
 };
 
+/** Which home a file below `functions/` is one of, or null: a process's program in its own folder, or an element module in its function's `pcf/`. Pure. */
+export const homeOf = (file: string): Source["home"] | null =>
+  /^[^/]+\/(?:\d[^/]*\/)+program\.ts$/.test(file) ? "programs" : /^[^/]+\/pcf\/p[0-9-]+\.ts$/.test(file) ? "pcf" : null;
+
 /** A kind whose count is past its baseline. Pure. */
 export const stringProblems = (now: Counts, baseline: Baseline): string[] => KINDS.flatMap((k) => now[k] > (baseline.counts[k] ?? 0)
   ? [`${k}: ${now[k]} strings stand for a thing, more than the baseline ${baseline.counts[k] ?? 0} in ${BASELINE}; name the thing by importing its module or handle`] : []);
@@ -74,10 +78,9 @@ const check = Effect.fnUntraced(function* (lower: boolean, print: boolean): Effe
   const fs = yield* VentureFs;
   const io = <A, E>(e: Effect.Effect<A, E>) => e.pipe(Effect.mapError((x) => new CannotRun({ message: String(x) })));
   const sources: Source[] = [];
-  for (const fn of yield* io(fs.list(join(ROOT, FUNCTIONS)))) for (const home of ["programs", "pcf"] as const) {
-    const dir = join(ROOT, FUNCTIONS, fn, home);
-    const files = yield* io(fs.list(dir)).pipe(Effect.orElseSucceed((): string[] => []));
-    for (const file of files) if (/^p[0-9-]+\.ts$/.test(file)) sources.push({ home, file: `${fn}/${home}/${file}`, text: yield* io(fs.readText(join(dir, file))) });
+  for (const file of yield* io(fs.listTree(join(ROOT, FUNCTIONS)))) {
+    const home = homeOf(file);
+    if (home) sources.push({ home, file, text: yield* io(fs.readText(join(ROOT, FUNCTIONS, file))) });
   }
   const model = JSON.parse(yield* io(fs.readText(join(ROOT, DATA_MODEL)))) as DataModel;
   const baseline = JSON.parse(yield* io(fs.readText(join(ROOT, BASELINE)))) as Baseline;

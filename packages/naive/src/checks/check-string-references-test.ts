@@ -1,12 +1,14 @@
 // Tests check-string-references' counts on copies: today's code matches the baseline, and one more string of each kind fails (EE-483).
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { KINDS, stringProblems, stringReferences, type Baseline, type DataModel, type Source } from "./check-string-references.ts";
+import { homeOf, KINDS, stringProblems, stringReferences, type Baseline, type DataModel, type Source } from "./check-string-references.ts";
 
 const root = new URL("../../../..", import.meta.url).pathname;
 const fns = `${root}packages/naive/src/functions`;
-const list = (dir: string): string[] => { try { return readdirSync(dir); } catch { return []; } };
-const sources: Source[] = list(fns).flatMap((fn) => (["programs", "pcf"] as const).flatMap((home) => list(`${fns}/${fn}/${home}`).filter((f) => /^p[0-9-]+\.ts$/.test(f)).map((f) => ({ home, file: `${fn}/${home}/${f}`, text: readFileSync(`${fns}/${fn}/${home}/${f}`, "utf8") }))));
+const sources: Source[] = readdirSync(fns, { recursive: true, encoding: "utf8" }).flatMap((file) => {
+  const home = homeOf(file);
+  return home ? [{ home, file, text: readFileSync(`${fns}/${file}`, "utf8") }] : [];
+});
 const model = JSON.parse(readFileSync(`${root}packages/naive/src/records/data-model.json`, "utf8")) as DataModel;
 const baseline = JSON.parse(readFileSync(`${root}packages/naive/src/checks/string-references.json`, "utf8")) as Baseline;
 const results: [string, boolean][] = [];
@@ -14,6 +16,13 @@ const test = (name: string, fn: () => void) => { try { fn(); results.push([name,
 const none: DataModel = { records: [] };
 const count = (home: Source["home"], text: string, m: DataModel = none) => stringReferences([{ home, file: "x", text }], m);
 
+test("it reads every program and every element module, wherever its folder is", () => {
+  assert.ok(sources.filter((s) => s.home === "programs").length > 300, "the programs");
+  assert.ok(sources.filter((s) => s.home === "pcf").length > 300, "the element modules");
+  assert.equal(homeOf("strategy/1.1-a/1.1.1-b/program.ts"), "programs");
+  assert.equal(homeOf("strategy/1.1-a/1.1.1-b/program-test.ts"), null);
+  assert.equal(homeOf("strategy/programs.ts"), null);
+});
 test("today's code is not past the baseline", () => assert.deepEqual(stringProblems(stringReferences(sources, model), baseline), []));
 test("the baseline holds today's counts exactly, so it cannot hide a new one", () => assert.deepEqual(stringReferences(sources, model), baseline.counts));
 test("a program's writes count one per string, over several lines too", () => {

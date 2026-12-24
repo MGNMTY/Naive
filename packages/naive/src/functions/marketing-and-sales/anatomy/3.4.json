@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Sales forecast program",
-      "ref": "packages/naive/src/functions/marketing-and-sales/programs/p3-4-1.ts",
+      "ref": "packages/naive/src/functions/marketing-and-sales/3.4-develop-sales-strategy/3.4.1-develop-sales-forecast/program.ts",
       "note": "Forecast from the weighted open pipeline and from the historic close rate, show both, and treat a gap between them as the finding."
     }
   ],

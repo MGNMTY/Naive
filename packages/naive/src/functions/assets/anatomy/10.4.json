@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "NIST SP 800-88 media sanitization",
-      "ref": "packages/naive/src/functions/assets/programs/p10-4-2.ts",
+      "ref": "packages/naive/src/functions/assets/10.4-manage-asset-end-of-life/10.4.2-decommission-productive-assets/program.ts",
       "note": "Data is destroyed before an item leaves, by a method SP 800-88 names, and the wipe is brought to the founder because it cannot be undone."
     },
     {
       "name": "Exit strategy",
-      "ref": "packages/naive/src/functions/assets/programs/p10-4-1.ts",
+      "ref": "packages/naive/src/functions/assets/10.4-manage-asset-end-of-life/10.4.1-develop-exit-strategy/program.ts",
       "note": "Each asset near the end of its useful life, warranty or lease gets a costed keep, repair, replace or do-without proposal as a decision for the founder."
     }
   ],

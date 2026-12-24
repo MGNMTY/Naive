@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Develop sustainability capability",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-10-1.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.10-manage-sustainability/13.10.1-develop-sustainability-capability/program.ts",
       "note": "The program starts from who asks the venture for what, and the founder states the goals."
     },
     {
       "name": "Manage sustainability capability",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-10-2.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.10-manage-sustainability/13.10.2-manage-sustainability-capability/program.ts",
       "note": "Measures are computed from records already held, and a gap is shown as a gap."
     }
   ],

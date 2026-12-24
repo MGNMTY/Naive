@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Create press releases",
-      "ref": "packages/naive/src/functions/external-relationships/programs/p12-5-4.ts",
+      "ref": "packages/naive/src/functions/external-relationships/12.5-manage-public-relations-program/12.5.4-create-press-releases/program.ts",
       "note": "The release is drafted from records and checked against the gates before the founder sees it."
     },
     {
       "name": "Issue press releases",
-      "ref": "packages/naive/src/functions/external-relationships/programs/p12-5-5.ts",
+      "ref": "packages/naive/src/functions/external-relationships/12.5-manage-public-relations-program/12.5.5-issue-press-releases/program.ts",
       "note": "A person sends the release, and nothing public says the venture is raising while its exemption forbids it."
     }
   ],

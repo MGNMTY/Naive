@@ -1,0 +1,92 @@
+{
+  "id": "2026-12-23-element-folders",
+  "date": "2026-12-23",
+  "about": "Plans the paths of one mechanical move: everything about an element goes to that element's own folder, for all 13 functions at once (EE-538). Preflight reads a build's lines from main, so this entry lands first. It covers the move and the generators and checks that have to know the new paths. It changes no process and no element.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/functions/**",
+      "verdict": "merge",
+      "why": "Each element's description leaves its function's flat pcf folder for the element's own folder, where its program already is. The hand-written rules and what several elements share arrive at the lowest folder that holds their users."
+    },
+    {
+      "paths": "packages/naive/src/engine/element-code/**",
+      "verdict": "delete",
+      "why": "The rules of twelve functions go to the folder of the element each serves, as Customer Service's did. The folder ends."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/*",
+      "verdict": "keep",
+      "why": "The words that say where a rule lives follow the move."
+    },
+    {
+      "paths": "packages/naive/src/engine/*",
+      "verdict": "keep",
+      "why": "The README loses its line for the folder that ends."
+    },
+    {
+      "paths": "packages/naive/src/core/*",
+      "verdict": "keep",
+      "why": "A comment names the new path of the handles."
+    },
+    {
+      "paths": "packages/naive/importers/*",
+      "verdict": "keep",
+      "why": "The two generators write one folder per element, by one function that gives an element's folder. One new test holds the layout."
+    },
+    {
+      "paths": "packages/naive/src/checks/**",
+      "verdict": "keep",
+      "why": "The checks read the element modules through one finder, whatever folder they are in, and count a shared test helper as a test."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/*",
+      "verdict": "keep",
+      "why": "A longer list of files needs a larger limit when git prints it."
+    },
+    {
+      "paths": "packages/naive/src/platform/*",
+      "verdict": "keep",
+      "why": "Two checks read git's list of files, which has outgrown Node's default limit."
+    },
+    {
+      "paths": "packages/naive/src/records/*",
+      "verdict": "keep",
+      "why": "The data model names the element modules in words."
+    },
+    {
+      "paths": "packages/naive/test/fixtures/**",
+      "verdict": "keep",
+      "why": "One old workflow fixture imports the rules from their new files."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/*",
+      "verdict": "keep",
+      "why": "Two saved cases break an element on purpose and name its new file."
+    },
+    {
+      "paths": "packages/daedalus/scripts/**",
+      "verdict": "keep",
+      "why": "The import rules leave test files out of the units and refuse shipped code that imports a test. The lists of layers, limits and baselines name the new paths, and one baseline gets shorter."
+    },
+    {
+      "paths": "packages/create-venture/test.ts",
+      "verdict": "keep",
+      "why": "Its pack test asks npm for errors only, because the list of packed files, with their longer paths, outgrows the buffer the test reads npm's output into."
+    },
+    {
+      "paths": "packages/daedalus/src/**",
+      "verdict": "keep",
+      "why": "The placement list loses the folder that ends, and three readers of git's list of files take a larger limit or know a shared test helper."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "It names the moved tests and the new one."
+    },
+    {
+      "paths": "docs/master/**",
+      "verdict": "keep",
+      "why": "The views that name the old folder name the new one."
+    }
+  ]
+}

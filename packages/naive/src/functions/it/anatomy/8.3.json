@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "ISO 31000 risk process",
-      "ref": "packages/naive/src/functions/it/programs/p8-3-1.ts",
+      "ref": "packages/naive/src/functions/it/8.3-develop-and-manage-it-resilience-and-risk/8.3.1-develop-it-compliance-risk-and-security-strategy/program.ts",
       "note": "Risks are identified, analyzed, evaluated and then treated, each with avoid, reduce, transfer or accept, and only the founder accepts one."
     },
     {
       "name": "ISO 22301 continuity",
-      "ref": "packages/naive/src/functions/it/programs/p8-3-4.ts",
+      "ref": "packages/naive/src/functions/it/8.3-develop-and-manage-it-resilience-and-risk/8.3.4-plan-and-manage-it-continuity/program.ts",
       "note": "The continuity plan says what happens first and how the records come back, and it counts only once a restore has been run."
     }
   ],
