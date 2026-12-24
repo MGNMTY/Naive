@@ -15,7 +15,7 @@ import { snapshotOf, Timeline, type Envelope } from "../ports/timeline.ts";
 import { partDigest, payloadDigest, type Change, type Part } from "../reads/payload-parts.ts";
 import { worldAt } from "../reads/world.ts";
 import { KindRegistry, registryOf, type AnyKind } from "../registry/kind-registry.ts";
-import { act, answerTo, layer, Lost, NotDone, perform, ProgramMissing, Runner, settle, ticketsLayer } from "./durable.ts";
+import { act, answerTo, layer, Lost, NotDone, perform, ProgramMissing, Runner, settle, processLayer } from "./durable.ts";
 import { program } from "../runs/program.ts";
 import { RUN, runNode, type RunKey } from "../runs/run-key.ts";
 import type { RunData } from "../runs/run-kind.ts";
@@ -118,7 +118,7 @@ const programs = (w: World) => Layer.mergeAll(layer,
 );
 /** A failure with the whole cause in its message, because a tagged error has none of its own. */
 const running = (body: Effect.Effect<void, unknown>) => Effect.runPromise(body.pipe(Effect.catchCause((c) => Effect.die(new Error(Cause.pretty(c))))));
-const engine = () => Layer.mergeAll(layerMemory, ticketsLayer);
+const engine = () => Layer.mergeAll(layerMemory, processLayer);
 const it = <R>(what: string, body: (w: World, alarms: (string | null)[]) => Effect.Effect<void, unknown, R>) => test(what, () => {
   const w = fresh(), alarms: (string | null)[] = [];
   const base = Layer.mergeAll(store(w, alarms), Layer.provideMerge(memoryTimeline(), TestClock.layer()));

@@ -595,6 +595,7 @@ export const steps: Step[] = [
   ["the kernel's one way in: a model over a folder goes on after a restart, and a payload that does not open is refused", "node", ["packages/kernel/src/index-test.ts"]],
   ["the published envelope: its JSON Schema and its signed examples are what the door reads today, so a client in any language can check its bytes (EE-512)", "node", ["packages/kernel/src/published-test.ts"]],
   ["who may read: what a reader may not read changes nothing in what they read, and a hidden node brings harm without its name (EE-497)", "node", ["packages/kernel/src/visible-test.ts"]],
+  ["outside services: a program names what it needs, tsc and the start of a model hold it to that, and a reader asks what stops while one is down (EE-497)", "node", ["packages/kernel/src/outside-services-test.ts"]],
   ["receipts: whoever sent an act proves from its receipt that it was kept, with its outcome and place, and proves nothing else (EE-384)", "node", ["packages/kernel/src/receipts-test.ts"]],
   ["the fields an event writes itself: an agent claims agreed work, in its own name and changing nothing else (EE-525)", "node", ["packages/kernel/src/own-fields-test.ts"]],
   ["a node's keepers: a stranger changes nothing it says, puts no edge on it and answers no draft of it (EE-525)", "node", ["packages/kernel/src/keepers-test.ts"]],

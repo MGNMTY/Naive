@@ -6,10 +6,12 @@
 // Simulated: the keys, what the checks report, and the publishing itself, which adds to a list.
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
-import { Effect, Layer } from "effect";
+import { Context, Effect, Layer } from "effect";
 import { act, guard, localModel, look, nodeId, none, perform, program, sign, type AnyKind, type FieldPath, type Instant, type KindId, type NodeKind, type Signer } from "../../src/index.ts";
 
-const Publish = program("build-kit/Publish");
+/** Where a merged build is published. */
+class Registry extends Context.Service<Registry, { readonly put: (what: string) => Effect.Effect<void>; readonly has: (what: string) => Effect.Effect<boolean> }>()("build-kit/Registry") {}
+const Publish = program("build-kit/Publish", Registry);
 type Build = { readonly spec?: string; readonly held_by?: string; readonly head?: string; readonly ran_on?: string };
 type Events = { cut: { spec: string }; claim: object; push: { head: string }; pass: { ran_on: string }; fail: { ran_on: string }; merge: object; lapse: object };
 const asIs = <P,>() => (raw: unknown) => ({ ok: true, value: raw as P }) as const;
@@ -50,7 +52,8 @@ const model = localModel({
   source: "build-kit",
   products: [{ product: "build-kit", words: [], kinds: [build as unknown as AnyKind] }],
   signers: Object.entries(names).map(([actor, as]) => ({ actor, as, publicKey: pairs.get(actor)!.publicKey })),
-  programs: perform(Publish, (key, step) => step({ name: "publish", run: Effect.sync(() => { published.push(key.node); }), happened: Effect.sync(() => published.includes(key.node)), undo: "stays" })),
+  programs: perform(Publish, (key, step) => step({ name: "publish", run: Registry.use((r) => r.put(key.node)), happened: Registry.use((r) => r.has(key.node)), undo: "stays" })).pipe(
+    Layer.provide(Layer.succeed(Registry, { put: (what) => Effect.sync(() => { published.push(what); }), has: (what) => Effect.sync(() => published.includes(what)) }))),
 });
 
 const node = nodeId(build.id, "door");
@@ -77,10 +80,13 @@ const walk = Effect.gen(function* () {
   yield* say("scout", "push", { head: "s2" }, "moved. The build is claimed");
   yield* say("sync", "pass", { ran_on: "s2" }, "moved. The build is green");
   yield* say("rover", "merge", {}, "only scout, who claimed it, merges");
+  const stops = Effect.map(look(), (v) => v.needing(Registry.key));
+  assert.deepEqual(yield* stops, [{ node, on: "merge", program: "build-kit/Publish", run: null }]);
+  console.log("while the registry is down, this build is not published");
   yield* say("scout", "merge", {}, "moved. The build is merged");
   const runs = Effect.map(look(), (v) => v.nodes("run").map((r) => r.s));
   const ended = yield* runs.pipe(Effect.tap(() => Effect.sleep("20 millis")), Effect.repeat({ until: (all) => all[0] === "done", times: 100 }));
-  assert.deepEqual([ended, published], [["done"], [node]]);
+  assert.deepEqual([ended, published, yield* stops], [["done"], [node], []]);
   console.log("the merge published it once, and its run is done");
 });
 await Effect.runPromise(walk.pipe(Effect.provide(model)));

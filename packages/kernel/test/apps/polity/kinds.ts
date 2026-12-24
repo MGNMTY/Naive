@@ -1,7 +1,7 @@
 // Polity, as an application of the kernel: people who are equals, a contract among several of them, and the duty each
 // one owes under it. SPCT names the parts: entry is consented per party, an operation is assigned to one party, exit
 // is a party's own act, and authority is only what the contract gives. No founder decides for anybody.
-import { Schema } from "effect";
+import { Context, type Effect, Schema } from "effect";
 import { causeKey, edgeWord, edgeWordsOf, guard, nodeId, none, parseNodeId, producer, program, type AnyKind, type Audience, type FieldPath, type GuardCtx, type Instant, type KindId, type NodeKind, type Parsed, type Product } from "../../../src/index.ts";
 
 /** An event that says nothing beside its name. */
@@ -116,8 +116,14 @@ export const contract: NodeKind<"absent" | "offered" | "in_force" | "kept" | "en
 
 const Duty = Schema.Struct({ contract: Schema.String, by: Schema.String, does: Schema.String, due: Day, repair_days: Schema.Int });
 type Duty = typeof Duty.Type;
+/** The post, which the model asks and does not hold. */
+export class Post extends Context.Service<Post, {
+  readonly send: (about: string) => Effect.Effect<void>;
+  readonly sent: (about: string) => Effect.Effect<boolean>;
+  readonly recall: (about: string) => Effect.Effect<void>;
+}>()("polity/Post") {}
 /** Tells the other parties that a date was missed. */
-export const Tell = program("polity/Tell");
+export const Tell = program("polity/Tell", Post);
 const OF_ITS_CONTRACT: Audience = { who: "readers", of: [path("contract")] };
 /** `owed` holds two states, and one row on `owed` lets its party do it in either. Done late, it is `repaired`. */
 export const duty: NodeKind<"absent" | "owed" | "running" | "late" | "done" | "repaired" | "broken", Partial<Duty>, { begin: Duty; perform: object; miss: object; fail: object }> = {

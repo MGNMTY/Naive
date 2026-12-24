@@ -2,7 +2,7 @@
 // each, however often it is called: after every admission, when the alarm rings, and when a host starts again.
 
 import { randomUUID } from "node:crypto";
-import { Cause, Clock, Context, Data, Duration, Effect, Exit, Layer, Schedule, Schema } from "effect";
+import { Cause, Clock, Context, Data, Duration, Effect, Exit, Layer, Option, Schedule, Schema } from "effect";
 import * as Activity from "effect/workflow/Activity";
 import * as DurableClock from "effect/workflow/DurableClock";
 import * as DurableDeferred from "effect/workflow/DurableDeferred";
@@ -164,7 +164,22 @@ export class Lost extends Data.TaggedError("Lost")<{ readonly why: string }> {}
 
 /** Calls this process was about to make. A call with no ticket here may have been made by a process that is gone. */
 export const Tickets = Context.Service<"kernel/Tickets", Set<string>>("kernel/Tickets");
-export const ticketsLayer = Layer.sync(Tickets, () => new Set<string>());
+/** The programs this process has a body for, each with the services it named that nothing here provides. */
+export const Bodies = Context.Service<"kernel/Bodies", Map<string, readonly string[]>>("kernel/Bodies");
+/** What one process has of its own. */
+export const processLayer = Layer.mergeAll(Layer.sync(Tickets, () => new Set<string>()), Layer.sync(Bodies, () => new Map<string, readonly string[]>()));
+
+/** A kind's program that this process cannot run: it has no body here, or a service it named has no layer. */
+export class NotPerformed extends Data.TaggedError("NotPerformed")<{ readonly program: string; readonly why: string }> {}
+/** Fails when a kind of this model starts a program that nothing here can run. A host asks once, before it takes an act. A message needs no body. */
+export const ready = Effect.gen(function* () {
+  const { kinds } = yield* KindRegistry, bodies = yield* Bodies;
+  for (const { program } of [...kinds.values()].flatMap((k) => k.effects.filter((e) => !e.message))) {
+    const lacks = bodies.get(program._tag);
+    if (lacks?.length === 0) continue;
+    return yield* new NotPerformed({ program: program._tag, why: lacks ? `it needs ${lacks.join(" and ")}, and nothing here provides that` : `nothing here gives it a body${program.needs.length ? `, or provides ${program.needs.map((s) => s.key).join(" and ")}` : ""}` });
+  }
+});
 
 export interface Step<R1, R2, R3> {
   readonly name: string;
@@ -179,11 +194,14 @@ const Called = Schema.Struct({ is: Schema.Literals(["done", "not-done", "lost"])
 /**
  * Gives a program its body. The body touches the world only through `step`, which starts nothing after a cancel, calls
  * the world at most once and reads a lost answer back. When the body ends without its work, each finished step that
- * can be undone is, newest first.
+ * can be undone is, newest first. It may need the services its program names, and what the kernel gives a step.
  */
-export const perform = <Tag extends string, R>(program: Program<Tag>, body: (
+export const perform = <Tag extends string, N>(program: Program<Tag, N>, body: (
   key: RunKey, step: <R1 = never, R2 = never, R3 = never>(it: Step<R1, R2, R3>) => Effect.Effect<void, NotDone | Cancelled, R1 | R2 | R3 | StepServices>,
-) => Effect.Effect<void, NotDone | Cancelled, R>) => program.toLayer((key) => {
+) => Effect.Effect<void, NotDone | Cancelled, NoInfer<N> | StepServices>) => Layer.mergeAll(Layer.effectDiscard(Effect.gen(function* () {
+  const has = yield* Effect.context<N>();
+  (yield* Bodies).set(program._tag, program.needs.filter((s) => Option.isNone(Context.getOption(has, s))).map((s) => s.key));
+})), program.toLayer((key) => {
   const run: Performing = { key, stays: [], stood: new Set(), doubt: false, missing: [] };
   // An engine that forgot this run is told what each step did by the world, because it cannot say which it had begun.
   return Activity.make({ name: "doubt", success: Before, execute: until(Effect.map(readRun(key), ({ s, data }) => ({ doubt: s !== "running" && s !== "cancelling", stood: data?.stays ?? [] }))) }).pipe(
@@ -194,7 +212,7 @@ export const perform = <Tag extends string, R>(program: Program<Tag>, body: (
     Effect.catchTag("NotDone", (e) => Effect.fail(new Failed({ why: e.why, stays: [...run.stays] }))),
     Effect.catchDefect((d) => Effect.fail(new Failed({ why: `the program broke: ${String(d)}`, stays: [...run.stays] }))),
   );
-});
+}));
 
 /** What a try starts from. */
 const Before = Schema.Struct({ doubt: Schema.Boolean, stood: Schema.Array(Schema.String) });

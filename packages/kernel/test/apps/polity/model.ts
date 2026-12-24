@@ -3,7 +3,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { act, localModel, look, perform, sign, Timeline, type Envelope, type Line, type Signer, type Time } from "../../../src/index.ts";
-import { dutyOf, POLITY, Tell, type Wording } from "./kinds.ts";
+import { dutyOf, POLITY, Post, Tell, type Wording } from "./kinds.ts";
 
 /** Four people who are equals, `mal` a party to nothing, and an agent. */
 const names = { ada: "act", ben: "act", cyd: "act", mal: "act", scout: "draft" } as const;
@@ -18,10 +18,10 @@ export const seenBy = (actor: Who, time?: Time) => look({ actor, as: names[actor
 export const polity = (letters: string[] = []) => localModel({
   source: "polity", products: [POLITY],
   signers: Object.entries(names).map(([actor, as]) => ({ actor, as, publicKey: pairs.get(actor)!.publicKey })),
-  programs: perform(Tell, (key, step) => step({
-    name: "tell", run: Effect.sync(() => { letters.push(key.node); }), happened: Effect.sync(() => letters.includes(key.node)),
-    undo: Effect.sync(() => { letters.splice(letters.indexOf(key.node), 1); }),
-  })),
+  programs: perform(Tell, ({ node }, step) => step({ name: "tell", run: Post.use((p) => p.send(node)), happened: Post.use((p) => p.sent(node)), undo: Post.use((p) => p.recall(node)) })).pipe(Layer.provide(Layer.succeed(Post, {
+    send: (about) => Effect.sync(() => { letters.push(about); }), sent: (about) => Effect.sync(() => letters.includes(about)),
+    recall: (about) => Effect.sync(() => { letters.splice(letters.indexOf(about), 1); }),
+  }))),
 }).pipe(Layer.provideMerge(TestClock.layer()));
 
 export const date = (d: number): string => `2027-01-${String(d).padStart(2, "0")}T00:00:00.000Z`;

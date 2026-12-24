@@ -19,7 +19,7 @@ import { hashOf, snapshotOf, type Line } from "../ports/timeline.ts";
 import { memoryTracer } from "../ports/tracer.ts";
 import type { Reader } from "../reads/index.ts";
 import { at, lines, look, outside, process, quiet, runsAre, say, settle, type Business, type Outside } from "./host.ts";
-import { studio, studioNext } from "./studio.ts";
+import { Bank, Site, studio, studioNext } from "./studio.ts";
 
 type Aspect = "structure" | "behavior" | "function" | "effects" | "derivation" | "authority" | "observation" | "purpose";
 interface Given { readonly b: Business; readonly w: Outside; readonly other: Business; readonly files: () => readonly string[] }
@@ -345,6 +345,17 @@ const SCENARIOS: readonly Scenario[] = [
     // The second try has failed too, and a retry signed before it is still not taken.
     assert.equal((yield* say({ by: "ben", on: run, event: "retry", seen })).is, "SubjectMoved");
     assert.deepEqual([both.map((x) => x.is).sort(), w.calls.filter((c) => c === "charge").length], [["SubjectMoved", "moved"], 2]);
+  })) },
+
+  { aspect: "effects", it: "each outside action names the services it needs, and a reader learns what stops while one is down", run: withWorld((w) => Effect.gen(function* () {
+    yield* approved; yield* runsAre(["done"]);
+    const stops = (service: string) => Effect.map(read(ada), (v) => v.needing(service).map((x) => [x.node, x.on, x.run === null ? "to come" : "begun"]));
+    assert.deepEqual([yield* stops(Site.key), yield* stops(Bank.key)], [[], [[LAUNCH, "pay", "to come"]]]);
+    w.behave["charge"] = "hangs";
+    yield* say({ by: "ada", on: LAUNCH, event: "pay" }); yield* runsAre(["done", "running"]);
+    assert.deepEqual(yield* stops(Bank.key), [[LAUNCH, "pay", "begun"], [LAUNCH, "pay", "to come"]]);
+    yield* say({ by: "sync", on: LAUNCH, event: "seen" });
+    assert.deepEqual([yield* stops(Bank.key), yield* stops(Site.key)], [[[LAUNCH, "pay", "begun"]], []]);
   })) },
 
   // ---------------------------------------------------------------- derivation

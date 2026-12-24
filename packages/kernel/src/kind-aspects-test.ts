@@ -4,6 +4,7 @@ import { generateKeyPairSync } from "node:crypto";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
+import * as Workflow from "effect/workflow/Workflow";
 import ts from "typescript";
 import { act, aspectsOf, edgeWord, edgeWordsOf, guard, KindRegistry, localModel, look, none, program, sign, type AnyKind, type GuardCtx, type KindId, type NodeKind, type Product } from "./index.ts";
 
@@ -56,6 +57,7 @@ const skips: readonly (readonly [string, unknown, RegExp])[] = [
   ["effects", { ...invoice, effects: none("public-to-box") }, /effects lists/],
   ["effects", { ...invoice, effects: [{ ...irreversible, approval: "none" }] }, /an irreversible one after a person's approval/],
   ["effects", { ...invoice, effects: [{ ...irreversible, on: "refund" }] }, /what its events start/],
+  ["effects", { ...invoice, effects: [{ ...irreversible, program: Workflow.make("Transfer", { payload: {}, idempotencyKey: () => "one" }) }] }, /made with program\(tag, \.\.\.needs\)/],
   ["derivation", { ...invoice, reduce: "last write wins" }, /reduce folds/],
   ["authority", without("visibility"), /who may read a node and its history, or none\(public-to-box or undecided\)/],
   ["authority", { ...invoice, visibility: none("no-outside-world") }, /who may read/],

@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
+import { Post } from "./kinds.ts";
 import { at, begins, DIG, LINE, lines, polity, reads, ROPE, say, seenBy, WELL, wording, type Told, type Who } from "./model.ts";
 
 /** Says it, and holds what the timeline has after to what the walk expects. */
@@ -36,6 +37,8 @@ const walk = Effect.gen(function* () {
   yield* tell("ada", [{ node: WELL, event: "close" }], "no line, guard: somebody has not done what they owe");
   yield* stands(WELL, "in_force");
   const before = (yield* lines).length;
+  // Who is told nothing while the post is down: the party to the one duty that can still be late.
+  assert.deepEqual((yield* seenBy("ada")).needing(Post.key), [{ node: ROPE, on: "miss", program: "polity/Tell", run: null }]);
 
   yield* at(15);
   yield* stands(ROPE, "late, impaired");
@@ -44,6 +47,7 @@ const walk = Effect.gen(function* () {
   yield* TestClock.adjust("1 second").pipe(Effect.andThen(seenBy("ada")), Effect.map((v) => v.nodes("run").some((r) => r.s === "done")), Effect.repeat({ until: (done) => done, times: 100 }));
   console.log(`   letters sent about: ${letters.join(", ")}`);
   assert.deepEqual(letters, [ROPE]);
+  assert.deepEqual((yield* seenBy("ada")).needing(Post.key), []);
   assert.ok((yield* lines).slice(before).every((l) => l.envelope.actor === "runner"), "no person had to say the date was missed");
   yield* tell("ben", [end], "no line, guard: no other party is past the days for repair");
 

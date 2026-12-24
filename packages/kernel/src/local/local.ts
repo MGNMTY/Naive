@@ -6,7 +6,7 @@ import { Clock, type Context, Effect, Layer, Queue, type Scope } from "effect";
 import * as WorkflowEngine from "effect/workflow/WorkflowEngine";
 import { payloadText, type Signer } from "../client/index.ts";
 import { Authority, Gone, Host, NotNow, Peers, Unsigned, type Answer, type HostShape, type PeersShape, type TooEarly } from "../door/index.ts";
-import { act, layer as kernelPrograms, Runner, settle, ticketsLayer, type Report } from "../durable/durable.ts";
+import { act, layer as kernelPrograms, processLayer, ready, Runner, settle, type Report } from "../durable/durable.ts";
 import type { Instant } from "../machine/machine.ts";
 import { memoryKeyring, type Keyring } from "../ports/keyring.ts";
 import { memoryTimeline } from "../ports/timeline-memory.ts";
@@ -103,8 +103,8 @@ export const localModel = <P = never>(m: LocalModel<P>) => {
         Effect.updateContext((_: Context.Context<never>) => mine),
       ));
     });
-    return Layer.effectDiscard(Effect.andThen(Effect.forkScoped(ringing), joining)).pipe(Layer.provideMerge(Layer.mergeAll(kernelPrograms, m.programs ?? Layer.empty)), Layer.provideMerge(host_runner));
+    return Layer.effectDiscard(Effect.all([ready, Effect.forkScoped(ringing), joining], { discard: true })).pipe(Layer.provideMerge(Layer.mergeAll(kernelPrograms, m.programs ?? Layer.empty)), Layer.provideMerge(host_runner));
   }));
-  const base = Layer.mergeAll(host, authority, m.timeline ?? memoryTimeline(), KindRegistry.layer(m.products), ticketsLayer, WorkflowEngine.layerMemory, m.peers ? Layer.succeed(Peers, m.peers) : Layer.empty);
+  const base = Layer.mergeAll(host, authority, m.timeline ?? memoryTimeline(), KindRegistry.layer(m.products), processLayer, WorkflowEngine.layerMemory, m.peers ? Layer.succeed(Peers, m.peers) : Layer.empty);
   return Layer.provideMerge(running, base);
 };

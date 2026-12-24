@@ -104,7 +104,7 @@ stateDiagram-v2
 ## Work after a date
 
 - **What it is.** A program the kernel starts once for a move, here the notice that a date was missed.
-- **How the application reaches it.** `effects` on the duty, and `perform` gives the program its body.
+- **How the application reaches it.** `effects` on the duty, whose program names the service it needs, `Post`. `perform` gives the program its body, and `needing(Post.key)` on what `look` returns lists the duties nobody is told about while the post is down.
 - **How to run it.** The walk moves past the date, waits until the run reads `done`, and reads one letter.
-- **What proves it.** The walk: one letter, about `duty/well/rope`.
+- **What proves it.** The walk: one letter, about `duty/well/rope`, and `needing` lists that duty until its date has passed and nothing after.
 - **What goes wrong.** The program runs beside whoever moved the clock, so a reader waits for its run and never for a fixed time. The letter is a list in memory, so no real message is sent. Any person may cancel or approve a run, whoever the parties are.

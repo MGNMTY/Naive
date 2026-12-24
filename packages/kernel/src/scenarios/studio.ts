@@ -8,11 +8,13 @@
 //   client    a person the business keeps a note of, who may ask that it be erased
 //   partner   another business a person named: what this one tells it, and what it told this one
 
+import { Context } from "effect";
 import { guard, none } from "../machine/kind-aspects.ts";
 import { producer, type DerivedKind, type EventSpec, type FieldPath, type Instant, type KindId, type NodeId, type NodeKind, type Parsed } from "../machine/machine.ts";
 import { ERASES_OTHERS } from "../reads/index.ts";
 import { registryOf, type AnyKind } from "../registry/kind-registry.ts";
 import { program } from "../runs/program.ts";
+import type { Outside } from "./host.ts";
 
 export type Fields = Readonly<Record<string, unknown>>;
 const parse = (raw: unknown): Parsed<Fields> => ({ ok: true, value: raw as Fields });
@@ -20,7 +22,11 @@ const anyone = (why: string): EventSpec<Fields> => ({ class: "act", by: { who: "
 const person = (why: string): EventSpec<Fields> => ({ class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why, parse });
 const keep = (data: Fields, e: { readonly payload: Fields }): Fields => ({ ...data, ...e.payload });
 
-export const Announce = program("studio/Announce"), Pay = program("studio/Pay"), Tell = program("studio/Tell");
+/** What the business asks of the world and does not hold: its site, its mail and its bank. */
+export class Site extends Context.Service<Site, Outside>()("studio/Site") {}
+export class Mail extends Context.Service<Mail, Outside>()("studio/Mail") {}
+export class Bank extends Context.Service<Bank, Outside>()("studio/Bank") {}
+export const Announce = program("studio/Announce", Site, Mail), Pay = program("studio/Pay", Bank), Tell = program("studio/Tell");
 
 const goal: NodeKind<"absent" | "set", Fields, { set: Fields; change: Fields }> = {
   id: "goal" as KindId, source: "events", visibility: none("public-to-box"), effects: none("no-outside-world"),

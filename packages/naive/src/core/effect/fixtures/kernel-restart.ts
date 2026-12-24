@@ -6,7 +6,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Layer } from "effect";
 import { Authority, Host } from "../../../../../kernel/src/door/door.ts";
-import { act, layer, perform, Runner, settle, ticketsLayer } from "../../../../../kernel/src/durable/durable.ts";
+import { act, layer, perform, Runner, settle, processLayer } from "../../../../../kernel/src/durable/durable.ts";
 import { program } from "../../../../../kernel/src/runs/program.ts";
 import { none } from "../../../../../kernel/src/machine/kind-aspects.ts";
 import type { KindId, NodeKind, Parsed } from "../../../../../kernel/src/machine/machine.ts";
@@ -41,7 +41,7 @@ const step = (name: string) => ({ name, run: calls(name), happened: Effect.sync(
 const host = Layer.mergeAll(
   Layer.provide(filesTimeline(join(dir, "timeline")), NodeFs), KindRegistry.layer([
     { product: "bank", words: [], kinds: [invoice as unknown as AnyKind] }]),
-  Layer.succeed(Authority, { proves: () => Effect.void }), ticketsLayer,
+  Layer.succeed(Authority, { proves: () => Effect.void }), processLayer,
   Layer.succeed(Host, { source: "acme", key: generateKeyPairSync("ed25519").privateKey, limits: { perSigner: { lines: 100, windowSeconds: 60 }, envelopeBytes: 9000 }, keys: memoryKeyring(), ship: () => Effect.void }),
   Layer.succeed(Runner, { sign: (r) => Effect.sync(() => signed({ id: r.id, time: r.time, events: r.events, actor: "runner", entryclass: "observation" }, r.changes)), alarm: () => Effect.void }),
   await engineLayer(dir, "kernel", "sqlite"),

@@ -2,11 +2,11 @@
 // and an outside world that counts what was done to it. Everything a scenario does goes in through `act`.
 
 import { createPublicKey, generateKeyPairSync, sign, verify, type KeyObject } from "node:crypto";
-import { Clock, Effect, Layer } from "effect";
+import { Clock, type Context, Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
 import { Authority, Host, KeyInactive, modelAt, NotNow, Peers, Unsigned, type PeersShape, type TooEarly } from "../door/index.ts";
-import { act, layer, Lost, NotDone, perform, Runner, settle, ticketsLayer } from "../durable/durable.ts";
+import { act, layer, Lost, NotDone, perform, processLayer, ready, Runner, settle } from "../durable/durable.ts";
 import { effective } from "../graph/index.ts";
 import { parseNodeId, type Instant, type NodeId } from "../machine/machine.ts";
 import { edgeRules } from "../machine/propagate.ts";
@@ -17,7 +17,7 @@ import { signedBytes, snapshotOf, Timeline, type Envelope } from "../ports/timel
 import { partDigest, payloadDigest, type Change, type Part } from "../reads/index.ts";
 import { KindRegistry, type Registry } from "../registry/kind-registry.ts";
 import { idOf, RUN, type RunKey } from "../runs/run-key.ts";
-import { Announce, Pay, type Fields } from "./studio.ts";
+import { Announce, Bank, Mail, Pay, Site, type Fields } from "./studio.ts";
 
 /** ada and ben are people, scout is an agent, sync is an outside system and runner reports on effects. */
 const people = new Set(["ada", "ben"]), systems = new Set(["sync", "runner"]);
@@ -35,26 +35,26 @@ export interface Outside {
 }
 export const outside = (): Outside => ({ posts: 0, spent: 0, calls: [], keys: [], asks: [], behave: {}, revoked: new Set() });
 
-const call = Effect.fnUntraced(function* (w: Outside, key: RunKey, name: string, does: () => void) {
+const call = <I>(of: Context.Key<I, Outside>, key: RunKey, name: string, does: (w: Outside) => void = () => {}) => Effect.flatMap(of, Effect.fnUntraced(function* (w) {
   w.calls.push(name); w.keys.push(`${name} ${idOf(key)}`);
   const how = w.behave[name] ?? "ok";
   if (how === "no") return yield* new NotDone({ why: `${name} was declined` });
   if (how === "vanishes") return yield* Effect.never;
-  does();
+  does(w);
   if (how === "hangs") return yield* Effect.never;
   if (how === "lost") return yield* new Lost({ why: "the line dropped" });
-});
-const asked = (w: Outside, name: string, truth: () => boolean) => Effect.sync(() => { w.asks.push(name); return truth(); });
+}));
+const asked = <I>(of: Context.Key<I, Outside>, name: string, truth: (w: Outside) => boolean = () => true) => Effect.map(of, (w) => { w.asks.push(name); return truth(w); });
 const programs = (w: Outside) => Layer.mergeAll(layer,
   perform(Announce, Effect.fnUntraced(function* (key, step) {
-    yield* step({ name: "post", run: call(w, key, "post", () => { w.posts++; }), happened: asked(w, "post", () => w.posts > 0), undo: Effect.sync(() => { w.calls.push("undo post"); w.posts--; }) });
-    yield* step({ name: "email", run: call(w, key, "email", () => {}), happened: asked(w, "email", () => true), undo: "stays" });
+    yield* step({ name: "post", run: call(Site, key, "post", (o) => { o.posts++; }), happened: asked(Site, "post", (o) => o.posts > 0), undo: Effect.map(Site, (o) => { o.calls.push("undo post"); o.posts--; }) });
+    yield* step({ name: "email", run: call(Mail, key, "email"), happened: asked(Mail, "email"), undo: "stays" });
   })),
   perform(Pay, Effect.fnUntraced(function* (key, step) {
-    yield* step({ name: "charge", run: call(w, key, "charge", () => { w.spent++; }), happened: asked(w, "charge", () => w.spent > 0), undo: "stays" });
-    yield* step({ name: "receipt", run: call(w, key, "receipt", () => {}), happened: asked(w, "receipt", () => true), undo: "stays" });
+    yield* step({ name: "charge", run: call(Bank, key, "charge", (o) => { o.spent++; }), happened: asked(Bank, "charge", (o) => o.spent > 0), undo: "stays" });
+    yield* step({ name: "receipt", run: call(Bank, key, "receipt"), happened: asked(Bank, "receipt"), undo: "stays" });
   })),
-);
+).pipe(Layer.provide(Layer.mergeAll(Layer.succeed(Site, w), Layer.succeed(Mail, w), Layer.succeed(Bank, w))));
 
 export interface Ask { readonly by: string; readonly on: string; readonly event: string; readonly set?: Fields; readonly seen?: number; readonly accepts?: number; readonly declines?: number; readonly override?: { readonly guard: string; readonly reason: string }; readonly id?: string; readonly signedBy?: string; readonly also?: readonly Pick<Ask, "on" | "event" | "set">[] }
 let n = 0;
@@ -109,7 +109,7 @@ export const store = (b: Business) => Layer.mergeAll(
 );
 /** One process over the business: its engine and its programs. Run a second over the same files and the first has crashed. */
 export const process = <A, E, R>(b: Business, body: Effect.Effect<A, E, R>) =>
-  body.pipe(Effect.provide(Layer.provideMerge(programs(b.world), Layer.provideMerge(Layer.mergeAll(layerMemory, ticketsLayer), store(b))) as unknown as Layer.Layer<never>)) as Effect.Effect<A, unknown>;
+  Effect.andThen(ready, body).pipe(Effect.provide(Layer.provideMerge(programs(b.world), Layer.provideMerge(Layer.mergeAll(layerMemory, processLayer), store(b))) as unknown as Layer.Layer<never>)) as Effect.Effect<A, unknown>;
 
 // ---------------------------------------------------------------- what a scenario calls
 

@@ -1,7 +1,7 @@
 // The programs that touch the world for a kind. Each is an `effect/workflow` value, so none can be written as JSON,
 // and each is given only the key of its run: what it works on is on the timeline.
 
-import { Schema } from "effect";
+import { type Context, Schema } from "effect";
 import * as Workflow from "effect/workflow/Workflow";
 import type { NodeId } from "../machine/machine.ts";
 import type { LineRef } from "../ports/timeline.ts";
@@ -13,10 +13,11 @@ export class Failed extends Schema.TaggedError<Failed>()("Failed", { why: Schema
 export class Cancelled extends Schema.TaggedError<Cancelled>()("Cancelled", { stays: Schema.Array(Schema.String) }) {}
 const Ended = Schema.Union([Failed, Cancelled]);
 
-export type Program<Tag extends string = string> = Workflow.Workflow<Tag, typeof RunKey, Schema.Void, typeof Ended>;
-/** Names a program. `perform` in durable.ts gives it its body. */
-export const program = <const Tag extends string>(tag: Tag): Program<Tag> =>
-  Workflow.make(tag, { payload: RunKey, success: Schema.Void, error: Ended, idempotencyKey: idOf });
+/** `needs` is every service outside the kernel its body calls, by the key an Effect asks for it with. */
+export type Program<Tag extends string = string, N = unknown> = Workflow.Workflow<Tag, typeof RunKey, Schema.Void, typeof Ended> & { readonly needs: readonly Context.Key<N, unknown>[] };
+/** Names a program and the services it needs. `perform` in durable.ts gives it its body, and tsc refuses one that needs a service not named here. */
+export const program = <const Tag extends string, K extends readonly Context.Key<unknown, unknown>[]>(tag: Tag, ...needs: K): Program<Tag, K[number]["Identifier"]> =>
+  Object.assign(Workflow.make(tag, { payload: RunKey, success: Schema.Void, error: Ended, idempotencyKey: idOf }), { needs });
 
 /** What one executable model says to another: events on the other's own nodes, which its door judges by its own kinds. */
 export interface Message {

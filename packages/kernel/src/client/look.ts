@@ -6,8 +6,10 @@ import { isInstant, modelAt, opener } from "../door/index.ts";
 import { parseNodeId, type Effective, type Instant, type NodeId } from "../machine/machine.ts";
 import { Refused } from "../ports/errors.ts";
 import { snapshotOf, Timeline, type Envelope } from "../ports/timeline.ts";
-import { sightOf, sightOfBoth, wouldSay, type Reader } from "../reads/index.ts";
+import { mayStill, sightOf, sightOfBoth, wouldSay, type Reader } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
+import { RUN } from "../runs/run-key.ts";
+import type { RunData } from "../runs/run-kind.ts";
 import type { Ask } from "./sign.ts";
 
 /**
@@ -46,6 +48,9 @@ export interface Waiting {
 
 /** One thing that happened to a node: which event, whose, and the line that holds it. */
 export interface Happened { readonly seq: number; readonly at: string; readonly by: string; readonly as: Envelope["entryclass"]; readonly event: string }
+
+/** An action of a node that needs a service: the event that starts it, its program, and its run once it has begun. */
+export interface Needing { readonly node: NodeId; readonly on: string; readonly program: string; readonly run: NodeId | null }
 
 /**
  * The model as one reader may see it. The host proves who the reader is, and each kind says who may read its nodes
@@ -89,6 +94,14 @@ export const look = Effect.fn("kernel/look")(function* (reader: Reader | null = 
     /** One node, or null when nothing was written of it or it is not theirs to read. */
     node: (id: string): Seen | null => nodes(parseNodeId(id)?.kind ?? "").find((n) => n.id === id) ?? null,
     waiting: waiting.flatMap((w) => w ?? []),
+    /** What stops while a service is down, by the service's id: every action that needs it and has a run not yet over, or that its node may still start. */
+    needing: (service: string): readonly Needing[] => [...model.kinds.values()].flatMap((kind) => kind.effects.filter((e) => e.program.needs.some((s) => s.key === service)).flatMap(({ on, program: { _tag: program } }) => {
+      const open = nodes(RUN).filter((r) => r.stage !== "done" && r.stage !== "gone" && (r.data as unknown as RunData).key?.program === program);
+      return nodes(kind.id).flatMap((n) => [
+        ...open.filter((r) => (r.data as unknown as RunData).key!.node === n.id).map((r) => ({ node: n.id, on, program, run: r.id })),
+        ...(mayStill(kind.table, n.active, on) ? [{ node: n.id, on, program, run: null }] : []),
+      ]);
+    })),
     /** What moved a node, oldest first. Empty when it is not theirs to read. */
     history: (id: string): readonly Happened[] => (sight.history(id) ? (world.folded.get(id as NodeId) ?? []).map(({ after: { seq, recordedAt, envelope: e }, index }) =>
       ({ seq, at: recordedAt, by: e.actor, as: e.entryclass, event: e.events[index]!.event })) : []),

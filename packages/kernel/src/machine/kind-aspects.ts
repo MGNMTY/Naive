@@ -92,7 +92,7 @@ const isFn = (x: unknown): boolean => typeof x === "function";
 const said = (slot: unknown, reasons: readonly string[]): boolean => isObj(slot) && isNone(slot) && reasons.includes(slot.why);
 const isList = (x: unknown): boolean => x === undefined || (Array.isArray(x) && x.every((w) => typeof w === "string"));
 const isAudience = (x: unknown): boolean => isObj(x) && typeof x.who === "string";
-const isEffect = (x: unknown, events: unknown): boolean => isObj(x) && isObj(events) && typeof x.on === "string" && x.on in events && Boolean(x.program)
+const isEffect = (x: unknown, events: unknown): boolean => isObj(x) && isObj(events) && typeof x.on === "string" && x.on in events && Array.isArray((x.program as { readonly needs?: unknown } | undefined)?.needs)
   && isObj(x.bound) && typeof x.bound.seconds === "number"
   && (x.undo === "irreversible" ? x.approval === "person" : (x.undo === "reversible" || x.undo === "compensated") && (x.approval === "none" || x.approval === "person"));
 
@@ -121,7 +121,7 @@ export const skippedAspects = (kind: unknown): readonly string[] => {
       const reads = isFn(g) ? (g as unknown as { readonly reads?: unknown }).reads : null;
       return gives("function", isObj(reads) && isList(reads.edges) && (reads.kinds === "any" || isList(reads.kinds)), `the guard ${name} does not say what it reads: make it with guard(reads, test)`);
     }) : gives("function", false, "guards names each of its guards")),
-    ...gives("effects", said(effects, NO_EFFECTS) || (Array.isArray(effects) && effects.length > 0 && effects.every((e) => isEffect(e, events))), `effects lists what its events start outside the kernel, an irreversible one after a person's approval, or none(${NO_EFFECTS.join(" or ")})`),
+    ...gives("effects", said(effects, NO_EFFECTS) || (Array.isArray(effects) && effects.length > 0 && effects.every((e) => isEffect(e, events))), `effects lists what its events start outside the kernel, each a program made with program(tag, ...needs), an irreversible one after a person's approval, or none(${NO_EFFECTS.join(" or ")})`),
     ...gives("derivation", kind.reduce === undefined || isFn(kind.reduce), "reduce folds an event into its data"),
     ...(isObj(earlier) ? skippedAspects(earlier.kind).map((why) => `its earlier version: ${why}`) : []),
   ];
