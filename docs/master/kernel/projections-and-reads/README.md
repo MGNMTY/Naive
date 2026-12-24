@@ -136,7 +136,7 @@ Bound to `packages/kernel/src/ports/fs.ts`.
 
 A `Projection` is a name, a reader and `show`, which turns what that reader sees into files by their paths. `Projector` is the driven port that keeps them (`kept`, `put`, and `sweep` for what a stopped writer left), and `filesProjector` keeps them in a folder. `project` compares what is kept with what the model says now, writes only what differs, and looks again until nothing does. So a page that was edited, lost or left over is put right, and of two writers the slower one puts right what it wrote over the newer. A store that does not keep what it is given fails after three tries.
 
-A host takes the layer `projected`, which writes every page again before an erasure is answered as done, and runs `keepProjected` beside the model: it follows `watch` and projects each time what the reader sees changes. The record is a projection, never an authority. A store that fails is tried again, at most a minute later, and never undoes or blocks an admission.
+A host takes the layer `projected` (`pages` of `localModel`), which writes every page again before an erasure is answered as done, and runs `keepProjected` beside the model: it follows `watch` and projects each time what the reader sees changes. The record is a projection, never an authority. A store that fails is tried again, at most a minute later, and never undoes or blocks an admission.
 
 `watch` gives a reader what `pick` takes from their view, now and each time it is another. A line another process landed is news, and so is a deadline that comes with no line. A change they may not see is not. Somebody slow gets the newest and not each one between, so every step of a node is in its `history` and not here.
 
