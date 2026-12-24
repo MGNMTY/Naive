@@ -20,7 +20,7 @@ In short:
 - Every stateful thing is a node of a node kind on one machine.
   On main, 112 kinds are registered (25 hand-written, 87 generated from record schemas) and 99 of 183 stateful things are on the graph; the rest are listed in `packages/naive/src/checks/graph-coverage.json` with a reason.
 - Code decides.
-  A model only answers questions, at a line a detector sets, and a person settles what the law or the business leaves to them.
+  A model only answers questions, at a line a detector sets.
 
 In user-facing words (the plugin's skills, templates, CLI output, this repository's README) say "business".
 "Venture" stays where it is a name in code (`venture.json`, `create-venture`, `--venture`) and in the descriptor "a venture in a box".
@@ -156,8 +156,8 @@ Cursor and Hermes split this work by lane: [`packages/daedalus/BUILDERS.md`](./p
 
 ## Effect is the foundation
 
-Effect is the runtime (EE-542): every step that has inputs and an output is an Effect, counts and dates included.
-An element is its own logic, every input says required or helpful, and what is ready starts at once.
+Effect is the runtime (EE-542): every step with inputs and an output is an Effect, counts and dates too.
+An element is its own logic, inputs say required or helpful, and ready work starts at once.
 Not built: the elements written this way.
 
 - Errors are tagged: fail with an error from `packages/naive/src/core/effect/errors.ts`, written `return yield* new IoError({ ... })`, never `throw new Error`.
@@ -201,6 +201,7 @@ Each moves with its pin in one pull request, or `node packages/daedalus/scripts/
   Cite a decision by id (`EE-NNN`), never by a vault path or a deleted design's item number.
 - Every pull request updates the docs or starts a line of its body with "No docs change: " and a real reason (`.github/workflows/docs-required.yml`).
 - Ideas go through `naive capture`, not into the docs.
+- Keep this file a map: a fact about one piece of code goes in that code's README, and this file links to it.
 
 ## Rules
 
@@ -217,7 +218,7 @@ Each moves with its pin in one pull request, or `node packages/daedalus/scripts/
   Two pull requests that take one id resolve it by renaming to the next free id.
   Take the id from `node packages/daedalus/scripts/decisions-ids.ts --next`, which reads main and every open pull request; the preflight workflow refuses an id main holds or an earlier open pull request adds.
 - Write a record through the router, never as a file.
-  Naive decides within the business's limits, and stops for a person only where the law or the business says so (EE-542).
+  Naive decides within its limits, asking a person only if law or business says so (EE-542).
   Not built: the limits.
 
 ### Commits
