@@ -153,6 +153,7 @@ A producer emits an edge only while its node is sound. Round 1: the edge exists,
 |---|---|---|---|
 | [models/edges](../models/edges/Edges.tla) | propagation settles | `design.cfg` | `unstratified.cfg`, 2 steps |
 | [Propagate.tla](../../A1-the-box-and-its-zones/models/graph-propagation/) | one order-free fixpoint, roots reach the far end | design configs | two bug paths, now tests |
+| [Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/) | a cached read equals a full replay | design config | `NoHead.cfg`, `NoMachine.cfg`, `NoClock.cfg` |
 | `Naive/Graph/Propagate.lean` | settles within the lattice height at the least fixpoint | proved | not applicable |
 
 ## Quality

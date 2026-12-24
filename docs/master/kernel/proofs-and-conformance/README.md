@@ -170,7 +170,17 @@ A builder changes a kind and pushes without regenerating. `--check` exits 1 in C
 | Model | Role |
 |---|---|
 | `Naive/Graph/Machine.lean`, `Causes.lean`, `Propagate.lean`, `Cache.lean`, `Realizes.lean` | the machine's proofs |
-| The six TLA models of this partition | admit, kind, statechart, edges, timer, two-doors |
+| The TLA models of the state rules | admit, kind, statechart, edges, timer, chained-timer, vocabulary-merge, node-test |
+
+Five models check code of Naive that no view of this partition describes:
+
+| Model | Rule | Holds | Breaks |
+|---|---|---|---|
+| [models/archive](../models/archive/Archive.tla) | replay from a checkpoint equals replay of every line; nothing is lost | `design.cfg` | `offbyone.cfg` |
+| [models/causal-order](../models/causal-order/CausalOrder.tla) | a message is decided after the messages that caused it; every message is decided, a refusal by a refused line | `design.cfg` | `noafter.cfg`, `norefusedline.cfg` |
+| [models/two-doors](../models/two-doors/TwoDoors.tla) | Cited, Once | `design.cfg` | `sendfirst.cfg`, `unkeyed.cfg` |
+| [models/closing-receiver](../models/closing-receiver/ClosingReceiver.tla) | only a deleted receiver refuses at its door; every message ends | `design.cfg` | `refuseclosing.cfg`, `nobound.cfg` |
+| [models/connector-key](../models/connector-key/ConnectorKey.tla) | a thief's lines are marked once the key is revoked; rotation leaves no gap | `design.cfg` | `nomark.cfg`, `nooverlap.cfg` |
 
 TLA covers the door, the timeline and authority (admit, two-doors, connector-key, causal-order, archive); Lean covers the pure core.
 

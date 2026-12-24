@@ -249,6 +249,9 @@ A node's limit passes, so it is overdue, and its grace period ends on the 3rd. A
 |---|---|---|---|
 | [models/statechart](../models/statechart/Statechart.tla) | Legal, NoLostWork, DoneOnlyWhenAllFinal | `design.cfg`, 59 distinct states | `noexit.cfg`, `nohistory.cfg`, `earlydone.cfg` |
 | [models/chained-timer](../models/chained-timer/ChainedTimer.tla) | a deadline that another deadline started keeps its date | `design.cfg`, 86 distinct states | `stateonly.cfg` |
+| [models/timer](../models/timer/Timer.tla) | the work of each due date starts exactly once | `design.cfg` | `unkeyed.cfg`, `nodue.cfg` |
+| [models/kind](../models/kind/KindVersion.tla) | replay never meets a line its table has no row for | `design.cfg` | `nostamp.cfg` |
+| [models/admit](../models/admit/Admit.tla) | every line is a move the node could make where replay meets it | `design.cfg` | `nocas.cfg`, 4 steps |
 | Lean over configurations | legality preserved by every macrostep; replay of a prefix is a sound checkpoint | `packages/naive/lean/Naive/Graph/Statechart.lean` | not applicable |
 
 ## Quality
