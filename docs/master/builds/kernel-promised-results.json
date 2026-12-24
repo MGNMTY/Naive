@@ -33,7 +33,7 @@
       "packages/kernel/src/machine/promises-test.ts",
       "packages/kernel/src/scenarios/scenarios-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "dad4a300df09a5934ce31bb123c780eeb17a4ee3",
     "frozen": [
       "packages/kernel/src/machine/promises-test.ts"
     ],
