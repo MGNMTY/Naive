@@ -72,6 +72,7 @@
     "canary-at-once",
     "folder-per-element",
     "canary-planned-time",
+    "shard-planned-times",
     "element-folders",
     "canary-moved-files",
     "program-runner",
