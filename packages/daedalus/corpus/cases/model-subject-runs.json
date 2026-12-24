@@ -1,0 +1,112 @@
+[
+  {
+    "id": "model-subject-runs-all",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "subject-runs",
+      "cfg": "sr-all.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/subject-runs",
+      "sr-all.cfg"
+    ],
+    "about": "subject-runs/sr-all.cfg breaks OwnOnly, as its README says.",
+    "expect": "fail",
+    "says": "breaks OwnOnly"
+  },
+  {
+    "id": "model-subject-runs-chart",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "subject-runs",
+      "cfg": "sr-chart.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/subject-runs",
+      "sr-chart.cfg"
+    ],
+    "about": "subject-runs/sr-chart.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-subject-runs-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "subject-runs",
+      "cfg": "sr-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/subject-runs",
+      "sr-design.cfg"
+    ],
+    "about": "subject-runs/sr-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-subject-runs-end",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "subject-runs",
+      "cfg": "sr-end.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/subject-runs",
+      "sr-end.cfg"
+    ],
+    "about": "subject-runs/sr-end.cfg breaks NothingMissed, as its README says.",
+    "expect": "fail",
+    "says": "breaks NothingMissed"
+  },
+  {
+    "id": "model-subject-runs-memory",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "subject-runs",
+      "cfg": "sr-memory.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/subject-runs",
+      "sr-memory.cfg"
+    ],
+    "about": "subject-runs/sr-memory.cfg breaks NeverSilent, as its README says.",
+    "expect": "fail",
+    "says": "breaks NeverSilent"
+  },
+  {
+    "id": "model-subject-runs-onerun",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "subject-runs",
+      "cfg": "sr-onerun.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/subject-runs",
+      "sr-onerun.cfg"
+    ],
+    "about": "subject-runs/sr-onerun.cfg breaks a temporal property, as its README says.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  },
+  {
+    "id": "model-subject-runs-second",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "subject-runs",
+      "cfg": "sr-second.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/subject-runs",
+      "sr-second.cfg"
+    ],
+    "about": "subject-runs/sr-second.cfg breaks OneRun, as its README says.",
+    "expect": "fail",
+    "says": "breaks OneRun"
+  }
+]

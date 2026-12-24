@@ -34,6 +34,8 @@ check(run({}).join() === "(root)", "a missing required key fails at the object")
 let threw = false;
 try { new Validator(new Map([["u.schema.json", { unevaluatedProperties: false }]])).validate({}, { unevaluatedProperties: false }, "u.schema.json"); } catch { threw = true; }
 check(threw, "an unsupported keyword throws instead of passing silently");
+const versioned: Json = { "x-schema-version": 2, type: "object", properties: { d: { type: "string" } } };
+check(new Validator(new Map([["v.schema.json", versioned]])).validate({ d: "x" }, versioned, "v.schema.json").length === 0, "a schema that says its version still judges a record");
 
 // The cases for the comparison: every record, and mutants of each.
 type Case = { schema: string; doc: Json; label: string };

@@ -250,21 +250,21 @@
       "events": {
         "create": {
           "class": "act",
-          "by": "anyone",
+          "by": "code-or-person",
           "agent": "hold",
-          "why": "anyone writes {id} first as draft"
+          "why": "Naive's code or a person writes {id} first as draft"
         },
         "submit": {
           "class": "act",
-          "by": "anyone",
+          "by": "code-or-person",
           "agent": "hold",
-          "why": "Anyone puts {id} forward for a person to look at."
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
         },
         "revise": {
           "class": "act",
-          "by": "anyone",
+          "by": "code-or-person",
           "agent": "hold",
-          "why": "Anyone takes {id} back to rework it."
+          "why": "Naive's code or a person takes {id} back to rework it."
         },
         "approve": {
           "class": "act",

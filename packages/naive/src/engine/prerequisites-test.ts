@@ -12,9 +12,10 @@ import type { DueProgram } from "./due.ts";
 import { plan } from "./loop.ts";
 import { resolve as resolveRoute } from "../records/routes/routes.ts";
 import {
-  allFlows, blockedForEffect, blockedList, blockedWrite, judge, makerStart, overrideProblem, PRE_REGISTRATION, prerequisiteProblems,
-  prerequisitesOf, recordRef, requireProblems, requirementsIn, routeKey, settledAt, startOffProblems, writersOf,
+  allFlows, blockedForEffect, gatherFacts, blockedList, blockedWrite, judge, makerStart, overrideProblem, PRE_REGISTRATION, prerequisiteProblems,
+  prerequisitesOf, reachedAt, recordRef, requireProblems, requirementsIn, routeKey, settledAt, startOffProblems, writersOf,
 } from "./prerequisites.ts";
+import { draftFile } from "./gate-drafts.ts";
 import type { Facts, Flow, Requirement } from "./prerequisites.ts";
 
 let failed = 0;
@@ -25,7 +26,7 @@ const expect = (name: string, ok: boolean, detail: unknown = "") => { console.lo
 
 const facts = (over: Partial<Facts> = {}): Facts => ({
   live: new Set(["strategy/problem"]), known: new Set(["strategy/problem", "strategy/icp"]),
-  workflows: new Set(["strategy/1.1.1", "products/2.1.1"]), meetings: [], decisions: [], unresolved: new Map(), ...over,
+  workflows: new Set(["strategy/1.1.1", "products/2.1.1"]), meetings: [], ran: new Set(), decisions: [], unresolved: new Map(), ...over,
 });
 const req = (kind: Requirement["kind"], ref: string): Requirement => ({ kind, ref });
 
@@ -35,6 +36,20 @@ expect("a live record is met", judge([req("record", "strategy/problem")], facts(
 
 const noIcp = judge([req("record", "strategy/icp")], facts());
 expect("a record that is not live blocks, and says to write it", !noIcp.met && noIcp.missing[0].state === "missing" && /no record is live at strategy\/icp/.test(noIcp.missing[0].why), noIcp);
+const waits = judge([req("record", "strategy/icp")], facts({ held: new Map([["strategy/icp", "_drafts/strategy__icp.json.draft"]]) }));
+expect("a record whose draft waits still blocks, and is said to wait for a person, not to be missing", !waits.met && /strategy\/icp is written and waits for a person: read _drafts\/strategy__icp\.json\.draft/.test(waits.missing[0]!.why) && !/no record is live/.test(waits.missing[0]!.why), waits.missing);
+{
+  const at = mkdtempSync(join(tmpdir(), "held-")); mkdirSync(join(at, "_drafts"), { recursive: true });
+  writeFileSync(join(at, "venture.json"), JSON.stringify({ id: "h", name: "H" }));
+  const heldOf = (refs: readonly string[]) => runSync(gatherFacts(at, refs.map((r) => req("record", r)))).held;
+  expect("with no drafts nothing is held", heldOf(["strategy/problem", "strategy/goals"])?.size === 0);
+  const filesAt = (ref: string): readonly string[] => { const { r } = resolveRoute(ref); return r?.kind === "record" ? r.files : []; };
+  const files = ["strategy/problem", "strategy/goals"].map((r) => draftFile(filesAt(r)[0]!.replace("*", "g-1")));
+  for (const f of files) writeFileSync(join(at, f), "{}");
+  const got = heldOf(["strategy/problem", "strategy/goals", "strategy/icp"]);
+  expect("the draft of a single record and of one of many is found, and a record nobody wrote has none", got?.get("strategy/problem") === files[0] && got?.get("strategy/goals") === files[1] && !got?.has("strategy/icp"), [...got ?? []]);
+  rmSync(at, { recursive: true, force: true });
+}
 const unknownRoute = judge([req("record", "strategy/nowhere")], facts());
 expect("a record route this install does not serve is unresolved, so it fails closed", !unknownRoute.met && unknownRoute.missing[0].state === "unresolved", unknownRoute);
 
@@ -42,15 +57,27 @@ expect("a record route this install does not serve is unresolved, so it fails cl
 const NEXT = { draft: ["draft", "registered"], registered: ["registered", "judged"], judged: ["judged"] };
 expect("an entry's status is read apart from its route", recordRef("a/b#judged").route === "a/b" && recordRef("a/b#judged").status === "judged" && recordRef("a/b").status === null);
 expect("a status is settled by one judged record, whatever is still a draft", settledAt(NEXT, "judged", ["judged", "draft"]));
+expect("a plan that was registered stays so when it is judged, and a second draft beside it changes nothing", reachedAt(NEXT, "registered", ["judged"]) && reachedAt(NEXT, "registered", ["registered", "draft"]) && reachedAt({ ...NEXT, judged: ["judged", "superseded"] }, "registered", ["superseded"]));
+expect("a draft, a withdrawn draft and nothing at all are no registered plan", !reachedAt(NEXT, "registered", ["draft", "withdrawn", null]) && !reachedAt(NEXT, "registered", []));
 expect("nothing there, one still open, and one that cannot be read each settle nothing", !settledAt(NEXT, "judged", []) && !settledAt(NEXT, "judged", ["judged", "registered"]) && !settledAt(NEXT, "judged", ["judged", null]));
 const openTest = judge([req("record", "strategy/problem#judged")], facts({ known: new Set(["strategy/problem#judged"]) }));
 expect("an unsettled status blocks, and says to finish the open one", !openTest.met && /finish the open one/.test(openTest.missing[0].why), openTest);
 
 const noMeeting = judge([req("meeting", "strategy/1.1.1")], facts());
-expect("a meeting nobody held blocks, and says to hold it and close it", !noMeeting.met && /no meeting has walked strategy\/1\.1\.1/.test(noMeeting.missing[0].why), noMeeting);
+expect("a meeting nobody held blocks, and says to hold it and close it", !noMeeting.met && /strategy\/1\.1\.1 has not been worked through: run it with naive process 1\.1\.1/.test(noMeeting.missing[0].why), noMeeting);
 expect("a meeting still open blocks", !judge([req("meeting", "strategy/1.1.1")], facts({ meetings: [{ workflow: "strategy/1.1.1", status: "open" }] })).met);
 expect("a meeting closed without its goal reached blocks", !judge([req("meeting", "strategy/1.1.1")], facts({ meetings: [{ workflow: "strategy/1.1.1", status: "closed", outcome: { reached: "partly" } }] })).met);
 expect("a meeting closed with its goal reached is met", judge([req("meeting", "strategy/1.1.1")], facts({ meetings: [{ workflow: "strategy/1.1.1", status: "closed", outcome: { reached: "yes" } }] })).met);
+expect("a program that ran to its own end needs no second meeting about it", judge([req("meeting", "strategy/1.1.1")], facts({ ran: new Set(["strategy/1.1.1"]) })).met);
+expect("another program's run opens nothing", !judge([req("meeting", "strategy/1.1.1")], facts({ ran: new Set(["products/2.1.1"]) })).met);
+{
+  const at = mkdtempSync(join(tmpdir(), "ran-")); mkdirSync(join(at, ".naive"), { recursive: true });
+  const log = (line: Record<string, unknown>): boolean => { writeFileSync(join(at, ".naive/workflow-runs.jsonl"), `not json\n${JSON.stringify({ workflow: "strategy/1.1.1", at: "2026-12-23T00:00:00.000Z", outcome: "done", by: "strategy-agent", ...line })}\n`); return runSync(gatherFacts(at, [req("meeting", "strategy/1.1.1")])).ran.has("strategy/1.1.1"); };
+  expect("a run the engine finished counts", log({ program: { version: "v" } }));
+  expect("a run somebody only wrote down does not", !log({}));
+  expect("a run that failed does not", !log({ program: { version: "v" }, outcome: "failed" }));
+  rmSync(at, { recursive: true, force: true });
+}
 expect("a meeting entry naming no program is unresolved", judge([req("meeting", "strategy/nothing")], facts()).missing[0].state === "unresolved");
 const unread = judge([req("meeting", "strategy/1.1.1")], facts({ unresolved: new Map([["meeting", "a meeting file cannot be read"]]) }));
 expect("a meeting this cannot resolve fails closed, whatever the meetings say", !unread.met && unread.missing[0].state === "unresolved", unread);
@@ -108,6 +135,15 @@ const bothAtWorkflow = new Map<string, Flow>([
 expect("a workflow-level entry on a record the workflow writes is still an edge, so a real deadlock is still a cycle",
   requireProblems(bothAtWorkflow, ok).some((p) => /requires is a cycle/.test(p.error)), requireProblems(bothAtWorkflow, ok));
 
+// A workflow that requires a goal only adds beside one that is there. While another can write the first, nobody waits on it.
+const addsGoal = new Map<string, Flow>([
+  flow("a/first", { steps: [{ id: "s", writes: ["strategy/problem"] }] }),
+  flow("a/review", { requires: { records: ["strategy/problem"] }, steps: [{ id: "s", writes: ["strategy/problem"] }] }),
+  flow("b/plan", { requires: { records: ["strategy/problem"] }, steps: [{ id: "s", writes: ["strategy/problem"] }] }),
+]);
+expect("two workflows that only add to a record another one starts do not wait on each other", requireProblems(addsGoal, ok).length === 0, requireProblems(addsGoal, ok));
+expect("with nobody left to write the first one, they do", requireProblems(new Map([...addsGoal].filter(([id]) => id !== "a/first")), ok).some((p) => /requires is a cycle/.test(p.error)));
+
 expect("a collection route and its item route are one place", routeKey("strategy/goals/[id]") === "strategy/goals" && routeKey("product/*") === "product" && routeKey("strategy/problem") === "strategy/problem");
 
 // The pre-registration tier (EE-220) turns itself on when its route lands, so the entry cannot be forgotten.
@@ -117,6 +153,8 @@ const withRoute = { ...ok, recordRoute: (ref: string) => ref === PRE_REGISTRATIO
 expect("while the pre-registration route does not exist, nothing is asked of a workflow that writes a strategy record", requireProblems(writesBrief, noRoute).length === 0);
 expect("once it exists, a workflow that writes a strategy record must require it", requireProblems(writesBrief, withRoute).some((p) => /must require the record strategy\/pre-registration/.test(p.error)), requireProblems(writesBrief, withRoute));
 expect("and one that requires it passes", requireProblems(new Map([flow("a/intake", { requires: { records: [PRE_REGISTRATION] }, steps: [{ id: "s", writes: ["strategy/goals/[id]"] }] })]), withRoute).length === 0);
+expect("one that only adds a goal beside one that must be there need not require it", requireProblems(new Map([flow("a/plan", { requires: { records: ["strategy/goals"] }, steps: [{ id: "s", writes: ["strategy/goals/[id]"] }] })]), withRoute).every((p) => !/pre-registration/.test(p.error)));
+expect("but one that also writes another strategy record must", requireProblems(new Map([flow("a/plan", { requires: { records: ["strategy/goals"] }, steps: [{ id: "s", writes: ["strategy/goals/[id]", "strategy/problem"] }] })]), withRoute).some((p) => /must require the record strategy\/pre-registration/.test(p.error)));
 // A program has no steps (B15 section 9): one that writes the pre-registration itself registers inside its own run.
 expect("a program that writes the pre-registration and the strategy brief registers in its own run, so it need not require it", requireProblems(new Map([flow("a/1.1.1", { writes: [`${PRE_REGISTRATION}/[id]`, "strategy/goals/[id]"] })]), withRoute).length === 0);
 expect("but a program that writes the strategy brief and not the pre-registration must still require it", requireProblems(new Map([flow("a/1.1.2", { writes: ["strategy/goals/[id]"] })]), withRoute).some((p) => /must require the record strategy\/pre-registration/.test(p.error)));
@@ -154,7 +192,7 @@ write("strategy/icp/primary.json", { venture: "acme", id: "primary", name: "Solo
 write("strategy/goals/telos.json", { venture: "acme", id: "telos", goal: "Know what is blocked." });
 const withBrief = blocked();
 expect("the records being live settles the record entries", withBrief.get("products/2.1.1")?.missing.every((m) => m.kind === "meeting") === true, withBrief.get("products/2.1.1"));
-expect("the meeting a person must hold still blocks, and says to hold it and close it", withBrief.get("products/2.1.1")?.met === false && /no meeting has walked strategy\/1\.1\.1/.test(withBrief.get("products/2.1.1")?.missing[0].why ?? ""), withBrief.get("products/2.1.1"));
+expect("the meeting a person must hold still blocks, and says to hold it and close it", withBrief.get("products/2.1.1")?.met === false && /strategy\/1\.1\.1 has not been worked through: run it with naive process 1\.1\.1/.test(withBrief.get("products/2.1.1")?.missing[0].why ?? ""), withBrief.get("products/2.1.1"));
 
 // A meeting (EE-200) that walked the program but is not closed with its goal reached does not settle it. This one was
 // written before the programs, so it names the old strategy intake, which is read as strategy/1.1.1.
@@ -220,7 +258,7 @@ const mentura = (args: string[]) => node([join(repo, "packages/naive/src/interfa
 const card = join(ws, "card.json");
 writeFileSync(card, JSON.stringify({ id: "kettle", name: "Kettle", description: "A kettle that knows when the water is right.", status: "idea" }) + "\n");
 const asAgent = mentura(["product/kettle", "write", "--venture", "acme", "--input", card, "--json"]);
-expect("an agent's write to a locked route is refused, naming the program that writes it and what it waits on", asAgent.status === 1 && /written by [^\n]*products\/2\.1\.1[^\n]* is blocked/.test(asAgent.out) && /no meeting has walked strategy\/1\.1\.1/.test(asAgent.out), asAgent.out.slice(0, 400));
+expect("an agent's write to a locked route is refused, naming the program that writes it and what it waits on", asAgent.status === 1 && /written by [^\n]*products\/2\.1\.1[^\n]* is blocked/.test(asAgent.out) && /strategy\/1\.1\.1 has not been worked through: run it with naive process 1\.1\.1/.test(asAgent.out), asAgent.out.slice(0, 400));
 const asPerson = mentura(["product/kettle", "write", "--venture", "acme", "--as", "person", "--input", card, "--json"]);
 expect("a person's write is refused too, and told how to pass or open the lock", asPerson.status === 1 && / is blocked/.test(asPerson.out) && /--override --by/.test(asPerson.out) && /naive blocked/.test(asPerson.out), asPerson.out.slice(0, 400));
 const agentOverride = mentura(["product/kettle", "write", "--venture", "acme", "--input", card, "--override", "--by", "products-agent", "--why", "it is fine", "--json"]);
@@ -245,7 +283,7 @@ expect("and strategy 1.1.1, which carries the competitor review, waits on no str
 expect("so a product card and a competitor record are not locked there", blockedWrite(makerDir, { route: "product/kettle", table: "product/[id]" }) === null && blockedWrite(makerDir, { route: "purpose/competitor/acme", table: "purpose/competitor/[id]" }) === null);
 expect("the rest of the strategy chain still waits on the strategy intake", made.get("strategy/1.3.6")?.met === false && made.get("strategy/1.1.2")?.met === false);
 expect("the other products programs still wait on the meeting that walked products 2.1.1", made.get("products/2.1.2")?.met === false && made.get("products/2.1.2")?.missing.some((m) => m.kind === "meeting" && m.ref === "products/2.1.1") === true, made.get("products/2.1.2"));
-expect("sales keeps its whole chain in the maker start", made.get("marketing-and-sales/3.1.1")?.met === false, made.get("marketing-and-sales/3.1.1"));
+expect("what follows the market study still waits in the maker start", made.get("marketing-and-sales/3.1.2")?.met === false, made.get("marketing-and-sales/3.1.2"));
 expect("a typed venture reads none of it: products 2.1.1 still waits there", prerequisitesOf(dir, "products/2.1.1").met === false);
 expect("the maker start's loosening is clean against the modules", startOffProblems(makerStart(), allFlows()).length === 0, startOffProblems(makerStart(), allFlows()));
 expect("it may not loosen a function the maker start does not list, such as sales", startOffProblems({ departments: ["strategy", "products"], off: { "marketing-and-sales/3.1.1": ["record product"] } }, allFlows()).some((p) => /does not list/.test(p.error)));

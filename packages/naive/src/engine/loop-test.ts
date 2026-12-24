@@ -5,22 +5,25 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { Duration, Effect, Schedule } from "effect";
+import { closeRunEffect, noteRunWait, openRunEffect } from "../core/effect/durable.ts";
 import { runPromise, runSync } from "../core/effect/run.ts";
+import { record } from "../core/provenance.ts";
 import { approve, decisionFile } from "./decisions.ts";
-import { dueFor, readRuns } from "./due.ts";
+import { dueFor, readRuns, recordRun } from "./due.ts";
 import type { DueEntry } from "./due.ts";
 import { JOURNAL, RECOVERED_BY, beginStart, noteTick, readJournal } from "./loop-journal.ts";
-import { askId, ELSEWHERE, loopProblems, modeFor, plan, planFor, retryFor, retryProblems, retrySchedule, setMode, shippedRetry, startAgent, tick, watch } from "./loop.ts";
-import type { Asked, LoopConfig, LoopStep, RetryConfig } from "./loop.ts";
+import { askId, questionId, ELSEWHERE, loopProblems, modeFor, plan, planFor, retryFor, retryProblems, retrySchedule, setMode, shippedRetry, startAgent, tick, watch } from "./loop.ts";
+import { PROGRAMS, nameOf, openProgramRuns } from "./program/open-runs.ts";
+import type { Asked, LoopConfig, LoopStep, RetryConfig, Starter } from "./loop.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = "") => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 700)}`}`); if (!ok) failed++; };
-for (const k of ["NAIVE_AGENT_CMD", "MENTURA_ACTOR", "MENTURA_ACTOR_ID", "MENTURA_MODEL"]) Reflect.deleteProperty(process.env, k);
+for (const k of ["NAIVE_AGENT_CMD", "NAIVE_MODEL", "NAIVE_MODEL_BASE_URL", "MENTURA_ACTOR", "MENTURA_ACTOR_ID", "MENTURA_MODEL"]) Reflect.deleteProperty(process.env, k);
 
 const cfg: LoopConfig = { mode: "ask", functions: { f: "auto" }, workflows: { "f/slow": "manual" } };
 expect("the workflow's mode wins, then the function's, then the venture's, then manual", modeFor(cfg, "f/slow").mode === "manual" && modeFor(cfg, "f/slow").from === "workflow" && modeFor(cfg, "f/fast").mode === "auto" && modeFor(cfg, "f/fast").from === "function" && modeFor(cfg, "g/any").mode === "ask" && modeFor(cfg, "g/any").from === "venture" && modeFor(undefined, "g/any").mode === "manual" && modeFor(undefined, "g/any").from === "default");
 
-const entry = (id: string, over: Partial<DueEntry> = {}): DueEntry => ({ workflow: `f/${id}`, function: "f", title: id, role: "f-agent", trigger: { kind: "schedule", every: "weekly" }, status: "due", why: "It runs weekly and has never run.", last_done: null, last_failed: null, next_due: null, in_phase: true, time_box: null, missing: [], ...over });
+const entry = (id: string, over: Partial<DueEntry> = {}): DueEntry => ({ workflow: `f/${id}`, subject: null, waits_on: null, function: "f", title: id, role: "f-agent", trigger: { kind: "schedule", every: "weekly" }, status: "due", why: "It runs weekly and has never run.", last_done: null, last_failed: null, next_due: null, in_phase: true, time_box: null, missing: [], ...over });
 expect("the question about an occurrence is named by the workflow and its last run", askId(entry("w")) === "run-f-w-first" && askId(entry("w", { last_done: "2026-06-08T09:30:00.000Z" })) === "run-f-w-20260608t093000000" && askId(entry("w", { last_done: "2026-06-08T09:30:00.000Z", last_failed: "2026-06-14T10:00:00.000Z" })) === "run-f-w-20260614t100000000");
 
 const none = new Map<string, Asked>();
@@ -38,7 +41,8 @@ expect("any other answer waits", one(entry("w"), { mode: "ask" }, new Map([["run
 expect("a workflow the phase does not list is left alone, unless a mode names that workflow", one(entry("w", { in_phase: false }), { mode: "auto", functions: { f: "auto" } }).action === "leave" && one(entry("w", { in_phase: false }), { workflows: { "f/w": "auto" } }).action === "start");
 const broke = entry("w", { last_done: "2026-06-01T00:00:00.000Z", last_failed: "2026-06-14T00:00:00.000Z" });
 expect("auto asks before it starts a workflow whose last run failed", one(broke, { mode: "auto" }).action === "ask" && /failed/.test(one(broke, { mode: "auto" }).why) && one(broke, { mode: "manual" }).action === "leave");
-expect("with no agent harness a start is blocked and says why", one(entry("w"), { mode: "auto" }, none, false).action === "blocked" && /NAIVE_AGENT_CMD/.test(one(entry("w"), { mode: "auto" }, none, false).why));
+expect("with no model a start is blocked and says why", one(entry("w"), { mode: "auto" }, none, false).action === "blocked" && /no model is configured/.test(one(entry("w"), { mode: "auto" }, none, false).why));
+expect("a program that asks no model starts where none is named", one(entry("w", { no_model: true }), { mode: "auto" }, none, false).action === "start");
 // The bug path the TLA+ model found (docs/master/B15-programs/models/loop/Loop.cfg): a run fails, a person answers start on the
 // question about it, and the restarted run fails again within the same minute. The question about the new failure
 // must be a new one, or the loop starts it again on the person's old answer.
@@ -52,6 +56,22 @@ expect("a time box's mode with no person who set it does not count", modeFor({ m
 const inSprint = one(entry("w", { in_phase: false, time_box: sprint }), { mode: "manual" });
 expect("inside a sprint set to auto the loop starts a covered workflow, even one the phase does not list, and says whose mode it is", inSprint.action === "start" && inSprint.from === "time-box" && /set by Founder for the sprint s1/.test(inSprint.why), inSprint);
 expect("a sprint still asks before it restarts a failed workflow", one({ ...broke, time_box: sprint }, undefined).action === "ask");
+
+// A program that runs once for each record of a type: one question for all of them (docs/master/B15-programs/models/subject-question/).
+const caseOf = (id: string, over: Partial<DueEntry> = {}) => entry("cases", { subject: id, ...over });
+const cases = [caseOf("m1"), caseOf("m2"), entry("cases")];
+const acts = (steps: LoopStep[]) => steps.map((s) => `${s.subject ?? "intake"} ${s.action}`).join();
+const first = plan(cases, { mode: "ask" }, none, true), asksOf = (list: DueEntry[]) => list.map((e) => askId(e));
+expect("every record that is due goes into one question, and the intake into its own", acts(first) === "m1 ask,m2 ask,intake ask" && first[0].decision === first[1].decision && first[0].decision === questionId("f/cases", asksOf(cases.slice(0, 2))) && first[2].decision === "run-f-cases-first", first);
+const about = (status: string, answer: string | null, list = cases.slice(0, 2)) => new Map<string, Asked>([[questionId("f/cases", asksOf(list)), { status, answer, covers: asksOf(list) }]]);
+expect("one yes starts each of them, and one no skips each", acts(plan(cases.slice(0, 2), { mode: "ask" }, about("decided", "start"), true)) === "m1 start,m2 start" && acts(plan(cases.slice(0, 2), { mode: "ask" }, about("decided", "skip"), true)) === "m1 skip,m2 skip");
+const third = [...cases.slice(0, 2), caseOf("m3")];
+expect("a record that comes due while the question is open waits for the next one, and is not started by its answer", acts(plan(third, { mode: "ask" }, about("open", null), true)) === "m1 wait,m2 wait,m3 wait" && acts(plan(third, { mode: "ask" }, about("decided", "start"), true)) === "m1 start,m2 start,m3 ask");
+const done1 = [{ workflow: "f/cases", for: "m1", outcome: "done" as const, at: "2026-06-15T05:00:00.000Z", by: "f-agent" }];
+expect("a run of one record settles that record and no other", acts(plan(cases.slice(0, 2), { mode: "ask" }, about("decided", "start"), true, done1, "2026-06-15T01:00:00.000Z")) === "m1 leave,m2 start");
+const again = [caseOf("m1", { last_failed: "2026-06-15T02:00:00.000Z" }), caseOf("m2")];
+expect("a record whose run failed is asked about again, and is not started on the old yes", acts(plan(again, { mode: "auto" }, about("decided", "start"), true)) === "m1 ask,m2 start");
+expect("auto starts each record without asking", acts(plan(cases, { mode: "auto" }, none, true)) === "m1 start,m2 start,intake start");
 
 expect("a config check finds a mode outside the three, an unknown function or workflow, and a mode past manual with no person", loopProblems({ mode: "bypass" as "auto" }, [], []).length === 1 && loopProblems({ functions: { g: "manual" } }, ["f"], []).length === 1 && loopProblems({ workflows: { "f/x": "manual" } }, ["f"], ["f/w"]).length === 1 && loopProblems({ mode: "auto" }, [], []).length === 1 && loopProblems({ mode: "auto", set_by: { person: "Ada", at: "2026-06-01" } }, [], []).length === 0 && loopProblems({ mode: "manual" }, [], []).length === 0);
 
@@ -141,7 +161,12 @@ try {
   const capped = runSync(tick(dir, t4, { start: ok, max: 1, clock: () => t4 }));
   expect("a tick starts at most max workflows and leaves the rest for the next", want > 1 && started.length === before + 1 && capped.filter((s) => s.did === "started-done").length === 1 && capped.filter((s) => s.action === "start" && s.did === "nothing").length === want - 1, { want, capped: capped.map((s) => [s.workflow, s.action, s.did]) });
   const blocked = runSync(tick(dir, t4, {}));
-  expect("with no NAIVE_AGENT_CMD a tick starts nothing and says so", blocked.some((s) => s.action === "blocked") && blocked.every((s) => s.did === "nothing") && started.length === before + 1);
+  expect("with no model a tick starts nothing and says so", blocked.some((s) => s.action === "blocked") && blocked.every((s) => s.did === "nothing") && started.length === before + 1);
+  Object.assign(process.env, { NAIVE_AGENT_CMD: "true" });
+  expect("an agent command is not a model, so it opens nothing", runSync(planFor(dir, t4)).every((s) => s.action !== "start"));
+  Object.assign(process.env, { NAIVE_MODEL: "m", NAIVE_MODEL_BASE_URL: "http://127.0.0.1:9" });
+  expect("with a model named, what is due may start and no agent command is needed", (Reflect.deleteProperty(process.env, "NAIVE_AGENT_CMD"), runSync(planFor(dir, t4)).some((s) => s.action === "start")));
+  for (const k of ["NAIVE_MODEL", "NAIVE_MODEL_BASE_URL"]) Reflect.deleteProperty(process.env, k);
   // The observed runner records its own run (EE-256): the loop records only a start that did not run.
   const runsBefore = runSync(readRuns(dir)).length;
   const own = runSync(tick(dir, t4, { start: Object.assign((_d: string, s: LoopStep) => { started.push(s.workflow); return 1; }, { records: true }), max: 1, clock: () => t4 }));

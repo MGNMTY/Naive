@@ -16,8 +16,8 @@
 //
 // No mode goes past the gate. Starting a program runs it in its own process through packages/naive/importers/run-program.ts (B15
 // section 9.2), on the durable engine, as its function agent: every write goes through the door under the run's
-// session, and the run records itself in the run log when its workflow finishes, done when every activity is met and
-// failed when a person ended it or it waits on records. A run that waits on a person records nothing, stays open and
+// session, and the run records itself in the run log when its workflow finishes, done when every activity is met,
+// incomplete when records it needs are missing, and failed when a person ended it. A run that waits on a person records nothing, stays open and
 // exits 5, which the loop reads as a run already under way. Every write the agent makes still meets the gate as that
 // role, a write the gate holds still waits as a draft for a person, and a one-way door is still a person's. There is
 // no mode that skips this.
@@ -27,6 +27,14 @@
 // opens the lock. A tick holds a lock file, so two loops do not start the same program, and the runner holds one claim
 // per process and subject, so a tick never starts a second run of one a person is already running, or one that waits
 // on a person: that start exits 5 and records nothing (started-elsewhere).
+//
+// A program that runs once for each record of a type (6.2.2 runs once for each support case) has one occurrence for each
+// record, and the loop starts one run for each, one after another. In ask mode one question names every record that is
+// due, so a hundred cases are one question. What it names is fixed when it is filed: a record that comes due later waits
+// for the next question, and one question for a program is open at a time (docs/master/B15-programs/models/subject-question/).
+// Each is named with its last run, so a yes starts each run once. The intake, which makes the records, is asked about on
+// its own, so a new contact never waits on that question. A run that waits for a record that has ended is closed at the
+// start of a tick, in every mode, because nobody needs to answer it any more.
 //
 // A start the harness refused (exit 3) ran nothing, so the tick asks again, on an exponential schedule from
 // `loops.retry` in naive.config.json over Naive's priors in packages/naive/src/engine/loop.json: `attempts` asks in
@@ -56,6 +64,7 @@
 
 import { Duration, Effect, Option, Schedule } from "effect";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { VentureFs, readJson } from "../core/effect/fs.ts";
 import { CannotRun, Refused } from "../core/effect/errors.ts";
@@ -64,11 +73,13 @@ import { NaiveConfig, configOf } from "../core/effect/config.ts";
 import type { NaiveConfig as NaiveConfigRecord } from "../records/types/records.d.ts";
 import { runMain } from "../core/effect/run.ts";
 import { actingAgent, agentFromEnv, recordEffect, withLockFileEffect } from "../core/provenance.ts";
-import { envCommand } from "../core/runtime.ts";
+import { NO_MODEL, modelSettings } from "../core/effect/model.ts";
 import { ventureFile } from "../core/venture-paths.ts";
-import { decisionFile, propose } from "./decisions.ts";
+import { decisionFile, decisionFiles, propose } from "./decisions.ts";
 import { dueFor, programKey, programsOf, readRuns, recordRun, underPrograms } from "./due.ts";
 import type { CoveringBox, DueEntry } from "./due.ts";
+import { closeEnded } from "./program/open-runs.ts";
+import { waitingLine } from "./program/questions.ts";
 import { workerRefusal } from "./tool-lock.ts";
 import { EMPTY, beginStart, dueIn, endStart, noteTick, readJournal, recoverStarts } from "./loop-journal.ts";
 import type { Recovered } from "./loop-journal.ts";
@@ -87,12 +98,14 @@ export type RetryConfig = { attempts: number; first: string; cap: string; factor
 /** `loops` in naive.config.json. */
 export type LoopConfig = { mode?: LoopMode; functions?: Record<string, LoopMode>; workflows?: Record<string, LoopMode>; retry?: Partial<RetryConfig>; set_by?: { person: string; at: string } };
 export type ModeFrom = "workflow" | "time-box" | "function" | "venture" | "default";
-/** What a person said to the loop's question about one occurrence: the decision's status and answer. */
-export type Asked = { status: string; answer: string | null };
+/** What a person said to the loop's question: the decision's status and answer, and the occurrences it names when it asks about several (`askId` of each). */
+export type Asked = { status: string; answer: string | null; covers?: readonly string[] };
 export type LoopAction = "start" | "ask" | "wait" | "skip" | "leave" | "blocked";
 export interface LoopStep {
   /** `<function>/<workflow>`. */
   readonly workflow: string,
+  /** The record the run is for, or null for a program's intake and for a program with no subject. */
+  readonly subject: string | null,
   readonly role: string,
   readonly mode: LoopMode,
   /** Where the mode comes from. */
@@ -140,26 +153,41 @@ export function modeFor(cfg: LoopConfig | undefined, workflow: string, box: Cove
 }
 
 /**
- * The decision id that asks about one occurrence of a due workflow. A new run, finished or failed, makes a new
+ * The id of one occurrence of a due workflow, for its subject when it has one, and of the decision that asks about it
+ * alone. A new run, finished or failed, makes a new
  * occurrence, so the id keeps the run's whole time, to the millisecond: an id cut to the minute named a run that
  * failed again within the minute after a person answered start by the same id, and the loop started it again on
  * that old answer (the TLA+ model in docs/master/B15-programs/models/loop/).
  */
-export function askId(e: Pick<DueEntry, "workflow" | "last_done" | "last_failed">): string {
+export function askId(e: Pick<DueEntry, "workflow" | "subject" | "last_done" | "last_failed">): string {
   const at = e.last_failed ?? e.last_done;
-  return `run-${e.workflow.replace(/[/.]/g, "-")}-${at ? new Date(at).toISOString().replace(/[^0-9t]/gi, "").toLowerCase() : "first"}`;
+  return `run-${slug(e.workflow)}${e.subject === null ? "" : `-for-${slug(e.subject)}`}-${at ? new Date(at).toISOString().replace(/[^0-9t]/gi, "").toLowerCase() : "first"}`;
 }
 
+const slug = (s: string): string => s.replace(/[^a-z0-9-]/gi, "-");
+
+/** What every question about several subjects of one program starts with. */
+const questionsOf = (workflow: string): string => `run-${slug(workflow)}-each-`;
+/** The decision id that asks about several occurrences of one program at once: the same occurrences are the same question. Pure. */
+export const questionId = (workflow: string, occurrences: readonly string[]): string =>
+  questionsOf(workflow) + createHash("sha256").update(occurrences.toSorted().join("\n")).digest("hex").slice(0, 12);
+
+/** The question about one entry and what a person said to it: its own for a program or an intake, and the one that names it for a subject. Pure. */
+const askedAbout = (asked: ReadonlyMap<string, Asked>, e: DueEntry): { readonly decision: string; readonly said: Asked | undefined } => {
+  const id = askId(e), named = e.subject === null ? undefined : [...asked].find(([, a]) => a.covers?.includes(id));
+  return named ? { decision: named[0], said: named[1] } : { decision: id, said: e.subject === null ? asked.get(id) : undefined };
+};
+
 /**
- * What a tick would do with each due workflow, in the order given. `canStart` is whether a harness is named to start an
- * agent with. Whether to ask, start, skip or wait is the loop occurrence kind's table
+ * What a tick would do with each due workflow, in the order given. `canStart` is whether the business has a model
+ * its programs can ask; a program that asks none starts without one. Whether to ask, start, skip or wait is the loop occurrence kind's table
  * (packages/naive/src/engine/kinds/loop-occurrence.ts): the occurrence's state is read from its question, and the
  * first move the table allows is the action.
  */
 export function plan(entries: readonly DueEntry[], cfg: LoopConfig | undefined, asked: ReadonlyMap<string, Asked>, canStart: boolean, runs: readonly LoopRun[] = [], now: string = ""): LoopStep[] {
-  return entries.filter((e) => e.status === "due" || e.status === "blocked").map((e): LoopStep => {
+  const steps = entries.filter((e) => e.status === "due" || e.status === "blocked").map((e): LoopStep => {
     const { mode, from } = modeFor(cfg, e.workflow, e.time_box);
-    const base = { workflow: e.workflow, role: e.role, mode, from, due: e.why };
+    const base = { workflow: e.workflow, subject: e.subject, role: e.role, mode, from, due: e.why };
     // Prerequisites (EE-217): a blocked workflow is never started, in any mode. Nothing here opens a lock.
     if (e.status === "blocked") return { ...base, action: "blocked", decision: null, why: `Its prerequisites are not met, so nothing was started: ${e.missing.map((m) => m.why).join("; ")}. Run naive blocked.` };
     // The tool lock (EE-487): the loop starts workers, and a worker is not started on work its role has no tool for.
@@ -167,16 +195,17 @@ export function plan(entries: readonly DueEntry[], cfg: LoopConfig | undefined, 
     if (held) return { ...base, action: "blocked", decision: null, why: `${held}, so nothing was started.` };
     const where = from === "default" ? "no mode is set" : from === "time-box" && e.time_box ? `set by ${e.time_box.set_by ?? "a person"} for the ${e.time_box.kind} ${e.time_box.id}` : `set for the ${from}`;
     if (!e.in_phase && from !== "workflow" && from !== "time-box") return { ...base, action: "leave", decision: null, why: "The venture's phase does not list it as active, and no mode is set for this workflow by name or by an open time box." };
-    const decision = askId(e);
-    const said = asked.get(decision);
+    const { decision, said } = askedAbout(asked, e);
     const state = occurrenceState(said, occurrenceRuns(runs, e));
     const next = nextEvent(state, payloadOf(mode, e, said, now));
-    const reason = e.last_failed ? `Its last run failed on ${e.last_failed.slice(0, 10)}, so the loop asks before it starts it again.` : `Its mode is ask (${where}).`;
-    const start = (decision: string | null, why: string): LoopStep => canStart
+    const reason = e.asks ? `${e.asks}, so the loop asks before it starts it again.` : e.last_failed ? `Its last run failed on ${e.last_failed.slice(0, 10)}, so the loop asks before it starts it again.` : `Its mode is ask (${where}).`;
+    const start = (decision: string | null, why: string): LoopStep => canStart || e.no_model
       ? { ...base, action: "start", decision, why }
-      : { ...base, action: "blocked", decision, why: `${why} NAIVE_AGENT_CMD names no agent harness, so nothing was started.` };
+      : { ...base, action: "blocked", decision, why: `${why} ${NO_MODEL}, so nothing was started.` };
     if (next?.event === "start") return said?.status === "decided" && said.answer === "start" ? start(decision, `A person answered start on ${decision}.`) : start(null, `Its mode is auto (${where}).`);
     if (next?.event === "skip") return { ...base, action: "skip", decision, why: `A person answered skip on ${decision}.` };
+    const pending = next?.event === "ask" && e.subject !== null ? [...asked].find(([id, a]) => a.status === "open" && a.covers && id.startsWith(questionsOf(e.workflow))) : undefined;
+    if (pending) return { ...base, action: "wait", decision: pending[0], why: `${reason} The decision ${pending[0]} is still open and does not name it, so it goes into the next question.` };
     if (next?.event === "ask") return { ...base, action: "ask", decision, why: reason };
     if (state === "started" || state === "failed" || state === "skipped") return { ...base, action: "leave", decision, why: `The run log says this occurrence (${decision}) is already ${state}, so its answer does not act again.` };
     if (said?.status === "decided" && said.answer === "skip") return { ...base, action: "wait", decision, why: `A person answered skip on ${decision}, and a skip lands only after the last run${e.last_failed ?? e.last_done ? ` (${e.last_failed ?? e.last_done})` : ""}.` };
@@ -184,23 +213,27 @@ export function plan(entries: readonly DueEntry[], cfg: LoopConfig | undefined, 
     if (said.status !== "decided") return { ...base, action: "wait", decision, why: `${reason} The decision ${decision} is ${said.status}.` };
     return { ...base, action: "wait", decision, why: `The decision ${decision} is answered "${said.answer ?? ""}", which is neither start nor skip.` };
   });
+  // Every subject of one program that is to be asked about goes into one question.
+  const groups = new Map<string, string[]>();
+  for (const s of steps) if (s.action === "ask" && s.subject !== null && s.decision) groups.set(s.workflow, [...groups.get(s.workflow) ?? [], s.decision]);
+  return steps.map((s) => (s.action === "ask" && s.subject !== null ? { ...s, decision: questionId(s.workflow, groups.get(s.workflow) ?? []) } : s));
 }
 
 /** What the occurrence kind reads: the mode, whether the last run failed, a person's answer once the question is decided, the tick's time and the last run's. */
-const payloadOf = (mode: LoopMode, e: Pick<DueEntry, "last_failed" | "last_done">, said: Asked | undefined, at: string): OccurrencePayload =>
-  ({ mode, failed: e.last_failed !== null, answer: said?.status === "decided" ? said.answer : null, at, lastRun: e.last_failed ?? e.last_done });
+const payloadOf = (mode: LoopMode, e: Pick<DueEntry, "last_failed" | "last_done" | "asks">, said: Asked | undefined, at: string): OccurrencePayload =>
+  ({ mode, failed: e.last_failed !== null || e.asks !== undefined, answer: said?.status === "decided" ? said.answer : null, at, lastRun: e.last_failed ?? e.last_done });
 
 /** A run log line as the loop reads it for an occurrence. */
-export type LoopRun = OccurrenceRun & { readonly workflow: string; readonly by: string };
+export type LoopRun = OccurrenceRun & { readonly workflow: string; readonly by: string; readonly for?: string };
 
 /**
  * The run log lines of one occurrence: a line that names its askId (a skip is recorded `by: decision <askId>`), or any
  * line of the workflow written after the run the askId keeps (every line, for an occurrence before any run). Read with
  * no regard to the tick's time, so a run recorded after an earlier --at still settles the occurrence it started.
  */
-export function occurrenceRuns(runs: readonly LoopRun[], e: Pick<DueEntry, "workflow" | "last_done" | "last_failed">): LoopRun[] {
+export function occurrenceRuns(runs: readonly LoopRun[], e: Pick<DueEntry, "workflow" | "subject" | "last_done" | "last_failed">): LoopRun[] {
   const id = askId(e), base = e.last_failed ?? e.last_done;
-  return runs.filter((r) => r.workflow === e.workflow && (r.by === `decision ${id}` || base === null || Date.parse(r.at) > Date.parse(base)));
+  return runs.filter((r) => r.workflow === e.workflow && (r.for ?? null) === e.subject && (r.by === `decision ${id}` || base === null || Date.parse(r.at) > Date.parse(base)));
 }
 
 /** `loops` from the venture's naive.config.json, with a workflow key written before the programs read as its program. */
@@ -258,7 +291,17 @@ export function retryProblems(retry: Partial<RetryConfig> | undefined): string[]
 /** What a person has said to each question the loop could ask about these entries, each read through VentureFs. */
 const askedFor = Effect.fnUntraced(function* (dir: string, entries: readonly DueEntry[]): Effect.fn.Return<Map<string, Asked>, NaiveError, "kernel/Files"> {
   const out = new Map<string, Asked>();
-  for (const e of entries.filter((x) => x.status === "due")) {
+  const due = entries.filter((x) => x.status === "due");
+  const several = [...new Set(due.filter((e) => e.subject !== null).map((e) => questionsOf(e.workflow)))];
+  if (several.length) {
+    // Still sync, as below: the decisions folder is listed outside VentureFs.
+    const files = yield* Effect.try({ try: () => decisionFiles(dir), catch: (cause) => new CannotRun({ message: `cannot list the decisions in ${dir}`, cause }) });
+    for (const file of files.filter((f) => several.some((q) => f.split("/").at(-1)?.startsWith(q)))) {
+      const d = (yield* readJson(ventureFile(dir, file))) as { id: string; status?: string; answer?: string | null; runs?: readonly string[] };
+      out.set(d.id, { status: d.status ?? "open", answer: d.answer ?? null, covers: d.runs ?? [] });
+    }
+  }
+  for (const e of due.filter((x) => x.subject === null)) {
     const id = askId(e);
     // Still sync: decisions.ts's decisionFile reads the decisions folder outside VentureFs, and has no Effect form.
     const file = yield* Effect.try({ try: () => decisionFile(dir, id), catch: (cause) => new CannotRun({ message: `cannot find the loop's decision ${id} in ${dir}`, cause }) });
@@ -269,23 +312,27 @@ const askedFor = Effect.fnUntraced(function* (dir: string, entries: readonly Due
   return out;
 });
 
+/** Whether the business or this machine names a model, which is what a program asks (../core/effect/model.ts). */
+const hasModel = Effect.fnUntraced(function* (dir: string) { return modelSettings(yield* configOf(dir), process.env) !== null; });
+
 /** What a tick would do at `now`. Writes nothing. */
-export const planFor = Effect.fnUntraced(function* (dir: string, now: string, canStart: boolean = envCommand("NAIVE_AGENT_CMD") !== undefined): Effect.fn.Return<LoopStep[], NaiveError, "kernel/Files" | "naive/NaiveConfig"> {
+export const planFor = Effect.fnUntraced(function* (dir: string, now: string, given?: boolean): Effect.fn.Return<LoopStep[], NaiveError, "kernel/Files" | "naive/NaiveConfig"> {
   const entries = yield* dueFor(dir, now);
+  const canStart = given ?? (yield* hasModel(dir));
   return plan(entries, yield* loopConfig(dir), yield* askedFor(dir, entries), canStart, underPrograms(yield* readRuns(dir)), now);
 });
 
 /**
  * Starts the program as its function agent through packages/naive/importers/run-program.ts (B15 section 9.2), in its own process, which
- * records the run itself when its workflow finishes. Exit 0 when the run is done, 1 when it ended or waits on records
- * (recorded failed), 3 when it did not start, and 5 when it is already under way: it waits on a person, or another
+ * records the run itself when its workflow finishes. Exit 0 when the run is done, 1 when a person ended it
+ * (recorded failed), 4 when records it needs are missing (recorded incomplete), 3 when it did not start, and 5 when it is already under way: it waits on a person, or another
  * process holds its claim. Nothing is recorded for that one: the run stays open and records itself when it finishes.
  * Still sync: spawnSync blocks the fiber for as long as the run lasts. Naive has no Effect path for starting a
  * process, and the Starter type is a plain callable the tests hand in.
  */
 export const startAgent: Starter = Object.assign((dir: string, step: LoopStep) => {
   const process_ = step.workflow.split("/")[1] ?? "";
-  const p = spawnSync(process.execPath, [fileURLToPath(new URL("../../importers/run-program.ts", import.meta.url)), dir, process_], { stdio: ["ignore", "inherit", "inherit"] });
+  const p = spawnSync(process.execPath, [fileURLToPath(new URL("../../importers/run-program.ts", import.meta.url)), dir, process_, ...(step.subject === null ? [] : ["--subject", step.subject])], { stdio: ["ignore", "inherit", "inherit"] });
   return p.error ? DID_NOT_START : p.status ?? DID_NOT_START;
 }, { records: true });
 
@@ -313,32 +360,43 @@ export const tick = Effect.fnUntraced(function* (dir: string, now: string, opts:
     // Before anything is planned: a start a stopped tick left behind is settled, so it is never started twice.
     const recovered = yield* recoverStarts(dir, now);
     if (recovered.length) opts.onRecover?.(recovered);
+    const ended = yield* closeEnded(dir, yield* programsOf(dir));
+    for (const r of ended) yield* recordRun(dir, { workflow: r.program.key, for: r.subject, at: now, outcome: "skipped", by: `${r.program.function}-agent`, run: r.run, started: r.started, subject_ended: true });
+    if (ended.length) opts.onRecover?.(ended.map((r) => ({ workflow: r.program.key, subject: r.subject, occurrence: r.run, at: r.started, role: `${r.program.function}-agent`, recorded: true, why: `${r.subject} ended while its run waited on a person, so the run is closed and nobody is asked.` })));
     const schedule = retrySchedule(yield* retryFor(dir));
     const entries = yield* dueFor(dir, now);
     const asked = yield* askedFor(dir, entries);
     const runs = underPrograms(yield* readRuns(dir));
-    const steps = plan(entries, yield* loopConfig(dir), asked, opts.canStart ?? (opts.start !== undefined || envCommand("NAIVE_AGENT_CMD") !== undefined), runs, now);
-    const byWorkflow = new Map(entries.map((e) => [e.workflow, e]));
+    const steps = plan(entries, yield* loopConfig(dir), asked, opts.canStart ?? (opts.start !== undefined || (yield* hasModel(dir))), runs, now);
+    const keyOf = (x: Pick<LoopStep, "workflow" | "subject">): string => `${x.workflow}#${x.subject ?? ""}`;
+    const entryOf = new Map(entries.map((e) => [keyOf(e), e])), posted = new Set<string>();
     const out: LoopResult[] = [];
     let started = 0;
     for (const s of steps) {
-      const e = byWorkflow.get(s.workflow);
-      const said = e ? asked.get(askId(e)) : undefined;
+      const e = entryOf.get(keyOf(s)), of = s.subject === null ? {} : { for: s.subject };
+      const said = e ? askedAbout(asked, e).said : undefined;
       const from = occurrenceState(said, e ? occurrenceRuns(runs, e) : []);
       const payload = payloadOf(s.mode, e ?? { last_failed: null, last_done: null }, said, now);
       if (s.action === "ask" && s.decision) {
         const id = s.decision;
         yield* occurrenceMove(s, from, "ask", payload);
+        if (posted.has(id)) { out.push({ ...s, did: "asked" }); continue; }
+        posted.add(id);
+        const same = steps.filter((x) => x.action === "ask" && x.decision === id), names = same.flatMap((x) => x.subject ?? []);
         // Still sync: decisions.ts's propose writes the decision record outside VentureFs, and has no Effect form.
         const filed = yield* Effect.try({
-          try: () => propose(dir, { id, question: `Start ${s.workflow} now?`, note: `${s.due} ${s.why} Answer start and the loop starts it as ${s.role} on its next tick. Answer skip and this occurrence is recorded as skipped.`, options: ["start", "skip"] }, { agentId: ASKER, via: "cli" }),
+          try: () => propose(dir, { id, options: ["start", "skip"], ...(names.length === 0
+            ? { question: `Start ${s.workflow} now?`, note: `${s.due} ${s.why} Answer start and the loop starts it as ${s.role} on its next tick. Answer skip and this occurrence is recorded as skipped.` }
+            : { question: `Start ${s.workflow} now for ${names.length === 1 ? names[0] : `${names.length} records`}?`,
+              note: `It runs once for each of ${names.join(", ")}. Answer start and the loop starts them as ${s.role} on its next tick. Answer skip and each is recorded as skipped. ${same.map((x) => `${x.subject}: ${x.due} ${x.why}`).join(" ")}`,
+              runs: same.flatMap((x) => { const y = entryOf.get(keyOf(x)); return y ? [askId(y)] : []; }) }) }, { agentId: ASKER, via: "cli" }),
           catch: (cause) => new CannotRun({ message: `cannot file ${id}`, cause }),
         });
         if (!filed.ok) return yield* new CannotRun({ message: `cannot file ${id}: ${filed.error}` });
         out.push({ ...s, did: "asked" });
       } else if (s.action === "skip") {
         yield* occurrenceMove(s, from, "skip", payload);
-        yield* recordRun(dir, { workflow: s.workflow, at: now, outcome: "skipped", by: `decision ${s.decision}` });
+        yield* recordRun(dir, { workflow: s.workflow, ...of, at: now, outcome: "skipped", by: `decision ${s.decision}` });
         out.push({ ...s, did: "skipped" });
       } else if (s.action === "start" && started < max) {
         const at = yield* occurrenceMove(s, from, "start", payload);
@@ -346,7 +404,7 @@ export const tick = Effect.fnUntraced(function* (dir: string, now: string, opts:
         const occurrence = e ? askId(e) : s.workflow;
         // The journal holds this start until the loop knows its outcome, so a tick that stops here leaves it behind
         // for the next tick to settle instead of starting it again (packages/naive/src/engine/loop-journal.ts).
-        yield* beginStart(dir, { workflow: s.workflow, occurrence, at: now, role: s.role });
+        yield* beginStart(dir, { workflow: s.workflow, ...(s.subject === null ? {} : { subject: s.subject }), occurrence, at: now, role: s.role });
         let attempts = 0;
         // A start the harness refused ran nothing, so asking again runs the workflow at most once. Any other exit is
         // the run's own outcome and is never asked again.
@@ -363,7 +421,7 @@ export const tick = Effect.fnUntraced(function* (dir: string, now: string, opts:
         // nothing is recorded for it and its occurrence stays started. A caller's own starter may answer 4 for a run
         // that waits, which is read the same way.
         const elsewhere = code === ELSEWHERE;
-        if ((!start.records && code !== 4 && !elsewhere) || code === DID_NOT_START) yield* recordRun(dir, { workflow: s.workflow, at: clock(), outcome: code === 0 ? "done" : "failed", by: s.role });
+        if ((!start.records && code !== 4 && !elsewhere) || code === DID_NOT_START) yield* recordRun(dir, { workflow: s.workflow, ...of, at: clock(), outcome: code === 0 ? "done" : "failed", by: s.role });
         yield* endStart(dir, occurrence);
         const end = code === 0 || code === 4 || elsewhere ? at : yield* occurrenceMove(s, at, "run-failed", payload, "evidence");
         out.push({ ...s, attempts, did: code === 4 ? "started-waiting" : elsewhere ? "started-elsewhere" : end === "failed" ? "started-failed" : "started-done" });
@@ -455,7 +513,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const at = flag("--at") ?? clockNow().toISOString();
   const max = flag("--max") === undefined ? undefined : Number(flag("--max"));
   const usage = "usage: node packages/naive/src/engine/loop.ts <venture dir> [plan] [--at <iso>] [--json]\n       node packages/naive/src/engine/loop.ts <venture dir> tick [--max <n>] [--at <iso>] [--json]\n       node packages/naive/src/engine/loop.ts <venture dir> watch [--every <duration>] [--max <n>]\n       node packages/naive/src/engine/loop.ts <venture dir> mode [<manual|ask|auto> [--function <id> | --workflow <function>/<process>] --by <person>]";
-  const line = (s: LoopStep, did?: string): string => `${(did && did !== "nothing" ? did : s.action).padEnd(15)} ${s.workflow.padEnd(44)} ${s.why}`;
+  const line = (s: LoopStep, did?: string): string => `${(did && did !== "nothing" ? did : s.action).padEnd(15)} ${(s.subject === null ? s.workflow : `${s.workflow} ${s.subject}`).padEnd(44)} ${s.why}`;
+  const tellWaiting = Effect.fnUntraced(function* (dir: string) { const said = yield* waitingLine(dir); if (said) console.log(said); });
   const program: Effect.Effect<void, NaiveError, "kernel/Files" | "naive/NaiveConfig"> = Effect.gen(function* () {
     if (!dir || Number.isNaN(Date.parse(at)) || (max !== undefined && !(Number.isInteger(max) && max >= 0))) return yield* new CannotRun({ message: usage });
     const now = new Date(at).toISOString();
@@ -468,12 +527,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         if (!steps.length) console.log("Nothing is due.");
         else for (const s of steps) console.log(line(s));
         if (left.length) console.log(`${"skipped".padEnd(15)} ${String(left.length).padEnd(44)} ${left.length === 1 ? "one item" : `${left.length} items`} of skipped work waiting: naive skipped lists them in hierarchical order.`);
+        yield* tellWaiting(dir);
       }
     } else if (cmd === "tick") {
       const done = yield* tick(dir, now, { max });
       if (json) console.log(JSON.stringify({ at: now, results: done }, null, 2));
-      else if (!done.length) console.log("Nothing is due.");
-      else for (const s of done) console.log(line(s, s.did));
+      else {
+        if (!done.length) console.log("Nothing is due.");
+        else for (const s of done) console.log(line(s, s.did));
+        yield* tellWaiting(dir);
+      }
     } else if (cmd === "watch") {
       const every = yield* Effect.fromOption(Duration.fromInput((flag("--every") ?? "15 minutes") as Duration.Input)).pipe(Effect.mapError(() => new CannotRun({ message: `--every takes a duration such as "15 minutes" or "1 hour"` })));
       yield* watch(dir, every, { max, report: (r) => { const t = clockNow().toISOString(); if (typeof r === "string") console.error(`${t} ${r}`); else for (const s of r) console.log(`${t} ${line(s, s.did)}`); } });

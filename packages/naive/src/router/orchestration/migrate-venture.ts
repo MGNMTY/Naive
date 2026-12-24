@@ -11,6 +11,11 @@
 //   node packages/naive/src/router/orchestration/migrate-venture.ts --venture <dir> --apply
 //        writes what a person decided ("bring in", "point to them" or "leave them"); open decisions wait
 //
+// The agent is asked twice, because the schemas of every record type together are longer than a model reads: first which
+// record types the files hold, from a list of names and one-line descriptions (pickPrompt), then for the records, with only
+// the schemas it picked (recordsPrompt). A pasted answer goes the same way: --answer with the picked routes prints the
+// second prompt, and --answer with the records writes the plan.
+//
 // The project is only ever read, and the agent gets its text and no tools. Files that look like
 // secrets are never opened. The agent is the harness in NAIVE_AGENT_CMD (EE-255), such as
 // `claude -p --output-format json --tools ""`: a command that reads the prompt on stdin and prints the answer. With no
@@ -54,7 +59,7 @@ export type MigratePlan = { from: string; venture: string; at: string; items: Pl
   /** Who set each item's confidence: the judge's support check, or the agent alone and why. */
   grounding?: { by: "judge"; model: string | null } | { by: "agent"; why: string } };
 /** What the agent answered, before it is checked against the routes. */
-type AgentAnswer = { items?: { route?: string; from?: string[]; record?: unknown; reshaping?: unknown; confidence?: unknown }[]; left_behind?: ({ from?: string; why?: unknown } | null)[] };
+type AgentAnswer = { routes?: string[]; items?: { route?: string; from?: string[]; record?: unknown; reshaping?: unknown; confidence?: unknown }[]; left_behind?: ({ from?: string; why?: unknown } | null)[] };
 
 export const PLAN = ".release/migrate-plan.json";
 const MAX_FILE = 512 * 1024;
@@ -90,7 +95,7 @@ export function scan(src: string) {
 /** No agent harness is set: the prompt a person can paste into any agent, whose answer migrate then reads with --answer. */
 export class NoAgent extends Error {
   readonly prompt: string;
-  constructor(prompt: string) { super("No NAIVE_AGENT_CMD is set, so nothing was planned and this is the prompt. Paste it into any agent, save its answer to a file and run again with --answer <file>, or set NAIVE_AGENT_CMD (for example \"claude -p --output-format json\") and run again."); this.name = "NoAgent"; this.prompt = prompt; }
+  constructor(prompt: string) { super("No NAIVE_AGENT_CMD is set, so nothing was planned and this is the prompt. Paste it into any agent, save its answer to a file and run again with --answer <file> (twice: the first answer names the record types, the second holds the records), or set NAIVE_AGENT_CMD (for example \"claude -p --output-format json\") and run again."); this.name = "NoAgent"; this.prompt = prompt; }
 }
 
 /** Runs the agent harness (NAIVE_AGENT_CMD) on a prompt and returns its text. No harness throws NoAgent; a login problem or refusal is an error that says so. */
@@ -111,7 +116,6 @@ export function runAgent(prompt: string): string {
 // The routes a migrated record can be written to: JSON records the router can write.
 const writable = (): RouteEntry[] => routes().filter((r: RouteEntry) => r.kind === "record" && r.record && r.actions.includes("write") && r.files?.some((g) => g.endsWith(".json")) && r.collection !== "list" && r.record !== "provenance");
 
-/** The plan for migrating `from` into the venture at `dir`: the agent's records, checked against the routes. */
 /**
  * The guardrail screen over a project's readable files: each file it quarantines, as left behind with why, and the
  * screen's note when it ran by code alone. Pass the files to plan as quarantine.
@@ -127,7 +131,48 @@ export async function screenProject(from: string, dir: string): Promise<{ quaran
   return { quarantine, ...(note ? { note } : {}) };
 }
 
-export function plan(from: string, dir: string, { agent = runAgent, quarantine = [] }: { agent?: (prompt: string) => string; quarantine?: Left[] } = {}): MigratePlan {
+const schemaOf = (r: RouteEntry): { description?: string } | null => { try { return r.schema ? load(recordPath(r.schema)) as { description?: string } : null; } catch { return null; } };
+const firstSentence = (s: string) => /^.*?[.](?=\s|$)/s.exec(s)?.[0] ?? s;
+const filesText = (files: { path: string; text: string }[]) => `Files: ${JSON.stringify(Object.fromEntries(files.map((f) => [f.path, f.text])))}`;
+
+/** The first question: which record types the files hold. It lists every type by route and one sentence, and no schema. */
+export const pickPrompt = (rs: RouteEntry[], files: { path: string; text: string }[]): string => `You are moving an existing project into Naive, a venture development framework. Read the files below and name the kinds of record their contents belong in. You are asked for the records themselves next, with the schema of each kind you name.
+
+Rules:
+- Name only routes from the list, written exactly as listed.
+- Name a route only when the files say something that belongs in it.
+Answer with JSON only, no prose: {"routes": ["...", ...]}
+
+Routes: ${JSON.stringify(rs.map((r) => ({ route: r.route, record: r.record, holds: firstSentence(schemaOf(r)?.description ?? "") })))}
+
+${filesText(files)}`;
+
+/** The second question: the records, with the schemas of the picked types only. */
+export const recordsPrompt = (picked: RouteEntry[], files: { path: string; text: string }[]): string => `You are moving an existing project into Naive, a venture development framework. Read the files below and rewrite what they contain as Naive records.
+
+Rules:
+- Use only the routes listed, and make each record match its JSON schema exactly. For a route with [id], put the id in the route (product/kettle).
+- Use only what the files say. Do not invent facts; leave out a field you cannot fill from them.
+- One file can feed several records, and several files can feed one.
+- Every file you do not use goes in left_behind, with why.
+Answer with JSON only, no prose: {"items": [{"route": "...", "from": ["path", ...], "record": {...}, "reshaping": "what you changed and why", "confidence": 0.0-1.0}], "left_behind": [{"from": "path", "why": "..."}]}
+
+Routes and schemas: ${JSON.stringify(picked.map((r) => ({ route: r.route, record: r.record, schema: schemaOf(r) })))}
+
+${filesText(files)}`;
+
+const answerJson = (text: string): AgentAnswer => {
+  const start = text.indexOf("{"), end = text.lastIndexOf("}");
+  if (start < 0) throw new Error(`the agent did not answer with JSON: ${text.trim().slice(0, 300)}`);
+  return JSON.parse(text.slice(start, end + 1)) as AgentAnswer;
+};
+
+/**
+ * The plan for migrating `from` into the venture at `dir`: the agent's records, checked against the routes. The agent is
+ * called once for the record types and, when it names any, once more for the records. `answer` is a pasted answer in
+ * place of the agent: one with picked routes throws NoAgent with the second prompt, one with records becomes the plan.
+ */
+export function plan(from: string, dir: string, { agent = runAgent, answer: pasted, quarantine = [] }: { agent?: (prompt: string) => string; answer?: string; quarantine?: Left[] } = {}): MigratePlan {
   const src = resolve(from);
   if (!existsSync(src) || !statSync(src).isDirectory()) throw new Error(`${from} is not a directory`);
   if (!isVentureDir(dir)) throw new Error(`${dir} is not a venture: create one first with naive init`);
@@ -142,23 +187,18 @@ export function plan(from: string, dir: string, { agent = runAgent, quarantine =
     size += f.text.length; given.push(f);
   }
   const rs = writable();
-  const schemaOf = (r: RouteEntry) => { try { if (!r.schema) return null; return load(recordPath(r.schema)); } catch { return null; } };
-  const prompt = `You are moving an existing project into Naive, a venture development framework. Read the files below and rewrite what they contain as Naive records.
-
-Rules:
-- Use only the routes listed, and make each record match its JSON schema exactly. For a route with [id], put the id in the route (product/kettle).
-- Use only what the files say. Do not invent facts; leave out a field you cannot fill from them.
-- One file can feed several records, and several files can feed one.
-- Every file you do not use goes in left_behind, with why.
-Answer with JSON only, no prose: {"items": [{"route": "...", "from": ["path", ...], "record": {...}, "reshaping": "what you changed and why", "confidence": 0.0-1.0}], "left_behind": [{"from": "path", "why": "..."}]}
-
-Routes and schemas: ${JSON.stringify(rs.map((r) => ({ route: r.route, record: r.record, schema: schemaOf(r) })))}
-
-Files: ${JSON.stringify(Object.fromEntries(given.map((f) => [f.path, f.text])))}`;
-  const text = agent(prompt);
-  const start = text.indexOf("{"), end = text.lastIndexOf("}");
-  if (start < 0) throw new Error(`the agent did not answer with JSON: ${text.trim().slice(0, 300)}`);
-  const answer = JSON.parse(text.slice(start, end + 1)) as AgentAnswer;
+  const picks = (a: AgentAnswer) => rs.filter((r) => (a.routes ?? []).includes(r.route));
+  let answer: AgentAnswer;
+  if (pasted === undefined) {
+    const picked = picks(answerJson(agent(pickPrompt(rs, given))));
+    answer = picked.length ? answerJson(agent(recordsPrompt(picked, given))) : {};
+  } else {
+    answer = answerJson(pasted);
+    if (answer.routes && !answer.items) {
+      const picked = picks(answer);
+      if (picked.length) throw new NoAgent(recordsPrompt(picked, given));
+    }
+  }
   const known = new Map<string | undefined, RouteEntry>(rs.map((r) => [r.route, r]));
   const items: PlanItem[] = [], used = new Set<string>();
   for (const it of answer.items ?? []) {
@@ -295,7 +335,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       // No process.exit after the prompt: exiting at once cuts a long prompt written to a pipe.
       const screened = await screenProject(from, dir);
       if (screened.note) console.error(screened.note);
-      try { p = plan(from, dir, { quarantine: screened.quarantine, ...(answer ? { agent: () => readFileSync(answer, "utf8") } : {}) }); }
+      try { p = plan(from, dir, { quarantine: screened.quarantine, ...(answer ? { answer: readFileSync(answer, "utf8") } : {}) }); }
       catch (e) { if (!(e instanceof NoAgent)) throw e; process.stdout.write(e.prompt); console.error(`\n${e.message}`); }
       if (p) {
         await groundPlan(p, dir);

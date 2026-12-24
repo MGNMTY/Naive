@@ -16,7 +16,7 @@
           "records": [
             "people/founders",
             "strategy/goals",
-            "strategy/pre-registration"
+            "strategy/pre-registration#registered+"
           ]
         },
         "note": "Who is building it, the first goals and a registered pre-registration for the first test. The idea itself is kept in its person's own space, and this exit does not check it. The pre-registration sets the standard of proof before the evidence arrives (EE-220)."
@@ -86,7 +86,7 @@
       "entry": {
         "requires": {
           "records": [
-            "strategy/pre-registration"
+            "strategy/pre-registration#registered+"
           ]
         },
         "note": "A registered pre-registration, which every experiment has, public or not."

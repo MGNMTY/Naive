@@ -2,13 +2,14 @@
 // data-model entry, the merge that keeps hand entries and drops a type the catalog no longer lists, and each problem a
 // catalog is refused for.
 import { blockOf, catalogProblems, dataModelEntryOf, functionLayer, mergeDataModel, schemaOf, statesOf, type Catalog, type CatalogEntry, type Shapes } from "./record-catalog.ts";
+import { readFileSync } from "node:fs";
 
 let fails = 0;
 const t = (name: string, ok: boolean) => { if (!ok) { fails++; console.error(`FAIL  ${name}`); } };
 
 const shapes: Shapes = { request: {
   start: "draft", absorbing: ["done"], stages: { draft: "proposed", done: "done" }, why: { approve: "only a person approves {id}", drop: "{id} is dropped" },
-  rows: [{ event: "approve", from: "draft", to: "done", who: "person" }, { event: "drop", from: "draft", to: "done", who: "anyone" }, { event: "drop", from: "done", to: "done", who: "person" }],
+  rows: [{ event: "approve", from: "draft", to: "done", who: "person" }, { event: "drop", from: "draft", to: "done", who: "code-or-person" }, { event: "drop", from: "done", to: "done", who: "person" }],
 } };
 const entry: CatalogEntry = {
   id: "widget", title: "Widget", description: "One widget.", folder: "support/widgets", data: "transactional", lifecycle: "request",
@@ -22,6 +23,7 @@ t("a dated fact has no status", !("status" in (schemaOf({ ...entry, lifecycle: n
 
 const dm = dataModelEntryOf(entry, "customer-service", "operations");
 t("the entry routes at its folder and names its catalog", dm.route === "support/widgets" && dm.catalog === "packages/naive/src/functions/customer-service/record-types.json");
+
 
 const merged = mergeDataModel([{ id: "a" }, { id: "old", catalog: "x" }, { id: "widget", catalog: "x" }, { id: "b" }], [{ id: "widget", catalog: "y" }, { id: "new", catalog: "y" }]);
 t("the merge keeps hand entries in place, replaces, drops the unlisted and appends the new", merged.map((r) => r.id).join() === "a,widget,b,new" && merged[1]?.catalog === "y");
@@ -43,7 +45,27 @@ t("a function with no hand-written types takes operations", functionLayer(recs, 
 const block = blockOf(entry, shapes.request!) as { default: string; events: Record<string, { by: unknown }>; moves: { from: string; on: string; to: string }[]; states: Record<string, { absorbing?: boolean }> };
 t("a block starts a record in the shape's start state", block.default === "draft" && block.moves[0]!.from === "absent" && block.moves[0]!.to === "draft");
 t("a person's event stays a person's", block.events.approve!.by === "person");
-t("an event fired by anyone from one state and a person from another is split", block.events["drop-draft"]!.by === "anyone" && block.events.drop!.by === "person");
+t("an event code may fire from one state and only a person from another is split", block.events["drop-draft"]!.by === "code-or-person" && block.events.drop!.by === "person");
+t("a record is first written by code or a person", block.events.create!.by === "code-or-person");
+const mine = blockOf({ ...entry, person_events: ["create", "drop-draft"] }, shapes.request!) as typeof block;
+t("a type may keep its drafts for a person alone", mine.events.create!.by === "person" && mine.events["drop-draft"]!.by === "person");
+const shipped = (JSON.parse(readFileSync(new URL("./lifecycle-shapes.json", import.meta.url), "utf8")) as { shapes: Shapes }).shapes;
+type Events = Record<string, { by: unknown; agent: string; why: string }>;
+const eventsOf = (lifecycle: string, person_events: string[] = []): Events => (blockOf({ ...entry, lifecycle, person_events }, shipped[lifecycle]!) as { events: Events }).events;
+for (const lifecycle of Object.keys(shipped)) {
+  const drafts = Object.entries(eventsOf(lifecycle)).filter(([, v]) => v.by === "code-or-person").map(([k]) => k);
+  const wrong = Object.entries(eventsOf(lifecycle, drafts)).filter(([, v]) => v.by === "person" && /Naive's (own )?code/.test(v.why)).map(([k, v]) => `${k}: ${v.why}`);
+  t(`${lifecycle}: a refusal of an event kept for a person never says code may fire it: ${wrong.join(" ")}`, wrong.length === 0);
+}
+t("a draft a person alone may cancel says so, and one code may cancel still says code may",
+  eventsOf("request", ["cancel-draft"])["cancel-draft"]!.why === "Only a person cancels {id}." && eventsOf("request")["cancel-draft"]!.why.includes("Naive's code may drop a draft too"));
+t("a person event that is no draft of the lifecycle is refused", problems([{ ...entry, person_events: ["approve"] }]).some((p) => p.includes("person_events names approve")));
+const opened = blockOf({ ...entry, code_events: ["approve"] }, { ...shapes.request!, why: { approve: "Only a person approves {id}." } }) as { events: Record<string, { by: unknown; agent: string; why: string }> };
+t("a type may let Naive's code fire a person's event, and an agent's attempt is still held", opened.events.approve!.by === "code-or-person" && opened.events.approve!.agent === "hold");
+t("the reason a refusal prints names code too", opened.events.approve!.why === "Naive's code or a person approves {id}.");
+t("a still open field is written on its state", JSON.stringify(blockOf({ ...entry, still_open: { [shapes.request!.start]: ["x"] } }, shapes.request!)).includes('"still_open":["x"]'));
+t("a still open state or field the type does not have is refused", problems([{ ...entry, still_open: { nowhere: ["nothing"] } }]).filter((p) => p.includes("still_open names")).length === 2);
+t("a code event no person fires on the lifecycle is refused", problems([{ ...entry, code_events: ["drop-draft"] }]).some((p) => p.includes("code_events names drop-draft")));
 t("an absorbing state is marked", block.states.done!.absorbing === true);
 t("the schema carries the block", Array.isArray(schemaOf(entry, shapes).transitions));
 console.log(fails ? `${fails} failed` : "record catalog: all pass");

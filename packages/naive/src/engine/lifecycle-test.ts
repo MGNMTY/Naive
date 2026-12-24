@@ -51,7 +51,7 @@ expect("skipping a phase needs an override", /skips beachhead/.test(attempt(adva
 expect("an agent cannot mark a criterion met", !meet(dir, "retention", { by: { kind: "agent", via: "mcp" } }).ok);
 expect("a person marks a criterion met, with evidence", meet(dir, "retention", { evidence: "evidence/cohort-oct.json", by: person }).ok && lifecycle(dir).exit_criteria[0].met?.by === "maya");
 meet(dir, "time-saved", { by: person });
-expect("with every criterion met, the gate still waits on proof of the phase's work", !lifecycle(dir).ready && Object.entries(FIRST).every(([fn, process]) => lifecycle(dir).blocking.includes(`proof: ${fn}/${process}: it runs once and has no run that checks out and no meeting closed with its goal reached: hold the meeting or run node packages/naive/importers/run-program.ts <business> ${process}.`)) && lifecycle(dir).blocking.every((b) => b.startsWith("proof: ")), lifecycle(dir).blocking);
+expect("with every criterion met, the gate still waits on proof of the phase's work", !lifecycle(dir).ready && Object.entries(FIRST).every(([fn, process]) => lifecycle(dir).blocking.includes(`proof: ${fn}/${process}: it runs once and has no run that checks out and no meeting closed with its goal reached: hold the meeting or run naive process ${process}.`)) && lifecycle(dir).blocking.every((b) => b.startsWith("proof: ")), lifecycle(dir).blocking);
 closeIntake(dir);
 expect("with every criterion met and the phase's work proven, the venture is ready", lifecycle(dir).ready, lifecycle(dir).blocking);
 r = attempt(advance(dir, "beachhead", { by: person }));

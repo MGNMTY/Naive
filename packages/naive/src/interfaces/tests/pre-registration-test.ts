@@ -140,6 +140,17 @@ try {
   const tooSoon = await register(dir, "interview", { by: "Torian" });
   expect("registering it is refused while its measures have no line and no date, naming each gap",
     !tooSoon.ok && /not ready to register/.test(tooSoon.error ?? "") && (tooSoon.errors ?? []).some((g) => /has no threshold/.test(g)) && (tooSoon.errors ?? []).some((g) => /no date it is judged by/.test(g)), tooSoon);
+  // A founder follows what each refusal prints, and never has to write the whole record again to set a line.
+  await draftFromCatalog(dir, "typed", { experiment: "customer-interview" });
+  const waiting = await register(dir, "typed", { by: "Torian" });
+  expect("a draft that waits for a person is said to wait, with the command that accepts it", !waiting.ok && /waits for you to accept it\. Run naive accept strategy\/pre-registration\/typed/.test(waiting.error ?? ""), waiting);
+  await draftFromCatalog(dir, "own", { experiment: "customer-interview", by: "Torian" });
+  const lacking = await register(dir, "own", { by: "Torian" });
+  expect("a plan with no lines and no date prints the command that sets them", !lacking.ok && /naive prereg register own --by "Torian" --line raised-unprompted=.* --line interviews-coded=.* --judged-by/.test(lacking.errors?.at(-1) ?? ""), lacking);
+  const vague = await register(dir, "own", { by: "Torian", lines: [{ measure: "interviews-coded", line: "many" }] });
+  expect("a line that compares with nothing is refused", !vague.ok && /is no line for interviews-coded/.test(vague.error ?? ""), vague);
+  const typed = await register(dir, "own", { by: "Torian", lines: [{ measure: "interviews-coded", line: ">= 5" }, { measure: "raised-unprompted", line: ">=0.6" }], judgedBy: "2026-12-31" });
+  expect("the lines and the date a person types are registered with the plan", typed.ok, typed);
   const other = await draftFromCatalog(dir, "interview", { experiment: "search-trend-analysis", by: "Torian" });
   expect("drafting another experiment over that draft is refused, so no plan is lost", !other.ok && /is a draft of the customer-interview experiment/.test(other.error ?? ""), other);
   const again = await draftFromCatalog(dir, "interview", { experiment: "customer-interview", by: "Torian" });

@@ -28,7 +28,8 @@ import type {
 } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 import type { Admission, Intent as DoorIntent } from "../../platform/graph/admit.ts";
-import { admit } from "../../platform/graph/admit.ts";
+import { admit, isRunner } from "../../platform/graph/admit.ts";
+import { approvedEdit, personStates } from "./approved-edit.ts";
 import { fieldPathText, parseFieldPath, valueAt, type PathStep } from "../../core/field-path.ts";
 import type {
   LifecycleCatalog, LifecycleCatalogBlock, LifecycleCatalogEvent, LifecycleCatalogLifecycle, LifecycleCatalogMove,
@@ -202,6 +203,12 @@ export function statusIn(b: ResolvedBlock, body: unknown): string | null {
   return typeof raw === "string" && raw in b.states ? raw : null;
 }
 
+/** Whether a record's body stands at the stage proposed. A block over a list of items has no one stage, so it never does. Pure. */
+export function atProposed(b: ResolvedBlock, body: unknown): boolean {
+  const s = b.list === null ? statusIn(b, body) : null;
+  return s !== null && b.states[s]?.stage === "proposed";
+}
+
 /** One resolved block as a node kind on the one machine. Pure. */
 export function kindFrom(b: ResolvedBlock): RecordNodeKind {
   const states: Record<string, { stage: Stage; absorbing?: true }> = { [ABSENT]: { stage: "absent" } };
@@ -248,6 +255,24 @@ export function pathBetween(b: ResolvedBlock, from: string, to: string): readonl
   }
   return null;
 }
+
+/** The states between one state and another on the shortest way, both left out, or null when the table has no way. Pure. */
+export function statesBetween(b: ResolvedBlock, from: string, to: string): readonly string[] | null {
+  const hops = pathBetween(b, from, to);
+  if (hops === null) return null;
+  const out: string[] = [];
+  for (const hop of hops) {
+    const at = out.at(-1) ?? from, row = b.moves.find((m) => froms(m).includes(at) && m.on === hop);
+    out.push(!row || row.to === SAME ? at : row.to);
+  }
+  return out.slice(0, -1);
+}
+
+/** What a refused move could do instead: the states to write on the way there, or nothing when there is no way. Pure. */
+const stepsTo = (b: ResolvedBlock, from: string, to: string): string => {
+  const between = from === ABSENT ? null : statesBetween(b, from, to);
+  return between?.length ? `. Write it as ${[...between, to].join(", then as ")}` : "";
+};
 
 /** The states one row carries a node to from where it is, in the table's own order, each named once. Pure. */
 export function targetsFrom(b: ResolvedBlock, from: string): readonly string[] {
@@ -299,10 +324,38 @@ function admitHops(
   return { then: "pass", events: got };
 }
 
+const statesBeyond = (b: ResolvedBlock, may: (by: unknown) => boolean): ReadonlySet<string> => personStates(
+  b.moves.map((m) => ({ from: froms(m), to: m.to, anyone: may(b.events[m.on]?.by) })), ABSENT,
+  Object.fromEntries(Object.entries(b.states).map(([name, st]) => [name, st.stage])));
+
+const PAST = new WeakMap<ResolvedBlock, ReadonlySet<string>>();
+
+/** The states of one block only a person could have put a node in, worked out from its table once. */
+export function personStatesOf(b: ResolvedBlock): ReadonlySet<string> {
+  const hit = PAST.get(b);
+  if (hit) return hit;
+  const out = statesBeyond(b, (by) => by === "anyone");
+  PAST.set(b, out);
+  return out;
+}
+
+const HELD = new WeakMap<ResolvedBlock, ReadonlySet<string>>();
+/** The same states for Naive's own code, which may fire a `code-or-person` event: a record that code put forward holds nobody's yes yet. */
+const heldFrom = (b: ResolvedBlock, actor: Actor): ReadonlySet<string> => {
+  if (!isRunner(actor)) return personStatesOf(b);
+  const out = HELD.get(b) ?? statesBeyond(b, (by) => by === "anyone" || by === "code-or-person");
+  HELD.set(b, out);
+  return out;
+};
+/** What an edit may change where the record stands: its status, which the table judges, and what is still open there for Naive's own code. */
+const mayChange = (b: ResolvedBlock, from: string, actor: Actor): readonly string[] =>
+  [b.at, ...(isRunner(actor) ? b.states[from]?.still_open ?? [] : [])];
+
 /**
  * What the door says about one write of a record whose schema carries this block. The status moves only along the
- * table: a write that keeps it passes, a move the table has no row for is refused for a person too, and a move only
- * a person may make is held or refused for an agent as the event says. `before` is the record as it stands, null
+ * table: a move the table has no row for is refused for a person too, and a move only a person may make is held or
+ * refused for an agent as the event says. A write that keeps the status passes, unless it is an agent's change to what
+ * a person approved, which is held (./approved-edit.ts). `before` is the record as it stands, null
  * when the file is not there yet.
  */
 export function recordAdmission(b: ResolvedBlock, kind: RegisteredKind, before: unknown, after: unknown, actor: Actor): Admission {
@@ -313,10 +366,12 @@ export function recordAdmission(b: ResolvedBlock, kind: RegisteredKind, before: 
   const to = statusIn(b, after);
   if (from === null) return refuse("no-row", `${key} holds a ${b.at} the ${b.record} kind does not know, so the write is refused: fix the file first`);
   if (to === null) return refuse("no-row", `a ${b.record}'s ${b.at} is one of ${Object.keys(b.states).join(", ")}`);
-  if (from === to) return { then: "pass", events: [] };
+  const edit = approvedEdit({ past: heldFrom(b, actor), from, to, before, after, name: key, except: mayChange(b, from, actor), actor });
+  if (from === to) return edit ?? { then: "pass", events: [] };
   const hops = from === ABSENT ? pathBetween(b, from, to) : (eventBetween(b, from, to) ? [eventBetween(b, from, to)!] : null);
-  if (!hops) return refuse("no-row", `${key} is ${from}: a ${b.record} does not go from ${from} to ${to}`);
-  return admitHops(b, kinds, nodeId(kind.id, key), from, hops, payloadOf(after, key), actor);
+  if (!hops) return refuse("no-row", `${key} is ${from}: a ${b.record} does not go from ${from} to ${to}${stepsTo(b, from, to)}`);
+  const moved = admitHops(b, kinds, nodeId(kind.id, key), from, hops, payloadOf(after, key), actor);
+  return moved.then === "pass" && edit ? { ...edit, events: moved.events } : moved;
 }
 
 /** Each item of the list is its own node, so one write may move several and the first refusal is the write's. */
@@ -339,12 +394,15 @@ function admitParts(
     const to = statusIn(b, item);
     if (from === null) return refuse("no-row", `${key} item ${part} holds a ${b.at} the ${b.kind} kind does not know, so the write is refused: fix the file first`);
     if (to === null) return refuse("no-row", `an item's ${b.at} is one of ${Object.keys(b.states).join(", ")}`);
+    const edit = approvedEdit({ past: heldFrom(b, actor), from, to, before: stored, after: item, name: `${key} item ${part}`, except: mayChange(b, from, actor), actor });
+    if (from === to && edit) return edit;
     if (from === to) continue;
     const hops = from === ABSENT ? pathBetween(b, from, to) : (eventBetween(b, from, to) ? [eventBetween(b, from, to)!] : null);
-    if (!hops) return refuse("no-row", `${key} item ${part} is ${from}: it does not go from ${from} to ${to}`);
+    if (!hops) return refuse("no-row", `${key} item ${part} is ${from}: it does not go from ${from} to ${to}${stepsTo(b, from, to)}`);
     const node = nodeId(kind.id, key, part);
     const one = admitHops(b, kinds, node, from, hops, payloadOf(item, part), actor);
     if (one.then !== "pass") return one;
+    if (edit) return { ...edit, events: one.events };
     out.push(...one.events);
   }
   return { then: "pass", events: out };

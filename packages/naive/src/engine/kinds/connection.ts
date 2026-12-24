@@ -28,6 +28,7 @@
 
 import type { Actor, EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, RefuseRule, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+import { approvedEdit, personStates } from "./approved-edit.ts";
 import type { Admission } from "../../platform/graph/admit.ts";
 import { actorOf, admit } from "../../platform/graph/admit.ts";
 import type {} from "../../platform/graph/naive-words.ts";
@@ -146,12 +147,19 @@ export function eventBetween(from: ConnectionState, to: ConnectionState): Connec
   return hit ? hit.on : null;
 }
 
+/** The states only a person's connecting leads to, and the fields that say nothing about what they agreed to. */
+const PERSON_STATES = personStates(
+  connection.moves.map((m) => ({ from: froms(m), to: m.to, anyone: connection.events[m.on].by.who === "anyone" })), "absent",
+  Object.fromEntries(Object.entries(connection.states).map(([name, s]) => [name, s.stage])));
+const OPEN_FIELDS = ["status", "title", "note", "external_id"] as const;
+
 const refused = (rule: string, why: string): Admission => ({ then: "refuse", rule, why, run: null });
 
 /**
  * Admits one write of a connection record: the state its bytes claimed, the state the write claims, and the one
- * event between them. A write that changes no status changes no state, so it passes; the contract's other fields
- * are the venture's own and checks/check-connections.ts holds them.
+ * event between them. A write that changes no status changes no state, so it passes, unless it is an agent's change to
+ * the contract a person connected (what it may read, do and reach): that is the person's, as connecting it was. The
+ * contract's fields are otherwise the venture's own and checks/check-connections.ts holds them.
  */
 export function connectionAdmission(stored: unknown, input: unknown, actor: Actor): Admission {
   const had = stored !== null && stored !== undefined;
@@ -165,18 +173,20 @@ export function connectionAdmission(stored: unknown, input: unknown, actor: Acto
   if (after === null) return refused("no-event", `${name} claims a status that is not one of ${STATUSES.join(", ")}`);
   const from: ConnectionState = before === null ? "absent" : before.s;
   if (from === "revoked") return refused("no-row", `${name} was revoked and stays revoked: declare a new connection`);
-  if (from === after.s) return { then: "pass", events: [] };
+  const edit = approvedEdit({ past: PERSON_STATES, from, to: after.s, before: stored, after: input, name, except: OPEN_FIELDS, actor });
+  if (from === after.s) return edit ?? { then: "pass", events: [] };
   const event = eventBetween(from, after.s);
   if (!event) {
     const hint = from === "absent" ? `: a connection starts declared, and ${CONNECT.replace("{id}", name)}` : "";
     return refused("no-row", `a connection does not go from ${from} to ${after.s}${hint}`);
   }
   const node = nodeId(KIND, name);
-  return admit({
+  const moved = admit({
     intents: [{ node, kind: event, payload: { id: name, cluster: after.data.cluster, why: "" } }],
     states: new Map([[node, { s: from, data: {}, causes: [] }]]),
     actor, at: NO_CLOCK, override: null, unverified_counts: true,
   }, KINDS);
+  return moved.then === "pass" && edit ? { ...edit, events: moved.events } : moved;
 }
 
 /**

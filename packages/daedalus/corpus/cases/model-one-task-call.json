@@ -1,0 +1,97 @@
+[
+  {
+    "id": "model-one-task-call-otc-all",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "one-task-call",
+      "cfg": "otc-all.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/one-task-call",
+      "otc-all.cfg"
+    ],
+    "about": "one-task-call/otc-all.cfg breaks OnlyTheTask, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks OnlyTheTask"
+  },
+  {
+    "id": "model-one-task-call-otc-cut",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "one-task-call",
+      "cfg": "otc-cut.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/one-task-call",
+      "otc-cut.cfg"
+    ],
+    "about": "one-task-call/otc-cut.cfg breaks Whole, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks Whole"
+  },
+  {
+    "id": "model-one-task-call-otc-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "one-task-call",
+      "cfg": "otc-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/one-task-call",
+      "otc-design.cfg"
+    ],
+    "about": "one-task-call/otc-design.cfg holds, as the table on its page says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-one-task-call-otc-noclaim",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "one-task-call",
+      "cfg": "otc-noclaim.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/one-task-call",
+      "otc-noclaim.cfg"
+    ],
+    "about": "one-task-call/otc-noclaim.cfg breaks MadeOnce, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks MadeOnce"
+  },
+  {
+    "id": "model-one-task-call-otc-norefuse",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "one-task-call",
+      "cfg": "otc-norefuse.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/one-task-call",
+      "otc-norefuse.cfg"
+    ],
+    "about": "one-task-call/otc-norefuse.cfg breaks MadeOnce, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks MadeOnce"
+  },
+  {
+    "id": "model-one-task-call-otc-silent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "one-task-call",
+      "cfg": "otc-silent.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/one-task-call",
+      "otc-silent.cfg"
+    ],
+    "about": "one-task-call/otc-silent.cfg breaks NeverSilent, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NeverSilent"
+  }
+]

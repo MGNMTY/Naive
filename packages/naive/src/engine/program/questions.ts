@@ -1,0 +1,125 @@
+// What the open runs of a business ask a person, one entry for each record asked about, so any door can list the questions
+// and take an answer to the one a person read. A question is named by a short code made from what it says: once it is
+// answered, or the record it asks about is written again, the code names nothing, so an answer sent twice, or sent to a
+// question that changed, reaches nobody.
+
+import { createHash } from "node:crypto";
+import { Effect } from "effect";
+import { openRuns } from "../../core/effect/durable.ts";
+import { validateValue } from "../../records/validate.ts";
+import type { ProgramFact } from "./facts.ts";
+import { freedBy, PROGRAMS } from "./open-runs.ts";
+import { readProgramFacts } from "./read-facts.ts";
+import type { AskedRecord, Question, Said, TraceLine, WaitAnswer } from "./run.ts";
+
+/** One question put to a person: a yes or a no to one record, or whether a run out of tries should try again. */
+export type Asked =
+  | (Omit<Extract<Question, { kind: "confirm" }>, "records"> & { readonly record: AskedRecord })
+  | Extract<Question, { kind: "retry" }>;
+
+/** A question that waits, with the process and the record its run is for, and since when. `freed` names a record written since that lets it go on unanswered. */
+export type OpenQuestion = {
+  readonly code: string; readonly program: ProgramFact; readonly subject: string | null; readonly activity: string; readonly task: string | null;
+  readonly run: string; readonly wait: string; readonly since: string; readonly freed: string | null; readonly asks: Asked;
+};
+
+/** A question's code: 5 letters and digits, with none that read alike. Pure. */
+const codeOf = (parts: readonly unknown[]): string => {
+  const letters = "23456789abcdefghjkmnpqrstuvwxyz", hash = createHash("sha256").update(JSON.stringify(parts)).digest();
+  return [...hash.subarray(0, 5)].map((b) => letters[b % letters.length]).join("");
+};
+
+/** Every question that waits on a person, in the order of the processes, or those of one process. */
+export const openQuestions = Effect.fnUntraced(function* (dir: string, only: { readonly process?: string | undefined; readonly subject?: string | undefined } = {}) {
+  const { programs } = yield* readProgramFacts(), out: OpenQuestion[] = [];
+  for (const r of yield* openRuns(dir, PROGRAMS)) {
+    const cut = r.name.indexOf("#"), subject = r.name.slice(cut + 1) || null;
+    const program = programs.find((p) => p.process === r.name.slice(0, cut));
+    if (!program || !r.waits || (only.process ?? program.process) !== program.process || (only.subject ?? subject) !== subject) continue;
+    const { wait, since } = r.waits, line = (r.waits.lines as readonly TraceLine[]).findLast((l) => l.wait === wait), q = line?.question;
+    if (!line || !q) continue;
+    const at = { program, subject, activity: line.activity, task: line.task ?? null, run: r.id, wait, since, freed: yield* freedBy(dir, r.waits) };
+    if (q.kind === "retry") { out.push({ ...at, code: codeOf([r.id, wait]), asks: q }); continue; }
+    const { records, ...rest } = q;
+    // The code leaves out which time the run asks, so a question about one record stands while another is answered.
+    for (const record of records) out.push({ ...at, code: codeOf([r.id, line.task, record.id, record.value, record.back ?? null]), asks: { ...rest, record } });
+  }
+  return out.toSorted((a, b) => programs.indexOf(a.program) - programs.indexOf(b.program) || (a.subject ?? "").localeCompare(b.subject ?? ""));
+});
+
+/** One line that says how many questions wait and where to answer them, or null when none does, for the commands a person already reads. */
+export const waitingLine = Effect.fnUntraced(function* (dir: string) {
+  const n = (yield* openQuestions(dir)).length;
+  return n ? `${n === 1 ? "1 question waits" : `${n} questions wait`} on you: naive process shows ${n === 1 ? "it" : "them"} and how to answer.` : null;
+});
+
+/** A person's answer to one question, as the run takes it. Pure. */
+export const answerTo = (q: OpenQuestion, said: Said | "retry" | "end", by: string): WaitAnswer =>
+  typeof said === "string" ? { run: q.run, wait: q.wait, answer: said }
+    : { run: q.run, wait: q.wait, answer: said.answer, by, records: q.asks.kind === "confirm" ? { [q.asks.record.id]: said } : {} };
+
+/** The fields a yes still needs. Pure. */
+export const missing = (q: Asked): readonly string[] => q.kind === "confirm" ? q.fill.filter((k) => !q.mayFill?.includes(k) && (q.record.value[k] === undefined || q.record.value[k] === null)) : [];
+
+/** One change a person typed: where, as `owner` or `targets.t1.at_least`, and the words. */
+export type Change = readonly [path: string, text: string];
+
+const isObject = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v);
+/** What a list's lines are called: their ids, or their places from 1. A line with an id answers to its place too. Pure. */
+export const linesOf = (list: readonly unknown[]): readonly string[] => list.map((x, i) => isObject(x) && typeof x["id"] === "string" ? x["id"] : String(i + 1));
+
+/** A value with one part of it replaced, or taken out when `next` is undefined, or why there is no such part. Pure. */
+const put = (value: unknown, [key, ...rest]: readonly string[], next: unknown, at: string): { readonly value: unknown } | { readonly why: string } => {
+  if (key === undefined) return { value: next };
+  if (Array.isArray(value)) {
+    const names = linesOf(value), n = names.includes(key) ? names.indexOf(key) : /^\d+$/.test(key) ? Number(key) - 1 : -1;
+    if (n < 0 || n >= value.length) return { why: `${at} has no ${key}. It has ${names.join(", ") || "nothing in it"}` };
+    const got = put(value[n], rest, next, `${at}.${key}`);
+    return "why" in got ? got : { value: got.value === undefined ? value.toSpliced(n, 1) : value.with(n, got.value) };
+  }
+  if (value !== undefined && !isObject(value)) return { why: `${at} has no parts, so ${key} cannot be set in it` };
+  const got = put(value?.[key], rest, next, at ? `${at}.${key}` : key);
+  if ("why" in got) return got;
+  const { [key]: _was, ...others } = (value ?? {}) as Record<string, unknown>;
+  return { value: got.value === undefined ? others : { ...others, [key]: got.value } };
+};
+
+const faults = (schema: string | null, value: unknown): readonly string[] => {
+  const v = schema === null ? null : validateValue(schema, value);
+  return v === null || v.status === 0 ? [] : (v.stdout || v.stderr).trim().split("\n");
+};
+
+/**
+ * What a person fills in with a yes, from the changes they typed, or why one cannot stand. Words are read as the record's
+ * schema wants them: a number where it wants a number, a list where it wants a list (one entry each time a field is
+ * given), else as text, where the last one given stands. Nothing after the `=` takes the part out, or takes back a
+ * field they gave with an answer that was sent back. Pure.
+ */
+export const fillOf = (q: Extract<Asked, { kind: "confirm" }>, changes: readonly Change[]): { readonly fill: Readonly<Record<string, unknown>> } | { readonly why: string } => {
+  let value: Readonly<Record<string, unknown>> = q.record.value;
+  const before = faults(q.schema, value), fields = new Set<string>(), undone = new Set<string>();
+  for (const path of new Set(changes.map(([at]) => at))) {
+    const keys = path.split("."), words = changes.filter(([at]) => at === path).map(([, t]) => t), last = words.at(-1)!, one = words.length === 1 ? last : null;
+    if (!q.fill.includes(keys[0]!)) return { why: q.fill.length ? `${keys[0]} is not asked for here. You may fill in ${q.fill.join(", ")}` : `Nothing is to be filled in here, so ${keys[0]} is not taken` };
+    if (one === "" && keys.length === 1 && q.record.gave?.includes(path)) { undone.add(path); continue; }
+    if (one === "" && keys.length === 1) return { why: `${path} needs something after the =` };
+    const read = jsonOf(last), alone = [...(read === undefined ? [] : [read]), last], meant = typeof read === "object" && read !== null ? read : last;
+    // A field given more than once is a list, and so is one whose words are parted by commas where the schema wants one, or, where the schema wants one value, the last one given.
+    const tries: readonly unknown[] = one === "" ? [undefined] : one === null ? [words, ...alone] : [...alone, [one], ...(one.includes(",") ? [one.split(",").map((w) => w.trim()).filter((w) => w !== "")] : [])];
+    let taken: Readonly<Record<string, unknown>> | null = null, why = "", said = one ?? last;
+    for (const next of tries) {
+      const got = put(value, keys, next, "");
+      if ("why" in got) return got;
+      const wrong = faults(q.schema, got.value).filter((f) => !before.includes(f));
+      if (!wrong.length) { taken = got.value as Readonly<Record<string, unknown>>; break; }
+      const says = wrong[0]!.replace(/^\S+: /, "");
+      if (next === words || (one !== null && Array.isArray(next) && next !== read && why.endsWith("'array'"))) why = says;
+      else if (next === undefined || next === meant) { if (one === null && says.endsWith("'array'")) said = words.join(", "); else why = says; }
+    }
+    if (!taken) return { why: `${path} cannot be ${said || "left out"}: ${why}` };
+    value = taken;
+    fields.add(keys[0]!);
+  }
+  return { fill: Object.fromEntries([...[...undone].map((k) => [k, null] as const), ...[...fields].map((k) => [k, value[k]] as const)]) };
+};
+const jsonOf = (text: string): unknown => { try { return JSON.parse(text) as unknown; } catch { return undefined; } };

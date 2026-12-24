@@ -2,10 +2,16 @@
 // does; a program's activities are its level 4 children or numbered <process>.N<k>, and its tasks their level 5
 // children or <activity>.N<k>; every hand-written code step (packages/naive/src/functions/code-steps.ts) is attached to
 // exactly one program, unless packages/naive/src/checks/programs.json lists it as waiting; and per function the holes
-// of the programs do not grow past that file's baseline, which only shrinks. Where a process's inputs and outputs are
+// of the programs do not grow past that file's baseline, which only shrinks. A task that writes a record names its act
+// (engine/program/acts.ts), so the runner holds it to the fields it owns, unless
+// packages/naive/src/checks/bare-tasks.json lists it. Where a process's inputs and outputs are
 // settled, the program and the element must agree both ways (`contractProblems`): what a task reads or writes is among
 // the element's inputs and outputs, and a program with no hole left writes every stored output and reads every input.
+// An activity that can start has an exit check, or a person would be asked about work nobody wrote.
 // Every step a task expands to keeps the levels view's operation-to-engine table (B1, functions/metamodel/level-limits.ts).
+// In a program that runs once for each record of a type, a subject's run writes only record types that can name the subject,
+// the intake asks no person, no other activity waits on it, and an activity split between the two has a check on what the
+// intake leaves (`subjectProblems`, B15 PS-4, PS-5 and PS-11).
 // Record-state triggers that start each other in a loop with no schedule or person step between fail (`triggerCycles`,
 // B15 run lifecycle 8.3, model TriggerCycle.tla). So do record-state, request and stale edges that together lead back to a
 // program already on the path (`unionCycles`, EE-484 condition AE-1, model ActionEffects.tla). An action that starts more
@@ -25,13 +31,19 @@ import { settled, type Element } from "../functions/metamodel/element.ts";
 import { controlProblems, everyAction, fanOut, follows, readFanOut, startEdges, type AsWritten } from "../engine/action-controls.ts";
 import type { CauseEdge } from "../engine/action-effects.ts";
 import type { CodeStep } from "../engine/program/code.ts";
-import { holesOf, stepsOf, type Program } from "../engine/program/program.ts";
+import { readsWhole } from "../engine/program/facts.ts";
+import { isVentureView } from "../engine/venture-views.ts";
+import { holesOf, stepsOf, unchecked, unwritten, writesOfTask, type Program } from "../engine/program/program.ts";
+import { partsOf, type Part } from "../engine/program/intake.ts";
+import { canName } from "../engine/program/subject.ts";
 import { isRecordRef } from "../records/record-type.ts";
 import { cyclesOf } from "./check-requirements.ts";
 import { programEngineProblems } from "../functions/metamodel/level-limits.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 export const BASELINE = "packages/naive/src/checks/programs.json";
+/** The tasks that write with no act today, by id. It only shrinks. */
+export const BARE = "packages/naive/src/checks/bare-tasks.json";
 
 /** The baseline: holes per function by APQC category number, and the code steps that wait, with why. */
 export type Baseline = { readonly says: string; readonly holes: Readonly<Record<string, number>>; readonly waiting: readonly { readonly key: string; readonly why: string }[] };
@@ -52,6 +64,23 @@ export const holeCounts = (programs: readonly Program[]): Record<string, number>
   return c;
 };
 
+/**
+ * The written tasks that write a record and name no act, by id. The runner holds an act to its record type and its
+ * fields, so a task without one may change anything. Pure.
+ */
+export const bareTasks = (programs: readonly Program[]): readonly string[] =>
+  programs.flatMap((p) => Object.values(p.activities).flatMap((a) => Object.entries(a.tasks).flatMap(([id, t]) =>
+    (t.kind === "sources" && !t.acts) || ((t.kind === "generate" || t.kind === "label" || t.kind === "compute" || t.kind === "person") && !t.act) ? [id] : []))).toSorted();
+
+/** What is wrong with the tasks that name no act, against the ones listed today. Pure. */
+export const actProblems = (programs: readonly Program[], listed: readonly string[]): string[] => {
+  const bare = bareTasks(programs);
+  return [
+    ...bare.filter((id) => !listed.includes(id)).map((id) => `${id}: writes a record and names no act, so nothing holds it to the fields it owns; give it create or modify (packages/naive/src/engine/program/acts.ts)`),
+    ...listed.filter((id) => !bare.includes(id)).map((id) => `${id}: names its act now, or is gone, so remove it from ${BARE} (run this check with --fix)`),
+  ];
+};
+
 const numbered = (parent: string, id: string): boolean => new RegExp(`^${parent.replaceAll(".", "\\.")}\\.N[1-9][0-9]*$`).test(id);
 
 /** Every rule, pure, so a test can break each one on a copy. */
@@ -64,7 +93,7 @@ export type RouteRow = { readonly kind: string; readonly route: string; readonly
  * which record type lives there. Null when no record route is at the place. Pure.
  */
 export const typeOfPlace = (routes: readonly RouteRow[], place: string): string | null =>
-  routes.find((r) => r.kind === "record" && r.record !== undefined && !r.view_of && (r.route === place || r.route === place.replace(/\/\[id\]$/, "")))?.record ?? null;
+  routes.find((r) => r.kind === "record" && r.record !== undefined && readsWhole(r) && (r.route === place || r.route === place.replace(/\/\[id\]$/, "")))?.record ?? null;
 
 /** The places a program reads and the places it writes, each once, in order. Pure. */
 export const placesOf = (p: Program): { readonly reads: readonly string[], readonly writes: readonly string[], readonly carried: readonly unknown[] } => {
@@ -73,12 +102,23 @@ export const placesOf = (p: Program): { readonly reads: readonly string[], reado
     reads: [...new Set([
       ...(p.inputs ?? []).map((i) => i.type),
       ...acts.flatMap((a) => [...a.entry.reads, ...a.exit.reads]),
-      ...tasks.flatMap((t) => t.kind === "generate" || t.kind === "label" || t.kind === "compute" || t.kind === "person" || t.kind === "send" ? t.reads : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : []),
+      ...tasks.flatMap((t) => t.kind === "generate" || t.kind === "label" || t.kind === "compute" || t.kind === "person" || t.kind === "send" || t.kind === "repository" ? t.reads : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : []),
     ])],
-    writes: [...new Set(tasks.flatMap((t) => t.kind === "generate" || t.kind === "label" || t.kind === "compute" || t.kind === "person" ? [t.writes] : []))],
+    writes: [...new Set(tasks.flatMap(writesOfTask))],
     carried: p.writes ?? [],
   };
 };
+
+/**
+ * The places programs read that the runner finds nothing at: one no record route lists, a view the runner has no reader
+ * for (`isVentureView`, the rule ../engine/program/records.ts reads by), and a type kept as something other than one JSON
+ * file for each record. Without this a program passes every other check and then sees no record when it runs. Pure.
+ */
+export const readProblems = (programs: readonly Program[], routes: readonly (RouteRow & { readonly files?: readonly string[] })[]): string[] => programs.flatMap((p) => placesOf(p).reads.flatMap((place) => {
+  const r = routes.find((x) => x.kind === "record" && x.route === place), files = r?.files ?? [];
+  const readable = r?.view_of ? r.record !== undefined && isVentureView(r.record) : files.length > 0 && files.every((f) => f.endsWith(".json"));
+  return readable ? [] : [`${p.id}: reads ${place}, where the runner finds no record`];
+}));
 
 /**
  * A program and its element agree both ways (the element contract view's structural proof; EE-338). Read only where
@@ -112,13 +152,43 @@ export const contractProblems = (p: Program, e: Element | undefined, typeOf: (pl
 type TypeOf = (place: string) => string | null;
 
 /**
+ * What a program that runs once for each record of a type must keep (B15, "One run per subject"). PS-4: every record type
+ * a subject's run judges, writes or sends has a declared way to name the subject, or the runner refuses the write each time. PS-5: the
+ * intake runs for the business, so it asks no person, and no activity waits on it with `met`, because what an activity
+ * met is known inside its own run only. PS-11: where the intake runs the first tasks of an activity and each subject's own
+ * run the rest (../engine/program/intake.ts), the last of those first tasks has a check of its own, because the activity's
+ * exit check is read in the subject's run. `typeOf` names the record type at a place. Pure, apart from the data model.
+ */
+export const subjectProblems = (p: Program, typeOf: TypeOf): string[] => {
+  const subject = p.subject;
+  if (!subject) return [];
+  const intake = partsOf(p, "intake"), own = partsOf(p, "subject");
+  const tasksOf = (parts: readonly Part[]) => parts.flatMap(({ id, tasks }) => tasks.map((t) => [t, p.activities[id]!.tasks[t]!] as const));
+  /** The activities of a run that wait for one that run never finishes, so they never open. */
+  const stuck = (parts: readonly Part[]) => parts.filter(({ id }) => p.activities[id]!.entry.needs?.some((n) => !parts.some((x) => x.id === n && x.finishes))).map((x) => x.id);
+  const last = intake.filter((x) => !x.finishes).map(({ id, tasks }) => { const tid = tasks.at(-1)!; return { tid, t: p.activities[id]!.tasks[tid]! }; });
+  return [
+    ...(own.length ? [] : [`${p.id}: every activity makes a ${subject.id}, so no run is left for one (B15 PS-5)`]),
+    ...tasksOf(own).flatMap(([id, t]) => (t.kind === "sources" ? t.of : t.kind === "judge" ? [t.judges] : t.kind === "send" ? [t.sends] : writesOfTask(t))
+      .flatMap((place) => typeOf(place) ?? []).filter((type) => !canName(subject, type))
+      .map((type) => `${id}: works on ${type}, which has no declared reference to ${subject.id}, so no run can tell whose it is (B15 PS-4)`)),
+    ...tasksOf(intake).filter(([, t]) => stepsOf(t).some((s) => s.by === "person"))
+      .map(([id]) => `${id}: asks a person inside the intake, so every new ${subject.id} would wait on the answer (B15 PS-5)`),
+    ...stuck(own).map((a) => `${a}: waits for an activity of the intake to be met, which a ${subject.id}'s run never sees; wait for the record instead (B15 PS-5)`),
+    ...stuck(intake).map((a) => `${a}: waits for an activity that each ${subject.id}'s own run finishes, so the intake never sees it met (B15 PS-11)`),
+    ...last.filter(({ t }) => !("check" in t && t.check)).map(({ tid }) => `${tid}: is the last task of its activity the intake runs and has no check of its own, so nobody notices a ${subject.id} that was never made (B15 PS-11)`),
+    ...(last.length && !p.triggers?.some((t) => t.kind === "record-state") ? [`${p.id}: listens for no record's state, so neither a ${subject.id} the intake made nor one that ended starts anything before the clock does (B15 PS-12)`] : []),
+  ];
+};
+
+/**
  * The keys of a record type a program's tasks own (`owns`), or null when it writes the whole record: by a task that names
  * no keys, by a sources task, which writes back what it read, or carried. Pure.
  */
 const keysOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): readonly string[] | null => {
   const keys: string[] = [];
   for (const t of Object.values(p.activities).flatMap((a) => Object.values(a.tasks))) {
-    const writes = t.kind === "generate" || t.kind === "label" || t.kind === "compute" || t.kind === "person" ? [t.writes] : t.kind === "sources" ? t.of : [];
+    const writes = t.kind === "sources" ? t.of : writesOfTask(t);
     if (!typed(writes).includes(type)) continue;
     if ((t.kind !== "generate" && t.kind !== "label") || !t.owns) return null;
     keys.push(...t.owns);
@@ -127,9 +197,44 @@ const keysOf = (p: Program, type: string, typed: (places: readonly string[]) => 
 };
 
 /**
+ * Whether a program only ever makes new records of a type: every task that writes it carries a create act
+ * (../engine/program/acts.ts), which leaves a record that is there already as it stands. Pure.
+ */
+const onlyCreates = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): boolean =>
+  !carried.has(type) && Object.values(p.activities).flatMap((a) => Object.values(a.tasks)).every((t) =>
+    t.kind === "sources" ? !typed(t.of).includes(type) : !typed(writesOfTask(t)).includes(type) || ("act" in t && t.act?.act === "create"));
+
+/**
+ * Whether a program with a subject writes a type only by a create or a modify act. The runner leaves every record of another
+ * subject alone (`whose` in ../engine/program/run.ts), so such a program changes only records that name its own. Pure.
+ */
+const ownOnly = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): boolean =>
+  p.subject !== undefined && !carried.has(type) && Object.values(p.activities).flatMap((a) => Object.values(a.tasks)).every((t) =>
+    t.kind === "sources" ? !typed(t.of).includes(type) : !typed(writesOfTask(t)).includes(type) || ("act" in t && t.act !== undefined));
+
+/** The fields of a type a program's modify acts change, of any record and of only those it raised, or null when one of its writes carries no act. Pure. */
+const changesOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): { readonly any: readonly string[]; readonly raised: readonly string[]; readonly makes: boolean } | null => {
+  const any: string[] = [], raised: string[] = [];
+  let makes = false;
+  for (const t of Object.values(p.activities).flatMap((a) => Object.values(a.tasks))) {
+    if (t.kind === "sources" ? !typed(t.of).includes(type) : !typed(writesOfTask(t)).includes(type)) continue;
+    if (!("act" in t) || !t.act) return null;
+    if (t.act.act === "modify") (t.act.raisedHere ? raised : any).push(...t.act.owns);
+    else makes = true;
+  }
+  return carried.has(type) ? null : { any, raised, makes };
+};
+/** How the ids of a program's records of a type begin, or null when a write of it does not say (an act's `ids`). Pure. */
+const idsOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): readonly string[] | null => {
+  const ids = Object.values(p.activities).flatMap((a) => Object.values(a.tasks)).flatMap((t): readonly (string | null)[] =>
+    t.kind === "sources" ? (typed(t.of).includes(type) ? [null] : []) : !typed(writesOfTask(t)).includes(type) ? [] : ("act" in t && t.act?.ids) || [null]);
+  return carried.has(type) || ids.includes(null) ? null : ids.flatMap((id) => id ?? []);
+};
+
+/**
  * Every program as the controls over what one action sets off read it (../engine/action-controls.ts): the record types it
  * writes (by a task or carried), reads and listens for, whether a person or only a clock breaks a chain at it, the
- * programs it requires, and the keys it owns. `typeOf` names the record type at a place. Pure.
+ * programs it requires, the keys it owns, how its records are named, and the record types it only ever creates. `typeOf` names the record type at a place. Pure.
  */
 export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place): AsWritten => new Map(programs.map((p) => {
   const { reads, writes, carried } = placesOf(p);
@@ -143,6 +248,10 @@ export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place)
     clocked: Boolean(p.triggers?.length && p.triggers.every((t) => t.kind === "schedule")),
     after: new Set<string>(p.requires?.meetings ?? []),
     keys: new Map([...written].map((type) => [type, keysOf(p, type, typed, carries)])),
+    ids: new Map([...written].flatMap((type) => { const ids = idsOf(p, type, typed, carries); return ids ? [[type, ids] as const] : []; })),
+    creates: new Set([...written].filter((type) => onlyCreates(p, type, typed, carries))),
+    ownOnly: new Set([...written].filter((type) => ownOnly(p, type, typed, carries))),
+    changes: new Map([...written].flatMap((type) => { const c = changesOf(p, type, typed, carries); return c ? [[type, c] as const] : []; })),
   }];
 }));
 
@@ -200,9 +309,10 @@ export const programProblems = (programs: readonly Program[], elements: readonly
     for (const a of acts) if (!kids(p.id).includes(a) && !numbered(p.id, a)) problems.push(`${p.id}: activity ${a} is neither a level 4 child nor numbered ${p.id}.N<k>`);
     for (const k of kids(p.id)) if (!acts.includes(k)) problems.push(`${p.id}: its level 4 child ${k} has no activity`);
     for (const [a, act] of Object.entries(p.activities)) {
+      if (act.entry !== unwritten && act.exit === unchecked) problems.push(`${a}: it can start and nothing says when it is done, so a person would be asked about work nobody wrote. Keep its entry unwritten until its exit check is there`);
       for (const t of Object.keys(act.tasks)) if (!kids(a).includes(t) && !numbered(a, t)) problems.push(`${a}: task ${t} is neither a level 5 child nor numbered ${a}.N<k>`);
     }
-    problems.push(...contractProblems(p, byId.get(p.id), typeOf));
+    problems.push(...contractProblems(p, byId.get(p.id), typeOf), ...subjectProblems(p, typeOf));
   }
   for (const e of elements) if (e.level === 3 && !seen.has(e.id)) problems.push(`${e.id}: a level 3 process with no program; run node packages/naive/importers/generate-programs.ts`);
   const uses = new Map<string, number>();
@@ -228,23 +338,25 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
   const { pcfElements } = yield* load("pcf-elements.ts", () => import("../functions/metamodel/pcf-elements.ts"));
   const { ALL_CODE_STEPS } = yield* load("code-steps", () => import("../functions/code-steps.ts"));
   const { allPrograms } = yield* load("programs", () => import("../functions/programs.ts"));
-  const path = join(ROOT, BASELINE);
-  const read = fs.readText(path).pipe(
-    Effect.flatMap((t) => Effect.try({ try: () => JSON.parse(t) as Baseline, catch: () => new CannotRun({ message: `${BASELINE}: not JSON` }) })),
-    Effect.mapError((e) => e instanceof CannotRun ? e : new CannotRun({ message: `${BASELINE}: ${String(e)}` })),
+  const path = join(ROOT, BASELINE), barePath = join(ROOT, BARE);
+  const read = <T>(file: string) => fs.readText(join(ROOT, file)).pipe(
+    Effect.flatMap((t) => Effect.try({ try: () => JSON.parse(t) as T, catch: () => new CannotRun({ message: `${file}: not JSON` }) })),
+    Effect.mapError((e) => e instanceof CannotRun ? e : new CannotRun({ message: `${file}: ${String(e)}` })),
   );
-  let baseline = yield* read;
+  let baseline = yield* read<Baseline>(BASELINE), bare = yield* read<{ readonly says: string; readonly tasks: readonly string[] }>(BARE);
   if (fix) {
     const now = holeCounts(allPrograms);
     baseline = { ...baseline, holes: Object.fromEntries(Object.entries(baseline.holes).map(([f, cap]) => [f, Math.min(cap, now[f] ?? 0)])) };
-    yield* fs.writeText(path, `${JSON.stringify(baseline, null, 2)}\n`).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
+    const still = bareTasks(allPrograms);
+    bare = { ...bare, tasks: bare.tasks.filter((id) => still.includes(id)) };
+    for (const [file, value] of [[path, baseline], [barePath, bare]] as const) yield* fs.writeText(file, `${JSON.stringify(value, null, 2)}\n`).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
   }
   const { routes } = yield* load("routes", () => import("../records/routes/routes.ts"));
   const table: readonly RouteRow[] = routes();
   const typeOf = (place: string) => typeOfPlace(table, place);
   const cycles = triggerCycles(allPrograms, typeOf).map((c) => `trigger cycle ${[...c, c[0]].join(" starts ")}: each writes a record type the next has a record-state trigger on, with no schedule or person step between (B15 8.3)`);
   const written = asWritten(allPrograms, typeOf), setting = yield* readFanOut().pipe(Effect.mapError((e) => new CannotRun({ message: describe(e) })));
-  const problems = [...programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, typeOf), ...allPrograms.flatMap(programEngineProblems).map((p) => `${p.at}: ${p.rule}: ${p.detail}`), ...cycles, ...unionProblems(allPrograms, typeOf), ...controlProblems(written, setting)];
+  const problems = [...programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, typeOf), ...readProblems(allPrograms, table), ...actProblems(allPrograms, bare.tasks), ...allPrograms.flatMap(programEngineProblems).map((p) => `${p.at}: ${p.rule}: ${p.detail}`), ...cycles, ...unionProblems(allPrograms, typeOf), ...controlProblems(written, setting)];
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
     return yield* new CannotRun({ message: `${problems.length} program problems` });
@@ -252,7 +364,7 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
   const holes = Object.values(holeCounts(allPrograms)).reduce((a, b) => a + b, 0);
   const attached = ALL_CODE_STEPS.length - baseline.waiting.length;
   const started = fanOut(written), most = Math.max(...everyAction(written).map((a) => started(a).length));
-  yield* out(`pass  ${allPrograms.length} programs, one per level 3 process, every step's engine allowed for its operation, no trigger cycle, no loop across the three causes, no action starts more than ${most} runs against a cap of ${setting.cap}, no unordered writers; ${attached} of ${ALL_CODE_STEPS.length} code steps attached once, ${baseline.waiting.length} waiting; ${holes} holes, none past the baseline`);
+  yield* out(`pass  ${allPrograms.length} programs, one per level 3 process, every step's engine allowed for its operation, no trigger cycle, no loop across the three causes, no action starts more than ${most} runs against a cap of ${setting.cap}, no unordered writers; ${attached} of ${ALL_CODE_STEPS.length} code steps attached once, ${baseline.waiting.length} waiting; ${holes} holes, none past the baseline; ${bare.tasks.length} tasks still write with no act`);
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {

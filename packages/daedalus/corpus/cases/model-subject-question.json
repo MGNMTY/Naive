@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-subject-question-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "subject-question",
+      "cfg": "sq-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/subject-question",
+      "sq-design.cfg"
+    ],
+    "about": "subject-question/sq-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-subject-question-each",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "subject-question",
+      "cfg": "sq-each.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/subject-question",
+      "sq-each.cfg"
+    ],
+    "about": "subject-question/sq-each.cfg breaks OneQuestion, as its README says.",
+    "expect": "fail",
+    "says": "breaks OneQuestion"
+  },
+  {
+    "id": "model-subject-question-joins",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "subject-question",
+      "cfg": "sq-joins.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/subject-question",
+      "sq-joins.cfg"
+    ],
+    "about": "subject-question/sq-joins.cfg breaks OnlyWhatWasRead, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyWhatWasRead"
+  },
+  {
+    "id": "model-subject-question-unkeyed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "subject-question",
+      "cfg": "sq-unkeyed.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/subject-question",
+      "sq-unkeyed.cfg"
+    ],
+    "about": "subject-question/sq-unkeyed.cfg breaks OnlyWhatWasRead, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyWhatWasRead"
+  }
+]

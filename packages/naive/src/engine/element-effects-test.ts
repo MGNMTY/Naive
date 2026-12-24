@@ -42,8 +42,8 @@ try {
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: "v", name: "V", phase: "discovery", departments: ["strategy", "marketing-and-sales"] }));
   mkdirSync(join(dir, ".naive"));
   // The weekly pipeline review (3.5.1) also waits on a meeting that walked the marketing intake. These cases are about
-  // the effect rules, so a person opens that one lock, as naive.config.json lets them.
-  writeFileSync(join(dir, "naive.config.json"), JSON.stringify({ prerequisites: { set_by: { person: "Torian", at: "2026-06-01T00:00:00Z" }, workflows: { "marketing-and-sales/3.5.1": { off: ["meeting marketing-and-sales/3.1.1"] } } } }));
+  // the effect rules, so a person opens that one lock, as naive.config.json lets them, and has the intake wait on a product.
+  writeFileSync(join(dir, "naive.config.json"), JSON.stringify({ prerequisites: { set_by: { person: "Torian", at: "2026-06-01T00:00:00Z" }, workflows: { "marketing-and-sales/3.5.1": { off: ["meeting marketing-and-sales/3.1.1"] }, "marketing-and-sales/3.1.1": { records: ["product"] } } } }));
   // The marketing and sales workflows wait on a live ICP (EE-217), and a workflow blocked on its prerequisites is
   // never due, so it could never be overdue either. The record goes in with no provenance line, because this file
   // derives every element's state from the log and an extra write would be extra evidence.
@@ -54,9 +54,12 @@ try {
 
   write("sales/opportunities/o-1.json", "sales/opportunities/o-1", 1);
   appendFileSync(join(dir, "provenance.jsonl"), `${JSON.stringify({ at: at(1), entity: "competitors/draft.json", route: "purpose/competitor/draft", activity: "draft" })}\n`);
+  // The intake runs once for each market, so the business has one.
+  mkdirSync(join(dir, "markets"), { recursive: true });
+  writeFileSync(join(dir, "markets/small-shops.json"), JSON.stringify({ venture: "v", id: "small-shops", name: "Small shops", status: "live" }));
   ran("marketing-and-sales/3.5.1", 2);
   const one = await by(at(3));
-  // Intake waits on a live ICP and a live product (EE-217). With no product it is blocked, and a workflow blocked on
+  // Intake waits on a live product here, because this business says so. With no product it is blocked, and a workflow blocked on
   // its prerequisites degrades the element it works for: the work cannot start.
   expect("a transactional record makes the element that writes it operating, and its blocked intake degrades it", one["3.5.1.2"].effective.own.tag === "degraded" && one["3.5.1.2"].effective.own.was === "operating"
     && keys(one["3.5.1.2"].effective.own).join() === "workflow-blocked:marketing-and-sales/3.1.1" && one["3.5.1.2"].quality.level === 1, one["3.5.1.2"].effective);

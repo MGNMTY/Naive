@@ -74,6 +74,10 @@ test("a draft a person accepted leaves the folder, and a draft that vanished wit
   assert.equal(log([record, "write"], [a, "draft"]).length, 1, "nobody accepted it");
   assert.equal(log([a, "draft"], [record, "accept"], [a, "draft"]).length, 1, "a draft written after the accept is still owed");
   assert.equal(log(["_drafts/strategy__icp.json.draft", "draft"], [record, "accept"]).length, 1, "accepting one record settles no other");
+  assert.deepEqual(log([a, "draft"], [a, "withdraw"]), [], "a draft its run took back is gone for a reason the log gives");
+  assert.equal(log([a, "draft"], [b, "draft"], [a, "withdraw"]).length, 1, "taking one draft back settles no other");
+  assert.equal(log([a, "draft"], [a, "withdraw"], [a, "draft"]).length, 1, "a draft written after it was taken back is owed again");
+  assert.equal(log(["strategy/icp.json", "write"], ["strategy/icp.json", "withdraw"]).length, 1, "only a draft can be taken back: a live record that vanished is an error");
 });
 
 test("older versions of a record are not errors, and a hand edit after the last line is a warning", () => {

@@ -26,14 +26,15 @@
       "additionalProperties": false,
       "properties": {
         "stage": { "$ref": "#/$defs/stage" },
-        "absorbing": { "const": true, "description": "Nothing leaves this state: no row may come from it, and no overridable event may reach it" },
+        "still_open": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}, "description": "The fields nobody has approved yet in this state, which Naive's own code may still write. Every other field a person approved is changed by a person, and an agent's change to any of them is held"},
+          "absorbing": { "const": true, "description": "Nothing leaves this state: no row may come from it, and no overridable event may reach it" },
         "says": { "type": "string", "minLength": 1 }
       }
     },
     "by": {
       "description": "Who may fire the event (Authority in machine.ts)",
       "oneOf": [
-        { "enum": ["anyone", "person"] },
+        { "enum": ["anyone", "person", "code-or-person"] },
         { "type": "object", "required": ["system"], "additionalProperties": false, "properties": { "system": { "enum": ["clock", "projector", "naive:evidence", "naive:evaluator", "release", "sync", "naive:judge", "runner"] } } },
         { "type": "object", "required": ["party"], "additionalProperties": false, "properties": { "party": { "type": "string", "minLength": 1, "description": "The field path of the field that names the actor, such as requested_by" } } }
       ]

@@ -67,10 +67,12 @@ inductive AgentCol where
   | refuse
   deriving DecidableEq, Repr
 
-/-- [D] Who may fire an event. `party` is the actor a field of the node's data names. -/
+/-- [D] Who may fire an event. `party` is the actor a field of the node's data names, and `codeOrPerson` is a
+    draft's: Naive's own code or a person. -/
 inductive Authority where
   | anyone
   | person
+  | codeOrPerson
   | party
   | system (name : String)
   deriving DecidableEq, Repr
@@ -154,6 +156,7 @@ def holdsAll (g : String → Bool) (r : Row) : Bool := r.guards.all g
 def mayFire : Authority → Act → Bool
   | .anyone, _ => true
   | .person, a => a.principal == Principal.person
+  | .codeOrPerson, a => a.principal == Principal.person || a.principal == Principal.system
   | .party, a => a.party
   | .system n, a => a.principal == Principal.system && a.system == n
 
