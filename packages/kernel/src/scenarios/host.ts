@@ -2,19 +2,23 @@
 // and an outside world that counts what was done to it. Everything a scenario does goes in through `act`.
 
 import { createPublicKey, generateKeyPairSync, sign, verify, type KeyObject } from "node:crypto";
+import { join } from "node:path";
 import { Clock, Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
-import { Authority, Host, KeyInactive, modelAt, NotNow, Peers, Unsigned, type PeersShape, type TooEarly } from "../door/index.ts";
+import { Authority, Host, KeyInactive, NotNow, modelThen, Peers, savedFile, savedIn, Unsigned, type HostShape, type PeersShape, type SavedStore, type TooEarly } from "../door/index.ts";
 import { act, layer, Lost, NotDone, perform, Runner, settle, ticketsLayer } from "../durable/durable.ts";
 import { effective } from "../graph/index.ts";
 import { parseNodeId, type Instant, type NodeId } from "../machine/machine.ts";
 import { edgeRules } from "../machine/propagate.ts";
-import { NodeFs } from "../ports/fs.ts";
-import { filesKeyring } from "../ports/keyring.ts";
+import { NodeFs, nodeFs } from "../ports/fs.ts";
+import { filesKeyring, type Keyring } from "../ports/keyring.ts";
 import { filesTimeline } from "../ports/timeline-files.ts";
-import { signedBytes, snapshotOf, Timeline, type Envelope } from "../ports/timeline.ts";
+import type { Signs } from "../ports/timeline-proofs.ts";
+import { signedBytes, snapshotOf, Timeline, type Envelope, type Line } from "../ports/timeline.ts";
 import { partDigest, payloadDigest, type Change, type Part } from "../reads/index.ts";
+import { projected, Projector, type Projection } from "../projections/projection.ts";
+import { filesProjector } from "../projections/projector-files.ts";
 import { KindRegistry, type Registry } from "../registry/kind-registry.ts";
 import { idOf, RUN, type RunKey } from "../runs/run-key.ts";
 import { Announce, Pay, type Fields } from "./studio.ts";
@@ -73,9 +77,24 @@ export const envelope = (a: Ask, seenOf: (node: string) => number, source: strin
 export interface Business {
   /** Where its lines are, and in a folder apart from them the keys its people's words are sealed under. */
   readonly dir: string; readonly keys: string; readonly source: string; readonly registry: Registry; readonly world: Outside;
+  /** How many lines a segment holds, and how many land between two saved states. */
+  readonly block?: number; readonly every?: number;
   /** The other businesses it knows. Handing one a message is a process of that one's own, over its own files. */
   readonly peers?: () => readonly Business[];
+  /** Keeps its lines outside the host. Left out, that is done at once. */
+  readonly ship?: HostShape["ship"];
+  /** The pages it keeps, in a folder beside its lines. Left out, none. */
+  readonly pages?: readonly Projection[];
+  /** Stores that answer otherwise than its folders do, and an alarm somebody hears. */
+  readonly over?: { readonly keys?: (is: Keyring) => Keyring; readonly saved?: (is: SavedStore) => SavedStore; readonly pages?: (is: typeof Projector.Service) => typeof Projector.Service; readonly alarm?: (at: Instant | null) => void };
 }
+/** Where its pages are. */
+export const pagesPath = (b: Pick<Business, "dir">): string => join(b.dir, "pages");
+const projector = (b: Business) => Layer.effect(Projector, Effect.map(Projector, (is) => b.over?.pages?.(is) ?? is)).pipe(Layer.provide(filesProjector(pagesPath(b))), Layer.provide(NodeFs));
+/** Where the last fold is kept: beside the lines, and no line. */
+export const savedPath = (b: Pick<Business, "dir">): string => join(b.dir, "saved-state");
+/** The key the host signs receipts, segments and its saved state with. */
+export const signsFor = (b: Pick<Business, "source">): Signs => ({ source: b.source, key: keys.get("host")!.privateKey });
 /** `lost` in what an outside does with `tell`: the other business keeps the message, and its answer never comes. */
 const peersOf = (b: Business): PeersShape => {
   const known = (source: string) => b.peers?.().find((p) => p.source === source);
@@ -93,23 +112,26 @@ const peersOf = (b: Business): PeersShape => {
 /** What stays when a process dies: the files. */
 export const store = (b: Business) => Layer.mergeAll(
   Layer.succeed(Peers, peersOf(b)),
-  Layer.provide(filesTimeline(b.dir), NodeFs),
+  Layer.provide(filesTimeline(b.dir, { signs: signsFor(b), ...(b.block ? { block: b.block } : {}) }), NodeFs),
   Layer.succeed(KindRegistry, b.registry),
   Layer.succeed(Authority, { proves: (e) => {
     const key = keys.get(e.actor);
     if (!key || classOf(e.actor) !== e.entryclass || !verify(null, Buffer.from(signedBytes(e)), key.publicKey, Buffer.from(e.signature, "base64"))) return Effect.fail(new Unsigned({ actor: e.actor, why: "not its signature" }));
     return b.world.revoked.has(e.actor) ? Effect.fail(new KeyInactive({ actor: e.actor, key: e.actor })) : Effect.void;
   } }),
-  Layer.effect(Host, Effect.map(Effect.provide(filesKeyring(b.keys), NodeFs), (ring) => ({ source: b.source, key: keys.get("host")!.privateKey, limits: { perSigner: { lines: 1_000_000, windowSeconds: 60 }, envelopeBytes: 9000 },
-    keys: ring, ship: () => Effect.void }))),
+  Layer.effect(Host, Effect.map(Effect.provide(filesKeyring(b.keys), NodeFs), (ring) => {
+    const keys = b.over?.keys?.(ring) ?? ring, signs = signsFor(b), store = savedFile(nodeFs, savedPath(b));
+    return { source: b.source, key: signs.key, limits: { perSigner: { lines: 1_000_000, windowSeconds: 60 }, envelopeBytes: 9000 },
+      keys, ship: b.ship ?? (() => Effect.void), saved: savedIn({ store: b.over?.saved?.(store) ?? store, signs, keys, every: b.every }) };
+  })),
   Layer.succeed(Runner, {
     sign: (r) => Effect.sync(() => envelope({ by: "runner", on: r.events[0]!.node, event: r.events[0]!.event, id: r.id }, () => 0, r.source, r.changes, r.time)),
-    alarm: () => Effect.void,
+    alarm: (when) => Effect.sync(() => b.over?.alarm?.(when)),
   }),
 );
 /** One process over the business: its engine and its programs. Run a second over the same files and the first has crashed. */
 export const process = <A, E, R>(b: Business, body: Effect.Effect<A, E, R>) =>
-  body.pipe(Effect.provide(Layer.provideMerge(programs(b.world), Layer.provideMerge(Layer.mergeAll(layerMemory, ticketsLayer), store(b))) as unknown as Layer.Layer<never>)) as Effect.Effect<A, unknown>;
+  body.pipe(Effect.provide(Layer.provideMerge(programs(b.world), Layer.provideMerge(Layer.mergeAll(layerMemory, ticketsLayer, b.pages ? Layer.provide(projected(b.pages), projector(b)) : Layer.empty), store(b))) as unknown as Layer.Layer<never>)) as Effect.Effect<A, unknown>;
 
 // ---------------------------------------------------------------- what a scenario calls
 
@@ -125,9 +147,11 @@ export const say = Effect.fnUntraced(function* (a: Ask) {
     Effect.catch((e) => Effect.succeed({ is: (e as { _tag: string })._tag, seq: 0, why: "rule" in (e as object) ? `${(e as unknown as { rule: string }).rule}: ${(e as unknown as Error).message}` : "" })),
   );
 });
+/** Every node after these lines, folded from the first and from nothing kept: what every faster read is held to. */
+export const replayed = modelThen;
 /** Every node as the timeline says it stands now, read from the files each time. */
 export const look = Effect.fnUntraced(function* () {
-  const on = yield* now, registry = yield* KindRegistry, world = yield* modelAt(yield* lines, on);
+  const on = yield* now, registry = yield* KindRegistry, world = yield* replayed(yield* lines, on);
   const own = [...world.own].map(([id, state]) => ({ id, own: state, stage: registry.kinds.get(parseNodeId(id)!.kind)!.stageOf(state.s), level: null, version: null }));
   const { graph, states } = effective({ own, kinds: registry.kinds, rules: edgeRules(registry.vocabulary.words), on });
   return { graph, states, s: (id: string) => states.get(id as NodeId)?.own.s ?? "absent", data: (id: string) => (states.get(id as NodeId)?.own.data ?? {}) as Fields,

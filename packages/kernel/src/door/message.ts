@@ -12,14 +12,17 @@ export interface Answer { readonly seq: number; readonly outcome: Outcome; reado
 
 /** The message is good and must wait for another that is not on this timeline yet. It leaves no line, and its sender sends it again. */
 export class TooEarly extends Data.TaggedError("TooEarly")<{ readonly waits: string }> {}
-/** No answer: the other model is paused, closing or cannot be reached. Whether the message landed is not known. */
+/** Ask again later: another model is paused, closing or cannot be reached, or a key cannot be read. Of a message sent, whether it landed is not known. */
 export class NotNow extends Data.TaggedError("NotNow")<{ readonly why: string }> {}
 /** The other model is deleted, so nothing sent to it will ever land. */
 export class Gone extends Data.TaggedError("Gone")<{ readonly source: string }> {}
 
 export interface PeersShape {
-  /** The key the model named `source` signs its receipts and its messages with, or null for one this host does not know. */
-  readonly key: (source: string) => Effect.Effect<KeyObject | null>;
+  /**
+   * The key the model named `source` signs its receipts and its messages with. Null for one this host does not know,
+   * which is final. A `NotNow` when it cannot be read at the moment, so its message is asked for again and never refused.
+   */
+  readonly key: (source: string) => Effect.Effect<KeyObject | null, NotNow>;
   /** Hands a message to that model's door. A lost answer is a `NotNow`, and the same message is sent again. */
   readonly deliver: (to: string, message: Envelope) => Effect.Effect<Answer, TooEarly | NotNow | Gone>;
 }

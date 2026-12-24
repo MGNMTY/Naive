@@ -1,0 +1,81 @@
+[
+  {
+    "id": "model-sealed-lines-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sealed-lines",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/sealed-lines",
+      "design.cfg"
+    ],
+    "about": "sealed-lines/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-sealed-lines-sealafter",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sealed-lines",
+      "cfg": "sealafter.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/sealed-lines",
+      "sealafter.cfg"
+    ],
+    "about": "sealed-lines/sealafter.cfg is a bug config: TLC must find Bounded broken.",
+    "expect": "fail",
+    "says": "breaks Bounded"
+  },
+  {
+    "id": "model-sealed-lines-nocheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sealed-lines",
+      "cfg": "nocheck.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/sealed-lines",
+      "nocheck.cfg"
+    ],
+    "about": "sealed-lines/nocheck.cfg is a bug config: TLC must find Kept broken.",
+    "expect": "fail",
+    "says": "breaks Kept"
+  },
+  {
+    "id": "model-sealed-lines-clearfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sealed-lines",
+      "cfg": "clearfirst.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/sealed-lines",
+      "clearfirst.cfg"
+    ],
+    "about": "sealed-lines/clearfirst.cfg is a bug config: TLC must find Kept broken.",
+    "expect": "fail",
+    "says": "breaks Kept"
+  },
+  {
+    "id": "model-sealed-lines-loosefirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sealed-lines",
+      "cfg": "loosefirst.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/sealed-lines",
+      "loosefirst.cfg"
+    ],
+    "about": "sealed-lines/loosefirst.cfg is a bug config: TLC must find Kept broken.",
+    "expect": "fail",
+    "says": "breaks Kept"
+  }
+]

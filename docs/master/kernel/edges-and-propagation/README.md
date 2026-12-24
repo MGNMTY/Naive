@@ -127,6 +127,17 @@ Harm runs along the arrows. A connection whose calls fail raises `anomaly` on it
 
 `modelGraph` builds one Effect `Graph` (`tools/repos/effect/packages/effect/src/Graph.ts`) on every read: a node per live node, and an edge per produced edge and per `active` relation. Two edges are one when their word, dependent, on, pin and window are the same, so one node may cite two versions of another. A node's version is the sha256 of the state it is in and what it says, or of the part its kind names as what others build on, such as a document's text and not its approval (`versionOf` in [`world.ts`](../../../../packages/kernel/src/reads/world.ts)), worked out on each read for the nodes an edge pins. Once that differs from the pin the edge has moved past it, and once it is back it has not ([`node-version-test.ts`](../../../../packages/kernel/src/door/node-version-test.ts)). The same nodes and edges in any order give the same graph.
 
+#### Promised results
+
+A node may name what it is to bring about, with the edge `promises` from its own data or a relation. It then counts as done only while everything it promised is done. Its own state stays what its events say, so a plan somebody agreed still reads `agreed`, and its stage reads `open` until its result is there. It carries the cause `result-missing`, which names the result.
+
+- **One stage for every reader.** The stage is settled before harm travels, so a gate, a guard and a view cannot disagree. What requires the node stays blocked, and so does whoever promised that node.
+- **A result taken back is missing again**, and a newer one in its place counts through `supersedes`.
+- **The order cannot matter**, because settling only takes done away. Two nodes that promised each other are both done once each has done its own part.
+- **Done work that is not to be judged by its result promises nothing.** The kernel asks for a result only where a node names one.
+
+`packages/kernel/src/machine/promises-test.ts` holds it to the largest set of done nodes whose promises are all in it, over 2,000 made-up graphs.
+
 #### Incremental propagation
 
 Each round of `propagate` works out only the nodes that depend on one the round before changed. What a node becomes depends on its own view and on what it depends on, so this gives what working out every node each round would, and one harm at the end of a chain costs one node a round.
@@ -173,6 +184,10 @@ sequenceDiagram
   K->>Pr: strata 2 and 3 over G
   Pr-->>R: view the-machine impaired, cause upstream, root check docs-required
 ```
+
+### Agreed work whose result was never made
+
+A person agrees `plan/spring` (own state `agreed`), which promised `plan/flyer`. Nobody wrote the flyer, so `plan/spring` has the stage `open`, `gate/launch` is `locked`, and the door refuses to approve `launch/spring`. Somebody writes the flyer and a person agrees it (`plan/flyer`: `agreed`): the plan is done and the gate opens. The flyer is withdrawn: the gate is locked again. No line was written to the plan or the gate. The scenario runs in `packages/kernel/src/scenarios/scenarios-test.ts`.
 
 ### Failure scenario: a producer reads standing (TLC bug path of models/edges)
 

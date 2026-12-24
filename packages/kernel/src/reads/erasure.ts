@@ -32,12 +32,14 @@ export const erasure: NodeKind<"absent" | "erased", { readonly by: string | null
   reduce: (_data, _event, _to, { by }) => ({ by: by.id }),
 };
 
-/** What only the lines still say of the nodes: whom each was sealed for last, and which hold a part nobody can read any more. */
-export interface People { readonly people: ReadonlyMap<NodeId, string>; readonly wordless: ReadonlySet<NodeId> }
+/** What only the lines still say: whom each node was sealed for last, which nodes hold a part nobody can read any more, and everybody a part is sealed for. */
+export interface People { readonly people: ReadonlyMap<NodeId, string>; readonly wordless: ReadonlySet<NodeId>; readonly sealed: ReadonlySet<string> }
 
+const erasedBy = ({ outcome, envelope }: Line): readonly string[] => (outcome._tag === "moved" ? envelope.events.flatMap((e) => (e.kind === ERASURE ? [parseNodeId(e.node)!.key] : [])) : []);
 /** Everyone these lines erased. Pure. */
-export const erasedIn = (lines: readonly Line[]): ReadonlySet<string> =>
-  new Set(lines.flatMap(({ outcome, envelope }) => (outcome._tag === "moved" ? envelope.events.flatMap((e) => (e.kind === ERASURE ? [parseNodeId(e.node)!.key] : [])) : [])));
+export const erasedIn = (lines: readonly Line[]): ReadonlySet<string> => new Set(lines.flatMap(erasedBy));
+/** The tombstones of these lines. Pure. */
+export const tombstonesIn = (lines: readonly Line[]): readonly Line[] => lines.filter((l) => erasedBy(l).length > 0);
 
 /**
  * Whom each event of an envelope is about, by what its node says once the event is in, or by what the node's lines were
@@ -50,6 +52,8 @@ export const peopleOf = (model: Pick<Model, "kinds">, world: Pick<World, "own" |
     if (!about) return kind ? null : undefined;
     const [named] = valuesAt(after.get(node) ?? world.own.get(node as NodeId)?.data, "person" in about ? about.person : about.node), before = world.people.get(node as NodeId);
     if (typeof named !== "string" || named === "") return before;
+    // No `erasure/<person>` can name an id with a `#`, so nothing is kept under one.
+    if ("person" in about && named.includes("#")) return undefined;
     // A node nobody wrote yet, or that this model cannot read, is about nobody so far.
     return "person" in about ? named : through.includes(node) ? null : personOf(named, [...through, node]) ?? null;
   };

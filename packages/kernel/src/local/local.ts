@@ -5,7 +5,7 @@ import { createPublicKey, generateKeyPairSync, randomUUID, sign as signature, ve
 import { Clock, type Context, Effect, Layer, Queue, type Scope } from "effect";
 import * as WorkflowEngine from "effect/workflow/WorkflowEngine";
 import { payloadText, type Signer } from "../client/index.ts";
-import { Authority, Gone, Host, NotNow, Peers, Unsigned, type Answer, type HostShape, type PeersShape, type TooEarly } from "../door/index.ts";
+import { Authority, Gone, Host, keepChecked, NotNow, Peers, savedIn, Unsigned, type Answer, type HostShape, type PeersShape, type TooEarly } from "../door/index.ts";
 import { act, layer as kernelPrograms, Runner, settle, ticketsLayer, type Report } from "../durable/durable.ts";
 import type { Instant } from "../machine/machine.ts";
 import { memoryKeyring, type Keyring } from "../ports/keyring.ts";
@@ -69,7 +69,8 @@ export const localModel = <P = never>(m: LocalModel<P>) => {
   const receipts = m.receipts ?? generateKeyPairSync("ed25519").privateKey, runner = generateKeyPairSync("ed25519");
   const host = Layer.effect(Host, Effect.map(m.keys ?? Effect.sync(memoryKeyring), (keys): HostShape => ({
     source: m.source, key: receipts, limits: m.limits ?? { perSigner: { lines: 10_000, windowSeconds: 60 }, envelopeBytes: 1_000_000 },
-    keys, ship: () => Effect.void,
+    // The last fold lives and dies with the process, so there is no text of it to seal or to let go.
+    keys, ship: () => Effect.void, saved: savedIn({ store: { read: Effect.succeed(null), write: () => Effect.void, drop: Effect.void }, signs: { source: m.source, key: receipts }, keys }),
   })));
   const authority = Layer.succeed(Authority, { proves: proves([...m.signers, { actor: RUNNER, as: "observation", publicKey: runner.publicKey }]) });
   const sign = (r: Report): Envelope => {
@@ -103,7 +104,7 @@ export const localModel = <P = never>(m: LocalModel<P>) => {
         Effect.updateContext((_: Context.Context<never>) => mine),
       ));
     });
-    return Layer.effectDiscard(Effect.andThen(Effect.forkScoped(ringing), joining)).pipe(Layer.provideMerge(Layer.mergeAll(kernelPrograms, m.programs ?? Layer.empty)), Layer.provideMerge(host_runner));
+    return Layer.effectDiscard(Effect.all([Effect.forkScoped(keepChecked()), Effect.forkScoped(ringing), joining], { discard: true })).pipe(Layer.provideMerge(Layer.mergeAll(kernelPrograms, m.programs ?? Layer.empty)), Layer.provideMerge(host_runner));
   }));
   const base = Layer.mergeAll(host, authority, m.timeline ?? memoryTimeline(), KindRegistry.layer(m.products), ticketsLayer, WorkflowEngine.layerMemory, m.peers ? Layer.succeed(Peers, m.peers) : Layer.empty);
   return Layer.provideMerge(running, base);

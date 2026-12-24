@@ -2,7 +2,7 @@
 // Or the same of a time gone by.
 
 import { Clock, Effect } from "effect";
-import { isInstant, modelAt, opener } from "../door/index.ts";
+import { isInstant, modelAt, modelThen, opener } from "../door/index.ts";
 import { parseNodeId, type Effective, type Instant, type NodeId } from "../machine/machine.ts";
 import { Refused } from "../ports/errors.ts";
 import { snapshotOf, Timeline, type Envelope } from "../ports/timeline.ts";
@@ -56,16 +56,17 @@ export interface Happened { readonly seq: number; readonly at: string; readonly 
  * back shows nothing of yesterday and one given today shows nothing from before it. For a `known` gone by, no line
  * added later changes it, but for what the reader may no longer see and what was said of somebody erased since.
  */
-export const look = Effect.fn("kernel/look")(function* (reader: Reader | null = null, { known, on }: Time = {}) {
+export const look = (reader: Reader | null = null, time: Time = {}) => Effect.map(lookUntil(reader, time), ({ view }) => view);
+/** The same, with the time it holds until when no line lands. A host waits by that time and shows it to no reader, because it may be a hidden node's. */
+export const lookUntil = Effect.fn("kernel/look")(function* (reader: Reader | null, { known, on }: Time = {}) {
   const all = yield* (yield* Timeline).lines, clock = new Date(yield* Clock.currentTimeMillis).toISOString() as Instant;
   for (const time of [known, on]) if (time !== undefined && !isInstant(time)) return yield* new Refused({ rule: "no-instant", message: `${JSON.stringify(time)} is no instant: one is written as 2026-01-31T09:30:00.000Z` });
   if (known !== undefined && known > clock && known > (all.at(-1)?.recordedAt ?? "")) return yield* new Refused({ rule: "not-yet", message: `nobody knows yet what will be recorded by ${known}`, hint: "leave `known` out to read what is known now" });
-  const recorded = known === undefined ? all : all.filter((l) => l.recordedAt <= known);
-  const world = yield* modelAt(recorded, (known ?? clock) as Instant, on as Instant | undefined), snap = snapshotOf(world.lines);
-  const model = yield* KindRegistry, then = sightOf(model, world.own, reader), open = yield* opener();
-  const sight = known === undefined && on === undefined ? then : sightOfBoth(then, sightOf(model, (yield* modelAt(all, clock)).own, reader));
+  const recorded = known === undefined ? all : all.filter((l) => l.recordedAt <= known), present = yield* modelAt(all, clock);
+  const world = known === undefined && on === undefined ? present : yield* modelThen(recorded, (known ?? clock) as Instant, on as Instant | undefined), snap = snapshotOf(world.lines);
+  const model = yield* KindRegistry, now = sightOf(model, present.own, reader), sight = world === present ? now : sightOfBoth(sightOf(model, world.own, reader), now), open = yield* opener();
   /** Counted, because a read `on` a time may pass over an event with later ones counted. */
-  const count = (id: string): number => world.folded.get(id as NodeId)?.length ?? 0;
+  const count = (id: string): number => world.folded.get(id as NodeId)?.count ?? 0;
   const seen = (n: Effective): Seen => ({
     id: n.id, s: n.own.s, active: n.own.cfg?.active ?? [n.own.s], stage: n.stage, standing: n.standing, causes: sight.causes(n.causes),
     data: sight.data(n.id, n.own.data), seen: count(n.id), due: (n.own.waiting ?? []).map((w) => w.due).sort()[0] ?? null,
@@ -80,7 +81,7 @@ export const look = Effect.fn("kernel/look")(function* (reader: Reader | null = 
     const asks = e.events.map(({ node, event }, i): Ask => ({ node, event, seen: count(node), ...changes[i] }));
     return { seq, by: e.actor, at: recordedAt, asks: erased.length ? null : asks, stale: e.events.some(({ node, seen }) => count(node) !== seen) } satisfies Waiting;
   }));
-  return {
+  const view = {
     /** The last line recorded by then. */
     seq: recorded.at(-1)?.seq ?? 0,
     /** The own state of every node they may read, for a product that reads its records off its nodes. */
@@ -90,8 +91,9 @@ export const look = Effect.fn("kernel/look")(function* (reader: Reader | null = 
     node: (id: string): Seen | null => nodes(parseNodeId(id)?.kind ?? "").find((n) => n.id === id) ?? null,
     waiting: waiting.flatMap((w) => w ?? []),
     /** What moved a node, oldest first. Empty when it is not theirs to read. */
-    history: (id: string): readonly Happened[] => (sight.history(id) ? (world.folded.get(id as NodeId) ?? []).map(({ after: { seq, recordedAt, envelope: e }, index }) =>
-      ({ seq, at: recordedAt, by: e.actor, as: e.entryclass, event: e.events[index]!.event })) : []),
+    history: (id: string): readonly Happened[] => (count(id) > 0 && sight.history(id) ? world.lines.flatMap(({ seq, recordedAt, outcome, envelope: e }) =>
+      (outcome._tag === "moved" ? e.events.flatMap(({ node, event }) => (node === id ? [{ seq, at: recordedAt, by: e.actor, as: e.entryclass, event }] : [])) : [])) : []),
   };
+  return { view, until: world.next() };
 });
-export type View = Effect.Success<ReturnType<typeof look>>;
+export type View = Effect.Success<ReturnType<typeof lookUntil>>["view"];
