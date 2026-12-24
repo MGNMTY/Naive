@@ -7,12 +7,13 @@ import { Clock, Context, Data, Effect, Schema } from "effect";
 import type { Instant, NodeId } from "../machine/machine.ts";
 import { Refused } from "../ports/errors.ts";
 import { newKey, type Keyring } from "../ports/keyring.ts";
-import { receiptFor, type Receipt } from "../ports/timeline-proofs.ts";
+import { receiptFor } from "../ports/timeline-proofs.ts";
 import { answers, canonical, IdReused, movedSince, signedBytes, snapshotOf, SubjectMoved, Timeline, Envelope, type Judged, type Line, type Outcome, StoreFailed } from "../ports/timeline.ts";
 import { erasedIn, keptParts, openParts, peopleOf, sealPart, sentParts, unreadable, unsealPart, worldAt, type Change, type Model, type Part } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
 import { judge, notTheirs, type Verdict } from "./judge.ts";
 import { limitRefusal, type Limits } from "./limits.ts";
+import { notTheirMessage, Peers, TooEarly, waitsFor, type Answer } from "./message.ts";
 
 /** The envelope's signature is not its actor's. */
 export class Unsigned extends Data.TaggedError("Unsigned")<{ readonly actor: string; readonly why: string }> {}
@@ -39,8 +40,6 @@ export const Host = Context.Service<"kernel/Host", HostShape>("kernel/Host");
 /** The public half of the key this model signs receipts with. A caller elsewhere gets it from the host once, and keeps it. */
 export const receiptKey = Effect.map(Host, ({ key }) => createPublicKey(key));
 
-export interface Answer { readonly seq: number; readonly outcome: Outcome; readonly receipt: Receipt }
-
 const refuse = (rule: string, message: string, hint?: string) => new Refused({ rule, message, ...(hint === undefined ? {} : { hint }) });
 
 const NOT_SIGNED = "the payload is not what was signed";
@@ -52,11 +51,11 @@ const changesIn = Effect.fnUntraced(function* (e: Envelope, digests: readonly st
   return out;
 });
 /**
- * Opens the envelopes these lines keep, asking for each person's key once. Someone the lines erased has none, also in
- * the moment before their key is destroyed.
+ * Opens the envelopes lines keep, asking for each person's key once. Someone erased since has none, also in the moment
+ * before their key is destroyed and also in a read of the lines from before.
  */
-export const opener = Effect.fnUntraced(function* (lines: readonly Line[]) {
-  const { keys } = yield* Host, held = new Map<string | null, KeyObject | null>([...erasedIn(lines), null].map((who) => [who, null]));
+export const opener = Effect.fnUntraced(function* () {
+  const { keys } = yield* Host, held = new Map<string | null, KeyObject | null>([...erasedIn(yield* (yield* Timeline).lines), null].map((who) => [who, null]));
   return Effect.fnUntraced(function* (e: Envelope) {
     const { digests, parts } = keptParts(e.payload), opened: (Part | null)[] = [];
     for (const p of parts) {
@@ -73,7 +72,7 @@ export const opener = Effect.fnUntraced(function* (lines: readonly Line[]) {
 export const modelAt = Effect.fnUntraced(function* (lines: readonly Line[], at: Instant) {
   const model = yield* KindRegistry, other = unreadable(lines, model.kinds);
   if (other) return yield* new Unreadable(other);
-  const open = yield* opener(lines), opened = new Map<number, readonly (Change | null | "erased")[]>(), people = new Map<NodeId, string>(), wordless = new Set<NodeId>();
+  const open = yield* opener(), opened = new Map<number, readonly (Change | null | "erased")[]>(), people = new Map<NodeId, string>(), wordless = new Set<NodeId>();
   for (const l of lines) {
     if (l.outcome._tag !== "moved") continue;
     const { changes, erased, of } = yield* open(l.envelope);
@@ -121,27 +120,29 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   const answer = Effect.fnUntraced(function* (line: Line) {
     yield* host.ship(line.seq);
     yield* destroyKeys([line]);
-    const receipt = receiptFor(host.source, (yield* timeline.read(0)).slice(0, line.seq), host.key)!;
+    const receipt = receiptFor(host.source, (yield* timeline.lines).slice(0, line.seq), host.key)!;
     yield* Effect.annotateCurrentSpan({ "kernel.outcome": line.outcome._tag, "kernel.seq": line.seq, ...(line.outcome._tag === "refused" ? { "kernel.rule": line.outcome.rule } : {}) });
     return { seq: line.seq, outcome: line.outcome, receipt } satisfies Answer;
   });
 
   yield* Effect.annotateCurrentSpan({ "kernel.node": envelope.events[0]?.node ?? null, "kernel.entryclass": envelope.entryclass });
-  const already = snapshotOf(yield* timeline.read(0)).byId(envelope.id);
+  const already = snapshotOf(yield* timeline.lines).byId(envelope.id);
   // The very same signed act again is answered as it was, though its key was revoked since.
   if (already && already.envelope.signature === envelope.signature && signedBytes(already.envelope) === signedBytes(envelope)) return yield* answer(already);
   // Valid times are compared as text, so an instant written any other way would sort wrongly on every later read.
   if (!isInstant(envelope.time)) return yield* new Unsigned({ actor: envelope.actor, why: `its time is ${JSON.stringify(envelope.time)}, and an instant is written as 2026-01-31T09:30:00.000Z` });
 
   const now = new Date(yield* Clock.currentTimeMillis).toISOString() as Instant;
-  const recent = (yield* timeline.read(0)).map((l) => ({ signer: l.envelope.actor, at: l.recordedAt as Instant }));
+  const recent = (yield* timeline.lines).map((l) => ({ signer: l.envelope.actor, at: l.recordedAt as Instant }));
   const over = limitRefusal(host.limits, recent, { signer: envelope.actor, at: now, bytes: Buffer.byteLength(JSON.stringify(envelope)) });
   if (over) return yield* over._tag === "TooLarge" ? refuse("too-large", `${over.bytes} bytes is over the limit of ${over.max}`) : refuse("rate-limited", `${envelope.actor} has added ${over.inWindow} lines, the limit is ${over.max}`, `again after ${over.retryAfter}`);
 
-  yield* authority.proves(envelope);
+  const foreign = envelope.source !== host.source || envelope.message !== undefined;
+  if (foreign) {
+    const why = notTheirMessage(envelope, host.source, yield* (yield* Peers).key(envelope.source));
+    if (why !== null) return yield* new Unsigned({ actor: envelope.actor, why });
+  } else yield* authority.proves(envelope);
   if (already) return yield* new IdReused({ id: envelope.id, seq: already.seq });
-  const foreign = envelope.source !== host.source;
-  if (foreign && envelope.entryclass !== "observation") return yield* new Unsigned({ actor: envelope.actor, why: `signed for ${envelope.source}, not ${host.source}` });
   const draft = answers(envelope), closes = envelope.declines !== null;
   if (closes !== (envelope.events.length === 0) || (closes && envelope.accepts !== null)) return yield* refuse("no-event", "an envelope carries events, or it declines a draft and carries none");
   if (draft !== null && envelope.entryclass !== (closes ? envelope.entryclass : "act")) return yield* refuse("authority", "only a person accepts a draft");
@@ -151,9 +152,11 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   if (changes.length !== envelope.events.length) return yield* new Unsigned({ actor: envelope.actor, why: "the payload does not hold one readable part for each event" });
 
   const once = Effect.gen(function* () {
-    const lines = yield* timeline.read(0), snap = snapshotOf(lines);
+    const lines = yield* timeline.lines, snap = snapshotOf(lines);
     const moved = movedSince(envelope, snap.nodeSeq);
     if (moved) return yield* moved;
+    const waits = foreign ? waitsFor(lines, envelope) : null;
+    if (waits !== null) return yield* new TooEarly({ waits });
     // The time judged at is the time recorded, so replay fires the timers the judgment saw and no other.
     const clock = new Date(yield* Clock.currentTimeMillis).toISOString(), last = snap.head.recordedAt;
     const recordedAt = last !== null && last > clock ? last : clock;
@@ -165,7 +168,7 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
 
     const drafted = draft === null ? null : snap.at(draft);
     if (drafted?.outcome._tag === "held" && envelope.entryclass === "act") {
-      const waits = notTheirs(drafted.envelope, (yield* (yield* opener(lines))(drafted.envelope)).changes, envelope, world, model);
+      const waits = notTheirs(drafted.envelope, (yield* (yield* opener())(drafted.envelope)).changes, envelope, world, model);
       if (waits) return yield* refuse(waits.rule, waits.why);
     }
     if (closes) {

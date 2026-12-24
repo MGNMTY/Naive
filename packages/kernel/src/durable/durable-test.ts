@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { Cause, Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
+import { look } from "../client/index.ts";
 import { Authority, Host } from "../door/door.ts";
 import type { Instant, KindId, NodeId, NodeKind, Parsed } from "../machine/machine.ts";
 import { memoryTimeline } from "../ports/timeline-memory.ts";
@@ -148,7 +149,7 @@ it("a line a person signed starts its program once, however often the host settl
 it("an agent's line starts nothing irreversible until a person approves the run, and the door refuses a start before it (models/side-effect, noapproval)", (w) => Effect.gen(function* () {
   yield* open; yield* say(["scout", "pay"]); yield* quiet;
   const [run] = yield* runs;
-  assert.deepEqual([run!.s, w.calls], ["held", []]);
+  assert.deepEqual([run!.s, w.calls, (yield* look({ actor: "ada", as: "act" })).node("invoice/1")?.causes], ["held", [], []]);
   yield* later(40 * day); yield* settle(); yield* quiet;
   assert.equal((yield* runs).find((r) => r.id === run!.id)!.s, "held");
   yield* say(["ada", "approve", { on: run!.id }]); yield* quiet;

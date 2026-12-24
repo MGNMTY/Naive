@@ -276,13 +276,6 @@ it("the same signed act again gets its first answer, though its key was revoked 
   assert.equal(yield* no(signed({ by: "ada", event: "send", seen: 2, source: "other-model" })), "Unsigned");
 }));
 
-it("another model's message that is refused still leaves a line, so the next one is not kept waiting (models/causal-order, norefusedline)", Effect.gen(function* () {
-  yield* start;
-  assert.deepEqual(yield* says(signed({ by: "sync", event: "settled", source: "bank", id: "bank:7" })), [3, "refused", "no-row"]);
-  assert.deepEqual(yield* says(signed({ by: "sync", event: "settled", source: "bank", id: "bank:7" })), [3, "refused", "no-row"]);
-  assert.equal((yield* (yield* Timeline).head).seq, 3);
-}));
-
 it("several events are one line, each judged after the one before, and one refusal refuses them all", Effect.gen(function* () {
   yield* at(0);
   const three: Ask[] = [{ by: "ada", event: "propose" }, { by: "ada", event: "approve" }];

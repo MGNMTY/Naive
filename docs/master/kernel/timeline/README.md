@@ -146,6 +146,7 @@ sequenceDiagram
 - **The tombstone comes before the key goes.** A host that dies in between shows none of her words, and `settle` destroys the key when the host starts. The other order would leave a journal nobody can read and no line that says why.
 - **The keys live apart from the lines** (`Keyring`, `packages/kernel/src/ports/keyring.ts`). A keyring remembers whose key it destroyed and never makes them another, so an old copy of the lines put back opens nothing and takes nothing new of hers. A keyring that lost a key it did not destroy fails the read.
 - **Her nodes stay, and say nothing.** Replay moves them by the guards and the dates on their lines, and hands the kind no event whose part is gone. Work owed for her that has not started never starts.
+- **A message about her is not sent again.** The sender keeps none beside its lines: each send makes it from them, so once her words are gone there is none to send, its run ends as failed and the next message waits for nothing. One given up after seven days stays held, and nobody can answer it. What the receiver was told is the receiver's, to be erased there.
 - **What comes later is refused** with the rule `erased`: an act, a draft or an accept about her, whoever signs it. What a system saw did happen, so its report lands, sealed under a key kept nowhere.
 
 What stands on the line outside the payload stays readable: the person's id, node ids, event names, and the reason of an override. So does what was written before its kind had an `about`.

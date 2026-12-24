@@ -61,5 +61,133 @@
     "about": "side-effect/unkeyed.cfg is a bug config: TLC must find AtMostOnce broken.",
     "expect": "fail",
     "says": "breaks AtMostOnce"
+  },
+  {
+    "id": "model-side-effect-samekey",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "side-effect",
+      "cfg": "samekey.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/side-effect",
+      "samekey.cfg"
+    ],
+    "about": "side-effect/samekey.cfg is a bug config: TLC must find Tried broken.",
+    "expect": "fail",
+    "says": "breaks Tried"
+  },
+  {
+    "id": "model-side-effect-agent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "side-effect",
+      "cfg": "agent.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/side-effect",
+      "agent.cfg"
+    ],
+    "about": "side-effect/agent.cfg is a bug config: TLC must find PersonFirst broken.",
+    "expect": "fail",
+    "says": "breaks PersonFirst"
+  },
+  {
+    "id": "model-side-effect-twice",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "side-effect",
+      "cfg": "twice.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/side-effect",
+      "twice.cfg"
+    ],
+    "about": "side-effect/twice.cfg is a bug config: TLC must find OneTry broken.",
+    "expect": "fail",
+    "says": "breaks OneTry"
+  },
+  {
+    "id": "model-side-effect-recall",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "side-effect",
+      "cfg": "recall.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/side-effect",
+      "recall.cfg"
+    ],
+    "about": "side-effect/recall.cfg is a bug config: TLC must find AtMostOnce broken.",
+    "expect": "fail",
+    "says": "breaks AtMostOnce"
+  },
+  {
+    "id": "model-side-effect-drop",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "side-effect",
+      "cfg": "drop.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/side-effect",
+      "drop.cfg"
+    ],
+    "about": "side-effect/drop.cfg is a bug config: TLC must find Truthful broken.",
+    "expect": "fail",
+    "says": "breaks Truthful"
+  },
+  {
+    "id": "model-side-effect-oldcancel",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "side-effect",
+      "cfg": "oldcancel.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/side-effect",
+      "oldcancel.cfg"
+    ],
+    "about": "side-effect/oldcancel.cfg is a bug config: TLC must find OwnCancel broken.",
+    "expect": "fail",
+    "says": "breaks OwnCancel"
+  },
+  {
+    "id": "model-side-effect-anysuccess",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "side-effect",
+      "cfg": "anysuccess.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/side-effect",
+      "anysuccess.cfg"
+    ],
+    "about": "side-effect/anysuccess.cfg is a bug config: TLC must find Shown broken.",
+    "expect": "fail",
+    "says": "breaks Shown"
+  },
+  {
+    "id": "model-side-effect-early",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "side-effect",
+      "cfg": "early.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/side-effect",
+      "early.cfg"
+    ],
+    "about": "side-effect/early.cfg is a bug config: TLC must find Shown broken.",
+    "expect": "fail",
+    "says": "breaks Shown"
   }
 ]

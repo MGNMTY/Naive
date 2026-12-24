@@ -376,7 +376,7 @@ export interface NodeKind<S extends string, D, M extends Record<string, unknown>
   /** What another node builds on when it pins this one, such as a text and not who approved it. Left out, all it says and its state. */
   readonly says?: (state: NodeState<S, D>) => unknown;
   /** What its events do to the world outside the kernel. The door writes on each line which programs it starts. */
-  readonly effects?: readonly SideEffect<keyof M & string>[];
+  readonly effects?: readonly SideEffect<keyof M & string, S, D>[];
   /** Moved up when a fold, a cause or a deadline's rule changes and no row does, so the kind still gets another table. */
   readonly version?: number;
   /** The version before this one, for as long as a timeline may hold a line judged under it. */

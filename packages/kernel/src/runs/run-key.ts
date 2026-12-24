@@ -20,10 +20,15 @@ export const RunKey = Schema.Struct({
   cause: Schema.Union([FromLine, FromTimer]),
   /** The version of the kind's table when it started, which the run keeps to its end. */
   table: Schema.String,
+  /** Which try this is, from the second on. It changes what names the work, so an engine and the world tell it from the one before. */
+  attempt: Schema.optionalKey(Schema.Int),
 });
 export type RunKey = typeof RunKey.Type;
 
 export const RUN = "run" as KindId;
 export const idOf = (key: RunKey): string => createHash("sha256").update(canonical(key)).digest("hex");
-/** The node a run is. */
-export const runNode = (key: RunKey): NodeId => nodeId(RUN, idOf(key));
+/** This try of the run. The first carries no number. */
+export const attemptOf = ({ source, node, program, cause, table }: RunKey, attempt: number): RunKey =>
+  ({ source, node, program, cause, table, ...(attempt > 1 ? { attempt } : {}) });
+/** The node a run is: the same one for every try. */
+export const runNode = (key: RunKey): NodeId => nodeId(RUN, idOf(attemptOf(key, 1)));
