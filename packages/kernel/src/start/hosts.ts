@@ -23,9 +23,12 @@ import { Projector } from "../projections/projection.ts";
 import { filesProjector } from "../projections/projector-files.ts";
 import type { Host, Kept } from "./start.ts";
 
-/** What every host is told. `services` may be left out by an application whose programs need none. */
-type Told<N> = Pick<Host<N>, "source" | "signers" | "limits" | "peers"> & { readonly services?: Layer.Layer<N> };
-const host = <N, E>({ services, ...told }: Told<N>, kept: Effect.Effect<Kept, E>): Host<N, E> => ({ ...told, services: services ?? Layer.empty as Layer.Layer<N>, kept });
+/** What every host is told, beside the services. */
+type Told = Pick<Host<never>, "source" | "signers" | "limits" | "peers">;
+/** The outside world its programs reach. Only an application whose programs need nothing may leave it out. */
+type Reaches<N> = [N] extends [never] ? { readonly services?: Layer.Layer<never> } : { readonly services: Layer.Layer<N> };
+const host = <N, E>({ source, signers, limits, peers, services }: Told & { readonly services?: Layer.Layer<never> | Layer.Layer<N> }, kept: Effect.Effect<Kept, E>): Host<N, E> =>
+  ({ source, signers, ...(limits ? { limits } : {}), ...(peers ? { peers } : {}), services: (services ?? Layer.empty) as Layer.Layer<N>, kept });
 
 export interface Folder { readonly dir: string; readonly keys: string; /** What remembers how far outside work got when the process dies. Left out, one that forgets, and then work cut off is asked about and not run again. */ readonly engine?: Layer.Layer<WorkflowEngine> }
 
@@ -44,7 +47,8 @@ const hostKey = Effect.fnUntraced(function* (keys: string) {
 const within = (inner: string, outer: string): boolean => { const way = relative(resolve(outer), resolve(inner)); return way === "" || (way !== ".." && !way.startsWith(`..${sep}`)); };
 
 /** A folder on one machine. Started again over the same two folders, it is the same model. */
-export const folder = <N = never>({ dir, keys, engine = layerMemory, ...told }: Told<N> & Folder): Host<N, StoreFailed | Refused> => host(told, Effect.gen(function* () {
+export const folder = <N = never>(told: Told & Reaches<N> & Folder): Host<N, StoreFailed | Refused> => host<N, StoreFailed | Refused>(told, Effect.gen(function* () {
+  const { dir, keys, engine = layerMemory } = told;
   if (within(keys, dir)) return yield* new Refused({ rule: "keys-apart", message: `the keys are in ${keys}, which a copy of ${dir} would carry with it`, hint: "give them a folder of their own" });
   const receipts = yield* hostKey(keys), signs = { source: told.source, key: receipts };
   return {
@@ -58,6 +62,6 @@ const memoryProjector = Layer.sync(Projector, () => {
   return { kept: (name) => Effect.sync(() => new Map(of(name))), put: (name, path, text) => Effect.sync(() => { if (text === null) of(name).delete(path); else of(name).set(path, text); }) };
 });
 /** Nothing outlives the process. */
-export const memory = <N = never>(told: Told<N>): Host<N> => host(told, Effect.sync(() => ({
+export const memory = <N = never>(told: Told & Reaches<N>): Host<N> => host<N, never>(told, Effect.sync(() => ({
   receipts: generateKeyPairSync("ed25519").privateKey, engine: layerMemory, saved: { read: Effect.succeed(null), write: () => Effect.void }, keys: memoryKeyring(), timeline: memoryTimeline(), projector: memoryProjector,
 })));

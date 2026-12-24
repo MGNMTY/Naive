@@ -5,7 +5,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { Context, Effect, Layer } from "effect";
 import ts from "typescript";
-import { act, localModel, look, perform, program, sign, type AnyKind, type FieldPath, type KindId, type NodeKind, type Reader } from "./index.ts";
+import { act, localModel, look, perform, program, sign, type AnyKind, type FieldPath, type KindId, type NodeKind, type Reader } from "./host.ts";
 import { mayStill } from "./reads/index.ts";
 
 interface Line { readonly say: (what: string) => Effect.Effect<void>; readonly said: Effect.Effect<boolean | null> }
@@ -98,7 +98,7 @@ test("a model that names a service with no layer does not start, past tsc, and s
 
 const here = fileURLToPath(import.meta.url), options: ts.CompilerOptions = { strict: true, noEmit: true, allowImportingTsExtensions: true, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, target: ts.ScriptTarget.ES2022, skipLibCheck: true };
 test("tsc refuses a body that needs a service its program did not name, wherever the body needs it, and a named one with no layer", () => {
-  const head = 'import { Effect, Layer } from "effect";\nimport { localModel, look, perform, Timeline } from "./index.ts";\nimport { Bank, Log, Mail, Notify, Pay } from "./outside-services-test.ts";\nconst mail = { run: Mail.use((m) => m.say("a")), happened: Effect.succeed(true), undo: "stays" } as const;\nconst start = <P>(programs: Layer.Layer<never, never, P>) => look().pipe(Effect.provide(localModel({ source: "till", products: [], signers: [], programs })));\n';
+  const head = 'import { Effect, Layer } from "effect";\nimport { localModel, look, perform, Timeline } from "./host.ts";\nimport { Bank, Log, Mail, Notify, Pay } from "./outside-services-test.ts";\nconst mail = { run: Mail.use((m) => m.say("a")), happened: Effect.succeed(true), undo: "stays" } as const;\nconst start = <P>(programs: Layer.Layer<never, never, P>) => look().pipe(Effect.provide(localModel({ source: "till", products: [], signers: [], programs })));\n';
   const cases: readonly (readonly [string, RegExp | null])[] = [
     ['perform(Notify, (_, step) => step({ name: "tell", ...mail }))', null],
     ['perform(Pay, (_, step) => step({ name: "tell", ...mail, happened: Effect.as(Bank, true) }))', null],

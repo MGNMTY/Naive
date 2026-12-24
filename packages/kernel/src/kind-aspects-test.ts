@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import * as Workflow from "effect/workflow/Workflow";
 import ts from "typescript";
-import { act, aspectsOf, edgeWord, edgeWordsOf, guard, KindRegistry, localModel, look, none, program, sign, type AnyKind, type GuardCtx, type KindId, type NodeKind, type Product } from "./index.ts";
+import { act, aspectsOf, edgeWord, edgeWordsOf, guard, KindRegistry, localModel, look, none, program, sign, type AnyKind, type GuardCtx, type KindId, type NodeKind, type Product } from "./host.ts";
 
 declare module "./index.ts" { interface WordTypes { readonly till: { readonly cause: never; readonly edge: "till:feeds" | "till:cites"; readonly system: never } } }
 const ada = generateKeyPairSync("ed25519"), signer = { actor: "ada", as: "act" } as const;
@@ -112,7 +112,7 @@ test("a kind's table is the same whatever it says of its effects, its readers an
 
 const here = fileURLToPath(import.meta.url), options: ts.CompilerOptions = { strict: true, noEmit: true, allowImportingTsExtensions: true, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, target: ts.ScriptTarget.ES2022, skipLibCheck: true };
 test("tsc refuses the same at the author's desk, and a read a guard does not name", () => {
-  const head = 'import { guard, none } from "./index.ts";\nimport { invoice, Transfer, type Invoice } from "./kind-aspects-test.ts";\nconst { effects: _e, ...noEffects } = invoice, { visibility: _v, ...noReaders } = invoice;\n';
+  const head = 'import { guard, none } from "./host.ts";\nimport { invoice, Transfer, type Invoice } from "./kind-aspects-test.ts";\nconst { effects: _e, ...noEffects } = invoice, { visibility: _v, ...noReaders } = invoice;\n';
   const cases: readonly (readonly [string, RegExp | null])[] = [
     ["invoice", null],
     ["noEffects", /'effects' is missing/],

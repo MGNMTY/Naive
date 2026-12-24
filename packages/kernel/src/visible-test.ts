@@ -4,7 +4,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { test } from "node:test";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
-import * as kernel from "./index.ts";
+import * as kernel from "./host.ts";
 
 const { act, edgeWord, edgeWordsOf, localModel, look, nodeId, producer, sign } = kernel;
 const path = (p: string) => p as kernel.FieldPath;

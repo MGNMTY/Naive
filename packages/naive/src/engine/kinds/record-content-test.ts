@@ -4,7 +4,7 @@ import { generateKeyPairSync } from "node:crypto";
 import test from "node:test";
 import { Effect } from "effect";
 import { changeOf } from "../../../../kernel/src/door/content-change.ts";
-import { act, localModel, look, sign } from "../../../../kernel/src/index.ts";
+import { app, memory, sign, start } from "../../../../kernel/src/index.ts";
 import type { Actor, Instant, KindId, NodeId } from "../../../../kernel/src/machine/machine.ts";
 import { BLOCKS } from "./blocks.ts";
 import { NAIVE, REGISTERED } from "./index.ts";
@@ -42,12 +42,13 @@ test("a block that names a content event as a move of its own is refused", () =>
 
 test("a founder's private record is read by the founder its id names, and one that names nobody by nobody", async () => {
   const key = generateKeyPairSync("ed25519"), ada = { actor: "ada", as: "act" } as const;
-  const keep = (node: string, set: Readonly<Record<string, unknown>>) => Effect.flatMap(sign({ ...ada, key: key.privateKey }, { source: "box", events: [{ node, event: "keep", set }] }), act);
-  const read = (actor?: string) => Effect.map(look(actor ? { actor, as: "act" } : undefined), (v) => [v.nodes("founder-private").map((n) => n.id), v.history("founder-private/ada").length]);
-  const seen = await Effect.runPromise(Effect.gen(function* () {
+  const seen = await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
+    const m = yield* start(app({ products: [NAIVE] }), memory({ source: "box", signers: [{ ...ada, publicKey: key.publicKey }] }));
+    const keep = (node: string, set: Readonly<Record<string, unknown>>) => Effect.flatMap(sign({ ...ada, key: key.privateKey }, { source: "box", events: [{ node, event: "keep", set }] }), m.act);
+    const read = (actor?: string) => Effect.map(m.look(actor ? { actor, as: "act" } : undefined), (v) => [v.nodes("founder-private").map((n) => n.id), v.history("founder-private/ada").length]);
     yield* keep("founder-private/ada", { private: true, id: "ada", name: "Ada" });
     yield* keep("founder-private/puzzle", { private: true, note: "why me" });
     return [yield* read("ada"), yield* read("ben"), yield* read()];
-  }).pipe(Effect.provide(localModel({ source: "box", products: [NAIVE], signers: [{ ...ada, publicKey: key.publicKey }] }))));
+  })));
   assert.deepEqual(seen, [[["founder-private/ada"], 1], [[], 0], [[], 0]]);
 });

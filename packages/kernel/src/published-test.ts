@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { test } from "node:test";
 import { Effect, Schema, SchemaRepresentation } from "effect";
-import * as kernel from "./index.ts";
+import * as kernel from "./host.ts";
 import { envelopeSchema, published, vectors } from "./client/published.ts";
 import { Files } from "./ports/fs.ts";
 

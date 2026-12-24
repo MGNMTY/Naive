@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createPublicKey, generateKeyPairSync } from "node:crypto";
 import { test } from "node:test";
 import { Effect } from "effect";
-import * as kernel from "./index.ts";
+import * as kernel from "./host.ts";
 
 const { act, localModel, provesKept, receiptKey, sign } = kernel;
 const ada = generateKeyPairSync("ed25519");

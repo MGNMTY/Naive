@@ -5,7 +5,7 @@ import { createPublicKey, generateKeyPairSync } from "node:crypto";
 import { test } from "node:test";
 import { Cause, type Context, Effect, Exit, Layer, Scope } from "effect";
 import { TestClock } from "effect/testing";
-import * as kernel from "./index.ts";
+import * as kernel from "./host.ts";
 import { prevOf } from "./durable/message.ts";
 import { runsOwed } from "./reads/index.ts";
 import { checkpointHolds, signCheckpoint } from "./ports/timeline-proofs.ts";

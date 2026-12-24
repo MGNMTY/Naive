@@ -3,11 +3,11 @@
 // services that reach the outside world. `start` puts the one on the other and gives back two verbs, `act` and `look`.
 // Nothing else of the running model is handed out, so nobody who holds it can write a line past the door.
 
-import { createPublicKey, verify, type KeyObject } from "node:crypto";
+import { verify, type KeyObject } from "node:crypto";
 import { Data, Effect, Layer, Schedule, Scope } from "effect";
 import type { WorkflowEngine } from "effect/workflow/WorkflowEngine";
 import { look, type Reader, type Time } from "../client/index.ts";
-import type { SavedStore } from "../door/index.ts";
+import { receiptKey, type SavedStore } from "../door/index.ts";
 import { act, perform, type NotDone, type Step } from "../durable/durable.ts";
 import { workedOn } from "../durable/message.ts";
 import { localModel, type Known, type LocalModel } from "../local/local.ts";
@@ -98,21 +98,26 @@ export type Needs<D> = D extends Does<infer N> ? N : never;
 const performed = <N>({ program, body }: Does<N>) => perform(program, (key, step) => Effect.flatMap(until(workedOn(key)), (n) =>
   body({ node: key.node as NodeId, s: n?.s ?? "", data: (n?.data ?? {}) as Work["data"], key }, step as Parameters<Body<N>>[1])));
 
+/**
+ * What `start` builds, with every part of the model showing: the lines, the keys and the door's own services. The kernel's
+ * tests read the lines through it. An application never sees it, because whoever holds the timeline can write past the door.
+ */
+export const layerOf = <E, D extends Does<unknown> = never>(it: App<D>, host: Host<Needs<D>, E>) => Layer.unwrap(Effect.map(host.kept, ({ timeline, keys, receipts, saved, projector, engine }) => Layer.merge(projector, localModel({
+  source: host.source, signers: host.signers, limits: host.limits ?? LIMITS, receipts, saved, engine, timeline, keys: Effect.succeed(keys), products: it.products, ...(host.peers ? { peers: host.peers } : {}),
+  programs: Layer.mergeAll(Layer.empty, ...(it.programs ?? []).map(performed)).pipe(Layer.provide(host.services as Layer.Layer<unknown>)) as Layer.Layer<never, never, Services>,
+}))));
+
 export const start = Effect.fn("kernel/start")(function* <E, D extends Does<unknown> = never>(it: App<D>, host: Host<Needs<D>, E>) {
-  const { source, signers, services, limits = LIMITS } = host, { timeline, keys, receipts, saved, projector, engine } = yield* host.kept;
-  const model = localModel({
-    source, signers, limits, receipts, saved, engine, timeline, keys: Effect.succeed(keys), products: it.products, ...(host.peers ? { peers: host.peers } : {}),
-    programs: Layer.mergeAll(Layer.empty, ...(it.programs ?? []).map(performed)).pipe(Layer.provide(services as Layer.Layer<unknown>)) as Layer.Layer<never, never, Services>,
-  });
+  const { source, signers, limits = LIMITS } = host;
   // A map of its own, so two models started in one place share no layer, and so no engine.
-  const context = yield* Layer.buildWithMemoMap(Layer.merge(model, projector), Layer.makeMemoMapUnsafe(), yield* Scope.Scope);
+  const context = yield* Layer.buildWithMemoMap(layerOf(it, host), Layer.makeMemoMapUnsafe(), yield* Scope.Scope);
   yield* Effect.forkScoped(keepProjected(it.pages ?? []).pipe(Effect.provide(context)));
   let on = true;
   yield* Effect.addFinalizer(() => Effect.sync(() => { on = false; }));
   const whileOn = <A, X>(does: Effect.Effect<A, X, Services>): Effect.Effect<A, X | Stopped> =>
     Effect.suspend((): Effect.Effect<A, X | Stopped> => (on ? Effect.provide(does, context) : Effect.fail(new Stopped({ source }))));
   return {
-    source, kinds: [...(yield* Effect.provide(KindRegistry, context)).kinds.keys()], receiptKey: createPublicKey(receipts), envelopeBytes: limits.envelopeBytes,
+    source, kinds: [...(yield* Effect.provide(KindRegistry, context)).kinds.keys()], receiptKey: yield* Effect.provide(receiptKey, context), envelopeBytes: limits.envelopeBytes,
     act: (envelope) => whileOn(act(envelope)), look: (reader, time) => whileOn(look(reader, time)),
     whose: ({ actor, bytes, signature }) => {
       const k = signers.find((s) => s.actor === actor && verify(null, bytes, s.publicKey, signature));

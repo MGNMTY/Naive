@@ -2,8 +2,9 @@
 import { generateKeyPairSync } from "node:crypto";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
-import { act, localModel, look, perform, sign, Timeline, type Envelope, type Line, type Signer, type Time } from "../../../src/index.ts";
-import { dutyOf, POLITY, Post, Tell, type Wording } from "./kinds.ts";
+import { act, layerOf, look, memory, sign, Timeline, type Envelope, type Known, type Line, type Signer, type Time } from "../../../src/host.ts";
+import { polityApp } from "./app.ts";
+import { dutyOf, Post, type Wording } from "./kinds.ts";
 
 /** Four people who are equals, `mal` a party to nothing, and an agent. */
 const names = { ada: "act", ben: "act", cyd: "act", mal: "act", scout: "draft" } as const;
@@ -14,18 +15,16 @@ export const signer = (actor: Who): Signer => ({ actor, as: names[actor], key: p
 /** The model as one of them may read it, now or as it stood. */
 export const seenBy = (actor: Who, time?: Time) => look({ actor, as: names[actor] }, time);
 
-/** The clock is the test's, so a date comes when the walk says. `letters` stands for the notices the parties read. */
-export const polity = (letters: string[] = []) => localModel({
-  source: "polity", products: [POLITY],
-  signers: Object.entries(names).map(([actor, as]) => ({ actor, as, publicKey: pairs.get(actor)!.publicKey })),
-  programs: perform(Tell, ({ node }, step) => step({ name: "tell", run: Post.use((p) => p.send(node)), happened: Post.use((p) => p.sent(node)), undo: Post.use((p) => p.recall(node)) })).pipe(Layer.provide(Layer.succeed(Post, {
-    send: (about) => Effect.sync(() => { letters.push(about); }), sent: (about) => Effect.sync(() => letters.includes(about)),
-    recall: (about) => Effect.sync(() => { letters.splice(letters.indexOf(about), 1); }),
-  }))),
-}).pipe(Layer.provideMerge(TestClock.layer()));
-
+/** The post, where `letters` stands for the notices the parties read. */
+export const post = (letters: string[]) => Layer.succeed(Post, {
+  send: (about) => Effect.sync(() => { letters.push(about); }), sent: (about) => Effect.sync(() => letters.includes(about)),
+  recall: (about) => Effect.sync(() => { letters.splice(letters.indexOf(about), 1); }),
+});
+export const signers: readonly Known[] = Object.entries(names).map(([actor, as]) => ({ actor, as, publicKey: pairs.get(actor)!.publicKey }));
 export const date = (d: number): string => `2027-01-${String(d).padStart(2, "0")}T00:00:00.000Z`;
 export const at = (d: number) => TestClock.setTime(Date.parse(date(d)));
+/** Polity on a host in memory, with its lines open to the tests. The clock is the test's, so a date comes when the walk says. It is set before the model starts, or the model would live through every day since 1970. */
+export const polity = (letters: string[] = []) => layerOf(polityApp, memory({ source: "polity", signers, services: post(letters) })).pipe(Layer.provideMerge(Layer.effectDiscard(at(1)).pipe(Layer.provideMerge(TestClock.layer()))));
 
 export const WELL = "contract/well", DIG = dutyOf(WELL, "dig"), LINE = dutyOf(WELL, "line"), ROPE = dutyOf(WELL, "rope");
 export const wording: Wording = {

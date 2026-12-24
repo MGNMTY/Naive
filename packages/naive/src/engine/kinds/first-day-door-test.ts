@@ -11,9 +11,9 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { Effect, Layer } from "effect";
+import { Context, Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
-import { act, filesKeyring, filesTimeline, localModel, look, sign, type Ask, type Signer, type View } from "../../../../kernel/src/index.ts";
+import { app, folder, sign, start, type Ask, type Envelope, type Running, type Signer, type View } from "../../../../kernel/src/index.ts";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { naiveOver } from "./index.ts";
 import { eventsOf, pinsOf, recordFrom } from "./record-events.ts";
@@ -24,15 +24,17 @@ const names = { ana: "act", "strategy-agent": "draft", "products-agent": "draft"
 type Who = keyof typeof names;
 const pairs = new Map(Object.keys(names).map((n) => [n, generateKeyPairSync("ed25519")]));
 const signer = (actor: Who): Signer => ({ actor, as: names[actor], key: pairs.get(actor)!.privateKey });
-const folder = mkdtempSync(join(tmpdir(), "first-day-")), keyFolder = mkdtempSync(join(tmpdir(), "first-day-keys-"));
+const modelFolder = mkdtempSync(join(tmpdir(), "first-day-")), keyFolder = mkdtempSync(join(tmpdir(), "first-day-keys-"));
 
 const library = await Effect.runPromise(shipped().pipe(Effect.provide(NodeFs)) as Effect.Effect<Effect.Success<ReturnType<typeof shipped>>, unknown>);
-/** The business's model over its folder. Opened twice, it is the same business after a restart. */
-const open = () => localModel({
-  source: "steadfast", products: [naiveOver(library)],
-  signers: Object.entries(names).map(([actor, as]) => ({ actor, as, publicKey: pairs.get(actor)!.publicKey })),
-  timeline: filesTimeline(folder).pipe(Layer.provide(NodeFs)), keys: filesKeyring(keyFolder).pipe(Effect.provide(NodeFs)),
-}).pipe(Layer.provideMerge(TestClock.layer()));
+const naive = app({ products: [naiveOver(library)] });
+const host = folder({ source: "steadfast", signers: Object.entries(names).map(([actor, as]) => ({ actor, as, publicKey: pairs.get(actor)!.publicKey })), dir: modelFolder, keys: keyFolder });
+/** The business as it runs. */
+class Business extends Context.Service<Business, Running>()("first-day/Business") {}
+const look = () => Business.use((b) => b.look()), act = (e: Envelope) => Business.use((b) => b.act(e));
+/** One process over its folder. A second one is the same business after a restart. The clock is set before it starts, or it would live through every day since 1970. */
+const inProcess = <A, E>(hour: number, body: Effect.Effect<A, E, Business>) => Effect.runPromise(Effect.andThen(at(hour), start(naive, host)).pipe(
+  Effect.flatMap((b) => Effect.provideService(body, Business, b)), Effect.scoped, Effect.provide(TestClock.layer())));
 
 const at = (hour: number) => TestClock.setTime(Date.parse("2026-12-23T00:00:00.000Z") + hour * 3_600_000);
 const said = (e: { readonly _tag: string; readonly message?: string }) => `${e._tag}: ${e.message ?? ""}`;
@@ -129,10 +131,10 @@ const day = Effect.gen(function* () {
 });
 
 test("a founder's first day, from an empty model to an approved page, reads the same after a restart", { timeout: 60_000 }, async (t) => {
-  t.after(() => { for (const f of [folder, keyFolder]) rmSync(f, { recursive: true, force: true }); });
+  t.after(() => { for (const f of [modelFolder, keyFolder]) rmSync(f, { recursive: true, force: true }); });
   const all = Effect.map(look(), (v) => ({ seq: v.seq, waiting: v.waiting, nodes: [...v.own.keys()].map((id) => v.node(id)) }));
-  const before = await Effect.runPromise(Effect.andThen(day, all).pipe(Effect.provide(open())) as Effect.Effect<Effect.Success<typeof all>, unknown>);
-  const after = await Effect.runPromise(Effect.andThen(at(12), all).pipe(Effect.provide(open())) as Effect.Effect<typeof before, unknown>);
+  const before = await inProcess(8, Effect.andThen(day, all));
+  const after = await inProcess(12, all);
   assert.deepEqual(after, before);
   console.log(`ok   after a restart the day reads the same: ${after.seq} lines, ${after.nodes.length} nodes, ${after.waiting.length} drafts waiting`);
 });

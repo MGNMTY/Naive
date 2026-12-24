@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect } from "effect";
-import { act, sign } from "../../../src/index.ts";
+import { act, sign } from "../../../src/host.ts";
 import { at, begins, date, DIG, lines, polity, reads, ROPE, say, seenBy, send, signed, signer, WELL, wording, type Told, type Who } from "./model.ts";
 
 const consent: Told = { node: WELL, event: "consent" }, end: Told = { node: WELL, event: "end" }, perform: Told = { node: ROPE, event: "perform" };

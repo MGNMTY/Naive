@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { Deferred, Effect, Layer } from "effect";
-import * as kernel from "../../../src/index.ts";
+import * as kernel from "../../../src/host.ts";
 import { auditHolds, checkpointOf, proveExtends, signCheckpoint } from "../../../src/ports/timeline-proofs.ts";
 import { signedBytes } from "../../../src/ports/timeline.ts";
 import { keptParts, openParts, unsealPart } from "../../../src/reads/index.ts";

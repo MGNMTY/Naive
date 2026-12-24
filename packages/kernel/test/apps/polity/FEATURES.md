@@ -2,7 +2,7 @@
 
 Polity is a contract among people who are equals: each party consents in their own name, owes a duty by a date, and nobody decides for another.
 Its kinds are in [`kinds.ts`](./kinds.ts), the path from empty to the end is [`walk.ts`](./walk.ts), and what must not happen is [`wrong-turns-test.ts`](./wrong-turns-test.ts).
-Everything here runs in this process with `localModel`, with test keys and a test clock.
+Everything here runs in this process on `memory`, with test keys and a test clock.
 
 - Run the path: `node packages/kernel/test/apps/polity/walk.ts`
 - Run the wrong turns: `node packages/kernel/test/apps/polity/wrong-turns-test.ts`
