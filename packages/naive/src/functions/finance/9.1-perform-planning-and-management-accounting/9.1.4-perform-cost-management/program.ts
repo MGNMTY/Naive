@@ -1,11 +1,10 @@
 // finance 9.1.4 "Perform cost management". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e9_1_4 } from "../../pcf/p9-1-4.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/finance.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e9_1_4 } from "./element.ts";
+import { assetUtilizationRule } from "./9.1.4.4-manage-asset-resource-deployment-and-utilization/asset-utilization.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E9_1_1 } from "../../pcf/handles.ts";
+import { E9_1_1 } from "../../handles.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
@@ -37,7 +36,7 @@ export const program = process(e9_1_4, {
       title: "Manage asset resource deployment and utilization",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "finance/9-1-4-perform-cost-management", "asset-utilization", "test"))],
+      when: [asWhen(assetUtilizationRule)],
       tasks: {},
     }),
   },

@@ -1,11 +1,10 @@
 // marketing-and-sales 3.5.1 "Manage leads/opportunities". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e3_5_1 } from "../../pcf/p3-5-1.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/marketing-and-sales.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e3_5_1 } from "./element.ts";
+import { askPipelineRule } from "./3.5.1.2-identify-receive-leads-opportunities/selling-already.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E3_1_1 } from "../../pcf/handles.ts";
+import { E3_1_1 } from "../../handles.ts";
 import { Customer } from "../../../../records/types/customer.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
@@ -25,7 +24,7 @@ export const program = process(e3_5_1, {
       title: "Identify/receive leads/opportunities",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "marketing-and-sales/intake", "ask-pipeline", "test"))],
+      when: [asWhen(askPipelineRule)],
       tasks: {},
     }),
     "3.5.1.3": activity({

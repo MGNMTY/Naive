@@ -22,6 +22,7 @@ import { apqcComment, nameOf } from "../functions/metamodel/apqc-comment.ts";
 import { stateCounts } from "../functions/metamodel/element-nodes.ts";
 import { HEAD_NOUNS, headNounProblems, type AnyHeadNoun, type OntologyEntry } from "../functions/metamodel/head-nouns.ts";
 import { resolvedAll, unmadeParts } from "../functions/metamodel/derivations.ts";
+import { elementModules } from "./element-modules.ts";
 import { OURS, OURS_FILE, oursProblems, valueOf, type ModuleText } from "../functions/metamodel/prose.ts";
 import { rewriteProblems } from "../functions/metamodel/rewritten.ts";
 
@@ -128,11 +129,7 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
     yield* fs.writeText(join(ROOT, BASELINE), `${JSON.stringify(next, null, 2)}\n`).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
   }
   const io = <A, E>(e: Effect.Effect<A, E>) => e.pipe(Effect.mapError((x) => new CannotRun({ message: String(x) })));
-  const modules: ModuleText[] = [];
-  for (const fn of yield* io(fs.list(join(ROOT, "packages/naive/src/functions")))) {
-    const dir = `packages/naive/src/functions/${fn}/pcf`;
-    for (const f of yield* io(fs.list(join(ROOT, dir)))) if (/^p[0-9-]+\.ts$/.test(f)) modules.push({ path: `${dir}/${f}`, text: yield* io(fs.readText(join(ROOT, dir, f))) });
-  }
+  const modules: ModuleText[] = (yield* elementModules(join(ROOT, "packages/naive/src/functions")).pipe(Effect.mapError((x) => new CannotRun({ message: String(x) })))).filter((m) => m.home === "pcf").map((m) => ({ path: `packages/naive/src/functions/${m.path}`, text: m.text }));
   const sources = modules.map((m) => m.text);
   const ontology = (yield* read<{ nouns: OntologyEntry[] }>("packages/naive/src/terms/ontology.json")).nouns;
   const definitions = yield* io(fs.readText(join(ROOT, OURS_FILE)));

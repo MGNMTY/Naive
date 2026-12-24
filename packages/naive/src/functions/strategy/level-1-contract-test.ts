@@ -23,8 +23,8 @@ import {
 } from "../metamodel/element.ts";
 import { elementNodes, slotNodeOf, stateCounts } from "../metamodel/element-nodes.ts";
 import { pcfElements } from "../metamodel/pcf-elements.ts";
-import { e1 } from "./pcf/p1-0.ts";
-import { elements as strategyElements } from "./pcf/index.ts";
+import { e1 } from "./element.ts";
+import { elements as strategyElements } from "./elements.ts";
 import {
   confirmStrategyContract,
   STRATEGY_CONTROLS,

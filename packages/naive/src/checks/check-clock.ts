@@ -31,7 +31,7 @@ export const ALLOW: Readonly<Record<string, string>> = {
 };
 
 const CODE = /\.(mjs|ts)$/;
-const TEST = /(-test\.|\/tests\/|\/fixtures\/|\.steps\.)/;
+const TEST = /(-(?:test|for-tests)\.|\/tests\/|\/fixtures\/|\.steps\.)/;
 const COMMENT = /^\s*(\/\/|\/\*|\*)/;
 const READ = /new Date\(\s*\)|\bDate\.now\(\s*\)/;
 
@@ -50,7 +50,7 @@ export function findings(file: string, text: string): Finding[] {
 /** Checks every tracked module under packages/naive/src in the repository at root. */
 export const check = Effect.fn("checkClock")(function* (root: string): Effect.fn.Return<Finding[], CannotRun, "kernel/Files"> {
   const fs = yield* VentureFs;
-  const listed = spawnSync("git", ["ls-files", "packages/naive/src"], { cwd: root, encoding: "utf8" });
+  const listed = spawnSync("git", ["ls-files", "packages/naive/src"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
   if (listed.status !== 0) return yield* new CannotRun({ message: `git ls-files failed: ${listed.stderr}` });
   const out: Finding[] = [];
   for (const f of listed.stdout.split("\n").filter(Boolean)) {

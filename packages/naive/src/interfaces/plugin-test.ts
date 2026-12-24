@@ -44,7 +44,7 @@ t("the MCP server runs from the plugin's own copy and answers outside a venture"
 
 t("one marketplace in the repo, for a clone; the README names it and the public naive-plugins one", () => {
   ok(load(".claude-plugin/marketplace.json").plugins.some((p: { name: string, source: string }) => p.name === "naive" && p.source === "./"));
-  const r = spawnSync("git", ["ls-files", "*marketplace*.json"], { cwd: repo, encoding: "utf8" });
+  const r = spawnSync("git", ["ls-files", "*marketplace*.json"], { cwd: repo, encoding: "utf8", maxBuffer: 1 << 28 });
   const listed = r.stdout.split("\n").filter(Boolean);
   ok(listed.length === 1 && listed[0] === ".claude-plugin/marketplace.json", `marketplaces: ${listed.join(", ")}`);
   const docs = readFileSync(join(repo, "README.md"), "utf8");

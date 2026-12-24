@@ -1,11 +1,10 @@
 // supply-chain 4.1.5 "Plan distribution requirements". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e4_1_5 } from "../../pcf/p4-1-5.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/supply-chain.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e4_1_5 } from "./element.ts";
+import { manageCollaborativeReplenishmentPlanningRule } from "./4.1.5.6-manage-collaborative-replenishment-planning/manage-collaborative-replenishment-planning.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E4_1_1 } from "../../pcf/handles.ts";
+import { E4_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 
@@ -46,7 +45,7 @@ export const program = process(e4_1_5, {
       title: "Manage collaborative replenishment planning",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "supply-chain/4-1-5-plan-distribution-requirements", "manage-collaborative-replenishment-planning", "test"))],
+      when: [asWhen(manageCollaborativeReplenishmentPlanningRule)],
       tasks: {},
     }),
     "4.1.5.7": activity({

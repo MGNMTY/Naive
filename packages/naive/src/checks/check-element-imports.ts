@@ -20,6 +20,7 @@ import { CannotRun, Refused } from "../core/effect/errors.ts";
 import { VentureFs } from "../core/effect/fs.ts";
 import { out } from "../core/effect/print.ts";
 import { runMain } from "../core/effect/run.ts";
+import { elementModules } from "./element-modules.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 export const FUNCTIONS = "packages/naive/src/functions";
@@ -42,7 +43,7 @@ export const parentFile = (id: string): string | null => {
 };
 
 const IMPORT = /^import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"([^"]+)";$/gm;
-const ALWAYS = [/^\.\.\/\.\.\/\.\.\/core\/element-id\.ts$/, /^\.\.\/\.\.\/metamodel\/[a-z-]+\.ts$/, /^\.\.\/\.\.\/\.\.\/records\/record-type\.ts$/, /^\.\.\/\.\.\/\.\.\/records\/types\/[a-z0-9-]+\.record\.ts$/, /^\.\/handles\.ts$/];
+const ALWAYS = [/^\.\.\/\.\.\/\.\.\/core\/element-id\.ts$/, /^\.\.\/\.\.\/metamodel\/(?:pairs\/)?[a-z-]+\.ts$/, /^\.\.\/\.\.\/\.\.\/records\/record-type\.ts$/, /^\.\.\/\.\.\/\.\.\/records\/types\/[a-z0-9-]+\.record\.ts$/, /^\.\/handles\.ts$/, /^\.\.\/\.\.\/shared\/owed\.ts$/];
 
 /** Every import of every element module that breaks a rule. Pure. */
 export const importFindings = (sources: readonly Source[]): Finding[] => {
@@ -57,6 +58,11 @@ export const importFindings = (sources: readonly Source[]): Finding[] => {
       const other = /^\.\.\/\.\.\/([a-z-]+)\/pcf\/handles\.ts$/.exec(from);
       if (other) {
         if (levelOf(id) !== 1) for (const n of names) findings.push({ rule: "cross-function", fn: s.fn, file: s.file, detail: `${id} is level ${levelOf(id)} and names ${n} of ${other[1]}; only level 1 crosses functions` });
+        continue;
+      }
+      const handed = /^\.\/p([0-9-]+)\.from-parent\.ts$/.exec(from)?.[1]?.replaceAll("-", ".");
+      if (handed !== undefined) {
+        if (id !== handed && !id.startsWith(`${handed}.`)) findings.push({ rule: "full-import", fn: s.fn, file: s.file, detail: `${id} imports what ${handed} hands down to the elements inside it, and it is not one of them` });
         continue;
       }
       const full = /^\.\/(p[0-9-]+\.ts)$/.exec(from);
@@ -86,12 +92,8 @@ export const importProblems = (findings: readonly Finding[], baseline: Baseline)
 
 const check = Effect.fnUntraced(function* (lower: boolean, print: boolean): Effect.fn.Return<void, CannotRun | Refused, "kernel/Files"> {
   const fs = yield* VentureFs;
-  const io = <A, E>(e: Effect.Effect<A, E>) => e.pipe(Effect.mapError((x) => new CannotRun({ message: String(x) })));
-  const sources: Source[] = [];
-  for (const fn of yield* io(fs.list(join(ROOT, FUNCTIONS)))) {
-    const dir = join(ROOT, FUNCTIONS, fn, "pcf");
-    for (const file of yield* io(fs.list(dir))) if (/^p[0-9-]+\.ts$/.test(file)) sources.push({ fn, file, text: yield* io(fs.readText(join(dir, file))) });
-  }
+  const io = <A, E, R>(e: Effect.Effect<A, E, R>) => e.pipe(Effect.mapError((x) => new CannotRun({ message: String(x) })));
+  const sources = (yield* io(elementModules(join(ROOT, FUNCTIONS)))).filter((m) => m.home === "pcf");
   const findings = importFindings(sources);
   const now = crossCounts(findings);
   const read = io(fs.readText(join(ROOT, BASELINE))).pipe(Effect.map((t) => JSON.parse(t) as Baseline));

@@ -1,0 +1,41 @@
+import { E6_3_4_1 } from "../../../../handles.ts";
+import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../../../../../metamodel/derivations.ts";
+import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
+import { RequestTemplate } from "../../../../../metamodel/head-nouns.ts";
+import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
+import { CustomerServiceAgent } from "../../../../../shared/owed.ts";
+import { Product } from "../../../../../../records/types/product.record.ts";
+import { ServiceOffer } from "../../../../../../records/types/service-offer.record.ts";
+import { SupportCase } from "../../../../../../records/types/support-case.record.ts";
+import { SupportPolicy } from "../../../../../../records/types/support-policy.record.ts";
+
+// APQC PCF 8.0, element 10324, name: "Process customer request"
+// APQC PCF 8.0, element 10324, definition: "Soliciting or acquiring information using various sources such as databases, customer interactions, and customer request forms. Hand them further up the hierarchy to deal with them. Categorize the user's request, determining if the request is supportable and prioritizing the request."
+// Ours, printed from the slots below, name: "Sort each request for service on a product"
+// Ours, printed from the slots below, definition: "Sort each request for service on a product, so that whoever asks for service on a product gets a fair answer in time. Who asks is stated by the support case record. What is asked is stated by the support case record. What entitles them to it is stated by the support policy record and the service offer record. Who may answer it is stated by the support policy record. By when it is answered is stated by the support policy record. The answer, and why, is stated by the support case record. It starts when a customer asks for service on a product. It reads the support policy, product and service offer records. It is held to the support policy record. The customer service agent performs it. It writes the support case record."
+export const e6_3_4_1_1: Element = {
+  id: "6.3.4.1.1", level: 5, parent: E6_3_4_1,
+  pcf_id: 10324,
+  verb: { generic: proposed("separate", TEMPLATE_DRAFT), content: proposed("sort", TEMPLATE_DRAFT) },
+  object: proposed(objectOf(RequestTemplate, { of: SupportCase, words: "service on a product" }, {
+    asker: proposed({ record: SupportCase }, TEMPLATE_DRAFT),
+    asked: proposed({ record: SupportCase }, TEMPLATE_DRAFT),
+    entitled: proposed([{ record: SupportPolicy }, { record: ServiceOffer }], TEMPLATE_DRAFT),
+    answered_by: proposed({ record: SupportPolicy }, TEMPLATE_DRAFT),
+    due: proposed({ record: SupportPolicy }, TEMPLATE_DRAFT),
+    answer: proposed({ record: SupportCase }, TEMPLATE_DRAFT),
+  }), TEMPLATE_DRAFT),
+  outputs: proposed([{ record: SupportCase, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: SupportPolicy, place: "inside" },
+    { record: Product, place: "inside" },
+    { record: ServiceOffer, place: "inside" },
+  ], CONTRACT_CHOICE),
+  controls: proposed([{ ref: SupportPolicy, source: E6_3_4_1 }], CONTRACT_CHOICE),
+  mechanism: proposed({ role: CustomerServiceAgent, place: "inside" }, CONTRACT_CHOICE),
+  trigger: derived(opensOnWhatItReads),
+  conditions: derived(readsAndWritesExist),
+  purpose: derived(servesItsParent),
+  arrows: derived(readersOfWhatItWrites),
+};

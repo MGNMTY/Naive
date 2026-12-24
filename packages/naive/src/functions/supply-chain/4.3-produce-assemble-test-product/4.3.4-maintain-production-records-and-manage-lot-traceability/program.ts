@@ -1,9 +1,9 @@
 // supply-chain 4.3.4 "Maintain production records and manage lot traceability". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e4_3_4 } from "../../pcf/p4-3-4.ts";
+import { e4_3_4 } from "./element.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E4_1_1 } from "../../pcf/handles.ts";
+import { E4_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { PurchaseOrder } from "../../../../records/types/purchase-order.record.ts";
 

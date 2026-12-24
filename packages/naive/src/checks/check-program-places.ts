@@ -110,7 +110,7 @@ const check = Effect.fnUntraced(function* (lower: boolean): Effect.fn.Return<voi
   const found: Found[] = [];
   let read = 0;
   for (const name of yield* io(fs.listTree(join(ROOT, FUNCTIONS)))) {
-    if (!name.endsWith(".ts") || name.endsWith("-test.ts")) continue;
+    if (!name.endsWith(".ts") || name.endsWith("-test.ts") || name.endsWith("-for-tests.ts")) continue;
     const text = yield* io(fs.readText(join(ROOT, FUNCTIONS, name)));
     if (!namesProgram(text)) continue;
     read++;

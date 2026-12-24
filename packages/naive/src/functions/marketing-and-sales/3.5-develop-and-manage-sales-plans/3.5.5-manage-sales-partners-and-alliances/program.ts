@@ -1,9 +1,9 @@
 // marketing-and-sales 3.5.5 "Manage sales partners and alliances". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e3_5_5 } from "../../pcf/p3-5-5.ts";
+import { e3_5_5 } from "./element.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E3_1_1 } from "../../pcf/handles.ts";
+import { E3_1_1 } from "../../handles.ts";
 import { Customer } from "../../../../records/types/customer.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 

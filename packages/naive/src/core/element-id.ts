@@ -1,5 +1,5 @@
 // An element's id as code names it (EE-483): a branded string, so one element points at another only through a
-// handle a generated module exports (packages/naive/src/functions/<function>/pcf/handles.ts), and a plain string in
+// handle a generated module exports (packages/naive/src/functions/<function>/handles.ts), and a plain string in
 // that place does not compile. A handle is still the id at run time, so every reader that compares ids works unchanged.
 import { Schema } from "effect";
 

@@ -1,11 +1,10 @@
 // products 2.2.2 "Generate new product/service concepts". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { e2_2_2 } from "../../pcf/p2-2-2.ts";
-import { CODE_STEPS } from "../../../../engine/element-code/products.ts";
-import { codeStep } from "../../../../engine/program/code.ts";
+import { e2_2_2 } from "./element.ts";
+import { improvementsToExistingRule } from "./2.2.2.5-identify-potential-improvements-to-existing-products-and-services/a-product-in-use.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E2_1_1 } from "../../pcf/handles.ts";
+import { E2_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
@@ -41,7 +40,7 @@ export const program = process(e2_2_2, {
       title: "Identify potential improvements to existing products and services",
       entry: unwritten,
       exit: unchecked,
-      when: [asWhen(codeStep(CODE_STEPS, "products/2-2-2-generate-new-product-service-concepts", "improvements-to-existing", "test"))],
+      when: [asWhen(improvementsToExistingRule)],
       tasks: {},
     }),
   },
