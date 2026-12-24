@@ -26,17 +26,22 @@ type Failure = Refused | SchemaInvalid | SqlError;
 
 const answersOf = (p: Program): readonly string[] => Object.values(p.activities).flatMap((a) => Object.entries(a.tasks).flatMap(([id, t]) => (t.kind === "judge" ? [id] : [])));
 
-/** Every activity's standing: met once its guard holds and its exit check passes, taken again until nothing more is met. Pure. */
-export const standingOf = (p: Program, base: Facts): { readonly facts: Facts; readonly standing: readonly Standing[] } => {
+/**
+ * Every activity's standing: met once its guard holds, its own steps have been done and its exit check passes, taken
+ * again until nothing more is met. `undone` names the step still owed: a check can pass on records nobody has looked
+ * at for this activity, and that is not the activity being met. Pure.
+ */
+export const standingOf = (p: Program, base: Facts, undone: (_activity: Activity) => string | null = () => null): { readonly facts: Facts; readonly standing: readonly Standing[] } => {
   const met = new Set<string>();
   const facts: Facts = { ...base, met };
+  const whyNot = (a: Activity): string | null => { const c = a.exit.check(facts); return c.ok ? undone(a) : c.why; };
   for (let grew = true; grew;) {
     grew = false;
-    for (const [id, a] of Object.entries(p.activities)) if (!met.has(id) && a.entry.holds(facts) && a.exit.check(facts).ok) { met.add(id); grew = true; }
+    for (const [id, a] of Object.entries(p.activities)) if (!met.has(id) && a.entry.holds(facts) && whyNot(a) === null) { met.add(id); grew = true; }
   }
   return { facts, standing: Object.entries(p.activities).map(([id, a]): Standing => {
     if (met.has(id)) return { activity: id, title: a.title, state: "met", why: a.exit.check(facts).why };
-    return a.entry.holds(facts) ? { activity: id, title: a.title, state: "open", why: a.exit.check(facts).why } : { activity: id, title: a.title, state: "waiting", why: `not yet true: ${lackOf(a.entry, facts)}` };
+    return a.entry.holds(facts) ? { activity: id, title: a.title, state: "open", why: whyNot(a) ?? "" } : { activity: id, title: a.title, state: "waiting", why: `not yet true: ${lackOf(a.entry, facts)}` };
   }) };
 };
 
@@ -49,12 +54,21 @@ const read = (p: Program, who: Session, today: string) => Effect.gen(function* (
   const verdicts = new Map<string, Map<string, string>>();
   for (const g of given) if (newest.get(`${g.type}/${g.id}`) === g.n) verdicts.set(g.task, (verdicts.get(g.task) ?? new Map<string, string>()).set(g.id, g.answer));
   const facts: Facts = { today, met: new Set(), verdicts, records: new Map([...kept].map(([place, ks]) => [place, ks.map((k): Rec => ({ id: k.id, value: k.value }))])) };
-  return { kept, ...standingOf(p, facts) } satisfies State;
+  const done = yield* sql<{ task: string; inputs: string }>`select task, inputs from task_done where task in ${sql.in([...Object.values(p.activities).flatMap((a) => Object.keys(a.tasks)), "-"])}`;
+  const ever = new Set(done.map((d) => d.task)), exactly = new Set(done.map((d) => `${d.task} ${d.inputs}`));
+  const undone = (a: Activity): string | null => {
+    for (const [id, t] of Object.entries(a.tasks)) if (t.kind === "generate" ? !ever.has(id) : t.kind === "compute" && !exactly.has(`${id} ${inputsOf(t, { kept })}`)) return `${t.title.charAt(0).toLowerCase()}${t.title.slice(1)} is not done yet`;
+    return null;
+  };
+  return { kept, ...standingOf(p, facts, undone) } satisfies State;
 });
 
-/** What a task was given, as one text: the version of every record it reads, leaving out what it writes itself. */
-const inputsOf = (t: Task, s: State): string => {
-  const reads = "reads" in t ? t.reads.filter((r) => !("writes" in t) || r !== t.writes) : [];
+/**
+ * What a task was given, as one text: the version of every record it reads. A writing task leaves out what it writes
+ * itself, or its own answer would ask for it again. A step of code keeps it, because running it again costs nothing.
+ */
+const inputsOf = (t: Task, s: Pick<State, "kept">): string => {
+  const reads = "reads" in t ? t.reads.filter((r) => t.kind === "compute" || !("writes" in t) || r !== t.writes) : [];
   return sha256(canon(reads.map((r) => (s.kept.get(r) ?? []).map((k) => [k.type, k.id, k.n]))));
 };
 const readsOf = (t: Task, s: State): readonly Read[] => ("reads" in t ? t.reads : []).flatMap((r) => (s.kept.get(r) ?? []).map(({ type, id, n }) => ({ type, id, n })));
@@ -93,7 +107,7 @@ export const next = Effect.fn("process.next")(function* (p: Program, who: Sessio
         for (const [task, t] of Object.entries(a.tasks)) {
           const inputs = inputsOf(t, s), done = (yield* sql`select 1 from task_done where task = ${task} and inputs = ${inputs}`).length > 0;
           if (t.kind === "generate" || t.kind === "person") {
-            const mine = open.filter((d) => d.type === typeAt(t.writes));
+            const mine = open.filter((d) => d.task === task);
             if (mine.length) { held.push(...mine.map(({ draft, type, id }) => ({ draft, type, id }))); stopped = true; break; }
           }
           if (t.kind === "generate") {
@@ -113,12 +127,12 @@ export const next = Effect.fn("process.next")(function* (p: Program, who: Sessio
             if (touched) return { again: true };
           } else if (t.kind === "compute" && !done) {
             yield* saveWorked(who, t.writes, s, t.compute(s.facts), readsOf(t, s));
-            yield* finish(who, task, inputs);
+            yield* finish(who, task, inputsOf(t, yield* read(p, who, today)));
             return { again: true };
           } else if (t.kind === "person") {
             const about = (s.kept.get(t.reads[0]!) ?? []).filter((k) => t.only?.({ id: k.id, value: k.value }, s.facts) ?? true);
             const asked = about.filter((k) => canon({ ...k.value, ...t.confirm }) !== canon(k.value));
-            if (asked.length) return { ask: asked.map((k) => ({ type: k.type, id: k.id, base: k.n, value: { ...k.value, ...t.confirm }, reads: "as before" as const })) };
+            if (asked.length) return { ask: asked.map((k) => ({ type: k.type, id: k.id, base: k.n, value: { ...k.value, ...t.confirm }, reads: "as before" as const, task })) };
           }
         }
         if (!stopped && again) return { view: view(again) };
@@ -145,7 +159,7 @@ export const write = Effect.fn("process.write")(function* (p: Program, who: Sess
     const had = new Map((s.kept.get(t.writes) ?? []).map((k) => [k.id, k])), reads = readsOf(t, s);
     const out = yield* Effect.forEach(given, (g) => {
       const now = had.get(g.id), value = t.owns ? mergeOwned(now?.value ?? {}, g.value, t.owns) : g.value;
-      return records.change(who, { type: typeAt(t.writes), id: g.id, base: now?.n ?? 0, value, reads });
+      return records.change(who, { type: typeAt(t.writes), id: g.id, base: now?.n ?? 0, value, reads, task });
     });
     yield* finish(who, task, inputsOf(t, s));
     return out;

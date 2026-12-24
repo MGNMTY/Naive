@@ -37,7 +37,7 @@ create table rests_on (
 );
 create index rests_on_back on rests_on (business, on_type, on_id);
 create table draft (
-  draft uuid primary key default gen_random_uuid(), business text not null references business, type text not null, id text not null,
+  draft uuid primary key default gen_random_uuid(), business text not null references business, type text not null, id text not null, task text,
   base int not null, value jsonb not null, reads jsonb not null, person text not null references person, via text,
   at timestamptz not null default clock_timestamp(),
   verdict text check (verdict in ('yes', 'no')), decided_by text references person, decided_at timestamptz, why text

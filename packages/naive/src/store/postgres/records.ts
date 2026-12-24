@@ -18,9 +18,9 @@ export type Read = { readonly type: string; readonly id: string; readonly n: num
 /** Why a record may no longer hold: something beneath it changed after it was read. `type` is null when this person may not see it. */
 export type Shaken = { readonly type: string | null; readonly id: string | null; readonly was: number; readonly now: number; readonly steps: number };
 export type Kept = Read & { readonly value: Value; readonly person: string; readonly via: string | null; readonly approved: boolean; readonly alone: boolean; readonly at: string; readonly shaken: readonly Shaken[] };
-export type Draft = { readonly draft: string; readonly type: string; readonly id: string; readonly base: number; readonly value: Value; readonly reads: readonly Read[]; readonly person: string; readonly via: string | null };
-/** What became of a change: saved as a version, or waiting for a person as a draft. */
-export type Change = { readonly saved: Read } | { readonly waits: string; readonly type: string; readonly id: string };
+export type Draft = { readonly draft: string; readonly type: string; readonly id: string; readonly base: number; readonly value: Value; readonly reads: readonly Read[]; readonly person: string; readonly via: string | null; /** The step of a process it was written for, if one. */ readonly task: string | null };
+/** What became of a change: saved as a version, the same as what a person already approved, or waiting for a person as a draft. */
+export type Change = { readonly saved: Read } | { readonly unchanged: Read } | { readonly waits: string; readonly type: string; readonly id: string };
 type Failure = Refused | SchemaInvalid | SqlError;
 
 export type RecordsShape = {
@@ -30,7 +30,7 @@ export type RecordsShape = {
   readonly list: (who: Session, type: string) => Effect.Effect<readonly Kept[], Failure>;
   readonly history: (who: Session, type: string, id: string) => Effect.Effect<readonly Omit<Kept, "shaken">[], Failure>;
   /** Saves a change, or keeps it as a draft when a person has to approve it. `reads: "as before"` is for code that tidies a record without reading anything new. */
-  readonly change: (who: Session, to: { readonly type: string; readonly id: string; readonly base: number; readonly value: Value; readonly reads: readonly Read[] | "as before" }) => Effect.Effect<Change, Failure>;
+  readonly change: (who: Session, to: { readonly type: string; readonly id: string; readonly base: number; readonly value: Value; readonly reads: readonly Read[] | "as before"; readonly task?: string }) => Effect.Effect<Change, Failure>;
   readonly waiting: (who: Session) => Effect.Effect<readonly (Draft & { readonly yours: boolean })[], Failure>;
   readonly decide: (who: Session, draft: string, yes: boolean, why?: string) => Effect.Effect<Change | null, Failure>;
   readonly file: (who: Session, doc: { readonly title: string; readonly reader: string; readonly body: string; readonly reads: readonly Read[] }) => Effect.Effect<{ readonly document: string; readonly sha256: string }, Failure>;
@@ -85,20 +85,25 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
     const reads = to.reads === "as before" ? yield* sql<Read>`select on_type as type, on_id as id, on_n as n from rests_on where type = ${to.type} and id = ${to.id} and n = ${now.n}` : to.reads;
     if (!now.waits) return yield* save(who, to.type, to.id, now.n + 1, to.value, reads, { approved: false, alone: false, draft: null });
     if (who.via === null && now.approve && !now.other) return yield* save(who, to.type, to.id, now.n + 1, to.value, reads, { approved: true, alone: true, draft: null });
+    // Nobody is asked to approve again what they already approved, word for word. It stays marked if what it rests on moved.
+    if (who.via !== null) {
+      const had = (yield* sql<{ value: Value; approved: boolean }>`select value, approved from version where type = ${to.type} and id = ${to.id} and n = ${now.n}`)[0];
+      if (had?.approved && same(had.value, to.value)) return { unchanged: { type: to.type, id: to.id, n: now.n } };
+    }
     const open = yield* sql<{ draft: string; value: Value }>`select draft::text as draft, value from draft where type = ${to.type} and id = ${to.id} and verdict is null`;
     if (open[0]) return same(open[0].value, to.value) ? { waits: open[0].draft, type: to.type, id: to.id } : yield* refuse("draft-open", `a draft of ${to.type} ${to.id} already waits for a person: ${open[0].draft}`);
-    const made = yield* sql<{ draft: string }>`insert into draft (business, type, id, base, value, reads, person, via) values (${who.business}, ${to.type}, ${to.id}, ${to.base}, ${json(to.value)}, ${json(reads)}, ${who.person}, ${who.via}) returning draft::text as draft`;
+    const made = yield* sql<{ draft: string }>`insert into draft (business, type, id, task, base, value, reads, person, via) values (${who.business}, ${to.type}, ${to.id}, ${to.task ?? null}, ${to.base}, ${json(to.value)}, ${json(reads)}, ${who.person}, ${who.via}) returning draft::text as draft`;
     return { waits: made[0]!.draft, type: to.type, id: to.id };
   }));
 
   const waiting: RecordsShape["waiting"] = (who) => as(who, sql<Draft & { yours: boolean }>`
-    select draft::text as draft, type, id, base, value, reads, person, via, (${who.via === null} and i_can('approve', type) and (via is not null or person <> me() or not someone_else_approves(type))) as yours
+    select draft::text as draft, type, id, base, value, reads, person, via, task, (${who.via === null} and i_can('approve', type) and (via is not null or person <> me() or not someone_else_approves(type))) as yours
     from draft where verdict is null order by at`);
 
   const decide: RecordsShape["decide"] = (who, draft, yes, why) => as(who, Effect.gen(function* () {
     if (who.via !== null) return yield* refuse("person-only", `only a person decides, and this connection is ${who.via}'s`);
     yield* sql`select hold_my_place()`;
-    const d = (yield* sql<Draft & { verdict: string | null; may: boolean; own: boolean; other: boolean; now: number }>`select draft::text as draft, type, id, base, value, reads, person, via, verdict, i_can('approve', type) as may, (via is null and person = me()) as own, someone_else_approves(type) as other, newest(type, id) as now from draft where draft = ${draft}::uuid`)[0];
+    const d = (yield* sql<Draft & { verdict: string | null; may: boolean; own: boolean; other: boolean; now: number }>`select draft::text as draft, type, id, base, value, reads, person, via, task, verdict, i_can('approve', type) as may, (via is null and person = me()) as own, someone_else_approves(type) as other, newest(type, id) as now from draft where draft = ${draft}::uuid`)[0];
     if (!d) return yield* refuse("no-draft", `no draft ${draft} that ${who.person} may see`);
     if (d.verdict) return yield* refuse("decided", `draft ${draft} was already answered ${d.verdict}`);
     if (!d.may) return yield* refuse("no-right", `${who.person} may not approve ${d.type} records`);
