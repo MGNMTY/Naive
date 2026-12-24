@@ -81,7 +81,7 @@ try {
 
   const cli = (...a: string[]) => spawnSync(process.execPath, ["packages/naive/src/engine/skipped.ts", dir, ...a], { encoding: "utf8" });
   const record = (...a: string[]) => spawnSync(process.execPath, ["packages/naive/src/engine/due.ts", dir, "record", ...a], { encoding: "utf8" });
-  const done = record("strategy/1.1.1", "--at", "2026-06-14T00:00:00.000Z", "--by", "strategy-agent", "--steps", "1.1.1.1,1.1.1.2,1.1.1.4,1.1.1.5,1.1.1.6,1.1.1.7,1.1.1.8,1.1.1.9,1.1.1.10");
+  const done = record("strategy/1.1.1", "--at", "2026-06-14T00:00:00.000Z", "--by", "strategy-agent", "--steps", "1.1.1.1,1.1.1.2,1.1.1.4,1.1.1.5,1.1.1.6,1.1.1.7,1.1.1.8,1.1.1.9,1.1.1.10,1.1.1.N1,1.1.1.N2");
   expect("naive due record --steps keeps the activities the run met", done.status === 0 && /having finished 1\.1\.1\.1/.test(done.stdout), done.stdout + done.stderr);
   expect("a skipped occurrence is recorded the same way", record("strategy/1.3.6", "--at", "2026-06-10T00:00:00.000Z", "--outcome", "skipped", "--by", "a person").status === 0);
 

@@ -10,7 +10,8 @@
 //   S2 every noun it names is a noun in packages/naive/src/terms/ontology.json that is not retired;
 //   S3 every record type it names is a record type in packages/naive/src/records/data-model.json;
 //   S4 an adopted or mapped standard names at least one noun, record type or view that uses it, or the master design
-//      (docs/master/**/*.md) names it, since a standard such as arc42 or MDA is used by the design and by no record;
+//      (docs/master/**/*.md) names it, since a standard such as arc42 or MDA is used by the design and by no record, or
+//      a pair of a verb and a noun imports it, since what an element's work is held to is written in its pair (EE-522);
 //   S5 a standard not yet confirmed at its url (checked is null) says why in note;
 //   S6 no record holds used_by.views: the views that cite a standard are one shard per view in
 //      packages/naive/src/terms/standards/views/ (standards-view-shards), and every shard is well formed, names a view
@@ -73,6 +74,19 @@ function masterText(root: string): string {
   }
 }
 
+const PAIRS = "packages/naive/src/functions/metamodel";
+
+/** The id of every standard a pair module imports in one tree; empty when the tree has none. */
+function namedByPairs(root: string): Set<string> {
+  const files = [join(root, PAIRS, "pairs.ts")];
+  try {
+    files.push(...readdirSync(join(root, PAIRS, "pairs")).filter((f) => f.endsWith(".ts")).map((f) => join(root, PAIRS, "pairs", f)));
+    return new Set(files.flatMap((f) => [...readFileSync(f, "utf8").matchAll(/^import \w+ from "[./]+\/terms\/standards\/([^/"]+)\.json"/gm)].map((m) => m[1]!)));
+  } catch {
+    return new Set();
+  }
+}
+
 /** Every problem in one tree, as lines; an empty list is a pass. */
 export function check(root: string): string[] {
   const problems: string[] = [];
@@ -94,6 +108,7 @@ export function check(root: string): string[] {
   }
   if (files.length === 0) problems.push(`${STANDARDS} holds no standard`);
   const master = masterText(root);
+  const inPairs = namedByPairs(root);
   let viewShards: ReturnType<typeof readViewShards>;
   try {
     viewShards = readViewShards(root);
@@ -128,8 +143,8 @@ export function check(root: string): string[] {
     for (const type of used.record_types ?? []) {
       if (!types.has(type)) problems.push(`S3 ${where}: names record type ${JSON.stringify(type)}, which is not in ${DATA_MODEL}`);
     }
-    if ((s.status === "adopted" || s.status === "mapped") && (used.nouns ?? []).length + (used.record_types ?? []).length + views.length === 0 && !namedIn(master, s)) {
-      problems.push(`S4 ${where}: is ${s.status} but names no noun, record type or view that uses it, and the master design does not name it`);
+    if ((s.status === "adopted" || s.status === "mapped") && (used.nouns ?? []).length + (used.record_types ?? []).length + views.length === 0 && !inPairs.has(s.id) && !namedIn(master, s)) {
+      problems.push(`S4 ${where}: is ${s.status} but names no noun, record type or view that uses it, no pair imports it, and the master design does not name it`);
     }
     if (s.checked === null && !s.note) problems.push(`S5 ${where}: is not confirmed at its url and its note does not say why`);
   }

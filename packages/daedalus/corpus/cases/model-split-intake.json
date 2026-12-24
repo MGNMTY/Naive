@@ -1,0 +1,128 @@
+[
+  {
+    "id": "model-split-intake-chart",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "split-intake",
+      "cfg": "si-chart.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/split-intake",
+      "si-chart.cfg"
+    ],
+    "about": "split-intake/si-chart.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-split-intake-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "split-intake",
+      "cfg": "si-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/split-intake",
+      "si-design.cfg"
+    ],
+    "about": "split-intake/si-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-split-intake-early",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "split-intake",
+      "cfg": "si-early.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/split-intake",
+      "si-early.cfg"
+    ],
+    "about": "split-intake/si-early.cfg breaks AskedStands, as its README says.",
+    "expect": "fail",
+    "says": "breaks AskedStands"
+  },
+  {
+    "id": "model-split-intake-far",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "split-intake",
+      "cfg": "si-far.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/split-intake",
+      "si-far.cfg"
+    ],
+    "about": "split-intake/si-far.cfg breaks NothingForgotten, as its README says.",
+    "expect": "fail",
+    "says": "breaks NothingForgotten"
+  },
+  {
+    "id": "model-split-intake-forgets",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "split-intake",
+      "cfg": "si-forgets.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/split-intake",
+      "si-forgets.cfg"
+    ],
+    "about": "split-intake/si-forgets.cfg breaks NothingForgotten, as its README says.",
+    "expect": "fail",
+    "says": "breaks NothingForgotten"
+  },
+  {
+    "id": "model-split-intake-half",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "split-intake",
+      "cfg": "si-half.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/split-intake",
+      "si-half.cfg"
+    ],
+    "about": "split-intake/si-half.cfg breaks AcceptedOnly, as its README says.",
+    "expect": "fail",
+    "says": "breaks AcceptedOnly"
+  },
+  {
+    "id": "model-split-intake-run",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "split-intake",
+      "cfg": "si-run.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/split-intake",
+      "si-run.cfg"
+    ],
+    "about": "split-intake/si-run.cfg breaks OneQuestion, as its README says.",
+    "expect": "fail",
+    "says": "breaks OneQuestion"
+  },
+  {
+    "id": "model-split-intake-whole",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "split-intake",
+      "cfg": "si-whole.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/split-intake",
+      "si-whole.cfg"
+    ],
+    "about": "split-intake/si-whole.cfg breaks a temporal property, as its README says.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  }
+]

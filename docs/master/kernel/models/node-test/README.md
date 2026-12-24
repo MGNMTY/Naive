@@ -24,4 +24,4 @@ Not modelled: how a reader is found, two changes at once, and a disputed form wa
 ## The code it is held to
 
 - [Today a condition is found by its field's name](../../../../../packages/naive/src/checks/check-graph-coverage.ts#L38-L38), which is `nameonly.cfg`.
-- [Today a shrink-only list is measured by its length](../../../../../packages/daedalus/scripts/preflight-baselines.ts#L116-L123), which is `countonly.cfg`.
+- [Today a shrink-only list is measured by its length](../../../../../packages/daedalus/scripts/preflight-baselines.ts#L119-L126), which is `countonly.cfg`.

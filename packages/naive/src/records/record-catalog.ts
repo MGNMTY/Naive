@@ -6,6 +6,7 @@
 //
 // Everything here is pure: the script reads the files and writes what these functions return.
 
+
 /** One lifecycle shape: its states, where a record starts, which states absorb, and its rows. */
 export type LifecycleShape = {
   start: string;
@@ -14,7 +15,7 @@ export type LifecycleShape = {
   stages: Record<string, "proposed" | "open" | "done" | "gone">;
   /** Each event's rule in one sentence, which a refusal prints. */
   why: Record<string, string>;
-  rows: { event: string; from: string; to: string; who: "person" | "anyone" | "system"; system?: string }[];
+  rows: { event: string; from: string; to: string; who: "person" | "code-or-person" | "system"; system?: string }[];
 };
 
 /** A JSON Schema fragment, as the catalog carries it. */
@@ -38,6 +39,14 @@ export type CatalogEntry = {
   writer?: "function" | "person";
   /** Of record or mirrored (EE-390); left out while the type does not declare one yet. */
   source_role?: "of-record" | "mirrored";
+  /** The drafts only a person writes for this type, by event name: where its build contract gives a person a draft its shape gives code. */
+  person_events?: string[];
+  /** The person's events of its lifecycle Naive's own code may fire for this type too, by event name: where its build contract names code as their sender. */
+  code_events?: string[];
+  /** By state: the fields nobody has approved yet there, which Naive's own code may still write. */
+  still_open?: Record<string, string[]>;
+  /** The version of its fields, from 2 on; left out for the first. A breaking change raises it and adds a migration (record-migrations.ts). */
+  version?: number;
   need_now: Record<"discovery" | "validation" | "beachhead" | "scale" | "platform", number>;
   why: string;
 };
@@ -60,28 +69,53 @@ const COMMON = (e: CatalogEntry, shape: LifecycleShape | null): Record<string, S
 });
 
 /**
+ * An event's rule as a refusal prints it. A shape words a draft as code's or a person's, so where `person_events`
+ * keeps that draft for a person the sentence says so too.
+ */
+const saidOf = (said: string, personOnly: boolean): string => (personOnly
+  ? said.replace(/ once [^;]+; Naive's code may [^.]+ too\.$/, ".").replace(/^Naive's (own )?code or a person /, "Only a person ")
+  : said);
+
+/** The outside system whose report makes every move of a shape, or null when somebody in the box makes one. */
+const reporterOf = (shape: LifecycleShape): string | null => {
+  const systems = new Set(shape.rows.map((r) => (r.who === "system" ? r.system ?? "naive:evidence" : null)));
+  return systems.size === 1 ? [...systems][0]! : null;
+};
+
+/**
  * The record type's transitions block (lifecycle-catalog.schema.json#/$defs/block of lever V1): the shape's own states,
  * events and moves, so the kinds generator makes it a node kind on the one machine. A record is written first into the
- * shape's start state by anyone. An event whose rows differ in who fires them is split: the rows anyone fires take the
- * name `<event>-<from>`, since a block names one firer per event.
+ * shape's start state by Naive's code or a person, and an agent's attempt is held (EE-348, the build contracts' senders).
+ * An event whose rows differ in who fires them is split: the draft's rows take the name `<event>-<from>`, since a block
+ * names one firer per event. `person_events` keeps a draft for a person alone, and `code_events` lets Naive's own code
+ * fire a person's event as well as a person, never an agent. Where one outside system reports every move, its report
+ * also writes the record first: nobody in the box writes a copy (EE-390).
  */
 export function blockOf(e: CatalogEntry, shape: LifecycleShape): SchemaFragment {
   const whoOf = new Map<string, Set<string>>();
   for (const r of shape.rows) whoOf.set(r.event, (whoOf.get(r.event) ?? new Set()).add(r.who));
-  const nameOf = (r: LifecycleShape["rows"][number]) => (whoOf.get(r.event)!.size > 1 && r.who === "anyone" ? `${r.event}-${r.from}` : r.event);
+  const nameOf = (r: LifecycleShape["rows"][number]) => (whoOf.get(r.event)!.size > 1 && r.who === "code-or-person" ? `${r.event}-${r.from}` : r.event);
+  const byOf = (name: string, who: string) => (e.person_events?.includes(name) ? "person" : e.code_events?.includes(name) ? "code-or-person" : who);
+  const reported = (system: string, why: string): SchemaFragment => ({ class: "observation", by: { system }, agent: "refuse", refuse_rule: "wrong-party", why });
+  const reporter = reporterOf(shape);
   const events: Record<string, SchemaFragment> = {
-    create: { class: "act", by: "anyone", agent: "hold", why: `anyone writes {id} first as ${shape.start}` },
+    create: reporter !== null ? reported(reporter, shape.why.create ?? `only a report from outside writes {id} first as ${shape.start}`)
+      : byOf("create", "code-or-person") === "person"
+      ? { class: "act", by: "person", agent: "hold", why: `only a person writes {id} first as ${shape.start}` }
+      : { class: "act", by: "code-or-person", agent: "hold", why: `Naive's code or a person writes {id} first as ${shape.start}` },
   };
   for (const r of shape.rows) {
     const name = nameOf(r);
     if (events[name]) continue;
-    const why = shape.why[r.event] ?? `${r.event} moves {id}`;
+    const personOnly = shape.rows.some((x) => x.event === r.event && e.person_events?.includes(nameOf(x)));
+    const said = saidOf(shape.why[r.event] ?? `${r.event} moves {id}`, personOnly);
+    const why = e.code_events?.includes(name) ? said.replace(/^Only a person /, "Naive's code or a person ") : said;
     events[name] = r.who === "system"
-      ? { class: "observation", by: { system: r.system ?? "naive:evidence" }, agent: "refuse", refuse_rule: "wrong-party", why }
-      : { class: "act", by: r.who, agent: "hold", why };
+      ? reported(r.system ?? "naive:evidence", why)
+      : { class: "act", by: byOf(name, r.who), agent: "hold", why };
   }
   const states: Record<string, SchemaFragment> = {};
-  for (const st of statesOf(shape)) states[st] = { stage: shape.stages[st], ...(shape.absorbing.includes(st) ? { absorbing: true } : {}) };
+  for (const st of statesOf(shape)) states[st] = { stage: shape.stages[st], ...(shape.absorbing.includes(st) ? { absorbing: true } : {}), ...(e.still_open?.[st] ? { still_open: e.still_open[st] } : {}) };
   return {
     field: "status",
     says: `${e.title} follows the ${e.lifecycle} lifecycle`,
@@ -98,6 +132,7 @@ export function schemaOf(e: CatalogEntry, shapes: Shapes): SchemaFragment {
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: `${e.id}.schema.json`,
+    ...(e.version ? { "x-schema-version": e.version } : {}),
     title: e.title,
     description: `${e.description} At <business>/${e.folder}/<id>.json (${e.standard}).`,
     type: "object",
@@ -148,6 +183,16 @@ export function catalogProblems(c: Catalog, shapes: Shapes, known: Set<string>, 
     seen.add(e.id);
     if (!/^[a-z0-9-]+$/.test(e.id)) out.push(`${at}: an id is lower case words joined by -`);
     if (e.lifecycle && !shapes[e.lifecycle]) out.push(`${at}: no lifecycle shape ${e.lifecycle}`);
+    const plain = e.lifecycle && shapes[e.lifecycle] ? Object.entries(blockOf({ ...e, person_events: [], code_events: [] }, shapes[e.lifecycle]!).events as Record<string, { by: unknown }>) : [];
+    const firedBy = (who: string) => plain.filter(([, v]) => v.by === who).map(([k]) => k);
+    const drafts = firedBy("code-or-person"), persons = firedBy("person");
+    for (const ev of e.person_events ?? []) if (!drafts.includes(ev)) out.push(`${at}: person_events names ${ev}, which is no draft of its lifecycle: ${drafts.join(", ") || "it has none"}`);
+    for (const ev of e.code_events ?? []) if (!persons.includes(ev)) out.push(`${at}: code_events names ${ev}, which is no person's event of its lifecycle: ${persons.join(", ") || "it has none"}`);
+    for (const [st, fields] of Object.entries(e.still_open ?? {})) {
+      const shape = e.lifecycle ? shapes[e.lifecycle] : undefined;
+      if (!shape || !statesOf(shape).includes(st)) out.push(`${at}: still_open names ${st}, which is no state of its lifecycle`);
+      for (const f of fields) if (!(f in e.properties)) out.push(`${at}: still_open names ${f}, which is no field of it`);
+    }
     if (!e.lifecycle && e.data !== "transactional") out.push(`${at}: a record with no lifecycle is a dated fact, so its data is transactional`);
     const fn = owner(e.folder);
     if (c.function !== "shared" && fn !== c.function) out.push(`${at}: folder ${e.folder} belongs to ${fn ?? "no function"}, not ${c.function}`);

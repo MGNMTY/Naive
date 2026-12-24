@@ -14,15 +14,14 @@
     "source": {
       "_tag": "seed"
     },
-    "about": "The baseline for record fields with no check is one lower than today's count.",
+    "about": "The baseline for record fields with no check is lower than today's count, whatever today's count is.",
     "edits": [
       {
-        "replace": "packages/naive/src/checks/string-references.json",
-        "from": "\"record-field\": 324",
-        "to": "\"record-field\": 323"
+        "write": "packages/naive/src/checks/string-references.json",
+        "text": "{\"says\": \"No string may stand for a thing.\", \"counts\": {\"program-writes\": 0, \"program-requires\": 0, \"element-role\": 0, \"element-ref\": 0, \"record-field\": 0}}\n"
       }
     ],
     "expect": "fail",
-    "says": "record-field: 324 strings stand for a thing"
+    "says": "strings stand for a thing"
   }
 ]

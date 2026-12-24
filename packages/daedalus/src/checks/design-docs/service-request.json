@@ -1,6 +1,0 @@
-{
-  "subject": "service-request",
-  "gates": {
-    "contract-2": 4
-  }
-}

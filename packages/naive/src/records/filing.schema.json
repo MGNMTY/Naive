@@ -145,9 +145,9 @@
       "events": {
         "create": {
           "class": "act",
-          "by": "anyone",
+          "by": "code-or-person",
           "agent": "hold",
-          "why": "anyone writes {id} first as draft"
+          "why": "Naive's code or a person writes {id} first as draft"
         },
         "issue": {
           "class": "act",
@@ -166,21 +166,21 @@
         },
         "dispute": {
           "class": "act",
-          "by": "anyone",
+          "by": "person",
           "agent": "hold",
-          "why": "Anyone records that {id} is disputed."
+          "why": "Only a person records that {id} is disputed."
         },
         "void": {
           "class": "act",
           "by": "person",
           "agent": "hold",
-          "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+          "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
         },
         "void-draft": {
           "class": "act",
-          "by": "anyone",
+          "by": "code-or-person",
           "agent": "hold",
-          "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+          "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
         }
       },
       "moves": [

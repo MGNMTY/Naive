@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/models/check-run/README.md",
-  "anchor": "4dd5724c167ff91c",
-  "owner": "F-master",
-  "text": "- `Fix`, the one write: [the `--fix` write in placement.ts](../../../../../packages/daedalus/src/placement.ts#L191-L194) lowers the shrink-only list and never adds a line. Who asked for it is not recorded, and the run, its handle and its states are not built."
-}

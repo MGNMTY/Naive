@@ -8,14 +8,14 @@ Up: [the master design](../README.md)
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Metamodel |
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition; parts implemented (signed identity and keys, worker reach and expiry, the gate, field visibility and confidentiality) |
-| Verification method | analysis (models/authority, models/keys); inspection of code at naive main 752ca46 |
-| Evidence | [Messages.tla](models/box-messages/Messages.tla); [WorkerReach.tla](models/authority/WorkerReach.tla); [SigningKey.tla](models/identity/SigningKey.tla); [KeyRecovery.tla](models/keys/KeyRecovery.tla); [SessionKey.tla](models/keys/SessionKey.tla); visibility, worker reach, and key orchestration modules; 12-07 Worker.tla finding (hosted-worker) |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition; parts implemented (signed identity and keys, worker reach and expiry, the gate, a program's own draft, field visibility and confidentiality) |
+| Verification method | analysis (models/authority, models/keys, models/program-draft); inspection of code at naive main 752ca46 |
+| Evidence | [Messages.tla](models/box-messages/Messages.tla); [WorkerReach.tla](models/authority/WorkerReach.tla); [SigningKey.tla](models/identity/SigningKey.tla); [KeyRecovery.tla](models/keys/KeyRecovery.tla); [SessionKey.tla](models/keys/SessionKey.tla); [ProgramDraft.tla](models/program-draft/ProgramDraft.tla); visibility, worker reach, and key orchestration modules; 12-07 Worker.tla finding (hosted-worker) |
 | Encoded as schema | no |
 | Implemented | partly |
 | Sources | new view (A0 driver gap: security beyond integrity), approved 05:05Z; gathers A1, A3, A4, C5, D3, D4, D6, D7 and decisions of 12-05, 12-07, 12-14 |
 | Serves | A0: integrity and accountability; confidentiality (security, [ISO/IEC 25010](ref:iso-iec-25010)) |
-| Fold pass | new 2026-12-15, verified by Torian 05:49Z; sections 8 and 9 added from EE-342 (Torian's decision cards, 20:52Z to 20:57Z; session keys and step-up from his messages at 21:03Z, 21:07Z and 21:10Z); rewritten to the 13 sections of a complete view 2026-12-17 (EE-406), with role and actor (EE-411) and messages between boxes (part 5.9), not yet verified |
+| Fold pass | new 2026-12-15, verified by Torian 05:49Z; sections 8 and 9 added from EE-342 (Torian's decision cards, 20:52Z to 20:57Z; session keys and step-up from his messages at 21:03Z, 21:07Z and 21:10Z); rewritten to the 13 sections of a complete view 2026-12-17 (EE-406), with role and actor (EE-411) and messages between boxes (part 5.9), not yet verified; part 5.10 (EE-531) added 2026-12-23 from a rule Torian agreed, its page not yet verified |
 
 ## 1. The point
 
@@ -163,6 +163,13 @@ A dependency audit runs on every change to a lockfile, and a secrets scan on eve
 One box per organization; cross-box messages enter as deduplicated observations for related senders only and never decide ([Messages.tla](models/box-messages/Messages.tla)). Details in [white-box details](white-box-details.md#59-messages-between-boxes-ee-389).
 
 Not built: messages between boxes, the relationship check for a sending box, and idempotence per sending box and act (owner F-master).
+
+### 5.10 A program's own draft (EE-531)
+
+A decision class drafts every write that is not a person's, with one exception. A program's own run works on such a record live while the record is only proposed, nothing but the class holds the write, and no person has acted on it. Only a person takes it further, and after that only a person changes it. The runner proves it is the runner with a mark no caller can say, and an agent, a kit or a batched call is held as before. What counts as a person having acted, the types it reaches, the eight aspects and the statechart are in [program-drafts.md](program-drafts.md).
+
+Built: [gate-program.ts](../../../packages/naive/src/engine/gate-program.ts), asked by the router. Not built: a person's no that writes nothing counting as a person having acted (owner F-master).
+
 ## 6. Relationships
 
 | Relationship | From | To |
@@ -173,12 +180,13 @@ Not built: messages between boxes, the relationship check for a sending box, and
 | refine | [the operators view](../B14-operators/README.md) | roles, holdings and the actors that hold them (part 5.1) |
 | allocation | the door's checks | the Naive platform; the policy they read: the box |
 | satisfy | the three entry classes | EE-387 |
+| satisfy | a program's own draft (part 5.10) | EE-531 |
 | satisfy | messages between boxes | EE-389, request R1 filed here by the context view |
 | verify | [Messages-design.cfg](models/box-messages/Messages-design.cfg), [revoke.cfg](models/authority/revoke.cfg), [Design.cfg](models/keys/Design.cfg) | the message rules, a worker's reach, key recovery |
 
 ## 7. Runtime view
 
-Five scenarios, each with its trigger, its nodes and states, its failure path and its end state.
+Six scenarios, each with its trigger, its nodes and states, its failure path and its end state.
 
 ### 7.1 A founder imports a business folder
 
@@ -198,6 +206,17 @@ Full sequence diagram and walkthrough moved verbatim to [runtime-walkthroughs.md
 ### 7.5 A subsidiary's monthly close reaches its parent (two doors)
 
 Full sequence diagram and walkthrough moved verbatim to [runtime-walkthroughs.md](runtime-walkthroughs.md#75-a-subsidiarys-monthly-close-reaches-its-parent-two-doors) (walks `Messages-design.cfg`, `Messages-unknown.cfg`, `Messages-readmit.cfg`, and `Messages-decide.cfg`).
+
+### 7.6 A program drafts a deal, and a person acts first (the race bug path)
+
+A run writes a deal and fills it in live, a person approves it, and a later program is held; on the failure path the person edits first and the run writes nothing. Full sequence diagram and walkthrough in [program-drafts.md](program-drafts.md#runtime-view-a-program-drafts-a-deal-and-a-person-acts-first) (walks `design.cfg` and `race.cfg`). Each other bug path is that story with one condition left out, and each ends held in the design:
+
+- `agent.cfg` and `says.cfg`: an agent, or a kit that says it is a program, writes the deal and it lands live.
+- `pastproposed.cfg`: the run moves the deal to `active` itself. `rule.cfg`: the business's own gate rule holds an agent and lets the run through.
+- `personacted.cfg`: Maya edited the deal and left it proposed, and a run writes over her edit. `byhand.cfg`: the same, for a file changed outside the door.
+- `removed.cfg`: Maya deletes the deal and a run writes it back. `cleared.cfg`: one version waits for her and a later one goes live past it.
+- `nolock.cfg`: her write lands between the run's compare and its write. `works.cfg` breaks on purpose: it shows a run does change a proposed deal live.
+
 ## 8. Models
 
 | Model | What it checks | Bug path |
@@ -208,6 +227,7 @@ Full sequence diagram and walkthrough moved verbatim to [runtime-walkthroughs.md
 | [SessionKey.tla](models/keys/SessionKey.tla) | No session-key act after the holding ends or a recovery completes (part 5.5). | `Stale.cfg` |
 | [Permission.tla](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/permission/Permission.tla) | Only a person widens a role's reach, never past the delegation (part 5.6). | `AgentWidens.cfg` |
 | [SigningKey.tla](models/identity/SigningKey.tla) | Keys are activated by a person, never reopen, and the first is the root's (part 5.6). | `NoKeepLast.cfg`, `NoLock.cfg`, `NoRootGuard.cfg` |
+| [ProgramDraft.tla](models/program-draft/README.md) | A program changes a record of a decision class only while it is proposed and no person has acted on it (part 5.10). | `agent.cfg`, `says.cfg`, `pastproposed.cfg`, `personacted.cfg`, `race.cfg` and five more |
 
 ### 8.1 A worker's reach, inside and outside
 
@@ -238,6 +258,7 @@ stateDiagram-v2
 | Accountability | Every act names the person who signed it, and nobody can deny it. | Signed acts on the timeline (built). |
 | Confidentiality | No field reaches a reader or an outside service above its clearance. | `check-audience.ts` (built); read-path filtering at the door (not built as a check). |
 | Availability for people | Losing every key never leaves the box with no one able to act. | KeyRecovery holds `NoLockout`. |
+| A person's word stands | No program's write lands on a record a person has acted on, or takes one past proposed. | ProgramDraft `design.cfg`; `program-draft-test.ts` and `program-draft-doors-test.ts` (built). |
 | Least privilege | A worker's reach is never wider than its role's or its sponsor's, and ends in the act that suspends it. | WorkerReach `revoke.cfg`; `reach.ts` (built inside). |
 
 ## 10. Standards
@@ -260,6 +281,7 @@ stateDiagram-v2
 | EE-398 | The door maps a sender to an entry class. | needs judgment |
 | EE-412 | Contact details never enter a box; a record schema has no contact field and a schema that points at a party is closed. | built: the contact-details check. Not built (owner F-master): the door refusing one at write |
 | EE-411 | Role and actor: a mechanism names a role; an actor holds it; ownership by module. | needs judgment |
+| EE-531 | A program's own run works on a record of a decision class live while it is only proposed and no person has acted on it. | [program-draft-test.ts](../../../packages/naive/src/engine/program/program-draft-test.ts); bug paths `says.cfg`, `personacted.cfg` |
 
 ## 12. Gap table
 
@@ -276,7 +298,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view: the 
 | 7 | open | not built: no step marks which of its inputs are untrusted text, there are no prompt injection test cases, and no rule verifies webhook signatures at the connection port ([part 5.4](#54-threat-model-stride-per-element-of-the-a-0-boundary), model call and connector rows) |
 | 8 | answered | [part 5.4](#54-threat-model-stride-per-element-of-the-a-0-boundary), door denial of service row: one serialized inbox per business with a mailbox limit, rate limits on calls out |
 | 9 | answered | [part 5.7](#57-what-may-leave-the-box-outside-services-are-audiences): outside services are audiences on the visibility ladder, C4 never leaves, and every read path is filtered at the door; [part 5.3](#53-what-never-enters-the-box) |
-| 10 | answered | [part 5.2](#52-what-the-door-checks) check 4: one serialized inbox per business; two recovery acts meet one recovery node, and a done recovery has no start move ([part 5.5](#55-keys-enrolment-verification-and-recovery)) |
+| 10 | answered | [part 5.2](#52-what-the-door-checks) check 4: one serialized inbox per business; two recovery acts meet one recovery node, and a done recovery has no start move ([part 5.5](#55-keys-enrolment-verification-and-recovery)); a program and a person who write one proposed record take its lock in turn, and the person's write stands ([part 5.10](#510-a-programs-own-draft-ee-531)) |
 | 11 | answered | [part 8.1](#81-a-workers-reach-inside-and-outside): suspend and end revoke the worker's outside credential in the same act (`revoke.cfg`); a cancelled recovery enrols nothing ([part 5.5](#55-keys-enrolment-verification-and-recovery)) |
 | 12 | answered | [part 5.1](#51-who-may-act) and [part 5.2](#52-what-the-door-checks) checks 5 and 6; acts are signed with a person's session key, a step-up a person sets demands a fresh passkey for the decisions it names, and Naive staff can never recover a box ([part 5.5](#55-keys-enrolment-verification-and-recovery)) |
 
@@ -285,12 +307,14 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view: the 
 - Messages between boxes (part 5.9): the message entry, the relationship check for a sending box, and idempotence per sending box and act. Not built; owner F-master.
 - Untrusted text: no step marks which of its inputs are untrusted, there are no prompt-injection test cases, and no rule verifies webhook signatures at the connection port (gap row 7). Not built; owner F-master.
 - A mechanism slot that names a role, and holdings for Naive's own builders (EE-411). Not built; owner F-master.
+- A person's no at a program's person task that writes nothing leaves no line, so it does not count as a person having acted (part 5.10). Not built; owner F-master.
 - Outside credentials revoked in the same act as a worker's suspend (part 8.1). Not built; owner F-master.
 - STRIDE, WebAuthn, DPoP and NIST INCITS 359 are not in the standards catalog yet.
 
 ## Folded out of this view
 
 - [white-box-details.md](white-box-details.md): sections 5.1 through 5.9 (detailed white-box tables, entry classes, STRIDE threat model, key enrolment and recovery, outside service audiences, inter-box messages) and section 7.1 (business folder import walkthrough).
+- [program-drafts.md](program-drafts.md): part 5.10 and section 7.6 (what counts as a person having acted, the types reached, the statechart, the eight aspects, the walkthrough and each door).
 - [runtime-walkthroughs.md](runtime-walkthroughs.md): sections 7.2 through 7.5 (Mermaid sequence diagrams and step-by-step walkthroughs for worker suspension, phone recovery, role reach widening, and subsidiary-to-parent messaging).
 
 - Torian's card 2026-12-17 09:17Z (EE-387): three entry classes, act, draft and observation; added as section 3.1.

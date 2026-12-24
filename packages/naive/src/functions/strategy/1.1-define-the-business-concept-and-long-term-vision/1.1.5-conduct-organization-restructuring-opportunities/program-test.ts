@@ -54,7 +54,7 @@ const run = async (drafts: Parameters<typeof model>[0], fits: readonly string[],
 /** Answers each person task from the map and stops at any other wait. */
 const answers = (by: Record<string, "confirm" | "reject">) => (t: RunTrace): WaitAnswer | null => {
   const answer = t.waitsOn === undefined ? undefined : by[t.waitsOn];
-  return answer === undefined ? null : { wait: t.waitsOn!, answer, by: "maya" };
+  return answer === undefined ? null : { run: t.run!, wait: t.waitsOn!, answer, by: "maya" };
 };
 const written = (calls: readonly RouterArgs[], actor: "person" | "agent") => calls.filter((c) => c.actor === actor).map((c) => [c.route, (c.input as { status?: string }).status]);
 

@@ -1,0 +1,193 @@
+[
+  {
+    "id": "model-program-draft-agent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "program-draft",
+      "cfg": "agent.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/program-draft",
+      "agent.cfg"
+    ],
+    "about": "program-draft/agent.cfg breaks OnlyTheRunner, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyTheRunner"
+  },
+  {
+    "id": "model-program-draft-byhand",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "program-draft",
+      "cfg": "byhand.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/program-draft",
+      "byhand.cfg"
+    ],
+    "about": "program-draft/byhand.cfg breaks NeverOverAPerson, as its README says.",
+    "expect": "fail",
+    "says": "breaks NeverOverAPerson"
+  },
+  {
+    "id": "model-program-draft-cleared",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "program-draft",
+      "cfg": "cleared.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/program-draft",
+      "cleared.cfg"
+    ],
+    "about": "program-draft/cleared.cfg breaks NotWhileOneWaits, as its README says.",
+    "expect": "fail",
+    "says": "breaks NotWhileOneWaits"
+  },
+  {
+    "id": "model-program-draft-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "program-draft",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/program-draft",
+      "design.cfg"
+    ],
+    "about": "program-draft/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-program-draft-nolock",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "program-draft",
+      "cfg": "nolock.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/program-draft",
+      "nolock.cfg"
+    ],
+    "about": "program-draft/nolock.cfg breaks NeverOverAPerson, as its README says.",
+    "expect": "fail",
+    "says": "breaks NeverOverAPerson"
+  },
+  {
+    "id": "model-program-draft-pastproposed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "program-draft",
+      "cfg": "pastproposed.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/program-draft",
+      "pastproposed.cfg"
+    ],
+    "about": "program-draft/pastproposed.cfg breaks OnlyAPersonApproves, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyAPersonApproves"
+  },
+  {
+    "id": "model-program-draft-personacted",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "program-draft",
+      "cfg": "personacted.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/program-draft",
+      "personacted.cfg"
+    ],
+    "about": "program-draft/personacted.cfg breaks NeverOverAPerson, as its README says.",
+    "expect": "fail",
+    "says": "breaks NeverOverAPerson"
+  },
+  {
+    "id": "model-program-draft-race",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "program-draft",
+      "cfg": "race.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/program-draft",
+      "race.cfg"
+    ],
+    "about": "program-draft/race.cfg breaks NeverOverAPerson, as its README says.",
+    "expect": "fail",
+    "says": "breaks NeverOverAPerson"
+  },
+  {
+    "id": "model-program-draft-removed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "program-draft",
+      "cfg": "removed.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/program-draft",
+      "removed.cfg"
+    ],
+    "about": "program-draft/removed.cfg breaks NeverOverAPerson, as its README says.",
+    "expect": "fail",
+    "says": "breaks NeverOverAPerson"
+  },
+  {
+    "id": "model-program-draft-rule",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "program-draft",
+      "cfg": "rule.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/program-draft",
+      "rule.cfg"
+    ],
+    "about": "program-draft/rule.cfg breaks OtherRulesHold, as its README says.",
+    "expect": "fail",
+    "says": "breaks OtherRulesHold"
+  },
+  {
+    "id": "model-program-draft-says",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "program-draft",
+      "cfg": "says.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/program-draft",
+      "says.cfg"
+    ],
+    "about": "program-draft/says.cfg breaks OnlyTheRunner, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyTheRunner"
+  },
+  {
+    "id": "model-program-draft-works",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "program-draft",
+      "cfg": "works.cfg"
+    },
+    "args": [
+      "docs/master/B12-authority-and-threat-model/models/program-draft",
+      "works.cfg"
+    ],
+    "about": "program-draft/works.cfg breaks NeverWorksOnIt, as its README says.",
+    "expect": "fail",
+    "says": "breaks NeverWorksOnIt"
+  }
+]

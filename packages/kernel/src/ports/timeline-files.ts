@@ -4,7 +4,7 @@
 
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
-import { Clock, Effect, Layer, Schema } from "effect";
+import { Effect, Layer, Schema } from "effect";
 import { Files } from "./fs.ts";
 import { brokenAt, ChainBroken, Line, planAppend, snapshotOf, StoreFailed, Timeline } from "./timeline.ts";
 
@@ -42,8 +42,7 @@ export const filesTimeline = (dir: string) => Layer.effect(Timeline, Effect.gen(
     return lines;
   });
   const append: (typeof Timeline.Service)["append"] = Effect.fnUntraced(function* (judged, expected) {
-    const clock = new Date(yield* Clock.currentTimeMillis).toISOString();
-    const plan = planAppend(snapshotOf(yield* current()), judged, expected, clock);
+    const plan = planAppend(snapshotOf(yield* current()), judged, expected);
     if (plan._tag === "Already") return plan.line;
     if (plan._tag !== "Write") return yield* Effect.fail(plan);
     const target = path(plan.line.seq), draft = join(dir, `.${randomUUID()}`);

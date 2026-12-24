@@ -31,6 +31,16 @@ test("the pin is 0.3.4 or later, the first kit whose canary gives each TLC run i
   assert.ok(version !== null && notNewer("0.3.4", version), `the pin is ${version ?? "none"}`);
 });
 
+test("the pin is 0.3.5 or later, the first kit whose seeded cases find a file at the place it moved to (EE-371, EE-538)", () => {
+  const { version } = resolvePinFromObjects(read(MANIFEST_PIN), read(PIN));
+  assert.ok(version !== null && notNewer("0.3.5", version), `the pin is ${version ?? "none"}`);
+});
+
+test("the pin is 0.3.6 or later, the first kit whose seeded cases repeat no count of today's tree (EE-371)", () => {
+  const { version } = resolvePinFromObjects(read(MANIFEST_PIN), read(PIN));
+  assert.ok(version !== null && notNewer("0.3.6", version), `the pin is ${version ?? "none"}`);
+});
+
 test("resolvePinFromObjects prefers daedalusVersion in daedalus.manifest.json over company/daedalus.json (EE-478)", () => {
   const resolved = resolvePinFromObjects({ daedalusVersion: "0.3.0" }, { version: "0.2.0" });
   assert.deepEqual(resolved, { source: MANIFEST_PIN, version: "0.3.0", tag: "daedalus-v0.3.0" });

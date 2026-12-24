@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/program/README.md",
+  "anchor": "83da0ba13ce3930a",
+  "owner": "F-workflows",
+  "text": "| [`import.ts`](./import.ts) | Importing a record (EE-345): `importRecord(dir, type, importer, { required, today })` reads every record of a record type named by its imported handle, each with the version a run names in `basedOn`. A missing required type fails with the tagged error `RecordMissing` and writes the one request `wants-<type>` through the door; a second importer joins it by adding itself to `basis`, and the same importer asking again writes nothing. A missing optional type is `Option.none`. It reads through the one record reader ([`Records`](../../store/README.md)), so a record that is there and cannot be read stops the import by its name and raises no request. A run calling it for each task's reads is not built. Tests: [`import-test.ts`](./import-test.ts), [`import-records-test.ts`](./import-records-test.ts). |"
+}

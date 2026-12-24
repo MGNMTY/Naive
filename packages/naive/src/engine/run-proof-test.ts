@@ -15,6 +15,7 @@ import { entriesEffect, type Entry } from "../core/provenance.ts";
 import type { SigningKey } from "../records/types/records.d.ts";
 import type { WorkflowRun } from "./due.ts";
 import type { DueWorkflow } from "./workflow-files.ts";
+import { programFacts } from "./agents/function-spec.ts";
 import { chainBreak, sessionOf, verifyRun, verifyRuns, verifyStep, type ProofFacts, type Step } from "./run-proof.ts";
 import { skippedFor } from "./skipped.ts";
 import { finished, runWorkflow } from "./workflow-run.ts";
@@ -30,7 +31,8 @@ process.env.NAIVE_WORKFLOWS_DIR = new URL("../../test/fixtures/workflows/", impo
 
 // ---- The pure verdicts, on a stand-in log.
 const line = (over: Partial<Entry>): Entry => ({ at: "2026-11-27T10:00:30.000Z", entity: "strategy/problem.json", route: "strategy/problem", activity: "write", agent: { kind: "agent", via: "cli", id: "strategy-agent", session: "run:r1/s" }, sha256: "aa", prev: "", hash: "h1", ...over } as Entry);
-const facts = (lines: Entry[], blobs: string[] = ["aa"]): ProofFacts => ({ byHash: new Map(lines.map((l) => [l.hash as string, l])), blob: (s) => blobs.includes(s), brokenAt: null });
+const PROGRAMS = new Map(programFacts().programs.map((p) => [p.key, p]));
+const facts = (lines: Entry[], blobs: string[] = ["aa"]): ProofFacts => ({ byHash: new Map(lines.map((l) => [l.hash as string, l])), blob: (s) => blobs.includes(s), brokenAt: null, programs: PROGRAMS });
 const run = { run: "r1", by: "strategy-agent", started: "2026-11-27T10:00:00.000Z", at: "2026-11-27T10:05:00.000Z" };
 const step = (over: Partial<Step> = {}): Step => ({ id: "s", do: "Write the problem.", writes: ["strategy/problem"], ...over } as Step);
 const done = (evidence: string[]) => ({ step: "s", status: "done" as const, session: "run:r1/s", started: run.started, ended: run.at, evidence });
@@ -54,6 +56,25 @@ for (const [name, over, why, blobs] of lies) {
   expect(`${name} does not prove the step`, v.verdict === "unproven" && v.problems.some((p) => why.test(p)), v);
 }
 expect("evidence that is no line of the log does not prove the step", /no line of this venture's provenance log/.test(verifyStep(step(), done(["zz"]), run, facts([line({})])).problems.join()));
+
+// A program's run names the activities it met, and what it wrote sits in the log under the run and the task.
+{
+  const claimed: WorkflowRun = { ...run, workflow: "strategy/1.1.1", outcome: "done", steps: ["1.1.1.1", "1.1.1.4"], program: { version: "v" } } as WorkflowRun;
+  const under = (task: string, over: Partial<Entry> = {}) => line({ route: "purpose/competitor/acme", entity: "competitors/acme.json", agent: { kind: "agent", via: "program", id: "strategy-agent", session: `run:r1/${task}` }, ...over });
+  const good = verifyRun(claimed, undefined, facts([under("1.1.1.1.N1")]));
+  expect("a program's run is verified by the lines it wrote, and an activity that wrote nothing is reasoned", good.verdict === "verified" && good.steps.map((s) => s.verdict).join() === "proven,reasoned" && good.state.s === "finished", good);
+  const twin = verifyRun(claimed, undefined, facts([under("1.1.1.10.N1")]));
+  expect("a line of activity 1.1.1.10 proves nothing for 1.1.1.1", twin.steps[0]?.verdict === "reasoned", twin);
+  const person = verifyRun(claimed, undefined, facts([under("1.1.1.1.N5", { agent: { kind: "person", via: "program", id: "ana", session: "run:r1/1.1.1.1.N5" } })]));
+  expect("a person's answer in the run is part of what it wrote", person.verdict === "verified", person);
+  for (const [name, over, blobs] of [
+    ["bytes nobody kept", {}, []],
+    ["a record this program does not write", { route: "finance/spend/x" }, ["aa"]],
+    ["another function's agent", { agent: { kind: "agent", via: "program", id: "finance-agent", session: "run:r1/1.1.1.1.N1" } }, ["aa"]],
+    ["a time after the run ended", { at: "2026-11-27T11:00:00.000Z" }, ["aa"]],
+  ] as [string, Partial<Entry>, string[]][]) expect(`a program's run with ${name} is not verified`, verifyRun(claimed, undefined, facts([under("1.1.1.1.N1", over)], blobs)).verdict === "unverified");
+  expect("an activity the program does not have, or none at all, is not verified", [["9.9.9.9"], []].every((steps) => verifyRun({ ...claimed, steps }, undefined, facts([])).verdict === "unverified"));
+}
 
 const pair = newKeyPair();
 const keyId = keyIdOf(pair.publicKey);

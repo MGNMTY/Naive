@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-answer-again-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "answer-again",
+      "cfg": "aa-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/answer-again",
+      "aa-design.cfg"
+    ],
+    "about": "answer-again/aa-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-answer-again-secondrun",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "answer-again",
+      "cfg": "aa-secondrun.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/answer-again",
+      "aa-secondrun.cfg"
+    ],
+    "about": "answer-again/aa-secondrun.cfg breaks NothingLeftBehind, as its README says.",
+    "expect": "fail",
+    "says": "breaks NothingLeftBehind"
+  },
+  {
+    "id": "model-answer-again-withdraws",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "answer-again",
+      "cfg": "aa-withdraws.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/answer-again",
+      "aa-withdraws.cfg"
+    ],
+    "about": "answer-again/aa-withdraws.cfg breaks AlwaysInForce, as its README says.",
+    "expect": "fail",
+    "says": "breaks AlwaysInForce"
+  }
+]

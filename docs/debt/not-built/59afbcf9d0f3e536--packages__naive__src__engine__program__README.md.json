@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/program/README.md",
+  "anchor": "59afbcf9d0f3e536",
+  "owner": "F-workflows",
+  "text": "- Starting a program or answering it over MCP or HTTP is not built; `naive process` does both at the terminal."
+}

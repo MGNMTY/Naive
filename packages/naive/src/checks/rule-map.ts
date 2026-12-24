@@ -143,6 +143,7 @@ const principal = (by: unknown): string => {
   if (b.who === "party") return `the party named in ${b.field}`;
   if (b.who === "system") return `the system (${b.id})`;
   if (b.who === "person") return "a person";
+  if (b.who === "code-or-person") return "Naive's code or a person";
   return b.who ?? JSON.stringify(b);
 };
 

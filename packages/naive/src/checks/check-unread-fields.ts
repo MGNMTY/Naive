@@ -62,7 +62,8 @@ export const fieldsOf = (program: ts.Program, file: string, root: string): Decla
     const node = shapes.get(shape);
     if (!node || seen.has(shape)) return;
     seen.add(shape);
-    walk(node, shape);
+    // `Acting & { ... }`: the literal beside `&` states this shape's own fields.
+    for (const part of ts.isIntersectionTypeNode(node) ? node.types : [node]) walk(part, shape);
   };
   const field = (n: ts.PropertyAssignment | ts.PropertySignature, path: string, value: ts.Node | undefined): void => {
     const name = `${path}.${n.name.getText(source)}`;
@@ -71,7 +72,7 @@ export const fieldsOf = (program: ts.Program, file: string, root: string): Decla
   };
   const walk = (n: ts.Node, path: string): void => {
     if (ts.isFunctionTypeNode(n) || ts.isArrowFunction(n)) return;
-    // Schema.declare names an imported type with its own module, and a literal beside `&` narrows one: neither states a field here.
+    // Schema.declare names an imported type with its own module, and a literal beside `&` inside a field narrows one: neither states a field here.
     if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === "declare") return;
     if (ts.isIntersectionTypeNode(n)) return n.types.forEach((t) => { if (!ts.isTypeLiteralNode(t)) walk(t, path); });
     if (ts.isPropertyAssignment(n)) return field(n, path, n.initializer);

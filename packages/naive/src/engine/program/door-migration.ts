@@ -4,8 +4,10 @@
 // layers; this module wires startPinnedRun, endPinnedRun and retireVersion onto those files for engine/program/run.ts.
 
 import { Effect } from "effect";
+import type { Scope } from "effect/Scope";
 import type { IoError, ParseError } from "../../core/effect/errors.ts";
 import { writeJson } from "../../core/effect/fs.ts";
+import { lockFile } from "../../core/provenance.ts";
 import type { RecordSchemaVersion } from "../../records/schema-version.ts";
 import {
   DoorMigrationRefused,
@@ -80,6 +82,9 @@ const pinsFromState = (state: VersionPinState): RecordSchemaPins => {
   return out;
 };
 
+/** Holds the one pins file while a run changes it, because runs of several subjects start and end side by side. */
+const holdPins = (dir: string) => lockFile(`${recordSchemaPinsFile(dir)}.lock`);
+
 /**
  * The run start (runProgram in engine/program/run.ts) pins the run to the venture's current record schema version
  * (version-pin.ts, startPinnedRun) and records the pin in .naive/record-schema-pins.json. A run already pinned keeps
@@ -88,14 +93,15 @@ const pinsFromState = (state: VersionPinState): RecordSchemaPins => {
 export const pinRunSchemaVersion = Effect.fn("door-migration.pinRunSchemaVersion")(function* (
   dir: string,
   runId: string,
-): Effect.fn.Return<number, IoError | ParseError, "kernel/Files"> {
+): Effect.fn.Return<number, IoError | ParseError, "kernel/Files" | Scope> {
+  yield* holdPins(dir);
   const pins = yield* readRecordSchemaPins(dir);
   if (Object.hasOwn(pins, runId)) return pins[runId]!;
   const versions = yield* readRecordSchemaVersions(dir);
   const { state, pinnedVersion } = startPinnedRun(toVersionPinState(versions, pins), runId);
   yield* writeJson(recordSchemaPinsFile(dir), pinsFromState(state));
   return pinnedVersion;
-});
+}, Effect.scoped);
 
 /**
  * The run end (runProgram, once the workflow finishes) drops the run's pin, so a version no live run pins can retire.
@@ -104,13 +110,14 @@ export const pinRunSchemaVersion = Effect.fn("door-migration.pinRunSchemaVersion
 export const unpinRunSchemaVersion = Effect.fn("door-migration.unpinRunSchemaVersion")(function* (
   dir: string,
   runId: string,
-): Effect.fn.Return<void, IoError | ParseError, "kernel/Files"> {
+): Effect.fn.Return<void, IoError | ParseError, "kernel/Files" | Scope> {
+  yield* holdPins(dir);
   const pins = yield* readRecordSchemaPins(dir);
   if (!Object.hasOwn(pins, runId)) return;
   const versions = yield* readRecordSchemaVersions(dir);
   const next = endPinnedRun(toVersionPinState(versions, pins), runId);
   yield* writeJson(recordSchemaPinsFile(dir), pinsFromState(next));
-});
+}, Effect.scoped);
 
 /**
  * Retires (unloads) an old record schema version once no live run pins it (version-pin.ts, retireVersion): fails with

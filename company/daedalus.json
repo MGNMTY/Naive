@@ -1,4 +1,4 @@
 {
   "about": "The released build kit (Daedalus, EE-359) this repository's CI runs: the tag daedalus-v<version>, never the branch under test. Upgrade it in its own pull request once the release workflow has tagged the version. null: no release yet, so the health run waits.",
-  "version": "0.3.4"
+  "version": "0.3.6"
 }

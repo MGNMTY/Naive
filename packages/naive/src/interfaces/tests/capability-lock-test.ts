@@ -124,7 +124,7 @@ expect("registered again, the capability lock is the one that answers", !onlyCap
 
 write("people/founders/torian.json", { venture: "acme", id: "torian", name: "Torian" });
 write("strategy/goals/first.json", { venture: "acme", id: "first", goal: "Learn whether the problem is real." });
-write("strategy/pre-registration/first-test.json", { venture: "acme", id: "first-test", measure: "interviews", threshold: "8 of 10 raise it unprompted" });
+write("strategy/pre-registration/first-test.json", { venture: "acme", id: "first-test", measure: "interviews", threshold: "8 of 10 raise it unprompted", status: "registered" });
 expect("D1 exiting opens the capabilities it unlocks, and no more", state("interviews")?.open === true && state("strategy-intake")?.open === true
   && state("site-build")?.open === false, capabilityStates(dir).filter((s) => s.open).map((s) => s.id));
 expect("an interview may be written once the pre-registration stands behind it",

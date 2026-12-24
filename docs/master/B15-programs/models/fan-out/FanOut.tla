@@ -13,6 +13,7 @@ Procs == {"a", "b", "c", "d"}
 \*   fork     a's write starts b and c, which write one record type
 \*   after    fork, and c is declared to run after b
 \*   keys     fork, and b and c write different keys of the record
+\*   creates  fork, and b and c each only make new records, so the record each writes is its own
 \*   listens  a's write starts b and b's starts c, and all three write one record type
 Starts(p) == CASE Shape = "chain" -> (CASE p = "a" -> {"b"} [] p = "b" -> {"c"} [] p = "c" -> {"d"} [] OTHER -> {})
                [] Shape = "listens" -> (CASE p = "a" -> {"b"} [] p = "b" -> {"c"} [] OTHER -> {})
@@ -20,6 +21,7 @@ Starts(p) == CASE Shape = "chain" -> (CASE p = "a" -> {"b"} [] p = "b" -> {"c"} 
 Keys(p) == CASE Shape = "chain" -> {<<p, "all">>}
              [] Shape = "listens" -> (IF p = "d" THEN {} ELSE {<<"x", "all">>})
              [] Shape = "keys" /\ p \in {"b", "c"} -> {<<"x", p>>}
+             [] Shape = "creates" /\ p \in {"b", "c"} -> {<<<<"x", p>>, "all">>}
              [] p \in {"b", "c"} -> {<<"x", "all">>}
              [] OTHER -> {}
 After(p) == IF Shape = "after" /\ p = "c" THEN {"b"} ELSE {}
@@ -50,5 +52,5 @@ Next == Outside \/ Quiet \/ \E p \in Procs : Begin(p) \/ End(p)
 Spec == Init /\ [][Next]_vars
 RunsCapped == Cardinality({p \in Procs : state[p] # "idle"}) <= Cap
 OneWriter == \A p, q \in Procs : p # q /\ state[p] = "running" /\ state[q] = "running" => Keys(p) \cap Keys(q) = {}
-OrdinaryPasses == Shape \in {"after", "keys", "listens"} => installed
+OrdinaryPasses == Shape \in {"after", "keys", "creates", "listens"} => installed
 ====

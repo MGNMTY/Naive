@@ -29,7 +29,7 @@ Every write, in this order. Each check is code. None is a prompt.
 3. **Origin grade.** Content is original (Naive fetched the bytes), relayed (a harness passed it on: a claim, never a fact) or stated (a person signed it). Only original or stated content can become a fact (C5, decided).
 4. **Reach.** The actor's role, and for a worker its status (active) and expiry, cover the route. A worker whose reach is gone has every write refused (built, `reach.ts`). The door reads reach from the box's own records (the person's pointer, their role holdings, the worker's status), inside its serialized inbox. Suspending or ending a person's role holding or a worker reaches the door as an act and takes effect when the door admits it. The Naive platform's live account status is only a cache for buttons, like the permission cache, and the door never reads it. Reading it would let an act checked before a suspension be appended after it (the `split` bug path of the roles door model, 3 steps).
 5. **Decision rights.** Person-only acts (decide, commit, value, relationship, anything under the business's name) are held for a person when an agent proposes them, never admitted (B1 step table; B6).
-6. **The gate.** A draft is held until a person or a rule accepts it (built).
+6. **The gate.** A draft is held until a person or a rule accepts it (built). One write passes a record type's decision class: a program's own run on a record that is only proposed and that no person has acted on ([program drafts](program-drafts.md), EE-531, built).
 7. **The statechart.** The move must exist in the node kind's table. A move the table lacks is refused for a person too.
 
 The API gate and worker tokens are the universal protection. A sandbox is optional per-worker hardening, never required (decided 12-05: no workspace-wide sandbox).
@@ -69,6 +69,7 @@ Status: designed (in a verified view), built (code exists), gap (neither).
 | Door | Spoofing: a harness claims a person approved | only a signature from the person's own key counts; relayed approval is a draft | designed; signing built |
 | Door | Elevation: a worker writes outside its role or after suspend or expiry | reach check at admission (status, expiry, role, deployer, element) | built |
 | Door | Elevation: an agent makes a person-only act | held for a person by the step table and decision rights | designed; gate built |
+| Door | Spoofing: an agent, a kit or a batched call says it is a program, to pass a decision class | only the runner's mark counts, and no JSON, flag, header or environment variable carries it ([program drafts](program-drafts.md#doors)) | built |
 | Door | Tampering: a replayed or duplicated act | act id idempotence on the timeline append | designed (D4 model) |
 | Door | Denial of service: one business floods its door | per-business serialized inbox with a mailbox limit (D4); rate limits on calls out (D5) | designed |
 | Timeline | Tampering: an edit to history at rest | hash chain plus signed acts; any deployment verifies on load (A1) | built (hash chains, signatures) |

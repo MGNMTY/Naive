@@ -1,6 +1,0 @@
-{
-  "subject": "production-order",
-  "gates": {
-    "contract-2": 2
-  }
-}

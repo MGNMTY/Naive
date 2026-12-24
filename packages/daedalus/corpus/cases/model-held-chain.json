@@ -1,0 +1,128 @@
+[
+  {
+    "id": "model-held-chain-anyone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "held-chain",
+      "cfg": "hc-anyone.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/held-chain",
+      "hc-anyone.cfg"
+    ],
+    "about": "held-chain/hc-anyone.cfg breaks OthersDraftsUnseen, as its README says.",
+    "expect": "fail",
+    "says": "breaks OthersDraftsUnseen"
+  },
+  {
+    "id": "model-held-chain-asis",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "held-chain",
+      "cfg": "hc-asis.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/held-chain",
+      "hc-asis.cfg"
+    ],
+    "about": "held-chain/hc-asis.cfg breaks NothingTurnedDownLive, as its README says.",
+    "expect": "fail",
+    "says": "breaks NothingTurnedDownLive"
+  },
+  {
+    "id": "model-held-chain-counted",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "held-chain",
+      "cfg": "hc-counted.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/held-chain",
+      "hc-counted.cfg"
+    ],
+    "about": "held-chain/hc-counted.cfg breaks MetOnlyOnLive, as its README says.",
+    "expect": "fail",
+    "says": "breaks MetOnlyOnLive"
+  },
+  {
+    "id": "model-held-chain-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "held-chain",
+      "cfg": "hc-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/held-chain",
+      "hc-design.cfg"
+    ],
+    "about": "held-chain/hc-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-held-chain-early",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "held-chain",
+      "cfg": "hc-early.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/held-chain",
+      "hc-early.cfg"
+    ],
+    "about": "held-chain/hc-early.cfg breaks NothingLiveBeforeItsBase, as its README says.",
+    "expect": "fail",
+    "says": "breaks NothingLiveBeforeItsBase"
+  },
+  {
+    "id": "model-held-chain-keeps",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "held-chain",
+      "cfg": "hc-keeps.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/held-chain",
+      "hc-keeps.cfg"
+    ],
+    "about": "held-chain/hc-keeps.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-held-chain-orphan",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "held-chain",
+      "cfg": "hc-orphan.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/held-chain",
+      "hc-orphan.cfg"
+    ],
+    "about": "held-chain/hc-orphan.cfg breaks NoTakesBack, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoTakesBack"
+  },
+  {
+    "id": "model-held-chain-unseen",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "held-chain",
+      "cfg": "hc-unseen.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/held-chain",
+      "hc-unseen.cfg"
+    ],
+    "about": "held-chain/hc-unseen.cfg breaks AskedOncePerActivity, as its README says.",
+    "expect": "fail",
+    "says": "breaks AskedOncePerActivity"
+  }
+]

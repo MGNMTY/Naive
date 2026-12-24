@@ -112,7 +112,7 @@ for (const root of ventureDirs(dir)) {
     prev = e.hash;
     if (typeof e.entity !== "string") { errors.push(`${where}: no entity`); return; }
     if (!e.source) last.set(e.entity, e);
-    for (const d of e.derived_from ?? []) if (!/^[a-z][a-z0-9+.-]*:\/\//.test(d) && !/^[A-Z]+-\d+$/.test(d) && !d.startsWith("_drafts/") && !existsSync(ventureFile(root, withoutVersion(d)))) warnings.push(`${where}: derived from ${d}, which is not in the venture folder`);
+    for (const d of e.derived_from ?? []) if (!/^[a-z][a-z0-9+.-]*:\/\//.test(d) && !/^[A-Z]+-\d+$/.test(d) && !d.startsWith("_drafts/") && !d.endsWith("@none") && !existsSync(ventureFile(root, withoutVersion(d)))) warnings.push(`${where}: derived from ${d}, which is not in the venture folder`);
   });
   for (const [entity, e] of last) {
     const p = ventureFile(root, entity);
