@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/timeline/README.md",
+  "anchor": "8177a086322222d3",
+  "owner": "F-master",
+  "text": "A segment edited since it was sealed misses its hash and is then checked line by line, so the refusal names the line that changed. Someone who edits a line and writes the segment's hash again passes a start and is caught by `read`. Someone who chains every later line again as well is caught only by a signed checkpoint kept outside ([Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla)). A line file goes only after the segment that holds it is read back whole, and a line that a slow writer puts where a sealed one was is no line. The Merkle root of a segment and its move to another store are not built."
+}

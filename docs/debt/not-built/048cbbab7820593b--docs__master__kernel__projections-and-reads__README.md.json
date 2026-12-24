@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/projections-and-reads/README.md",
+  "anchor": "048cbbab7820593b",
+  "owner": "F-master",
+  "text": "Performance after [ISO/IEC 25010](ref:iso-iec-25010): an as-of read before the newest checkpoint should not replay from line one; a checkpoint older than the newest is the answer (not built). The first act after a start and every later one, over 20,000 lines in files, take under a second (`packages/kernel/src/scenarios/scenarios-test.ts`)."
+}
