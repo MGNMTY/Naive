@@ -16,7 +16,8 @@ import { checkpointOf, provesKept } from "../ports/timeline-proofs.ts";
 import { snapshotOf, Timeline } from "../ports/timeline.ts";
 import type { Folded, World } from "../reads/index.ts";
 import { at, envelope, outside, process, replayed, say, signsFor, storeOf, type Ask, type Business } from "./host.ts";
-import { STORES, type Store } from "./stores.ts";
+import type { Store } from "./store.ts";
+import { STORES } from "./stores.ts";
 import { studio, studioNext } from "./studio.ts";
 
 const registry = await Effect.runPromise(studio), next = await Effect.runPromise(studioNext);
@@ -48,7 +49,7 @@ const history = Effect.fnUntraced(function* (seed: number, dir: string, store: S
     ]);
   };
   for (let start = 0; start < 5; start++) {
-    if (below(3) === 0) storeOf(b).save(b.dir, null);
+    if (below(3) === 0) yield* storeOf(b).save(b.dir, null);
     if (start === 3) b = { ...b, registry: next };
     // A second process is open over the same files all along, and now and then it is the one that acts.
     yield* process(b, Effect.gen(function* () {
@@ -85,7 +86,7 @@ for (const store of STORES) test(`an act sent again gets a receipt that holds, r
     // The first line's state is written as the second lands, so a start holds the tree over one line and makes it two.
     for (const [x, e] of [[a, theirs], [b, mine]] as const) yield* process(x, say({ by: "ada", on: "plan/0", event: "write", set: { title: x === a ? "theirs" : "mine" } }).pipe(Effect.andThen(admit(e))));
     assert.deepEqual(yield* process(b, Effect.gen(function* () { yield* same; return [yield* holds, yield* checkSaved()]; })), [true, []]);
-    storeOf(b).copySaved(a.dir, b.dir);
+    yield* storeOf(b).copySaved(a.dir, b.dir);
     assert.equal(yield* process(b, holds), true);
     assert.equal(((yield* process(b, Effect.andThen(same, modelAt(yield* process(b, same), "2026-01-01T00:00:00.000Z" as Instant)))).own.get("plan/1" as NodeId)!.data as { title: string }).title, "mine");
   }).pipe(Effect.provide(TestClock.layer())) as Effect.Effect<void, unknown>);

@@ -18,7 +18,8 @@ import type { Instant, NodeId } from "../machine/machine.ts";
 import { Timeline, type Line } from "../ports/timeline.ts";
 import type { World } from "../reads/index.ts";
 import { at, outside, process, quiet, replayed, say, settle, storeOf, type Ask, type Business } from "./host.ts";
-import { STORES, type Store } from "./stores.ts";
+import type { Store } from "./store.ts";
+import { STORES } from "./stores.ts";
 import { studio, type Fields } from "./studio.ts";
 
 const registry = await Effect.runPromise(studio);
@@ -138,7 +139,7 @@ const history = Effect.fnUntraced(function* (seed: number, dir: string, store: S
   });
 
   for (let start = 0; start < 4; start++) {
-    if (below(4) === 0) storeOf(b).save(b.dir, null);
+    if (below(4) === 0) yield* storeOf(b).save(b.dir, null);
     yield* process(b, Effect.gen(function* () {
       yield* at(day); yield* settle();
       if (start === 0) yield* say({ by: "ada", on: "goal/budget", event: "set", set: { limit: 50 + below(100) } });

@@ -586,6 +586,7 @@ export const steps: Step[] = [
   ["a whole model in one process: who it lets sign, what a reader is shown of it, a watch that rests between changes, and deadlines and work that run with nobody asking", "node", ["packages/kernel/src/local-test.ts"]],
   ["the file port: one set of cases over the disk and over memory, so a test in memory stands for one on disk", "node", ["packages/kernel/src/ports/fs-test.ts"]],
   ["a timeline's folder that goes wrong: a full disk, files that are not its own, and a signed segment whose lines do not follow", "node", ["packages/kernel/src/ports/timeline-folder-test.ts"]],
+  ["the timeline in a Durable Object's kind of database, over the same contract as every store", "node", ["packages/kernel/src/ports/timeline-sql-test.ts"]],
   ["each rule of the door that could be left out with every other test passing: one case for each", "node", ["packages/kernel/src/door/every-rule-test.ts"]],
   ["admitting an act: an old signature, a day that is not, a part that does not open, a right on an old read, a join over work or erasure, and the kept fold written, let go and checked", "node", ["packages/kernel/src/admitting-test.ts"]],
   ["a node that promised a result is done only while the result is, over made-up graphs in any order", "node", ["packages/kernel/src/machine/promises-test.ts"]],

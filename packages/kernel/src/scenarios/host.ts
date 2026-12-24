@@ -15,12 +15,15 @@ import { signedBytes, snapshotOf, Timeline, type Envelope, type Line } from "../
 import { partDigest, payloadDigest, worldAt, type Change, type Part } from "../reads/index.ts";
 import { KindRegistry, type Registry } from "../registry/kind-registry.ts";
 import { idOf, RUN, type RunKey } from "../runs/run-key.ts";
-import { BLOCK, inFiles, type Store } from "./stores.ts";
+import { BLOCK, type Store } from "./store.ts";
+import { inFiles } from "./store-files.ts";
 import { Announce, Pay, type Fields } from "./studio.ts";
 
 /** ada and ben are people, scout is an agent, sync is an outside system and runner reports on effects. */
 const people = new Set(["ada", "ben"]), systems = new Set(["sync", "runner"]);
-const keys = new Map(["ada", "ben", "scout", "sync", "runner", "host"].map((n) => [n, generateKeyPairSync("ed25519")]));
+const NAMES = ["ada", "ben", "scout", "sync", "runner", "host"], made = new Map<string, ReturnType<typeof generateKeyPairSync>>();
+/** Made when first asked for, because Cloudflare's engine lets nothing make a key before a request comes. */
+const keys = { get: (n: string) => { if (!made.has(n) && NAMES.includes(n)) made.set(n, generateKeyPairSync("ed25519")); return made.get(n); } };
 const classOf = (who: string): Envelope["entryclass"] => (people.has(who) ? "act" : systems.has(who) ? "observation" : "draft");
 
 /** The outside world: what was done to it, and how it answers. */
