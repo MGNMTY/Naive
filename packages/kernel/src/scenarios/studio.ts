@@ -1,0 +1,81 @@
+// A made-up product with four kinds of node, shaped like what a founder does and holding no code of any product. The
+// scenarios run the kernel through it, so what fails here is the kernel's and never a product's.
+//
+//   goal      set by a person: how much a launch may spend
+//   plan      drafted by anyone, agreed by a person, and may be withdrawn after
+//   launch    needs its plan agreed and its goal kept. Approving one tells the world, and paying for one spends money
+//   gate      worked out: locked while anything it requires is not done
+
+import { producer, type DerivedKind, type EventSpec, type Instant, type KindId, type NodeId, type NodeKind, type Parsed } from "../machine/machine.ts";
+import { registryOf, type AnyKind } from "../registry/kind-registry.ts";
+import { program } from "../runs/program.ts";
+
+export type Fields = Readonly<Record<string, unknown>>;
+const parse = (raw: unknown): Parsed<Fields> => ({ ok: true, value: raw as Fields });
+const anyone = (why: string): EventSpec<Fields> => ({ class: "act", by: { who: "anyone" }, agent: "hold", refuse_rule: null, why, parse });
+const person = (why: string): EventSpec<Fields> => ({ class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why, parse });
+const keep = (data: Fields, e: { readonly payload: Fields }): Fields => ({ ...data, ...e.payload });
+
+export const Announce = program("studio/Announce"), Pay = program("studio/Pay");
+
+const goal: NodeKind<"absent" | "set", Fields, { set: Fields; change: Fields }> = {
+  id: "goal" as KindId, source: "events",
+  states: { absent: { stage: "absent" }, set: { stage: "open" } },
+  initial: { s: "absent", data: {} },
+  events: { set: person("a person sets the goal"), change: person("a person changes the goal") },
+  moves: [{ from: "absent", on: "set", to: "set" }, { from: "set", on: "change", to: "same" }],
+  reduce: keep,
+};
+
+const plan: NodeKind<"absent" | "draft" | "agreed" | "withdrawn", Fields, { write: Fields; agree: Fields; withdraw: Fields }> = {
+  id: "plan" as KindId, source: "events",
+  states: { absent: { stage: "absent" }, draft: { stage: "proposed" }, agreed: { stage: "done" }, withdrawn: { stage: "gone", absorbing: true } },
+  initial: { s: "absent", data: {} },
+  events: { write: anyone("anyone drafts a plan"), agree: person("only a person agrees a plan"), withdraw: person("only a person withdraws a plan") },
+  moves: [{ from: "absent", on: "write", to: "draft" }, { from: "draft", on: "agree", to: "agreed" }, { from: ["draft", "agreed"], on: "withdraw", to: "withdrawn" }],
+  reduce: keep,
+};
+
+type LaunchEvents = { draft: Fields; approve: Fields; pay: Fields; seen: Fields; lapse: Fields };
+const launch: NodeKind<"absent" | "draft" | "approved" | "live" | "lapsed", Fields, LaunchEvents> = {
+  id: "launch" as KindId, source: "events",
+  states: {
+    absent: { stage: "absent" }, approved: { stage: "open" }, live: { stage: "done", absorbing: true }, lapsed: { stage: "gone", absorbing: true },
+    draft: { stage: "proposed", timers: [{ timer: "thirty-days", fires: "lapse", due: (at) => new Date(Date.parse(at) + 30 * 86_400_000).toISOString() as Instant }] },
+  },
+  initial: { s: "absent", data: {} },
+  events: {
+    draft: anyone("anyone drafts a launch"),
+    approve: { ...person("only a person approves a launch"), overridable: true },
+    pay: anyone("anyone asks for a launch to be paid for"),
+    seen: { class: "observation", by: { who: "system", id: "sync" }, agent: "refuse", refuse_rule: "wrong-party", why: "the outside world shows the launch", parse },
+    lapse: { class: "timer", by: { who: "system", id: "clock" }, agent: "refuse", refuse_rule: "wrong-party", why: "nobody approved it in thirty days", parse },
+  },
+  moves: [
+    { from: "absent", on: "draft", to: "draft" }, { from: "draft", on: "approve", to: "approved", when: ["plan-agreed", "within-goal"] },
+    { from: "approved", on: "pay", to: "same" }, { from: "approved", on: "seen", to: "live" }, { from: "draft", on: "lapse", to: "lapsed" },
+  ],
+  guards: {
+    "plan-agreed": (c) => { const open = c.depends("requires").filter((d) => d.stage !== "done"); return open.length ? `${open.map((d) => d.id).join(", ")} is not agreed` : null; },
+    "within-goal": (c) => { const over = c.depends("on").filter((d) => Number(c.state.data["cost"] ?? 0) > Number((d.own.data as Fields)["limit"] ?? 0)); return over.length ? `it costs more than ${over.map((d) => d.id).join(", ")} allows` : null; },
+  },
+  reduce: keep,
+  produces: producer(["requires", "on"], ({ data }) => [
+    ...(typeof data["plan"] === "string" ? [{ kind: "requires" as const, on: data["plan"] as NodeId, at: "plan" as never }] : []),
+    ...(typeof data["goal"] === "string" ? [{ kind: "on" as const, on: data["goal"] as NodeId, at: "goal" as never }] : []),
+  ]),
+  effects: [
+    { on: "approve", program: Announce, bound: { seconds: 30 }, undo: "compensated", approval: "none" },
+    { on: "pay", program: Pay, bound: { seconds: 30 }, undo: "irreversible", approval: "person" },
+  ],
+};
+
+const gate: DerivedKind<"locked" | "open", { readonly locks: readonly NodeId[] }, "requires"> = {
+  id: "gate" as KindId, source: "edges", states: { locked: { stage: "open" }, open: { stage: "done" } }, reads: ["requires"], after: [],
+  derive: (depends) => { const locks = depends("requires").filter((d) => d.stage !== "done").map((d) => d.id); return { s: locks.length ? "locked" : "open", data: { locks } }; },
+};
+
+const of = (kinds: readonly unknown[]) => registryOf([{ product: "studio", words: [], kinds: kinds as readonly AnyKind[] }]);
+export const studio = of([goal, plan, launch, gate]);
+/** The next release: a person may put an agreed plan back to a draft. Every line written before stays legal under it. */
+export const studioNext = of([goal, { ...plan, events: { ...plan.events, reopen: person("only a person reopens a plan") }, moves: [...plan.moves, { from: "agreed", on: "reopen", to: "draft" }], earlier: { kind: plan, carry: (was: unknown) => was } }, launch, gate]);

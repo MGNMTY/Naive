@@ -104,11 +104,15 @@ stateDiagram-v2
   running --> done: finish
   running --> failed: fail
   reconciling --> failed: fail
+  failed --> pending: retry (person)
+  failed --> settled: settle (person)
   cancelling --> cancelled: stop
   reconciling --> cancelled: stop (cancel asked)
   held --> cancelled: cancel (person)
   pending --> cancelled: cancel (person)
 ```
+
+A failed run gives its node a `started` edge, which brings the `run-failed` cause, so the node reads as impaired. It stays so until a later try of that same run succeeds, or a person closes the failure with `settle`. The success of another run clears nothing.
 
 A person may also cancel while the outcome is unknown: the run remembers it and stops once the world has answered. A program whose last step finished ends `done`, also when a cancel came during that step.
 
@@ -138,6 +142,10 @@ Bound to `tools/repos/effect/packages/effect/src/workflow/Activity.ts` and `tool
 A kind declares its side effects (`NodeKind.effects`, `SideEffect` in `packages/kernel/src/runs/program.ts`): the event that starts each one, the `effect/workflow` program by import, how long one call to the world may take and what it may cost, and how it is undone. The program calls the world only through `step`, and each step gives its call, how the world is asked whether it happened, and its undo; tsc refuses a step without them. An irreversible one must name a person's approval, and tsc refuses it otherwise (`packages/naive/src/platform/graph/kind-aspects-probe-test.ts`). A line a person signed is their approval of what it starts; a timer and an agent's line approve nothing, so their irreversible runs are held. After the line is admitted, `settle` starts the program under the line's `RunKey`; replay never starts it again. An unknown outcome is read back, never retried blind ([models/side-effect](../models/side-effect/SideEffect.tla)): a call that ran past its bound, that broke, or that the host stopped in the middle of leaves the step unknown, the world is asked until it answers, and the program goes on if the step happened. If it did not, the run fails, and the finished steps before it are undone. A failed or cancelled run names every finished step that nothing can undo.
 
 A call is made only by the process that took a ticket for it, so an engine that repeats an unfinished activity after a restart asks the world instead of calling it again. An engine that lost its own store finds the run already started on the timeline. It then asks the world about every step, also after a cancel or after a step that did not happen, so the run's end leaves out nothing that stands ([models/outside-work](../models/outside-work/OutsideWork.tla)). The kernel takes only `effect/workflow` values (`Program` in `packages/kernel/src/runs/program.ts`), so a workflow written as JSON cannot be registered.
+
+#### Trying again
+
+A person's `retry` takes a failed run back to pending as its next try, and their signature approves that try; an agent's retry is held. Each try has its own key (`attempt` in `RunKey`), so the workflow engine makes it afresh and the outside world can tell it from the one before, while the run stays one node. A finished step that nothing can undo is not called or asked about again: the timeline says it stands, and each later try carries it on. A step that was undone is done again. A cancel asked of one try is not asked of the next, and a retry sent while a try is under way is refused, so two people who retry at once start one try. The node shows the failure until the try succeeds ([models/side-effect](../models/side-effect/SideEffect.tla)).
 
 #### Held drafts
 
@@ -197,6 +205,13 @@ A weekly timer fires and starts its work. A week later it fires again, and no li
 - **An unknown outcome retried** (`blind.cfg`, 7 states): a person approves a payment, the run starts, the bank takes the money but the answer is lost, so the run is `unknown`; retried blind, the second call takes the money again. The design reads the bank back (`reconciling`) and ends `done` without calling again.
 - **Replay starts the work again** (`unkeyed.cfg`, 8 states): the run finishes, the host crashes and replays, and a start not keyed by its line looks new, so the work runs twice. Keyed by `RunKey`, the second start finds the first.
 - **No person on an irreversible effect** (`noapproval.cfg`, 2 states): the run goes straight from `pending` to `running`. The kind contract makes this a type error before any run exists.
+- **A retry with the first try's key** (`samekey.cfg`, 7 states): a payment fails and a person tries again. The second try starts under the same key, so the engine answers with the old failure and nobody calls the bank. Each try has its own key, so the bank is asked.
+- **An agent retries on an old approval** (`agent.cfg`, 7 states): a person approved the first try, it failed, and an agent's retry runs on that approval. The design holds an agent's retry until a person signs it.
+- **Two tries at once** (`twice.cfg`, 6 states): a retry is taken while the first try is still running, so two are under way. Only a failed run can be tried again.
+- **A failed try forgets what stands** (`drop.cfg`, 9 states): step 1 went through and step 2 failed. The next try fails at step 2 as well, and its record says nothing stands while step 1 does. Each try carries on what stands from the one before.
+- **A cancel stops the next try** (`oldcancel.cfg`, 11 states): a person cancels while the outcome is unknown, the read back says the try failed, and they try again. The old cancel stops the new try. A cancel names its try, so the new one runs.
+- **Another run's success hides the failure** (`anysuccess.cfg`, 6 states): a payment fails, and the node shows no failure because another run of it had succeeded. Only a later try of the same run clears it.
+- **The failure is cleared too early** (`early.cfg`, 6 states): a person tries again and the node stops showing the failure before the new try has succeeded. The failure stays until that try is done.
 - **No check at the step boundary** (`nocheck.cfg`, 3 states): a cancel is admitted, and the program starts its next step anyway because it never read its run's state.
 - **Cancel without compensation** (`nocomp.cfg`, 5 states): step 1 (reversible) finished, the cancel ends the run, and step 1's effect stays in the world.
 

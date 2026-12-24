@@ -37,6 +37,7 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`test/apps/build-kit.ts`](./test/apps/build-kit.ts) | Daedalus as an application of the kernel: a build is cut, claimed, checked, merged and published |
 | [`test/apps/polity/`](./test/apps/polity/FEATURES.md) | An application of the kernel in which no person decides for another: a contract among three equals, walked from empty to its end, and what must not happen between them |
 | [`test/apps/journal/`](./test/apps/journal/FEATURES.md) | An application written in Python: a journal, readings of it that a person confirms, and a grant they revoke, all signed outside the kernel's own language. It needs Python's `cryptography`, so CI does not run it |
+| [`src/scenarios/scenarios-test.ts`](./src/scenarios/scenarios-test.ts), [`src/scenarios/host.ts`](./src/scenarios/host.ts), [`src/scenarios/studio.ts`](./src/scenarios/studio.ts) | What the runtime must do before a product is blamed: a list of scenarios by aspect, run through a whole host over real files with a made-up product. A scenario that does not hold yet says what is missing in `open`, and fails the file once it holds until `open` is taken away |
 | [`src/reads/index.ts`](./src/reads/index.ts), [`src/door/index.ts`](./src/door/index.ts), [`src/machine/index.ts`](./src/machine/index.ts) | The way into each folder for the folders beside it |
 | [`src/reads/world.ts`](./src/reads/world.ts) | `worldAt`, every node's state after a timeline's lines, and what its edges bring. The door judges against it. `versionOf` is the hash of what a node says, which an edge may pin |
 | [`src/reads/visible.ts`](./src/reads/visible.ts), [`src/reads/field-path.ts`](./src/reads/field-path.ts), [`src/visible-test.ts`](./src/visible-test.ts) | `sightOf`, what one reader may see of a model by each kind's `visibility`, which every read goes through. The test changes what a reader may not read and holds what they read to stay the same |
@@ -68,6 +69,7 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 - `node packages/kernel/src/ports/ports-test.ts` runs the ports' tests; `node test.ts` runs it as the step named `packages/kernel`.
 - `node packages/kernel/src/door/door-test.ts` runs the door whole, with real signatures over a timeline in memory.
 - `node packages/kernel/src/durable/durable-test.ts` runs durable work whole, over effect's workflow engine in memory, and `node packages/naive/src/core/effect/kernel-restart-test.ts` kills a real host in the middle of a payment and starts another.
+- `node packages/kernel/src/scenarios/scenarios-test.ts` runs the runtime's scenarios and names the open ones.
 - `node packages/kernel/src/vocabulary/vocabulary-test.ts` runs the vocabulary's tests.
 - `node packages/kernel/src/registry/kind-registry-test.ts` runs the registry's tests, and `node scripts/naive-with-daedalus-test.ts` runs it over Naive with and without Daedalus.
 - `node packages/kernel/src/graph/model-graph-test.ts` runs the graph's and the relation kind's tests.

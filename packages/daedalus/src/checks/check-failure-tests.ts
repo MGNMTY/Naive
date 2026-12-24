@@ -7,7 +7,7 @@
 //   node packages/daedalus/src/checks/check-failure-tests.ts --fix      lower the list; it never adds a line
 //
 // A failing config is a row of a model's README that starts "| `name.cfg` | Breaks". A test names one in its title,
-// "(models/admit, nocas)", and several of one model as "(models/pin-move, nocheck and stalecheck)". A name that is no
+// "(models/admit, nocas)", also where the title is the `it` of a row in a list of scenarios, and several of one model as "(models/pin-move, nocheck and stalecheck)". A name that is no
 // failing config is a finding, so a title does not outlive the config it was written from. failure-tests.json lists the
 // configs no test names yet. It may only shrink.
 //
@@ -30,7 +30,7 @@ export const failing = (model: string, readme: string): string[] =>
 
 /** The configs the titles of a test file name, each `<model>/<config>`. Pure. */
 export const named = (code: string): string[] =>
-  [...code.matchAll(/^\s*(?:test|it)\((["'`])(.*?)\1,/gm)].flatMap(([, , title]) =>
+  [...code.matchAll(/(?:^\s*(?:test|it)\(|^\s*\{.*?\bit: )(["'`])(.*?)\1,/gm)].flatMap(([, , title]) =>
     [...title!.matchAll(/models\/([\w-]+), ([\w-]+(?:(?:, | and )[\w-]+)*)/g)].flatMap(([, model, configs]) => configs!.split(/, | and /).map((c) => `${model}/${c}`)));
 
 /** What is wrong, given every failing config, the test files that name each config, and the list. Pure. */

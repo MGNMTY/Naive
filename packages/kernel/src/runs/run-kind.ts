@@ -2,10 +2,10 @@
 // person approves or cancels it. Models: side-effect, cancel.
 
 import { Schema } from "effect";
-import type { Audience, EventSpec, FieldPath, NodeKind, Parsed } from "../machine/machine.ts";
+import { producer, type Audience, type EventSpec, type FieldPath, type NodeId, type NodeKind, type Parsed } from "../machine/machine.ts";
 import { RUN, RunKey } from "./run-key.ts";
 
-export type RunState = "absent" | "pending" | "held" | "running" | "cancelling" | "unknown" | "reconciling" | "done" | "failed" | "cancelled";
+export type RunState = "absent" | "pending" | "held" | "running" | "cancelling" | "unknown" | "reconciling" | "done" | "failed" | "settled" | "cancelled";
 export interface RunData {
   readonly key: RunKey | null;
   /** Whether a person must approve it before it starts, and whether one has. */
@@ -14,7 +14,9 @@ export interface RunData {
   /** A person asked to stop it, which it does at its next step, also when its answer was lost at the time. */
   readonly cancel: boolean;
   readonly why: string | null;
-  /** The finished steps of a run that failed or was cancelled, which nothing can undo. */
+  /** Which try this is, from 1. */
+  readonly attempt: number;
+  /** The finished steps of a run that failed or was cancelled, which nothing can undo. A later try never calls them again. */
   readonly stays: readonly string[];
 }
 const Owed = Schema.Struct({ key: RunKey, needs_person: Schema.Boolean, approved: Schema.Boolean });
@@ -24,7 +26,7 @@ const Fails = Schema.Struct({ why: Schema.String, stays: Schema.Array(Schema.Str
 const Nothing = Schema.Struct({});
 export interface RunEvents extends Record<string, unknown> {
   owe: typeof Owed.Type; hold: object; approve: object; start: object; finish: object; cancel: object;
-  fail: typeof Fails.Type; lose: typeof Why.Type; ask: object; resume: object; stop: typeof Stays.Type;
+  fail: typeof Fails.Type; lose: typeof Why.Type; ask: object; resume: object; retry: object; settle: object; stop: typeof Stays.Type;
 }
 
 const parse = <P>(schema: Schema.Schema<P>) => {
@@ -43,9 +45,9 @@ export const RunKind: NodeKind<RunState, RunData, RunEvents> = {
   states: {
     absent: { stage: "absent" }, pending: { stage: "open" }, held: { stage: "proposed" }, running: { stage: "open" }, cancelling: { stage: "open" },
     unknown: { stage: "open" }, reconciling: { stage: "open" },
-    done: { stage: "done", absorbing: true }, failed: { stage: "gone", absorbing: true }, cancelled: { stage: "gone", absorbing: true },
+    done: { stage: "done", absorbing: true }, failed: { stage: "open" }, settled: { stage: "gone", absorbing: true }, cancelled: { stage: "gone", absorbing: true },
   },
-  initial: { s: "absent", data: { key: null, needs_person: true, approved: false, cancel: false, why: null, stays: [] } },
+  initial: { s: "absent", data: { key: null, needs_person: true, approved: false, cancel: false, why: null, attempt: 1, stays: [] } },
   events: {
     owe: reports("the runner found a cause on the timeline that starts a program", Owed),
     hold: reports("the runner holds a run that waits for a person", Nothing),
@@ -58,6 +60,8 @@ export const RunKind: NodeKind<RunState, RunData, RunEvents> = {
     stop: reports("the runner reports what a cancelled program left behind", Stays),
     approve: decides("only a person approves work that cannot be undone"),
     cancel: decides("only a person cancels a run"),
+    retry: decides("only a person tries failed work again, and their signature approves this try"),
+    settle: decides("only a person closes a failure that nobody will try again"),
   },
   moves: [
     { from: "absent", on: "owe", to: "pending" },
@@ -76,6 +80,8 @@ export const RunKind: NodeKind<RunState, RunData, RunEvents> = {
     { from: "reconciling", on: "resume", to: "running", when: ["not-asked-to-stop"] },
     { from: "reconciling", on: "finish", to: "done" },
     { from: "reconciling", on: "fail", to: "failed" },
+    { from: "failed", on: "retry", to: "pending" },
+    { from: "failed", on: "settle", to: "settled" },
   ],
   guards: {
     "person-first": ({ state: { data } }) => (!data.needs_person || data.approved ? null : "a person has not approved it"),
@@ -83,8 +89,12 @@ export const RunKind: NodeKind<RunState, RunData, RunEvents> = {
     "not-asked-to-stop": ({ state: { data } }) => (data.cancel ? "a person cancelled it" : null),
     "waits-for-a-person": ({ state: { data } }) => (data.needs_person && !data.approved ? null : "it waits for nobody"),
   },
+  // The node that started a run shows its failure until a later try of this run succeeds or a person closes it: the word raises nothing from a run that is over.
+  produces: producer(["started"], ({ s, data }) => ((s === "failed" || data.attempt > 1) && data.key ? [{ kind: "started", dependent: data.key.node as NodeId, at: "key.node" as FieldPath }] : [])),
   reduce: (data, e) => e.kind === "owe" ? { ...data, ...(e.payload as typeof Owed.Type) }
     : e.kind === "approve" ? { ...data, approved: true }
+    : e.kind === "retry" ? { ...data, attempt: data.attempt + 1, approved: true, cancel: false }
+    : e.kind === "finish" ? { ...data, why: null, stays: [] }
     : e.kind === "cancel" ? { ...data, cancel: true }
     : e.kind === "fail" ? { ...data, ...(e.payload as typeof Fails.Type) }
     : e.kind === "lose" ? { ...data, ...(e.payload as typeof Why.Type) }

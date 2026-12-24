@@ -14,7 +14,7 @@ import type { Change } from "../reads/index.ts";
 import { KindRegistry, type Registry } from "../registry/kind-registry.ts";
 import { runsOwed } from "./owed.ts";
 import { Cancelled, Failed, type Program, type SideEffect } from "../runs/program.ts";
-import { idOf, RUN, runNode, RunKey } from "../runs/run-key.ts";
+import { attemptOf, idOf, RUN, runNode, RunKey } from "../runs/run-key.ts";
 import type { RunData, RunState } from "../runs/run-kind.ts";
 
 /** What the runner says, before the host seals its payload and signs it. */
@@ -65,19 +65,10 @@ const Approval = DurableDeferred.make("approval", { success: Schema.Literals(["a
 const run = Effect.fnUntraced(function* (key: RunKey) {
   const effect = effectOf(yield* KindRegistry, key.program);
   if (!effect) return yield* Effect.die(new ProgramMissing({ program: key.program, node: key.node }));
-  const needs_person = effect.approval === "person";
-  // A line a person signed is their approval. A timer or an agent's own line approves nothing.
-  const approved = yield* Activity.make({ name: "approved", success: Schema.Boolean, execute: until(Effect.gen(function* () {
-    const { cause } = key;
-    return cause._tag === "Line" && (yield* (yield* Timeline).read(0)).some((l) => l.envelope.id === cause.envelope && l.envelope.entryclass === "act");
-  })) });
-  yield* tell(key, "owe", { key, needs_person, approved });
-  if (needs_person && !approved) {
-    yield* tell(key, "hold");
-    if ((yield* DurableDeferred.await(Approval)) === "cancelled") return;
-  }
+  if (key.attempt === undefined && !(yield* first(key, effect.approval === "person"))) return;
   // Refused, the run is past its start, so the engine that started it is gone: what the steps did is read back.
   if (!(yield* tell(key, "start"))) {
+    if (yield* Activity.make({ name: "over", success: Schema.Boolean, execute: until(Effect.map(readRun(key), ({ s }) => s === "cancelled")) })) return;
     yield* tell(key, "lose", { why: FORGOT });
     yield* tell(key, "ask");
   }
@@ -86,6 +77,20 @@ const run = Effect.fnUntraced(function* (key: RunKey) {
     : outcome._tag === "Failed" ? tell(key, "fail", { why: outcome.why, stays: outcome.stays })
     : tell(key, "stop", { stays: outcome.stays });
   if (!ended) return yield* Effect.die(new EndRefused({ run: runNode(key), end: outcome?._tag ?? "Done" }));
+});
+/** Before a first try: the run is on the timeline, and a person has approved it if it needs one. False when they cancelled it. A later try starts from the retry a person signed. */
+const first = Effect.fnUntraced(function* (key: RunKey, needs_person: boolean) {
+  // A line a person signed is their approval. A timer or an agent's own line approves nothing.
+  const approved = yield* Activity.make({ name: "approved", success: Schema.Boolean, execute: until(Effect.gen(function* () {
+    const { cause } = key;
+    return cause._tag === "Line" && (yield* (yield* Timeline).read(0)).some((l) => l.envelope.id === cause.envelope && l.envelope.entryclass === "act");
+  })) });
+  yield* tell(key, "owe", { key, needs_person, approved });
+  if (needs_person && !approved) {
+    yield* tell(key, "hold");
+    if ((yield* DurableDeferred.await(Approval)) === "cancelled") return false;
+  }
+  return true;
 });
 
 // ---------------------------------------------------------------- what a program calls
@@ -117,10 +122,11 @@ const Called = Schema.Struct({ is: Schema.Literals(["done", "not-done", "lost"])
 export const perform = <Tag extends string, R>(program: Program<Tag>, body: (
   key: RunKey, step: <R1 = never, R2 = never, R3 = never>(it: Step<R1, R2, R3>) => Effect.Effect<void, NotDone | Cancelled, R1 | R2 | R3 | StepServices>,
 ) => Effect.Effect<void, NotDone | Cancelled, R>) => program.toLayer((key) => {
-  const run: Performing = { key, stays: [], doubt: false, missing: [] };
+  const run: Performing = { key, stays: [], stood: new Set(), doubt: false, missing: [] };
   // An engine that forgot this run is told what each step did by the world, because it cannot say which it had begun.
-  return Activity.make({ name: "doubt", success: Schema.Boolean, execute: until(Effect.map(readRun(key), ({ s }) => s !== "running" && s !== "cancelling")) }).pipe(
-    Effect.andThen((doubt) => body(key, (it) => stepOf({ ...run, doubt })(it as never) as never)),
+  return Activity.make({ name: "doubt", success: Before, execute: until(Effect.map(readRun(key), ({ s, data }) => ({ doubt: s !== "running" && s !== "cancelling", stood: data?.stays ?? [] }))) }).pipe(
+    Effect.tap(({ stood }) => Effect.sync(() => { run.stays.push(...stood); for (const name of stood) run.stood.add(name); })),
+    Effect.andThen(({ doubt }) => body(key, (it) => stepOf({ ...run, doubt })(it as never) as never)),
     Effect.andThen(Effect.suspend(() => (run.missing.length === 0 ? Effect.void : Effect.flatMap(cancelled(key, "end"), (yes): Effect.Effect<never, NotDone | Cancelled> =>
       Effect.fail(yes ? new Cancelled({ stays: [...run.stays] }) : new NotDone({ why: `${FORGOT}, and the world says ${run.missing.join(", ")} did not happen` })))))),
     Effect.catchTag("NotDone", (e) => Effect.fail(new Failed({ why: e.why, stays: [...run.stays] }))),
@@ -128,12 +134,15 @@ export const perform = <Tag extends string, R>(program: Program<Tag>, body: (
   );
 });
 
+/** What a try starts from. */
+const Before = Schema.Struct({ doubt: Schema.Boolean, stood: Schema.Array(Schema.String) });
 /** What a step itself needs, which the host and its engine provide. */
 type StepServices = Effect.Services<ReturnType<ReturnType<typeof stepOf<never, never, never>>>>;
-interface Performing { readonly key: RunKey; readonly stays: string[]; readonly doubt: boolean; /** In doubt, the steps the world says did not happen. */ readonly missing: string[] }
+interface Performing { readonly key: RunKey; readonly stays: string[]; /** Finished in an earlier try, and nothing can undo them. */ readonly stood: Set<string>; readonly doubt: boolean; /** In doubt, the steps the world says did not happen. */ readonly missing: string[] }
 const cancelled = (key: RunKey, when: string) => Activity.make({ name: `cancelled/${when}`, success: Schema.Boolean, execute: until(Effect.map(readRun(key), ({ data }) => data?.cancel ?? false)) });
-const stepOf = <R1, R2, R3>({ key, stays, doubt, missing }: Performing) => Effect.fnUntraced(function* (it: Step<R1, R2, R3>) {
+const stepOf = <R1, R2, R3>({ key, stays, stood, doubt, missing }: Performing) => Effect.fnUntraced(function* (it: Step<R1, R2, R3>) {
   if (!doubt && (yield* cancelled(key, it.name))) return yield* new Cancelled({ stays: [...stays] });
+  if (stood.has(it.name)) return;
   const seconds = effectOf(yield* KindRegistry, key.program)!.bound.seconds, ticket = `${idOf(key)}/${it.name}`;
   yield* Activity.make({ name: `ticket/${it.name}`, execute: Effect.map(Tickets, (t) => { t.add(ticket); }) });
   const doing = Effect.gen(function* () {
@@ -182,12 +191,11 @@ export const settle = Effect.fn("kernel/settle")(function* () {
   const last = lines.at(-1);
   if (last) yield* host.ship(last.seq);
   const world = yield* modelAt(lines, now), stateOf = (key: RunKey) => world.own.get(runNode(key))?.s as RunState | undefined;
-  for (const key of runsOwed(host.source, lines, world.fired)) {
-    const s = stateOf(key);
-    if (s === "done" || s === "failed") continue;
+  for (const owed of runsOwed(host.source, lines, world.fired)) {
+    const data = world.own.get(runNode(owed))?.data as RunData | undefined, key = attemptOf(owed, data?.attempt ?? 1), s = stateOf(key);
+    if (s === "done" || s === "failed" || s === "settled") continue;
     if (!effectOf(registry, key.program)) return yield* new ProgramMissing({ program: key.program, node: key.node });
     if (s !== "cancelled") yield* Run.execute(key, { discard: true });
-    const data = world.own.get(runNode(key))?.data as RunData | undefined;
     if (!data?.needs_person || !(data.approved || s === "cancelled")) continue;
     yield* DurableDeferred.succeed(Approval, { token: yield* DurableDeferred.tokenFromPayload(Approval, { workflow: Run, payload: key }), value: s === "cancelled" ? "cancelled" : "approved" });
   }
