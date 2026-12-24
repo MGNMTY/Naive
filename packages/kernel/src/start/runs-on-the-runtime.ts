@@ -12,11 +12,11 @@
 // The day runs in a process of its own (one-day.ts), because what a program keeps in a variable is only gone once its
 // process is. What the checks see is what the day does and shows: something it does not do is not checked.
 
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { Data, Effect, type Layer } from "effect";
+import { sign, type Signer } from "../client/index.ts";
 import type { Known } from "../local/local.ts";
 import { CannotRun } from "../ports/errors.ts";
 import { nodeFs } from "../ports/fs.ts";
@@ -38,6 +38,11 @@ export interface Day<D extends Does<unknown> = never> {
   readonly shows?: (m: Running) => Effect.Effect<unknown, unknown>;
 }
 export const aDay = <D extends Does<unknown> = never>(it: Day<D>): Day<D> => it;
+/** One signed event of the day, asked on what its signer reads now. */
+export const says = Effect.fnUntraced(function* (m: Running, signer: Signer, node: string, event: string, set: Readonly<Record<string, unknown>> = {}) {
+  const seen = (yield* m.look(signer)).node(node)?.seen ?? 0;
+  return yield* m.act(yield* sign(signer, { source: m.source, events: [{ node, event, set, seen }] }));
+});
 export interface Where { /** The file that hands the application over. */ readonly app: URL; /** The file whose default export is its day. */ readonly day: URL }
 
 /** What each check found, in words. All three are empty for an application that runs on the kernel. */
@@ -50,7 +55,15 @@ export interface Lived { readonly shown: Readonly<Record<string, unknown>>; read
 
 const KERNEL = fileURLToPath(new URL("../index.ts", import.meta.url)), ONE_DAY = fileURLToPath(new URL("./one-day.ts", import.meta.url));
 /** The first check, on a file and all it imports. */
-export const reachesPast = (app: URL): readonly string[] => pastTheKernel(fileURLToPath(app), KERNEL, (path) => { try { return readFileSync(path, "utf8"); } catch { return null; } });
+export const reachesPast = Effect.fnUntraced(function* (app: URL) {
+  const texts = new Map<string, string | null>();
+  for (;;) {
+    // Its imports are only known once a file is read, so what a pass lacks is read for the next.
+    const lacks: string[] = [], past = pastTheKernel(fileURLToPath(app), KERNEL, (path) => { if (!texts.has(path)) lacks.push(path); return texts.get(path) ?? null; });
+    if (!lacks.length) return past;
+    for (const path of lacks) texts.set(path, (yield* nodeFs.exists(path)) ? yield* nodeFs.readText(path) : null);
+  }
+});
 
 const inProcess = Effect.fnUntraced(function* (at: Where, home: string, clock: string) {
   const out = join(home, "lived.json"), ran = yield* runProcess({ feature: "a day of an application", command: process.execPath, args: [ONE_DAY, at.app.href, at.day.href, home, out, clock] });
@@ -68,7 +81,7 @@ export const livesOnTheTimeline = Effect.fnUntraced(function* (at: Where) {
   return { lost, moved: first.moved };
 }, Effect.scoped, Effect.provide(NodeProcessLive));
 
-export const found = Effect.fnUntraced(function* (at: Where) { return { reachesPast: reachesPast(at.app), ...(yield* livesOnTheTimeline(at)) } satisfies Found; });
+export const found = Effect.fnUntraced(function* (at: Where) { return { reachesPast: yield* reachesPast(at.app), ...(yield* livesOnTheTimeline(at)) } satisfies Found; });
 /** Fails, and says why, unless this application runs on the kernel. */
 export const runsOnTheRuntime = Effect.fnUntraced(function* (at: Where) {
   const f = yield* found(at), all = [...f.reachesPast, ...f.lost, ...f.moved];

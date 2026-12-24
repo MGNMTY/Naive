@@ -3,7 +3,7 @@
 
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { Clock, Effect, Exit, Scope } from "effect";
+import { Cause, Clock, Effect, Exit, Scope } from "effect";
 import { TestClock } from "effect/testing";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
 import type { Reader } from "../client/index.ts";
@@ -19,7 +19,9 @@ const wait = (ms: number) => Effect.promise(() => new Promise<void>((r) => { set
 const TURN = 5, STILL = 20, MOST = 2_000;
 /** Until no line has landed for a while, so the work the day began has ended. */
 const quiet = Effect.fnUntraced(function* (m: Running) {
-  for (let same = 0, turns = 0, was = -1; same < STILL && turns < MOST; turns++) { yield* wait(TURN); const { seq } = yield* m.look(); same = seq === was ? same + 1 : 0; was = seq; }
+  let same = 0;
+  for (let turns = 0, was = -1; same < STILL && turns < MOST; turns++) { yield* wait(TURN); const { seq } = yield* m.look(); same = seq === was ? same + 1 : 0; was = seq; }
+  if (same < STILL) return yield* new CannotRun({ message: `its work had not ended after ${(MOST * TURN) / 1000} seconds: lines still land` });
 });
 /** Every file under a folder, by its path. */
 const files = Effect.fnUntraced(function* (dir: string) {
@@ -28,8 +30,8 @@ const files = Effect.fnUntraced(function* (dir: string) {
   return Object.fromEntries(all);
 });
 const plain = (x: unknown): unknown => JSON.parse(JSON.stringify(x ?? null)) as unknown;
-/** What the application's own functions show, or how they fail. */
-const ownWay = (day: AnyDay, m: Running) => (day.shows ? Effect.exit(day.shows(m)) : Effect.succeed(Exit.void)).pipe(Effect.map((e) => (Exit.isSuccess(e) ? plain(e.value) : "it shows nothing")));
+/** What the application shows by its own functions. */
+const ownWay = (day: AnyDay, m: Running) => Effect.map(day.shows?.(m) ?? Effect.void, plain);
 
 /** Everything the application shows anybody: each reader's nodes and drafts, each page as it is kept, and what it shows its own way. */
 const shown = Effect.fnUntraced(function* (day: AnyDay, m: Running, dir: string) {
@@ -45,7 +47,7 @@ const shown = Effect.fnUntraced(function* (day: AnyDay, m: Running, dir: string)
     for (let turns = 0; turns < MOST && !isDeepStrictEqual(kept, want); turns++) { yield* wait(TURN); kept = yield* files(at); }
     all[`the page ${p.name}`] = kept;
   }
-  all["what it shows its own way"] = yield* ownWay(day, m);
+  all["what it shows its own way"] = yield* ownWay(day, m).pipe(Effect.catchCause((cause) => Effect.fail(new CannotRun({ message: `what it shows its own way could not be read: ${Cause.pretty(cause)}`, cause }))));
   return all;
 });
 
@@ -61,12 +63,12 @@ const main = Effect.fnUntraced(function* (appAt: string, dayAt: string, home: st
   const all = yield* shown(day, m, dir), at = yield* Clock.currentTimeMillis, moved: string[] = [];
   yield* Scope.close(scope, Exit.void);
   if (!clock) {
-    const now = Effect.gen(function* () { return { ...(yield* files(home)), "what it shows its own way": yield* ownWay(day, m) } as Record<string, unknown>; });
+    const now = Effect.gen(function* () { return { ...(yield* files(home)), "what it shows its own way": yield* ownWay(day, m).pipe(Effect.catchCause(() => Effect.succeed("it shows nothing"))) } as Record<string, unknown>; });
     const before = yield* now;
     yield* Effect.exit(Effect.raceFirst(day.live(m), wait(1_000)));
     yield* wait(100);
     const after = yield* now;
-    for (const name of new Set([...Object.keys(before), ...Object.keys(after)])) if (!isDeepStrictEqual(before[name], after[name])) moved.push(`with the runtime off, ${name} went from ${JSON.stringify(before[name])} to ${JSON.stringify(after[name])}`);
+    for (const name of new Set([...Object.keys(before), ...Object.keys(after)])) if (!isDeepStrictEqual(before[name], after[name])) moved.push(`with the runtime off, ${name} ${name.startsWith("keys/") ? "changed" : `went from ${JSON.stringify(before[name])} to ${JSON.stringify(after[name])}`}`);
   }
   yield* nodeFs.writeText(out, JSON.stringify({ shown: all, clock: at, moved } satisfies Lived));
 });
