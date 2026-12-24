@@ -22,15 +22,16 @@ export const serve = (o: Options) => {
   // The engine starts only when a job is owed, so answering a person's AI never opens its connections.
   const jobs = ManagedRuntime.make(o.jobs.pipe(Layer.provideMerge(engine(o.engine)), Layer.provideMerge(JobsDatabase)));
   const look = ManagedRuntime.make(JobsDatabase);
-  const wake = async () => {
-    const before = await look.runPromise(owed);
-    if (before.due > 0) await jobs.runPromise(settle);
+  const wake = Effect.gen(function* () {
+    const before = yield* Effect.provideContext(owed, yield* look.contextEffect);
+    // Neon wants an answer within 15 minutes. Failing before that makes it ask again.
+    if (before.due > 0) yield* settle.pipe(Effect.timeout("10 minutes"), Effect.provideContext(yield* jobs.contextEffect));
     return { owed: before.due, next: before.next };
-  };
+  });
   const Wake = HttpRouter.add("POST", "/wake", Effect.gen(function* () {
     // Neon strips this header from anyone else's request.
     if ((yield* HttpServerRequest.HttpServerRequest).headers["x-neon-trigger-invocation-id"] === undefined) return HttpServerResponse.empty({ status: 404 });
-    return yield* HttpServerResponse.json(yield* Effect.promise(wake)).pipe(Effect.orDie);
+    return yield* Effect.flatMap(wake, HttpServerResponse.json).pipe(Effect.orDie);
   }));
   const app = HttpRouter.toWebHandler(Layer.mergeAll(Connection, Wake).pipe(Layer.provide(RecordsLive), Layer.provide(Pages), Layer.provide(Database)), { disableLogger: true });
   // The answers on their way, counted until their last byte.

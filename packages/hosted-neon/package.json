@@ -1,0 +1,16 @@
+{
+  "name": "hosted-neon",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Naive as a Neon Function: a person's AI connects over HTTP, and long jobs go on after a copy stops.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MGNMTY/Naive.git",
+    "directory": "packages/hosted-neon"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

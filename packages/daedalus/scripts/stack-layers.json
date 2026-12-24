@@ -89,6 +89,7 @@
     "packages/naive/src/engine/cascade.ts": "model",
     "packages/naive/src/engine/recipes/sandbox.ts": "runtime",
     "packages/kernel": "knowledge",
+    "packages/hosted-neon": "knowledge",
     "packages/daedalus/src/ports": "harness"
   }
 }

@@ -722,6 +722,8 @@ export const steps: Step[] = [
   ["the kernel's durable work across a killed host: a payment is made once, and the bank is asked (EE-502, model outside-work)", "node", ["packages/naive/src/core/effect/kernel-restart-test.ts"]],
   ["the timeline port: its contract over the memory adapter (EE-500, models judge-at-head, seen-by-signer, held-draft, replay-fix and restore)", "node", ["packages/kernel/src/ports/timeline-memory-test.ts"]],
   ["the timeline in a folder: the same contract over real files, two processes on one folder, and a line changed on disk refused (EE-500)", "node", ["packages/kernel/src/ports/timeline-files-test.ts"]],
+  ["a job whose copy stops: killed at 14 points, two copies on the same jobs live, killed, ended and frozen, and a session frozen inside a transaction", "node", ["packages/hosted-neon/test/stop-and-wake-test.ts"]],
+  ["the AI connection over HTTP: a key for each request, two people on two copies, four protocol versions, a copy killed and a copy told to end with answers on their way", "node", ["packages/hosted-neon/test/connection-test.ts"]],
   ["the timeline's proofs: the published Certificate Transparency roots, every inclusion and consistency proof up to 33 lines, and a rewritten history caught (EE-384, model Checkpoints)", "node", ["packages/kernel/src/ports/timeline-proofs-test.ts"]],
   ["the vocabulary: the kernel's words, whose word is whose, one hash in any order, and a word's life (EE-498, models/vocabulary-merge)", "node", ["packages/kernel/src/vocabulary/vocabulary-test.ts"]],
   ["Daedalus Build #1 driving ports: capability table, pure renderers, OnlyPersonWrites, WriteNeverOverTheWire, and in-memory Kit/GitRepoPort pass (EE-477, EE-478, EE-511)", "node", ["packages/daedalus/src/ports/ports-test.ts"]],
