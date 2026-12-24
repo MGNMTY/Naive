@@ -71,7 +71,7 @@
       "packages/kernel/src/same-test.ts",
       "packages/kernel/src/scenarios/scenarios-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "adc2e96acd0e9406f1e6dc4d84ae37e48c4fb2f3",
     "frozen": [
       "packages/kernel/src/same-test.ts"
     ],

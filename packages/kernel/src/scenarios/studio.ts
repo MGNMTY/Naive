@@ -1,12 +1,13 @@
-// A made-up product with four kinds of node, shaped like what a founder does and holding no code of any product. The
+// A made-up product with five kinds of node, shaped like what a founder does and holding no code of any product. The
 // scenarios run the kernel through it, so what fails here is the kernel's and never a product's.
 //
 //   goal      set by a person: how much a launch may spend
 //   plan      drafted by anyone, agreed by a person, may be withdrawn after, and may promise other plans
 //   launch    needs its plan agreed and its goal kept. Approving one tells the world, and paying for one spends money
+//   contact   somebody the business knows, read only by those it names. Two may turn out to be one person, so it may be joined
 //   gate      worked out: locked while anything it requires is not done
 
-import { producer, type DerivedKind, type EventSpec, type Instant, type KindId, type NodeId, type NodeKind, type Parsed } from "../machine/machine.ts";
+import { causeKey, producer, type DerivedKind, type EventSpec, type Instant, type KindId, type NodeId, type NodeKind, type Parsed } from "../machine/machine.ts";
 import { registryOf, type AnyKind } from "../registry/kind-registry.ts";
 import { program } from "../runs/program.ts";
 
@@ -71,12 +72,41 @@ const launch: NodeKind<"absent" | "draft" | "approved" | "live" | "lapsed", Fiel
   ],
 };
 
+type ContactEvents = { meet: Fields; note: Fields; trust: Fields; bill: Fields; complain: Fields; answer: Fields; remind: Fields };
+const contact: NodeKind<"absent" | "known" | "trusted" | "reminded", Fields, ContactEvents> = {
+  id: "contact" as KindId, source: "events", joinable: true,
+  states: {
+    absent: { stage: "absent" }, trusted: { stage: "done" }, reminded: { stage: "open" },
+    known: { stage: "open", timers: [{ timer: "ten-days", fires: "remind", due: (at) => new Date(Date.parse(at) + 10 * 86_400_000).toISOString() as Instant }] },
+  },
+  initial: { s: "absent", data: {} },
+  events: {
+    meet: anyone("anyone writes down who they met"), note: anyone("anyone notes something about a contact"), trust: person("only a person says a contact is trusted"),
+    bill: anyone("anyone asks for a contact to be billed"), complain: anyone("anyone writes down a complaint"), answer: person("only a person says a complaint is answered"),
+    remind: { class: "timer", by: { who: "system", id: "clock" }, agent: "refuse", refuse_rule: "wrong-party", why: "nobody called them in ten days", parse },
+  },
+  moves: [
+    { from: "absent", on: "meet", to: "known" }, { from: ["known", "reminded"], on: "trust", to: "trusted" }, { from: "known", on: "remind", to: "reminded" },
+    { from: ["trusted", "reminded"], on: "note", to: "same" }, { from: ["trusted", "reminded"], on: "bill", to: "same" },
+    { from: ["trusted", "reminded"], on: "complain", to: "same" }, { from: ["trusted", "reminded"], on: "answer", to: "same" },
+  ],
+  reduce: keep,
+  raises: (e) => (e.kind === "complain" ? [{ kind: "anomaly", about: "a complaint", weight: "impaired" }] : []),
+  clears: (e) => (e.kind === "answer" ? [causeKey("anomaly", "a complaint")] : []),
+  produces: producer(["requires"], ({ data }) => (typeof data["needs"] === "string" ? [{ kind: "requires" as const, on: data["needs"] as NodeId, at: "needs" as never }] : [])),
+  visibility: { node: { who: "party", field: "with[]" as never }, history: { who: "party", field: "with[]" as never } },
+  effects: [
+    { on: "remind", program: Announce, bound: { seconds: 30 }, undo: "compensated", approval: "none" },
+    { on: "bill", program: Pay, bound: { seconds: 30 }, undo: "irreversible", approval: "person" },
+  ],
+};
+
 const gate: DerivedKind<"locked" | "open", { readonly locks: readonly NodeId[] }, "requires"> = {
   id: "gate" as KindId, source: "edges", states: { locked: { stage: "open" }, open: { stage: "done" } }, reads: ["requires"], after: [],
   derive: (depends) => { const locks = depends("requires").filter((d) => d.stage !== "done").map((d) => d.id); return { s: locks.length ? "locked" : "open", data: { locks } }; },
 };
 
 const of = (kinds: readonly unknown[]) => registryOf([{ product: "studio", words: [], kinds: kinds as readonly AnyKind[] }]);
-export const studio = of([goal, plan, launch, gate]);
+export const studio = of([goal, plan, launch, contact, gate]);
 /** The next release: a person may put an agreed plan back to a draft. Every line written before stays legal under it. */
-export const studioNext = of([goal, { ...plan, events: { ...plan.events, reopen: person("only a person reopens a plan") }, moves: [...plan.moves, { from: "agreed", on: "reopen", to: "draft" }], earlier: { kind: plan, carry: (was: unknown) => was } }, launch, gate]);
+export const studioNext = of([goal, { ...plan, events: { ...plan.events, reopen: person("only a person reopens a plan") }, moves: [...plan.moves, { from: "agreed", on: "reopen", to: "draft" }], earlier: { kind: plan, carry: (was: unknown) => was } }, launch, contact, gate]);
