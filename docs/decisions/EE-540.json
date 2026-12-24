@@ -1,0 +1,25 @@
+{
+  "id": "EE-540",
+  "date": "2026-12-24",
+  "decision": "The kernel's work goes in this order. (1) The two open kernel scenarios pass, messages between two executable models and every scenario on the Cloudflare host, and then Naive runs its ventures on the kernel. (2) A page is made of components: small pieces that each say which nodes they read and that combine into pages. Torian picks from a small running version before it is built. (3) The runtime records what each piece read and runs again only the pieces whose nodes changed. (4) A compiler that does this ahead of time is considered only if a measurement shows step 3 is too slow. Not built.",
+  "why": "The kernel has React's loop (state, a page as a function of state, compare, change only what differs) and has neither components nor anything like React Compiler, and Naive does not run a venture on that loop yet, so more of React would not reach a founder. Recording what a piece read gives most of what the compiler gives without building one. Torian agreed on 2026-12-24 at 00:21Z (cmsg_01TRojivaFzywKqAKrsycdv8D6BfF6WMjwfDg5ESEBqkck).",
+  "status": "in-force",
+  "related": [
+    "EE-344",
+    "EE-389",
+    "EE-497"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/kernel/src/scenarios/scenarios-test.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Page components or a compiler built while a kernel scenario is still open, or a compiler built with no measurement that says recording reads is too slow.",
+    "owner": "F-master"
+  }
+}
