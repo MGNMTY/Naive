@@ -1,0 +1,51 @@
+{
+  "id": "kernel-sealed-lines",
+  "realizes": [
+    "kernel/projections-and-reads",
+    "kernel/timeline"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-501"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "Effect.sleep"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/timeline/README.md",
+        "case": "a writer that stops at any step of any append, over and over, loses no line and leaves no more than a block without a segment",
+        "test": "packages/kernel/src/ports/timeline-files-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/timeline/README.md",
+        "case": "a segment that is edited, hashed again, signed by another key, or one of another place or business is refused at a start",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "over 20,000 lines the first act after a release, an erasure, a lost or edited saved state or a restored copy takes under a second",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "the whole check runs with nobody asking, and tells the host of an old line edited while the model ran",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/ports/timeline-files-test.ts",
+      "packages/kernel/src/scenarios/scenarios-test.ts",
+      "packages/kernel/src/scenarios/saved-state-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/ports/timeline-files-test.ts",
+      "packages/kernel/src/scenarios/saved-state-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XyHu7BK2MZnNxzSKk8y5wu"
+  }
+}

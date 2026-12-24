@@ -15,7 +15,7 @@ import type { Instant, NodeId } from "../machine/machine.ts";
 import { checkpointOf, provesKept } from "../ports/timeline-proofs.ts";
 import { snapshotOf, Timeline } from "../ports/timeline.ts";
 import type { Folded, World } from "../reads/index.ts";
-import { at, envelope, outside, process, replayed, savedPath, say, type Ask, type Business } from "./host.ts";
+import { at, envelope, outside, process, replayed, savedPath, say, signsFor, type Ask, type Business } from "./host.ts";
 import { studio, studioNext } from "./studio.ts";
 
 const registry = await Effect.runPromise(studio), next = await Effect.runPromise(studioNext);
@@ -93,13 +93,14 @@ test("an act sent again gets a receipt that holds, right after a look and beside
 
 test("a state that text cannot hold as it was is folded again after a start, and the rest is not", async () => {
   let text: string | null = null;
+  const signs = signsFor({ source: "acme" });
   const store = { mark: Effect.succeed("one"), read: Effect.sync(() => text), write: (t: string) => Effect.sync(() => { text = t; }) };
   const node = (data: unknown) => ({ state: { s: "open", data, causes: [] }, broken: false, machine: "table", owed: null, count: 1, last: [1, 0] as const, fired: [] });
   const folded: Folded = { through: 1, head: "h", clock: "2026-01-01T00:00:00.000Z" as Instant, tree: { size: 1, peaks: ["aa"] }, nodes: new Map([["jar/plain" as NodeId, node({ n: 1 })], ["jar/date" as NodeId, node({ at: new Date(0) })]]) };
   const back = await Effect.runPromise(Effect.gen(function* () {
-    const saved = savedIn(store, 1);
+    const saved = savedIn(store, signs, 1);
     yield* heldBy(saved); yield* hold(saved, "one", folded, []); yield* writeWhenDue(saved);
-    return (yield* heldBy(savedIn(store))).folded!;
+    return (yield* heldBy(savedIn(store, signs))).folded!;
   }));
   assert.deepEqual([...back.nodes].map(([id, n]) => [id, n.machine]), [["jar/plain", "table"], ["jar/date", "not kept"]]);
   assert.deepEqual(back.nodes.get("jar/plain" as NodeId), folded.nodes.get("jar/plain" as NodeId));
