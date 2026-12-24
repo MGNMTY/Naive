@@ -74,7 +74,9 @@
     "canary-planned-time",
     "canary-moved-files",
     "canary-any-count",
-    "release-idle-connection"
+    "release-idle-connection",
+    "daedalus-pin-0-3-6",
+    "daedalus-pin-0-3-6-legacy-alias"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
