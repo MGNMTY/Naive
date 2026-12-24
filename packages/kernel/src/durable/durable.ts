@@ -11,10 +11,10 @@ import { provesKept } from "../client/kept.ts";
 import { admit, destroyKeys, Host, modelAt, Peers } from "../door/index.ts";
 import type { Instant, NodeId } from "../machine/machine.ts";
 import { answers, Timeline, type Envelope } from "../ports/timeline.ts";
-import { runsOwed, type Change } from "../reads/index.ts";
+import { runsOwed, sealPart, unsealPart, type Change } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
 import { effectOf, messageOf, prevOf, SEND, sendAgainAt } from "./message.ts";
-import { Cancelled, Failed, type Program } from "../runs/program.ts";
+import { Cancelled, Failed, Reason, type Program } from "../runs/program.ts";
 import { attemptOf, idOf, RUN, runNode, RunKey } from "../runs/run-key.ts";
 import type { RunData, RunState } from "../runs/run-kind.ts";
 
@@ -43,6 +43,22 @@ const readRun = Effect.fnUntraced(function* (key: RunKey) {
 /** A store that failed is asked again, so a run waits for it and never ends on it. */
 const again = Schedule.min([Schedule.exponential("1 second"), Schedule.spaced("1 minute")]);
 const until = <A, E extends { readonly _tag: string }, R>(ask: Effect.Effect<A, E, R>) => Effect.orDie(Effect.retry(ask, again));
+
+/**
+ * An outside service's words may be about the person the work is for, and the engine keeps every result it is handed in
+ * a store no erasure reaches. So a reason goes in sealed, as a line's parts are, and comes out only to be told.
+ */
+const hide = (key: RunKey, why: string) => until(Effect.gen(function* () {
+  const { people, wordless } = yield* modelAt(yield* (yield* Timeline).lines, yield* nowIs), node = key.node as NodeId;
+  const of = people.get(node) ?? people.get(runNode(key)) ?? null, theirs = of === null ? null : yield* (yield* Host).keys.keyOf(of);
+  if (theirs) return { of, text: sealPart({ salt: "", text: why }, theirs) };
+  return { of: null, text: of === null && !wordless.has(node) ? why : "" };
+}));
+/** The reason, or nothing once the person it is about was erased. */
+const show = ({ of, text }: Reason) => (of === null ? Effect.succeed(text) : until(Effect.gen(function* () {
+  const theirs = yield* (yield* Host).keys.keyOf(of);
+  return theirs ? unsealPart(text, theirs).text : "";
+})));
 
 const FORGOT = "the host lost its memory of this run";
 /** One engine's memory of a run. An engine that forgot the run starts a new one, and the door then judges its reports afresh. */
@@ -81,7 +97,7 @@ const run = Effect.fnUntraced(function* (key: RunKey) {
   }
   const outcome = yield* Effect.gen(function* () { yield* effect.message ? relay(key, effect.bound.seconds) : effect.program.execute(key); }).pipe(Effect.match({ onSuccess: () => null, onFailure: (e) => e }));
   const ended = yield* outcome === null ? tell(key, "finish")
-    : outcome._tag === "Failed" ? tell(key, "fail", { why: outcome.why, stays: outcome.stays, ...(outcome.final ? { final: true } : {}) })
+    : outcome._tag === "Failed" ? tell(key, "fail", { why: yield* show(outcome.why), stays: outcome.stays, ...(outcome.final ? { final: true } : {}) })
     : tell(key, "stop", { stays: outcome.stays });
   // A person dropped a message nobody answered, and their act ended the run.
   if (!ended && (yield* stands(key, "end")).s !== "cancelled") return yield* Effect.die(new EndRefused({ run: runNode(key), end: outcome?._tag ?? "Done" }));
@@ -103,7 +119,7 @@ const first = Effect.fnUntraced(function* (key: RunKey, needs_person: boolean) {
 
 // ---------------------------------------------------------------- a message to another model
 
-const Said = Schema.Struct({ is: Schema.Literals(["kept", "refused", "gone", "early", "nothing", "erased"]), why: Schema.String, at: Schema.Number });
+const Said = Schema.Struct({ is: Schema.Literals(["kept", "refused", "gone", "early", "nothing", "erased"]), why: Reason, at: Schema.Number });
 /**
  * Hands the message to the other model once. Its line was kept outside this host before the run began (`settle`). What
  * does not prove it was kept there is no answer. The message is made for each send and never kept beside the lines,
@@ -111,7 +127,7 @@ const Said = Schema.Struct({ is: Schema.Literals(["kept", "refused", "gone", "ea
  */
 const send = Effect.fnUntraced(function* (key: RunKey, prev: string | null, seconds: number) {
   const said = (is: typeof Said.Type["is"], why = "") => ({ is, why }), message = yield* until(messageOf(key, prev));
-  if (message === null) return { ...said("erased", "somebody it was about was erased"), at: 0 };
+  if (message === null) return { is: "erased" as const, why: { of: null, text: "somebody it was about was erased" }, at: 0 };
   const peers = yield* Peers, { to } = message.message!;
   const what = yield* Effect.gen(function* () {
     const answer = yield* peers.deliver(to, message), theirs = yield* peers.key(to);
@@ -122,7 +138,7 @@ const send = Effect.fnUntraced(function* (key: RunKey, prev: string | null, seco
     Effect.catchTags({ NotNow: (e) => Effect.succeed(said("nothing", e.why)), TooEarly: (e) => Effect.succeed(said("early", `${to} waits for ${e.waits}`)), Gone: () => Effect.succeed(said("gone", `${to} is deleted`)) }),
     Effect.catchDefect((d) => Effect.succeed(said("nothing", `the call broke: ${String(d)}`))),
   );
-  return { ...what, at: yield* Clock.currentTimeMillis };
+  return { is: what.is, why: yield* hide(key, what.why), at: yield* Clock.currentTimeMillis };
 });
 /**
  * Sends a run's message until the other model answers, a person cancels it, or seven days are over and a person says
@@ -145,14 +161,14 @@ const relay = Effect.fnUntraced(function* (key: RunKey, seconds: number) {
     if (said.is === "gone") return yield* new Failed({ why: said.why, stays: [] });
     if (said.is === "erased") return yield* new Failed({ why: said.why, stays: asking ? [SEND] : [] });
     if (said.is === "kept") { if (asking) yield* tell(key, "resume", {}, `${n}`); return; }
-    if (!asking) { yield* tell(key, "lose", { why: said.why }, `${n}`); yield* tell(key, "ask", {}, `${n}`); }
+    if (!asking) { yield* tell(key, "lose", { why: yield* show(said.why) }, `${n}`); yield* tell(key, "ask", {}, `${n}`); }
     const again = sendAgainAt(now.since, said.at, attempts++);
-    if (again === null) { yield* tell(key, "giveup", { why: `no answer in seven days: ${said.why}`, stays: [SEND] }, `${n}`); continue; }
+    if (again === null) { yield* tell(key, "giveup", { why: `no answer in seven days: ${yield* show(said.why)}`, stays: [SEND] }, `${n}`); continue; }
     yield* DurableClock.sleep({ name: `again/${n}`, duration: Duration.millis(again - said.at) });
     // The other door has no line for one it calls early, so what this one waits for may be named afresh.
     if (said.is === "early") prev = yield* before(n + 1);
   }
-}, Effect.catchDefect((d) => Effect.fail(new Failed({ why: `the message broke: ${String(d)}`, stays: [] }))));
+}, Effect.catchDefect((d) => Effect.fail(new Failed({ why: { of: null, text: `the message broke: ${String(d)}` }, stays: [] }))));
 
 // ---------------------------------------------------------------- what a program calls
 
@@ -183,12 +199,12 @@ export const ready = Effect.gen(function* () {
 export interface Step<R1, R2, R3> {
   readonly name: string;
   readonly run: Effect.Effect<void, NotDone | Lost, R1>;
-  /** Asks the world whether it happened. Null while the world does not say; false only when it never will have. */
+  /** Asks the world whether it happened. Null while the world does not say, as when asking breaks; false only when it never will have. */
   readonly happened: Effect.Effect<boolean | null, never, R2>;
-  /** Safe to run twice. "stays" when nothing can undo it. */
+  /** Safe to run twice, and run again when it breaks. "stays" when nothing can undo it. */
   readonly undo: Effect.Effect<void, never, R3> | "stays";
 }
-const Called = Schema.Struct({ is: Schema.Literals(["done", "not-done", "lost"]), why: Schema.String });
+const Called = Schema.Struct({ is: Schema.Literals(["done", "not-done", "lost"]), why: Reason });
 
 /**
  * Gives a program its body. The body touches the world only through `step`, which starts nothing after a cancel, calls
@@ -208,8 +224,8 @@ export const perform = <Tag extends string, N>(program: Program<Tag, N>, body: (
     Effect.andThen(({ doubt }) => body(key, (it) => stepOf({ ...run, doubt })(it as never) as never)),
     Effect.andThen(Effect.suspend(() => (run.missing.length === 0 ? Effect.void : Effect.flatMap(cancelled(key, "end"), (yes): Effect.Effect<never, NotDone | Cancelled> =>
       Effect.fail(yes ? new Cancelled({ stays: [...run.stays] }) : new NotDone({ why: `${FORGOT}, and the world says ${run.missing.join(", ")} did not happen` })))))),
-    Effect.catchTag("NotDone", (e) => Effect.fail(new Failed({ why: e.why, stays: [...run.stays] }))),
-    Effect.catchDefect((d) => Effect.fail(new Failed({ why: `the program broke: ${String(d)}`, stays: [...run.stays] }))),
+    Effect.catchTag("NotDone", (e) => Effect.flatMap(hide(key, e.why), (why) => Effect.fail(new Failed({ why, stays: [...run.stays] })))),
+    Effect.catchDefect((d) => Effect.flatMap(hide(key, `the program broke: ${String(d)}`), (why) => Effect.fail(new Failed({ why, stays: [...run.stays] })))),
   );
 }));
 
@@ -225,21 +241,23 @@ const stepOf = <R1, R2, R3>({ key, stays, stood, doubt, missing }: Performing) =
   const seconds = effectOf(yield* KindRegistry, key.program)!.bound.seconds, ticket = `${idOf(key)}/${it.name}`;
   yield* Activity.make({ name: `ticket/${it.name}`, execute: Effect.map(Tickets, (t) => { t.add(ticket); }) });
   const doing = Effect.gen(function* () {
-    const called = doubt ? { is: "lost" as const, why: FORGOT } : yield* Activity.make({ name: it.name, success: Called, execute: Effect.gen(function* () {
-      if (!(yield* Tickets).delete(ticket)) return { is: "lost" as const, why: "the host stopped during the call" };
+    const said = doubt ? { is: "lost" as const, why: { of: null, text: FORGOT } } : yield* Activity.make({ name: it.name, success: Called, execute: Effect.gen(function* () {
+      if (!(yield* Tickets).delete(ticket)) return { is: "lost" as const, why: { of: null, text: "the host stopped during the call" } };
       return yield* it.run.pipe(
         Effect.as({ is: "done" as const, why: "" }),
         Effect.timeoutOrElse({ duration: Duration.seconds(seconds), orElse: () => Effect.fail(new Lost({ why: `no answer in ${seconds} seconds` })) }),
         Effect.catchTags({ NotDone: (e) => Effect.succeed({ is: "not-done" as const, why: e.why }), Lost: (e) => Effect.succeed({ is: "lost" as const, why: e.why }) }),
         Effect.catchDefect((d) => Effect.succeed({ is: "lost" as const, why: `the call broke: ${String(d)}` })),
+        Effect.flatMap(({ is, why }) => Effect.map(hide(key, why), (sealed) => ({ is, why: sealed }))),
       );
     }) });
+    const called = { is: said.is, why: yield* show(said.why) };
     if (called.is === "not-done") return yield* new NotDone({ why: called.why });
     if (called.is === "done") return true;
     yield* tell(key, "lose", { why: called.why }, it.name);
     yield* tell(key, "ask", {}, it.name);
     for (let n = 0; ; n++) {
-      const happened = yield* Activity.make({ name: `happened/${it.name}/${n}`, success: Schema.NullOr(Schema.Boolean), execute: it.happened });
+      const happened = yield* Activity.make({ name: `happened/${it.name}/${n}`, success: Schema.NullOr(Schema.Boolean), execute: Effect.catchDefect(it.happened, () => Effect.succeed(null)) });
       // In doubt every later step is asked about too, so what the run says at its end leaves out nothing that stands.
       if (happened === false && doubt) { missing.push(it.name); return false; }
       if (happened === false) return yield* new NotDone({ why: `${called.why}, and the world says ${it.name} did not happen` });
@@ -250,7 +268,7 @@ const stepOf = <R1, R2, R3>({ key, stays, stood, doubt, missing }: Performing) =
   const { undo } = it;
   // A host that stops interrupts the program, which goes on when a host starts. Only an end undoes.
   if (undo === "stays") { if (yield* doing) stays.push(it.name); return; }
-  yield* Workflow.withCompensation(doing, (did, cause) => (!did || Cause.hasInterruptsOnly(cause) ? Effect.void : Activity.make({ name: `undo/${it.name}`, execute: undo })));
+  yield* Workflow.withCompensation(doing, (did, cause) => (!did || Cause.hasInterruptsOnly(cause) ? Effect.void : Activity.make({ name: `undo/${it.name}`, execute: Effect.orDie(Effect.retry(Effect.catchDefect(undo, () => Effect.fail("the undo broke")), again)) })));
 });
 
 /** What became of a held draft: a person accepted it and the line moved, or it was answered without a move. */

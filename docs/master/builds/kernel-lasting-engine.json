@@ -33,7 +33,7 @@
       "packages/kernel/src/scenarios/scenarios-test.ts",
       "packages/kernel/test/apps/journal/erasure-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "3bb0209dc9487f0516a777cbd77dcccde1eb6754",
     "frozen": [
       "packages/kernel/src/scenarios/killed-test.ts"
     ],

@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { Effect, Exit, Scope } from "effect";
 import * as Reactivity from "effect/reactivity/Reactivity";
-import { makeNodeSqlite } from "../../core/effect/node-sqlite.ts";
+import { makeNodeSqlite } from "../../../../kernel/src/ports/sqlite.ts";
 import { clearHooks, HostedRefusal, registerHook } from "../../core/runtime.ts";
 import { durableEngine, durableFile, runHandoffDurable } from "../../router/orchestration/durable-handoff.ts";
 

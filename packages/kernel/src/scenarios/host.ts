@@ -1,11 +1,11 @@
 // A whole host for the made-up product: real keys, a timeline in real files, the real door, effect's workflow engine
 // and an outside world that counts what was done to it. Everything a scenario does goes in through `act`.
 
-import { createPublicKey, generateKeyPairSync, sign, verify, type KeyObject } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey, sign, verify, type KeyObject } from "node:crypto";
 import { join } from "node:path";
 import { Clock, type Context, Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
-import { layerMemory } from "effect/workflow/WorkflowEngine";
+import { layerMemory, type WorkflowEngine } from "effect/workflow/WorkflowEngine";
 import { Authority, Host, KeyInactive, modelAt, modelThen, NotNow, Peers, savedFile, savedIn, Unsigned, type PeersShape, type TooEarly } from "../door/index.ts";
 import { act, layer, Lost, NotDone, perform, processLayer, ready, Runner, settle } from "../durable/durable.ts";
 import { effective } from "../graph/index.ts";
@@ -23,38 +23,59 @@ import { Announce, Bank, Mail, Pay, Site, type Fields } from "./studio.ts";
 
 /** ada and ben are people, scout is an agent, sync is an outside system and runner reports on effects. */
 const people = new Set(["ada", "ben"]), systems = new Set(["sync", "runner"]);
-const keys = new Map(["ada", "ben", "scout", "sync", "runner", "host"].map((n) => [n, generateKeyPairSync("ed25519")]));
+/** The same keys in every process, so one that starts after another was killed still knows who signed: an Ed25519 key (RFC 8410) from its owner's name. */
+const pairOf = (name: string) => {
+  const privateKey = createPrivateKey({ key: Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), createHash("sha256").update(name).digest()]), format: "der", type: "pkcs8" });
+  return { privateKey, publicKey: createPublicKey(privateKey) };
+};
+const keys = new Map(["ada", "ben", "scout", "sync", "runner", "host"].map((n) => [n, pairOf(n)]));
 const classOf = (who: string): Envelope["entryclass"] => (people.has(who) ? "act" : systems.has(who) ? "observation" : "draft");
 
 /** The outside world: what was done to it, and how it answers. */
 export interface Outside {
-  posts: number; spent: number; readonly calls: string[]; /** The key each call carried, which is how the world would tell a repeat. */ readonly keys: string[];
+  posts: number; spent: number; readonly calls: string[]; /** What it has done and nobody took back, each under the key it was done with. */ readonly did: Set<string>;
+  /** The key each call carried, which is how the world would tell a repeat. */ readonly keys: string[];
   /** The steps it was asked about. */
   readonly asks: string[];
   /** `lost`: it happens and the answer never comes. `hangs`: it happens and the call never returns. `vanishes`: it never happens and the call never returns. `no`: it is declined. */
   readonly behave: Record<string, "ok" | "no" | "lost" | "hangs" | "vanishes">;
+  /** Called with a step or an undo just before it happens and once it has: where a scenario pulls the plug. */
+  plug?: (when: "before" | "after", name: string) => void;
+  /** Asking about a step (`ask post`) or an undo (`undo post`) that breaks the next time it is tried, and works after that. */
+  readonly breaks: Set<string>;
   readonly revoked: Set<string>;
 }
-export const outside = (): Outside => ({ posts: 0, spent: 0, calls: [], keys: [], asks: [], behave: {}, revoked: new Set() });
+export const outside = (): Outside => ({ posts: 0, spent: 0, calls: [], did: new Set(), keys: [], asks: [], behave: {}, breaks: new Set(), revoked: new Set() });
 
 const call = <I>(of: Context.Key<I, Outside>, key: RunKey, name: string, does: (w: Outside) => void = () => {}) => Effect.flatMap(of, Effect.fnUntraced(function* (w) {
   w.calls.push(name); w.keys.push(`${name} ${idOf(key)}`);
   const how = w.behave[name] ?? "ok";
   if (how === "no") return yield* new NotDone({ why: `${name} was declined` });
   if (how === "vanishes") return yield* Effect.never;
-  does(w);
+  w.plug?.("before", name);
+  does(w); w.did.add(`${name} ${idOf(key)}`);
+  w.plug?.("after", name);
   if (how === "hangs") return yield* Effect.never;
   if (how === "lost") return yield* new Lost({ why: "the line dropped" });
 }));
-const asked = <I>(of: Context.Key<I, Outside>, name: string, truth: (w: Outside) => boolean = () => true) => Effect.map(of, (w) => { w.asks.push(name); return truth(w); });
+/** It says what it did for this very call, and nothing it cannot know. */
+const asked = <I>(of: Context.Key<I, Outside>, key: RunKey, name: string) => Effect.flatMap(of, (w) => { w.asks.push(name); return w.breaks.delete(`ask ${name}`) ? Effect.die("the page would not load") : Effect.succeed(w.did.has(`${name} ${idOf(key)}`)); });
+const undoPost = (key: RunKey) => Effect.flatMap(Site, (w) => Effect.suspend(() => {
+  w.calls.push("undo post");
+  if (w.breaks.delete("undo post")) return Effect.die("the site would not answer");
+  w.plug?.("before", "undo post");
+  if (w.did.delete(`post ${idOf(key)}`)) w.posts--;
+  w.plug?.("after", "undo post");
+  return Effect.void;
+}));
 const programs = (w: Outside) => Layer.mergeAll(layer,
   perform(Announce, Effect.fnUntraced(function* (key, step) {
-    yield* step({ name: "post", run: call(Site, key, "post", (o) => { o.posts++; }), happened: asked(Site, "post", (o) => o.posts > 0), undo: Effect.map(Site, (o) => { o.calls.push("undo post"); o.posts--; }) });
-    yield* step({ name: "email", run: call(Mail, key, "email"), happened: asked(Mail, "email"), undo: "stays" });
+    yield* step({ name: "post", run: call(Site, key, "post", (o) => { o.posts++; }), happened: asked(Site, key, "post"), undo: undoPost(key) });
+    yield* step({ name: "email", run: call(Mail, key, "email"), happened: asked(Mail, key, "email"), undo: "stays" });
   })),
   perform(Pay, Effect.fnUntraced(function* (key, step) {
-    yield* step({ name: "charge", run: call(Bank, key, "charge", (o) => { o.spent++; }), happened: asked(Bank, "charge", (o) => o.spent > 0), undo: "stays" });
-    yield* step({ name: "receipt", run: call(Bank, key, "receipt"), happened: asked(Bank, "receipt"), undo: "stays" });
+    yield* step({ name: "charge", run: call(Bank, key, "charge", (o) => { o.spent++; }), happened: asked(Bank, key, "charge"), undo: "stays" });
+    yield* step({ name: "receipt", run: call(Bank, key, "receipt"), happened: asked(Bank, key, "receipt"), undo: "stays" });
   })),
 ).pipe(Layer.provide(Layer.mergeAll(Layer.succeed(Site, w), Layer.succeed(Mail, w), Layer.succeed(Bank, w))));
 
@@ -79,6 +100,10 @@ export interface Business {
   readonly peers?: () => readonly Business[];
   /** How many lines a segment holds, and how many land between two saved states. */
   readonly block?: number; readonly every?: number;
+  /** What remembers how far its work got. Left out, memory: a process that dies takes it along. */
+  readonly engine?: Layer.Layer<WorkflowEngine>;
+  /** Called with each line once it is kept, before anything follows from it. */
+  readonly kept?: (seq: number) => void;
 }
 /** `lost` in what an outside does with `tell`: the other business keeps the message, and its answer never comes. */
 const peersOf = (b: Business): PeersShape => {
@@ -109,7 +134,7 @@ export const store = (b: Business) => Layer.mergeAll(
     return b.world.revoked.has(e.actor) ? Effect.fail(new KeyInactive({ actor: e.actor, key: e.actor })) : Effect.void;
   } }),
   Layer.effect(Host, Effect.map(Effect.provide(filesKeyring(b.keys), NodeFs), (ring) => ({ source: b.source, key: keys.get("host")!.privateKey, limits: { perSigner: { lines: 1_000_000, windowSeconds: 60 }, envelopeBytes: 9000 },
-    keys: ring, ship: () => Effect.void, saved: savedIn(savedFile(nodeFs, savedPath(b)), signsFor(b), b.every) }))),
+    keys: ring, ship: (seq: number) => Effect.sync(() => b.kept?.(seq)), saved: savedIn(savedFile(nodeFs, savedPath(b)), signsFor(b), b.every) }))),
   Layer.succeed(Runner, {
     sign: (r) => Effect.sync(() => envelope({ by: "runner", on: r.events[0]!.node, event: r.events[0]!.event, id: r.id }, () => 0, r.source, r.changes, r.time)),
     alarm: () => Effect.void,
@@ -117,7 +142,7 @@ export const store = (b: Business) => Layer.mergeAll(
 );
 /** One process over the business: its engine and its programs. Run a second over the same files and the first has crashed. */
 export const process = <A, E, R>(b: Business, body: Effect.Effect<A, E, R>) =>
-  Effect.andThen(ready, body).pipe(Effect.provide(Layer.provideMerge(programs(b.world), Layer.provideMerge(Layer.mergeAll(layerMemory, processLayer), store(b))) as unknown as Layer.Layer<never>)) as Effect.Effect<A, unknown>;
+  Effect.andThen(ready, body).pipe(Effect.provide(Layer.provideMerge(programs(b.world), Layer.provideMerge(Layer.mergeAll(b.engine ?? layerMemory, processLayer), store(b))) as unknown as Layer.Layer<never>)) as Effect.Effect<A, unknown>;
 
 // ---------------------------------------------------------------- what a scenario calls
 

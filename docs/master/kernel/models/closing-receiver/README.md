@@ -17,5 +17,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [What a receiver's door answers, by its state](../../../../../packages/kernel/src/local/local.ts#L49-L54), the constant `NOTNOW`.
+- [What a receiver's door answers, by its state](../../../../../packages/kernel/src/local/local.ts#L53-L58), the constant `NOTNOW`.
 - [The relay stops at its bound and the message goes stale](../../../../../packages/kernel/src/durable/message.ts#L23-L24), the constant `BOUND`.

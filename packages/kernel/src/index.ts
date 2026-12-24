@@ -12,6 +12,7 @@ export { Refused } from "./ports/errors.ts";
 export { DraftAnswered, IdReused, SubjectMoved, Timeline, type Envelope, type Line, type LineRef } from "./ports/timeline.ts";
 export { memoryTimeline } from "./ports/timeline-memory.ts";
 export { filesTimeline } from "./ports/timeline-files.ts";
+export { filesEngine } from "./durable/engine-files.ts";
 export { filesKeyring, memoryKeyring, type Keyring } from "./ports/keyring.ts";
 export { keepProjected, project, Projector, type Projection } from "./projections/projection.ts";
 export { filesProjector } from "./projections/projector-files.ts";

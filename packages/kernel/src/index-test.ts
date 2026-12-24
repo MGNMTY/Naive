@@ -16,8 +16,8 @@ const note: kernel.NodeKind<"absent" | "written", { readonly text?: string }, { 
   moves: [{ from: "absent", on: "write", to: "written" }], reduce: (_, e) => e.payload,
 };
 const write = (text: string) => sign({ actor: "ada", as: "act", key: ada.privateKey }, { source: "notes", events: [{ node: nodeId(id, "1"), event: "write", set: { text } }] });
-const inFolder = (dir: string) => ({ timeline: filesTimeline(join(dir, "lines")).pipe(Layer.provide(kernel.NodeFs)), keys: filesKeyring(join(dir, "keys")).pipe(Effect.provide(kernel.NodeFs)) });
-const model = (kept: ReturnType<typeof inFolder> | { readonly timeline?: never; readonly keys?: never } = {}) => localModel({
+const inFolder = (dir: string) => ({ timeline: filesTimeline(join(dir, "lines")).pipe(Layer.provide(kernel.NodeFs)), keys: filesKeyring(join(dir, "keys")).pipe(Effect.provide(kernel.NodeFs)), engine: kernel.filesEngine(join(dir, "work")).pipe(Layer.provide(kernel.NodeFs)) });
+const model = (kept: ReturnType<typeof inFolder> | { readonly timeline?: never; readonly keys?: never; readonly engine?: never } = {}) => localModel({
   source: "notes", products: [{ product: "notes", words: [], kinds: [note as unknown as kernel.AnyKind] }],
   signers: [{ actor: "ada", as: "act", publicKey: ada.publicKey }], ...kept,
 });

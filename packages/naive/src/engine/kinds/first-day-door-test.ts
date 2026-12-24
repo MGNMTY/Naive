@@ -13,6 +13,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
+import { layerMemory } from "effect/workflow/WorkflowEngine";
 import { act, filesKeyring, filesTimeline, localModel, look, sign, type Ask, type Signer, type View } from "../../../../kernel/src/index.ts";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { naiveOver } from "./index.ts";
@@ -31,7 +32,7 @@ const library = await Effect.runPromise(shipped().pipe(Effect.provide(NodeFs)) a
 const open = () => localModel({
   source: "steadfast", products: [naiveOver(library)],
   signers: Object.entries(names).map(([actor, as]) => ({ actor, as, publicKey: pairs.get(actor)!.publicKey })),
-  timeline: filesTimeline(folder).pipe(Layer.provide(NodeFs)), keys: filesKeyring(keyFolder).pipe(Effect.provide(NodeFs)),
+  timeline: filesTimeline(folder).pipe(Layer.provide(NodeFs)), keys: filesKeyring(keyFolder).pipe(Effect.provide(NodeFs)), engine: layerMemory,
 }).pipe(Layer.provideMerge(TestClock.layer()));
 
 const at = (hour: number) => TestClock.setTime(Date.parse("2026-12-23T00:00:00.000Z") + hour * 3_600_000);

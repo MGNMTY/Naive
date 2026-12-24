@@ -7,8 +7,11 @@ import type { NodeId } from "../machine/machine.ts";
 import type { LineRef } from "../ports/timeline.ts";
 import { idOf, RunKey } from "./run-key.ts";
 
+/** A reason as the engine may keep it: sealed under the key of the person the work is for, so erasing them takes it out of the engine's store too. `of` is null when it is about nobody. */
+export const Reason = Schema.Struct({ of: Schema.NullOr(Schema.String), text: Schema.String });
+export type Reason = typeof Reason.Type;
 /** The work did not happen, every step that can be undone was, and `stays` names the finished ones nothing can undo. `final` when no later try can end otherwise. */
-export class Failed extends Schema.TaggedError<Failed>()("Failed", { why: Schema.String, stays: Schema.Array(Schema.String), final: Schema.optionalKey(Schema.Literal(true)) }) {}
+export class Failed extends Schema.TaggedError<Failed>()("Failed", { why: Reason, stays: Schema.Array(Schema.String), final: Schema.optionalKey(Schema.Literal(true)) }) {}
 /** A person cancelled the run between two steps. The same is undone, and the same stays. */
 export class Cancelled extends Schema.TaggedError<Cancelled>()("Cancelled", { stays: Schema.Array(Schema.String) }) {}
 const Ended = Schema.Union([Failed, Cancelled]);

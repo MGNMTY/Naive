@@ -2,7 +2,7 @@
 // runs on, chosen by `durable.engine` in naive.config.json.
 //
 //   memory    the default: no state across processes, so callers keep their plain path
-//   sqlite    an Effect cluster workflow engine over <venture>/.naive/durable[-<kind>].sqlite, through node-sqlite.ts
+//   sqlite    an Effect cluster workflow engine over <venture>/.naive/durable[-<kind>].sqlite, through the kernel's ports/sqlite.ts
 //   postgres  the same engine over the host's SQL client, from the `sql` hook (registerHook("sql", fn) in
 //             packages/naive/src/core/runtime.ts). Naive depends on no Postgres driver; the host owns the pool. Without
 //             the hook, and always on a laptop, it is refused.
@@ -20,7 +20,7 @@ import type { WorkflowEngine, WorkflowInstance } from "effect/workflow/WorkflowE
 import { type IoError, Refused } from "./errors.ts";
 import { readJson, VentureFs } from "./fs.ts";
 import { lockFile } from "../provenance.ts";
-import { NodeSqlite } from "./node-sqlite.ts";
+import { NodeSqlite } from "../../../../kernel/src/ports/sqlite.ts";
 import { crashSeam } from "../crash-seam.ts";
 import { hostHook, missingHook } from "../runtime.ts";
 import { configFile } from "../venture-paths.ts";

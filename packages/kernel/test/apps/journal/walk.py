@@ -38,7 +38,7 @@ class Host:
 
     def start(self) -> None:
         known = json.dumps({s.actor: s.public for s in (ada, ben, reader)})
-        self.process = subprocess.Popen(["node", str(HERE / "serve.ts"), str(self.folder), str(self.keys), known], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.process = subprocess.Popen(["node", str(HERE / "serve.ts"), str(self.folder), str(self.keys), str(self.keys.parent / "runs.sqlite"), known], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         self.process.stdin.write(operator.private_bytes(pem.Encoding.PEM, pem.PrivateFormat.PKCS8, pem.NoEncryption()).decode())
         self.process.stdin.close()
         self.door = Door(f"http://127.0.0.1:{self.process.stdout.readline().strip()}/")

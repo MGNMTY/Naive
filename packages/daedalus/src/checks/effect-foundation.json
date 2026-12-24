@@ -70,7 +70,6 @@
     "packages/naive/src/core/effect/durable.ts": { "fs-sync": 2, "run-effect": 1, "async-fn": 4 },
     "packages/naive/src/core/effect/fs.ts": { "fs-sync": 15 },
     "packages/naive/src/core/effect/host.ts": { "async-fn": 1 },
-    "packages/naive/src/core/effect/node-sqlite.ts": { "async-fn": 1 },
     "packages/naive/src/core/effect/run.ts": { "async-fn": 1 },
     "packages/naive/src/core/instrumentation.ts": { "fs-sync": 12, "throw-error": 2, "async-fn": 2 },
     "packages/naive/src/core/judge-questions.ts": { "fs-sync": 1, "throw-error": 4, "async-fn": 1 },

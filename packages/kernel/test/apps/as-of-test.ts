@@ -6,6 +6,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { test } from "node:test";
 import { Clock, Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
+import { layerMemory } from "effect/workflow/WorkflowEngine";
 import { act, localModel, look, memoryKeyring, memoryTimeline, none, sign, Timeline, type AnyKind, type Keyring, type Line, type Product, type Reader, type Time, type View, type Visibility } from "../../src/index.ts";
 import { entry, NTS } from "./journal/kinds.ts";
 import { begins, date, DIG, LINE, lines, polity, ROPE, say, seenBy, send, signed, WELL, wording, type Told, type Who } from "./polity/model.ts";
@@ -173,7 +174,7 @@ it("an act signed on a read of a time gone by is sent back, because its node has
 const keys = { ada: generateKeyPairSync("ed25519"), reader: generateKeyPairSync("ed25519") };
 const ADA: Reader = { actor: "ada", as: "act" }, MODEL: Reader = { actor: "reader", as: "draft" }, E = "entry/1", G = "grant/g";
 const journal = (product: Product = NTS, from: readonly Line[] = [], ring: Keyring = memoryKeyring()) => localModel({
-  source: "journal", products: [product], timeline: memoryTimeline(from), keys: Effect.succeed(ring),
+  source: "journal", products: [product], timeline: memoryTimeline(from), keys: Effect.succeed(ring), engine: layerMemory,
   signers: [{ ...ADA, publicKey: keys.ada.publicKey }, { ...MODEL, publicKey: keys.reader.publicKey }],
 }).pipe(Layer.provideMerge(TestClock.layer()));
 const does = Effect.fnUntraced(function* (node: string, event: string, set: Told["set"] = {}, time?: string) {

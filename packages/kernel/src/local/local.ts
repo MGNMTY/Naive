@@ -17,8 +17,12 @@ import { KindRegistry, type Product } from "../registry/kind-registry.ts";
 /** Somebody the model knows, by the public half of their key. One actor may have several, so an application with a runner of its own signs beside the kernel's. */
 export interface Known extends Pick<Signer, "actor" | "as"> { readonly publicKey: KeyObject }
 
-/** Where its lines are, and the keys its people's words are sealed under. Lines that outlive the process need keys that do, in another place. */
-interface Kept { readonly timeline: ReturnType<typeof memoryTimeline>; readonly keys: Effect.Effect<Keyring> }
+/**
+ * Where its lines are, the keys its people's words are sealed under, and what remembers how far its outside work got.
+ * Lines that outlive the process need keys that do, in another place, and an engine that does (`filesEngine`): with an
+ * engine in memory, work cut off by a crash can only be asked about, and it ends as failed.
+ */
+interface Kept { readonly timeline: ReturnType<typeof memoryTimeline>; readonly keys: Effect.Effect<Keyring>; readonly engine: Layer.Layer<WorkflowEngine.WorkflowEngine> }
 export type LocalModel<P> = {
   readonly source: string;
   readonly products: readonly Product[];
@@ -30,7 +34,7 @@ export type LocalModel<P> = {
   readonly peers?: LocalPeers;
   /** The private key its receipts are signed with. Left out, one that dies with the process, so a receipt from before is checked by nobody. */
   readonly receipts?: KeyObject;
-  /** Both left out, both are in memory. */
+  /** All left out, all are in memory. */
 } & (Kept | { readonly [K in keyof Kept]?: never });
 
 /** A receiver's host answers for it by its state. One that is paused or closing may come back, so only a deleted one says so (models/closing-receiver). */
@@ -107,6 +111,6 @@ export const localModel = <P = never>(m: LocalModel<P>) => {
     });
     return Layer.effectDiscard(Effect.all([ready, Effect.forkScoped(keepChecked()), Effect.forkScoped(ringing), joining], { discard: true })).pipe(Layer.provideMerge(Layer.mergeAll(kernelPrograms, m.programs ?? Layer.empty)), Layer.provideMerge(host_runner));
   }));
-  const base = Layer.mergeAll(host, authority, m.timeline ?? memoryTimeline(), KindRegistry.layer(m.products), processLayer, WorkflowEngine.layerMemory, m.peers ? Layer.succeed(Peers, m.peers) : Layer.empty);
+  const base = Layer.mergeAll(host, authority, m.timeline ?? memoryTimeline(), KindRegistry.layer(m.products), processLayer, m.engine ?? WorkflowEngine.layerMemory, m.peers ? Layer.succeed(Peers, m.peers) : Layer.empty);
   return Layer.provideMerge(running, base);
 };

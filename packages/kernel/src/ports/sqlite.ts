@@ -15,14 +15,14 @@ import * as Statement from "effect/sql/Statement";
 import type { DatabaseSync as Database, SQLInputValue } from "node:sqlite";
 
 /** Loads node:sqlite without its experimental warning. */
-async function loadSqlite(): Promise<typeof import("node:sqlite")> {
+const loadSqlite = Effect.promise(() => {
   const emit = process.emitWarning;
   process.emitWarning = ((warning: string | Error, ...rest: unknown[]) => {
     if (/SQLite/i.test(String(warning instanceof Error ? warning.message : warning))) return;
     (emit as (..._a: unknown[]) => void).call(process, warning, ...rest);
   }) as typeof process.emitWarning;
-  try { return await import("node:sqlite"); } finally { process.emitWarning = emit; }
-}
+  return import("node:sqlite").finally(() => { process.emitWarning = emit; });
+});
 
 const bind = (v: unknown): SQLInputValue =>
   v === undefined || v === null ? null
@@ -69,7 +69,7 @@ function connectionOf(db: Database): SqlConnection.Connection {
 
 /** An SqlClient over the SQLite file at filename, closed when its scope closes. */
 export const makeNodeSqlite = Effect.fnUntraced(function* (filename: string) {
-  const { DatabaseSync } = yield* Effect.promise(loadSqlite);
+  const { DatabaseSync } = yield* loadSqlite;
   const db = yield* Effect.acquireRelease(Effect.sync(() => new DatabaseSync(filename)), (d) => Effect.sync(() => d.close()));
   db.exec("PRAGMA journal_mode = WAL");
   const connection = connectionOf(db);

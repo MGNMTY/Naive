@@ -5,6 +5,7 @@ import { createPublicKey, generateKeyPairSync } from "node:crypto";
 import { test } from "node:test";
 import { Cause, type Context, Effect, Exit, Layer, Scope } from "effect";
 import { TestClock } from "effect/testing";
+import { layerMemory } from "effect/workflow/WorkflowEngine";
 import * as kernel from "./index.ts";
 import { prevOf } from "./durable/message.ts";
 import { runsOwed } from "./reads/index.ts";
@@ -74,7 +75,7 @@ const network = Effect.gen(function* () {
     if (!stores.has(name)) { keys.set(name, pair()); rings.set(name, memoryKeyring()); stores.set(name, yield* Effect.provide(Timeline, memoryTimeline())); }
     const scope = yield* Scope.fork(all);
     const context: Context.Context<Services> = yield* Layer.buildWithScope(localModel({
-      source: name, products: [MODELS[name]], peers: { ...peers, deliver }, receipts: keys.get(name)!.privateKey, timeline: Layer.succeed(Timeline, stores.get(name)!), keys: Effect.succeed(rings.get(name)!),
+      source: name, products: [MODELS[name]], peers: { ...peers, deliver }, receipts: keys.get(name)!.privateKey, timeline: Layer.succeed(Timeline, stores.get(name)!), keys: Effect.succeed(rings.get(name)!), engine: layerMemory,
       signers: [{ actor: "ada", as: "act", publicKey: ada.publicKey }, { actor: "bot", as: "draft", publicKey: bot.publicKey }, { actor: "bot", as: "observation", publicKey: bot.publicKey }],
     }), scope);
     yield* quiet;
