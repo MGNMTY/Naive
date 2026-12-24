@@ -3,8 +3,7 @@
 // needs only a public key, a checkpoint kept outside the host and a proof, never the lines. Model: box-history/Checkpoints.
 
 import { createHash, createPublicKey, type KeyObject, sign, verify } from "node:crypto";
-import { isDeepStrictEqual } from "node:util";
-import { hashOf, type Envelope, type Line } from "./timeline.ts";
+import type { Line } from "./timeline.ts";
 
 const sha = (...parts: readonly Uint8Array[]): Buffer => { const h = createHash("sha256"); for (const p of parts) h.update(p); return h.digest(); };
 /** Leaves and nodes are hashed under different first bytes, so neither can pass for the other. */
@@ -81,8 +80,9 @@ export interface SignedCheckpoint { readonly checkpoint: Checkpoint; readonly ke
 /**
  * What an actor keeps: a signed checkpoint that ends at their line, the proof their line is in it, and all the line
  * says beside their envelope. A hash alone would be some line of this timeline, and nothing would tie it to their act.
+ * `payload` is their payload as the line keeps it, sealed.
  */
-export interface Receipt { readonly signed: SignedCheckpoint; readonly line: string; readonly proof: readonly string[]; readonly beside: Omit<Line, "envelope" | "hash"> }
+export interface Receipt { readonly signed: SignedCheckpoint; readonly line: string; readonly proof: readonly string[]; readonly beside: Omit<Line, "envelope" | "hash">; readonly payload: string }
 
 const hex = (b: Buffer): string => b.toString("hex");
 /** Decodes a whole SHA-256 in hex. Buffer.from stops at the first bad digit, so a wrong length is refused. */
@@ -105,20 +105,13 @@ export const checkpointHolds = (signed: SignedCheckpoint, key: KeyObject): boole
 export const receiptFor = (source: string, lines: readonly Line[], key: KeyObject): Receipt | null => {
   const last = lines.at(-1);
   if (last === undefined) return null;
-  const { envelope: _e, hash, ...beside } = last;
-  return { signed: signCheckpoint(checkpointOf(source, lines), key), line: hash, proof: inclusionOf(lines.length - 1, leavesOf(lines)).map(hex), beside };
+  const { envelope: { payload }, hash, ...beside } = last;
+  return { signed: signCheckpoint(checkpointOf(source, lines), key), line: hash, proof: inclusionOf(lines.length - 1, leavesOf(lines)).map(hex), beside, payload };
 };
 export const receiptHolds = (receipt: Receipt, key: KeyObject): boolean => {
   const { checkpoint } = receipt.signed, line = unhex(receipt.line), root = unhex(checkpoint.root), proof = unhexAll(receipt.proof);
   return line !== null && root !== null && proof !== null && checkpointHolds(receipt.signed, key)
     && includes(leafOf(line), checkpoint.size - 1, checkpoint.size, proof, root);
-};
-
-/** The question of whoever sent an envelope: the model whose key this is keeps this very act, with this outcome, at this place. */
-export const provesKept = (envelope: Envelope, answer: { readonly seq: number; readonly outcome: Line["outcome"]; readonly receipt: Receipt }, key: KeyObject): boolean => {
-  const { receipt, seq, outcome } = answer;
-  return receipt.beside.seq === seq && receipt.signed.checkpoint.size === seq && isDeepStrictEqual(receipt.beside.outcome, outcome)
-    && hashOf({ ...receipt.beside, envelope, hash: "" }) === receipt.line && receiptHolds(receipt, key);
 };
 
 /** The proof that the first `size` of these lines are what a checkpoint of that size saw. */

@@ -56,6 +56,7 @@ const REFUSAL_RULES = {
   "key-inactive": "the key that signed is retired, revoked or not yet active",
   "word-retired": "the line uses a word that is retired",
   "too-large": "the envelope is over the size limit",
+  erased: "the write is about a person whose data was erased",
   "rate-limited": "the sender is over the rate limit",
   "replay-differs-same-version": "a release replays a recorded history differently and declares no new version",
 } as const satisfies Meanings;

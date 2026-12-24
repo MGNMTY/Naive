@@ -75,19 +75,19 @@ export const unreadable = (lines: readonly Line[], kinds: Kinds): { readonly seq
   return null;
 };
 
-/** The model after these lines, with every timer due by `at` fired. `opened` gives a line's payload, one change per event. */
-export const worldAt = (lines: readonly Line[], opened: (l: Line) => readonly (Change | null)[], model: Model, at: Instant): World => {
+/** The model after these lines, with every timer due by `at` fired. `opened` gives a line's payload, one change per event, and "erased" for one whose key was destroyed. */
+export const worldAt = (lines: readonly Line[], opened: (l: Line) => readonly (Change | null | "erased")[], model: Model, at: Instant): World => {
   const { kinds } = model;
   const events = new Map<NodeId, Occurrence[]>(), from = new Map<NodeId, { readonly after: Line; readonly index: number }[]>(), fired: Fired[] = [];
   for (const l of lines) {
     if (l.outcome._tag !== "moved") continue;
     const changes = opened(l), did: readonly MovedEvent[] = l.outcome.events;
     for (const [i, e] of l.envelope.events.entries()) {
-      const node = e.node as NodeId, table = l.tableVersions[i]!, kind = kinds.get(e.kind as KindId)?.versions.get(table), moved = did[i]!;
+      const node = e.node as NodeId, table = l.tableVersions[i]!, kind = kinds.get(e.kind as KindId)?.versions.get(table), moved = did[i]!, change = changes[i], erased = change === "erased";
       if (!events.has(node)) { events.set(node, []); from.set(node, []); }
       from.get(node)!.push({ after: l, index: i });
       events.get(node)!.push({
-        node, kind: e.event, payload: payloadOf(kind, e.event, changes[i]), actor: actorOf(l.envelope), at: l.recordedAt as Instant, override: null, table,
+        node, kind: e.event, payload: payloadOf(kind, e.event, erased ? null : change), ...(erased ? { erased } : {}), actor: actorOf(l.envelope), at: l.recordedAt as Instant, override: null, table,
         guards: answersFrom(moved),
         timers: moved.timers.map((t) => ({ timer: t.timer, due: new Date(t.due).toISOString() as Instant })),
       });

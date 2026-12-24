@@ -39,7 +39,7 @@ const decides = (why: string): EventSpec<object> => ({ class: "act", by: { who: 
 const ITS_NODE: Audience = { who: "readers", of: ["key.node" as FieldPath] };
 export const RunKind: NodeKind<RunState, RunData, RunEvents> = {
   id: RUN, source: "events",
-  visibility: { node: ITS_NODE, history: ITS_NODE },
+  about: { node: "key.node" as FieldPath }, visibility: { node: ITS_NODE, history: ITS_NODE },
   states: {
     absent: { stage: "absent" }, pending: { stage: "open" }, held: { stage: "proposed" }, running: { stage: "open" }, cancelling: { stage: "open" },
     unknown: { stage: "open" }, reconciling: { stage: "open" },

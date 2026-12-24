@@ -31,7 +31,7 @@ interface About {
 /** Events, which may accept a held draft; or the rejection of one, which carries none. */
 export type Act = About & ({ readonly events: readonly Ask[]; readonly accepts?: number } | { readonly declines: number });
 
-/** The payload as it travels to a host that seals nothing: each event's change beside the digest that was signed. */
+/** The payload as it travels to the door, which seals it: each event's change beside the digest that was signed. */
 export const payloadText = (parts: readonly Part[]): string => canonical({ digests: parts.map(partDigest), parts });
 
 /** The same act, id, time and salts give the same envelope, byte for byte, in any language: every text in it is `canonical`. Pure. */

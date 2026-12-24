@@ -8,6 +8,7 @@ import { layerMemory } from "effect/workflow/WorkflowEngine";
 import { Authority, Host } from "../door/door.ts";
 import type { Instant, KindId, NodeId, NodeKind, Parsed } from "../machine/machine.ts";
 import { memoryTimeline } from "../ports/timeline-memory.ts";
+import { memoryKeyring } from "../ports/keyring.ts";
 import { snapshotOf, Timeline, type Envelope } from "../ports/timeline.ts";
 import { partDigest, payloadDigest, type Change, type Part } from "../reads/payload-parts.ts";
 import { worldAt } from "../reads/world.ts";
@@ -91,7 +92,7 @@ const key = generateKeyPairSync("ed25519").privateKey;
 /** A process: its engine, its tickets and its programs. Two processes over one store are a restart that lost the engine. */
 const store = (w: World, alarms: (string | null)[], reg = registry) => Layer.mergeAll(
   Layer.succeed(Authority, { proves: () => Effect.void }), Layer.succeed(KindRegistry, reg),
-  Layer.succeed(Host, { source: "acme", key, limits: { perSigner: { lines: 1000, windowSeconds: 60 }, envelopeBytes: 9000 }, open: (p) => Effect.sync(() => JSON.parse(p)), ship: (seq) => Effect.sync(() => { w.shipped.push(seq); }) }),
+  Layer.succeed(Host, { source: "acme", key, limits: { perSigner: { lines: 1000, windowSeconds: 60 }, envelopeBytes: 9000 }, keys: memoryKeyring(), ship: (seq) => Effect.sync(() => { w.shipped.push(seq); }) }),
   Layer.succeed(Runner, {
     sign: (r) => Effect.sync(() => signed({ id: r.id, source: r.source, time: r.time, actor: "runner", entryclass: "observation", events: r.events, accepts: null, declines: null }, r.changes)),
     alarm: (at) => Effect.sync(() => { alarms.push(at); }),

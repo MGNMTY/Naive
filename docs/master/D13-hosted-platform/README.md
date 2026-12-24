@@ -114,12 +114,13 @@ Fallback (EE-344): Fly.io runners plus one Neon Postgres per box. The Effect pro
 
 ### 4.1 Erasing one person's data (EE-386)
 
-A box's timeline is append-only and each line is hashed into the line before it ([`chainLine`](../../../packages/naive/src/core/run-chain.ts)), so a person's data is never erased by removing or rewriting a line.
-Every payload that carries a person's data is encrypted under that person's own data key, wrapped by the box key.
-Erasure is a signed act: it deletes the person's key and appends a tombstone line that names the person and the act, and holds none of the data.
-The owner's signed archive never holds a person's live key, so deleting the key makes the archive's copy unreadable too.
+A box's timeline is append-only and each line is hashed into the line before it ([`chainLine`](../../../packages/naive/src/core/run-chain.ts)), so erasing never removes or rewrites a line.
+A payload that carries a person's data is encrypted under that person's own key, wrapped by the box key.
+Erasure is a signed act: it appends a tombstone line that holds none of the data, and then deletes the key.
+The signed archive never holds a live key, so the archive's copy is unreadable too.
+The kernel does this ([Erasing a person](../kernel/timeline/README.md#erasing-a-person)).
 Each record type declares how long it must be kept, so a request that meets a legal duty to keep a record is answered with that duty, not by erasing.
-Per-person data keys, the tombstone line and the retention declaration are not built.
+Naive's part is not built: which kinds are about a person, who may erase another, the retention declaration, and wrapping the key.
 
 The model is [box-erasure](models/box-erasure/README.md).
 
@@ -127,8 +128,8 @@ The model is [box-erasure](models/box-erasure/README.md).
 
 1. A former customer asks the business to erase their data; the request reaches the box as a message (node: the person's relationship record, state active).
 2. The owner of Risk and Compliance checks each record type that names the person against its retention declaration and signs the erasure act at the door (node: the erasure request's route, state open).
-3. The door admits the act; the Naive platform deletes the person's data key from the key store.
-4. The door appends a tombstone line to the timeline (route state: written); every earlier line about the person stays in place, unreadable.
+3. The door appends a tombstone line (route state: written); every earlier line about the person stays.
+4. The Naive platform deletes the person's key. A box that stops in between finishes at its next start.
 5. The next checkpoint covers the tombstone, and every earlier checkpoint still verifies.
 
 ```mermaid
@@ -143,8 +144,8 @@ sequenceDiagram
   alt a record type must still be kept
     D-->>O: refused for that type, with the duty that keeps it
   else nothing must be kept
-    D->>K: delete the person's data key
     D->>T: append a tombstone line
+    D->>K: delete the person's data key
   end
   Note over T: earlier lines stay, unreadable; checkpoints verify
 ```

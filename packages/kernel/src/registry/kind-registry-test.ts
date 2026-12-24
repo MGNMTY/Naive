@@ -17,9 +17,9 @@ const refused = (...products: readonly Product[]) => Effect.runSync(KindRegistry
 
 test("two executable models in one process each hold only the kinds and words of the products they enable, and the kernel's own", () => {
   const one = built(shop), two = built(court), both = built(shop, court);
-  assert.deepEqual([...one.kinds.keys()], ["relation", "run", "conformance", "shelf"]);
-  assert.deepEqual([...two.kinds.keys()], ["relation", "run", "hearing"]);
-  assert.deepEqual([...both.kinds.keys()].sort(), ["conformance", "hearing", "relation", "run", "shelf"]);
+  assert.deepEqual([...one.kinds.keys()], ["relation", "run", "erasure", "conformance", "shelf"]);
+  assert.deepEqual([...two.kinds.keys()], ["relation", "run", "erasure", "hearing"]);
+  assert.deepEqual([...both.kinds.keys()].sort(), ["conformance", "erasure", "hearing", "relation", "run", "shelf"]);
   assert.equal(new Set([one.vocabulary.hash, two.vocabulary.hash, both.vocabulary.hash]).size, 3);
   assert.equal(built(court, shop).vocabulary.hash, both.vocabulary.hash, "the order of the products changes nothing");
   assert.equal(one.kinds.get(conformance.id)?.machine, both.kinds.get(conformance.id)?.machine, "a kind's table version is its own");
@@ -29,7 +29,7 @@ test("a kind that uses a word of a product the model does not enable is refused,
   const out = refused({ ...shop, kinds: [derived("shelf", "court:hears")] });
   assert.ok(out._tag === "KindsRefused");
   assert.deepEqual(out.problems, ["shelf: what it reads uses the edge court:hears, which is not a word of its vocabulary"]);
-  assert.deepEqual([...built({ ...shop, kinds: [derived("shelf", "court:hears")] }, court).kinds.keys()], ["relation", "run", "shelf", "hearing"]);
+  assert.deepEqual([...built({ ...shop, kinds: [derived("shelf", "court:hears")] }, court).kinds.keys()], ["relation", "run", "erasure", "shelf", "hearing"]);
 });
 
 test("a kind two products bring is refused, and a kind that breaks a rule of the machine is too, all named at once", () => {

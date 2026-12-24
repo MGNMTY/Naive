@@ -7,8 +7,8 @@ import * as Activity from "effect/workflow/Activity";
 import * as DurableClock from "effect/workflow/DurableClock";
 import * as DurableDeferred from "effect/workflow/DurableDeferred";
 import * as Workflow from "effect/workflow/Workflow";
-import { admit, Host, modelAt } from "../door/index.ts";
-import type { Instant } from "../machine/machine.ts";
+import { admit, destroyKeys, Host, modelAt } from "../door/index.ts";
+import type { Instant, NodeId } from "../machine/machine.ts";
 import { answers, Timeline, type Envelope } from "../ports/timeline.ts";
 import type { Change } from "../reads/index.ts";
 import { KindRegistry, type Registry } from "../registry/kind-registry.ts";
@@ -17,7 +17,7 @@ import { Cancelled, Failed, type Program, type SideEffect } from "../runs/progra
 import { idOf, RUN, runNode, RunKey } from "../runs/run-key.ts";
 import type { RunData, RunState } from "../runs/run-kind.ts";
 
-/** What the runner says, before the host seals its payload and signs it. */
+/** What the runner says, before the host signs it. */
 export interface Report { readonly id: string; readonly source: string; readonly time: Instant; readonly events: Envelope["events"]; readonly changes: readonly Change[] }
 /** What a host fills: the runner's signature, and one alarm for each executable model. */
 export const Runner = Context.Service<"kernel/Runner", {
@@ -181,10 +181,13 @@ export const settle = Effect.fn("kernel/settle")(function* () {
   const host = yield* Host, registry = yield* KindRegistry, lines = yield* (yield* Timeline).read(0), now = yield* nowIs;
   const last = lines.at(-1);
   if (last) yield* host.ship(last.seq);
+  yield* destroyKeys(lines);
   const world = yield* modelAt(lines, now), stateOf = (key: RunKey) => world.own.get(runNode(key))?.s as RunState | undefined;
   for (const key of runsOwed(host.source, lines, world.fired)) {
     const s = stateOf(key);
     if (s === "done" || s === "failed") continue;
+    // Nothing starts for somebody erased. What had begun goes on to its end.
+    if ((s === undefined || s === "pending" || s === "held") && world.wordless.has(key.node as NodeId)) continue;
     if (!effectOf(registry, key.program)) return yield* new ProgramMissing({ program: key.program, node: key.node });
     if (s !== "cancelled") yield* Run.execute(key, { discard: true });
     const data = world.own.get(runNode(key))?.data as RunData | undefined;

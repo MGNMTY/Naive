@@ -12,10 +12,13 @@ export { Refused } from "./ports/errors.ts";
 export { DraftAnswered, IdReused, SubjectMoved, Timeline, type Envelope, type Line } from "./ports/timeline.ts";
 export { memoryTimeline } from "./ports/timeline-memory.ts";
 export { filesTimeline } from "./ports/timeline-files.ts";
+export { filesKeyring, memoryKeyring, type Keyring } from "./ports/keyring.ts";
 export { NodeFs } from "./ports/fs.ts";
-export { provesKept, type Receipt } from "./ports/timeline-proofs.ts";
+export { provesKept } from "./client/kept.ts";
+export type { Receipt } from "./ports/timeline-proofs.ts";
 export { KindRegistry, type AnyKind, type Product } from "./registry/kind-registry.ts";
 export { edgeWord, edgeWordsOf, wordsOf } from "./vocabulary/kernel-words.ts";
-export { causeKey, nodeId, parseNodeId, producer, type Audience, type EventSpec, type FieldPath, type Guard, type GuardCtx, type Instant, type KindId, type NodeId, type NodeKind, type Parsed, type Visibility } from "./machine/machine.ts";
+export { ERASES_OTHERS, ERASURE } from "./reads/index.ts";
+export { causeKey, nodeId, parseNodeId, producer, type About, type Audience, type EventSpec, type FieldPath, type Guard, type GuardCtx, type Instant, type KindId, type NodeId, type NodeKind, type Parsed, type Visibility } from "./machine/machine.ts";
 /** With a star, because only then does a product that adds to `WordTypes` through this file add to the kernel's own. */
 export type * from "./machine/words.ts";

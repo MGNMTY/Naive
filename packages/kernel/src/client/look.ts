@@ -1,7 +1,7 @@
 // What a caller reads before it signs: every node as it stands now, with what reaches it, and the drafts that wait.
 
 import { Clock, Effect } from "effect";
-import { modelAt, openChanges } from "../door/index.ts";
+import { modelAt, opener } from "../door/index.ts";
 import { parseNodeId, type Effective, type Instant, type NodeId } from "../machine/machine.ts";
 import { snapshotOf, Timeline, type Envelope } from "../ports/timeline.ts";
 import { sightOf, wouldSay, type Reader } from "../reads/index.ts";
@@ -47,7 +47,7 @@ export interface Happened { readonly seq: number; readonly at: string; readonly 
 export const look = Effect.fn("kernel/look")(function* (reader: Reader | null = null) {
   const lines = yield* (yield* Timeline).read(0), snap = snapshotOf(lines);
   const world = yield* modelAt(lines, new Date(yield* Clock.currentTimeMillis).toISOString() as Instant);
-  const model = yield* KindRegistry, sight = sightOf(model, world.own, reader);
+  const model = yield* KindRegistry, sight = sightOf(model, world.own, reader), open = yield* opener(lines);
   const seen = (n: Effective): Seen => ({
     id: n.id, s: n.own.s, active: n.own.cfg?.active ?? [n.own.s], stage: n.stage, standing: n.standing, causes: sight.causes(n.causes),
     data: sight.data(n.id, n.own.data), seen: snap.nodeSeq(n.id), due: (n.own.waiting ?? []).map((w) => w.due).sort()[0] ?? null,
@@ -55,7 +55,7 @@ export const look = Effect.fn("kernel/look")(function* (reader: Reader | null = 
   /** Every node of a kind that something was written of and they may read. */
   const nodes = (kind: string): readonly Seen[] => (world.nodes(kind) ?? []).flatMap((n) => (sight.node(n.id) ? [seen(n)] : []));
   const waiting = yield* Effect.forEach(lines.filter((l) => l.outcome._tag === "held" && !snap.answerTo(l.seq)), Effect.fnUntraced(function* ({ seq, recordedAt, envelope: e }) {
-    const { changes, erased } = yield* openChanges(e);
+    const { changes, erased } = yield* open(e);
     // Who signs an accept signs all of it, so a draft is shown whole or not at all. Who drafted it knows it already.
     const would = wouldSay(model, world, e, changes), shown = e.events.every(({ node }) => sight.whole(node, would.get(node)));
     if (!shown && !(reader?.as === "draft" && reader.actor === e.actor)) return null;

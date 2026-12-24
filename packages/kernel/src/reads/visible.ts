@@ -83,15 +83,15 @@ export const sightOf = (model: Pick<Model, "kinds">, own: World["own"], reader: 
 };
 
 /**
- * What each node nobody wrote yet would say once a draft of it is accepted, so its audience can be asked before it is
- * there. The guards are the door's to ask: here every one holds.
+ * What each node would say once an envelope about it is in, so its audience and the person it is about can be asked
+ * before it is. The guards are the door's to ask: here every one holds. An event its kind cannot read says nothing.
  */
 export const wouldSay = (model: Pick<Model, "kinds">, world: Pick<World, "own" | "at">, e: Envelope, changes: readonly (Change | null)[]): ReadonlyMap<string, unknown> => {
   const states = new Map<string, NodeState<string, unknown>>();
   for (const [i, { node, event }] of e.events.entries()) {
-    const kind = model.kinds.get(parseNodeId(node)?.kind as KindId), from = states.get(node) ?? kind?.initial;
-    if (world.own.has(node as NodeId) || !kind || !from || !changes[i]) continue;
-    states.set(node, kind.stepRaw(from, event, payloadOf(kind, event, changes[i]), { node: node as NodeId, actor: actorOf(e), at: world.at, admitted: true, override: null, guards: () => true, party: () => true, depends: () => [] }).to);
+    const kind = model.kinds.get(parseNodeId(node)?.kind as KindId), from = states.get(node) ?? world.own.get(node as NodeId) ?? kind?.initial, payload = payloadOf(kind, event, changes[i]);
+    if (!kind || !from || !changes[i] || kind.unread(event, payload) !== null) continue;
+    states.set(node, kind.stepRaw(from, event, payload, { node: node as NodeId, actor: actorOf(e), at: world.at, admitted: true, override: null, guards: () => true, party: () => true, depends: () => [] }).to);
   }
   return new Map([...states].map(([id, state]) => [id, state.data]));
 };

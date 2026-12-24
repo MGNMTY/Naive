@@ -4,14 +4,14 @@
 
 import { createPublicKey, type KeyObject } from "node:crypto";
 import { Clock, Context, Data, Effect, Schema } from "effect";
-import type { Instant } from "../machine/machine.ts";
+import type { Instant, NodeId } from "../machine/machine.ts";
 import { Refused } from "../ports/errors.ts";
+import { newKey, type Keyring } from "../ports/keyring.ts";
 import { receiptFor, type Receipt } from "../ports/timeline-proofs.ts";
-import { answers, IdReused, movedSince, signedBytes, snapshotOf, SubjectMoved, Timeline, Envelope, type Judged, type Line, type Outcome, type StoreFailed } from "../ports/timeline.ts";
-import { openParts, Part, type Change } from "../reads/index.ts";
-import { unreadable, worldAt, type Model } from "../reads/index.ts";
+import { answers, canonical, IdReused, movedSince, signedBytes, snapshotOf, SubjectMoved, Timeline, Envelope, type Judged, type Line, type Outcome, StoreFailed } from "../ports/timeline.ts";
+import { erasedIn, keptParts, openParts, peopleOf, sealPart, sentParts, unreadable, unsealPart, worldAt, type Change, type Model, type Part } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
-import { judge, notTheirs } from "./judge.ts";
+import { judge, notTheirs, type Verdict } from "./judge.ts";
 import { limitRefusal, type Limits } from "./limits.ts";
 
 /** The envelope's signature is not its actor's. */
@@ -25,15 +25,12 @@ export class Unreadable extends Data.TaggedError("Unreadable")<{ readonly seq: n
 /** What a product fills: whether this actor signed these bytes with a key that is active now, as the class they claim. */
 export const Authority = Context.Service<"kernel/Authority", { readonly proves: (e: Envelope) => Effect.Effect<void, Unsigned | KeyInactive> }>("kernel/Authority");
 
-/** A payload opened with the keys the model still holds. A part whose key was deleted is null. */
-export const Opened = Schema.Struct({ digests: Schema.Array(Schema.String), parts: Schema.Array(Schema.NullOr(Part)) });
-export type Opened = typeof Opened.Type;
-/** What a host fills: which model this is, its receipt key and limits, how a payload opens, and where lines are kept outside it. */
+/** What a host fills: which model this is, its receipt key and limits, the keys its people's words are sealed under, and where lines are kept outside it. */
 export interface HostShape {
   readonly source: string;
   readonly key: KeyObject;
   readonly limits: Limits;
-  readonly open: (payload: string) => Effect.Effect<Opened, StoreFailed>;
+  readonly keys: Keyring;
   /** Returns once every line through this one is kept outside the host. */
   readonly ship: (through: number) => Effect.Effect<void, StoreFailed>;
 }
@@ -46,20 +43,71 @@ export interface Answer { readonly seq: number; readonly outcome: Outcome; reado
 
 const refuse = (rule: string, message: string, hint?: string) => new Refused({ rule, message, ...(hint === undefined ? {} : { hint }) });
 
-/** What each event of an envelope changes, null where the key to its part was destroyed. */
-export const openChanges = Effect.fnUntraced(function* (e: Envelope) {
-  const { digests, parts } = yield* (yield* Host).open(e.payload), out = openParts(e.payloadDigest, digests, parts);
-  if (out._tag === "NotSigned") return yield* new Unsigned({ actor: e.actor, why: "the payload is not what was signed" });
+const NOT_SIGNED = "the payload is not what was signed";
+/** What each event of an envelope changes, null where a part is not there to read. */
+const changesIn = Effect.fnUntraced(function* (e: Envelope, digests: readonly string[], parts: readonly (Part | null)[]) {
+  const out = openParts(e.payloadDigest, digests, parts);
+  if (out._tag === "NotSigned") return yield* new Unsigned({ actor: e.actor, why: NOT_SIGNED });
   if (out._tag === "NotAChange") return yield* new Unsigned({ actor: e.actor, why: `part ${out.part} of the payload is not a change: it says which fields are \`set\` and which are \`removed\`` });
   return out;
+});
+/**
+ * Opens the envelopes these lines keep, asking for each person's key once. Someone the lines erased has none, also in
+ * the moment before their key is destroyed.
+ */
+export const opener = Effect.fnUntraced(function* (lines: readonly Line[]) {
+  const { keys } = yield* Host, held = new Map<string | null, KeyObject | null>([...erasedIn(lines), null].map((who) => [who, null]));
+  return Effect.fnUntraced(function* (e: Envelope) {
+    const { digests, parts } = keptParts(e.payload), opened: (Part | null)[] = [];
+    for (const p of parts) {
+      if (!("sealed" in p)) { opened.push(p); continue; }
+      if (!held.has(p.of)) held.set(p.of, yield* keys.keyOf(p.of!));
+      const key = held.get(p.of) ?? null;
+      // A key that is there and does not open the part is another one, so the host has lost the right one.
+      opened.push(key && (yield* Effect.try({ try: () => unsealPart(p.sealed, key), catch: (cause) => new StoreFailed({ op: "open a sealed part", cause }) })));
+    }
+    return { ...(yield* changesIn(e, digests, opened)), of: parts.map((p) => ("sealed" in p ? p.of : null)) };
+  });
 });
 /** The model after these lines, opened with the keys the host still holds. */
 export const modelAt = Effect.fnUntraced(function* (lines: readonly Line[], at: Instant) {
   const model = yield* KindRegistry, other = unreadable(lines, model.kinds);
   if (other) return yield* new Unreadable(other);
-  const opened = new Map<number, readonly (Change | null)[]>();
-  for (const l of lines) if (l.outcome._tag === "moved") opened.set(l.seq, (yield* openChanges(l.envelope)).changes);
-  return worldAt(lines, (l) => opened.get(l.seq) ?? [], model, at);
+  const open = yield* opener(lines), opened = new Map<number, readonly (Change | null | "erased")[]>(), people = new Map<NodeId, string>(), wordless = new Set<NodeId>();
+  for (const l of lines) {
+    if (l.outcome._tag !== "moved") continue;
+    const { changes, erased, of } = yield* open(l.envelope);
+    opened.set(l.seq, changes.map((c, i) => (erased.includes(i) ? "erased" : c)));
+    for (const [i, { node }] of l.envelope.events.entries()) {
+      if (of[i]) people.set(node as NodeId, of[i]);
+      if (erased.includes(i)) wordless.add(node as NodeId);
+    }
+  }
+  return { ...worldAt(lines, (l) => opened.get(l.seq) ?? [], model, at), people, wordless };
+});
+/** Destroys the key of everyone these lines erased. Asked again it changes nothing, so a host that stopped in between finishes when it starts. */
+export const destroyKeys = Effect.fnUntraced(function* (lines: readonly Line[]) {
+  const { keys } = yield* Host;
+  for (const person of erasedIn(lines)) yield* keys.destroy(person);
+});
+
+const SAYS_NOTHING = canonical({ set: {}, removed: [] } satisfies Change);
+/**
+ * An envelope as its line keeps it: every part that says something under the key of the person it is about. What is
+ * about somebody erased, or about nobody can say whom, is sealed under a key that is kept nowhere. `erased` is a node
+ * about the first, and `unnamed` one about the second.
+ */
+const sealed = Effect.fnUntraced(function* (e: Envelope, { digests, parts }: { readonly digests: readonly string[]; readonly parts: readonly Part[] }, people: ReturnType<typeof peopleOf>, erased: ReadonlySet<string>) {
+  const { keys } = yield* Host, kept: object[] = [];
+  let gone: string | null = null, unnamed: string | null = null;
+  for (const [i, part] of parts.entries()) {
+    const person = people[i], node = e.events[i]!.node, key = typeof person !== "string" || erased.has(person) ? null : yield* keys.keyOf(person);
+    if (typeof person === "string" && !key) gone ??= node;
+    if (person === null || canonical(JSON.parse(part.text)) === SAYS_NOTHING) { kept.push(part); continue; }
+    if (person === undefined) unnamed ??= node;
+    kept.push({ of: person ?? null, sealed: sealPart(part, key ?? newKey()) });
+  }
+  return { envelope: { ...e, payload: canonical({ digests, parts: kept }) }, erased: gone, unnamed };
 });
 
 /** A field an envelope does not have would land with the line, and no later read of the timeline could decode it. */
@@ -72,6 +120,7 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   const model = yield* KindRegistry;
   const answer = Effect.fnUntraced(function* (line: Line) {
     yield* host.ship(line.seq);
+    yield* destroyKeys([line]);
     const receipt = receiptFor(host.source, (yield* timeline.read(0)).slice(0, line.seq), host.key)!;
     yield* Effect.annotateCurrentSpan({ "kernel.outcome": line.outcome._tag, "kernel.seq": line.seq, ...(line.outcome._tag === "refused" ? { "kernel.rule": line.outcome.rule } : {}) });
     return { seq: line.seq, outcome: line.outcome, receipt } satisfies Answer;
@@ -98,8 +147,8 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   if (draft !== null && envelope.entryclass !== (closes ? envelope.entryclass : "act")) return yield* refuse("authority", "only a person accepts a draft");
   if (closes && envelope.entryclass === "observation") return yield* refuse("authority", "a system answers no draft");
 
-  const { changes, erased } = yield* openChanges(envelope);
-  if (changes.length !== envelope.events.length || erased.length) return yield* new Unsigned({ actor: envelope.actor, why: "the payload does not hold one readable part for each event" });
+  const sent = sentParts(envelope.payload), { changes } = yield* changesIn(envelope, sent.digests, sent.parts);
+  if (changes.length !== envelope.events.length) return yield* new Unsigned({ actor: envelope.actor, why: "the payload does not hold one readable part for each event" });
 
   const once = Effect.gen(function* () {
     const lines = yield* timeline.read(0), snap = snapshotOf(lines);
@@ -108,21 +157,26 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
     // The time judged at is the time recorded, so replay fires the timers the judgment saw and no other.
     const clock = new Date(yield* Clock.currentTimeMillis).toISOString(), last = snap.head.recordedAt;
     const recordedAt = last !== null && last > clock ? last : clock;
+    const world = yield* modelAt(lines, recordedAt as Instant), kept = yield* sealed(envelope, sent, peopleOf(model, world, envelope, changes), erasedIn(lines));
     const land = (outcome: Outcome) => timeline.append({
-      envelope, outcome, recordedAt, vocabulary: model.vocabulary.hash,
+      envelope: kept.envelope, outcome, recordedAt, vocabulary: model.vocabulary.hash,
       tableVersions: envelope.events.map((e) => model.kinds.get(e.kind as never)?.machine ?? ""),
     } satisfies Judged, snap.head.seq);
 
-    const world = yield* modelAt(lines, recordedAt as Instant), drafted = draft === null ? null : snap.at(draft);
+    const drafted = draft === null ? null : snap.at(draft);
     if (drafted?.outcome._tag === "held" && envelope.entryclass === "act") {
-      const waits = notTheirs(drafted.envelope, (yield* openChanges(drafted.envelope)).changes, envelope, world, model);
+      const waits = notTheirs(drafted.envelope, (yield* (yield* opener(lines))(drafted.envelope)).changes, envelope, world, model);
       if (waits) return yield* refuse(waits.rule, waits.why);
     }
     if (closes) {
       if (envelope.entryclass === "draft" && snap.at(draft!)?.envelope.actor !== envelope.actor) return yield* refuse("authority", "only the agent that drafted it withdraws it");
       return yield* land({ _tag: "refused", rule: envelope.entryclass === "act" ? "rejected" : "withdrawn" });
     }
-    const verdict = judge(envelope, changes, world, model);
+    const judged = judge(envelope, changes, world, model);
+    const refused = (rule: string, why: string): Verdict => ({ _tag: "Refuse", refusal: { rule, why, node: null } });
+    // What a system saw did happen, so it still moves the node, and nobody reads what it said.
+    const verdict = kept.erased !== null && envelope.entryclass !== "observation" ? refused("erased", `${kept.erased} is about a person whose data was erased`)
+      : kept.unnamed !== null && judged._tag === "Line" ? refused("no-event", `${kept.unnamed} does not say whom it is about, and what is said of a person is kept under their key`) : judged;
     if (verdict._tag === "Line") {
       const { outcome } = verdict;
       // An agent that decides under a right decides on what it read, as a person does.

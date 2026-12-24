@@ -1,6 +1,7 @@
 /**
- * What a line's payload holds (design for the kernel). One part per event, in the events' order, each encrypted on
- * its own under the key of the person it is about, so erasing one person leaves the others' parts readable.
+ * What a line's payload holds. One part per event, in the events' order, each sealed on its own under the key of the
+ * person it is about, so erasing one person leaves the others' parts readable. A signer sends every part as it is, and
+ * the door seals it.
  *
  * A part holds what its event changed, never the whole content: a correction stated for an earlier date would
  * otherwise bring in facts recorded after that date. Content is folded from the changes, and a checkpoint caches it.
@@ -8,7 +9,7 @@
  * Each part has its own salt and digest, and the signed digest covers the list of part digests. The digests stay in
  * the open beside the encrypted parts, so a part still readable is still proved after another's key is deleted.
  */
-import { createHash } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomBytes, type KeyObject } from "node:crypto";
 import { Option, Schema } from "effect";
 import { linesAsOf, type TimedLine } from "./valid-time.ts";
 
@@ -19,6 +20,30 @@ const changeIn = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.NullOr(
 /** `text` is the change as JSON, kept as signed, so no second serialization can differ. */
 export const Part = Schema.Struct({ salt: Schema.String, text: Schema.String });
 export type Part = typeof Part.Type;
+/** A part as a line keeps it: `of` is the person it is about, and `sealed` is the part under their key. With `of` null nobody could say whom, and no key opens it. */
+export const Sealed = Schema.Struct({ of: Schema.NullOr(Schema.String), sealed: Schema.String });
+/** A payload as a signer sends it, and as a line keeps it. */
+export const Sent = Schema.Struct({ digests: Schema.Array(Schema.String), parts: Schema.Array(Part) });
+export const Kept = Schema.Struct({ digests: Schema.Array(Schema.String), parts: Schema.Array(Schema.Union([Part, Sealed])) });
+/** Reads a payload. One that is neither is not what anybody signed, so it reads as no part at all. Pure. */
+const reads = <P>(schema: Schema.Codec<{ readonly digests: readonly string[]; readonly parts: readonly P[] }>) => {
+  const read = Schema.decodeUnknownOption(Schema.fromJsonString(schema));
+  return (payload: string) => Option.getOrElse(read(payload), () => ({ digests: [], parts: [] }));
+};
+export const sentParts = reads(Sent), keptParts = reads(Kept);
+
+const CIPHER = "aes-256-gcm", NONCE = 12, TAG = 16;
+/** A nonce of its own each time, then the tag, then the part. */
+export const sealPart = ({ salt, text }: Part, key: KeyObject): string => {
+  const nonce = randomBytes(NONCE), cipher = createCipheriv(CIPHER, key, nonce), body = Buffer.concat([cipher.update(JSON.stringify([salt, text])), cipher.final()]);
+  return Buffer.concat([nonce, cipher.getAuthTag(), body]).toString("base64");
+};
+/** Throws under any key but the one it was sealed with. */
+export const unsealPart = (sealed: string, key: KeyObject): Part => {
+  const all = Buffer.from(sealed, "base64"), cipher = createDecipheriv(CIPHER, key, all.subarray(0, NONCE)).setAuthTag(all.subarray(NONCE, NONCE + TAG));
+  const [salt, text] = JSON.parse(Buffer.concat([cipher.update(all.subarray(NONCE + TAG)), cipher.final()]).toString()) as [string, string];
+  return { salt, text };
+};
 
 const sha = (s: string): string => createHash("sha256").update(s).digest("hex");
 export const partDigest = (p: Part): string => sha(JSON.stringify([p.salt, p.text]));

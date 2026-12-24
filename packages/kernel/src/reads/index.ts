@@ -3,3 +3,4 @@ export * from "./payload-parts.ts";
 export * from "./world.ts";
 export * from "./field-path.ts";
 export * from "./visible.ts";
+export * from "./erasure.ts";

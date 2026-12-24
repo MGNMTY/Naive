@@ -11,6 +11,7 @@ import { program } from "../../../../../kernel/src/runs/program.ts";
 import type { KindId, NodeKind, Parsed } from "../../../../../kernel/src/machine/machine.ts";
 import { NodeFs } from "../../../../../kernel/src/ports/fs.ts";
 import { filesTimeline } from "../../../../../kernel/src/ports/timeline-files.ts";
+import { memoryKeyring } from "../../../../../kernel/src/ports/keyring.ts";
 import { Timeline, type Envelope } from "../../../../../kernel/src/ports/timeline.ts";
 import { partDigest, payloadDigest, type Change, type Part } from "../../../../../kernel/src/reads/payload-parts.ts";
 import { KindRegistry, type AnyKind } from "../../../../../kernel/src/registry/kind-registry.ts";
@@ -40,7 +41,7 @@ const host = Layer.mergeAll(
   Layer.provide(filesTimeline(join(dir, "timeline")), NodeFs), KindRegistry.layer([
     { product: "bank", words: [], kinds: [invoice as unknown as AnyKind] }]),
   Layer.succeed(Authority, { proves: () => Effect.void }), ticketsLayer,
-  Layer.succeed(Host, { source: "acme", key: generateKeyPairSync("ed25519").privateKey, limits: { perSigner: { lines: 100, windowSeconds: 60 }, envelopeBytes: 9000 }, open: (p) => Effect.sync(() => JSON.parse(p)), ship: () => Effect.void }),
+  Layer.succeed(Host, { source: "acme", key: generateKeyPairSync("ed25519").privateKey, limits: { perSigner: { lines: 100, windowSeconds: 60 }, envelopeBytes: 9000 }, keys: memoryKeyring(), ship: () => Effect.void }),
   Layer.succeed(Runner, { sign: (r) => Effect.sync(() => signed({ id: r.id, time: r.time, events: r.events, actor: "runner", entryclass: "observation" }, r.changes)), alarm: () => Effect.void }),
   await engineLayer(dir, "kernel", "sqlite"),
 );

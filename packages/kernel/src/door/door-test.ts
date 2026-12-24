@@ -8,6 +8,7 @@ import { describe, producer, type FieldPath, type Instant, type KindId, type Nod
 import { memoryTracer } from "../ports/tracer.ts";
 import { receiptHolds } from "../ports/timeline-proofs.ts";
 import { memoryTimeline } from "../ports/timeline-memory.ts";
+import { memoryKeyring } from "../ports/keyring.ts";
 import { signedBytes, StoreFailed, Timeline, type Envelope, type TimelineShape } from "../ports/timeline.ts";
 import { contentOf, partDigest, payloadDigest, type Change, type Part } from "../reads/payload-parts.ts";
 import { worldAt, type World } from "../reads/world.ts";
@@ -100,7 +101,7 @@ const world = (over?: (t: TimelineShape) => TimelineShape) => {
   return Layer.mergeAll(timeline, TestClock.layer(), Layer.succeed(Authority, { proves: verdictOf }),
     Layer.succeed(KindRegistry, registry),
     Layer.succeed(Host, { source: "acme", key: host.privateKey, limits: { perSigner: { lines: 6, windowSeconds: 60 }, envelopeBytes: 4000 },
-      open: (p) => Effect.sync(() => JSON.parse(p)), ship: (s) => Effect.sync(() => { shipped.push(s); }) }));
+      keys: memoryKeyring(), ship: (s) => Effect.sync(() => { shipped.push(s); }) }));
 };
 type All = typeof Timeline.Identifier | typeof Authority.Identifier | KindRegistry | typeof Host.Identifier | TestClock.TestClock;
 const it = (what: string, body: Effect.Effect<void, unknown, All>, over?: (t: TimelineShape) => TimelineShape) =>

@@ -1,13 +1,14 @@
 // A whole executable model in this process, for an application's own tests and its first run. It is the kernel's real
-// door, timeline and durable work. What it leaves out is what a host is for: it keeps no key, nothing it holds is sealed, and no line is kept anywhere but the timeline it is given.
+// door, timeline and durable work. What it leaves out is what a host is for: nobody but its caller keeps its signing keys, and no line is kept anywhere but the timeline it is given.
 
 import { generateKeyPairSync, randomUUID, sign as signature, verify, type KeyObject } from "node:crypto";
-import { Clock, Effect, Layer, Option, Queue, Schema } from "effect";
+import { Clock, Effect, Layer, Queue } from "effect";
 import * as WorkflowEngine from "effect/workflow/WorkflowEngine";
 import { payloadText, type Signer } from "../client/index.ts";
-import { Authority, Host, Opened, Unsigned, type HostShape } from "../door/index.ts";
+import { Authority, Host, Unsigned, type HostShape } from "../door/index.ts";
 import { layer as kernelPrograms, Runner, settle, ticketsLayer, type Report } from "../durable/durable.ts";
 import type { Instant } from "../machine/machine.ts";
+import { memoryKeyring, type Keyring } from "../ports/keyring.ts";
 import { memoryTimeline } from "../ports/timeline-memory.ts";
 import { signedBytes, type Envelope } from "../ports/timeline.ts";
 import { partDigest, payloadDigest, type Part } from "../reads/index.ts";
@@ -16,21 +17,21 @@ import { KindRegistry, type Product } from "../registry/kind-registry.ts";
 /** Somebody the model knows, by the public half of their key. One actor may have several, so an application with a runner of its own signs beside the kernel's. */
 export interface Known extends Pick<Signer, "actor" | "as"> { readonly publicKey: KeyObject }
 
-export interface LocalModel<P> {
+/** Where its lines are, and the keys its people's words are sealed under. Lines that outlive the process need keys that do, in another place. */
+interface Kept { readonly timeline: ReturnType<typeof memoryTimeline>; readonly keys: Effect.Effect<Keyring> }
+export type LocalModel<P> = {
   readonly source: string;
   readonly products: readonly Product[];
   readonly signers: readonly Known[];
   /** The bodies `perform` gives the products' programs. */
   readonly programs?: Layer.Layer<never, never, P>;
-  /** Left out, the lines are in memory. */
-  readonly timeline?: ReturnType<typeof memoryTimeline>;
   readonly limits?: HostShape["limits"];
   /** The private key its receipts are signed with. Left out, one that dies with the process, so a receipt from before is checked by nobody. */
   readonly receipts?: KeyObject;
-}
+  /** Both left out, both are in memory. */
+} & (Kept | { readonly [K in keyof Kept]?: never });
 
 const RUNNER = "runner";
-const opened = Schema.decodeUnknownOption(Schema.fromJsonString(Opened));
 const proves = (known: readonly Known[]) => (e: Envelope): Effect.Effect<void, Unsigned> => {
   const theirs = known.filter((k) => k.actor === e.actor && k.as === e.entryclass);
   return theirs.some((k) => verify(null, Buffer.from(signedBytes(e)), k.publicKey, Buffer.from(e.signature, "base64")))
@@ -40,11 +41,10 @@ const proves = (known: readonly Known[]) => (e: Envelope): Effect.Effect<void, U
 /** Every service a caller needs, with the model running: what its lines owe is started, and its deadlines ring. */
 export const localModel = <P = never>(m: LocalModel<P>) => {
   const receipts = m.receipts ?? generateKeyPairSync("ed25519").privateKey, runner = generateKeyPairSync("ed25519");
-  const host = Layer.succeed(Host, {
+  const host = Layer.effect(Host, Effect.map(m.keys ?? Effect.sync(memoryKeyring), (keys): HostShape => ({
     source: m.source, key: receipts, limits: m.limits ?? { perSigner: { lines: 10_000, windowSeconds: 60 }, envelopeBytes: 1_000_000 },
-    // A payload that does not open is not what anybody signed, so it opens to nothing and the door says that.
-    open: (payload) => Effect.succeed(Option.getOrElse(opened(payload), () => ({ digests: [], parts: [] }))), ship: () => Effect.void,
-  });
+    keys, ship: () => Effect.void,
+  })));
   const authority = Layer.succeed(Authority, { proves: proves([...m.signers, { actor: RUNNER, as: "observation", publicKey: runner.publicKey }]) });
   const sign = (r: Report): Envelope => {
     const parts = r.changes.map((c): Part => ({ salt: randomUUID(), text: JSON.stringify(c) }));
