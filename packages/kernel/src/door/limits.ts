@@ -31,7 +31,7 @@ const ms = (i: Instant): number => Date.parse(i);
 export const limitRefusal = (limits: Limits, recent: readonly Admitted[], a: Arrival): LimitRefusal | null => {
   if (a.bytes > limits.envelopeBytes) return { _tag: "TooLarge", bytes: a.bytes, max: limits.envelopeBytes };
   const from = ms(a.at) - limits.perSigner.windowSeconds * 1000;
-  const mine = recent.filter((l) => l.signer === a.signer && ms(l.at) > from && ms(l.at) <= ms(a.at)).map((l) => ms(l.at)).sort((x, y) => x - y);
+  const to = ms(a.at), mine = recent.filter((l) => l.signer === a.signer).map((l) => ms(l.at)).filter((at) => at > from && at <= to).sort((x, y) => x - y);
   if (mine.length < limits.perSigner.lines) return null;
   const oldest = mine[mine.length - limits.perSigner.lines]!;
   return { _tag: "RateLimited", inWindow: mine.length, max: limits.perSigner.lines, retryAfter: new Date(oldest + limits.perSigner.windowSeconds * 1000).toISOString() as Instant };
