@@ -115,5 +115,5 @@ test("the XState compared with is the one whose source is in tools/repos/xstate"
     const text = yield* (yield* Files).readText(fileURLToPath(new URL(from, import.meta.url)));
     return (JSON.parse(text) as { readonly version: string }).version;
   }).pipe(Effect.provide(NodeFs)));
-  assert.equal(await version(import.meta.resolve("xstate/package.json")), await version("../../../../tools/repos/xstate/packages/core/package.json"));
+  assert.equal(await version(import.meta.resolve("xstate/package.json")), await version("../../../tools/repos/xstate/packages/core/package.json"));
 });
