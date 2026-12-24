@@ -2,7 +2,7 @@
 // one owes under it. SPCT names the parts: entry is consented per party, an operation is assigned to one party, exit
 // is a party's own act, and authority is only what the contract gives. No founder decides for anybody.
 import { Schema } from "effect";
-import { causeKey, edgeWord, edgeWordsOf, nodeId, parseNodeId, producer, program, type AnyKind, type Audience, type FieldPath, type GuardCtx, type Instant, type KindId, type NodeKind, type Parsed, type Product } from "../../../src/index.ts";
+import { causeKey, edgeWord, edgeWordsOf, guard, nodeId, none, parseNodeId, producer, program, type AnyKind, type Audience, type FieldPath, type GuardCtx, type Instant, type KindId, type NodeKind, type Parsed, type Product } from "../../../src/index.ts";
 
 /** An event that says nothing beside its name. */
 const nothing = () => ({ ok: true, value: {} }) as const;
@@ -19,6 +19,7 @@ export const MEMBER = "member" as KindId, CONTRACT = "contract" as KindId, DUTY 
 interface Member { readonly person?: string }
 export const member: NodeKind<"absent" | "here" | "left", Member, { join: object; leave: object }> = {
   id: MEMBER, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: { absent: { stage: "absent" }, here: { stage: "open" }, left: { stage: "gone", absorbing: true } },
   initial: { s: "absent", data: {} },
   events: {
@@ -26,7 +27,7 @@ export const member: NodeKind<"absent" | "here" | "left", Member, { join: object
     leave: { class: "act", by: { who: "party", field: path("person") }, agent: "refuse", refuse_rule: "wrong-party", why: "only {person} takes {person} out", parse: nothing },
   },
   moves: [{ from: "absent", on: "join", to: "here", when: ["own-name"] }, { from: "here", on: "leave", to: "left" }],
-  guards: { "own-name": (c) => (c.node === nodeId(MEMBER, c.actor.id) ? null : `${c.actor.id} joins under their own name`) },
+  guards: { "own-name": guard({}, (c) => (c.node === nodeId(MEMBER, c.actor.id) ? null : `${c.actor.id} joins under their own name`)) },
   reduce: (data, e, _, { by }) => (e.kind === "join" ? { person: by.id } : data),
 };
 
@@ -47,17 +48,17 @@ export type Wording = typeof Wording.Type;
 const WORDING = Object.keys(Wording.fields);
 const wording = reads(Wording, "a contract names its parties, what each owes by when, its days for repair and how long the offer is open");
 interface Contract extends Partial<Wording> { readonly consents?: readonly string[] }
-type C = GuardCtx<string, Contract>;
+type C<E extends string = never, K extends string = never> = GuardCtx<string, Contract, E, K>;
 /** A duty's id is made from its contract's, so no contract is kept by what was done under another. */
 export const dutyOf = (contractId: string, name: string) => nodeId(DUTY, `${parseNodeId(contractId)?.key}/${name}`);
 /** The duties and the members the wording names, and no other node somebody related to the contract. */
-const duties = (c: C) => c.depends("polity:owes").flatMap((d) => (c.state.data.owes ?? []).filter((o) => d.id === dutyOf(c.node, o.duty)).map((o) => ({ ...o, s: d.own.s, stage: d.stage })));
-const away = (c: C) => (c.state.data.parties ?? []).filter((p) => !c.nodes("member").some((m) => m.id === nodeId(MEMBER, p) && m.own.s === "here"));
+const duties = (c: C<"polity:owes">) => c.depends("polity:owes").flatMap((d) => (c.state.data.owes ?? []).filter((o) => d.id === dutyOf(c.node, o.duty)).map((o) => ({ ...o, s: d.own.s, stage: d.stage })));
+const away = (c: C<never, "member">) => (c.state.data.parties ?? []).filter((p) => !c.nodes("member").some((m) => m.id === nodeId(MEMBER, p) && m.own.s === "here"));
 
 /** A contract is its parties' own business. Anyone may see who is a member. */
 const PARTIES: Audience = { who: "party", field: path("parties[]") };
 export const contract: NodeKind<"absent" | "offered" | "in_force" | "kept" | "ended" | "fell", Contract, { propose: Wording; amend: Wording; consent: object; refuse: object; close: object; end: object; lapse: object }> = {
-  id: CONTRACT, source: "events", keepers: path("parties[]"), visibility: { node: PARTIES, history: PARTIES },
+  id: CONTRACT, source: "events", effects: none("no-outside-world"), keepers: path("parties[]"), visibility: { node: PARTIES, history: PARTIES },
   states: {
     absent: { stage: "absent" },
     offered: { stage: "proposed", timers: [{ timer: "offer", fires: "lapse", due: (_, d) => d.open_until as Instant }] },
@@ -86,22 +87,22 @@ export const contract: NodeKind<"absent" | "offered" | "in_force" | "kept" | "en
     { from: "in_force", on: "end", to: "ended", when: ["broken-by-another"] }, { from: "in_force", on: "end", to: "ended", when: ["another-left"] },
   ],
   guards: {
-    "among-members": (c) => {
+    "among-members": guard({ kinds: ["member"] }, (c) => {
       const w = c.payload as Wording, here = c.nodes("member").filter((m) => m.own.s === "here").map((m) => own<Member>(m).person);
       if (new Set(w.owes.map((o) => o.duty)).size < w.owes.length) return "each duty has a name of its own";
       if (new Set(w.parties).size < 2 || !w.parties.includes(c.actor.id)) return "a contract is among two parties or more, and whoever proposes it is one";
       const stranger = [...w.parties, ...w.owes.map((o) => o.by)].find((p) => !here.includes(p) || !w.parties.includes(p));
       return stranger === undefined ? null : `${stranger} is not a member and a party`;
-    },
-    once: (c) => (c.state.data.consents?.includes(c.actor.id) ? `${c.actor.id} has consented already` : null),
-    last: (c) => {
+    }),
+    once: guard({}, (c) => (c.state.data.consents?.includes(c.actor.id) ? `${c.actor.id} has consented already` : null)),
+    last: guard({}, (c) => {
       const missing = c.state.data.parties!.filter((p) => p !== c.actor.id && !c.state.data.consents?.includes(p));
       return missing.length ? `${missing.join(" and ")} have not consented` : null;
-    },
-    "all-here": (c) => (away(c).length ? `${away(c).join(" and ")} left` : null),
-    "another-left": (c) => (away(c).some((p) => p !== c.actor.id) ? null : "no other party left"),
-    "all-done": (c) => (duties(c).every((d) => d.stage === "done") ? null : "somebody has not done what they owe"),
-    "broken-by-another": (c) => (duties(c).some((d) => d.s === "broken" && d.by !== c.actor.id) ? null : "no other party is past the days for repair"),
+    }),
+    "all-here": guard({ kinds: ["member"] }, (c) => (away(c).length ? `${away(c).join(" and ")} left` : null)),
+    "another-left": guard({ kinds: ["member"] }, (c) => (away(c).some((p) => p !== c.actor.id) ? null : "no other party left")),
+    "all-done": guard({ edges: ["polity:owes"] }, (c) => (duties(c).every((d) => d.stage === "done") ? null : "somebody has not done what they owe")),
+    "broken-by-another": guard({ edges: ["polity:owes"] }, (c) => (duties(c).some((d) => d.s === "broken" && d.by !== c.actor.id) ? null : "no other party is past the days for repair")),
   },
   // Who consented is who the door proved signed, never a name the consent carries. A new wording has nobody's consent.
   reduce: (data, e, _, { by }) => (e.kind === "propose" || e.kind === "amend" ? { ...e.payload, consents: [] } : e.kind === "consent" ? { ...data, consents: [...data.consents!, by.id] } : data),
@@ -141,12 +142,12 @@ export const duty: NodeKind<"absent" | "owed" | "running" | "late" | "done" | "r
     { from: "running", on: "miss", to: "late" }, { from: "late", on: "fail", to: "broken" },
   ],
   guards: {
-    "as-agreed": (c) => {
+    "as-agreed": guard({ kinds: ["contract"] }, (c) => {
       const said = c.payload as Duty, of = c.nodes("contract").find((n) => n.id === said.contract), w = of && own<Contract>(of);
       if (of?.own.s !== "in_force") return "its contract is not in force";
       if (!w!.parties!.includes(c.actor.id)) return `${c.actor.id} is no party to it`;
       return w!.owes!.some((o) => dutyOf(of.id, o.duty) === c.node && o.by === said.by && o.does === said.does && o.due === said.due) && w!.repair_days === said.repair_days ? null : "the contract does not say this";
-    },
+    }),
   },
   reduce: (data, e) => (e.kind === "begin" ? e.payload : data),
   raises: (e) => (e.kind === "miss" ? [{ kind: "overdue", about: "due", weight: "impaired" }] : e.kind === "fail" ? [{ kind: "overdue", about: "due", weight: "down" }] : []),

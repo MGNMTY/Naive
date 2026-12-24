@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import { Effect, Layer } from "effect";
-import { act, localModel, look, nodeId, perform, program, sign, type AnyKind, type FieldPath, type Instant, type KindId, type NodeKind, type Signer } from "../../src/index.ts";
+import { act, guard, localModel, look, nodeId, none, perform, program, sign, type AnyKind, type FieldPath, type Instant, type KindId, type NodeKind, type Signer } from "../../src/index.ts";
 
 const Publish = program("build-kit/Publish");
 type Build = { readonly spec?: string; readonly held_by?: string; readonly head?: string; readonly ran_on?: string };
@@ -16,6 +16,7 @@ const asIs = <P,>() => (raw: unknown) => ({ ok: true, value: raw as P }) as cons
 const day = 86_400_000;
 const build: NodeKind<"absent" | "ready" | "claimed" | "green" | "merged", Build, Events> = {
   id: "build" as KindId, source: "events",
+  visibility: none("public-to-box"),
   states: {
     absent: { stage: "absent" }, ready: { stage: "open" }, green: { stage: "open" }, merged: { stage: "done", absorbing: true },
     claimed: { stage: "open", timers: [{ timer: "quiet", fires: "lapse", due: (at) => new Date(Date.parse(at) + day).toISOString() as Instant }] },
@@ -35,7 +36,7 @@ const build: NodeKind<"absent" | "ready" | "claimed" | "green" | "merged", Build
     { from: ["claimed", "green"], on: "push", to: "claimed" }, { from: "claimed", on: "pass", to: "green", when: ["this-head"] }, { from: "claimed", on: "fail", to: "same", when: ["this-head"] },
     { from: "green", on: "merge", to: "merged" },
   ],
-  guards: { "this-head": (c) => ((c.payload as { ran_on: string }).ran_on === c.state.data.head ? null : `the checks ran on another head than ${c.state.data.head}`) },
+  guards: { "this-head": guard({}, (c) => ((c.payload as { ran_on: string }).ran_on === c.state.data.head ? null : `the checks ran on another head than ${c.state.data.head}`)) },
   // The holder is who the door proved signed the claim, never a name the claim carries.
   reduce: (data, e, _, { by }) => (e.kind === "lapse" ? { spec: data.spec } : e.kind === "claim" ? { ...data, held_by: by.id } : { ...data, ...e.payload }),
   effects: [{ on: "merge", program: Publish, bound: { seconds: 30 }, undo: "reversible", approval: "none" }],
