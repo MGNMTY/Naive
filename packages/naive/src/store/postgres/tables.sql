@@ -1,7 +1,12 @@
 -- Where a business's records live on Postgres, and who may see and change them.
--- The app signs in as naive_app, which owns nothing here. Every rule below therefore holds even when our own code is wrong.
+-- The app connects as naive_app, which owns nothing here, and says who is asking with that person's key (`sign_in`).
+-- It cannot write a record, a draft or a decision itself: it calls `change` and `decide`, below. Every rule therefore
+-- holds even when our own code is wrong. Proved by attack in ./rights-test.ts.
+-- One thing row security cannot hide: whoever may send any SQL can ask Postgres how many rows a plan threw away
+-- (EXPLAIN ANALYZE), or how big a table is. So naive_app's password stays with our server and is never given to an AI.
 
-create table business (id text primary key, name text not null);
+-- `rights` goes up with every change to who may do what here. Whoever acts holds the row until they are done (`hold_still`).
+create table business (id text primary key, name text not null, rights int not null default 0);
 create table person (id text primary key, name text not null);
 
 -- Who works in a business, as what, and until when. Leaving, or a change of hands, sets `until`; nothing is deleted.
@@ -18,8 +23,14 @@ create table role_right (
 );
 -- Record types whose every change waits for a person who may approve it.
 create table gated (business text not null references business, type text not null, primary key (business, type));
--- A connection: a person's own, or the one their AI uses for them (`via` names it). Only the token's hash is kept.
-create table access (token_sha256 text primary key, business text not null references business, person text not null references person, via text);
+-- A connection: a person's own, or the one their AI uses for them (`via` names it), and when it ends. Only the key's hash is kept.
+create table access (
+  token_sha256 text primary key, business text not null references business, person text not null references person, via text check (via <> ''),
+  until timestamptz not null default now() + interval '90 days'
+);
+-- What `sign_in` seals its answer with, so nobody can write that answer themselves. Made here, and read by nobody.
+create table seal (k bytea not null default sha256(convert_to(gen_random_uuid()::text || gen_random_uuid()::text, 'UTF8')));
+insert into seal default values;
 
 -- Every version of every record, never changed. The newest one is the record.
 create table version (
@@ -38,7 +49,8 @@ create table rests_on (
 create index rests_on_back on rests_on (business, on_type, on_id);
 create table draft (
   draft uuid primary key default gen_random_uuid(), business text not null references business, type text not null, id text not null, task text,
-  base int not null, value jsonb not null, reads jsonb not null, person text not null references person, via text,
+  base int not null, value jsonb not null, reads jsonb, -- null: whatever the version before it rested on
+  person text not null references person, via text,
   at timestamptz not null default clock_timestamp(),
   verdict text check (verdict in ('yes', 'no')), decided_by text references person, decided_at timestamptz, why text
 );
@@ -54,80 +66,222 @@ create table task_done (business text not null references business, task text no
 -- A document that was sent or signed, word for word, and the versions it was written from.
 create table document (
   document uuid primary key default gen_random_uuid(), business text not null references business, title text not null, reader text not null,
-  body text not null, sha256 text not null, reads jsonb not null, person text not null references person, via text, at timestamptz not null default clock_timestamp()
+  body text not null, sha256 text not null check (sha256 = encode(sha256(convert_to(body, 'UTF8')), 'hex')), reads jsonb not null, person text not null references person, via text, at timestamptz not null default clock_timestamp()
 );
 
-create function me() returns text language sql stable as $$ select nullif(current_setting('naive.person', true), '') $$;
-create function here() returns text language sql stable as $$ select nullif(current_setting('naive.business', true), '') $$;
-create function through() returns text language sql stable as $$ select nullif(current_setting('naive.via', true), '') $$;
+-- Who is asking. `sign_in` writes it for this transaction and seals it; a sealed word copied to another transaction is worth nothing.
+create function sealed(words text) returns text language sql stable security definer set search_path = public, pg_temp as $$
+  select encode(sha256(k || sha256(k || convert_to(concat_ws('|', pg_backend_pid(), extract(epoch from transaction_timestamp()), words), 'UTF8'))), 'hex') from seal
+$$;
+create function who() returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
+  select case when current_setting('naive.seal', true) = sealed(w) then w::jsonb end from (select current_setting('naive.who', true)) x(w)
+$$;
+create function me() returns text language sql stable set search_path = public, pg_temp as $$ select who() ->> 'person' $$;
+create function here() returns text language sql stable set search_path = public, pg_temp as $$ select who() ->> 'business' $$;
+create function through() returns text language sql stable set search_path = public, pg_temp as $$ select who() ->> 'via' $$;
+-- Whether the key still works and its person is still in the business.
+create function present() returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select exists (select 1 from access a join member m on m.business = a.business and m.person = a.person
+    where a.token_sha256 = who() ->> 'key' and a.until > clock_timestamp() and (m.until is null or m.until > clock_timestamp()))
+$$;
+create function sign_in(token text) returns table (business text, person text, via text) language plpgsql security definer set search_path = public, pg_temp as $$
+  declare words text;
+  begin
+    select jsonb_build_object('business', a.business, 'person', a.person, 'via', a.via, 'key', a.token_sha256)::text into words from access a where a.token_sha256 = encode(sha256(convert_to(token, 'UTF8')), 'hex');
+    perform set_config('naive.who', coalesce(words, ''), true), set_config('naive.seal', case when words is null then '' else sealed(words) end, true);
+    if words is not null and present() then return query select here(), me(), through(); end if;
+  end
+$$;
 
-create function person_can(who text, verb text, kind text) returns boolean language sql stable security definer set search_path = public as $$
+-- What this person may do, as the record types they may do it to.
+create function types(verb text) returns text[] language sql stable security definer set search_path = public, pg_temp as $$
+  select coalesce(array_agg(distinct r.type), '{}') from member m join role_right r on r.business = m.business and r.role = m.role
+  where m.business = here() and m.person = me() and (m.until is null or m.until > clock_timestamp()) and r.can = verb
+$$;
+create function i_can(verb text, kind text) returns boolean language sql stable set search_path = public, pg_temp as $$ select types(verb) && array[kind, '*'] $$;
+create function others_approve(kind text) returns boolean language sql stable security definer set search_path = public, pg_temp as $$
   select exists (select 1 from member m join role_right r on r.business = m.business and r.role = m.role
-    where m.business = here() and m.person = who and (m.until is null or m.until > clock_timestamp()) and r.can = verb and r.type in (kind, '*'))
+    where m.business = here() and m.person <> me() and (m.until is null or m.until > clock_timestamp()) and r.can = 'approve' and r.type in (kind, '*'))
 $$;
-create function i_can(verb text, kind text) returns boolean language sql stable as $$ select person_can(me(), verb, kind) $$;
--- Locks my place in the business until this change is over, so a right taken away at the same moment is either gone before or kept until after.
-create function hold_my_place() returns void language plpgsql security definer set search_path = public as $$
-  begin perform 1 from member where business = here() and person = me() for share; end $$;
-create function someone_else_approves(kind text) returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from member m where m.business = here() and m.person <> me() and person_can(m.person, 'approve', kind))
+-- Only a person approves, and not their own work while somebody else may.
+create function mine_to_decide(kind text, author text, author_via text) returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select through() is null and i_can('approve', kind) and (author_via is not null or author <> me() or not others_approve(kind))
 $$;
-create function newest(kind text, rid text) returns int language sql stable security definer set search_path = public as $$
+
+create function refuse(rule text, words text) returns void language plpgsql as $$ begin raise exception using errcode = 'NAIVE', message = words, detail = rule; end $$;
+-- Everyone who acts holds the business's row until they are done, and every change of rights has to take it. So a right
+-- taken in the same moment is gone before the act looks, or is taken after the act is finished.
+create function hold_still() returns void language plpgsql security definer set search_path = public, pg_temp as $$
+  begin
+    perform 1 from business where id = here() for share;
+    if not present() then perform refuse('no-access', 'this connection''s key is not known'); end if;
+  end
+$$;
+create function rights_changed() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+  begin update business set rights = rights + 1 where id in (old.business, new.business); return null; end
+$$;
+create trigger changed after insert or update or delete on member for each row execute function rights_changed();
+create trigger changed after insert or update or delete on role_right for each row execute function rights_changed();
+create trigger changed after insert or update or delete on gated for each row execute function rights_changed();
+create trigger changed after update or delete on access for each row execute function rights_changed();
+-- Whatever somebody may approve, somebody who is staying may always approve. Looked at when the change is complete, so a
+-- business can change hands in one step.
+create function still_approved() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+  declare lost text;
+  begin
+    select r.type into lost from role_right r where tg_table_name = 'member' and r.business = old.business and r.role = to_jsonb(old) ->> 'role' and r.can = 'approve'
+      and not exists (select 1 from member m join role_right o on o.business = m.business and o.role = m.role where m.business = old.business and m.until is null and o.can = 'approve' and o.type in (r.type, '*')) limit 1;
+    if tg_table_name = 'role_right' and to_jsonb(old) ->> 'can' = 'approve'
+      and not exists (select 1 from member m join role_right o on o.business = m.business and o.role = m.role where m.business = old.business and m.until is null and o.can = 'approve' and o.type in (to_jsonb(old) ->> 'type', '*')) then lost := to_jsonb(old) ->> 'type'; end if;
+    if lost is not null and exists (select 1 from business where id = old.business) then
+      perform refuse('last-approver', format('nobody who is staying could approve %s records; name somebody first', case lost when '*' then 'all' else lost end));
+    end if;
+    return null;
+  end
+$$;
+create constraint trigger stays after update or delete on member deferrable initially deferred for each row execute function still_approved();
+create constraint trigger stays after update or delete on role_right deferrable initially deferred for each row execute function still_approved();
+
+-- Refuses a claim to have read a version this person may not see, in the same words whether or not it exists.
+create function must_have_read(reads jsonb) returns void language plpgsql stable security definer set search_path = public, pg_temp as $$
+  declare x record;
+  begin
+    for x in select r.type, r.id, r.n from jsonb_to_recordset(reads) r(type text, id text, n int) loop
+      if not i_can('read', x.type) or not exists (select 1 from version v where v.business = here() and v.type = x.type and v.id = x.id and v.n = x.n) then
+        perform refuse('not-read', format('no version %s of %s %s that %s may see', x.n, x.type, x.id, me()));
+      end if;
+    end loop;
+  end
+$$;
+-- Writes a version and what it rests on. Called by `change` and `decide` only.
+create function keep(kind text, rid text, at_n int, v jsonb, reads jsonb, yes boolean, lone boolean, from_draft uuid) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+  begin
+    insert into version (business, type, id, n, value, person, via, approved, alone, draft) values (here(), kind, rid, at_n, v, me(), through(), yes, lone, from_draft);
+    if reads is null then
+      insert into rests_on select o.business, o.type, o.id, at_n, o.on_type, o.on_id, o.on_n from rests_on o where o.business = here() and o.type = kind and o.id = rid and o.n = at_n - 1;
+    else
+      insert into rests_on select distinct on (r.type, r.id) here(), kind, rid, at_n, r.type, r.id, r.n from jsonb_to_recordset(reads) r(type text, id text, n int)
+        where (r.type, r.id) <> (kind, rid) order by r.type, r.id, r.n desc;
+    end if;
+    return jsonb_build_object('saved', jsonb_build_object('type', kind, 'id', rid, 'n', at_n));
+  end
+$$;
+-- Saves a change, or keeps it as a draft when a person has to approve it. `reads` is null when nothing new was read: the
+-- links stay as they were, also the ones this person may not see.
+create function change(kind text, rid text, from_n int, v jsonb, reads jsonb, for_task text) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+  declare kept version; waiting draft; made uuid; broke text;
+  begin
+    perform hold_still();
+    if not i_can('write', kind) then perform refuse('no-right', format('%s may not write %s records', me(), kind)); end if;
+    select * into kept from version x where x.business = here() and x.type = kind and x.id = rid order by x.n desc limit 1;
+    if coalesce(kept.n, 0) <> from_n then perform refuse('moved', format('%s %s is at version %s, and this change was written from version %s. Read it again.', kind, rid, coalesce(kept.n, 0), from_n)); end if;
+    perform must_have_read(reads);
+    if not coalesce(kept.approved, false) and not exists (select 1 from gated g where g.business = here() and g.type = kind) then return keep(kind, rid, from_n + 1, v, reads, false, false, null); end if;
+    if mine_to_decide(kind, me(), through()) then return keep(kind, rid, from_n + 1, v, reads, true, true, null); end if;
+    -- Nobody is asked to approve again what they already approved, word for word. It stays marked if what it rests on moved.
+    if through() is not null and kept.approved and kept.value = v and i_can('read', kind) then return jsonb_build_object('unchanged', jsonb_build_object('type', kind, 'id', rid, 'n', kept.n)); end if;
+    select * into waiting from draft d where d.business = here() and d.type = kind and d.id = rid and d.verdict is null;
+    if waiting.value = v and i_can('read', kind) then made := waiting.draft;
+    elsif waiting.draft is not null then perform refuse('draft-open', format('a draft of %s %s already waits for a person: %s', kind, rid, waiting.draft));
+    else insert into draft (business, type, id, task, base, value, reads, person, via) values (here(), kind, rid, for_task, from_n, v, reads, me(), through()) returning draft.draft into made;
+    end if;
+    return jsonb_build_object('waits', made, 'type', kind, 'id', rid);
+  exception when unique_violation then
+    get stacked diagnostics broke = constraint_name;
+    if broke = 'one_open_draft' then perform refuse('draft-open', format('a draft of %s %s was handed in a moment ago and waits for a person', kind, rid)); end if;
+    perform refuse('moved', format('%s %s was changed a moment ago. Read it again.', kind, rid));
+  end
+$$;
+-- A person's yes or no. A yes and its version are one act.
+create function decide(which uuid, yes boolean, reason text) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+  declare d draft; now_n int;
+  begin
+    if through() is not null then perform refuse('person-only', format('only a person decides, and this connection is %s''s', through())); end if;
+    perform hold_still();
+    select * into d from draft x where x.draft = which and x.business = here() and i_can('read', x.type) for update;
+    if d.draft is null then perform refuse('no-draft', format('no draft %s that %s may see', which, me())); end if;
+    if d.verdict is not null then perform refuse('decided', format('draft %s was already answered %s', which, d.verdict)); end if;
+    if not i_can('approve', d.type) then perform refuse('no-right', format('%s may not approve %s records', me(), d.type)); end if;
+    if not mine_to_decide(d.type, d.person, d.via) then perform refuse('own-work', format('%s wrote this, and somebody else may approve it, so they must', me())); end if;
+    select coalesce(max(n), 0) into now_n from version x where x.business = here() and x.type = d.type and x.id = d.id;
+    if yes and now_n <> d.base then perform refuse('moved', format('%s %s changed after this draft was written', d.type, d.id)); end if;
+    update draft x set verdict = case when yes then 'yes' else 'no' end, decided_by = me(), decided_at = clock_timestamp(), why = reason where x.draft = which;
+    if not yes then return null; end if;
+    return keep(d.type, d.id, d.base + 1, d.value, d.reads, true, d.via is null and d.person = me(), which);
+  exception when unique_violation then perform refuse('moved', format('%s %s changed after this draft was written', d.type, d.id));
+  end
+$$;
+-- What a draft was written from, as far as this person may see it.
+create function draft_reads(which uuid) returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
+  select coalesce(jsonb_agg(jsonb_build_object('type', r.type, 'id', r.id, 'n', r.n)), '[]') from draft d cross join lateral (
+      select x.type, x.id, x.n from jsonb_to_recordset(d.reads) x(type text, id text, n int)
+      union all select o.on_type, o.on_id, o.on_n from rests_on o where d.reads is null and o.business = d.business and o.type = d.type and o.id = d.id and o.n = d.base) r
+  where d.draft = which and d.business = here() and i_can('read', d.type) and (i_can('write', d.type) or i_can('approve', d.type)) and i_can('read', r.type)
+$$;
+-- An answer, a finished task and a document are added as rows. Rights are looked at again here, once nobody can change them.
+create function may_add() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+  begin
+    perform hold_still();
+    if tg_table_name = 'answer' then
+      if not i_can('write', to_jsonb(new) ->> 'type') then perform refuse('no-right', format('%s may not write %s records', me(), to_jsonb(new) ->> 'type')); end if;
+    elsif tg_table_name = 'task_done' then
+      if types('write') = '{}' then perform refuse('no-right', format('%s may not write any record', me())); end if;
+    else perform must_have_read(to_jsonb(new) -> 'reads');
+    end if;
+    return new;
+  end
+$$;
+create trigger may before insert on answer for each row execute function may_add();
+create trigger may before insert on task_done for each row execute function may_add();
+create trigger may before insert on document for each row execute function may_add();
+
+-- Why a record may no longer hold: every record beneath it that this person may see, however far down, that has changed
+-- since it was read. It runs as the person, so a record they may not see is not hinted at.
+create function newest(kind text, rid text) returns int language sql stable set search_path = public, pg_temp as $$
   select coalesce(max(n), 0) from version where business = here() and type = kind and id = rid
 $$;
-create function newest_is_approved(kind text, rid text) returns boolean language sql stable security definer set search_path = public as $$
-  select coalesce((select approved from version where business = here() and type = kind and id = rid order by n desc limit 1), false)
-$$;
-create function needs_approval(kind text, rid text) returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from gated where business = here() and type = kind) or newest_is_approved(kind, rid)
-$$;
-create function draft_allows(d uuid, kind text, rid text, v jsonb, at_n int) returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from draft where draft = d and business = here() and type = kind and id = rid and value = v and base = at_n - 1 and verdict = 'yes' and decided_by = me())
-$$;
-
--- Why a record may no longer hold: every record beneath it, however far down, that has changed since it was read.
-create function shaken(kind text, rid text) returns table (type text, id text, was int, is_now int, steps int) language sql stable security definer set search_path = public as $$
+create function shaken(kind text, rid text) returns table (type text, id text, was int, is_now int, steps int) language sql stable set search_path = public, pg_temp as $$
   with recursive walk as (
     select r.on_type, r.on_id, r.on_n, 1 as steps from rests_on r where r.business = here() and r.type = kind and r.id = rid and r.n = newest(kind, rid)
     union
     select r.on_type, r.on_id, r.on_n, w.steps + 1 from walk w join rests_on r on r.business = here() and r.type = w.on_type and r.id = w.on_id and r.n = newest(w.on_type, w.on_id)
     where w.steps < 50
   )
-  select case when i_can('read', w.on_type) then w.on_type end, case when i_can('read', w.on_type) then w.on_id end, w.on_n, newest(w.on_type, w.on_id), min(w.steps)
-  from walk w where newest(w.on_type, w.on_id) > w.on_n group by 1, 2, 3, 4 order by 5, 1, 2
-$$;
-create function connect(sha text) returns table (business text, person text, via text) language sql stable security definer set search_path = public as $$
-  select a.business, a.person, a.via from access a where a.token_sha256 = sha
+  select w.on_type, w.on_id, w.on_n, newest(w.on_type, w.on_id), min(w.steps) from walk w where newest(w.on_type, w.on_id) > w.on_n group by 1, 2, 3, 4 order by 5, 1, 2
 $$;
 
-alter table business enable row level security;   create policy see on business for select using (id = here() and exists (select 1 from member m where m.business = id and m.person = me()));
-alter table member enable row level security;     create policy see on member for select using (business = here() and (person = me() or i_can('read', '*')));
-alter table role_right enable row level security; create policy see on role_right for select using (business = here());
-alter table gated enable row level security;      create policy see on gated for select using (business = here());
+-- Who sees which rows. `(select ...)` is worked out once for a statement, not once for a row.
+alter table business enable row level security;   create policy see on business for select using (id = (select here()) and (select present()));
+alter table member enable row level security;     create policy see on member for select using (business = (select here()) and (person = (select me()) or (select i_can('read', '*'))));
+alter table person enable row level security;     create policy see on person for select using (id in (select m.person from member m));
+alter table role_right enable row level security; create policy see on role_right for select using (business = (select here()) and ((select i_can('read', '*')) or role in (select m.role from member m where m.person = (select me()) and (m.until is null or m.until > clock_timestamp()))));
+alter table gated enable row level security;      create policy see on gated for select using (business = (select here()) and (select types('read') || types('write')) && array[type, '*']);
 alter table access enable row level security;
-alter table version enable row level security;
-create policy see on version for select using (business = here() and i_can('read', type));
-create policy save on version for insert with check (business = here() and person = me() and via is not distinct from through() and n = newest(type, id) + 1 and (
-  (not approved and i_can('write', type) and not needs_approval(type, id))
-  or (approved and through() is null and i_can('approve', type) and (draft_allows(draft, type, id, value, n) or (draft is null and alone and not someone_else_approves(type))))));
-alter table rests_on enable row level security;
-create policy see on rests_on for select using (business = here() and i_can('read', type) and i_can('read', on_type));
-create policy save on rests_on for insert with check (business = here() and i_can('read', on_type) and exists (select 1 from version v where v.business = rests_on.business and v.type = rests_on.type and v.id = rests_on.id and v.n = rests_on.n and v.person = me()));
-alter table draft enable row level security;
-create policy see on draft for select using (business = here() and i_can('read', type));
-create policy save on draft for insert with check (business = here() and person = me() and via is not distinct from through() and verdict is null and i_can('write', type));
-create policy decide on draft for update using (business = here() and verdict is null and through() is null and i_can('approve', type))
-  with check (decided_by = me() and verdict is not null and (via is not null or person <> me() or not someone_else_approves(type)));
-alter table answer enable row level security;
-create policy see on answer for select using (business = here() and i_can('read', type));
-create policy save on answer for insert with check (business = here() and person = me() and via is not distinct from through() and i_can('write', type));
-alter table task_done enable row level security;
-create policy see on task_done for select using (business = here());
+alter table seal enable row level security;
+alter table version enable row level security;    create policy see on version for select using (business = (select here()) and (select types('read')) && array[type, '*']);
+alter table rests_on enable row level security;   create policy see on rests_on for select using (business = (select here()) and (select types('read')) && array[type, '*'] and (select types('read')) && array[on_type, '*']);
+-- A draft is not the record yet, so only those who write or approve that type see it.
+alter table draft enable row level security;      create policy see on draft for select using (business = (select here()) and (select types('read')) && array[type, '*'] and (select types('write') || types('approve')) && array[type, '*']);
+alter table answer enable row level security;     create policy see on answer for select using (business = (select here()) and (select types('read')) && array[type, '*']);
+create policy save on answer for insert with check (business = here() and person = me() and via is not distinct from through());
+alter table task_done enable row level security;  create policy see on task_done for select using (business = (select here()) and (select types('write')) <> '{}');
 create policy save on task_done for insert with check (business = here() and person = me() and via is not distinct from through());
-alter table document enable row level security;
-create policy see on document for select using (business = here() and (person = me() or not exists (select 1 from jsonb_array_elements(reads) x where not i_can('read', x ->> 'type'))));
+-- A document is seen by those who may see everything it was written from. One that names nothing is seen by its writer and by those who may see everything.
+alter table document enable row level security;   create policy see on document for select using (business = (select here()) and (select present()) and case
+  when reads = '[]' then person = (select me()) or (select i_can('read', '*'))
+  else not exists (select 1 from jsonb_array_elements(reads) x where not (select types('read')) && array[x ->> 'type', '*']) end);
 create policy save on document for insert with check (business = here() and person = me() and via is not distinct from through());
 
-grant select on business, person, member, role_right, gated, version, rests_on, draft, answer, task_done, document to naive_app;
-grant insert on version, rests_on, draft, answer, task_done, document to naive_app;
-grant update (verdict, decided_by, decided_at, why) on draft to naive_app;
+-- Columns are named one by one, which also keeps back Postgres's own (where a row lies tells how many lie before it).
+revoke execute on all functions in schema public from public;
+grant execute on function sign_in(text), who(), me(), here(), through(), present(), types(text), i_can(text, text), mine_to_decide(text, text, text), change(text, text, int, jsonb, jsonb, text), decide(uuid, boolean, text), draft_reads(uuid), newest(text, text), shaken(text, text) to naive_app;
+grant select (id, name) on business, person to naive_app;
+grant select (business, person, role, since, until) on member to naive_app;
+grant select (business, role, type, can) on role_right to naive_app;
+grant select (business, type) on gated to naive_app;
+grant select (business, type, id, n, value, person, via, approved, alone, draft, at) on version to naive_app;
+grant select (business, type, id, n, on_type, on_id, on_n) on rests_on to naive_app;
+grant select (draft, business, type, id, task, base, value, person, via, at, verdict, decided_by, decided_at, why) on draft to naive_app;
+grant select (business, task, type, id, n, answer, person, via, at), insert (business, task, type, id, n, answer, person, via) on answer to naive_app;
+grant select (business, task, inputs, person, via, at), insert (business, task, inputs, person, via) on task_done to naive_app;
+grant select (document, business, title, reader, body, sha256, reads, person, via, at), insert (business, title, reader, body, sha256, reads, person, via) on document to naive_app;
