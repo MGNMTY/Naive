@@ -591,6 +591,8 @@ export const steps: Step[] = [
   ["Polity on the kernel: nobody consents, answers a draft, rewords or performs for another (EE-497)", "node", ["packages/kernel/test/apps/polity/wrong-turns-test.ts"]],
   ["the whole model as it stood on a past date: what was known by it and what was true by it, over Polity and the journal, for whoever might read it then and may now (EE-525, models/valid-time)", "node", ["packages/kernel/test/apps/as-of-test.ts"]],
   ["a person erased from a journal: their words are in no read, line or copy, the rest reads and proves as before, and a host that dies in between finishes (EE-386, model box-erasure)", "node", ["packages/kernel/test/apps/journal/erasure-test.ts"]],
+  ["a host that erases somebody: the tombstone, the ship, the key, the saved state and the pages in that order, finished after a stop between any two, and none of their words in any file (EE-386, model box-erasure)", "node", ["packages/kernel/src/scenarios/erasure-host-test.ts"]],
+  ["the keyring port: asking never makes a key, a first key is made once, a destroyed one is destroyed for good, and a store that fails says nothing of any key (EE-386)", "node", ["packages/kernel/src/ports/keyring-test.ts"]],
   ["kernel design: a payload holds one part per event, what it changed, with its own salt, digest and key", "node", ["packages/kernel/src/reads/payload-parts-test.ts"]],
   ["the kernel's one way in: a model over a folder goes on after a restart, and a payload that does not open is refused", "node", ["packages/kernel/src/index-test.ts"]],
   ["the published envelope: its JSON Schema and its signed examples are what the door reads today, so a client in any language can check its bytes (EE-512)", "node", ["packages/kernel/src/published-test.ts"]],

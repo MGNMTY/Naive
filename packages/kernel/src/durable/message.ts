@@ -4,7 +4,7 @@
 import { sign } from "node:crypto";
 import { Effect } from "effect";
 import { envelopeOf } from "../client/sign.ts";
-import { Host, modelAt } from "../door/index.ts";
+import { Host, modelAt, modelThen } from "../door/index.ts";
 import type { Instant, NodeId } from "../machine/machine.ts";
 import { receiptFor } from "../ports/timeline-proofs.ts";
 import { Timeline, type Line } from "../ports/timeline.ts";
@@ -45,7 +45,7 @@ const before = ({ rank: a }: Place, { rank: b }: Place): number => { const i = a
 
 /** What a run says to the other model, from its node as it stood where the run started. Null once somebody the node is about was erased. */
 const saysAt = Effect.fnUntraced(function* (lines: readonly Line[], { key: { source, node, program }, seq, at }: Place) {
-  const { own, wordless } = yield* modelAt(lines.slice(0, seq), at as Instant);
+  const { own, wordless } = yield* modelThen(lines.slice(0, seq), at as Instant);
   if (wordless.has(node as NodeId)) return null;
   const { s, data } = own.get(node as NodeId)!;
   return effectOf(yield* KindRegistry, program)!.message!({ id: node as NodeId, s, data }, { source, seq });

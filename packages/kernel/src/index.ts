@@ -13,6 +13,8 @@ export { DraftAnswered, IdReused, SubjectMoved, Timeline, type Envelope, type Li
 export { memoryTimeline } from "./ports/timeline-memory.ts";
 export { filesTimeline } from "./ports/timeline-files.ts";
 export { filesKeyring, memoryKeyring, type Keyring } from "./ports/keyring.ts";
+export { keepProjected, project, projected, Projector, type Projection } from "./projections/projection.ts";
+export { filesProjector } from "./projections/projector-files.ts";
 export { NodeFs } from "./ports/fs.ts";
 export { provesKept } from "./client/kept.ts";
 export type { Receipt } from "./ports/timeline-proofs.ts";

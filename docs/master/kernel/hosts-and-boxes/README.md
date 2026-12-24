@@ -98,7 +98,7 @@ One table per kind of row, keyed by executable model and sequence. Compare and a
 
 Each executable model has its own key set (people's keys and connector keys), checked by the authority port at its door; the hosted Naive platform keeps them per executable model ([the hosted Naive platform](../../D13-hosted-platform/README.md)). A message never carries authority from another executable model: it is an observation, and its actor is the model that sent it. An event names that model by a field of its own node (`by: { who: "party", field }`), which a person of the receiving model set, so no other model fires it.
 
-The door proves a message itself (`notTheirMessage` in `packages/kernel/src/door/message.ts`): the sender's key, from `Peers`, signed it, it is for this model and no other, and the receipt it carries proves the line it cites. Any other envelope of another model is refused and leaves no line.
+The door proves a message itself (`notTheirMessage` in `packages/kernel/src/door/message.ts`): the sender's key, from `Peers`, signed it, it is for this model and no other, and the receipt it carries proves the line it cites. Any other envelope of another model is refused and leaves no line. `Peers` gives no key for a model it does not know. When it cannot read a key at the moment it answers `NotNow`, and so does the door: that is no refusal, it leaves no line, and the sender sends the message again.
 
 ### Behavior
 
@@ -119,6 +119,36 @@ Sending again is always the same message under the same id, the id of its run, s
 A receiver that is paused or closing can come back, because a person may resume it or cancel the close, so its host answers "not now". Only a deleted receiver refuses at its door, so only then does a message fail without the receiver judging it ([models/closing-receiver](../models/closing-receiver/ClosingReceiver.tla)). The grace period after a close is 30 days and the relay stops after seven, so a message to a closing receiver can go stale first, and a person then decides about it. A line's message is sent only once the line is shipped outside the host ([a restore loses nothing anyone was told](../timeline/README.md#a-restore-loses-nothing-anyone-was-told)): `settle` ships before it starts a run.
 
 There is no total order across senders. Each sender's messages to one receiver keep their order through `prev`, the id of its message before this one, and causes come first through `after`, lines of other models that the kind names ([models/causal-order](../models/causal-order/CausalOrder.tla)). The receiver keeps no message that waits: it answers `TooEarly`, writes no line, and the sender sends again. A message nobody will send, because it is stale, dropped or waits for a person, is left out of `prev`, so it keeps none after it waiting.
+
+#### What a host does when somebody is erased
+
+The act is on the timeline ([erasing a person](../timeline/README.md#erasing-a-person)). `finishErasures` in `packages/kernel/src/door/door.ts` does the rest, and the person has an answer only when all of it is done:
+
+```mermaid
+sequenceDiagram
+  actor Ada
+  participant Door
+  participant TL as Timeline
+  participant Out as Storage outside the host
+  participant K as Keyring
+  participant S as Saved state
+  participant P as Pages
+  Ada->>Door: erase, on erasure/ada
+  Door->>TL: the tombstone
+  Note over Door,TL: from here no read opens her parts, and no write about her lands
+  Door->>Out: ship
+  Door->>K: destroy her key, confirmed
+  Door->>K: destroy the key of the state saved before
+  Door->>S: drop it
+  Door->>P: write every page again
+  Door-->>Ada: receipt
+```
+
+- **Any step may be done again**, so a host that stops between two does them all when it starts, from the tombstones on the lines. A store that is down holds up no other work: `settle` asks it again within a minute. The other order, the key first, would leave a journal nobody can read and no line that says why.
+- **The keys live apart from the lines** (`Keyring`, `packages/kernel/src/ports/keyring.ts`). `keyOf` never makes a key, and `make` gives the one there is. The timeline says which to ask: whoever has a sealed part on it has a key, so when the store shows none the act or the read is `NotNow` and no second key is made. A key store that fails says nothing of any key. `destroyed` is final, so an old copy of the lines put back opens nothing and takes nothing new of hers.
+- **Sealed segments stay as they are.** They hold her words under her key and no other way, and rewriting one would break the proof of every line in it.
+- **The saved state is sealed under a key of its own**, one for each stretch between two tombstones, so no copy of an old one can be read.
+- **Pages are plain text**, so they are written again, and a draft a stopped writer left goes first. In one process no slower write puts her back after the answer. Another process that was writing an older page puts it right as its next step. A copy somebody made of a page is theirs to erase.
 
 ### Structure
 

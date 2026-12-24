@@ -1,0 +1,52 @@
+{
+  "id": "kernel-saved-state",
+  "realizes": [
+    "kernel/projections-and-reads",
+    "kernel/timeline"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-501"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "Ref.makeUnsafe"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "a fold that goes on from any earlier one is the fold from the first line, over timers, illegal events, clocks out of step and an earlier table",
+        "test": "packages/kernel/src/reads/fold-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "the kept text is lost, cut short, edited or of another business, or a key was destroyed since: every answer is that of a replay",
+        "test": "packages/kernel/src/scenarios/saved-state-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/timeline/README.md",
+        "case": "an old line edited between two starts is refused by name, and one whose segment hash was written again is caught by the whole check",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/timeline/README.md",
+        "case": "a line put where a sealed one was, by a writer that was behind, is no line",
+        "test": "packages/kernel/src/ports/timeline-files-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/reads/fold-test.ts",
+      "packages/kernel/src/scenarios/saved-state-test.ts",
+      "packages/kernel/src/scenarios/scenarios-test.ts",
+      "packages/kernel/src/ports/timeline-files-test.ts"
+    ],
+    "skeleton": "31b63ee7641588bf9e68e7de46e2e75fe692c73f",
+    "frozen": [
+      "packages/kernel/src/reads/fold-test.ts",
+      "packages/kernel/src/scenarios/saved-state-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XyHu7BK2MZnNxzSKk8y5wu"
+  }
+}

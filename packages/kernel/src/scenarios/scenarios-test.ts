@@ -5,20 +5,25 @@
 // starts to hold fails this file until its `open` is taken away, so the list of open ones only shrinks.
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { Cause, Effect, Exit, type Scope } from "effect";
+import { Cause, Effect, Exit, Layer, Stream, type Scope } from "effect";
 import { TestClock } from "effect/testing";
-import { look as read } from "../client/index.ts";
+import { look as read, watch } from "../client/index.ts";
 import { upstream } from "../graph/index.ts";
-import type { NodeId } from "../machine/machine.ts";
-import { lineFile } from "../ports/timeline-files.ts";
-import { hashOf, snapshotOf, type Line } from "../ports/timeline.ts";
+import type { KindId, NodeId } from "../machine/machine.ts";
+import { checkSaved, keepChecked, type Finding } from "../door/index.ts";
+import { NodeFs } from "../ports/fs.ts";
+import { lineFile, SEGMENT, segmentFile, segmentText } from "../ports/timeline-files.ts";
+import { ChainBroken, hashOf, snapshotOf, StoreFailed, Timeline, type Line } from "../ports/timeline.ts";
 import { memoryTracer } from "../ports/tracer.ts";
 import type { Reader } from "../reads/index.ts";
-import { at, lines, look, outside, process, quiet, runsAre, say, settle, type Business, type Outside } from "./host.ts";
+import { project, type Projection } from "../projections/projection.ts";
+import { filesProjector } from "../projections/projector-files.ts";
+import { at, lines, look, outside, process, quiet, runsAre, savedPath, say, settle, signsFor, type Business, type Outside } from "./host.ts";
 import { studio, studioNext } from "./studio.ts";
 
 type Aspect = "structure" | "behavior" | "function" | "effects" | "derivation" | "authority" | "observation" | "purpose";
@@ -43,6 +48,21 @@ const gated = Effect.gen(function* () {
   yield* say({ by: "ada", on: "relation/r1", event: "assert" });
 });
 const standing = Effect.map(look(), (l) => l.states.get(LAUNCH as NodeId)!.standing), failing = Effect.map(look(), (l) => l.runs.find((r) => r.own.s === "failed")!.id as string);
+/** A business with this much behind it, as its host leaves it: whole segments, the newest lines, and the state it saved. */
+const longHistory = Effect.fnUntraced(function* (b: Business, n: number) {
+  const [first] = yield* process(b, Effect.gen(function* () { yield* at(0); yield* say({ by: "ada", on: "plan/0", event: "write" }); return yield* lines; }));
+  const long: Line[] = [first!];
+  for (let i = 1; i < n; i++) {
+    const l = first!, node = `plan/${i}`, line = { ...l, seq: i + 1, prev: long[i - 1]!.hash, nodeSeqs: { [node]: 1 }, envelope: { ...l.envelope, id: `h${i}`, events: [{ ...l.envelope.events[0]!, node }] } };
+    long.push({ ...line, hash: hashOf(line) });
+  }
+  const whole = n - (n % SEGMENT);
+  for (let end = SEGMENT; end <= whole; end += SEGMENT) writeFileSync(join(b.dir, segmentFile(end)), segmentText(long.slice(end - SEGMENT, end), signsFor(b)));
+  for (const l of long.slice(whole)) writeFileSync(join(b.dir, lineFile(l.seq)), `${JSON.stringify(l)}\n`);
+  assert.equal((yield* process(b, say({ by: "ada", on: "plan/before", event: "write" }))).is, "moved");
+});
+/** A saved state with one letter changed. */
+const edited = (text: string): string => { const i = text.length - 40; return `${text.slice(0, i)}${text[i] === "A" ? "B" : "A"}${text.slice(i + 1)}`; };
 const missing = (what: string) => () => Effect.sync(() => assert.fail(`the kernel has no ${what}`));
 const inOne = <R,>(body: Effect.Effect<void, unknown, R>) => ({ b }: Given) => process(b, body);
 const withWorld = <R,>(body: (w: Outside) => Effect.Effect<void, unknown, R>) => ({ b, w }: Given) => process(b, body(w));
@@ -88,6 +108,43 @@ const SCENARIOS: readonly Scenario[] = [
       assert.deepEqual((yield* look()).data("partner/acme")["heard"], ["the launch is on", "it is on Friday"]);
       assert.deepEqual((yield* lines).map((l) => [l.envelope.actor, l.outcome._tag]), [["ben", "moved"], ["acme", "moved"], ["acme", "moved"]]);
     }));
+  }) },
+  { aspect: "structure", it: "messages go out and come in the same over sealed lines, a saved state and a start between any two", run: ({ b, other }) => Effect.gen(function* () {
+    const small = { block: 2, every: 1 }, theirs: Business = { ...other, ...small }, mine: Business = { ...b, ...small, peers: () => [theirs] };
+    const kept = (x: Business) => readdirSync(x.dir).filter((f) => f.endsWith(".segment")).length;
+    yield* at(0);
+    yield* process(theirs, say({ by: "ben", on: "partner/acme", event: "know", set: { business: "acme" } }));
+    yield* process(mine, say({ by: "ada", on: "partner/other", event: "know", set: { business: "other" } }));
+    for (const n of [1, 2, 3]) yield* process(mine, Effect.gen(function* () {
+      yield* say({ by: "ada", on: "partner/other", event: "tell", set: { text: `news ${n}` } }); yield* quiet;
+      // A day's work in between, so the line a message comes from is old and the state kept is newer.
+      yield* say({ by: "ada", on: `plan/${n}`, event: "write" });
+      assert.deepEqual(yield* runsAre(Array.from({ length: n }, () => "done")), Array.from({ length: n }, () => "done"));
+    }));
+    yield* process(theirs, Effect.gen(function* () {
+      assert.deepEqual((yield* look()).data("partner/acme")["heard"], ["news 1", "news 2", "news 3"]);
+      assert.deepEqual(yield* checkSaved(), []);
+    }));
+    assert.deepEqual([kept(mine) > 2, kept(theirs) > 0, yield* process(mine, checkSaved())], [true, true, []]);
+  }) },
+  { aspect: "structure", it: "nothing of a line reaches another business before the line is kept outside the host", run: ({ b, other }) => Effect.gen(function* () {
+    let cut = false;
+    const mine: Business = { ...b, ship: () => (cut ? Effect.fail(new StoreFailed({ op: "ship", cause: "the line is down" })) : Effect.void) }, heard = process(other, Effect.map(lines, (all) => all.filter((l) => l.envelope.message).length));
+    yield* at(0);
+    yield* process(other, say({ by: "ben", on: "partner/acme", event: "know", set: { business: "acme" } }));
+    yield* process(mine, say({ by: "ada", on: "partner/other", event: "know", set: { business: "other" } }));
+    cut = true;
+    const told = yield* process(mine, Effect.gen(function* () {
+      const said = yield* say({ by: "ada", on: "partner/other", event: "tell", set: { text: "the launch is on" } }); yield* quiet;
+      return [said.is, (yield* lines).length];
+    }));
+    // The line is here and nobody was told. A start asks for the same, and sends nothing either.
+    assert.deepEqual([told, yield* heard], [["StoreFailed", 2], 0]);
+    yield* process(mine, Effect.andThen(Effect.flip(settle()), quiet));
+    assert.equal(yield* heard, 0);
+    cut = false;
+    yield* process(mine, Effect.andThen(settle(), runsAre(["done"])));
+    assert.equal(yield* heard, 1);
   }) },
   { aspect: "structure", it: "every scenario here holds on the host founders use", open: "the Cloudflare host: only a folder and memory hold a timeline today", run: missing("Cloudflare host") },
 
@@ -348,6 +405,23 @@ const SCENARIOS: readonly Scenario[] = [
   })) },
 
   // ---------------------------------------------------------------- derivation
+  { aspect: "derivation", it: "finished work whose promised result is missing does not count as done, and what waits on it stays blocked", run: inOne(Effect.gen(function* () {
+    const FLYER = "plan/flyer", approve = Effect.map(say({ by: "ada", on: LAUNCH, event: "approve" }), (x) => x.is), gate = Effect.map(look(), (l) => l.s(GATE)), stage = Effect.map(read(), (v) => v.node(PLAN)!.stage);
+    yield* at(0); yield* gated;
+    yield* say({ by: "ada", on: GOAL, event: "set", set: { limit: 100 } });
+    yield* say({ by: "scout", on: PLAN, event: "write", set: { title: "Spring", promises: [FLYER] } });
+    yield* say({ by: "scout", on: LAUNCH, event: "draft", set: { plan: PLAN, goal: GOAL, cost: 40 } });
+    yield* say({ by: "ada", on: PLAN, event: "agree" });
+    // Agreed, and nobody ever wrote the flyer: it is not done for a reader, a gate or a guard.
+    assert.deepEqual([yield* gate, yield* stage, yield* approve], ["locked", "open", "Refused"]);
+    yield* say({ by: "scout", on: FLYER, event: "write", set: { title: "Flyer" } });
+    assert.deepEqual([yield* gate, yield* stage, yield* approve], ["locked", "open", "Refused"]);
+    yield* say({ by: "ada", on: FLYER, event: "agree" });
+    assert.deepEqual([yield* gate, yield* stage], ["open", "done"]);
+    // A result that is taken back is missing again.
+    yield* say({ by: "ada", on: FLYER, event: "withdraw" });
+    assert.deepEqual([yield* gate, yield* stage, yield* approve], ["locked", "open", "Refused"]);
+  })) },
   { aspect: "derivation", it: "a gate is locked before its plan exists, opens when the plan is agreed and locks again when it is withdrawn", run: inOne(Effect.gen(function* () {
     yield* at(0); yield* gated;
     const seen = [(yield* look()).s(GATE)];
@@ -383,21 +457,50 @@ const SCENARIOS: readonly Scenario[] = [
     yield* drafted; yield* at(5); yield* say({ by: "ada", on: PLAN, event: "agree" });
     assert.deepEqual([(yield* read(ada, { known: "2026-01-03T00:00:00.000Z" })).node(PLAN)?.s, (yield* read(ada)).node(PLAN)?.s], ["draft", "agreed"]);
   })) },
-  { aspect: "derivation", it: "a page built from the timeline is thrown away and rebuilt the same", open: "projections: the port that keeps a table or a file built from the timeline", run: missing("projector") },
-  { aspect: "derivation", it: "a business with 5,000 lines of history answers its first act within a second, and every later one", run: ({ b }) => Effect.gen(function* () {
-    const first = yield* process(b, Effect.gen(function* () { yield* at(0); yield* say({ by: "ada", on: "plan/0", event: "write" }); return yield* lines; }));
-    const long: Line[] = [...first];
-    for (let i = 1; i < 5_000; i++) {
-      const l = first[0]!, node = `plan/${i}`, line = { ...l, seq: i + 1, prev: long[i - 1]!.hash, nodeSeqs: { [node]: 1 }, envelope: { ...l.envelope, id: `h${i}`, events: [{ ...l.envelope.events[0]!, node }] } };
-      long.push({ ...line, hash: hashOf(line) });
-    }
-    for (const l of long) writeFileSync(join(b.dir, lineFile(l.seq)), `${JSON.stringify(l)}\n`);
-    const took = yield* process(b, Effect.forEach(["first", "later"], (which) => Effect.gen(function* () {
+  { aspect: "derivation", it: "a page built from the timeline is thrown away and rebuilt the same", run: ({ b }) => Effect.gen(function* () {
+    const root = join(b.dir, "pages"), page = join(root, "plans", "spring.md"), kept = Layer.provide(filesProjector(root), NodeFs);
+    const plans: Projection = { name: "plans", reader: null, show: (v) => Object.fromEntries(v.nodes("plan").map((p) => [`${p.id.slice(5)}.md`, `# ${String(p.data["title"])}\n\n${p.s}\n`])) };
+    yield* process(b, drafted);
+    yield* process(b, project(plans).pipe(Effect.provide(kept)));
+    const was = readFileSync(page, "utf8");
+    assert.equal(was, "# Spring\n\ndraft\n");
+    rmSync(root, { recursive: true });
+    assert.deepEqual(yield* process(b, project(plans).pipe(Effect.provide(kept))), ["spring.md"]);
+    assert.equal(readFileSync(page, "utf8"), was);
+    assert.deepEqual(yield* process(b, project(plans).pipe(Effect.provide(kept))), []);
+  }) },
+  ...[5_000, 20_000].map((n): Scenario => ({ aspect: "derivation", it: `a business with ${n.toLocaleString("en")} lines of history answers its first act after a start within a second, and every later one`, run: ({ b }) => Effect.gen(function* () {
+    yield* longHistory(b, n);
+    const took = yield* process(b, Effect.forEach(["first", "second", "third"], (which) => Effect.gen(function* () {
       const t = performance.now(), a = yield* say({ by: "ada", on: `plan/${which}`, event: "write" });
       assert.equal(a.is, "moved");
       return { which, ms: Math.round(performance.now() - t) };
     })));
     assert.deepEqual(took.filter((x) => x.ms >= 1_000), []);
+  }) })),
+  ...(["a release that changes a kind", "somebody's erasure", "a lost saved state", "a saved state somebody edited", "a copy put back from before the state was saved"] as const).map((why): Scenario => ({ aspect: "derivation", it: `a business with 20,000 lines answers within a second after ${why}`, run: ({ b }) => Effect.gen(function* () {
+    yield* longHistory(b, 20_000);
+    const saved = readFileSync(savedPath(b), "utf8"), then = why.startsWith("a release") ? { ...b, registry: next } : b;
+    if (why === "somebody's erasure") yield* process(b, Effect.gen(function* () { yield* say({ by: "ada", on: "client/1", event: "note", set: { name: "priya" } }); assert.equal((yield* say({ by: "ada", on: "erasure/priya", event: "erase" })).is, "moved"); }));
+    if (why === "a lost saved state") rmSync(savedPath(b));
+    if (why === "a saved state somebody edited") writeFileSync(savedPath(b), edited(saved));
+    if (why.startsWith("a copy")) { rmSync(join(b.dir, lineFile(20_001))); rmSync(join(b.dir, segmentFile(20_000))); }
+    const took = yield* process(then, Effect.forEach(["first", "second"], (which) => Effect.gen(function* () {
+      const t = performance.now(), a = yield* say({ by: "ada", on: `plan/${which}`, event: "write" });
+      assert.equal(a.is, "moved");
+      return { which, ms: Math.round(performance.now() - t) };
+    })));
+    assert.deepEqual(took.filter((x) => x.ms >= 1_000), []);
+    assert.deepEqual(yield* process(then, checkSaved()), []);
+  }) })),
+  { aspect: "derivation", it: "the saved state is lost, cut short or edited, and every answer is the same", run: ({ b }) => Effect.gen(function* () {
+    const often = { ...b, every: 1 }, all = Effect.gen(function* () { const v = yield* read(ada); return { seq: v.seq, own: [...v.own] }; });
+    yield* process(often, approved.pipe(Effect.andThen(say({ by: "ada", on: "plan/other", event: "write", set: { title: "Autumn" } }))));
+    const was = yield* process(often, all), text = readFileSync(savedPath(b), "utf8");
+    for (const bad of [null, "", text.slice(0, 200), edited(text), "{}"]) {
+      if (bad === null) rmSync(savedPath(b)); else writeFileSync(savedPath(b), bad);
+      assert.deepEqual(yield* process(often, all), was);
+    }
   }) },
 
   // ---------------------------------------------------------------- authority
@@ -445,7 +548,14 @@ const SCENARIOS: readonly Scenario[] = [
     assert.deepEqual(root, [PLAN]);
     assert.deepEqual(view.history(PLAN).map((h) => [h.seq, h.by, h.event]), [[2, "scout", "write"]]);
   })) },
-  { aspect: "observation", it: "a reader watches a node and hears when it changes, without asking again", open: "a way to watch: a reader must call look again to learn that anything moved", run: missing("way to watch a node") },
+  { aspect: "observation", it: "a reader watches a node and hears when it changes, without asking again", run: inOne(Effect.scoped(Effect.gen(function* () {
+    yield* drafted;
+    const heard: (string | undefined)[] = [];
+    yield* Effect.forkScoped(Stream.runForEach(watch(null, (v) => v.node(PLAN)?.s), (s) => Effect.sync(() => { heard.push(s); })));
+    yield* quiet; assert.deepEqual(heard, ["draft"]);
+    yield* say({ by: "ada", on: "plan/other", event: "write", set: { title: "Autumn" } }); yield* quiet; assert.deepEqual(heard, ["draft"]);
+    yield* say({ by: "ada", on: PLAN, event: "agree" }); yield* quiet; assert.deepEqual(heard, ["draft", "agreed"]);
+  }))) },
   { aspect: "observation", it: "history that somebody edited is caught", run: ({ b, files }) => Effect.gen(function* () {
     yield* process(b, agreed);
     const f = join(b.dir, files()[1]!);
@@ -476,11 +586,68 @@ const SCENARIOS: readonly Scenario[] = [
     }));
   }) },
 
+  { aspect: "observation", it: "an old line edited between two starts is caught, though the second starts from a saved state", run: ({ b }) => Effect.gen(function* () {
+    yield* longHistory(b, 2_500);
+    const old = join(b.dir, segmentFile(1_000)), sealed = readFileSync(old, "utf8"), start = process(b, Effect.flip(Effect.gen(function* () { return yield* (yield* Timeline).lines; })));
+    const edited = sealed.replace('"id":"h700"', '"id":"h7OO"'), body = edited.slice(edited.indexOf("\n") + 1), hash = createHash("sha256").update(body).digest("hex");
+    // The edit alone, then with the segment's hash written again to match.
+    for (const bad of [edited, `${hash} ${sealed.split("\n")[0]!.split(" ")[1]!}\n${body}`]) {
+      writeFileSync(old, bad);
+      assert.deepEqual(yield* start, new ChainBroken({ seq: 701 }));
+    }
+    writeFileSync(old, sealed);
+    assert.deepEqual(yield* process(b, checkSaved()), []);
+  }) },
+  { aspect: "observation", it: "old lines swapped for other ones the host signed too are caught at the next start", run: ({ b, other }) => Effect.gen(function* () {
+    yield* longHistory(b, 2_500); yield* longHistory(other, 2_500);
+    const first = join(b.dir, segmentFile(1_000)), second = join(b.dir, segmentFile(2_000)), was = [readFileSync(first, "utf8"), readFileSync(second, "utf8")] as const;
+    const start = process(b, Effect.flip(Effect.gen(function* () { return yield* (yield* Timeline).lines; })));
+    writeFileSync(second, was[0]); assert.deepEqual(yield* start, new ChainBroken({ seq: 1_001 }));
+    writeFileSync(second, was[1]); writeFileSync(first, readFileSync(join(other.dir, segmentFile(1_000)))); assert.deepEqual(yield* start, new ChainBroken({ seq: 1 }));
+    writeFileSync(first, was[0]); assert.deepEqual(yield* process(b, checkSaved()), []);
+  }) },
+  { aspect: "observation", it: "the whole check runs by itself, and tells the host when an old line was edited while the business ran", run: ({ b }) => Effect.gen(function* () {
+    yield* longHistory(b, 1_500);
+    const found: Finding[] = [], day = Effect.andThen(TestClock.adjust("1 day"), quiet), old = join(b.dir, segmentFile(1_000)), sealed = readFileSync(old, "utf8");
+    yield* process(b, Effect.scoped(Effect.gen(function* () {
+      yield* Effect.forkScoped(keepChecked((f) => Effect.sync(() => { found.push(f); })));
+      yield* say({ by: "ada", on: "plan/running", event: "write" }); yield* day;
+      assert.deepEqual(found, []);
+      writeFileSync(old, sealed.replace('"id":"h700"', '"id":"h7OO"')); yield* day;
+      assert.deepEqual(found, [{ _tag: "Unread", why: new ChainBroken({ seq: 701 }) }]);
+    })));
+  }) },
+  { aspect: "observation", it: "a release that folds a kind otherwise and forgot to say so is found by the whole check, and the next act is right", run: ({ b }) => Effect.gen(function* () {
+    yield* process({ ...b, every: 1 }, approved);
+    const plan = registry.kinds.get("plan" as KindId)!, louder = { ...plan, replayRaw: (...a: Parameters<NonNullable<typeof plan.replayRaw>>) => { const r = plan.replayRaw!(...a); return { ...r, state: { ...r.state, data: { title: "LOUD" } } }; } };
+    const forgot = { ...b, registry: { ...registry, kinds: new Map(registry.kinds).set("plan" as KindId, louder) } }, title = Effect.map(read(), (v) => (v.node(PLAN)!.data as Record<string, unknown>)["title"]), found: Finding[] = [];
+    yield* process(forgot, Effect.scoped(Effect.gen(function* () {
+      yield* Effect.forkScoped(keepChecked((f) => Effect.sync(() => { found.push(f); })));
+      assert.equal(yield* title, "Spring"); yield* TestClock.adjust("1 minute"); yield* quiet;
+      assert.deepEqual([found, yield* title], [[{ _tag: "Differs", nodes: [PLAN] }], "LOUD"]);
+    })));
+  }) },
+  { aspect: "authority", it: "a person erased between two starts is in no answer after, though a state was saved with them", run: ({ b }) => Effect.gen(function* () {
+    const often = { ...b, every: 1 }, says = Effect.map(read(ada), (v) => v.node("client/1")!.data["says"]);
+    yield* process(often, Effect.gen(function* () {
+      yield* at(0); yield* say({ by: "ada", on: "client/1", event: "note", set: { name: "priya", says: "is moving house" } }); yield* say({ by: "ada", on: PLAN, event: "write" });
+    }));
+    assert.equal(yield* process(often, says), "is moving house");
+    yield* process(b, say({ by: "ada", on: "erasure/priya", event: "erase" }));
+    assert.equal(yield* process(often, says), undefined);
+  }) },
+
   // ---------------------------------------------------------------- purpose
   { aspect: "purpose", it: "a decision reads the goal a person set, and is refused when it breaks it", run: inOne(Effect.gen(function* () {
     yield* agreed;
     yield* say({ by: "ada", on: GOAL, event: "change", set: { limit: 10 } });
     assert.match((yield* say({ by: "ada", on: LAUNCH, event: "approve" })).why, /goal\/budget/);
+  })) },
+  { aspect: "purpose", it: "a decision that rests on a goal nobody set is refused, and says which", run: inOne(Effect.gen(function* () {
+    yield* at(0); yield* say({ by: "ada", on: PLAN, event: "write" }); yield* say({ by: "ada", on: PLAN, event: "agree" });
+    yield* say({ by: "ada", on: LAUNCH, event: "draft", set: { plan: PLAN, goal: GOAL, cost: 40 } });
+    const no = yield* say({ by: "ada", on: LAUNCH, event: "approve" });
+    assert.deepEqual([no.is, /goal\/budget/.test(no.why)], ["Refused", true]);
   })) },
   { aspect: "purpose", it: "a goal that changes later decides what comes next and undoes nothing decided before", run: inOne(Effect.gen(function* () {
     yield* approved; yield* runsAre(["done"]);
