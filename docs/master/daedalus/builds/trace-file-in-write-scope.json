@@ -3,7 +3,7 @@
   "realizes": [
     "D11"
   ],
-  "five_step": "2026-12-20-daedalus-build-1",
+  "five_step": "2026-12-15b",
   "decisions": [
     "EE-504"
   ],
@@ -36,7 +36,7 @@
     "acceptance": [
       "packages/naive/src/platform/check-write-scope-test.ts"
     ],
-    "skeleton": "SKELETON",
+    "skeleton": "ecba99d95209bd87acd90c3323a7a14a8f12486c",
     "frozen": [
       "packages/naive/src/platform/check-write-scope-test.ts"
     ],

@@ -2,8 +2,8 @@
 // move or remove a file (open too, when its flags write) and appends one JSON line to the log for each path outside the allowed roots.
 // It never blocks a write: the check reads the log after the tests end and decides.
 //
-// NAIVE_WRITE_SCOPE holds its settings as JSON: { log, repo, roots, exceptions }, all absolute paths. A path
-// is allowed when it is an exception or under one, or when it is under a root and not under the repository.
+// NAIVE_WRITE_SCOPE holds its settings as JSON: { log, trace, repo, roots, exceptions }, all absolute paths. A path
+// is allowed when it is the read trace's own file (trace, null when no trace runs), when it is an exception or under one, or when it is under a root and not under the repository.
 // The repository is never scratch space, even when it sits inside the temp dir. Unset, the preload does nothing.
 
 import fs from "node:fs";
@@ -11,7 +11,7 @@ import { syncBuiltinESMExports } from "node:module";
 import { resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-interface Scope { log: string, repo: string, roots: string[], exceptions: string[] }
+interface Scope { log: string, trace: string | null, repo: string, roots: string[], exceptions: string[] }
 
 // Each call that changes the file system, with the positions of its arguments that name a path it changes.
 // copyFile and cp only read their source, so only the destination counts.
@@ -26,7 +26,7 @@ if (raw) install(JSON.parse(raw) as Scope);
 function install(scope: Scope): void {
   const appendLine = fs.appendFileSync;
   const under = (p: string, dirs: string[]) => dirs.some((d) => p === d || p.startsWith(d.endsWith(sep) ? d : d + sep));
-  const inside = (p: string) => p === scope.log || under(p, scope.exceptions) || (under(p, scope.roots) && !under(p, [scope.repo]));
+  const inside = (p: string) => p === scope.log || p === scope.trace || under(p, scope.exceptions) || (under(p, scope.roots) && !under(p, [scope.repo]));
 
   const record = (call: string, target: unknown) => {
     const p = toPath(target);

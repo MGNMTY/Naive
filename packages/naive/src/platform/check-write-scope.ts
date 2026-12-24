@@ -45,6 +45,11 @@ export const TESTS = [
 // the temp dir were npm's own cache (~/.npm) from the create-venture test, which is not Naive and not run here.
 export const EXCEPTIONS: { path: string, reason: string }[] = [];
 
+// The one file our own tooling writes from inside these tests: on a push to main CI runs every step under the read
+// trace (test.ts --trace-reads, EE-504), which appends what each Node process read to this file when the process ends.
+// It is let through by its exact path, and only while a trace runs.
+const traceFile = (env: NodeJS.ProcessEnv): string | null => env.DAEDALUS_TRACE_FILE ? resolve(env.DAEDALUS_TRACE_FILE) : null;
+
 export interface Write { call: string, path: string, script: string }
 export interface Result { tests: { file: string, ok: boolean, output: string }[], outside: Write[] }
 
@@ -55,7 +60,7 @@ export async function checkWriteScope(root: string, tests = TESTS): Promise<Resu
   const repo = realpathSync(root);
   const roots = [...new Set([tmpdir(), realpathSync(tmpdir())])];
   const exceptions = EXCEPTIONS.map((e) => resolve(repo, e.path));
-  const scope = JSON.stringify({ log, repo, roots, exceptions });
+  const scope = JSON.stringify({ log, trace: traceFile(process.env), repo, roots, exceptions });
   const preload = pathToFileURL(join(root, "packages/naive/src/platform/write-scope-preload.ts")).href;
   const env = { ...process.env, NAIVE_WRITE_SCOPE: scope, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import ${preload}`.trim(), GIT_OPTIONAL_LOCKS: "0" };
 
