@@ -32,6 +32,15 @@ A section that does not apply says so with its reason. A heading with filler und
 It finds missing text, never a wrong answer. Read the draft and answer these yourself:
 
 1. For each of the eight aspects (structure, behavior, function, effects, derivation, authority, observation, purpose): does the text answer it for the system itself, and for what the system lets its parts express?
+   Then ask each aspect the question of its good (EE-541), and name every one the design cannot answer yes to:
+   - structure: Is each real thing here once, linked to what it truly depends on?
+   - behavior: Does it change only in ways that make sense, and is honest work never blocked?
+   - function: Does it turn its inputs into the result it promises, and leave other parts' work alone?
+   - effects: Does what was decided happen, once, and do we know whether it did?
+   - derivation: Does every conclusion follow from the facts, and change when they do?
+   - authority: Is each decision made by the person it belongs to, and is nobody asked about trivia?
+   - observation: Can we see what happened and why, without noise or prying?
+   - purpose: Does it serve an end a person chose, weighed against their other ends?
 2. Does each lifecycle or loop have a statechart, a model that was run, and one run walked from start to end, with the model's bug path as the failure case?
 3. Does each of the twelve gap table rows have a real answer, or an open row that names what is missing?
 4. Is every claim that something exists, or is missing, backed by the code or the design you opened, not by a count or a list?
