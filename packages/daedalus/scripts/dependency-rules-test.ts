@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { check, checkCycles, checkForbidden, checkImportsOnly, checkLeaves, checkPrivate, checkVersions, cycles, graph } from "./dependency-rules.ts";
+import { applications, check, checkApplications, checkCycles, checkForbidden, checkImportsOnly, checkLeaves, checkPrivate, checkVersions, cycles, graph } from "./dependency-rules.ts";
 
 const root = new URL("../../..", import.meta.url).pathname;
 let passed = 0;
@@ -224,6 +224,24 @@ test("forbidden: blocks new imports across boundary, allows shrink-only baseline
   assert.equal(findings.length, 2);
   assert.match(findings[0]!.detail, /packages\/daedalus\/b\.ts imports packages\/naive\/y\.ts, which is forbidden/);
   assert.match(findings[1]!.detail, /packages\/daedalus\/gone\.ts -> packages\/naive\/x\.ts is gone; remove it/);
+});
+
+test("application: a file that hands an application to the kernel, and what it imports, names the kernel alone, and a test file is left alone", () => {
+  const kernel = "../packages/kernel/src/index.ts", r = repo({
+    "packages/kernel/src/index.ts": "export const app = 1; export const start = 1;",
+    "good/app.ts": `import { Effect } from "effect";\nimport { app } from "${kernel}";\nimport { k } from "./kinds.ts";\nexport const it = [app, k, Effect];`,
+    "good/kinds.ts": "export const k = 1;",
+    "bad/app.ts": `import {\n  app, start,\n} from "${kernel}";\nimport { k } from "./kinds.ts";\nexport const it = [app, start, k];`,
+    "bad/kinds.ts": `import { readFileSync } from "node:fs";\nimport pg from "pg";\nexport const k = [readFileSync, pg];`,
+    "bad/walk.ts": `import { start } from "${kernel}";\nimport "node:fs";\nexport { start };`,
+    "bad/app-test.ts": `import { app } from "${kernel}";\nimport "node:fs";\nexport { app };`,
+  });
+  assert.deepEqual(applications(r.dir, r.paths), ["good/app.ts", "bad/app.ts"]);
+  assert.deepEqual(checkApplications(r.dir, r.paths).map((f) => f.detail), ["bad/app.ts:1 takes start, which is for the host that runs it", "bad/kinds.ts:1 imports node:fs", "bad/kinds.ts:2 imports pg"]);
+});
+
+test("the repository's own applications are found", () => {
+  for (const one of ["test/apps/reading-list/app.ts", "test/apps/polity/app.ts", "test/apps/journal/app.ts", "test/apps/build-kit/app.ts", "src/scenarios/studio-app.ts"]) assert.ok(applications(root).includes(`packages/kernel/${one}`), one);
 });
 
 console.log(`${passed} tests passed`);

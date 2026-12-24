@@ -3,7 +3,7 @@
 //   node packages/daedalus/scripts/dependency-rules.ts            check, exit 1 on a broken rule
 //   node packages/daedalus/scripts/dependency-rules.ts --graph    print the import graph between units
 //
-// Five rules:
+// Six rules:
 //
 //   acyclic       Units import each other without cycles. A unit is a folder of a package's src, a package's own
 //                 scripts folder, another folder of packages/naive, another package under packages/, or else a
@@ -25,6 +25,11 @@
 //                 by its front door, the module of the same name beside it (packages/naive/src/engine/signals.ts for
 //                 packages/naive/src/engine/signals). packages/naive/src/engine/signals, the pure signal render, is one:
 //                 only the signal engine calls it.
+//   application   A file that hands an application to the kernel (it takes `app` from packages/kernel/src/index.ts), and
+//                 every file of its folder it imports, names effect, the kernel's one way in and nothing else: no node:
+//                 module, database, vendor or other folder. Such files are found and not listed, so a new application is
+//                 held from its first commit. A test file that makes an application up is left alone. The rule itself is
+//                 the kernel's (packages/kernel/src/start/only-the-kernel.ts), the same one an application's own test asks.
 //
 // An import is a relative specifier in `import ... from`, `export ... from`, `import "..."`, `import("...")` or
 // `require("...")` in a tracked .mjs, .js, .cjs, .ts or .tsx file, whose target exists. A specifier that names no file
@@ -36,6 +41,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pastTheKernel } from "../../kernel/src/start/only-the-kernel.ts";
 
 export type Bound = { readonly units: readonly string[]; readonly why: string };
 export type ForbiddenBound = { readonly baseline?: string; readonly why: string };
@@ -47,7 +53,7 @@ export type Rules = {
   readonly forbidden?: Readonly<Record<string, ForbiddenBound>>;
 };
 export type Graph = ReadonlyMap<string, ReadonlyMap<string, number>>;
-export type Finding = { readonly rule: "acyclic" | "one-version" | "leaf" | "imports-only" | "private" | "forbidden"; readonly detail: string };
+export type Finding = { readonly rule: "acyclic" | "one-version" | "leaf" | "imports-only" | "private" | "forbidden" | "application"; readonly detail: string };
 
 const readText = (path: string): string => readFileSync(path, "utf8");
 const fileExists = (path: string): boolean => existsSync(path);
@@ -214,6 +220,15 @@ export function checkPrivate(root: string, folders: Readonly<Record<string, stri
   return out;
 }
 
+const KERNEL = "packages/kernel/src/index.ts";
+const TAKES_APP = /\bimport\s*\{([^}]*)\}\s*from\s*["'](\.{1,2}\/[^"']+)["']/g;
+/** The files that hand an application to the kernel. */
+export const applications = (root: string, files = tracked(root)): string[] => files.filter((file) => CODE.test(file) && !/-test\.ts$/.test(file) && fileExists(join(root, file))
+  && [...readText(join(root, file)).matchAll(TAKES_APP)].some(([, names = "", from = ""]) => /(^|[\s,])app(\s|,|$)/.test(names) && [KERNEL, "packages/kernel/src/host.ts"].includes(normalize(join(dirname(file), from)))));
+/** Findings for the application rule: what each application's files reach past the kernel. */
+export const checkApplications = (root: string, files = tracked(root)): Finding[] => applications(root, files).flatMap((file) =>
+  pastTheKernel(file, KERNEL, (path) => (fileExists(join(root, path)) ? readText(join(root, path)) : null)).map((detail): Finding => ({ rule: "application", detail })));
+
 type Deps = Record<string, string>;
 type Manifest = {
   readonly workspaces?: readonly string[] | { readonly packages?: readonly string[] };
@@ -298,7 +313,7 @@ export function checkVersions(root: string): Finding[] {
 
 export function check(root: string): Finding[] {
   const rules = JSON.parse(readFileSync(join(root, "packages/daedalus/scripts/dependency-rules.json"), "utf8")) as Rules;
-  return [...checkCycles(cycles(graph(root)), rules), ...checkLeaves(root, rules.leaves ?? {}), ...checkImportsOnly(root, rules.imports_only ?? {}, undefined, Object.keys(rules.leaves ?? {})), ...checkPrivate(root, rules.private ?? {}), ...checkForbidden(root, rules.forbidden ?? {}), ...checkVersions(root)];
+  return [...checkCycles(cycles(graph(root)), rules), ...checkLeaves(root, rules.leaves ?? {}), ...checkImportsOnly(root, rules.imports_only ?? {}, undefined, Object.keys(rules.leaves ?? {})), ...checkPrivate(root, rules.private ?? {}), ...checkForbidden(root, rules.forbidden ?? {}), ...checkApplications(root), ...checkVersions(root)];
 }
 
 if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url)) === "") {
@@ -313,6 +328,6 @@ if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url))
     const findings = check(root);
     for (const f of findings) console.log(`FAIL  ${f.rule}: ${f.detail}`);
     if (findings.length) process.exit(1);
-    console.log("pass  dependency rules: no new cycle between units, leaf folders import nothing else, bounded folders import only the units they name, private folders are imported only through their front door, one version per shared dependency");
+    console.log("pass  dependency rules: no new cycle between units, leaf folders import nothing else, bounded folders import only the units they name, private folders are imported only through their front door, an application names only the kernel, one version per shared dependency");
   }
 }
