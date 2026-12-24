@@ -13,7 +13,7 @@ Every read of an executable model is computed from its timeline: a node's config
 | Verification method | analysis: [Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/) (NoHead, NoMachine, NoClock bug paths), `Naive/Graph/Cache.lean` (the three keys load-bearing), [Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla); test: `checkpoints-test.ts` |
 | Evidence | the models and test above |
 | Encoded as schema | partial: `Checkpoint`, `Keys` in `checkpoints.ts` |
-| Implemented | partial: replay, the cache, `checkState`; one record as of a date (`store/as-of.ts`) |
+| Implemented | partial: replay, the cache, `checkState`; the kernel's own fold kept between acts and starts, and its whole check (`checkSaved`); one record as of a date (`store/as-of.ts`) |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-384](../../../decisions/EE-384.json) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line |
 | Serves | FD1; the rule that no status is ever a source of truth |
@@ -100,7 +100,21 @@ Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`Checkpoint`, the t
 
 #### Periodic checkpoints
 
-The host writes an executable model checkpoint every N lines (N is the host's setting) and at every segment seal, in the same storage transaction as the line that reaches it, so a checkpoint never names a line that was not written.
+The door writes the model's last fold every N lines (N is the host's setting, 1,000 unless it says otherwise), once the line that reaches N has landed. The text is written after the line and not with it, so a crash between the two leaves an older text and a start folds a few more lines. A text never names a line that was not written, because the fold in it is of lines already read.
+
+Bound to `packages/kernel/src/reads/fold.ts` (`planFold`, `fold`) and `packages/kernel/src/door/saved.ts` (`savedIn`, `heldBy`, `writeWhenDue`). A process holds the last fold in memory, so an act folds what landed since the act before it, and a start takes the text. One fold holds for every node its state, the first timer it held back and its table, and once for the model its last line's hash and the clock. Three rules say which part is used again:
+
+| Key | Held | What it costs to leave it out |
+|---|---|---|
+| the lines | one hash, of the last line folded: the chain makes it the name of every line before | NoHead: another history's states |
+| the table | per node, so a release that changes one kind folds only that kind's nodes again | NoMachine: a rebuilt kind answers from its old states |
+| the clock | per node, until the first timer the fold held back. A line recorded before the fold's clock folds its node again from its first line | NoClock: a deadline that passed is not seen |
+
+A host gives a fourth, its `mark`: the release that runs and the keys destroyed so far. Both change answers and neither is on the timeline or in a table. Under another mark nothing kept is read, so an erased person is gone from the next answer. The host keeps the text sealed as it keeps a payload, and erasing removes it.
+
+The text is never a fact. It opens with its own hash, and one that is missing, cut short, edited or another business's is not read: every line is folded from the first, and the answer is the same, only slower (`packages/kernel/src/scenarios/saved-state-test.ts`, `packages/kernel/src/reads/fold-test.ts`).
+
+`checkSaved` is the whole check: it reads every line of the store against the chain, folds every node from its first line, and gives the nodes the kept fold has otherwise. It writes nothing, and a host runs it on its own schedule, because on an act it would cost what the fold saves.
 
 ### Derivation
 
@@ -167,7 +181,7 @@ A contract is recorded as signed from 1 March. Later the bank reports it closed,
 
 ## Quality
 
-Performance after [ISO/IEC 25010](ref:iso-iec-25010): an as-of read before the newest checkpoint should not replay from line one; periodic checkpoints inside the append are the answer (not built).
+Performance after [ISO/IEC 25010](ref:iso-iec-25010): an as-of read before the newest checkpoint should not replay from line one; a checkpoint older than the newest is the answer (not built). The first act after a start and every later one, over 20,000 lines in files, take under a second (`packages/kernel/src/scenarios/scenarios-test.ts`).
 
 ## Standards
 
@@ -199,4 +213,4 @@ SQL:2011 application and system time.
 
 ## Open work
 
-- Projector port, whole-box as-of, periodic checkpoints, cached effective state (not built).
+- Projector port, whole-box as-of, cached effective state (not built).

@@ -5,7 +5,7 @@ import { generateKeyPairSync, randomUUID, sign as signature, verify, type KeyObj
 import { Clock, Effect, Layer, Option, Queue, Schema } from "effect";
 import * as WorkflowEngine from "effect/workflow/WorkflowEngine";
 import { payloadText, type Signer } from "../client/index.ts";
-import { Authority, Host, Opened, Unsigned, type HostShape } from "../door/index.ts";
+import { Authority, Host, Opened, savedIn, Unsigned, type HostShape } from "../door/index.ts";
 import { layer as kernelPrograms, Runner, settle, ticketsLayer, type Report } from "../durable/durable.ts";
 import type { Instant } from "../machine/machine.ts";
 import { memoryTimeline } from "../ports/timeline-memory.ts";
@@ -44,6 +44,8 @@ export const localModel = <P = never>(m: LocalModel<P>) => {
     source: m.source, key: receipts, limits: m.limits ?? { perSigner: { lines: 10_000, windowSeconds: 60 }, envelopeBytes: 1_000_000 },
     // A payload that does not open is not what anybody signed, so it opens to nothing and the door says that.
     open: (payload) => Effect.succeed(Option.getOrElse(opened(payload), () => ({ digests: [], parts: [] }))), ship: () => Effect.void,
+    // It holds no key to destroy and starts with nothing kept, so the last fold lives and dies with the process.
+    saved: savedIn({ mark: Effect.succeed(""), read: Effect.succeed(null), write: () => Effect.void }),
   });
   const authority = Layer.succeed(Authority, { proves: proves([...m.signers, { actor: RUNNER, as: "observation", publicKey: runner.publicKey }]) });
   const sign = (r: Report): Envelope => {

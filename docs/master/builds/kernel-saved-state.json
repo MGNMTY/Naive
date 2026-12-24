@@ -42,7 +42,7 @@
       "packages/kernel/src/scenarios/scenarios-test.ts",
       "packages/kernel/src/ports/timeline-files-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "31b63ee7641588bf9e68e7de46e2e75fe692c73f",
     "frozen": [
       "packages/kernel/src/reads/fold-test.ts",
       "packages/kernel/src/scenarios/saved-state-test.ts"

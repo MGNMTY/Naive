@@ -57,7 +57,7 @@ const launch: NodeKind<"absent" | "draft" | "approved" | "live" | "lapsed", Fiel
   ],
   guards: {
     "plan-agreed": (c) => { const open = c.depends("requires").filter((d) => d.stage !== "done"); return open.length ? `${open.map((d) => d.id).join(", ")} is not agreed` : null; },
-    "within-goal": (c) => { const over = c.depends("on").filter((d) => Number(c.state.data["cost"] ?? 0) > Number((d.own.data as Fields)["limit"] ?? 0)); return over.length ? `it costs more than ${over.map((d) => d.id).join(", ")} allows` : null; },
+    "within-goal": (c) => { const over = c.depends("on").filter((d) => Number(c.state.data["cost"] ?? 0) > Number((d.own.data as Fields | null)?.["limit"] ?? 0)); return over.length ? `it costs more than ${over.map((d) => d.id).join(", ")} allows` : null; },
   },
   reduce: keep,
   produces: producer(["requires", "on"], ({ data }) => [
