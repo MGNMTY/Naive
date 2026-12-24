@@ -6,14 +6,14 @@
 // post office, which a program here asks to carry a letter.
 import assert from "node:assert/strict";
 import { createSecretKey, generateKeyPairSync, sign as signature, verify } from "node:crypto";
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { Deferred, Effect, Layer } from "effect";
 import * as kernel from "../../../src/index.ts";
 import { auditHolds, checkpointOf, proveExtends, signCheckpoint } from "../../../src/ports/timeline-proofs.ts";
-import { signedBytes } from "../../../src/ports/timeline.ts";
+import { signedBytes, StoreFailed } from "../../../src/ports/timeline.ts";
 import { keptParts, openParts, unsealPart } from "../../../src/reads/index.ts";
 import { NTS } from "./kinds.ts";
 
@@ -48,14 +48,17 @@ const signer = (actor: Who, key = keys.get(actor)!.privateKey): kernel.Signer =>
 const root = mkdtempSync(join(tmpdir(), "erased-"));
 after(() => rmSync(root, { recursive: true }));
 let n = 0;
-interface Place { readonly lines: string; readonly keys: string }
-const place = (): Place => { const at = join(root, `${++n}`); return { lines: join(at, "lines"), keys: join(at, "keys") }; };
+interface Place { readonly lines: string; readonly keys: string; readonly pages: string }
+const place = (): Place => { const at = join(root, `${++n}`); return { lines: join(at, "lines"), keys: join(at, "keys"), pages: join(at, "pages") }; };
+/** A page of every entry, which ada reads. */
+const ENTRIES: kernel.Projection = { name: "entries", reader: { actor: "ada", as: "act" }, show: (v) => Object.fromEntries(v.nodes("entry").map((n) => [n.id, String(n.data["parts"])])) };
 
 /** What the post office does with a letter. By default it sends it back, and says what was in it. */
 interface Office { asked: number; readonly carries: Effect.Effect<void, InstanceType<typeof NotDone>> }
 const office = (carries: Office["carries"] = Effect.fail(new NotDone({ why: "sent back: I MISSED MY SISTER" }))): Office => ({ asked: 0, carries });
 /** The journal over its two folders. Opened again, it is the same journal after a restart. */
-const opened = (at: Place, post = office(), over: (k: kernel.Keyring) => kernel.Keyring = (k) => k) => localModel({
+const opened = (at: Place, post = office(), over: (k: kernel.Keyring) => kernel.Keyring = (k) => k, pages?: { readonly over: (p: typeof kernel.Projector.Service) => typeof kernel.Projector.Service }) => localModel({
+  ...(pages ? { pages: { show: [ENTRIES], in: Layer.effect(kernel.Projector, Effect.map(kernel.Projector, pages.over)).pipe(Layer.provide(kernel.filesProjector(at.pages)), Layer.provide(NodeFs)) } } : {}),
   source: "journal", products: [NTS, POST], receipts: operator,
   signers: Object.entries(as).map(([actor, cls]) => ({ actor, as: cls, publicKey: keys.get(actor)!.publicKey })),
   timeline: filesTimeline(at.lines).pipe(Layer.provide(NodeFs)), keys: filesKeyring(at.keys).pipe(Effect.map(over), Effect.provide(NodeFs)),
@@ -207,6 +210,38 @@ test("a host that dies between the tombstone and the key shows nothing meanwhile
   assert.equal(hers(), 2, "the key is still there");
   await running(opened(at), until("the key goes", Effect.sync(() => hers() === 1)));
   assert.doesNotMatch(openable(at), HERS);
+});
+
+test("a host that dies before her pages are written again does it when it starts, and an answer waits for them", async () => {
+  const at = place(), now = { stops: false };
+  const pages = { over: (p: typeof kernel.Projector.Service) => ({ ...p, sweep: Effect.suspend(() => (now.stops ? Effect.never : p.sweep)) }) };
+  await running(opened(at, office(), undefined, pages), Effect.gen(function* () {
+    yield* kept;
+    yield* until("her page is written", Effect.sync(() => HERS.test(bytes(at.pages))));
+    now.stops = true;
+    const dying = yield* Effect.forkChild(act(yield* erase("ada", "ada")));
+    yield* until("her key goes", Effect.sync(() => readdirSync(at.keys).filter((f) => f.endsWith(".key")).length === 1));
+    assert.equal(dying.pollUnsafe(), undefined);
+  }));
+  writeFileSync(join(at.pages, ".draft-1"), "my sister");
+  now.stops = false;
+  await running(opened(at, office(), undefined, pages), until("the start puts it right", Effect.sync(() => !HERS.test(bytes(at.pages)))));
+});
+
+test("a start while no key can be read finishes the erasure once they can, with nobody asking", async () => {
+  const at = place(), down = Effect.fail(new StoreFailed({ op: "read a key", cause: "down" })), now = { down: true };
+  await running(opened(at), kept);
+  await running(opened(at, office(), (k) => ({ ...k, destroy: () => Effect.never })), Effect.gen(function* () {
+    yield* Effect.forkChild(act(yield* erase("ada", "ada")));
+    yield* until("the tombstone lands", Effect.map(linesNow, (all) => all.some((l) => l.envelope.events[0]?.event === "erase")));
+  }));
+  const ask = <A,>(is: Effect.Effect<A, StoreFailed>) => Effect.suspend((): typeof is => (now.down ? down : is)), hers = () => readdirSync(at.keys).filter((f) => f.endsWith(".key")).length;
+  await running(opened(at, office(), (k) => ({ ...k, keyOf: (who) => ask(k.keyOf(who)), destroy: (who) => ask(k.destroy(who)) })), Effect.gen(function* () {
+    yield* Effect.sleep(100);
+    assert.equal(hers(), 2);
+    now.down = false;
+    yield* until("the key goes", Effect.sync(() => hers() === 1));
+  }));
 });
 
 test("only she erases herself, or whom the product lets: not another person, nobody over her name, and no agent", async () => {

@@ -6,11 +6,12 @@ import { Clock, type Context, Effect, Layer, Queue, type Scope } from "effect";
 import * as WorkflowEngine from "effect/workflow/WorkflowEngine";
 import { payloadText, type Signer } from "../client/index.ts";
 import { Authority, Gone, Host, keepChecked, NotNow, Peers, savedIn, Unsigned, type Answer, type HostShape, type PeersShape, type TooEarly } from "../door/index.ts";
-import { act, layer as kernelPrograms, Runner, settle, ticketsLayer, type Report } from "../durable/durable.ts";
+import { act, again, layer as kernelPrograms, Runner, settle, ticketsLayer, type Report } from "../durable/durable.ts";
 import type { Instant } from "../machine/machine.ts";
 import { memoryKeyring, type Keyring } from "../ports/keyring.ts";
 import { memoryTimeline } from "../ports/timeline-memory.ts";
 import { signedBytes, type Envelope } from "../ports/timeline.ts";
+import { projected, type Projection, type Projector } from "../projections/projection.ts";
 import { partDigest, payloadDigest, type Part } from "../reads/index.ts";
 import { KindRegistry, type Product } from "../registry/kind-registry.ts";
 
@@ -28,6 +29,8 @@ export type LocalModel<P> = {
   readonly limits?: HostShape["limits"];
   /** The models it exchanges messages with. Left out, none. */
   readonly peers?: LocalPeers;
+  /** The pages it keeps in step, and where. An erasure is done only when they are written again, also one it finishes after a start, so no other layer keeps them. */
+  readonly pages?: { readonly show: readonly Projection[]; readonly in: Layer.Layer<typeof Projector.Identifier> };
   /** The private key its receipts are signed with. Left out, one that dies with the process, so a receipt from before is checked by nobody. */
   readonly receipts?: KeyObject;
   /** Both left out, both are in memory. */
@@ -86,12 +89,14 @@ export const localModel = <P = never>(m: LocalModel<P>) => {
     const host_runner = Layer.succeed(Runner, { sign: (r) => Effect.sync(() => sign(r)), alarm: (at) => Effect.asVoid(Queue.offer(rings, at)) });
     /** Settles once at the start, as any host does, then each time the earliest deadline comes. */
     const ringing = Effect.gen(function* () {
-      yield* settle();
+      // A key or a store that cannot be read now is asked again, because nobody else rings.
+      const settled = settle().pipe(Effect.tapError((e) => Effect.logWarning("what this model owes could not be read and is asked again", e)), Effect.retry(again));
+      yield* settled;
       let due = yield* Queue.take(rings);
       while (true) {
         const wait = due === null ? Effect.asSome(Queue.take(rings)) : Queue.take(rings).pipe(Effect.timeoutOption(Math.max(0, Date.parse(due) - (yield* Clock.currentTimeMillis))));
         const next = yield* wait;
-        if (next._tag === "None") yield* settle();
+        if (next._tag === "None") yield* settled;
         due = next._tag === "Some" ? next.value : yield* Queue.take(rings);
       }
     });
@@ -107,5 +112,5 @@ export const localModel = <P = never>(m: LocalModel<P>) => {
     return Layer.effectDiscard(Effect.all([Effect.forkScoped(keepChecked()), Effect.forkScoped(ringing), joining], { discard: true })).pipe(Layer.provideMerge(Layer.mergeAll(kernelPrograms, m.programs ?? Layer.empty)), Layer.provideMerge(host_runner));
   }));
   const base = Layer.mergeAll(host, authority, m.timeline ?? memoryTimeline(), KindRegistry.layer(m.products), ticketsLayer, WorkflowEngine.layerMemory, m.peers ? Layer.succeed(Peers, m.peers) : Layer.empty);
-  return Layer.provideMerge(running, base);
+  return Layer.provideMerge(running, m.pages ? Layer.provideMerge(Layer.provide(projected(m.pages.show), m.pages.in), base) : base);
 };
