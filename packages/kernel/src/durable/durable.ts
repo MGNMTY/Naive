@@ -45,6 +45,7 @@ const readRun = Effect.fnUntraced(function* (key: RunKey) {
 const again = Schedule.min([Schedule.exponential("1 second"), Schedule.spaced("1 minute")]);
 const until = <A, E extends { readonly _tag: string }, R>(ask: Effect.Effect<A, E, R>) => Effect.orDie(Effect.retry(ask, again));
 
+const STOPPED = "the host stopped during the call";
 const FORGOT = "the host lost its memory of this run";
 /** One engine's memory of a run. An engine that forgot the run starts a new one, and the door then judges its reports afresh. */
 const life = Activity.make({ name: "life", success: Schema.String, execute: Effect.sync(() => randomUUID()) });
@@ -143,11 +144,13 @@ const cancelled = (key: RunKey, when: string) => Activity.make({ name: `cancelle
 const stepOf = <R1, R2, R3>({ key, stays, stood, doubt, missing }: Performing) => Effect.fnUntraced(function* (it: Step<R1, R2, R3>) {
   if (!doubt && (yield* cancelled(key, it.name))) return yield* new Cancelled({ stays: [...stays] });
   if (stood.has(it.name)) return;
-  const seconds = effectOf(yield* KindRegistry, key.program)!.bound.seconds, ticket = `${idOf(key)}/${it.name}`;
-  yield* Activity.make({ name: `ticket/${it.name}`, execute: Effect.map(Tickets, (t) => { t.add(ticket); }) });
-  const doing = Effect.gen(function* () {
-    const called = doubt ? { is: "lost" as const, why: FORGOT } : yield* Activity.make({ name: it.name, success: Called, execute: Effect.gen(function* () {
-      if (!(yield* Tickets).delete(ticket)) return { is: "lost" as const, why: "the host stopped during the call" };
+  const seconds = effectOf(yield* KindRegistry, key.program)!.bound.seconds;
+  /** Makes the call once more, or says it must be made again: the host stopped this one, and the world says it never happened. */
+  const once = Effect.fnUntraced(function* (n: number) {
+    const name = n === 0 ? it.name : `${it.name}/again/${n}`, ticket = `${idOf(key)}/${name}`;
+    yield* Activity.make({ name: `ticket/${name}`, execute: Effect.map(Tickets, (t) => { t.add(ticket); }) });
+    const called = doubt ? { is: "lost" as const, why: FORGOT } : yield* Activity.make({ name, success: Called, execute: Effect.gen(function* () {
+      if (!(yield* Tickets).delete(ticket)) return { is: "lost" as const, why: STOPPED };
       return yield* it.run.pipe(
         Effect.as({ is: "done" as const, why: "" }),
         Effect.timeoutOrElse({ duration: Duration.seconds(seconds), orElse: () => Effect.fail(new Lost({ why: `no answer in ${seconds} seconds` })) }),
@@ -157,17 +160,19 @@ const stepOf = <R1, R2, R3>({ key, stays, stood, doubt, missing }: Performing) =
     }) });
     if (called.is === "not-done") return yield* new NotDone({ why: called.why });
     if (called.is === "done") return true;
-    yield* tell(key, "lose", { why: called.why }, it.name);
-    yield* tell(key, "ask", {}, it.name);
-    for (let n = 0; ; n++) {
-      const happened = yield* Activity.make({ name: `happened/${it.name}/${n}`, success: Schema.NullOr(Schema.Boolean), execute: it.happened });
+    yield* tell(key, "lose", { why: called.why }, name);
+    yield* tell(key, "ask", {}, name);
+    for (let asked = 0; ; asked++) {
+      const happened = yield* Activity.make({ name: `happened/${name}/${asked}`, success: Schema.NullOr(Schema.Boolean), execute: it.happened });
       // In doubt every later step is asked about too, so what the run says at its end leaves out nothing that stands.
       if (happened === false && doubt) { missing.push(it.name); return false; }
+      if (happened === false && called.why === STOPPED) { yield* tell(key, "resume", {}, name); return "again" as const; }
       if (happened === false) return yield* new NotDone({ why: `${called.why}, and the world says ${it.name} did not happen` });
-      if (happened) return yield* Effect.as(tell(key, "resume", {}, it.name), true);
-      yield* DurableClock.sleep({ name: `ask/${it.name}/${n}`, duration: Duration.minutes(Math.min(60, 2 ** n)) });
+      if (happened) return yield* Effect.as(tell(key, "resume", {}, name), true);
+      yield* DurableClock.sleep({ name: `ask/${name}/${asked}`, duration: Duration.minutes(Math.min(60, 2 ** asked)) });
     }
   });
+  const doing = Effect.gen(function* () { for (let n = 0; ; n++) { const did = yield* once(n); if (did !== "again") return did; } });
   const { undo } = it;
   // A host that stops interrupts the program, which goes on when a host starts. Only an end undoes.
   if (undo === "stays") { if (yield* doing) stays.push(it.name); return; }
