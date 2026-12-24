@@ -35,6 +35,17 @@ onDisk("two processes on one folder: one lands per sequence, and each sees the o
   assert.deepEqual((yield* (yield* Files).list(dir)).length, 20);
 }));
 
+onDisk("of several things wrong with a long folder, the first is the one refused", (dir) => Effect.gen(function* () {
+  const fs = yield* Files, t = yield* open(dir), file = (seq: number) => join(dir, lineFile(seq));
+  for (let i = 0; i < 100; i++) yield* t.append(act(`${i}`, { entryclass: "observation" }), i);
+  const first = Effect.fnUntraced(function* () { const e = yield* Effect.flip((yield* open(dir)).lines); return "seq" in e ? e.seq : e._tag; });
+  const kept = yield* fs.readText(file(60));
+  yield* fs.remove(file(90)); assert.equal(yield* first(), 90);
+  yield* fs.writeText(file(60), kept.replace('"ada"', '"eve"')); assert.equal(yield* first(), 60);
+  yield* fs.writeText(file(40), "{"); assert.equal(yield* first(), 40);
+  yield* fs.remove(file(1)); assert.equal(yield* first(), 1);
+}));
+
 onDisk("whoever writes next, the lines each process keeps are the ones on disk", (dir) => Effect.gen(function* () {
   const all = [yield* open(dir), yield* open(dir), yield* open(dir)];
   for (let seq = 0, seed = 7; seq < 60; seq++) {

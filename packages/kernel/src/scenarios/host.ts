@@ -15,7 +15,7 @@ import { filesTimeline } from "../ports/timeline-files.ts";
 import { signedBytes, snapshotOf, Timeline, type Envelope } from "../ports/timeline.ts";
 import { partDigest, payloadDigest, type Change, type Part } from "../reads/index.ts";
 import { KindRegistry, type Registry } from "../registry/kind-registry.ts";
-import { RUN } from "../runs/run-key.ts";
+import { idOf, RUN, type RunKey } from "../runs/run-key.ts";
 import { Announce, Pay, type Fields } from "./studio.ts";
 
 /** ada and ben are people, scout is an agent, sync is an outside system and runner reports on effects. */
@@ -25,29 +25,36 @@ const classOf = (who: string): Envelope["entryclass"] => (people.has(who) ? "act
 
 /** The outside world: what was done to it, and how it answers. */
 export interface Outside {
-  posts: number; spent: number; readonly calls: string[];
-  /** `lost`: it happens and the answer never comes. `hangs`: it happens and the call never returns. `no`: it is declined. */
-  readonly behave: Record<string, "ok" | "no" | "lost" | "hangs">;
+  posts: number; spent: number; readonly calls: string[]; /** The key each call carried, which is how the world would tell a repeat. */ readonly keys: string[];
+  /** The steps it was asked about. */
+  readonly asks: string[];
+  /** `lost`: it happens and the answer never comes. `hangs`: it happens and the call never returns. `vanishes`: it never happens and the call never returns. `no`: it is declined. */
+  readonly behave: Record<string, "ok" | "no" | "lost" | "hangs" | "vanishes">;
   /** The people whose data was erased: a part naming one can no longer be opened. */
   readonly erased: Set<string>;
   readonly revoked: Set<string>;
 }
-export const outside = (): Outside => ({ posts: 0, spent: 0, calls: [], behave: {}, erased: new Set(), revoked: new Set() });
+export const outside = (): Outside => ({ posts: 0, spent: 0, calls: [], keys: [], asks: [], behave: {}, erased: new Set(), revoked: new Set() });
 
-const call = (w: Outside, name: string, does: () => void) => Effect.gen(function* () {
-  w.calls.push(name);
+const call = Effect.fnUntraced(function* (w: Outside, key: RunKey, name: string, does: () => void) {
+  w.calls.push(name); w.keys.push(`${name} ${idOf(key)}`);
   const how = w.behave[name] ?? "ok";
   if (how === "no") return yield* new NotDone({ why: `${name} was declined` });
+  if (how === "vanishes") return yield* Effect.never;
   does();
   if (how === "hangs") return yield* Effect.never;
   if (how === "lost") return yield* new Lost({ why: "the line dropped" });
 });
+const asked = (w: Outside, name: string, truth: () => boolean) => Effect.sync(() => { w.asks.push(name); return truth(); });
 const programs = (w: Outside) => Layer.mergeAll(layer,
-  perform(Announce, Effect.fnUntraced(function* (_, step) {
-    yield* step({ name: "post", run: call(w, "post", () => { w.posts++; }), happened: Effect.sync(() => w.posts > 0), undo: Effect.sync(() => { w.calls.push("undo post"); w.posts--; }) });
-    yield* step({ name: "email", run: call(w, "email", () => {}), happened: Effect.succeed(true), undo: "stays" });
+  perform(Announce, Effect.fnUntraced(function* (key, step) {
+    yield* step({ name: "post", run: call(w, key, "post", () => { w.posts++; }), happened: asked(w, "post", () => w.posts > 0), undo: Effect.sync(() => { w.calls.push("undo post"); w.posts--; }) });
+    yield* step({ name: "email", run: call(w, key, "email", () => {}), happened: asked(w, "email", () => true), undo: "stays" });
   })),
-  perform(Pay, (_, step) => step({ name: "charge", run: call(w, "charge", () => { w.spent++; }), happened: Effect.sync(() => w.spent > 0), undo: "stays" })),
+  perform(Pay, Effect.fnUntraced(function* (key, step) {
+    yield* step({ name: "charge", run: call(w, key, "charge", () => { w.spent++; }), happened: asked(w, "charge", () => w.spent > 0), undo: "stays" });
+    yield* step({ name: "receipt", run: call(w, key, "receipt", () => {}), happened: asked(w, "receipt", () => true), undo: "stays" });
+  })),
 );
 
 export interface Ask { readonly by: string; readonly on: string; readonly event: string; readonly set?: Fields; readonly seen?: number; readonly accepts?: number; readonly declines?: number; readonly override?: { readonly guard: string; readonly reason: string }; readonly id?: string; readonly signedBy?: string; readonly also?: readonly Pick<Ask, "on" | "event" | "set">[] }
@@ -93,7 +100,7 @@ const now = Effect.map(Clock.currentTimeMillis, (t) => new Date(t).toISOString()
 export const lines = Effect.gen(function* () { return yield* (yield* Timeline).read(0); });
 
 /** Sends one act through the door and starts what it owes. A refusal comes back as its rule and its reason. */
-export const say = (a: Ask) => Effect.gen(function* () {
+export const say = Effect.fnUntraced(function* (a: Ask) {
   const snap = snapshotOf(yield* (yield* Timeline).lines), source = (yield* Host).source;
   return yield* act(envelope(a, snap.nodeSeq, source)).pipe(
     Effect.map((x) => ({ is: x.outcome._tag as string, seq: x.seq, why: x.outcome._tag === "refused" ? x.outcome.rule : "" })),
@@ -101,7 +108,7 @@ export const say = (a: Ask) => Effect.gen(function* () {
   );
 });
 /** Every node as the timeline says it stands on a day, read from the files each time. */
-export const look = (upTo?: Instant) => Effect.gen(function* () {
+export const look = Effect.fnUntraced(function* (upTo?: Instant) {
   const on = upTo ?? (yield* now), registry = yield* KindRegistry;
   const world = yield* modelAt((yield* lines).filter((l) => l.recordedAt <= on), on);
   const own = [...world.own].map(([id, state]) => ({ id, own: state, stage: registry.kinds.get(parseNodeId(id)!.kind)!.stageOf(state.s), level: null, version: null }));
@@ -113,7 +120,7 @@ const turn = Effect.promise(() => new Promise((r) => setTimeout(r, 1)));
 /** Lets the work already started run. */
 export const quiet = Effect.gen(function* () { for (let t = 0; t < 40; t++) { for (let i = 0; i < 40; i++) yield* Effect.yieldNow; yield* turn; } });
 /** Lets work run until its runs are where the scenario expects, or for as long as three seconds. */
-export const runsAre = (want: readonly string[]) => Effect.gen(function* () {
+export const runsAre = Effect.fnUntraced(function* (want: readonly string[]) {
   let got: readonly string[] = [];
   for (let t = 0; t < 50; t++) { got = (yield* look()).runs.map((r) => r.own.s).sort(); if (JSON.stringify(got) === JSON.stringify([...want].sort())) break; yield* quiet; }
   return got;
