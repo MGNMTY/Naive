@@ -48,6 +48,7 @@ export const ENTRY_POINTS: Readonly<Record<string, string>> = {
   "packages/naive/src/interfaces/cli": "the CLI: one process per command",
   "packages/naive/src/interfaces/mcp": "the MCP server: one process serving tools",
   "packages/naive/src/interfaces/api": "the local HTTP API: one process serving requests",
+  "packages/naive/src/interfaces/approve/page/page.ts": "the approval page in the browser: one program per press of a button",
   "packages/naive/src/core/effect/run.ts": "the runners themselves (EE-125)",
   "packages/kernel/src/ports/run.ts": "neutral shared CLI Effect runner (EE-511)",
   "packages/daedalus/src/ports/cli.ts": "Daedalus CLI driving port (EE-392, EE-477)",
