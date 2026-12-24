@@ -1,0 +1,45 @@
+{
+  "id": "trace-file-in-write-scope",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-20-daedalus-build-1",
+  "decisions": [
+    "EE-504"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-504",
+        "case": "on a push to main the read trace appends its file when each process ends, and the write scope check lets that one file through",
+        "test": "packages/naive/src/platform/check-write-scope-test.ts"
+      },
+      {
+        "source": "EE-504",
+        "case": "while the trace runs, a write beside its file, or to a name that starts with it, still fails the check",
+        "test": "packages/naive/src/platform/check-write-scope-test.ts"
+      },
+      {
+        "source": "EE-504",
+        "case": "with no trace running, a write to the same path fails the check",
+        "test": "packages/naive/src/platform/check-write-scope-test.ts"
+      },
+      {
+        "source": "EE-504",
+        "case": "a folder named as the trace file opens nothing below it",
+        "test": "packages/naive/src/platform/check-write-scope-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/platform/check-write-scope-test.ts"
+    ],
+    "skeleton": "SKELETON",
+    "frozen": [
+      "packages/naive/src/platform/check-write-scope-test.ts"
+    ],
+    "agreed_by": "EE-504"
+  }
+}
