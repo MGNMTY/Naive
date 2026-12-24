@@ -4,7 +4,7 @@
 import { createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify, type KeyObject } from "node:crypto";
 import { Clock, Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
-import { layerMemory } from "effect/workflow/WorkflowEngine";
+import { layerMemory, type WorkflowEngine } from "effect/workflow/WorkflowEngine";
 import { Authority, Host, KeyInactive, openChanges, savedIn, Unsigned } from "../door/index.ts";
 import { act, layer, Lost, NotDone, perform, Runner, settle, ticketsLayer } from "../durable/durable.ts";
 import { effective } from "../graph/index.ts";
@@ -100,8 +100,8 @@ export const store = (b: Business) => Layer.unwrap(Effect.map(storeOf(b).open(b.
     alarm: b.alarm ?? (() => Effect.void),
   }),
 )));
-/** A whole host over the business, whose programs reach the world as `reach` has them. */
-export const hostOf = (b: Business, reach: ReturnType<typeof programs> = programs(b.world)) => Layer.provideMerge(reach, Layer.provideMerge(Layer.mergeAll(layerMemory, ticketsLayer), store(b)));
+/** A whole host over the business, whose programs reach the world as `reach` has them, on this engine. One in memory forgets what a run had done when its process dies. */
+export const hostOf = (b: Business, reach: ReturnType<typeof programs> = programs(b.world), engine: Layer.Layer<WorkflowEngine> = layerMemory) => Layer.provideMerge(reach, Layer.provideMerge(Layer.mergeAll(engine, ticketsLayer), store(b)));
 /** One process over the business: its engine and its programs. Run a second over the same files and the first has crashed. */
 export const process = <A, E, R>(b: Business, body: Effect.Effect<A, E, R>) =>
   body.pipe(Effect.provide(hostOf(b) as unknown as Layer.Layer<never>)) as Effect.Effect<A, unknown>;

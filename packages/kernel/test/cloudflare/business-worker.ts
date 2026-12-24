@@ -66,7 +66,7 @@ export class BusinessObject {
     if (request.method === "GET") return Response.json(await this.#run(Effect.map(look(), (l) => ({
       nodes: Object.fromEntries([...l.states].map(([id, n]) => [id, n.own.s])), runs: l.runs.map((r) => r.own.s).sort() })) as Effect.Effect<unknown, unknown, never>));
     const acts = await request.json() as readonly Ask[];
-    return Response.json(await this.#awake(Effect.forEach(acts, say)));
+    return Response.json(await this.#awake(Effect.forEach(acts, (a) => say({ id: crypto.randomUUID(), ...a }))));
   }
 }
 
