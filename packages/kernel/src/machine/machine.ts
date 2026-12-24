@@ -29,6 +29,7 @@ import { createHash } from "node:crypto";
 import { chartOf, configAt, legal, macrostep, microstep, ROOT, type Chart, type Config, type Root, type StateShape, type Trace, type Transition } from "./macrostep.ts";
 import { unknownWords, type Use } from "../vocabulary/vocabulary.ts";
 import type { Word } from "../vocabulary/word.ts";
+import type { SideEffect } from "../runs/program.ts";
 import type { CauseKind, EdgeKind, SystemId } from "./words.ts";
 import { timersAfter, type Waiting } from "./timers.ts";
 
@@ -303,6 +304,8 @@ export interface NodeKind<S extends string, D, M extends Record<string, unknown>
   /** The edges a node's own state implies. A kind whose data names no other node leaves it out. */
   readonly produces?: Producer<S, D>;
   readonly level?: (state: NodeState<S, D>) => number;
+  /** What its events do to the world outside the kernel. The door writes on each line which programs it starts. */
+  readonly effects?: readonly SideEffect<keyof M & string>[];
 }
 /**
  * A node kind with no events of its own: its state is a pure function of what it depends on. `after` orders the
@@ -546,8 +549,12 @@ export interface Occurrence {
   /** The answers of its guards, when the line recorded them (`answersFrom`). */
   readonly guards?: (name: string) => boolean;
 }
+/** A timer that fired and moved the node: its event, its date, the state it belonged to, and how many logged events came before it. */
+export interface FiredTimer { readonly timer: string; readonly fires: string; readonly due: Instant; readonly state: string; readonly before: number }
 export interface Replayed<S extends string, D> {
   readonly state: NodeState<S, D>;
+  /** Every timer that fired, in order. The work one starts is keyed by it. */
+  readonly fired: readonly FiredTimer[];
   /** The earliest timer the state still waits for. The state is good for every clock before it. */
   readonly next_timer: Instant | null;
   /**
@@ -572,6 +579,8 @@ export function replay<S extends string, D, M extends Record<string, unknown>>(
 ): Replayed<S, D> {
   let state: NodeState<S, D> = from ?? arriveAt(kind, kind.initial.s, kind.initial.data);
   const anomalies: { at: Instant; kind: string; refusal: Refusal }[] = [];
+  const fired: FiredTimer[] = [];
+  let before = 0;
   const ctx = (actor: Actor, at: Instant, override: string | null): StepCtx =>
     ({ actor, at, depends: () => [], override, party: () => false, admitted: true });
   const clock: Actor = { kind: "system", id: "clock" };
@@ -592,20 +601,23 @@ export function replay<S extends string, D, M extends Record<string, unknown>>(
       const rule = kind.states[next.state]?.timers?.find((t) => t.timer === next.timer);
       if (!rule) { anomalies.push({ at: next.due, kind: next.timer, refusal: { rule: "no-event", why: `${kind.id} has no timer ${next.timer} on ${next.state}`, refuse_rule: null } }); continue; }
       const out = step(kind, state, { kind: rule.fires, payload: rule.payload ?? {} } as EventOf<M>, ctx(clock, next.due, null));
-      if (out.moved) state = out.to;
-      else anomalies.push({ at: next.due, kind: rule.fires, refusal: out.refused ?? { rule: "no-row", why: "a timer was held", refuse_rule: null } });
+      if (out.moved) {
+        state = out.to;
+        fired.push({ timer: next.timer, fires: rule.fires, due: next.due, state: next.state, before });
+      } else anomalies.push({ at: next.due, kind: rule.fires, refusal: out.refused ?? { rule: "no-row", why: "a timer was held", refuse_rule: null } });
     }
     anomalies.push({ at: bound, kind: "timer", refusal: { rule: "no-row", why: `${kind.id} fired ${TIMER_BOUND} timers at one point: a timer that keeps starting itself`, refuse_rule: null } });
   };
   for (const e of events) {
     fireTimers(e.at < on ? e.at : on);
+    before++;
     const out = step(kind, state, { kind: e.kind, payload: e.payload } as EventOf<M>, { ...ctx(e.actor, e.at, e.override), ...(e.timers ? { started: e.timers } : {}), ...(e.guards ? { guards: e.guards } : {}) });
     if (out.moved) state = out.to;
     else if (out.refused) anomalies.push({ at: e.at, kind: e.kind, refusal: out.refused });
   }
   fireTimers(on);
   const waiting = (state.waiting ?? []).map((t) => t.due).sort();
-  return { state, next_timer: waiting[0] ?? null, owed, anomalies };
+  return { state, fired, next_timer: waiting[0] ?? null, owed, anomalies };
 }
 
 /** The table as data: what the authority table prints and what the Lean generator reads. One row per `from`. */
@@ -661,6 +673,8 @@ export interface RegisteredKind {
   /** The kind's producer with its types erased, or null for a kind that names no other node. */
   readonly produces: Producer<string, unknown> | null;
   readonly stored: { readonly record: string; readonly parts: FieldPath | null; readonly names_events: boolean } | null;
+  /** What its events do outside the kernel. Empty for a derived kind. */
+  readonly effects: readonly SideEffect[];
 }
 
 /** The value with every object's keys sorted, at every level: the rule the provenance log hashes a line by. */
@@ -740,6 +754,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
   return {
     id: kind.id, source: kind.source, machine: shaOf(table), stageOf, stepRaw, stepByGuards, table, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
     after: kind.source === "edges" ? kind.after : [], reads: kind.source === "edges" ? kind.reads : [], derive,
+    effects: kind.source === "events" ? kind.effects ?? [] : [],
     produces: kind.source === "events" ? (kind.produces as Producer<string, unknown> | undefined) ?? null : null, stored,
   };
 }

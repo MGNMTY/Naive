@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/durable-work/README.md",
-  "anchor": "62ff889f0e9d252a",
-  "owner": "F-master",
-  "text": "| Implemented | partial: durable runs in Naive; held drafts as `DurableDeferred`, timer wake-ups and reaction work are not built |"
-}

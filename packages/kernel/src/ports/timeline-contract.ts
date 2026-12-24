@@ -8,12 +8,12 @@ import { brokenAt, dueOnReplay, type Envelope, type Judged, type Line, mayLeave,
 
 const event = (node: string, seen = 0): Envelope["events"][number] => ({ node, kind: "grant", event: "fund", seen, override: null });
 /** One judged act over these nodes. */
-export const act = (id: string, over: Partial<Envelope> = {}, outcome?: Judged["outcome"]): Judged => {
+export const act = (id: string, over: Partial<Envelope> = {}, outcome?: Judged["outcome"], recordedAt = "2026-01-01T00:00:00.000Z"): Judged => {
   const envelope: Envelope = {
-    id, source: "test", events: [event("grant/1")], time: "2026-01-01T00:00:00.000Z", entryclass: "act", actor: "ada", accepts: null,
+    id, source: "test", events: [event("grant/1")], time: "2026-01-01T00:00:00.000Z", entryclass: "act", actor: "ada", accepts: null, declines: null,
     payloadDigest: "d", payload: "sealed", traceparent: null, signature: "s", ...over,
   };
-  return { envelope, outcome: outcome ?? { _tag: "moved", events: envelope.events.map(() => ({ guardsHeld: ["money"], overridden: [], timers: [] })) }, tableVersions: envelope.events.map(() => "t1"), vocabulary: "v1" };
+  return { envelope, outcome: outcome ?? { _tag: "moved", events: envelope.events.map(() => ({ guardsHeld: ["money"], overridden: [], timers: [] })) }, tableVersions: envelope.events.map(() => "t1"), vocabulary: "v1", recordedAt };
 };
 
 /** Every case, as an Effect the adapter's test runs. `layer(from)` is a store holding these lines, or an empty one. */
@@ -101,14 +101,11 @@ export const timelineContract = (layer: (from?: readonly Line[]) => Layer.Layer<
     assert.equal((yield* t.read(0)).length, 2);
   }));
 
-  it("the record time never goes back when the clock does", Effect.gen(function* () {
+  it("the record time is the time the door judged at, whatever the store's clock says", Effect.gen(function* () {
     const t = yield* Timeline;
     yield* TestClock.setTime(Date.parse("2026-03-01T00:00:00.000Z"));
-    yield* t.append(act("a"), 0);
-    yield* TestClock.setTime(Date.parse("2026-02-01T00:00:00.000Z"));
-    assert.equal((yield* t.append(act("b", { events: [event("grant/1", 1)] }), 1)).recordedAt, "2026-03-01T00:00:00.000Z");
-    yield* TestClock.setTime(Date.parse("2026-04-01T00:00:00.000Z"));
-    assert.equal((yield* t.append(act("c", { events: [event("grant/1", 2)] }), 2)).recordedAt, "2026-04-01T00:00:00.000Z");
+    yield* t.append(act("a", {}, undefined, "2026-02-28T23:59:59.000Z"), 0);
+    assert.deepEqual((yield* t.read(0)).map((l) => l.recordedAt), ["2026-02-28T23:59:59.000Z"]);
   }));
 
   it("a deadline is read from the event that started it, so a changed rule moves no past deadline (replay-fix)", Effect.gen(function* () {

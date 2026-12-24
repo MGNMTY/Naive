@@ -4,7 +4,7 @@ Up: [the repository](../../README.md)
 
 ## What this is
 
-The shared kernel every product runs on: one machine of stateful nodes, one timeline and one door, described by the kernel views in [`docs/master/kernel/`](../../docs/master/kernel/README.md) ([EE-497](../../docs/decisions/EE-497.json)). Today it holds the kernel's driven ports, the Effect primitives that reach files, processes and traces, the timeline port with its adapters in memory and in a folder, the vocabulary, the machine with propagation, and the registry of the kinds one executable model runs. The Effect primitives were the effect core package, which folded into the kernel ([EE-511](../../docs/decisions/EE-511.json)). The package imports Effect alone, never Naive or Daedalus.
+The shared kernel every product runs on: one machine of stateful nodes, one timeline and one door, described by the kernel views in [`docs/master/kernel/`](../../docs/master/kernel/README.md) ([EE-497](../../docs/decisions/EE-497.json)). Today it holds the kernel's driven ports, the Effect primitives that reach files, processes and traces, the timeline port with its adapters in memory and in a folder and the proofs over its lines, the vocabulary, the machine with propagation, and the registry of the kinds one executable model runs. The Effect primitives were the effect core package, which folded into the kernel ([EE-511](../../docs/decisions/EE-511.json)). The package imports Effect alone, never Naive or Daedalus.
 
 ## Where things are
 
@@ -20,6 +20,18 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`src/ports/timeline-memory.ts`](./src/ports/timeline-memory.ts), [`src/ports/timeline-memory-test.ts`](./src/ports/timeline-memory-test.ts) | The adapter in memory, for tests, and its run of the contract |
 | [`src/ports/timeline-files.ts`](./src/ports/timeline-files.ts), [`src/ports/timeline-files-test.ts`](./src/ports/timeline-files-test.ts) | The adapter in a folder, one file per line, for a laptop and for tests over real files, and its run of the contract |
 | [`src/ports/timeline-proofs.ts`](./src/ports/timeline-proofs.ts), [`src/ports/timeline-proofs-test.ts`](./src/ports/timeline-proofs-test.ts) | The proof that a timeline was never rewritten: the RFC 9162 Merkle tree over its lines, signed checkpoints, receipts and what an auditor checks |
+| [`src/door/door.ts`](./src/door/door.ts), [`src/door/door-test.ts`](./src/door/door-test.ts) | `admit`, the one way into an executable model: it proves who signed, judges, lands one line and answers with a signed receipt. Also the `Authority` port a product fills and the `Host` port a host fills |
+| [`src/door/judge.ts`](./src/door/judge.ts) | `judge`, what the door says of an envelope against the model as it stands. Pure |
+| [`src/door/content-change.ts`](./src/door/content-change.ts), [`src/door/content-change-test.ts`](./src/door/content-change-test.ts) | Which states are settled, worked out from the kind's table, and who may change what a node says in each |
+| [`src/durable/durable.ts`](./src/durable/durable.ts), [`src/durable/durable-test.ts`](./src/durable/durable-test.ts) | Work that touches the world: `settle` starts what the timeline owes, `perform` gives a program its body and the `step` it calls the world through, `answerTo` waits on a held draft, and `Runner` is what a host fills |
+| [`src/runs/program.ts`](./src/runs/program.ts) | `program`, which names a program, and `SideEffect`, how a kind says which event starts it |
+| [`src/runs/run-kind.ts`](./src/runs/run-kind.ts) | A run as a node, with its own statechart |
+| [`src/durable/owed.ts`](./src/durable/owed.ts), [`src/runs/run-key.ts`](./src/runs/run-key.ts) | Which runs a timeline has started, and the key that names each. Pure |
+| [`src/door/limits.ts`](./src/door/limits.ts), [`src/door/limits-test.ts`](./src/door/limits-test.ts) | The size of an envelope and the number of lines a signer may add in a window |
+| [`src/reads/index.ts`](./src/reads/index.ts), [`src/door/index.ts`](./src/door/index.ts), [`src/machine/index.ts`](./src/machine/index.ts) | The way into each folder for the folders beside it |
+| [`src/reads/world.ts`](./src/reads/world.ts) | `worldAt`, every node's state after a timeline's lines, and what its edges bring. The door judges against it |
+| [`src/reads/payload-parts.ts`](./src/reads/payload-parts.ts), [`src/reads/payload-parts-test.ts`](./src/reads/payload-parts-test.ts) | What a line's payload holds: one part per event with its own key, salt and digest, and a node's content folded from the changes |
+| [`src/reads/valid-time.ts`](./src/reads/valid-time.ts), [`src/reads/valid-time-test.ts`](./src/reads/valid-time-test.ts) | Which lines a read as of a valid time folds. Not wired to a read yet |
 | [`src/vocabulary/word.ts`](./src/vocabulary/word.ts) | A word's schema: its group, its meaning, an edge's propagation rule, and its life (active, deprecated, retired) |
 | [`src/vocabulary/kernel-words.ts`](./src/vocabulary/kernel-words.ts) | The kernel's own words, each with its meaning |
 | [`src/vocabulary/vocabulary.ts`](./src/vocabulary/vocabulary.ts), [`src/vocabulary/vocabulary-test.ts`](./src/vocabulary/vocabulary-test.ts) | `merge`, one vocabulary from the kernel's words and each product's; `unknownWords`; and the store that keeps each vocabulary under its hash |
@@ -37,13 +49,15 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`src/machine/timers.ts`](./src/machine/timers.ts) | Which timers run after a macrostep, firing what is due, the dates a release compares and the key of the work a timer starts. The machine runs `timersAfter` for a state's timers. Tested by [`timers-test.ts`](./src/machine/timers-test.ts) and [`machine-timers-test.ts`](./src/machine/machine-timers-test.ts), which holds the timers of nested states on `replay` |
 | [`src/machine/macrostep.ts`](./src/machine/macrostep.ts) | The Harel statechart machine with SCXML's algorithm: `microstep`, `macrostep`, `initialConfig`, `legal`, and `chartOf`, which puts a flat kind on it. Tested by [`macrostep-test.ts`](./src/machine/macrostep-test.ts), which also holds it to SCXML's own procedures on seeded random charts. `step` and `replay` over a kind with nested states are tested by [`machine-statechart-test.ts`](./src/machine/machine-statechart-test.ts). The Lean model in [`Statechart.lean`](../naive/lean/Naive/Graph/Statechart.lean) proves that every configuration it reaches is legal. |
 | [`src/machine/statechart-cases.ts`](./src/machine/statechart-cases.ts) | The charts that Lean model is checked on, some written to hold one rule each and some random from fixed seeds, and the text of `StatechartCases.lean`, which holds this folder's own answers on them. Pure: `graph-lean.ts` writes the file. |
-| [`src/machine/compare-append.ts`](./src/machine/compare-append.ts) | What replay does with a line: `stepsOnReplay` steps only a moved one, `answersFrom` takes the guards' answers from it, `judgeAll` judges a line's events in order; the replay check a release must pass, and who moves a pin (`pinMove`). The envelope and compare and append are the kernel's [timeline port](./src/ports/timeline.ts). Tested by [`compare-append-test.ts`](./src/machine/compare-append-test.ts) |
+| [`src/machine/compare-append.ts`](./src/machine/compare-append.ts) | `answersFrom`, the guards' answers replay takes from a moved line; the replay check a release must pass, and who moves a pin (`pinMove`). The envelope and compare and append are the kernel's [timeline port](./src/ports/timeline.ts). Tested by [`compare-append-test.ts`](./src/machine/compare-append-test.ts) |
 | [`src/ports/index.ts`](./src/ports/index.ts) | The ports' barrel export |
 | [`src/ports/ports-test.ts`](./src/ports/ports-test.ts) | The ports' tests, and the check that no file here imports Naive or Daedalus |
 
 ## Run and test
 
 - `node packages/kernel/src/ports/ports-test.ts` runs the ports' tests; `node test.ts` runs it as the step named `packages/kernel`.
+- `node packages/kernel/src/door/door-test.ts` runs the door whole, with real signatures over a timeline in memory.
+- `node packages/kernel/src/durable/durable-test.ts` runs durable work whole, over effect's workflow engine in memory, and `node packages/naive/src/core/effect/kernel-restart-test.ts` kills a real host in the middle of a payment and starts another.
 - `node packages/kernel/src/vocabulary/vocabulary-test.ts` runs the vocabulary's tests.
 - `node packages/kernel/src/registry/kind-registry-test.ts` runs the registry's tests, and `node scripts/naive-with-daedalus-test.ts` runs it over Naive with and without Daedalus.
 - `node packages/kernel/src/graph/model-graph-test.ts` runs the graph's and the relation kind's tests.

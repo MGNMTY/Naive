@@ -17,4 +17,4 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [An accept judges the drafted event again](../../../../../packages/naive/src/platform/graph/held-draft.ts#L14-L19), the action `Accept`.
+- [An accept judges the drafted event again](../../../../../packages/kernel/src/door/door.ts#L111-L111), the action `Accept`.
