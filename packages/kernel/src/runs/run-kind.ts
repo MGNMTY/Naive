@@ -2,6 +2,7 @@
 // person approves or cancels it. Models: side-effect, cancel.
 
 import { Schema } from "effect";
+import { guard, none } from "../machine/kind-aspects.ts";
 import type { Audience, EventSpec, FieldPath, NodeKind, Parsed } from "../machine/machine.ts";
 import { RUN, RunKey } from "./run-key.ts";
 
@@ -39,6 +40,7 @@ const decides = (why: string): EventSpec<object> => ({ class: "act", by: { who: 
 const ITS_NODE: Audience = { who: "readers", of: ["key.node" as FieldPath] };
 export const RunKind: NodeKind<RunState, RunData, RunEvents> = {
   id: RUN, source: "events",
+  effects: none("no-outside-world"),
   visibility: { node: ITS_NODE, history: ITS_NODE },
   states: {
     absent: { stage: "absent" }, pending: { stage: "open" }, held: { stage: "proposed" }, running: { stage: "open" }, cancelling: { stage: "open" },
@@ -78,10 +80,10 @@ export const RunKind: NodeKind<RunState, RunData, RunEvents> = {
     { from: "reconciling", on: "fail", to: "failed" },
   ],
   guards: {
-    "person-first": ({ state: { data } }) => (!data.needs_person || data.approved ? null : "a person has not approved it"),
-    "asked-to-stop": ({ state: { data } }) => (data.cancel ? null : "nobody cancelled it"),
-    "not-asked-to-stop": ({ state: { data } }) => (data.cancel ? "a person cancelled it" : null),
-    "waits-for-a-person": ({ state: { data } }) => (data.needs_person && !data.approved ? null : "it waits for nobody"),
+    "person-first": guard({}, ({ state: { data } }) => (!data.needs_person || data.approved ? null : "a person has not approved it")),
+    "asked-to-stop": guard({}, ({ state: { data } }) => (data.cancel ? null : "nobody cancelled it")),
+    "not-asked-to-stop": guard({}, ({ state: { data } }) => (data.cancel ? "a person cancelled it" : null)),
+    "waits-for-a-person": guard({}, ({ state: { data } }) => (data.needs_person && !data.approved ? null : "it waits for nobody")),
   },
   reduce: (data, e) => e.kind === "owe" ? { ...data, ...(e.payload as typeof Owed.Type) }
     : e.kind === "approve" ? { ...data, approved: true }

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import test from "node:test";
 import { Effect, type Layer } from "effect";
-import { act, localModel, look, sign, type AnyKind, type KindId, type NodeKind } from "./index.ts";
+import { act, localModel, look, none, sign, type AnyKind, type KindId, type NodeKind } from "./index.ts";
 
 const names = { ada: "act", scout: "draft", rover: "draft" } as const;
 type Who = keyof typeof names;
@@ -12,6 +12,7 @@ const parse = <P,>() => (raw: unknown) => ({ ok: true, value: raw as P }) as con
 type Job = { readonly spec?: string; readonly held_by?: string };
 const job: NodeKind<"absent" | "ready" | "claimed", Job, { agree: { spec: string }; claim: object }> = {
   id: "job" as KindId, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: { absent: { stage: "absent" }, ready: { stage: "open" }, claimed: { stage: "open" } }, initial: { s: "absent", data: {} },
   events: {
     agree: { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why: "a person agrees a job", parse: parse() },

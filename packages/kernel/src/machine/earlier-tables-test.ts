@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { KERNEL_WORDS } from "../vocabulary/kernel-words.ts";
+import { none } from "./kind-aspects.ts";
 import { describe, kindProblems, type Actor, type Instant, type KindId, type NodeId, type NodeKind, type Occurrence, type Parsed, type RegisteredKind } from "./machine.ts";
 
 type Data = { readonly amount: number };
@@ -18,6 +19,7 @@ const id = "bill" as KindId;
 type E1 = { write: Any; approve: Any; pay: Any; lapse: Any };
 const v1: NodeKind<"absent" | "draft" | "approved" | "paid" | "lapsed", Data, E1> = {
   id, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: {
     absent: { stage: "absent" }, approved: { stage: "open" }, paid: { stage: "done", absorbing: true }, lapsed: { stage: "gone", absorbing: true },
     draft: { stage: "proposed", timers: [{ timer: "stale", fires: "lapse", due: (at) => new Date(Date.parse(at) + 10 * DAY).toISOString() as Instant }] },
@@ -31,6 +33,7 @@ const v1: NodeKind<"absent" | "draft" | "approved" | "paid" | "lapsed", Data, E1
 type E2 = { write: Any; sign: Any; pay: Any };
 const v2: NodeKind<"absent" | "open" | "signed" | "paid" | "lapsed", Data, E2> = {
   id, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: { absent: { stage: "absent" }, open: { stage: "proposed" }, signed: { stage: "open" }, paid: { stage: "done", absorbing: true }, lapsed: { stage: "gone", absorbing: true } },
   initial: { s: "absent", data: { amount: 0 } },
   events: { write: act, sign: act, pay: act },
@@ -83,7 +86,7 @@ test("whatever the lines and the moment, a read under the new table says ended e
 
 /** Version 3 lets an open bill lapse again, after twenty days. */
 const v3: NodeKind<"absent" | "open" | "signed" | "paid" | "lapsed", Data, E2 & { lapse: Any }> = {
-  id, source: "events", initial: v2.initial,
+  id, source: "events", effects: none("no-outside-world"), visibility: none("public-to-box"), initial: v2.initial,
   states: { ...v2.states, open: { stage: "proposed", timers: [{ timer: "stale", fires: "lapse", due: (at) => new Date(Date.parse(at) + 20 * DAY).toISOString() as Instant }] } },
   events: { ...v2.events, lapse: timed }, moves: [...v2.moves, { from: "open", on: "lapse", to: "lapsed" }, { from: "open", on: "write", to: "same" }],
   reduce: (d, e) => (e.kind === "write" ? { amount: Number(e.payload["cents"]) } : d),

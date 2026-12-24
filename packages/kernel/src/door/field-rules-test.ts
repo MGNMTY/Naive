@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect } from "effect";
+import { none } from "../machine/kind-aspects.ts";
 import type { Actor, FieldPath, FieldRules, Instant, KindId, NodeId, NodeKind, Parsed } from "../machine/machine.ts";
 import type { Envelope } from "../ports/timeline.ts";
 import { worldFrom, type Change } from "../reads/index.ts";
@@ -61,6 +62,7 @@ type Fields = Readonly<Record<string, unknown>>;
 const row = { refuse_rule: null, parse: (raw: unknown): Parsed<Fields> => ({ ok: true, value: raw as Fields }) } as const;
 const worker: NodeKind<"absent" | "active" | "ended", Fields, { start: Fields; end: Fields; seen: Fields }> = {
   id: "worker" as KindId, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: { absent: { stage: "absent" }, active: { stage: "open" }, ended: { stage: "gone", absorbing: true } },
   initial: { s: "absent", data: {} },
   events: {

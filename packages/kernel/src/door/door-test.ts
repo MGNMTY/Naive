@@ -4,6 +4,7 @@ import { generateKeyPairSync, sign, verify, type KeyObject } from "node:crypto";
 import { test } from "node:test";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
+import { guard, none } from "../machine/kind-aspects.ts";
 import { describe, producer, type FieldPath, type Instant, type KindId, type NodeId, type NodeKind, type Parsed } from "../machine/machine.ts";
 import { memoryTracer } from "../ports/tracer.ts";
 import { receiptHolds } from "../ports/timeline-proofs.ts";
@@ -21,6 +22,7 @@ type PaymentEvents = { propose: Fields; approve: Fields; send: Fields; settled: 
 const row = { refuse_rule: null, parse: any<Fields>() } as const;
 const payment: NodeKind<"absent" | "draft" | "approved" | "sending" | "paid" | "lapsed", Fields, PaymentEvents> = {
   id: "payment" as KindId, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: {
     absent: { stage: "absent" }, approved: { stage: "open" }, sending: { stage: "open" }, paid: { stage: "done", absorbing: true }, lapsed: { stage: "gone", absorbing: true },
     draft: { stage: "proposed", timers: [{ timer: "stale", fires: "lapse", due: (at) => new Date(Date.parse(at) + 30 * 86_400_000).toISOString() as Instant }] },
@@ -42,12 +44,13 @@ const payment: NodeKind<"absent" | "draft" | "approved" | "sending" | "paid" | "
     { from: "approved", on: "send", to: "sending" }, { from: "sending", on: "settled", to: "paid" }, { from: "draft", on: "lapse", to: "lapsed" },
     { from: "draft", on: "remind", to: "same" }, { from: "draft", on: "assign", to: "same" }, { from: "draft", on: "seen", to: "same" },
   ],
-  guards: { small: (c) => (Number(c.state.data["amount"] ?? 0) <= 100 ? null : "it is over 100"), funded: (c) => (c.depends("requires").every((d) => d.own.s === "open") ? null : "its budget is not open") },
+  guards: { small: guard({}, (c) => (Number(c.state.data["amount"] ?? 0) <= 100 ? null : "it is over 100")), funded: guard({ edges: ["requires"] }, (c) => (c.depends("requires").every((d) => d.own.s === "open") ? null : "its budget is not open")) },
   reduce: (data, e) => ({ ...data, ...e.payload }),
   produces: producer(["requires"], () => [{ kind: "requires", on: "budget/1" as NodeId, at: "budget" as FieldPath }]),
 };
 const budget: NodeKind<"absent" | "open" | "closed", Fields, { open: Fields; close: Fields }> = {
   id: "budget" as KindId, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: { absent: { stage: "absent" }, open: { stage: "open" }, closed: { stage: "gone", absorbing: true } },
   initial: { s: "absent", data: {} },
   events: { open: { ...row, class: "act", by: { who: "anyone" }, agent: "hold", why: "" }, close: { ...row, class: "act", by: { who: "anyone" }, agent: "hold", why: "" } },
@@ -56,11 +59,12 @@ const budget: NodeKind<"absent" | "open" | "closed", Fields, { open: Fields; clo
 /** Parts of a machine: one starts only while everything it requires is up and sound. */
 const part: NodeKind<"absent" | "ready" | "up" | "broken", Fields, { plan: Fields; build: Fields; start: Fields; break: Fields }> = {
   id: "part" as KindId, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: { absent: { stage: "absent" }, ready: { stage: "open" }, up: { stage: "done" }, broken: { stage: "open" } },
   initial: { s: "absent", data: {} },
   events: Object.fromEntries((["plan", "build", "start", "break"] as const).map((e) => [e, { ...row, class: "act", by: { who: "anyone" }, agent: "hold", why: "" }])) as never,
   moves: [{ from: "absent", on: "plan", to: "ready" }, { from: "absent", on: "build", to: "up" }, { from: "ready", on: "start", to: "up", when: ["sound"] }, { from: "up", on: "break", to: "broken" }],
-  guards: { sound: (c) => (c.depends("requires").every((d) => d.stage === "done" && d.standing === "sound") ? null : "a part it requires is not up and sound") },
+  guards: { sound: guard({ edges: ["requires"] }, (c) => (c.depends("requires").every((d) => d.stage === "done" && d.standing === "sound") ? null : "a part it requires is not up and sound")) },
   reduce: (data, e) => ({ ...data, ...e.payload }),
   produces: producer(["requires"], ({ data }) => (typeof data["needs"] === "string" ? [{ kind: "requires", on: data["needs"] as NodeId, at: "needs" as FieldPath }] : [])),
 };

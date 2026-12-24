@@ -15,6 +15,7 @@
 // machine-test.ts can drive each guard either way through the real kind. The generated cases read the guards by
 // name instead, through `stepByGuards`, which is what the Lean model reads.
 
+import { guard, none } from "./kind-aspects.ts";
 import type { CauseKey, CauseSeed, EventOf, FieldPath, Instant, KindId, NodeKind, Parsed, RegisteredKind, StateTimerSpec } from "./machine.ts";
 import { causeKey, describe } from "./machine.ts";
 
@@ -55,6 +56,7 @@ const lapses = (timer: string): StateTimerSpec<ConformanceData> => ({ timer, fir
 export const conformance: NodeKind<ConformanceState, ConformanceData, ConformanceEvents> = {
   id: id("conformance"),
   source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: {
     absent: { stage: "absent" },
     proposed: { stage: "proposed", timers: [lapses("proposed-expires")] },
@@ -82,8 +84,8 @@ export const conformance: NodeKind<ConformanceState, ConformanceData, Conformanc
     { from: ["proposed", "running", "settled"], on: "close", to: "closed" },
   ],
   guards: {
-    named: (ctx) => (flag(ctx.payload, "named") ? null : "a conformance node is proposed with a name"),
-    ready: (ctx) => (flag(ctx.payload, "ready") ? null : "it is settled once it is ready"),
+    named: guard({}, (ctx) => (flag(ctx.payload, "named") ? null : "a conformance node is proposed with a name")),
+    ready: guard({}, (ctx) => (flag(ctx.payload, "ready") ? null : "it is settled once it is ready")),
   },
   reduce: (data, event): ConformanceData => {
     switch (event.kind) {

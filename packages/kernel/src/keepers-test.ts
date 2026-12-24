@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import test from "node:test";
 import { Effect, type Layer } from "effect";
-import { act, localModel, look, sign, type AnyKind, type Ask, type FieldPath, type KindId, type NodeKind, type Signer } from "./index.ts";
+import { act, localModel, look, none, sign, type AnyKind, type Ask, type FieldPath, type KindId, type NodeKind, type Signer } from "./index.ts";
 
 const names = { ada: "act", mal: "act", bot: "draft" } as const;
 type Who = keyof typeof names;
@@ -12,7 +12,7 @@ const signer = (actor: Who): Signer => ({ actor, as: names[actor], key: pairs.ge
 type Page = { readonly owner?: string; readonly text?: string };
 /** A page its owner keeps. Anybody may star it, because `sets` makes that part of the move and none of what it says. */
 const page: NodeKind<"absent" | "written", Page, { write: { text: string }; star: { stars: number } }> = {
-  id: "page" as KindId, source: "events", keepers: "owner" as FieldPath,
+  id: "page" as KindId, source: "events", effects: none("no-outside-world"), visibility: none("public-to-box"), keepers: "owner" as FieldPath,
   states: { absent: { stage: "absent" }, written: { stage: "open" } }, initial: { s: "absent", data: {} },
   events: {
     write: { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, sets: ["owner"], why: "a person writes a page", parse: (raw) => ({ ok: true, value: raw as { text: string } }) },

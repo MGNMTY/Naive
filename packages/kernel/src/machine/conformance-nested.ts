@@ -10,6 +10,7 @@
 //
 // It is a fixture and no venture has one: it holds no `stored`, so no record projects it, and no route serves it.
 
+import { guard, none } from "./kind-aspects.ts";
 import type { Action, EventSpec, Instant, KindId, NodeKind } from "./machine.ts";
 import { causeKey } from "./machine.ts";
 
@@ -32,6 +33,7 @@ const later = (days: number) => (entered: Instant): Instant => new Date(Date.par
 export const conformanceNested: NodeKind<NestedState, NestedData, NestedEvents> = {
   id: "conformance-nested" as KindId,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: {
     live: { type: "parallel", stage: "open", entry: logs("in live"), exit: logs("out live") },
     path: { type: "compound", stage: "open", parent: "live", initial: "begin", history: "deep", entry: logs("in path"), exit: logs("out path") },
@@ -82,6 +84,6 @@ export const conformanceNested: NodeKind<NestedState, NestedData, NestedEvents> 
     { from: "climb", on: "done.climb", to: "arrived" },
     { from: "live", on: "done.live", to: "settled" },
   ],
-  guards: { noted: (ctx) => (ctx.state.data.notes > 0 ? null : "it is signed once a note is taken") },
+  guards: { noted: guard({}, (ctx) => (ctx.state.data.notes > 0 ? null : "it is signed once a note is taken")) },
   reduce: (data, event) => (event.kind === "note" ? { ...data, notes: data.notes + 1 } : data),
 };

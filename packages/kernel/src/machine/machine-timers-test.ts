@@ -4,6 +4,7 @@
  */
 import assert from "node:assert/strict";
 import test from "node:test";
+import { none } from "./kind-aspects.ts";
 import { describe, kindProblems, replay, type Actor, type EventSpec, type Instant, type KindId, type NodeId, type NodeKind, type NodeState, type Occurrence } from "./machine.ts";
 import { compareReplays } from "./compare-append.ts";
 import { KERNEL_WORDS } from "../vocabulary/kernel-words.ts";
@@ -21,6 +22,7 @@ const timed: EventSpec<object> = { ...act, class: "timer", by: { who: "system", 
 /** A review with a limit of ten days beside a legal check chased weekly, and a grace period once the review is late. */
 const review = (grace = 5, limit = 10): NodeKind<S, D, M> => ({
   id: "review" as KindId, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: {
     new: { stage: "absent" },
     open: { type: "parallel", stage: "open" },

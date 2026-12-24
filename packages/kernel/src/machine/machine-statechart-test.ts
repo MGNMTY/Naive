@@ -5,6 +5,7 @@
  */
 import assert from "node:assert/strict";
 import test from "node:test";
+import { guard, none } from "./kind-aspects.ts";
 import { describe, kindProblems, type Actor, type EventSpec, type Instant, type KindId, type NodeId, type NodeKind, type NodeState, type Occurrence, type StepCtx } from "./machine.ts";
 import { causeKey, step, replay } from "./machine.ts";
 import { KERNEL_WORDS } from "../vocabulary/kernel-words.ts";
@@ -20,6 +21,7 @@ const HELD = { kind: "blocked", about: "a pause", weight: "impaired" } as const;
 
 const work: NodeKind<S, D, M> = {
   id: "work" as KindId, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: {
     open: { type: "parallel", stage: "open", entry: logs("in open"), exit: logs("out open") },
     work: { type: "compound", stage: "open", parent: "open", initial: "drafting", history: "deep" },
@@ -46,7 +48,7 @@ const work: NodeKind<S, D, M> = {
     { from: ["open", "paused"], on: "cancel", to: "gone" },
   ],
   done: [{ from: "open", on: "done.open", to: "done" }],
-  guards: { noted: (ctx) => (ctx.state.data.notes > 0 ? null : "a review needs a note") },
+  guards: { noted: guard({}, (ctx) => (ctx.state.data.notes > 0 ? null : "a review needs a note")) },
   reduce: (d, e) => (e.kind === "note" ? { ...d, notes: d.notes + 1 } : d),
 };
 
@@ -123,7 +125,7 @@ test("replay folds the lines to the same node, also from a checkpoint read back 
 test("done events that never settle refuse the event, and the node is unchanged", () => {
   type L = "s" | "a" | "af" | "b" | "bf";
   const loop: NodeKind<L, null, { go: object }> = {
-    id: "loop" as KindId, source: "events", initial: { s: "s", data: null }, events: { go: anyone },
+    id: "loop" as KindId, source: "events", effects: none("no-outside-world"), visibility: none("public-to-box"), initial: { s: "s", data: null }, events: { go: anyone },
     states: {
       s: { stage: "open" }, a: { type: "compound", stage: "open", initial: "af" }, af: { type: "final", stage: "done", parent: "a" },
       b: { type: "compound", stage: "open", initial: "bf" }, bf: { type: "final", stage: "done", parent: "b" },

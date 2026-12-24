@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect } from "effect";
+import { guard, none } from "../machine/kind-aspects.ts";
 import { describe, kindProblems, type Instant, type KindId, type NodeId, type NodeKind, type Parsed } from "../machine/machine.ts";
 import type { Envelope } from "../ports/timeline.ts";
 import { worldFrom, type Change } from "../reads/index.ts";
@@ -14,16 +15,17 @@ const act = (why: string, right?: string) =>
 /** A bill a business pays: whoever keeps the books adds one and asks for its end, and only a person ends it. */
 const bill: NodeKind<"absent" | "active" | "ending" | "ended", Fields, { add: Fields; ask: Fields; end: Fields }> = {
   id: "bill" as KindId, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: { absent: { stage: "absent" }, active: { stage: "open" }, ending: { stage: "open" }, ended: { stage: "gone", absorbing: true } },
   initial: { s: "absent", data: {} },
   events: { add: act("a person adds a bill", "bookkeeping"), ask: act("a person asks for its end", "bookkeeping"), end: act("only a person ends it") },
   moves: [{ from: "absent", on: "add", to: "active" }, { from: "active", on: "ask", to: "ending", when: ["not-paid-ahead"] }, { from: "ending", on: "end", to: "ended" }],
-  guards: { "not-paid-ahead": (c) => (c.state.data.ahead === true ? "it is paid ahead" : null) },
+  guards: { "not-paid-ahead": guard({}, (c) => (c.state.data.ahead === true ? "it is paid ahead" : null)) },
   reduce: (data, e) => ({ ...data, ...e.payload }),
 };
 /** Who a business lets decide what, as a node of its own: a person's to change. */
 const rights: NodeKind<"absent" | "kept", Fields, { keep: Fields }> = {
-  id: "rights" as KindId, source: "events", states: { absent: { stage: "absent" }, kept: { stage: "open" } }, initial: { s: "absent", data: {} },
+  id: "rights" as KindId, source: "events", effects: none("no-outside-world"), visibility: none("public-to-box"), states: { absent: { stage: "absent" }, kept: { stage: "open" } }, initial: { s: "absent", data: {} },
   events: { keep: act("only a person gives a right away") }, moves: [{ from: "absent", on: "keep", to: "kept" }], reduce: (data, e) => ({ ...data, ...e.payload }),
 };
 const holds: Holds = (right, actor, nodes) => nodes("rights").some((n) => (n.own.data as Fields)[right] === actor.id);

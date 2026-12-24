@@ -11,7 +11,7 @@ const { act, localModel } = kernel;
 const { publicKey, vectors: all } = vectors();
 const ada = createPublicKey({ key: Buffer.from(`302a300506032b6570032100${publicKey}`, "hex"), format: "der", type: "spki" });
 const note: kernel.NodeKind<"absent" | "written", object, { write: object }> = {
-  id: "note" as kernel.KindId, source: "events", states: { absent: { stage: "absent" }, written: { stage: "open" } }, initial: { s: "absent", data: {} },
+  id: "note" as kernel.KindId, source: "events", effects: kernel.none("no-outside-world"), visibility: kernel.none("public-to-box"), states: { absent: { stage: "absent" }, written: { stage: "open" } }, initial: { s: "absent", data: {} },
   events: { write: { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why: "a person writes a note", parse: (raw) => ({ ok: true, value: raw as object }) } },
   moves: [{ from: "absent", on: "write", to: "written" }], reduce: (_, e) => e.payload,
 };

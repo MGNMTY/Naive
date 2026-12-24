@@ -11,7 +11,7 @@ import * as kernel from "./index.ts";
 const { act, filesTimeline, localModel, look, nodeId, sign } = kernel;
 const ada = generateKeyPairSync("ed25519"), id = "note" as kernel.KindId;
 const note: kernel.NodeKind<"absent" | "written", { readonly text?: string }, { write: { readonly text: string } }> = {
-  id, source: "events", states: { absent: { stage: "absent" }, written: { stage: "open" } }, initial: { s: "absent", data: {} },
+  id, source: "events", effects: kernel.none("no-outside-world"), visibility: kernel.none("public-to-box"), states: { absent: { stage: "absent" }, written: { stage: "open" } }, initial: { s: "absent", data: {} },
   events: { write: { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why: "a person writes a note", parse: (raw) => ({ ok: true, value: raw as { text: string } }) } },
   moves: [{ from: "absent", on: "write", to: "written" }], reduce: (_, e) => e.payload,
 };

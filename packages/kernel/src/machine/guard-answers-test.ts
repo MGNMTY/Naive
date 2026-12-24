@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { answersFrom } from "./compare-append.ts";
+import { guard, none } from "./kind-aspects.ts";
 import {
   nodeId, replay, step, type Actor, type Effective, type EventSpec, type Instant, type KindId, type NodeId, type NodeKind, type NodeState,
   type Occurrence, type StepCtx,
@@ -19,6 +20,7 @@ const spec = (who: "anyone" | "person", more: Partial<EventSpec<unknown>> = {}):
 let asked: string[] = [];
 const payment: NodeKind<State, Payment, Record<string, unknown>> = {
   id: "payment" as KindId, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: { none: { stage: "absent" }, draft: { stage: "proposed", timers: [{ timer: "expires", fires: "drop", due: () => "2026-12-30T00:00:00Z" as Instant }] }, approved: { stage: "open" }, paid: { stage: "done", absorbing: true } },
   initial: { s: "none", data: { amount: 0 } },
   events: { propose: spec("anyone"), approve: spec("person", { overridable: true }), pay: spec("person"), drop: spec("anyone") },
@@ -29,8 +31,8 @@ const payment: NodeKind<State, Payment, Record<string, unknown>> = {
     { from: "draft", on: "drop", to: "none" },
   ],
   guards: {
-    small: (c) => { asked.push("small"); return c.state.data.amount <= 100 ? null : `the amount ${c.state.data.amount} is over 100`; },
-    "budget-open": (c) => { asked.push("budget-open"); return c.depends("requires").every((b) => b.stage === "open") && c.depends("requires").length > 0 ? null : "the budget is not open"; },
+    small: guard({}, (c) => { asked.push("small"); return c.state.data.amount <= 100 ? null : `the amount ${c.state.data.amount} is over 100`; }),
+    "budget-open": guard({ edges: ["requires"] }, (c) => { asked.push("budget-open"); return c.depends("requires").every((b) => b.stage === "open") && c.depends("requires").length > 0 ? null : "the budget is not open"; }),
   },
   reduce: (data, e) => (e.kind === "propose" ? e.payload as Payment : e.kind === "approve" ? { ...data, note: "approved" } : data),
 };
@@ -100,10 +102,11 @@ test("a done event's guard sees no dependency, live or in replay, because no lin
   let saw = -1;
   const nested: NodeKind<N, null, Record<string, unknown>> = {
     id: "nested" as KindId, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
     states: { work: { stage: "open", type: "compound", initial: "doing" }, doing: { stage: "open", parent: "work" }, finished: { stage: "open", parent: "work", type: "final" }, shipped: { stage: "done" } },
     initial: { s: "work", data: null }, events: { finish: spec("anyone") },
     moves: [{ from: "doing", on: "finish", to: "finished" }], done: [{ from: "work", on: "done.work", to: "shipped", when: ["looked"] }],
-    guards: { looked: (c) => { saw = c.depends("requires").length; return null; } },
+    guards: { looked: guard({ edges: ["requires"] }, (c) => { saw = c.depends("requires").length; return null; }) },
   };
   const start = { s: "work", data: null, causes: [], cfg: { active: ["work", "doing"], history: {} } } as NodeState<N, null>;
   const out = step(nested, start, { kind: "finish", payload: {} }, ctx());

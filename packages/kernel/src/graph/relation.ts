@@ -8,6 +8,7 @@
  * ends and the word never change: another edge is another relation. A person amends when it held.
  */
 import { Schema } from "effect";
+import { guard, none } from "../machine/kind-aspects.ts";
 import type { Audience, EdgeKind, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, Parsed, Window } from "../machine/machine.ts";
 import { parseNodeId } from "../machine/machine.ts";
 
@@ -49,6 +50,7 @@ const ENDS: Audience = { who: "readers", of: ["related.dependent" as FieldPath, 
 export const relation: NodeKind<RelationState, RelationData, RelationEvents> = {
   id: RELATION,
   source: "events",
+  effects: none("no-outside-world"),
   // It names both its ends, so whoever may not read one of them does not read it.
   visibility: { node: ENDS, history: ENDS },
   states: { absent: { stage: "absent" }, proposed: { stage: "proposed" }, active: { stage: "done" }, retracted: { stage: "gone", absorbing: true } },
@@ -71,7 +73,7 @@ export const relation: NodeKind<RelationState, RelationData, RelationEvents> = {
     { from: "active", on: "retract", to: "retracted" },
     { from: "active", on: "lose", to: "retracted", when: ["observed"] },
   ],
-  guards: { observed: ({ state }) => (state.data.observed ? null : "a person asserted this relation, so only a person takes it back") },
+  guards: { observed: guard({}, ({ state }) => (state.data.observed ? null : "a person asserted this relation, so only a person takes it back")) },
   reduce: (data, event): RelationData => {
     switch (event.kind) {
       case "propose": return { related: event.payload, observed: false };

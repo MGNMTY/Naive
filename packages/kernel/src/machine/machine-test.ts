@@ -9,6 +9,7 @@
 
 import assert from "node:assert/strict";
 import { conformance, type ConformanceData, type ConformanceState } from "./conformance.ts";
+import { guard, none } from "./kind-aspects.ts";
 import {
   causeKey, clearCauses, describe, kindProblems, mayFire, nodeId, parseNodeId, principalOf, raiseCauses,
   replay, standingOf, step,
@@ -243,6 +244,7 @@ test("replay goes on from a checkpoint and gives the state the whole log gives",
 const forever: NodeKind<"off" | "on", null, { begin: Record<string, never>; tick: Record<string, never> }> = {
   id: "forever" as KindId,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: { off: { stage: "absent" }, on: { stage: "open", timers: [{ timer: "again", fires: "tick", due: (entered) => entered }] } },
   initial: { s: "off", data: null },
   events: {
@@ -287,7 +289,7 @@ test("stepByGuards reads the guards by name, which is what the Lean model reads"
 /** One kind described, with the fields the case changes. Only the table matters to `kindProblems`. */
 const broken = (over: Partial<NodeKind<string, null, Record<string, unknown>>>): ReadonlyMap<KindId, RegisteredKind> => {
   const base: NodeKind<string, null, Record<string, unknown>> = {
-    id: "broken" as KindId, source: "events", states: { a: { stage: "open" } }, initial: { s: "a", data: null },
+    id: "broken" as KindId, source: "events", effects: none("no-outside-world"), visibility: none("public-to-box"), states: { a: { stage: "open" } }, initial: { s: "a", data: null },
     events: { go: { class: "act", by: { who: "anyone" }, agent: "hold", refuse_rule: null, why: "anyone goes", parse: (raw: unknown): Parsed<unknown> => ({ ok: true, value: raw }) } },
     moves: [{ from: "a", on: "go", to: "a" }],
   };
@@ -320,7 +322,7 @@ test("kindProblems names every rule a table breaks", () => {
   only(spec({ by: { who: "person" }, agent: "refuse" }), /names no refuse rule/);
   only(spec({ by: { who: "person" }, refuse_rule: "grants-reach" }), /holds and names a refuse rule/);
   only(spec({ refuse_rule: "grants-reach" }), /is anyone's and names a refuse rule/);
-  only({ guards: { ready: () => null } }, /a dead guard/);
+  only({ guards: { ready: guard({}, () => null) } }, /a dead guard/);
 });
 
 test("an overridable event never reaches an absorbing state", () => {
@@ -346,7 +348,7 @@ test("two acts that carry one pair of statuses need the write to name the event"
 
 test("a derived kind that runs after an unregistered kind, and a cycle among derived kinds", () => {
   const derived = (id: string, after: readonly string[]): RegisteredKind => describe({
-    id: id as KindId, source: "edges", states: { a: { stage: "open" } }, reads: ["contains"],
+    id: id as KindId, source: "edges", visibility: none("public-to-box"), states: { a: { stage: "open" } }, reads: ["contains"],
     after: after as readonly KindId[], derive: () => ({ s: "a", data: null }),
   });
   const one = derived("one", ["missing"]);
@@ -363,6 +365,7 @@ test("a derived kind that runs after an unregistered kind, and a cycle among der
 test("baseline sets the state to what the record claims, and a record that claims nothing is refused", () => {
   const kind = {
     id: "thing" as KindId, source: "events" as const,
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
     states: { absent: { stage: "absent" as const }, open: { stage: "open" as const } },
     initial: { s: "absent" as const, data: { n: 0 } },
     events: {},
@@ -381,15 +384,15 @@ test("baseline sets the state to what the record claims, and a record that claim
   assert.equal(opened.to.s, "open");
   assert.equal(opened.to.data.n, 4);
   assert.deepEqual(opened.to.causes, []);
-  const none = step(kind, { s: "absent", data: { n: 0 }, causes: [] }, { kind: "baseline", payload: {} }, ctx(PERSON, { admitted: true }));
-  assert.equal(none.moved, false);
-  assert.equal(none.refused?.rule, "no-event");
+  const unread = step(kind, { s: "absent", data: { n: 0 }, causes: [] }, { kind: "baseline", payload: {} }, ctx(PERSON, { admitted: true }));
+  assert.equal(unread.moved, false);
+  assert.equal(unread.refused?.rule, "no-event");
 });
 
 test("a kind that defines one content event itself does not take the machine's other one, which would go round its rule", () => {
   type M = { amend: { n: number } };
   const kind: NodeKind<"open", { n: number }, M> = {
-    id: "thing" as KindId, source: "events", states: { open: { stage: "open" } }, initial: { s: "open", data: { n: 0 } },
+    id: "thing" as KindId, source: "events", effects: none("no-outside-world"), visibility: none("public-to-box"), states: { open: { stage: "open" } }, initial: { s: "open", data: { n: 0 } },
     events: { amend: { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why: "a person sets n", parse: (raw) => ({ ok: true, value: raw as { n: number } }) } },
     moves: [{ from: "open", on: "amend", to: "same" }], reduce: (_data, e) => e.payload,
   };

@@ -6,6 +6,7 @@ import { Cause, Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
 import { Authority, Host } from "../door/door.ts";
+import { none } from "../machine/kind-aspects.ts";
 import type { Instant, KindId, NodeId, NodeKind, Parsed } from "../machine/machine.ts";
 import { memoryTimeline } from "../ports/timeline-memory.ts";
 import { snapshotOf, Timeline, type Envelope } from "../ports/timeline.ts";
@@ -26,6 +27,7 @@ const Transfer = program("bank/Transfer"), Remind = program("bank/Remind"), Heal
 type Events = { propose: Fields; pay: Fields; heal: Fields; week: Fields; close: Fields };
 const invoiceWith = (effects: NodeKind<"absent" | "open" | "paid", Fields, Events> extends infer K ? K extends { effects?: infer X } ? X : never : never): NodeKind<"absent" | "open" | "paid", Fields, Events> => ({
   id: "invoice" as KindId, source: "events",
+  visibility: none("public-to-box"),
   states: {
     absent: { stage: "absent" }, paid: { stage: "done", absorbing: true },
     open: { stage: "open", timers: [{ timer: "weekly", fires: "week", due: (at) => new Date(Date.parse(at) + 7 * day).toISOString() as Instant }] },
@@ -332,7 +334,7 @@ test("a new engine asks nothing about a finished run, and undoes no step the wor
 });
 
 test("a timeline that owes a program this release does not have says which, and starts nothing", async () => {
-  const w = fresh(), without = await registryWith([]);
+  const w = fresh(), without = await registryWith(none("no-outside-world"));
   const shared = Layer.provideMerge(memoryTimeline(), TestClock.layer());
   const under = <A, E, R>(reg: typeof registry, body: Effect.Effect<A, E, R>) => body.pipe(Effect.provide(Layer.provideMerge(programs(w), Layer.provideMerge(engine(), store(w, [], reg))) as unknown as Layer.Layer<never>));
   await running(Effect.gen(function* () {

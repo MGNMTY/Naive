@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect } from "effect";
+import { guard, none } from "../machine/kind-aspects.ts";
 import { describe, producer, type EdgeKind, type FieldPath, type Instant, type KindId, type NodeId, type NodeKind, type Parsed, type Sha } from "../machine/machine.ts";
 import type { Envelope } from "../ports/timeline.ts";
 import { versionOf, worldFrom, type Change } from "../reads/index.ts";
@@ -15,6 +16,7 @@ const PRINTS = "shop:prints" as EdgeKind;
 /** A price a page prints, and a page that goes out only while every price it prints is the one it was made with. */
 const price: NodeKind<"none" | "set" | "over", Fields, { set: Fields; end: Fields }> = {
   id: "price" as KindId, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: { none: { stage: "absent" }, set: { stage: "open" }, over: { stage: "gone", absorbing: true } },
   initial: { s: "none", data: {} },
   events: { set: act, end: act },
@@ -24,11 +26,12 @@ const price: NodeKind<"none" | "set" | "over", Fields, { set: Fields; end: Field
 const PRICE = describe(price);
 const page: NodeKind<"none" | "made" | "out", Fields, { make: Fields; send: Fields }> = {
   id: "page" as KindId, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: { none: { stage: "absent" }, made: { stage: "open" }, out: { stage: "done" } },
   initial: { s: "none", data: {} },
   events: { make: act, send: act },
   moves: [{ from: "none", on: "make", to: "made" }, { from: "made", on: "send", to: "out", when: ["current"] }],
-  guards: { current: (c) => (c.nodes("page").some((p) => p.causes.some((x) => x.kind === "stale")) ? "a price moved" : null) },
+  guards: { current: guard({ kinds: ["page"] }, (c) => (c.nodes("page").some((p) => p.causes.some((x) => x.kind === "stale")) ? "a price moved" : null)) },
   produces: producer([PRINTS], ({ data }) => (data.pin ? [{ kind: PRINTS, on: TEA, pin: data.pin as Sha, at: "pin" as FieldPath }] : [])),
   reduce: (data, e) => ({ ...data, ...e.payload }),
 };

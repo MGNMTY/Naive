@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createMachine, initialTransition, transition } from "xstate";
 import { type Chart, initialConfig, macrostep } from "./macrostep.ts";
+import { none } from "./kind-aspects.ts";
 import { describe, kindProblems, type EventSpec, type KindId, type NodeKind } from "./machine.ts";
 import { KERNEL_WORDS } from "../vocabulary/kernel-words.ts";
 
@@ -53,7 +54,7 @@ test("kindProblems refuses a kind that starts in a nested state", () => {
   type S = "box" | "one" | "off";
   const go: EventSpec<object> = { class: "act", by: { who: "anyone" }, agent: "hold", refuse_rule: null, why: "anyone may", parse: (raw) => ({ ok: true, value: raw as object }) };
   const kind = (s: S): NodeKind<S, null, { go: object }> => ({
-    id: "starts" as KindId, source: "events", initial: { s, data: null }, events: { go },
+    id: "starts" as KindId, source: "events", effects: none("no-outside-world"), visibility: none("public-to-box"), initial: { s, data: null }, events: { go },
     states: { box: { type: "compound", stage: "open", initial: "one" }, one: { stage: "open", parent: "box" }, off: { stage: "gone" } },
     moves: [{ from: "box", on: "go", to: "off" }],
   });

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect } from "effect";
+import { guard, none } from "../machine/kind-aspects.ts";
 import { describe, producer, type Actor, type FieldPath, type Instant, type KindId, type NodeId, type NodeKind, type Parsed, type StepCtx } from "../machine/machine.ts";
 import type { Envelope } from "../ports/timeline.ts";
 import { worldFrom, type Change } from "../reads/index.ts";
@@ -13,13 +14,14 @@ const by = { class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: 
 /** A key whose last active one is never revoked, and one rule that asks for a kind this model may lack. */
 const key: NodeKind<"absent" | "active" | "revoked", Fields, { issue: Fields; revoke: Fields; transfer: Fields }> = {
   id: "key" as KindId, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: { absent: { stage: "absent" }, active: { stage: "open" }, revoked: { stage: "gone", absorbing: true } },
   initial: { s: "absent", data: {} },
   events: { issue: by, revoke: by, transfer: by },
   moves: [{ from: "absent", on: "issue", to: "active" }, { from: "active", on: "revoke", to: "revoked", when: ["not-last"] }, { from: "active", on: "transfer", to: "same", when: ["no-lock"] }],
   guards: {
-    "not-last": (c) => (c.nodes("key").filter((k) => k.own.s === "active").length > 1 ? null : "it is the last active key"),
-    "no-lock": (c) => (c.nodes("lock").length === 0 ? null : "a lock holds it"),
+    "not-last": guard({ kinds: ["key"] }, (c) => (c.nodes("key").filter((k) => k.own.s === "active").length > 1 ? null : "it is the last active key")),
+    "no-lock": guard({ kinds: ["lock"] }, (c) => (c.nodes("lock").length === 0 ? null : "a lock holds it")),
   },
   /** A key may name the one that takes over from it, which nobody may have issued yet. */
   produces: producer(["requires"], ({ data }) => (typeof data.heir === "string" ? [{ kind: "requires", on: data.heir as NodeId, at: "heir" as FieldPath }] : [])),
@@ -70,7 +72,7 @@ test("replay takes the guard's answer from the line and asks for no node", () =>
 
 test("a guard knows which node it is asked of, so nobody takes a name that is another's", () => {
   const seat: typeof key = { ...key, id: "seat" as KindId, moves: [{ from: "absent", on: "issue", to: "active", when: ["own-name"] }, ...key.moves.slice(1)],
-    guards: { ...key.guards, "own-name": (c) => (c.node === `seat/${c.actor.id}` ? null : `${c.actor.id} takes a seat in their own name`) } };
+    guards: { ...key.guards, "own-name": guard({}, (c) => (c.node === `seat/${c.actor.id}` ? null : `${c.actor.id} takes a seat in their own name`)) } };
   const ctx: StepCtx = { actor: { kind: "person", id: "ada", verified: true }, at: now, depends: () => [], override: null, party: () => false, admitted: false };
   const take = (more: Partial<StepCtx>) => describe(seat).stepRaw({ s: "absent", data: {}, causes: [] }, "issue", {}, { ...ctx, ...more });
   assert.equal(take({ node: "seat/ada" as NodeId }).to.s, "active");
@@ -79,7 +81,7 @@ test("a guard knows which node it is asked of, so nobody takes a name that is an
 });
 
 test("the door names the node to its guards", () => {
-  const own = { ...key, guards: { ...key.guards, "no-lock": (c: { readonly node: NodeId }) => (c.node === K1 ? null : `it is ${c.node}`) } };
+  const own = { ...key, guards: { ...key.guards, "no-lock": guard({}, (c: { readonly node: NodeId }) => (c.node === K1 ? null : `it is ${c.node}`)) } };
   const envelope = (node: NodeId) => ({ entryclass: "act", actor: "ada", events: [{ node, kind: "key", event: "transfer", seen: 1, override: null }] }) as unknown as Envelope;
   const kinds = new Map([...model.kinds, [own.id, describe(own)]]);
   assert.equal(judge(envelope(K1), [null], world(K1, K2), { ...model, kinds })._tag, "Line");

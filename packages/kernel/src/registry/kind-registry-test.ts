@@ -3,12 +3,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Effect } from "effect";
 import { conformance } from "../machine/conformance.ts";
+import { none } from "../machine/kind-aspects.ts";
 import { nodeId, type DerivedKind, type EdgeKind, type KindId, type NodeId } from "../machine/machine.ts";
 import { edgeWord, edgeWordsOf } from "../vocabulary/kernel-words.ts";
 import { KindRegistry, type AnyKind, type Product } from "./kind-registry.ts";
 
 const derived = (id: string, reads: string, after: readonly string[] = []): AnyKind =>
-  ({ id: id as KindId, source: "edges", states: { a: { stage: "open" } }, reads: [reads as EdgeKind], after: after as readonly KindId[], derive: () => ({ s: "a", data: null }) }) satisfies DerivedKind<"a", unknown> as AnyKind;
+  ({ id: id as KindId, source: "edges", visibility: none("public-to-box"), states: { a: { stage: "open" } }, reads: [reads as EdgeKind], after: after as readonly KindId[], derive: () => ({ s: "a", data: null }) }) satisfies DerivedKind<"a", unknown> as AnyKind;
 const shop: Product = { product: "shop", words: edgeWordsOf({ "shop:sells": edgeWord("the dependent is sold by the other node", []) }), kinds: [conformance as unknown as AnyKind, derived("shelf", "shop:sells")] };
 const court: Product = { product: "court", words: edgeWordsOf({ "court:hears": edgeWord("the dependent is heard by the other node", []) }), kinds: [derived("hearing", "court:hears")] };
 

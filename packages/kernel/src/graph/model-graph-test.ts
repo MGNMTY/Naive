@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Graph } from "effect";
+import { none } from "../machine/kind-aspects.ts";
 import {
   describe, kindProblems, nodeId, producer, replay, step, type Actor, type EdgeKind, type EventOf, type EventSpec, type FieldPath, type Instant, type KindId, type NodeId, type NodeKind,
   type NodeState, type Occurrence, type RegisteredKind, type StepCtx, type Window,
@@ -18,17 +19,17 @@ const open: EventSpec<unknown> = { class: "act", by: { who: "anyone" }, agent: "
 /** An order that needs a payment, and a line that says which order it is part of. */
 interface Order { readonly payment: NodeId | null }
 const order: NodeKind<"open" | "void", Order, { cancel: unknown }> = {
-  id: "order" as KindId, source: "events", states: { open: { stage: "open" }, void: { stage: "gone", absorbing: true } }, initial: { s: "open", data: { payment: null } },
+  id: "order" as KindId, source: "events", effects: none("no-outside-world"), visibility: none("public-to-box"), states: { open: { stage: "open" }, void: { stage: "gone", absorbing: true } }, initial: { s: "open", data: { payment: null } },
   events: { cancel: open }, moves: [{ from: "open", on: "cancel", to: "void" }],
   produces: producer(["requires"], ({ s, data }) => (s === "open" && data.payment ? [{ kind: "requires", on: data.payment, at: "payment" as FieldPath }] : [])),
 };
 const line: NodeKind<"there" | "cut", { readonly order: NodeId }, { cut: unknown }> = {
-  id: "line" as KindId, source: "events", states: { there: { stage: "done" }, cut: { stage: "absent", absorbing: true } }, initial: { s: "there", data: { order: nodeId("order" as KindId, "1") } },
+  id: "line" as KindId, source: "events", effects: none("no-outside-world"), visibility: none("public-to-box"), states: { there: { stage: "done" }, cut: { stage: "absent", absorbing: true } }, initial: { s: "there", data: { order: nodeId("order" as KindId, "1") } },
   events: { cut: open }, moves: [{ from: "there", on: "cut", to: "cut" }],
   produces: producer(["contains"], ({ data }) => [{ kind: "contains", dependent: data.order, at: "order" as FieldPath }]),
 };
 const payment: NodeKind<"waiting" | "paid", null, { pay: unknown }> = {
-  id: "payment" as KindId, source: "events", states: { waiting: { stage: "open" }, paid: { stage: "done" } }, initial: { s: "waiting", data: null },
+  id: "payment" as KindId, source: "events", effects: none("no-outside-world"), visibility: none("public-to-box"), states: { waiting: { stage: "open" }, paid: { stage: "done" } }, initial: { s: "waiting", data: null },
   events: { pay: open }, moves: [{ from: "waiting", on: "pay", to: "paid" }],
 };
 /** A model's kinds, with the kernel's own relation, as a registry holds them. */
@@ -49,7 +50,7 @@ const base = { [O1]: state("open", { payment: P1 }), [L1]: state("there", { orde
 const rel = (data: Partial<RelationData["related"] & object> = {}): RelationEvents["propose"] => ({ edge: "requires", dependent: O2, on: O1, valid: null, ...data });
 const ctx = (actor: Actor): StepCtx => ({ actor, at: T(1), depends: () => [], override: null, party: () => false, admitted: false });
 const does = (from: NodeState<RelationState, RelationData>, kind: keyof RelationEvents, payload: unknown, actor: Actor) => step(relation, from, { kind, payload } as EventOf<RelationEvents>, ctx(actor));
-const none: NodeState<RelationState, RelationData> = { ...relation.initial, causes: [] };
+const absent: NodeState<RelationState, RelationData> = { ...relation.initial, causes: [] };
 
 test("a node's own state gives its edges, whichever end the node is, and nothing is handed in", () => {
   assert.deepEqual(ends(new Map(Object.entries(base)) as unknown as OwnStates), ["order/1 contains line/1", "order/1 requires payment/1"]);
@@ -82,21 +83,21 @@ test("a relation is an edge only while it is active and inside its window", () =
 });
 
 test("a model may propose a relation, a person asserts it, and an agent's assert waits for a person", () => {
-  const proposed = does(none, "propose", rel(), AGENT).to;
+  const proposed = does(absent, "propose", rel(), AGENT).to;
   assert.equal(proposed.s, "proposed");
   assert.deepEqual([does(proposed, "assert", {}, AGENT).held, does(proposed, "assert", {}, PERSON).to.s], [true, "active"]);
   assert.equal(does(proposed, "reject", { why: "not so" }, PERSON).to.s, "retracted");
 });
 
 test("a connector ends the relation it reported and never one a person asserted", () => {
-  const observed = does(none, "observe", rel(), SYNC).to, asserted = does(does(none, "propose", rel(), PERSON).to, "assert", {}, PERSON).to;
-  assert.deepEqual([observed.s, does(none, "observe", rel(), PERSON).refused?.rule], ["active", "authority"]);
+  const observed = does(absent, "observe", rel(), SYNC).to, asserted = does(does(absent, "propose", rel(), PERSON).to, "assert", {}, PERSON).to;
+  assert.deepEqual([observed.s, does(absent, "observe", rel(), PERSON).refused?.rule], ["active", "authority"]);
   assert.equal(does(observed, "lose", { why: "gone there" }, SYNC).to.s, "retracted");
   assert.equal(does(asserted, "lose", { why: "gone there" }, SYNC).refused?.rule, "guard");
 });
 
 test("a relation's ends and word never change, and a person amends only when it held", () => {
-  const active = does(does(none, "propose", rel(), PERSON).to, "assert", {}, PERSON).to, valid = { from: T(1), to: T(3) };
+  const active = does(does(absent, "propose", rel(), PERSON).to, "assert", {}, PERSON).to, valid = { from: T(1), to: T(3) };
   assert.deepEqual(does(active, "amend", { valid }, PERSON).to.data.related, rel({ valid }));
   assert.equal(does(active, "revise" as "amend", { set: { related: rel({ on: P1 }) }, removed: [] }, PERSON).refused?.rule, "no-event");
 });

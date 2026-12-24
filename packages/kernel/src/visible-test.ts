@@ -11,7 +11,7 @@ const path = (p: string) => p as kernel.FieldPath;
 interface Card { readonly owner?: string; readonly text?: string; readonly secret?: string; readonly on?: readonly string[] }
 /** Two kinds alike but for who may read them. */
 const card = (id: string, visibility?: kernel.Visibility<Card>) => ({
-  id: id as kernel.KindId, source: "events", states: { absent: { stage: "absent" }, open: { stage: "open" }, lost: { stage: "gone" } }, initial: { s: "absent", data: {} },
+  id: id as kernel.KindId, source: "events", effects: kernel.none("no-outside-world"), states: { absent: { stage: "absent" }, open: { stage: "open" }, lost: { stage: "gone" } }, initial: { s: "absent", data: {} },
   events: {
     write: { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why: "a person writes a card", parse: (raw) => ({ ok: true, value: raw as Card }) },
     lose: { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why: "a person loses a card", parse: () => ({ ok: true, value: {} }) },
@@ -20,7 +20,7 @@ const card = (id: string, visibility?: kernel.Visibility<Card>) => ({
   reduce: (data, e) => (e.kind === "write" ? { ...data, ...e.payload } : data),
   raises: (e) => (e.kind === "lose" ? [{ kind: "anomaly", about: "lost", weight: "down" }] : []),
   produces: producer(["cards:rests" as never], ({ data }) => (data.on ?? []).map((on) => ({ kind: "cards:rests" as never, on: on as kernel.NodeId, at: path("on[]") }))),
-  ...(visibility ? { visibility } : {}),
+  visibility: visibility ?? kernel.none("public-to-box"),
 } satisfies kernel.NodeKind<"absent" | "open" | "lost", Card, { write: Card; lose: object }>) as unknown as kernel.AnyKind;
 const owner: kernel.Audience = { who: "party", field: path("owner") };
 const cards: kernel.Product = {
