@@ -7997,6 +7997,10 @@
       "reason": "A build record of this repository whose realizes names only the build method's views (EE-361), so it sits beside the Daedalus part of the master design. The same record type as docs/master/builds/*.json; packages/daedalus/src/builds.ts holds the two folders"
     },
     {
+      "path": "docs/master/kernel/*/kinds/*.json",
+      "reason": "The build contract of a kind the kernel brings (EE-348, EE-501), beside the kernel view that owns it. packages/daedalus/src/checks/kind-contract.ts decodes it with its Effect Schema; it is a design file of Naive's own repository, not a venture's record"
+    },
+    {
       "path": "docs/master/*/kinds/*.json",
       "reason": "A node kind's build contract (EE-348, D11). packages/daedalus/src/checks/kind-contract.ts decodes it with its Effect Schema; it is a design file of Naive's own repository, not a venture's record"
     },

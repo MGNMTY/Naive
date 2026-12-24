@@ -11,4 +11,4 @@ The model of a physical realization driven port, its vendor-registry adapters an
 | vendorincode.cfg | code names no vendor | breaks: `CodeNamesNoVendor` fails when a vendor product is hardcoded instead of loaded from registry data |
 | buildwithoutgap.cfg | self-build requires a recorded gap and a person's decision | breaks: `SelfBuildRequiresGapAndPerson` fails when Daedalus builds a tool without a recorded gap and person sign-off |
 
-The code it mirrors today: [the `decide` move of the decision kind in `decision.ts`](../../../../../packages/naive/src/engine/kinds/decision.ts#L86-L86) enforces that a person records the make-vs-buy determination after code ranks the options.
+The code it mirrors today: [the `decide` move of the decision kind in `decision.ts`](../../../../../packages/naive/src/engine/kinds/decision.ts#L91) enforces that a person records the make-vs-buy determination after code ranks the options.

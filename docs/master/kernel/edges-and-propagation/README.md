@@ -83,7 +83,7 @@ Bound to `packages/kernel/src/graph/model-graph.ts` (`edgesOf`, `modelGraph`, `e
 
 ### Authority
 
-Bound to `packages/kernel/src/graph/relation.ts`, whose events say who may fire each, and to `packages/naive/src/platform/graph/admit.ts`, Naive's door.
+Bound to `packages/kernel/src/graph/relation.ts` and `packages/kernel/src/graph/same.ts`, whose events say who may fire each, to `packages/kernel/src/door/same-rules.ts`, which says when two nodes may be joined and parted, and to `packages/naive/src/platform/graph/admit.ts`, Naive's door.
 
 ### Behavior
 
@@ -138,6 +138,31 @@ A node may name what it is to bring about, with the edge `promises` from its own
 
 `packages/kernel/src/machine/promises-test.ts` holds it to the largest set of done nodes whose promises are all in it, over 2,000 made-up graphs.
 
+#### Two nodes that are one thing
+
+One supplier written down twice, or a customer and a lead that are one person, are two nodes. A person joins them with a node of the kernel's `same` kind (`packages/kernel/src/graph/same.ts`), which says which one is kept:
+
+```mermaid
+stateDiagram-v2
+  [*] --> absent
+  absent --> proposed: propose, by anyone
+  proposed --> joined: join, by a person
+  proposed --> rejected: reject, by a person
+  joined --> joined: settle, by a person
+  joined --> parted: part, by a person
+  parted --> [*]
+  rejected --> [*]
+```
+
+- **Joining changes how both are read and moves no line.** Both nodes go on being folded from their own lines. Every edge that names either has the kept one at that end, the other is in no list and no view, and an act on it is refused with the name of the one to act on. A part gives both back as they are. `history` gives the lines of both, each with the node it was signed for.
+- **The person says what they saw.** A join carries the digest of both nodes and the name of everything that differs: state, fields, causes and deadlines. `look` gives both (`asOne`) to a reader who may read all of the two. A join without them is refused with the names and never with what a node says, and so is one signed before either node moved.
+- **What harms the other still counts.** Its causes are the kept node's until a person settles them, and so is every node it names. Its fields are not copied: the person writes on the kept one what they want to keep.
+- **There is no chain.** Two joins are two nodes, so the door looks at both ends as each one lands. A node that is joined is kept by nobody, and one that keeps another is joined to nobody. The refusal names the pair to part, or the node to keep. Several nodes may be joined to one.
+- **No work goes on unseen.** While a run of the other has not ended, or has failed and is not closed, the join is refused with the run to cancel or close.
+- **Its deadlines are quiet while it is joined.** They move its state, so a part shows it as it would have been, and start nothing. Whoever parts them says of each one that passed whether its work starts now or is left.
+- **Whoever is erased on one is erased on both.** `erasedWith` gives the nodes to erase together. A node somebody was erased from is joined to nothing. The act that erases is not built.
+- **A join lets nobody read or do more.** A kind says it may be joined (`joinable`), and the kernel's own never do. A kind whose nodes let somebody read another may not be, and one that is joinable gives nobody a right to decide. The kept node's own readers read it, and to one who may not read the other its causes have no name. Only whoever keeps both nodes joins, settles or parts them.
+
 #### Incremental propagation
 
 Each round of `propagate` works out only the nodes that depend on one the round before changed. What a node becomes depends on its own view and on what it depends on, so this gives what working out every node each round would, and one harm at the end of a chain costs one node a round.
@@ -189,6 +214,41 @@ sequenceDiagram
 
 A person agrees `plan/spring` (own state `agreed`), which promised `plan/flyer`. Nobody wrote the flyer, so `plan/spring` has the stage `open`, `gate/launch` is `locked`, and the door refuses to approve `launch/spring`. Somebody writes the flyer and a person agrees it (`plan/flyer`: `agreed`): the plan is done and the gate opens. The flyer is withdrawn: the gate is locked again. No line was written to the plan or the gate. The scenario runs in `packages/kernel/src/scenarios/scenarios-test.ts`.
 
+### Two nodes that are one person are joined, and parted again
+
+```mermaid
+sequenceDiagram
+  actor A as Ada
+  participant L as look
+  participant D as Door
+  participant T as Timeline
+  participant W as World
+  A->>D: propose same/1: keep contact/ann, the other is contact/anne
+  D->>T: same/1 absent to proposed
+  A->>L: asOne(contact/ann, contact/anne)
+  L-->>A: the digest of each, and that name and with differ
+  A->>D: join same/1, signed with both
+  D->>D: read contact/anne's runs and both nodes again
+  D->>T: same/1 proposed to joined
+  W-->>L: gate/billing requires contact/ann, contact/anne is in no list
+  A->>D: note on contact/anne
+  D-->>A: refused: act on contact/ann, or part them first
+  A->>D: part same/1, and leave the deadline that passed
+  D->>T: same/1 joined to parted
+  W-->>L: both nodes, and gate/billing requires contact/anne
+```
+
+It runs in `packages/kernel/src/scenarios/scenarios-test.ts`.
+
+### Failure scenarios: joining two nodes (TLC bug paths of models/same-thing)
+
+- **A join makes a chain** (`race.cfg`, 6 states): one person joins C to A while another joins A to B. Each was right when it was signed, and with both C reads A, which is read as B. The design looks at both ends as the join lands, so the second is refused and says which to part or keep.
+- **A node moved after it was read** (`unread.cfg`, 5 states): somebody complains about `contact/anne` after Ada read both and before her join lands, so she joined away a complaint she never saw. The design refuses a join whose digests are not those of the nodes as they stand.
+- **Work goes on where nobody looks** (`busy.cfg`, 4 states): `contact/anne` started a payment and is joined away while it runs. The design refuses the join and names the run.
+- **Parting starts old work** (`burst.cfg`, 6 states): Ada reads that no deadline has passed and signs a part. The ten days end before it lands, and the part sends a message nobody chose. The design refuses the part until it says of that deadline whether its work starts.
+- **Somebody erased is still there** (`eraseone.cfg`, 4 states): one person is two joined contacts and is erased on one. The design gives whoever erases both nodes.
+- **Somebody erased comes back** (`erasedbefore.cfg`, 4 states): a contact somebody was erased from is joined to one that still names them. The design refuses it.
+
 ### Failure scenario: a producer reads standing (TLC bug path of models/edges)
 
 A producer emits an edge only while its node is sound. Round 1: the edge exists, harm arrives, the node goes down. Round 2: the edge disappears, the harm goes, the node is sound again, and so on forever (`unstratified.cfg`, 2 steps). The design lets a producer read only the node's own state, so the edge is fixed before propagation starts and the third stratum settles at its least fixpoint (`design.cfg`). The type of `of` gives it no causes, standing or level, and a test holds what it is given to the node's own state.
@@ -198,6 +258,7 @@ A producer emits an edge only while its node is sound. Round 1: the edge exists,
 | Model | Rule | Holds | Breaks |
 |---|---|---|---|
 | [models/edges](../models/edges/Edges.tla) | propagation settles | `design.cfg` | `unstratified.cfg`, 2 steps |
+| [models/same-thing](../models/same-thing/SameThing.tla) | one step finds the node to read, whoever joins had read both, no work goes on unseen, parting starts nothing by itself, and erasing covers both | `design.cfg` | `race.cfg`, `unread.cfg`, `busy.cfg`, `burst.cfg`, `eraseone.cfg`, `erasedbefore.cfg` |
 | [Propagate.tla](../../A1-the-box-and-its-zones/models/graph-propagation/) | one order-free fixpoint, roots reach the far end | design configs | two bug paths, now tests |
 | `Naive/Graph/Propagate.lean` | settles within the lattice height at the least fixpoint | proved | not applicable |
 
@@ -237,4 +298,5 @@ Effect `Graph` (the vendored source). The edge kinds follow EE-300; `realizes` a
 
 ## Open work
 
+- The act that erases somebody, which must cover every node `erasedWith` gives (not built).
 - Fold `A1-the-box-and-its-zones/models/graph-propagation` into this view (not built).

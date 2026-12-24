@@ -1,0 +1,328 @@
+{
+  "kind": "same",
+  "planned": "kernel-same-thing",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "proposed",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "joined",
+          "stage": "done",
+          "absorbing": false
+        },
+        {
+          "s": "parted",
+          "stage": "gone",
+          "absorbing": true
+        },
+        {
+          "s": "rejected",
+          "stage": "gone",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "propose",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone suggests that two nodes are one thing"
+        },
+        {
+          "kind": "join",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person says that two nodes are one thing"
+        },
+        {
+          "kind": "reject",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person says that two nodes are not one thing"
+        },
+        {
+          "kind": "settle",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person says that what the other brought no longer counts"
+        },
+        {
+          "kind": "part",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person parts two nodes"
+        }
+      ],
+      "moves": [
+        {
+          "from": "absent",
+          "on": "propose",
+          "to": "proposed",
+          "when": []
+        },
+        {
+          "from": "proposed",
+          "on": "join",
+          "to": "joined",
+          "when": []
+        },
+        {
+          "from": "proposed",
+          "on": "reject",
+          "to": "rejected",
+          "when": []
+        },
+        {
+          "from": "joined",
+          "on": "settle",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "joined",
+          "on": "part",
+          "to": "parted",
+          "when": []
+        }
+      ],
+      "guards": []
+    }
+  },
+  "events": [
+    {
+      "kind": "propose",
+      "payload": "{ kept, other, why }",
+      "sender": "person"
+    },
+    {
+      "kind": "join",
+      "payload": "Compared",
+      "sender": "person"
+    },
+    {
+      "kind": "reject",
+      "payload": "{ why }",
+      "sender": "person"
+    },
+    {
+      "kind": "settle",
+      "payload": "{ settled }",
+      "sender": "person"
+    },
+    {
+      "kind": "part",
+      "payload": "{ why, starts, leaves }",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "one step finds the node to read",
+      "tla": "OneStep",
+      "predicate": "joinProblem"
+    },
+    {
+      "name": "whoever joins had read both as they stood",
+      "tla": "Known",
+      "predicate": "joinProblem"
+    },
+    {
+      "name": "no work is under way on a node nobody reads",
+      "tla": "NoneUnderWay",
+      "predicate": "underWay"
+    },
+    {
+      "name": "parting starts nothing by itself",
+      "tla": "NoBurst",
+      "predicate": "sameProblem"
+    },
+    {
+      "name": "somebody is erased on both or on neither",
+      "tla": "ErasedOnBoth",
+      "predicate": "erasedWith"
+    }
+  ],
+  "operations": [
+    {
+      "name": "join",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "either node moved after it was read",
+          "error": "Refused, rule subject-moved",
+          "recovery": "request"
+        },
+        {
+          "failure": "either is in another join, work is under way, or somebody was erased",
+          "error": "Refused, rule guard",
+          "recovery": "request"
+        },
+        {
+          "failure": "the person does not keep both nodes",
+          "error": "Refused, rule authority",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "the envelope's id",
+      "span": "kernel/admit",
+      "attributes": [
+        "kernel.node",
+        "kernel.entryclass",
+        "kernel.outcome",
+        "kernel.seq",
+        "kernel.rule"
+      ]
+    },
+    {
+      "name": "settle",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the other brings no such thing",
+          "error": "Refused, rule guard",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the envelope's id",
+      "span": "kernel/admit",
+      "attributes": [
+        "kernel.node",
+        "kernel.entryclass",
+        "kernel.outcome",
+        "kernel.seq",
+        "kernel.rule"
+      ]
+    },
+    {
+      "name": "part",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "a deadline passed and the part does not say whether its work starts",
+          "error": "Refused, rule guard",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the envelope's id",
+      "span": "kernel/admit",
+      "attributes": [
+        "kernel.node",
+        "kernel.entryclass",
+        "kernel.outcome",
+        "kernel.seq",
+        "kernel.rule"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "kernel/Timeline",
+      "methods": [
+        "lines",
+        "append"
+      ],
+      "test_layer": "packages/kernel/src/scenarios/host.ts"
+    }
+  ],
+  "records": [],
+  "derived": [
+    {
+      "value": "the node to read",
+      "formula": "the kept node of the pair that is joined now, or the node itself",
+      "examples": [
+        {
+          "inputs": {
+            "kept": "contact/ann",
+            "other": "contact/anne",
+            "read": "contact/anne"
+          },
+          "output": "contact/ann"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/kernel/src/same-test.ts",
+      "scenario": "a join, a settling and a part, each rule asked alone",
+      "end_state": "joined, parted, or refused with its reason"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "the door's, once for each line"
+    ],
+    "ordering_key": "the line's sequence",
+    "concurrent_writes": "the door judges again at the head each time another line landed first, so of two joins that cannot both stand the second is refused"
+  },
+  "terms": [
+    "node",
+    "edge",
+    "cause",
+    "deadline"
+  ],
+  "scope": {
+    "paths": [
+      "packages/kernel/src/graph/same.ts",
+      "packages/kernel/src/door/same-rules.ts"
+    ],
+    "non_goals": [
+      "finding nodes that may be one thing",
+      "copying fields from one node to the other",
+      "the act that erases somebody"
+    ],
+    "prerequisites": [
+      "kernel-promised-results"
+    ]
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 6,
+      "reason": "it is lines on the timeline and no record type"
+    },
+    {
+      "item": 9,
+      "reason": "a model may suggest a pair, and no step of the kind calls one"
+    },
+    {
+      "item": 11,
+      "reason": "it has no record, and its table's version is on each line"
+    }
+  ]
+}
