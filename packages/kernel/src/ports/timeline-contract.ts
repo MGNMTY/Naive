@@ -22,6 +22,19 @@ export const timelineContract = (layer: (from?: readonly Line[]) => Layer.Layer<
   const it = (what: string, body: Effect.Effect<void, unknown, typeof Timeline.Identifier>) =>
     cases.set(what, body.pipe(Effect.provide(layer()), Effect.provide(TestClock.layer())));
 
+  it("the lines a process keeps are the ones the whole store holds, after every append and every refused one", Effect.gen(function* () {
+    const t = yield* Timeline;
+    assert.deepEqual(yield* t.lines, []);
+    for (let i = 0; i < 6; i++) {
+      yield* t.append(act(`l${i}`, { entryclass: "observation" }), i);
+      yield* t.append(act(`late${i}`, { entryclass: "observation" }), i).pipe(Effect.flip);
+      assert.deepEqual(yield* t.lines, yield* t.read(0));
+    }
+    const kept = yield* t.lines;
+    yield* t.append(act("after", { entryclass: "observation" }), 6);
+    assert.equal(kept.length, 6);
+  }));
+
   it("lines come back in order with everything the door stamped", Effect.gen(function* () {
     const t = yield* Timeline;
     assert.equal((yield* t.head).seq, 0);

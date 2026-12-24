@@ -362,7 +362,7 @@ const SCENARIOS: readonly Scenario[] = [
     assert.deepEqual([(yield* look("2026-01-03T00:00:00.000Z" as Instant)).s(PLAN), (yield* look()).s(PLAN)], ["draft", "agreed"]);
   })) },
   { aspect: "derivation", it: "a page built from the timeline is thrown away and rebuilt the same", open: "projections: the port that keeps a table or a file built from the timeline", run: missing("projector") },
-  { aspect: "derivation", it: "a business with 5,000 lines of history answers an act within a second", open: "reading less than the whole history on every act: over files the door reads every line several times for one act", run: ({ b }) => Effect.gen(function* () {
+  { aspect: "derivation", it: "a business with 5,000 lines of history answers its first act within a second, and every later one", run: ({ b }) => Effect.gen(function* () {
     const first = yield* process(b, Effect.gen(function* () { yield* at(0); yield* say({ by: "ada", on: "plan/0", event: "write" }); return yield* lines; }));
     const long: Line[] = [...first];
     for (let i = 1; i < 5_000; i++) {
@@ -370,12 +370,12 @@ const SCENARIOS: readonly Scenario[] = [
       long.push({ ...line, hash: hashOf(line) });
     }
     for (const l of long) writeFileSync(join(b.dir, lineFile(l.seq)), `${JSON.stringify(l)}\n`);
-    const took = yield* process(b, Effect.gen(function* () {
-      const t = performance.now(), a = yield* say({ by: "ada", on: "plan/new", event: "write" });
+    const took = yield* process(b, Effect.forEach(["first", "later"], (which) => Effect.gen(function* () {
+      const t = performance.now(), a = yield* say({ by: "ada", on: `plan/${which}`, event: "write" });
       assert.equal(a.is, "moved");
-      return performance.now() - t;
-    }));
-    assert.ok(took < 1_000, `it took ${Math.round(took)} ms`);
+      return { which, ms: Math.round(performance.now() - t) };
+    })));
+    assert.deepEqual(took.filter((x) => x.ms >= 1_000), []);
   }) },
 
   // ---------------------------------------------------------------- authority
