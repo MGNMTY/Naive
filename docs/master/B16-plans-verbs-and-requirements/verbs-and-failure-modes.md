@@ -78,7 +78,7 @@ An element writes only the rows these do not cover.
 | T3 | any judge step | answer outside the closed set | code | step | retry; then the activity is unmet |
 | T4 | any activity | exit check fails after its tries | the exit check (code) | activity, then process | send back to the tasks writing the failing outputs, with the reason; when the tries are used up, a person wait to retry or end (B15) |
 | T5 | any run | budget spent | the budget service (B11) | process | end waiting on a person, who raises the budget or ends the run |
-| T6 | any input | required input absent | entry guard | activity | waiting, by name; a request goes to the owner (B8) |
+| T6 | any input | absent, and its answer holds the element (EE-543) | entry guard | activity | waiting, by name; a request goes to the owner (B8) |
 | T7 | any write | the door refuses | the door | process | contract writes are checked before the run, so this is authority or the gate: held for a person |
 | T8 | any run | a second run on the same subject | the open-run claim | process | refused; the first run continues |
 | T9 | any output | an input changed after it was written | the version record (B15) | process | output marked stale; a re-run request |
@@ -93,7 +93,7 @@ Its own modes, beyond T1 to T9:
 | E1 | 1.1.1.1 | a genuinely new market has no competitors | the exit check needs at least one record, so the run stays unmet until a person ends it | "none found" is a legitimate outcome: a finding record with the searches and sources, which a person confirms, graded lower |
 | E2 | 1.1.1.1 | an invented competitor | the judge marks it uncited, the activity is unmet, the draft task redrafts | as today; after the cap, a person decides |
 | E3 | 1.1.1.2 | rivalry computed, then a competitor added | rivalry stays as computed | stale by T9; the compute re-runs on the request |
-| E4 | 1.1.1.3 | no interviews exist (an optional input) | the run ends waiting on 1.1.1.3 | partial success: the other outputs stand, the grade is lower, the wait names the interviews |
+| E4 | 1.1.1.3 | no interviews exist (an input it goes on without, EE-543) | the run ends waiting on 1.1.1.3 | partial success: the other outputs stand, the grade is lower, the wait names the interviews |
 | E5 | 1.1.1.5 | the regulation finding names an obligation, but no request reaches Risk and compliance | task 1.1.1.5.N2 is a hole, so the obligation stays a note | 1.1.1.5 cannot be met while an obligation is named and no request for it exists |
 | E6 | 1.1.1.6, 1.1.1.7, 1.1.1.9 | no record type holds their output | the run can never be done | the run ends waiting on them by name; B7 must name the record types |
 | E7 | 1.1.1.10 | a possible infringement named in a note | stays a note | a request to Risk and compliance, as in E5; never a judgement by a worker |
