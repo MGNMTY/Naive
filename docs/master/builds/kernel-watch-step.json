@@ -36,7 +36,7 @@
     "acceptance": [
       "packages/kernel/src/scenarios/watch-step-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2f2a38e2455752e25604fca268b39860a47ee427",
     "frozen": [
       "packages/kernel/src/scenarios/watch-step-test.ts"
     ],

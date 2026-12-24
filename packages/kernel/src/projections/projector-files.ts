@@ -13,6 +13,7 @@ const inside = (path: string): boolean => path.split("/").every((part) => /^[^\\
 export const filesProjector = (dir: string) => Layer.effect(Projector, Effect.gen(function* () {
   const fs = yield* Files, failed = (op: string) => (cause: unknown) => new StoreFailed({ op, cause });
   return {
+    // It gives no `mark`, because the files are read either way.
     kept: Effect.fnUntraced(function* (name) {
       const root = join(dir, name), kept = new Map<string, string>();
       for (const path of yield* fs.listTree(root).pipe(Effect.mapError(failed("list")))) {
