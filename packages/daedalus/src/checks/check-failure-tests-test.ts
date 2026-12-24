@@ -23,6 +23,7 @@ test("a title names one config, several of one model, or two models", () => {
   assert.deepEqual(named('test("it holds (models/kind, no-stamp)", () => {'), ["kind/no-stamp"]);
   assert.deepEqual(named("  it('it holds (models/kind, no-stamp, late and other)', body);"), ["kind/no-stamp", "kind/late", "kind/other"]);
   assert.deepEqual(named('test("it holds (models/kind, late) and so does this (models/timer, unkeyed)", () => {'), ["kind/late", "timer/unkeyed"]);
+  assert.deepEqual(named('  { aspect: "effects", it: "it holds (models/kind, late and no-stamp)", run: x },'), ["kind/late", "kind/no-stamp"]);
   assert.deepEqual(named('// test (models/kind, late)\nconst x = "models/kind, late";'), []);
 });
 
