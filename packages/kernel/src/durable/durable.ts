@@ -8,7 +8,7 @@ import * as DurableClock from "effect/workflow/DurableClock";
 import * as DurableDeferred from "effect/workflow/DurableDeferred";
 import * as Workflow from "effect/workflow/Workflow";
 import { provesKept } from "../client/kept.ts";
-import { admit, destroyKeys, Host, modelAt, Peers } from "../door/index.ts";
+import { admit, finishErasures, Host, modelAt, Peers } from "../door/index.ts";
 import type { Instant, NodeId } from "../machine/machine.ts";
 import { answers, Timeline, type Envelope } from "../ports/timeline.ts";
 import type { Change } from "../reads/index.ts";
@@ -270,12 +270,13 @@ export const settle = Effect.fn("kernel/settle")(function* () {
   const host = yield* Host, registry = yield* KindRegistry, lines = yield* (yield* Timeline).lines, now = yield* nowIs;
   const last = lines.at(-1);
   if (last) yield* host.ship(last.seq);
-  yield* destroyKeys(lines);
+  // A key store or a page store that is down holds up no other work, and is asked again soon.
+  const late = yield* finishErasures(lines).pipe(Effect.as(null), Effect.catch((e) => Effect.as(Effect.logError("an erasure is not finished and is tried again in a minute", e), new Date(Date.parse(now) + 60_000).toISOString() as Instant)));
   const world = yield* modelAt(lines, now), stateOf = (key: RunKey) => world.own.get(runNode(key))?.s as RunState | undefined;
   for (const owed of runsOwed(host.source, lines, world.fired)) {
     const data = world.own.get(runNode(owed))?.data as RunData | undefined, key = attemptOf(owed, data?.attempt ?? 1), s = stateOf(key);
     if (s === "done" || s === "failed" || s === "settled") continue;
-    // Nothing starts for somebody erased. What had begun goes on to its end.
+    // Nothing starts for somebody erased. What had begun goes on to its end, and what a person dropped ends.
     if ((s === undefined || s === "pending" || s === "held") && world.wordless.has(key.node as NodeId)) continue;
     if (!effectOf(registry, key.program)) return yield* new ProgramMissing({ program: key.program, node: key.node });
     if (s !== "cancelled") yield* Run.execute(key, { discard: true });
@@ -288,14 +289,14 @@ export const settle = Effect.fn("kernel/settle")(function* () {
     if (draft === null) continue;
     yield* DurableDeferred.done(Answer, { token: yield* DurableDeferred.tokenFromPayload(Answer, { workflow: Draft, payload: { source: host.source, draft } }), exit: Exit.succeed({ seq: l.seq, accepted: l.outcome._tag === "moved" }) });
   }
-  const due = [...world.own.values()].flatMap((n) => (n.waiting ?? []).map((w) => w.due)).sort()[0] ?? null;
+  const due = [late, ...[...world.own.values()].flatMap((n) => (n.waiting ?? []).map((w) => w.due))].filter((d) => d !== null).sort()[0] ?? null;
   yield* (yield* Runner).alarm(due);
   return { due };
 });
 
-/** Admits an envelope and starts what its line owes. */
+/** Admits an envelope and starts what its line owes. A line may have landed and a store failed after it, so what it owes is begun then too, whether or not anybody sends the act again. */
 export const act = Effect.fnUntraced(function* (envelope: Envelope) {
-  const answer = yield* admit(envelope);
+  const answer = yield* admit(envelope).pipe(Effect.tapErrorTag("StoreFailed", () => Effect.ignore(settle())));
   yield* settle();
   return answer;
 });

@@ -2,7 +2,7 @@
 // scenarios run the kernel through it, so what fails here is the kernel's and never a product's.
 //
 //   goal      set by a person: how much a launch may spend
-//   plan      drafted by anyone, agreed by a person, and may be withdrawn after
+//   plan      drafted by anyone, agreed by a person, may be withdrawn after, and may promise other plans
 //   launch    needs its plan agreed and its goal kept. Approving one tells the world, and paying for one spends money
 //   gate      worked out: locked while anything it requires is not done
 //   client    a person the business keeps a note of, who may ask that it be erased
@@ -44,6 +44,7 @@ const plan: NodeKind<"absent" | "draft" | "agreed" | "withdrawn", Fields, { writ
   events: { write: anyone("anyone drafts a plan"), agree: person("only a person agrees a plan"), withdraw: person("only a person withdraws a plan") },
   moves: [{ from: "absent", on: "write", to: "draft" }, { from: "draft", on: "agree", to: "agreed" }, { from: ["draft", "agreed"], on: "withdraw", to: "withdrawn" }],
   reduce: keep,
+  produces: producer(["promises"], ({ data }) => (Array.isArray(data["promises"]) ? data["promises"] as NodeId[] : []).map((on) => ({ kind: "promises", on, at: "promises[]" as never }))),
 };
 
 type LaunchEvents = { draft: Fields; approve: Fields; pay: Fields; seen: Fields; lapse: Fields };
@@ -67,7 +68,7 @@ const launch: NodeKind<"absent" | "draft" | "approved" | "live" | "lapsed", Fiel
   ],
   guards: {
     "plan-agreed": guard({ edges: ["requires"] }, (c) => { const open = c.depends("requires").filter((d) => d.stage !== "done"); return open.length ? `${open.map((d) => d.id).join(", ")} is not agreed` : null; }),
-    "within-goal": guard({ edges: ["on"] }, (c) => { const over = c.depends("on").filter((d) => Number(c.state.data["cost"] ?? 0) > Number((d.own.data as Fields)["limit"] ?? 0)); return over.length ? `it costs more than ${over.map((d) => d.id).join(", ")} allows` : null; }),
+    "within-goal": guard({ edges: ["on"] }, (c) => { const over = c.depends("on").filter((d) => Number(c.state.data["cost"] ?? 0) > Number((d.own.data as Fields | null)?.["limit"] ?? 0)); return over.length ? `it costs more than ${over.map((d) => d.id).join(", ")} allows` : null; }),
   },
   reduce: keep,
   produces: producer(["requires", "on"], ({ data }) => [

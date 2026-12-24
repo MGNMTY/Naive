@@ -57,6 +57,7 @@ const pair = () => generateKeyPairSync("ed25519");
 const ada = pair(), bot = pair();
 type Services = Layer.Success<ReturnType<typeof localModel>>;
 type Deliver = kernel.PeersShape["deliver"];
+type Key = kernel.PeersShape["key"];
 
 /** Lets every fiber run until none has more to do. It counts turns of the event loop and no clock. */
 const turn = Effect.promise(() => new Promise((r) => setTimeout(r, 0)));
@@ -66,7 +67,7 @@ const later = (ms: number) => TestClock.adjust(ms).pipe(Effect.andThen(quiet));
 /** The models of one test, and the network between them, which the test may break. */
 const network = Effect.gen(function* () {
   const peers = localPeers(), sent: kernel.Envelope[] = [], keys = new Map<string, ReturnType<typeof pair>>(), stores = new Map<string, typeof Timeline.Service>(), rings = new Map<string, kernel.Keyring>();
-  const wire: { through: (deliver: Deliver) => Deliver } = { through: (deliver) => deliver };
+  const wire: { through: (deliver: Deliver) => Deliver; key: (key: Key, whoAsks: Name) => Key } = { through: (deliver) => deliver, key: (key) => key };
   const deliver: Deliver = (to, m) => { sent.push(m); return wire.through(peers.deliver)(to, m); };
   const all = yield* Effect.scope;
   /** Starts a process that runs the model. Its timeline and its keys outlive it, and its engine's memory does not. */
@@ -74,7 +75,7 @@ const network = Effect.gen(function* () {
     if (!stores.has(name)) { keys.set(name, pair()); rings.set(name, memoryKeyring()); stores.set(name, yield* Effect.provide(Timeline, memoryTimeline())); }
     const scope = yield* Scope.fork(all);
     const context: Context.Context<Services> = yield* Layer.buildWithScope(localModel({
-      source: name, products: [MODELS[name]], peers: { ...peers, deliver }, receipts: keys.get(name)!.privateKey, timeline: Layer.succeed(Timeline, stores.get(name)!), keys: Effect.succeed(rings.get(name)!),
+      source: name, products: [MODELS[name]], peers: { ...peers, deliver, key: (source) => wire.key(peers.key, name)(source) }, receipts: keys.get(name)!.privateKey, timeline: Layer.succeed(Timeline, stores.get(name)!), keys: Effect.succeed(rings.get(name)!),
       signers: [{ actor: "ada", as: "act", publicKey: ada.publicKey }, { actor: "bot", as: "draft", publicKey: bot.publicKey }, { actor: "bot", as: "observation", publicKey: bot.publicKey }],
     }), scope);
     yield* quiet;
@@ -180,6 +181,28 @@ it("an answer that does not prove the message was kept there is no answer", Effe
   yield* court.say("issue", "ruling/77", issue); yield* quiet;
   assert.deepEqual([yield* states(court), (yield* court.runs)[0]?.data["why"], yield* heard(shop)], [["reconciling"], "the answer is not shop's receipt for this message", []]);
   wire.through = (deliver) => deliver;
+  yield* later(MINUTE);
+  assert.deepEqual([yield* states(court), yield* heard(shop)], [["done"], [["court", 1, "moved"]]]);
+}));
+
+it("a model that cannot read its sender's key now says so and leaves no line, and takes the same message once it can", Effect.gen(function* () {
+  const { court, shop, sent, wire } = yield* both, before = (yield* shop.lines).length;
+  wire.key = (key, whoAsks) => (whoAsks === "shop" ? () => Effect.fail(new NotNow({ why: "the key store does not answer" })) : key);
+  yield* court.say("issue", "ruling/77", issue); yield* quiet;
+  const no = yield* shop.run(act(sent[0]!)).pipe(Effect.flip);
+  assert.deepEqual([no._tag, (yield* shop.lines).length, yield* states(court)], ["NotNow", before, ["reconciling"]]);
+  wire.key = (key) => key;
+  yield* later(MINUTE);
+  assert.deepEqual([yield* states(court), yield* heard(shop)], [["done"], [["court", 1, "moved"]]]);
+  assert.deepEqual(sent[1], sent[0]);
+}));
+
+it("a sender that cannot read the other's key now has no answer yet, and asks again until it can check the receipt", Effect.gen(function* () {
+  const { court, shop, wire } = yield* both;
+  wire.key = (key, whoAsks) => (whoAsks === "court" ? () => Effect.fail(new NotNow({ why: "the key store does not answer" })) : key);
+  yield* court.say("issue", "ruling/77", issue); yield* quiet;
+  assert.deepEqual([yield* states(court), (yield* court.runs)[0]?.data["why"], yield* heard(shop)], [["reconciling"], "the key store does not answer", [["court", 1, "moved"]]]);
+  wire.key = (key) => key;
   yield* later(MINUTE);
   assert.deepEqual([yield* states(court), yield* heard(shop)], [["done"], [["court", 1, "moved"]]]);
 }));
@@ -298,11 +321,11 @@ it("a message that never arrived keeps no later one waiting, whether or not a pe
 const summoned = { who: "ada", text: "ada owes the shop" };
 /** What the runner last said of each run, by the lines alone: a run is read by whoever reads its node, and nobody reads that of somebody erased. */
 const lastSaid = (m: Model) => Effect.map(m.lines, (all) => [...new Map(all.flatMap((l) => l.envelope.events.flatMap((e) => (e.kind === "run" ? [[e.node, e.event] as const] : [])))).values()]);
-/** Why a person who still knows the run's name may say nothing of it. */
-const refusedOf = (m: Model, run: string, event: string) => m.run(Effect.gen(function* () {
+/** What a person who still knows the run's name gets for what they say of it: "moved", or why not. */
+const saysOf = (m: Model, run: string, event: string, more: object = {}) => m.run(Effect.gen(function* () {
   const seen = (yield* m.lines).findLast((l) => l.nodeSeqs[run] !== undefined)!.nodeSeqs[run]!;
-  const e = yield* act(yield* sign({ actor: "ada", as: "act", key: ada.privateKey }, { source: "court", events: [{ node: run, event, seen }] })).pipe(Effect.flip);
-  return e._tag === "Refused" ? e.rule : e._tag;
+  return yield* act(yield* sign({ actor: "ada", as: "act", key: ada.privateKey }, { source: "court", events: [{ node: run, event, seen, ...more }] })).pipe(
+    Effect.map((a) => a.outcome._tag as string), Effect.catch((e) => Effect.succeed(e._tag === "Refused" ? e.rule : e._tag)));
 }));
 it("a message about somebody erased is not sent again and says nothing in the sender, and what the other model was told is its own (models/box-erasure)", Effect.gen(function* () {
   const net = yield* both, { shop, sent, wire } = net;
@@ -316,7 +339,7 @@ it("a message about somebody erased is not sent again and says nothing in the se
   assert.deepEqual([yield* lastSaid(net.court), sent.length, (yield* net.court.node("summons/1"))?.data], [["fail"], 1, {}]);
   // Its failure asks no person for anything, no person tries it again, and no other process does.
   assert.deepEqual(yield* causes(net.court, "summons/1"), []);
-  assert.equal(yield* refusedOf(net.court, run, "retry"), "erased");
+  assert.equal(yield* saysOf(net.court, run, "retry"), "erased");
   yield* net.court.stop;
   const court = yield* net.start("court");
   yield* later(DAY);
@@ -327,7 +350,7 @@ it("a message about somebody erased is not sent again and says nothing in the se
   assert.deepEqual([(yield* shop.node("case/7"))?.data["text"], yield* events(shop), sent[1]?.message?.prev], ["ada owes the shop", ["ruled case/7", "ruled case/8"], null]);
 }));
 
-it("a message about somebody erased that waits is never sent, and nobody can say to send it", Effect.gen(function* () {
+it("a message about somebody erased that waits is never sent, nobody can say to send it, and a person drops it without a word", Effect.gen(function* () {
   const { court, shop, peers, sent } = yield* both;
   peers.set("shop", "paused");
   yield* court.say("serve", "summons/1", summoned); yield* quiet; yield* later(7 * DAY + HOUR);
@@ -337,9 +360,13 @@ it("a message about somebody erased that waits is never sent, and nobody can say
   yield* court.say("erase", "erasure/ada");
   peers.set("shop", "active");
   yield* later(DAY);
-  assert.deepEqual([yield* refusedOf(court, run, "approve"), yield* refusedOf(court, run, "cancel")], ["erased", "erased"]);
+  assert.deepEqual([yield* saysOf(court, run, "approve"), yield* saysOf(court, run, "cancel", { override: { guard: "none", reason: "ada called" } }), yield* saysOf(court, run, "cancel", { set: { why: "ada called" } })], ["erased", "erased", "erased"]);
+  assert.equal(yield* saysOf(court, run, "cancel"), "moved");
   yield* later(DAY);
-  assert.deepEqual([yield* lastSaid(court), sent.length, yield* heard(shop)], [["giveup", "fail"], before, []]);
+  assert.deepEqual([yield* lastSaid(court), sent.length, yield* heard(shop)], [["cancel", "fail"], before, []]);
+  assert.doesNotMatch(JSON.stringify(yield* court.lines), /ada called/);
+  // It is over, and nothing is held for ever.
+  assert.equal(yield* saysOf(court, run, "cancel"), "no-row");
 }));
 
 it("a model that is paused or closing answers not now, and takes the message as it was when it comes back (models/closing-receiver, refuseclosing)", Effect.gen(function* () {

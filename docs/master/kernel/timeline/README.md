@@ -121,32 +121,16 @@ The port reads the payload as one string. Opened, it is one part per event, in t
 
 - **Each part has its own key**, that of the person it is about. One act can touch two people's records, and under one key, erasing one person would make the other's part unreadable. A kind's `about` names the field that holds the person, or the node whose person it shares, as a run shares that of the node it works for. A kind with no `about` is about nobody, and its parts stay as signed. So does a part that sets and removes nothing.
 - **The door seals.** A signer sends its parts as they are and signs their digests, so no client needs a key. The line keeps each part as the person's name beside AES-256-GCM of the salt and the text, and the receipt carries that payload, so the sender can still hash its line (`provesKept` in `packages/kernel/src/client/kept.ts`). A write that does not say whom it is about is refused with `no-event`.
-- **Each part has its own salt and digest.** The digests stay in the open beside the encrypted parts, and the envelope's signed `payloadDigest` covers the list of them. With one digest over the whole payload, erasing one part would leave nothing to prove the parts that remain.
+- **Each part has its own salt and digest.** The digests stay in the open beside the encrypted parts, and the envelope's signed `payloadDigest` covers the list of them.
 - **A part holds what its event changed**, the fields set and the fields removed, never the whole content. A correction stated for January but recorded in April would otherwise carry March's facts into a read as of February. A node's content is folded from its changes (`contentAsOf`), and a checkpoint caches it.
 
 #### Erasing a person
 
-The act is the event `erase` on the node `erasure/<person>`, a kind of the kernel's own (`packages/kernel/src/reads/erasure.ts`), and its line is the tombstone: it says who asked and when, and nothing else. A person asks for themselves. Another person asks only where the product's `holds` gives them `erase-others`. An agent never does, and it leaves no draft either.
+The act is the event `erase` on the node `erasure/<person>`, a kind of the kernel's own (`packages/kernel/src/reads/erasure.ts`), and its line is the tombstone: it says who asked and when, and nothing else. A person asks for themselves. Another person asks only where the product's `holds` gives them `erase-others`, and only for somebody the timeline knows: they signed a line, or a part is sealed for them. Any other id is refused with `unknown-person`, because one mistyped would read as done while the person meant stays. An agent never asks, and it leaves no draft either.
 
-```mermaid
-sequenceDiagram
-  actor Ada
-  participant Door
-  participant TL as Timeline
-  participant Out as Storage outside the host
-  participant K as Keyring
-  Ada->>Door: erase, on erasure/ada
-  Door->>TL: the tombstone
-  Note over Door,TL: from here no read opens her parts, and no write about her lands
-  Door->>Out: ship
-  Door->>K: destroy her key
-  Door-->>Ada: receipt
-```
-
-- **The tombstone comes before the key goes.** A host that dies in between shows none of her words, and `settle` destroys the key when the host starts. The other order would leave a journal nobody can read and no line that says why.
-- **The keys live apart from the lines** (`Keyring`, `packages/kernel/src/ports/keyring.ts`). A keyring remembers whose key it destroyed and never makes them another, so an old copy of the lines put back opens nothing and takes nothing new of hers. A keyring that lost a key it did not destroy fails the read.
+- **From the tombstone on, nobody reads her words.** The line says who was erased, and never the key: every read asks the timeline first, also a read of older lines, so a key store that takes a while to show a key as gone gives nothing back. What the host then does, in which order, is in [what a host does when somebody is erased](../hosts-and-boxes/README.md#what-a-host-does-when-somebody-is-erased).
 - **Her nodes stay, and say nothing.** Replay moves them by the guards and the dates on their lines, and hands the kind no event whose part is gone. Work owed for her that has not started never starts.
-- **A message about her is not sent again.** The sender keeps none beside its lines: each send makes it from them, so once her words are gone there is none to send, its run ends as failed and the next message waits for nothing. One given up after seven days stays held, and nobody can answer it. What the receiver was told is the receiver's, to be erased there.
+- **A message about her is not sent again.** Each send makes it from the lines, so once her words are gone there is none to send, its run ends as failed and the next message waits for nothing. One that is held can only be dropped, by a `cancel` that says nothing. What the receiver was told is the receiver's, to be erased there.
 - **What comes later is refused** with the rule `erased`: an act, a draft or an accept about her, whoever signs it. What a system saw did happen, so its report lands, sealed under a key kept nowhere.
 
 What stands on the line outside the payload stays readable: the person's id, node ids, event names, and the reason of an override. So does what was written before its kind had an `about`.
@@ -164,6 +148,15 @@ Both are written in one transaction with the rules of the append. `body` is the 
 
 When an executable model's live timeline passes the host's size, the host seals its oldest lines into a segment: the segment's last sequence, its Merkle root and a checkpoint of everything up to and including that line are written together, then the lines move to the archive store (R2 on the hosted Naive platform). Replay starts from the newest checkpoint and folds the live tail; an as-of read before the cut fetches the segment and checks it against its root. Replay from the checkpoint and the tail equals replay of every line, and the archive and the tail together are the whole timeline in order ([models/archive](../models/archive/Archive.tla)).
 
+The folder adapter does the first half. Once 1,000 lines are full, one file takes the place of their line files. It opens with the hash of the rest and the host's signature over that hash, the model's name and the segment's place, so a start checks 1,000 old lines with one read, one hash and one signature. A line is placed only after every full block before it has its segment, so however often a writer stops, no more than 1,000 lines are ever without one ([models/sealed-lines](../models/sealed-lines/SealedLines.tla)). What each read checks:
+
+| Read | A segment | A line with no segment yet | It does not check |
+|---|---|---|---|
+| `lines`, for every act and look, each stored line once per process | that the host signed it for this place, and that its first line follows the line before. One the host did not sign is refused, and the line that changed is named where the chain shows it | decoded, and checked against the chain | a line edited after this process read it |
+| `read`, for an audit, a restore and `checkSaved` | the same, and every line of it decoded and checked against the chain | the same as `lines` | a whole folder put back as it was earlier |
+
+Someone who edits the last lines, which no segment holds yet, and chains the rest of them again passes both, and so does a folder put back whole. Only a signed checkpoint kept outside the host shows either ([Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla)). `keepChecked` runs the whole check a minute after a start and then once a day, and tells the host what it finds. A host that changes its key names the ones it had. A folder opened with no key believes no segment and checks every line. The Merkle root of a segment and its move to another store are not built.
+
 #### Releases replay the past
 
 A kind's table version names its states, events, rows and guards, and the `version` number a kind may give itself. Without that number it does not cover how the kind folds data, what it raises or clears, or how a deadline is computed, so two fixes hold the past still (Torian, 2026-12-22 11:09Z; [models/replay-fix](../models/replay-fix/ReplayFix.tla)). First, the line whose event starts a timer records the timer's due date, computed once by the door, and replay reads that date instead of running the rule again:
@@ -180,7 +173,7 @@ export const admitRelease = (check: ReleaseCheck, versionChanged: boolean) =>
   check._tag === "Same" || versionChanged ? { _tag: "Release" } : { _tag: "Refused", rule: "replay-differs-same-version" };
 ```
 
-The timer is in `packages/kernel/src/ports/timeline.ts`, tested in `timeline-contract.ts` beside it; the release check is in `packages/kernel/src/machine/compare-append.ts`, tested in `compare-append-test.ts`. The check compares what replay produces, never a hash of code, so a change to a fold, a raise or a clear is caught the same way as a change to a row. It replays every history, because a fold change can show on one history and not on another (`onehistory.cfg`).
+The timer is in `packages/kernel/src/ports/timeline.ts`, tested in `timeline-contract.ts` beside it; the release check is in `packages/kernel/src/machine/compare-append.ts`, tested in `compare-append-test.ts`. The check compares what replay produces, never a hash of code. It replays every history, because a fold change can show on one history and not on another (`onehistory.cfg`).
 
 #### A restore loses nothing anyone was told
 
@@ -241,10 +234,18 @@ A line is admitted, shipped, and its message is sent; the receiver admits it und
 
 Two lines are appended and the host seals both, but folds only the first into the checkpoint (`offbyone.cfg`, 3 states). The second line is in the archive and not in the checkpoint, so replay from the checkpoint loses it. The design folds every line up to and including the segment's last.
 
+### Failure scenarios: two writers and a full block (TLC bug paths of models/sealed-lines)
+
+- **A slow writer is told a lost line landed** (`nocheck.cfg`, 13 states): a writer reads the timeline and pauses. Others fill the block, seal it and remove its line files. The slow one now finds its place free, writes its line there and tells its sender it landed, while every reader takes the segment. The design looks for the segment after it writes, takes its file away and tries again at the new end.
+- **Blocks are never sealed** (`sealafter.cfg`, 8 states): a writer that seals after its line stops just before it does, starts again and does the same, so line files pile up without end. The design seals every full block before it places a line.
+- **A block goes before its segment is there** (`clearfirst.cfg`, 9 states): the first line file is removed, the writer stops, and a line somebody was told of is gone. The design writes the segment, reads it back and only then removes a file.
+- **A reader trusts a file under a segment** (`loosefirst.cfg`, 12 states): a slow writer's file sits where a sealed line was, and a reader that prefers line files takes it for that line. The design takes the segment.
+
 ## Models
 
 | Model | Rule | Holds | Breaks |
 |---|---|---|---|
+| [models/sealed-lines](../models/sealed-lines/SealedLines.tla) | no more than a block of lines is without a segment, and a line somebody was told of stays | `design.cfg` | `sealafter.cfg`, `nocheck.cfg`, `clearfirst.cfg`, `loosefirst.cfg` |
 | [models/archive](../models/archive/Archive.tla) | replay from a checkpoint equals replay of every line; nothing is lost | `design.cfg` | `offbyone.cfg` |
 | [models/kind](../models/kind/KindVersion.tla) | replay never meets a line its table has no row for | `design.cfg` | `nostamp.cfg` |
 | [Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla) | a rewritten log is caught from outside checkpoints | `Checkpoints-design.cfg` | `Checkpoints-inside.cfg`, `Checkpoints-noreceipt.cfg` |

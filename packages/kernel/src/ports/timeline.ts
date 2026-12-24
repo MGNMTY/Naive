@@ -196,5 +196,7 @@ export interface TimelineShape {
   /** Every line, for a judgment or a look: what this process checked before is not read again, and what landed since is, whoever wrote it. `read` checks the whole store. */
   readonly lines: Effect.Effect<readonly Line[], ChainBroken | StoreFailed>;
   readonly head: Effect.Effect<Head, ChainBroken | StoreFailed>;
+  /** Returns once a line after this sequence has landed, whoever wrote it. */
+  readonly past: (seq: number) => Effect.Effect<void, ChainBroken | StoreFailed>;
 }
 export const Timeline = Context.Service<"kernel/Timeline", TimelineShape>("kernel/Timeline");
