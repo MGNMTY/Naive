@@ -29,10 +29,15 @@
 // Timeline emission for slot transitions lives in `./element-slot-timeline.ts`. Declarations on disk still read back
 // through `functions/metamodel/element-nodes.ts`, which admits each tag's events through this table.
 
-import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../platform/graph/machine.ts";
-import { describe, nodeId } from "../../platform/graph/machine.ts";
+import type { Actor, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, parseNodeId, producer } from "../../../../kernel/src/machine/machine.ts";
+import type {} from "../../platform/graph/naive-words.ts";
 
 const KIND = "element-slot" as KindId;
+/** The derived kind a slot is part of. `element.ts` reads this file, so the id is written here. */
+export const ELEMENT = "element" as KindId;
+/** The element a slot node's id names: `element-slot/<element>/<slot>`. */
+const elementOf = (node: NodeId): string => { const key = parseNodeId(node)?.key ?? ""; return key.slice(0, key.lastIndexOf("/")); };
 /** No guard of this kind reads the clock. */
 const NO_CLOCK = "" as Instant;
 
@@ -69,11 +74,11 @@ export const elementSlot: NodeKind<SlotState, SlotData, SlotEvents> = {
   },
   initial: { s: "absent", data: { source: null, method: null } },
   events: {
-    propose: spec({ who: "system", id: "judge" }, "refuse", "wrong-party", "only the judge proposes a value for a slot with its source; a proposal is never a choice (EE-302, B1)"),
+    propose: spec({ who: "system", id: "naive:judge" }, "refuse", "wrong-party", "only the judge proposes a value for a slot with its source; a proposal is never a choice (EE-302, B1)"),
     declare: spec({ who: "person" }, "hold", null, "only a person declares a slot's value: the pull request's author makes the choice and answers for it, so an agent's is held for a person (EE-302)"),
-    prove: spec({ who: "system", id: "evidence" }, "refuse", "wrong-party", "only the evidence reader observes that a structural proof holds over a declared value", "observation"),
+    prove: spec({ who: "system", id: "naive:evidence" }, "refuse", "wrong-party", "only the evidence reader observes that a structural proof holds over a declared value", "observation"),
     confirm: spec({ who: "person" }, "refuse", "person-originates", "only a person confirms a declared value: the level 1 contract is verified only this way (B1)"),
-    "proof-fails": spec({ who: "system", id: "evidence" }, "refuse", "wrong-party", "only the evidence reader observes that a structural proof stopped holding", "observation"),
+    "proof-fails": spec({ who: "system", id: "naive:evidence" }, "refuse", "wrong-party", "only the evidence reader observes that a structural proof stopped holding", "observation"),
     clear: spec({ who: "person" }, "hold", null, "only a person opens a slot again, so an agent's is held for a person"),
   },
   moves: [
@@ -98,6 +103,8 @@ export const elementSlot: NodeKind<SlotState, SlotData, SlotEvents> = {
       (payload as Partial<ProvePayload> | null)?.level === 1 ? "the level 1 contract is authored, so a person confirms its slots and no proof verifies them (B1)" : null,
     proved: ({ state }) => (state.data.method === "person" ? "a person confirmed this value, so a proof that stops holding does not take it back" : null),
   },
+  /** A slot is a part of its element, which its own key names. */
+  produces: producer(["contains"], ({ id }) => [{ kind: "contains", dependent: nodeId(ELEMENT, elementOf(id)), at: "id" as FieldPath }]),
   reduce: (data, event, to): SlotData => {
     if (to === "absent") return { source: null, method: null };
     switch (event.kind) {
@@ -123,8 +130,8 @@ export type By = "person" | "agent" | "evidence" | "judge";
 export const actorOf = (by: By): Actor =>
   by === "person" ? { kind: "person", id: "a person", verified: true }
   : by === "agent" ? { kind: "agent", id: "an agent", session: null }
-  : by === "judge" ? { kind: "system", id: "judge" }
-  : { kind: "system", id: "evidence" };
+  : by === "judge" ? { kind: "system", id: "naive:judge" }
+  : { kind: "system", id: "naive:evidence" };
 
 const ctxOf = (actor: Actor): StepCtx => ({ actor, at: NO_CLOCK, depends: () => [], override: null, party: () => false, admitted: false });
 

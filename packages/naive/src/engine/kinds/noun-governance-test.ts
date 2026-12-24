@@ -12,7 +12,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import type { Actor, Instant, NodeState } from "../../platform/graph/machine.ts";
+import type { Actor, Instant, NodeState } from "../../../../kernel/src/machine/machine.ts";
 import type { Decision, OntologyMetamodel, Standard } from "../../records/types/records.d.ts";
 import { checkUpper } from "../../terms/upper-test.ts";
 import { EMPTY, catalogFindings, nounState, textHash, transition } from "./noun.ts";
@@ -26,7 +26,7 @@ const ID = "EE-488", STANDARD = "iso-37000", AGREED = "cmsg_01TRojivaFzywKqAKrsy
 const AT = "2026-12-21T22:13:00.000Z" as Instant;
 const person: Actor = { kind: "person", id: "torian", verified: true };
 const agent: Actor = { kind: "agent", id: "terms-agent", session: null };
-const evaluator: Actor = { kind: "system", id: "evaluator" };
+const evaluator: Actor = { kind: "system", id: "naive:evaluator" };
 
 const ontology = read<OntologyMetamodel>("packages/naive/src/terms/ontology.json");
 const held = ontology.nouns.find((n) => n.noun === "governance");

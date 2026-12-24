@@ -17,8 +17,9 @@
 // The preflight (packages/daedalus/scripts/preflight.ts) reads those records, makes one node per thing a gate reads, and
 // asks this rule for the state. Gates 4 to 6 are the build spec of D11, docs/master/daedalus/models/build-spec/.
 
-import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../platform/graph/machine.ts";
-import { describe } from "../../platform/graph/machine.ts";
+import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import { describe } from "../../../../kernel/src/machine/machine.ts";
+import type {} from "../../platform/graph/naive-words.ts";
 
 export const STATUSES = ["unplanned", "designed", "passed", "decided", "modeled", "encoded", "ready"] as const;
 export type BuildState = typeof STATUSES[number];
@@ -27,7 +28,7 @@ export type BuildState = typeof STATUSES[number];
 export const GATES = [
   { edge: "requires", prefixes: ["build-record", "view/", "five-step/"], fails: "unplanned", gate: "every realized view is on main and verified" },
   { edge: "contains", prefixes: ["path/"], fails: "designed", gate: "every changed code path is covered by a five-step line on main" },
-  { edge: "cites", prefixes: ["decision/"], fails: "passed", gate: "every cited decision is in force on main" },
+  { edge: "naive:cites", prefixes: ["decision/"], fails: "passed", gate: "every cited decision is in force on main" },
   { edge: "requires", prefixes: ["spec/", "model/"], fails: "decided", gate: "every model the spec names holds its design config and fails each bug config" },
   { edge: "requires", prefixes: ["skeleton/", "agreed/", "spec-hash/"], fails: "modeled", gate: "the skeleton commit is an ancestor of the head, a person agreed the spec, and the spec is unchanged since the skeleton" },
   { edge: "requires", prefixes: ["test/", "frozen/"], fails: "encoded", gate: "every acceptance test failed at the skeleton and passes at the head, and no frozen path changed after it" },

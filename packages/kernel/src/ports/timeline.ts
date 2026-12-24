@@ -19,10 +19,12 @@ export const EnvelopeEvent = Schema.Struct({
 
 /** What the signer signs. `signature` covers every other field but `payload`, which it covers by its salted digest. */
 export const Envelope = Schema.Struct({
-  id: Schema.String, source: Schema.String, events: Schema.NonEmptyArray(EnvelopeEvent), time: Instant,
+  id: Schema.String, source: Schema.String, events: Schema.Array(EnvelopeEvent), time: Instant,
   entryclass: Schema.Literals(["act", "draft", "observation"]), actor: Schema.String,
-  /** The held line this act accepts or rejects, by its sequence. */
+  /** The held line this act accepts, by its sequence. */
   accepts: Schema.NullOr(Schema.Int),
+  /** The held line this envelope closes without a move: a person rejects it, or the agent that drafted it withdraws it. It carries no event. */
+  declines: Schema.NullOr(Schema.Int),
   payloadDigest: Sha, payload: Schema.String, traceparent: Schema.NullOr(Schema.String), signature: Schema.String,
 });
 export type Envelope = typeof Envelope.Type;
@@ -33,7 +35,9 @@ export type StartedTimer = typeof StartedTimer.Type;
 export const startTimer = (timer: string, rule: (at: number) => number, at: number): StartedTimer => ({ timer, due: rule(at) });
 
 /** What one event did. Replay reads the guards that held or were overridden and the due dates here, and runs neither rule again. */
-export const MovedEvent = Schema.Struct({ guardsHeld: Schema.Array(Schema.String), overridden: Schema.Array(Override), timers: Schema.Array(StartedTimer) });
+export const MovedEvent = Schema.Struct({ guardsHeld: Schema.Array(Schema.String), overridden: Schema.Array(Override), timers: Schema.Array(StartedTimer),
+  /** The programs its kind starts, by the event that starts them: this one, or one a timer fires before the node's next line. Absent when none. */
+  starts: Schema.optionalKey(Schema.Record(Schema.String, Schema.Array(Schema.String))) });
 export type MovedEvent = typeof MovedEvent.Type;
 export const dueOnReplay = (moved: MovedEvent, timer: string): number | undefined => moved.timers.find((t) => t.timer === timer)?.due;
 
@@ -50,12 +54,14 @@ export const Judged = Schema.Struct({
   envelope: Envelope, outcome: Outcome,
   /** The table version of each event's kind, in the order of the events. */
   tableVersions: Schema.Array(Sha), vocabulary: Sha,
+  /** When the door judged it, which is the line's record time: replay fires the timers due by then, as the judgment did. */
+  recordedAt: Instant,
 });
 export type Judged = typeof Judged.Type;
 
 /** One line as it is stored. `hash` covers every other field, `prev` included, so the lines are one chain. */
 export const Line = Schema.Struct({
-  ...Judged.fields, seq: Schema.Int, recordedAt: Instant,
+  ...Judged.fields, seq: Schema.Int,
   /** The sequence each node this line moved now has. Empty on a held or refused line. */
   nodeSeqs: Schema.Record(NodeId, Schema.Int),
   prev: Schema.NullOr(Sha), hash: Sha,
@@ -87,6 +93,14 @@ export const canonical = (x: unknown): string => JSON.stringify(sorted(x));
 export const signedBytes = ({ signature: _s, payload: _p, ...signed }: Envelope): string => canonical(signed);
 export const hashOf = ({ hash: _h, ...line }: Line): string => createHash("sha256").update(canonical(line)).digest("hex");
 
+/** The held line an envelope answers, whichever way. */
+export const answers = (e: Envelope): number | null => e.accepts ?? e.declines;
+/** The first event of an act whose node has moved since its signer read it. */
+export const movedSince = (e: Envelope, nodeSeq: (node: string) => number): SubjectMoved | null => {
+  const stale = e.entryclass === "act" ? e.events.find((x) => x.seen !== nodeSeq(x.node)) : undefined;
+  return stale ? new SubjectMoved({ node: stale.node, seen: stale.seen, now: nodeSeq(stale.node) }) : null;
+};
+
 /** What an adapter reads inside its transaction. */
 export interface Snapshot {
   readonly head: Head;
@@ -105,26 +119,25 @@ export const snapshotOf = (lines: readonly Line[]): Snapshot => {
     head: last ? { seq: last.seq, recordedAt: last.recordedAt, hash: last.hash } : EMPTY,
     byId: (id) => lines.find((l) => l.envelope.id === id) ?? null,
     at: (seq) => lines[seq - 1] ?? null,
-    answerTo: (draft) => lines.find((l) => l.envelope.accepts === draft && l.outcome._tag !== "held") ?? null,
+    answerTo: (draft) => lines.find((l) => answers(l.envelope) === draft && l.outcome._tag !== "held") ?? null,
     nodeSeq: (node) => lines.findLast((l) => l.nodeSeqs[node] !== undefined)?.nodeSeqs[node] ?? 0,
   };
 };
 
 /** What an append does, in the order the rules hold: the same act again, what the signer read, the head, then the draft. Pure. */
-export const planAppend = (now: Snapshot, judged: Judged, expected: number, clock: string): Plan => {
-  const { envelope, outcome } = judged, first = now.byId(envelope.id);
+export const planAppend = (now: Snapshot, judged: Judged, expected: number): Plan => {
+  const { envelope, outcome } = judged, first = now.byId(envelope.id), draft = answers(envelope);
   if (first) return signedBytes(first.envelope) === signedBytes(envelope) ? { _tag: "Already", line: first } : new IdReused({ id: envelope.id, seq: first.seq });
-  const stale = envelope.entryclass === "act" ? envelope.events.find((e) => e.seen !== now.nodeSeq(e.node)) : undefined;
-  if (stale) return new SubjectMoved({ node: stale.node, seen: stale.seen, now: now.nodeSeq(stale.node) });
+  const moved = movedSince(envelope, now.nodeSeq);
+  if (moved) return moved;
   if (now.head.seq !== expected) return new HeadMoved({ expected, last: now.head.seq });
-  if (envelope.accepts !== null) {
-    const answer = now.answerTo(envelope.accepts);
-    if (answer || now.at(envelope.accepts)?.outcome._tag !== "held") return new DraftAnswered({ draft: envelope.accepts, by: answer?.seq ?? null });
+  if (draft !== null) {
+    const answer = now.answerTo(draft);
+    if (answer || now.at(draft)?.outcome._tag !== "held") return new DraftAnswered({ draft, by: answer?.seq ?? null });
   }
   const nodeSeqs: Record<string, number> = {};
   if (outcome._tag === "moved") for (const e of envelope.events) nodeSeqs[e.node] = (nodeSeqs[e.node] ?? now.nodeSeq(e.node)) + 1;
-  const last = now.head.recordedAt;
-  const line = { ...judged, seq: expected + 1, recordedAt: last !== null && last > clock ? last : clock, nodeSeqs, prev: now.head.hash, hash: "" };
+  const line = { ...judged, seq: expected + 1, nodeSeqs, prev: now.head.hash, hash: "" };
   return { _tag: "Write", line: { ...line, hash: hashOf(line) } };
 };
 

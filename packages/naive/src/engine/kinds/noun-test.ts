@@ -11,15 +11,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import type { Actor, Instant, KindId, NodeState } from "../../platform/graph/machine.ts";
-import { kindProblems } from "../../platform/graph/machine.ts";
+import type { Actor, Instant, KindId, NodeState } from "../../../../kernel/src/machine/machine.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { EMPTY, EVENTS, REGISTERED, STATES, catalogFindings, noun, nounState, retireChange, splitOntology, textHash, transition } from "./noun.ts";
 import type { Answer, Catalog, NounData, NounEvent, NounFile, NounState, NounText, Verdict } from "./noun.ts";
 
 const AT = "2026-12-18T00:00:00.000Z" as Instant;
 const ada: Actor = { kind: "person", id: "ada", verified: true };
 const agent: Actor = { kind: "agent", id: "terms-agent", session: null };
-const evaluator: Actor = { kind: "system", id: "evaluator" };
+const evaluator: Actor = { kind: "system", id: "naive:evaluator" };
 
 const CUSTOMER: NounText = { noun: "customer", meaning: "a party that buys from the business", broader: "party", standard: "APQC" };
 const START: NodeState<NounState, NounData> = { s: "absent", data: EMPTY, causes: [] };

@@ -6,8 +6,9 @@
 //
 //   node packages/naive/src/engine/kinds/recipe-test.ts
 
-import type { Actor, EventOf, Instant, NodeState, StepCtx } from "../../platform/graph/machine.ts";
-import { kindProblems, step } from "../../platform/graph/machine.ts";
+import type { Actor, EventOf, Instant, NodeState, StepCtx } from "../../../../kernel/src/machine/machine.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
+import { step } from "../../../../kernel/src/machine/machine.ts";
 import type { RecipeData, RecipeEvents, RecipeState } from "./recipe.ts";
 import { askRecipe, mayAct, recipe, RECIPE_STATES, recipeEvents, recipeStateOf, REGISTERED } from "./recipe.ts";
 
@@ -17,8 +18,8 @@ const expect = (name: string, ok: boolean, detail: unknown = ""): void => { cons
 
 const PERSON: Actor = { kind: "person", id: "p", verified: true };
 const AGENT: Actor = { kind: "agent", id: "strategy-researcher", session: null };
-const EVALUATOR: Actor = { kind: "system", id: "evaluator" };
-const MONITOR: Actor = { kind: "system", id: "monitor" };
+const EVALUATOR: Actor = { kind: "system", id: "naive:evaluator" };
+const MONITOR: Actor = { kind: "system", id: "naive:monitor" };
 const ACTORS = [PERSON, AGENT, EVALUATOR, MONITOR];
 const ctx = (actor: Actor): StepCtx => ({ actor, at, depends: () => [], override: null, party: () => false, admitted: false });
 const state = (s: RecipeState, data: Partial<RecipeData> = {}): NodeState<RecipeState, RecipeData> => ({ s, data: { ...recipe.initial.data, ...data }, causes: [] });

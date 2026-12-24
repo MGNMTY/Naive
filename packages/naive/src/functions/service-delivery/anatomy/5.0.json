@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Weekly engagement review",
-      "ref": "packages/naive/src/functions/service-delivery/programs/p5-4-2.ts",
+      "ref": "packages/naive/src/functions/service-delivery/5.4-deliver-service-to-customer/5.4.2-execute-service-delivery/program.ts",
       "note": "Each week deliverable status, open scope changes, margin and the founder's delivery hours are compared with the plan."
     }
   ],

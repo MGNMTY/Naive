@@ -5,7 +5,7 @@
 //
 //   node packages/naive/src/engine/kinds/role-test.ts
 
-import { kindProblems } from "../../platform/graph/machine.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { actorOf } from "../../platform/graph/admit.ts";
 import { ACTORS, EVENTS, PHASES, REGISTERED, eventBetween, role, roleAdmission, statusOf, transition } from "./role.ts";
 

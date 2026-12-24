@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Treasury policies and dual authorization",
-      "ref": "packages/naive/src/functions/finance/programs/p9-7-1.ts",
+      "ref": "packages/naive/src/functions/finance/9.7-manage-treasury-operations/9.7.1-manage-treasury-policies-and-procedures/program.ts",
       "note": "The procedure starts from every way money can leave, then sets a second pair of eyes before a payment and a verified change of payee details."
     }
   ],

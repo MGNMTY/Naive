@@ -84,7 +84,7 @@ Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`stateOf`, `graphOf
 
 `asOf(recorded, valid)` gives the executable model's graph as the door had recorded it by `recorded`, counting only what was true by `valid`: it starts from the newest executable model checkpoint at or before `recorded` whose folded lines are all valid by `valid` (each checkpoint keeps the latest valid time it folded), because a checkpoint that folded a line valid only later would count it; with none, it starts from the executable model's first line. It folds the lines after it up to `recorded` whose valid time is at or before `valid`, fetches an archived segment when the checkpoint is older than the archive cut ([models/archive](../models/archive/Archive.tla)), and propagates. It is a pure function of the timeline, so two reads with the same pair agree, unless a person was erased in between: they are [erased in every past read too](reading-in-detail.md#an-erasure-changes-the-past-too).
 
-Lines are legal in the order the door recorded them, and their stated valid times can go backwards: a bank's event arrives late, or a person corrects an old date. Leaving out only the lines stated to hold later can leave a move with no row. So a line that moves its node holds from the later of its stated time and the move before it, and a line that corrects data and moves no state holds from its stated time and folds data only (`holdsFrom` and `linesAsOf` in `packages/naive/src/platform/graph/valid-time.ts`). Nothing is refused for being late, and the stated time stays on the line ([models/valid-time](../models/valid-time/ValidTime.tla)).
+Lines are legal in the order the door recorded them, and their stated valid times can go backwards: a bank's event arrives late, or a person corrects an old date. Leaving out only the lines stated to hold later can leave a move with no row. So a line that moves its node holds from the later of its stated time and the move before it, and a line that corrects data and moves no state holds from its stated time and folds data only (`holdsFrom` and `linesAsOf` in `packages/kernel/src/reads/valid-time.ts`). Nothing is refused for being late, and the stated time stays on the line ([models/valid-time](../models/valid-time/ValidTime.tla)).
 
 #### The Records service
 
@@ -190,7 +190,7 @@ Both are copies worked out from the timeline, in the host's own database, and on
 
 A reader may ask only by fields its own visibility lets it see, because the answer to `find` tells which records hold the value; any other field fails as undeclared would. Only the host writes a lookup's rows, and only from lines (not built).
 
-Bound to `packages/naive/src/platform/graph/machine.ts` (`Stored.write`, `FieldRules`). Every read is filtered by the node's visibility slot (`packages/naive/src/platform/graph/kind-aspects.ts`, `Visibility`): the node, its history and each narrower field to its audience. A read across executable models goes through each executable model's own read port, filtered by visibility and labelled with each executable model's sequence ([hosts and executable models](../hosts-and-boxes/README.md#derivation-1)).
+Bound to `packages/kernel/src/machine/machine.ts` (`Stored.write`, `FieldRules`). Every read is filtered by the node's visibility slot (`packages/naive/src/platform/graph/kind-aspects.ts`, `Visibility`): the node, its history and each narrower field to its audience. A read across executable models goes through each executable model's own read port, filtered by visibility and labelled with each executable model's sequence ([hosts and executable models](../hosts-and-boxes/README.md#derivation-1)).
 
 ### Behavior
 
@@ -200,7 +200,7 @@ The life of [a lookup](lookup-details.md#the-life-of-a-lookup) and of [the searc
 
 ### Structure
 
-Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`Checkpoint`, the three keys). A checkpoint holds a node's configuration, the active set and the history map of `Config` in `packages/naive/src/platform/graph/macrostep.ts`, in place of a status; its keys stay the three of the model.
+Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`Checkpoint`, the three keys). A checkpoint holds a node's configuration, the active set and the history map of `Config` in `packages/kernel/src/machine/macrostep.ts`, in place of a status; its keys stay the three of the model.
 
 #### The rows of a lookup
 
@@ -212,7 +212,7 @@ The host writes an executable model checkpoint every N lines (N is the host's se
 
 ### Derivation
 
-Bound to `packages/naive/src/platform/graph/propagate.ts` (`graphStates`).
+Bound to `packages/kernel/src/machine/propagate.ts` (`graphStates`).
 
 A lookup and the search index are projections of the timeline: each can be deleted at any time and built again, is in no export and no archive, and is never read as a record. [What a lookup holds, which fields may be declared, and what an erasure does to it](lookup-details.md#what-a-lookup-holds-and-what-it-gives-away) is on its page (not built).
 
@@ -323,7 +323,7 @@ SQL:2011 application and system time.
 | 9 | answered | What leaves the box and cannot be undone: an answer a reader took away, such as a sent report or a filing; so an as-of read for a record time already passed gives the same answer forever, but for a person [erased since](reading-in-detail.md#an-erasure-changes-the-past-too) ([Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla)) |
 | 10 | answered | Two of it run at once on the same thing: a write moves the node's checkpoint forward inside the same lock as its line, so a read between any writes, rechains, rebuilds and clock ticks equals a full replay ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla)) |
 | 11 | answered | It is ended, cancelled or retired part way: a read stopped part way leaves nothing, because reads write nothing and the cache is safe to delete; an erased person's lines are written under their own key, so once the key is deleted no copy reads them, and a lookup drops the person's rows ([FieldLookup.tla](../models/field-lookup/FieldLookup.tla)) ([Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/Cache.tla), [Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla)) |
-| 12 | answered | Who may act on it, and who decides: no reader decides anything, since a read and `checkState` write nothing; only the door, through the `projector` system actor, writes a projection, and an event fired by a system its authority does not name is refused ([checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts), [machine-test.ts](../../../../packages/naive/src/platform/graph/machine-test.ts)) |
+| 12 | answered | Who may act on it, and who decides: no reader decides anything, since a read and `checkState` write nothing; only the door, through the `projector` system actor, writes a projection, and an event fired by a system its authority does not name is refused ([checkpoints-test.ts](../../../../packages/naive/src/platform/graph/checkpoints-test.ts), [machine-test.ts](../../../../packages/kernel/src/machine/machine-test.ts)) |
 
 ## Open work
 

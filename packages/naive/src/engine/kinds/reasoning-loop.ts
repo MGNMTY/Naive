@@ -35,8 +35,8 @@
 
 import type {
   Actor, EventOf, EventSpec, Instant, KindId, NodeKind, NodeState, Outcome, Parsed, RegisteredKind, StepCtx,
-} from "../../platform/graph/machine.ts";
-import { describe, step } from "../../platform/graph/machine.ts";
+} from "../../../../kernel/src/machine/machine.ts";
+import { describe, step } from "../../../../kernel/src/machine/machine.ts";
 
 /** The six states of a loop. */
 export type LoopState = "asking" | "calling" | "feeding" | "done" | "out-of-budget" | "stopped";

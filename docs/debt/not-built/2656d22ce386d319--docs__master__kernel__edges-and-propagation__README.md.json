@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/edges-and-propagation/README.md",
-  "anchor": "2656d22ce386d319",
-  "owner": "F-master",
-  "text": "A producer emits an edge only while its node is sound. Round 1: the edge exists, harm arrives, the node goes down. Round 2: the edge disappears, the harm goes, the node is sound again, and so on forever (`unstratified.cfg`, 2 steps). The design lets a producer read only the node's own state, so the edge is fixed before propagation starts and the third stratum settles at its least fixpoint (`design.cfg`). `kindProblems` refuses a producer whose type reads `Effective` (not built)."
-}

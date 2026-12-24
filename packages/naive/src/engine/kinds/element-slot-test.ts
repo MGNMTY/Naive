@@ -4,17 +4,16 @@
 // (docs/master/B1-levels-0-to-6/models/element-slot) breaks without.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { kindProblems, kinds } from "../../platform/graph/machine.ts";
-import { registerKinds } from "./index.ts";
+import { kindProblems } from "../../platform/graph/naive-words.ts";
+import { REGISTERED } from "./index.ts";
 import { EVENTS, STATUSES, transition, type By, type SlotState } from "./element-slot.ts";
 
 const at = (s: SlotState, method: "producer" | "person" | null = null) => ({ s, data: { source: null, method } });
 const proposal = { source: "model: verb from APQC's name", p: 0.8 };
 
 test("the table breaks no rule of the machine", () => {
-  registerKinds();
-  assert.ok(kinds().has("element-slot" as never));
-  assert.deepEqual(kindProblems(kinds()).filter((p) => p.startsWith("element-slot")), []);
+  assert.ok(REGISTERED.has("element-slot" as never));
+  assert.deepEqual(kindProblems(REGISTERED).filter((p) => p.startsWith("element-slot")), []);
 });
 
 test("only the judge proposes with a source, and a proposal never lands over a declared or verified value", () => {

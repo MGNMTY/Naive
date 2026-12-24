@@ -1,7 +1,9 @@
 // One authority point (EE-300). A write is admitted in packages/naive/src/platform/graph/admit.ts, and the machine
-// in packages/naive/src/platform/graph/machine.ts is what that door asks. This check fails when other code reads
+// in packages/kernel/src/machine/machine.ts is what that door asks. This check fails when other code reads
 // the actor to decide who may do what: a call of a refusal the door replaced, or a comparison of the actor's
 // kind. The allow list is the refusals the next two rows of the venture graph still own. Those rows empty it.
+// It also fails when any package but the kernel's door appends to the kernel's timeline, because a line nobody judged
+// would be replayed as if somebody had.
 //
 //   node packages/naive/src/checks/check-authority.ts [--json]
 //
@@ -34,7 +36,7 @@ export const ALLOW: Readonly<Record<string, string>> = {
 /** The door and the machine it asks. They are the authority point, not exceptions the later rows delete. */
 export const DOOR = [
   "packages/naive/src/platform/graph/admit.ts",
-  "packages/naive/src/platform/graph/machine.ts",
+  "packages/kernel/src/machine/machine.ts",
 ];
 
 const CODE = /\.(mjs|ts)$/;
@@ -47,6 +49,17 @@ const ACTOR = /\bactor\.kind\s*===\s*["'](?:person|agent|worker|system)["']|\bct
 /** The reason a file may still decide who acts, or undefined when it may not. */
 export const allowed = (file: string): string | undefined => ALLOW[file];
 
+/** The one caller of the timeline's append, and the port with its adapters, which are what it calls. */
+const APPENDS = (file: string): boolean => file === "packages/kernel/src/door/door.ts" || file.startsWith("packages/kernel/src/ports/");
+/** A file that takes the timeline's service, from the port or from the ports' barrel. */
+const TAKES_TIMELINE = /import\s*(?!type\b)\{[^}]*\bTimeline\b[^}]*\}\s*from\s*["'][^"']*(?:ports\/(?:timeline|index)\.\w+|\bkernel)["']/;
+
+/** The lines of one file that append to the timeline and are not the door's. */
+export function appends(file: string, text: string): Finding[] {
+  if (APPENDS(file) || TEST.test(file) || !CODE.test(file) || !TAKES_TIMELINE.test(text)) return [];
+  return text.split("\n").flatMap((line, i) => (!COMMENT.test(line) && /\bappend\b/.test(line) ? [{ file, line: i + 1, text: line.trim().slice(0, 200) }] : []));
+}
+
 /** The findings in one file's text. A door file and an allowed file have none. */
 export function findings(file: string, text: string): Finding[] {
   if (allowed(file) || DOOR.includes(file) || TEST.test(file) || !CODE.test(file)) return [];
@@ -58,17 +71,17 @@ export function findings(file: string, text: string): Finding[] {
   return out;
 }
 
-/** Checks every tracked module under packages/naive/src. */
+/** Checks who decides in every tracked module under packages/naive/src, and who appends in every package. */
 export const check = Effect.fn("checkAuthority")(function* (root: string): Effect.fn.Return<Finding[], CannotRun, "kernel/Files"> {
   const fs = yield* VentureFs;
-  const listed = spawnSync("git", ["ls-files", "packages/naive/src"], { cwd: root, encoding: "utf8" });
+  const listed = spawnSync("git", ["ls-files", "packages"], { cwd: root, encoding: "utf8" });
   if (listed.status !== 0) return yield* new CannotRun({ message: `git ls-files failed: ${listed.stderr}` });
   const out: Finding[] = [];
   for (const f of listed.stdout.split("\n").filter(Boolean)) {
     const at = join(root, f);
-    if (!(yield* fs.exists(at))) continue;
+    if (!CODE.test(f) || !(yield* fs.exists(at))) continue;
     const text = yield* fs.readText(at).pipe(Effect.mapError((e) => new CannotRun({ message: e.message, cause: e })));
-    out.push(...findings(f, text));
+    out.push(...(f.startsWith("packages/naive/src/") ? findings(f, text) : []), ...appends(f, text));
   }
   return out;
 });
@@ -77,8 +90,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = join(fileURLToPath(new URL(".", import.meta.url)), "../../../..");
   await runMain(Effect.map(check(root), (found) => {
     if (process.argv.includes("--json")) console.log(JSON.stringify({ ok: found.length === 0, findings: found }, null, 2));
-    else if (found.length === 0) console.log("pass  authority is read in admit, and nowhere else outside the allow list");
-    else for (const f of found) console.log(`FAIL  ${f.file}:${f.line}  reads the actor to decide who may act; admit is the door: ${f.text}`);
+    else if (found.length === 0) console.log("pass  authority is read in admit, and nowhere else outside the allow list; only the kernel's door appends to its timeline");
+    else for (const f of found) console.log(`FAIL  ${f.file}:${f.line}  goes around the door, which alone decides who may act and appends: ${f.text}`);
     if (found.length) process.exitCode = 1;
   }).pipe(Effect.catchTag("CannotRun", (e) => Effect.sync(() => { console.error(`Error: ${e.message}`); process.exitCode = 2; }))));
 }

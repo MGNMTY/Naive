@@ -49,17 +49,22 @@
 // venture's section requirements are checked at rest by `check-documents.ts`.
 
 import type {
-  Actor, EdgeKind, Effective, EventOf, EventSpec, Instant, KindId, NodeId, NodeKind, NodeState, Parsed,
+  Actor, EdgeKind, Effective, EventOf, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, NodeState, Parsed,
   RegisteredKind, Sha, StepCtx,
-} from "../../platform/graph/machine.ts";
-import { describe, nodeId, step } from "../../platform/graph/machine.ts";
-import { EDGE_RULES, propagate, type Edge, type OwnView } from "../../platform/graph/propagate.ts";
+} from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
+import { EDGE_RULES } from "../../platform/graph/naive-words.ts";
+import { propagate, type Edge, type OwnView } from "../../../../kernel/src/machine/propagate.ts";
 import { climbTo, kind as documentKind, type Kind, type Section } from "../documents.ts";
 import { artifactPath } from "../documents.ts";
 import type { DocumentCatalog } from "../../records/types/records.d.ts";
 
 const id = (s: string): KindId => s as KindId;
 const KIND = id("document");
+/** The node of a record a rung binds, as `platform/graph/timeline.ts` names one. */
+const recordNode = (path: string): NodeId => nodeId(id("record"), path);
+/** The edge from a rung to each record it was built from. */
+const BINDS = "naive:binds" satisfies EdgeKind;
 /** No guard of this kind reads the clock, so one step of it answers the same at every instant. */
 const NO_CLOCK = "" as Instant;
 
@@ -90,6 +95,11 @@ export type RungEvents = {
 /** The payload a caller hands in is taken as it stands: nothing parses one yet. */
 const asIs = <P,>(): ((_raw: unknown) => Parsed<P>) => (raw: unknown): Parsed<P> => ({ ok: true, value: raw as P });
 const act = <P,>(spec: Omit<EventSpec<P>, "class" | "parse">): EventSpec<P> => ({ class: "act", parse: asIs<P>(), ...spec });
+
+type Bound = { readonly kind: typeof BINDS; readonly on: NodeId; readonly pin: Sha; readonly at: FieldPath };
+/** The edge to each record a rung was built from, pinned to the hash it had then. One with no hash was never bound. */
+const bound = (from: readonly BuiltFrom[]): readonly Bound[] => from.flatMap((b) =>
+  (typeof b.sha256 === "string" ? [{ kind: BINDS, on: recordNode(b.record), pin: b.sha256 as Sha, at: "built_from" as FieldPath }] : []));
 
 /** The sentence an agent hears when it tries to publish. */
 export const PUBLISH_IS_A_PERSON_S = "publishing is a public commitment a person makes: a person publishes it, and only once a public-commitment decision is decided";
@@ -128,10 +138,12 @@ export const document: NodeKind<RungStatus, RungData, RungEvents> = {
     },
     // The public commitment: every decision this rung's publication waits on has been decided.
     "publicly-committed": ({ depends }) => {
-      const open = depends("decides").filter((d) => d.stage !== "done");
+      const open = depends("naive:decides").filter((d) => d.stage !== "done");
       return open.length ? `publishing waits on a decided public-commitment decision: ${open.map((d) => d.id).join(", ")}` : null;
     },
   },
+  /** A rung prints values of the records it was built from, each at the hash it had then. */
+  produces: producer([BINDS], ({ data }) => bound(data.built_from)),
   reduce: (data, event): RungData => {
     switch (event.kind) {
       case "draft": return { approved_by: null, built_from: event.payload.built_from, changed: [] };
@@ -183,7 +195,7 @@ export function transition(from: RungStatus, event: RungEvent, by: "person" | "a
   const ready = around.below_approved !== false;
   const depends = (edge: EdgeKind): readonly Effective[] => {
     if (edge === "requires") return ready ? [] : [effective(rungNode("a-kind", "below"), { s: "stale", data: document.initial.data, causes: [] })];
-    if (edge === "decides") return [decision("a-kind", from, around.publicly_committed === true)];
+    if (edge === "naive:decides") return [decision("a-kind", from, around.publicly_committed === true)];
     return [];
   };
   const actor = document.events[event].class === "reaction" ? PROJECTOR : by === "person" ? PERSON("a person") : AGENT;
@@ -271,7 +283,7 @@ export function rungStates(c: DocumentCatalog, kindId: string, read: (_rung: str
     const below = r.after === null ? null : claimed.get(r.after) ?? null;
     const depends = (edge: EdgeKind): readonly Effective[] => {
       if (edge === "requires") return below === null ? [] : [effective(rungNode(kindId, r.after as string), { s: below, data: document.initial.data, causes: [] })];
-      if (edge === "decides") return [decision(kindId, r.id, input.publicly_committed === true)];
+      if (edge === "naive:decides") return [decision(kindId, r.id, input.publicly_committed === true)];
       return [];
     };
     let state: NodeState<RungStatus, RungData> = { s: document.initial.s, data: document.initial.data, causes: [] };
@@ -301,7 +313,7 @@ export function rungStates(c: DocumentCatalog, kindId: string, read: (_rung: str
       state = step(document, state, { kind: "bound-record-changed", payload: { record } }, ctxOf(PROJECTOR, () => [])).to;
     };
     for (const cause of seen?.causes ?? []) {
-      if (cause.kind === "stale" && cause.about.startsWith("binds:")) stale(recordOf(cause.about));
+      if (cause.kind === "stale" && cause.about.startsWith(`${BINDS}:`)) stale(recordOf(cause.about));
       if (cause.kind === "blocked" && cause.about.startsWith("requires:")) stale(artifactPath(kindId, r.after as string));
     }
     out.set(r.id, settle());
@@ -309,10 +321,8 @@ export function rungStates(c: DocumentCatalog, kindId: string, read: (_rung: str
   return out;
 }
 
-/** The node of a record a rung binds, as `platform/graph/timeline.ts` names one. */
-const recordNode = (path: string): NodeId => nodeId(id("record"), path);
-/** The logical path a `binds:record/<path>` cause was raised about. */
-const recordOf = (about: string): string => about.slice("binds:record/".length);
+/** The logical path a `naive:binds:record/<path>` cause was raised about. */
+const recordOf = (about: string): string => about.slice(`${BINDS}:record/`.length);
 
 /**
  * The edges one document kind's rungs hang on, as data: a `binds` edge to each record a rung was built from,
@@ -326,10 +336,7 @@ export function rungEdges(c: DocumentCatalog, kindId: string, read: (_rung: stri
   for (const r of climbTo(c, k.highest_rung)) {
     const at = artifactPath(kindId, r.id);
     const dependent = rungNode(kindId, r.id);
-    for (const b of read(r.id).artifact?.built_from ?? []) {
-      if (typeof b.sha256 !== "string") continue;
-      out.push({ kind: "binds", dependent, on: recordNode(b.record), pin: b.sha256 as Sha, valid: null, source: { from: "catalog", at } });
-    }
+    for (const e of bound(read(r.id).artifact?.built_from ?? [])) out.push({ kind: e.kind, dependent, on: e.on, pin: e.pin, valid: null, source: { from: "catalog", at } });
     if (r.after !== null) {
       out.push({ kind: "requires", dependent, on: rungNode(kindId, r.after), pin: null, valid: null, source: { from: "catalog", at } });
     }

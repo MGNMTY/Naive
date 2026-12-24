@@ -1419,7 +1419,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       "settle": {
         "class": "observation",
         "by": {
-          "system": "evidence"
+          "system": "naive:evidence"
         },
         "agent": "refuse",
         "refuse_rule": "wrong-party",
@@ -1928,7 +1928,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       "settle": {
         "class": "observation",
         "by": {
-          "system": "evidence"
+          "system": "naive:evidence"
         },
         "agent": "refuse",
         "refuse_rule": "wrong-party",
@@ -2481,7 +2481,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       "settle": {
         "class": "observation",
         "by": {
-          "system": "evidence"
+          "system": "naive:evidence"
         },
         "agent": "refuse",
         "refuse_rule": "wrong-party",
@@ -3427,7 +3427,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       "settle": {
         "class": "observation",
         "by": {
-          "system": "evidence"
+          "system": "naive:evidence"
         },
         "agent": "refuse",
         "refuse_rule": "wrong-party",
@@ -3611,7 +3611,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       "settle": {
         "class": "observation",
         "by": {
-          "system": "evidence"
+          "system": "naive:evidence"
         },
         "agent": "refuse",
         "refuse_rule": "wrong-party",
@@ -5554,7 +5554,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       "settle": {
         "class": "observation",
         "by": {
-          "system": "evidence"
+          "system": "naive:evidence"
         },
         "agent": "refuse",
         "refuse_rule": "wrong-party",
@@ -6244,7 +6244,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       "settle": {
         "class": "observation",
         "by": {
-          "system": "evidence"
+          "system": "naive:evidence"
         },
         "agent": "refuse",
         "refuse_rule": "wrong-party",
@@ -6952,7 +6952,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       "settle": {
         "class": "observation",
         "by": {
-          "system": "evidence"
+          "system": "naive:evidence"
         },
         "agent": "refuse",
         "refuse_rule": "wrong-party",
@@ -8458,7 +8458,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       "settle": {
         "class": "observation",
         "by": {
-          "system": "evidence"
+          "system": "naive:evidence"
         },
         "agent": "refuse",
         "refuse_rule": "wrong-party",

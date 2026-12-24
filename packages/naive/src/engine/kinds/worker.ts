@@ -1,5 +1,5 @@
 // The digital worker as a node kind (EE-235, EE-300): the first real kind on the one machine of
-// packages/naive/src/platform/graph/machine.ts. It replaces the hand-written statechart that was
+// packages/kernel/src/machine/machine.ts. It replaces the hand-written statechart that was
 // packages/naive/src/engine/agents/worker-state.ts, so a worker's states, events and rows are one table the
 // interpreter reads, the Lean generator writes out and `kindProblems` holds to the rules every kind is held to.
 //
@@ -27,8 +27,9 @@
 import type {
   Actor as GraphActor, EventSpec, FieldPath, Instant, KindId, Move, NodeKind, NodeState, Parsed,
   Principal, RegisteredKind, StepCtx,
-} from "../../platform/graph/machine.ts";
-import { describe } from "../../platform/graph/machine.ts";
+} from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, producer } from "../../../../kernel/src/machine/machine.ts";
+import { role } from "./role.ts";
 
 const id = (s: string): KindId => s as KindId;
 const f = (s: string): FieldPath => s as FieldPath;
@@ -109,6 +110,8 @@ export const worker: NodeKind<Phase, WorkerData, WorkerEvents> = {
     { from: ["proposed", "active", "suspended"], on: "end", to: "ended" },
     { from: ["proposed", "active", "suspended"], on: "expire", to: "ended" },
   ],
+  /** A worker is one instance of the role it was deployed as. */
+  produces: producer(["instance-of"], ({ data }) => (data.role ? [{ kind: "instance-of", on: nodeId(role.id, data.role), at: f("role") }] : [])),
   reduce: (data, event): WorkerData => (event.kind === "propose" ? { ...data, ...event.payload } : data),
   fields: { proposed: FIXED, active: FIXED, suspended: FIXED },
   stored: {

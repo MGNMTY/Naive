@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-23-proofs-in-ci",
+  "date": "2026-12-23",
+  "about": "Five-step pass for building the Lean proofs before a pull request that changes them merges. Question: the Theorems view says lake build checks the proofs on every pull request that changes a Lean file, but lean.yml started only when a draft was marked ready, so a pull request opened ready merged with none built. Delete: lean.yml's own trigger and its second copy of the paths. Simplify: one list of the files the proofs read, LEAN_PATHS in ci-paths.ts, which the classify job already runs beside. Accelerate: the proofs build beside the test shards, and only when one of those files changed. Automate: the required test check waits for them and fails when they fail.",
+  "lines": [
+    {
+      "paths": ".github/workflows/lean.yml",
+      "verdict": "keep",
+      "why": "Builds the proofs. It loses its own trigger, and the test workflow calls it."
+    },
+    {
+      "paths": ".github/workflows/test.yml",
+      "verdict": "keep",
+      "why": "Holds the required test check, which waits for the proofs when a pull request changes one."
+    },
+    {
+      "paths": "packages/daedalus/scripts/ci-paths*.ts",
+      "verdict": "keep",
+      "why": "Says which files start which job, and its test holds the workflows to it."
+    },
+    {
+      "paths": "packages/daedalus/README.md",
+      "verdict": "keep",
+      "why": "Says what that script prints."
+    }
+  ]
+}

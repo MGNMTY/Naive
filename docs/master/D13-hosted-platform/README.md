@@ -70,7 +70,7 @@ How each face is met, one row per aspect, then the numbered sections. Each row n
 | Authority | Section 10.1, the events and who sends each. Binding: `D13:box` and the model [Box.tla](models/box-lifecycle/Box.tla). |
 | Behavior | Section 10.1, the statechart. Binding: `D13:box`. |
 | Structure | Sections 1 and 2. Partition: the front Worker, the box object, run objects, R2, the key store. Records and kinds: the `box` node per business id. Binding: `repos/effect/packages/platform/cloudflare/src/CloudflareDurableObjects.ts`. |
-| Derivation | Section 10.1, where the box node's state lives. Binding: `packages/naive/src/platform/graph/machine.ts`. |
+| Derivation | Section 10.1, where the box node's state lives. Binding: `packages/kernel/src/machine/machine.ts`. |
 | Effects | Section 1, entities and workflow objects; section 4, the encrypting Schema at the activity boundary (not built). Binding: `repos/effect/packages/platform/cloudflare/src/CloudflareWorkflowEngine.ts`. |
 | Observation | Section 11, the timeline's standards; section 2, telemetry. Binding: `repos/effect/packages/platform/cloudflare/src/CloudflareTracer.ts` and the model [box-history](models/box-history/README.md). |
 

@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Determine EHS impacts",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-9-1.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.9-manage-environmental-health-and-safety-ehs/13.9.1-determine-environmental-health-and-safety-impacts/program.ts",
       "note": "The finding is dated and may honestly say the venture has no duty beyond ordinary care."
     },
     {
       "name": "Develop EHS program",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-9-2.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.9-manage-environmental-health-and-safety-ehs/13.9.2-develop-ehs-program/program.ts",
       "note": "The founder states the policy, and every question of legal duty goes to counsel."
     }
   ],

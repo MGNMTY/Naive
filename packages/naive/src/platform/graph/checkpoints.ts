@@ -2,7 +2,7 @@
 //
 //   stateOf(dir, node, { on })     one node's own state: from its checkpoint when the keys hold, else replayed
 //   ownViews(dir, { on })          every node the timeline names, replayed: the first stratum of a read
-//   graphOf(dir, { on, edges })    the three strata as one map, propagation included
+//   graphOf(dir, { on, kinds })    the three strata as one graph, its edges from the kinds' producers
 //   checkState(dir, { full })      every node where the cached read and a full replay differ. Empty is the rule
 //
 // Replay is a left fold, so the fold of a prefix is a checkpoint and a read from it folds the suffix alone
@@ -34,10 +34,12 @@ import type { IoError, ParseError, Refused } from "../../core/effect/errors.ts";
 import {
   parseNodeId, type Effective, type Instant, type KindId, type NodeId, type NodeState,
   type Occurrence, type RegisteredKind, type Sha,
-} from "./machine.ts";
+} from "../../../../kernel/src/machine/machine.ts";
 import { headOf, occurrenceOf, readTimeline, type Timeline, type TimelineEvent, type TimelineLine } from "./timeline.ts";
 import { upcastedTimeline } from "./timeline-versions.ts";
-import { EDGE_RULES, graphStates, type Edge, type EdgeRule, type OwnView } from "./propagate.ts";
+import { EDGE_RULES } from "./naive-words.ts";
+import { effective, type ModelGraph } from "../../../../kernel/src/graph/model-graph.ts";
+import type { EdgeRules, OwnView } from "../../../../kernel/src/machine/propagate.ts";
 
 /** Where the cache sits: a derived file under `.naive/`, never routed, never synced, safe to delete. */
 export const CHECKPOINTS = ".naive/graph/checkpoints.json";
@@ -254,32 +256,22 @@ const ownViewOf = (read: Read, lines: NodeLines | undefined, kind: RegisteredKin
   };
 };
 
-/** What `graphOf` is given beyond a read: the edges of the graph, and the rules over them. */
-export interface GraphAsOf extends AsOf {
-  readonly edges: readonly Edge[];
-  readonly rules?: Readonly<Record<string, EdgeRule>>;
-}
-
 /**
- * The three strata as one read: every node's own state by replay, the derived kinds in `after` order, then
- * causes and levels to their least fixpoint. Edges are handed in: reading them out of the records, the
- * workflows and the catalogs is the unit after this one, and nothing here invents one.
+ * The three strata as one read: every node's own state by replay, then the edges those states imply, each from its
+ * kind's own producer, then the derived kinds in `after` order, and causes and levels to their least fixpoint. Nobody
+ * hands an edge in, so an edge the read misses is a kind that lacks a producer (EE-501).
  */
 export const graphOf = Effect.fnUntraced(function* (
-  dir: string, asOf: GraphAsOf,
-): Effect.fn.Return<ReadonlyMap<NodeId, Effective>, IoError | ParseError | Refused, "kernel/Files"> {
+  dir: string, asOf: AsOf & { readonly rules?: EdgeRules },
+): Effect.fn.Return<{ readonly graph: ModelGraph; readonly states: ReadonlyMap<NodeId, Effective> }, IoError | ParseError | Refused, "kernel/Files"> {
   const timeline = asOf.timeline ?? (yield* timelineOf(dir));
   const reads = yield* readAll(dir, { ...asOf, timeline });
   const lines = nodesOf(timeline);
-  const own: OwnView[] = [];
-  for (const read of reads.values()) {
+  const own = [...reads.values()].flatMap((read): readonly OwnView[] => {
     const kind = asOf.kinds.get(read.kind);
-    if (kind) own.push(ownViewOf(read, lines.get(read.node), kind));
-  }
-  return graphStates({
-    own, edges: asOf.edges, kinds: asOf.kinds, on: asOf.on,
-    rules: (asOf.rules ?? EDGE_RULES) as typeof EDGE_RULES,
+    return kind ? [ownViewOf(read, lines.get(read.node), kind)] : [];
   });
+  return effective({ own, kinds: asOf.kinds, rules: asOf.rules ?? EDGE_RULES, on: asOf.on });
 });
 
 /** One node where the cache and a replay disagree. The rule is that there are none. */

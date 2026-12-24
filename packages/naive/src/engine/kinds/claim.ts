@@ -17,8 +17,8 @@
 //
 
 import { Schema } from "effect";
-import type { DerivedKind, EdgeKind, Effective, Instant, KindId, RegisteredKind } from "../../platform/graph/machine.ts";
-import { describe } from "../../platform/graph/machine.ts";
+import type { DerivedKind, EdgeKind, Effective, Instant, KindId, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import { describe } from "../../../../kernel/src/machine/machine.ts";
 
 export const STATES = ["claimed", "building", "expired", "released"] as const;
 export type ClaimState = typeof STATES[number];

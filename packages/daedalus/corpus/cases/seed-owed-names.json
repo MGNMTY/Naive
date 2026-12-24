@@ -18,8 +18,9 @@
     "edits": [
       {
         "replace": "packages/naive/src/functions/service-delivery/pcf/p5-1-1.ts",
-        "from": "owed(\"engagement-margin\", \"record-type\"",
-        "to": "owed(\"goal\", \"record-type\""
+        "from": "owed(\"delivery-governance\", \"decision\"",
+        "to": "owed(\"goal\", \"record-type\"",
+        "or": "packages/naive/src/functions/service-delivery/5.1-establish-service-delivery-governance-and-strategies/5.1.1-establish-service-delivery-governance/element.ts"
       }
     ],
     "expect": "fail",
@@ -36,7 +37,8 @@
       {
         "replace": "packages/naive/src/functions/service-delivery/pcf/p5-1-1.ts",
         "from": "owed(\"remedy\", \"request\"",
-        "to": "owed(\"delivery-lead\", \"request\""
+        "to": "owed(\"delivery-lead\", \"request\"",
+        "or": "packages/naive/src/functions/service-delivery/5.1-establish-service-delivery-governance-and-strategies/5.1.1-establish-service-delivery-governance/element.ts"
       }
     ],
     "expect": "fail",

@@ -70,7 +70,7 @@ flowchart TB
 | The corpus, [the health run](../../../../packages/daedalus/src/testing/health.ts), the tag and [our pin](../../../../company/daedalus.json) | built | the `canaried` and `released` rungs, and the issue each finding opens |
 | [`kitRun`](../../../../packages/daedalus/src/testing/kit.ts) | built | fact 1 of a real use |
 | [The view interface check](../../../../packages/daedalus/src/checks/check-view-interfaces.ts) and `interface.json` | built as a walking skeleton: rules 1, 3, 4 and 5 run, pins against member hashes not built | the `uses` edges the consumer rule inverts |
-| The `uses` edge kind | not built: `EdgeKind` in [`machine.ts`](../../../../packages/naive/src/platform/graph/machine.ts) lists fourteen kinds without it, although the [interfaces view](../interfaces/README.md) describes `uses` edges throughout | the edge the rule walks once capability nodes are on the graph |
+| The `uses` edge kind | not built: `EdgeKind` in [`machine.ts`](../../../../packages/kernel/src/machine/machine.ts) lists fourteen kinds without it, although the [interfaces view](../interfaces/README.md) describes `uses` edges throughout | the edge the rule walks once capability nodes are on the graph |
 | The rule registry | not built, item `daedalus-rule-registry` | the names the `uses` edges point at |
 | The capability kind, the rules, the use record | not built, this view | everything above `released` |
 

@@ -13,7 +13,7 @@ import { plan } from "./loop.ts";
 import { resolve as resolveRoute } from "../records/routes/routes.ts";
 import {
   allFlows, blockedForEffect, blockedList, blockedWrite, judge, makerStart, overrideProblem, PRE_REGISTRATION, prerequisiteProblems,
-  prerequisitesOf, requireProblems, requirementsIn, routeKey, startOffProblems, writersOf,
+  prerequisitesOf, recordRef, requireProblems, requirementsIn, routeKey, settledAt, startOffProblems, writersOf,
 } from "./prerequisites.ts";
 import type { Facts, Flow, Requirement } from "./prerequisites.ts";
 
@@ -37,6 +37,14 @@ const noIcp = judge([req("record", "strategy/icp")], facts());
 expect("a record that is not live blocks, and says to write it", !noIcp.met && noIcp.missing[0].state === "missing" && /no record is live at strategy\/icp/.test(noIcp.missing[0].why), noIcp);
 const unknownRoute = judge([req("record", "strategy/nowhere")], facts());
 expect("a record route this install does not serve is unresolved, so it fails closed", !unknownRoute.met && unknownRoute.missing[0].state === "unresolved", unknownRoute);
+
+// An entry that waits for a status: at least one record has it, and none is a step before it.
+const NEXT = { draft: ["draft", "registered"], registered: ["registered", "judged"], judged: ["judged"] };
+expect("an entry's status is read apart from its route", recordRef("a/b#judged").route === "a/b" && recordRef("a/b#judged").status === "judged" && recordRef("a/b").status === null);
+expect("a status is settled by one judged record, whatever is still a draft", settledAt(NEXT, "judged", ["judged", "draft"]));
+expect("nothing there, one still open, and one that cannot be read each settle nothing", !settledAt(NEXT, "judged", []) && !settledAt(NEXT, "judged", ["judged", "registered"]) && !settledAt(NEXT, "judged", ["judged", null]));
+const openTest = judge([req("record", "strategy/problem#judged")], facts({ known: new Set(["strategy/problem#judged"]) }));
+expect("an unsettled status blocks, and says to finish the open one", !openTest.met && /finish the open one/.test(openTest.missing[0].why), openTest);
 
 const noMeeting = judge([req("meeting", "strategy/1.1.1")], facts());
 expect("a meeting nobody held blocks, and says to hold it and close it", !noMeeting.met && /no meeting has walked strategy\/1\.1\.1/.test(noMeeting.missing[0].why), noMeeting);

@@ -1,5 +1,5 @@
 // A connection as a node kind (EE-310, EE-300): the lifecycle of one outside system a business connected, on the one
-// machine every node kind runs (packages/naive/src/platform/graph/machine.ts). The table is the statechart TLC
+// machine every node kind runs (packages/kernel/src/machine/machine.ts). The table is the statechart TLC
 // checked in docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/connection/Connection.tla, whose one rule is UsedOnlyWhenConnected: a
 // worker reaches a tool only while its connection is connected, which packages/naive/src/engine/runtime-policy.ts
 // enforces by naming no other state in a sandbox policy.
@@ -26,10 +26,11 @@
 // Not built: a connection's own `timers`, so nothing marks a connection failing on its own; and `stored.intents`, so
 // a write is decoded into one event by the status pair, as a worker's write is.
 
-import type { Actor, EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, RefuseRule, RegisteredKind } from "../../platform/graph/machine.ts";
-import { describe, nodeId } from "../../platform/graph/machine.ts";
+import type { Actor, EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, RefuseRule, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 import type { Admission } from "../../platform/graph/admit.ts";
 import { actorOf, admit } from "../../platform/graph/admit.ts";
+import type {} from "../../platform/graph/naive-words.ts";
 
 const id = (s: string): KindId => s as KindId;
 const KIND = id("connection");
@@ -73,7 +74,7 @@ const personAct = <P,>(why: string, rule: RefuseRule): EventSpec<P> =>
   ({ class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: rule, why, parse: asIs<P>() });
 /** What the calls said. An observation of the world is never refused when the system it names fires it. */
 const observed = <P,>(why: string): EventSpec<P> =>
-  ({ class: "observation", by: { who: "system", id: "evidence" }, agent: "refuse", refuse_rule: "wrong-party", why, parse: asIs<P>() });
+  ({ class: "observation", by: { who: "system", id: "naive:evidence" }, agent: "refuse", refuse_rule: "wrong-party", why, parse: asIs<P>() });
 
 const CONNECT = "a person connects it by writing the connection with status connected (mentura it/connections/{id} write --as person)";
 

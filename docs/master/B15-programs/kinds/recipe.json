@@ -30,7 +30,7 @@
           "class": "observation",
           "by": {
             "who": "system",
-            "id": "evaluator"
+            "id": "naive:evaluator"
           },
           "agent": "refuse",
           "refuse_rule": "wrong-party",
@@ -64,7 +64,7 @@
           "class": "observation",
           "by": {
             "who": "system",
-            "id": "monitor"
+            "id": "naive:monitor"
           },
           "agent": "refuse",
           "refuse_rule": "wrong-party",

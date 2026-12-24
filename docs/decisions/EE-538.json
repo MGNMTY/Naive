@@ -1,0 +1,35 @@
+{
+  "id": "EE-538",
+  "date": "2026-12-23",
+  "decision": "Everything about one element is in that element's own folder. The folder is named by the element's id and APQC's name for it, and it sits inside its parent's folder, below the one folder of its function. Its element.ts describes that element and no other, and the element's program, effects, hand-written rules, saved answers and tests sit beside it. What several elements use is in the lowest folder that holds them all, and what several functions use is at the root of the functions folder. There is no folder that keeps one kind of file for every element: no pcf folder, no programs folder, no engine/element-code folder and no central folder of process tests. A rule that serves no element, such as an intake's, stays at its function's root. A test file sits beside what it tests, and code that ships may not import one. This narrows EE-337, which set one flat folder of element modules per function, and EE-524, which kept that folder and moved the hand-written code one function at a time.",
+  "why": "Torian asked on 2026-12-23 (cmsg_01TRojivaFzywKqAKrsycdv8VrheS567NGq6oxapc1Sgad) for every file of an element to sit in that element's own directory, inside the single functions folder, with what the functions share at its root. Until now one element was spread over up to four folders. The move is made for all 13 functions at once, because two layouts side by side would cost every check a second way to find a file. The cost is longer paths, because each folder sits inside its parent's.",
+  "status": "in-force",
+  "related": [
+    "EE-337",
+    "EE-523",
+    "EE-524"
+  ],
+  "affects": [
+    {
+      "kind": "decision",
+      "target": "EE-337",
+      "expect": "narrowed"
+    },
+    {
+      "kind": "decision",
+      "target": "EE-524",
+      "expect": "narrowed"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A folder that keeps one kind of file for many elements comes back, or an element.ts describes more than its own element.",
+    "owner": "F-workflows"
+  }
+}

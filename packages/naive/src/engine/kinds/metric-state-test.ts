@@ -1,7 +1,7 @@
 // A metric's derived state (B17 section 6). Build spec b17-metric-state, tests 1 to 7, written before the bodies.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { EdgeKind, Effective, NodeId } from "../../platform/graph/machine.ts";
+import type { EdgeKind, Effective, NodeId } from "../../../../kernel/src/machine/machine.ts";
 import { REGISTERED, STATES, inputFromEdges, metricState, metricStateKind, type MetricDefinition, type MetricInput, type MetricReadingIn } from "./metric-state.ts";
 
 const V1 = "2026-12-01";
@@ -56,7 +56,7 @@ test("metric 7: metric-state is registered, derived from edges, with its seven s
   });
   const edges: Partial<Record<EdgeKind, Effective[]>> = {
     derives: [node("metric/churn", { status: "active", defined_on: V1, target: { value: 90, direction: "up" }, bands: { warning: 80, breach: 60 } })],
-    feeds: [node("metric-reading/r1", { metric: "churn", as_of: "2026-12-10", value: 50, definition_version: V1, inputs: [{ route: "finance/spend/a", version: "aaa" }] })],
+    "naive:feeds": [node("metric-reading/r1", { metric: "churn", as_of: "2026-12-10", value: 50, definition_version: V1, inputs: [{ route: "finance/spend/a", version: "aaa" }] })],
     requires: [node("finance/spend/a", { version: "aaa" })],
   };
   const got = inputFromEdges((e) => edges[e] ?? []);

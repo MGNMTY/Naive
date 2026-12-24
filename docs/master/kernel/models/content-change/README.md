@@ -17,4 +17,4 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [What the door says of a content change](../../../../../packages/naive/src/platform/graph/content-change.ts#L29-L33), the action `MayChange`.
+- [What the door says of a content change](../../../../../packages/kernel/src/door/content-change.ts#L49-L54), the action `MayChange`.

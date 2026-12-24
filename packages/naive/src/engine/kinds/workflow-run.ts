@@ -1,5 +1,5 @@
 // The workflow run as a node kind (EE-227, EE-300): the lifecycle of one run of one function workflow, on the one
-// machine every node kind runs (packages/naive/src/platform/graph/machine.ts). This file is the table and the fold
+// machine every node kind runs (packages/kernel/src/machine/machine.ts). This file is the table and the fold
 // that admits a run's events; the runner is packages/naive/src/engine/workflow-run.ts and the verdict on each step is
 // packages/naive/src/engine/run-proof.ts, which reads a run's state from here.
 //
@@ -52,9 +52,9 @@
 // on the timeline.
 
 import type {
-  Actor, EventOf, EventSpec, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx,
-} from "../../platform/graph/machine.ts";
-import { describe, step } from "../../platform/graph/machine.ts";
+  Actor, EventOf, EventSpec, FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx,
+} from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
 
 /** The six states of a run. */
 export type RunState = "absent" | "running" | "waiting" | "finished" | "failed" | "abandoned";
@@ -206,6 +206,8 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
       return typeof reason === "string" && reason.trim().length > 0 ? null : "abandoning a run needs a reason";
     },
   },
+  /** A run has the runs its steps started as its parts. */
+  produces: producer(["contains"], ({ data }) => data.children.map((c) => ({ kind: "contains", on: nodeId("workflow-run" as KindId, c.child), at: "children" as FieldPath }))),
   reduce: (data, event): RunData => {
     // A run that ends while a child is still running abandons it with the parent, so no child is left running under
     // an ended parent (the model's NoOrphanChild).

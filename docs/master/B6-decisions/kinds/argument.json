@@ -391,7 +391,7 @@
   "scope": {
     "paths": [
       "packages/naive/src/engine/kinds/argument.ts",
-      "packages/naive/src/platform/graph/propagate.ts",
+      "packages/kernel/src/machine/propagate.ts",
       "packages/naive/src/engine/decisions.ts"
     ],
     "non_goals": [

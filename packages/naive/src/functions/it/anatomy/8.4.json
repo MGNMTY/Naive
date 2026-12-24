@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "DAMA-DMBOK data management",
-      "ref": "packages/naive/src/functions/it/programs/p8-4-2.ts",
+      "ref": "packages/naive/src/functions/it/8.4-manage-information/8.4.2-define-and-maintain-business-information-architecture/program.ts",
       "note": "The work follows DAMA-DMBOK's split of owner, steward and user, and refuses to leave two systems authoritative for one field."
     }
   ],

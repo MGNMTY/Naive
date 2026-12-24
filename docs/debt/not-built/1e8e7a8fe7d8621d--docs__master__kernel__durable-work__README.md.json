@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/durable-work/README.md",
-  "anchor": "1e8e7a8fe7d8621d",
-  "owner": "F-master",
-  "text": "- `start`, `await`, `wake` in the kernel over `effect/workflow`; the host alarm adapter (not built)."
-}

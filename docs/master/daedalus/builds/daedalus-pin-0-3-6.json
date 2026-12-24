@@ -1,0 +1,31 @@
+{
+  "id": "daedalus-pin-0-3-6",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-19-configuration-management",
+  "decisions": [
+    "EE-478",
+    "EE-371"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-478",
+        "case": "the canonical release pin daedalusVersion in daedalus.manifest.json moves to the tagged release 0.3.6, whose seeded cases repeat no count of today's tree",
+        "test": "packages/daedalus/src/testing/release-pin-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/release-pin-test.ts"
+    ],
+    "skeleton": "bb457a6b20b7c2c49a6f0a74a3d8e54410b7fd11",
+    "frozen": [
+      "packages/daedalus/src/testing/release-pin-test.ts"
+    ],
+    "agreed_by": "EE-478"
+  }
+}

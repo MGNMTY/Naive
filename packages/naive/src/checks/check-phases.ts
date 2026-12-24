@@ -25,6 +25,7 @@ import { join } from "node:path";
 import { CannotRun, SchemaInvalid } from "../core/effect/errors.ts";
 import { readJson, VentureFs } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
+import { recordRef } from "../engine/prerequisites.ts";
 import { phaseFile, phasesDir } from "../phases/phases.ts";
 import { recordsIn } from "../records/index.ts";
 import { resolve as resolveRoute } from "../records/routes/routes.ts";
@@ -114,7 +115,7 @@ export const checkPhases = Effect.gen(function* () {
         if (!requires) continue;
         const where = `subphase ${sid}'s ${at} checkpoint`;
         for (const ref of list(requires.records).map(String)) {
-          const route = resolveRoute(ref).r;
+          const route = resolveRoute(recordRef(ref).route).r;
           if (!route || route.kind !== "record") fail(id, rel(file), `${where} requires record ${ref}, which the router serves no record route for`);
           else if (route.record === "marketing-brand") fail(id, rel(file), `${where} requires ${ref}, the brand: a brand is never required by a checkpoint, because the website opens on the default theme`);
         }

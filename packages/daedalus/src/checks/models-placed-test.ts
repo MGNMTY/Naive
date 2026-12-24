@@ -132,6 +132,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["edges", "kernel"],
   ["kind", "kernel"],
   ["side-effect", "kernel"],
+  ["outside-work", "kernel"],
   ["statechart", "kernel"],
   ["timer", "kernel"],
   ["two-doors", "kernel"],

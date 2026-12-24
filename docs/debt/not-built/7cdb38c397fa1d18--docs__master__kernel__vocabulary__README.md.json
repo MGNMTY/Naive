@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/vocabulary/README.md",
+  "anchor": "7cdb38c397fa1d18",
+  "owner": "F-master",
+  "text": "- Move the `worker` actor out of the machine's `Actor` and into Naive (not built)."
+}

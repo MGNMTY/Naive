@@ -1,0 +1,144 @@
+{
+  "id": "kernel-durable-work",
+  "realizes": [
+    "kernel/durable-work"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-502",
+    "EE-525"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/workflow/Workflow.ts",
+      "tools/repos/effect/packages/effect/src/workflow/WorkflowEngine.ts",
+      "tools/repos/effect/packages/effect/src/workflow/Activity.ts",
+      "tools/repos/effect/packages/effect/src/workflow/DurableDeferred.ts",
+      "tools/repos/effect/packages/effect/src/workflow/DurableClock.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/durable-work/README.md",
+        "case": "a line a person signed starts its program once, however often the host settles",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "models/side-effect",
+        "case": "an agent's line starts nothing irreversible until a person approves the run, and the door refuses a start before it (noapproval)",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "models/cancel",
+        "case": "a person cancels a held run, and nothing was done",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "models/side-effect",
+        "case": "a lost answer is read back and never called again, and the program goes on (blind)",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/durable-work/README.md",
+        "case": "a lost call that never happened fails the run, and the finished step before it is undone",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/durable-work/README.md",
+        "case": "a step that fails after one that stays says what still stands",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/durable-work/README.md",
+        "case": "a call past its bound, and a call that breaks, are read back like any lost answer",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "models/cancel",
+        "case": "a cancel stops the next step, undoes what can be undone and lists what stays (nocheck, nocomp)",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "models/cancel",
+        "case": "a cancel while the world is being asked still stops the run",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "models/timer",
+        "case": "each week is its own run, with no line between, and a second alarm finds the first (unkeyed, nodue)",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "models/held-draft",
+        "case": "a program waits on a person's answer to a draft for as long as it takes",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "models/outside-work",
+        "case": "an engine that lost its memory asks the world about every step and calls nothing again",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/durable-work/README.md",
+        "case": "an engine that lost its memory while a run was held still starts it once it is approved",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/durable-work/README.md",
+        "case": "a release that adds an effect starts nothing for the lines before it",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/durable-work/README.md",
+        "case": "a person rejects the draft a program waits on, and the program hears it",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/durable-work/README.md",
+        "case": "the alarm is set to the earliest date any node waits on, and the last line is kept outside the host each time",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/durable-work/README.md",
+        "case": "the door refuses to start a run that waits for a person, also before it says it is held",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/durable-work/README.md",
+        "case": "a new engine asks nothing about a finished run, and undoes no step the world says did not happen",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/durable-work/README.md",
+        "case": "a timeline that owes a program this release does not have says which, and starts nothing",
+        "test": "packages/kernel/src/durable/durable-test.ts"
+      },
+      {
+        "source": "models/outside-work",
+        "case": "a host killed in the middle of a charge asks the bank when it starts again, and goes on without charging twice",
+        "test": "packages/naive/src/core/effect/kernel-restart-test.ts"
+      },
+      {
+        "source": "models/outside-work",
+        "case": "killed at the second step, the first is not run or asked about again",
+        "test": "packages/naive/src/core/effect/kernel-restart-test.ts"
+      },
+      {
+        "source": "models/outside-work",
+        "case": "with the engine's own database gone, the timeline still says the run began, and the bank is asked about every step",
+        "test": "packages/naive/src/core/effect/kernel-restart-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/durable/durable-test.ts",
+      "packages/naive/src/core/effect/kernel-restart-test.ts"
+    ],
+    "skeleton": "1dce0041fd341cb89b2a911d73a21366f31d0270",
+    "frozen": [
+      "packages/kernel/src/durable/durable-test.ts",
+      "packages/naive/src/core/effect/kernel-restart-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S"
+  }
+}

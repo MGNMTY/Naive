@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-outside-work-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "outside-work",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/outside-work",
+      "design.cfg"
+    ],
+    "about": "outside-work/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-outside-work-noticket",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "outside-work",
+      "cfg": "noticket.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/outside-work",
+      "noticket.cfg"
+    ],
+    "about": "outside-work/noticket.cfg is a bug config: TLC must find AtMostOnce broken.",
+    "expect": "fail",
+    "says": "breaks AtMostOnce"
+  },
+  {
+    "id": "model-outside-work-nodoubt",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "outside-work",
+      "cfg": "nodoubt.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/outside-work",
+      "nodoubt.cfg"
+    ],
+    "about": "outside-work/nodoubt.cfg is a bug config: TLC must find AtMostOnce broken.",
+    "expect": "fail",
+    "says": "breaks AtMostOnce"
+  },
+  {
+    "id": "model-outside-work-askfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "outside-work",
+      "cfg": "askfirst.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/outside-work",
+      "askfirst.cfg"
+    ],
+    "about": "outside-work/askfirst.cfg is a bug config: TLC must find NamesWhatStands broken.",
+    "expect": "fail",
+    "says": "breaks NamesWhatStands"
+  }
+]

@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Zero-based budgeting and rolling forecasts",
-      "ref": "packages/naive/src/functions/finance/programs/p9-1-2.ts",
+      "ref": "packages/naive/src/functions/finance/9.1-perform-planning-and-management-accounting/9.1.2-perform-planning-budgeting-forecasting/program.ts",
       "note": "Each budget line is rebuilt from a record of need, and the forecast is extended every run rather than stopping at the year end."
     }
   ],

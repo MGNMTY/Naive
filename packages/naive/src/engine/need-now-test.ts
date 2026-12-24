@@ -112,10 +112,10 @@ expect("the join's exit is next, and the records it needs come first, with what 
   && d3.rows[0].needed_by?.unlocks.join() === "site-build,site-publish,booking", d3.needs);
 write("validation/interviews/one.json", { venture: "acme", id: "one", with: "a maintainer" });
 const d4 = needNow(dir);
-expect("the experiments' exit is next once the join has exited, and the result record it needs comes first",
-  types(d4.needs) === "evidence" && top(d4, 1) === "evidence" && d4.rows[0].needed_by?.subphase === "d4-test-interest", d4.needs);
-expect("a record the priors do not suggest yet is ranked first all the same, and keeps the status its prior gives it",
-  d4.rows[0].status === "coming soon" && d4.rows[0].now < 0.5, d4.rows[0]);
+expect("the experiments' exit is next once the join has exited, and the experiment that waits for its verdict comes first",
+  types(d4.needs) === "pre-registration" && top(d4, 1) === "pre-registration" && d4.rows[0].needed_by?.subphase === "d4-test-interest", d4.needs);
+expect("a record already held is ranked first all the same while the exit waits for its status",
+  d4.rows[0].status === "held", d4.rows[0]);
 
 // ---------------------------------------------------------------------------------------------------------------
 // The command, and `naive need-now`.
@@ -126,18 +126,18 @@ expect("the command prints what the next checkpoint needs before the status sect
   cli.status === 0 && cli.stdout.indexOf("The next checkpoint needs these first") < cli.stdout.indexOf("suggest now (")
   && /d4-test-interest exit \(Test interest\), which unlocks outreach, ads, waitlist-form/.test(cli.stdout), cli.out.slice(0, 600));
 expect("and marks the ranked row in its status section with the checkpoint that needs it",
-  /evidence\s+now .*d4-test-interest exit needs it\./.test(cli.stdout), cli.stdout.split("\n").filter((l) => l.includes("evidence")).join("\n"));
+  /pre-registration\s+now .*d4-test-interest exit needs it\./.test(cli.stdout), cli.stdout.split("\n").filter((l) => l.includes("pre-registration")).join("\n"));
 const asJson = node([join(repo, "packages/naive/src/engine/need-now.ts"), dir, "--json"]);
 expect("the command answers the same as the function", asJson.status === 0 && JSON.stringify(JSON.parse(asJson.stdout)) === JSON.stringify(needNow(dir)), asJson.out.slice(0, 300));
 const viaNaive = node([join(repo, "packages/naive/src/interfaces/cli/naive.ts"), "need-now", "--venture", dir, "--json"]);
 expect("naive need-now answers from outside the venture with --venture",
-  viaNaive.status === 0 && JSON.parse(viaNaive.stdout).needs[0]?.record === "evidence", viaNaive.out.slice(0, 300));
+  viaNaive.status === 0 && JSON.parse(viaNaive.stdout).needs[0]?.record === "pre-registration", viaNaive.out.slice(0, 300));
 expect("naive need-now refuses a directory that is no venture", node([join(repo, "packages/naive/src/interfaces/cli/naive.ts"), "need-now", "--venture", ws]).status !== 0);
 
 // ---------------------------------------------------------------------------------------------------------------
 // At the gate, and a phase the lifecycle does not have.
 
-write("evidence/results/first-test.json", { venture: "acme", id: "first-test", result: "6 of 10 raised it unprompted" });
+write("strategy/pre-registration/first-test.json", { venture: "acme", id: "first-test", thesis: "Teams want one-step installs.", status: "judged" });
 const atGate = needNow(dir);
 expect("a venture at its gate has no checkpoint in the way, so nothing is ranked and every row keeps the priors' order",
   atGate.at_gate && atGate.needs.length === 0 && atGate.rows.every((x) => x.needed_by === null) && priorsOrder(atGate.rows.map((x) => x.type)), { at_gate: atGate.at_gate, needs: atGate.needs.length });

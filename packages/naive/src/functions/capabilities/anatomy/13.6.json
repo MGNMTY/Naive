@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Develop and manage content",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-6-5.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.6-manage-content/13.6.5-develop-and-manage-content/program.ts",
       "note": "Drafts cite a record for every claim, and a hole is left where no record holds the fact."
     },
     {
       "name": "Control delivered content",
-      "ref": "packages/naive/src/functions/capabilities/programs/p13-6-7.ts",
+      "ref": "packages/naive/src/functions/capabilities/13.6-manage-content/13.6.7-control-delivered-content/program.ts",
       "note": "Live content is checked against the records that changed under it."
     }
   ],

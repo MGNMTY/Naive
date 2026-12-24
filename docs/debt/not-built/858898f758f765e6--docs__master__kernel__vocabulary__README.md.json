@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/vocabulary/README.md",
-  "anchor": "858898f758f765e6",
-  "owner": "F-master",
-  "text": "- Move Naive's and Daedalus's words to their packages in one wave, with a codemod (not built)."
-}

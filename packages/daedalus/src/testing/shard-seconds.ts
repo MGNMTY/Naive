@@ -1,10 +1,13 @@
 // Seconds each step took on GitHub Actions run 48459625839, from the pass lines.
+// The two canaries came later, as planning weights: each fills a whole runner, so neither may count as a short step.
 // A step with no entry is a short one. The function-module check is split from its entry in test.ts.
 export const SHARD_SECONDS = {
   "sourceRun": "48459625839",
   "defaultSeconds": 15,
   "cheapSeconds": 76,
   "steps": {
+    "the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)": 584.4,
+    "the branch's own canary: the kit under test runs its own corpus on this checkout, because this change touches packages/daedalus (EE-371)": 224.4,
     "eslint (npm run lint)": 54.9,
     "types (tsc checkJs, every file)": 68.9,
     "the compiled package: dist/ builds (npm run build, EE-159)": 15.9,
@@ -355,7 +358,7 @@ export const SHARD_SECONDS = {
     "reading a person's edits to the business folder's pages back into the records, with an edited question refused and every page of a record that changed rendered again": 30.6,
     "the citation hook: the agent's last answer checked on Stop, blocking only with --block, and named by the Claude Code adapter (EE-260)": 2.4,
     "routing a classified task (lead agents rules 1 to 5): a one-way door or never-redelegated class to a person, one function to its agent, one portfolio to its lead, across portfolios to the lead accountable for the measure or else a person": 0.5,
-    "the venture graph's machine: the node id, the cause list, every outcome of step, replay with its timers and anomalies, describe, register and each rule of kindProblems": 0.4,
+    "the venture graph's machine: the node id, the cause list, every outcome of step, replay with its timers and anomalies, describe and each rule of kindProblems": 0.4,
     "the venture graph's timeline: one counter under one lock, old provenance lines decode, a retry returns its line, and a crash repairs the counter from the journals' tails": 0.6,
     "propagation over the venture graph's edges: the fixpoint over the four graphs of the TLA model, order freedom on a cycle, each edge rule, and the derived pass": 0.3,
     "one replay over every node and the checkpoint cache: the three keys of the TLA model, a read as of an earlier clock, and checkState against a full replay": 1.3,

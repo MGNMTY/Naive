@@ -3,8 +3,8 @@
 // the edges the machine hands it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { EdgeKind, Effective, NodeId, Stage } from "../../naive/src/platform/graph/machine.ts";
-import { check, checkState, module, moduleState, standard, standardState, view, viewState, REALIZES, type ModuleFacts } from "./kinds.ts";
+import type { Effective, NodeId, Stage } from "../../kernel/src/machine/machine.ts";
+import { check, checkState, module, moduleState, standard, standardState, view, viewState, REALIZES, type EdgeKind, type ModuleFacts } from "./kinds.ts";
 
 /** `State` of docs/master/daedalus/models/arch-graph/ArchGraph.tla, written out from the model. */
 const tla = (f: ModuleFacts): string =>
@@ -68,7 +68,7 @@ test("a module derives from its views and folders: built, scaffolded, misplaced,
 });
 
 test("view, check and standard derive from the one record they cite", () => {
-  const cites = (data: unknown) => edges({ cites: [node("record/x", "done", "written", data)] });
+  const cites = (data: unknown) => edges({ "naive:cites": [node("record/x", "done", "written", data)] });
   assert.equal(view.derive(cites({ onMain: true, verified: true, implemented: "partly", openNotBuilt: 2 }), at).s, "verified");
   assert.equal(check.derive(cites({ registered: true, required: false, lastRun: "pass" }), at).s, "registered");
   assert.equal(standard.derive(cites({ adopted: true, checked: null }), at).s, "unchecked");

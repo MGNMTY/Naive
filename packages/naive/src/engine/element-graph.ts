@@ -4,7 +4,7 @@
 // which Naive calls a function), a process group, a process, an activity or a task. A catalog activity
 // (packages/naive/src/functions/activities.json) is an element too, under its process or process group.
 //
-// The graph is built from the 13 functions' programs (packages/naive/src/functions/<id>/programs/, B4), one per level 3 process.
+// The graph is built from the 13 functions' programs (packages/naive/src/functions/<id>/programs.ts, B4), one per level 3 process.
 // Its nodes are elements, workflows, the route patterns workflows name and the record types those routes resolve to
 // (packages/naive/src/records/routes/routes.ts). Its edges:
 //

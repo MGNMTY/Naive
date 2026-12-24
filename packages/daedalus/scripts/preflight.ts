@@ -29,7 +29,7 @@ import { NodeFs, Files } from "../../kernel/src/ports/fs.ts";
 import { runProcess } from "../../kernel/src/ports/process.ts";
 import { runMain } from "../../kernel/src/ports/run.ts";
 import { buildState, type BuildState } from "../../../packages/naive/src/engine/kinds/build.ts";
-import type { EdgeKind, Effective, NodeId } from "../../../packages/naive/src/platform/graph/machine.ts";
+import type { EdgeKind, Effective, NodeId } from "../../kernel/src/machine/machine.ts";
 import { globRegExp } from "../../../packages/naive/src/records/index.ts";
 import { tlc } from "./tla.ts";
 import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
@@ -281,7 +281,7 @@ export function readiness(changed: readonly string[], builds: readonly BuildReco
   // still do.
   const writesCode = changed.some((f) => !isDocsPath(f) && !generated(f) && !shrunk.has(f));
   requires.push(...specNodes(builds, evidence, writesCode ? main.noSpec : new Set(ids)));
-  const edges: Partial<Record<EdgeKind, Effective[]>> = { requires, contains, cites };
+  const edges: Partial<Record<EdgeKind, Effective[]>> = { requires, contains, "naive:cites": cites };
   const r = buildState((e) => edges[e] ?? []);
   return { kind, builds: ids, state: r.s, gate: r.data.gate, failing: r.data.failing };
 }

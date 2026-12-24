@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Capital budgeting appraisal",
-      "ref": "packages/naive/src/functions/finance/programs/p9-4-1.ts",
+      "ref": "packages/naive/src/functions/finance/9.4-manage-fixed-asset-project-accounting/9.4.1-perform-capital-planning-and-project-approval/program.ts",
       "note": "Payback, NPV and whole-life cost are worked out for each project, and for a venture short of cash payback and runway decide more than NPV."
     }
   ],

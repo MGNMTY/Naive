@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/door-and-entry-classes/README.md",
-  "anchor": "62d3657a5a7e30a4",
-  "owner": "F-master",
-  "text": "Bound to `packages/naive/src/platform/graph/admit.ts` (`authorityTable`, the four refusal reasons) and `packages/naive/src/core/identity.ts` (`currentSigned`, Naive's half of the authority port today). The port, the observation class and the connector key are not built."
-}
