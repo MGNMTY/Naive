@@ -38,7 +38,7 @@ const nowIs = Effect.map(Clock.currentTimeMillis, (t) => new Date(t).toISOString
 
 /** One run as the timeline has it. */
 const readRun = Effect.fnUntraced(function* (key: RunKey) {
-  const lines = yield* (yield* Timeline).read(0), own = (yield* modelAt(lines, yield* nowIs)).own.get(runNode(key));
+  const lines = yield* (yield* Timeline).lines, own = (yield* modelAt(lines, yield* nowIs)).own.get(runNode(key));
   return { s: (own?.s ?? "absent") as RunState, data: own?.data as RunData | undefined };
 });
 /** A store that failed is asked again, so a run waits for it and never ends on it. */
@@ -52,7 +52,7 @@ const life = Activity.make({ name: "life", success: Schema.String, execute: Effe
 const tell = Effect.fnUntraced(function* (key: RunKey, event: string, set: Change["set"] = {}, step = "") {
   const id = `${idOf(key)}/${yield* life}/${event}/${step}`;
   return yield* Activity.make({ name: `tell/${event}/${step}`, success: Schema.Boolean, execute: until(Effect.gen(function* () {
-    if ((yield* (yield* Timeline).read(0)).some((l) => l.envelope.id === id)) return true;
+    if ((yield* (yield* Timeline).lines).some((l) => l.envelope.id === id)) return true;
     const envelope = yield* (yield* Runner).sign({ id, source: key.source, time: yield* nowIs, events: [{ node: runNode(key), kind: RUN, event, seen: 0, override: null }], changes: [{ set, removed: [] }] });
     return yield* admit(envelope).pipe(Effect.as(true), Effect.catchTag("Refused", (e) => (e.rule === "rate-limited" ? Effect.fail(e) : Effect.succeed(false))));
   })) });
@@ -83,7 +83,7 @@ const first = Effect.fnUntraced(function* (key: RunKey, needs_person: boolean) {
   // A line a person signed is their approval. A timer or an agent's own line approves nothing.
   const approved = yield* Activity.make({ name: "approved", success: Schema.Boolean, execute: until(Effect.gen(function* () {
     const { cause } = key;
-    return cause._tag === "Line" && (yield* (yield* Timeline).read(0)).some((l) => l.envelope.id === cause.envelope && l.envelope.entryclass === "act");
+    return cause._tag === "Line" && (yield* (yield* Timeline).lines).some((l) => l.envelope.id === cause.envelope && l.envelope.entryclass === "act");
   })) });
   yield* tell(key, "owe", { key, needs_person, approved });
   if (needs_person && !approved) {
@@ -187,7 +187,7 @@ export const answerTo = (source: string, draft: number) => Draft.execute({ sourc
 export const layer = Layer.mergeAll(Run.toLayer((key) => run(key)), Draft.toLayer(() => DurableDeferred.await(Answer)));
 
 export const settle = Effect.fn("kernel/settle")(function* () {
-  const host = yield* Host, registry = yield* KindRegistry, lines = yield* (yield* Timeline).read(0), now = yield* nowIs;
+  const host = yield* Host, registry = yield* KindRegistry, lines = yield* (yield* Timeline).lines, now = yield* nowIs;
   const last = lines.at(-1);
   if (last) yield* host.ship(last.seq);
   const world = yield* modelAt(lines, now), stateOf = (key: RunKey) => world.own.get(runNode(key))?.s as RunState | undefined;

@@ -101,7 +101,7 @@ export const lines = Effect.gen(function* () { return yield* (yield* Timeline).r
 
 /** Sends one act through the door and starts what it owes. A refusal comes back as its rule and its reason. */
 export const say = Effect.fnUntraced(function* (a: Ask) {
-  const snap = snapshotOf(yield* lines), source = (yield* Host).source;
+  const snap = snapshotOf(yield* (yield* Timeline).lines), source = (yield* Host).source;
   return yield* act(envelope(a, snap.nodeSeq, source)).pipe(
     Effect.map((x) => ({ is: x.outcome._tag as string, seq: x.seq, why: x.outcome._tag === "refused" ? x.outcome.rule : "" })),
     Effect.catch((e) => Effect.succeed({ is: (e as { _tag: string })._tag, seq: 0, why: "rule" in (e as object) ? `${(e as unknown as { rule: string }).rule}: ${(e as unknown as Error).message}` : "" })),

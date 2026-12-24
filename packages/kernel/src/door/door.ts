@@ -72,20 +72,20 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   const model = yield* KindRegistry;
   const answer = Effect.fnUntraced(function* (line: Line) {
     yield* host.ship(line.seq);
-    const receipt = receiptFor(host.source, (yield* timeline.read(0)).slice(0, line.seq), host.key)!;
+    const receipt = receiptFor(host.source, (yield* timeline.lines).slice(0, line.seq), host.key)!;
     yield* Effect.annotateCurrentSpan({ "kernel.outcome": line.outcome._tag, "kernel.seq": line.seq, ...(line.outcome._tag === "refused" ? { "kernel.rule": line.outcome.rule } : {}) });
     return { seq: line.seq, outcome: line.outcome, receipt } satisfies Answer;
   });
 
   yield* Effect.annotateCurrentSpan({ "kernel.node": envelope.events[0]?.node ?? null, "kernel.entryclass": envelope.entryclass });
-  const already = snapshotOf(yield* timeline.read(0)).byId(envelope.id);
+  const already = snapshotOf(yield* timeline.lines).byId(envelope.id);
   // The very same signed act again is answered as it was, though its key was revoked since.
   if (already && already.envelope.signature === envelope.signature && signedBytes(already.envelope) === signedBytes(envelope)) return yield* answer(already);
   // Valid times are compared as text, so an instant written any other way would sort wrongly on every later read.
   if (!isInstant(envelope.time)) return yield* new Unsigned({ actor: envelope.actor, why: `its time is ${JSON.stringify(envelope.time)}, and an instant is written as 2026-01-31T09:30:00.000Z` });
 
   const now = new Date(yield* Clock.currentTimeMillis).toISOString() as Instant;
-  const recent = (yield* timeline.read(0)).map((l) => ({ signer: l.envelope.actor, at: l.recordedAt as Instant }));
+  const recent = (yield* timeline.lines).map((l) => ({ signer: l.envelope.actor, at: l.recordedAt as Instant }));
   const over = limitRefusal(host.limits, recent, { signer: envelope.actor, at: now, bytes: Buffer.byteLength(JSON.stringify(envelope)) });
   if (over) return yield* over._tag === "TooLarge" ? refuse("too-large", `${over.bytes} bytes is over the limit of ${over.max}`) : refuse("rate-limited", `${envelope.actor} has added ${over.inWindow} lines, the limit is ${over.max}`, `again after ${over.retryAfter}`);
 
@@ -102,7 +102,7 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   if (changes.length !== envelope.events.length || erased.length) return yield* new Unsigned({ actor: envelope.actor, why: "the payload does not hold one readable part for each event" });
 
   const once = Effect.gen(function* () {
-    const lines = yield* timeline.read(0), snap = snapshotOf(lines);
+    const lines = yield* timeline.lines, snap = snapshotOf(lines);
     const moved = movedSince(envelope, snap.nodeSeq);
     if (moved) return yield* moved;
     // The time judged at is the time recorded, so replay fires the timers the judgment saw and no other.
