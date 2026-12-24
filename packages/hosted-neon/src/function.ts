@@ -1,13 +1,12 @@
-// What Neon runs. Its default export answers a request; Neon starts copies as it needs them, stops idle ones, and gives
-// a copy five seconds after SIGINT. A schedule posts to /wake, because nothing else starts a job whose copy stopped.
+// One copy of Naive as Neon runs it: Neon starts copies as it needs them, stops idle ones, and gives a copy five seconds
+// after SIGINT. A schedule posts to /wake, because nothing else starts a job whose copy stopped.
 import { PgClient } from "@effect/sql-pg";
 import { Config, Effect, Layer, ManagedRuntime } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
-import * as SqlClient from "effect/sql/SqlClient";
 import type * as WorkflowEngine from "effect/workflow/WorkflowEngine";
 import { Pages } from "../../naive/src/interfaces/mcp/connect.ts";
 import { RecordsLive } from "../../naive/src/store/postgres/records.ts";
-import { LongLived } from "./connection.ts";
+import { Connection, withoutSessions } from "./connection.ts";
 import { engine, JobsDatabase, owed, settle } from "./jobs.ts";
 
 /** Small on purpose: every running copy opens its own. This address may be the pooled one. */
@@ -33,7 +32,22 @@ export const serve = (o: Options) => {
     if ((yield* HttpServerRequest.HttpServerRequest).headers["x-neon-trigger-invocation-id"] === undefined) return HttpServerResponse.empty({ status: 404 });
     return yield* HttpServerResponse.json(yield* Effect.promise(wake)).pipe(Effect.orDie);
   }));
-  const app = HttpRouter.toWebHandler(Layer.mergeAll(LongLived, Wake).pipe(Layer.provide(RecordsLive), Layer.provide(Pages), Layer.provide(Database)), { disableLogger: true });
-  return { fetch: (r: Request) => app.handler(r), jobs, wake, stop: () => Promise.all([app.dispose(), jobs.dispose(), look.dispose()]) };
+  const app = HttpRouter.toWebHandler(Layer.mergeAll(Connection, Wake).pipe(Layer.provide(RecordsLive), Layer.provide(Pages), Layer.provide(Database)), { disableLogger: true });
+  // The answers on their way, counted until their last byte.
+  let open = 0;
+  const fetch = async (request: Request): Promise<Response> => {
+    open++;
+    try {
+      const answer = await withoutSessions((r) => app.handler(r))(request);
+      if (answer.body === null) { open--; return answer; }
+      return new Response(answer.body.pipeThrough(new TransformStream({ flush: () => { open--; } })), answer);
+    } catch (e) { open--; throw e; }
+  };
+  /** Hands the jobs to another copy at once, and gives the answers on their way three of the five seconds there are. */
+  const stop = async () => {
+    const handedOver = Promise.all([jobs.dispose(), look.dispose()]);
+    for (const t = Date.now(); open > 0 && Date.now() - t < 3000;) await new Promise((ok) => setTimeout(ok, 20));
+    await Promise.all([handedOver, app.dispose()]);
+  };
+  return { fetch, jobs, stop };
 };
-void SqlClient;

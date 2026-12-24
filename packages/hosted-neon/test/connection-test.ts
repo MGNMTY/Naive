@@ -13,7 +13,7 @@ await makeDatabase(pg, db, [{ business: { id: "magnanimity", name: "Magnanimity"
   rights: { founder: { "*": ["read", "write", "approve"] }, reader: { competitor: ["read"] } }, gated: ["icp"] }]);
 
 type Message = { readonly result?: { readonly content?: readonly { readonly text: string }[]; readonly tools?: readonly { readonly name: string }[] }; readonly error?: { readonly message: string } };
-const NEW = "2026-07-28", OLD = "2025-11-25";
+const NEW = "2026-07-28";
 let n = 0;
 const post = async (to: Copy, key: string | null, method: string, params: Record<string, unknown>, protocol: string, session?: string) => {
   const modern = protocol === NEW, id = ++n;
@@ -26,7 +26,7 @@ const post = async (to: Copy, key: string | null, method: string, params: Record
   return { status: answer.status, session: answer.headers.get("mcp-session-id") ?? undefined, message, text };
 };
 const words = (m: Message) => m.result?.content?.[0]?.text ?? m.error?.message ?? "";
-const hello = (to: Copy, key: string) => post(to, key, "initialize", { protocolVersion: OLD, capabilities: {}, clientInfo: { name: "test", version: "1" } }, OLD);
+const hello = (to: Copy, key: string, OLD: string) => post(to, key, "initialize", { protocolVersion: OLD, capabilities: {}, clientInfo: { name: "test", version: "1" } }, OLD);
 const read = (type: string) => ({ name: "read_records", arguments: { type } });
 const say = (l: string) => console.log(l);
 
@@ -49,12 +49,31 @@ try {
   assert.match(words((await post(a, "reader-ai-key", "tools/call", read("competitor"), NEW)).message), /may not read/);
   say("a right taken away is gone at the next request");
 
-  const s = (await hello(a, "ai-key")).session;
-  const older = async (to: Copy) => (await post(to, "ai-key", "tools/call", read("icp"), OLD, s));
-  say(`an older client signs in on one copy (session ${s ? "given" : "none"}): that copy ${(await older(a)).status}, the other ${(await older(b)).status}`);
+  assert.equal((await hello(a, "wrong", "2025-11-25")).status, 401);
+  for (const OLD of ["2025-11-25", "2025-06-18", "2025-03-26"]) {
+    const met = await hello(a, "ai-key", OLD);
+    assert.equal(met.status, 200);
+    assert.equal(met.session, undefined);
+    for (const c of [a, b]) {
+      assert.equal((await post(c, "ai-key", "notifications/initialized", {}, OLD)).status, 202);
+      assert.equal((await post(c, "ai-key", "tools/list", {}, OLD)).message.result?.tools?.length, 6);
+      assert.equal(words((await post(c, "ai-key", "tools/call", read("icp"), OLD, "a session from a copy that is gone")).message), "[]");
+      assert.equal((await post(c, "wrong", "tools/list", {}, OLD)).status, 401);
+    }
+  }
   await a.kill();
   a = await startCopy(pg, db);
-  say(`after that copy is replaced: ${(await older(a)).status} ${(await older(a)).text.slice(0, 200)}`);
+  assert.equal(words((await post(a, "ai-key", "tools/call", read("icp"), "2025-06-18")).message), "[]");
+  say("three older protocols: signed in on one copy, answered by either, and by a new one after the first was killed");
+
+  // What Neon does with a copy it no longer needs: the answer on its way must still arrive.
+  const late = Array.from({ length: 20 }, () => post(b, "ai-key", "tools/call", read("icp"), NEW));
+  await Promise.all(late.slice(0, 1));
+  const how = await b.end(), got = await Promise.allSettled(late);
+  assert.match(how, /^0 stopped/);
+  assert.equal(got.filter((g) => g.status === "fulfilled" && words(g.value.message) === "[]").length, 20);
+  say(`asked to end with 20 answers on their way: all arrived, ${how.slice(2)}`);
+  b = await startCopy(pg, db);
   await Promise.all([a.end(), b.end()]);
 } finally { pg.stop(); }
 process.exit();
