@@ -5,6 +5,7 @@
 //
 //   node packages/naive/src/platform/extensions/extension-test.ts
 
+import { none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { EventSpec, KindId, NodeKind } from "../../../../kernel/src/machine/machine.ts";
 import { Effect } from "effect";
 import { registryOf } from "../../../../kernel/src/registry/kind-registry.ts";
@@ -27,13 +28,14 @@ const anyone: EventSpec<None> = { class: "act", by: { who: "anyone" }, agent: "h
 
 const ticketV1: NodeKind<V1, null, Omit<Ev, "retire">> = {
   id: "sample:ticket" as KindId, source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: { none: { stage: "absent" }, a: { stage: "proposed" }, b: { stage: "open" }, c: { stage: "done" } },
   initial: { s: "none", data: null },
   events: { open: anyone, work: anyone, close: anyone },
   moves: [{ from: "none", on: "open", to: "a" }, { from: "a", on: "work", to: "b" }, { from: "b", on: "close", to: "c" }],
 };
 const ticketV2: NodeKind<V2, null, Omit<Ev, "retire">> = {
-  id: ticketV1.id, source: "events", events: ticketV1.events,
+  id: ticketV1.id, source: "events", effects: none("no-outside-world"), visibility: none("public-to-box"), events: ticketV1.events,
   states: { none: { stage: "absent" }, a: { stage: "proposed" }, b: { stage: "open" }, d: { stage: "done" } },
   initial: { s: "none", data: null },
   moves: [{ from: "none", on: "open", to: "a" }, { from: "a", on: "work", to: "b" }, { from: "b", on: "close", to: "d" }],
@@ -86,7 +88,7 @@ expect("E2 fails an element the PCF tree lacks", e2(Extension.make({ ...base, ve
 
 // E3
 expect("E3 holds when no event takes a person's act", e3(v1, core).length === 0);
-const loose: NodeKind<V1, null, Ev> = { id: ticketV1.id, source: "events", states: ticketV1.states, initial: ticketV1.initial, events: { ...ticketV1.events, retire: anyone }, moves: [...ticketV1.moves, { from: "c", on: "retire", to: "none" }] };
+const loose: NodeKind<V1, null, Ev> = { id: ticketV1.id, source: "events", effects: none("no-outside-world"), visibility: none("public-to-box"), states: ticketV1.states, initial: ticketV1.initial, events: { ...ticketV1.events, retire: anyone }, moves: [...ticketV1.moves, { from: "c", on: "retire", to: "none" }] };
 const strict: NodeKind<V1, null, Ev> = { ...loose, events: { ...loose.events, retire: { ...anyone, by: { who: "person" }, agent: "refuse", refuse_rule: "person-originates", why: "a person retires it" } } };
 expect("E3 fails an event anyone may fire that the core gives to a person", e3(Extension.make({ ...base, version: "1.0.0", kinds: [loose] }), core).some((p) => p.rule === "E3" && /retire/.test(p.detail)));
 expect("E3 holds when that event is a person's", e3(Extension.make({ ...base, version: "1.0.0", kinds: [strict] }), core).length === 0);

@@ -5,6 +5,7 @@
 //
 //   node packages/naive/src/engine/kinds/extension-install-test.ts
 
+import { none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, NodeState } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 import { kindProblems } from "../../platform/graph/naive-words.ts";
@@ -62,6 +63,7 @@ type None = Record<string, never>;
 const anyone: EventSpec<None> = { class: "act", by: { who: "anyone" }, agent: "hold", refuse_rule: null, why: "anyone", parse: (raw) => ({ ok: true, value: raw as None }) };
 const ticket: NodeKind<T, null, { open: None; work: None }> = {
   id: "sample:ticket" as KindId, source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: { none: { stage: "absent" }, a: { stage: "proposed" }, b: { stage: "open" } },
   initial: { s: "none", data: null }, events: { open: anyone, work: anyone },
   moves: [{ from: "none", on: "open", to: "a" }, { from: "a", on: "work", to: "b" }],

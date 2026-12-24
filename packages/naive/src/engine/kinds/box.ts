@@ -34,6 +34,7 @@
 // events, who sends each, moves and the guards' names) is the contract's. The door that sends these events, the
 // cleanup singleton and the platform timeline that logs them are D13's and are not built here.
 
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { Actor, EventSpec, Instant, KindId, NodeKind, NodeState, Occurrence, Parsed, Refusal, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { describe, replay } from "../../../../kernel/src/machine/machine.ts";
 
@@ -103,6 +104,7 @@ const stampOf = (payload: unknown): unknown => (typeof payload === "object" && p
 export const box: NodeKind<BoxState, BoxData, BoxEvents> = {
   id: KIND,
   source: "events",
+  effects: none("undecided"), visibility: none("undecided"),
   states: {
     absent: { stage: "absent" },
     provisioning: { stage: "proposed" },
@@ -140,19 +142,19 @@ export const box: NodeKind<BoxState, BoxData, BoxEvents> = {
   ],
   // Each guard answers null when it holds, else the reason it refuses (a reason a caller can read).
   guards: {
-    stamped: ({ payload, at }) =>
-      stampOf(payload) === at ? null : `the act must carry the instant the door admits it (${at}), so it is never back-dated`,
-    "close-right": ({ payload }) =>
+    stamped: guard({}, ({ payload, at }) =>
+      stampOf(payload) === at ? null : `the act must carry the instant the door admits it (${at}), so it is never back-dated`),
+    "close-right": guard({}, ({ payload }) =>
       (typeof payload === "object" && payload !== null && (payload as { close_right?: unknown }).close_right === true)
-        ? null : "only the box's founder or a holder of the close right may do this",
-    "with-folder": ({ state }) => (state.data.folder ? null : "the founding act carried no business folder"),
-    "grace-over": ({ state, at }) => {
+        ? null : "only the box's founder or a holder of the close right may do this"),
+    "with-folder": guard({}, ({ state }) => (state.data.folder ? null : "the founding act carried no business folder")),
+    "grace-over": guard({}, ({ state, at }) => {
       const after = deletesAfter(state.data);
       if (after === null) return "the box was not closed, so its grace period has not started";
       return at >= after ? null : `the 30-day grace period runs until ${after}`;
-    },
-    "final-archive": ({ state }) =>
-      (state.data.archive !== null ? null : "the final signed archive has not reached the owner since the close"),
+    }),
+    "final-archive": guard({}, ({ state }) =>
+      (state.data.archive !== null ? null : "the final signed archive has not reached the owner since the close")),
   },
   // What each admitted event keeps in the node's data. A close starts a fresh grace period with no archive, so an
   // archive written before it never counts (FinalArchiveBeforeDelete); a cancel ends it; a refused import leaves no box.

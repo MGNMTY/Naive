@@ -16,6 +16,7 @@
 // this the element's running state (absent, started, operating, degraded, retired), which engine/element-state.ts
 // still keeps beside the machine for the element graph (graph-coverage.json, `graph:element`).
 
+import { none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { describe, parseNodeId } from "../../../../kernel/src/machine/machine.ts";
 import { ELEMENT, type SlotState } from "./element-slot.ts";
@@ -42,6 +43,7 @@ export function elementState(depends: (edge: EdgeKind) => readonly Effective[]):
 export const element: DerivedKind<ElementState, ElementData> = {
   id: ELEMENT,
   source: "edges",
+  visibility: none("undecided"),
   states: { hole: { stage: "open" }, proposed: { stage: "open" }, declared: { stage: "open" }, verified: { stage: "done" } },
   reads: ["contains"],
   after: [],

@@ -1,8 +1,8 @@
 A TLA+ model of the gaps on one accepted part as the gap kind runs them at the kernel's door (EE-269, EE-300, EE-525), for [the target and its gaps](../../README.md#55-the-target-and-its-gaps). [TargetGap](../target-gap/README.md) says who may move a gap. This model says what the move is held to.
 
-- `Matches` and `Differs` are the evidence reader's reading. It names the part and the fields it read, and the guards compare them on the business's own nodes: [the readings' guards in gap.ts](../../../../../packages/naive/src/engine/kinds/gap.ts#L132-L152).
+- `Matches` and `Differs` are the evidence reader's reading. It names the part and the fields it read, and the guards compare them on the business's own nodes: [the readings' guards in gap.ts](../../../../../packages/naive/src/engine/kinds/gap.ts#L136-L156).
 - `Reword` is a person changing what the part says, and `Move` is a record the reading read changing. Either makes the gap stale, because it pins the version of both.
-- `Answer` is a person's decision on the question the gap asked. `Choose` is that choice reaching the gap: [the choices' guards in gap.ts](../../../../../packages/naive/src/engine/kinds/gap.ts#L153-L161).
+- `Answer` is a person's decision on the question the gap asked. `Choose` is that choice reaching the gap: [the choices' guards in gap.ts](../../../../../packages/naive/src/engine/kinds/gap.ts#L157-L165).
 - A gap that ends with a changed target is followed by another one on the same part, once the part says something new.
 
 ```mermaid

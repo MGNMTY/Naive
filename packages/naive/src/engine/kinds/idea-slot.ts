@@ -28,6 +28,7 @@
 // door does not admit a profile write through this kind: `packages/naive/src/engine/idea.ts` asks `transition` before
 // every write it makes, which is the only writer of a profile besides a person's editor.
 
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 
@@ -64,6 +65,7 @@ export const CONFIRMED_STANDS = "the person confirmed this slot, so a reading ne
 export const ideaSlot: NodeKind<SlotStatus, Empty, SlotEvents> = {
   id: KIND,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     empty: { stage: "absent" },
     unconfirmed: { stage: "proposed" },
@@ -86,16 +88,16 @@ export const ideaSlot: NodeKind<SlotStatus, Empty, SlotEvents> = {
     { from: "empty", on: "clear", to: "same" },
   ],
   guards: {
-    quoted: ({ payload }) => {
+    quoted: guard({}, ({ payload }) => {
       const p = payload as Partial<ReadPayload> | null;
       return p?.source === "person" || (typeof p?.words === "string" && p.words.trim() !== "") ? null : "an inferred reading quotes the person's words it was read from (--words), so no reading rests on the model alone";
-    },
-    "sure-enough": ({ payload }) => {
+    }),
+    "sure-enough": guard({}, ({ payload }) => {
       const p = payload as Partial<ReadPayload> | null;
       if (p?.source === "person") return null;
       const c = p?.confidence;
       return typeof c === "number" && c >= LINES.no && c <= 1 ? null : `a reading below ${LINES.no} is too unsure to keep, so the slot stays empty: ask the person instead`;
-    },
+    }),
   },
 };
 

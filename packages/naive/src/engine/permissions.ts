@@ -394,7 +394,7 @@ export interface Library {
  * The ceiling measured off the graph: the business's own roles, its delegation and its connections are nodes, and the
  * library is what Naive ships. It is what the permission kind's guard asks in the kernel's door. Pure.
  */
-export const ceilingOver = (library: Library): Measure => (record, { nodes, at }) => {
+export const ceilingOver = (library: Library): Measure => Object.assign<Measure, { readonly reads: readonly string[] }>((record, { nodes, at }) => {
   const live = (kind: string) => nodes(kind).filter((n) => n.stage !== "gone").map((n) => n.own);
   const own = new Map(live("role").map((r) => { const role = r.data as Role; return [role.id, role] as const; }));
   const connections = nodes("connection").map(({ own: c }) => ({ ...(c.data as { readonly id: string; readonly cluster: string }), status: c.s }));
@@ -404,7 +404,7 @@ export const ceilingOver = (library: Library): Measure => (record, { nodes, at }
     today: at.slice(0, 10),
     toolCap: (role, asks) => capErrors(role, asks, library.toolsOf(role, own), connections),
   }));
-};
+}, { reads: ["role", "delegation", "connection"] });
 
 /**
  * Every sentence a permission record at rest is wrong about, for check-delegation.ts. It reads the record as it

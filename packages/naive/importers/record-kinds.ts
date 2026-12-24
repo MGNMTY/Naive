@@ -137,6 +137,12 @@ export function joined(own: readonly ResolvedBlock[], keepers: readonly KeptReco
   return { blocks: blocks.sort((a, b) => (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0)), kept, problems };
 }
 
+/** Whether a schema lets no record of it be anything but private. Its `id` then names the person whose it is, and one that names nobody is read by nobody. */
+const alwaysPrivate = (schema: Readonly<Record<string, unknown>>): boolean => {
+  const { required, properties } = schema, said = isObj(properties) ? properties["private"] : null;
+  return Array.isArray(required) && required.includes("private") && isObj(said) && said["const"] === true;
+};
+
 /**
  * The record types that say what the business holds to be so and have no status: a master record with a JSON schema and
  * no transitions block. A transactional record is not one, because code reports those too, and here only a person writes.
@@ -151,7 +157,7 @@ export function keptFrom(model: unknown, blocks: readonly ResolvedBlock[], schem
     const file = r.schema?.replace(/^.*\//, "") ?? "", schema = schemas.get(file), paths = (r.paths ?? []).filter((p) => !p.includes("/examples/"));
     if (r.data !== "master" || own.has(r.id) || owed.has(file) || !isObj(schema) || !paths.length) return [];
     const byId = Array.isArray(schema["required"]) && schema["required"].includes("id");
-    return [{ record: r.id, schema: file, key: byId ? "id" : paths.every((p) => !p.replace(/^instance\/(\*\*\/)?/, "").includes("*")) ? "one" : "given" }];
+    return [{ record: r.id, schema: file, key: byId ? "id" : paths.every((p) => !p.replace(/^instance\/(\*\*\/)?/, "").includes("*")) ? "one" : "given", ...(alwaysPrivate(schema) ? { private_to: "id" } : {}) }];
   }).sort((a, b) => (a.record < b.record ? -1 : 1));
 }
 

@@ -34,6 +34,7 @@
 // A lock that names another host, or that names no pid (an older run's empty lock, or a lock left as a folder), is
 // never judged stale here, so it stays writing until a person removes it.
 
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type {
   Actor as GraphActor, EventSpec, Instant, KindId, NodeKind, Parsed, RegisteredKind, StepCtx,
 } from "../../../../kernel/src/machine/machine.ts";
@@ -77,6 +78,7 @@ const entriesOf = (payload: unknown): readonly string[] => {
 export const start: NodeKind<Phase, StartData, StartEvents> = {
   id: id("start"),
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     unclaimed: { stage: "absent" },
     writing: { stage: "open" },
@@ -99,7 +101,7 @@ export const start: NodeKind<Phase, StartData, StartEvents> = {
     { from: "writing", on: "fail", to: "undone" },
   ],
   guards: {
-    empty: ({ payload }) => (entriesOf(payload).length ? FILLED : null),
+    empty: guard({}, ({ payload }) => (entriesOf(payload).length ? FILLED : null)),
   },
   // A claim names its run; a finish or a fail releases the claim, so the folder names no claimant after it. A dead run
   // still names the claim until a takeover names the run that took it.

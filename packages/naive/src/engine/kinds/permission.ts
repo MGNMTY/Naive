@@ -48,6 +48,7 @@
 // than write globs through its own block, since `widening.writes` is what the reach the record keeps is compared
 // with; and a command that drafts, activates or widens one, so a write a person makes does it.
 
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type {
   Actor as GraphActor, EventOf, EventSpec, FieldPath, GuardCtx, Instant, KindId, Move, NodeKind, NodeState, Parsed, Principal,
   RegisteredKind, StepCtx,
@@ -77,8 +78,8 @@ export const ACTORS: readonly Actor[] = ["person", "agent"];
 /** What a permission says: its record, without the status. */
 export type PermissionData = Readonly<Record<string, unknown>>;
 export type PermissionEvents = Record<PermissionEvent, PermissionData>;
-/** Why a record is wider than its ceiling, or null when it is inside it. It reads other nodes and the day, and no file. */
-export type Measure = (record: PermissionData, read: Pick<GuardCtx<Phase, PermissionData>, "nodes" | "at">) => string | null;
+/** Why a record is wider than its ceiling, or null when it is inside it. It reads the day and nodes of the kinds in `reads`, and no file. */
+export interface Measure { (record: PermissionData, read: Pick<GuardCtx<Phase, PermissionData>, "nodes" | "at">): string | null; readonly reads?: readonly string[] }
 /** The measure of a registry nobody handed one, so a record it cannot measure activates nothing. */
 const UNMEASURED: Measure = () => "the ceiling this record sits under could not be read, so it is not activated";
 
@@ -104,6 +105,7 @@ const ACTIVE_FIELDS = {
 export const permissionOver = (measure: Measure): NodeKind<Phase, PermissionData, PermissionEvents> => ({
   id: id("permission"),
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     absent: { stage: "absent" },
     drafted: { stage: "proposed" },
@@ -132,7 +134,7 @@ export const permissionOver = (measure: Measure): NodeKind<Phase, PermissionData
   ],
   guards: {
     // Asked on every way into active, a denial too: what a person changed while the asking waited is measured as well.
-    "within-ceiling": ({ state, payload, nodes, at }) => measure({ ...state.data, ...(payload as PermissionData | null) }, { nodes, at }),
+    "within-ceiling": guard({ kinds: measure.reads ?? [] }, ({ state, payload, nodes, at }) => measure({ ...state.data, ...(payload as PermissionData | null) }, { nodes, at })),
   },
   /** A permission is about one role. While it widens it waits on a decision, which is its ground from then on. */
   produces: producer(["on", "naive:decides", "naive:cites"], ({ s, data }) => {

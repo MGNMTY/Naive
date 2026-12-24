@@ -272,6 +272,8 @@ function groundOf(key: string, { config, maker = false }: OwnGround): { reqs: Re
 }
 
 const NODE_OF = kindOfRecord(BLOCKS, KEPT_RECORDS);
+/** The node kind of the record a requirement names, when it has one. */
+const kindAt = (ref: string) => { const { r } = resolve(ref); return r?.kind === "record" ? NODE_OF.get(r.record) : undefined; };
 /** A record a person stands behind: neither a draft or a proposal, nor out of use. */
 const stands = (n: Effective): boolean => n.stage === "open" || n.stage === "done";
 
@@ -279,13 +281,14 @@ const stands = (n: Effective): boolean => n.stage === "open" || n.stage === "don
  * The lock over an executable model: why a program may not start, read off the business's own nodes, or null. It is
  * the same rule `prerequisitesOf` asks of a folder, with one difference a graph can tell and a folder cannot: a
  * record that waits for a person is there and does not count. A record type with no node is unresolved, so it blocks.
+ * It reads meetings, decisions and every kind a program's requirements name.
  */
-export const lockOver = (own: OwnGround = {}): Lock => (workflow, nodes) => {
+export const lockOver = (own: OwnGround = {}): Lock => Object.assign<Lock, { readonly reads: readonly string[] }>((workflow, nodes) => {
   const key = asProgram(workflow);
   if (!allFlows().has(key)) return `${workflow} is no program`;
   const { reqs, off } = groundOf(key, own), live = new Set<string>(), known = new Set<string>();
   for (const { ref } of reqs.filter((r) => r.kind === "record")) {
-    const { r, params } = resolve(ref), at = r?.kind === "record" ? NODE_OF.get(r.record) : undefined;
+    const at = kindAt(ref), { params } = resolve(ref);
     if (!at) continue;
     known.add(ref);
     if (nodes(at.kind).some((n) => stands(n) && (params["id"] === undefined || n.id === nodeId(at.kind as KindId, String(params["id"]))))) live.add(ref);
@@ -299,7 +302,7 @@ export const lockOver = (own: OwnGround = {}): Lock => (workflow, nodes) => {
     decisions: nodes("decision").map((n) => ({ id: parseNodeId(n.id)?.key ?? "", status: n.own.s })),
   }, off);
   return missing.length ? `${key} waits for ${missing.length === 1 ? "one thing" : `${missing.length} things`}: ${missing.map((m) => m.why).join("; ")}` : null;
-};
+}, { reads: [...new Set(["meeting", "decision", ...[...allFlows().keys()].flatMap((key) => groundOf(key, own).reqs.flatMap(({ kind, ref }) => (kind === "record" ? kindAt(ref)?.kind ?? [] : [])))])] });
 
 /**
  * What one program requires: the shipped chain plus what the venture added. `workflow` may be an old workflow key,

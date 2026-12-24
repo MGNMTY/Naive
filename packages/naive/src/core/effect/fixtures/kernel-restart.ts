@@ -8,6 +8,7 @@ import { Effect, Layer } from "effect";
 import { Authority, Host } from "../../../../../kernel/src/door/door.ts";
 import { act, layer, perform, Runner, settle, ticketsLayer } from "../../../../../kernel/src/durable/durable.ts";
 import { program } from "../../../../../kernel/src/runs/program.ts";
+import { none } from "../../../../../kernel/src/machine/kind-aspects.ts";
 import type { KindId, NodeKind, Parsed } from "../../../../../kernel/src/machine/machine.ts";
 import { NodeFs } from "../../../../../kernel/src/ports/fs.ts";
 import { filesTimeline } from "../../../../../kernel/src/ports/timeline-files.ts";
@@ -26,7 +27,7 @@ const calls = (name: string) => Effect.sync(() => {
 const Pay = program("bank/Pay");
 const parse = (raw: unknown): Parsed<object> => ({ ok: true, value: raw as object });
 const invoice: NodeKind<"absent" | "paid", object, { pay: object }> = {
-  id: "invoice" as KindId, source: "events", states: { absent: { stage: "absent" }, paid: { stage: "done", absorbing: true } }, initial: { s: "absent", data: {} },
+  id: "invoice" as KindId, source: "events", visibility: none("public-to-box"), states: { absent: { stage: "absent" }, paid: { stage: "done", absorbing: true } }, initial: { s: "absent", data: {} },
   events: { pay: { class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why: "a person pays an invoice", parse } },
   moves: [{ from: "absent", on: "pay", to: "paid" }],
   effects: [{ on: "pay", program: Pay, bound: { seconds: 30 }, undo: "irreversible", approval: "person" }],

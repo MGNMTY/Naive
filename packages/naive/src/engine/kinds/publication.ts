@@ -28,6 +28,7 @@
 // publisher's act (the system), never a person's or an agent's, because what it does is fixed by the decision.
 // A rebuild of the artifact from changed records is a reaction the projector fires.
 
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { Actor, EdgeKind, Effective, EventSpec, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 import type {} from "../../platform/graph/naive-words.ts";
@@ -72,6 +73,7 @@ export const publicationNode = (channel: string): NodeId => nodeId(KIND, channel
 export const publication: NodeKind<PublicationStatus, PublicationData, PublicationEvents> = {
   id: KIND,
   source: "events",
+  effects: none("undecided"), visibility: none("undecided"),
   states: {
     unpublished: { stage: "absent" },
     requested: { stage: "proposed" },
@@ -103,16 +105,16 @@ export const publication: NodeKind<PublicationStatus, PublicationData, Publicati
   ],
   guards: {
     // A request names bytes that are not already the ones live, or follows a failure.
-    "new-bytes": ({ depends }) => (depends("requires").some((d) => d.stage === "done") ? "those bytes are live already: rebuild before you publish again" : null),
+    "new-bytes": guard({ edges: ["requires"] }, ({ depends }) => (depends("requires").some((d) => d.stage === "done") ? "those bytes are live already: rebuild before you publish again" : null)),
     // LiveWasDecided: the public-commitment decision for exactly these bytes is decided.
-    decided: ({ depends }) => {
+    decided: guard({ edges: ["naive:decides"] }, ({ depends }) => {
       const open = depends("naive:decides").filter((d) => d.stage !== "done");
       return open.length ? `publishing waits on a decided public-commitment decision for these bytes: ${open.map((d) => d.id).join(", ")}` : null;
-    },
+    }),
     // LiveIsServed: the host serves the target. The verifier compares, and the guard reads what it handed in.
-    "serves-target": ({ depends }) => (depends("naive:cites").some((d) => d.stage !== "done") ? "the host does not serve the bytes that were decided" : null),
-    "was-live": ({ depends }) => (depends("supersedes").some((d) => d.stage === "done") ? null : "nothing was live before this request"),
-    "has-previous": ({ depends }) => (depends("supersedes").some((d) => d.stage === "done") ? null : "there is no previous version to roll back to"),
+    "serves-target": guard({ edges: ["naive:cites"] }, ({ depends }) => (depends("naive:cites").some((d) => d.stage !== "done") ? "the host does not serve the bytes that were decided" : null)),
+    "was-live": guard({ edges: ["supersedes"] }, ({ depends }) => (depends("supersedes").some((d) => d.stage === "done") ? null : "nothing was live before this request")),
+    "has-previous": guard({ edges: ["supersedes"] }, ({ depends }) => (depends("supersedes").some((d) => d.stage === "done") ? null : "there is no previous version to roll back to")),
   },
   reduce: (data, event): PublicationData => {
     switch (event.kind) {

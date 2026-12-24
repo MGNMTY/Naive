@@ -8149,6 +8149,10 @@
       "reason": "Which stateful things the venture graph's kinds cover and the rest with the classed reason each is not yet a kind, a list that may only shrink, read by packages/naive/src/checks/check-graph-coverage.ts (EE-305); repository tooling, not a record"
     },
     {
+      "path": "packages/naive/src/checks/undecided-kinds.json",
+      "reason": "EE-497: the node kinds nobody has decided the readers or the outside effects of, a list that may only shrink, read by packages/naive/src/checks/check-graph-coverage.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/kernel/published/*.json",
       "reason": "What the kernel publishes for a client in another language, written by packages/kernel/src/client/published.ts (EE-512): the signed envelope as a JSON Schema, and signed envelopes to make again; not a business's record"
     },

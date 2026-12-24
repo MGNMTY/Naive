@@ -22,6 +22,7 @@
 // hand-written guard beside its generated table, and adding a `when` key to the shape is purely additive. The
 // kinds have no `timers` and no `raises` either, so nothing a block declares raises a cause yet.
 
+import { none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type {
   Actor, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, NodeState, Parsed, RefuseRule,
   RegisteredKind, Stage,
@@ -79,6 +80,8 @@ export interface ResolvedBlock {
   readonly silent?: true;
   /** The record's references that are edges, from the data model. Left out when it has none. */
   readonly refs?: readonly EdgeRef[];
+  /** The field naming the one person who may read it, for a record its schema says is always private. */
+  readonly private_to?: string;
 }
 
 const froms = (m: BlockMove): readonly string[] => (Array.isArray(m.from) ? m.from : [m.from]);
@@ -225,6 +228,9 @@ export function kindFrom(b: ResolvedBlock): RecordNodeKind {
   return {
     id: b.kind as KindId,
     source: "events",
+    // A block names no program, so its events start nothing outside.
+    effects: none("no-outside-world"),
+    visibility: b.private_to ? { node: { who: "party", field: b.private_to as FieldPath }, history: { who: "party", field: b.private_to as FieldPath } } : none("undecided"),
     states,
     initial: { s: ABSENT, data: b.silent ? {} : { [b.part_id ?? "id"]: "" } },
     events,
@@ -249,11 +255,11 @@ export function kindFrom(b: ResolvedBlock): RecordNodeKind {
 
 /** A record type with no status of its own, and how its node is named: by the record's id, by its type when a business
  *  has one, or by whoever writes it when only its file's place tells it from another. */
-export interface KeptRecord { readonly record: string; readonly schema: string; readonly key: "id" | "one" | "given"; readonly refs?: readonly EdgeRef[] }
+export interface KeptRecord { readonly record: string; readonly schema: string; readonly key: "id" | "one" | "given"; readonly refs?: readonly EdgeRef[]; readonly private_to?: string }
 /** The block of a record type with no status: the shared lifecycle `kept`, with nothing said twice. */
 export const keptBlock = (life: Lifecycle, k: KeptRecord): ResolvedBlock => ({
   kind: k.record, record: k.record, schema: k.schema, field: "", list: null, at: "", part_id: null, says: null, fallback: "kept", silent: true,
-  states: life.states, events: life.events, moves: life.moves, ...(k.refs ? { refs: k.refs } : {}),
+  states: life.states, events: life.events, moves: life.moves, ...(k.refs ? { refs: k.refs } : {}), ...(k.private_to ? { private_to: k.private_to } : {}),
 });
 
 /** The events that take a node from one state to another, shortest first, or null when the table has no way. */

@@ -42,6 +42,7 @@
 // message record's write through this kind, so it has no `stored`. The one-shot decision (`site-copy-one-shot`) is
 // a decision node the copy gate reads beside the elements, not a state of any element.
 
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { Actor, EventOf, EventSpec, Instant, KindId, NodeId, NodeKind, NodeState, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId, step } from "../../../../kernel/src/machine/machine.ts";
 
@@ -83,6 +84,7 @@ export const NAME_IT = "a person withdrew this element's decision: name the elem
 export const copyElement: NodeKind<CopyStatus, Empty, CopyEvents> = {
   id: KIND,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     missing: { stage: "absent" },
     held: { stage: "proposed" },
@@ -120,7 +122,7 @@ export const copyElement: NodeKind<CopyStatus, Empty, CopyEvents> = {
     { from: "live", on: "removed", to: "missing" },
   ],
   guards: {
-    named: ({ payload }) => ((payload as Partial<DraftPayload> | null)?.named === true ? null : NAME_IT),
+    named: guard({}, ({ payload }) => ((payload as Partial<DraftPayload> | null)?.named === true ? null : NAME_IT)),
   },
 };
 

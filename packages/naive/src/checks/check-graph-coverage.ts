@@ -11,7 +11,9 @@
 //     enum, keyed `schema:<file>#<field path>`;
 //   - the venture graph's kinds (KINDS in ../engine/kinds/index.ts);
 //   - graph-coverage.json beside this file: `covered`, each key with the kind that covers it, and `exceptions`, each
-//     key with a reason that starts with its class (not-built, event, payload, reference, grade, classification).
+//     key with a reason that starts with its class (not-built, event, payload, reference, grade, classification);
+//   - undecided-kinds.json beside it: the kinds for which nobody has settled who may read a node (`readers`) or what
+//     an event starts outside the kernel (`effects`).
 //
 // It fails when:
 //   - a key is neither covered nor an exception (uncovered), so a new status field or a new element graph node kind
@@ -19,7 +21,8 @@
 //   - a covered key names a kind that is not in KINDS;
 //   - a key is both covered and an exception, so building a kind removes its exception in the same change;
 //   - a listed key no longer exists (stale), so the exceptions only shrink as their objects go;
-//   - a reason is empty or does not start with a known class.
+//   - a reason is empty or does not start with a known class;
+//   - a kind says `none("undecided")` and undecided-kinds.json does not list it, or it is listed and decided or gone.
 // --report prints the exceptions by class. Findings exit 1; a file that cannot be read exits 2.
 
 import { join } from "node:path";
@@ -29,9 +32,11 @@ import { readJson, VentureFs } from "../core/effect/fs.ts";
 import { describe, runMain } from "../core/effect/run.ts";
 import { NODE_KINDS } from "../engine/element-graph.ts";
 import { KINDS } from "../engine/kinds/index.ts";
+import { isNone } from "../../../kernel/src/machine/kind-aspects.ts";
 
 const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
 export const COVERAGE = "packages/naive/src/checks/graph-coverage.json";
+export const UNDECIDED = "packages/naive/src/checks/undecided-kinds.json";
 const RECORDS = "packages/naive/src/records";
 
 /** The field names that hold where a thing stands, alone or as the last word of a snake_case name. */
@@ -85,6 +90,18 @@ export function coverageErrors(found: readonly string[], kinds: readonly string[
   return out;
 }
 
+/** The kinds nobody has decided a slot of yet, in id order. */
+export interface Undecided { readonly says?: string; readonly readers: readonly string[]; readonly effects: readonly string[] }
+export const undecided = (kinds: readonly { readonly id: string; readonly visibility?: unknown; readonly effects?: unknown }[]): Undecided => {
+  const open = (slot: unknown): boolean => isNone(slot) && slot.why === "undecided";
+  return { readers: kinds.filter((k) => open(k.visibility)).map((k) => k.id), effects: kinds.filter((k) => open(k.effects)).map((k) => k.id) };
+};
+/** Every difference between the kinds that are undecided now and the ones listed. Pure. */
+export const undecidedErrors = (now: Undecided, listed: Undecided): string[] => (["readers", "effects"] as const).flatMap((slot) => [
+  ...now[slot].filter((k) => !listed[slot].includes(k)).map((k) => `${k}: its ${slot} are undecided and ${UNDECIDED} does not list it. Decide them: the list only shrinks`),
+  ...listed[slot].filter((k) => !now[slot].includes(k)).map((k) => `${k}: its ${slot} are decided, or the kind is gone; remove it from ${UNDECIDED}`),
+]);
+
 /** The keys the repository holds now: the element graph's node kinds and every schema's status fields. */
 export const foundKeys = Effect.gen(function* () {
   const fs = yield* VentureFs;
@@ -99,9 +116,10 @@ export const foundKeys = Effect.gen(function* () {
 
 export const checkGraphCoverage = Effect.gen(function* () {
   const coverage = (yield* readJson(join(root, COVERAGE)).pipe(Effect.mapError((e) => new CannotRun({ message: `${COVERAGE}: ${describe(e)}`, cause: e })))) as Coverage;
+  const listed = (yield* readJson(join(root, UNDECIDED)).pipe(Effect.mapError((e) => new CannotRun({ message: `${UNDECIDED}: ${describe(e)}`, cause: e })))) as Undecided;
   const found = yield* foundKeys;
   const kinds = KINDS.map((k) => k.id as string);
-  return { found, kinds, coverage, errors: coverageErrors(found, kinds, coverage) };
+  return { found, kinds, coverage, listed, errors: [...coverageErrors(found, kinds, coverage), ...undecidedErrors(undecided(KINDS), listed)] };
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -111,9 +129,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const byClass: Record<string, string[]> = {};
     for (const [key, reason] of Object.entries(r.coverage.exceptions)) (byClass[reason.split(":")[0] ?? ""] ??= []).push(key);
     const covered = Object.keys(r.coverage.covered).length, excepted = Object.keys(r.coverage.exceptions).length;
-    if (json) console.log(JSON.stringify({ kinds: r.kinds, found: r.found.length, covered, exceptions: excepted, by_class: Object.fromEntries(Object.entries(byClass).map(([c, k]) => [c, k.length])), errors: r.errors }, null, 2));
+    if (json) console.log(JSON.stringify({ kinds: r.kinds, found: r.found.length, covered, exceptions: excepted, undecided: { readers: r.listed.readers.length, effects: r.listed.effects.length }, by_class: Object.fromEntries(Object.entries(byClass).map(([c, k]) => [c, k.length])), errors: r.errors }, null, 2));
     else {
       console.log(`graph coverage: ${r.found.length} stateful things, ${covered} on the venture graph (kinds: ${r.kinds.join(", ")}), ${excepted} listed with a reason`);
+      console.log(`undecided: who may read ${r.listed.readers.length} of ${r.kinds.length} kinds, and what ${r.listed.effects.length} (${r.listed.effects.join(", ")}) start outside`);
       if (report) for (const [c, keys] of Object.entries(byClass)) console.log(`\n${c} (${keys.length})\n  ${keys.join("\n  ")}`);
       for (const e of r.errors) console.log(`  ${e}`);
     }

@@ -53,6 +53,7 @@
 // at a write: `unmetStatus` is the rule, written once, and a venture's section requirements are checked at rest by
 // `check-documents.ts`.
 
+import { guard, none, type Guard } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type {
   Actor, EdgeKind, Effective, EventOf, EventSpec, FieldPath, GuardCtx, Instant, KindId, NodeId, NodeKind, NodeState, Parsed,
   RegisteredKind, Sha, StepCtx,
@@ -143,13 +144,13 @@ export const ladderOf = (c: DocumentCatalog): Ladder => (a) => {
 /** A registry nobody handed a ladder: no rung of a document kind goes anywhere. */
 const UNREAD: Ladder = (a) => (a.document_kind ? { refuse: "the ladder this document climbs could not be read" } : { below: null });
 
-type Ctx = GuardCtx<RungStatus, RungData>;
-const rungs = (c: Ctx): readonly { readonly id: NodeId; readonly stage: string; readonly causes: Effective["causes"]; readonly own: NodeState<RungStatus, RungData> }[] => c.nodes(KIND) as never;
+type Rungs = Pick<GuardCtx<RungStatus, RungData, never, typeof KIND>, "nodes">;
+const rungs = (c: Rungs): readonly { readonly id: NodeId; readonly stage: string; readonly causes: Effective["causes"]; readonly own: NodeState<RungStatus, RungData> }[] => c.nodes(KIND) as never;
 /** What the graph's guards ask. A folder's answers come from its files (`IN_FOLDER`). */
-interface Asks { readonly below: (c: Ctx) => string | null; readonly current: (c: Ctx) => string | null; readonly committed: (c: Ctx) => string | null }
+type Asks = Readonly<Record<"below" | "current" | "committed", Guard<RungStatus, RungData>>>;
 
 /** Why a rung does not stand on the words a person approved for the rung below it, as `a` says what it was built from. */
-const standsOn = (ladder: Ladder, a: RungData, c: Ctx): string | null => {
+const standsOn = (ladder: Ladder, a: RungData, c: Rungs): string | null => {
   const at = ladder(a);
   if ("refuse" in at) return at.refuse;
   if (at.below === null) return null;
@@ -158,16 +159,16 @@ const standsOn = (ladder: Ladder, a: RungData, c: Ctx): string | null => {
   return a.built_from?.some((b) => b.nodes?.some((n) => n.id === at.below)) ? null : `a rung is built on the words of the rung below, and this one names no version of ${at.below} in built_from`;
 };
 const onGraph = (ladder: Ladder): Asks => ({
-  below: (c) => standsOn(ladder, { ...c.state.data, ...(c.payload as RungData | null) }, c),
-  current: (c) => {
+  below: guard({ kinds: [KIND] }, (c) => standsOn(ladder, { ...c.state.data, ...(c.payload as RungData | null) }, c)),
+  current: guard({ edges: [BINDS], kinds: [KIND] }, (c) => {
     const a = c.state.data, own = artifactNode(a), gone = c.depends(BINDS).find((d) => d.stage === "absent"), file = a.built_from?.find((b) => !b.nodes?.length);
     const moved = rungs(c).find((r) => r.id === own)?.causes.filter((x) => x.kind === "stale").map((x) => x.about.slice(BINDS.length + 1)) ?? [];
     return file ? `built_from names the file ${file.record} and none of its nodes, so nobody can say whether it changed since`
       : moved.length ? `it was built from what has changed since: ${moved.join(", ")}. Draft it again first`
       : gone ? `built_from names ${gone.id}, which nobody has written`
       : standsOn(ladder, a, c);
-  },
-  committed: (c) => {
+  }),
+  committed: guard({ kinds: ["decision"] }, (c) => {
     const { id: own, output } = c.state.data;
     const covers = (d: unknown): boolean => {
       const { class: of, answer, publish } = d as { readonly class?: string; readonly answer?: string; readonly publish?: { readonly artifact?: string; readonly sha256?: string } };
@@ -175,25 +176,26 @@ const onGraph = (ladder: Ladder): Asks => ({
     };
     return output && c.nodes("decision").some((d) => d.own.s === "decided" && covers(d.own.data)) ? null
       : `publishing waits on a decided public-commitment decision for exactly these words${output ? ` (${output.sha256.slice(0, 12)})` : ", and this artifact says no output"}`;
-  },
+  }),
 });
 /** The same three, where the caller has read the files and hands in what the rung depends on. */
 const IN_FOLDER: Asks = {
-  below: ({ depends }) => {
+  below: guard({ edges: ["requires"] }, ({ depends }) => {
     const undone = depends("requires").filter((d) => d.stage !== "done");
     return undone.length ? `the rung below is not approved yet: ${undone.map((d) => d.id).join(", ")}` : null;
-  },
+  }),
   // A folder's rung whose records moved is in the state `stale`, which has no row to approved or published.
-  current: () => null,
-  committed: ({ depends }) => {
+  current: guard({}, () => null),
+  committed: guard({ edges: ["naive:decides"] }, ({ depends }) => {
     const open = depends("naive:decides").filter((d) => d.stage !== "done");
     return open.length ? `publishing waits on a decided public-commitment decision: ${open.map((d) => d.id).join(", ")}` : null;
-  },
+  }),
 };
 
 const documentWith = (asks: Asks, ladder: Ladder): NodeKind<RungStatus, RungData, RungEvents> => ({
   id: KIND,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     missing: { stage: "absent" },
     drafted: { stage: "proposed" },

@@ -18,5 +18,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [What an occurrence may open on](../../../../../packages/naive/src/engine/kinds/loop-occurrence.ts#L133-L142) is `Opens`.
-- [The answer, read off the question's own node](../../../../../packages/naive/src/engine/kinds/loop-occurrence.ts#L101-L104) is `answer[o]` in `StartAsked` and `Skip`.
+- [What an occurrence may open on](../../../../../packages/naive/src/engine/kinds/loop-occurrence.ts#L136-L145) is `Opens`.
+- [The answer, read off the question's own node](../../../../../packages/naive/src/engine/kinds/loop-occurrence.ts#L103-L106) is `answer[o]` in `StartAsked` and `Skip`.

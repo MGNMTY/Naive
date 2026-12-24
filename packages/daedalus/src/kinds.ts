@@ -16,6 +16,7 @@
 //             cites     the one record node the kind is about, whose data holds the facts read from that record
 
 import type { DaedalusEdge } from "./words.ts";
+import { none } from "../../kernel/src/machine/kind-aspects.ts";
 import type { DerivedKind, EdgeKind as NaiveEdgeKind, Effective, KindId } from "../../kernel/src/machine/machine.ts";
 import { qualify } from "../../naive/src/platform/extensions/extension.ts";
 
@@ -133,6 +134,7 @@ const kindId = (name: string): KindId => qualify(EXTENSION, name) as KindId;
 export const module: DerivedKind<ModuleState, ModuleFacts, EdgeKind> = {
   id: kindId("module"),
   source: "edges",
+  visibility: none("undecided"),
   states: {
     absent: { stage: "absent" }, declared: { stage: "proposed" }, scaffolded: { stage: "open" }, built: { stage: "done" },
     misplaced: { stage: "open" }, orphan: { stage: "open" },
@@ -145,6 +147,7 @@ export const module: DerivedKind<ModuleState, ModuleFacts, EdgeKind> = {
 export const view: DerivedKind<ViewState, ViewFacts, EdgeKind> = {
   id: kindId("view"),
   source: "edges",
+  visibility: none("undecided"),
   // A view that exists is never stage absent: the realizes edge reads absent or gone as a deleted view (step 6b).
   states: { undesigned: { stage: "proposed" }, designed: { stage: "proposed" }, verified: { stage: "open" }, built: { stage: "open" }, done: { stage: "done" } },
   reads: ["naive:cites"],
@@ -155,6 +158,7 @@ export const view: DerivedKind<ViewState, ViewFacts, EdgeKind> = {
 export const check: DerivedKind<CheckState, CheckFacts, EdgeKind> = {
   id: kindId("check"),
   source: "edges",
+  visibility: none("undecided"),
   states: { written: { stage: "proposed" }, registered: { stage: "open" }, required: { stage: "done" }, failing: { stage: "open" } },
   reads: ["naive:cites"],
   after: [],
@@ -164,6 +168,7 @@ export const check: DerivedKind<CheckState, CheckFacts, EdgeKind> = {
 export const standard: DerivedKind<StandardState, StandardFacts, EdgeKind> = {
   id: kindId("standard"),
   source: "edges",
+  visibility: none("undecided"),
   states: { recorded: { stage: "proposed" }, checked: { stage: "done" }, unchecked: { stage: "open" } },
   reads: ["naive:cites"],
   after: [],

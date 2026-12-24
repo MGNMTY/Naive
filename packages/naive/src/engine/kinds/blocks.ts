@@ -13051,7 +13051,7 @@ export const KEPT_RECORDS: readonly KeptRecord[] = [
   {"record":"exit-criteria","schema":"exit-criteria.schema.json","key":"given","refs":[{"field":"criteria[].serves","kind":"goal","edge":"on"}]},
   {"record":"founder","schema":"founder.schema.json","key":"id"},
   {"record":"founder-agreement","schema":"founder-agreement.schema.json","key":"one","refs":[{"field":"founders[].holder","kind":"ownership","edge":"on","one":true}]},
-  {"record":"founder-private","schema":"founder-private.schema.json","key":"given"},
+  {"record":"founder-private","schema":"founder-private.schema.json","key":"given","private_to":"id"},
   {"record":"fund-terms","schema":"fund-terms.schema.json","key":"one"},
   {"record":"fund-thesis","schema":"fund-thesis.schema.json","key":"one"},
   {"record":"icp","schema":"icp-profile.schema.json","key":"id","refs":[{"field":"problem_forms","kind":"validation-problem","edge":"on","one":true},{"field":"core_problem","kind":"validation-problem","edge":"on","one":true}]},

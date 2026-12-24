@@ -39,6 +39,7 @@
 //
 // Not built: streaming tokens, compaction of the transcript and parallel tool calls in one reply are not built, so one reply carries one call.
 
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type {
   Actor, Effective, EventOf, EventSpec, FieldPath, Instant, KindId, NodeKind, NodeState, Outcome, Parsed, RegisteredKind, StepCtx,
 } from "../../../../kernel/src/machine/machine.ts";
@@ -98,7 +99,7 @@ const outcomeOf = (raw: unknown): ToolOutcome | null => {
 };
 
 const LOOP = "reasoning-loop" as KindId, RUN = "workflow-run" as KindId;
-type Nodes = (kind: string) => readonly Effective[];
+type Nodes = (kind: typeof RUN) => readonly Effective[];
 /** What a run's own node holds that a loop reads. */
 type RunSettled = { readonly settled?: readonly string[] };
 
@@ -124,6 +125,7 @@ export function loopOwed(stepId: string, parts: readonly Effective[]): string | 
 export const reasoningLoopKind: NodeKind<LoopState, LoopData, LoopEvents> = {
   id: LOOP,
   source: "events",
+  effects: none("undecided"), visibility: none("undecided"),
   states: {
     absent: { stage: "absent" },
     asking: { stage: "open" },
@@ -157,27 +159,27 @@ export const reasoningLoopKind: NodeKind<LoopState, LoopData, LoopEvents> = {
     { from: ["asking", "calling", "feeding"], on: "run-ended", to: "cut-off", when: ["run-over"] },
   ],
   guards: {
-    "run-under-way": ({ state, payload, nodes }) => {
+    "run-under-way": guard({ kinds: [RUN] }, ({ state, payload, nodes }) => {
       const at = state.s === "absent" ? payloadOf(payload) : state.data, { run, step: on } = at as { run?: unknown; step?: unknown };
       return typeof run === "string" && run && typeof on === "string" && on ? runOver(run, on, nodes) : "a loop names the program run and the step it works for";
-    },
-    "run-over": ({ state, nodes }) => (runOver(state.data.run, state.data.step, nodes) ? null : `the program run ${state.data.run} is still under way`),
-    "has-budget": ({ payload }) => {
+    }),
+    "run-over": guard({ kinds: [RUN] }, ({ state, nodes }) => (runOver(state.data.run, state.data.step, nodes) ? null : `the program run ${state.data.run} is still under way`)),
+    "has-budget": guard({}, ({ payload }) => {
       const budget = payloadOf(payload)["budget"];
       return Number.isInteger(budget) && (budget as number) > 0 ? null : "a loop begins with the number of model calls it may make, one or more";
-    },
-    "within-budget": ({ state }) => (state.data.calls < state.data.budget ? null : `the step's budget of ${state.data.budget} model call${state.data.budget === 1 ? "" : "s"} is spent`),
-    "budget-spent": ({ state }) => (state.data.calls >= state.data.budget ? null : `the loop has ${state.data.budget - state.data.calls} model call(s) left, so it is not out of budget`),
-    "nothing-pending": ({ state }) => (state.data.pending === null ? null : `a tool call is still at the router (${state.data.pending}), so the loop cannot end here`),
-    "says-what-happened": ({ payload }) => (outcomeOf(payload) ? null : `the router's answer is one of ${TOOL_OUTCOMES.join(", ")}`),
-    "carries-the-answer": ({ state, payload }) => {
+    }),
+    "within-budget": guard({}, ({ state }) => (state.data.calls < state.data.budget ? null : `the step's budget of ${state.data.budget} model call${state.data.budget === 1 ? "" : "s"} is spent`)),
+    "budget-spent": guard({}, ({ state }) => (state.data.calls >= state.data.budget ? null : `the loop has ${state.data.budget - state.data.calls} model call(s) left, so it is not out of budget`)),
+    "nothing-pending": guard({}, ({ state }) => (state.data.pending === null ? null : `a tool call is still at the router (${state.data.pending}), so the loop cannot end here`)),
+    "says-what-happened": guard({}, ({ payload }) => (outcomeOf(payload) ? null : `the router's answer is one of ${TOOL_OUTCOMES.join(", ")}`)),
+    "carries-the-answer": guard({}, ({ state, payload }) => {
       const carried = outcomeOf(payload);
       if (state.data.pending === null) return "nothing is pending at the router, so there is no answer to feed back";
       return carried === state.data.pending ? null : `the router said ${state.data.pending} and the model is told ${carried ?? "nothing"}: every answer goes back as it is`;
-    },
-    "output-valid": ({ payload }) => (payloadOf(payload)["valid"] === true ? null : "the final output did not pass the step's output schema"),
-    "output-invalid": ({ payload }) => (payloadOf(payload)["valid"] === true ? "an output that passed ends the loop" : null),
-    "names-who": ({ payload, actor }) => (payloadOf(payload)["by"] === actor.id ? null : `a stop names the person who sends it, ${actor.id}`),
+    }),
+    "output-valid": guard({}, ({ payload }) => (payloadOf(payload)["valid"] === true ? null : "the final output did not pass the step's output schema")),
+    "output-invalid": guard({}, ({ payload }) => (payloadOf(payload)["valid"] === true ? "an output that passed ends the loop" : null)),
+    "names-who": guard({}, ({ payload, actor }) => (payloadOf(payload)["by"] === actor.id ? null : `a stop names the person who sends it, ${actor.id}`)),
   },
   /** A program run contains the loops its steps ran. */
   produces: producer(["contains"], ({ data }) => (data.run ? [{ kind: "contains", dependent: nodeId(RUN, data.run), at: "run" as FieldPath }] : [])),

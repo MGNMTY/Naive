@@ -17,6 +17,7 @@
 //
 
 import { Schema } from "effect";
+import { none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { DerivedKind, EdgeKind, Effective, Instant, KindId, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { describe } from "../../../../kernel/src/machine/machine.ts";
 
@@ -239,6 +240,7 @@ export function claimLines(claims: readonly { readonly claim: Claim; readonly st
 export const claimKind: DerivedKind<ClaimState, ClaimData> = {
   id: "claim" as KindId,
   source: "edges",
+  visibility: none("undecided"),
   states: {
     claimed: { stage: "open" }, building: { stage: "open" },
     expired: { stage: "done" }, released: { stage: "done" },

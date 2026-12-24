@@ -8,7 +8,7 @@ import {
 } from "../src/engine/kinds/record-kind.ts";
 import { kindProblems } from "../src/platform/graph/naive-words.ts";
 import { type Actor, type KindId } from "../../kernel/src/machine/machine.ts";
-import { mayLeaveOut, readBlocks, renderBlocks, shapeProblems, statusEnum, withCoverage } from "./record-kinds.ts";
+import { keptFrom, mayLeaveOut, readBlocks, renderBlocks, shapeProblems, statusEnum, withCoverage } from "./record-kinds.ts";
 import { runPromise } from "../src/core/effect/run.ts";
 import { registryOf, Validator } from "../src/records/validate.ts";
 import { RECORDS, readSchema } from "../src/records/index.ts";
@@ -178,6 +178,10 @@ expect("a field with two lists in it is an error", "error" in resolve({ field: "
   const next = withCoverage(coverage, blocks);
   const whole = blocks.filter((b) => b.list === null), at = new Set([...whole.map((b) => b.record), ...kept.map((k) => k.record)]);
   expect("no record type is on two lifecycles", at.size === new Set(whole.map((b) => b.record)).size + kept.length);
+  const secret = (schema: object) => keptFrom({ records: [{ id: "secret", data: "master", schema: "secret.schema.json", paths: ["secrets/*.json"] }] }, [], new Map([["secret.schema.json", schema]]), {})[0]?.private_to;
+  const always = { required: ["private"], properties: { private: { const: true }, id: { type: "string" } } };
+  expect("a record its schema says is always private is its own person's, and one that may be shared is not", secret(always) === "id" && secret({ ...always, required: [] }) === undefined && secret({ ...always, properties: { private: { type: "boolean" } } }) === undefined);
+  expect("a founder's private record is the one kind of them", kept.filter((k) => k.private_to).map((k) => k.record).join() === "founder-private");
   expect("every block's key is covered by its kind", blocks.every((b) => next.covered[coverageKey(b)] === b.kind));
   expect("no block's key is still an exception", blocks.every((b) => !(coverageKey(b) in next.exceptions)));
   expect("the committed coverage already holds them", blocks.every((b) => coverage.covered[coverageKey(b)] === b.kind && !(coverageKey(b) in coverage.exceptions)));

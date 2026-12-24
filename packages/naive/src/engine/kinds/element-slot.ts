@@ -29,6 +29,7 @@
 // Timeline emission for slot transitions lives in `./element-slot-timeline.ts`. Declarations on disk still read back
 // through `functions/metamodel/element-nodes.ts`, which admits each tag's events through this table.
 
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { Actor, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId, parseNodeId, producer } from "../../../../kernel/src/machine/machine.ts";
 import type {} from "../../platform/graph/naive-words.ts";
@@ -66,6 +67,7 @@ const spec = <P,>(by: EventSpec<P>["by"], agent: "hold" | "refuse", refuse_rule:
 export const elementSlot: NodeKind<SlotState, SlotData, SlotEvents> = {
   id: KIND,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     absent: { stage: "absent" },
     proposed: { stage: "proposed" },
@@ -91,17 +93,17 @@ export const elementSlot: NodeKind<SlotState, SlotData, SlotEvents> = {
     { from: "absent", on: "clear", to: "same" },
   ],
   guards: {
-    sourced: ({ payload }) => {
+    sourced: guard({}, ({ payload }) => {
       const s = (payload as Partial<ProposePayload> | null)?.source;
       return typeof s === "string" && s.trim() !== "" ? null : "a proposal names where it came from, so no value rests on nothing";
-    },
-    structural: ({ payload }) => {
+    }),
+    structural: guard({}, ({ payload }) => {
       const m = (payload as Partial<ProvePayload> | null)?.method;
       return (PROOFS as readonly unknown[]).includes(m) ? null : `a proof is one of ${PROOFS.join(", ")}; a person confirms instead`;
-    },
-    "below-contract": ({ payload }) =>
-      (payload as Partial<ProvePayload> | null)?.level === 1 ? "the level 1 contract is authored, so a person confirms its slots and no proof verifies them (B1)" : null,
-    proved: ({ state }) => (state.data.method === "person" ? "a person confirmed this value, so a proof that stops holding does not take it back" : null),
+    }),
+    "below-contract": guard({}, ({ payload }) =>
+      (payload as Partial<ProvePayload> | null)?.level === 1 ? "the level 1 contract is authored, so a person confirms its slots and no proof verifies them (B1)" : null),
+    proved: guard({}, ({ state }) => (state.data.method === "person" ? "a person confirmed this value, so a proof that stops holding does not take it back" : null)),
   },
   /** A slot is a part of its element, which its own key names. */
   produces: producer(["contains"], ({ id }) => [{ kind: "contains", dependent: nodeId(ELEMENT, elementOf(id)), at: "id" as FieldPath }]),

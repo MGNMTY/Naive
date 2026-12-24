@@ -26,6 +26,7 @@
 // Not built: a connection's own `timers`, so nothing marks a connection failing on its own; and `stored.intents`, so
 // a write is decoded into one event by the status pair, as a worker's write is.
 
+import { none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { Actor, CauseSeed, EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, RefuseRule, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { causeKey, describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 import type { Admission } from "../../platform/graph/admit.ts";
@@ -96,6 +97,7 @@ const FAILING: CauseSeed = { kind: "anomaly", about: "calls fail", weight: "impa
 export const connection: NodeKind<ConnectionState, ConnectionData, ConnectionEvents> = {
   id: KIND,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     absent: { stage: "absent" },
     declared: { stage: "proposed" },

@@ -24,6 +24,7 @@
 // The fields a key is (its id, holder, algorithm, public key and when it was proposed) never change once written: a
 // new key is a new record.
 
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { Actor, EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 import type { Admission, Where } from "../../platform/graph/admit.ts";
@@ -72,6 +73,7 @@ const payload = <P,>(raw: unknown): Partial<P> => (raw !== null && typeof raw ==
 export const signingKey: NodeKind<SigningKeyState, Empty, SigningKeyEvents> = {
   id: KIND,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     absent: { stage: "absent" },
     proposed: { stage: "proposed" },
@@ -95,19 +97,19 @@ export const signingKey: NodeKind<SigningKeyState, Empty, SigningKeyEvents> = {
     { from: "active", on: "expire", to: "expired", when: ["due", "keep-last"] },
   ],
   guards: {
-    vouched: ({ payload: raw }) => {
+    vouched: guard({}, ({ payload: raw }) => {
       const p = payload<ActivatePayload>(raw);
       if (p.signer_vouches === true) return null;
       if (p.signed_by === p.id && p.no_person_key === true && p.actor_is_root === true && p.holder_kind === "person" && p.holder === p.actor) return null;
       if (p.no_person_key === true) return `the business has no active person key yet, so only the delegation root activates the first one, their own, signing with it (naive keys bootstrap ${String(p.id)} --by <root>)`;
       return `${String(p.id)} is activated by a person signing with an active key they hold${p.signed_by ? `; ${p.signed_by} is not one` : ", and this act is unsigned"}`;
-    },
-    "keep-last": ({ payload: raw }) => (payload<RevokePayload>(raw).last === true
+    }),
+    "keep-last": guard({}, ({ payload: raw }) => (payload<RevokePayload>(raw).last === true
       ? `${String(payload<RevokePayload>(raw).id)} is the business's last active person key, so revoking or expiring it would let person acts go unsigned again: activate another person key first`
-      : null),
-    due: ({ payload: raw }) => (payload<ExpirePayload>(raw).due === true
+      : null)),
+    due: guard({}, ({ payload: raw }) => (payload<ExpirePayload>(raw).due === true
       ? null
-      : `${String(payload<ExpirePayload>(raw).id)} has not reached its expires time, so the clock does not expire it`),
+      : `${String(payload<ExpirePayload>(raw).id)} has not reached its expires time, so the clock does not expire it`)),
   },
   stored: {
     record: "signing-key",

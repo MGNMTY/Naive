@@ -23,6 +23,7 @@
 // adopt is a lead's or a person's, which `rolePlan` in packages/naive/src/engine/agents/workers.ts still decides; and
 // refusing a worker deployed as a retired role.
 
+import { none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type {
   Actor as GraphActor, EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, Principal,
   RegisteredKind, StepCtx,
@@ -72,6 +73,7 @@ export function statusOf(record: unknown): RoleStatus | null {
 export const role: NodeKind<Phase, RoleData, RoleEvents> = {
   id: id("role"),
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     absent: { stage: "absent" },
     proposed: { stage: "proposed" },

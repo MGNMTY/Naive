@@ -11,6 +11,7 @@ import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { memoryFs, VentureFs } from "../../core/effect/fs.ts";
 import { blobHash, blobRel } from "../../core/blobs.ts";
+import { none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import { describe, nodeId, producer } from "../../../../kernel/src/machine/machine.ts";
 import type {
   FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, RegisteredKind,
@@ -39,6 +40,7 @@ type TallyEvents = { readonly add: { readonly n: number }; readonly close: Recor
 const tally = (over: { readonly extra?: boolean } = {}): NodeKind<TallyState, TallyData, TallyEvents> => ({
   id: "tally" as KindId,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("public-to-box"),
   states: {
     absent: { stage: "absent" },
     open: { stage: "open", timers: [{ timer: "expires", fires: "lapse", due: (_entered, data) => data.expires as Instant | null }] },

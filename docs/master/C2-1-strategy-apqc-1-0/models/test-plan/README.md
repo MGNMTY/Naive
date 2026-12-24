@@ -19,7 +19,7 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [The guard a plan's registration asks](../../../../../packages/naive/src/engine/kinds/pre-registration.ts#L71-L74) is `bet = "registered"` in `Register`.
-- [The guard a withdrawn bet asks before it comes back](../../../../../packages/naive/src/engine/kinds/bet.ts#L85-L88) is `BringBack`.
+- [The guard a plan's registration asks](../../../../../packages/naive/src/engine/kinds/pre-registration.ts#L72-L75) is `bet = "registered"` in `Register`.
+- [The guard a withdrawn bet asks before it comes back](../../../../../packages/naive/src/engine/kinds/bet.ts#L87-L90) is `BringBack`.
 - [The fields fixed in each state of a plan](../../../../../packages/naive/src/engine/kinds/pre-registration.ts#L87-L87) are why `Rewrite` and `Observe` never share a state.
-- [What may take a plan's place](../../../../../packages/naive/src/engine/kinds/replaced.ts#L9-L15) is `Supersede`.
+- [What may take a plan's place](../../../../../packages/naive/src/engine/kinds/replaced.ts#L10-L16) is `Supersede`.

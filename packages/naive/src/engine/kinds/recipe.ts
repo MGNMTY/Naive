@@ -30,6 +30,7 @@
 // counted only when that recipe is live at the end; nothing fires `decide-rollback` yet, because the decision door
 // answers the question and a question no longer open is simply not read; and the recipe's events on the timeline.
 
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { Actor, EventOf, FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
 import { decision } from "./decision.ts";
@@ -62,6 +63,7 @@ const short = (sha: unknown): string => String(sha).slice(0, 12);
 export const recipe: NodeKind<RecipeState, RecipeData, RecipeEvents> = {
   id: "recipe" as KindId,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     none: { stage: "absent" },
     held: { stage: "proposed" },
@@ -101,17 +103,17 @@ export const recipe: NodeKind<RecipeState, RecipeData, RecipeEvents> = {
     { from: "held", on: "decide-rollback", to: "same", when: ["answers-the-open"] },
   ],
   guards: {
-    "differs-from-live": ({ state, payload }) => (payloadOf(payload)["candidate"] !== state.data.live ? null : "the candidate is the live recipe"),
-    "rewrites-live": ({ state, payload }) => (payloadOf(payload)["candidate"] === state.data.live ? null : "the write is not the live recipe"),
-    "rollback-open": ({ state }) => (state.data.rollback !== null ? null : "no rollback question names the live recipe"),
-    "no-rollback-open": ({ state }) => (state.data.rollback === null ? null : `a rollback question for the live recipe is open already: ${state.data.rollback}`),
-    "has-live": ({ state }) => (state.data.live !== null ? null : "no recipe is live, so there is nothing to roll back"),
-    "holds-the-tip": ({ state, payload }) => (payloadOf(payload)["candidate"] === state.data.held ? null : `${short(payloadOf(payload)["candidate"])} is not the held tip`),
-    "passed-or-over": ({ payload }) => {
+    "differs-from-live": guard({}, ({ state, payload }) => (payloadOf(payload)["candidate"] !== state.data.live ? null : "the candidate is the live recipe")),
+    "rewrites-live": guard({}, ({ state, payload }) => (payloadOf(payload)["candidate"] === state.data.live ? null : "the write is not the live recipe")),
+    "rollback-open": guard({}, ({ state }) => (state.data.rollback !== null ? null : "no rollback question names the live recipe")),
+    "no-rollback-open": guard({}, ({ state }) => (state.data.rollback === null ? null : `a rollback question for the live recipe is open already: ${state.data.rollback}`)),
+    "has-live": guard({}, ({ state }) => (state.data.live !== null ? null : "no recipe is live, so there is nothing to roll back")),
+    "holds-the-tip": guard({}, ({ state, payload }) => (payloadOf(payload)["candidate"] === state.data.held ? null : `${short(payloadOf(payload)["candidate"])} is not the held tip`)),
+    "passed-or-over": guard({}, ({ payload }) => {
       const p = payloadOf(payload);
       return p["result"] === "pass" || p["over"] === true ? null : `the holdout check of ${short(p["candidate"])} failed: the draft stays; accept over it with --over-holdout, which is logged`;
-    },
-    "answers-the-open": ({ state, payload }) => (state.data.rollback !== null && payloadOf(payload)["decision"] === state.data.rollback ? null : "the answer names no open rollback question of the live recipe"),
+    }),
+    "answers-the-open": guard({}, ({ state, payload }) => (state.data.rollback !== null && payloadOf(payload)["decision"] === state.data.rollback ? null : "the answer names no open rollback question of the live recipe")),
   },
   /** A recipe with an open rollback question waits on the decision that answers it. */
   produces: producer(["naive:decides"], ({ data }) => (data.rollback ? [{ kind: "naive:decides", on: nodeId(decision.id, data.rollback), at: "rollback" as FieldPath }] : [])),

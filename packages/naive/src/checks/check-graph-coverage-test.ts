@@ -1,8 +1,9 @@
 // Breaks each rule of check-graph-coverage.ts on copies, and runs it on the repository (EE-305).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { coverageErrors, statusFields, checkGraphCoverage } from "./check-graph-coverage.ts";
+import { coverageErrors, statusFields, checkGraphCoverage, undecided, undecidedErrors } from "./check-graph-coverage.ts";
 import { runMain } from "../core/effect/run.ts";
+import { none } from "../../../kernel/src/machine/kind-aspects.ts";
 
 const found = ["graph:worker", "schema:bug.schema.json#status"];
 const ok = { covered: { "graph:worker": "worker" }, exceptions: { "schema:bug.schema.json#status": "not-built: no table yet" } };
@@ -35,6 +36,14 @@ test("status fields are found at the top, inside arrays, inside definitions and 
     $defs: { part: { properties: { stage: { enum: ["p"] } } } },
   };
   assert.deepEqual(statusFields("t.schema.json", schema).map((f) => f.key).sort(), ["schema:t.schema.json##part.stage", "schema:t.schema.json#items[].state", "schema:t.schema.json#pipeline_stage", "schema:t.schema.json#status"]);
+});
+test("a kind nobody has decided the readers or the effects of is on the list, and leaves it once they are decided", () => {
+  const bug = { id: "bug", visibility: none("undecided"), effects: none("no-outside-world") }, box = { id: "box", visibility: none("public-to-box"), effects: none("undecided") };
+  const now = undecided([bug, box]);
+  assert.deepEqual(now, { readers: ["bug"], effects: ["box"] });
+  assert.deepEqual(undecidedErrors(now, now), []);
+  assert.match(undecidedErrors(now, { readers: [], effects: ["box"] }).join("\n"), /^bug: its readers are undecided and .* does not list it/);
+  assert.match(undecidedErrors(now, { readers: ["bug", "box"], effects: ["box"] }).join("\n"), /^box: its readers are decided/);
 });
 test("the repository passes, and the route and the worker are on the graph", async () => {
   const r = await runMain(checkGraphCoverage);

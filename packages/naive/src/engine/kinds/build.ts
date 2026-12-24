@@ -17,6 +17,7 @@
 // The preflight (packages/daedalus/scripts/preflight.ts) reads those records, makes one node per thing a gate reads, and
 // asks this rule for the state. Gates 4 to 6 are the build spec of D11, docs/master/daedalus/models/build-spec/.
 
+import { none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { describe } from "../../../../kernel/src/machine/machine.ts";
 import type {} from "../../platform/graph/naive-words.ts";
@@ -52,6 +53,7 @@ export function buildState(depends: (edge: EdgeKind) => readonly Effective[]): {
 export const build: DerivedKind<BuildState, BuildData> = {
   id: "build" as KindId,
   source: "edges",
+  visibility: none("undecided"),
   states: {
     unplanned: { stage: "proposed" }, designed: { stage: "open" }, passed: { stage: "open" }, decided: { stage: "open" },
     modeled: { stage: "open" }, encoded: { stage: "open" }, ready: { stage: "done" },

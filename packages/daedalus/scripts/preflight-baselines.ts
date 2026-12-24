@@ -69,6 +69,7 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/daedalus/scripts/layer-rules.json", "packages/daedalus/scripts/layer-rules.ts"),
   b("packages/daedalus/scripts/stack-rules.json", "packages/daedalus/scripts/stack-rules.ts"),
   b("packages/naive/src/checks/graph-coverage.json", "packages/naive/src/checks/check-graph-coverage.ts"),
+  b("packages/naive/src/checks/undecided-kinds.json", "packages/naive/src/checks/check-graph-coverage.ts", [{ paths: "packages/naive/src/engine/kinds/*.ts" }]),
   b("packages/naive/src/checks/element-imports.json", "packages/naive/src/checks/check-element-imports.ts", [{ paths: "packages/naive/src/functions/*/pcf/**" }]),
   b("packages/naive/src/checks/string-references.json", "packages/naive/src/checks/check-string-references.ts", [{ paths: "packages/naive/src/functions/*/pcf/**" }, { paths: "packages/naive/src/functions/*/programs/**" }, { paths: "packages/naive/src/records/data-model.json" }]),
   b("packages/naive/src/checks/program-places.json", "packages/naive/src/checks/check-program-places.ts", [{ paths: "packages/naive/src/functions/**" }]),

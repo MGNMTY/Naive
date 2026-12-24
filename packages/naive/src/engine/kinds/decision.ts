@@ -26,6 +26,7 @@
 // the router does not log a decision's events as events yet (`eventsOf` in record-events.ts makes them).
 
 import { changeOf } from "../../../../kernel/src/door/content-change.ts";
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { Actor, Effective, EventSpec, FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 import type { Admission, Intent } from "../../platform/graph/admit.ts";
@@ -68,6 +69,7 @@ export const LATE = "work has been built on this decision, past Validation or as
 export const decision: NodeKind<Phase, DecisionData, DecisionEvents> = {
   id: "decision" as KindId,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     absent: { stage: "absent" },
     open: { stage: "open" },
@@ -93,12 +95,12 @@ export const decision: NodeKind<Phase, DecisionData, DecisionEvents> = {
     { from: "decided", on: "reopen", to: "open", when: ["fluid"] },
   ],
   guards: {
-    fluid: ({ state, nodes }) => {
+    fluid: guard({ kinds: ["delegation", "phase"] }, ({ state, nodes }) => {
       const { door, class: of } = state.data as { readonly door?: unknown; readonly class?: unknown };
       const doors = [...ONE_WAY, ...nodes("delegation").flatMap((d) => (d.own.data as { readonly one_way_doors?: readonly string[] }).one_way_doors ?? [])];
       const phase = nodes("phase")[0]?.own.s;
       return (phase === "discovery" || phase === "validation") && door !== "one-way" && !(typeof of === "string" && doors.includes(of)) ? null : LATE;
-    },
+    }),
   },
   reduce: (data, event) => ({ ...data, ...event.payload }),
   fields: { decided: { frozen: ["door" as FieldPath, "class" as FieldPath] } },

@@ -16,6 +16,7 @@
 // target lists the part and has its slot, what it links is written, and whoever accepts it is who it says accepted it.
 // A change to an accepted part is the kernel's own `revise`, a person's alone, and an agent's waits as a draft.
 
+import { guard, none, type Guard } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { Actor, FieldPath, GuardCtx, Instant, KindId, NodeId, NodeKind, Parsed, Produced, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId, parseNodeId, producer } from "../../../../kernel/src/machine/machine.ts";
 import { changeOf } from "../../../../kernel/src/door/content-change.ts";
@@ -51,8 +52,8 @@ export const linked = ({ slot }: PartData): NodeId | null => {
   const at = slot && "record" in slot ? /^strategy\/(goal|requirement|bet)s\/(.+)$/.exec(slot.record) : null;
   return at ? nodeId(id(at[1]!), at[2]!) : null;
 };
-const onGraph = (slots: Slots): Readonly<Record<"fits" | "linked" | "names-who", (c: Ctx) => string | null>> => ({
-  fits: ({ state, payload, nodes }) => {
+const onGraph = (slots: Slots): Readonly<Record<"fits" | "linked" | "names-who", Guard<PartStatus, PartData>>> => ({
+  fits: guard({ kinds: ["target-architecture"] }, ({ state, payload, nodes }) => {
     const part = { ...state.data, ...(payload as PartData | null) } as Part;
     const lists = nodes("target-architecture").flatMap(({ stage, own }) => {
       const t = own.data as { readonly level?: "business" | "product"; readonly parts?: readonly unknown[]; readonly [CONOPS_FIELD]?: unknown };
@@ -62,17 +63,17 @@ const onGraph = (slots: Slots): Readonly<Record<"fits" | "linked" | "names-who",
     if (!lists.length) return `no target lists the part ${part.id}`;
     const wrong = lists.map((level) => slots(part, level));
     return wrong.some((w) => !w.length) ? null : wrong[0]!.join("; ");
-  },
-  linked: ({ state, payload, nodes }) => {
-    const part = { ...state.data, ...(payload as PartData | null) }, on = linked(part), telos = part.slot && "record" in part.slot && part.slot.record === TELOS_ROUTE;
-    const there = on ? nodes(parseNodeId(on)!.kind).some((n) => n.id === on && n.stage !== "absent")
+  }),
+  linked: guard({ kinds: ["goal", "requirement", "bet", "telos"] }, ({ state, payload, nodes }) => {
+    const part = { ...state.data, ...(payload as PartData | null) }, to = linked(part), on = to && { id: to, kind: parseNodeId(to)!.kind as "goal" | "requirement" | "bet" }, telos = part.slot && "record" in part.slot && part.slot.record === TELOS_ROUTE;
+    const there = on ? nodes(on.kind).some((n) => n.id === on.id && n.stage !== "absent")
       : !telos || nodes("telos").some((n) => n.stage === "open" || n.stage === "done") || nodes("goal").some((n) => n.stage !== "absent" && (n.own.data as { readonly kind?: string }).kind === "venture");
-    return there ? null : `${part.id} links ${on ?? "the telos"}, which the business does not hold: write it first, since a target links a record and never copies it`;
-  },
-  "names-who": ({ payload, actor }) => {
+    return there ? null : `${part.id} links ${to ?? "the telos"}, which the business does not hold: write it first, since a target links a record and never copies it`;
+  }),
+  "names-who": guard({}, ({ payload, actor }) => {
     const { accepted_by: who, accepted_at: when } = (payload as PartData | null) ?? {};
     return who === actor.id && when ? null : `whoever accepts a part is who it says accepted it, and when: it says ${who ?? "nobody"}, and ${actor.id} accepts it`;
-  },
+  }),
 });
 /** A registry nobody handed the slots: no part of a target goes anywhere. */
 const UNREAD: Slots = () => ["the slots a target has could not be read"];
@@ -81,6 +82,7 @@ const UNREAD: Slots = () => ["the slots a target has could not be read"];
 export const targetPartOver = (slots: Slots): NodeKind<PartStatus, PartData, PartEvents> => ({
   id: KIND,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     absent: { stage: "absent" },
     proposed: { stage: "proposed" },
@@ -123,7 +125,7 @@ export const targetPartOver = (slots: Slots): NodeKind<PartStatus, PartData, Par
 });
 export const targetPart = targetPartOver(UNREAD);
 /** The same rows where the commands have read the files: `naive target propose` and `accept` check the slot, the link and the name. */
-const IN_FOLDER: typeof targetPart = { ...targetPart, guards: { fits: () => null, linked: () => null, "names-who": () => null } };
+const IN_FOLDER: typeof targetPart = { ...targetPart, guards: { fits: guard({}, () => null), linked: guard({}, () => null), "names-who": guard({}, () => null) } };
 
 /** The kind described, for the Lean generator and the door. */
 export const REGISTERED: readonly RegisteredKind[] = [describe(IN_FOLDER)];

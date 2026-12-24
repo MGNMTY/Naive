@@ -28,6 +28,7 @@
 // calling `transition` are a later build (not built).
 
 import { createHash } from "node:crypto";
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import { describe } from "../../../../kernel/src/machine/machine.ts";
 import type { Actor, EventSpec, Instant, KindId, NodeKind, NodeState, Outcome, Parsed, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import type {} from "../../platform/graph/naive-words.ts";
@@ -118,6 +119,7 @@ export function nounState(file: NounFile | null): NounState {
 export const noun: NodeKind<NounState, NounData, NounEvents> = {
   id: KIND,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     absent: { stage: "absent" },
     proposed: { stage: "proposed" },
@@ -146,29 +148,29 @@ export const noun: NodeKind<NounState, NounData, NounEvents> = {
   ],
   // Each guard answers null when it holds, else the reason it refuses.
   guards: {
-    "engine-passes": ({ state }) => {
+    "engine-passes": guard({}, ({ state }) => {
       const { verdict, text_hash } = state.data;
       if (verdict === null) return "the term engine has not checked this noun's text";
       if (verdict.hash !== text_hash) return "the term engine's verdict is for an earlier text of this noun: it runs again on the current text";
       if (!verdict.pass) return `the term engine refuses this noun's text: ${verdict.failed.join("; ") || "a check failed"}`;
       return null;
-    },
-    uncited: ({ payload }) => {
+    }),
+    uncited: guard({}, ({ payload }) => {
       const p = payload as Partial<ReopenPayload> | null;
       const cited = p?.cited_in_code ?? [];
       const pointed = p?.pointed_by ?? [];
       if (cited.length) return `the noun is cited in code (${cited.join(", ")}): move those uses first`;
       if (pointed.length) return `a retired noun points to it (${pointed.join(", ")}): re-point it first`;
       return null;
-    },
-    "replacement-admitted": ({ payload }) => {
+    }),
+    "replacement-admitted": guard({}, ({ payload }) => {
       const p = payload as Partial<RetirePayload> | null;
       const onto = p?.replaced_by ?? [];
       const notAdmitted = onto.filter((r) => r.state !== "admitted");
       if (notAdmitted.length) return `a replacement must be an admitted noun: ${notAdmitted.map((r) => `${r.noun} is ${r.state}`).join(", ")}`;
       if (!onto.length && !p?.why) return "a noun retired with no replacement needs a reason";
       return null;
-    },
+    }),
   },
   // What each admitted event keeps.
   reduce: (data, event): NounData => {

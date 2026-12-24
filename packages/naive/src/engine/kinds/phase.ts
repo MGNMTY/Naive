@@ -41,6 +41,7 @@
 // with the event it is told, and replay of the phase from the timeline, because the phase events are logged to the
 // freshness log and not as machine events yet.
 
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 
@@ -94,6 +95,7 @@ PHASE_IDS.forEach((from, i) => PHASE_IDS.forEach((to, j) => {
 export const phase: NodeKind<PhaseId, Empty, PhaseEvents> = {
   id: "phase" as KindId,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: { discovery: { stage: "open" }, validation: { stage: "open" }, beachhead: { stage: "open" }, scale: { stage: "open" }, platform: { stage: "open" } },
   initial: { s: "discovery", data: {} },
   events: {
@@ -102,25 +104,25 @@ export const phase: NodeKind<PhaseId, Empty, PhaseEvents> = {
   },
   moves: rows,
   guards: {
-    fresh: ({ state, payload }) => {
+    fresh: guard({}, ({ state, payload }) => {
       const read = payloadOf(payload).read;
       return read === state.s ? null : `the business moved from ${String(read)} to ${state.s} after this change was decided; run it again from ${state.s}`;
-    },
-    ...Object.fromEntries(PHASE_IDS.map((p) => [aim(p), ({ payload }: { payload: unknown }) => (payloadOf(payload).to === p ? null : `this move goes to ${p}, not ${String(payloadOf(payload).to)}`)])),
-    gate: ({ payload }) => (payloadOf(payload).gate === true || said(payloadOf(payload).override) ? null : "the gate of the phase being left is not passed: meet it, or give a person's override with a reason"),
-    skip: ({ payload }) => (said(payloadOf(payload).override) ? null : "skipping a phase needs a person's override with a reason"),
-    reason: ({ payload }) => (said(payloadOf(payload).why) ? null : "going back a phase is recorded as a decision, so it needs its reason"),
-    named: ({ payload }) => {
+    }),
+    ...Object.fromEntries(PHASE_IDS.map((p) => [aim(p), guard({}, ({ payload }: { payload: unknown }) => (payloadOf(payload).to === p ? null : `this move goes to ${p}, not ${String(payloadOf(payload).to)}`))])),
+    gate: guard({}, ({ payload }) => (payloadOf(payload).gate === true || said(payloadOf(payload).override) ? null : "the gate of the phase being left is not passed: meet it, or give a person's override with a reason")),
+    skip: guard({}, ({ payload }) => (said(payloadOf(payload).override) ? null : "skipping a phase needs a person's override with a reason")),
+    reason: guard({}, ({ payload }) => (said(payloadOf(payload).why) ? null : "going back a phase is recorded as a decision, so it needs its reason")),
+    named: guard({}, ({ payload }) => {
       const p = payloadOf(payload);
       if (!said(p.by)) return "a recycle is recorded in the name of the person who decided it: give it (--by <person>)";
       return p.by_refused ? `only a person moves a business back a phase: ${p.by_refused}` : null;
-    },
-    items: ({ payload }) => {
+    }),
+    items: guard({}, ({ payload }) => {
       const p = payloadOf(payload), known = p.known_items ?? [];
       const unknown = (p.items ?? []).filter((i) => !known.includes(i));
       return unknown.length ? `the phase being left has no gate item or exit criterion ${unknown.join(", ")}${known.length ? `; it has ${known.join(", ")}` : ", and none of its own"}` : null;
-    },
-    decided: ({ payload }) => (said(payloadOf(payload).decision) ? null : "going back a phase needs the decided recycle decision for exactly this move"),
+    }),
+    decided: guard({}, ({ payload }) => (said(payloadOf(payload).decision) ? null : "going back a phase needs the decided recycle decision for exactly this move")),
   },
   stored: {
     record: "venture",

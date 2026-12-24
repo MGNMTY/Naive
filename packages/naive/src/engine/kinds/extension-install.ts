@@ -11,6 +11,7 @@
 // same write (rule E4 refuses a version whose dropped states have no migration). Disabling keeps the extension's
 // nodes and records readable, and the door admits none of its events while it is off. Retiring needs a final export.
 
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, NodeState, Parsed, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 import type { Admission } from "../../platform/graph/admit.ts";
@@ -49,6 +50,7 @@ const personAct = <P,>(why: string): EventSpec<P> =>
 export const extensionInstall: NodeKind<InstallState, InstallData, InstallEvents> = {
   id: KIND,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     available: { stage: "proposed" },
     enabled: { stage: "done" },
@@ -72,7 +74,7 @@ export const extensionInstall: NodeKind<InstallState, InstallData, InstallEvents
     { from: "disabled", on: "retire", to: "retired", when: ["exported"] },
   ],
   guards: {
-    exported: ({ payload }) => (field(payload, "export") ? null : "retire names the final export it follows"),
+    exported: guard({}, ({ payload }) => (field(payload, "export") ? null : "retire names the final export it follows")),
   },
   reduce: (data, event): InstallData => {
     switch (event.kind) {

@@ -7,6 +7,7 @@
 // docs/master/C2-1-strategy-apqc-1-0/models/test-plan/TestPlan.tla: no result is read while the standard can still be
 // written, and the claim and the standard stay what they were for as long as the plan counts.
 
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { EventSpec, FieldPath, FieldRules, GuardCtx, KindId, NodeKind, NodeState, Parsed } from "../../../../kernel/src/machine/machine.ts";
 import { parseNodeId } from "../../../../kernel/src/machine/machine.ts";
 import { APPEND_ONLY, FROZEN, measureVerdict, NEXT, registrationGaps, type PreRegStatus } from "../pre-registration.ts";
@@ -18,7 +19,6 @@ import { replaced } from "./replaced.ts";
 type Phase = "absent" | PreRegStatus;
 type PlanData = Partial<Omit<PreRegistration, "status">>;
 type Verb = "draft" | "register" | "judge" | "supersede" | "withdraw";
-type Ctx = GuardCtx<Phase, PlanData>;
 
 const act = (why: string): EventSpec<PlanData> => ({ class: "act", by: { who: "person" }, agent: "hold", refuse_rule: null, why, parse: (raw: unknown): Parsed<PlanData> => ({ ok: true, value: raw as PlanData }) });
 const paths = (fields: readonly string[]): readonly FieldPath[] => fields as readonly FieldPath[];
@@ -41,6 +41,7 @@ const readings = ({ measures = [], results = [], registered_at: from = "" }: Pla
 export const preRegistration: NodeKind<Phase, PlanData, Record<Verb, PlanData>> = {
   id: "pre-registration" as KindId,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     absent: { stage: "absent" },
     draft: { stage: "proposed" },
@@ -65,17 +66,17 @@ export const preRegistration: NodeKind<Phase, PlanData, Record<Verb, PlanData>> 
     { from: ["draft", "registered"], on: "withdraw", to: "withdrawn" },
   ],
   guards: {
-    "nothing-read": ({ payload }) => said(AFTER.filter((f) => { const v = (payload as PlanData | null)?.[f]; return Array.isArray(v) ? v.length > 0 : v !== undefined; }), "a plan is registered before anything is read, and this one already carries"),
-    complete: ({ state: { data } }) => said([...registrationGaps(data), ...(data.registered_by && data.registered_at ? [] : ["it does not say who registers it and when"]), ...(data.supersedes === data.id ? ["it supersedes itself"] : [])], "it is not ready to register"),
+    "nothing-read": guard({}, ({ payload }) => said(AFTER.filter((f) => { const v = (payload as PlanData | null)?.[f]; return Array.isArray(v) ? v.length > 0 : v !== undefined; }), "a plan is registered before anything is read, and this one already carries")),
+    complete: guard({}, ({ state: { data } }) => said([...registrationGaps(data), ...(data.registered_by && data.registered_at ? [] : ["it does not say who registers it and when"]), ...(data.supersedes === data.id ? ["it supersedes itself"] : [])], "it is not ready to register")),
     // The claims it was written against are fixed first, so nobody rewords one once the evidence is in.
-    "claims-fixed": ({ state, nodes }: Ctx) => {
+    "claims-fixed": guard({ kinds: ["bet"] }, ({ state, nodes }: GuardCtx<Phase, PlanData, never, "bet">) => {
       const bets = new Map(nodes("bet").map((n) => [parseNodeId(n.id)?.key, n.own.s]));
       return said((state.data.tests ?? []).filter((t) => !(BETS_THAT_STAND as readonly string[]).includes(bets.get(t) ?? "")).map((t) => `${t} is ${bets.get(t) ?? "not written"}`), "a plan is registered against claims a person registered");
-    },
-    observed: ({ state: { data } }) => {
+    }),
+    observed: guard({}, ({ state: { data } }) => {
       const { read, wrong } = readings(data);
       return said([...(data.verdict ? [] : ["nobody wrote its verdict"]), ...(read ? [] : ["none of its measures has a result"]), ...wrong], "it cannot be judged");
-    },
+    }),
     replaced: replaced<Phase, PlanData>("pre-registration", ["registered", "judged"]),
   },
   reduce: (data, event) => ({ ...data, ...event.payload }),

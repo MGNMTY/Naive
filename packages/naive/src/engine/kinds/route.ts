@@ -17,6 +17,7 @@
 // honestly emit them from a venture and the router still asks the locks and the gate directly. `routeState` is the
 // rule those three already follow, written once.
 
+import { none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { describe } from "../../../../kernel/src/machine/machine.ts";
 
@@ -40,6 +41,7 @@ export function routeState(depends: (edge: EdgeKind) => readonly Effective[]): {
 export const route: DerivedKind<RouteState, RouteData> = {
   id: "route" as KindId,
   source: "edges",
+  visibility: none("undecided"),
   states: { locked: { stage: "open" }, open: { stage: "open" }, held: { stage: "open" } },
   reads: ["requires", "contains"],
   after: [],

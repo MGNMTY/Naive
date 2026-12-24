@@ -24,6 +24,7 @@
 // (the tenth); and the guard on `propose` that a deployer deploys only its own role or below, which is
 // `deployPlan`'s rule until the door lands (the seventh).
 
+import { none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type {
   Actor as GraphActor, EventSpec, FieldPath, Instant, KindId, Move, NodeKind, NodeState, Parsed,
   Principal, RegisteredKind, StepCtx,
@@ -89,6 +90,7 @@ const FIXED = {
 export const worker: NodeKind<Phase, WorkerData, WorkerEvents> = {
   id: id("worker"),
   source: "events",
+  effects: none("undecided"), visibility: none("undecided"),
   states: {
     absent: { stage: "absent" },
     proposed: { stage: "proposed" },

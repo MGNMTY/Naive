@@ -4,7 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Effective, NodeId, Stage } from "../../kernel/src/machine/machine.ts";
-import { check, checkState, module, moduleState, standard, standardState, view, viewState, REALIZES, type EdgeKind, type ModuleFacts } from "./kinds.ts";
+import { isNone } from "../../kernel/src/machine/kind-aspects.ts";
+import { check, checkState, KINDS, module, moduleState, standard, standardState, view, viewState, REALIZES, type EdgeKind, type ModuleFacts } from "./kinds.ts";
 
 /** `State` of docs/master/daedalus/models/arch-graph/ArchGraph.tla, written out from the model. */
 const tla = (f: ModuleFacts): string =>
@@ -72,4 +73,8 @@ test("view, check and standard derive from the one record they cite", () => {
   assert.equal(view.derive(cites({ onMain: true, verified: true, implemented: "partly", openNotBuilt: 2 }), at).s, "verified");
   assert.equal(check.derive(cites({ registered: true, required: false, lastRun: "pass" }), at).s, "registered");
   assert.equal(standard.derive(cites({ adopted: true, checked: null }), at).s, "unchecked");
+});
+
+test("who may read a kind of Daedalus is undecided for these four and no other, so a new one decides it", () => {
+  assert.deepEqual(KINDS.filter((k) => isNone(k.visibility) && k.visibility.why === "undecided").map((k) => k.id), ["daedalus:view", "daedalus:check", "daedalus:standard", "daedalus:module"]);
 });

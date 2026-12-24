@@ -20,4 +20,4 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 - [Whether the run a loop works for is under way](../../../../../packages/naive/src/engine/kinds/reasoning-loop.ts#L106-L111) is `UnderWay`, which `Begin` and `Spend` ask.
 - [The move that ends a loop with its run](../../../../../packages/naive/src/engine/kinds/reasoning-loop.ts#L157-L157) is `TheRunEnded`.
-- [What a run asks of its loops before a step is done](../../../../../packages/naive/src/engine/kinds/workflow-run.ts#L180-L180) is `loop = "done"` in `TheStepIsReported`.
+- [What a run asks of its loops before a step is done](../../../../../packages/naive/src/engine/kinds/workflow-run.ts#L182-L182) is `loop = "done"` in `TheStepIsReported`.

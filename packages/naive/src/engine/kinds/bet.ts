@@ -8,6 +8,7 @@
 // registered only against a registered bet (pre-registration.ts), and a withdrawn bet does not come back to be
 // reworded while such a plan counts (`untested`).
 
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { EventSpec, FieldPath, FieldRules, GuardCtx, KindId, NodeKind, NodeState, Parsed } from "../../../../kernel/src/machine/machine.ts";
 import { APPEND_ONLY, CLAIM_FROZEN, FROZEN, isStatus, PERSON_ONLY, registrationGaps, type BetStatus } from "../bets.ts";
 import { isRegistered as planCounts } from "../pre-registration.ts";
@@ -34,12 +35,13 @@ const OWN: FieldRules = { person_only: { fields: paths(PERSON_ONLY.filter((f) =>
 /** A registration fixes the claim. What was thought of it and found about it is added to, and what happened is written once. */
 const FIXED: FieldRules = { ...OWN, frozen: paths(FROZEN), append_only: paths([...APPEND_ONLY, "resolution"]) };
 
-const resolved = ({ state }: Ctx): string | null => (state.data.kind === "selection-rule" ? "a selection rule is a value, so evidence never settles it: withdraw it or replace it"
-  : state.data.resolution ? null : "nothing was observed yet: write what happened in resolution first");
+const resolved = guard({}, ({ state }: Pick<Ctx, "state">) => (state.data.kind === "selection-rule" ? "a selection rule is a value, so evidence never settles it: withdraw it or replace it"
+  : state.data.resolution ? null : "nothing was observed yet: write what happened in resolution first"));
 
 export const bet: NodeKind<Phase, BetData, Record<Verb, BetData>> = {
   id: "bet" as KindId,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     absent: { stage: "absent" },
     proposed: { stage: "proposed" },
@@ -74,18 +76,18 @@ export const bet: NodeKind<Phase, BetData, Record<Verb, BetData>> = {
     { from: "withdrawn", on: "bring-back", to: "proposed", when: ["untested"] },
   ],
   guards: {
-    unresolved: ({ payload }) => ((payload as BetData | null)?.resolution ? "a bet is registered before it is resolved, or nothing says what the outcome was measured against" : null),
-    complete: ({ state: { data } }) => {
+    unresolved: guard({}, ({ payload }) => ((payload as BetData | null)?.resolution ? "a bet is registered before it is resolved, or nothing says what the outcome was measured against" : null)),
+    complete: guard({}, ({ state: { data } }) => {
       const gaps = [...registrationGaps(data), ...(data.registered_by && data.registered_at ? [] : ["it does not say who registers it and when"]),
         ...(data.supersedes === data.id ? ["it supersedes itself"] : []), ...(data.id && data.premises?.includes(data.id) ? ["it is a premise of itself"] : [])];
       return gaps.length ? `it is not ready to register: ${gaps.join("; ")}` : null;
-    },
+    }),
     resolved,
     replaced: replaced<Phase, BetData>("bet", STANDING),
-    untested: ({ state, nodes }) => {
+    untested: guard({ kinds: ["pre-registration"] }, ({ state, nodes }) => {
       const by = nodes("pre-registration").filter((n) => planCounts({ status: n.own.s }) && (n.own.data as Partial<PreRegistration>).tests?.includes(state.data.id ?? "")).map((n) => n.id);
       return by.length ? `${by.join(", ")} was registered against this claim, so it does not come back to be reworded: write a new bet` : null;
-    },
+    }),
   },
   reduce: (data, event) => ({ ...data, ...event.payload }),
   produces: producerOf([

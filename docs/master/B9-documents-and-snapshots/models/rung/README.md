@@ -18,4 +18,4 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [The three guards of a document's rung](../../../../../packages/naive/src/engine/kinds/document.ts#L160-L179): `current` is `Asked(PageHolds)`, and `publicly-committed` is the decision `Publish` asks for.
+- [The three guards of a document's rung](../../../../../packages/naive/src/engine/kinds/document.ts#L161-L180): `current` is `Asked(PageHolds)`, and `publicly-committed` is the decision `Publish` asks for.

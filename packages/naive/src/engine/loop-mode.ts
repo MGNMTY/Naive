@@ -1,7 +1,7 @@
 // How far the loop goes on its own for one program, from what a person set in naive.config.json (EE-183). Pure.
 //
 //   modeFor({ mode: "ask" }, "strategy/1.1.1")                     // { mode: "ask", from: "venture" }
-//   modeOver(loops)("strategy/1.1.1", nodes)                       // the same, as the loop occurrence kind asks it
+//   modeOver(loops)("strategy/1.1.1")                       // the same, as the loop occurrence kind asks it
 
 import { asProgram } from "./prerequisites.ts";
 import type { CoveringBox } from "./due.ts";

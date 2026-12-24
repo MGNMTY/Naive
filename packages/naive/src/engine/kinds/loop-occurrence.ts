@@ -44,6 +44,7 @@
 // Not built: `stored`, because an occurrence has no record of its own (its question is a decision record and its
 // runs are lines of .naive/workflow-runs.jsonl), and `loop.ts` sending these events to the kernel's door.
 
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { Actor, Effective, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId, producer } from "../../../../kernel/src/machine/machine.ts";
 import type {} from "../../platform/graph/naive-words.ts";
@@ -82,23 +83,24 @@ const asIs = <P,>(): ((raw: unknown) => Parsed<P>) => (raw: unknown): Parsed<P> 
 const loop = <P,>(why: string): EventSpec<P> => ({ class: "act", by: { who: "anyone" }, agent: "hold", refuse_rule: null, why, parse: asIs<P>() });
 
 const KIND = "loop-occurrence" as KindId, RUN = "workflow-run" as KindId, DECISION = "decision" as KindId;
-type Nodes = (kind: string) => readonly Effective[];
-type Asked = { readonly state: { readonly data: OccurrenceData }; readonly payload: unknown; readonly nodes: Nodes };
+/** The nodes of the kinds one guard says it reads. */
+type Nodes<K extends KindId> = (kind: K) => readonly Effective[];
+type Asked<K extends KindId> = { readonly state: { readonly data: OccurrenceData }; readonly payload: unknown; readonly nodes: Nodes<K> };
 /** The mode a person set for a program, or manual. */
-export type ModeRule = (workflow: string, nodes: Nodes) => Mode;
+export type ModeRule = (workflow: string) => Mode;
 const UNSET: ModeRule = () => "manual";
 
-const named = (nodes: Nodes, kind: KindId, key: string | null): Effective | undefined => (key === null ? undefined : nodes(kind).find((n) => n.id === nodeId(kind, key)));
+const named = <K extends KindId>(nodes: Nodes<K>, kind: K, key: string | null): Effective | undefined => (key === null ? undefined : nodes(kind).find((n) => n.id === nodeId(kind, key)));
 /** What the occurrence says of itself, with what the event that opens it adds. */
-const about = ({ state, payload }: Asked): OccurrenceData => {
+const about = ({ state, payload }: Pick<Asked<KindId>, "state" | "payload">): OccurrenceData => {
   if (state.data.workflow !== null || payload === null || typeof payload !== "object") return state.data;
   const { workflow = null, after = null, question = null } = payload as Partial<OccurrenceData>;
   return { ...state.data, workflow, after, question };
 };
 /** Whether the run it follows failed or was given up. */
-const lastFailed = (on: Asked): boolean => named(on.nodes, RUN, about(on).after)?.stage === "gone";
+const lastFailed = (on: Asked<typeof RUN>): boolean => named(on.nodes, RUN, about(on).after)?.stage === "gone";
 /** What a person answered on its question, once it is decided. */
-const answered = (on: Asked): unknown => {
+const answered = (on: Asked<typeof DECISION>): unknown => {
   const question = named(on.nodes, DECISION, about(on).question);
   return question?.own.s === "decided" ? (question.own.data as { readonly answer?: unknown }).answer : null;
 };
@@ -107,6 +109,7 @@ const answered = (on: Asked): unknown => {
 export const loopOccurrenceOver = (modeOf: ModeRule): NodeKind<OccurrenceState, OccurrenceData, OccurrenceEvents> => ({
   id: KIND,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     due: { stage: "absent" },
     asked: { stage: "open" },
@@ -130,7 +133,7 @@ export const loopOccurrenceOver = (modeOf: ModeRule): NodeKind<OccurrenceState, 
     { from: "started", on: "run-failed", to: "failed", when: ["its-run-failed"] },
   ],
   guards: {
-    "follows-a-run": (on) => {
+    "follows-a-run": guard({ kinds: [RUN, KIND] }, (on) => {
       const { workflow, after } = about(on);
       if (!workflow) return "an occurrence names the program that is due";
       const runs = on.nodes(RUN).filter((n) => (n.own.data as { readonly workflow?: unknown }).workflow === workflow), open = runs.find((n) => n.stage === "open");
@@ -139,31 +142,31 @@ export const loopOccurrenceOver = (modeOf: ModeRule): NodeKind<OccurrenceState, 
       if (after === null ? runs.length > 0 : !last) return after === null ? `${workflow} has run before, so an occurrence names the run it follows` : `${workflow} has no run ${after} to follow`;
       const taken = on.nodes(KIND).find((n) => { const d = n.own.data as OccurrenceData; return n.stage !== "absent" && d.workflow === workflow && d.after === after; });
       return taken ? `${taken.id} already follows ${after === null ? `nothing, as ${workflow}'s first` : after}` : null;
-    },
-    "names-its-question": (on) => {
+    }),
+    "names-its-question": guard({ kinds: [DECISION, KIND] }, (on) => {
       const question = (on.payload as { readonly question?: unknown } | null)?.question;
       if (typeof question !== "string" || !named(on.nodes, DECISION, question)) return "an occurrence is asked about on a decision that is filed";
       const taken = on.nodes(KIND).find((n) => (n.own.data as OccurrenceData).question === question);
       return taken ? `${question} already asks about ${taken.id}, and an answer acts once` : null;
-    },
-    "names-a-new-run": (on) => {
+    }),
+    "names-a-new-run": guard({ kinds: [RUN, KIND] }, (on) => {
       const run = (on.payload as { readonly run?: unknown } | null)?.run;
       if (typeof run !== "string" || run === "") return "a start names the run it starts";
       return named(on.nodes, RUN, run) || on.nodes(KIND).some((n) => (n.own.data as OccurrenceData).run === run) ? `the run ${run} is already there, and a start starts a new one` : null;
-    },
-    asks: (on) => {
-      const mode = modeOf(about(on).workflow ?? "", on.nodes);
+    }),
+    asks: guard({ kinds: [RUN] }, (on) => {
+      const mode = modeOf(about(on).workflow ?? "");
       return mode === "ask" || (mode === "auto" && lastFailed(on)) ? null : `in ${mode} mode the loop does not ask`;
-    },
-    auto: (on) => {
-      const mode = modeOf(about(on).workflow ?? "", on.nodes);
+    }),
+    auto: guard({ kinds: [RUN] }, (on) => {
+      const mode = modeOf(about(on).workflow ?? "");
       if (mode !== "auto") return `in ${mode} mode the loop does not start a workflow on its own word`;
       return lastFailed(on) ? "its last run failed, so the loop asks before it starts it again" : null;
-    },
-    "answered-start": (on) => (modeOf(on.state.data.workflow ?? "", on.nodes) !== "manual" && answered(on) === "start" ? null : "no person has answered start on its question"),
-    "answered-skip": (on) => (modeOf(on.state.data.workflow ?? "", on.nodes) !== "manual" && answered(on) === "skip" ? null : "no person has answered skip on its question"),
-    "not-answered-skip": (on) => (answered(on) === "skip" ? "a person answered skip on its question, and a decided answer wins over the mode" : null),
-    "its-run-failed": ({ state, nodes }) => (named(nodes, RUN, state.data.run)?.stage === "gone" ? null : `the run ${state.data.run} has not failed`),
+    }),
+    "answered-start": guard({ kinds: [DECISION] }, (on) => (modeOf(on.state.data.workflow ?? "") !== "manual" && answered(on) === "start" ? null : "no person has answered start on its question")),
+    "answered-skip": guard({ kinds: [DECISION] }, (on) => (modeOf(on.state.data.workflow ?? "") !== "manual" && answered(on) === "skip" ? null : "no person has answered skip on its question")),
+    "not-answered-skip": guard({ kinds: [DECISION] }, (on) => (answered(on) === "skip" ? "a person answered skip on its question, and a decided answer wins over the mode" : null)),
+    "its-run-failed": guard({ kinds: [RUN] }, ({ state, nodes }) => (named(nodes, RUN, state.data.run)?.stage === "gone" ? null : `the run ${state.data.run} has not failed`)),
   },
   /** It waits on its question, follows a run, and contains the run it started. */
   produces: producer(["naive:decides", "derives", "contains"], ({ data }) => [

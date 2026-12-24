@@ -19,6 +19,7 @@
 // Not built either, by that spec's scope: the breach request (one request per breach, needs B8), template metrics,
 // roll-up.
 
+import { none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { DerivedKind, EdgeKind, Effective, KindId, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { describe } from "../../../../kernel/src/machine/machine.ts";
 import { Predicate } from "effect";
@@ -133,6 +134,7 @@ export function inputFromEdges(depends: (edge: EdgeKind) => readonly Effective[]
 export const metricStateKind: DerivedKind<MetricState, MetricData> = {
   id: "metric-state" as KindId,
   source: "edges",
+  visibility: none("undecided"),
   states: {
     nodata: { stage: "proposed" }, insufficient: { stage: "proposed" },
     stale: { stage: "open" }, within: { stage: "open" }, warning: { stage: "open" }, breach: { stage: "open" },

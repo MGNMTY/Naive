@@ -29,6 +29,7 @@
 //             every output it names is accepted
 // packages/daedalus/scripts/roadmap-state.ts reads the records and asks this rule for each item.
 
+import { none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { describe } from "../../../../kernel/src/machine/machine.ts";
 import type {} from "../../platform/graph/naive-words.ts";
@@ -100,6 +101,7 @@ export function rollup(states: readonly RoadmapState[]): RoadmapState {
 export const roadmapItem: DerivedKind<RoadmapState, RoadmapData> = {
   id: "roadmap-item" as KindId,
   source: "edges",
+  visibility: none("undecided"),
   states: {
     waiting: { stage: "proposed" }, "waiting-on-person": { stage: "proposed" }, unplanned: { stage: "proposed" },
     undesigned: { stage: "proposed" }, undecided: { stage: "proposed" }, gapped: { stage: "open" },

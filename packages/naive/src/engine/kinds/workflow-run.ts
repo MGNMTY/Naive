@@ -53,6 +53,7 @@
 // this kind reads such a run as absent rather than waiting and no logged run fires `answer` yet; and the run's events
 // on the timeline.
 
+import { guard, none } from "../../../../kernel/src/machine/kind-aspects.ts";
 import type {
   Actor, Effective, EventOf, EventSpec, FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx,
 } from "../../../../kernel/src/machine/machine.ts";
@@ -116,14 +117,15 @@ const payloadOf = (raw: unknown): Record<string, unknown> => (raw !== null && ty
 
 const RUN = "workflow-run" as KindId;
 type Nodes = (kind: string) => readonly Effective[];
-/** Why a program may not start, read off the business's own nodes, or null when all it needs is there. */
-export type Lock = (workflow: string, nodes: Nodes) => string | null;
+/** Why a program may not start, read off the business's own nodes, or null when all it needs is there. `reads` names the kinds it asks for. */
+export interface Lock { (workflow: string, nodes: Nodes): string | null; readonly reads?: readonly string[] }
 const UNREAD: Lock = () => "nothing here says what a program needs before it starts";
 
 /** The kind, with the lock its start asks. The lock is no part of its table. */
 export const workflowRunOver = (lock: Lock): NodeKind<RunState, RunData, RunEvents> => ({
   id: RUN,
   source: "events",
+  effects: none("no-outside-world"), visibility: none("undecided"),
   states: {
     absent: { stage: "absent" },
     running: { stage: "open" },
@@ -165,44 +167,44 @@ export const workflowRunOver = (lock: Lock): NodeKind<RunState, RunData, RunEven
     // naming another version is refused with both versions, and a person ends the run and starts a new one. Abandon is
     // never guarded, and a run whose data carries no version (one started before pinning) names no pin to check, so
     // only an event that names another version than the pin is refused.
-    "pinned-version": (ctx) => {
+    "pinned-version": guard({}, (ctx) => {
       const pinned = ctx.state.data.version;
       const under = payloadOf(ctx.payload)["version"];
       if (pinned === null || under === undefined) return null;
       const made = typeof under === "string" ? under : String(under);
       return made === pinned ? null : `the run is pinned to ${pinned}, and this event was made under ${made}; a person ends the run and starts a new one`;
-    },
-    "prerequisites-met": ({ payload, nodes }) => {
+    }),
+    "prerequisites-met": guard({ kinds: lock.reads ?? [] }, ({ payload, nodes }) => {
       const named = payloadOf(payload)["workflow"];
       return typeof named === "string" && named !== "" ? lock(named, nodes) : "a start names the program it runs";
-    },
+    }),
     /** A step a model answered is done only on a loop whose output passed (LoopInRun.tla's DoneStandsOnTheLoop). */
-    "loop-passed": ({ payload, depends }) => loopOwed(String(payloadOf(payload)["step"]), depends("contains")),
-    "group-joined": (ctx) => {
+    "loop-passed": guard({ edges: ["contains"] }, ({ payload, depends }) => loopOwed(String(payloadOf(payload)["step"]), depends("contains"))),
+    "group-joined": guard({}, (ctx) => {
       const after = payloadOf(ctx.payload)["after"];
       const left = (Array.isArray(after) ? after.map(String) : []).filter((s) => !ctx.state.data.settled.includes(s));
       return left.length ? `the step after a parallel group starts only when every step of the group has settled, and ${left.join(", ")} has not` : null;
-    },
+    }),
     // One child to a step: the child's id is derived from this run and the step, so a step picked up again finds the
     // child it already started rather than starting a second one (the model's OneChildPerStep).
-    "one-child-per-step": (ctx) => {
+    "one-child-per-step": guard({}, (ctx) => {
       const named = String(payloadOf(ctx.payload)["step"]);
       const had = ctx.state.data.children.find((c) => c.step === named);
       return had ? `${named} already started the child run ${had.child}, and a step starts one child` : null;
-    },
-    "child-running": (ctx) => {
+    }),
+    "child-running": guard({}, (ctx) => {
       const named = String(payloadOf(ctx.payload)["step"]);
       const had = ctx.state.data.children.find((c) => c.step === named);
       return had?.end === "running" ? null : had ? `the child run of ${named} already ended as ${had.end}` : `${named} started no child run`;
-    },
-    "children-finished": (ctx) => {
+    }),
+    "children-finished": guard({}, (ctx) => {
       const left = ctx.state.data.children.filter((c) => c.end !== "finished");
       return left.length ? `a child run did not finish: ${left.map((c) => `${c.step} (${c.end})`).join(", ")}` : null;
-    },
+    }),
     // A rerun from a step starts a new run that counts the steps before it as settled without running them again.
     // It may carry only the ones the run it reran settled, read off that run's own node, so work nobody can prove is
     // never carried forward by writing it into the rerun (the model's RerunCarriesOnlyProven).
-    "carries-only-proven": ({ payload, nodes }) => {
+    "carries-only-proven": guard({ kinds: [RUN] }, ({ payload, nodes }) => {
       const p = payloadOf(payload), from = String(p["from"]);
       const ran = nodes(RUN).find((r) => r.id === nodeId(RUN, from));
       if (!ran) return `there is no run ${from} to run again`;
@@ -211,21 +213,21 @@ export const workflowRunOver = (lock: Lock): NodeKind<RunState, RunData, RunEven
       if (workflow !== (p["workflow"] ?? null)) return `${from} ran ${workflow}, and a rerun runs the same program`;
       const left = (Array.isArray(p["carried"]) ? p["carried"] : []).map(String).filter((s) => !proven.has(s));
       return left.length ? `a rerun carries only the steps that still prove, and ${left.join(", ")} does not` : null;
-    },
-    "answers-one-waiting": (ctx) => (ctx.state.data.waiting.includes(String(payloadOf(ctx.payload)["step"])) ? null : "the answer names no step the run waits on"),
-    "answers-the-last": (ctx) => {
+    }),
+    "answers-one-waiting": guard({}, (ctx) => (ctx.state.data.waiting.includes(String(payloadOf(ctx.payload)["step"])) ? null : "the answer names no step the run waits on")),
+    "answers-the-last": guard({}, (ctx) => {
       const named = String(payloadOf(ctx.payload)["step"]);
       return ctx.state.data.waiting.length === 1 && ctx.state.data.waiting[0] === named ? null : "the run still waits on another person's step";
-    },
-    "every-step-settled": (ctx) => {
+    }),
+    "every-step-settled": guard({}, (ctx) => {
       const steps = payloadOf(ctx.payload)["steps"];
       const left = (Array.isArray(steps) ? steps.map(String) : []).filter((s) => !ctx.state.data.settled.includes(s));
       return left.length ? `not settled: ${left.join(", ")}` : null;
-    },
-    "has-reason": (ctx) => {
+    }),
+    "has-reason": guard({}, (ctx) => {
       const reason = payloadOf(ctx.payload)["reason"];
       return typeof reason === "string" && reason.trim().length > 0 ? null : "abandoning a run needs a reason";
-    },
+    }),
   },
   /** A run has the runs its steps started as its parts. */
   produces: producer(["contains"], ({ data }) => data.children.map((c) => ({ kind: "contains", on: nodeId(RUN, c.child), at: "children" as FieldPath }))),
