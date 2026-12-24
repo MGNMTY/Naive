@@ -42,6 +42,8 @@ export const EdgeRule = Schema.Struct({
   level_slack: Schema.NullOr(Schema.Int),
   /** When the other node is gone and a newer one supersedes it, harm comes from the newer one. */
   through_successor: Schema.optionalKey(Schema.Literal(true)),
+  /** The dependent counts as done only while the other node does. What its own events say of it stays as it is. */
+  done_with: Schema.optionalKey(Schema.Literal(true)),
   link: Schema.Literals(["declared-only", "auto", "person"]),
   acyclic: Schema.Boolean,
 });

@@ -7,7 +7,7 @@ import { Cause, type Context, Effect, Exit, Layer, Scope } from "effect";
 import { TestClock } from "effect/testing";
 import * as kernel from "./index.ts";
 import { prevOf } from "./durable/message.ts";
-import { runsOwed } from "./durable/owed.ts";
+import { runsOwed } from "./reads/index.ts";
 import { checkpointHolds, signCheckpoint } from "./ports/timeline-proofs.ts";
 
 const { act, localModel, localPeers, look, memoryKeyring, memoryTimeline, none, NotNow, program, sign, Timeline } = kernel;

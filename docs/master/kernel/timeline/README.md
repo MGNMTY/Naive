@@ -164,6 +164,15 @@ Both are written in one transaction with the rules of the append. `body` is the 
 
 When an executable model's live timeline passes the host's size, the host seals its oldest lines into a segment: the segment's last sequence, its Merkle root and a checkpoint of everything up to and including that line are written together, then the lines move to the archive store (R2 on the hosted Naive platform). Replay starts from the newest checkpoint and folds the live tail; an as-of read before the cut fetches the segment and checks it against its root. Replay from the checkpoint and the tail equals replay of every line, and the archive and the tail together are the whole timeline in order ([models/archive](../models/archive/Archive.tla)).
 
+The folder adapter does the first half. Once 1,000 lines are full, one file takes the place of their line files. It opens with the hash of the rest and the host's signature over that hash, the model's name and the segment's place, so a start checks 1,000 old lines with one read, one hash and one signature. A line is placed only after every full block before it has its segment, so however often a writer stops, no more than 1,000 lines are ever without one ([models/sealed-lines](../models/sealed-lines/SealedLines.tla)). A line file goes only after the segment that holds it is read back whole, and a line that a slow writer puts where a sealed one was is no line. A start therefore never reads thousands of line files. What each read checks:
+
+| Read | A segment | A line with no segment yet | It does not check |
+|---|---|---|---|
+| `lines`, for every act and look, each stored line once per process | that the host signed it for this place, and that its first line follows the line before. One the host did not sign is refused, and the line that changed is named where the chain shows it | decoded, and checked against the chain | a line edited after this process read it |
+| `read`, for an audit, a restore and `checkSaved` | the same, and every line of it decoded and checked against the chain | the same as `lines` | a whole folder put back as it was earlier |
+
+Someone who edits the last lines, which no segment holds yet, and chains the rest of them again passes both, and so does a folder put back whole. Only a signed checkpoint kept outside the host shows either ([Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla)). `keepChecked` runs the whole check a minute after a start and then once a day, and tells the host what it finds. A host that changes its key names the ones it had. A folder opened with no key believes no segment and checks every line. The Merkle root of a segment and its move to another store are not built.
+
 #### Releases replay the past
 
 A kind's table version names its states, events, rows and guards, and the `version` number a kind may give itself. Without that number it does not cover how the kind folds data, what it raises or clears, or how a deadline is computed, so two fixes hold the past still (Torian, 2026-12-22 11:09Z; [models/replay-fix](../models/replay-fix/ReplayFix.tla)). First, the line whose event starts a timer records the timer's due date, computed once by the door, and replay reads that date instead of running the rule again:
@@ -241,10 +250,18 @@ A line is admitted, shipped, and its message is sent; the receiver admits it und
 
 Two lines are appended and the host seals both, but folds only the first into the checkpoint (`offbyone.cfg`, 3 states). The second line is in the archive and not in the checkpoint, so replay from the checkpoint loses it. The design folds every line up to and including the segment's last.
 
+### Failure scenarios: two writers and a full block (TLC bug paths of models/sealed-lines)
+
+- **A slow writer is told a lost line landed** (`nocheck.cfg`, 13 states): a writer reads the timeline and pauses. Others fill the block, seal it and remove its line files. The slow one now finds its place free, writes its line there and tells its sender it landed, while every reader takes the segment. The design looks for the segment after it writes, takes its file away and tries again at the new end.
+- **Blocks are never sealed** (`sealafter.cfg`, 8 states): a writer that seals after its line stops just before it does, starts again and does the same, so line files pile up without end. The design seals every full block before it places a line.
+- **A block goes before its segment is there** (`clearfirst.cfg`, 9 states): the first line file is removed, the writer stops, and a line somebody was told of is gone. The design writes the segment, reads it back and only then removes a file.
+- **A reader trusts a file under a segment** (`loosefirst.cfg`, 12 states): a slow writer's file sits where a sealed line was, and a reader that prefers line files takes it for that line. The design takes the segment.
+
 ## Models
 
 | Model | Rule | Holds | Breaks |
 |---|---|---|---|
+| [models/sealed-lines](../models/sealed-lines/SealedLines.tla) | no more than a block of lines is without a segment, and a line somebody was told of stays | `design.cfg` | `sealafter.cfg`, `nocheck.cfg`, `clearfirst.cfg`, `loosefirst.cfg` |
 | [models/archive](../models/archive/Archive.tla) | replay from a checkpoint equals replay of every line; nothing is lost | `design.cfg` | `offbyone.cfg` |
 | [models/kind](../models/kind/KindVersion.tla) | replay never meets a line its table has no row for | `design.cfg` | `nostamp.cfg` |
 | [Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla) | a rewritten log is caught from outside checkpoints | `Checkpoints-design.cfg` | `Checkpoints-inside.cfg`, `Checkpoints-noreceipt.cfg` |

@@ -1,0 +1,45 @@
+{
+  "id": "kernel-watch-step",
+  "realizes": [
+    "kernel/projections-and-reads"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-501"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "Stream.unfold",
+      "SubscriptionRef.changes",
+      "Effect.raceFirst",
+      "Effect.retry"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "a host that sleeps between looks takes one step at a time and hears each change once",
+        "test": "packages/kernel/src/scenarios/watch-step-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "a store that gives marks and no text has an edited page put right",
+        "test": "packages/kernel/src/scenarios/watch-step-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "a reader who stops at an earlier line and shares a saved state still answers as of that line",
+        "test": "packages/kernel/src/scenarios/watch-step-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/scenarios/watch-step-test.ts"
+    ],
+    "skeleton": "2f2a38e2455752e25604fca268b39860a47ee427",
+    "frozen": [
+      "packages/kernel/src/scenarios/watch-step-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XyHu7BK2MZnNxzSKk8y5wu"
+  }
+}

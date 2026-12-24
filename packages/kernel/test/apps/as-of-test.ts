@@ -307,7 +307,7 @@ const history = (seed: number) => Effect.gen(function* () {
   return yield* lines;
 });
 /** A plain read of these lines and no others, at a moment of its own. */
-const plain = (who: Who, of: readonly Line[], now: string) => TestClock.setTime(Date.parse(now)).pipe(Effect.andThen(seenBy(who)), Effect.provideService(Timeline, { read: (after) => Effect.succeed(of.slice(after)), lines: Effect.succeed(of), append: () => Effect.die("this one is only read"), head: Effect.die("this one is only read") }), Effect.provide(TestClock.layer()));
+const plain = (who: Who, of: readonly Line[], now: string) => TestClock.setTime(Date.parse(now)).pipe(Effect.andThen(seenBy(who)), Effect.provideService(Timeline, { read: (after) => Effect.succeed(of.slice(after)), lines: Effect.succeed(of), past: () => Effect.never, append: () => Effect.die("this one is only read"), head: Effect.die("this one is only read") }), Effect.provide(TestClock.layer()));
 
 const SEEDS = Array.from({ length: 25 }, (_, i) => i + 1);
 test("in any history, what was known by the time of a line is the plain read of the lines up to it", async () => {

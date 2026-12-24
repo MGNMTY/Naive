@@ -1,0 +1,80 @@
+{
+  "id": "kernel-same-thing",
+  "realizes": [
+    "kernel/edges-and-propagation"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-501"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "same",
+        "model": "docs/master/kernel/models/same-thing",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "race.cfg",
+          "unread.cfg",
+          "busy.cfg",
+          "burst.cfg",
+          "eraseone.cfg",
+          "erasedbefore.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "two joins at once never make a chain, a circle or the same join twice, and the refusal says what to do",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a node that moved after it was read is not joined on what was read",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a node whose work is under way is not joined away",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a deadline that passes while a node is joined starts nothing until a person says so",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "somebody erased on one of two joined nodes is erased on both, and parting brings nothing back",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "joining lets nobody read or do more than they could",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "a day before a join reads two nodes and the days it held read one",
+        "test": "packages/kernel/src/scenarios/scenarios-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/edges-and-propagation/README.md",
+        "case": "only a deadline between the join and the part is quiet",
+        "test": "packages/kernel/src/same-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/same-test.ts",
+      "packages/kernel/src/scenarios/scenarios-test.ts"
+    ],
+    "skeleton": "374b5a725764cde57de6570f9f71f571712d0ffe",
+    "frozen": [
+      "packages/kernel/src/same-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XyHu7BK2MZnNxzSKk8y5wu"
+  }
+}

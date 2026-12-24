@@ -1,0 +1,113 @@
+[
+  {
+    "id": "model-same-thing-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "same-thing",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/same-thing",
+      "design.cfg"
+    ],
+    "about": "same-thing/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-same-thing-race",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "same-thing",
+      "cfg": "race.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/same-thing",
+      "race.cfg"
+    ],
+    "about": "same-thing/race.cfg is a bug config: TLC must find OneStep broken.",
+    "expect": "fail",
+    "says": "breaks OneStep"
+  },
+  {
+    "id": "model-same-thing-unread",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "same-thing",
+      "cfg": "unread.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/same-thing",
+      "unread.cfg"
+    ],
+    "about": "same-thing/unread.cfg is a bug config: TLC must find Known broken.",
+    "expect": "fail",
+    "says": "breaks Known"
+  },
+  {
+    "id": "model-same-thing-busy",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "same-thing",
+      "cfg": "busy.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/same-thing",
+      "busy.cfg"
+    ],
+    "about": "same-thing/busy.cfg is a bug config: TLC must find NoneUnderWay broken.",
+    "expect": "fail",
+    "says": "breaks NoneUnderWay"
+  },
+  {
+    "id": "model-same-thing-burst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "same-thing",
+      "cfg": "burst.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/same-thing",
+      "burst.cfg"
+    ],
+    "about": "same-thing/burst.cfg is a bug config: TLC must find NoBurst broken.",
+    "expect": "fail",
+    "says": "breaks NoBurst"
+  },
+  {
+    "id": "model-same-thing-eraseone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "same-thing",
+      "cfg": "eraseone.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/same-thing",
+      "eraseone.cfg"
+    ],
+    "about": "same-thing/eraseone.cfg is a bug config: TLC must find ErasedOnBoth broken.",
+    "expect": "fail",
+    "says": "breaks ErasedOnBoth"
+  },
+  {
+    "id": "model-same-thing-erasedbefore",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "same-thing",
+      "cfg": "erasedbefore.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/same-thing",
+      "erasedbefore.cfg"
+    ],
+    "about": "same-thing/erasedbefore.cfg is a bug config: TLC must find ErasedOnBoth broken.",
+    "expect": "fail",
+    "says": "breaks ErasedOnBoth"
+  }
+]

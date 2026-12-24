@@ -1,7 +1,7 @@
 // Which programs a timeline owes. Pure: the same lines owe the same runs, whoever asks and however often.
 
 import type { Line } from "../ports/timeline.ts";
-import type { World } from "../reads/index.ts";
+import type { World } from "./world.ts";
 import type { RunKey } from "../runs/run-key.ts";
 
 /** Every run the lines and the timers that fired have started. A line names its programs itself, so a release that adds one starts nothing for the past. */

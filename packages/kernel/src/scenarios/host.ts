@@ -2,19 +2,21 @@
 // and an outside world that counts what was done to it. Everything a scenario does goes in through `act`.
 
 import { createPublicKey, generateKeyPairSync, sign, verify, type KeyObject } from "node:crypto";
+import { join } from "node:path";
 import { Clock, type Context, Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
-import { Authority, Host, KeyInactive, modelAt, NotNow, Peers, Unsigned, type PeersShape, type TooEarly } from "../door/index.ts";
+import { Authority, Host, KeyInactive, modelAt, modelThen, NotNow, Peers, savedFile, savedIn, Unsigned, type PeersShape, type TooEarly } from "../door/index.ts";
 import { act, layer, Lost, NotDone, perform, processLayer, ready, Runner, settle } from "../durable/durable.ts";
 import { effective } from "../graph/index.ts";
 import { parseNodeId, type Instant, type NodeId } from "../machine/machine.ts";
 import { edgeRules } from "../machine/propagate.ts";
-import { NodeFs } from "../ports/fs.ts";
+import { NodeFs, nodeFs } from "../ports/fs.ts";
 import { filesKeyring } from "../ports/keyring.ts";
 import { filesTimeline } from "../ports/timeline-files.ts";
-import { signedBytes, snapshotOf, Timeline, type Envelope } from "../ports/timeline.ts";
-import { partDigest, payloadDigest, type Change, type Part } from "../reads/index.ts";
+import type { Signs } from "../ports/timeline-proofs.ts";
+import { signedBytes, snapshotOf, Timeline, type Envelope, type Line } from "../ports/timeline.ts";
+import { partDigest, payloadDigest, worldAt, type Change, type Part } from "../reads/index.ts";
 import { KindRegistry, type Registry } from "../registry/kind-registry.ts";
 import { idOf, RUN, type RunKey } from "../runs/run-key.ts";
 import { Announce, Bank, Mail, Pay, Site, type Fields } from "./studio.ts";
@@ -75,6 +77,8 @@ export interface Business {
   readonly dir: string; readonly keys: string; readonly source: string; readonly registry: Registry; readonly world: Outside;
   /** The other businesses it knows. Handing one a message is a process of that one's own, over its own files. */
   readonly peers?: () => readonly Business[];
+  /** How many lines a segment holds, and how many land between two saved states. */
+  readonly block?: number; readonly every?: number;
 }
 /** `lost` in what an outside does with `tell`: the other business keeps the message, and its answer never comes. */
 const peersOf = (b: Business): PeersShape => {
@@ -90,10 +94,14 @@ const peersOf = (b: Business): PeersShape => {
     }),
   };
 };
+/** Where the last fold is kept: beside the lines, and no line. */
+export const savedPath = (b: Pick<Business, "dir">): string => join(b.dir, "saved-state");
+/** The key the host signs receipts, segments and its saved state with. */
+export const signsFor = (b: Pick<Business, "source">): Signs => ({ source: b.source, key: keys.get("host")!.privateKey });
 /** What stays when a process dies: the files. */
 export const store = (b: Business) => Layer.mergeAll(
   Layer.succeed(Peers, peersOf(b)),
-  Layer.provide(filesTimeline(b.dir), NodeFs),
+  Layer.provide(filesTimeline(b.dir, { signs: signsFor(b), ...(b.block ? { block: b.block } : {}) }), NodeFs),
   Layer.succeed(KindRegistry, b.registry),
   Layer.succeed(Authority, { proves: (e) => {
     const key = keys.get(e.actor);
@@ -101,7 +109,7 @@ export const store = (b: Business) => Layer.mergeAll(
     return b.world.revoked.has(e.actor) ? Effect.fail(new KeyInactive({ actor: e.actor, key: e.actor })) : Effect.void;
   } }),
   Layer.effect(Host, Effect.map(Effect.provide(filesKeyring(b.keys), NodeFs), (ring) => ({ source: b.source, key: keys.get("host")!.privateKey, limits: { perSigner: { lines: 1_000_000, windowSeconds: 60 }, envelopeBytes: 9000 },
-    keys: ring, ship: () => Effect.void }))),
+    keys: ring, ship: () => Effect.void, saved: savedIn(savedFile(nodeFs, savedPath(b)), signsFor(b), b.every) }))),
   Layer.succeed(Runner, {
     sign: (r) => Effect.sync(() => envelope({ by: "runner", on: r.events[0]!.node, event: r.events[0]!.event, id: r.id }, () => 0, r.source, r.changes, r.time)),
     alarm: () => Effect.void,
@@ -125,12 +133,14 @@ export const say = Effect.fnUntraced(function* (a: Ask) {
     Effect.catch((e) => Effect.succeed({ is: (e as { _tag: string })._tag, seq: 0, why: "rule" in (e as object) ? `${(e as unknown as { rule: string }).rule}: ${(e as unknown as Error).message}` : "" })),
   );
 });
+/** Every node after these lines, folded from the first and from nothing kept: what every faster read is held to. */
+export const replayed = (upTo: readonly Line[], on: Instant) => modelThen(upTo, on);
 /** Every node as the timeline says it stands now, read from the files each time. */
 export const look = Effect.fnUntraced(function* () {
-  const on = yield* now, registry = yield* KindRegistry, world = yield* modelAt(yield* lines, on);
+  const on = yield* now, registry = yield* KindRegistry, world = yield* replayed(yield* lines, on);
   const own = [...world.own].map(([id, state]) => ({ id, own: state, stage: registry.kinds.get(parseNodeId(id)!.kind)!.stageOf(state.s), level: null, version: null }));
   const { graph, states } = effective({ own, kinds: registry.kinds, rules: edgeRules(registry.vocabulary.words), on });
-  return { graph, states, s: (id: string) => states.get(id as NodeId)?.own.s ?? "absent", data: (id: string) => (states.get(id as NodeId)?.own.data ?? {}) as Fields,
+  return { own: world.own, graph, states, s: (id: string) => states.get(id as NodeId)?.own.s ?? "absent", data: (id: string) => (states.get(id as NodeId)?.own.data ?? {}) as Fields,
     runs: [...states.values()].filter((x) => x.id.startsWith(`${RUN}/`)) };
 });
 const turn = Effect.promise(() => new Promise((r) => setTimeout(r, 1)));

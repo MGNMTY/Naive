@@ -3,17 +3,20 @@
 // kept outside the host.
 
 import { createPublicKey, type KeyObject } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { Clock, Context, Data, Effect, Schema } from "effect";
+import { SAME, type SameData } from "../graph/index.ts";
 import type { Instant, NodeId } from "../machine/machine.ts";
 import { Refused } from "../ports/errors.ts";
 import { newKey, type Keyring } from "../ports/keyring.ts";
 import { receiptFor } from "../ports/timeline-proofs.ts";
 import { answers, canonical, IdReused, movedSince, signedBytes, snapshotOf, SubjectMoved, Timeline, Envelope, type Judged, type Line, type Outcome, StoreFailed } from "../ports/timeline.ts";
-import { erasedIn, keptParts, openParts, peopleOf, sealPart, sentParts, unreadable, unsealPart, worldAt, type Change, type Model, type Part } from "../reads/index.ts";
+import { erasedIn, fold, isPrefix, keptParts, linesToOpen, openParts, peopleOf, planFold, sealPart, sentParts, unreadable, unsealPart, worldAt, worldOf, type Change, type Folded, type Model, type Part, type Read } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
 import { judge, notTheirs, type Verdict } from "./judge.ts";
 import { limitRefusal, type Limits } from "./limits.ts";
 import { notTheirMessage, Peers, TooEarly, waitsFor, type Answer } from "./message.ts";
+import { forget, heldBy, hold, writeWhenDue, type Saved } from "./saved.ts";
 
 /** The envelope's signature is not its actor's. */
 export class Unsigned extends Data.TaggedError("Unsigned")<{ readonly actor: string; readonly why: string }> {}
@@ -34,6 +37,8 @@ export interface HostShape {
   readonly keys: Keyring;
   /** Returns once every line through this one is kept outside the host. */
   readonly ship: (through: number) => Effect.Effect<void, StoreFailed>;
+  /** The last fold, kept. Left out, every act folds the whole timeline. */
+  readonly saved?: Saved;
 }
 export const Host = Context.Service<"kernel/Host", HostShape>("kernel/Host");
 
@@ -68,21 +73,61 @@ export const opener = Effect.fnUntraced(function* () {
     return { ...(yield* changesIn(e, digests, opened)), of: parts.map((p) => ("sealed" in p ? p.of : null)) };
   });
 });
-/** The model after these lines, or as they say it stood `on` a time, opened with the keys the host still holds. */
-export const modelAt = Effect.fnUntraced(function* (lines: readonly Line[], at: Instant, on?: Instant) {
+/** What the whole check found: the nodes a kept fold had otherwise, or why the timeline cannot be read. */
+export type Finding = { readonly _tag: "Differs"; readonly nodes: readonly string[] } | { readonly _tag: "Unread"; readonly why: Effect.Error<ReturnType<typeof checkSaved>> };
+/**
+ * Runs the whole check a while after a start and then once a day, for as long as the model runs. Nobody has to ask. A kept
+ * fold that differs is let go, so the next act is right, and `found` tells whoever runs the host.
+ */
+export const keepChecked = Effect.fnUntraced(function* (found: (f: Finding) => Effect.Effect<void> = (f) => Effect.logError("the whole check of this model found something wrong", f)) {
+  const { saved } = yield* Host;
+  yield* Effect.sleep("1 minute");
+  for (;;) {
+    const f = yield* checkSaved().pipe(Effect.map((nodes): Finding => ({ _tag: "Differs", nodes })), Effect.catch((why) => Effect.succeed<Finding>({ _tag: "Unread", why })));
+    if (f._tag === "Unread" || f.nodes.length) { if (saved) yield* forget(saved); yield* found(f); }
+    yield* Effect.sleep("1 day");
+  }
+});
+
+/** The model after these lines folded on from an earlier fold of the first of them, opened with the keys the host still holds. */
+const foldOn = Effect.fnUntraced(function* (held: Folded | null, lines: readonly Line[], at: Instant) {
   const model = yield* KindRegistry, other = unreadable(lines, model.kinds);
   if (other) return yield* new Unreadable(other);
-  const open = yield* opener(), opened = new Map<number, readonly (Change | null | "erased")[]>(), people = new Map<NodeId, string>(), wordless = new Set<NodeId>();
-  for (const l of lines) {
-    if (l.outcome._tag !== "moved") continue;
-    const { changes, erased, of } = yield* open(l.envelope);
-    opened.set(l.seq, changes.map((c, i) => (erased.includes(i) ? "erased" : c)));
-    for (const [i, { node }] of l.envelope.events.entries()) {
-      if (of[i]) people.set(node as NodeId, of[i]);
-      if (erased.includes(i)) wordless.add(node as NodeId);
-    }
-  }
-  return { ...worldAt(lines, (l) => opened.get(l.seq) ?? [], model, at, on), people, wordless };
+  const plan = planFold(held, lines, model, at, erasedIn(yield* (yield* Timeline).lines)), read = yield* openAll(linesToOpen(plan));
+  return fold(plan, read.opened, model, read.whose);
+});
+/** Opens these lines, for a read of them that is pure. */
+const openAll = Effect.fnUntraced(function* (lines: readonly Line[]) {
+  const open = yield* opener(), opened = new Map<number, { readonly changes: readonly (Change | null | "erased")[]; readonly of: readonly (string | null)[] }>();
+  for (const l of lines) if (l.outcome._tag === "moved") { const { changes, erased, of } = yield* open(l.envelope); opened.set(l.seq, { changes: changes.map((c, i) => (erased.includes(i) ? "erased" : c)), of }); }
+  return { opened: (l: Line) => opened.get(l.seq)?.changes ?? [], whose: (l: Line) => opened.get(l.seq)?.of ?? [] };
+});
+/** The model after every line there is, from the last fold the host kept where it still holds. */
+export const modelAt = Effect.fnUntraced(function* (lines: readonly Line[], at: Instant) {
+  const { saved, keys } = yield* Host, folded = yield* foldOn(saved ? yield* heldBy(saved, keys) : null, lines, at);
+  if (saved) yield* hold(saved, folded, lines);
+  return worldOf(folded, lines, yield* KindRegistry);
+});
+/** The model after some of the lines, or as they say it stood `on` a time, folded from the first and from nothing kept. */
+export const modelThen = Effect.fnUntraced(function* (lines: readonly Line[], at: Instant, on?: Instant) {
+  const model = yield* KindRegistry, other = unreadable(lines, model.kinds);
+  if (other) return yield* new Unreadable(other);
+  const read = yield* openAll(lines);
+  return worldAt(lines, read.opened, model, at, on, read.whose);
+});
+/**
+ * The whole check, for a host to run when it chooses and not on an act: every line read from the store again and checked
+ * against the chain, then every node folded from its first line. It gives the nodes the kept fold has otherwise, which is
+ * none unless something is wrong, and writes nothing.
+ */
+export const checkSaved = Effect.fn("kernel/check-saved")(function* () {
+  const lines = yield* (yield* Timeline).read(0), { saved, keys } = yield* Host, at = new Date(yield* Clock.currentTimeMillis).toISOString() as Instant;
+  const kept = yield* foldOn(saved ? yield* heldBy(saved, keys) : null, lines, at), whole = yield* foldOn(null, lines, at);
+  const same = ({ state, broken, fired }: NonNullable<ReturnType<Folded["nodes"]["get"]>>) => ({ state, broken, fired });
+  return [...new Set([...whole.nodes.keys(), ...kept.nodes.keys()])].filter((id) => {
+    const a = whole.nodes.get(id), b = kept.nodes.get(id);
+    return !a || !b || !isDeepStrictEqual(same(a), same(b));
+  });
 });
 /** Destroys the key of everyone these lines erased. Asked again it changes nothing, so a host that stopped in between finishes when it starts. */
 export const destroyKeys = Effect.fnUntraced(function* (lines: readonly Line[]) {
@@ -113,6 +158,10 @@ const sealed = Effect.fnUntraced(function* (e: Envelope, { digests, parts }: { r
 const whole = Schema.decodeUnknownEffect(Envelope, { onExcessProperty: "error" });
 export const isInstant = (time: string): boolean => { const at = new Date(time); return !Number.isNaN(at.getTime()) && at.toISOString() === time; };
 
+/** What only the lines say of two nodes an envelope joins: the work they started, and whether somebody they are about was erased. */
+const fromLines = (envelope: Envelope, lines: readonly Line[], source: string, world: Read) =>
+  (envelope.events.some((e) => e.kind === SAME && e.event === "join") ? { source, lines, erased: world.wordless } : undefined);
+
 export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   const timeline = yield* Timeline, host = yield* Host, authority = yield* Authority;
   yield* whole(envelope).pipe(Effect.mapError((e) => new Unsigned({ actor: String(envelope?.actor), why: `it is not an envelope: ${e.message}` })));
@@ -120,7 +169,8 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   const answer = Effect.fnUntraced(function* (line: Line) {
     yield* host.ship(line.seq);
     yield* destroyKeys([line]);
-    const receipt = receiptFor(host.source, (yield* timeline.lines).slice(0, line.seq), host.key)!;
+    const upTo = (yield* timeline.lines).slice(0, line.seq), held = host.saved ? yield* heldBy(host.saved, host.keys) : null;
+    const receipt = receiptFor(host.source, upTo, host.key, held && isPrefix(held, upTo) ? held.tree : undefined)!;
     yield* Effect.annotateCurrentSpan({ "kernel.outcome": line.outcome._tag, "kernel.seq": line.seq, ...(line.outcome._tag === "refused" ? { "kernel.rule": line.outcome.rule } : {}) });
     return { seq: line.seq, outcome: line.outcome, receipt } satisfies Answer;
   });
@@ -133,7 +183,9 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   if (!isInstant(envelope.time)) return yield* new Unsigned({ actor: envelope.actor, why: `its time is ${JSON.stringify(envelope.time)}, and an instant is written as 2026-01-31T09:30:00.000Z` });
 
   const now = new Date(yield* Clock.currentTimeMillis).toISOString() as Instant;
-  const recent = (yield* timeline.lines).map((l) => ({ signer: l.envelope.actor, at: l.recordedAt as Instant }));
+  // Record times never go back, so the lines still in the window are the last ones.
+  const all = yield* timeline.lines, opens = new Date(Date.parse(now) - host.limits.perSigner.windowSeconds * 1000).toISOString();
+  const recent = all.slice(all.findLastIndex((l) => l.recordedAt <= opens) + 1).map((l) => ({ signer: l.envelope.actor, at: l.recordedAt as Instant }));
   const over = limitRefusal(host.limits, recent, { signer: envelope.actor, at: now, bytes: Buffer.byteLength(JSON.stringify(envelope)) });
   if (over) return yield* over._tag === "TooLarge" ? refuse("too-large", `${over.bytes} bytes is over the limit of ${over.max}`) : refuse("rate-limited", `${envelope.actor} has added ${over.inWindow} lines, the limit is ${over.max}`, `again after ${over.retryAfter}`);
 
@@ -175,7 +227,7 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
       if (envelope.entryclass === "draft" && snap.at(draft!)?.envelope.actor !== envelope.actor) return yield* refuse("authority", "only the agent that drafted it withdraws it");
       return yield* land({ _tag: "refused", rule: envelope.entryclass === "act" ? "rejected" : "withdrawn" });
     }
-    const judged = judge(envelope, changes, world, model);
+    const judged = judge(envelope, changes, world, model, fromLines(envelope, lines, host.source, world));
     const refused = (rule: string, why: string): Verdict => ({ _tag: "Refuse", refusal: { rule, why, node: null } });
     // What a system saw did happen, so it still moves the node, and nobody reads what it said.
     const verdict = kept.erased !== null && envelope.entryclass !== "observation" ? refused("erased", `${kept.erased} is about a person whose data was erased`)
@@ -192,5 +244,7 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
     return yield* refuse(verdict.refusal.rule, verdict.refusal.why);
   });
   const landed: Effect.Effect<Line, Effect.Error<typeof once>, Effect.Services<typeof once>> = once.pipe(Effect.catchTag("HeadMoved", () => landed));
-  return yield* answer(yield* landed);
+  const line = yield* landed;
+  if (host.saved) yield* writeWhenDue(host.saved, host.keys);
+  return yield* answer(line);
 }, Effect.tapError((e) => Effect.annotateCurrentSpan({ "kernel.outcome": "refused", "kernel.rule": e._tag === "Refused" ? e.rule : e._tag })));

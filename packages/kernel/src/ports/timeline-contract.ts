@@ -2,7 +2,7 @@
 // test runs the cases of `timelineContract` with its layer and adds only what its store alone can break.
 
 import assert from "node:assert/strict";
-import { Effect, type Layer } from "effect";
+import { Effect, Fiber, type Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { brokenAt, dueOnReplay, type Envelope, type Judged, type Line, mayLeave, restoreFrom, startTimer, Timeline } from "./timeline.ts";
 
@@ -112,6 +112,17 @@ export const timelineContract = (layer: (from?: readonly Line[]) => Layer.Layer<
     assert.deepEqual([again._tag, "by" in again && again.by], ["DraftAnswered", 2]);
     assert.equal((yield* Effect.flip(t.append(act("not a draft", { accepts: 2, events: [event("grant/1", 1)] }), 2)))._tag, "DraftAnswered");
     assert.equal((yield* t.read(0)).length, 2);
+  }));
+
+  it("whoever waits for a line past a sequence is told once it lands, and at once when it is there", Effect.gen(function* () {
+    const t = yield* Timeline;
+    yield* t.append(act("a", { entryclass: "observation" }), 0);
+    yield* t.past(0);
+    const waits = yield* Effect.forkChild(Effect.andThen(t.past(1), t.head));
+    for (let i = 0; i < 20; i++) yield* Effect.yieldNow;
+    assert.equal(waits.pollUnsafe(), undefined);
+    yield* t.append(act("b", { entryclass: "observation" }), 1);
+    assert.equal((yield* Fiber.join(waits)).seq, 2);
   }));
 
   it("the record time is the time the door judged at, whatever the store's clock says", Effect.gen(function* () {

@@ -5,6 +5,7 @@ import { sign } from "node:crypto";
 import { Effect } from "effect";
 import { envelopeOf } from "../client/sign.ts";
 import { Host, modelAt } from "../door/index.ts";
+import { runsOwed } from "../reads/index.ts";
 import type { Instant, NodeId } from "../machine/machine.ts";
 import { receiptFor } from "../ports/timeline-proofs.ts";
 import { Timeline, type Line } from "../ports/timeline.ts";
@@ -12,7 +13,6 @@ import { KindRegistry, type Registry } from "../registry/kind-registry.ts";
 import type { SideEffect } from "../runs/program.ts";
 import { attemptOf, idOf, runNode, type RunKey } from "../runs/run-key.ts";
 import type { RunData } from "../runs/run-kind.ts";
-import { runsOwed } from "./owed.ts";
 
 const MINUTE = 60_000;
 export const GIVE_UP_MS = 7 * 24 * 60 * MINUTE;
