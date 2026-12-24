@@ -6,7 +6,7 @@ Up: [the master design](../../README.md)
 |---|---|
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Architecture framework (the standard Daedalus holds and Naive inherits) |
 | Layer (MOF) | metamodel (M2) for the aspects and the registry; the registry's records are Naive platform data (M1) |
-| Platform (MDA, relative) | independent of any MDA platform. Effect is one vendor choice in the effects aspect |
+| Platform (MDA, relative) | independent of any MDA platform. Effect is one vendor choice, the runtime all eight aspects run on |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Verification method | analysis: TLA+ models [`vendor-fact`](../models/vendor-fact/VendorFact.tla) and [`recommendation`](../models/recommendation/Recommendation.tla). Each design config holds and each bug config breaks, as their READMEs ([vendor-fact](../models/vendor-fact/README.md), [recommendation](../models/recommendation/README.md)) say |
 | Evidence | the model README; the arena and architect records in the project folder naive-design/aspects-registry |
@@ -63,9 +63,9 @@ A system's concerns are called **aspects**, the word ArchiMate uses. ArchiMate 3
 | structure | what exists: records, node kinds, the levels, the graph's shape | active and passive structure | ArchiMate, BFO, JSON Schema |
 | behavior | how a thing changes over time. State is part of behavior | behavior | ArchiMate, SCXML (mapped), TLA+ (EE-364) |
 | function | what an element transforms, as an IDEF0 box (inputs, controls, outputs, mechanisms) | ours | IDEF0, APQC PCF, Gero FBS (background) |
-| effects | input and output, failure, concurrency and services, run only at entry points | ours | none. Effect is a vendor choice here |
+| effects | outside effects: what an element changes outside the business, such as an email sent or a payment made (EE-542) | ours | none. Effect the runtime is not this aspect: all eight aspects run on it |
 | derivation | stored, computed or compiled outputs | ours. ArchiMate's "derivation" means deriving relationships, another meaning | none |
-| authority | who may act, signed acts, decision rights. Only a person decides | ours | [OWASP ASVS](ref:owasp-asvs) |
+| authority | who may act, signed acts, decision rights, within the limits the business sets | ours | [OWASP ASVS](ref:owasp-asvs) |
 | observation | what we can see happened: traces, logs, metrics, provenance, the timeline | ours | OpenTelemetry (mapped), PROV-O, CloudEvents |
 | purpose | why: goals, objectives, drivers, values | motivation | ArchiMate motivation, OMG BMM (mapped) |
 
@@ -73,7 +73,7 @@ Gero's function, behavior, structure ontology is a research ontology, not a stan
 
 #### The core rule, naming every aspect
 
-> Everything we build is described in eight aspects, and each has one home. Structure is records and node kinds on one graph. Behavior is each kind's statechart, driven by one event stream. Function is each element's IDEF0 contract. Effects are Effect programs that run only at entry points. Derivation is computed or compiled outputs, never stored twice. Authority is signed acts through the one door, and only a person decides. Observation is the timeline, provenance and OpenTelemetry traces. Purpose is signed goals and weights that decisions read. A design names its choice for every aspect, or says "none" with a reason, and the coverage check holds it to that.
+> Everything we build is described in eight aspects, and each has one home. Structure is records and node kinds on one graph. Behavior is each kind's statechart, driven by one event stream. Function is each element's IDEF0 contract. Outside effects are what an element changes outside the business, such as an email sent or a payment made. All eight aspects run on Effect. Derivation is computed or compiled outputs, never stored twice. Authority is signed acts through the one door, within the limits the business sets. Observation is the timeline, provenance and OpenTelemetry traces. Purpose is signed goals and weights that decisions read. A design names its choice for every aspect, or says "none" with a reason, and the coverage check holds it to that.
 
 This wording replaces the project's "state machines plus Effect" rule once the project instruction is changed (a person's act, not built).
 
@@ -126,7 +126,7 @@ Vendors of physical engineering tools (Siemens, PTC, Dassault, Ansys and others)
 
 ### Authority
 
-- Only a person decides a slot; an agent's attempt to decide is held as a draft (`agent.cfg` bug path in `Recommendation.tla`).
+- A person decides a slot of our own stack; an agent's attempt to decide is held as a draft (`agent.cfg` bug path in `Recommendation.tla`).
 - Every vendor is Naive platform data, never hardcoded in application code outside `packages/naive/src/interfaces/` (EE-395).
 - A business's own re-checked vendor fact stays inside its box and never flows upstream into the shared registry by itself.
 
@@ -351,7 +351,7 @@ Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendati
 | 9 | answered | Nothing leaves the box: a recommendation is a draft until a person decides, and connecting a vendor is a separate person act |
 | 10 | open | Two decisions on one slot at once are not modeled; one open decision per system and slot is the rule and its check is not built |
 | 11 | answered | A withdrawn slot decision leaves the profile row `undeclared` or `left-over`, which the coverage check reports ([Black box: Derivation](#derivation)) |
-| 12 | answered | Code ranks, and only a person decides (agent.cfg bug path refused) |
+| 12 | answered | Code ranks, and a person decides a slot (agent.cfg bug path refused) |
 
 ## Open work
 

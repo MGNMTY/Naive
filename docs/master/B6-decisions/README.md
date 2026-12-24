@@ -66,7 +66,7 @@ Each decision record is a node of the `decision` kind, with five states:
 - **Decided.** A person approved an answer. A changed answer is the decision's next version, so the decision stays decided.
 - **Withdrawn.** A person took the question off the table. Nothing reopens a withdrawn decision, so the same question asked again is a new decision.
 
-Code decides who may move a decision. The decision step proposes a decision and drafts its frame, with a person's or a model's words. Only a person decides, revises a decided answer, withdraws or reopens, and an agent's attempt at any of the four is held as a draft for a person to accept. Reopening is the one guarded move. In Discovery and Validation a person reopens as a matter of course. Past Validation, or for a one-way door in any phase, a person reopens only with an override and a reason, because work has been built on the answer.
+Code decides who may move a decision. The decision step proposes a decision and drafts its frame, with a person's or a model's words. A decision within a limit the business set may be Naive's own (EE-542; the limits are not built). Until then only a person decides, revises a decided answer, withdraws or reopens, and an agent's attempt at any of the four is held as a draft for a person to accept. Reopening is the one guarded move. In Discovery and Validation a person reopens as a matter of course. Past Validation, or for a one-way door in any phase, a person reopens only with an override and a reason, because work has been built on the answer.
 
 ```mermaid
 stateDiagram-v2
@@ -280,7 +280,7 @@ The black-box view of this view, under Daedalus's standard for a complete archit
 |---|---|---|
 | Purpose | not declared | the decision weights and the calibration ledger. The venture owns them and no kind holds them, so they are on the off-graph list. |
 | Function | frame, filter, score, rank, analyse, recommend, decide, watch, outcome (part 1.1), as prose, not an element contract | the inputs view's `request` (a missing decision is a missing input); the constraint register (venture, no kind, off graph) |
-| Authority | anyone proposes, amends, defers or resumes; only a person decides, revises, withdraws or reopens; an agent's send is held | the operators view's `role` (the decider resolves to a person); the authority view's `permission` (decision rights) |
+| Authority | anyone proposes, amends, defers or resumes; who decides follows the business's limits (EE-542), and until they exist an agent's decide is held | the operators view's `role` (the decider resolves to a person); the authority view's `permission` (decision rights) |
 | Behavior | absent, open, deferred, decided, withdrawn; 8 events | the programs view's `workflow-run` (a person's step); the run budget and the retire act (programs view prose, off graph) |
 | Structure | `decision-record`, routed to a decisions folder beside the record it decides | none |
 | Derivation | decision state; `late`, the reopen guard's input | `Compiled<"ranking">` (output types view, no kind, off graph) |

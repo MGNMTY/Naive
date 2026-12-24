@@ -10,7 +10,7 @@ This companion holds the full detail for Parts 1 to 7 and Parts 9 to 12 of the P
 |---|---|---|
 | What is written | a JSON tree of activities, tasks and steps that one fixed interpreter runs | one TypeScript module per process: `Workflow.make` whose body the generator writes from the element tree |
 | Types | the interpreter checks at run time | the compiler checks: `importRecord` keys come from the inputs slot, and a step constructor exists only for an allowed pair of operation and engine |
-| Who owns the order | the interpreter | the derived activity states (entry guards), the same in both shapes |
+| What decides the order | the interpreter | the inputs each activity is waiting for, the same in both shapes |
 | Against standing decisions | breaks "workflows are Effect programs, not JSON" (12-07) | fits it, and it fits D1 (process = `Workflow.make`) |
 
 Shape B is chosen. Inside it, only prompt text and rule tables are data. Everything that decides is code.

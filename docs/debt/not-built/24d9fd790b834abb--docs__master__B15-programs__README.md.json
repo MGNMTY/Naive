@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B15-programs/README.md",
+  "anchor": "24d9fd790b834abb",
+  "owner": "F-master",
+  "text": "1. An element is its own logic: its slots are the parts of one Effect that runs (EE-542). Not built: a process's program is data one runner reads."
+}

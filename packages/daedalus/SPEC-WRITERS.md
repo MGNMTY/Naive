@@ -32,10 +32,10 @@ Read these before you write, and follow them. They are copies of the work instru
 
 ## Standing rules (Torian's)
 
-- Only a person decides. Every choice your spec makes that a person has not already agreed is listed in the pull request body as a point for Torian, with your recommendation. Never write a decision file: put each proposed decision in the pull request body as "Proposed EE: ...". The reviewer writes the file once a person agrees.
+- Every choice your spec makes that a person has not already agreed is listed in the pull request body as a point for Torian, with your recommendation. Never write a decision file: put each proposed decision in the pull request body as "Proposed EE: ...". The reviewer writes the file once a person agrees.
 - Delete by default: anything the view no longer needs is deleted, not kept "just in case".
 - Adapt, don't invent: use an existing element, standard or term (with its standard meaning) before coining one, and cite it as `[name](ref:<record id>)` (`node packages/daedalus/src/citations.ts`).
-- Effect is the foundation: a binding names the vendored file and export in `repos/effect`, never the website or memory.
+- Effect is the runtime: every step that has inputs and an output is an Effect. A binding names the vendored file and export in `repos/effect`, never the website or memory.
 - Everything is a stateful node on the one graph; anything that isn't is a gap to raise, not to hide.
 - Code decides, models only answer. Counts, dates and checks are code steps.
 - Name views by their proper names ("the Decisions view"), never by their codes, in anything Torian reads.

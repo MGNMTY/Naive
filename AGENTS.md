@@ -20,7 +20,7 @@ In short:
 - Every stateful thing is a node of a node kind on one machine.
   On main, 112 kinds are registered (25 hand-written, 87 generated from record schemas) and 99 of 183 stateful things are on the graph; the rest are listed in `packages/naive/src/checks/graph-coverage.json` with a reason.
 - Code decides.
-  A model only answers questions, at a line a detector sets, and only a person settles what is a person's.
+  A model only answers questions, at a line a detector sets.
 
 In user-facing words (the plugin's skills, templates, CLI output, this repository's README) say "business".
 "Venture" stays where it is a name in code (`venture.json`, `create-venture`, `--venture`) and in the descriptor "a venture in a box".
@@ -156,8 +156,9 @@ Cursor and Hermes split this work by lane: [`packages/daedalus/BUILDERS.md`](./p
 
 ## Effect is the foundation
 
-Effect is what Naive's code is made of (EE-125).
-Every new or changed file that reads or writes files, can fail, runs work at once, calls a process or needs a service is an Effect program.
+Effect is the runtime (EE-542): every step with inputs and an output is an Effect, counts and dates too.
+An element is its own logic, inputs say required or helpful, and ready work starts at once.
+Not built: the elements written this way.
 
 - Errors are tagged: fail with an error from `packages/naive/src/core/effect/errors.ts`, written `return yield* new IoError({ ... })`, never `throw new Error`.
 - Reach files through `VentureFs` (`packages/naive/src/core/effect/fs.ts`, `MemoryFs` in a test), never `node:fs` directly.
@@ -167,7 +168,6 @@ Every new or changed file that reads or writes files, can fail, runs work at onc
   A module that offers an Effect offers it as the Effect.
 - A reusable effect is `Effect.fn("name")`, or `Effect.fnUntraced` for a small helper or a hot path in the store's own units.
   Never a function whose whole body is `return Effect.gen(...)`.
-- Pure functions stay plain, and a checker's rules are pure so a test can break each one on a copy.
 - Read business time only through `packages/naive/src/platform/clock.ts`.
 - The reference is the vendored source: `tools/repos/effect/LLMS.md` first, then `tools/repos/effect/packages/effect/src` and its tests.
   Never the website or a memory of Effect 3.
@@ -218,7 +218,8 @@ Each moves with its pin in one pull request, or `node packages/daedalus/scripts/
   Two pull requests that take one id resolve it by renaming to the next free id.
   Take the id from `node packages/daedalus/scripts/decisions-ids.ts --next`, which reads main and every open pull request; the preflight workflow refuses an id main holds or an earlier open pull request adds.
 - Write a record through the router, never as a file.
-  Only a person decides.
+  Naive decides within its limits, asking a person only if law or business says so (EE-542).
+  Not built: the limits.
 
 ### Commits
 
