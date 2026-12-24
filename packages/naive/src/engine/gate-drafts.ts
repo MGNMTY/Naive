@@ -29,6 +29,8 @@ const sha = (s: string | Buffer) => createHash("sha256").update(s).digest("hex")
 const LETTERS = "abcdefghijklmnopqrstuvwxyz";
 /** Where a held write of a record's file waits: _drafts/<file with / as __>.draft. The router's and the sync's one rule. */
 export const draftFile = (file: string) => join("_drafts", `${file.replace(/\//g, "__")}.draft`);
+/** The gate rule of a write that is held only because it names, in `derived_from`, a draft that still waits. */
+export const BUILT_ON_DRAFT = "built-on-draft";
 export const sidecarOf = (draft: string) => `${draft}.gate`;
 export const variantPath = (draft: string, v: string) => (v === "a" ? draft : `${draft}.${v}`);
 
@@ -54,21 +56,28 @@ export function sidecar(dir: string, draft: string): (Sidecar & { variants: Vari
   return { ...meta, variants };
 }
 
+/** Whether a draft waits only for one it was built on, among the drafts in `waiting`, so no person is asked about it on its own. */
+export const waitsOnDraft = (dir: string, draft: string, waiting: readonly string[]): boolean => {
+  const meta = sidecar(dir, draft);
+  return meta?.rule === BUILT_ON_DRAFT && (meta.source ?? "").split(", ").some((f) => waiting.includes(f));
+};
+
 /**
  * Stores a held write. dir: the venture; draft: _drafts/<file>.draft; file: the record's path; text:
  * the record; verdict: the gate's, or null when only a decision class held it; route; agent: who wrote it;
  * trial: the id of the gate's yes call in the detection ledger, when the venture keeps one, so accepting
- * this variant can resolve that call. Returns { written, variant, variants, decision }.
+ * this variant can resolve that call; revises: the text was worked out from the draft that waits, so it takes that
+ * draft's place and is no rival of it. Returns { written, variant, variants, decision }.
  */
-export function writeHeld(dir: string, { draft, file, text, verdict, route, agent = {}, trial }: {
-  draft: string; file: string; text: string; verdict?: Verdict | null; route?: string; agent?: { id?: string; kind?: string }; trial?: string;
+export function writeHeld(dir: string, { draft, file, text, verdict, route, agent = {}, trial, revises = false }: {
+  draft: string; file: string; text: string; verdict?: Verdict | null; route?: string; agent?: { id?: string; kind?: string }; trial?: string; revises?: boolean;
 }) {
   const dest = ventureFile(dir, draft);
   mkdirSync(dirname(dest), { recursive: true });
   const at = now().toISOString();
   const by = agent.id ?? agent.kind ?? "agent";
   const meta = sidecar(dir, draft);
-  const keep = !!verdict?.variants && existsSync(dest);
+  const keep = !!verdict?.variants && existsSync(dest) && !(revises && (meta?.variants.length ?? 0) < 2);
   if (!keep || !verdict) {
     writeFileSync(dest, text);
     for (const v of meta?.variants ?? []) if (v.variant !== "a") rmSync(ventureFile(dir, variantPath(draft, v.variant)), { force: true });
@@ -140,6 +149,21 @@ export function settle(dir: string, draft: string, { picked = "a", by, account, 
   const d: { ok: boolean; error?: string } = approve(dir, id, { by: by ?? process.env.MENTURA_PERSON ?? "founder", account, via, answer: picked, note: `accepted draft ${picked} of ${meta?.route ?? draft}` });
   const decided = d.ok || /already decided as worded/.test(d.error ?? "");
   return { picked, decision: id, decided, ...(decided ? {} : { error: d.error }) };
+}
+
+/** What a draft was made from, as its provenance line keeps it: the live file and the sha256 of its bytes, or none when there was no file. */
+export const draftBase = (file: string, live: string | null): string => `${file}@${live === null ? "none" : sha(live)}`;
+
+/**
+ * Whether the live record is no longer the one a draft was made from, so a yes to the draft would put it over words the
+ * person who says yes may not have seen (Content.tla, NoApprovedWordsLost). A draft held before its line named a base
+ * is out of date when the log holds a later line for the live record. A draft with no line at all says nothing. Pure.
+ */
+export function outOfDate(log: readonly { readonly entity: string; readonly activity: string; readonly derived_from?: readonly string[] }[], { draft, file, live }: { draft: string; file: string; live: string | null }): boolean {
+  const at = log.findLastIndex((e) => e.entity === draft && e.activity === "draft");
+  if (at === -1) return false;
+  const base = log[at]?.derived_from?.find((d) => /^(none|[0-9a-f]{64})$/.test(d.slice(file.length + 1)) && d.startsWith(`${file}@`));
+  return base === undefined ? log.slice(at + 1).some((e) => e.entity === file) : base !== draftBase(file, live);
 }
 
 /** The drafts waiting in a venture: route, rule, owner and variants. A draft with no sidecar was held by its decision class. */

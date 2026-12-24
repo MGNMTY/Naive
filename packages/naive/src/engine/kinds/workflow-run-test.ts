@@ -1,5 +1,5 @@
 // Tests the workflow run kind (EE-227, EE-300, workflow-run.ts): the table breaks none of the machine's rules, the
-// three end states absorb, only a person answers or abandons, a run with a person's step unanswered never finishes,
+// four end states absorb, only a person answers or abandons, a run with a person's step unanswered never finishes,
 // the step after a parallel group starts only when every step of the group has settled, a step that calls another
 // workflow starts one child and no child is left running under an ended parent, a rerun from a step is a person's
 // and carries only what still proves, and a run line with its verdicts folds to the state the design names.
@@ -31,19 +31,24 @@ const SAMPLE: readonly EventOf<RunEvents>[] = [
   { kind: "step-fail", payload: { step: "a", why: "unproven" } },
   { kind: "answer", payload: { step: "ask" } },
   { kind: "finish", payload: { steps: [] } },
+  { kind: "stop-short", payload: { waits_for: ["support/policy"] } },
   { kind: "abandon", payload: { reason: "no longer needed" } },
 ];
 
 const described = REGISTERED[0]!;
 const problems = kindProblems(new Map([[described.id, described]]));
 expect("the kind's table breaks none of the machine's rules", problems.length === 0, problems);
-expect("every state reads as a stage: running and waiting open, finished done, failed and abandoned gone",
+expect("every state reads as a stage: running and waiting open, finished done, failed, abandoned and incomplete gone",
   described.stageOf("absent") === "absent" && described.stageOf("running") === "open" && described.stageOf("waiting") === "open"
-  && described.stageOf("finished") === "done" && described.stageOf("failed") === "gone" && described.stageOf("abandoned") === "gone");
+  && described.stageOf("finished") === "done" && described.stageOf("failed") === "gone" && described.stageOf("abandoned") === "gone" && described.stageOf("incomplete") === "gone");
 
-const ends: RunState[] = ["finished", "failed", "abandoned"];
+const ends: RunState[] = ["finished", "failed", "abandoned", "incomplete"];
 const everyMove = ends.flatMap((s) => SAMPLE.flatMap((e) => [PERSON, AGENT, RUNNER].map((a) => fire(state(s, { waiting: ["ask"], settled: ["a"] }), e, a))));
-expect("the three end states are absorbing: nothing moves a run out of one", everyMove.every((o, i) => o.to.s === ends[Math.floor(i / (SAMPLE.length * 3))]));
+expect("the four end states are absorbing: nothing moves a run out of one", everyMove.every((o, i) => o.to.s === ends[Math.floor(i / (SAMPLE.length * 3))]));
+
+expect("a run whose records are missing ends incomplete, not failed, and says what it waits for", (() => { const o = fire(state("running"), { kind: "stop-short", payload: { waits_for: ["support/policy"] } }, RUNNER); return o.to.s === "incomplete" && o.to.data.failed === null && /support\/policy/.test(o.to.data.reason ?? ""); })());
+expect("and one that names nothing it waits for is refused, because nothing could start it again", fire(state("running"), { kind: "stop-short", payload: { waits_for: [] } }, RUNNER).refused !== null);
+expect("a run line that says incomplete reads as that state", runStateOf({ outcome: "incomplete", waits_for: ["support/policy"], steps: [], at: "2026-06-10T00:00:00.000Z" as Instant }).s === "incomplete");
 
 const waiting = state("waiting", { waiting: ["ask"], settled: ["a"] });
 expect("only a person answers a person's step: an agent is refused, not held", fire(waiting, { kind: "answer", payload: { step: "ask" } }, AGENT).refused !== null && !fire(waiting, { kind: "answer", payload: { step: "ask" } }, AGENT).held);

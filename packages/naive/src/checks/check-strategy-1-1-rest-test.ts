@@ -303,7 +303,7 @@ test("process 1.1.5: 1.1.5.3 is met only when a person has settled every candida
 
 test("process 1.1.5: only a person puts a deal in force", () => {
   const tasks = Object.values(programOf("1.1.5").activities).flatMap((a) => Object.values(a.tasks));
-  assert.ok(tasks.some((t) => t.kind === "person" && t.writes === DEALS && t.confirm.status === "active"), "no task asks a person");
+  assert.ok(tasks.some((t) => t.kind === "person" && t.writes === DEALS && typeof t.confirm === "object" && t.confirm.status === "active"), "no task asks a person");
   assert.ok(!tasks.some((t) => t.kind === "compute" && t.writes === DEALS), "code settles a deal");
   for (const t of tasks) if (t.kind === "generate" && t.writes === DEALS && t.owns) assert.ok(!t.owns.includes("status"), `${t.title} lets a model settle a deal`);
 });

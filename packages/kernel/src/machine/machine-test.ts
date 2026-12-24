@@ -86,6 +86,8 @@ test("the cause list is sorted by key, holds a key once and takes the heaviest w
 test("who may fire an event, by its authority", () => {
   const party = (party: boolean) => ({ actor: AGENT, party: () => party });
   assert.ok(mayFire({ who: "anyone" }, { actor: AGENT, party: () => false }));
+  for (const actor of [PERSON, CLOCK]) assert.ok(mayFire({ who: "code-or-person" }, { actor, party: () => false }));
+  for (const actor of [AGENT, WORKER]) assert.ok(!mayFire({ who: "code-or-person" }, { actor, party: () => true }), "a draft is never an agent's");
   assert.ok(mayFire({ who: "person" }, { actor: PERSON, party: () => false }));
   assert.ok(!mayFire({ who: "person" }, { actor: WORKER, party: () => false }));
   assert.ok(mayFire({ who: "party", field: conformance.fields!.proposed!.frozen![0]! }, party(true)));

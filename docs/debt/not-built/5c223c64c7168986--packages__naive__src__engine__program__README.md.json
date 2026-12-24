@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/engine/program/README.md",
-  "anchor": "5c223c64c7168986",
-  "owner": "F-workflows",
-  "text": "- The CLI, MCP and HTTP doors do not start a program yet; `packages/naive/importers/run-program.ts` does."
-}

@@ -51,7 +51,7 @@ export const STATES = ["due", "asked", "started", "failed", "skipped"] as const;
 export type OccurrenceState = typeof STATES[number];
 
 /**
- * What the loop knows when it moves an occurrence: its mode, whether the last run failed, a person's answer on the
+ * What the loop knows when it moves an occurrence: its mode, whether the last run failed or a person has to be asked for another reason (`asks` in due.ts), a person's answer on the
  * question when it is decided, the tick's time and the time of the workflow's last run of any outcome, or null.
  */
 export interface OccurrencePayload {
@@ -148,10 +148,11 @@ export function nextEvent(from: OccurrenceState, payload: OccurrencePayload): { 
 }
 
 /** A run log line as the occurrence reads it. */
-export type OccurrenceRun = { readonly outcome: "done" | "failed" | "skipped"; readonly at: string };
+export type OccurrenceRun = { readonly outcome: "done" | "failed" | "skipped" | "incomplete"; readonly at: string };
 
 /**
  * Where an occurrence stands. Its latest run line settles it: skipped, failed, or started for a run that finished
+ * or that found its records missing, which is not a failure
  * (the model's done is a started occurrence whose run did not fail). With no line, it is asked when its question
  * exists, in any status, else due.
  */

@@ -74,6 +74,7 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/naive/src/checks/unread-fields.json", "packages/naive/src/checks/check-unread-fields.ts", [{ paths: "packages/naive/src/engine/**" }, { paths: "packages/naive/src/functions/**" }]),
   b("packages/naive/src/checks/source-roles.json", "packages/naive/src/checks/check-source-roles.ts", [{ paths: "packages/naive/src/records/data-model.json" }, { paths: "packages/naive/src/functions/*/record-types.json" }]),
   b("packages/naive/src/checks/programs.json", "packages/naive/src/checks/check-programs.ts"),
+  b("packages/naive/src/checks/bare-tasks.json", "packages/naive/src/checks/check-programs.ts", [{ paths: "packages/naive/src/functions/**/program.ts" }]),
   b("packages/naive/src/checks/record-placement.json", "packages/naive/src/checks/check-record-placement.ts", [{ paths: "packages/naive/lean/Naive/Generated/RecordPlacementCases.lean" }]),
   b("packages/naive/src/engine/generators/gaps.json", "packages/naive/src/checks/check-data-model.ts"),
   b("packages/naive/src/engine/fan-out.json", "packages/naive/src/checks/check-programs.ts"),

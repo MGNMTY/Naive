@@ -72,7 +72,7 @@ const run = async (files: Record<string, string>, drafts: string[], verdicts: st
   const rt = ManagedRuntime.make(programLayer(program, DIR, { fs: MemoryFs(files), model: model(drafts, verdicts) }, layerMemory));
   try {
     const first: RunTrace = await rt.runPromise(runProgram(program, DIR));
-    const second = answer && first.waitsOn ? await rt.runPromise(runProgram(program, DIR, { answer: { wait: first.waitsOn, answer } })) : null;
+    const second = answer && first.waitsOn ? await rt.runPromise(runProgram(program, DIR, { answer: { run: first.run!, wait: first.waitsOn, answer } })) : null;
     return { first, second, calls };
   } finally { await rt.dispose(); }
 };
@@ -101,6 +101,15 @@ test("a draft that fails its schema is refused and asked for again, and only the
   assert.equal(first.outcome, "done");
   assert.ok(first.lines.some((l) => l.op === "validate" && l.note.startsWith("refused: draft 1")));
   assert.equal(calls.length, 1);
+});
+
+test("a model that keeps getting one record wrong loses that record and no other, and a person is told in words", async () => {
+  const mixed = JSON.stringify([...JSON.parse(good) as unknown[], { id: "Not An Id", name: "Broken" }]);
+  const { first, calls } = await run({ [`${DIR}/strategy/problem.json`]: problem }, [mixed], ["cited"]);
+  assert.equal(first.outcome, "done", first.why);
+  assert.deepEqual(calls.map((x) => x.route), ["purpose/competitor/acme"]);
+  assert.equal(first.lines.filter((l) => l.op === "validate" && l.note.startsWith("refused: draft 2")).length, 3, "the model is asked again before a record is left out");
+  assert.match(first.lowered?.join() ?? "", /1 of the 2 records the model wrote was left out: draft 2: id: "Not An Id" is not written the way this record needs it/);
 });
 
 test("once tries are used up the run waits on a person, and a person's end ends it", async () => {
@@ -145,16 +154,19 @@ test("a run waits on a person across processes, asks no model twice, and each wa
   assert.equal(asks, 2, "the replay answers from the journal and asks no model");
 
   // TLC's onewait bug path: a second time the tries run out, the run waits on a person again.
-  const retried = await inProcess({ answer: { wait: "end-or-retry/1.1.1.1/1", answer: "retry" } });
+  const retried = await inProcess({ answer: { run: again.run!, wait: "end-or-retry/1.1.1.1/1", answer: "retry" } });
   assert.equal(retried.outcome, "waiting");
   assert.equal(retried.waitsOn, "end-or-retry/1.1.1.1/2");
   assert.equal(asks, 4, "one more try, then the person is asked again");
 
-  const ended = await inProcess({ answer: { wait: "end-or-retry/1.1.1.1/2", answer: "end" } });
+  const ended = await inProcess({ answer: { run: retried.run!, wait: "end-or-retry/1.1.1.1/2", answer: "end" } });
   assert.equal(ended.outcome, "ended");
   assert.equal(asks, 4);
 
+  await assert.rejects(inProcess({ answer: { run: retried.run!, wait: "end-or-retry/1.1.1.1/2", answer: "end" } }), /is not open, so the answer/, "the same answer sent again settles nothing");
   const next = await inProcess();
+  await assert.rejects(inProcess({ answer: { run: retried.run!, wait: "end-or-retry/1.1.1.1/1", answer: "retry" } }), /is not open/, "an old run's answer never reaches a new run");
+  await assert.rejects(inProcess({ answer: { run: next.run!, wait: "end-or-retry/1.1.1.1/2", answer: "retry" } }), /waits on end-or-retry\/1\.1\.1\.1\/1 and not on/, "nobody answers before they are asked");
   assert.equal(next.waitsOn, "end-or-retry/1.1.1.1/1", "an ended run is closed, so the next request starts a new run");
   assert.equal(asks, 6);
 });
@@ -187,7 +199,7 @@ test("pin 6: a run on v1 waits; after v2 ships its resume is refused, and it sta
   const first = await runOn(v1, dir);
   assert.equal(first.outcome, "waiting");
   assert.equal(first.version, versionOf(v1));
-  const resumed = await runOn(v2, dir, { answer: { wait: "end-or-retry/1.1.1.1/1", answer: "retry" } });
+  const resumed = await runOn(v2, dir, { answer: { run: first.run!, wait: "end-or-retry/1.1.1.1/1", answer: "retry" } });
   assert.equal(resumed.outcome, "waiting");
   assert.equal(resumed.version, versionOf(v1), "the run keeps the version it started on");
   assert.match(resumed.why, /pinned to/);

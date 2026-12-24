@@ -143,7 +143,7 @@ const workerState = (status: string): MemberState | null => {
 };
 
 const runState = (outcome: string, verified: boolean): MemberState | null => {
-  if (outcome === "failed" || outcome === "skipped") return "declared";
+  if (outcome === "failed" || outcome === "skipped" || outcome === "incomplete") return "declared";
   if (outcome === "done") return verified ? "verified" : "built";
   return null;
 };

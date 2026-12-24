@@ -1,17 +1,20 @@
 // Tests a function agent's write reach through the router (packages/naive/src/engine/agents/reach.ts, reachOfWrite
 // in packages/naive/src/router/gate-hooks.ts): an agent acting as <function>-agent writes only decisions/* and the
-// routes of the record types the data model gives its function. finance-agent writing a customer is refused before
+// routes of the record types the data model gives its function or a task of its own programs acts on. finance-agent writing a customer is refused before
 // the schema and nothing lands; its decision write is not refused for reach; a person, a lead and plain agent are not
 // checked; and the spec's writes are the list the router enforces. The venture lives in a temporary workspace.
 //
 //   node packages/naive/src/interfaces/tests/agent-reach-test.ts
 
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { call } from "../../router/router.ts";
-import { functionOfAgent, functionWrites, reachRefusal } from "../../engine/agents/reach.ts";
+import { runSync } from "../../core/effect/run.ts";
+import { actedTypes, functionOfAgent, functionWrites, reachRefusal } from "../../engine/agents/reach.ts";
+import type { ProgramFact } from "../../engine/program/facts.ts";
+import { kept, readProgramFacts } from "../../engine/program/read-facts.ts";
 import { functionAgent } from "../../engine/agents/function-spec.ts";
 
 const repo = new URL("../../../../../", import.meta.url).pathname;
@@ -26,7 +29,15 @@ const ask = async (a: { route: string, action?: string, input?: unknown, actor?:
   await call({ venture: "lab", workspace: ws, action: "read", ...a }) as Reply;
 
 try {
+  // Products gets one more program, with acts on types it does not own. No program on main has such an act yet.
+  const facts = runSync(readProgramFacts());
+  const extra: ProgramFact = { ...facts.programs[0]!, key: "products/test", function: "products", process: "test", writes: [],
+    acts: ["metric", "competitor", "goal", "policy", "permission", "competitor-signals", "team-plan", "delegation", "naive-config", "signing-key", "worker"] };
+  kept.facts = { ...facts, programs: [...facts.programs, extra] };
+
   // The rule without a venture.
+  expect("the types a function's agent acts on are its own programs' and no other function's",
+    actedTypes(kept.facts, "products").has("metric") && !actedTypes(kept.facts, "supply-chain").has("metric"));
   expect("finance-agent is the finance function's agent", functionOfAgent("finance-agent") === "finance");
   expect("a lead, a researcher, the chief of staff and plain agent are no function's agent",
     ["finance-lead", "finance-researcher", "chief-of-staff", "agent", "nope-agent", undefined].every((r) => functionOfAgent(r) === null));
@@ -61,6 +72,37 @@ try {
   expect("nothing is written, not even a draft", !existsSync(file) && !existsSync(join(dir, "_drafts/customers/acme.json")));
   const bad = await ask({ route: "customers/acme", action: "write", input: { nonsense: true }, actor: "agent", actor_id: "finance-agent" });
   expect("the reach refusal comes before the schema", !bad.ok && bad.gate_rule === "agent-reach", JSON.stringify(bad));
+
+  // A record type a task of the function's own programs has an act on, whoever owns it. The products facts were given
+  // one program with those acts above, before any reach was derived.
+  const metric = { id: "signup-rate", name: "Sign-up rate", information_need: "How many visitors sign up?", kind: "derived", attribute: "sign-ups per visit", unit: "percent" };
+  const acts = (route: string, input: unknown, fn = "products") => ask({ route, action: "write", input, actor: "agent", actor_id: `${fn}-agent` });
+  const landed = await acts("capabilities/metrics/signup-rate", metric);
+  expect("a metric it acts on passes reach and waits as a draft, because a person fixes what is measured", landed.ok && landed.result?.draft === true && !existsSync(join(dir, "capabilities/metrics/signup-rate.json")), JSON.stringify(landed));
+  const rival = await acts("purpose/competitor/orbit", { id: "orbit", name: "Orbit" });
+  expect("products-agent's competitor, which its own program acts on, passes reach and lands", rival.ok && rival.result?.draft === false && existsSync(join(dir, "competitors/orbit.json")), JSON.stringify(rival));
+  const noAct = await acts("capabilities/metrics/other", { ...metric, id: "other" }, "supply-chain");
+  expect("supply-chain-agent, whose programs have no act on a metric, is refused", !noAct.ok && noAct.gate_rule === "agent-reach" && !existsSync(join(dir, "capabilities/metrics/other.json")), JSON.stringify(noAct));
+  const goal = await acts("strategy/goals/first-ten", { id: "first-ten", statement: "Ten businesses use it weekly", kind: "product" });
+  expect("a goal it acts on passes reach and is still held as a draft for a person", goal.ok && goal.result?.draft === true && !existsSync(join(dir, "strategy/goals/first-ten.json")), JSON.stringify(goal));
+  // An act never reaches a type the data model gives a writer, nor the team plan.
+  const policy = await acts("legal/policies/x", {});
+  expect("a policy stays its own function's to write", !policy.ok && policy.gate_rule === "function-only", JSON.stringify(policy));
+  const reach = functionWrites("products");
+  for (const glob of ["legal/policies/*", "it/permissions/*", "purpose/competitor-signals/*", "people/team-plan"]) expect(`an act gives no reach over ${glob}`, !reach.includes(glob), reach.join(", "));
+  // The records that say who may do what: an act may pass reach, and nothing an agent writes there takes effect.
+  const key = "key-0123456789abcdef";
+  const authority: [string, string, unknown][] = [
+    ["governance/delegation", "governance/delegation.json", { register: "delegation", root: "products-agent", grants: [] }],
+    ["system/naive-config", "naive.config.json", { gate: { rules: [] } }],
+    [`governance/keys/${key}`, `governance/keys/${key}.json`, { id: key, holder: { kind: "person", id: "founder" }, alg: "ed25519", public_key: "AA==", status: "active", proposed_at: "2026-01-01T00:00:00Z" }],
+    ["operations/workers/products-worker-x", "operations/workers/products-worker-x.json", { id: "products-worker-x", role: "products-agent", mode: "durable", level: 3, sponsor: "founder", writes: ["product/*"], started_at: "2026-01-01T00:00:00Z", status: "active", deployed_by: "products-agent" }],
+  ];
+  for (const [route, path, input] of authority) {
+    const at = join(dir, path), before = existsSync(at) ? readFileSync(at, "utf8") : null;
+    const out = await acts(route, input);
+    expect(`products-agent writing ${route} changes nothing that is in force`, (existsSync(at) ? readFileSync(at, "utf8") : null) === before, JSON.stringify(out));
+  }
 
   // A person's call made while the process says finance-agent is acting counts as the agent's.
   process.env.MENTURA_ACTOR_ID = "finance-agent";

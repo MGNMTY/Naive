@@ -15,6 +15,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { sync, syncCommand } from "../../core/sync.ts";
 import { isVentureDir, ventureFile } from "../../core/venture-paths.ts";
 import type { KnowledgeSources, People, SystemsCatalog, Venture, VentureTypes } from "../../records/types/records.d.ts";
+import { gitHubName } from "../../engine/program/repository.ts";
 import { exitCriteria } from "../../engine/canonical.ts";
 import { withCriterion } from "../../engine/lifecycle.ts";
 import { call } from "../router.ts";
@@ -110,6 +111,8 @@ export async function decide(dir: string, { id, answer, via = "api", where = "/s
 export async function point(dir: string, { fn, system, address, via = "api", actor = "person", agentId }: { fn: string; system: string; address?: string; via?: string; actor?: string; agentId?: string }): Promise<Answer> {
   const catalog = load(join(repo, "packages/naive/src/engine/systems-catalog.json")) as SystemsCatalog;
   if (!(catalog.functions as Record<string, string[] | undefined>)[fn]?.includes(system)) return { ok: false, error: `${system} is not offered for ${fn}` };
+  // A product is learned from its repository, so an address that names none is refused here and not when somebody runs it.
+  if (fn === "products" && system === "github" && address !== undefined && gitHubName(address) === null) return { ok: false, error: `"${address}" names no GitHub repository, so nothing was linked. Write it as owner/name, or paste its web address` };
   const file = join(ventureFile(dir, "knowledge/sources.json"));
   const map: KnowledgeSources = existsSync(file) ? load(file) as KnowledgeSources : { sources: [], records: {}, truth: "local" };
   // A function id the catalog offers is a key of functions; the router checks the map against its schema on write.

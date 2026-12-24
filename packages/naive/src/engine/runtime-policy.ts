@@ -80,7 +80,7 @@ export const MCP_READ_METHODS = [
 ] as const;
 /** The tools of Naive's MCP server a worker may call: the ones that act through the router as the token's worker, so
  *  the gate, reach and provenance hold on each. Left out are the founder's setup and framing tools (a person's
- *  onboarding), mentura_run (command routes, some of which write indexes), mentura_ventures (the other ventures of
+ *  onboarding), mentura_process (a person's assistant starts a process, a worker does not), mentura_run (command routes, some of which write indexes), mentura_ventures (the other ventures of
  *  the workspace) and the library tools (a reference library outside the business).
  *  packages/naive/src/interfaces/tests/mcp-http-test.ts holds each name to the server's tool list. */
 export const WORKER_MCP_TOOLS = [

@@ -33,9 +33,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -47,13 +47,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -111,21 +111,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -209,9 +209,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -223,13 +223,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -287,9 +287,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -299,9 +299,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "pause": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone pauses {id}."
+        "why": "Only a person pauses {id}."
       },
       "resume": {
         "class": "act",
@@ -311,15 +311,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "complete": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone marks {id} completed."
+        "why": "Only a person marks {id} completed."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id}."
       }
     },
     "moves": [
@@ -397,27 +397,27 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as open"
+        "why": "Naive's code or a person writes {id} first as open"
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone starts work on {id}."
+        "why": "Only a person takes {id} on."
       },
       "resolve": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone marks {id} resolved once the work is done."
+        "why": "Only a person marks {id} resolved once the work is done."
       },
       "reopen": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone reopens {id} when the resolution did not hold."
+        "why": "Only a person reopens {id} when the resolution did not hold."
       },
       "close": {
         "class": "act",
@@ -502,27 +502,27 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as open"
+        "why": "Naive's code or a person writes {id} first as open"
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone starts work on {id}."
+        "why": "Only a person takes {id} on."
       },
       "resolve": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone marks {id} resolved once the work is done."
+        "why": "Only a person marks {id} resolved once the work is done."
       },
       "reopen": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone reopens {id} when the resolution did not hold."
+        "why": "Only a person reopens {id} when the resolution did not hold."
       },
       "close": {
         "class": "act",
@@ -607,21 +607,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -712,9 +712,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -724,9 +724,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "pause": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone pauses {id}."
+        "why": "Only a person pauses {id}."
       },
       "resume": {
         "class": "act",
@@ -736,15 +736,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "complete": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone marks {id} completed."
+        "why": "Only a person marks {id} completed."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id}."
       }
     },
     "moves": [
@@ -934,9 +934,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -946,9 +946,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "pause": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone pauses {id}."
+        "why": "Only a person pauses {id}."
       },
       "resume": {
         "class": "act",
@@ -958,15 +958,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "complete": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone marks {id} completed."
+        "why": "Only a person marks {id} completed."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id}."
       }
     },
     "moves": [
@@ -1048,15 +1048,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "approve": {
         "class": "act",
@@ -1072,21 +1072,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "fulfil": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that an approved {id} was carried out."
+        "why": "Only a person records that an approved {id} was carried out."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       },
       "cancel-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       }
     },
     "moves": [
@@ -1152,9 +1152,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -1166,13 +1166,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -1223,9 +1223,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -1237,13 +1237,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -1301,21 +1301,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -1406,9 +1406,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "issue": {
         "class": "act",
@@ -1427,21 +1427,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "dispute": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that {id} is disputed."
+        "why": "Only a person records that {id} is disputed."
       },
       "void": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       },
       "void-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       }
     },
     "moves": [
@@ -1512,9 +1512,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -1526,13 +1526,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -1590,9 +1590,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -1602,9 +1602,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "pause": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone pauses {id}."
+        "why": "Only a person pauses {id}."
       },
       "resume": {
         "class": "act",
@@ -1614,15 +1614,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "complete": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone marks {id} completed."
+        "why": "Only a person marks {id} completed."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id}."
       }
     },
     "moves": [
@@ -1700,9 +1700,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -1712,9 +1712,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "pause": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone pauses {id}."
+        "why": "Only a person pauses {id}."
       },
       "resume": {
         "class": "act",
@@ -1724,15 +1724,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "complete": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone marks {id} completed."
+        "why": "Only a person marks {id} completed."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id}."
       }
     },
     "moves": [
@@ -1810,21 +1810,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -1915,9 +1915,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "issue": {
         "class": "act",
@@ -1936,21 +1936,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "dispute": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that {id} is disputed."
+        "why": "Only a person records that {id} is disputed."
       },
       "void": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       },
       "void-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       }
     },
     "moves": [
@@ -2127,15 +2127,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "approve": {
         "class": "act",
@@ -2151,21 +2151,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "fulfil": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that an approved {id} was carried out."
+        "why": "Only a person records that an approved {id} was carried out."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       },
       "cancel-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       }
     },
     "moves": [
@@ -2242,9 +2242,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as planned"
+        "why": "Naive's code or a person writes {id} first as planned"
       },
       "approve": {
         "class": "act",
@@ -2254,9 +2254,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone starts work on {id}."
+        "why": "Only a person starts {id}."
       },
       "finish": {
         "class": "observation",
@@ -2280,7 +2280,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id}."
       }
     },
     "moves": [
@@ -2357,15 +2357,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "approve": {
         "class": "act",
@@ -2381,21 +2381,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "fulfil": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that an approved {id} was carried out."
+        "why": "Only a person records that an approved {id} was carried out."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       },
       "cancel-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       }
     },
     "moves": [
@@ -2468,9 +2468,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "issue": {
         "class": "act",
@@ -2489,21 +2489,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "dispute": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that {id} is disputed."
+        "why": "Only a person records that {id} is disputed."
       },
       "void": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       },
       "void-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       }
     },
     "moves": [
@@ -2574,9 +2574,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -2588,13 +2588,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -2652,21 +2652,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -2757,21 +2757,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -2862,27 +2862,27 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as open"
+        "why": "Naive's code or a person writes {id} first as open"
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone starts work on {id}."
+        "why": "Only a person takes {id} on."
       },
       "resolve": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone marks {id} resolved once the work is done."
+        "why": "Only a person marks {id} resolved once the work is done."
       },
       "reopen": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone reopens {id} when the resolution did not hold."
+        "why": "Only a person reopens {id} when the resolution did not hold."
       },
       "close": {
         "class": "act",
@@ -3089,9 +3089,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -3103,13 +3103,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -3167,27 +3167,27 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as open"
+        "why": "Naive's code or a person writes {id} first as open"
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone starts work on {id}."
+        "why": "Only a person takes {id} on."
       },
       "resolve": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone marks {id} resolved once the work is done."
+        "why": "Only a person marks {id} resolved once the work is done."
       },
       "reopen": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone reopens {id} when the resolution did not hold."
+        "why": "Only a person reopens {id} when the resolution did not hold."
       },
       "close": {
         "class": "act",
@@ -3265,9 +3265,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -3279,13 +3279,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -3336,9 +3336,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -3350,13 +3350,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -3414,9 +3414,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "issue": {
         "class": "act",
@@ -3435,21 +3435,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "dispute": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that {id} is disputed."
+        "why": "Only a person records that {id} is disputed."
       },
       "void": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       },
       "void-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       }
     },
     "moves": [
@@ -3520,9 +3520,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -3534,13 +3534,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -3598,9 +3598,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "issue": {
         "class": "act",
@@ -3619,21 +3619,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "dispute": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that {id} is disputed."
+        "why": "Only a person records that {id} is disputed."
       },
       "void": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       },
       "void-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       }
     },
     "moves": [
@@ -3711,21 +3711,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -3809,9 +3809,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -3823,13 +3823,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -3887,9 +3887,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -3899,9 +3899,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "pause": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone pauses {id}."
+        "why": "Only a person pauses {id}."
       },
       "resume": {
         "class": "act",
@@ -3911,15 +3911,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "complete": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone marks {id} completed."
+        "why": "Only a person marks {id} completed."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id}."
       }
     },
     "moves": [
@@ -3997,27 +3997,27 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as open"
+        "why": "Naive's code or a person writes {id} first as open"
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone starts work on {id}."
+        "why": "Only a person takes {id} on."
       },
       "resolve": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone marks {id} resolved once the work is done."
+        "why": "Only a person marks {id} resolved once the work is done."
       },
       "reopen": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone reopens {id} when the resolution did not hold."
+        "why": "Only a person reopens {id} when the resolution did not hold."
       },
       "close": {
         "class": "act",
@@ -4095,9 +4095,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -4109,13 +4109,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -4173,9 +4173,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -4185,9 +4185,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "pause": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone pauses {id}."
+        "why": "Only a person pauses {id}."
       },
       "resume": {
         "class": "act",
@@ -4197,15 +4197,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "complete": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone marks {id} completed."
+        "why": "Only a person marks {id} completed."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id}."
       }
     },
     "moves": [
@@ -4283,21 +4283,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -4388,21 +4388,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -4493,21 +4493,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -4756,9 +4756,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -4770,13 +4770,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -4827,9 +4827,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -4841,13 +4841,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -4898,9 +4898,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -4912,13 +4912,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -4980,9 +4980,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as planned"
+        "why": "Naive's code or a person writes {id} first as planned"
       },
       "approve": {
         "class": "act",
@@ -4992,9 +4992,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone starts work on {id}."
+        "why": "Only a person starts {id}."
       },
       "finish": {
         "class": "observation",
@@ -5018,7 +5018,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id}."
       }
     },
     "moves": [
@@ -5095,15 +5095,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "approve": {
         "class": "act",
@@ -5119,21 +5119,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "fulfil": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that an approved {id} was carried out."
+        "why": "Only a person records that an approved {id} was carried out."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       },
       "cancel-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       }
     },
     "moves": [
@@ -5210,15 +5210,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "approve": {
         "class": "act",
@@ -5234,21 +5234,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "fulfil": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that an approved {id} was carried out."
+        "why": "Only a person records that an approved {id} was carried out."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       },
       "cancel-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       }
     },
     "moves": [
@@ -5321,21 +5321,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -5430,15 +5430,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "approve": {
         "class": "act",
@@ -5454,21 +5454,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "fulfil": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that an approved {id} was carried out."
+        "why": "Only a person records that an approved {id} was carried out."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       },
       "cancel-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       }
     },
     "moves": [
@@ -5541,9 +5541,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "issue": {
         "class": "act",
@@ -5562,21 +5562,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "dispute": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that {id} is disputed."
+        "why": "Only a person records that {id} is disputed."
       },
       "void": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       },
       "void-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       }
     },
     "moves": [
@@ -5654,21 +5654,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -5759,21 +5759,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -5868,9 +5868,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as planned"
+        "why": "Naive's code or a person writes {id} first as planned"
       },
       "approve": {
         "class": "act",
@@ -5880,9 +5880,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone starts work on {id}."
+        "why": "Only a person starts {id}."
       },
       "finish": {
         "class": "observation",
@@ -5906,7 +5906,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id}."
       }
     },
     "moves": [
@@ -5979,9 +5979,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -5991,9 +5991,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "pause": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone pauses {id}."
+        "why": "Only a person pauses {id}."
       },
       "resume": {
         "class": "act",
@@ -6003,15 +6003,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "complete": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone marks {id} completed."
+        "why": "Only a person marks {id} completed."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id}."
       }
     },
     "moves": [
@@ -6082,9 +6082,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -6096,13 +6096,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -6153,9 +6153,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -6167,13 +6167,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -6231,9 +6231,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "issue": {
         "class": "act",
@@ -6252,21 +6252,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "dispute": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that {id} is disputed."
+        "why": "Only a person records that {id} is disputed."
       },
       "void": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       },
       "void-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       }
     },
     "moves": [
@@ -6344,27 +6344,27 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as open"
+        "why": "Naive's code or a person writes {id} first as open"
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone starts work on {id}."
+        "why": "Only a person takes {id} on."
       },
       "resolve": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone marks {id} resolved once the work is done."
+        "why": "Only a person marks {id} resolved once the work is done."
       },
       "reopen": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone reopens {id} when the resolution did not hold."
+        "why": "Only a person reopens {id} when the resolution did not hold."
       },
       "close": {
         "class": "act",
@@ -6532,15 +6532,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "approve": {
         "class": "act",
@@ -6556,21 +6556,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "fulfil": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that an approved {id} was carried out."
+        "why": "Only a person records that an approved {id} was carried out."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       },
       "cancel-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       }
     },
     "moves": [
@@ -6643,21 +6643,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -6752,15 +6752,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "approve": {
         "class": "act",
@@ -6776,21 +6776,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "fulfil": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that an approved {id} was carried out."
+        "why": "Only a person records that an approved {id} was carried out."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       },
       "cancel-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       }
     },
     "moves": [
@@ -6939,9 +6939,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "issue": {
         "class": "act",
@@ -6960,21 +6960,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "dispute": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that {id} is disputed."
+        "why": "Only a person records that {id} is disputed."
       },
       "void": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       },
       "void-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       }
     },
     "moves": [
@@ -7045,9 +7045,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -7059,13 +7059,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -7116,9 +7116,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -7130,13 +7130,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -7194,21 +7194,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -7303,15 +7303,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "approve": {
         "class": "act",
@@ -7327,21 +7327,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "fulfil": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that an approved {id} was carried out."
+        "why": "Only a person records that an approved {id} was carried out."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       },
       "cancel-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       }
     },
     "moves": [
@@ -7414,21 +7414,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -7523,9 +7523,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as planned"
+        "why": "Naive's code or a person writes {id} first as planned"
       },
       "approve": {
         "class": "act",
@@ -7535,9 +7535,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone starts work on {id}."
+        "why": "Only a person starts {id}."
       },
       "finish": {
         "class": "observation",
@@ -7561,7 +7561,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id}."
       }
     },
     "moves": [
@@ -7627,9 +7627,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -7641,13 +7641,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -7709,9 +7709,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as planned"
+        "why": "Naive's code or a person writes {id} first as planned"
       },
       "approve": {
         "class": "act",
@@ -7721,9 +7721,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone starts work on {id}."
+        "why": "Only a person starts {id}."
       },
       "finish": {
         "class": "observation",
@@ -7747,7 +7747,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id}."
       }
     },
     "moves": [
@@ -7939,9 +7939,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -7951,9 +7951,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "pause": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone pauses {id}."
+        "why": "Only a person pauses {id}."
       },
       "resume": {
         "class": "act",
@@ -7963,15 +7963,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "complete": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone marks {id} completed."
+        "why": "Only a person marks {id} completed."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id}."
       }
     },
     "moves": [
@@ -8042,9 +8042,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
+        "why": "Naive's code or a person writes {id} first as proposed"
       },
       "activate": {
         "class": "act",
@@ -8056,13 +8056,13 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       },
       "retire-proposed": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
       }
     },
     "moves": [
@@ -8124,15 +8124,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "approve": {
         "class": "act",
@@ -8148,21 +8148,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "fulfil": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that an approved {id} was carried out."
+        "why": "Only a person records that an approved {id} was carried out."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       },
       "cancel-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       }
     },
     "moves": [
@@ -8235,21 +8235,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -8340,21 +8340,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "revise": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone takes {id} back to rework it."
+        "why": "Naive's code or a person takes {id} back to rework it."
       },
       "approve": {
         "class": "act",
@@ -8445,9 +8445,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "issue": {
         "class": "act",
@@ -8466,21 +8466,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "dispute": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that {id} is disputed."
+        "why": "Only a person records that {id} is disputed."
       },
       "void": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       },
       "void-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person voids {id} once it is issued; anyone may void a draft."
+        "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
       }
     },
     "moves": [
@@ -8562,15 +8562,15 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id} first as draft"
+        "why": "Naive's code or a person writes {id} first as draft"
       },
       "submit": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Anyone puts {id} forward for a person to look at."
+        "why": "Naive's code or a person puts {id} forward for a person to look at."
       },
       "approve": {
         "class": "act",
@@ -8586,21 +8586,21 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       "fulfil": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "Anyone records that an approved {id} was carried out."
+        "why": "Only a person records that an approved {id} was carried out."
       },
       "cancel": {
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       },
       "cancel-draft": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "Only a person cancels {id} once it is past a draft; anyone may drop a draft."
+        "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
       }
     },
     "moves": [

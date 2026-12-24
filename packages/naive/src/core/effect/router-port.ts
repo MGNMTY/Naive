@@ -19,6 +19,7 @@
 
 import type { Effect } from "effect";
 import type { NaiveError } from "./errors.ts";
+import type { PROGRAM_RUN, ProgramRun } from "./program-run.ts";
 import type { VentureServices } from "./runtime.ts";
 
 /** What a router call is given. The fields `callEffect` takes that a program below the router needs. */
@@ -33,6 +34,8 @@ export interface RouterArgs {
   readonly via?: string;
   /** Who is writing and under which session, which is what gathers a step's evidence (EE-227). */
   readonly provenance?: { readonly agent?: { readonly id?: string; readonly session?: string }; readonly derived_from?: string[] };
+  /** Set by the program runner alone (./program-run.ts). */
+  readonly [PROGRAM_RUN]?: ProgramRun;
 }
 /** What a router action answers: ok, and the result or an error. The router's own `Answer` is this and more. */
 export interface RouterAnswer {

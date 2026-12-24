@@ -17,7 +17,9 @@
 //   mentura accept <route> --venture <id> [--confirm <route>]
 //                                                   a person accepts an agent's draft of a gated record;
 //                                                   one holding a strategy statement asks you to type the route;
-//                                                   [--pick <letter>] [--by <name>] accepts one of drafts kept side by side
+//                                                   [--pick <letter>] [--by <name>] accepts one of drafts kept side by side;
+//                                                   refused when the live record changed after the draft was made, until
+//                                                   [--over <version>] names the version you read
 //   mentura accept recipes/<pattern> --venture <id> [--by <name>] [--over-holdout]
 //                                                   a person accepts the held recipe tip: the one-bit holdout check runs,
 //                                                   and the tip goes live on a pass, or over a failed check with --over-holdout
@@ -105,6 +107,8 @@ import { FRAME, filesOf, statementFiles } from "../../engine/strategy-brief.ts";
 import { addCandidate, approve, type CandidateInput, decisionFile, decisions, merge, propose, reopen, rollback, withdraw } from "../../engine/decisions.ts";
 import { reasonsFromArgs, whyLines } from "../../engine/reasons.ts";
 import { impact } from "../../engine/impact.ts";
+import { goesOnLines } from "../../engine/program/open-runs.ts";
+import { runSync } from "../../core/effect/run.ts";
 // Gate group hook (X-2): held drafts kept side by side.
 import { pick as pickDraft, settle as settleDraft } from "../../engine/gate-drafts.ts";
 import { asRouted, findVenture } from "./find-venture.ts";
@@ -285,23 +289,34 @@ if (cmd === "accept") {
   try { chosen = pickDraft(d.dir, d.draft, opt("pick")); } catch (e) { console.error((e as Error).message); process.exit(1); }
   const chosenFile = ventureFile(d.dir, chosen);
   const recType = table().find((x) => x.route === d.route || x.route === d.route.replace(/[^/]+$/, "[id]"))?.record;
+  const text = readFileSync(chosenFile, "utf8"), page = /\.mdx?$/.test(d.file);
   const touched: { id: string, attribute?: string | null }[] = frame.questions.flatMap((q) => q.statements).filter((s): s is Statement & { record: string } => Boolean(s.record) && !s.derived_from).map((s) => ({ ...s, ...statementFiles(d.dir, s) as { files: string[], attribute: string | null } })).filter((s) => s.files.includes(d.file) || (s.id === "exit-criteria" && d.file.startsWith("strategy/exit-criteria/")));
   touched.push(...briefOf(recType).filter((s) => !touched.some((t) => t.id === s.id)));
   if (touched.length) {
     const now = existsSync(ventureFile(d.dir, d.file)) ? JSON.parse(readFileSync(ventureFile(d.dir, d.file), "utf8")) : {};
-    const next = JSON.parse(readFileSync(chosenFile, "utf8"));
+    const next = JSON.parse(text);
     const diff = touched.map((s) => `  ${s.id}:\n    now:   ${JSON.stringify(get(now, s.attribute) ?? null)}\n    draft: ${JSON.stringify(get(next, s.attribute) ?? null)}`).join("\n");
     const names = new Set<string | undefined>([d.route, rt]);
     const confirmed = opt("confirm") !== undefined ? names.has(opt("confirm")) : await typed(d.route, `Accepting ${d.route} changes these strategy statements:\n${diff}`);
     if (!confirmed) { console.error("not accepted: the confirmation did not match"); process.exit(1); }
   }
-  const w = await call({ venture, route: d.route, action: "write", input: JSON.parse(readFileSync(chosenFile, "utf8")), actor: "person", workspace, via: "cli",
+  const by = opt("by") ?? process.env.MENTURA_PERSON;
+  const w = await call({ venture, route: d.route, action: "write", input: page ? { text } : JSON.parse(text), actor: "person", ...(page && by ? { actor_id: by } : {}), workspace, via: "cli",
+    ...(opt("over") === undefined ? {} : { base: opt("over") === "none" ? null : opt("over") }),
     provenance: { activity: "accept", derived_from: [chosen], note: opt("note"), ...(opt("by") ? { agent: { id: opt("by") } } : {}) } });
-  if (!w.ok) { console.error(w.error); process.exit(1); }
+  if (!w.ok) {
+    console.error(`not accepted: ${w.error}`);
+    // The live record moved on after the draft was made, so the person reads both before they say yes again.
+    if (w.gate_rule === "draft-out-of-date") {
+      console.error(`\nThe draft:\n${text}\n${d.file} now:\n${typeof w.live === "string" ? w.live : "(there is none)\n"}\nTo put the draft over it anyway: mentura accept ${rt} --venture ${venture} --over ${String(w.version ?? "none")}`);
+    }
+    process.exit(1);
+  }
   if ((w.result as { draft?: boolean }).draft) { console.error(`not accepted: the write was held again, so the draft of ${d.route} stays`); process.exit(1); }
   // Gate group hook (X-2): removes the draft, its variants and sidecar, and decides the variants decision.
   const settled = settleDraft(d.dir, d.draft, { picked: opt("pick") ?? "a", by: opt("by") });
   out(`accepted: ${(w.result as { written: string }).written}${settled.decision ? ` (draft ${settled.picked}; decision ${settled.decision} ${settled.decided ? "decided" : `not decided: ${settled.error}`})` : ""}`);
+  for (const line of runSync(goesOnLines(d.dir))) console.error(line);
   process.exit(0);
 }
 
@@ -412,6 +427,8 @@ if (cmd === "decide") {
     : approve(dir, id, { by: opt("by") ?? process.env.MENTURA_PERSON, answer: opt("answer"), note: opt("note"), reasons: givenReasons.length ? givenReasons : undefined });
   if (!r.ok) { console.error(r.error); process.exit(1); }
   out(r.result);
+  // The process that asked goes on only when it is next run, so the person who answered hears that here.
+  if (!flag("json")) for (const line of runSync(goesOnLines(dir))) console.error(line);
   process.exit(0);
 }
 
@@ -535,7 +552,13 @@ if (["revalidate", "verify", "phase", "freshness"].includes(cmd)) process.exit(a
 // session (--session), its template and prefetched refs (--task, --prefetch, --no-prefetch, --stream); batch runs
 // a list of calls with progress.
 if (["navigate", "head"].includes(action) || cmd === "batch") { const { cli } = await import("../../router/context.ts"); process.exit(await cli(argv, { workspace })); }
-if (!action) usage();
+if (!action) {
+  const { resolve } = await import("../../router/router.ts");
+  const r = resolve(cmd).r, item = r?.kind === "record" && r.collection === "list" ? resolve(`${cmd}/x`).r : undefined;
+  const can = (at: string, actions: readonly string[]): string => `naive ${at} ${actions.slice(0, -1).join(", ")}${actions.length > 1 ? " or " : ""}${actions.at(-1)}`;
+  console.error(r ? `say what to do with ${cmd}: ${can(cmd, r.actions)}${item?.actions.includes("write") ? `. One of them: ${can(`${cmd}/<id>`, item.actions)}` : ""}` : `there is no command ${cmd}. naive help lists the commands`);
+  process.exit(2);
+}
 const venture = opt("venture");
 // Workspace scope (EE-264): --scope workspace reads and writes the workspace's own decisions/ instead of a venture's.
 if (opt("scope") !== undefined && opt("scope") !== "workspace") { console.error(`--scope takes workspace, not ${opt("scope")}`); process.exit(2); }
@@ -561,7 +584,7 @@ if (flag("as-is")) input = { ...(input ?? {}), as_is: true };
 const where = opt("where");
 if (["read", "view"].includes(action) && where) input = { ...(input ?? {}), where: Object.fromEntries(where.split(",").map((kv) => kv.split("=")).map(([k, ...v]) => [k, v.join("=").includes("|") ? v.join("=").split("|") : v.join("=")])) };
 if (["read", "view"].includes(action) && flag("hierarchy")) input = { ...(input ?? {}), hierarchy: true };
-const provenance: { derived_from?: string[], decision?: string, note?: string, confidence?: number, activity?: string, override?: { by?: string, why?: string }, agent?: { id: string } } = { derived_from: opt("derived-from")?.split(",").filter(Boolean), decision: opt("decision"), note: opt("note") };
+const provenance: { derived_from?: string[], decision?: string, note?: string, confidence?: number, activity?: string, agent?: { id: string }, override?: { by?: string, why?: string } } = { derived_from: opt("derived-from")?.split(",").filter(Boolean), decision: opt("decision"), note: opt("note") };
 // Gate group hook (X-4): a confidence score computed before the write, for the gate's confidence rules.
 if (opt("confidence") !== undefined) provenance.confidence = Number(opt("confidence"));
 // Detection ledger hook: --revert marks a person's write as restoring the version before (activity rollback), which
@@ -571,9 +594,12 @@ if (flag("revert")) provenance.activity = "rollback";
 if (flag("override")) provenance.override = { by: opt("by") ?? process.env.MENTURA_PERSON, why: opt("why") };
 const as = opt("as");
 const actor = as === "person" || as === "public" ? as : "agent";
-// Who a person's act is for: --by names them, and the door proves it (packages/naive/src/router/identity.ts).
-const by = opt("by");
-if (actor === "person" && by) provenance.agent = { id: by };
+// The person a call is for. A name is never dropped: one given for a call that is no person's is refused.
+const named = opt("by");
+if (named !== undefined && !flag("override")) {
+  if (actor !== "person") { console.error(`--by names the person who acts, and this ${action} is ${as === undefined ? "an agent's" : `for ${as}`}: add --as person`); process.exit(2); }
+  provenance.agent = { id: named };
+}
 // Compare on write: --base <version> names the version of the record the caller read (a read's source.version), or
 // none for a record it believes is new; a write of a decision record that moved since is refused and writes nothing.
 const baseOpt = opt("base");

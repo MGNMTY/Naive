@@ -8,9 +8,11 @@
 //   runStateOf({ outcome: "done", steps: [{ step: "ask", verdict: "skipped", person: true }], at })
 //     // { s: "waiting", data: { waiting: ["ask"], ... } }
 //
-// Six states. A run is `absent` until it starts, `running` while its steps settle, `waiting` while a person's step it
+// Seven states. A run is `absent` until it starts, `running` while its steps settle, `waiting` while a person's step it
 // reached has no answer, `finished` when every step settled, `failed` when a step that is not a person's did not
-// settle, and `abandoned` when a person gave it up with a reason. The three end states are absorbing: a new attempt is
+// settle, and `abandoned` when a person gave it up with a reason. It is `incomplete` when nothing
+// failed and records it needs are missing: it names what it waits for, and the loop starts a new run once one of them is
+// written (docs/master/B15-programs/models/missing-records). The four end states are absorbing: a new attempt is
 // a new run, never a reopened one.
 //
 // A parallel step group is steps as data (`group` in function-workflow.schema.json, read by
@@ -56,9 +58,9 @@ import type {
 } from "../../../../kernel/src/machine/machine.ts";
 import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
 
-/** The six states of a run. */
-export type RunState = "absent" | "running" | "waiting" | "finished" | "failed" | "abandoned";
-export const RUN_STATES: readonly RunState[] = ["absent", "running", "waiting", "finished", "failed", "abandoned"];
+/** The seven states of a run. */
+export type RunState = "absent" | "running" | "waiting" | "finished" | "failed" | "abandoned" | "incomplete";
+export const RUN_STATES: readonly RunState[] = ["absent", "running", "waiting", "finished", "failed", "abandoned", "incomplete"];
 /** How a child run of one step stands: running until the parent read its end. */
 export type ChildEnd = "running" | "finished" | "failed" | "abandoned";
 /** One child run a step started: the step, the child's derived id, and where it stands. */
@@ -94,6 +96,7 @@ export type RunEvents = {
   rerun: { readonly from: string; readonly step: string; readonly carried: readonly string[]; readonly proven: readonly string[]; readonly version?: string };
   answer: { readonly step: string } & Pinned;
   finish: { readonly steps: readonly string[] } & Pinned;
+  "stop-short": { readonly waits_for: readonly string[] } & Pinned;
   abandon: { readonly reason: string };
 };
 export type RunEvent = keyof RunEvents;
@@ -119,6 +122,7 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
     finished: { stage: "done", absorbing: true },
     failed: { stage: "gone", absorbing: true },
     abandoned: { stage: "gone", absorbing: true },
+    incomplete: { stage: "gone", absorbing: true },
   },
   initial: { s: "absent", data: { settled: [], waiting: [], failed: null, reason: null, children: [], version: null } },
   events: {
@@ -132,6 +136,7 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
     rerun: persons("only a person reruns a run from a step, and the new run carries only the steps before it that still prove"),
     answer: persons("only a person answers a person's step, on its decision record"),
     finish: react("every step of the workflow settled"),
+    "stop-short": react("no activity is open and the records the closed ones need are missing"),
     abandon: persons("only a person abandons a run, with a reason"),
   },
   moves: [
@@ -146,6 +151,7 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
     { from: "waiting", on: "answer", to: "running", when: ["pinned-version", "answers-the-last"] },
     { from: "waiting", on: "answer", to: "same", when: ["pinned-version", "answers-one-waiting"] },
     { from: "running", on: "finish", to: "finished", when: ["pinned-version", "every-step-settled", "children-finished"] },
+    { from: "running", on: "stop-short", to: "incomplete", when: ["pinned-version", "names-what-is-missing"] },
     { from: ["running", "waiting"], on: "abandon", to: "abandoned", when: ["has-reason"] },
   ],
   guards: {
@@ -201,6 +207,10 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
       const left = (Array.isArray(steps) ? steps.map(String) : []).filter((s) => !ctx.state.data.settled.includes(s));
       return left.length ? `not settled: ${left.join(", ")}` : null;
     },
+    "names-what-is-missing": (ctx) => {
+      const types = payloadOf(ctx.payload)["waits_for"];
+      return Array.isArray(types) && types.length > 0 ? null : "a run that ends incomplete names the records it waits for, or nothing could start it again";
+    },
     "has-reason": (ctx) => {
       const reason = payloadOf(ctx.payload)["reason"];
       return typeof reason === "string" && reason.trim().length > 0 ? null : "abandoning a run needs a reason";
@@ -222,13 +232,14 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
       case "step-fail": return { ...data, failed: event.payload.step, children: orphansAbandoned() };
       case "child-started": return { ...data, children: [...data.children, { step: event.payload.step, child: event.payload.child, end: "running" }] };
       case "child-ended": return { ...data, children: data.children.map((c) => (c.step === event.payload.step ? { ...c, end: event.payload.end } : c)) };
+      case "stop-short": return { ...data, reason: `it waits for ${event.payload.waits_for.join(", ")}`, children: orphansAbandoned() };
       case "abandon": return { ...data, reason: event.payload.reason, children: orphansAbandoned() };
       default: return data;
     }
   },
 };
 
-/** Whether a run's state is one it never leaves. Read from the table, so the three end states are named once. */
+/** Whether a run's state is one it never leaves. Read from the table, so the four end states are named once. */
 export const runEnded = (s: RunState): boolean => workflowRun.states[s].absorbing === true;
 
 /** The workflow-run kind as the Lean generator and `kindProblems` read it. */
@@ -257,7 +268,9 @@ const PERSON: Actor = { kind: "person", id: "a person", verified: true };
 type Fired = { readonly event: EventOf<RunEvents>; readonly actor: Actor };
 /** What a run line and the verdicts on its steps say the run did, which `runEvents` turns into the events it implies. */
 export interface RunSeen {
-  readonly outcome: "done" | "failed" | "skipped";
+  readonly outcome: "done" | "failed" | "skipped" | "incomplete";
+  /** The record types an incomplete run waits for. */
+  readonly waits_for?: readonly string[];
   readonly steps: readonly StepSeen[];
   readonly why?: string | null;
   /** For a run a person reran from a step: the run it reran and that step. Its carried steps are settled by the rerun itself. */
@@ -305,6 +318,10 @@ export function runEvents(opts: RunSeen): readonly Fired[] {
     if (SETTLES.has(s.verdict)) out.push({ event: { kind: "step-done", payload: { step: s.step } }, actor: RUNNER });
     else if (s.person) out.push({ event: { kind: "await-person", payload: { step: s.step } }, actor: RUNNER });
     else { out.push({ event: { kind: "step-fail", payload: { step: s.step, why: s.verdict } }, actor: RUNNER }); return out; }
+  }
+  if (opts.outcome === "incomplete") {
+    out.push({ event: { kind: "stop-short", payload: { waits_for: opts.waits_for ?? [] } }, actor: RUNNER });
+    return out;
   }
   if (opts.outcome === "failed") {
     const last = opts.steps.at(-1)?.step ?? "the first step";

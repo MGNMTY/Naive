@@ -6,8 +6,10 @@ import { Duration } from "effect";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { noteRunWait, openRunEffect } from "../core/effect/durable.ts";
 import { runSync } from "../core/effect/run.ts";
-import { readRuns } from "./due.ts";
+import { readRuns, recordRun } from "./due.ts";
+import { PROGRAMS, nameOf } from "./program/open-runs.ts";
 import { EMPTY, JOURNAL, RECOVERED_BY, beginStart, dueIn, endStart, journalOf, noteTick, readJournal, recoverStarts, writeJournal } from "./loop-journal.ts";
 import type { StartedEntry, WatchJournal } from "./loop-journal.ts";
 
@@ -64,9 +66,19 @@ try {
   const settled = runSync(recoverStarts(dir, t3));
   expect("a start whose run was recorded settles itself: the entry is dropped and no second line is written", settled.length === 1 && !settled[0].recorded && runSync(readRuns(dir)).length === 1 && runSync(readJournal(dir)).started.length === 0, settled);
 
+  // Runs for one record of a type each: a line of one settles its own start only, and one that waits on a person is under way.
+  const forOne = (id: string): StartedEntry => ({ ...entry, subject: id, at: t3, occurrence: `run-strategy-intake-for-${id}-first` });
+  for (const id of ["m1", "m2", "m3"]) runSync(beginStart(dir, forOne(id)));
+  runSync(recordRun(dir, { workflow: "strategy/intake", for: "m1", at: t3, outcome: "done", by: "strategy-agent" }));
+  runSync(openRunEffect(dir, PROGRAMS, nameOf("intake", "m3")));
+  runSync(noteRunWait(dir, PROGRAMS, nameOf("intake", "m3"), { wait: "confirm/2.N1/1", since: t3, lines: [] }));
+  const three = runSync(recoverStarts(dir, "2026-06-15T00:20:00.000Z")), linesNow = runSync(readRuns(dir));
+  expect("each record's start is settled by its own run, and the one that has none is recorded failed for that record", three.map((x) => `${x.subject} ${x.recorded}`).join() === "m1 false,m2 true,m3 false" && linesNow.length === 3 && linesNow.at(-1)?.for === "m2" && linesNow.at(-1)?.outcome === "failed", { three, linesNow });
+  expect("a run that waits on a person is under way, so its start is dropped and nothing is recorded", /waits on a person at confirm\/2.N1\/1/.test(three[2].why), three[2]);
+
   runSync(writeJournal(dir, { ...EMPTY, started: [{ workflow: "finance/intake", occurrence: "run-finance-intake-first", at: t1, role: "finance-agent" }] }));
   const unknown = runSync(recoverStarts(dir, t3));
-  expect("a start naming a workflow the venture no longer lists is dropped with nothing recorded", unknown.length === 1 && !unknown[0].recorded && /not a workflow this venture lists/.test(unknown[0].why) && runSync(readRuns(dir)).length === 1, unknown);
+  expect("a start naming a workflow the venture no longer lists is dropped with nothing recorded", unknown.length === 1 && !unknown[0].recorded && /not a workflow this venture lists/.test(unknown[0].why) && runSync(readRuns(dir)).length === 3, unknown);
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

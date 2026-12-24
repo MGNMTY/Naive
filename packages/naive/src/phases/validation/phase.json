@@ -21,7 +21,7 @@
             "validation/solution",
             "product",
             "validation/pricing",
-            "strategy/pre-registration"
+            "strategy/pre-registration#registered+"
           ],
           "meetings": [
             "products/2.1.1"

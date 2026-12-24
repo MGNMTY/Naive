@@ -6,6 +6,7 @@
 //   node packages/naive/src/checks/check-clock-test.ts
 
 import { Clock, Effect } from "effect";
+import { lineTime } from "../core/clock-port.ts";
 import { allowed, findings } from "./check-clock.ts";
 import { naiveClock, withNaiveClock } from "../platform/clock-effect.ts";
 import { localDate, now, nowIso, nowMs, pinned, wallClock } from "../platform/clock.ts";
@@ -22,6 +23,7 @@ expect("unpinned, now() follows the system clock", Math.abs(nowMs() - before) < 
 
 process.env.NAIVE_NOW = AT;
 expect("NAIVE_NOW pins now(), nowMs() and nowIso()", now().toISOString() === AT && nowMs() === Date.parse(AT) && nowIso() === AT, nowIso());
+expect("a line core writes in the business's log carries the pinned time too", lineTime() === AT, lineTime());
 expect("the calendar reads the pinned day", localDate(now(), "UTC") === "2027-03-01", localDate(now(), "UTC"));
 expect("wallClock() is never pinned", Math.abs(wallClock() - before) < 5_000, wallClock());
 expect("Effect's Clock reads business time under withNaiveClock", Effect.runSync(withNaiveClock(Clock.currentTimeMillis)) === Date.parse(AT));

@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-out-of-tries-oot-deaf",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "out-of-tries",
+      "cfg": "oot-deaf.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/out-of-tries",
+      "oot-deaf.cfg"
+    ],
+    "about": "out-of-tries/oot-deaf.cfg breaks a temporal property, as its README says.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  },
+  {
+    "id": "model-out-of-tries-oot-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "out-of-tries",
+      "cfg": "oot-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/out-of-tries",
+      "oot-design.cfg"
+    ],
+    "about": "out-of-tries/oot-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-out-of-tries-oot-echo",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "out-of-tries",
+      "cfg": "oot-echo.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/out-of-tries",
+      "oot-echo.cfg"
+    ],
+    "about": "out-of-tries/oot-echo.cfg breaks Bounded, as its README says.",
+    "expect": "fail",
+    "says": "breaks Bounded"
+  }
+]
