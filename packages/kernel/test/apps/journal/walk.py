@@ -25,7 +25,6 @@ from nts import SAFE, Door, Signer, ask, canonical, kept as provably_kept, numbe
 HERE = Path(__file__).parent
 PUBLISHED = HERE.parents[2] / "published" / "envelope-vectors.json"
 ada, ben, reader = Signer("ada", "act"), Signer("ben", "act"), Signer("reader", "draft")
-operator = Ed25519PrivateKey.generate()  # whoever runs the host keeps this, and gives everyone its public half
 stranger = Signer("ada", "act")  # ada's name over a key nobody here knows
 
 
@@ -33,15 +32,17 @@ class Host:
     """The kernel in a process of its own, over a folder that outlives it."""
 
     def __init__(self, folder: str) -> None:
-        self.folder, self.keys = Path(folder) / "lines", Path(folder) / "keys"
+        self.model, self.keys = Path(folder) / "model", Path(folder) / "keys"
+        self.folder = self.model / "lines"
         self.start()
+        # Whoever runs the host gives everyone this once, and nobody asks the door for it again.
+        self.operator = self.receipts
 
     def start(self) -> None:
         known = json.dumps({s.actor: s.public for s in (ada, ben, reader)})
-        self.process = subprocess.Popen(["node", str(HERE / "serve.ts"), str(self.folder), str(self.keys), known], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-        self.process.stdin.write(operator.private_bytes(pem.Encoding.PEM, pem.PrivateFormat.PKCS8, pem.NoEncryption()).decode())
-        self.process.stdin.close()
-        self.door = Door(f"http://127.0.0.1:{self.process.stdout.readline().strip()}/")
+        self.process = subprocess.Popen(["node", str(HERE / "serve.ts"), str(self.model), str(self.keys), known], stdout=subprocess.PIPE, text=True)
+        told = json.loads(self.process.stdout.readline())
+        self.door, self.receipts = Door(told["url"]), pem.load_pem_public_key(told["receipts"].encode())
 
     def kill(self) -> None:
         self.process.kill()
@@ -79,6 +80,8 @@ def told(answer: tuple[int, dict]) -> str:
     return ": ".join(str(body[k]) for k in ("_tag", "rule", "message", "why", "node", "id") if k in body) or json.dumps(body)
 
 
+# What the door over HTTP answers a refusal with, by its tag.
+STATUS = {"Unasked": 400, "Unsigned": 401, "Refused": 422, "SubjectMoved": 409, "IdReused": 409}
 failures = 0
 
 
@@ -104,7 +107,7 @@ with tempfile.TemporaryDirectory() as folder:
         before = (len(host.lines()), host.door.nodes(ada), host.door.nodes(ben))
         code, body = host.door.send(envelope)
         print(f"{what}\n   -> {told((code, body))}")
-        check("refused, and nothing changed", code == 422 and tag in (body["_tag"], body.get("rule")) and why in json.dumps(body, ensure_ascii=False) and (len(host.lines()), host.door.nodes(ada), host.door.nodes(ben)) == before)
+        check(f"refused with {code}, and nothing changed", code == STATUS.get(body["_tag"]) and tag in (body["_tag"], body.get("rule")) and why in json.dumps(body, ensure_ascii=False) and (len(host.lines()), host.door.nodes(ada), host.door.nodes(ben)) == before)
 
     try:
         print("# The walk")
@@ -138,7 +141,7 @@ with tempfile.TemporaryDirectory() as folder:
         say(reader, "reading/b", "propose", **b, quote="work was slow")
         now = host.node("reading/b")["seen"]
         check("ben reads his own entry and nothing of hers", list(host.door.nodes(ben)) == ["entry/ben"])
-        check("ada's name over another key reads nothing", host.door.nodes(stranger) == {})
+        check("ada's name over another key reads nothing", host.door.look(stranger)[0] == 401)
         refused("somebody else's key over ada's name", sign(stranger, [ask("reading/b", "confirm", now)]), "Unsigned", "not theirs")
         refused("another person confirms it", sign(ben, [ask("reading/b", "confirm", now)]), "wrong-party", "only ada")
         refused("the model confirms its own reading", sign(reader, [ask("reading/b", "confirm", now)]), "wrong-party", "only ada")
@@ -159,15 +162,15 @@ with tempfile.TemporaryDirectory() as folder:
         refused("a payload altered after signing", altered, "Unsigned", "not what was signed")
         moved = {**sign(ada, [ask("reading/b", "confirm", now)]), "entryclass": "draft"}
         refused("a signed field altered after signing", moved, "Unsigned")
-        refused("a local time and not an instant", sign(ada, [ask("entry/c", "start", words="x")], time="2026-12-23T10:00:00+01:00"), "Unsigned", "an instant is written")
+        refused("a local time and not an instant", sign(ada, [ask("entry/c", "start", words="x")], time="2026-12-23T10:00:00+01:00"), "Unasked", "an instant is written")
 
         confirmed = say(ada, "reading/b", "confirm")
         count = len(host.lines())
         again = [host.door.send(confirmed) for _ in range(2)]
         check("the same envelope twice more has the same answer and adds no line", [a[1]["seq"] for a in again] == [count, count] and len(host.lines()) == count)
-        check("the receipt proves that this act was kept, under the operator's key alone", provably_kept(confirmed, again[0][1], operator.public_key()) and not provably_kept(confirmed, again[0][1], ben.key.public_key()))
+        check("the receipt proves that this act was kept, under the operator's key alone", provably_kept(confirmed, again[0][1], host.operator) and not provably_kept(confirmed, again[0][1], ben.key.public_key()))
         other = sign(ada, [ask("entry/b", "write", host.node("entry/b")["seen"], words="And slower still.")])
-        check("and proves nothing of another act, or of another outcome", not provably_kept(other, again[0][1], operator.public_key()) and not provably_kept(confirmed, {**again[0][1], "outcome": {"_tag": "held"}}, operator.public_key()))
+        check("and proves nothing of another act, or of another outcome", not provably_kept(other, again[0][1], host.operator) and not provably_kept(confirmed, {**again[0][1], "outcome": {"_tag": "held"}}, host.operator))
         refused("the same id over other bytes", sign(ada, [ask("entry/c", "start", words="x")], id=confirmed["id"]), "IdReused")
         say(ada, "grant/b", "revoke")
         say(ada, "reading/b", "keep")
@@ -225,7 +228,7 @@ with tempfile.TemporaryDirectory() as folder:
         count = len(host.lines())
         answer = host.door.send(kept)
         check("sent again after a crash that lost the answer, it is answered and not done twice", answer[0] == 200 and answer[1]["seq"] == count == len(host.lines()))
-        check("and its receipt holds, though the process that did it is gone", provably_kept(kept, answer[1], operator.public_key()))
+        check("and its receipt holds, though the process that did it is gone", provably_kept(kept, answer[1], host.operator))
         # Killed a little later each time, until the process has died on both sides of the write.
         found: dict[bool, int] = {False: 0, True: 0}
         for ms in range(0, 200, 3):
@@ -249,7 +252,7 @@ with tempfile.TemporaryDirectory() as folder:
 
         print("# Ada is erased")
         def on_disk() -> str:
-            return "".join(p.read_text() for p in host.folder.iterdir())
+            return "".join(p.read_text() for p in host.model.rglob("*") if p.is_file())
         hers = ("sister", "Work was slow", "while it dies")
         check("her words are in no file, and she still reads them", not any(w in on_disk() for w in hers) and "sister" in json.dumps(host.door.nodes(ada)))
         refused("ben asks for it", sign(ben, [ask("erasure/ada", "erase")]), "authority", "only ada")
@@ -258,12 +261,12 @@ with tempfile.TemporaryDirectory() as folder:
         tombstone = sign(ada, [ask("erasure/ada", "erase")])
         print(f"ada erase erasure/ada\n   -> {told(host.door.send(tombstone))}")
         for process in ("the process that did it", "one started since"):
-            check(f"{process} gives her words to nobody", all(host.door.nodes(who) == {} for who in (ada, reader, stranger)) and host.door.nodes(ben) == bens)
+            check(f"{process} gives her words to nobody", all(set(host.door.nodes(who)) <= {"erasure/ada"} for who in (ada, reader)) and host.door.look(stranger)[0] == 401 and host.door.nodes(ben) == bens)
             host.kill()
             host.start()
         refused("an act she signed before, sent after", waiting, "erased")
         refused("a new entry of hers", sign(ada, [ask("entry/new", "start", words="my sister")]), "erased")
-        check("the receipts she kept still hold, and so does the chain", provably_kept(confirmed, again[0][1], operator.public_key()) and provably_kept(kept, answer[1], operator.public_key()))
+        check("the receipts she kept still hold, and so does the chain", provably_kept(confirmed, again[0][1], host.operator) and provably_kept(kept, answer[1], host.operator))
         check("the same erasure sent again is answered and not done twice", host.door.send(tombstone)[1]["seq"] == len(host.lines()))
         check("one key is left, which is ben's", len(list(host.keys.glob("*.key"))) == 1 and not any(w in on_disk() for w in hers))
         print(f"{len(host.lines())} lines, chained, and {failures} failures")

@@ -89,7 +89,7 @@ export interface Listen { /** 0, or left out, for any free one. */ readonly port
 /** Serves a running application over HTTP until the scope closes, and gives the address it listens on. */
 export const serve = Effect.fn("kernel/serve")(function* (m: Running, { port = 0, hostname = "127.0.0.1" }: Listen = {}) {
   const run = yield* FiberSet.makeRuntime(), answer = answers(m);
-  const reply = (req: IncomingMessage, res: ServerResponse) => Effect.gen(function* () {
+  const reply = Effect.fnUntraced(function* (req: IncomingMessage, res: ServerResponse) {
     const request = yield* Effect.try({ try: () => requestOf(req), catch: () => null }).pipe(Effect.orElseSucceed(() => null));
     const said = request ? yield* answer(request) : say(400, { _tag: "Unasked", status: 400, why: "it is not a request" }), text = yield* Effect.promise(() => said.text());
     // A caller that sent too much is cut off after its answer, not read to its end.

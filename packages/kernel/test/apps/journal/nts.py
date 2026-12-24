@@ -9,6 +9,7 @@ import base64
 import hashlib
 import json
 import math
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -127,25 +128,39 @@ def kept(envelope: dict, answer: dict, key: Ed25519PublicKey) -> bool:
     return receipt["line"] == line and signed["root"] == root.hex()
 
 
+def signed_read(who: Signer, source: str, query: str = "", created: int | None = None) -> dict[str, str]:
+    """The headers of `GET /look`, signed as RFC 9421 says. The signature covers the method, the path and the query."""
+    covered, name = '("@method" "@path" "@query")', urllib.parse.quote(source, safe="")
+    params = f'{covered};created={int(time.time()) if created is None else created};keyid="{urllib.parse.quote(who.actor, safe="")}";alg="ed25519";tag="kernel/read/{name}"'
+    base = f'"@method": GET\n"@path": /look\n"@query": ?{query}\n"@signature-params": {params}'
+    return {"signature-input": f"sig={params}", "signature": f"sig=:{base64.b64encode(who.key.sign(base.encode())).decode()}:"}
+
+
 @dataclass
 class Door:
     """The host's HTTP door."""
 
     url: str
+    source: str = "journal"
 
     def send(self, envelope: object) -> tuple[int, dict]:
         """The answer, or the refusal by its tag. Sending the same envelope again asks for the same answer."""
-        return self._call(canonical(envelope).encode())
+        return self._call("/act", canonical(envelope).encode(), {})
+
+    def look(self, who: Signer, query: str = "", created: int | None = None) -> tuple[int, dict]:
+        """What this reader may read, asked under their signature."""
+        return self._call("/look" + (query and f"?{query}"), None, signed_read(who, self.source, query, created))
 
     def nodes(self, who: Signer) -> dict[str, dict]:
-        """What this reader may read, asked under their signature."""
-        said = [who.actor, instant()]
-        signature = base64.b64encode(who.key.sign(canonical(["journal/read", *said]).encode())).decode()
-        return {n["id"]: n for n in self._call(None, " ".join(urllib.parse.quote(x, safe="") for x in (*said, signature)))[1]["nodes"]}
+        """The nodes this reader may read, by their id."""
+        code, body = self.look(who)
+        if code != 200:
+            raise PermissionError(f"{code} {body}")
+        return {n["id"]: n for n in body["nodes"]}
 
-    def _call(self, body: bytes | None, reader: str = "") -> tuple[int, dict]:
+    def _call(self, path: str, body: bytes | None, headers: dict[str, str]) -> tuple[int, dict]:
         try:
-            with urllib.request.urlopen(urllib.request.Request(self.url, data=body, headers={"authorization": reader}), timeout=30) as res:
+            with urllib.request.urlopen(urllib.request.Request(self.url + path, data=body, headers=headers), timeout=30) as res:
                 return res.status, json.load(res)
         except urllib.error.HTTPError as e:
             return e.code, json.load(e)
