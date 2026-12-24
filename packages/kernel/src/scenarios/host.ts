@@ -36,7 +36,7 @@ export interface Outside {
 }
 export const outside = (): Outside => ({ posts: 0, spent: 0, calls: [], keys: [], asks: [], behave: {}, erased: new Set(), revoked: new Set() });
 
-const call = (w: Outside, key: RunKey, name: string, does: () => void) => Effect.gen(function* () {
+const call = Effect.fnUntraced(function* (w: Outside, key: RunKey, name: string, does: () => void) {
   w.calls.push(name); w.keys.push(`${name} ${idOf(key)}`);
   const how = w.behave[name] ?? "ok";
   if (how === "no") return yield* new NotDone({ why: `${name} was declined` });
@@ -100,7 +100,7 @@ const now = Effect.map(Clock.currentTimeMillis, (t) => new Date(t).toISOString()
 export const lines = Effect.gen(function* () { return yield* (yield* Timeline).read(0); });
 
 /** Sends one act through the door and starts what it owes. A refusal comes back as its rule and its reason. */
-export const say = (a: Ask) => Effect.gen(function* () {
+export const say = Effect.fnUntraced(function* (a: Ask) {
   const snap = snapshotOf(yield* lines), source = (yield* Host).source;
   return yield* act(envelope(a, snap.nodeSeq, source)).pipe(
     Effect.map((x) => ({ is: x.outcome._tag as string, seq: x.seq, why: x.outcome._tag === "refused" ? x.outcome.rule : "" })),
@@ -108,7 +108,7 @@ export const say = (a: Ask) => Effect.gen(function* () {
   );
 });
 /** Every node as the timeline says it stands on a day, read from the files each time. */
-export const look = (upTo?: Instant) => Effect.gen(function* () {
+export const look = Effect.fnUntraced(function* (upTo?: Instant) {
   const on = upTo ?? (yield* now), registry = yield* KindRegistry;
   const world = yield* modelAt((yield* lines).filter((l) => l.recordedAt <= on), on);
   const own = [...world.own].map(([id, state]) => ({ id, own: state, stage: registry.kinds.get(parseNodeId(id)!.kind)!.stageOf(state.s), level: null, version: null }));
@@ -120,7 +120,7 @@ const turn = Effect.promise(() => new Promise((r) => setTimeout(r, 1)));
 /** Lets the work already started run. */
 export const quiet = Effect.gen(function* () { for (let t = 0; t < 40; t++) { for (let i = 0; i < 40; i++) yield* Effect.yieldNow; yield* turn; } });
 /** Lets work run until its runs are where the scenario expects, or for as long as three seconds. */
-export const runsAre = (want: readonly string[]) => Effect.gen(function* () {
+export const runsAre = Effect.fnUntraced(function* (want: readonly string[]) {
   let got: readonly string[] = [];
   for (let t = 0; t < 50; t++) { got = (yield* look()).runs.map((r) => r.own.s).sort(); if (JSON.stringify(got) === JSON.stringify([...want].sort())) break; yield* quiet; }
   return got;
