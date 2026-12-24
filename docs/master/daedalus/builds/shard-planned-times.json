@@ -27,7 +27,7 @@
     "acceptance": [
       "packages/daedalus/scripts/shard-balance-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "072d06d57a8c27e453bcbb85d885d0b109a311ee",
     "frozen": [
       "packages/daedalus/scripts/shard-balance-test.ts"
     ],

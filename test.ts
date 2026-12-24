@@ -842,25 +842,13 @@ export const exclusive = new Set([
 
 for (const name of exclusive) if (!steps.some(([n]) => n === name)) throw new Error(`no step named: ${name}`);
 
-// Seconds each step took on run 48459625839, from the pass lines, in packages/daedalus/src/testing/shard-seconds.ts.
+// Seconds each step took on main's runs are in packages/daedalus/src/testing/shard-seconds.ts.
 // The root does not import scripts, because scripts already import this file. CI runners have two cores,
-// so a shard's time is the longer of its two workers, not the sum. Four shards cannot finish in 20 minutes:
-// the steps add up to about 201 minutes, and 201 / 8 is 25.
-const FUNCTION_MEASURED = "function modules check: each of the 13 functions as a folder with a manifest, an agent, workflows, a decision matrix and skills that agree with decision rights, the data model and the route table";
+// so a shard's time is the longer of its two workers, not the sum.
 const WORKERS_PER_SHARD = 2;
 
-/** Seconds a step took on the measured run. The function-module check is split into --part pieces of that total. */
+/** Seconds a step took on the measured runs. A step they did not have counts as a short one. */
 export function stepSeconds(step: Step): number {
-  const file = step[2][0] ?? "";
-  const partAt = step[2].indexOf("--part");
-  if (file.endsWith("check-functions-test.ts") && partAt >= 0) {
-    const spec = step[2][partAt + 1] ?? "1/1";
-    const [ith, n] = spec.split("/").map(Number);
-    const total = SHARD_SECONDS.steps[FUNCTION_MEASURED] ?? 0;
-    const share = n > 0 ? total / n : total;
-    // Part 1 also runs the real repository and --complete, which the even split would spread across the parts.
-    return ith === 1 ? share + 90 : share;
-  }
   return SHARD_SECONDS.steps[step[0]] ?? SHARD_SECONDS.defaultSeconds;
 }
 
