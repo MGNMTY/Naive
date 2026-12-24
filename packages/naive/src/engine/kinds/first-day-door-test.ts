@@ -32,7 +32,8 @@ const open = () => localModel({
   source: "steadfast", products: [naiveOver(library)],
   signers: Object.entries(names).map(([actor, as]) => ({ actor, as, publicKey: pairs.get(actor)!.publicKey })),
   timeline: filesTimeline(folder).pipe(Layer.provide(NodeFs)),
-}).pipe(Layer.provideMerge(TestClock.layer()));
+  // The day is set before the model starts: one that starts in 1970 runs its daily check of the timeline for 56 years.
+}).pipe(Layer.provideMerge(Layer.effectDiscard(at(0)).pipe(Layer.provideMerge(TestClock.layer()))));
 
 const at = (hour: number) => TestClock.setTime(Date.parse("2026-12-23T00:00:00.000Z") + hour * 3_600_000);
 const said = (e: { readonly _tag: string; readonly message?: string }) => `${e._tag}: ${e.message ?? ""}`;
