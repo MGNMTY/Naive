@@ -69,7 +69,7 @@ export const sightOf = (model: Pick<Model, "kinds">, own: World["own"], reader: 
     node,
     whole: (id, proposed) => node(id, proposed) && Object.keys(rules(id)?.fields ?? {}).every((name) => field(id, name, own.get(id as NodeId)?.data ?? proposed)),
     history: (id) => { const rule = rules(id); return node(id) && (rule === null || allows(rule.history, id, own.get(id as NodeId)?.data)); },
-    data: (id, data) => (node(id) ? Object.fromEntries(Object.entries((data ?? {}) as object).filter(([name]) => field(id, name, data))) : {}),
+    data: (id, data) => (node(id) ? Object.fromEntries(Object.entries((data ?? {}) as object).filter(([name]) => field(id, name, own.get(id as NodeId)?.data))) : {}),
     causes: (causes) => {
       const seen = new Map<string, Cause>();
       for (const c of causes) {
@@ -81,6 +81,15 @@ export const sightOf = (model: Pick<Model, "kinds">, own: World["own"], reader: 
     },
   };
 };
+
+/** What both let a reader see: a model as it stood is read by whoever might read it then and may read it now. */
+export const sightOfBoth = (then: Sight, now: Sight): Sight => ({
+  node: (id, proposed) => then.node(id, proposed) && now.node(id, proposed),
+  whole: (id, proposed) => then.whole(id, proposed) && now.whole(id, proposed),
+  history: (id) => then.history(id) && now.history(id),
+  data: (id, data) => now.data(id, then.data(id, data)),
+  causes: (causes) => now.causes(then.causes(causes)),
+});
 
 /**
  * What each node nobody wrote yet would say once a draft of it is accepted, so its audience can be asked before it is

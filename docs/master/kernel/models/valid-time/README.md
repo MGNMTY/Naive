@@ -17,4 +17,4 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [The time each line of a node holds from](../../../../../packages/kernel/src/reads/valid-time.ts#L14-L21), the variable `MODE`.
+- [The time each line of a node holds from](../../../../../packages/kernel/src/reads/valid-time.ts#L17-L25), the variable `MODE`.

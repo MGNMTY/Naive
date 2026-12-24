@@ -9,11 +9,11 @@ Every read of an executable model is computed from its timeline: a node's config
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Derivation |
 | Layer (MOF) | M2 |
 | Platform (MDA, relative) | Black box independent of any store; white box specific to `effect@4.2.1` |
-| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for one-node replay and the cache; architecture definition for the projector port and whole-model as-of reads |
-| Verification method | analysis: [Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/) (NoHead, NoMachine, NoClock bug paths), `Naive/Graph/Cache.lean` (the three keys load-bearing), [Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla); test: `checkpoints-test.ts` |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for one-node replay, the cache and whole-model as-of reads; architecture definition for the projector port |
+| Verification method | analysis: [Cache.tla](../../A1-the-box-and-its-zones/models/graph-propagation/) (NoHead, NoMachine, NoClock bug paths), `Naive/Graph/Cache.lean` (the three keys load-bearing), [Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla); test: `checkpoints-test.ts`, [`as-of-test.ts`](../../../../packages/kernel/test/apps/as-of-test.ts) |
 | Evidence | the models and test above |
 | Encoded as schema | partial: `Checkpoint`, `Keys` in `checkpoints.ts` |
-| Implemented | partial: replay, the cache, `checkState`; one record as of a date (`store/as-of.ts`) |
+| Implemented | partial: replay, the cache, `checkState`; the whole executable model as of a time (`look`); one record as of a date (`store/as-of.ts`) |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-384](../../../decisions/EE-384.json) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line |
 | Serves | FD1; the rule that no status is ever a source of truth |
@@ -44,7 +44,7 @@ Provided: any question about the executable model's state has one computed answe
 
 ### Function
 
-Provided: `stateOf(node, at)`, `graphOf(box, at)`, `asOf({ known, on })`, `checkState()` (cached read against full replay), and the projector port `project(node, state)`. Required: each product's projector adapter (which fields its record shows).
+Provided: `stateOf(node, at)`, `graphOf(box, at)`, `look(reader, { known, on })`, `checkState()` (cached read against full replay), and the projector port `project(node, state)`. Required: each product's projector adapter (which fields its record shows).
 
 ### Authority
 
@@ -78,17 +78,25 @@ Provided: `checkState` reports every node where the cache and full replay differ
 
 ### Function
 
-Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`stateOf`, `graphOf`, `checkState`) and `packages/naive/src/store/as-of.ts` (one record as of a date).
+Bound to `packages/naive/src/platform/graph/checkpoints.ts` (`stateOf`, `graphOf`, `checkState`), `packages/kernel/src/client/look.ts` (`look`, the whole executable model as of a time) and `packages/naive/src/store/as-of.ts` (one record as of a date).
 
 #### The whole executable model as of a time
 
-`asOf(recorded, valid)` gives the executable model's graph as the door had recorded it by `recorded`, counting only what was true by `valid`: it starts from the newest executable model checkpoint at or before `recorded` whose folded lines are all valid by `valid` (each checkpoint keeps the latest valid time it folded), because a checkpoint that folded a line valid only later would count it; with none, it starts from the executable model's first line. It folds the lines after it up to `recorded` whose valid time is at or before `valid`, fetches an archived segment when the checkpoint is older than the archive cut ([models/archive](../models/archive/Archive.tla)), and propagates. It is a pure function of the timeline, so two reads with the same pair agree.
+`look(reader, { known, on })` gives what `look` gives now, as the door had recorded it by `known`, counting only what was true by `on`: the nodes, their standing, causes and history, the drafts that waited, and the edges whose window covers `on`. With no `known` it is what is known now, and with no `on` every line known counts, which is what the door judged on then. It is a pure function of the lines up to `known`, so two reads with the same pair agree, and a line added later changes neither, whatever time it states. A `known` still to come is refused, because lines may land before it, and so is a time that is not an instant.
 
-Lines are legal in the order the door recorded them, and their stated valid times can go backwards: a bank's event arrives late, or a person corrects an old date. Leaving out only the lines stated to hold later can leave a move with no row. So a line that moves its node holds from the later of its stated time and the move before it, and a line that corrects data and moves no state holds from its stated time and folds data only (`holdsFrom` and `linesAsOf` in `packages/kernel/src/reads/valid-time.ts`). Nothing is refused for being late, and the stated time stays on the line ([models/valid-time](../models/valid-time/ValidTime.tla)).
+It folds from the executable model's first line. A checkpoint shortens the fold, which then starts from the newest executable model checkpoint at or before `known` whose folded lines are all valid by `on` (each checkpoint keeps the latest valid time it folded), because a checkpoint that folded a line valid only later would count it. It then folds the lines after it, fetches an archived segment when the checkpoint is older than the archive cut ([models/archive](../models/archive/Archive.tla)), and propagates.
+
+Lines are legal in the order the door recorded them, and their stated valid times can go backwards: a bank's event arrives late, or a person corrects an old date. Leaving out only the lines stated to hold later can leave a move with no row. So a line that moves its node holds from the later of its stated time and the move before it, and a line that corrects data and moves no state holds from its stated time and folds data only (`holdsFrom` and `linesAsOf` in `packages/kernel/src/reads/valid-time.ts`). Nothing is refused for being late, and the stated time stays on the line ([models/valid-time](../models/valid-time/ValidTime.tla)). A correction shows nothing before its node's first move.
+
+Two things move a node beside a line of its own. A deadline that passed is a move at its date, so what the door judged after it holds from that date at the earliest, and a deadline counts only when it had fired by `known`: that a date will pass with nothing done is not known before it does. A line that moves several nodes is one act and holds from one time for all of them, the latest any of them gives, so no read shows a duty begun under a contract that is not yet in force. A read of the past uses the names today's kinds give their states, because each kind carries a state across its versions.
 
 ### Authority
 
-Bound to `packages/kernel/src/machine/machine.ts` (`Stored.write`, `FieldRules`). Every read is filtered by the node's visibility slot (`packages/kernel/src/machine/machine.ts`, `Visibility`): the node, its history and each narrower field to its audience. `look` (`packages/kernel/src/client/look.ts`) takes the reader the host proved and gives their view; with no reader it gives only what anyone in the model may read. An audience is anyone, a person, a role the host says they hold, whoever a field names, whoever may read the nodes a field names, as a duty is read by the readers of its contract, whoever a live grant names while it covers the node, as a model reads a journal entry only until the grant is revoked, or any of these. A relation and a run name other nodes, so they are read by the readers of those. Harm from a node the reader may not read is shown, because the standing of what they do read shows it, and that node is not named. A draft is shown whole or not at all, because whoever accepts it signs all of it. A read across executable models goes through each executable model's own read port, filtered by visibility and labelled with each executable model's sequence ([hosts and executable models](../hosts-and-boxes/README.md#derivation-1)).
+Bound to `packages/kernel/src/machine/machine.ts` (`Stored.write`, `FieldRules`). Every read is filtered by the node's visibility slot (`packages/kernel/src/machine/machine.ts`, `Visibility`): the node, its history and each narrower field to its audience. `look` (`packages/kernel/src/client/look.ts`) takes the reader the host proved and gives their view; with no reader it gives only what anyone in the model may read. An audience is anyone, a person, a role the host says they hold, whoever a field names, whoever may read the nodes a field names, as a duty is read by the readers of its contract, whoever a live grant names while it covers the node, as a model reads a journal entry only until the grant is revoked, or any of these. A relation and a run name other nodes, so they are read by the readers of those. Harm from a node the reader may not read is shown, because the standing of what they do read shows it, and that node is not named. A draft is shown whole or not at all, because whoever accepts it signs all of it.
+
+A read of a past time shows a node, its history, a field or a draft only to a reader whom its audience lets read it both as it stood then and as it stands now. Now, because a model reads an entry only until the grant is revoked, and reading yesterday would open it again. Then, because a grant given today covers what the entry says while it is live, and not what its owner had taken out of it before. The role a host says the reader holds is the one they hold now.
+
+A read across executable models goes through each executable model's own read port, filtered by visibility and labelled with each executable model's sequence ([hosts and executable models](../hosts-and-boxes/README.md#derivation-1)).
 
 ### Behavior
 
@@ -139,12 +147,13 @@ sequenceDiagram
   participant K as Kernel reads
   participant TL as Timeline port
   participant CC as Checkpoint cache
-  Founder->>Host: as of known 1 March, on February
-  Host->>K: asOf({known: 2027-03-01, on: 2027-02})
+  Founder->>Host: as of known 1 March, on the last of February
+  Host->>K: look(founder, {known: 2027-03-01T00:00:00.000Z, on: 2027-02-28T00:00:00.000Z})
   K->>CC: newest checkpoint whose head is before 1 March and whose keys hold
   CC-->>K: checkpoint at seq 900
   K->>TL: lines 901 to the last line recorded before 1 March
   K->>K: fold them; evaluate valid time for February; strata 2 and 3
+  K->>K: leave out what the founder might not read then, or may not now
   K-->>Founder: the executable model as it was known then
 ```
 
@@ -155,6 +164,10 @@ Drop the chain-head key and a sync that rechains a suffix leaves a stale checkpo
 ### Failure scenario: a move with no row (TLC bug path of models/valid-time)
 
 A contract is recorded as signed from 1 March. Later the bank reports it closed, stated from 1 February. A read as of 15 February that folds only the lines stated to hold by then meets the close with no signing before it (`stated.cfg`, 3 states). The design holds the close from 1 March too, so the February read shows no contract and the March read shows it closed. End state: every read is a state the node was in.
+
+### Failure scenario: a duty said to be done before a date the door had seen pass
+
+A duty is due on the 14th, and nobody says anything until the 16th, when its party says it was done on the 13th. The door's record already has it late from the 14th. A read that took the stated time as it is would show it done on the 13th, by a move the door judged from `late`, a state it was not in yet. It holds from the 14th, so the read of the 13th shows it running and the read of the 14th shows it repaired. Read as known on the 15th, it is late. End state: what was known by a day and what was true by it are two answers, and neither is a state the duty was never in.
 
 ## Models
 
@@ -178,7 +191,7 @@ SQL:2011 application and system time.
 | Decision | Enforcer |
 |---|---|
 | [EE-300](../../../decisions/EE-300.json) a stored status is a projection | the door's field rules; `checkState` |
-| [EE-525](../../../decisions/EE-525.json) a move never holds from before the move before it | [models/valid-time](../models/valid-time/ValidTime.tla); `valid-time-test.ts` |
+| [EE-525](../../../decisions/EE-525.json) a move never holds from before the move before it | [models/valid-time](../models/valid-time/ValidTime.tla); `valid-time-test.ts`; `as-of-test.ts`, over deadlines and lines that move several nodes, which the model does not have |
 
 ## Gap table
 
@@ -199,4 +212,4 @@ SQL:2011 application and system time.
 
 ## Open work
 
-- Projector port, whole-box as-of, periodic checkpoints, cached effective state (not built).
+- Projector port, periodic checkpoints, cached effective state (not built).

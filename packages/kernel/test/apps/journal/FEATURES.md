@@ -56,6 +56,7 @@ It prints each act, each answer and each check, and exits 1 when a check fails. 
 - **How does the app reach it?** `visibility` on each kind says who. `GET /` with the reader's signature, which is `Door.nodes(who)` in `nts.py`, and `serve.ts` hands the reader it proved to `look`.
 - **How do I run it?** The walk reads after every act.
 - **What proves it works?** The model reads nothing before the grant, one entry under it and nothing once it is revoked. Ben reads none of ada's nodes, and ada's name over another key reads nothing. After a restart every node is as before, from nothing but the files.
+- **And yesterday?** `look(reader, { known })` gives the journal as it stood. In [`as-of-test.ts`](../as-of-test.ts) the model reads an entry of yesterday only while the grant is live, and nothing from before it was given. `serve.ts` does not offer it.
 - **What goes wrong?** The kernel takes the host's word for who reads, so a host that proves nobody shows a journal to whoever asks. What a model read under a grant it has read: revoking stops the next read.
 
 ## Lines in a folder: `filesTimeline`

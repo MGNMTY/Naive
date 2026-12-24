@@ -53,18 +53,18 @@ export const openChanges = Effect.fnUntraced(function* (e: Envelope) {
   if (out._tag === "NotAChange") return yield* new Unsigned({ actor: e.actor, why: `part ${out.part} of the payload is not a change: it says which fields are \`set\` and which are \`removed\`` });
   return out;
 });
-/** The model after these lines, opened with the keys the host still holds. */
-export const modelAt = Effect.fnUntraced(function* (lines: readonly Line[], at: Instant) {
+/** The model after these lines, or as they say it stood `on` a time, opened with the keys the host still holds. */
+export const modelAt = Effect.fnUntraced(function* (lines: readonly Line[], at: Instant, on?: Instant) {
   const model = yield* KindRegistry, other = unreadable(lines, model.kinds);
   if (other) return yield* new Unreadable(other);
   const opened = new Map<number, readonly (Change | null)[]>();
   for (const l of lines) if (l.outcome._tag === "moved") opened.set(l.seq, (yield* openChanges(l.envelope)).changes);
-  return worldAt(lines, (l) => opened.get(l.seq) ?? [], model, at);
+  return worldAt(lines, (l) => opened.get(l.seq) ?? [], model, at, on);
 });
 
 /** A field an envelope does not have would land with the line, and no later read of the timeline could decode it. */
 const whole = Schema.decodeUnknownEffect(Envelope, { onExcessProperty: "error" });
-const isInstant = (time: string): boolean => { const at = new Date(time); return !Number.isNaN(at.getTime()) && at.toISOString() === time; };
+export const isInstant = (time: string): boolean => { const at = new Date(time); return !Number.isNaN(at.getTime()) && at.toISOString() === time; };
 
 export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   const timeline = yield* Timeline, host = yield* Host, authority = yield* Authority;

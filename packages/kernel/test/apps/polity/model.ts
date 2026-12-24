@@ -2,7 +2,7 @@
 import { generateKeyPairSync } from "node:crypto";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
-import { act, localModel, look, perform, sign, Timeline, type Envelope, type Line, type Signer } from "../../../src/index.ts";
+import { act, localModel, look, perform, sign, Timeline, type Envelope, type Line, type Signer, type Time } from "../../../src/index.ts";
 import { dutyOf, POLITY, Tell, type Wording } from "./kinds.ts";
 
 /** Four people who are equals, `mal` a party to nothing, and an agent. */
@@ -11,8 +11,8 @@ export type Who = keyof typeof names;
 const pairs = new Map(Object.keys(names).map((n) => [n, generateKeyPairSync("ed25519")]));
 export const signer = (actor: Who): Signer => ({ actor, as: names[actor], key: pairs.get(actor)!.privateKey });
 
-/** The model as one of them may read it. */
-export const seenBy = (actor: Who) => look({ actor, as: names[actor] });
+/** The model as one of them may read it, now or as it stood. */
+export const seenBy = (actor: Who, time?: Time) => look({ actor, as: names[actor] }, time);
 
 /** The clock is the test's, so a date comes when the walk says. `letters` stands for the notices the parties read. */
 export const polity = (letters: string[] = []) => localModel({
@@ -44,7 +44,7 @@ export const lines = Effect.gen(function* () { return yield* (yield* Timeline).r
  * Signed on what a party reads now, unless the caller says what it read before. A stranger reads no contract, so theirs
  * stands for one who was told the number: the door has to refuse them for who they are and not for a stale read.
  */
-export const signed = Effect.fnUntraced(function* (who: Who, events: readonly Told[], more: { readonly accepts?: number; readonly seen?: number; readonly id?: string } = {}) {
+export const signed = Effect.fnUntraced(function* (who: Who, events: readonly Told[], more: { readonly accepts?: number; readonly seen?: number; readonly id?: string; readonly time?: string } = {}) {
   const now = yield* seenBy("ada"), { seen, ...rest } = more;
   return yield* sign(signer(who), { source: "polity", ...rest, events: events.map((e) => ({ ...e, seen: seen ?? now.node(e.node)?.seen ?? 0 })) });
 });
