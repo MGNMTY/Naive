@@ -360,6 +360,8 @@ export interface NodeKind<S extends string, D, M extends Record<string, unknown>
   /** Who may read its nodes. Left out, anyone the host lets into the model. */
   readonly visibility?: Visibility<D>;
   readonly stored?: Stored<S, D, M>;
+  /** Whether a person may say that two of its nodes are one thing. Left out, no. A kind whose nodes let somebody read or do something never may. */
+  readonly joinable?: true;
   /** The edges a node's own state implies. A kind whose data names no other node leaves it out. */
   readonly produces?: Producer<S, D>;
   readonly level?: (state: NodeState<S, D>) => number;
@@ -749,6 +751,8 @@ export interface RegisteredKind {
   readonly fields: Readonly<Record<string, FieldRules>>;
   /** The field that names its keepers, or null when any person is one. Asked by the door as `fields` is, never by replay. */
   readonly keepers: FieldPath | null;
+  /** Whether two of its nodes may be joined. Asked by the door, never by replay. */
+  readonly joinable: boolean;
   /** Who may read its nodes, or null when anyone in the model may. Asked by a read, never by replay or the door. */
   readonly visibility: Visibility | null;
   /** The state a node of this kind is in before its first event. A derived kind has none. */
@@ -881,7 +885,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
   const registered: RegisteredKind = {
     id: kind.id, source: kind.source, machine, versions, earlier: earlier?.kind ?? null, stageOf, stepRaw, unread, stepByGuards, table, fields: kind.source === "events" ? (kind.fields ?? {}) as Readonly<Record<string, FieldRules>> : {}, keepers: kind.source === "events" ? kind.keepers ?? null : null, visibility: kind.source === "events" ? (kind.visibility as Visibility | undefined) ?? null : null, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
     after: kind.source === "edges" ? kind.after : [], reads: kind.source === "edges" ? kind.reads : [], derive,
-    effects: kind.source === "events" ? kind.effects ?? [] : [],
+    effects: kind.source === "events" ? kind.effects ?? [] : [], joinable: kind.source === "events" && kind.joinable === true,
     produces: kind.source === "events" ? (kind.produces as Producer<string, unknown> | undefined) ?? null : null, stored,
     says: kind.source === "events" ? (kind.says as RegisteredKind["says"] | undefined) ?? null : null,
   };
@@ -948,10 +952,17 @@ export function kindProblems(all: ReadonlyMap<KindId, RegisteredKind>, words: re
       }
       for (const [pair, acts] of pairs) if (acts.length > 1) out.push(`${id}: ${acts.join(" and ")} both carry ${pair} and the kind names no events for a write: give its stored.intents the command's name`);
     }
+    for (const by of granting(k.visibility)) if (all.get(by)?.joinable) out.push(`${id}: a ${by} lets somebody read it, so two of them are never joined`);
     for (const a of k.after) if (!all.has(a)) out.push(`${id}: it runs after ${a}, which is not registered`);
   }
   for (const id of derivedCycles(all)) out.push(`${id}: the derived kinds run in a cycle, so the derived pass would loop`);
   return out;
+}
+
+/** The kinds whose nodes let somebody read a node with these rules. */
+function granting(v: Visibility | null): readonly KindId[] {
+  const by = (who: Audience): readonly KindId[] => (who.who === "granted" ? [who.by] : who.who === "any" ? who.of.flatMap(by) : []);
+  return v ? [v.node, v.history, ...Object.values(v.fields ?? {})].flatMap(by) : [];
 }
 
 /** The rules of a tree of states, which a flat kind meets by having no parent and no child. */
