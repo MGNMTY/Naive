@@ -949,7 +949,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (!ok) failed++;
     console.log(`${ok ? "pass" : "FAIL"}  ${name}  ${(ms / 1000).toFixed(1)}s`);
     // A test marked as still open fails on purpose, so what it prints never takes the place of a real failure.
-    if (!ok) console.log(output.trim().replace(/^[ ]*not ok .*# TODO.*\n(?:(?![ ]*(?:not )?ok ).*\n?)*/gm, "").split("\n").filter((l) => /FAIL|✗|error|Error|not /.test(l)).slice(0, 8).map((l) => `      ${l}`).join("\n"));
+    if (!ok) console.log(output.trim().replace(/^[ ]*not ok .*# TODO.*\n(?:(?![ ]*(?:not )?ok ).*\n?)*/gm, "").split("\n").filter((l) => /FAIL|✗|error|Error|not /.test(l) && !/^\s*(?:ok \d|# Subtest:)/.test(l)).slice(0, 8).map((l) => `      ${l}`).join("\n"));
   };
 
   const runAll = async (list: Step[], size: number) => {
