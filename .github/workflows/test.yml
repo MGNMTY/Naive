@@ -36,6 +36,7 @@ jobs:
     outputs:
       docs_only: ${{ steps.gate.outputs.docs_only }}
       site: ${{ steps.gate.outputs.site }}
+      lean: ${{ steps.gate.outputs.lean }}
       daedalus: ${{ steps.gate.outputs.daedalus }}
       shards: ${{ steps.plan.outputs.shards }}
       shard_count: ${{ steps.plan.outputs.shard_count }}
@@ -100,6 +101,7 @@ jobs:
           site=$(printf '%s\n' "$report" | awk -F= '/^site=/{print $2}')
           echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
           echo "site=$site" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$report" | grep '^lean=' >> "$GITHUB_OUTPUT"
           # The branch's own canary runs beside the released kit's when the change touches the kit (EE-371).
           daedalus=false
           if [ ${#files[@]} -gt 0 ] && printf '%s\n' "${files[@]}" | grep -q '^packages/daedalus/'; then daedalus=true; fi
@@ -274,11 +276,17 @@ jobs:
           node packages/daedalus/src/testing/step-reads.ts --fold $(find "$RUNNER_TEMP/traces" -name '*.jsonl') --out "$RUNNER_TEMP/step-reads.json"
           node packages/daedalus/src/testing/step-reads.ts --publish "$RUNNER_TEMP/step-reads.json"
 
+  # The proofs, when the pull request changes a file lake build reads. The queue's group commit does not build them again.
+  lean:
+    needs: classify
+    if: needs.classify.result == 'success' && needs.classify.outputs.lean == 'true' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    uses: ./.github/workflows/lean.yml
+
   # One check named test, whatever the number of shards, so a rule that requires `test` keeps working.
   # On a docs-only pull request the shards are skipped and this check passes from the docs job.
   test:
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    needs: [classify, docs, shard]
+    needs: [classify, docs, shard, lean]
     runs-on: ubuntu-latest
     steps:
       - name: Report the one test check
@@ -293,6 +301,7 @@ jobs:
           else
             test "${{ needs.shard.result }}" = "success"
           fi
+          case "${{ needs.lean.result }}" in success|skipped) ;; *) echo "the proofs: ${{ needs.lean.result }}"; exit 1 ;; esac
 
   # The site (company/site/): its own npm project, linked to Naive from this checkout (file:../..).
   # Starts only when the pull request changes company/site/ or a file the site imports. Postgres does not start otherwise.

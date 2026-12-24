@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { readFileSync } from "node:fs";
-import { DOCS_LABEL_BOT, LEAN_PATHS, SITE_SOURCES, gateFor, isDocsPath, isPlanData, touchesSite } from "./ci-paths.ts";
+import { DOCS_LABEL_BOT, SITE_SOURCES, gateFor, isDocsPath, isPlanData, touchesLean, touchesSite } from "./ci-paths.ts";
 
 const repo = new URL("../../..", import.meta.url).pathname;
 let failed = 0;
@@ -81,16 +81,20 @@ t("a file the site imports starts the site job", touchesSite(["packages/naive/sr
 t("an unrelated source file does not start the site job", !touchesSite(["packages/naive/src/engine/loop.ts", "test.ts"]));
 for (const file of SITE_SOURCES) t(`${file} is a real file`, existsSync(join(repo, file)));
 
-const workflow = readFileSync(join(repo, ".github/workflows/lean.yml"), "utf8");
-const paths = [...workflow.matchAll(/"([^"]+)"/g)].map((match) => match[1]).filter((path) => path.includes("/") || path.startsWith("."));
-const leanListed = paths.filter((path) => path.startsWith("packages/naive/lean") || path.endsWith("lean.yml") || path.includes("terms"));
-t("lean.yml names the lean paths and nothing under terms", JSON.stringify(leanListed.sort()) === JSON.stringify([...LEAN_PATHS].sort()), leanListed);
+t("a proof starts the Lean build", touchesLean(["test.ts", "packages/naive/lean/Naive/Gaps.lean"]) && gateFor(["packages/naive/lean/Naive/Gaps.lean"], [], "").lean);
+t("a page beside the proofs starts it, because lake build reads the tree", touchesLean(["packages/naive/lean/README.md"]));
+t("a terms change does not start the Lean build", !touchesLean(["packages/naive/src/terms/ontology.json", "packages/naive/leaning/a.ts"]));
 
 const run = spawnSync(process.execPath, ["packages/daedalus/scripts/ci-paths.ts", "gate", "--labels", "", "--actor", "", "--", "README.md"], { cwd: repo, encoding: "utf8" });
-t("the gate command prints docs_only", run.status === 0 && run.stdout.includes("docs_only=true") && run.stdout.includes("label=docs-only") && run.stdout.includes("site=false"), run.stdout);
+t("the gate command prints docs_only", run.status === 0 && run.stdout.includes("docs_only=true") && run.stdout.includes("label=docs-only") && run.stdout.includes("site=false") && run.stdout.includes("lean=false"), run.stdout);
 const testWorkflow = readFileSync(join(repo, ".github/workflows/test.yml"), "utf8");
 t("the docs job runs the classifier's test", testWorkflow.includes("node packages/daedalus/scripts/ci-paths-test.ts"));
 t("the classify job calls the classifier at its path in the build kit", testWorkflow.includes("node packages/daedalus/scripts/ci-paths.ts gate"));
+const jobOf = (name: string): string => new RegExp(`\\n  ${name}:\\n((?:(?:    .*| *)\\n)+)`).exec(testWorkflow)?.[1] ?? "";
+t("the test workflow builds the proofs on a ready pull request that changes one, however it became ready",
+  jobOf("lean").includes("uses: ./.github/workflows/lean.yml") && jobOf("lean").includes("outputs.lean == 'true'") && testWorkflow.includes("types: [opened, synchronize, reopened, ready_for_review]"));
+t("the required test check fails when the proofs do", /needs: \[.*\blean\b.*\]/.test(jobOf("test")) && jobOf("test").includes("needs.lean.result"));
+t("lean.yml starts only when the test workflow calls it or a person runs it", !/pull_request/.test(readFileSync(join(repo, ".github/workflows/lean.yml"), "utf8")));
 t("classify applies docs-only or code", testWorkflow.includes("want=docs-only") && testWorkflow.includes("drop=docs-only") && testWorkflow.includes('--add-label "$want"') && testWorkflow.includes('--remove-label "$drop"'));
 
 if (failed > 0) {
