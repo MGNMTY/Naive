@@ -64,7 +64,7 @@ export type Finding = { readonly _tag: "Differs"; readonly nodes: readonly strin
  * Runs the whole check a while after a start and then once a day, for as long as the model runs. Nobody has to ask. A kept
  * fold that differs is let go, so the next act is right, and `found` tells whoever runs the host.
  */
-export const keepChecked = (found: (f: Finding) => Effect.Effect<void> = (f) => Effect.logError("the whole check of this model found something wrong", f)) => Effect.gen(function* () {
+export const keepChecked = Effect.fnUntraced(function* (found: (f: Finding) => Effect.Effect<void> = (f) => Effect.logError("the whole check of this model found something wrong", f)) {
   const { saved } = yield* Host;
   yield* Effect.sleep("1 minute");
   for (;;) {
