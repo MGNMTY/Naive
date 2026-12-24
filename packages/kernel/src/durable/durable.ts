@@ -42,7 +42,7 @@ const readRun = Effect.fnUntraced(function* (key: RunKey) {
   return { s: (own?.s ?? "absent") as RunState, data: own?.data as RunData | undefined };
 });
 /** A store that failed is asked again, so a run waits for it and never ends on it. */
-const again = Schedule.min([Schedule.exponential("1 second"), Schedule.spaced("1 minute")]);
+export const again = Schedule.min([Schedule.exponential("1 second"), Schedule.spaced("1 minute")]);
 const until = <A, E extends { readonly _tag: string }, R>(ask: Effect.Effect<A, E, R>) => Effect.orDie(Effect.retry(ask, again));
 
 const FORGOT = "the host lost its memory of this run";
