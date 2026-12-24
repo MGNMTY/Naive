@@ -5,7 +5,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { describe, kindProblems, replay, type Actor, type EventSpec, type Instant, type KindId, type NodeId, type NodeKind, type NodeState, type Occurrence } from "./machine.ts";
-import { compareReplays } from "./compare-append.ts";
 import { KERNEL_WORDS } from "../vocabulary/kernel-words.ts";
 
 type S = "new" | "open" | "draft" | "review" | "legal" | "asked" | "cleared" | "paused" | "late" | "expired";
@@ -95,11 +94,10 @@ test("a date the line recorded is read, and the rule never moves it", () => {
 
 test("stateonly: a release that moves a grace period already running differs, though the state is the same", () => {
   const at12 = (grace: number) => () => replay(review(grace), [line("begin", 1)], day(12)).state;
-  const histories = new Map([["review/1", 1]]);
-  assert.equal(compareReplays(histories, at12(5), at12(3), (a, b) => a.s === b.s)._tag, "Same");
+  assert.equal(at12(5)().s, at12(3)().s);
   const same = (a: NodeState<S, D>, b: NodeState<S, D>) => JSON.stringify(a) === JSON.stringify(b);
-  assert.equal(compareReplays(histories, at12(5), at12(3), same)._tag, "Differs");
-  assert.equal(compareReplays(histories, at12(5), at12(5), same)._tag, "Same");
+  assert.equal(same(at12(5)(), at12(3)()), false);
+  assert.equal(same(at12(5)(), at12(5)()), true);
 });
 
 test("replay goes on from a checkpoint read back as JSON, before every date the checkpoint waits on", () => {

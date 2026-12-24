@@ -38,7 +38,7 @@ import {
 import { headOf, occurrenceOf, readTimeline, type Timeline, type TimelineEvent, type TimelineLine } from "./timeline.ts";
 import { upcastedTimeline } from "./timeline-versions.ts";
 import { EDGE_RULES } from "./naive-words.ts";
-import { effective, type ModelGraph } from "../../../../kernel/src/graph/model-graph.ts";
+import { effective, type ModelGraph } from "./model-graph.ts";
 import type { EdgeRules, OwnView } from "../../../../kernel/src/machine/propagate.ts";
 
 /** Where the cache sits: a derived file under `.naive/`, never routed, never synced, safe to delete. */

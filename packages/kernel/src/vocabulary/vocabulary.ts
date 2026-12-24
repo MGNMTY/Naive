@@ -12,7 +12,7 @@
  */
 import { createHash } from "node:crypto";
 import { Data, Effect, Schema } from "effect";
-import { canonical } from "../ports/timeline.ts";
+import { canonical } from "../canonical.ts";
 import { Word, type Group } from "./word.ts";
 
 export interface ProductWords { readonly product: string; readonly words: readonly Word[] }

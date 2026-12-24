@@ -4,7 +4,7 @@
 import { createHash } from "node:crypto";
 import { Schema } from "effect";
 import { nodeId, type KindId, type NodeId } from "../machine/machine.ts";
-import { canonical } from "../ports/timeline.ts";
+import { canonical } from "../canonical.ts";
 
 /** An event of a line, by the line's envelope and the event's place in it. */
 const FromLine = Schema.TaggedStruct("Line", { envelope: Schema.String, index: Schema.Int });

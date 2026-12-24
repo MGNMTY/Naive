@@ -12,7 +12,7 @@ export class Cancelled extends Schema.TaggedError<Cancelled>()("Cancelled", { st
 const Ended = Schema.Union([Failed, Cancelled]);
 
 export type Program<Tag extends string = string> = Workflow.Workflow<Tag, typeof RunKey, Schema.Void, typeof Ended>;
-/** Names a program. `perform` in durable.ts gives it its body. */
+/** Names a program. What runs it gives it its body. */
 export const program = <const Tag extends string>(tag: Tag): Program<Tag> =>
   Workflow.make(tag, { payload: RunKey, success: Schema.Void, error: Ended, idempotencyKey: idOf });
 

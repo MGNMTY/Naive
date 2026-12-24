@@ -15,7 +15,7 @@ import { describe, nodeId, producer } from "../../../../kernel/src/machine/machi
 import type {
   FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, RegisteredKind,
 } from "../../../../kernel/src/machine/machine.ts";
-import { upstream } from "../../../../kernel/src/graph/model-graph.ts";
+import { upstream } from "./model-graph.ts";
 import { CHECKPOINTS, checkState, graphOf, readAll, stateOf, timelineOf } from "./checkpoints.ts";
 
 const DIR = "/v";

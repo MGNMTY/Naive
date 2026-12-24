@@ -5,7 +5,6 @@
  */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { answersFrom } from "./compare-append.ts";
 import {
   nodeId, replay, step, type Actor, type Effective, type EventSpec, type Instant, type KindId, type NodeId, type NodeKind, type NodeState,
   type Occurrence, type StepCtx,
@@ -65,7 +64,7 @@ test("a person passes the guard they name, and another failed guard still refuse
 
 test("replay takes the answers from the line, asks no guard, and still reduces", () => {
   const line = (kind: string, payload: unknown, more: Partial<Occurrence> = {}): Occurrence => ({ node, kind, payload, actor: ANN, at: AT, override: null, ...more });
-  const recorded = answersFrom({ guardsHeld: ["budget-open"], overridden: [{ guard: "small", reason: "today" }], timers: [] });
+  const recorded = (guard: string): boolean => guard === "budget-open" || guard === "small";
   asked = [];
   const got = replay(payment, [line("propose", { amount: 500 }), line("approve", {}, { guards: recorded })], AT);
   assert.deepEqual([got.state.s, got.state.data, got.anomalies], ["approved", { amount: 500, note: "approved" }, []]);

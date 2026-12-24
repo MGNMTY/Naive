@@ -2,7 +2,6 @@
 // each due date is its own work (models/chained-timer, models/timer).
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compareReplays } from "./compare-append.ts";
 import { initialConfig, macrostep, type Chart } from "./macrostep.ts";
 import { fireDue, sameRest, timerCause, timersAfter, type Resting, type StateTimer } from "./timers.ts";
 
@@ -65,10 +64,9 @@ test("a release that moves a grace period already running is a difference, thoug
     return out.node;
   };
   const stateOnly = (a: Resting<S>, b: Resting<S>) => [...a.cfg.active].join() === [...b.cfg.active].join();
-  const histories = new Map([["n/1", 1]]);
-  assert.equal(compareReplays(histories, at12(5), at12(3), stateOnly)._tag, "Same");
-  assert.equal(compareReplays(histories, at12(5), at12(3), sameRest)._tag, "Differs");
-  assert.equal(compareReplays(histories, at12(5), at12(5), sameRest)._tag, "Same");
+  assert.equal(stateOnly(at12(5)(), at12(3)()), true);
+  assert.equal(sameRest(at12(5)(), at12(3)()), false);
+  assert.equal(sameRest(at12(5)(), at12(5)()), true);
 });
 
 test("a timer that starts itself again has one key per due date, and a retry finds it (models/timer, nodue)", () => {
