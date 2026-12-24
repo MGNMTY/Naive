@@ -9,7 +9,7 @@
  *   kinds.get(id)?.machine                                      // the version of the kind's table a line records
  */
 import { Context, Data, Effect, Layer } from "effect";
-import { edgesOf, relation, same, unproduced, type OwnStates, type Unproduced } from "../graph/index.ts";
+import { edgesOf, relation, unproduced, type OwnStates, type Unproduced } from "../graph/index.ts";
 import { RunKind } from "../runs/run-kind.ts";
 import { describe, kindProblems, type Actor, type DerivedKind, type Effective, type KindId, type NodeKind, type RegisteredKind } from "../machine/machine.ts";
 import type { Edge } from "../machine/propagate.ts";
@@ -37,8 +37,8 @@ export interface Registry {
   readonly unproduced: (own: OwnStates) => readonly Unproduced[];
 }
 
-/** The kernel's own kinds, which every executable model has: a relation between two nodes of any product, two nodes that are one thing, and a run of a program. */
-const KERNEL_KINDS: readonly RegisteredKind[] = [describe(relation), describe(same), describe(RunKind)];
+/** The kernel's own kinds, which every executable model has: a relation between two nodes of any product, and a run of a program. */
+const KERNEL_KINDS: readonly RegisteredKind[] = [describe(relation), describe(RunKind)];
 
 /** The kinds do not make a registry: every rule they break, each naming its kind. */
 export class KindsRefused extends Data.TaggedError("KindsRefused")<{ readonly problems: readonly string[]; readonly message: string }> {
@@ -59,8 +59,7 @@ export const registryOf = Effect.fnUntraced(function* (products: readonly Produc
   const problems = [...twice, ...kindProblems(kinds, vocabulary.words)];
   return problems.length ? yield* new KindsRefused({ problems }) : {
     vocabulary, kinds, edgesOf: edgesOf(kinds), unproduced: unproduced(kinds),
-    // A node of a kind that may be joined gives nobody a right, so a join moves none.
-    holds: (right, actor, nodes) => products.some((p) => p.holds?.(right, actor, (kind) => (kinds.get(kind as KindId)?.joinable ? [] : nodes(kind))) === true),
+    holds: (right, actor, nodes) => products.some((p) => p.holds?.(right, actor, nodes) === true),
   };
 });
 

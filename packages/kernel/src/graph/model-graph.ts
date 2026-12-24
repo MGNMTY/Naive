@@ -13,7 +13,6 @@ import { Graph } from "effect";
 import { parseNodeId, type Effective, type Instant, type KindId, type NodeId, type NodeState, type RegisteredKind } from "../machine/machine.ts";
 import { graphStates, type Edge, type EdgeRules, type OwnView } from "../machine/propagate.ts";
 import { relatedBy, RELATION } from "./relation.ts";
-import { joinedEdges, readAsOne, SAME } from "./same.ts";
 
 type Kinds = ReadonlyMap<KindId, RegisteredKind>;
 /** Every node's own state, by its id: what replay gives. */
@@ -33,12 +32,14 @@ const edgesFrom = (kinds: Kinds, id: NodeId, own: NodeState<string, unknown>): r
 /** An edge is one with another when its word, ends, pin and window are the same, whoever gives it. */
 const keyOf = (e: Edge): string => JSON.stringify([e.dependent, e.kind, e.on, e.pin, e.valid?.from ?? null, e.valid?.to ?? null]);
 
-/** Every edge the nodes' own states give, between the nodes to read. Two nodes that give the same edge give it once, from the first in id order. */
+/** Every edge the nodes' own states give. Two nodes that give the same edge give it once, from the first in id order. */
 export const edgesOf = (kinds: Kinds) => (own: OwnStates): readonly Edge[] => {
   const out = new Map<string, Edge>();
-  for (const e of joinedEdges([...own].sort(([a], [b]) => (a < b ? -1 : 1)).flatMap(([id, state]) => edgesFrom(kinds, id, state)), own)) {
-    const key = keyOf(e);
-    if (!out.has(key)) out.set(key, e);
+  for (const [id, state] of [...own].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    for (const e of edgesFrom(kinds, id, state)) {
+      const key = keyOf(e);
+      if (!out.has(key)) out.set(key, e);
+    }
   }
   return [...out].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, e]) => e);
 };
@@ -59,7 +60,7 @@ function* idsIn(value: unknown, at: string): Generator<readonly [at: string, id:
 export const unproduced = (kinds: Kinds) => (own: OwnStates): readonly Unproduced[] =>
   [...own].flatMap(([node, state]) => {
     const kind = parseNodeId(node)?.kind;
-    if (!kind || kind === RELATION || kind === SAME || kinds.get(kind)?.produces) return [];
+    if (!kind || kind === RELATION || kinds.get(kind)?.produces) return [];
     return [...idsIn(state.data, "")].flatMap(([at, names]) => (names !== node && kinds.has(parseNodeId(names)!.kind) ? [{ node, at, names }] : []));
   });
 
@@ -94,7 +95,6 @@ export interface ModelRead { readonly own: readonly OwnView[]; readonly kinds: K
 
 /** Every node's effective state and the graph it was read from: own states, then their edges, then derived kinds and harm. */
 export function effective({ own, kinds, rules, on }: ModelRead): { readonly graph: ModelGraph; readonly states: ReadonlyMap<NodeId, Effective> } {
-  const written = new Map(own.map((o) => [o.id, o.own])), edges = edgesOf(kinds)(written), read = readAsOne(written);
-  const views = own.flatMap((o) => { const as = read.get(o.id); return as ? [{ ...o, own: as }] : []; });
-  return { graph: modelGraph(read.keys(), edges), states: graphStates({ own: views, edges, kinds, rules, on }) };
+  const edges = edgesOf(kinds)(new Map(own.map((o) => [o.id, o.own])));
+  return { graph: modelGraph(own.map((o) => o.id), edges), states: graphStates({ own, edges, kinds, rules, on }) };
 }

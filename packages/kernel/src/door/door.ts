@@ -5,13 +5,12 @@
 import { createPublicKey, type KeyObject } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { Clock, Context, Data, Effect, Schema } from "effect";
-import { SAME, type SameData } from "../graph/index.ts";
-import type { Instant, NodeId } from "../machine/machine.ts";
+import type { Instant } from "../machine/machine.ts";
 import { Refused } from "../ports/errors.ts";
 import { receiptFor, type Receipt } from "../ports/timeline-proofs.ts";
 import { answers, IdReused, movedSince, signedBytes, snapshotOf, SubjectMoved, Timeline, Envelope, type Judged, type Line, type Outcome, type StoreFailed } from "../ports/timeline.ts";
 import { openParts, Part, type Change } from "../reads/index.ts";
-import { fold, isPrefix, linesToOpen, planFold, unreadable, worldOf, type Folded, type Model, type World } from "../reads/index.ts";
+import { fold, isPrefix, linesToOpen, planFold, unreadable, worldOf, type Folded, type Model } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
 import { judge, notTheirs } from "./judge.ts";
 import { limitRefusal, type Limits } from "./limits.ts";
@@ -106,16 +105,6 @@ export const checkSaved = Effect.fn("kernel/check-saved")(function* () {
 const whole = Schema.decodeUnknownEffect(Envelope, { onExcessProperty: "error" });
 const isInstant = (time: string): boolean => { const at = new Date(time); return !Number.isNaN(at.getTime()) && at.toISOString() === time; };
 
-/** What only the lines say of two nodes an envelope joins: the work they started, and whether somebody they are about was erased. */
-const fromLines = Effect.fnUntraced(function* (envelope: Envelope, lines: readonly Line[], source: string, world: World) {
-  const pair = envelope.events.flatMap((e) => (e.kind === SAME && e.event === "join" ? [(world.own.get(e.node as NodeId)?.data as SameData | undefined)?.same] : []))[0];
-  if (!pair) return undefined;
-  const about: readonly string[] = [pair.kept, pair.other], erased = new Set<string>();
-  for (const l of lines) if (l.outcome._tag === "moved" && l.envelope.events.some((e) => about.includes(e.node)))
-    for (const i of (yield* openChanges(l.envelope)).erased) erased.add(l.envelope.events[i]!.node);
-  return { source, lines, erased };
-});
-
 export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   const timeline = yield* Timeline, host = yield* Host, authority = yield* Authority;
   yield* whole(envelope).pipe(Effect.mapError((e) => new Unsigned({ actor: String(envelope?.actor), why: `it is not an envelope: ${e.message}` })));
@@ -175,7 +164,7 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
       if (envelope.entryclass === "draft" && snap.at(draft!)?.envelope.actor !== envelope.actor) return yield* refuse("authority", "only the agent that drafted it withdraws it");
       return yield* land({ _tag: "refused", rule: envelope.entryclass === "act" ? "rejected" : "withdrawn" });
     }
-    const verdict = judge(envelope, changes, world, model, yield* fromLines(envelope, lines, host.source, world));
+    const verdict = judge(envelope, changes, world, model);
     if (verdict._tag === "Line") {
       const { outcome } = verdict;
       // An agent that decides under a right decides on what it read, as a person does.

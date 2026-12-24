@@ -125,7 +125,7 @@ export const look = Effect.fnUntraced(function* (upTo?: Instant) {
   const world = yield* replayed((yield* lines).filter((l) => l.recordedAt <= on), on);
   const own = [...world.own].map(([id, state]) => ({ id, own: state, stage: registry.kinds.get(parseNodeId(id)!.kind)!.stageOf(state.s), level: null, version: null }));
   const { graph, states } = effective({ own, kinds: registry.kinds, rules: edgeRules(registry.vocabulary.words), on });
-  return { own: world.own, graph, states, s: (id: string) => states.get(id as NodeId)?.own.s ?? "absent", data: (id: string) => (states.get(id as NodeId)?.own.data ?? {}) as Fields,
+  return { graph, states, s: (id: string) => states.get(id as NodeId)?.own.s ?? "absent", data: (id: string) => (states.get(id as NodeId)?.own.data ?? {}) as Fields,
     runs: [...states.values()].filter((x) => x.id.startsWith(`${RUN}/`)) };
 });
 const turn = Effect.promise(() => new Promise((r) => setTimeout(r, 1)));

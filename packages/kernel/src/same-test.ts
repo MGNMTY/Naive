@@ -2,15 +2,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect } from "effect";
-import { describe, kindProblems, producer, type Actor, type FieldPath, type Instant, type KindId, type NodeId, type NodeKind, type NodeState, type Parsed } from "../machine/machine.ts";
-import { judge, type Verdict } from "../door/judge.ts";
-import type { FromLines } from "../door/same-rules.ts";
-import type { Envelope, Line } from "../ports/timeline.ts";
-import { firedName, worldAt, worldFrom, type Change, type Fired } from "../reads/index.ts";
-import { registryOf, type AnyKind } from "../registry/kind-registry.ts";
-import { program } from "../runs/program.ts";
-import { idOf } from "../runs/run-key.ts";
-import { compare, edgesOf, readAsOne, unproduced, type SameData } from "./index.ts";
+import { describe, kindProblems, producer, type Actor, type FieldPath, type Instant, type KindId, type NodeId, type NodeKind, type NodeState, type Parsed } from "./machine/machine.ts";
+import { judge, type Verdict } from "./door/judge.ts";
+import type { FromLines } from "./door/same-rules.ts";
+import type { Envelope, Line } from "./ports/timeline.ts";
+import { firedName, worldAt, worldFrom, type Change, type Fired } from "./reads/index.ts";
+import { registryOf, type AnyKind } from "./registry/kind-registry.ts";
+import { program } from "./runs/program.ts";
+import { idOf } from "./runs/run-key.ts";
+import { compare, edgesOf, readAsOne, unproduced, type SameData } from "./graph/index.ts";
 
 type Fields = Readonly<Record<string, unknown>>;
 const act = { class: "act", by: { who: "anyone" }, agent: "hold", refuse_rule: null, why: "anyone", parse: (raw: unknown): Parsed<Fields> => ({ ok: true, value: raw as Fields }) } as const;

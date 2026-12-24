@@ -277,7 +277,7 @@
   ],
   "fixtures": [
     {
-      "path": "packages/kernel/src/graph/same-test.ts",
+      "path": "packages/kernel/src/same-test.ts",
       "scenario": "a join, a settling and a part, each rule asked alone",
       "end_state": "joined, parted, or refused with its reason"
     }
