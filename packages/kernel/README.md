@@ -28,6 +28,7 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 | [`src/runs/run-kind.ts`](./src/runs/run-kind.ts) | A run as a node, with its own statechart |
 | [`src/durable/owed.ts`](./src/durable/owed.ts), [`src/runs/run-key.ts`](./src/runs/run-key.ts) | Which runs a timeline has started, and the key that names each. Pure |
 | [`src/door/limits.ts`](./src/door/limits.ts), [`src/door/limits-test.ts`](./src/door/limits-test.ts) | The size of an envelope and the number of lines a signer may add in a window |
+| [`src/scenarios/scenarios-test.ts`](./src/scenarios/scenarios-test.ts), [`src/scenarios/host.ts`](./src/scenarios/host.ts), [`src/scenarios/studio.ts`](./src/scenarios/studio.ts) | What the runtime must do before a product is blamed: a list of scenarios by aspect, run through a whole host over real files with a made-up product. A scenario that does not hold yet says what is missing in `open`, and fails the file once it holds until `open` is taken away |
 | [`src/reads/index.ts`](./src/reads/index.ts), [`src/door/index.ts`](./src/door/index.ts), [`src/machine/index.ts`](./src/machine/index.ts) | The way into each folder for the folders beside it |
 | [`src/reads/world.ts`](./src/reads/world.ts) | `worldAt`, every node's state after a timeline's lines, and what its edges bring. The door judges against it |
 | [`src/reads/payload-parts.ts`](./src/reads/payload-parts.ts), [`src/reads/payload-parts-test.ts`](./src/reads/payload-parts-test.ts) | What a line's payload holds: one part per event with its own key, salt and digest, and a node's content folded from the changes |
@@ -58,6 +59,7 @@ The shared kernel every product runs on: one machine of stateful nodes, one time
 - `node packages/kernel/src/ports/ports-test.ts` runs the ports' tests; `node test.ts` runs it as the step named `packages/kernel`.
 - `node packages/kernel/src/door/door-test.ts` runs the door whole, with real signatures over a timeline in memory.
 - `node packages/kernel/src/durable/durable-test.ts` runs durable work whole, over effect's workflow engine in memory, and `node packages/naive/src/core/effect/kernel-restart-test.ts` kills a real host in the middle of a payment and starts another.
+- `node packages/kernel/src/scenarios/scenarios-test.ts` runs the runtime's scenarios and names the open ones.
 - `node packages/kernel/src/vocabulary/vocabulary-test.ts` runs the vocabulary's tests.
 - `node packages/kernel/src/registry/kind-registry-test.ts` runs the registry's tests, and `node scripts/naive-with-daedalus-test.ts` runs it over Naive with and without Daedalus.
 - `node packages/kernel/src/graph/model-graph-test.ts` runs the graph's and the relation kind's tests.

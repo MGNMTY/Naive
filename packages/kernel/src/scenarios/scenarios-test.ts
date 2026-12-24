@@ -1,0 +1,321 @@
+// What the runtime must do before a product is blamed for anything: every scenario here goes in through the door of a
+// whole host over real files, with a made-up product (studio.ts) and no code of a real one.
+//
+// The list is the finish line. `open` says what is missing where a scenario does not hold yet. An open scenario that
+// starts to hold fails this file until its `open` is taken away, so the list of open ones only shrinks.
+
+import assert from "node:assert/strict";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { Cause, Effect, Exit, type Scope } from "effect";
+import { TestClock } from "effect/testing";
+import { upstream } from "../graph/index.ts";
+import type { Instant, NodeId } from "../machine/machine.ts";
+import { lineFile } from "../ports/timeline-files.ts";
+import { hashOf, type Line } from "../ports/timeline.ts";
+import { memoryTracer } from "../ports/tracer.ts";
+import { at, lines, look, outside, process, quiet, runsAre, say, settle, type Business, type Outside } from "./host.ts";
+import { studio, studioNext } from "./studio.ts";
+
+type Aspect = "structure" | "behavior" | "function" | "effects" | "derivation" | "authority" | "observation" | "purpose";
+interface Given { readonly b: Business; readonly w: Outside; readonly other: Business; readonly files: () => readonly string[] }
+interface Scenario { readonly aspect: Aspect; readonly it: string; readonly open?: string; readonly run: (given: Given) => Effect.Effect<void, unknown, never> }
+const registry = await Effect.runPromise(studio), next = await Effect.runPromise(studioNext);
+
+const PLAN = "plan/spring", LAUNCH = "launch/spring", GOAL = "goal/budget", GATE = "gate/launch";
+/** A goal that allows 100, a plan somebody drafted, and a launch that needs both. */
+const drafted = Effect.gen(function* () {
+  yield* at(0);
+  yield* say({ by: "ada", on: GOAL, event: "set", set: { limit: 100 } });
+  yield* say({ by: "scout", on: PLAN, event: "write", set: { title: "Spring" } });
+  yield* say({ by: "scout", on: LAUNCH, event: "draft", set: { plan: PLAN, goal: GOAL, cost: 40 } });
+});
+const agreed = drafted.pipe(Effect.andThen(say({ by: "ada", on: PLAN, event: "agree" })));
+const approved = agreed.pipe(Effect.andThen(say({ by: "ada", on: LAUNCH, event: "approve" })));
+/** The gate needs the plan: said by a person as a relation, so it holds before there is any plan. */
+const gated = Effect.gen(function* () {
+  yield* say({ by: "ada", on: "relation/r1", event: "propose", set: { edge: "requires", dependent: GATE, on: PLAN, valid: null } });
+  yield* say({ by: "ada", on: "relation/r1", event: "assert" });
+});
+const missing = (what: string) => () => Effect.sync(() => assert.fail(`the kernel has no ${what}`));
+const inOne = <R,>(body: Effect.Effect<void, unknown, R>) => ({ b }: Given) => process(b, body);
+const withWorld = <R,>(body: (w: Outside) => Effect.Effect<void, unknown, R>) => ({ b, w }: Given) => process(b, body(w));
+
+const SCENARIOS: readonly Scenario[] = [
+  // ---------------------------------------------------------------- structure
+  { aspect: "structure", it: "a node nobody has touched is absent, and its first event brings it into being", run: inOne(Effect.gen(function* () {
+    yield* at(0);
+    assert.equal((yield* look()).s(PLAN), "absent");
+    yield* say({ by: "ada", on: PLAN, event: "write" });
+    assert.equal((yield* look()).s(PLAN), "draft");
+  })) },
+  { aspect: "structure", it: "a node that names another is linked to it, and nobody hands the link in", run: inOne(Effect.gen(function* () {
+    yield* drafted;
+    assert.deepEqual([...upstream((yield* look()).graph, LAUNCH as NodeId)].sort(), [GOAL, PLAN]);
+  })) },
+  { aspect: "structure", it: "a kind of node the product does not have is refused", run: inOne(Effect.gen(function* () {
+    yield* at(0);
+    assert.match((yield* say({ by: "ada", on: "invoice/1", event: "write" })).why, /^unknown-kind/);
+  })) },
+  { aspect: "structure", it: "two businesses on the same runtime never see each other", run: ({ b, other }) => Effect.gen(function* () {
+    yield* process(b, agreed);
+    yield* process(other, Effect.gen(function* () { assert.equal((yield* look()).s(PLAN), "absent"); yield* say({ by: "ben", on: PLAN, event: "write" }); }));
+    yield* process(b, Effect.gen(function* () { assert.equal((yield* look()).s(PLAN), "agreed"); }));
+  }) },
+  { aspect: "structure", it: "one business tells another something, which arrives once and after what caused it", open: "sending messages between two businesses", run: missing("way for one business to send another a message") },
+  { aspect: "structure", it: "every scenario here holds on the host founders use", open: "the Cloudflare host: only a folder and memory hold a timeline today", run: missing("Cloudflare host") },
+
+  // ---------------------------------------------------------------- behavior
+  { aspect: "behavior", it: "an allowed event changes the state, and a new process reads the same state from the files", run: ({ b }) => Effect.gen(function* () {
+    const before = yield* process(b, Effect.gen(function* () { yield* agreed; const l = yield* look(); return [l.s(PLAN), l.data(PLAN), l.s(LAUNCH), l.data(LAUNCH)]; }));
+    assert.deepEqual(before, ["agreed", { title: "Spring" }, "draft", { plan: PLAN, goal: GOAL, cost: 40 }]);
+    assert.deepEqual(yield* process(b, Effect.gen(function* () { const l = yield* look(); return [l.s(PLAN), l.data(PLAN), l.s(LAUNCH), l.data(LAUNCH)]; })), before);
+  }) },
+  { aspect: "behavior", it: "an event that is not allowed is refused, says why, and writes nothing", run: ({ b, files }) => process(b, Effect.gen(function* () {
+    yield* agreed;
+    const kept = files().length, no = yield* say({ by: "ada", on: PLAN, event: "write" });
+    assert.deepEqual([no.is, no.why.startsWith("no-row"), files().length, (yield* look()).s(PLAN)], ["Refused", true, kept, "agreed"]);
+  })) },
+  { aspect: "behavior", it: "what is over cannot be brought back", run: inOne(Effect.gen(function* () {
+    yield* agreed; yield* say({ by: "ada", on: PLAN, event: "withdraw" });
+    for (const event of ["write", "agree", "withdraw"]) assert.equal((yield* say({ by: "ada", on: PLAN, event })).is, "Refused");
+  })) },
+  { aspect: "behavior", it: "a deadline passes with nobody there, and the state has moved when anyone next looks", run: ({ b }) => Effect.gen(function* () {
+    yield* process(b, drafted);
+    yield* at(29); assert.equal(yield* process(b, Effect.map(look(), (l) => l.s(LAUNCH))), "draft");
+    yield* at(31); assert.equal(yield* process(b, Effect.map(look(), (l) => l.s(LAUNCH))), "lapsed");
+  }) },
+  { aspect: "behavior", it: "two people decide about one thing at once: one lands, and the other is told it moved", run: inOne(Effect.gen(function* () {
+    yield* drafted;
+    const both = yield* Effect.all([say({ by: "ada", on: PLAN, event: "agree", seen: 1 }), say({ by: "ben", on: PLAN, event: "withdraw", seen: 1 })], { concurrency: "unbounded" });
+    assert.deepEqual(both.map((x) => x.is).sort(), ["SubjectMoved", "moved"]);
+  })) },
+  { aspect: "behavior", it: "two people act on different things at once: both land", run: inOne(Effect.gen(function* () {
+    yield* at(0);
+    const both = yield* Effect.all([say({ by: "ada", on: "plan/a", event: "write" }), say({ by: "ben", on: "plan/b", event: "write" })], { concurrency: "unbounded" });
+    const l = yield* look();
+    assert.deepEqual([both.map((x) => x.is), l.s("plan/a"), l.s("plan/b")], [["moved", "moved"], "draft", "draft"]);
+  })) },
+  { aspect: "behavior", it: "the same act sent twice counts once", run: inOne(Effect.gen(function* () {
+    yield* at(0);
+    const twice = { by: "ada", on: PLAN, event: "write", id: "again", seen: 0 };
+    const [a, b] = [yield* say(twice), yield* say(twice)];
+    assert.deepEqual([a.seq, b.seq, (yield* lines).length], [1, 1, 1]);
+  })) },
+  { aspect: "behavior", it: "several changes in one act land together or not at all", run: inOne(Effect.gen(function* () {
+    yield* drafted;
+    const no = yield* say({ by: "ada", on: PLAN, event: "agree", also: [{ on: "plan/other", event: "agree" }] });
+    assert.deepEqual([no.is, (yield* look()).s(PLAN)], ["Refused", "draft"]);
+    yield* say({ by: "ada", on: PLAN, event: "agree", also: [{ on: LAUNCH, event: "approve" }] });
+    const l = yield* look();
+    assert.deepEqual([l.s(PLAN), l.s(LAUNCH)], ["agreed", "approved"]);
+  })) },
+  { aspect: "behavior", it: "the product's rules change, and what was written under the old ones still reads", open: "reading lines written under an older version of a kind's rules", run: ({ b }) => Effect.gen(function* () {
+    yield* process(b, agreed);
+    yield* process({ ...b, registry: next }, Effect.gen(function* () {
+      assert.equal((yield* look()).s(PLAN), "agreed");
+      assert.equal((yield* say({ by: "ada", on: PLAN, event: "reopen" })).is, "moved");
+    }));
+  }) },
+
+  // ---------------------------------------------------------------- function
+  { aspect: "function", it: "work whose input is not ready is refused and names the input, and goes ahead once it is ready", run: inOne(Effect.gen(function* () {
+    yield* drafted;
+    const no = yield* say({ by: "ada", on: LAUNCH, event: "approve" });
+    assert.deepEqual([no.is, no.why.startsWith("guard"), no.why.includes(PLAN)], ["Refused", true, true]);
+    yield* say({ by: "ada", on: PLAN, event: "agree" });
+    assert.equal((yield* say({ by: "ada", on: LAUNCH, event: "approve" })).is, "moved");
+  })) },
+  { aspect: "function", it: "an input that was ready and was withdrawn is not ready", run: inOne(Effect.gen(function* () {
+    yield* agreed; yield* say({ by: "ada", on: PLAN, event: "withdraw" });
+    assert.match((yield* say({ by: "ada", on: LAUNCH, event: "approve" })).why, new RegExp(PLAN));
+  })) },
+  { aspect: "function", it: "an input that does not exist yet is not ready", run: inOne(Effect.gen(function* () {
+    yield* at(0);
+    yield* say({ by: "scout", on: LAUNCH, event: "draft", set: { plan: "plan/none", cost: 1 } });
+    assert.match((yield* say({ by: "ada", on: LAUNCH, event: "approve" })).why, /plan\/none/);
+  })) },
+
+  // ---------------------------------------------------------------- effects
+  { aspect: "effects", it: "an accepted event starts its effect once, however often the host looks", run: withWorld((w) => Effect.gen(function* () {
+    yield* approved;
+    assert.deepEqual(yield* runsAre(["done"]), ["done"]);
+    for (let i = 0; i < 3; i++) { yield* settle(); yield* quiet; }
+    assert.deepEqual([w.posts, w.calls], [1, ["post", "email"]]);
+  })) },
+  { aspect: "effects", it: "an event that is refused or held starts nothing", run: withWorld((w) => Effect.gen(function* () {
+    yield* drafted;
+    yield* say({ by: "ada", on: LAUNCH, event: "approve" });
+    yield* say({ by: "ada", on: PLAN, event: "agree" });
+    assert.equal((yield* say({ by: "scout", on: LAUNCH, event: "approve" })).is, "held");
+    yield* quiet;
+    assert.deepEqual([w.calls, (yield* look()).runs.length], [[], 0]);
+  })) },
+  { aspect: "effects", it: "the process dies in the middle of an effect, and the next one finishes it without doing it twice", run: ({ b, w }) => Effect.gen(function* () {
+    w.behave["post"] = "hangs";
+    yield* process(b, Effect.gen(function* () { yield* approved; assert.deepEqual(yield* runsAre(["running"]), ["running"]); for (let i = 0; i < 50 && w.posts === 0; i++) yield* quiet; }));
+    assert.equal(w.posts, 1);
+    delete w.behave["post"];
+    yield* process(b, Effect.gen(function* () { yield* settle(); assert.deepEqual(yield* runsAre(["done"]), ["done"]); }));
+    assert.equal(w.posts, 1);
+  }) },
+  { aspect: "effects", it: "the process dies after the event and before its effect, and the next one starts it", run: ({ b, w }) => Effect.gen(function* () {
+    // The runner's key is not active, so the first process can write no report and dies having started nothing.
+    w.revoked.add("runner");
+    yield* process(b, approved);
+    assert.deepEqual(w.calls, []);
+    w.revoked.delete("runner");
+    yield* process(b, Effect.gen(function* () { yield* settle(); assert.deepEqual(yield* runsAre(["done"]), ["done"]); }));
+    assert.equal(w.posts, 1);
+  }) },
+  { aspect: "effects", it: "an effect whose answer is lost asks what happened, and does not do it again", run: withWorld((w) => Effect.gen(function* () {
+    w.behave["post"] = "lost";
+    yield* approved;
+    assert.deepEqual(yield* runsAre(["done"]), ["done"]);
+    assert.deepEqual([w.posts, w.calls.filter((c) => c === "post").length], [1, 1]);
+  })) },
+  { aspect: "effects", it: "work that cannot be undone waits for a person when an agent asked for it", run: withWorld((w) => Effect.gen(function* () {
+    yield* approved; yield* runsAre(["done"]);
+    yield* say({ by: "scout", on: LAUNCH, event: "pay" });
+    assert.deepEqual(yield* runsAre(["done", "held"]), ["done", "held"]);
+    assert.equal(w.spent, 0);
+    const held = (yield* look()).runs.find((r) => r.own.s === "held")!;
+    yield* say({ by: "ada", on: held.id, event: "approve" });
+    assert.deepEqual(yield* runsAre(["done", "done"]), ["done", "done"]);
+    assert.equal(w.spent, 1);
+  })) },
+  { aspect: "effects", it: "an effect that fails partway takes back what it did and says why", run: withWorld((w) => Effect.gen(function* () {
+    w.behave["email"] = "no";
+    yield* approved;
+    assert.deepEqual(yield* runsAre(["failed"]), ["failed"]);
+    assert.deepEqual([w.posts, ((yield* look()).runs[0]!.own.data as { why: string }).why], [0, "email was declined"]);
+  })) },
+  { aspect: "effects", it: "a node whose effect failed shows it, so nobody reads it as fine", open: "linking a node to the runs its events started: the word run-failed exists and nothing raises it", run: withWorld((w) => Effect.gen(function* () {
+    w.behave["email"] = "no";
+    yield* approved; yield* runsAre(["failed"]);
+    assert.notEqual((yield* look()).states.get(LAUNCH as NodeId)!.standing, "sound");
+  })) },
+
+  // ---------------------------------------------------------------- derivation
+  { aspect: "derivation", it: "a gate is locked before its plan exists, opens when the plan is agreed and locks again when it is withdrawn", run: inOne(Effect.gen(function* () {
+    yield* at(0); yield* gated;
+    const seen = [(yield* look()).s(GATE)];
+    for (const event of ["write", "agree", "withdraw"]) { yield* say({ by: "ada", on: PLAN, event }); seen.push((yield* look()).s(GATE)); }
+    assert.deepEqual(seen, ["locked", "locked", "open", "locked"]);
+  })) },
+  { aspect: "derivation", it: "a problem reaches everything that depends on it, and each names where it began", run: inOne(Effect.gen(function* () {
+    yield* approved; yield* runsAre(["done"]);
+    yield* say({ by: "ada", on: "relation/r2", event: "propose", set: { edge: "requires", dependent: "goal/after", on: LAUNCH, valid: null } });
+    yield* say({ by: "ada", on: "relation/r2", event: "assert" });
+    yield* say({ by: "ada", on: "goal/after", event: "set" });
+    const after = (yield* look()).states.get("goal/after" as NodeId)!;
+    assert.deepEqual([after.standing, JSON.stringify(after.causes).includes(LAUNCH)], ["down", true]);
+  })) },
+  { aspect: "derivation", it: "the state on an earlier day reads as it was that day", run: inOne(Effect.gen(function* () {
+    yield* drafted; yield* at(5); yield* say({ by: "ada", on: PLAN, event: "agree" });
+    assert.deepEqual([(yield* look("2026-01-03T00:00:00.000Z" as Instant)).s(PLAN), (yield* look()).s(PLAN)], ["draft", "agreed"]);
+  })) },
+  { aspect: "derivation", it: "a page built from the timeline is thrown away and rebuilt the same", open: "projections: the port that keeps a table or a file built from the timeline", run: missing("projector") },
+  { aspect: "derivation", it: "a business with 5,000 lines of history answers an act within a second", open: "reading less than the whole history on every act: over files the door reads every line several times for one act", run: ({ b }) => Effect.gen(function* () {
+    const first = yield* process(b, Effect.gen(function* () { yield* at(0); yield* say({ by: "ada", on: "plan/0", event: "write" }); return yield* lines; }));
+    const long: Line[] = [...first];
+    for (let i = 1; i < 5_000; i++) {
+      const l = first[0]!, node = `plan/${i}`, line = { ...l, seq: i + 1, prev: long[i - 1]!.hash, nodeSeqs: { [node]: 1 }, envelope: { ...l.envelope, id: `h${i}`, events: [{ ...l.envelope.events[0]!, node }] } };
+      long.push({ ...line, hash: hashOf(line) });
+    }
+    for (const l of long) writeFileSync(join(b.dir, lineFile(l.seq)), `${JSON.stringify(l)}\n`);
+    const took = yield* process(b, Effect.gen(function* () {
+      const t = performance.now(), a = yield* say({ by: "ada", on: "plan/new", event: "write" });
+      assert.equal(a.is, "moved");
+      return performance.now() - t;
+    }));
+    assert.ok(took < 1_000, `it took ${Math.round(took)} ms`);
+  }) },
+
+  // ---------------------------------------------------------------- authority
+  { aspect: "authority", it: "an agent's decision is held until a person accepts it", run: inOne(Effect.gen(function* () {
+    yield* drafted;
+    const held = yield* say({ by: "scout", on: PLAN, event: "agree" });
+    assert.deepEqual([held.is, (yield* look()).s(PLAN)], ["held", "draft"]);
+    yield* say({ by: "ada", on: PLAN, event: "agree", accepts: held.seq });
+    assert.equal((yield* look()).s(PLAN), "agreed");
+  })) },
+  { aspect: "authority", it: "a person turns an agent's decision down, and it stays down", run: inOne(Effect.gen(function* () {
+    yield* drafted;
+    const held = yield* say({ by: "scout", on: PLAN, event: "agree" });
+    yield* say({ by: "ada", on: PLAN, event: "agree", declines: held.seq });
+    assert.equal((yield* say({ by: "ada", on: PLAN, event: "agree", accepts: held.seq })).is, "DraftAnswered");
+    assert.equal((yield* look()).s(PLAN), "draft");
+  })) },
+  { aspect: "authority", it: "nobody acts as someone else, or with a key that was taken away", run: inOne(Effect.gen(function* () {
+    yield* drafted;
+    assert.equal((yield* say({ by: "ada", signedBy: "scout", on: PLAN, event: "agree" })).is, "Unsigned");
+  })) },
+  { aspect: "authority", it: "a person whose key was taken away can do nothing new, and what they did before stands", run: withWorld((w) => Effect.gen(function* () {
+    yield* agreed; w.revoked.add("ada");
+    assert.equal((yield* say({ by: "ada", on: PLAN, event: "withdraw" })).is, "KeyInactive");
+    assert.equal((yield* look()).s(PLAN), "agreed");
+  })) },
+  { aspect: "authority", it: "an outside system reports what happened and decides nothing", run: inOne(Effect.gen(function* () {
+    yield* approved; yield* runsAre(["done"]);
+    assert.match((yield* say({ by: "sync", on: PLAN, event: "withdraw" })).why, /^authority/);
+    assert.equal((yield* say({ by: "sync", on: LAUNCH, event: "seen" })).is, "moved");
+  })) },
+  { aspect: "authority", it: "a person passes a rule on purpose, and their reason is kept", run: inOne(Effect.gen(function* () {
+    yield* drafted;
+    const a = yield* say({ by: "ada", on: LAUNCH, event: "approve", override: { guard: "plan-agreed", reason: "the plan is agreed on paper" } });
+    assert.deepEqual([a.is, JSON.stringify((yield* lines)[a.seq - 1]).includes("the plan is agreed on paper")], ["moved", true]);
+  })) },
+
+  // ---------------------------------------------------------------- observation
+  { aspect: "observation", it: "asking why a node is as it is names the exact events, on it and on what it depends on", open: "a read that answers why: the lines are there, and nothing gathers the ones behind a state", run: missing("read that answers why") },
+  { aspect: "observation", it: "history that somebody edited is caught", run: ({ b, files }) => Effect.gen(function* () {
+    yield* process(b, agreed);
+    const f = join(b.dir, files()[1]!);
+    writeFileSync(f, readFileSync(f, "utf8").replace("Spring", "Summer").replace('"scout"', '"ada"'));
+    const read = yield* Effect.exit(process(b, look()));
+    assert.ok(Exit.isFailure(read) && Cause.pretty(read.cause).includes("ChainBroken"));
+  }) },
+  { aspect: "observation", it: "every act leaves a trace that names its node, what came of it and its line, and none of its content", run: inOne(Effect.gen(function* () {
+    const { tracer, spans } = memoryTracer();
+    yield* agreed.pipe(Effect.withTracer(tracer));
+    const doors = spans.filter((s) => s.name === "kernel/admit").map((s) => s.attributes);
+    assert.deepEqual(doors.map((d) => [d["kernel.node"], d["kernel.outcome"], d["kernel.seq"]]), [[GOAL, "moved", 1], [PLAN, "moved", 2], [LAUNCH, "moved", 3], [PLAN, "moved", 4]]);
+    assert.ok(!JSON.stringify(spans.map((s) => s.attributes)).includes("Spring"));
+  })) },
+  { aspect: "observation", it: "a person's data is erased, and every state still reads", run: withWorld((w) => Effect.gen(function* () {
+    yield* at(0);
+    yield* say({ by: "ada", on: PLAN, event: "write", set: { contact: "Priya" } });
+    yield* say({ by: "ada", on: PLAN, event: "agree" });
+    w.erased.add("Priya");
+    const l = yield* look();
+    assert.deepEqual([l.s(PLAN), l.data(PLAN)], ["agreed", {}]);
+  })) },
+
+  // ---------------------------------------------------------------- purpose
+  { aspect: "purpose", it: "a decision reads the goal a person set, and is refused when it breaks it", run: inOne(Effect.gen(function* () {
+    yield* agreed;
+    yield* say({ by: "ada", on: GOAL, event: "change", set: { limit: 10 } });
+    assert.match((yield* say({ by: "ada", on: LAUNCH, event: "approve" })).why, /goal\/budget/);
+  })) },
+  { aspect: "purpose", it: "a goal that changes later decides what comes next and undoes nothing decided before", run: inOne(Effect.gen(function* () {
+    yield* approved; yield* runsAre(["done"]);
+    yield* say({ by: "ada", on: GOAL, event: "change", set: { limit: 10 } });
+    assert.equal((yield* look()).s(LAUNCH), "approved");
+  })) },
+];
+
+for (const s of SCENARIOS) {
+  test(`${s.aspect}: ${s.it}`, async (t) => {
+    const dirs = [0, 1].map(() => mkdtempSync(join(tmpdir(), "kernel-scenario-"))), w = outside();
+    const b: Business = { dir: dirs[0]!, source: "acme", registry, world: w }, other: Business = { dir: dirs[1]!, source: "other", registry, world: outside() };
+    const files = () => readdirSync(b.dir).filter((f) => /^\d+\.json$/.test(f)).sort();
+    const done = await Effect.runPromiseExit(s.run({ b, w, other, files }).pipe(Effect.provide(TestClock.layer())) as Effect.Effect<void, unknown, never | Scope.Scope> as Effect.Effect<void, unknown>);
+    for (const d of dirs) rmSync(d, { recursive: true });
+    if (s.open && Exit.isSuccess(done)) throw new Error("it holds now, so take its `open` away");
+    if (s.open) t.todo(s.open);
+    if (Exit.isFailure(done)) throw new Error(Cause.pretty(done.cause));
+  });
+}
