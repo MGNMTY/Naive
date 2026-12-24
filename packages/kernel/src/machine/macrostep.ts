@@ -167,9 +167,10 @@ export type Macro<S extends string> =
   /** Done events kept raising each other past any bound a chart of this size allows: the event is refused, the node is unchanged. */
   | { readonly _tag: "NoEnd"; readonly after: number };
 /** `each` hears every microstep as it lands, before the next one's guards are asked, so a guard on a done event reads
- *  what the microsteps before it did. */
-export const macrostep = <S extends string, E extends string>(c: Chart<S, E>, cfg: Config<S>, ev: E, holds: Holds<S, E> = ownGuard, each: (on: string, did: Micro<S, E>) => void = () => {}): Macro<S> => {
-  const first = microstep(c, cfg, ev, holds);
+ *  what the microsteps before it did. `begun` is the event's own microstep, from a caller that has taken it already under
+ *  the same guards. */
+export const macrostep = <S extends string, E extends string>(c: Chart<S, E>, cfg: Config<S>, ev: E, holds: Holds<S, E> = ownGuard, each: (on: string, did: Micro<S, E>) => void = () => {}, begun?: Micro<S, E>): Macro<S> => {
+  const first = begun ?? microstep(c, cfg, ev, holds);
   if (!first) return { _tag: "NoTransition" };
   each(ev, first);
   const traces = [first.trace];

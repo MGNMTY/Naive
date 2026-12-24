@@ -8,19 +8,27 @@
  * Each part has its own salt and digest, and the signed digest covers the list of part digests. The digests stay in
  * the open beside the encrypted parts, so a part still readable is still proved after another's key is deleted.
  */
-import { createHash } from "node:crypto";
+import { hash } from "node:crypto";
 import { Option, Schema } from "effect";
 import { linesAsOf, type TimedLine } from "./valid-time.ts";
 
 /** The fields an event set, and the ones it removed. Null when the event changes no content. */
 export const Change = Schema.Struct({ set: Schema.Record(Schema.String, Schema.Unknown), removed: Schema.Array(Schema.String) });
 export type Change = typeof Change.Type;
-const changeIn = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.NullOr(Change)));
+const changeOf = Schema.decodeUnknownOption(Schema.NullOr(Change));
+/** The change a part's text says. A start reads one for every line there is, so text that is plainly a change is not decoded field by field, and any other text is. */
+const changeIn = (text: string): Option.Option<Change | null> => {
+  let said: unknown;
+  try { said = JSON.parse(text); } catch { return Option.none(); }
+  return plain(said) ? Option.some({ set: said.set, removed: said.removed }) : changeOf(said);
+};
+const record = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+const plain = (x: unknown): x is Change => record(x) && Object.keys(x).length === 2 && record(x["set"]) && Array.isArray(x["removed"]) && x["removed"].every((f) => typeof f === "string");
 /** `text` is the change as JSON, kept as signed, so no second serialization can differ. */
 export const Part = Schema.Struct({ salt: Schema.String, text: Schema.String });
 export type Part = typeof Part.Type;
 
-const sha = (s: string): string => createHash("sha256").update(s).digest("hex");
+const sha = (s: string): string => hash("sha256", s, "hex");
 export const partDigest = (p: Part): string => sha(JSON.stringify([p.salt, p.text]));
 /** The envelope's `payloadDigest`. */
 export const payloadDigest = (partDigests: readonly string[]): string => sha(JSON.stringify(partDigests));
