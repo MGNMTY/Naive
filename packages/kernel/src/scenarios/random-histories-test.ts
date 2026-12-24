@@ -469,7 +469,7 @@ const one = async (seed: number): Promise<void> => {
 };
 if (typeof args["these"] === "string") {
   const these = JSON.parse(args["these"]) as readonly Step[];
-  test("these steps", () => run(these, args["say"] === true));
+  test("these steps", async () => { await run(these, args["say"] === true); });
 } else if (seeds === Infinity) {
   test(`histories from seed ${from}, as many as fit`, async () => { let seed = from; try { for (; Date.now() < until; seed++) await one(seed); } finally { console.log(`${histories} histories and ${landed} lines, seeds ${from} to ${seed}`); } });
 } else for (let seed = from; seed < from + seeds; seed++) test(`a made-up history holds to the oracle at every step: seed ${seed}`, () => one(seed));

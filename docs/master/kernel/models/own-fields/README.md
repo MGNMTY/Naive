@@ -19,5 +19,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [Which event writes a field](../../../../../packages/kernel/src/door/judge.ts#L136-L139), the actions `Claim` and `Amend`.
+- [Which event writes a field](../../../../../packages/kernel/src/door/judge.ts#L93-L96), the actions `Claim` and `Amend`.
 - [Who signed is handed to the kind](../../../../../packages/kernel/src/machine/machine.ts#L609), so `holder'` is the claimer.
