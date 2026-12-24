@@ -1,0 +1,56 @@
+{
+  "id": "kernel-projector",
+  "realizes": [
+    "kernel/projections-and-reads"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-501"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "Stream.unfold",
+      "SubscriptionRef.changes",
+      "Effect.raceFirst",
+      "Effect.retry"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "a line another process landed, or a deadline that comes with no line, is heard once",
+        "test": "packages/kernel/src/scenarios/watch-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "a change to a node a reader may not read is no news to them, and is not in the store kept for them",
+        "test": "packages/kernel/src/scenarios/watch-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "a page that was edited, removed or left over is put right",
+        "test": "packages/kernel/src/scenarios/watch-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "a store that is down holds up no act and catches up once it is back",
+        "test": "packages/kernel/src/scenarios/watch-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/projections-and-reads/README.md",
+        "case": "of two writers the slower one puts right what it wrote over the newer",
+        "test": "packages/kernel/src/scenarios/watch-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/scenarios/watch-test.ts",
+      "packages/kernel/src/scenarios/scenarios-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/kernel/src/scenarios/watch-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XyHu7BK2MZnNxzSKk8y5wu"
+  }
+}
