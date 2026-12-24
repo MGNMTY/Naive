@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/durable-work/README.md",
-  "anchor": "4b586d40e76910af",
-  "owner": "F-master",
-  "text": "Bound to `tools/repos/effect/packages/effect/src/workflow/Workflow.ts` and Naive's durable program engine (D4, [the durability view](../../D4-durability-cluster-and-workers/README.md)). The kernel's `start`, `await` and `wake` are not built."
-}

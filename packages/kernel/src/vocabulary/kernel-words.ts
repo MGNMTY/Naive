@@ -44,6 +44,8 @@ const REFUSAL_RULES = {
   "no-end": "the event sets off done events that never settle",
   "extension-off": "the kind belongs to a product this executable model has not enabled",
   "draft-answered": "the held draft was answered already",
+  "rejected": "a person rejected the held draft",
+  "withdrawn": "the agent that drafted it withdrew the held draft",
   "id-reused": "the envelope's id is on the timeline over other signed bytes",
   "subject-moved": "the node moved after the signer read it",
   "unknown-kind": "the executable model has no such kind",

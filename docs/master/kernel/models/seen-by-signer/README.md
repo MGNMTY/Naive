@@ -16,4 +16,4 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [An act whose subject moved since its signer read it is refused](../../../../../packages/kernel/src/ports/timeline.ts#L105-L106), the choice in `Admit`.
+- [An act whose subject moved since its signer read it is refused](../../../../../packages/kernel/src/ports/timeline.ts#L100-L101), the choice in `Admit`.
