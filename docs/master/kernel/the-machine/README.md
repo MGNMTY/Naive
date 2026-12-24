@@ -146,6 +146,28 @@ stateDiagram-v2
 
 `fireDue` fires what is due, earliest first, each at its own due date and not at the time the host woke. One timer's move can start another: a limit passes, and a grace period starts. No line records that second date, because a timer that fires is never a line. So a release compares the dates a node waits on besides its state, and a release that moves a grace period already running needs a new table version ([models/chained-timer](../models/chained-timer/ChainedTimer.tla)).
 
+#### Earlier tables
+
+A kind lists the version before it as `earlier`: that version whole, and `carry`, a pure function from a node's state under the old table to its state under this one. A release that changes a fold, a cause or a deadline's rule and no row gives the kind a `version`, so its table still differs. `replayRaw` steps each line under the table it was judged under. It carries the state once, when the first line under this table lands, after the old table has fired what fell due before that line. A read before any such line carries only what it returns. A timer still running keeps the date it was given where the new state has a timer of that name, and is gone where it has none.
+
+```mermaid
+stateDiagram-v2
+  state "under the old table" as old {
+    [*] --> draft: write
+    draft --> approved: approve
+    draft --> lapsed: the deadline passes
+  }
+  state "under the new table" as new {
+    open --> signed: sign
+    state "lapsed" as ended
+  }
+  draft --> open: carry
+  approved --> signed: carry
+  lapsed --> ended: carry
+```
+
+An old version may list its own earlier one, so a node's lines may name any number of tables, oldest first. A line under an older table after a newer one is an anomaly, because a carried state never goes back. `kindProblems` refuses an earlier version of another kind and two versions with one table. A line whose table is in no version the kind lists stops the door ([`earlier-tables-test.ts`](../../../../packages/kernel/src/machine/earlier-tables-test.ts)).
+
 ### Structure
 
 Bound to `packages/kernel/src/machine/machine.ts` (`StateSpec`, `NodeState`):
@@ -244,12 +266,18 @@ sequenceDiagram
 
 A node's limit passes, so it is overdue, and its grace period ends on the 3rd. A release shortens the grace. The state reads the same under both, so a check that compares states alone lets it ship (`stateonly.cfg`, 3 states), and the node now expires on the 2nd, although a person planned by the 3rd. The design compares the dates too, finds the difference, and the release ships only with a new table version, which keeps the old rule for this node. End state: the 3rd stands.
 
+### Failure scenarios: a kind's table changes under a node (TLC bug paths of models/earlier-table)
+
+1. **Carried too early** (`early.cfg`, rule ReadStands, 5 steps): a node starts, its deadline passes, and a read says it lapsed. A release brings a table with no deadline and carries the state over before firing what fell due, so the node reads as open again. The design fires what fell due under the old table first. End state: the node stays lapsed.
+2. **Never carried** (`nocarry.cfg`, rules Known and NoneLost, 3 steps): the new table steps the state the old one left, `draft`, which it has no row for, and the line that lands is lost. The design carries the state before the first line under the new table. End state: the line lands from `open`.
+
 ## Models
 
 | Model | Rules | Holds | Breaks |
 |---|---|---|---|
 | [models/statechart](../models/statechart/Statechart.tla) | Legal, NoLostWork, DoneOnlyWhenAllFinal | `design.cfg`, 59 distinct states | `noexit.cfg`, `nohistory.cfg`, `earlydone.cfg` |
 | [models/chained-timer](../models/chained-timer/ChainedTimer.tla) | a deadline that another deadline started keeps its date | `design.cfg`, 86 distinct states | `stateonly.cfg` |
+| [models/earlier-table](../models/earlier-table/EarlierTable.tla) | what a read said of a moment stands after a release; no line is lost to a new table | `design.cfg`, 861 distinct states | `early.cfg`, `nocarry.cfg` |
 | Lean over configurations | legality preserved by every macrostep; replay of a prefix is a sound checkpoint | `packages/naive/lean/Naive/Graph/Statechart.lean` | not applicable |
 
 ## Quality
@@ -266,6 +294,7 @@ Harel, "Statecharts: a visual formalism for complex systems" (1987), for the for
 |---|---|
 | [EE-499](../../../decisions/EE-499.json) kinds are statecharts, not flat tables (Torian 04:10Z) | the conformance kind with nested states (every feature exercised, `conformance-features-test.ts`), `kindProblems` (legal tree), and a statechart-claim check (below) |
 | [EE-525](../../../decisions/EE-525.json) a timer belongs to one state, and a release compares the dates a node waits on | [models/chained-timer](../models/chained-timer/ChainedTimer.tla); `timers-test.ts`, `machine-timers-test.ts` |
+| [EE-500](../../../decisions/EE-500.json) each line is read under the table version it names | [models/earlier-table](../models/earlier-table/EarlierTable.tla); `earlier-tables-test.ts`, `kindProblems` |
 | [EE-497](../../../decisions/EE-497.json) pure core plus ports (Torian card 03:40Z) | `dependency-rules.ts` for the kernel package (not built) |
 
 The statechart-claim check: wherever code or a doc calls a kind, a model or a design a statechart, it must be a kind whose tree type can express every feature in the Behavior table, which today only the kernel's `StateSpec` can. A TLA model drawn as a statechart is exempt only when it says it models a flat part. Not built.

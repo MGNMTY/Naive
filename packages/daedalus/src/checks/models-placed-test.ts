@@ -138,6 +138,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["cancel", "kernel"],
   ["causal-order", "kernel"],
   ["connector-key", "kernel"],
+  ["earlier-table", "kernel"],
   ["edges", "kernel"],
   ["kind", "kernel"],
   ["side-effect", "kernel"],

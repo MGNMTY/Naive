@@ -138,7 +138,7 @@ When an executable model's live timeline passes the host's size, the host seals 
 
 #### Releases replay the past
 
-A kind's table version names its states, events, rows and guards. It does not cover how the kind folds data, what it raises or clears, or how a deadline is computed, so two fixes hold the past still (Torian, 2026-12-22 11:09Z; [models/replay-fix](../models/replay-fix/ReplayFix.tla)). First, the line whose event starts a timer records the timer's due date, computed once by the door, and replay reads that date instead of running the rule again:
+A kind's table version names its states, events, rows and guards, and the `version` number a kind may give itself. Without that number it does not cover how the kind folds data, what it raises or clears, or how a deadline is computed, so two fixes hold the past still (Torian, 2026-12-22 11:09Z; [models/replay-fix](../models/replay-fix/ReplayFix.tla)). First, the line whose event starts a timer records the timer's due date, computed once by the door, and replay reads that date instead of running the rule again:
 
 ```ts
 export const startTimer = (timer: string, rule: (at: number) => number, at: number): StartedTimer => ({ timer, due: rule(at) });

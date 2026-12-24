@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-earlier-table-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "earlier-table",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/earlier-table",
+      "design.cfg"
+    ],
+    "about": "earlier-table/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-earlier-table-early",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "earlier-table",
+      "cfg": "early.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/earlier-table",
+      "early.cfg"
+    ],
+    "about": "earlier-table/early.cfg is a bug config: TLC must find ReadStands broken.",
+    "expect": "fail",
+    "says": "breaks ReadStands"
+  },
+  {
+    "id": "model-earlier-table-nocarry",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "earlier-table",
+      "cfg": "nocarry.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/earlier-table",
+      "nocarry.cfg"
+    ],
+    "about": "earlier-table/nocarry.cfg is a bug config: TLC must find Known broken.",
+    "expect": "fail",
+    "says": "breaks Known"
+  }
+]

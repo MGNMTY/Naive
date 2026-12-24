@@ -120,7 +120,7 @@ Bound to `packages/kernel/src/door/door.ts` (`Authority`, the port) and `package
 
 ### Behavior
 
-Bound to `packages/kernel/src/machine/machine.ts` and `packages/kernel/src/door/door.ts` (compare and append, and the table version on every line). The door refuses a model with a line judged under a table this release does not have; reading that line under its old table or through an upcaster is not built.
+Bound to `packages/kernel/src/machine/machine.ts` and `packages/kernel/src/door/door.ts` (compare and append, and the table version on every line). The door refuses a model with a line judged under a table this release does not have; a kind that lists its earlier versions reads each line under the table it names ([the machine](../the-machine/README.md#earlier-tables)).
 
 ### Structure
 
