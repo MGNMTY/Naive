@@ -330,6 +330,76 @@
       "standard": null,
       "status": "adopted",
       "decision": null
+    },
+    {
+      "name": "better-auth",
+      "kind": "library",
+      "version": "1.7.31",
+      "purpose": "Signing in to the approval page (packages/naive/src/interfaces/approve/sign-in.ts).",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
+    },
+    {
+      "name": "@better-auth/passkey",
+      "kind": "library",
+      "version": "1.7.31",
+      "purpose": "Better Auth's passkeys, for the approval page.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
+    },
+    {
+      "name": "@simplewebauthn/server",
+      "kind": "library",
+      "version": "13.3.2",
+      "purpose": "Checks a passkey's answer to an approval (packages/naive/src/interfaces/approve/approvals.ts).",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
+    },
+    {
+      "name": "@effect/platform-node",
+      "kind": "library",
+      "version": "4.2.1",
+      "purpose": "Effect's Node HTTP server, which serves the approval page.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
+    },
+    {
+      "name": "@effect/sql-pg",
+      "kind": "library",
+      "version": "4.2.1",
+      "purpose": "Effect's Postgres client, which the records are read and written through.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
+    },
+    {
+      "name": "esbuild",
+      "kind": "library",
+      "version": "0.28.2",
+      "purpose": "Puts the approval page's script in one file.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
+    },
+    {
+      "name": "playwright-core",
+      "kind": "library",
+      "version": "1.66.1",
+      "purpose": "Drives Chromium in the walk of an approval.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
     }
   ]
 }
