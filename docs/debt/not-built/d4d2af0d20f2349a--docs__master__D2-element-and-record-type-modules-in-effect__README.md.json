@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
-  "anchor": "d4d2af0d20f2349a",
-  "owner": "F-master",
-  "text": "- An input is `{ record_type, place, origin? }` and a mechanism is `{ role, place }`. An input also says whether it is required ([B15](../B15-programs/README.md) 8.4 rule 4): a missing required input fails with `RecordMissing`, and a missing optional one makes `importRecord` return `Option.none`, so the output's grade drops one level with the input named. The `required` flag is not built in `element.ts`. What the box reaches outside itself is an input or a mechanism with place `outside`; there is no `needs` slot."
-}

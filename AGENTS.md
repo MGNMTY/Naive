@@ -157,8 +157,8 @@ Cursor and Hermes split this work by lane: [`packages/daedalus/BUILDERS.md`](./p
 ## Effect is the foundation
 
 Effect is the runtime (EE-542): every step with inputs and an output is an Effect, counts and dates too.
-An element is its own logic, inputs say required or helpful, and ready work starts at once.
-Not built: the elements written this way.
+An element is its own logic, inputs say what to do without them, and ready work starts at once.
+Not built: elements written this way.
 
 - Errors are tagged: fail with an error from `packages/naive/src/core/effect/errors.ts`, written `return yield* new IoError({ ... })`, never `throw new Error`.
 - Reach files through `VentureFs` (`packages/naive/src/core/effect/fs.ts`, `MemoryFs` in a test), never `node:fs` directly.

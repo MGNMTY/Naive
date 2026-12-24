@@ -55,7 +55,7 @@ Built. A program's `triggers` are the three kinds ([`ProgramTrigger`](../../../p
 
 ### 8.4 The other rules
 
-4. **Required or optional inputs.** Each input slot says which. A missing required input keeps the activity's entry guard shut and raises a request. A missing optional input lets the run go on, and the output's grade drops one level with the missing input named.
+4. **Each input answers for itself (EE-543).** An input says beside itself what the element does when it is missing, not good enough, changed or taken back, before the work starts, while it runs, after it stopped and after it finished. An answer that holds the element keeps its entry guard shut, asks whoever makes the input, and has a time limit. An answer that goes on lets the run go on, and the output's grade drops one level with the input named.
 5. **A person who does not answer.** Every person step is a person wait ([8.5](#85-every-wait-on-a-person-is-a-person-step)): a deadline raced by a DurableClock ([D group, EE-338](../D1-the-levels-in-effect/README.md)), a reminder, the delegate for that role in the operator layer, then level 0. A model never answers in a person's place.
 6. **Model answers are tested like code.** Every generate and judge step keeps recorded fixtures (input, prompt version, answer), replayed in tests with no model call. Each prompt has an evaluation set. A prompt or model change runs it, and a lower score fails the check.
 7. **Every run has a budget** in tokens, money and wall time, set per process ([B11](../B11-outcomes-and-cost-metering/README.md)). A step that would pass it stops before calling, and the run waits for a person to raise the budget or end the run.

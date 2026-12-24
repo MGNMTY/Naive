@@ -1,0 +1,24 @@
+{
+  "id": "EE-543",
+  "date": "2026-12-24",
+  "decision": "The labels required and helpful are deleted from EE-542 (4); the rest of EE-542 stands. An input says beside itself what its element does in each state the input can be in, and each answer is an Effect, so the graph can run \"can this begin?\" without running the work. The input states are missing, not good enough, good, changed, and taken back or found wrong. The work states are not started, running, stopped and finished. Missing has five reasons: nobody looked, it is being made, somebody looked and there are none, it does not apply to this business, or it may not be seen. The answers are to stop, to wait, to go on without it, to use another source, to ask its maker, or to start again. Every wait has a time limit. An element's own write to its own input never starts it again. A new version of a result that was approved or sent waits beside it. Code finds elements that wait on each other in a circle, and one input in each circle lets its element begin. Controls and mechanisms are answered the same way. No element is written this way on main yet: not built.",
+  "why": "Torian attacked the two labels on 2026-12-24 08:13Z (cmsg_01TRojivaFzywKqAKrsycdv81D8gR1WpLsLh9juvyGCUFE): they do not cover every case, they are labels and not logic, and the graph has to be able to tell whether a node can begin when an input is not there. He agreed to the table with its gaps filled at 08:19Z (cmsg_01TRojivaFzywKqAKrsycdv8TiWHTmXjKpsyrFLPW14ASM). Counted on Strategy: if every listed input had to be there first, 72 of its 82 activities would wait on each other for ever.",
+  "status": "in-force",
+  "related": [
+    "EE-542",
+    "EE-125"
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Text or code that marks an input required, mandatory, optional or helpful where it should say what the element does without it. The check check-element-logic replaces this once it is on main.",
+    "owner": "F-master"
+  },
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}
