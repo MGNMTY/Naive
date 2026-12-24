@@ -43,12 +43,22 @@ const placeOf = (lines: readonly Line[], key: RunKey): Place => {
 };
 const before = ({ rank: a }: Place, { rank: b }: Place): number => { const i = a.findIndex((x, k) => x !== b[k]); return i === -1 ? 0 : a[i]! < b[i]! ? -1 : 1; };
 
+/** A run's node as it stood where the run started. Null once somebody the node is about was erased. */
+const nodeThen = Effect.fnUntraced(function* (lines: readonly Line[], { key, seq, at }: Place) {
+  const { own, wordless } = yield* modelAt(lines.slice(0, seq), at as Instant), id = key.node as NodeId;
+  if (wordless.has(id)) return null;
+  const { s, data } = own.get(id)!;
+  return { id, s, data };
+});
+/** The same, for the body of a program: whatever is said of the node later, each try of the run works on this. */
+export const workedOn = Effect.fnUntraced(function* (key: RunKey) {
+  const lines = yield* (yield* Timeline).lines;
+  return yield* nodeThen(lines, placeOf(lines, key));
+});
 /** What a run says to the other model, from its node as it stood where the run started. Null once somebody the node is about was erased. */
-const saysAt = Effect.fnUntraced(function* (lines: readonly Line[], { key: { source, node, program }, seq, at }: Place) {
-  const { own, wordless } = yield* modelAt(lines.slice(0, seq), at as Instant);
-  if (wordless.has(node as NodeId)) return null;
-  const { s, data } = own.get(node as NodeId)!;
-  return effectOf(yield* KindRegistry, program)!.message!({ id: node as NodeId, s, data }, { source, seq });
+const saysAt = Effect.fnUntraced(function* (lines: readonly Line[], place: Place) {
+  const node = yield* nodeThen(lines, place);
+  return node && effectOf(yield* KindRegistry, place.key.program)!.message!(node, { source: place.key.source, seq: place.seq });
 });
 
 /** The id of the message a run's message comes after. It leaves out one that is not on its way, so one nobody sends keeps no other waiting. */

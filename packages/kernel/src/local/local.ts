@@ -1,11 +1,12 @@
-// A whole executable model in this process, for an application's own tests and its first run. It is the kernel's real
-// door, timeline and durable work. What it leaves out is what a host is for: nobody but its caller keeps its signing keys, and no line is kept anywhere but the timeline it is given.
+// A whole executable model in this process, wired from the kernel's real door, timeline and durable work. An application
+// is started with `start`, which builds this and gives back two verbs. The kernel's own tests build it by itself, because they read the lines too.
+// What it leaves out is what a host is for: nobody but its caller keeps its signing keys, and no line is kept anywhere but the timeline it is given.
 
 import { createPublicKey, generateKeyPairSync, randomUUID, sign as signature, verify, type KeyObject } from "node:crypto";
 import { Clock, type Context, Effect, Layer, Queue, type Scope } from "effect";
 import * as WorkflowEngine from "effect/workflow/WorkflowEngine";
 import { payloadText, type Signer } from "../client/index.ts";
-import { Authority, Gone, Host, keepChecked, NotNow, Peers, savedIn, Unsigned, type Answer, type HostShape, type PeersShape, type TooEarly } from "../door/index.ts";
+import { Authority, Gone, Host, keepChecked, NotNow, Peers, savedIn, Unsigned, type Answer, type HostShape, type PeersShape, type SavedStore, type TooEarly } from "../door/index.ts";
 import { act, layer as kernelPrograms, processLayer, ready, Runner, settle, type Report } from "../durable/durable.ts";
 import type { Instant } from "../machine/machine.ts";
 import { memoryKeyring, type Keyring } from "../ports/keyring.ts";
@@ -18,7 +19,7 @@ import { KindRegistry, type Product } from "../registry/kind-registry.ts";
 export interface Known extends Pick<Signer, "actor" | "as"> { readonly publicKey: KeyObject }
 
 /** Where its lines are, and the keys its people's words are sealed under. Lines that outlive the process need keys that do, in another place. */
-interface Kept { readonly timeline: ReturnType<typeof memoryTimeline>; readonly keys: Effect.Effect<Keyring> }
+interface Kept { readonly timeline: ReturnType<typeof memoryTimeline>; readonly keys: Effect.Effect<Keyring>; /** What remembers how far its outside work got. Left out, one that forgets with the process. */ readonly engine?: Layer.Layer<WorkflowEngine.WorkflowEngine> }
 export type LocalModel<P> = {
   readonly source: string;
   readonly products: readonly Product[];
@@ -30,7 +31,9 @@ export type LocalModel<P> = {
   readonly peers?: LocalPeers;
   /** The private key its receipts are signed with. Left out, one that dies with the process, so a receipt from before is checked by nobody. */
   readonly receipts?: KeyObject;
-  /** Both left out, both are in memory. */
+  /** Where the last fold is written, so a start need not read every line. Left out, it dies with the process. */
+  readonly saved?: SavedStore;
+  /** All left out, all are in memory. */
 } & (Kept | { readonly [K in keyof Kept]?: never });
 
 /** A receiver's host answers for it by its state. One that is paused or closing may come back, so only a deleted one says so (models/closing-receiver). */
@@ -70,8 +73,7 @@ export const localModel = <P = never>(m: LocalModel<P>) => {
   const host = Layer.effect(Host, Effect.map(m.keys ?? Effect.sync(memoryKeyring), (keys): HostShape => ({
     source: m.source, key: receipts, limits: m.limits ?? { perSigner: { lines: 10_000, windowSeconds: 60 }, envelopeBytes: 1_000_000 },
     keys, ship: () => Effect.void,
-    // Nothing is written, so the last fold lives and dies with the process.
-    saved: savedIn({ read: Effect.succeed(null), write: () => Effect.void }, { source: m.source, key: receipts }),
+    saved: savedIn(m.saved ?? { read: Effect.succeed(null), write: () => Effect.void }, { source: m.source, key: receipts }),
   })));
   const authority = Layer.succeed(Authority, { proves: proves([...m.signers, { actor: RUNNER, as: "observation", publicKey: runner.publicKey }]) });
   const sign = (r: Report): Envelope => {
@@ -107,6 +109,6 @@ export const localModel = <P = never>(m: LocalModel<P>) => {
     });
     return Layer.effectDiscard(Effect.all([ready, Effect.forkScoped(keepChecked()), Effect.forkScoped(ringing), joining], { discard: true })).pipe(Layer.provideMerge(Layer.mergeAll(kernelPrograms, m.programs ?? Layer.empty)), Layer.provideMerge(host_runner));
   }));
-  const base = Layer.mergeAll(host, authority, m.timeline ?? memoryTimeline(), KindRegistry.layer(m.products), processLayer, WorkflowEngine.layerMemory, m.peers ? Layer.succeed(Peers, m.peers) : Layer.empty);
+  const base = Layer.mergeAll(host, authority, m.timeline ?? memoryTimeline(), KindRegistry.layer(m.products), processLayer, m.engine ?? WorkflowEngine.layerMemory, m.peers ? Layer.succeed(Peers, m.peers) : Layer.empty);
   return Layer.provideMerge(running, base);
 };

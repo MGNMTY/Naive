@@ -3,3 +3,4 @@ export { look, type Happened, type Seen, type Time, type View, type Waiting } fr
 export * from "./sign.ts";
 export * from "./watch.ts";
 export type { Reader } from "../reads/index.ts";
+export { signRead, type What } from "./read.ts";
