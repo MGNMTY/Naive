@@ -733,6 +733,7 @@ export const steps: Step[] = [
   ["the kernel's durable work: a run starts once, waits for a person, reads a lost answer back, stops at a cancel and says what still stands (EE-502, models outside-work, side-effect, cancel and timer)", "node", ["packages/kernel/src/durable/durable-test.ts"]],
   ["the kernel's durable work across a killed host: a payment is made once, and the bank is asked (EE-502, model outside-work)", "node", ["packages/naive/src/core/effect/kernel-restart-test.ts"]],
   ["the timeline port: its contract over the memory adapter (EE-500, models judge-at-head, seen-by-signer, held-draft, replay-fix and restore)", "node", ["packages/kernel/src/ports/timeline-memory-test.ts"]],
+  ["acts at once in one process: each lands, and no line of a full block is lost while it is sealed (models/sealed-lines, twice)", "node", ["packages/kernel/src/ports/timeline-together-test.ts"]],
   ["the timeline in a folder: the same contract over real files, two processes on one folder, and a line changed on disk refused (EE-500)", "node", ["packages/kernel/src/ports/timeline-files-test.ts"]],
   ["the timeline's proofs: the published Certificate Transparency roots, every inclusion and consistency proof up to 33 lines, and a rewritten history caught (EE-384, model Checkpoints)", "node", ["packages/kernel/src/ports/timeline-proofs-test.ts"]],
   ["the vocabulary: the kernel's words, whose word is whose, one hash in any order, and a word's life (EE-498, models/vocabulary-merge)", "node", ["packages/kernel/src/vocabulary/vocabulary-test.ts"]],
