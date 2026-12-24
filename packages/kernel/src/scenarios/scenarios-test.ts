@@ -46,6 +46,8 @@ const gated = Effect.gen(function* () {
   yield* say({ by: "ada", on: "relation/r1", event: "assert" });
 });
 const standing = Effect.map(look(), (l) => l.states.get(LAUNCH as NodeId)!.standing), failing = Effect.map(look(), (l) => l.runs.find((r) => r.own.s === "failed")!.id as string);
+/** Every act answered within a second. The times are in the message, so a slower computer's log says how much slower. */
+const inTime = (took: readonly { readonly which: string; readonly ms: number }[]) => assert.ok(took.every((x) => x.ms < 1_000), `slower than a second: ${took.map((x) => `${x.which} ${x.ms} ms`).join(", ")}`);
 /** A business with this much behind it, as its host leaves it: whole segments, the newest lines, and the state it saved. */
 const longHistory = Effect.fnUntraced(function* (b: Business, n: number) {
   const [first] = yield* process(b, Effect.gen(function* () { yield* at(0); yield* say({ by: "ada", on: "plan/0", event: "write" }); return yield* lines; }));
@@ -415,7 +417,7 @@ const SCENARIOS: readonly Scenario[] = [
       assert.equal(a.is, "moved");
       return { which, ms: Math.round(performance.now() - t) };
     })));
-    assert.deepEqual(took.filter((x) => x.ms >= 1_000), []);
+    inTime(took);
   }) })),
   ...(["a release that changes a kind", "somebody's erasure", "a lost saved state", "a saved state somebody edited", "a copy put back from before the state was saved"] as const).map((why): Scenario => ({ aspect: "derivation", it: `a business with 20,000 lines answers within a second after ${why}`, run: ({ b, w }) => Effect.gen(function* () {
     yield* longHistory(b, 20_000);
@@ -429,7 +431,7 @@ const SCENARIOS: readonly Scenario[] = [
       assert.equal(a.is, "moved");
       return { which, ms: Math.round(performance.now() - t) };
     })));
-    assert.deepEqual(took.filter((x) => x.ms >= 1_000), []);
+    inTime(took);
     assert.deepEqual(yield* process(then, checkSaved()), []);
   }) })),
   { aspect: "derivation", it: "the saved state is lost, cut short or edited, and every answer is the same", run: ({ b }) => Effect.gen(function* () {
