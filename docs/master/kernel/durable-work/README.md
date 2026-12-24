@@ -205,6 +205,13 @@ A weekly timer fires and starts its work. A week later it fires again, and no li
 - **An unknown outcome retried** (`blind.cfg`, 7 states): a person approves a payment, the run starts, the bank takes the money but the answer is lost, so the run is `unknown`; retried blind, the second call takes the money again. The design reads the bank back (`reconciling`) and ends `done` without calling again.
 - **Replay starts the work again** (`unkeyed.cfg`, 8 states): the run finishes, the host crashes and replays, and a start not keyed by its line looks new, so the work runs twice. Keyed by `RunKey`, the second start finds the first.
 - **No person on an irreversible effect** (`noapproval.cfg`, 2 states): the run goes straight from `pending` to `running`. The kind contract makes this a type error before any run exists.
+- **A retry with the first try's key** (`samekey.cfg`, 7 states): a payment fails and a person tries again. The second try starts under the same key, so the engine answers with the old failure and nobody calls the bank. Each try has its own key, so the bank is asked.
+- **An agent retries on an old approval** (`agent.cfg`, 7 states): a person approved the first try, it failed, and an agent's retry runs on that approval. The design holds an agent's retry until a person signs it.
+- **Two tries at once** (`twice.cfg`, 6 states): a retry is taken while the first try is still running, so two are under way. Only a failed run can be tried again.
+- **A failed try forgets what stands** (`drop.cfg`, 9 states): step 1 went through and step 2 failed. The next try fails at step 2 as well, and its record says nothing stands while step 1 does. Each try carries on what stands from the one before.
+- **A cancel stops the next try** (`oldcancel.cfg`, 11 states): a person cancels while the outcome is unknown, the read back says the try failed, and they try again. The old cancel stops the new try. A cancel names its try, so the new one runs.
+- **Another run's success hides the failure** (`anysuccess.cfg`, 6 states): a payment fails, and the node shows no failure because another run of it had succeeded. Only a later try of the same run clears it.
+- **The failure is cleared too early** (`early.cfg`, 6 states): a person tries again and the node stops showing the failure before the new try has succeeded. The failure stays until that try is done.
 - **No check at the step boundary** (`nocheck.cfg`, 3 states): a cancel is admitted, and the program starts its next step anyway because it never read its run's state.
 - **Cancel without compensation** (`nocomp.cfg`, 5 states): step 1 (reversible) finished, the cancel ends the run, and step 1's effect stays in the world.
 

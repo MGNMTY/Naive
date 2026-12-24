@@ -21,4 +21,6 @@ Not modelled: a segment somebody edits, which its signature shows, and a folder 
 
 ## The code it is held to
 
-- [A line is placed only after every full block before it has its segment](../../../../../packages/kernel/src/ports/timeline-files.ts), the actions `Seal`, `Clear`, `Place` and `Check`.
+- [Every full block gets its segment, and its line files go only once the segment is read back whole](../../../../../packages/kernel/src/ports/timeline-files.ts#L113-L126), the actions `Seal` and `Clear`.
+- [The segments come before the line, and the line looks for a segment that was sealed without it](../../../../../packages/kernel/src/ports/timeline-files.ts#L132-L138), the actions `Place` and `Check`.
+- [A reader opens no line file that a segment covers](../../../../../packages/kernel/src/ports/timeline-files.ts#L89), the operator `At`.
