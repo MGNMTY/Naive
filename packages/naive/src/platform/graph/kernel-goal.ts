@@ -11,7 +11,7 @@
  * kind's purpose is the goals that reach it over `measures` and then `feeds` or `derives` upstream.
  */
 import type { Effective, Instant, KindId, NodeId } from "../../../../kernel/src/machine/machine.ts";
-import type { GoalRef, GoalReach } from "./kind-aspects.ts";
+import type { GoalRef, GoalReach } from "../../../../kernel/src/machine/kind-aspects.ts";
 
 /** A number with its unit, never a bare string. */
 export interface Quantity<U extends string> { readonly value: number; readonly unit: U }

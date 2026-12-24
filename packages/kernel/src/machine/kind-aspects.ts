@@ -67,7 +67,7 @@ export interface Aspects {
 }
 const all = <T>(lists: readonly (readonly T[] | undefined)[]): readonly T[] => [...new Set(lists.flatMap((l) => l ?? []))].sort();
 export const aspectsOf = <S extends string, D, M extends Record<string, unknown>>(kind: NodeKind<S, D, M> | DerivedKind<S, D>, reach: GoalReach): Aspects => {
-  const moved = kind.source === "events" ? kind : null, reads = Object.values(moved?.guards ?? {}).map((g) => (g as Partial<Guard<S, D>>).reads ?? {});
+  const moved = kind.source === "events" ? kind : null, reads = Object.values<Guard<S, D>>(moved?.guards ?? {}).map((g) => g.reads);
   const events: Readonly<Record<string, { readonly by: Authority }>> = moved?.events ?? {}, write = Object.values(events).map((e) => e.by), record = moved?.stored?.record ?? null;
   return {
     structure: { states: Object.keys(kind.states), record },
@@ -76,9 +76,9 @@ export const aspectsOf = <S extends string, D, M extends Record<string, unknown>
       inputs: { edges: kind.source === "edges" ? all([kind.reads]) : all(reads.map((r) => r.edges)), kinds: all(reads.map((r) => (r.kinds === "any" ? [r.kinds] : r.kinds))) },
       controls: Object.keys(moved?.guards ?? {}).sort(), outputs: { events: Object.keys(events).sort(), causes: moved?.raises !== undefined, record }, mechanisms: write,
     },
-    effects: moved ? moved.effects ?? none("undecided") : none("no-outside-world"),
+    effects: moved?.effects ?? none("no-outside-world"),
     derivation: { folds: moved === null || moved.reduce !== undefined },
-    authority: { write, read: (kind.visibility ?? none("undecided")) as Visibility | None },
+    authority: { write, read: kind.visibility as Visibility | None },
     observation: { timeline: true },
     purpose: reach.goalsReading(kind.id),
   };

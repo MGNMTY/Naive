@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { goalReach, lifeStep, progressOf, type GoalState, type Measure } from "./kernel-goal.ts";
 import type { Effective, Instant, KindId } from "../../../../kernel/src/machine/machine.ts";
-import type { GoalRef } from "./kind-aspects.ts";
+import type { GoalRef } from "../../../../kernel/src/machine/kind-aspects.ts";
 
 const at = "2026-12-22T12:00:00Z" as Instant;
 const s = (life: GoalState["life"], progress: GoalState["progress"], due: string | null = null): GoalState => ({ life, progress, due: due as Instant | null });

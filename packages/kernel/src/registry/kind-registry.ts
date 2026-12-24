@@ -1,14 +1,15 @@
 /**
  * The kinds one executable model runs, and the words they are written in (EE-497, EE-498). A registry belongs to an
  * executable model and is built from the products it enables, so two models in one process never share a kind, and a
- * kind that breaks a rule of the machine or uses a word of a product the model does not enable is refused when the
- * registry is built, before any event reaches the door.
+ * kind that gives no value to one of its eight aspects, breaks a rule of the machine or uses a word of a product the
+ * model does not enable is refused when the registry is built, before any event reaches the door.
  *
  *   const registry = KindRegistry.layer([NAIVE, DAEDALUS]);     // Layer<KindRegistry, KindsRefused | VocabularyClash | UnknownWord>
  *   const { kinds } = yield* KindRegistry;                      // in the door, a read or a check
  *   kinds.get(id)?.machine                                      // the version of the kind's table a line records
  */
 import { Context, Data, Effect, Layer } from "effect";
+import { skippedAspects } from "../machine/kind-aspects.ts";
 import { edgesOf, relation, unproduced, type OwnStates, type Unproduced } from "../graph/index.ts";
 import { RunKind } from "../runs/run-kind.ts";
 import { describe, kindProblems, type Actor, type DerivedKind, type Effective, type KindId, type NodeKind, type RegisteredKind } from "../machine/machine.ts";
@@ -49,14 +50,17 @@ export class KindsRefused extends Data.TaggedError("KindsRefused")<{ readonly pr
 export const registryOf = Effect.fnUntraced(function* (products: readonly Product[]): Effect.fn.Return<Registry, KindsRefused | VocabularyClash | UnknownWord> {
   const vocabulary = yield* merge(KERNEL_WORDS, products);
   const kinds = new Map<KindId, RegisteredKind>(KERNEL_KINDS.map((k) => [k.id, k]));
-  const twice: string[] = [];
+  const twice: string[] = [], skipped: string[] = [];
   for (const { product, kinds: own } of products) {
     for (const kind of own) {
-      if (kinds.has(kind.id)) twice.push(`${product} brings the kind ${kind.id}, which is registered already`);
+      const skips = skippedAspects(kind);
+      // A kind that skips one cannot be described, so nothing below may read it.
+      if (skips.length) skipped.push(...skips.map((why) => `${product}: ${why}`));
+      else if (kinds.has(kind.id)) twice.push(`${product} brings the kind ${kind.id}, which is registered already`);
       else kinds.set(kind.id, describe(kind));
     }
   }
-  const problems = [...twice, ...kindProblems(kinds, vocabulary.words)];
+  const problems = [...skipped, ...twice, ...kindProblems(kinds, vocabulary.words)];
   return problems.length ? yield* new KindsRefused({ problems }) : {
     vocabulary, kinds, edgesOf: edgesOf(kinds), unproduced: unproduced(kinds),
     holds: (right, actor, nodes) => products.some((p) => p.holds?.(right, actor, nodes) === true),

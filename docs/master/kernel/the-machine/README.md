@@ -198,13 +198,15 @@ interface Configuration<S extends string> {
 
 #### The kind contract
 
-A kind gives every one of the eight aspects a value, or a reasoned none (`KernelKind` and `aspectsOf` in `packages/naive/src/platform/graph/kind-aspects.ts`). Three slots are written by the kind's author, because the graph cannot show them: its side effects, who may read it, and which edges each guard reads. The compiler refuses a kind that leaves one out (`kind-aspects-probe-test.ts`).
+A kind gives every one of the eight aspects a value, or a reasoned none (`NodeKind`, `DerivedKind`, and `aspectsOf` in `packages/kernel/src/machine/kind-aspects.ts`). Three slots are written by the kind's author, because the graph cannot show them: its side effects, who may read it, and what each guard reads, which is the edges it follows and the kinds it looks through. The compiler refuses a kind that leaves one out, and so does `KindRegistry` when a model starts, for a kind from JavaScript or through a cast, by the kind's name and the aspect it skips ([`kind-aspects-test.ts`](../../../../packages/kernel/src/kind-aspects-test.ts)).
+
+The reasons for a none are a closed list: `no-outside-world` for effects, `public-to-box` for who may read, and `undecided` for either, which says nobody has settled it. The kernel then starts nothing and hides nothing, and each product counts its own: Naive's are in `packages/naive/src/checks/undecided-kinds.json`, a list that only shrinks. A guard that reads what it does not name holds nothing, and the refusal says what it read. None of the three is in a kind's table, so a timeline written before a kind said them replays the same.
 
 | Aspect | Where a kind says it |
 |---|---|
 | Structure | its states and the record it stores |
 | Behavior | its transitions and timers |
-| Function | computed: inputs from the edges its guards read, controls from its guards, outputs from its events, mechanisms from who may fire them |
+| Function | computed: inputs from the edges and kinds its guards say they read, controls from its guards, outputs from its events, mechanisms from who may fire them |
 | Effects | written: each side effect, or `none` with the reason |
 | Derivation | whether it folds data |
 | Authority | who may fire each event, and, written, who may read the node, its history and each field |
@@ -219,7 +221,7 @@ Bound to `packages/naive/src/platform/graph/checkpoints.ts`: a checkpoint holds 
 
 ### Effects
 
-Bound to `packages/kernel/src/ports/errors.ts`: an illegal tree is a tagged `KindsRefused`, which names every rule a kind breaks, when the registry in `packages/kernel/src/registry/kind-registry.ts` is built. Building a kind throws nothing.
+Bound to `packages/kernel/src/ports/errors.ts`: an illegal tree is a tagged `KindsRefused`, which names every aspect a kind skips and every rule it breaks, when the registry in `packages/kernel/src/registry/kind-registry.ts` is built. Building a kind throws nothing.
 
 ### Observation
 

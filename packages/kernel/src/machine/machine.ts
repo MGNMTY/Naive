@@ -31,7 +31,7 @@ import { unknownWords, type Use } from "../vocabulary/vocabulary.ts";
 import type { Word } from "../vocabulary/word.ts";
 import type { SideEffect } from "../runs/program.ts";
 import type { CauseKind, EdgeKind, SystemId } from "./words.ts";
-import { guard as guardOf, isNone, type Effects, type GuardReads, type Readers } from "./kind-aspects.ts";
+import { guard as guardOf, isNone, type Effects, type Guard, type Readers } from "./kind-aspects.ts";
 import { timersAfter, type Waiting } from "./timers.ts";
 
 export type { CauseKind, EdgeKind, SystemId } from "./words.ts";
@@ -276,8 +276,6 @@ export interface GuardCtx<S extends string, D, E extends string = EdgeKind, K ex
    */
   readonly nodes: (kind: K) => readonly Effective[];
 }
-/** Null when the guard holds, else the reason in one sentence. Pure. One made with `guard` says what it reads, and is held to it. */
-export type Guard<S extends string, D> = ((ctx: GuardCtx<S, D>) => string | null) & { readonly reads?: GuardReads };
 export interface FieldRules {
   readonly frozen?: readonly FieldPath[];
   readonly append_only?: readonly FieldPath[];
@@ -358,8 +356,8 @@ export interface NodeKind<S extends string, D, M extends Record<string, unknown>
    * down an agent's draft of either. Left out, any person may, as in a business where one founder decides.
    */
   readonly keepers?: FieldPath;
-  /** Who may read its nodes. Left out, anyone the host lets into the model. */
-  readonly visibility?: Readers<D>;
+  /** Who may read its nodes. */
+  readonly visibility: Readers<D>;
   readonly stored?: Stored<S, D, M>;
   /** The edges a node's own state implies. A kind whose data names no other node leaves it out. */
   readonly produces?: Producer<S, D>;
@@ -367,7 +365,7 @@ export interface NodeKind<S extends string, D, M extends Record<string, unknown>
   /** What another node builds on when it pins this one, such as a text and not who approved it. Left out, all it says and its state. */
   readonly says?: (state: NodeState<S, D>) => unknown;
   /** What its events do to the world outside the kernel. The door writes on each line which programs it starts. */
-  readonly effects?: Effects<keyof M & string>;
+  readonly effects: Effects<keyof M & string>;
   /** Moved up when a fold, a cause or a deadline's rule changes and no row does, so the kind still gets another table. */
   readonly version?: number;
   /** The version before this one, for as long as a timeline may hold a line judged under it. */
@@ -388,8 +386,8 @@ export interface DerivedKind<S extends string, D, E extends string = EdgeKind> {
   readonly id: KindId;
   readonly source: "edges";
   readonly states: Readonly<Record<S, StateSpec<S, D>>>;
-  /** Who may read its nodes. It has no events, so it does nothing outside the kernel. Left out, anyone the host lets into the model. */
-  readonly visibility?: Readers<D>;
+  /** Who may read its nodes. It has no events, so it does nothing outside the kernel. */
+  readonly visibility: Readers<D>;
   readonly reads: readonly E[];
   readonly after: readonly KindId[];
   readonly derive: (depends: (edge: E) => readonly Effective[], on: Instant) => { readonly s: S; readonly data: D };
@@ -551,8 +549,8 @@ export function step<S extends string, D, M extends Record<string, unknown>>(
     const undeclared = (what: string): readonly Effective[] => (unread = `${what}, and does not say it does`, []);
     const said = guard({ state: now, payload: event.payload, actor: ctx.actor, at: ctx.at,
       get node() { return node ?? (unread = "its own node's id, and nothing here can say it", "" as NodeId); },
-      depends: (edge) => (!guard.reads || guard.reads.edges?.includes(edge) ? depends(edge) : undeclared(`what ${edge} leads to`)),
-      nodes: (of) => (!guard.reads || guard.reads.kinds === "any" || guard.reads.kinds?.includes(of) ? nodes?.(of) ?? (unread = `every ${of}, and nothing here can say which there are`, []) : undeclared(`every ${of}`)) });
+      depends: (edge) => (guard.reads.edges?.includes(edge) ? depends(edge) : undeclared(`what ${edge} leads to`)),
+      nodes: (of) => (guard.reads.kinds === "any" || guard.reads.kinds?.includes(of) ? nodes?.(of) ?? (unread = `every ${of}, and nothing here can say which there are`, []) : undeclared(`every ${of}`)) });
     // An empty answer would read as "there is none", so a rule that could not look is a rule that did not hold.
     return unread === null ? said : `${name} reads ${String(unread)}`;
   };
@@ -835,6 +833,7 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
       const driven: NodeKind<S, D, M> = {
         id: kind.id, source: "events", states: bare, initial: kind.initial, events: kind.events, moves: kind.moves, ...(kind.done ? { done: kind.done } : {}),
         guards: Object.fromEntries(named.map((g) => [g, guardOf({}, () => (holds.includes(g) ? null : `${g} does not hold`))])),
+        effects: kind.effects, visibility: kind.visibility,
       };
       return (state: NodeState<string, unknown>, k: string, payload: unknown, ctx: StepCtx): Outcome<string, unknown> =>
         step(driven as NodeKind<string, unknown, Record<string, unknown>>, state, { kind: k, payload }, ctx) as Outcome<string, unknown>;
@@ -884,9 +883,9 @@ export function describe<S extends string, D, M extends Record<string, unknown>>
   const replayRaw = kind.source === "events" ? across : null;
   const versions = new Map<string, RegisteredKind>(earlier?.kind.versions);
   const registered: RegisteredKind = {
-    id: kind.id, source: kind.source, machine, versions, earlier: earlier?.kind ?? null, stageOf, stepRaw, unread, stepByGuards, table, fields: kind.source === "events" ? (kind.fields ?? {}) as Readonly<Record<string, FieldRules>> : {}, keepers: kind.source === "events" ? kind.keepers ?? null : null, visibility: isNone(kind.visibility) ? null : (kind.visibility as Visibility | undefined) ?? null, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
-    after: kind.source === "edges" ? kind.after : [], reads: kind.source === "edges" ? kind.reads : [...new Set(Object.values<Guard<S, D>>(kind.guards ?? {}).flatMap((g) => g.reads?.edges ?? []))], derive,
-    effects: kind.source === "events" && !isNone(kind.effects) ? kind.effects ?? [] : [],
+    id: kind.id, source: kind.source, machine, versions, earlier: earlier?.kind ?? null, stageOf, stepRaw, unread, stepByGuards, table, fields: kind.source === "events" ? (kind.fields ?? {}) as Readonly<Record<string, FieldRules>> : {}, keepers: kind.source === "events" ? kind.keepers ?? null : null, visibility: isNone(kind.visibility) ? null : kind.visibility as Visibility, initial, started: kind.source === "events" ? kind.initial.s : null, replayRaw,
+    after: kind.source === "edges" ? kind.after : [], reads: kind.source === "edges" ? kind.reads : [...new Set(Object.values<Guard<S, D>>(kind.guards ?? {}).flatMap((g) => g.reads.edges ?? []))], derive,
+    effects: kind.source === "events" && !isNone(kind.effects) ? kind.effects : [],
     produces: kind.source === "events" ? (kind.produces as Producer<string, unknown> | undefined) ?? null : null, stored,
     says: kind.source === "events" ? (kind.says as RegisteredKind["says"] | undefined) ?? null : null,
   };
