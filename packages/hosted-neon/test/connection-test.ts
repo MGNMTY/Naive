@@ -9,7 +9,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 
 const pg = await startPostgres(5900 + (process.pid % 90)), db = "naive";
 // Our own organization, with no record of it invented: what is tested is who may ask, not what it says.
-await makeDatabase(pg, db, [{ business: { id: "magnanimity", name: "Magnanimity" }, people: [{ id: "torian", name: "Torian", role: "founder", key: "own-key", aiKey: "ai-key" }, { id: "reader", name: "A reader", role: "reader", key: "reader-key", aiKey: "reader-ai-key" }],
+await makeDatabase(pg, db, [{ business: { id: "magnanimity", name: "Magnanimity" }, people: [{ id: "torian", name: "Torian", role: "founder", key: "own-key", aiKey: "ai-key" }, { id: "reader", name: "Test person", role: "reader", key: "reader-key", aiKey: "reader-ai-key" }],
   rights: { founder: { "*": ["read", "write", "approve"] }, reader: { competitor: ["read"] } }, gated: ["icp"] }]);
 
 type Message = { readonly result?: { readonly content?: readonly { readonly text: string }[]; readonly tools?: readonly { readonly name: string }[] }; readonly error?: { readonly message: string } };
