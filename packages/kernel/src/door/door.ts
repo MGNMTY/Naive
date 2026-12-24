@@ -3,16 +3,18 @@
 // kept outside the host.
 
 import { createPublicKey, type KeyObject } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { Clock, Context, Data, Effect, Schema } from "effect";
 import type { Instant } from "../machine/machine.ts";
 import { Refused } from "../ports/errors.ts";
 import { receiptFor, type Receipt } from "../ports/timeline-proofs.ts";
 import { answers, IdReused, movedSince, signedBytes, snapshotOf, SubjectMoved, Timeline, Envelope, type Judged, type Line, type Outcome, type StoreFailed } from "../ports/timeline.ts";
 import { openParts, Part, type Change } from "../reads/index.ts";
-import { unreadable, worldAt, type Model } from "../reads/index.ts";
+import { fold, isPrefix, linesToOpen, planFold, unreadable, worldOf, type Folded, type Model } from "../reads/index.ts";
 import { KindRegistry } from "../registry/kind-registry.ts";
 import { judge, notTheirs } from "./judge.ts";
 import { limitRefusal, type Limits } from "./limits.ts";
+import { heldBy, hold, writeWhenDue, type Saved } from "./saved.ts";
 
 /** The envelope's signature is not its actor's. */
 export class Unsigned extends Data.TaggedError("Unsigned")<{ readonly actor: string; readonly why: string }> {}
@@ -36,6 +38,8 @@ export interface HostShape {
   readonly open: (payload: string) => Effect.Effect<Opened, StoreFailed>;
   /** Returns once every line through this one is kept outside the host. */
   readonly ship: (through: number) => Effect.Effect<void, StoreFailed>;
+  /** The last fold, kept. Left out, every act folds the whole timeline. */
+  readonly saved?: Saved;
 }
 export const Host = Context.Service<"kernel/Host", HostShape>("kernel/Host");
 
@@ -53,13 +57,32 @@ export const openChanges = Effect.fnUntraced(function* (e: Envelope) {
   if (out._tag === "NotAChange") return yield* new Unsigned({ actor: e.actor, why: `part ${out.part} of the payload is not a change: it says which fields are \`set\` and which are \`removed\`` });
   return out;
 });
-/** The model after these lines, opened with the keys the host still holds. */
-export const modelAt = Effect.fnUntraced(function* (lines: readonly Line[], at: Instant) {
+const foldOn = Effect.fnUntraced(function* (held: Folded | null, lines: readonly Line[], at: Instant) {
   const model = yield* KindRegistry, other = unreadable(lines, model.kinds);
   if (other) return yield* new Unreadable(other);
-  const opened = new Map<number, readonly (Change | null)[]>();
-  for (const l of lines) if (l.outcome._tag === "moved") opened.set(l.seq, (yield* openChanges(l.envelope)).changes);
-  return worldAt(lines, (l) => opened.get(l.seq) ?? [], model, at);
+  const plan = planFold(held, lines, model, at), opened = new Map<number, readonly (Change | null)[]>();
+  for (const l of linesToOpen(plan)) opened.set(l.seq, (yield* openChanges(l.envelope)).changes);
+  return fold(plan, (l) => opened.get(l.seq) ?? [], model);
+});
+/** The model after these lines, from the last fold the host kept where it still holds. The lines start at the timeline's first. */
+export const modelAt = Effect.fnUntraced(function* (lines: readonly Line[], at: Instant) {
+  const { saved } = yield* Host, held = saved ? yield* heldBy(saved) : null, folded = yield* foldOn(held?.folded ?? null, lines, at);
+  if (saved && held) yield* hold(saved, held.mark, folded, lines);
+  return worldOf(folded, lines, yield* KindRegistry);
+});
+/**
+ * The whole check, for a host to run when it chooses and not on an act: every line read from the store again and checked
+ * against the chain, then every node folded from its first line. It gives the nodes the kept fold has otherwise, which is
+ * none unless something is wrong, and writes nothing.
+ */
+export const checkSaved = Effect.fn("kernel/check-saved")(function* () {
+  const lines = yield* (yield* Timeline).read(0), { saved } = yield* Host, at = new Date(yield* Clock.currentTimeMillis).toISOString() as Instant;
+  const kept = yield* foldOn(saved ? (yield* heldBy(saved)).folded : null, lines, at), whole = yield* foldOn(null, lines, at);
+  const same = ({ state, broken, fired }: NonNullable<ReturnType<Folded["nodes"]["get"]>>) => ({ state, broken, fired });
+  return [...new Set([...whole.nodes.keys(), ...kept.nodes.keys()])].filter((id) => {
+    const a = whole.nodes.get(id), b = kept.nodes.get(id);
+    return !a || !b || !isDeepStrictEqual(same(a), same(b));
+  });
 });
 
 /** A field an envelope does not have would land with the line, and no later read of the timeline could decode it. */
@@ -72,7 +95,8 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   const model = yield* KindRegistry;
   const answer = Effect.fnUntraced(function* (line: Line) {
     yield* host.ship(line.seq);
-    const receipt = receiptFor(host.source, (yield* timeline.lines).slice(0, line.seq), host.key)!;
+    const upTo = (yield* timeline.lines).slice(0, line.seq), held = host.saved ? (yield* heldBy(host.saved)).folded : null;
+    const receipt = receiptFor(host.source, upTo, host.key, held && isPrefix(held, upTo) ? held.tree : undefined)!;
     yield* Effect.annotateCurrentSpan({ "kernel.outcome": line.outcome._tag, "kernel.seq": line.seq, ...(line.outcome._tag === "refused" ? { "kernel.rule": line.outcome.rule } : {}) });
     return { seq: line.seq, outcome: line.outcome, receipt } satisfies Answer;
   });
@@ -85,7 +109,9 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
   if (!isInstant(envelope.time)) return yield* new Unsigned({ actor: envelope.actor, why: `its time is ${JSON.stringify(envelope.time)}, and an instant is written as 2026-01-31T09:30:00.000Z` });
 
   const now = new Date(yield* Clock.currentTimeMillis).toISOString() as Instant;
-  const recent = (yield* timeline.lines).map((l) => ({ signer: l.envelope.actor, at: l.recordedAt as Instant }));
+  // Record times never go back, so the lines still in the window are the last ones.
+  const all = yield* timeline.lines, opens = new Date(Date.parse(now) - host.limits.perSigner.windowSeconds * 1000).toISOString();
+  const recent = all.slice(all.findLastIndex((l) => l.recordedAt <= opens) + 1).map((l) => ({ signer: l.envelope.actor, at: l.recordedAt as Instant }));
   const over = limitRefusal(host.limits, recent, { signer: envelope.actor, at: now, bytes: Buffer.byteLength(JSON.stringify(envelope)) });
   if (over) return yield* over._tag === "TooLarge" ? refuse("too-large", `${over.bytes} bytes is over the limit of ${over.max}`) : refuse("rate-limited", `${envelope.actor} has added ${over.inWindow} lines, the limit is ${over.max}`, `again after ${over.retryAfter}`);
 
@@ -135,5 +161,7 @@ export const admit = Effect.fn("kernel/admit")(function* (envelope: Envelope) {
     return yield* refuse(verdict.refusal.rule, verdict.refusal.why);
   });
   const landed: Effect.Effect<Line, Effect.Error<typeof once>, Effect.Services<typeof once>> = once.pipe(Effect.catchTag("HeadMoved", () => landed));
-  return yield* answer(yield* landed);
+  const line = yield* landed;
+  if (host.saved) yield* writeWhenDue(host.saved);
+  return yield* answer(line);
 }, Effect.tapError((e) => Effect.annotateCurrentSpan({ "kernel.outcome": "refused", "kernel.rule": e._tag === "Refused" ? e.rule : e._tag })));

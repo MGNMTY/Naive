@@ -136,6 +136,15 @@ Both are written in one transaction with the rules of the append. `body` is the 
 
 When an executable model's live timeline passes the host's size, the host seals its oldest lines into a segment: the segment's last sequence, its Merkle root and a checkpoint of everything up to and including that line are written together, then the lines move to the archive store (R2 on the hosted Naive platform). Replay starts from the newest checkpoint and folds the live tail; an as-of read before the cut fetches the segment and checks it against its root. Replay from the checkpoint and the tail equals replay of every line, and the archive and the tail together are the whole timeline in order ([models/archive](../models/archive/Archive.tla)).
 
+The folder adapter does the first half. Once 1,000 lines are full, one file takes the place of their line files, and it opens with the hash of the rest, so a start checks 1,000 old lines with one read and one hash. Which read checks what:
+
+| Read | A segment | A line after the last segment |
+|---|---|---|
+| `lines`, for every act and look, once per process | by its own hash, and that its first line follows the last segment | decoded, and checked against the chain |
+| `read`, for an audit, a restore and `checkSaved` | every line decoded and checked against the chain | the same |
+
+A segment edited since it was sealed misses its hash and is then checked line by line, so the refusal names the line that changed. Someone who edits a line and writes the segment's hash again passes a start and is caught by `read`. Someone who chains every later line again as well is caught only by a signed checkpoint kept outside ([Checkpoints.tla](../../D13-hosted-platform/models/box-history/Checkpoints.tla)). A line file goes only after the segment that holds it is read back whole, and a line that a slow writer puts where a sealed one was is no line. The Merkle root of a segment and its move to another store are not built.
+
 #### Releases replay the past
 
 A kind's table version names its states, events, rows and guards, and the `version` number a kind may give itself. Without that number it does not cover how the kind folds data, what it raises or clears, or how a deadline is computed, so two fixes hold the past still (Torian, 2026-12-22 11:09Z; [models/replay-fix](../models/replay-fix/ReplayFix.tla)). First, the line whose event starts a timer records the timer's due date, computed once by the door, and replay reads that date instead of running the rule again:
