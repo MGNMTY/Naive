@@ -135,7 +135,7 @@ Bound to `packages/statechart/src/vocabulary.ts`, which declares both errors bes
 
 ### Observation
 
-Each line carries the vocabulary hash it was written under, so replay reads it with the words it had.
+Each line carries the vocabulary hash it was written under, so replay reads it with the words it had. Bound to `packages/statechart/src/vocabulary.ts` (`wordsFor`).
 
 ## Relationships
 

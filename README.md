@@ -65,9 +65,9 @@ Daedalus writes this table from [`daedalus.manifest.json`](./daedalus.manifest.j
 | `create-venture` | `packages/create-venture` | CLI scaffolder for creating a new Naive venture. |
 | `daedalus` | `packages/daedalus` | Daedalus, the build kit: the architecture graph, configuration management, monorepo management, preflight, claims and the checks every package is built under (EE-359, EE-491). |
 | `effect-core` | `packages/effect-core` | The Effect primitives every package shares (EE-539): tagged errors, files, processes, tracing and running an effect. |
-| `statechart` | `packages/statechart` | The state rules every node kind runs on (EE-539): the statechart machine, timers, propagation over edges and the words they are typed in. |
 | `naive-framework` | `.` (`packages/naive`) | Naive, a venture in a box: one live model of a business as code, every part a stateful object on one graph, driven by one timeline. |
 | `naive-site` | `company/site` | Our marketing site (Next.js and Nextra), in the company zone. |
+| `statechart` | `packages/statechart` | The state rules every node kind runs on (EE-539): the statechart machine, timers, propagation over edges and the words they are typed in. |
 <!-- generated:repo-packages end -->
 
 Coming in, not built: Polity's formal verification of law and ethics, starting with SPCT, and NTS. Their plan is on the master roadmap under the monorepo product.
