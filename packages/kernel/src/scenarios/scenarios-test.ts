@@ -346,6 +346,23 @@ const SCENARIOS: readonly Scenario[] = [
   })) },
 
   // ---------------------------------------------------------------- derivation
+  { aspect: "derivation", it: "finished work whose promised result is missing does not count as done, and what waits on it stays blocked", run: inOne(Effect.gen(function* () {
+    const FLYER = "plan/flyer", approve = Effect.map(say({ by: "ada", on: LAUNCH, event: "approve" }), (x) => x.is), gate = Effect.map(look(), (l) => l.s(GATE)), stage = Effect.map(read(), (v) => v.node(PLAN)!.stage);
+    yield* at(0); yield* gated;
+    yield* say({ by: "ada", on: GOAL, event: "set", set: { limit: 100 } });
+    yield* say({ by: "scout", on: PLAN, event: "write", set: { title: "Spring", promises: [FLYER] } });
+    yield* say({ by: "scout", on: LAUNCH, event: "draft", set: { plan: PLAN, goal: GOAL, cost: 40 } });
+    yield* say({ by: "ada", on: PLAN, event: "agree" });
+    // Agreed, and nobody ever wrote the flyer: it is not done for a reader, a gate or a guard.
+    assert.deepEqual([yield* gate, yield* stage, yield* approve], ["locked", "open", "Refused"]);
+    yield* say({ by: "scout", on: FLYER, event: "write", set: { title: "Flyer" } });
+    assert.deepEqual([yield* gate, yield* stage, yield* approve], ["locked", "open", "Refused"]);
+    yield* say({ by: "ada", on: FLYER, event: "agree" });
+    assert.deepEqual([yield* gate, yield* stage], ["open", "done"]);
+    // A result that is taken back is missing again.
+    yield* say({ by: "ada", on: FLYER, event: "withdraw" });
+    assert.deepEqual([yield* gate, yield* stage, yield* approve], ["locked", "open", "Refused"]);
+  })) },
   { aspect: "derivation", it: "a gate is locked before its plan exists, opens when the plan is agreed and locks again when it is withdrawn", run: inOne(Effect.gen(function* () {
     yield* at(0); yield* gated;
     const seen = [(yield* look()).s(GATE)];

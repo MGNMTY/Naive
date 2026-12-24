@@ -67,6 +67,7 @@ const PRINCIPALS = {
 const CAUSES = {
   upstream: "something the node depends on is impaired",
   blocked: "something the node requires is not done",
+  "result-missing": "a result the node promised is not done",
   stale: "something the node pinned has moved past the pin",
   expired: "the node's own date for ending has passed",
   overdue: "the node's own date for being done has passed",
@@ -92,6 +93,8 @@ const EDGES = {
   contains: edgeWord("the dependent has the other node as a part", [{ when: { stage: ["absent"] }, cause: "hole", weight: "note" }]),
   "instance-of": edgeWord("the dependent is one instance of the other node, its definition", [{ when: { stage: ["gone"] }, cause: "orphaned", weight: "impaired" }]),
   requires: edgeWord("the dependent cannot go on until the other node is done", [{ when: { stage: ["absent", "proposed", "open", "gone"] }, cause: "blocked", weight: "down" }], { through_successor: true }),
+  // The node says what it is to bring about. Before it is there the node is not done, whatever its own events say.
+  promises: edgeWord("the dependent is to bring the other node about, and is done only once that is done", [{ when: { stage: ["absent", "proposed", "open", "gone"] }, cause: "result-missing", weight: "note" }], { through_successor: true, done_with: true }),
   derives: edgeWord("the dependent was made from the other node", [
     { when: { stage: ["gone"] }, cause: "orphaned", weight: "impaired" },
     { when: { stage: ["proposed"] }, cause: "unsupported", weight: "note" },

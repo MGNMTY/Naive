@@ -8,8 +8,8 @@
 //   graphStates({ own, edges, kinds, on, rules })  the second and third strata together, derived kinds included
 //   whatIf(own, edges, rules, on, change)   what moves downstream if one node's own view were different
 //
-// Why it stops, and why the order cannot change the answer. A rule reads the dependency's own stage and its pin,
-// which this stratum never changes, or its effective standing as at least this bad, which only grows. So the
+// Why it stops, and why the order cannot change the answer. A rule reads the dependency's stage and its pin,
+// which are settled before the first round (`takeBackDone`), or its effective standing as at least this bad, which only grows. So the
 // round is monotone and inflationary on a finite lattice: a set of cause keys per node out of a finite universe,
 // and a level that only falls. Each round reads only the round before, so visiting order cannot change the
 // result, and the bound is the height of the lattice. A rule that is not of this shape cannot be written,
@@ -159,6 +159,21 @@ const successors = (edges: readonly Edge<string>[], base: ReadonlyMap<NodeId, Ef
 };
 
 /**
+ * Takes back the done of every node that promised a result which is not done, and of whoever promised that node, until
+ * nothing changes. It only takes done away, so the order does not matter, and two nodes that promised each other are both
+ * done once each has done its own part. A node that is not done keeps its stage.
+ */
+const takeBackDone = (base: Map<NodeId, Effective>, promised: readonly Edge<string>[]): void => {
+  const by = new Map<NodeId, NodeId[]>();
+  for (const e of promised) by.set(e.on, [...by.get(e.on) ?? [], e.dependent]);
+  const missing = [...by.keys()].filter((id) => base.get(id)?.stage !== "done");
+  for (let on = missing.pop(); on !== undefined; on = missing.pop()) for (const id of by.get(on) ?? []) {
+    const node = base.get(id);
+    if (node?.stage === "done") { base.set(id, { ...node, stage: "open" }); missing.push(id); }
+  }
+};
+
+/**
  * The least fixpoint of the edge rules over the own views. Pure, deterministic, and terminating on cycles: every
  * round only adds causes and only lowers levels, and each round reads the round before alone.
  *
@@ -182,6 +197,8 @@ export function propagate<E extends string = EdgeKind>(
     const now = rules[e.kind].through_successor ? inForce(e.on) : e.on;
     return now === e.dependent ? [] : [now === e.on ? e : { ...e, on: now }];
   });
+  // Before any harm travels, so every rule, guard and gate reads one stage of a node.
+  takeBackDone(base, live.filter((e) => rules[e.kind].done_with));
   const ids = [...base.keys()].sort(byId);
   const incoming = new Map<NodeId, Edge<E>[]>();
   const dependents = new Map<NodeId, NodeId[]>();

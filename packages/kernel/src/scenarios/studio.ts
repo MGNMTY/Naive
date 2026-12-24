@@ -2,7 +2,7 @@
 // scenarios run the kernel through it, so what fails here is the kernel's and never a product's.
 //
 //   goal      set by a person: how much a launch may spend
-//   plan      drafted by anyone, agreed by a person, and may be withdrawn after
+//   plan      drafted by anyone, agreed by a person, may be withdrawn after, and may promise other plans
 //   launch    needs its plan agreed and its goal kept. Approving one tells the world, and paying for one spends money
 //   gate      worked out: locked while anything it requires is not done
 
@@ -34,6 +34,7 @@ const plan: NodeKind<"absent" | "draft" | "agreed" | "withdrawn", Fields, { writ
   events: { write: anyone("anyone drafts a plan"), agree: person("only a person agrees a plan"), withdraw: person("only a person withdraws a plan") },
   moves: [{ from: "absent", on: "write", to: "draft" }, { from: "draft", on: "agree", to: "agreed" }, { from: ["draft", "agreed"], on: "withdraw", to: "withdrawn" }],
   reduce: keep,
+  produces: producer(["promises"], ({ data }) => (Array.isArray(data["promises"]) ? data["promises"] as NodeId[] : []).map((on) => ({ kind: "promises", on, at: "promises[]" as never }))),
 };
 
 type LaunchEvents = { draft: Fields; approve: Fields; pay: Fields; seen: Fields; lapse: Fields };
