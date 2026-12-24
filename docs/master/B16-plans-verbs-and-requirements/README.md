@@ -140,7 +140,7 @@ Each element's verb either specializes its parent's ("is a kind of", MIT Process
 |---|---|
 | 1 to 2 | governance verbs: manage, develop, govern |
 | 3 process | catalog verb classes: plan, design, produce, deliver, monitor, assess, decide; manage only when the process's activities cover the whole cycle (plan, do, check, act) |
-| 4 activity | outcome verbs only, because an activity performs nothing and states what must be true |
+| 4 activity | outcome verbs only, because an activity's result is what must be true once its tasks have run |
 | 5 task | one performer and one act: draft, compute, compile, decide, approve, request |
 | 6 step | the closed step grammar: read, write, compute, compile, generate, judge, ask a person, fetch, send, wait |
 

@@ -16,7 +16,7 @@ Two questions about the [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) processes w
 | Implemented | partially built (individual checks, `roadmap-state.ts`, `claims.ts` and `preflight.ts` run as scripts; the method program that holds the process order and the 15288 coverage index are not built) |
 | Sources | [EE-406](../../../decisions/EE-406.json), [EE-407](../../../decisions/EE-407.json), [EE-408](../../../decisions/EE-408.json), [EE-431](../../../decisions/EE-431.json), [EE-437](../../../decisions/EE-437.json), [EE-438](../../../decisions/EE-438.json), [EE-453](../../../decisions/EE-453.json), [EE-454](../../../decisions/EE-454.json) |
 | Fold pass | rewritten 2026-12-19 to the 13 sections of [EE-406](../../../decisions/EE-406.json) from the earlier summary; Torian approved its recommendations on 2026-12-19 at 11:32Z, recorded as EE-453 and EE-454, and confirmed EE-407 and EE-408 |
-| Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (only a person decides), [the architecture drivers view](../../A0-architecture-drivers/README.md) |
+| Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (who decides), [the architecture drivers view](../../A0-architecture-drivers/README.md) |
 
 ## Stakeholders and concerns
 

@@ -16,7 +16,7 @@ A broken build tool silently defects everything built with it or stalls merges w
 | Implemented | mostly built (`packages/daedalus/src/testing/`, `daedalus-health.yml`, `daedalus-release.yml`, `test.yml`, `company/daedalus.json`). Published package and release codemods/migrations are not built |
 | Sources | [EE-359](../../../decisions/EE-359.json), [EE-368](../../../decisions/EE-368.json), [EE-371](../../../decisions/EE-371.json), [EE-392](../../../decisions/EE-392.json), [EE-405](../../../decisions/EE-405.json), [EE-406](../../../decisions/EE-406.json), [EE-449](../../../decisions/EE-449.json), [EE-450](../../../decisions/EE-450.json) |
 | Fold pass | rewritten 2026-12-19 to the 13 sections of [EE-406](../../../decisions/EE-406.json) from the earlier summary; Torian approved its recommendations on 2026-12-19 at 11:32Z, recorded as EE-449 and EE-450 |
-| Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (only a person decides), [A0](../../A0-architecture-drivers/README.md) |
+| Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (who decides), [A0](../../A0-architecture-drivers/README.md) |
 
 ## Stakeholders and concerns
 

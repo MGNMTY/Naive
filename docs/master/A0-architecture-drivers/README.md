@@ -74,11 +74,11 @@ How each of the eight aspects above is met inside this view.
 | Id | Driver | Decided |
 |---|---|---|
 | FD1 | One live model of a business: every thing is a stateful object on one graph, with its own statechart, driven by one timeline. | Stateful graph is the product (12-03 18:37Z); A1 |
-| FD2 | Work is Effect programs: a workflow is a program, a run is a node, a skill shrinks to prompt text for one step. | 12-07 02:49Z, 05:51Z; B1, D1 |
-| FD3 | A person's input enters only as a signed act through one door; only a person decides, values or commits for the business. | Person vs agent (11-25); box vs Naive platform vs harness (12-14 10:21Z); one door in and out (12-15 04:43Z) |
+| FD2 | Effect is the runtime: every step that has inputs and an output is an Effect, an element is its own logic, and inputs decide the order. A run is a node, and a skill shrinks to prompt text for one step (EE-542). | 12-07 02:49Z, 05:51Z; B1, D1 |
+| FD3 | A person's input enters only as a signed act through one door. Naive decides and acts on its own within limits the business sets. It stops for a person only where the law needs one, or where the business has said so. Every decision records who or what made it, on which inputs, and under which limit (EE-542). | Person vs agent (11-25); box vs Naive platform vs harness (12-14 10:21Z); one door in and out (12-15 04:43Z) |
 | FD4 | The business's work is organised by [APQC PCF](ref:apqc-pcf) in levels 0 to 6, each with a contract; Naive extends activities and tasks before processes, after a membership test. | 12-14 01:08Z; levels verified 12-15 02:48Z; B1, B2, B5 |
 | FD5 | Records are derived, compiled or stored by type; documents are compiled views of records, never their own facts. | 12-14 06:02Z, 13:35Z; 12-15 00:26Z; B4, B9 |
-| FD6 | Decisions are framed, scored, ranked and recommended by code and calibrated against outcomes; the person decides. | 12-15 00:32Z to 01:28Z; B6 |
+| FD6 | Decisions are framed, scored, ranked and recommended by code and calibrated against outcomes, then decided within the business's limits (EE-542). | 12-15 00:32Z to 01:28Z; B6 |
 | FD7 | Outside systems, people and models are reached through connections, channels and harnesses; the box holds pointers, never credentials or contact details. | 12-14 01:41Z to 03:31Z, 10:43Z; A3, A4, C5 |
 
 ### 5.2 Quality attributes: the utility tree

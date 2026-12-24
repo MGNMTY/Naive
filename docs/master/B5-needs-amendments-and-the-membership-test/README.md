@@ -327,7 +327,7 @@ This view governs how Naive evolves its PCF via typed needs, the five-criterion 
 |---|---|
 | Purpose | Grow Naive's PCF only when no owner or writer can satisfy a need, preserving verbatim APQC text and person sovereignty. |
 | Function | Detect needs from five sources, merge duplicates, run the amendment procedure and membership test, queue research, and manage idea slots. |
-| Authority | Only a person decides amendments, breaks ties, or confirms idea slots; the judge may only veto criterion 4. |
+| Authority | Amendments, ties and idea slots are decided within the business's limits (EE-542); the judge may only veto criterion 4. |
 | Behavior | Needs move from raised to search, research queue or proposed, to resolved, accepted (rechecking writers), or withdrawn; confirmed slots resist read overwrites. |
 | Structure | Two stateful node kinds: need (evidence, candidates, amendment link) and idea-slot (state, source, quote, confidence >= 0.3). |
 | Derivation | Idea-slot state derives from profile bytes on read; need candidate ranking derives from tree, ontology, and verb list. |

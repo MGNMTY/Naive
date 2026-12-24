@@ -10,7 +10,7 @@ Extends pstack's `principle-model-the-domain`.
 This is the core of what Naive is. Two rules, no exceptions:
 
 1. **Every object with a state is a node kind on the one graph machine** (`packages/kernel/src/machine/machine.ts`): a table of states, events and moves, with who may fire each event, registered in `packages/naive/src/engine/kinds/index.ts`, its table generated into Lean (`node scripts/graph-lean.ts`) and proved against `Naive/Graph/Machine.lean`.
-2. **Every workflow is an Effect program**, not a JSON list of prose steps an agent reads. The program owns the order, the prerequisites, retries, timeouts and who may act. A workflow run is itself a node kind, so its state is on the graph and its events are on the one stream.
+2. **Every workflow is an Effect program**, not a JSON list of prose steps an agent reads. Inputs decide the order: anything whose required inputs are ready starts at once, side by side with the others. Every input says whether it is required or helpful. An element is its own logic: its inputs, controls, outputs and mechanisms are the parts of one Effect that runs. A workflow run is itself a node kind, so its state is on the graph and its events are on the one stream.
 
 A model writes words and answers questions. It never decides what happens next. Code decides.
 
@@ -35,8 +35,8 @@ A SKILL.md is not a program. It is the prompt text for one generate or judge ste
 
 ## Designing a workflow as an Effect program
 
-1. Each step is one Effect activity, durable so a killed run resumes without repeating finished steps.
-2. Each step names its engine: code (pure or Effect, preferred), judge (a typed question through the judge seam, read at a detector's line), generate (a model drafts, the program checks), or person (the run waits on a person's event).
+1. Every step that has inputs and an output is an Effect that states what it needs, what it returns and how it fails, and this includes counts, dates, comparisons and checks. It is one Effect activity, durable so a killed run resumes without repeating finished steps.
+2. Each step names its engine: code (an Effect, preferred), judge (a typed question through the judge seam, read at a detector's line), generate (a model drafts, the program checks), or person (the run waits on a person's event), only where the law needs one or the business has said so.
 3. Prerequisites, gates and authority are checks the program calls before a step, never sentences in a prompt.
 4. Failures are Naive's tagged errors (`packages/naive/src/core/effect/errors.ts`). A file is read or written through the kernel's `Files` port. Business time comes from the one clock.
 5. The run fires events on its workflow-run node (started, step done, waiting on a person, failed, finished), so proof of work reads the graph and not a claim.

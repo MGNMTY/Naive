@@ -1,0 +1,25 @@
+{
+  "id": "EE-542",
+  "date": "2026-12-24",
+  "decision": "Five premises are deleted, and these replace them. (1) Effect is the runtime: every step of every element that has inputs and an output is an Effect, which states what it needs, what it returns and how it fails, counts, dates, comparisons and checks included. (2) Outside effects are what an element changes outside the business; they are one of the eight aspects, and all eight run on Effect. (3) An element is its own logic: its inputs, controls, outputs and mechanisms are the parts of one Effect that runs. (4) Inputs decide the order: any element whose required inputs are ready starts at once, side by side with the others, and every input says whether it is required or helpful. (5) Naive decides and acts on its own within limits the business sets. It stops for a person only where the law needs one, or where the business has said so. Every decision records who or what made it, on which inputs, and under which limit. A check that counts bad patterns never stands for done: a check of its own, check-element-logic, will count what still breaks (1), (3) and (4). EE-125 and EE-372 are reworded to match. The check, the elements written this way and the limits are not built.",
+  "why": "Torian asked for the premises behind repeated wrong uses of Effect to be found and deleted, and agreed to these on 2026-12-24 07:32Z (cmsg_01TRojivaFzywKqAKrsycdv8VgwwbFRt6YmtjJEjT9K4D6). The old lines said only code that touches the outside is Effect, that an element is data and an activity performs nothing, that a program sets the order and that only a person decides. They put the logic in one runner that works one task at a time and stopped the business for a person by default.",
+  "status": "in-force",
+  "related": [
+    "EE-125",
+    "EE-372",
+    "EE-387"
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Text or code that keeps a step with inputs and an output outside Effect, holds an element's logic away from the element, writes an order by hand, or stops for a person where neither the law nor the business asks for one. The check check-element-logic replaces this once it is on main.",
+    "owner": "F-master"
+  },
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/A0-architecture-drivers/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}

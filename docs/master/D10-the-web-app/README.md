@@ -15,7 +15,7 @@ Up: [the master design](../README.md)
 | Sources | new 2026-12-15 (A0 found the web app as a whole unserved); D6 part 6 (object-first, decided 12-14 04:32Z to 04:35Z); D5 (Next.js and shadcn with Atom, 03:30Z) |
 | Fold pass | new 2026-12-15, verified by Torian 05:49Z |
 
-**Serves:** A0 drivers "signed acts through one door, only a person decides" and interaction capability. **Binds:** A1 (the door), B1 and the node kinds (objects and their events), [B6](../B6-decisions/README.md) (decisions a person makes), [B9](../B9-documents-and-snapshots/README.md) (documents rendered), [B12](../B12-authority-and-threat-model/README.md) (keys, WebAuthn, and read filters), C3 to C5 (relationships, meetings, channels as objects), [D3](../D3-models-and-ai/README.md) (models attached to objects), [D6](../D6-our-harness/README.md) (our harness, AG-UI).
+**Serves:** A0 drivers "signed acts through one door" and who decides (EE-542), and interaction capability. **Binds:** A1 (the door), B1 and the node kinds (objects and their events), [B6](../B6-decisions/README.md) (decisions a person makes), [B9](../B9-documents-and-snapshots/README.md) (documents rendered), [B12](../B12-authority-and-threat-model/README.md) (keys, WebAuthn, and read filters), C3 to C5 (relationships, meetings, channels as objects), [D3](../D3-models-and-ai/README.md) (models attached to objects), [D6](../D6-our-harness/README.md) (our harness, AG-UI).
 
 ## 1. Stakeholders and concerns
 

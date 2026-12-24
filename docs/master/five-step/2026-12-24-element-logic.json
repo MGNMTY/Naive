@@ -1,0 +1,72 @@
+{
+  "id": "2026-12-24-element-logic",
+  "date": "2026-12-24",
+  "about": "Plans the check that holds EE-542. Preflight reads a build's five-step lines from main, so this entry lands first. Question: an element is its own logic on Effect, every input says required or helpful, and what is ready starts at once. Delete: reading a clean effect-foundation count as proof that an element runs on Effect. Simplify: one checker with one list of today's counts that only shrinks, and one run that shows the order. Accelerate: it reads the tree once, in about two seconds. Automate: test.ts and the quick check run it, and a finding names the file, the line and what is missing.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/checks/check-element-logic*",
+      "verdict": "add",
+      "why": "The checker and its acceptance test. A step outside Effect, an input with no need and an element with no logic of its own each pass every check we have today."
+    },
+    {
+      "paths": "packages/naive/src/checks/element-logic.json",
+      "verdict": "add",
+      "why": "Today's counts by function, and the levels the runner takes one at a time. The list only shrinks."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/run-together-test.ts",
+      "verdict": "add",
+      "why": "Starts two that are ready and sees whether both are open at once. Only a run can show that."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/README.md",
+      "verdict": "keep",
+      "why": "Says what each file of the runner does, so the new test joins it."
+    },
+    {
+      "paths": "packages/naive/src/checks/README.md",
+      "verdict": "keep",
+      "why": "Says what each checker holds, so this one joins it."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "keep",
+      "why": "The canary corpus: the check brings the mistakes it must catch."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "The registry of lists that only shrink (EE-409). The list joins it."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/registry.ts",
+      "verdict": "keep",
+      "why": "The rules a check enforces. The check joins it."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
+      "verdict": "keep",
+      "why": "Lists the checks that read this repository and not a business. The check joins it."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Declares each JSON file that is not a record. The list joins it."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "The bypass guard (EE-095) lists every check. The check joins it."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The suite's step list. The check and both tests join it."
+    },
+    {
+      "paths": "packages/naive/src/functions/metamodel/level-limits*",
+      "verdict": "keep",
+      "why": "The levels table in code and its test. It still says an activity performs nothing, which EE-542 deletes, so the row changes with the levels view."
+    }
+  ]
+}
