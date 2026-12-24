@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
-  "anchor": "d8e25e1c7f80b74f",
-  "owner": "F-master",
-  "text": "- An input is `{ record_type, place, origin? }` and a mechanism is `{ role, place }`. An input also says beside itself what the element does when it is missing, not good enough, changed or taken back (EE-543, [B15](../B15-programs/README.md) 8.4 rule 4). Where the answer is to stop, a missing input fails with `RecordMissing`; where it is to go on, `importRecord` returns `Option.none` and the output's grade drops one level with the input named. The answers are not built in `element.ts`. What the box reaches outside itself is an input or a mechanism with place `outside`; there is no `needs` slot."
-}

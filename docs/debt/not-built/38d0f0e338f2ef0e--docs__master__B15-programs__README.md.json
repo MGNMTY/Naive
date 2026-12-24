@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B15-programs/README.md",
-  "anchor": "38d0f0e338f2ef0e",
-  "owner": "F-master",
-  "text": "6. Inputs decide the order: whatever is ready starts at once, and every input says beside itself what the element does when it is missing, not good enough, changed or taken back (EE-543). Not built: the runner takes one at a time."
-}
