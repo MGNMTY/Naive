@@ -32,7 +32,7 @@ The state rules every node kind runs on: the statechart machine, its timers, pro
 - `node packages/statechart/src/machine-test.ts` runs the machine's tests, and `node packages/daedalus/scripts/graph-lean.ts --check` holds every kind's cases to the Lean model.
 - `node packages/statechart/src/macrostep-xstate-test.ts` and `node packages/statechart/src/done-order-test.ts` compare it with XState's interpreter.
 - `node packages/statechart/src/vocabulary-test.ts` runs the vocabulary's tests.
-- `node packages/daedalus/scripts/dependency-rules.ts` holds the package to itself and [`packages/effect-core`](../effect-core/README.md), which only a test imports.
+- `node packages/daedalus/scripts/dependency-rules.ts` holds the package as a leaf unit: it imports nothing from the repository.
 
 ## How it connects
 

@@ -3,21 +3,15 @@
   "known_cycles": [],
   "leaves": {
     "packages/naive/src/records/index.ts": "the record types' resolver, read by every unit (monorepo rebuild step 5a, design in pull request #243)",
-    "packages/effect-core": "the Effect primitives every package shares (EE-539); it imports no product, so neither packages/naive nor packages/daedalus"
+    "packages/effect-core": "the Effect primitives every package shares (EE-539); it imports no product, so neither packages/naive nor packages/daedalus",
+    "packages/statechart": "the state rules every node kind runs on (EE-539); it imports no product, so neither packages/naive nor packages/daedalus"
   },
   "imports_only": {
-    "packages/statechart": {
-      "units": [
-        "packages/effect-core"
-      ],
-      "why": "the state rules every node kind runs on (EE-539) import no product, so neither packages/naive nor packages/daedalus"
-    },
     "packages/naive/src/platform": {
       "units": [
         "packages/naive/src/core",
         "packages/naive/src/records",
-        "packages/naive/src/store",
-        "packages/statechart"
+        "packages/naive/src/store"
       ],
       "why": "the record store, layer A, sits on the state rules, core, records and store and never on the framework, the harnesses or the agents"
     }

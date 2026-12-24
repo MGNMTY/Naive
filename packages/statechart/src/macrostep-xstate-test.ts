@@ -7,11 +7,9 @@
  * conflict, its sibling leaf without one of its own may still take the parallel parent's, which XState never offers.
  */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
-import { Effect } from "effect";
 import { type AnyMachineSnapshot, type AnyStateMachine, createMachine, initialTransition, transition } from "xstate";
-import { NodeFs, Files } from "../../effect-core/src/fs.ts";
 import { type Chart, initialConfig, legal, macrostep, type StateNode } from "./macrostep.ts";
 
 type RandomChart = Chart<string, string>;
@@ -110,10 +108,7 @@ for (const done of [false, true]) {
   });
 }
 
-test("the XState compared with is the one whose source is in tools/repos/xstate", async () => {
-  const version = (from: string) => Effect.runPromise(Effect.gen(function* () {
-    const text = yield* (yield* Files).readText(fileURLToPath(new URL(from, import.meta.url)));
-    return (JSON.parse(text) as { readonly version: string }).version;
-  }).pipe(Effect.provide(NodeFs)));
-  assert.equal(await version(import.meta.resolve("xstate/package.json")), await version("../../../tools/repos/xstate/packages/core/package.json"));
+test("the XState compared with is the one whose source is in tools/repos/xstate", () => {
+  const version = (from: string) => (JSON.parse(readFileSync(new URL(from, import.meta.url), "utf8")) as { readonly version: string }).version;
+  assert.equal(version(import.meta.resolve("xstate/package.json")), version("../../../tools/repos/xstate/packages/core/package.json"));
 });
