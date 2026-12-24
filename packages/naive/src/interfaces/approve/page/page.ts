@@ -24,7 +24,7 @@ const touch = (options: unknown) => Effect.tryPromise({
   catch: () => new PageError({ why: "no-touch", message: "No passkey was used, so nothing was done." }),
 }).pipe(Effect.map((c) => (c as PublicKeyCredential).toJSON() as { id: string; rawId: string; type: string; response: Record<string, string> }));
 
-const made = (tag: string, text: string, name = "", ...inside: readonly HTMLElement[]): HTMLElement => { const e = document.createElement(tag); e.textContent = text; e.className = name; e.append(...inside); return e; };
+const made = (tag: string, text: string, name = "", ...inside: readonly HTMLElement[]): HTMLElement => { const el = document.createElement(tag); el.textContent = text; el.className = name; el.append(...inside); return el; };
 const show = (id: string): void => {
   for (const s of document.querySelectorAll<HTMLElement>("main > section")) s.hidden = s.id !== id;
   const h = at(id).querySelector("h1");
