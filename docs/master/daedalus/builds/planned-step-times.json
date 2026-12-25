@@ -1,0 +1,30 @@
+{
+  "id": "planned-step-times",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-371"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-371",
+        "case": "steps added since the measured run have no recorded time, so each counts as 15 seconds and the plan reaches its limit while the machines have time left",
+        "test": "packages/daedalus/scripts/shard-balance-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/shard-balance-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/shard-balance-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}

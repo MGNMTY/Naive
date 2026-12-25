@@ -25,6 +25,10 @@ for (const canary of ["the build kit's canary: every case", "the branch's own ca
   expect(`the planner holds a measured time for ${canary}`, known.length === 1 && (known[0] ?? 0) > SHARD_SECONDS.defaultSeconds, `${known.length} times recorded`);
 }
 
+// A step with no recorded time counts as 15 seconds, and most take one or two. Enough of them fill the plan while the machines have time left.
+const unmeasured = open.filter((step) => SHARD_SECONDS.steps[step[0]] === undefined && !step[2].includes("--part"));
+expect("at most one step in ten has no recorded time", unmeasured.length * 10 <= open.length, `${unmeasured.length} of ${open.length}. Add their times from the pass lines of a run on main`);
+
 for (const [shard, seconds] of makespan.entries()) console.log(`shard ${shard + 1}  ${(seconds / 60).toFixed(1)} min`);
 
 if (failed) { console.log(`\n${failed} failing`); process.exit(1); }
