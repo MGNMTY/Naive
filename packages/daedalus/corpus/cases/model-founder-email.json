@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-founder-email-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "founder-email",
+      "cfg": "em-design.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/founder-email",
+      "em-design.cfg"
+    ],
+    "about": "founder-email/em-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-founder-email-edited",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "founder-email",
+      "cfg": "em-edited.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/founder-email",
+      "em-edited.cfg"
+    ],
+    "about": "founder-email/em-edited.cfg breaks SentAsApproved, as its README says.",
+    "expect": "fail",
+    "says": "breaks SentAsApproved"
+  },
+  {
+    "id": "model-founder-email-blind",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "founder-email",
+      "cfg": "em-blind.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/founder-email",
+      "em-blind.cfg"
+    ],
+    "about": "founder-email/em-blind.cfg breaks NothingAfterAnAnswer, as its README says.",
+    "expect": "fail",
+    "says": "breaks NothingAfterAnAnswer"
+  },
+  {
+    "id": "model-founder-email-switched",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "founder-email",
+      "cfg": "em-switched.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/founder-email",
+      "em-switched.cfg"
+    ],
+    "about": "founder-email/em-switched.cfg breaks OneMailbox, as its README says.",
+    "expect": "fail",
+    "says": "breaks OneMailbox"
+  }
+]

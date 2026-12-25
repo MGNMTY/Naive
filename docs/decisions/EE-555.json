@@ -1,0 +1,26 @@
+{
+ "id": "EE-555",
+ "date": "2026-12-25",
+ "decision": "Naive builds no email service of its own for now. A founder connects the mailbox or service they already use, through Nango. Naive's own mail to its users goes through Cloudflare. One to one mail, such as an interview invitation, leaves from the founder's own Gmail or Outlook, and the founder says yes for each person, many in one go. Mail from the business leaves from a service the business connects on its own domain. Campaigns use Resend by default, and a business with another service keeps it. A personal mailbox never sends a campaign. Which mail leaves from where is a decision table every business starts with and may make stricter. A guest's address stays in the founder's mailbox, in the draft, and Naive keeps its keyed hash. A no to one sender holds for all of them. Not built, except the sign-up mail.",
+ "why": "Torian asked on 2026-12-25 at 19:07Z for SendGrid and Resend to be weighed, what Cloudflare's mail is for, what a new business with no email does, how a company's rules on email work, and whether Naive could offer addresses of its own (cmsg_01TRojivaFzywKqAKrsycdv8CxuSuZ4yHxibPLJeStAXRT). At 19:13Z he agreed to the split he was shown and said not to take on a whole email service now, because founders can connect their own through Nango (cmsg_01TRojivaFzywKqAKrsycdv8LbQEfWvmdRF3cGbFbSo8L4). Resend forbids cold outreach, so interview invitations cannot go through it. Keeping the address in the draft, reading the draft again before sending and the endings are the agent's, and no real mailbox has been connected to check them.",
+ "status": "in-force",
+ "related": [
+  "EE-362",
+  "EE-412",
+  "EE-546",
+  "EE-553",
+  "EE-554"
+ ],
+ "affects": [
+  {
+   "kind": "path",
+   "target": "docs/master/C5-channels-activities-conversations-identity-and-con/email-for-a-founder.md",
+   "root": "repo",
+   "expect": "exists"
+  }
+ ],
+ "enforcer": {
+  "kind": "bug-path",
+  "target": "docs/master/C5-channels-activities-conversations-identity-and-con/models/founder-email/em-edited.cfg"
+ }
+}

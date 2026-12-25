@@ -1,0 +1,97 @@
+[
+  {
+    "id": "model-asking-a-person-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "asking-a-person",
+      "cfg": "ap-design.cfg"
+    },
+    "args": [
+      "docs/master/A4-how-people-reach-the-box-channels-and-harnesses/models/asking-a-person",
+      "ap-design.cfg"
+    ],
+    "about": "asking-a-person/ap-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-asking-a-person-window-only",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "asking-a-person",
+      "cfg": "ap-window-only.cfg"
+    },
+    "args": [
+      "docs/master/A4-how-people-reach-the-box-channels-and-harnesses/models/asking-a-person",
+      "ap-window-only.cfg"
+    ],
+    "about": "asking-a-person/ap-window-only.cfg breaks Reaches, as its README says.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  },
+  {
+    "id": "model-asking-a-person-accept",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "asking-a-person",
+      "cfg": "ap-accept.cfg"
+    },
+    "args": [
+      "docs/master/A4-how-people-reach-the-box-channels-and-harnesses/models/asking-a-person",
+      "ap-accept.cfg"
+    ],
+    "about": "asking-a-person/ap-accept.cfg breaks GoesOnWhenThere, as its README says.",
+    "expect": "fail",
+    "says": "breaks GoesOnWhenThere"
+  },
+  {
+    "id": "model-asking-a-person-stranger",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "asking-a-person",
+      "cfg": "ap-stranger.cfg"
+    },
+    "args": [
+      "docs/master/A4-how-people-reach-the-box-channels-and-harnesses/models/asking-a-person",
+      "ap-stranger.cfg"
+    ],
+    "about": "asking-a-person/ap-stranger.cfg breaks OnlyThatPerson, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyThatPerson"
+  },
+  {
+    "id": "model-asking-a-person-no-mail",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "asking-a-person",
+      "cfg": "ap-no-mail.cfg"
+    },
+    "args": [
+      "docs/master/A4-how-people-reach-the-box-channels-and-harnesses/models/asking-a-person",
+      "ap-no-mail.cfg"
+    ],
+    "about": "asking-a-person/ap-no-mail.cfg breaks Reaches, as its README says.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  },
+  {
+    "id": "model-asking-a-person-twice",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "asking-a-person",
+      "cfg": "ap-twice.cfg"
+    },
+    "args": [
+      "docs/master/A4-how-people-reach-the-box-channels-and-harnesses/models/asking-a-person",
+      "ap-twice.cfg"
+    ],
+    "about": "asking-a-person/ap-twice.cfg breaks AnsweredOnce, as its README says.",
+    "expect": "fail",
+    "says": "breaks AnsweredOnce"
+  }
+]
