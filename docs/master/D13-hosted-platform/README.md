@@ -11,9 +11,9 @@ Up: [the master design](../README.md)
 | Verification method | analysis: TLA+ models [`models/box-lifecycle/BoxLifecycleDO.tla`](models/box-lifecycle/BoxLifecycleDO.tla) and [`models/box-lifecycle/Box.tla`](models/box-lifecycle/Box.tla). TLC finds no error on design.cfg (14 distinct states). deleteall.cfg, keyinpitr.cfg and noexport.cfg each break, with the bug paths in section 6. TLC finds no error on Box-design.cfg (77 distinct states), and Box-anysender.cfg, Box-nograce.cfg and Box-oldexport.cfg each break, with the bug paths in section 10.1. |
 | Evidence | [`BoxLifecycleDO.tla`](models/box-lifecycle/BoxLifecycleDO.tla), [`Box.tla`](models/box-lifecycle/Box.tla), the kind contract [`kinds/box.json`](kinds/box.json) |
 | Encoded as schema | no |
-| Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4); the vendored effect 4.2.1 ships `@effect/platform-cloudflare`, marked experimental. The `sync-copy` kind and the offline sync client were deleted (section 9). The `box` kind is built on the graph machine (build `box`), and the door that sends its events and provisioning from a business folder (section 10) are not built |
-| Fold pass | new 2026-12-15, verified by Torian 21:16Z (message cmsg_01TRojivaFzywKqAKrsycdv867XMwM6h3gi3NZGiWSpELT); rewritten for Cloudflare and verified 21:42Z (message cmsg_01TRojivaFzywKqAKrsycdv8RRKM7nnsDNkZYdXk7rmR9L); the sections of a complete view added 2026-12-17 (EE-406), not yet verified |
-| Sources | Torian 2026-12-15 07:33Z (the box lives only on the Naive platform), 21:03Z (vendors for the commodity edges only: Better Auth now, WorkOS SSO later, Nango for connector tokens), 21:16Z (verified; delete the laptop deployment from A1), 21:37Z (the Naive platform on Cloudflare, Fly plus Neon the fallback, EE-344), 21:42Z (rewrite verified; keys in a store with no restorable history); D4; B12; A1 |
+| Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4). Nothing has run on Neon. The `sync-copy` kind and the offline sync client were deleted (section 9). The `box` kind is built on the graph machine (build `box`), and the door that sends its events and provisioning from a business folder (section 10) are not built |
+| Fold pass | new 2026-12-15, verified by Torian 21:16Z (message cmsg_01TRojivaFzywKqAKrsycdv867XMwM6h3gi3NZGiWSpELT); rewritten for Cloudflare and verified 21:42Z (message cmsg_01TRojivaFzywKqAKrsycdv8RRKM7nnsDNkZYdXk7rmR9L); moved to Neon 2026-12-25 on Torian's yes of 09:48Z (EE-546); the sections of a complete view added 2026-12-17 (EE-406), not yet verified |
+| Sources | Torian 2026-12-15 07:33Z (the box lives only on the Naive platform), 21:03Z (vendors for the commodity edges only: Better Auth now, WorkOS SSO later, Nango for connector tokens), 21:16Z (verified; delete the laptop deployment from A1), 2026-12-24 04:12Z and 2026-12-25 09:48Z (Neon, EE-546), 21:42Z (rewrite verified; keys in a store with no restorable history); D4; B12; A1 |
 
 ## What it is
 
@@ -27,7 +27,7 @@ The hosted runtime is one deployment of the Naive platform that holds many busin
 |---|---|
 | Founder and the people of a business | Their box is kept apart from every other, survives a failure, can be exported whole and is gone for good when they delete it. |
 | Naive's IT function (operates the hosted runtime) | What runs where, what it costs per box, and how a new Naive platform version reaches boxes. |
-| Builders (Claude, Hermes) | Which Effect modules and Cloudflare parts each part binds to. |
+| Builders (Claude, Hermes) | Which Effect modules and Neon parts each part binds to. |
 | Auditors and counterparties | A receipt for every admitted line, and checkpoints held outside the box. |
 | A person whose data a box holds | Erasure that reaches every copy, including backups. |
 
@@ -37,11 +37,11 @@ The entity of interest is the hosted runtime: the one deployment of the Naive pl
 
 | Neighbour | Where it sits | What passes |
 |---|---|---|
-| Boxes | inside it, one Durable Object each | acts in through the door, archives and receipts out |
-| Harnesses and the web app ([D10](../D10-the-web-app/README.md)) | outside | requests to the front Worker |
-| Cloudflare (Workers, Durable Objects, R2, Workers KV, Cron Triggers) | outside, rented | compute, storage, keys, schedules |
+| Boxes | inside it, its id on every row it owns | acts in through the door, archives and receipts out |
+| Harnesses and the web app ([D10](../D10-the-web-app/README.md)) | outside | requests to the front function |
+| Neon (Functions, Postgres, Object Storage, schedules) | outside, rented | compute, records, files, wake-ups |
 | Better Auth, Nango | outside, a commodity edge | sign-in, connector tokens |
-| Fly.io with Neon | outside, the fallback (EE-344) | the same Effect programs on other storage |
+| Cloudflare (email, Workers KV) | outside, rented | messages sent, wrapped box keys |
 | A business folder ([B18](../B18-the-business-folder/README.md)) | outside, data at rest | uploaded to found a box; written as the JSON data export |
 
 ## Black box
@@ -54,10 +54,10 @@ What the hosted runtime provides and requires, one row per aspect. Required memb
 | Function | Provision, back up, restore, export, close and delete a box, and found one from a folder. | The door's checks on every act (`B12:permission`). |
 | Authority | The `box` kind's sender rules: only a person founds, closes, cancels, suspends or resumes; only the cleanup singleton deletes. Naive staff never act in a box. | Who holds the close right (`B12:permission`). |
 | Behavior | The `box` kind's lifecycle, absent to deleted (`D13:box`). | Each record's kind machine for the import's dry run (`B1:element`). |
-| Structure | One Durable Object per box, one per program run, an R2 prefix per box, a key store with no restorable history. | None. |
+| Structure | The box's id on every row, a run's journal in the same Postgres, an Object Storage prefix per box, a key store with no restorable history. | None. |
 | Derivation | A box node's state is replayed from the Naive platform's timeline; nothing about it is stored twice. | None. |
-| Effects | Effect Cluster entities and workflows run as Durable Objects; a wait on a person is a stored row. | A missing input fails as a request to its owner (`B8:request`). |
-| Observation | A signed receipt for every admitted line, signed checkpoints outside the box, traces through `CloudflareTracer`. | None. |
+| Effects | Effect workflows run in Neon Functions and save each step to Postgres; a wait on a person is a stored row. | A missing input fails as a request to its owner (`B8:request`). |
+| Observation | A signed receipt for every admitted line, signed checkpoints outside the box, traces over OTLP. | None. |
 
 ## White box
 
@@ -66,51 +66,55 @@ How each face is met, one row per aspect, then the numbered sections. Each row n
 | Aspect | How |
 |---|---|
 | Purpose | Sections 3 and 4: nightly signed archives, export at any time, crypto-shredding on delete. Binding: the model [box-lifecycle](models/box-lifecycle/BoxLifecycleDO.tla). |
-| Function | Sections 1 to 4 and 10. Binding: `repos/effect/packages/platform/cloudflare/src/CloudflareCluster.ts` and the kind `D13:box`. |
+| Function | Sections 1 to 4 and 10. Binding: `repos/effect/packages/effect/src/workflow/WorkflowEngine.ts` and the kind `D13:box`. |
 | Authority | Section 10.1, the events and who sends each. Binding: `D13:box` and the model [Box.tla](models/box-lifecycle/Box.tla). |
 | Behavior | Section 10.1, the statechart. Binding: `D13:box`. |
-| Structure | Sections 1 and 2. Partition: the front Worker, the box object, run objects, R2, the key store. Records and kinds: the `box` node per business id. Binding: `repos/effect/packages/platform/cloudflare/src/CloudflareDurableObjects.ts`. |
+| Structure | Sections 1 and 2. Partition: the front function, the box's rows, the runs' journal, Object Storage, the key store. Records and kinds: the `box` node per business id. Binding: `repos/effect/packages/sql/pg/src/PgClient.ts`. |
 | Derivation | Section 10.1, where the box node's state lives. Binding: `packages/kernel/src/machine/machine.ts`. |
-| Effects | Section 1, entities and workflow objects; section 4, the encrypting Schema at the activity boundary (not built). Binding: `repos/effect/packages/platform/cloudflare/src/CloudflareWorkflowEngine.ts`. |
-| Observation | Section 11, the timeline's standards; section 2, telemetry. Binding: `repos/effect/packages/platform/cloudflare/src/CloudflareTracer.ts` and the model [box-history](models/box-history/README.md). |
+| Effects | Section 1, runs; section 4, the encrypting Schema at the activity boundary (not built). Binding: `repos/effect/packages/effect/src/cluster/ClusterWorkflowEngine.ts`. |
+| Observation | Section 11, the timeline's standards; section 2, telemetry. Binding: `repos/effect/packages/effect/src/observability/OtlpTracer.ts` and the model [box-history](models/box-history/README.md). |
 
-## 1. Tenancy: one Durable Object per box (pstack architect)
+## 1. Tenancy: every row carries its box (pstack architect)
 
-- `@effect/platform-cloudflare` makes every Effect Cluster entity instance one Durable Object (DO), named from `(type, id)`, and every workflow execution its own DO. Each DO has private SQLite storage, and that storage is the system of record.
-- [D4](../D4-durability-cluster-and-workers/README.md) already has a Business entity per box at concurrency 1. On Cloudflare that entity is the box: one DO, single-threaded, holding the box's records and timeline. The door runs inside it, so one box's acts are ordered by construction.
-- Element program runs are workflow DOs (`ClusterWorkflow`), named per run, holding their own journal. A wait on a person (DurableDeferred) is a stored row; the object hibernates until the answer or an alarm.
-- There is no shared runner fleet, no shard lease and no shared journal database. Cross-box jobs (sync polls, retention) are Singletons woken by Cron Triggers (a ClusterCron never fires until a Cron Trigger wakes its seed singleton).
+- Postgres is the system of record. Every row carries the id of its box, and Postgres itself refuses a row of another box to whoever is signed in (row security), so a fault in our code can't show one business to another.
+- One box's acts are ordered: the door takes the box's lock inside the transaction that writes the act and its timeline line, so both are there or neither is. [D4](../D4-durability-cluster-and-workers/README.md)'s Business entity at concurrency 1 becomes that lock.
+- A program run is an Effect workflow whose journal is in the same Postgres. A step killed before its result is saved runs again, so every act outside the business carries its step's key. A wait on a person (DurableDeferred) is a stored row and keeps nothing running.
+- Neon stops a function when it is idle. A Neon schedule wakes one, which goes on with every run that can go on. Cross-box jobs (sync polls, retention) are woken the same way.
+- Open, for Torian: one database for every box, or one each. One is recommended. Measured on 2026-12-24 on one machine with the connections of Neon's smallest size: reading is as fast either way, and a database each ran out of connections near 100 boxes. The rules hold in both.
 - Isolation is physical per box, like shape B on main, without running a fleet of Postgres databases.
 
 ## 2. Deployment
 
 | Part | What runs | Rent |
 |---|---|---|
-| Front | one Worker: web app and harness calls, session-key check, routes to the box DO | Cloudflare Workers |
-| Box | the Business entity DO: door, records, timeline | Durable Objects (SQLite) |
-| Program runs | one workflow DO per run | Durable Objects (SQLite) |
-| Blobs and archives | per box prefix in R2; owner archives in a separate bucket | R2 |
-| Keys | master key as a Worker secret; per-box data keys wrapped by it, kept in a key store with no restorable history (section 4). The private keys for signing acts never live here ([B12](../B12-authority-and-threat-model/README.md)) | Workers KV (decided 21:42Z); the Cloudflare spike confirms KV keeps no restorable history |
-| Sign-in | Better Auth, self-hosted in the Worker (decided 21:03Z) | ours |
+| Front | one function: web app and harness calls, session-key check, the door | Neon Functions |
+| Box | its records and timeline, as rows | Neon Postgres |
+| Program runs | Effect workflows in functions, their journal as rows | Neon Functions and Postgres |
+| Blobs and archives | per box prefix; owner archives in a separate bucket | Neon Object Storage |
+| Keys | master key as a secret of the function; per-box data keys wrapped by it, kept in a key store with no restorable history (section 4). The private keys for signing acts never live here ([B12](../B12-authority-and-threat-model/README.md)) | Workers KV (decided 21:42Z); kept outside Neon, because restoring Postgres would bring a deleted key back |
+| Sign-in | Better Auth, self-hosted (decided 21:03Z), live on Cloudflare today | ours |
 | Connector tokens | Nango | Nango |
-| Web app | D10 | Workers (Next.js via OpenNext) or Vercel |
-| Telemetry | `CloudflareTracer` in the vendored package, then any OpenTelemetry backend | rent |
+| Web app | D10 | Vercel or Cloudflare: not chosen |
+| Telemetry | OpenTelemetry over OTLP; where it is viewed is not chosen | rent |
+| Email | Cloudflare, live | Cloudflare |
 
-Fallback (EE-344): Fly.io runners plus one Neon Postgres per box. The Effect programs are the same; only the cluster, storage and health layers change.
+The screens' host, one database or one each, and the telemetry viewer are open. Nothing is published and no account is used without Torian's yes.
+
+The rules these parts keep, HP-1 to HP-6, each with its test: [running on Neon](running-on-neon.md).
 
 ## 3. Backup and restore
 
-1. Point-in-time recovery: every SQLite-backed DO keeps 30 days (`getBookmarkForTime`, `onNextSessionRestoreBookmark`). Not available in local development.
-2. A nightly signed archive per box (timeline, records, blob manifest) written to R2 in a separate bucket. Any deployment, Cloudflare or the Fly fallback, can verify and replay it.
+1. Point-in-time recovery: Neon keeps the database's history for a window we set, 1 day by default and up to 30 days on its Scale plan ([restore window](https://neon.com/docs/introduction/restore-window)). A restore takes back the whole database, so one box is restored from its own archive.
+2. A nightly signed archive per box (timeline, records, blob manifest) written to a separate bucket. Any deployment can verify and replay it.
 3. A restore is replay plus verification of the chain and signatures. A box that fails is never served.
 
 ## 4. Export, close and delete
 
 - Export whole at any time: document export, JSON data export, signed archive (07:33Z). The JSON data export is a business folder ([B18](../B18-the-business-folder/README.md)), so the same folder can be uploaded again (section 10).
 - Close: signed act with the passkey check, 30-day cancellable grace, final signed archive to the owner.
-- Delete after grace: `deleteAll()` on the box DO and its run DOs (with the 2026-02-24 compatibility date so alarms go too), delete the box's R2 prefix, delete the box's wrapped data key.
-- Why encryption in the application: `deleteAll()` leaves 30 days of PITR history that anyone with account access could restore. So record and blob payloads are encrypted under the box's data key before they reach SQLite or R2, and deleting the key makes every copy unreadable at once. The key store must not keep restorable history itself, or a restore brings the key back (TLC config keyinpitr).
-- Effect's workflow journal serializes activity results itself. For shredding to cover run DOs, payloads that carry business data must be encrypted before they enter the journal (an encrypting Schema at the activity boundary). That encrypting Schema is not built, and it is a candidate contribution to Effect.
+- Delete after grace: delete the box's rows and its runs' journal in one transaction, then the box's files, then the box's wrapped data key.
+- Why encryption in the application: deleted rows stay in Neon's history for the restore window, and anyone with account access could restore them. So record and blob payloads are encrypted under the box's data key before they reach Postgres or Object Storage, and deleting the key makes every copy unreadable at once. The key store must not keep restorable history itself, or a restore brings the key back (TLC config keyinpitr).
+- Effect's workflow journal serializes activity results itself. For shredding to cover the runs' journal, payloads that carry business data must be encrypted before they enter the journal (an encrypting Schema at the activity boundary). That encrypting Schema is not built, and it is a candidate contribution to Effect.
 
 ### 4.1 Erasing one person's data (EE-386)
 
@@ -156,10 +160,10 @@ End state: no copy of the box can read the person's data, the timeline still ver
 
 ## 5. Limits and cost
 
-- Per DO: 10 GB storage (Workers Paid), 8 MB per row or value, 30 s CPU per request by default (configurable to 5 min), about 1,000 requests per second soft. A model call is waiting, not CPU.
-- Startup: the cluster initializer must finish within 15 seconds.
-- A box near 10 GB keeps blobs in R2 already; if records alone approach the cap, the box's storage splits by function (one DO per function under the box); that split is not built and not designed.
-- An idle box costs storage only. An active box pays for requests and CPU while its acts and runs execute, plus model spend metered per run ([B11](../B11-outcomes-and-cost-metering/README.md)). Prices at 10, 100 and 1,000 boxes come from the Cloudflare spike; a cost table here is not built.
+- Per function: 2 GB of memory, a first answer within 15 minutes, five seconds to end after it is told to stop, and 100 calls at once for the account by default ([runtime limits](https://neon.com/docs/compute/functions/reference/runtime-limits)). A model call is waiting, not compute.
+- A database accepts a fixed number of connections by its size, so functions reach it through Neon's pooler. The workflow engine is the exception: its locks belong to a session, so it uses the direct address.
+- Files go to Object Storage, never to a row. A type with 20,000 versions took over a second to read in the measurement of 2026-12-24, so a large box needs reads by page; that is not built.
+- An idle box costs storage only. An active box pays for compute while its acts and runs execute, plus model spend metered per run ([B11](../B11-outcomes-and-cost-metering/README.md)). Prices at 10, 100 and 1,000 boxes come from the first run on Neon; a cost table here is not built.
 
 ## 5a. Staged rollout and rollback (EE-346)
 
@@ -167,13 +171,13 @@ A new Naive platform version reaches boxes in stages: a canary set first, then t
 
 ## 6. What TLC checked
 
-[`BoxLifecycleDO.tla`](models/box-lifecycle/BoxLifecycleDO.tla), with restore from PITR and 30-day age-out as actions.
+[`BoxLifecycleDO.tla`](models/box-lifecycle/BoxLifecycleDO.tla), with restore from the provider's history and that history ageing out as actions. The model names Cloudflare's 30 days. It holds for any history that ends.
 
 | Config | Result |
 |---|---|
 | design (app encryption, key store without history, export first) | holds, 14 distinct states |
-| deleteall (no app encryption, rely on deleteAll) | `DeletedIsUnreadable` breaks: after delete, the PITR copy is restorable and readable |
-| keyinpitr (keys kept in a store with PITR, e.g. a DO) | `DeletedIsUnreadable` breaks: restoring the key store brings the deleted key back |
+| deleteall (no app encryption, rely on deleting the rows) | `DeletedIsUnreadable` breaks: after delete, the copy in the history is restorable and readable |
+| keyinpitr (keys kept in a store with a restorable history, such as Postgres) | `DeletedIsUnreadable` breaks: restoring the key store brings the deleted key back |
 | noexport | `ExportBeforeDelete` breaks |
 
 ## 7. Runtime view: a founder closes a box and leaves
@@ -183,12 +187,12 @@ sequenceDiagram
   box Outside
   participant F as founder
   end
-  box Cloudflare
-  participant W as Worker (front)
-  participant B as box DO (Business entity, door)
+  box Hosted
+  participant W as Function (front)
+  participant B as the door and the box's rows
   participant S as cleanup singleton
   participant K as key store
-  participant R as R2
+  participant R as Object Storage
   end
   F->>W: close the box (signed act, passkey check)
   W->>B: deliver act
@@ -201,34 +205,34 @@ sequenceDiagram
     Note over B: box: closing to active, alarm cleared
   end
   B->>S: grace over (alarm)
-  S->>B: deleteAll, and each run DO
+  S->>B: delete the box's rows and its runs' journal
   S->>R: delete the box prefix
   S->>K: delete the wrapped data key
-  Note over S: box: deleted; PITR history remains 30 days but is unreadable
+  Note over S: box: deleted; the provider's history remains for its window but is unreadable
 ```
 
-Failure path (TLC keyinpitr): if the wrapped key sat in a DO, a restore of that DO within 30 days would bring the key back and make the restored box readable. The design keeps keys only in a store without restorable history.
+Failure path (TLC keyinpitr): if the wrapped key sat in Postgres, a restore within the window would bring the key back and make the restored box readable. The design keeps keys only in a store without restorable history.
 
 ## 8. Gap table
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | A box's pin moves one Durable Object at a time, so businesses move at their own pace ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). A platform release never migrates a box without its pin moving ([A1](../A1-the-box-and-its-zones/README.md)). |
-| 2 | answered | The box object holds the timeline, so no stored fact goes stale here. Archives are nightly, and restore verifies the chain ([section 3](#3-backup-and-restore)). |
-| 3 | answered | Provisioning starts from the founder's first signed act at sign-up, with or without a business folder ([section 10](#10-provisioning-from-a-business-folder-and-the-box-kind)). Shared jobs are Singletons woken by Cron Triggers ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). |
+| 1 | answered | A box's pin is a row of its own, so businesses move at their own pace ([section 1](#1-tenancy-every-row-carries-its-box-pstack-architect)). A platform release never migrates a box without its pin moving ([A1](../A1-the-box-and-its-zones/README.md)). |
+| 2 | answered | The record and its timeline line are written in one transaction, so no stored fact goes stale here. Archives are nightly, and restore verifies the chain ([section 3](#3-backup-and-restore)). |
+| 3 | answered | Provisioning starts from the founder's first signed act at sign-up, with or without a business folder ([section 10](#10-provisioning-from-a-business-folder-and-the-box-kind)). Shared jobs are woken by a Neon schedule ([section 1](#1-tenancy-every-row-carries-its-box-pstack-architect)). |
 | 4 | open | A box key deleted by error makes a live box unreadable. Proposal: only the cleanup singleton deletes keys, after the grace period, and the owner's archive carries a second wrapped copy; this is not built. |
 | 5 | answered | Closing has a grace period the person can cancel ([section 4](#4-export-close-and-delete)). |
-| 6 | answered | A box object is named by business id, so a second provisioning request reaches the same object ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). |
+| 6 | answered | The business id is the box's key, so a second provisioning request finds the same box ([section 1](#1-tenancy-every-row-carries-its-box-pstack-architect)). |
 | 7 | answered | A restored box is verified by its chain and signatures before it is served ([section 3](#3-backup-and-restore)). |
 | 8 | answered | [Section 5](#5-limits-and-cost); model spend is metered per run ([B11](../B11-outcomes-and-cost-metering/README.md)). |
 | 9 | answered | Export writes the owner's copy; delete is crypto-shredding under the box key, which covers the 30-day restorable history, after the grace period and the final archive ([section 4](#4-export-close-and-delete), [section 6](#6-what-tlc-checked)). |
-| 10 | answered | One Durable Object per box, single-threaded, so one box's acts are ordered ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). |
+| 10 | answered | Each act takes its box's lock in the transaction that writes it, so one box's acts are ordered ([section 1](#1-tenancy-every-row-carries-its-box-pstack-architect)). |
 | 11 | answered | [Section 4](#4-export-close-and-delete) and the model ([section 6](#6-what-tlc-checked)). |
 | 12 | answered | Only the founder, or a holder with the close right ([B14](../B14-operators/README.md)), may close; Naive staff never read or recover a box ([B12](../B12-authority-and-threat-model/README.md)). |
 
 ## 9. The laptop working copy: deleted
 
-The `sync-copy` kind and its offline sync client kept a laptop folder of a business's records in two-way sync with a business store (EE-174, EE-178). That made a second live copy of a box, which the box-only-hosted rule forbids. They were deleted on 2026-12-16 (EE-350), with their TLC models (`models/sync/`, `models/plugin-setup/sync/`). A business keeps records before it has a box in a one-way business folder ([B18](../B18-the-business-folder/README.md)), and moves them into a box by uploading it ([section 10](#10-provisioning-from-a-business-folder-and-the-box-kind)). The rules that said which files of a folder are records stay, in `packages/naive/src/engine/folder-files.ts`.
+Deleted on 2026-12-16 (EE-350); what it was and what replaced it is [beside the README](beside-the-readme.md#the-laptop-working-copy-deleted).
 
 ## 10. Provisioning from a business folder, and the `box` kind
 
@@ -240,12 +244,12 @@ Sections 1 to 6 provision a box empty at sign-up, or restore one from its own si
 
 A box is a node of the kind `box`, kept by the Naive platform, not inside the box: a box cannot record that it does not exist. One node per business id, `box/<business id>`. Its states extend the model of section 6. The import itself is checked by [`FolderImport.tla`](models/box-lifecycle/FolderImport.tla) (B18 section 8), and the kind's own rules by [`Box.tla`](models/box-lifecycle/Box.tla), below.
 
-Where its state lives: no business record projects the node, because a deleted box's records are shredded while its node must still say deleted. Its events sit on the Naive platform's own timeline, keyed by business id, and its state is replayed from them. Where on Cloudflare that timeline is kept is not designed and not built.
+Where its state lives: no business record projects the node, because a deleted box's records are shredded while its node must still say deleted. Its events sit on the Naive platform's own timeline, keyed by business id, and its state is replayed from them. Where that timeline is kept is not designed and not built.
 
 | State | Meaning |
 |---|---|
 | absent | no box: never founded, or its import was refused |
-| provisioning | the founding act arrived; the Durable Object and its key are being made |
+| provisioning | the founding act arrived; the box's first rows and its key are being made |
 | importing | a folder is being replayed ([B18 section 5](../B18-the-business-folder/README.md#5-upload-is-the-founding-act)) |
 | active | the box serves acts |
 | suspended | section 4; serves no acts |
@@ -257,7 +261,7 @@ Events, with who sends each. A person's events are refused for a model, an agent
 | Event | Sent by | Moves | Guards |
 |---|---|---|---|
 | `found` | the founding person: their first signed act, with or without a folder | absent to provisioning | stamped |
-| `provisioned` | the door's code: the Durable Object and its key exist | provisioning to importing with a folder, else to active | with-folder |
+| `provisioned` | the door's code: the box's first rows and its key exist | provisioning to importing with a folder, else to active | with-folder |
 | `imported` | the door's code: the replay founded every record | importing to active | |
 | `import-refused` | the door's code: the replay was refused | importing to absent: nothing founded | |
 | `suspend` | the founder, or a holder of the close right | active to suspended | close-right |
@@ -307,11 +311,11 @@ The kind's build contract is [`kinds/box.json`](kinds/box.json), and the build [
 | # | Who, where | Reads | Writes | Node and state |
 |---|---|---|---|---|
 | 1 | Founding person, web app | the business folder | `found` with the folder, signed, stamped by the door | `box/acme`: provisioning |
-| 2 | The door's code, the front Worker | the business id | the box's Durable Object and its wrapped data key; `provisioned` | `box/acme`: importing |
-| 3 | The door, in the box's object | `.naive/conventions.json` and the acts log | the replay ([10.2](#102-the-import)); `imported` | `box/acme`: active |
+| 2 | The door's code, the front function | the business id | the box's first rows and its wrapped data key; `provisioned` | `box/acme`: importing |
+| 3 | The door | `.naive/conventions.json` and the acts log | the replay ([10.2](#102-the-import)); `imported` | `box/acme`: active |
 | 4 | Founder, web app | the box | `close`, signed, with the close right | `box/acme`: closing, deletes after the close plus 30 days |
-| 5 | The door, in the box's object | the box's records | the final signed archive to the owner bucket; `archived` | `box/acme`: closing, archive written |
-| 6 | Cleanup singleton, woken by a Cron Trigger on day 29 | `box/acme` | `delete`, refused by `grace-over` | `box/acme`: closing |
+| 5 | The door | the box's records | the final signed archive to the owner bucket; `archived` | `box/acme`: closing, archive written |
+| 6 | Cleanup singleton, woken by a schedule on day 29 | `box/acme` | `delete`, refused by `grace-over` | `box/acme`: closing |
 | 7 | Cleanup singleton, day 30 | `box/acme` | `delete` admitted first, then the shredding of [section 4](#4-export-close-and-delete) | `box/acme`: deleted |
 
 Failure path (`Box-anysender.cfg` breaks without the sender rule): an agent sends `found` for a business whose founding person never acted, and along the 7-step path an agent closes the box and a person deletes it. The design refuses each step: a person's event from an agent is refused as person-originates, and a delete from anyone but the cleanup singleton as the wrong party (`box/acme`: absent).
@@ -344,7 +348,7 @@ The import follows the box conventions of 2026-12-17 (EE-398): the founder's sig
 1. The founding person uploads the folder with the `found` act. The box goes to provisioning, then importing.
 2. The door reads `.naive/conventions.json`. An older conventions version is read through upcasters, as old timeline lines are ([B1](../B1-levels-0-to-6/README.md), EE-391); the folder is never rewritten, and an unknown version is refused.
 3. The client shows the folder's manifest, every file with its sha256, and the founder signs it as one act.
-4. The door checks every record in a dry run, in the acts log's order when there is one, else in route order, through its kind's machine, and appends nothing. A state the kind cannot reach refuses the whole import (`import-refused`): the box's Durable Object and its key are deleted, and no receipt was ever handed out.
+4. The door checks every record in a dry run, in the acts log's order when there is one, else in route order, through its kind's machine, and appends nothing. A state the kind cannot reach refuses the whole import (`import-refused`): the box's rows and its key are deleted, and no receipt was ever handed out.
 5. When every record passes, the door appends the manifest act and then each record as an observation that cites it, with origin grade **stated** ([A2](../A2-terms/README.md)). Its valid time is the date the folder states for it and its record time is the admission (section 11). A record that names a person is encrypted under that person's own key, made at the import ([section 4.1](#41-erasing-one-persons-data-ee-386), EE-386). The door returns one signed receipt, a checkpoint covering every line of the import, with the import report.
 6. A person-only state enters as a proposal. The person signs each one inside the box.
 7. A derived record type is skipped and listed in the report. A mirrored record type ([B7 section 7](../B7-ownership-and-master-records/README.md#7-of-record-or-mirrored-ee-390)) enters as a stated observation marked unconfirmed; the connector's first fetch confirms it, or raises a reconciliation item when the two differ.
@@ -358,7 +362,7 @@ The model is [box-import](models/box-import/README.md). This walks the design; n
 | # | Who, where | Reads | Writes | Node and state |
 |---|---|---|---|---|
 | 1 | Founding person, a client | the business folder | `found` with the folder, signed | `box/acme`: provisioning, then importing |
-| 2 | The door, in the box's Durable Object | `.naive/conventions.json` | nothing; it picks the upcaster chain from that version | `box/acme`: importing |
+| 2 | The door | `.naive/conventions.json` | nothing; it picks the upcaster chain from that version | `box/acme`: importing |
 | 3 | Founding person, the client | the manifest, one sha256 per file | the manifest, signed as one act (held, not yet appended) | `box/acme`: importing |
 | 4 | The door | every record, through its kind's machine | nothing: a dry run | `box/acme`: importing |
 | 5 | The door | the dry run's answer | the manifest act, then each record as a stated observation citing it, a person's record under that person's key; one signed receipt and the import report to the founder | `box/acme`: active |
@@ -368,9 +372,9 @@ The model is [box-import](models/box-import/README.md). This walks the design; n
 sequenceDiagram
   actor F as Founder (outside)
   participant C as Client (outside)
-  participant D as Door (box Durable Object)
+  participant D as The door
   participant T as Box timeline (Merkle log)
-  participant R as Owner archive (R2)
+  participant R as Owner archive (Object Storage)
   F->>C: upload the folder with the founding act
   C->>D: found (box/acme: provisioning, then importing)
   D->>D: read the conventions version, choose the upcasters
@@ -378,7 +382,7 @@ sequenceDiagram
   F->>D: signed act: import this manifest
   D->>D: dry run of every record, nothing appended
   alt a record its kind cannot reach
-    D-->>F: import refused, the record named (box/acme: absent; its Durable Object and key deleted)
+    D-->>F: import refused, the record named (box/acme: absent; its rows and key deleted)
   else every record passes
     D->>T: append the manifest act, then each record as a stated observation citing it
     D-->>F: one signed receipt and the import report (box/acme: active)
@@ -406,18 +410,18 @@ A box is kept by [event sourcing](ref:fowler-2005-event-sourcing) (EE-383), so i
 | Provenance | [W3C PROV](ref:prov-o): a record is an Entity, an act or run is an Activity, a person or worker is an Agent. An export maps each line to PROV-JSON | no. Lines carry agent and activity fields that map to PROV, with no PROV export |
 | Tamper evidence | a Merkle log in the style of [RFC 9162](ref:rfc-9162), with signed checkpoints held outside the box and a signed receipt returned to the actor at admission | no. Each journal is a hash chain, and nothing leaves the box |
 | Time | bitemporal, after [SQL:2011](ref:iso-iec-9075-2): record time, set by the door, and valid time, stated by the actor. A correction is a new line. An as-of read takes both times | in part. A line has `at` and `effective`, and as-of reads use record time only |
-| Store | one Durable Object per box, its SQLite the system of record ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect), EE-344) | no |
+| Store | rows that carry their box's id, Postgres the system of record ([section 1](#1-tenancy-every-row-carries-its-box-pstack-architect), EE-546) | no |
 | Export | the signed archive and the business folder ([section 4](#4-export-close-and-delete)) | no |
 
 The Naive platform's own timeline, where `box` nodes live, is not covered by this section yet. The proposal (EE-398) is the same envelope, Merkle log and receipts, so a founder's `found` and `close` carry receipts, and the actor of a box event is an opaque person id whose name stays inside the box under that person's key; this is not built.
 
-The alternatives for the store were XTDB (bitemporal SQL), Datomic (an accumulate-only database with as-of reads) and KurrentDB (an event store). Each is one shared service across tenants. That makes per-box isolation and per-box key shredding the service's job and not the box's, so each stays an alternative and none is adopted.
+The alternatives to Postgres for the store were XTDB, Datomic and KurrentDB; none is adopted.
 
 ### 11.1 Runtime view: an act is admitted, corrected and audited
 
 1. A person signs an act in a harness and sends it to the box's door. The box node is `active`.
 2. The door checks the act ([B12](../B12-authority-and-threat-model/README.md)) and sets its record time. The actor cannot set it. The act's valid time is the one the actor states, or the record time.
-3. The door appends the line to the Merkle log in the box's Durable Object and returns a signed receipt, a checkpoint that includes the line, to the actor.
+3. The door appends the line to the Merkle log in Postgres and returns a signed receipt, a checkpoint that includes the line, to the actor.
 4. Signed checkpoints go out to the owner's archive bucket on a schedule.
 5. Later the person corrects the fact. The correction is a new act with an earlier valid time. No line is changed.
 6. An auditor holds a receipt or a checkpoint. They ask the box for a consistency proof against the current checkpoint and accept the log only when the proof holds.
@@ -426,8 +430,8 @@ The alternatives for the store were XTDB (bitemporal SQL), Datomic (an accumulat
 sequenceDiagram
   actor P as Person
   participant H as Harness
-  participant D as Door (box Durable Object, box active)
-  participant R as Owner archive (R2)
+  participant D as The door (box active)
+  participant R as Owner archive (Object Storage)
   actor A as Auditor
   P->>H: sign act (valid time stated)
   H->>D: act
@@ -452,7 +456,7 @@ End state: the box node stays `active`, the log has grown by two lines, and ever
 | part-of | this view | [the master design](../README.md), deployment viewpoint |
 | realizes | this view | [the box and its zones](../A1-the-box-and-its-zones/README.md): the one deployment that holds every box |
 | uses | this view | the `permission`, `element` and `request` kinds ([`interface.json`](interface.json)) |
-| allocation | each box | one Durable Object; each program run, one workflow object |
+| allocation | each box | its id on every row; each program run, one journal |
 | satisfy | sections 4 and 4.1 | EE-386 (erasure) and the close and delete rules of 2026-12-15 |
 | verify | the models below | sections 4, 10 and 11 |
 | refine | section 11 | EE-384, the standard for each part of the timeline |
@@ -476,20 +480,20 @@ End state: the box node stays `active`, the log has grown by two lines, and ever
 |---|---|---|
 | Recoverability | Any box restores from its nightly archive and verifies before it is served. | Restore runs replay and verification (section 3); a restore drill is not built. |
 | Confidentiality after delete | No copy of a deleted box, backups included, is readable. | `BoxLifecycleDO.tla` design holds. |
-| Isolation | One box's acts never reach another box's storage. | One Durable Object per box (section 1). |
-| Cost | An idle box costs storage only. | The cost table from the Cloudflare spike is not built (section 5). |
+| Isolation | One box's acts never reach another box's storage. | Row security in Postgres (section 1); its attack tests are not built on main. |
+| Cost | An idle box costs storage only. | The cost table from the first run on Neon is not built (section 5). |
 
 ## Standards
 
 - [ISO/IEC/IEEE 42010:2022](ref:iso-iec-ieee-42010): the deployment view of the master design.
 - [CloudEvents](ref:cloudevents) 1.0, [W3C PROV](ref:prov-o), [RFC 9162](ref:rfc-9162) and SQL:2011 time, for the timeline (section 11).
-- OpenTelemetry, through `CloudflareTracer`, for traces.
+- OpenTelemetry, over OTLP, for traces.
 
 ## Decisions
 
 | Decision | What it says | Enforcer |
 |---|---|---|
-| EE-344 | Cloudflare hosts the Naive platform; Fly.io with Neon is the fallback. | none yet, listed in `decision-enforcers.json` |
+| EE-546 | Neon hosts the Naive platform's code, records and files; it replaces Cloudflare Durable Objects (EE-344). | judgment, until rules HP-1 to HP-6 have their tests |
 | EE-350 | The laptop working copy and its sync are deleted. | none yet, listed in `decision-enforcers.json` |
 | EE-384 | A box's history is its own timeline, each part following an outside standard. | bug path `Checkpoints-noreceipt.cfg` |
 | EE-386 | Erasure by deleting a person's key and appending a tombstone. | bug path `Erasure-rewrite.cfg` |
@@ -500,7 +504,7 @@ End state: the box node stays `active`, the log has grown by two lines, and ever
 
 - The `found` act with a folder at the door and the import route; the `box` kind they drive is built (build `box`). Not built; owner F-master.
 - A sandbox copy of a whole box (EE-385), filed as request R1 in [`interface.json`](interface.json). Not built.
-- Where on Cloudflare the Naive platform's own timeline is kept (section 10.1). Not designed.
+- Where the Naive platform's own timeline is kept (section 10.1). Not designed.
 - The encrypting Schema at the workflow activity boundary (section 4). Not built.
 - The cost table and the restore drill. Not built.
 

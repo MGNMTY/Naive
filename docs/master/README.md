@@ -100,7 +100,7 @@ Each D view names its platform in its header: the Effect platform (D1 to D6, D9)
 | D10 | [The web app](D10-the-web-app/README.md) | design definition | analysis | D10-the-web-app/models/webapp (LiveView.tla, cursor.cfg passes, head.cfg fails) | no | no |
 | D11 | [Build readiness (the preflight)](D11-build-readiness/README.md) | design definition | analysis (Torian verified 13:14Z; gate table and merge queue decided 13:32Z, EE-339) | daedalus/models/build (Build.tla, derived.cfg passes, cached.cfg fails) | yes | partly |
 | D12 | [Roadmap state](D12-roadmap-state/README.md) | design definition | analysis (Torian verified 21:46Z) | daedalus/models/roadmap (Roadmap.tla, derived.cfg passes, stored.cfg fails) | yes | partly |
-| D13 | [The hosted Naive platform](D13-hosted-platform/README.md) | design definition | analysis (Torian verified 21:16Z, Cloudflare rewrite 21:42Z) | D13-hosted-platform/models/box-lifecycle (BoxLifecycleDO.tla, design.cfg passes, deleteall.cfg, keyinpitr.cfg and noexport.cfg fail) | no | no |
+| D13 | [The hosted Naive platform](D13-hosted-platform/README.md) | design definition | analysis (Torian verified 21:16Z, moved to Neon 2026-12-25 09:48Z) | D13-hosted-platform/models/box-lifecycle (BoxLifecycleDO.tla, design.cfg passes, deleteall.cfg, keyinpitr.cfg and noexport.cfg fail) | no | no |
 | D14 | [The build method in Effect](D14-the-build-method-in-effect/README.md) | design definition | analysis (decided by Torian on cards 2026-12-17 00:17Z to 01:25Z, verified 02:34Z) | daedalus/models/arch-graph (design.cfg holds, registry.cfg fails), daedalus/models/spec-life (design.cfg holds, latecleanup.cfg and nopin.cfg fail), daedalus/models/extension (design.cfg holds, nomigrate.cfg and nogate.cfg fail) | no | no |
 
 ## Gap table

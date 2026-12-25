@@ -22,7 +22,7 @@ The shared kernel is the runtime every product runs on: one machine of stateful 
 
 - **Torian (owner).** Every stateful thing of every product is a node on one machine, driven by one event stream, with no second interpreter anywhere. The kernel is designed in full before it is moved.
 - **Product authors (Naive, Daedalus, Polity, NTS).** Declare their own words and kinds without editing the kernel, and get the door, the timeline, propagation and the Lean cases for free.
-- **Operators of the hosted Naive platform.** One executable model per Durable Object with SQLite (EE-344); the kernel must run there unchanged from the laptop and the tests.
+- **Operators of the hosted Naive platform.** The hosted Naive platform runs on Neon Postgres (EE-546); the kernel must run there unchanged from the laptop and the tests.
 - **People acting in an executable model.** Only a person decides; a refusal says which rule refused; nothing they signed is rewritten.
 - **Independent verifiers.** The TypeScript machine and the Lean model stay one machine, checked case by case for every product's kinds.
 

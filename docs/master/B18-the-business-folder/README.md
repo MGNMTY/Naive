@@ -264,7 +264,7 @@ The model is section 8's: [FolderImport.tla](../D13-hosted-platform/models/box-l
 | 7 | answered | Every record decodes against its schema twice: in the checker and in the replay ([section 4](#4-the-offline-checker)). |
 | 8 | open | Limits per upload are not built: the proposal is the per-box limits of [D13 section 5](../D13-hosted-platform/README.md#5-limits-and-cost). |
 | 9 | answered | The folder is the business's own; Naive never reads it before upload, and export writes the same format ([section 1](#1-what-this-view-covers)). |
-| 10 | answered | One upload at a time per business id, because the box object is named by it ([D13 section 1](../D13-hosted-platform/README.md#1-tenancy-one-durable-object-per-box-pstack-architect)). |
+| 10 | answered | One upload at a time per business id, because the box object is named by it ([D13 section 1](../D13-hosted-platform/README.md#1-tenancy-every-row-carries-its-box-pstack-architect)). |
 | 11 | answered | The replay founds all or nothing ([section 5](#5-upload-is-the-founding-act), [model](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla)). |
 | 12 | answered | Only the founding person uploads; person-only records wait for that person's signature ([section 3](#3-a-folders-records-are-claims), [model](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla)). |
 

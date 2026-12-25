@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D13-hosted-platform/README.md",
-  "anchor": "20fe694d71c614e8",
-  "owner": "F-master",
-  "text": "- An idle box costs storage only. An active box pays for requests and CPU while its acts and runs execute, plus model spend metered per run ([B11](../B11-outcomes-and-cost-metering/README.md)). Prices at 10, 100 and 1,000 boxes come from the Cloudflare spike; a cost table here is not built."
-}

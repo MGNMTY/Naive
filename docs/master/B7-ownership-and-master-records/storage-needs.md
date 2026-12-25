@@ -35,9 +35,9 @@ A store is a module, as a record type is. It states what it provides against the
 |---|---|---|---|---|---|---|---|
 | A business folder at rest ([the business folder](../D13-hosted-platform/README.md#10-provisioning-from-a-business-folder-and-the-box-kind)) | `many` | no | `unique` | `scan` | yes | no | no: it is data at rest, and its states are claims |
 | The file store the code has today: a folder written through the door on one machine. It is what the tests and this repository's own work use, and it is not a box | `many` | no: one file is written at a time | `unique` | `scan` | yes | no | yes |
-| The hosted box: one Durable Object with its own SQLite ([tenancy](../D13-hosted-platform/README.md#1-tenancy-one-durable-object-per-box-pstack-architect)) | `stream`, inside 10 GB | yes: one object, one act at a time | `gapless` | `indexed` | yes, in the object store | yes | yes |
+| The hosted box: rows that carry its id, in Neon Postgres ([tenancy](../D13-hosted-platform/README.md#1-tenancy-every-row-carries-its-box-pstack-architect)) | `stream` | yes: one transaction, one act at a time | `gapless` | `indexed` | yes, in the object store | yes | yes |
 
-The values for the hosted box are read from the hosted platform view and are proposals until the store module is written against the vendored source. A split of one box across several objects is neither designed nor built, so the 10 GB limit is a hard edge here.
+The values for the hosted box are read from the hosted platform view and are proposals until the store module is written against the vendored source. How large one box may grow has not been measured on Neon.
 
 ## 4. The answer
 

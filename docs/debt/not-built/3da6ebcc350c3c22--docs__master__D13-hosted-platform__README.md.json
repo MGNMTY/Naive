@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-hosted-platform/README.md",
+  "anchor": "3da6ebcc350c3c22",
+  "owner": "F-master",
+  "text": "| Isolation | One box's acts never reach another box's storage. | Row security in Postgres (section 1); its attack tests are not built on main. |"
+}

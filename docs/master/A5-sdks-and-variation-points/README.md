@@ -197,7 +197,7 @@ The model is [models/extension](../daedalus/models/extension/README.md). TLC hol
 ```mermaid
 sequenceDiagram
   actor P as Person (IT holder)
-  box Hosted (the Naive platform, one Durable Object per box)
+  box Hosted (the Naive platform)
     participant D as door
     participant X as build-method extension
     participant C as connection port
