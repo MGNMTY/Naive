@@ -26,6 +26,8 @@ stateDiagram-v2
 
 ## A guest's agreement
 
+The guest was invited by the business, so nothing they see on this page names Naive. The page's script still does.
+
 `/agree#<secret>` is for somebody invited to a talk.
 It has two boxes, being recorded and having what they say kept, and neither is ever ticked beforehand.
 The answer goes to the database, where [`consent.sql`](../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.sql) refuses a recording, a transcript, a quote or a need that the guest did not agree to before the talk began.

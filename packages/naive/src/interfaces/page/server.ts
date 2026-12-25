@@ -31,7 +31,7 @@ import { RecordsLive } from "../../store/postgres/records.ts";
 import { Accounts, AccountsLive } from "./accounts.ts";
 import { Answers, AnswersLive } from "./answers.ts";
 import { pageScript } from "./browser/build.ts";
-import { PAGE, STYLE } from "./browser/html.ts";
+import { GUEST_PAGE, PAGE, STYLE } from "./browser/html.ts";
 import { Guests, GuestsLive } from "./guest.ts";
 import { AUTH_PATH, OPEN, SignIn, SignInLive } from "./sign-in.ts";
 import type { Who } from "./signing.ts";
@@ -57,8 +57,8 @@ const asker = Effect.gen(function* () {
 /** What the work gives, or why not, in words. What broke is logged here and never sent. */
 const told = <A, E, R>(work: Effect.Effect<A, E, R>) => work.pipe(Effect.map((a) => HttpServerResponse.isHttpServerResponse(a) ? a : say(a)), Effect.catch((e) => {
   if (e instanceof Refused) return Effect.succeed(refused(e.rule, e.message));
-  if (Schema.isSchemaError(e)) return Effect.succeed(refused("bad-request", "This is not an address or an answer Naive knows."));
-  return Effect.logError("the page could not answer", e).pipe(Effect.as(say({ why: "unavailable", message: "Naive could not do that just now. Try again in a minute." }, 503)));
+  if (Schema.isSchemaError(e)) return Effect.succeed(refused("bad-request", "This is not an address or an answer this page knows."));
+  return Effect.logError("the page could not answer", e).pipe(Effect.as(say({ why: "unavailable", message: "That could not be done just now. Try again in a minute." }, 503)));
 }));
 
 const Routes = (site: Site, script: string) => {
@@ -70,7 +70,7 @@ const Routes = (site: Site, script: string) => {
   const about = <A, E, R>(work: (_who: Who, _code: string) => Effect.Effect<A, E, R>) => Effect.flatMap(asker, (who) => Effect.flatMap(Question, ({ code }) => work(who, code)));
   const file = (body: string, contentType: string) => Effect.succeed(HttpServerResponse.text(body, { contentType })), page = file(PAGE, "text/html; charset=utf-8");
   return HttpRouter.addAll([
-    HttpRouter.route("GET", "/", page), HttpRouter.route("GET", "/q/:code", page), HttpRouter.route("GET", "/first", page), HttpRouter.route("GET", "/accounts/gmail", page), HttpRouter.route("GET", "/agree", page),
+    HttpRouter.route("GET", "/", page), HttpRouter.route("GET", "/q/:code", page), HttpRouter.route("GET", "/first", page), HttpRouter.route("GET", "/accounts/gmail", page), HttpRouter.route("GET", "/agree", file(GUEST_PAGE, "text/html; charset=utf-8")),
     HttpRouter.route("GET", "/page.js", file(script, "text/javascript; charset=utf-8")),
     HttpRouter.route("GET", "/page.css", file(STYLE, "text/css; charset=utf-8")),
     HttpRouter.route("POST", "/api/first", fromPage(Effect.gen(function* () {

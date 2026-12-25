@@ -66,6 +66,7 @@ describe("a guest says what may be kept of a talk", { concurrency: 1 }, () => {
     const g = await invited(), page = await opened(g.link);
     const unticked = async (when: string) => { assert.equal(await page.locator("input[type=checkbox]").count(), 2); for (const b of [record(page), keep(page)]) assert.equal(await b.isChecked(), false, `a box is ticked beforehand ${when}`); };
     await unticked("on the first visit"); await picture(page, "1-asked");
+    assert.doesNotMatch(`${await page.title()} ${await page.locator("body").innerText()}`, /naive/i, "a guest is not told of Naive");
     assert.match(await page.locator("#agree").innerText(), /Magnanimity has invited you/); assert.doesNotMatch(await page.locator("#agree").innerText(), /\{business\}/);
     assert.equal(await keeps(g.talk), "no-consent", "opening the page is no answer");
     await record(page).check(); await keep(page).check(); await picture(page, "2-ticked"); await save(page);
@@ -108,7 +109,7 @@ describe("a guest says what may be kept of a talk", { concurrency: 1 }, () => {
   test("the server stops while a guest answers: they are told, their ticks stay, and the same press works later", async () => {
     const g = await invited(), page = await opened(g.link); await record(page).check(); await keep(page).check();
     await running.dispose(); await save(page);
-    await page.getByRole("alert").filter({ hasText: "Naive could not be reached" }).waitFor(); await picture(page, "7-not-reached");
+    await page.getByRole("alert").filter({ hasText: "This page could not be reached" }).waitFor(); await picture(page, "7-not-reached");
     assert.deepEqual([await record(page).isChecked(), await keep(page).isChecked()], [true, true]);
     running = serve(); await running.runPromise(Effect.void); await save(page); await says(page, "The talk may be recorded");
     assert.deepEqual(await answers(g.talk), [{ recorded: true, stored: true }]);

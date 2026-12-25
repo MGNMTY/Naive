@@ -85,6 +85,8 @@ export const PAGE = `<!doctype html>
 <script src="/page.js"></script>
 </body>
 </html>`;
+/** The same page as a guest gets it. A guest was invited by the business, so what they see does not name Naive. */
+export const GUEST_PAGE = PAGE.replace("<title>Naive</title>", "<title>Before we talk</title>").replace('<a href="/">Naive</a>', "");
 
 export const STYLE = `
 :root { color-scheme: light dark; --ink: #1c1b19; --soft: #5c5952; --paper: #fbfaf7; --rule: #d9d5cb; --act: #1f4f46; --on-act: #ffffff; --trouble: #8c2f1b; }

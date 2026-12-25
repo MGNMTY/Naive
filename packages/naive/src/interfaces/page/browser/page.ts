@@ -12,7 +12,7 @@ const code = /^\/q\/([^/]+)$/.exec(location.pathname)?.[1] ?? null, here = code 
 let open: { readonly question: Shown; readonly seen: string } | null = null;
 
 const ask = Effect.fnUntraced(function* <A>(path: string, body?: unknown) {
-  const unreached = () => new PageError({ why: "not-reached", message: "Naive could not be reached. Check your connection and try again." });
+  const unreached = () => new PageError({ why: "not-reached", message: "This page could not be reached. Check your connection and try again." });
   const r = yield* Effect.tryPromise({ try: () => fetch(path, body === undefined ? { cache: "no-store" } : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), catch: unreached });
   const said = yield* Effect.tryPromise({ try: () => r.json() as Promise<unknown>, catch: unreached });
   if (r.ok) return said as A;
@@ -27,7 +27,7 @@ const made = <K extends keyof HTMLElementTagNameMap>(tag: K, text = "", name = "
 const show = (id: string): void => {
   for (const s of document.querySelectorAll<HTMLElement>("main > section")) s.hidden = s.id !== id;
   const h = at(id).querySelector("h1");
-  if (h) { document.title = `${h.textContent} - Naive`; h.focus({ preventScroll: true }); }
+  if (h) { document.title = location.pathname === "/agree" ? h.textContent : `${h.textContent} - Naive`; h.focus({ preventScroll: true }); }
 };
 const put = (id: string, text: string | null): void => { at(id).textContent = text ?? ""; at(id).hidden = text === null; };
 const trouble = (message: string | null): void => { put("trouble", message); if (message !== null) scrollTo(0, 0); };
