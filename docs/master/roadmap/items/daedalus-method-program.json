@@ -8,7 +8,8 @@
   ],
   "decisions": [
     "EE-369",
-    "EE-392"
+    "EE-392",
+    "EE-557"
   ],
   "scope": "Pin and vendor pstack; ship gap-hunt, runtime-view, master-design, master-build and decision-record versioned in Daedalus as prompt text; design the purpose-first method program and its run kind (architect pass and model first), then build it.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM",
@@ -17,6 +18,8 @@
     "daedalus-groundwork-and-who-runs-it-view",
     "daedalus-method-program",
     "implementation-research",
-    "method-run-model-cases"
+    "method-run-model-cases",
+    "before-design-plan",
+    "before-design"
   ]
 }
