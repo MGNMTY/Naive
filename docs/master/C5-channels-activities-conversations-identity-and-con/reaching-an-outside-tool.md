@@ -2,7 +2,7 @@
 
 Up: [C5 Channels, activities, conversations, identity and connections](README.md)
 
-State: decided by [EE-553](../../decisions/EE-553.json) on 2026-12-25. Nothing on this page is built, and no real call has been made.
+State: decided by [EE-553](../../decisions/EE-553.json) on 2026-12-25. The connection record is built, and a connection may be reached only while it is connected. The port, the adapter, the bridge and the rest of this page are not built, and no real call has been made.
 
 A process chooses a tool, such as Gmail to invite an interview guest. This page says how any step reaches any such tool, how the answer and the errors come back, how an event from outside comes in, and how all of it is seen. Which tool a process uses is chosen elsewhere.
 

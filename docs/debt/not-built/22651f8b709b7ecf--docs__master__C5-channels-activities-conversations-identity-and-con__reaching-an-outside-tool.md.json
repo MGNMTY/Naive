@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C5-channels-activities-conversations-identity-and-con/reaching-an-outside-tool.md",
+  "anchor": "22651f8b709b7ecf",
+  "owner": "F-master",
+  "text": "State: decided by [EE-553](../../decisions/EE-553.json) on 2026-12-25. The connection record is built, and a connection may be reached only while it is connected. The port, the adapter, the bridge and the rest of this page are not built, and no real call has been made."
+}

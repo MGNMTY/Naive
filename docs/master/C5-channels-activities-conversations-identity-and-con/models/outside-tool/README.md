@@ -6,4 +6,8 @@ The model behind [reaching an outside tool](../../reaching-an-outside-tool.md). 
 
 Run one config with `node packages/daedalus/scripts/tla.ts docs/master/C5-channels-activities-conversations-identity-and-con/models/outside-tool ot-design.cfg`.
 
-Not built: every action of this model. There is no code to pin yet.
+What each action stands on in the code:
+
+- `Refuse`: [a connection may be reached only while it is connected](../../../../../packages/naive/src/engine/kinds/connection.ts#L55-L56).
+- `Revoke`: [a connected or failing connection is revoked, and nothing moves out of revoked](../../../../../packages/naive/src/engine/kinds/connection.ts#L118).
+- Every other action: not built.
