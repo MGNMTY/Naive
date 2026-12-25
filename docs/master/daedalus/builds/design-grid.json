@@ -14,11 +14,14 @@
       { "source": "EE-556", "case": "DG-4: if a piece of plumbing is taken out of the design or out of the code, then it is named", "test": "packages/daedalus/src/checks/check-design-grid-test.ts" },
       { "source": "EE-556", "case": "DG-5: if a proof's program, file, script or test is not there, then the proof is refused", "test": "packages/daedalus/src/checks/check-design-grid-test.ts" },
       { "source": "EE-556", "case": "DG-6: a part is found where the code defines it, and a comment or a use of its name is not a definition", "test": "packages/daedalus/src/standard/plumbing-test.ts" },
-      { "source": "EE-556", "case": "DG-7: if a part's name fits two places in a file, then it is refused until it says which", "test": "packages/daedalus/src/standard/plumbing-test.ts" }
+      { "source": "EE-556", "case": "DG-7: if a part's name fits two places in a file, then it is refused until it says which", "test": "packages/daedalus/src/standard/plumbing-test.ts" },
+      { "source": "EE-556", "case": "DG-8: if a proof on a place somebody else runs does not say what it ran against, or says the real service and has no receipt of that run from that service, then it is refused", "test": "packages/daedalus/src/checks/check-design-grid-test.ts" },
+      { "source": "EE-556", "case": "DG-9: if any requirement ran only against a stand-in, waits or has no proof, then the design is not done, and the report says first what is missing and who gives it", "test": "packages/daedalus/src/checks/check-design-grid-test.ts" },
+      { "source": "EE-556", "case": "DG-10: a stand-in is found from the files a proof loads or starts, and not from what its author says", "test": "packages/daedalus/src/standard/stand-ins-test.ts" }
     ],
-    "acceptance": ["packages/daedalus/src/checks/check-design-grid-test.ts", "packages/daedalus/src/standard/plumbing-test.ts"],
-    "skeleton": "8fff65fe5e5133c903db1bae3160cc6f724ec286",
-    "frozen": ["packages/daedalus/src/checks/check-design-grid-test.ts", "packages/daedalus/src/standard/plumbing-test.ts"],
+    "acceptance": ["packages/daedalus/src/checks/check-design-grid-test.ts", "packages/daedalus/src/standard/plumbing-test.ts", "packages/daedalus/src/standard/stand-ins-test.ts"],
+    "skeleton": "19bb73f7e3cbec2f324e983d9379d16df9ba06c2",
+    "frozen": ["packages/daedalus/src/checks/check-design-grid-test.ts", "packages/daedalus/src/standard/plumbing-test.ts", "packages/daedalus/src/standard/stand-ins-test.ts"],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
   }
 }

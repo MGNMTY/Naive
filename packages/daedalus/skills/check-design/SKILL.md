@@ -29,6 +29,8 @@ node packages/daedalus/src/checks/check-design-grid.ts <file>
 
 It asks five questions (does it work, each error, the edges, two at once, dies halfway) in each aspect of each layer and connection the design touches, and names every one left blank. It can't see a layer the design forgot to name, so walk the real thing from the person's first act to the last row and compare.
 
+It prints first what is not proven for real. Never report a run against a stand-in as proof of the real service: say what is missing, and ask the person named for it in the same message.
+
 ## 2. Fix every finding
 
 Fix the draft and run it again until it reports 0 findings. Do not explain a finding away. If a rule is wrong for this design, say so to Torian in the same message that shows the design.

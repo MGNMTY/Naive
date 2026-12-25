@@ -191,7 +191,7 @@ export const RULES: readonly Rule[] = [
     subject: "tree",
     move: "in-kit",
     file: "packages/daedalus/src/checks/check-design-grid.ts",
-    run: cmd("node", "packages/daedalus/src/checks/check-design-grid.ts"),
+    run: cmd("node", "packages/daedalus/src/checks/check-design-grid.ts", "--landing"),
     says: "blank or doubled cell, filler, place left out, or a part or proof that is not in the code",
     lands: "required",
     severity: "error",
