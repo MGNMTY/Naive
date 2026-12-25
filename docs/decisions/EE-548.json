@@ -1,0 +1,26 @@
+{
+  "id": "EE-548",
+  "date": "2026-12-25",
+  "decision": "Levels 0 to 2 stay open while a business runs, and levels 3 to 6 run and end. A process group, a function and the business do no work and set no order: they show one of four states, worked out on every read from the activities below them. Working: something below can go on now. Waiting: what is missing is on its way, and the level says what it is and which process makes it. Stuck: nothing will bring what is missing, and the level says why. Caught up: everything below has worked with its inputs as they stand, which ends when one changes. A level at work still names what is stuck below it. An input is the part of a record an activity reads, and says whether a change to it sends the activity back. Activities that would send each other back for ever are refused before anything runs. Work is done at once the first time, and done again only after everything up the line has settled. Not built on main.",
+  "why": "Torian saw on 2026-12-25 14:35Z (cmsg_01TRojivaFzywKqAKrsycdv8HgXbAgYcgC91ZYwx3LTuCY) that a process group stays open while others work, named level 2 as the place to watch it at 14:42Z (cmsg_01TRojivaFzywKqAKrsycdv8EpNTSAeUjMGXXeodM61Xj9), and agreed to the split of the levels at 14:50Z (cmsg_01TRojivaFzywKqAKrsycdv8HX1eiYreBgVQg2VjCSVqkT). The rules on parts, loops and doing work again are the agent's: a run of Discovery's nine processes through a first version of the code never ended without the first two, and took 74 activity runs without the third where it now takes 46. Torian was shown them the same day and may change them.",
+  "status": "in-force",
+  "related": [
+    "EE-542",
+    "EE-543",
+    "EE-544",
+    "EE-545"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B1-levels-0-to-6/what-each-level-shows.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A state of a group, a function or the business that somebody sets or stores, an order written on a level, or a wait that does not say what it is for. The tests of rules LS-1 to LS-11 replace this judgment as they are built.",
+    "owner": "F-master"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "2026-12-25-what-each-level-shows",
+  "date": "2026-12-25",
+  "about": "Plans the build of EE-548: what the business, a function and a process group show while the work below them runs. Question: does a level need a state of its own? No, everything it shows can be read from its activities. Delete: a stored state, and an order written on a group. Simplify: four states for every level, and one rule for a wait on a record and a wait on another activity. Accelerate: work is done again once, after the changes settle. Automate: a check refuses loops that never end.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/engine/program/levels.ts",
+      "verdict": "add",
+      "why": "What each level shows, worked out from the activities. The command, the test and later the runner read it, so it is one file beside the runner."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/levels-test.ts",
+      "verdict": "add",
+      "why": "One test for each rule, and one that runs every business of three activities over two records to its end."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/levels-look.ts",
+      "verdict": "add",
+      "why": "Reads a real business into what levels.ts asks for: its live records, what each activity last read, and its open runs. Kept apart so the rules are tested without a folder."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/levels-test.ts",
+      "verdict": "add",
+      "why": "The proof of use: the real command on a real business folder, empty and then with records."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/**",
+      "verdict": "keep",
+      "why": "The facts gain what each activity waits for, comes after and makes, which today is known only for a whole process."
+    },
+    {
+      "paths": "packages/naive/src/functions/programs-facts.json",
+      "verdict": "keep",
+      "why": "Generated. Gains the same three lists for each activity."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/**",
+      "verdict": "keep",
+      "why": "A founder reads the levels with one command, beside naive blocked."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/**",
+      "verdict": "keep",
+      "why": "The README and the command's words."
+    },
+    {
+      "paths": "packages/naive/src/checks/**",
+      "verdict": "keep",
+      "why": "The check that refuses activities that would send each other back for ever."
+    },
+    {
+      "paths": "docs/debt/not-built/**",
+      "verdict": "keep",
+      "why": "The rules that get a test leave the ledger."
+    },
+    {
+      "paths": "docs/master/**",
+      "verdict": "keep",
+      "why": "The page names the test that holds each rule."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the new tests, so CI runs them."
+    }
+  ]
+}
