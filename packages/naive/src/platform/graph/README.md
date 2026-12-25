@@ -56,7 +56,7 @@ flowchart TD
 
 ## The kernel's design, as code
 
-These files are the shared kernel's design written as the code it is ([the kernel partition](../../../../../docs/master/kernel/README.md)). `machine.ts` runs on `macrostep.ts`; nothing imports the others yet.
+These files are the shared kernel's design written as the code it is ([the kernel partition](../../../../../docs/master/kernel/README.md)). `machine.ts` runs on `macrostep.ts`, which runs XState; nothing imports the others yet.
 
 | Path | Holds |
 |---|---|

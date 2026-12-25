@@ -106,7 +106,7 @@ Bound to `packages/naive/src/platform/graph/propagate-test.ts` and `checkpoints-
 
 ### The model over configurations
 
-The Lean model of the machine mirrors `packages/kernel/src/machine/macrostep.ts` and proves four theorems in core Lean, with no `sorry`: a configuration is a `List Name`, never Mathlib's `Finset`. The model and the proofs are `packages/naive/lean/Naive/Graph/Statechart.lean`.
+The Lean model of the machine is SCXML's algorithm, which `packages/kernel/src/machine/macrostep.ts` runs through XState, and it proves four theorems in core Lean, with no `sorry`: a configuration is a `List Name`, never Mathlib's `Finset`. The model and the proofs are `packages/naive/lean/Naive/Graph/Statechart.lean`.
 
 ```lean
 structure Chart where states : List Node ; trans : List Trans ; root : Name
@@ -128,7 +128,7 @@ theorem done_when_final (c : Chart) (k : Config) (e s : Name) :
 
 The proof changed two statements. A microstep keeps a configuration legal only when the history is legal too, because a made-up history can hold two children of one compound (`micro_legal_needs_history`); every history a run writes is legal, so `replay_legal` needs only a well-formed chart. And the done events are read from the event, not from the two configurations, because two events can lead to one configuration and only one of them finish a state (`done_needs_event`). The model covers control: a kind's timers, data and guards are held by tests.
 
-The generated cases (`packages/naive/lean/Naive/Generated/StatechartCases.lean`) are a configuration and an event with the configuration, history and trace the real `macrostep` gives, over written charts and seeded random ones, and `lake build` checks each against the model.
+The generated cases (`packages/naive/lean/Naive/Generated/StatechartCases.lean`) are a configuration and an event with the configuration, history and trace the real `macrostep` gives, over written charts and seeded random ones with the rows a kind may have, and `lake build` checks each against the model.
 
 ### The statechart-claim check
 
