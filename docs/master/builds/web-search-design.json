@@ -1,0 +1,21 @@
+{
+  "id": "web-search-design",
+  "plan": true,
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-544"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "f7e0e5d83eb367d85531aae7e4c39848355c2463",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89f6tNTBC4MJwWKPjRXqCvj"
+  }
+}
