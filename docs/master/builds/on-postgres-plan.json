@@ -1,0 +1,24 @@
+{
+  "id": "on-postgres-plan",
+  "plan": true,
+  "realizes": [
+    "D13",
+    "A4",
+    "C5"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-546",
+    "EE-554"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": null,
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FrLUySofHq7JEyAgvThBgu"
+  }
+}
