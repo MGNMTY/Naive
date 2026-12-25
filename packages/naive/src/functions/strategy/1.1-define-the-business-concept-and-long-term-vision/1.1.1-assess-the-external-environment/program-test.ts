@@ -14,6 +14,7 @@ import { ModelFake } from "../../../../core/effect/model.ts";
 import { useRouter, type RouterArgs } from "../../../../core/effect/router-port.ts";
 import { has, process as programFor, type Program } from "../../../../engine/program/program.ts";
 import { programLayer, runProgram, type RunTrace, type WaitAnswer } from "../../../../engine/program/run.ts";
+import { WebSearchFake } from "../../../../engine/program/search.ts";
 import { SourceReaderFake, sha256 } from "../../../../engine/program/sources.ts";
 import { NONE_FOUND, program as full, prompts } from "./program.ts";
 
@@ -51,13 +52,13 @@ const inputs = {
   [`${DIR}/strategy/icp/apartment-potters.json`]: JSON.stringify({ id: "icp", who: "Apartment potters" }),
 };
 
-/** The pages the runs read, by URL: a URL not here cannot be read. */
+/** The pages the runs read, by URL, which are the ones a search finds too: a URL not here cannot be read. */
 const PAGES: Record<string, string> = { "https://acme.example.com": "Acme rents apps to potters" };
 
 const run = async (answers: Record<string, string>, then: (_t: RunTrace) => WaitAnswer | null, p: Program = program, files: Record<string, string> = inputs, pages: Record<string, string> = PAGES) => {
   const calls: RouterArgs[] = [];
   useRouter(door(calls));
-  const rt = ManagedRuntime.make(programLayer(p, DIR, { fs: MemoryFs(files), model: model(answers) }, layerMemory, SourceReaderFake(pages)));
+  const rt = ManagedRuntime.make(programLayer(p, DIR, { fs: MemoryFs(files), model: model(answers) }, layerMemory, SourceReaderFake(pages), undefined, WebSearchFake(() => Object.entries(pages).map(([url, words]) => ({ url, title: url, words })))));
   try {
     const traces: RunTrace[] = [await rt.runPromise(runProgram(p, DIR))];
     for (let next = then(traces.at(-1)!); next; next = then(traces.at(-1)!)) traces.push(await rt.runPromise(runProgram(p, DIR, { answer: next })));

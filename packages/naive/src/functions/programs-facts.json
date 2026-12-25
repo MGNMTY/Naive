@@ -143,6 +143,9 @@
         "industries",
         "purpose/competitor"
       ],
+      "acts": [
+        "competitor"
+      ],
       "asks_model": [
         "intake",
         "subject"

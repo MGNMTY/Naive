@@ -12,6 +12,7 @@ import { predictNextMoveRule } from "./1.1.1.2-analyze-and-evaluate-competition/
 import { identifySocialAndCulturalChangesRule } from "./1.1.1.7-identify-social-and-cultural-changes/identify-social-and-cultural-changes.ts";
 import { identifySocialAndCulturalChangesCheckCitationsRule } from "./heard-since-last-run.ts";
 import type { Search } from "../../../../engine/program/search.ts";
+import { modify } from "../../../../engine/program/acts.ts";
 import { citationProblem, citedUrls, unreadUrls } from "../../../../engine/program/sources.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
 import { Constraints } from "../../../../records/types/constraints.record.ts";
@@ -216,12 +217,14 @@ const computeGuesses = (records: ReadonlyMap<string, readonly Rec[]>): readonly 
     .map((r) => ({ id: r.id, value: { ...r.value, basis: "guess" } }));
 };
 
-/** Every competitor of a customer whose pages code has read, marked as resting on them, and every other one marked a guess (WS-8). What an interview said stands. Pure. */
+/** Every competitor with a page no code could read, marked a guess (WS-8), and every guess whose pages have been read since, marked as resting on them. What an interview said stands. Pure. */
 const computeProved = (records: ReadonlyMap<string, readonly Rec[]>): readonly Rec[] => (records.get("purpose/competitor") ?? [])
   // A page that changed since it was read is not a guess: its claim is stale, and it is drafted again.
   .filter((r) => !isAlternative(r) && r.value.basis !== "interview" && !/changed since/.test(citationProblem(r.value) ?? ""))
-  .map((r) => ({ was: r.value.basis, id: r.id, value: { ...r.value, basis: citedUrls(r.value).length && !unreadUrls(r.value).length ? "public-source" : "guess" } }))
-  .filter((r) => r.was !== r.value.basis).map(({ id, value }) => ({ id, value }));
+  .flatMap((r) => {
+    const proved = citedUrls(r.value).length > 0 && !unreadUrls(r.value).length;
+    return proved === isGuess(r) ? [{ id: r.id, value: { ...r.value, basis: proved ? "public-source" : "guess" } }] : [];
+  });
 
 export const program = process(e1_1_1, {
   title: "Assess the external environment",
@@ -242,7 +245,7 @@ export const program = process(e1_1_1, {
       tasks: {
         "1.1.1.1.N1": task.worker.generate({ title: "Draft competitor records", reads: ["strategy/problem", "strategy/icp"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: prompts.identifyCompetitors, search: (f) => aim(f, "companies and products", "Find companies that sell something this customer could use in place of ours. Prefer each company's own site and its pricing page. Leave out articles that list many companies.") }),
         "1.1.1.1.N6": task.code.sources({ title: "Read and hash the pages each competitor cites", of: ["purpose/competitor"] }),
-        "1.1.1.1.N7": task.code.compute({ title: "Mark as a guess every competitor no page proves", reads: ["purpose/competitor"], writes: "purpose/competitor", compute: (f) => computeProved(f.records) }),
+        "1.1.1.1.N7": task.code.compute({ title: "Mark as a guess every competitor no page proves", reads: [Competitor], act: modify(Competitor, ["basis"]), compute: (f) => computeProved(f.records) }),
         "1.1.1.1.N2": task.worker.judge({ title: "Check every claim cites a source", judges: "purpose/competitor", question: prompts.claimsCited, answers: ["cited", "uncited"] }),
         "1.1.1.1.N3": task.hole("Learn the venture's strategy", "intake carried from strategy/intake; tasks not written yet"),
         "1.1.1.1.N4": task.worker.generate({ title: "Record the searches when no competitor is found", reads: ["strategy/problem", "strategy/icp"], writes: "validation/research-syntheses", schema: "research-synthesis.schema.json", prompt: prompts.noneFound,

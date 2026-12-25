@@ -19,7 +19,7 @@ import { RepositoryReaderFake, RepositoryReaderLive, type SavedRepository } from
 import { type Found, HarnessCall, WebSearchFake, WebSearchLive } from "./search.ts";
 import { SourceReaderFake } from "./sources.ts";
 
-/** Saved answers that stand in for a model, by prompt id, saved pages by address, saved repositories by address, and saved searches by the words looked for. With none saved, a rehearsal reads the real repository. */
+/** Saved answers that stand in for a model, by prompt id, saved pages by address, saved repositories by address, and saved searches by the words looked for. With no searches saved, a search finds the saved pages. With no repositories saved, a rehearsal reads the real repository. */
 export type SavedAnswers = { readonly answers?: Readonly<Record<string, readonly string[]>>; readonly pages?: Readonly<Record<string, string>>; readonly repositories?: Readonly<Record<string, SavedRepository>>; readonly searches?: Readonly<Record<string, Found["pages"]>> };
 
 /** A stand-in model that answers each prompt from saved answers, found by which prompt's text the request holds. */
@@ -99,7 +99,7 @@ export const startRun = Effect.fn("startRun")(function* (p: Program, dir: string
     yield* mayStartWorkerEffect(dir, programKey(p));
   }
   const harness = yield* HarnessCall, layer = saved
-    ? programLayer(p, dir, { model: fixtureModel(p, saved.answers ?? {}) }, undefined, SourceReaderFake(saved.pages ?? {}), saved.repositories ? RepositoryReaderFake(saved.repositories) : RepositoryReaderLive, WebSearchFake(saved.searches))
+    ? programLayer(p, dir, { model: fixtureModel(p, saved.answers ?? {}) }, undefined, SourceReaderFake(saved.pages ?? {}), saved.repositories ? RepositoryReaderFake(saved.repositories) : RepositoryReaderLive, WebSearchFake(saved.searches ?? (() => Object.entries(saved.pages ?? {}).map(([url, words]) => ({ url, title: url, words })))))
     : programLayer(p, dir, {}, undefined, undefined, undefined, WebSearchLive(harness));
   const ran = yield* runProgram(p, dir, { subject, ...(answer ? { answer } : {}), ...(opts.again ? { again: opts.again } : {}) }).pipe(
     Effect.map((trace) => ({ kind: "ran" as const, trace })),
