@@ -166,7 +166,7 @@ def conformance : Chart where
     { src := "low", on := "next", to := "high" },
     { src := "high", on := "finish", to := "top" },
     { src := "begin", on := "skip", to := "climb" },
-    { src := "path", on := "skip", to := "arrived" },
+    { src := "path", on := "skip", to := "arrived", internal := true },
     { src := "path", on := "rewind", to := "begin", internal := true },
     { src := "climb", on := "again", to := "climb" },
     { src := "low", on := "abandon", to := "gone" },
@@ -232,7 +232,7 @@ example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low",
 example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "resume" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ [⟨["low", "climb"], ["begin"], []⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "sign" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ [⟨["first", "look", "check", "low", "climb", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "first"], []⟩ "skip" = .moved ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ [⟨["low", "climb"], ["arrived"], ["path"]⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "abandon" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "again" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "chase" = .noTransition := by decide +kernel
@@ -260,7 +260,7 @@ example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "cli
 example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "resume" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "waiting", "begin"], []⟩ [⟨["low", "climb"], ["begin"], []⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "sign" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ [⟨["waiting", "check", "low", "climb", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "low"], []⟩ "skip" = .moved ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ [⟨["low", "climb"], ["arrived"], ["path"]⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "abandon" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "again" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "gone"], [("check", ["look"]), ("path", ["low"])]⟩ "chase" = .noTransition := by decide +kernel
@@ -288,7 +288,7 @@ example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low",
 example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "resume" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ [⟨["low", "climb"], ["begin"], []⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "sign" = .moved ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ [⟨["second", "look"], ["signed"], ["check"]⟩] := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ [⟨["second", "look", "check", "low", "climb", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "look", "second"], []⟩ "skip" = .moved ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ [⟨["low", "climb"], ["arrived"], ["path"]⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "abandon" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "again" = .moved ⟨["#", "live", "path", "check", "look", "second", "climb", "low"], []⟩ [⟨["high", "climb"], ["climb", "low"], []⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "chase" = .noTransition := by decide +kernel
@@ -302,7 +302,7 @@ example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look"
 example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "resume" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ [⟨["high", "climb"], ["begin"], []⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "sign" = .moved ⟨["#", "live", "path", "check", "climb", "high", "signed"], []⟩ [⟨["second", "look"], ["signed"], ["check"]⟩] := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["high"])]⟩ [⟨["second", "look", "check", "high", "climb", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "look", "high", "second"], []⟩ "skip" = .moved ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ [⟨["high", "climb"], ["arrived"], ["path"]⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "abandon" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "again" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "paused"], [("check", ["look"]), ("path", ["low"])]⟩ "chase" = .noTransition := by decide +kernel
@@ -331,20 +331,20 @@ example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first"
 example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ [⟨["begin"], ["begin"], []⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "sign" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ "skip" = .moved ⟨["#", "live", "path", "check", "look", "first", "climb", "low"], []⟩ [⟨["begin"], ["climb", "low"], []⟩] := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "abandon" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "again" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "chase" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "enter" = .moved ⟨["#", "live", "path", "arrived", "check", "look", "first"], [("check", ["look"]), ("path", ["low"])]⟩ [⟨["waiting"], ["look", "first"], []⟩] := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "finish" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "lapse" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "next" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "note" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ [⟨[], [], []⟩] := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["arrived"])]⟩ [⟨["waiting", "check", "arrived", "path", "live"], ["paused"], []⟩] := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "restart" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "resume" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "waiting", "begin"], [("check", ["look"]), ("path", ["low"])]⟩ [⟨["arrived"], ["begin"], []⟩] := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "sign" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["low"])]⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["arrived"])]⟩ [⟨["waiting", "check", "arrived", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ "abandon" = .moved ⟨["#", "paused"], [("check", ["look"]), ("path", ["arrived"])]⟩ [⟨["first", "look", "check", "arrived", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ "again" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ "chase" = .moved ⟨["#", "live", "path", "check", "look", "arrived", "second"], []⟩ [⟨["first"], ["second"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ "enter" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ "next" = .moved ⟨["#", "live", "path", "check", "look", "arrived", "second"], []⟩ [⟨["first"], ["second"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ "note" = .moved ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ [⟨[], [], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["look"]), ("path", ["arrived"])]⟩ [⟨["first", "look", "check", "arrived", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "look", "first", "begin"], []⟩ [⟨["arrived"], ["begin"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ "sign" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ "skip" = .moved ⟨["#", "live", "path", "check", "look", "first", "arrived"], []⟩ [⟨["arrived"], ["arrived"], ["path"]⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "abandon" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "again" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "begin", "check", "waiting"], [("check", ["waiting"]), ("path", ["begin"])]⟩ "chase" = .noTransition := by decide +kernel
@@ -386,7 +386,7 @@ example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "cli
 example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "resume" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "waiting", "begin"], []⟩ [⟨["high", "climb"], ["begin"], []⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "sign" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["high"])]⟩ [⟨["waiting", "check", "high", "climb", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "climb", "high"], []⟩ "skip" = .moved ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ [⟨["high", "climb"], ["arrived"], ["path"]⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "abandon" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "again" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "chase" = .noTransition := by decide +kernel
@@ -401,20 +401,20 @@ example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("pa
 example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "rewind" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "sign" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["low"])]⟩ "skip" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "abandon" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "again" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "chase" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "enter" = .moved ⟨["#", "live", "path", "arrived", "check", "look", "first"], [("check", ["waiting"]), ("path", ["low"])]⟩ [⟨["waiting"], ["look", "first"], []⟩] := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "finish" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "lapse" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "next" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "note" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ [⟨[], [], []⟩] := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["arrived"])]⟩ [⟨["waiting", "check", "arrived", "path", "live"], ["paused"], []⟩] := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "restart" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "resume" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "waiting", "begin"], [("check", ["waiting"]), ("path", ["low"])]⟩ [⟨["arrived"], ["begin"], []⟩] := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "sign" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["low"])]⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["waiting"]), ("path", ["arrived"])]⟩ [⟨["waiting", "check", "arrived", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ "abandon" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ "again" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ "chase" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ "enter" = .moved ⟨["#", "live", "path", "check", "arrived", "look", "first"], []⟩ [⟨["waiting"], ["look", "first"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ "lapse" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ "next" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ "note" = .moved ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ [⟨[], [], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ "pause" = .moved ⟨["#", "paused"], [("check", ["waiting"]), ("path", ["arrived"])]⟩ [⟨["waiting", "check", "arrived", "path", "live"], ["paused"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ "restart" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ "resume" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "waiting", "begin"], []⟩ [⟨["arrived"], ["begin"], []⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ "sign" = .noTransition := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ "skip" = .moved ⟨["#", "live", "path", "check", "waiting", "arrived"], []⟩ [⟨["arrived"], ["arrived"], ["path"]⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "abandon" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "again" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ "chase" = .noTransition := by decide +kernel
@@ -442,7 +442,7 @@ example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low",
 example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "resume" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "signed", "begin"], []⟩ [⟨["low", "climb"], ["begin"], []⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "sign" = .noTransition := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["signed"]), ("path", ["low"])]⟩ [⟨["signed", "check", "low", "climb", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "climb", "low", "signed"], []⟩ "skip" = .moved ⟨["#", "settled"], [("check", ["signed"]), ("path", ["arrived"])]⟩ [⟨["low", "climb"], ["arrived"], ["path", "live"]⟩, ⟨["signed", "check", "arrived", "path", "live"], ["settled"], []⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "abandon" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "again" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "chase" = .noTransition := by decide +kernel
@@ -456,9 +456,9 @@ example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second
 example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "resume" = .noTransition := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "rewind" = .moved ⟨["#", "live", "path", "check", "look", "second", "begin"], []⟩ [⟨["arrived"], ["begin"], []⟩] := by decide +kernel
 example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "sign" = .moved ⟨["#", "settled"], [("check", ["signed"]), ("path", ["arrived"])]⟩ [⟨["second", "look"], ["signed"], ["check", "live"]⟩, ⟨["signed", "check", "arrived", "path", "live"], ["settled"], []⟩] := by decide +kernel
-example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "skip" = .moved ⟨["#", "live", "path", "arrived", "check", "waiting"], [("check", ["look"]), ("path", ["arrived"])]⟩ [⟨["second", "look", "check", "arrived", "path", "live"], ["live", "path", "arrived", "check", "waiting"], ["path"]⟩] := by decide +kernel
+example : runToEnd conformance ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ "skip" = .moved ⟨["#", "live", "path", "check", "look", "second", "arrived"], []⟩ [⟨["arrived"], ["arrived"], ["path"]⟩] := by decide +kernel
 
-/-! ## conflict: 25 cases over 10 states -/
+/-! ## conflict: 22 cases over 10 states -/
 
 def conflict : Chart where
   root := "root"
@@ -477,8 +477,6 @@ def conflict : Chart where
   trans := [
     { src := "d1", on := "go", to := "outB" },
     { src := "l1", on := "go", to := "outA" },
-    { src := "live", on := "inner", to := "outA" },
-    { src := "d1", on := "inner", to := "d2" },
     { src := "d1", on := "both", to := "d2" },
     { src := "l1", on := "both", to := "l1", stay := true },
     { src := "outA", on := "back", to := "d2" },
@@ -501,17 +499,14 @@ example : decide (Legal conflict ["root", "live", "left", "l1", "right", "deeper
 example : runToEnd conflict ⟨["root", "live", "left", "l1", "right", "deeper", "d1"], []⟩ "back" = .noTransition := by decide +kernel
 example : runToEnd conflict ⟨["root", "live", "left", "l1", "right", "deeper", "d1"], []⟩ "both" = .moved ⟨["root", "live", "left", "l1", "right", "deeper", "d2"], []⟩ [⟨["d1"], ["d2"], []⟩] := by decide +kernel
 example : runToEnd conflict ⟨["root", "live", "left", "l1", "right", "deeper", "d1"], []⟩ "go" = .moved ⟨["root", "outA"], []⟩ [⟨["d1", "deeper", "right", "l1", "left", "live"], ["outA"], []⟩] := by decide +kernel
-example : runToEnd conflict ⟨["root", "live", "left", "l1", "right", "deeper", "d1"], []⟩ "inner" = .moved ⟨["root", "live", "left", "l1", "right", "deeper", "d2"], []⟩ [⟨["d1"], ["d2"], []⟩] := by decide +kernel
 example : runToEnd conflict ⟨["root", "live", "left", "l1", "right", "deeper", "d2"], []⟩ "back" = .noTransition := by decide +kernel
 example : runToEnd conflict ⟨["root", "live", "left", "l1", "right", "deeper", "d2"], []⟩ "both" = .moved ⟨["root", "live", "left", "l1", "right", "deeper", "d2"], []⟩ [⟨[], [], []⟩] := by decide +kernel
 example : runToEnd conflict ⟨["root", "live", "left", "l1", "right", "deeper", "d2"], []⟩ "go" = .moved ⟨["root", "outA"], []⟩ [⟨["d2", "deeper", "right", "l1", "left", "live"], ["outA"], []⟩] := by decide +kernel
-example : runToEnd conflict ⟨["root", "live", "left", "l1", "right", "deeper", "d2"], []⟩ "inner" = .moved ⟨["root", "outA"], []⟩ [⟨["d2", "deeper", "right", "l1", "left", "live"], ["outA"], []⟩] := by decide +kernel
 example : runToEnd conflict ⟨["root", "outA"], []⟩ "back" = .moved ⟨["root", "live", "left", "l1", "right", "deeper", "d2"], []⟩ [⟨["outA"], ["live", "left", "l1", "right", "deeper", "d2"], []⟩] := by decide +kernel
 example : runToEnd conflict ⟨["root", "outA"], []⟩ "both" = .noTransition := by decide +kernel
 example : runToEnd conflict ⟨["root", "outA"], []⟩ "go" = .noTransition := by decide +kernel
-example : runToEnd conflict ⟨["root", "outA"], []⟩ "inner" = .noTransition := by decide +kernel
 
-/-! ## inside: 72 cases over 5 states -/
+/-! ## inside: 56 cases over 5 states -/
 
 def inside : Chart where
   root := "root"
@@ -526,12 +521,9 @@ def inside : Chart where
     { src := "box", on := "keep", to := "two", internal := true },
     { src := "box", on := "leave", to := "two" },
     { src := "box", on := "again", to := "box" },
-    { src := "box", on := "renew", to := "box", history := true },
     { src := "box", on := "out", to := "away" },
     { src := "away", on := "resume", to := "box", history := true },
     { src := "away", on := "enter", to := "box" },
-    { src := "one", on := "own", to := "box", history := true },
-    { src := "two", on := "own", to := "box", history := true },
     { src := "away", on := "keep", to := "one", internal := true }
   ]
 
@@ -548,67 +540,51 @@ example : runToEnd inside ⟨["root", "box", "one"], []⟩ "enter" = .noTransiti
 example : runToEnd inside ⟨["root", "box", "one"], []⟩ "keep" = .moved ⟨["root", "box", "two"], []⟩ [⟨["one"], ["two"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "one"], []⟩ "leave" = .moved ⟨["root", "box", "two"], [("box", ["one"])]⟩ [⟨["one", "box"], ["box", "two"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "one"], []⟩ "out" = .moved ⟨["root", "away"], [("box", ["one"])]⟩ [⟨["one", "box"], ["away"], []⟩] := by decide +kernel
-example : runToEnd inside ⟨["root", "box", "one"], []⟩ "own" = .moved ⟨["root", "box", "one"], []⟩ [⟨["one"], ["one"], []⟩] := by decide +kernel
-example : runToEnd inside ⟨["root", "box", "one"], []⟩ "renew" = .moved ⟨["root", "box", "one"], [("box", ["one"])]⟩ [⟨["one", "box"], ["box", "one"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "one"], []⟩ "resume" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "one"], [("box", ["one"])]⟩ "again" = .moved ⟨["root", "box", "one"], [("box", ["one"])]⟩ [⟨["one", "box"], ["box", "one"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "one"], [("box", ["one"])]⟩ "enter" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "one"], [("box", ["one"])]⟩ "keep" = .moved ⟨["root", "box", "two"], [("box", ["one"])]⟩ [⟨["one"], ["two"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "one"], [("box", ["one"])]⟩ "leave" = .moved ⟨["root", "box", "two"], [("box", ["one"])]⟩ [⟨["one", "box"], ["box", "two"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "one"], [("box", ["one"])]⟩ "out" = .moved ⟨["root", "away"], [("box", ["one"])]⟩ [⟨["one", "box"], ["away"], []⟩] := by decide +kernel
-example : runToEnd inside ⟨["root", "box", "one"], [("box", ["one"])]⟩ "own" = .moved ⟨["root", "box", "one"], [("box", ["one"])]⟩ [⟨["one"], ["one"], []⟩] := by decide +kernel
-example : runToEnd inside ⟨["root", "box", "one"], [("box", ["one"])]⟩ "renew" = .moved ⟨["root", "box", "one"], [("box", ["one"])]⟩ [⟨["one", "box"], ["box", "one"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "one"], [("box", ["one"])]⟩ "resume" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], []⟩ "again" = .moved ⟨["root", "box", "one"], [("box", ["two"])]⟩ [⟨["two", "box"], ["box", "one"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], []⟩ "enter" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], []⟩ "keep" = .moved ⟨["root", "box", "two"], []⟩ [⟨["two"], ["two"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], []⟩ "leave" = .moved ⟨["root", "box", "two"], [("box", ["two"])]⟩ [⟨["two", "box"], ["box", "two"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], []⟩ "out" = .moved ⟨["root", "away"], [("box", ["two"])]⟩ [⟨["two", "box"], ["away"], []⟩] := by decide +kernel
-example : runToEnd inside ⟨["root", "box", "two"], []⟩ "own" = .moved ⟨["root", "box", "one"], []⟩ [⟨["two"], ["one"], []⟩] := by decide +kernel
-example : runToEnd inside ⟨["root", "box", "two"], []⟩ "renew" = .moved ⟨["root", "box", "two"], [("box", ["two"])]⟩ [⟨["two", "box"], ["box", "two"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], []⟩ "resume" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], [("box", ["one"])]⟩ "again" = .moved ⟨["root", "box", "one"], [("box", ["two"])]⟩ [⟨["two", "box"], ["box", "one"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], [("box", ["one"])]⟩ "enter" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], [("box", ["one"])]⟩ "keep" = .moved ⟨["root", "box", "two"], [("box", ["one"])]⟩ [⟨["two"], ["two"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], [("box", ["one"])]⟩ "leave" = .moved ⟨["root", "box", "two"], [("box", ["two"])]⟩ [⟨["two", "box"], ["box", "two"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], [("box", ["one"])]⟩ "out" = .moved ⟨["root", "away"], [("box", ["two"])]⟩ [⟨["two", "box"], ["away"], []⟩] := by decide +kernel
-example : runToEnd inside ⟨["root", "box", "two"], [("box", ["one"])]⟩ "own" = .moved ⟨["root", "box", "one"], [("box", ["one"])]⟩ [⟨["two"], ["one"], []⟩] := by decide +kernel
-example : runToEnd inside ⟨["root", "box", "two"], [("box", ["one"])]⟩ "renew" = .moved ⟨["root", "box", "two"], [("box", ["two"])]⟩ [⟨["two", "box"], ["box", "two"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], [("box", ["one"])]⟩ "resume" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "away"], [("box", ["one"])]⟩ "again" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "away"], [("box", ["one"])]⟩ "enter" = .moved ⟨["root", "box", "one"], [("box", ["one"])]⟩ [⟨["away"], ["box", "one"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "away"], [("box", ["one"])]⟩ "keep" = .moved ⟨["root", "box", "one"], [("box", ["one"])]⟩ [⟨["away"], ["box", "one"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "away"], [("box", ["one"])]⟩ "leave" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "away"], [("box", ["one"])]⟩ "out" = .noTransition := by decide +kernel
-example : runToEnd inside ⟨["root", "away"], [("box", ["one"])]⟩ "own" = .noTransition := by decide +kernel
-example : runToEnd inside ⟨["root", "away"], [("box", ["one"])]⟩ "renew" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "away"], [("box", ["one"])]⟩ "resume" = .moved ⟨["root", "box", "one"], [("box", ["one"])]⟩ [⟨["away"], ["box", "one"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "one"], [("box", ["two"])]⟩ "again" = .moved ⟨["root", "box", "one"], [("box", ["one"])]⟩ [⟨["one", "box"], ["box", "one"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "one"], [("box", ["two"])]⟩ "enter" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "one"], [("box", ["two"])]⟩ "keep" = .moved ⟨["root", "box", "two"], [("box", ["two"])]⟩ [⟨["one"], ["two"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "one"], [("box", ["two"])]⟩ "leave" = .moved ⟨["root", "box", "two"], [("box", ["one"])]⟩ [⟨["one", "box"], ["box", "two"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "one"], [("box", ["two"])]⟩ "out" = .moved ⟨["root", "away"], [("box", ["one"])]⟩ [⟨["one", "box"], ["away"], []⟩] := by decide +kernel
-example : runToEnd inside ⟨["root", "box", "one"], [("box", ["two"])]⟩ "own" = .moved ⟨["root", "box", "two"], [("box", ["two"])]⟩ [⟨["one"], ["two"], []⟩] := by decide +kernel
-example : runToEnd inside ⟨["root", "box", "one"], [("box", ["two"])]⟩ "renew" = .moved ⟨["root", "box", "one"], [("box", ["one"])]⟩ [⟨["one", "box"], ["box", "one"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "one"], [("box", ["two"])]⟩ "resume" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], [("box", ["two"])]⟩ "again" = .moved ⟨["root", "box", "one"], [("box", ["two"])]⟩ [⟨["two", "box"], ["box", "one"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], [("box", ["two"])]⟩ "enter" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], [("box", ["two"])]⟩ "keep" = .moved ⟨["root", "box", "two"], [("box", ["two"])]⟩ [⟨["two"], ["two"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], [("box", ["two"])]⟩ "leave" = .moved ⟨["root", "box", "two"], [("box", ["two"])]⟩ [⟨["two", "box"], ["box", "two"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], [("box", ["two"])]⟩ "out" = .moved ⟨["root", "away"], [("box", ["two"])]⟩ [⟨["two", "box"], ["away"], []⟩] := by decide +kernel
-example : runToEnd inside ⟨["root", "box", "two"], [("box", ["two"])]⟩ "own" = .moved ⟨["root", "box", "two"], [("box", ["two"])]⟩ [⟨["two"], ["two"], []⟩] := by decide +kernel
-example : runToEnd inside ⟨["root", "box", "two"], [("box", ["two"])]⟩ "renew" = .moved ⟨["root", "box", "two"], [("box", ["two"])]⟩ [⟨["two", "box"], ["box", "two"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "box", "two"], [("box", ["two"])]⟩ "resume" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "away"], [("box", ["two"])]⟩ "again" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "away"], [("box", ["two"])]⟩ "enter" = .moved ⟨["root", "box", "one"], [("box", ["two"])]⟩ [⟨["away"], ["box", "one"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "away"], [("box", ["two"])]⟩ "keep" = .moved ⟨["root", "box", "one"], [("box", ["two"])]⟩ [⟨["away"], ["box", "one"], []⟩] := by decide +kernel
 example : runToEnd inside ⟨["root", "away"], [("box", ["two"])]⟩ "leave" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "away"], [("box", ["two"])]⟩ "out" = .noTransition := by decide +kernel
-example : runToEnd inside ⟨["root", "away"], [("box", ["two"])]⟩ "own" = .noTransition := by decide +kernel
-example : runToEnd inside ⟨["root", "away"], [("box", ["two"])]⟩ "renew" = .noTransition := by decide +kernel
 example : runToEnd inside ⟨["root", "away"], [("box", ["two"])]⟩ "resume" = .moved ⟨["root", "box", "two"], [("box", ["two"])]⟩ [⟨["away"], ["box", "two"], []⟩] := by decide +kernel
 
-/-! ## memory: 85 cases over 12 states -/
+/-! ## memory: 75 cases over 12 states -/
 
 def memory : Chart where
   root := "root"
@@ -637,9 +613,7 @@ def memory : Chart where
     { src := "flat", on := "off", to := "off" },
     { src := "off", on := "deep", to := "deep", history := true },
     { src := "off", on := "flat", to := "flat", history := true },
-    { src := "off", on := "fresh", to := "deep" },
-    { src := "b1", on := "recall", to := "deep", history := true },
-    { src := "b2", on := "recall", to := "deep", history := true }
+    { src := "off", on := "fresh", to := "deep" }
   ]
 
 example : memory.WellFormed := by decide +kernel
@@ -662,73 +636,63 @@ example : runToEnd memory ⟨["root", "deep", "a"], []⟩ "flat" = .noTransition
 example : runToEnd memory ⟨["root", "deep", "a"], []⟩ "fresh" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "a"], []⟩ "next" = .moved ⟨["root", "deep", "b", "b2"], []⟩ [⟨["a"], ["b", "b2"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "a"], []⟩ "off" = .moved ⟨["root", "off"], [("deep", ["a"])]⟩ [⟨["a", "deep"], ["off"], []⟩] := by decide +kernel
-example : runToEnd memory ⟨["root", "deep", "a"], []⟩ "recall" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "a"], []⟩ "swap" = .moved ⟨["root", "flat", "p"], [("deep", ["a"])]⟩ [⟨["a", "deep"], ["flat", "p"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "b", "b2"], []⟩ "deep" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "b", "b2"], []⟩ "flat" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "b", "b2"], []⟩ "fresh" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "b", "b2"], []⟩ "next" = .moved ⟨["root", "deep", "b", "b1"], []⟩ [⟨["b2"], ["b1"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "b", "b2"], []⟩ "off" = .moved ⟨["root", "off"], [("deep", ["b2"])]⟩ [⟨["b2", "b", "deep"], ["off"], []⟩] := by decide +kernel
-example : runToEnd memory ⟨["root", "deep", "b", "b2"], []⟩ "recall" = .moved ⟨["root", "deep", "a"], []⟩ [⟨["b2", "b"], ["a"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "b", "b2"], []⟩ "swap" = .moved ⟨["root", "flat", "p"], [("deep", ["b2"])]⟩ [⟨["b2", "b", "deep"], ["flat", "p"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["a"])]⟩ "deep" = .moved ⟨["root", "deep", "a"], [("deep", ["a"])]⟩ [⟨["off"], ["deep", "a"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["a"])]⟩ "flat" = .moved ⟨["root", "flat", "p"], [("deep", ["a"])]⟩ [⟨["off"], ["flat", "p"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["a"])]⟩ "fresh" = .moved ⟨["root", "deep", "a"], [("deep", ["a"])]⟩ [⟨["off"], ["deep", "a"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["a"])]⟩ "next" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["a"])]⟩ "off" = .noTransition := by decide +kernel
-example : runToEnd memory ⟨["root", "off"], [("deep", ["a"])]⟩ "recall" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["a"])]⟩ "swap" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "p"], [("deep", ["a"])]⟩ "deep" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "p"], [("deep", ["a"])]⟩ "flat" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "p"], [("deep", ["a"])]⟩ "fresh" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "p"], [("deep", ["a"])]⟩ "next" = .moved ⟨["root", "flat", "q", "q2"], [("deep", ["a"])]⟩ [⟨["p"], ["q", "q2"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "p"], [("deep", ["a"])]⟩ "off" = .moved ⟨["root", "off"], [("deep", ["a"]), ("flat", ["p"])]⟩ [⟨["p", "flat"], ["off"], []⟩] := by decide +kernel
-example : runToEnd memory ⟨["root", "flat", "p"], [("deep", ["a"])]⟩ "recall" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "p"], [("deep", ["a"])]⟩ "swap" = .moved ⟨["root", "deep", "a"], [("deep", ["a"]), ("flat", ["p"])]⟩ [⟨["p", "flat"], ["deep", "a"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "b", "b1"], []⟩ "deep" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "b", "b1"], []⟩ "flat" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "b", "b1"], []⟩ "fresh" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "b", "b1"], []⟩ "next" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "b", "b1"], []⟩ "off" = .moved ⟨["root", "off"], [("deep", ["b1"])]⟩ [⟨["b1", "b", "deep"], ["off"], []⟩] := by decide +kernel
-example : runToEnd memory ⟨["root", "deep", "b", "b1"], []⟩ "recall" = .moved ⟨["root", "deep", "a"], []⟩ [⟨["b1", "b"], ["a"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "b", "b1"], []⟩ "swap" = .moved ⟨["root", "flat", "p"], [("deep", ["b1"])]⟩ [⟨["b1", "b", "deep"], ["flat", "p"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["b2"])]⟩ "deep" = .moved ⟨["root", "deep", "b", "b2"], [("deep", ["b2"])]⟩ [⟨["off"], ["deep", "b", "b2"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["b2"])]⟩ "flat" = .moved ⟨["root", "flat", "p"], [("deep", ["b2"])]⟩ [⟨["off"], ["flat", "p"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["b2"])]⟩ "fresh" = .moved ⟨["root", "deep", "a"], [("deep", ["b2"])]⟩ [⟨["off"], ["deep", "a"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["b2"])]⟩ "next" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["b2"])]⟩ "off" = .noTransition := by decide +kernel
-example : runToEnd memory ⟨["root", "off"], [("deep", ["b2"])]⟩ "recall" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["b2"])]⟩ "swap" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "p"], [("deep", ["b2"])]⟩ "deep" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "p"], [("deep", ["b2"])]⟩ "flat" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "p"], [("deep", ["b2"])]⟩ "fresh" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "p"], [("deep", ["b2"])]⟩ "next" = .moved ⟨["root", "flat", "q", "q2"], [("deep", ["b2"])]⟩ [⟨["p"], ["q", "q2"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "p"], [("deep", ["b2"])]⟩ "off" = .moved ⟨["root", "off"], [("deep", ["b2"]), ("flat", ["p"])]⟩ [⟨["p", "flat"], ["off"], []⟩] := by decide +kernel
-example : runToEnd memory ⟨["root", "flat", "p"], [("deep", ["b2"])]⟩ "recall" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "p"], [("deep", ["b2"])]⟩ "swap" = .moved ⟨["root", "deep", "b", "b2"], [("deep", ["b2"]), ("flat", ["p"])]⟩ [⟨["p", "flat"], ["deep", "b", "b2"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "a"], [("deep", ["a"])]⟩ "deep" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "a"], [("deep", ["a"])]⟩ "flat" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "a"], [("deep", ["a"])]⟩ "fresh" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "a"], [("deep", ["a"])]⟩ "next" = .moved ⟨["root", "deep", "b", "b2"], [("deep", ["a"])]⟩ [⟨["a"], ["b", "b2"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "a"], [("deep", ["a"])]⟩ "off" = .moved ⟨["root", "off"], [("deep", ["a"])]⟩ [⟨["a", "deep"], ["off"], []⟩] := by decide +kernel
-example : runToEnd memory ⟨["root", "deep", "a"], [("deep", ["a"])]⟩ "recall" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "deep", "a"], [("deep", ["a"])]⟩ "swap" = .moved ⟨["root", "flat", "p"], [("deep", ["a"])]⟩ [⟨["a", "deep"], ["flat", "p"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "q", "q2"], [("deep", ["a"])]⟩ "deep" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "q", "q2"], [("deep", ["a"])]⟩ "flat" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "q", "q2"], [("deep", ["a"])]⟩ "fresh" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "q", "q2"], [("deep", ["a"])]⟩ "next" = .moved ⟨["root", "flat", "p"], [("deep", ["a"])]⟩ [⟨["q2", "q"], ["p"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "q", "q2"], [("deep", ["a"])]⟩ "off" = .moved ⟨["root", "off"], [("deep", ["a"]), ("flat", ["q"])]⟩ [⟨["q2", "q", "flat"], ["off"], []⟩] := by decide +kernel
-example : runToEnd memory ⟨["root", "flat", "q", "q2"], [("deep", ["a"])]⟩ "recall" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "flat", "q", "q2"], [("deep", ["a"])]⟩ "swap" = .moved ⟨["root", "deep", "a"], [("deep", ["a"]), ("flat", ["q"])]⟩ [⟨["q2", "q", "flat"], ["deep", "a"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["a"]), ("flat", ["p"])]⟩ "deep" = .moved ⟨["root", "deep", "a"], [("deep", ["a"]), ("flat", ["p"])]⟩ [⟨["off"], ["deep", "a"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["a"]), ("flat", ["p"])]⟩ "flat" = .moved ⟨["root", "flat", "p"], [("deep", ["a"]), ("flat", ["p"])]⟩ [⟨["off"], ["flat", "p"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["a"]), ("flat", ["p"])]⟩ "fresh" = .moved ⟨["root", "deep", "a"], [("deep", ["a"]), ("flat", ["p"])]⟩ [⟨["off"], ["deep", "a"], []⟩] := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["a"]), ("flat", ["p"])]⟩ "next" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["a"]), ("flat", ["p"])]⟩ "off" = .noTransition := by decide +kernel
-example : runToEnd memory ⟨["root", "off"], [("deep", ["a"]), ("flat", ["p"])]⟩ "recall" = .noTransition := by decide +kernel
 example : runToEnd memory ⟨["root", "off"], [("deep", ["a"]), ("flat", ["p"])]⟩ "swap" = .noTransition := by decide +kernel
 
-/-! ## nested: 56 cases over 13 states -/
+/-! ## nested: 48 cases over 13 states -/
 
 def nested : Chart where
   root := "root"
@@ -752,7 +716,6 @@ def nested : Chart where
     { src := "y1", on := "finish", to := "y2" },
     { src := "x1", on := "left", to := "x2" },
     { src := "z1", on := "last", to := "z2" },
-    { src := "z1", on := "deep", to := "x2" },
     { src := "all", on := "done.all", to := "end" },
     { src := "end", on := "back", to := "y2" }
   ]
@@ -774,42 +737,34 @@ example : decide (Legal nested ["root", "all", "pair", "x", "x1", "y", "y1", "z"
 example : decide (Legal nested ["root", "all", "pair", "x", "x1", "y", "y1", "z", "z1", "z2"]) = false := by decide +kernel
 example : decide (Legal nested ["root", "all", "pair", "x", "x1", "y", "y1", "z", "z1", "end"]) = false := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y1", "z", "z1"], []⟩ "back" = .noTransition := by decide +kernel
-example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y1", "z", "z1"], []⟩ "deep" = .moved ⟨["root", "all", "pair", "x", "x2", "y", "y1", "z", "z1"], []⟩ [⟨["z1", "z", "y1", "y", "x1", "x", "pair", "all"], ["all", "pair", "x", "x2", "y", "y1", "z", "z1"], ["x"]⟩] := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y1", "z", "z1"], []⟩ "finish" = .moved ⟨["root", "all", "pair", "x", "y", "z", "z1", "x2", "y2"], []⟩ [⟨["y1", "x1"], ["x2", "y2"], ["x", "y", "pair"]⟩] := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y1", "z", "z1"], []⟩ "last" = .moved ⟨["root", "all", "pair", "x", "x1", "y", "y1", "z", "z2"], []⟩ [⟨["z1"], ["z2"], ["z"]⟩] := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y1", "z", "z1"], []⟩ "left" = .moved ⟨["root", "all", "pair", "x", "y", "y1", "z", "z1", "x2"], []⟩ [⟨["x1"], ["x2"], ["x"]⟩] := by decide +kernel
-example : runToEnd nested ⟨["root", "all", "pair", "x", "x2", "y", "y1", "z", "z1"], []⟩ "back" = .noTransition := by decide +kernel
-example : runToEnd nested ⟨["root", "all", "pair", "x", "x2", "y", "y1", "z", "z1"], []⟩ "deep" = .moved ⟨["root", "all", "pair", "x", "x2", "y", "y1", "z", "z1"], []⟩ [⟨["z1", "z", "y1", "y", "x2", "x", "pair", "all"], ["all", "pair", "x", "x2", "y", "y1", "z", "z1"], ["x"]⟩] := by decide +kernel
-example : runToEnd nested ⟨["root", "all", "pair", "x", "x2", "y", "y1", "z", "z1"], []⟩ "finish" = .moved ⟨["root", "all", "pair", "x", "x2", "y", "z", "z1", "y2"], []⟩ [⟨["y1"], ["y2"], ["y", "pair"]⟩] := by decide +kernel
-example : runToEnd nested ⟨["root", "all", "pair", "x", "x2", "y", "y1", "z", "z1"], []⟩ "last" = .moved ⟨["root", "all", "pair", "x", "x2", "y", "y1", "z", "z2"], []⟩ [⟨["z1"], ["z2"], ["z"]⟩] := by decide +kernel
-example : runToEnd nested ⟨["root", "all", "pair", "x", "x2", "y", "y1", "z", "z1"], []⟩ "left" = .noTransition := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "y", "z", "z1", "x2", "y2"], []⟩ "back" = .noTransition := by decide +kernel
-example : runToEnd nested ⟨["root", "all", "pair", "x", "y", "z", "z1", "x2", "y2"], []⟩ "deep" = .moved ⟨["root", "all", "pair", "x", "x2", "y", "y1", "z", "z1"], []⟩ [⟨["z1", "z", "y2", "y", "x2", "x", "pair", "all"], ["all", "pair", "x", "x2", "y", "y1", "z", "z1"], ["x"]⟩] := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "y", "z", "z1", "x2", "y2"], []⟩ "finish" = .noTransition := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "y", "z", "z1", "x2", "y2"], []⟩ "last" = .moved ⟨["root", "end"], []⟩ [⟨["z1"], ["z2"], ["z", "all"]⟩, ⟨["z2", "z", "y2", "y", "x2", "x", "pair", "all"], ["end"], []⟩] := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "y", "z", "z1", "x2", "y2"], []⟩ "left" = .noTransition := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y1", "z", "z2"], []⟩ "back" = .noTransition := by decide +kernel
-example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y1", "z", "z2"], []⟩ "deep" = .noTransition := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y1", "z", "z2"], []⟩ "finish" = .moved ⟨["root", "end"], []⟩ [⟨["y1", "x1"], ["x2", "y2"], ["x", "y", "pair", "all"]⟩, ⟨["z2", "z", "y2", "y", "x2", "x", "pair", "all"], ["end"], []⟩] := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y1", "z", "z2"], []⟩ "last" = .noTransition := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y1", "z", "z2"], []⟩ "left" = .moved ⟨["root", "all", "pair", "x", "y", "y1", "z", "z2", "x2"], []⟩ [⟨["x1"], ["x2"], ["x"]⟩] := by decide +kernel
-example : runToEnd nested ⟨["root", "all", "pair", "x", "x2", "y", "y1", "z", "z2"], []⟩ "back" = .noTransition := by decide +kernel
-example : runToEnd nested ⟨["root", "all", "pair", "x", "x2", "y", "y1", "z", "z2"], []⟩ "deep" = .noTransition := by decide +kernel
-example : runToEnd nested ⟨["root", "all", "pair", "x", "x2", "y", "y1", "z", "z2"], []⟩ "finish" = .moved ⟨["root", "end"], []⟩ [⟨["y1"], ["y2"], ["y", "pair", "all"]⟩, ⟨["z2", "z", "y2", "y", "x2", "x", "pair", "all"], ["end"], []⟩] := by decide +kernel
-example : runToEnd nested ⟨["root", "all", "pair", "x", "x2", "y", "y1", "z", "z2"], []⟩ "last" = .noTransition := by decide +kernel
-example : runToEnd nested ⟨["root", "all", "pair", "x", "x2", "y", "y1", "z", "z2"], []⟩ "left" = .noTransition := by decide +kernel
+example : runToEnd nested ⟨["root", "all", "pair", "x", "y", "y1", "z", "z1", "x2"], []⟩ "back" = .noTransition := by decide +kernel
+example : runToEnd nested ⟨["root", "all", "pair", "x", "y", "y1", "z", "z1", "x2"], []⟩ "finish" = .moved ⟨["root", "all", "pair", "x", "y", "z", "z1", "x2", "y2"], []⟩ [⟨["y1"], ["y2"], ["y", "pair"]⟩] := by decide +kernel
+example : runToEnd nested ⟨["root", "all", "pair", "x", "y", "y1", "z", "z1", "x2"], []⟩ "last" = .moved ⟨["root", "all", "pair", "x", "y", "y1", "z", "x2", "z2"], []⟩ [⟨["z1"], ["z2"], ["z"]⟩] := by decide +kernel
+example : runToEnd nested ⟨["root", "all", "pair", "x", "y", "y1", "z", "z1", "x2"], []⟩ "left" = .noTransition := by decide +kernel
 example : runToEnd nested ⟨["root", "end"], []⟩ "back" = .moved ⟨["root", "all", "pair", "x", "x1", "y", "y2", "z", "z1"], []⟩ [⟨["end"], ["all", "pair", "x", "x1", "y", "y2", "z", "z1"], ["y"]⟩] := by decide +kernel
-example : runToEnd nested ⟨["root", "end"], []⟩ "deep" = .noTransition := by decide +kernel
 example : runToEnd nested ⟨["root", "end"], []⟩ "finish" = .noTransition := by decide +kernel
 example : runToEnd nested ⟨["root", "end"], []⟩ "last" = .noTransition := by decide +kernel
 example : runToEnd nested ⟨["root", "end"], []⟩ "left" = .noTransition := by decide +kernel
+example : runToEnd nested ⟨["root", "all", "pair", "x", "y", "y1", "z", "z2", "x2"], []⟩ "back" = .noTransition := by decide +kernel
+example : runToEnd nested ⟨["root", "all", "pair", "x", "y", "y1", "z", "z2", "x2"], []⟩ "finish" = .moved ⟨["root", "end"], []⟩ [⟨["y1"], ["y2"], ["y", "pair", "all"]⟩, ⟨["z2", "z", "y2", "y", "x2", "x", "pair", "all"], ["end"], []⟩] := by decide +kernel
+example : runToEnd nested ⟨["root", "all", "pair", "x", "y", "y1", "z", "z2", "x2"], []⟩ "last" = .noTransition := by decide +kernel
+example : runToEnd nested ⟨["root", "all", "pair", "x", "y", "y1", "z", "z2", "x2"], []⟩ "left" = .noTransition := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y2", "z", "z1"], []⟩ "back" = .noTransition := by decide +kernel
-example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y2", "z", "z1"], []⟩ "deep" = .moved ⟨["root", "all", "pair", "x", "x2", "y", "y1", "z", "z1"], []⟩ [⟨["z1", "z", "y2", "y", "x1", "x", "pair", "all"], ["all", "pair", "x", "x2", "y", "y1", "z", "z1"], ["x"]⟩] := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y2", "z", "z1"], []⟩ "finish" = .moved ⟨["root", "all", "pair", "x", "y", "y2", "z", "z1", "x2"], []⟩ [⟨["x1"], ["x2"], ["x", "pair"]⟩] := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y2", "z", "z1"], []⟩ "last" = .moved ⟨["root", "all", "pair", "x", "x1", "y", "y2", "z", "z2"], []⟩ [⟨["z1"], ["z2"], ["z"]⟩] := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y2", "z", "z1"], []⟩ "left" = .moved ⟨["root", "all", "pair", "x", "y", "y2", "z", "z1", "x2"], []⟩ [⟨["x1"], ["x2"], ["x", "pair"]⟩] := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y2", "z", "z2"], []⟩ "back" = .noTransition := by decide +kernel
-example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y2", "z", "z2"], []⟩ "deep" = .noTransition := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y2", "z", "z2"], []⟩ "finish" = .moved ⟨["root", "end"], []⟩ [⟨["x1"], ["x2"], ["x", "pair", "all"]⟩, ⟨["z2", "z", "y2", "y", "x2", "x", "pair", "all"], ["end"], []⟩] := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y2", "z", "z2"], []⟩ "last" = .noTransition := by decide +kernel
 example : runToEnd nested ⟨["root", "all", "pair", "x", "x1", "y", "y2", "z", "z2"], []⟩ "left" = .moved ⟨["root", "end"], []⟩ [⟨["x1"], ["x2"], ["x", "pair", "all"]⟩, ⟨["z2", "z", "y2", "y", "x2", "x", "pair", "all"], ["end"], []⟩] := by decide +kernel
@@ -902,7 +857,7 @@ example : decide (Legal loop ["root", "start", "mf"]) = false := by decide +kern
 example : decide (Legal loop ["root", "start", "n"]) = false := by decide +kernel
 example : decide (Legal loop ["root", "start", "nf"]) = false := by decide +kernel
 example : decide (Legal loop ["root", "start", "rest"]) = false := by decide +kernel
-example : runToEnd loop ⟨["root", "start"], []⟩ "go" = .noEnd 23 := by decide +kernel
+example : runToEnd loop ⟨["root", "start"], []⟩ "go" = .noEnd 24 := by decide +kernel
 example : runToEnd loop ⟨["root", "start"], []⟩ "twice" = .moved ⟨["root", "rest"], []⟩ [⟨["start"], ["m", "mf"], ["m"]⟩, ⟨["mf", "m"], ["n", "nf"], ["n"]⟩, ⟨["nf", "n"], ["rest"], []⟩] := by decide +kernel
 example : runToEnd loop ⟨["root", "rest"], []⟩ "go" = .noTransition := by decide +kernel
 example : runToEnd loop ⟨["root", "rest"], []⟩ "twice" = .noTransition := by decide +kernel
@@ -948,8 +903,8 @@ example : decide (Legal order ["root", "both", "x", "x1", "y", "y1", "q"]) = fal
 example : decide (Legal order ["root", "both", "x", "x1", "y", "y1", "qf"]) = false := by decide +kernel
 example : decide (Legal order ["root", "both", "x", "x1", "y", "y1", "before"]) = false := by decide +kernel
 example : decide (Legal order ["root", "both", "x", "x1", "y", "y1", "after"]) = false := by decide +kernel
-example : runToEnd order ⟨["root", "both", "x", "x1", "y", "y1"], []⟩ "finish" = .moved ⟨["root", "before"], []⟩ [⟨["y1", "x1"], ["x2", "y2"], ["x", "y", "both"]⟩, ⟨["y2", "y", "x2", "x", "both"], ["q", "qf"], ["q"]⟩, ⟨["qf", "q"], ["before"], []⟩] := by decide +kernel
-example : runToEnd order ⟨["root", "before"], []⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd order ⟨["root", "both", "x", "x1", "y", "y1"], []⟩ "finish" = .moved ⟨["root", "both", "x", "y", "x2", "y2"], []⟩ [⟨["y1", "x1"], ["x2", "y2"], ["x", "y", "both"]⟩] := by decide +kernel
+example : runToEnd order ⟨["root", "both", "x", "y", "x2", "y2"], []⟩ "finish" = .noTransition := by decide +kernel
 
 /-! ## random2: 19 cases over 10 states -/
 
@@ -968,19 +923,10 @@ def random2 : Chart where
     ⟨"s1", some "s", .final⟩
   ]
   trans := [
-    { src := "s020", on := "e1", to := "s02", history := true, internal := true },
     { src := "s0", on := "e2", to := "s02", history := true, internal := true },
     { src := "s020", on := "e1", to := "s020", stay := true },
-    { src := "s011", on := "e2", to := "s011", internal := true },
     { src := "s0", on := "e3", to := "s0", stay := true },
-    { src := "s010", on := "e2", to := "s02" },
     { src := "s01", on := "e2", to := "s020" },
-    { src := "s011", on := "e3", to := "s011", internal := true },
-    { src := "s021", on := "e2", to := "s020" },
-    { src := "s011", on := "e2", to := "s011" },
-    { src := "s020", on := "e2", to := "s021", internal := true },
-    { src := "s011", on := "e3", to := "s0", internal := true },
-    { src := "s021", on := "e2", to := "s00" },
     { src := "s0", on := "done.s0", to := "s01", history := true },
     { src := "s01", on := "done.s01", to := "s021" }
   ]
@@ -1001,7 +947,7 @@ example : decide (Legal random2 ["s", "s0", "s00", "s1"]) = false := by decide +
 example : runToEnd random2 ⟨["s", "s0", "s00"], []⟩ "e1" = .noTransition := by decide +kernel
 example : runToEnd random2 ⟨["s", "s0", "s00"], []⟩ "e2" = .moved ⟨["s", "s0", "s02", "s020", "s021"], []⟩ [⟨["s00"], ["s02", "s020", "s021"], []⟩] := by decide +kernel
 example : runToEnd random2 ⟨["s", "s0", "s00"], []⟩ "e3" = .moved ⟨["s", "s0", "s00"], []⟩ [⟨[], [], []⟩] := by decide +kernel
-example : runToEnd random2 ⟨["s", "s0", "s02", "s020", "s021"], []⟩ "e1" = .moved ⟨["s", "s0", "s02", "s020", "s021"], []⟩ [⟨["s021", "s020", "s02"], ["s02", "s020", "s021"], []⟩] := by decide +kernel
+example : runToEnd random2 ⟨["s", "s0", "s02", "s020", "s021"], []⟩ "e1" = .moved ⟨["s", "s0", "s02", "s020", "s021"], []⟩ [⟨[], [], []⟩] := by decide +kernel
 example : runToEnd random2 ⟨["s", "s0", "s02", "s020", "s021"], []⟩ "e2" = .moved ⟨["s", "s0", "s02", "s020", "s021"], []⟩ [⟨["s021", "s020", "s02"], ["s02", "s020", "s021"], []⟩] := by decide +kernel
 example : runToEnd random2 ⟨["s", "s0", "s02", "s020", "s021"], []⟩ "e3" = .moved ⟨["s", "s0", "s02", "s020", "s021"], []⟩ [⟨[], [], []⟩] := by decide +kernel
 
@@ -1032,14 +978,11 @@ def random3 : Chart where
     { src := "s000", on := "e2", to := "s10" },
     { src := "s101", on := "e2", to := "s01", history := true },
     { src := "s10", on := "e2", to := "s001" },
-    { src := "s00", on := "e1", to := "s1", history := true, internal := true },
     { src := "s1", on := "e2", to := "s100", internal := true },
     { src := "s1", on := "e2", to := "s0", history := true, internal := true },
     { src := "s1", on := "e2", to := "s000" },
     { src := "s0", on := "e1", to := "s0", internal := true },
     { src := "s011", on := "e2", to := "s011", internal := true },
-    { src := "s010", on := "e1", to := "s010" },
-    { src := "s010", on := "e3", to := "s000", internal := true },
     { src := "s011", on := "e3", to := "s011" }
   ]
 
@@ -1078,7 +1021,7 @@ example : runToEnd random3 ⟨["s", "s1", "s11"], [("s01", ["s010"]), ("s1", ["s
 example : runToEnd random3 ⟨["s", "s1", "s11"], [("s01", ["s010"]), ("s1", ["s100"])]⟩ "e2" = .moved ⟨["s", "s1", "s10", "s100"], [("s01", ["s010"]), ("s1", ["s100"])]⟩ [⟨["s11"], ["s10", "s100"], []⟩] := by decide +kernel
 example : runToEnd random3 ⟨["s", "s1", "s11"], [("s01", ["s010"]), ("s1", ["s100"])]⟩ "e3" = .noTransition := by decide +kernel
 
-/-! ## random5: 45 cases over 12 states -/
+/-! ## random5: 24 cases over 12 states -/
 
 def random5 : Chart where
   root := "s"
@@ -1100,16 +1043,12 @@ def random5 : Chart where
     { src := "s100", on := "e1", to := "s112" },
     { src := "s111", on := "e1", to := "s0" },
     { src := "s0", on := "e2", to := "s12" },
-    { src := "s10", on := "e2", to := "s1", history := true },
-    { src := "s1", on := "e1", to := "s112" },
     { src := "s0", on := "e2", to := "s0", stay := true },
     { src := "s0", on := "e3", to := "s101", internal := true },
     { src := "s100", on := "e2", to := "s12" },
     { src := "s100", on := "e3", to := "s11", history := true },
     { src := "s0", on := "e1", to := "s101" },
     { src := "s111", on := "e3", to := "s0" },
-    { src := "s110", on := "e1", to := "s112" },
-    { src := "s111", on := "e1", to := "s112" },
     { src := "s110", on := "e2", to := "s102", internal := true },
     { src := "s102", on := "e3", to := "s110" },
     { src := "s1", on := "done.s1", to := "s101" }
@@ -1133,35 +1072,14 @@ example : decide (Legal random5 ["s", "s0", "s12"]) = false := by decide +kernel
 example : runToEnd random5 ⟨["s", "s0"], []⟩ "e1" = .moved ⟨["s", "s1", "s10", "s101"], []⟩ [⟨["s0"], ["s1", "s10", "s101"], []⟩] := by decide +kernel
 example : runToEnd random5 ⟨["s", "s0"], []⟩ "e2" = .moved ⟨["s", "s1", "s10", "s101"], [("s1", ["s12"])]⟩ [⟨["s0"], ["s1", "s12"], ["s1"]⟩, ⟨["s12", "s1"], ["s1", "s10", "s101"], []⟩] := by decide +kernel
 example : runToEnd random5 ⟨["s", "s0"], []⟩ "e3" = .moved ⟨["s", "s1", "s10", "s101"], []⟩ [⟨["s0"], ["s1", "s10", "s101"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s10", "s101"], []⟩ "e1" = .moved ⟨["s", "s1", "s11", "s110", "s111", "s112"], [("s10", ["s101"]), ("s1", ["s10"])]⟩ [⟨["s101", "s10", "s1"], ["s1", "s11", "s110", "s111", "s112"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s10", "s101"], []⟩ "e2" = .moved ⟨["s", "s1", "s10", "s100"], [("s10", ["s101"])]⟩ [⟨["s101", "s10"], ["s10", "s100"], []⟩] := by decide +kernel
+example : runToEnd random5 ⟨["s", "s1", "s10", "s101"], []⟩ "e1" = .noTransition := by decide +kernel
+example : runToEnd random5 ⟨["s", "s1", "s10", "s101"], []⟩ "e2" = .noTransition := by decide +kernel
 example : runToEnd random5 ⟨["s", "s1", "s10", "s101"], []⟩ "e3" = .noTransition := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s10", "s101"], [("s1", ["s12"])]⟩ "e1" = .moved ⟨["s", "s1", "s11", "s110", "s111", "s112"], [("s1", ["s10"]), ("s10", ["s101"])]⟩ [⟨["s101", "s10", "s1"], ["s1", "s11", "s110", "s111", "s112"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s10", "s101"], [("s1", ["s12"])]⟩ "e2" = .moved ⟨["s", "s1", "s10", "s101"], [("s1", ["s12"]), ("s10", ["s101"])]⟩ [⟨["s101", "s10"], ["s12"], ["s1"]⟩, ⟨["s12", "s1"], ["s1", "s10", "s101"], []⟩] := by decide +kernel
+example : runToEnd random5 ⟨["s", "s1", "s10", "s101"], [("s1", ["s12"])]⟩ "e1" = .noTransition := by decide +kernel
+example : runToEnd random5 ⟨["s", "s1", "s10", "s101"], [("s1", ["s12"])]⟩ "e2" = .noTransition := by decide +kernel
 example : runToEnd random5 ⟨["s", "s1", "s10", "s101"], [("s1", ["s12"])]⟩ "e3" = .noTransition := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s11", "s110", "s111", "s112"], [("s10", ["s101"]), ("s1", ["s10"])]⟩ "e1" = .moved ⟨["s", "s1", "s11", "s110", "s111", "s112"], [("s10", ["s101"]), ("s1", ["s10"])]⟩ [⟨["s112", "s111", "s110", "s11"], ["s11", "s110", "s111", "s112"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s11", "s110", "s111", "s112"], [("s10", ["s101"]), ("s1", ["s10"])]⟩ "e2" = .moved ⟨["s", "s1", "s10", "s102"], [("s10", ["s101"]), ("s1", ["s10"])]⟩ [⟨["s112", "s111", "s110", "s11"], ["s10", "s102"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s11", "s110", "s111", "s112"], [("s10", ["s101"]), ("s1", ["s10"])]⟩ "e3" = .moved ⟨["s", "s0"], [("s10", ["s101"]), ("s1", ["s11"])]⟩ [⟨["s112", "s111", "s110", "s11", "s1"], ["s0"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s10", "s100"], [("s10", ["s101"])]⟩ "e1" = .moved ⟨["s", "s1", "s11", "s110", "s111", "s112"], [("s10", ["s100"])]⟩ [⟨["s100", "s10"], ["s11", "s110", "s111", "s112"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s10", "s100"], [("s10", ["s101"])]⟩ "e2" = .moved ⟨["s", "s1", "s10", "s101"], [("s10", ["s100"]), ("s1", ["s12"])]⟩ [⟨["s100", "s10"], ["s12"], ["s1"]⟩, ⟨["s12", "s1"], ["s1", "s10", "s101"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s10", "s100"], [("s10", ["s101"])]⟩ "e3" = .moved ⟨["s", "s1", "s11", "s110", "s111", "s112"], [("s10", ["s100"])]⟩ [⟨["s100", "s10"], ["s11", "s110", "s111", "s112"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s10", "s101"], [("s1", ["s12"]), ("s10", ["s101"])]⟩ "e1" = .moved ⟨["s", "s1", "s11", "s110", "s111", "s112"], [("s1", ["s10"]), ("s10", ["s101"])]⟩ [⟨["s101", "s10", "s1"], ["s1", "s11", "s110", "s111", "s112"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s10", "s101"], [("s1", ["s12"]), ("s10", ["s101"])]⟩ "e2" = .moved ⟨["s", "s1", "s10", "s101"], [("s1", ["s12"]), ("s10", ["s101"])]⟩ [⟨["s101", "s10"], ["s12"], ["s1"]⟩, ⟨["s12", "s1"], ["s1", "s10", "s101"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s10", "s101"], [("s1", ["s12"]), ("s10", ["s101"])]⟩ "e3" = .noTransition := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s10", "s102"], [("s10", ["s101"]), ("s1", ["s10"])]⟩ "e1" = .moved ⟨["s", "s1", "s11", "s110", "s111", "s112"], [("s10", ["s102"]), ("s1", ["s10"])]⟩ [⟨["s102", "s10", "s1"], ["s1", "s11", "s110", "s111", "s112"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s10", "s102"], [("s10", ["s101"]), ("s1", ["s10"])]⟩ "e2" = .moved ⟨["s", "s1", "s10", "s100"], [("s10", ["s102"]), ("s1", ["s10"])]⟩ [⟨["s102", "s10"], ["s10", "s100"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s10", "s102"], [("s10", ["s101"]), ("s1", ["s10"])]⟩ "e3" = .moved ⟨["s", "s1", "s11", "s110", "s111", "s112"], [("s10", ["s102"]), ("s1", ["s10"])]⟩ [⟨["s102", "s10"], ["s11", "s110", "s111", "s112"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s0"], [("s10", ["s101"]), ("s1", ["s11"])]⟩ "e1" = .moved ⟨["s", "s1", "s10", "s101"], [("s10", ["s101"]), ("s1", ["s11"])]⟩ [⟨["s0"], ["s1", "s10", "s101"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s0"], [("s10", ["s101"]), ("s1", ["s11"])]⟩ "e2" = .moved ⟨["s", "s1", "s10", "s101"], [("s10", ["s101"]), ("s1", ["s12"])]⟩ [⟨["s0"], ["s1", "s12"], ["s1"]⟩, ⟨["s12", "s1"], ["s1", "s10", "s101"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s0"], [("s10", ["s101"]), ("s1", ["s11"])]⟩ "e3" = .moved ⟨["s", "s1", "s10", "s101"], [("s10", ["s101"]), ("s1", ["s11"])]⟩ [⟨["s0"], ["s1", "s10", "s101"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s11", "s110", "s111", "s112"], [("s10", ["s100"])]⟩ "e1" = .moved ⟨["s", "s1", "s11", "s110", "s111", "s112"], [("s10", ["s100"])]⟩ [⟨["s112", "s111", "s110", "s11"], ["s11", "s110", "s111", "s112"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s11", "s110", "s111", "s112"], [("s10", ["s100"])]⟩ "e2" = .moved ⟨["s", "s1", "s10", "s102"], [("s10", ["s100"])]⟩ [⟨["s112", "s111", "s110", "s11"], ["s10", "s102"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s11", "s110", "s111", "s112"], [("s10", ["s100"])]⟩ "e3" = .moved ⟨["s", "s0"], [("s10", ["s100"]), ("s1", ["s11"])]⟩ [⟨["s112", "s111", "s110", "s11", "s1"], ["s0"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s10", "s101"], [("s10", ["s100"]), ("s1", ["s12"])]⟩ "e1" = .moved ⟨["s", "s1", "s11", "s110", "s111", "s112"], [("s10", ["s101"]), ("s1", ["s10"])]⟩ [⟨["s101", "s10", "s1"], ["s1", "s11", "s110", "s111", "s112"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s10", "s101"], [("s10", ["s100"]), ("s1", ["s12"])]⟩ "e2" = .moved ⟨["s", "s1", "s10", "s101"], [("s10", ["s101"]), ("s1", ["s12"])]⟩ [⟨["s101", "s10"], ["s12"], ["s1"]⟩, ⟨["s12", "s1"], ["s1", "s10", "s101"], []⟩] := by decide +kernel
-example : runToEnd random5 ⟨["s", "s1", "s10", "s101"], [("s10", ["s100"]), ("s1", ["s12"])]⟩ "e3" = .noTransition := by decide +kernel
 
-/-! ## random6: 47 cases over 17 states -/
+/-! ## random6: 41 cases over 17 states -/
 
 def random6 : Chart where
   root := "s"
@@ -1185,26 +1103,21 @@ def random6 : Chart where
     ⟨"s112", some "s11", .atomic⟩
   ]
   trans := [
-    { src := "s111", on := "e1", to := "s101" },
     { src := "s01", on := "e2", to := "s100" },
     { src := "s000", on := "e2", to := "s110", internal := true },
     { src := "s011", on := "e3", to := "s100" },
     { src := "s11", on := "e3", to := "s110", internal := true },
-    { src := "s100", on := "e1", to := "s111" },
     { src := "s100", on := "e1", to := "s100" },
     { src := "s00", on := "e3", to := "s00", stay := true },
-    { src := "s1", on := "e1", to := "s100" },
     { src := "s10", on := "e2", to := "s010" },
     { src := "s00", on := "e3", to := "s001", internal := true },
     { src := "s01", on := "e2", to := "s01", stay := true },
     { src := "s010", on := "e3", to := "s001" },
     { src := "s100", on := "e3", to := "s100", stay := true },
-    { src := "s001", on := "e2", to := "s000" },
     { src := "s100", on := "e2", to := "s100", stay := true },
     { src := "s112", on := "e3", to := "s1" },
     { src := "s112", on := "e1", to := "s112", stay := true },
     { src := "s00", on := "e1", to := "s101", internal := true },
-    { src := "s00", on := "e2", to := "s110" },
     { src := "s01", on := "done.s01", to := "s10", history := true }
   ]
 
@@ -1231,28 +1144,22 @@ example : decide (Legal random6 ["s", "s0", "s00", "s000", "s001", "s112"]) = fa
 example : runToEnd random6 ⟨["s", "s0", "s00", "s000", "s001"], []⟩ "e1" = .moved ⟨["s", "s1", "s10", "s101", "s11", "s110"], []⟩ [⟨["s001", "s000", "s00", "s0"], ["s1", "s10", "s101", "s11", "s110"], ["s10"]⟩] := by decide +kernel
 example : runToEnd random6 ⟨["s", "s0", "s00", "s000", "s001"], []⟩ "e2" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s110"], []⟩ [⟨["s001", "s000", "s00", "s0"], ["s1", "s10", "s100", "s11", "s110"], []⟩] := by decide +kernel
 example : runToEnd random6 ⟨["s", "s0", "s00", "s000", "s001"], []⟩ "e3" = .moved ⟨["s", "s0", "s00", "s000", "s001"], []⟩ [⟨[], [], []⟩] := by decide +kernel
-example : runToEnd random6 ⟨["s", "s1", "s10", "s101", "s11", "s110"], []⟩ "e1" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s101"])]⟩ [⟨["s110", "s11", "s101", "s10", "s1"], ["s1", "s10", "s100", "s11", "s110"], []⟩] := by decide +kernel
+example : runToEnd random6 ⟨["s", "s1", "s10", "s101", "s11", "s110"], []⟩ "e1" = .noTransition := by decide +kernel
 example : runToEnd random6 ⟨["s", "s1", "s10", "s101", "s11", "s110"], []⟩ "e2" = .moved ⟨["s", "s0", "s01", "s010", "s011"], [("s10", ["s101"])]⟩ [⟨["s110", "s11", "s101", "s10", "s1"], ["s0", "s01", "s010", "s011"], []⟩] := by decide +kernel
 example : runToEnd random6 ⟨["s", "s1", "s10", "s101", "s11", "s110"], []⟩ "e3" = .moved ⟨["s", "s1", "s10", "s101", "s11", "s110"], []⟩ [⟨["s110"], ["s110"], []⟩] := by decide +kernel
-example : runToEnd random6 ⟨["s", "s1", "s10", "s100", "s11", "s110"], []⟩ "e1" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s111"], [("s10", ["s100"])]⟩ [⟨["s110", "s11", "s100", "s10", "s1"], ["s1", "s10", "s100", "s11", "s111"], []⟩] := by decide +kernel
+example : runToEnd random6 ⟨["s", "s1", "s10", "s100", "s11", "s110"], []⟩ "e1" = .moved ⟨["s", "s1", "s10", "s11", "s110", "s100"], []⟩ [⟨["s100"], ["s100"], []⟩] := by decide +kernel
 example : runToEnd random6 ⟨["s", "s1", "s10", "s100", "s11", "s110"], []⟩ "e2" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s110"], []⟩ [⟨[], [], []⟩] := by decide +kernel
 example : runToEnd random6 ⟨["s", "s1", "s10", "s100", "s11", "s110"], []⟩ "e3" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s110"], []⟩ [⟨["s110"], ["s110"], []⟩] := by decide +kernel
-example : runToEnd random6 ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s101"])]⟩ "e1" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s111"], [("s10", ["s100"])]⟩ [⟨["s110", "s11", "s100", "s10", "s1"], ["s1", "s10", "s100", "s11", "s111"], []⟩] := by decide +kernel
-example : runToEnd random6 ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s101"])]⟩ "e2" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s101"])]⟩ [⟨[], [], []⟩] := by decide +kernel
-example : runToEnd random6 ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s101"])]⟩ "e3" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s101"])]⟩ [⟨["s110"], ["s110"], []⟩] := by decide +kernel
 example : runToEnd random6 ⟨["s", "s0", "s01", "s010", "s011"], [("s10", ["s101"])]⟩ "e1" = .noTransition := by decide +kernel
 example : runToEnd random6 ⟨["s", "s0", "s01", "s010", "s011"], [("s10", ["s101"])]⟩ "e2" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s101"])]⟩ [⟨["s011", "s010", "s01", "s0"], ["s1", "s10", "s100", "s11", "s110"], []⟩] := by decide +kernel
 example : runToEnd random6 ⟨["s", "s0", "s01", "s010", "s011"], [("s10", ["s101"])]⟩ "e3" = .moved ⟨["s", "s0", "s00", "s000", "s001"], [("s10", ["s101"])]⟩ [⟨["s011", "s010", "s01"], ["s00", "s000", "s001"], []⟩] := by decide +kernel
-example : runToEnd random6 ⟨["s", "s1", "s10", "s100", "s11", "s111"], [("s10", ["s100"])]⟩ "e1" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s111"], [("s10", ["s100"])]⟩ [⟨["s111", "s11", "s100", "s10", "s1"], ["s1", "s10", "s100", "s11", "s111"], []⟩] := by decide +kernel
-example : runToEnd random6 ⟨["s", "s1", "s10", "s100", "s11", "s111"], [("s10", ["s100"])]⟩ "e2" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s111"], [("s10", ["s100"])]⟩ [⟨[], [], []⟩] := by decide +kernel
-example : runToEnd random6 ⟨["s", "s1", "s10", "s100", "s11", "s111"], [("s10", ["s100"])]⟩ "e3" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s100"])]⟩ [⟨["s111"], ["s110"], []⟩] := by decide +kernel
+example : runToEnd random6 ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s101"])]⟩ "e1" = .moved ⟨["s", "s1", "s10", "s11", "s110", "s100"], [("s10", ["s101"])]⟩ [⟨["s100"], ["s100"], []⟩] := by decide +kernel
+example : runToEnd random6 ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s101"])]⟩ "e2" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s101"])]⟩ [⟨[], [], []⟩] := by decide +kernel
+example : runToEnd random6 ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s101"])]⟩ "e3" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s101"])]⟩ [⟨["s110"], ["s110"], []⟩] := by decide +kernel
 example : runToEnd random6 ⟨["s", "s0", "s00", "s000", "s001"], [("s10", ["s101"])]⟩ "e1" = .moved ⟨["s", "s1", "s10", "s101", "s11", "s110"], [("s10", ["s101"])]⟩ [⟨["s001", "s000", "s00", "s0"], ["s1", "s10", "s101", "s11", "s110"], ["s10"]⟩] := by decide +kernel
 example : runToEnd random6 ⟨["s", "s0", "s00", "s000", "s001"], [("s10", ["s101"])]⟩ "e2" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s101"])]⟩ [⟨["s001", "s000", "s00", "s0"], ["s1", "s10", "s100", "s11", "s110"], []⟩] := by decide +kernel
 example : runToEnd random6 ⟨["s", "s0", "s00", "s000", "s001"], [("s10", ["s101"])]⟩ "e3" = .moved ⟨["s", "s0", "s00", "s000", "s001"], [("s10", ["s101"])]⟩ [⟨[], [], []⟩] := by decide +kernel
-example : runToEnd random6 ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s100"])]⟩ "e1" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s111"], [("s10", ["s100"])]⟩ [⟨["s110", "s11", "s100", "s10", "s1"], ["s1", "s10", "s100", "s11", "s111"], []⟩] := by decide +kernel
-example : runToEnd random6 ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s100"])]⟩ "e2" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s100"])]⟩ [⟨[], [], []⟩] := by decide +kernel
-example : runToEnd random6 ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s100"])]⟩ "e3" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s100"])]⟩ [⟨["s110"], ["s110"], []⟩] := by decide +kernel
-example : runToEnd random6 ⟨["s", "s1", "s10", "s101", "s11", "s110"], [("s10", ["s101"])]⟩ "e1" = .moved ⟨["s", "s1", "s10", "s100", "s11", "s110"], [("s10", ["s101"])]⟩ [⟨["s110", "s11", "s101", "s10", "s1"], ["s1", "s10", "s100", "s11", "s110"], []⟩] := by decide +kernel
+example : runToEnd random6 ⟨["s", "s1", "s10", "s101", "s11", "s110"], [("s10", ["s101"])]⟩ "e1" = .noTransition := by decide +kernel
 example : runToEnd random6 ⟨["s", "s1", "s10", "s101", "s11", "s110"], [("s10", ["s101"])]⟩ "e2" = .moved ⟨["s", "s0", "s01", "s010", "s011"], [("s10", ["s101"])]⟩ [⟨["s110", "s11", "s101", "s10", "s1"], ["s0", "s01", "s010", "s011"], []⟩] := by decide +kernel
 example : runToEnd random6 ⟨["s", "s1", "s10", "s101", "s11", "s110"], [("s10", ["s101"])]⟩ "e3" = .moved ⟨["s", "s1", "s10", "s101", "s11", "s110"], [("s10", ["s101"])]⟩ [⟨["s110"], ["s110"], []⟩] := by decide +kernel
 
@@ -1286,14 +1193,11 @@ def random7 : Chart where
     { src := "s101", on := "e1", to := "s100" },
     { src := "s110", on := "e1", to := "s10" },
     { src := "s011", on := "e2", to := "s101" },
-    { src := "s000", on := "e2", to := "s00", history := true },
     { src := "s0", on := "e1", to := "s0" },
-    { src := "s010", on := "e3", to := "s000" },
     { src := "s110", on := "e3", to := "s0" },
     { src := "s100", on := "e2", to := "s10" },
     { src := "s10", on := "e2", to := "s10", stay := true },
     { src := "s000", on := "e3", to := "s100" },
-    { src := "s000", on := "e2", to := "s00", history := true },
     { src := "s101", on := "e2", to := "s10" },
     { src := "s11", on := "e2", to := "s2" },
     { src := "s100", on := "e3", to := "s101", internal := true },
@@ -1326,7 +1230,7 @@ example : decide (Legal random7 ["s", "s0", "s00", "s000", "s001", "s111"]) = fa
 example : decide (Legal random7 ["s", "s0", "s00", "s000", "s001", "s112"]) = false := by decide +kernel
 example : decide (Legal random7 ["s", "s0", "s00", "s000", "s001", "s2"]) = false := by decide +kernel
 example : runToEnd random7 ⟨["s", "s0", "s00", "s000", "s001"], []⟩ "e1" = .moved ⟨["s", "s0", "s00", "s000", "s001"], []⟩ [⟨["s001", "s000", "s00", "s0"], ["s0", "s00", "s000", "s001"], []⟩] := by decide +kernel
-example : runToEnd random7 ⟨["s", "s0", "s00", "s000", "s001"], []⟩ "e2" = .moved ⟨["s", "s0", "s00", "s000", "s001"], []⟩ [⟨["s001", "s000", "s00"], ["s00", "s000", "s001"], []⟩] := by decide +kernel
+example : runToEnd random7 ⟨["s", "s0", "s00", "s000", "s001"], []⟩ "e2" = .noTransition := by decide +kernel
 example : runToEnd random7 ⟨["s", "s0", "s00", "s000", "s001"], []⟩ "e3" = .moved ⟨["s", "s1", "s10", "s100"], []⟩ [⟨["s001", "s000", "s00", "s0"], ["s1", "s10", "s100"], []⟩] := by decide +kernel
 example : runToEnd random7 ⟨["s", "s1", "s10", "s100"], []⟩ "e1" = .noTransition := by decide +kernel
 example : runToEnd random7 ⟨["s", "s1", "s10", "s100"], []⟩ "e2" = .moved ⟨["s", "s1", "s10", "s100"], []⟩ [⟨["s100", "s10"], ["s10", "s100"], []⟩] := by decide +kernel
@@ -1335,7 +1239,7 @@ example : runToEnd random7 ⟨["s", "s1", "s10", "s101"], []⟩ "e1" = .moved �
 example : runToEnd random7 ⟨["s", "s1", "s10", "s101"], []⟩ "e2" = .moved ⟨["s", "s1", "s10", "s100"], []⟩ [⟨["s101", "s10"], ["s10", "s100"], []⟩] := by decide +kernel
 example : runToEnd random7 ⟨["s", "s1", "s10", "s101"], []⟩ "e3" = .noTransition := by decide +kernel
 
-/-! ## random8: 32 cases over 14 states -/
+/-! ## random8: 26 cases over 14 states -/
 
 def random8 : Chart where
   root := "s"
@@ -1356,22 +1260,11 @@ def random8 : Chart where
     ⟨"s2", some "s", .atomic⟩
   ]
   trans := [
-    { src := "s02", on := "e1", to := "s002" },
     { src := "s021", on := "e2", to := "s2" },
     { src := "s0", on := "e3", to := "s01" },
     { src := "s020", on := "e2", to := "s1" },
-    { src := "s020", on := "e1", to := "s002" },
-    { src := "s00", on := "e2", to := "s011" },
-    { src := "s000", on := "e2", to := "s02", history := true, internal := true },
     { src := "s010", on := "e2", to := "s010", stay := true },
-    { src := "s010", on := "e3", to := "s00", internal := true },
-    { src := "s02", on := "e3", to := "s02", stay := true },
-    { src := "s00", on := "e2", to := "s011" },
     { src := "s2", on := "e1", to := "s1", internal := true },
-    { src := "s021", on := "e2", to := "s002", internal := true },
-    { src := "s021", on := "e2", to := "s02", history := true },
-    { src := "s0", on := "e2", to := "s010", internal := true },
-    { src := "s01", on := "e3", to := "s011" },
     { src := "s0", on := "e3", to := "s0", stay := true },
     { src := "s01", on := "done.s01", to := "s2" }
   ]
@@ -1393,23 +1286,17 @@ example : decide (Legal random8 ["s", "s0", "s00", "s000", "s01", "s010", "s02",
 example : decide (Legal random8 ["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020", "s021"]) = false := by decide +kernel
 example : decide (Legal random8 ["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020", "s1"]) = false := by decide +kernel
 example : decide (Legal random8 ["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020", "s2"]) = false := by decide +kernel
-example : runToEnd random8 ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], []⟩ "e1" = .moved ⟨["s", "s0", "s00", "s002", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ [⟨["s020", "s02", "s010", "s01", "s000", "s00", "s0"], ["s0", "s00", "s002", "s01", "s010", "s02", "s020"], ["s00"]⟩] := by decide +kernel
-example : runToEnd random8 ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], []⟩ "e2" = .moved ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ [⟨["s020", "s02", "s010", "s01", "s000", "s00", "s0"], ["s0", "s00", "s000", "s01", "s010", "s02", "s020"], []⟩] := by decide +kernel
+example : runToEnd random8 ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], []⟩ "e1" = .noTransition := by decide +kernel
+example : runToEnd random8 ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], []⟩ "e2" = .moved ⟨["s", "s1"], [("s02", ["s020"])]⟩ [⟨["s020", "s02", "s010", "s01", "s000", "s00", "s0"], ["s1"], ["s"]⟩] := by decide +kernel
 example : runToEnd random8 ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], []⟩ "e3" = .moved ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ [⟨["s020", "s02", "s010", "s01", "s000", "s00", "s0"], ["s0", "s00", "s000", "s01", "s010", "s02", "s020"], []⟩] := by decide +kernel
-example : runToEnd random8 ⟨["s", "s0", "s00", "s002", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ "e1" = .moved ⟨["s", "s0", "s00", "s002", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ [⟨["s020", "s02", "s010", "s01", "s002", "s00", "s0"], ["s0", "s00", "s002", "s01", "s010", "s02", "s020"], ["s00"]⟩] := by decide +kernel
-example : runToEnd random8 ⟨["s", "s0", "s00", "s002", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ "e2" = .moved ⟨["s", "s2"], [("s02", ["s020"])]⟩ [⟨["s020", "s02", "s010", "s01", "s002", "s00", "s0"], ["s0", "s00", "s000", "s01", "s011", "s02", "s020"], ["s01"]⟩, ⟨["s020", "s02", "s011", "s01", "s000", "s00", "s0"], ["s2"], []⟩] := by decide +kernel
-example : runToEnd random8 ⟨["s", "s0", "s00", "s002", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ "e3" = .moved ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ [⟨["s020", "s02", "s010", "s01", "s002", "s00", "s0"], ["s0", "s00", "s000", "s01", "s010", "s02", "s020"], []⟩] := by decide +kernel
-example : runToEnd random8 ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ "e1" = .moved ⟨["s", "s0", "s00", "s002", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ [⟨["s020", "s02", "s010", "s01", "s000", "s00", "s0"], ["s0", "s00", "s002", "s01", "s010", "s02", "s020"], ["s00"]⟩] := by decide +kernel
-example : runToEnd random8 ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ "e2" = .moved ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ [⟨["s020", "s02", "s010", "s01", "s000", "s00", "s0"], ["s0", "s00", "s000", "s01", "s010", "s02", "s020"], []⟩] := by decide +kernel
-example : runToEnd random8 ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ "e3" = .moved ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ [⟨["s020", "s02", "s010", "s01", "s000", "s00", "s0"], ["s0", "s00", "s000", "s01", "s010", "s02", "s020"], []⟩] := by decide +kernel
-example : runToEnd random8 ⟨["s", "s2"], [("s02", ["s020"])]⟩ "e1" = .moved ⟨["s", "s1"], [("s02", ["s020"])]⟩ [⟨["s2"], ["s1"], ["s"]⟩] := by decide +kernel
-example : runToEnd random8 ⟨["s", "s2"], [("s02", ["s020"])]⟩ "e2" = .noTransition := by decide +kernel
-example : runToEnd random8 ⟨["s", "s2"], [("s02", ["s020"])]⟩ "e3" = .noTransition := by decide +kernel
 example : runToEnd random8 ⟨["s", "s1"], [("s02", ["s020"])]⟩ "e1" = .noTransition := by decide +kernel
 example : runToEnd random8 ⟨["s", "s1"], [("s02", ["s020"])]⟩ "e2" = .noTransition := by decide +kernel
 example : runToEnd random8 ⟨["s", "s1"], [("s02", ["s020"])]⟩ "e3" = .noTransition := by decide +kernel
+example : runToEnd random8 ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ "e1" = .noTransition := by decide +kernel
+example : runToEnd random8 ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ "e2" = .moved ⟨["s", "s1"], [("s02", ["s020"])]⟩ [⟨["s020", "s02", "s010", "s01", "s000", "s00", "s0"], ["s1"], ["s"]⟩] := by decide +kernel
+example : runToEnd random8 ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ "e3" = .moved ⟨["s", "s0", "s00", "s000", "s01", "s010", "s02", "s020"], [("s02", ["s020"])]⟩ [⟨["s020", "s02", "s010", "s01", "s000", "s00", "s0"], ["s0", "s00", "s000", "s01", "s010", "s02", "s020"], []⟩] := by decide +kernel
 
-/-! ## random9: 46 cases over 13 states -/
+/-! ## random9: 31 cases over 13 states -/
 
 def random9 : Chart where
   root := "s"
@@ -1433,18 +1320,11 @@ def random9 : Chart where
     { src := "s220", on := "e3", to := "s21", history := true, internal := true },
     { src := "s21", on := "e3", to := "s21", stay := true },
     { src := "s210", on := "e2", to := "s22", history := true, internal := true },
-    { src := "s211", on := "e3", to := "s22", history := true },
-    { src := "s21", on := "e2", to := "s200" },
     { src := "s0", on := "e1", to := "s21", history := true },
-    { src := "s22", on := "e3", to := "s22" },
-    { src := "s210", on := "e3", to := "s2", internal := true },
     { src := "s0", on := "e1", to := "s211" },
     { src := "s21", on := "e1", to := "s221" },
     { src := "s2", on := "e1", to := "s210" },
-    { src := "s210", on := "e1", to := "s221" },
-    { src := "s210", on := "e1", to := "s210", stay := true },
     { src := "s200", on := "e3", to := "s211" },
-    { src := "s211", on := "e3", to := "s20", internal := true },
     { src := "s2", on := "done.s2", to := "s221" },
     { src := "s20", on := "done.s20", to := "s221" },
     { src := "s21", on := "done.s21", to := "s21" },
@@ -1472,31 +1352,16 @@ example : runToEnd random9 ⟨["s", "s0"], []⟩ "e2" = .noTransition := by deci
 example : runToEnd random9 ⟨["s", "s0"], []⟩ "e3" = .noTransition := by decide +kernel
 example : runToEnd random9 ⟨["s", "s2", "s21", "s210", "s211"], []⟩ "e1" = .moved ⟨["s", "s2", "s22", "s220", "s221"], []⟩ [⟨["s211", "s210", "s21"], ["s22", "s220", "s221"], []⟩] := by decide +kernel
 example : runToEnd random9 ⟨["s", "s2", "s21", "s210", "s211"], []⟩ "e2" = .moved ⟨["s", "s2", "s22", "s220", "s221"], []⟩ [⟨["s211", "s210", "s21"], ["s22", "s220", "s221"], []⟩] := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s21", "s210", "s211"], []⟩ "e3" = .moved ⟨["s", "s2", "s20", "s200"], [("s2", ["s210", "s211"])]⟩ [⟨["s211", "s210", "s21", "s2"], ["s2", "s20", "s200"], []⟩] := by decide +kernel
+example : runToEnd random9 ⟨["s", "s2", "s21", "s210", "s211"], []⟩ "e3" = .moved ⟨["s", "s2", "s21", "s210", "s211"], []⟩ [⟨[], [], []⟩] := by decide +kernel
 example : runToEnd random9 ⟨["s", "s2", "s22", "s220", "s221"], []⟩ "e1" = .moved ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s220", "s221"])]⟩ [⟨["s221", "s220", "s22", "s2"], ["s2", "s21", "s210", "s211"], []⟩] := by decide +kernel
 example : runToEnd random9 ⟨["s", "s2", "s22", "s220", "s221"], []⟩ "e2" = .noTransition := by decide +kernel
 example : runToEnd random9 ⟨["s", "s2", "s22", "s220", "s221"], []⟩ "e3" = .moved ⟨["s", "s2", "s21", "s210", "s211"], []⟩ [⟨["s221", "s220", "s22"], ["s21", "s210", "s211"], []⟩] := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s20", "s200"], [("s2", ["s210", "s211"])]⟩ "e1" = .moved ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s200"]), ("s20", ["s200"])]⟩ [⟨["s200", "s20", "s2"], ["s2", "s21", "s210", "s211"], []⟩] := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s20", "s200"], [("s2", ["s210", "s211"])]⟩ "e2" = .noTransition := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s20", "s200"], [("s2", ["s210", "s211"])]⟩ "e3" = .moved ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s210", "s211"]), ("s20", ["s200"])]⟩ [⟨["s200", "s20"], ["s21", "s210", "s211"], []⟩] := by decide +kernel
 example : runToEnd random9 ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s220", "s221"])]⟩ "e1" = .moved ⟨["s", "s2", "s22", "s220", "s221"], [("s2", ["s220", "s221"])]⟩ [⟨["s211", "s210", "s21"], ["s22", "s220", "s221"], []⟩] := by decide +kernel
 example : runToEnd random9 ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s220", "s221"])]⟩ "e2" = .moved ⟨["s", "s2", "s22", "s220", "s221"], [("s2", ["s220", "s221"])]⟩ [⟨["s211", "s210", "s21"], ["s22", "s220", "s221"], []⟩] := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s220", "s221"])]⟩ "e3" = .moved ⟨["s", "s2", "s20", "s200"], [("s2", ["s210", "s211"])]⟩ [⟨["s211", "s210", "s21", "s2"], ["s2", "s20", "s200"], []⟩] := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s200"]), ("s20", ["s200"])]⟩ "e1" = .moved ⟨["s", "s2", "s22", "s220", "s221"], [("s2", ["s200"]), ("s20", ["s200"])]⟩ [⟨["s211", "s210", "s21"], ["s22", "s220", "s221"], []⟩] := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s200"]), ("s20", ["s200"])]⟩ "e2" = .moved ⟨["s", "s2", "s22", "s220", "s221"], [("s2", ["s200"]), ("s20", ["s200"])]⟩ [⟨["s211", "s210", "s21"], ["s22", "s220", "s221"], []⟩] := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s200"]), ("s20", ["s200"])]⟩ "e3" = .moved ⟨["s", "s2", "s20", "s200"], [("s2", ["s210", "s211"]), ("s20", ["s200"])]⟩ [⟨["s211", "s210", "s21", "s2"], ["s2", "s20", "s200"], []⟩] := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s210", "s211"]), ("s20", ["s200"])]⟩ "e1" = .moved ⟨["s", "s2", "s22", "s220", "s221"], [("s2", ["s210", "s211"]), ("s20", ["s200"])]⟩ [⟨["s211", "s210", "s21"], ["s22", "s220", "s221"], []⟩] := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s210", "s211"]), ("s20", ["s200"])]⟩ "e2" = .moved ⟨["s", "s2", "s22", "s220", "s221"], [("s2", ["s210", "s211"]), ("s20", ["s200"])]⟩ [⟨["s211", "s210", "s21"], ["s22", "s220", "s221"], []⟩] := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s210", "s211"]), ("s20", ["s200"])]⟩ "e3" = .moved ⟨["s", "s2", "s20", "s200"], [("s2", ["s210", "s211"]), ("s20", ["s200"])]⟩ [⟨["s211", "s210", "s21", "s2"], ["s2", "s20", "s200"], []⟩] := by decide +kernel
+example : runToEnd random9 ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s220", "s221"])]⟩ "e3" = .moved ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s220", "s221"])]⟩ [⟨[], [], []⟩] := by decide +kernel
 example : runToEnd random9 ⟨["s", "s2", "s22", "s220", "s221"], [("s2", ["s220", "s221"])]⟩ "e1" = .moved ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s220", "s221"])]⟩ [⟨["s221", "s220", "s22", "s2"], ["s2", "s21", "s210", "s211"], []⟩] := by decide +kernel
 example : runToEnd random9 ⟨["s", "s2", "s22", "s220", "s221"], [("s2", ["s220", "s221"])]⟩ "e2" = .noTransition := by decide +kernel
 example : runToEnd random9 ⟨["s", "s2", "s22", "s220", "s221"], [("s2", ["s220", "s221"])]⟩ "e3" = .moved ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s220", "s221"])]⟩ [⟨["s221", "s220", "s22"], ["s21", "s210", "s211"], []⟩] := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s22", "s220", "s221"], [("s2", ["s200"]), ("s20", ["s200"])]⟩ "e1" = .moved ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s220", "s221"]), ("s20", ["s200"])]⟩ [⟨["s221", "s220", "s22", "s2"], ["s2", "s21", "s210", "s211"], []⟩] := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s22", "s220", "s221"], [("s2", ["s200"]), ("s20", ["s200"])]⟩ "e2" = .noTransition := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s22", "s220", "s221"], [("s2", ["s200"]), ("s20", ["s200"])]⟩ "e3" = .moved ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s200"]), ("s20", ["s200"])]⟩ [⟨["s221", "s220", "s22"], ["s21", "s210", "s211"], []⟩] := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s20", "s200"], [("s2", ["s210", "s211"]), ("s20", ["s200"])]⟩ "e1" = .moved ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s200"]), ("s20", ["s200"])]⟩ [⟨["s200", "s20", "s2"], ["s2", "s21", "s210", "s211"], []⟩] := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s20", "s200"], [("s2", ["s210", "s211"]), ("s20", ["s200"])]⟩ "e2" = .noTransition := by decide +kernel
-example : runToEnd random9 ⟨["s", "s2", "s20", "s200"], [("s2", ["s210", "s211"]), ("s20", ["s200"])]⟩ "e3" = .moved ⟨["s", "s2", "s21", "s210", "s211"], [("s2", ["s210", "s211"]), ("s20", ["s200"])]⟩ [⟨["s200", "s20"], ["s21", "s210", "s211"], []⟩] := by decide +kernel
 
 /-! ## random12: 42 cases over 9 states -/
 
@@ -1526,7 +1391,6 @@ def random12 : Chart where
     { src := "s00", on := "e1", to := "s10" },
     { src := "s00", on := "e3", to := "s00" },
     { src := "s11", on := "e3", to := "s111", internal := true },
-    { src := "s0", on := "done.s0", to := "s0", history := true },
     { src := "s1", on := "done.s1", to := "s10" }
   ]
 

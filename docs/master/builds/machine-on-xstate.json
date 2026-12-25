@@ -31,7 +31,7 @@
     "acceptance": [
       "packages/kernel/src/machine/macrostep-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "fc552c534a7f233237272b5143660f61bb960689",
     "frozen": [
       "packages/kernel/src/machine/macrostep-test.ts"
     ],

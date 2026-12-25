@@ -21,7 +21,7 @@ export const VENDORED: readonly { readonly dir: string; readonly manifest: strin
   { dir: "tools/repos/effect", manifest: "packages/effect/package.json", dependency: "effect" },
   // The Node child-process spawner, the one platform package Naive installs: the same monorepo at the same tag.
   { dir: "tools/repos/effect", manifest: "packages/platform/node-shared/package.json", dependency: "@effect/platform-node-shared" },
-  // The reference the kernel's statechart is compared with in tests. No product code imports it.
+  // The library that runs the machine under every node kind (EE-549). Only the kernel's macrostep.ts imports it.
   { dir: "tools/repos/xstate", manifest: "packages/core/package.json", dependency: "xstate",
     upstream: { repository: "https://github.com/statelyai/xstate", tag: "xstate@5.33.5", folder: "packages/core", tree: "8bd6d43d1c9fed56ee1ba76a257a2048593755d1" } },
 ];

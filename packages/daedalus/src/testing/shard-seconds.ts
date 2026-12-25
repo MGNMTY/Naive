@@ -578,8 +578,6 @@ export const SHARD_SECONDS = {
     "kernel design: content a person approved changes only by a person, worked out from the kind's own table (models/content-change)": 0.8,
     "kernel design: door limits refuse an oversized envelope and a signer past its window, counted from the timeline": 0.2,
     "kernel design: the kind contract refuses an undeclared guard read, an irreversible effect with no person, a wrong none, a missing slot and a hand-made guard": 28.7,
-    "kernel design: the macrostep rests where XState rests on random charts, but on the one chart where XState departs from the standard (EE-526)": 3.8,
-    "kernel design: the macrostep runs compound, parallel, history, child-wins and done events, and a flat kind replays the same": 1.2,
     "kernel design: the replay check and pin move of a release (models/replay-fix, models/pin-move)": 0.2,
     "kernel goal: a person declares met only when the measures say reached, missed needs a passed due date, and progress is computed": 0.2,
     "kits' listeners: merged after packages and before frames and config, listeners_off, a listed kit not installed, a listener outside the kit's boundary, check-signals over installed kits": 2.3,

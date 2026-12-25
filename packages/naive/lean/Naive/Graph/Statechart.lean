@@ -1,19 +1,20 @@
 /-
-  The kernel's statechart machine over configurations (EE-499). This file models the algorithm of
-  `packages/kernel/src/machine/macrostep.ts`, which is SCXML 1.0's Appendix D, as executable definitions, and
-  proves its properties for every chart, configuration and event. `Naive/Generated/StatechartCases.lean` holds results
-  of the TypeScript, and `lake build` checks each one against the definitions here.
+  The kernel's statechart machine over configurations (EE-499). This file models SCXML 1.0's
+  Appendix D as executable definitions, and proves its properties for every chart, configuration and event.
+  `packages/kernel/src/machine/macrostep.ts` runs XState, which follows that algorithm on every chart a kind may have
+  (EE-549). `Naive/Generated/StatechartCases.lean` holds its results, and `lake build` checks each one against the
+  definitions here.
 
   Correspondence with the TypeScript:
 
   * `Chart` is `Chart<S, E>`. `states` is `Object.entries(c.states)` in its order and `trans` is `c.transitions`. A
     configuration's set of active states is a `List Name` in the set's own order, and its history is a list of pairs in
     the map's own order.
-  * `ancestors`, `children`, `documentOrder`, `lcca`, `entrySet`, `effectiveTargets` and `isDone` carry the names they
-    have there. Where the TypeScript recurses on the tree, the definition here takes the number of states as fuel; a
-    well-formed chart is never deeper than that (`depth_le`, `mem_documentOrder`, `entrySet_fills`).
-  * `chosen` is the loop over `domains` in `microstep`: each pick in document order, against the ones chosen before it.
-  * `take` is the rest of `microstep`, `micro` is the whole of it with its trace, and `microstep` is its configuration.
+  * `ancestors`, `children` and `isDone` carry the names they have there. `documentOrder`, `lcca`, `entrySet` and
+    `effectiveTargets` are XState's work there. A definition that recurses on the tree takes the number of states as
+    fuel; a well-formed chart is never deeper than that (`depth_le`, `mem_documentOrder`, `entrySet_fills`).
+  * `chosen` settles the picks that conflict: each pick in document order, against the ones chosen before it.
+  * `take` leaves and enters, `micro` is one whole microstep with its trace, and `microstep` is its configuration.
   * `runToEnd` is the TypeScript `macrostep` with its three answers, and `settle` is its queue of done events with the
     same bound. `macrostep` is the configuration a node is left in: a refused event leaves it as it was.
   * A `when` guard, a `holds` reading and the kind's data are not in the model, which covers control only. A reading of
