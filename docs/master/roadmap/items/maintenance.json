@@ -78,7 +78,9 @@
     "canary-any-count",
     "release-idle-connection",
     "daedalus-pin-0-3-6",
-    "daedalus-pin-0-3-6-legacy-alias"
+    "daedalus-pin-0-3-6-legacy-alias",
+    "what-a-run-lacks",
+    "declared-tools"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
