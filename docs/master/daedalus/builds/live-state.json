@@ -73,7 +73,7 @@
       "packages/daedalus/scripts/runs-test.ts",
       "packages/daedalus/scripts/requirement-state-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "0885372c59f77f734efa510a8e5eaef5d5320198",
     "frozen": [
       "packages/daedalus/scripts/runs-test.ts",
       "packages/daedalus/scripts/requirement-state-test.ts"

@@ -135,5 +135,5 @@ test("the extension decodes, names every id daedalus:<id>, and lets no one but a
   const core = { kinds: new Set<string>(), recordTypes: new Set<string>(), elements: new Set(["8.5.2", "8.5.3", "8.5.4"]), personActs: new Set<string>() };
   assert.deepEqual(e1([DAEDALUS], core), []);
   assert.deepEqual(e3(DAEDALUS, core), []);
-  assert.deepEqual(DAEDALUS.kinds.map((k) => k.id).sort(), ["daedalus:check", "daedalus:module", "daedalus:standard", "daedalus:view"]);
+  assert.deepEqual(DAEDALUS.kinds.map((k) => k.id).sort(), ["daedalus:check", "daedalus:module", "daedalus:requirement", "daedalus:standard", "daedalus:view"]);
 });
