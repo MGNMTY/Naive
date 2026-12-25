@@ -65,19 +65,19 @@ test("a node starts in its top-level state with every region at its start", () =
   assert.deepEqual(active(start), ["open", "work", "drafting", "approval", "waiting"]);
 });
 
-test("noexit: a pause leaves every nested state, and what each region remembers is kept", () => {
+test("a pause leaves every nested state, and what each region remembers is kept (models/statechart, noexit)", () => {
   const paused = run(["submit", "pause"]);
   assert.equal(paused.s, "paused");
   assert.deepEqual(active(paused), ["paused"]);
   assert.deepEqual(paused.cfg?.history, { work: ["review"], approval: ["waiting"] });
 });
 
-test("nohistory: a resume through history brings the review back, and a plain start does not", () => {
+test("a resume through history brings the review back, and a plain start does not (models/statechart, nohistory)", () => {
   assert.deepEqual(active(run(["submit", "pause", "resume"])), ["open", "work", "review", "approval", "waiting"]);
   assert.deepEqual(active(run(["submit", "pause", "restart"])), ["open", "work", "drafting", "approval", "waiting"]);
 });
 
-test("earlydone: the node is done only when both regions are, and in the same step as the last one", () => {
+test("the node is done only when both regions are, and in the same step as the last one (models/statechart, earlydone)", () => {
   const signed = run(["sign", "submit", "note"]);
   assert.equal(signed.s, "open");
   const done = run(["accept"], signed);

@@ -34,7 +34,7 @@ test("every word says what it means, and the merged vocabulary reads back throug
   assert.deepEqual(Schema.decodeUnknownSync(Vocabulary)(JSON.parse(JSON.stringify(v))), v);
 });
 
-test("noprefix: a product's word under another's prefix, or under none, is refused", () => {
+test("a product's word under another's prefix, or under none, is refused (models/vocabulary-merge, noprefix)", () => {
   const refusal = refused([naive, { product: "daedalus", words: [cause("naive:held")] }]);
   assert.deepEqual({ ...refusal }, { ...refusal, _tag: "VocabularyClash", product: "daedalus", word: "naive:held", why: "prefix" });
   for (const word of ["held", "naive:", "naivety:held"]) assert.equal(refused([{ product: "naive", words: [cause(word)] }])._tag, "VocabularyClash", word);
@@ -61,7 +61,7 @@ test("the same products give the same hash in any order, and any change to a wor
   assert.notEqual(merged([naive]).hash, merged([{ ...naive, words: [cause("naive:unowned", "nobody answers for it"), naive.words[1]!] }]).hash);
 });
 
-test("nostore: a line reads with its own words after its product is disabled", () => {
+test("a line reads with its own words after its product is disabled (models/vocabulary-merge, nostore)", () => {
   const then = merged([naive]), store = storeOnce(new Map(), then), now = merged([]);
   const use = { group: "cause", word: "naive:unowned", at: "line 7" } as const;
   assert.deepEqual(unknownWords(now, [use]), [use], "today's vocabulary has lost the word");

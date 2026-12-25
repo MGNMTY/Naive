@@ -1,0 +1,57 @@
+{
+  "id": "kernel-failure-tests",
+  "realizes": [
+    "kernel/proofs-and-conformance"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-497"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "Schema.decodeUnknownEffect"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/proofs-and-conformance/README.md",
+        "case": "a config a README says breaks is a way to fail, and the design's own config is not",
+        "test": "packages/daedalus/src/checks/check-failure-tests-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/proofs-and-conformance/README.md",
+        "case": "a title names one config, several of one model, or two models, and a comment or a string names none",
+        "test": "packages/daedalus/src/checks/check-failure-tests-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/proofs-and-conformance/README.md",
+        "case": "a config no test names fails, unless the list holds it",
+        "test": "packages/daedalus/src/checks/check-failure-tests-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/proofs-and-conformance/README.md",
+        "case": "a line of the list whose config has a test now, or is gone, must leave it",
+        "test": "packages/daedalus/src/checks/check-failure-tests-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/proofs-and-conformance/README.md",
+        "case": "a title that names no failing config fails, naming its file",
+        "test": "packages/daedalus/src/checks/check-failure-tests-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/proofs-and-conformance/README.md",
+        "case": "a repository with no failing config cannot pass",
+        "test": "packages/daedalus/src/checks/check-failure-tests-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-failure-tests-test.ts"
+    ],
+    "skeleton": "2bc552dcc11073c421b7805193a9a7702dcdedc3",
+    "frozen": [
+      "packages/daedalus/src/checks/check-failure-tests-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82hazPbmYkYjuefWuxZAjPF"
+  }
+}

@@ -138,13 +138,13 @@ const states = runs.pipe(Effect.map((r) => r.map((x) => x.s)));
 const open = Effect.gen(function* () { yield* at0; yield* say(["ada", "propose"]); yield* quiet; });
 const pay = say(["ada", "pay"]).pipe(Effect.andThen(quiet));
 
-it("a line a person signed starts its program once, however often the host settles", (w) => Effect.gen(function* () {
+it("a line a person signed starts its program once, however often the host settles (models/side-effect, unkeyed)", (w) => Effect.gen(function* () {
   yield* open; yield* pay;
   for (let i = 0; i < 3; i++) { yield* settle(); yield* quiet; }
   assert.deepEqual([yield* states, w.calls, w.money], [["done"], ["hold", "charge", "receipt"], 1]);
 }));
 
-it("an agent's line starts nothing irreversible until a person approves the run, and the door refuses a start before it (noapproval)", (w) => Effect.gen(function* () {
+it("an agent's line starts nothing irreversible until a person approves the run, and the door refuses a start before it (models/side-effect, noapproval)", (w) => Effect.gen(function* () {
   yield* open; yield* say(["scout", "pay"]); yield* quiet;
   const [run] = yield* runs;
   assert.deepEqual([run!.s, w.calls], ["held", []]);
@@ -160,7 +160,7 @@ it("a person cancels a held run, and nothing was done", (w) => Effect.gen(functi
   assert.deepEqual([yield* states, w.calls], [["cancelled"], []]);
 }));
 
-it("a lost answer is read back and never called again, and the program goes on (blind)", (w) => Effect.gen(function* () {
+it("a lost answer is read back and never called again, and the program goes on (models/side-effect, blind)", (w) => Effect.gen(function* () {
   yield* open; w.behave = { charge: "lost-after" }; w.says["charge"] = null;
   yield* pay;
   assert.deepEqual([yield* states, w.money], [["reconciling"], 1]);
@@ -193,7 +193,7 @@ it("a call past its bound, and a call that breaks, are read back like any lost a
   assert.deepEqual([yield* states, w.money, w.calls], [["done"], 1, ["hold", "ask hold", "charge", "ask charge", "receipt"]]);
 }));
 
-it("a cancel stops the next step, undoes what can be undone and lists what stays (nocheck, nocomp)", (w) => Effect.gen(function* () {
+it("a cancel stops the next step, undoes what can be undone and lists what stays (models/cancel, nocheck and nocomp)", (w) => Effect.gen(function* () {
   yield* open;
   const context = yield* Effect.context<never>();
   w.during["charge"] = Effect.gen(function* () { yield* say(["ada", "cancel", { on: (yield* runs)[0]!.id }]); }).pipe(Effect.orDie, Effect.provideContext(context)) as Effect.Effect<void>;
@@ -212,7 +212,7 @@ it("a cancel while the world is being asked still stops the run", (w) => Effect.
   assert.deepEqual([run!.s, run!.data.stays, w.calls.includes("receipt"), w.hold], ["cancelled", ["charge"], false, 0]);
 }));
 
-it("each week is its own run, with no line between, and a second alarm finds the first (unkeyed, nodue)", (w, alarms) => Effect.gen(function* () {
+it("each week is its own run, with no line between, and a second alarm finds the first (models/timer, unkeyed and nodue)", (w, alarms) => Effect.gen(function* () {
   yield* open;
   assert.equal(alarms.at(-1), "2026-01-08T00:00:00.000Z");
   yield* later(7 * day); yield* settle(); yield* quiet; yield* settle(); yield* quiet;
@@ -233,7 +233,7 @@ it("a program waits on a person's answer to a draft for as long as it takes", (w
   assert.deepEqual(w.calls, ["answer true"]);
 }));
 
-test("an engine that lost its memory asks the world about every step and calls nothing again", () => {
+test("an engine that lost its memory asks the world about every step and calls nothing again (models/outside-work, nodoubt and askfirst)", () => {
   const w = fresh(), alarms: (string | null)[] = [];
   const base = Layer.mergeAll(store(w, alarms), Layer.provideMerge(memoryTimeline(), TestClock.layer()));
   const process = <A, E, R>(body: Effect.Effect<A, E, R>) => body.pipe(Effect.provide(Layer.provideMerge(programs(w), engine()) as unknown as Layer.Layer<never>));

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/proofs-and-conformance/README.md",
+  "anchor": "34f47e006f0d8581",
+  "owner": "F-master",
+  "text": "- Move `Naive/Graph/*.lean` into the kernel's Lean project; generator per product; conformance suite (not built)."
+}

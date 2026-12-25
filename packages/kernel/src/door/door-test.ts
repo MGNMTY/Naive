@@ -8,7 +8,7 @@ import { describe, producer, type FieldPath, type Instant, type KindId, type Nod
 import { memoryTracer } from "../ports/tracer.ts";
 import { receiptHolds } from "../ports/timeline-proofs.ts";
 import { memoryTimeline } from "../ports/timeline-memory.ts";
-import { signedBytes, Timeline, type Envelope, type TimelineShape } from "../ports/timeline.ts";
+import { signedBytes, StoreFailed, Timeline, type Envelope, type TimelineShape } from "../ports/timeline.ts";
 import { contentOf, partDigest, payloadDigest, type Change, type Part } from "../reads/payload-parts.ts";
 import { worldAt, type World } from "../reads/world.ts";
 import { KERNEL_WORDS } from "../vocabulary/kernel-words.ts";
@@ -52,7 +52,18 @@ const budget: NodeKind<"absent" | "open" | "closed", Fields, { open: Fields; clo
   events: { open: { ...row, class: "act", by: { who: "anyone" }, agent: "hold", why: "" }, close: { ...row, class: "act", by: { who: "anyone" }, agent: "hold", why: "" } },
   moves: [{ from: "absent", on: "open", to: "open" }, { from: "open", on: "close", to: "closed" }],
 };
-const registry = await Effect.runPromise(registryOf([{ product: "bank", words: [], kinds: [payment as unknown as AnyKind, budget as unknown as AnyKind] }]));
+/** Parts of a machine: one starts only while everything it requires is up and sound. */
+const part: NodeKind<"absent" | "ready" | "up" | "broken", Fields, { plan: Fields; build: Fields; start: Fields; break: Fields }> = {
+  id: "part" as KindId, source: "events",
+  states: { absent: { stage: "absent" }, ready: { stage: "open" }, up: { stage: "done" }, broken: { stage: "open" } },
+  initial: { s: "absent", data: {} },
+  events: Object.fromEntries((["plan", "build", "start", "break"] as const).map((e) => [e, { ...row, class: "act", by: { who: "anyone" }, agent: "hold", why: "" }])) as never,
+  moves: [{ from: "absent", on: "plan", to: "ready" }, { from: "absent", on: "build", to: "up" }, { from: "ready", on: "start", to: "up", when: ["sound"] }, { from: "up", on: "break", to: "broken" }],
+  guards: { sound: (c) => (c.depends("requires").every((d) => d.stage === "done" && d.standing === "sound") ? null : "a part it requires is not up and sound") },
+  reduce: (data, e) => ({ ...data, ...e.payload }),
+  produces: producer(["requires"], ({ data }) => (typeof data["needs"] === "string" ? [{ kind: "requires", on: data["needs"] as NodeId, at: "needs" as FieldPath }] : [])),
+};
+const registry = await Effect.runPromise(registryOf([{ product: "bank", words: [], kinds: [payment as unknown as AnyKind, budget as unknown as AnyKind, part as unknown as AnyKind] }]));
 const { kinds } = registry, model = registry;
 /** A later release: a payment is approved from another state, and may be sent while it is a draft. */
 const next = await Effect.runPromise(registryOf([{ product: "bank", words: [], kinds: [{ ...payment, moves: payment.moves.map((m) =>
@@ -130,7 +141,7 @@ it("an envelope that holds a field no envelope has, or lacks one, lands nothing"
   assert.equal((yield* (yield* Timeline).read(0)).length, 2);
 }));
 
-it("an agent's approval waits, a person's accept lands it once, and a second accept is refused (held-draft)", Effect.gen(function* () {
+it("an agent's approval waits, a person's accept lands it once, and a second accept is refused (models/held-draft, twice)", Effect.gen(function* () {
   yield* start;
   assert.deepEqual(yield* says(signed({ by: "scout", event: "approve", seen: 1 })), [3, "held"]);
   assert.equal(yield* s("payment/1"), "draft");
@@ -138,7 +149,7 @@ it("an agent's approval waits, a person's accept lands it once, and a second acc
   assert.equal(yield* no(signed({ by: "ben", event: "approve", seen: 2, accepts: 3 })), "DraftAnswered");
 }));
 
-it("an accept judged where it lands leaves a refused line, so the draft is answered", Effect.gen(function* () {
+it("an accept judged where it lands leaves a refused line, so the draft is answered (models/held-draft, blind)", Effect.gen(function* () {
   yield* start;
   yield* admit(signed({ by: "scout", event: "approve", seen: 1 }));
   yield* admit(signed({ by: "ada", on: "budget/1", event: "close", seen: 1 }));
@@ -176,7 +187,7 @@ it("a budget closed after an approval does not undo it on replay (replay-guard)"
   assert.equal(yield* s("payment/1"), "approved");
 }));
 
-it("an agent changes a draft, and what a person approved waits for a person, also inside a move (content-change)", Effect.gen(function* () {
+it("an agent changes a draft, and what a person approved waits for a person, also inside a move (models/content-change, keepstate and carried)", Effect.gen(function* () {
   yield* start;
   assert.deepEqual(yield* says(signed({ by: "scout", event: "amend", seen: 1, set: { amount: 6 } })), [3, "moved"]);
   yield* admit(signed({ by: "ada", event: "approve", seen: 2 }));
@@ -223,7 +234,7 @@ it("a system reports what it saw and decides nothing", Effect.gen(function* () {
   assert.equal(yield* no(signed({ by: "ada", event: "revise", seen: 4, set: { amount: 9 } })), "no-row");
 }));
 
-it("a person who read an older version gets the act back (seen-by-signer)", Effect.gen(function* () {
+it("a person who read an older version gets the act back (models/seen-by-signer, judgedagain)", Effect.gen(function* () {
   yield* start;
   yield* admit(signed({ by: "scout", event: "amend", set: { amount: 50 } }));
   assert.equal(yield* no(signed({ by: "ada", event: "approve", seen: 1 })), "SubjectMoved");
@@ -250,7 +261,7 @@ it("the same signed act again gets its first answer, though its key was revoked 
   assert.equal(yield* no(signed({ by: "ada", event: "send", seen: 2, source: "other-model" })), "Unsigned");
 }));
 
-it("another model's message that is refused still leaves a line, so the next one is not kept waiting (causal-order)", Effect.gen(function* () {
+it("another model's message that is refused still leaves a line, so the next one is not kept waiting (models/causal-order, norefusedline)", Effect.gen(function* () {
   yield* start;
   assert.deepEqual(yield* says(signed({ by: "sync", event: "settled", source: "bank", id: "bank:7" })), [3, "refused", "no-row"]);
   assert.deepEqual(yield* says(signed({ by: "sync", event: "settled", source: "bank", id: "bank:7" })), [3, "refused", "no-row"]);
@@ -320,7 +331,7 @@ it("an event only the party a field names may fire", Effect.gen(function* () {
   assert.deepEqual(yield* says(signed({ by: "scout", event: "assign" })), [5, "moved"]);
 }));
 
-it("a deadline stands as the line that started it recorded it, though its rule changed (replay-fix)", Effect.gen(function* () {
+it("a deadline stands as the line that started it recorded it, though its rule changed (models/replay-fix, gateonly)", Effect.gen(function* () {
   yield* start;
   const due = Date.parse("2026-01-31T00:00:00.000Z"), lines = yield* (yield* Timeline).read(0);
   assert.deepEqual(lines[1]!.outcome, { _tag: "moved", events: [{ guardsHeld: [], overridden: [], timers: [{ timer: "stale", due }] }] });
@@ -349,6 +360,40 @@ it("a line that lands first sends the act back to be judged again, not to its si
   const close = signed({ by: "ben", on: "budget/1", event: "close", seen: 1 });
   return t.append({ ...j, envelope: close, tableVersions: [kinds.get("budget" as KindId)!.machine], outcome: { _tag: "moved", events: [{ guardsHeld: [], overridden: [], timers: [] }] } }, x).pipe(Effect.andThen(t.append(j, x)));
 } }));
+
+// Each writer names only the nodes it read. What lands in between is on a node the judgment did not name.
+const behind = (event: string, late: () => Envelope) => {
+  let once = true;
+  return (t: TimelineShape): TimelineShape => ({ ...t, append: (j, x) => {
+    if (!once || j.envelope.events[0]?.event !== event) return t.append(j, x);
+    once = false;
+    const envelope = late();
+    return t.append({ ...j, envelope, tableVersions: envelope.events.map((e) => kinds.get(e.kind as KindId)!.machine), outcome: { _tag: "moved", events: [{ guardsHeld: [], overridden: [], timers: [] }] } }, x).pipe(Effect.andThen(t.append(j, x)));
+  } });
+};
+it("a part that breaks two steps away sends the start back, and it is refused (models/judge-at-head, twohops)", Effect.gen(function* () {
+  yield* at(0);
+  yield* admit(signed({ by: "ada", on: "part/c", event: "build" }));
+  yield* admit(signed({ by: "ada", on: "part/b", event: "build", set: { needs: "part/c" } }));
+  yield* admit(signed({ by: "ada", on: "part/a", event: "plan", set: { needs: "part/b" } }));
+  assert.equal(yield* no(signed({ by: "ada", on: "part/a", event: "start", seen: 1 })), "guard");
+  assert.deepEqual([yield* s("part/c"), yield* s("part/a")], ["broken", "ready"]);
+}), behind("start", () => signed({ by: "ben", on: "part/c", event: "break", seen: 1 })));
+
+it("a new edge to a part that is down sends the start back, and it is refused (models/judge-at-head, newedge)", Effect.gen(function* () {
+  yield* at(0);
+  yield* admit(signed({ by: "ada", on: "part/c", event: "plan" }));
+  yield* admit(signed({ by: "ada", on: "part/a", event: "plan" }));
+  yield* admit(signed({ by: "scout", on: "relation/1", event: "propose", set: { edge: "requires", dependent: "part/a", on: "part/c", valid: null } }));
+  assert.equal(yield* no(signed({ by: "ada", on: "part/a", event: "start", seen: 1 })), "guard");
+  assert.deepEqual([yield* s("relation/1"), yield* s("part/a")], ["active", "ready"]);
+}), behind("start", () => signed({ by: "ben", on: "relation/1", event: "assert", seen: 1 })));
+
+it("a line the store does not take is shipped to nobody and has no receipt (models/two-doors, sendfirst)", Effect.gen(function* () {
+  shipped.length = 0;
+  assert.equal(yield* no(signed({ by: "ada", on: "budget/1", event: "open" })), "StoreFailed");
+  assert.deepEqual([shipped, (yield* (yield* Timeline).read(0)).length], [[], 0]);
+}), (t) => ({ ...t, append: () => Effect.fail(new StoreFailed({ op: "append", cause: "the disk is full" })) }));
 
 it("a line judged under a table this release does not have is never read under another, and nothing is judged on it (models/kind, nostamp)", Effect.gen(function* () {
   yield* start;

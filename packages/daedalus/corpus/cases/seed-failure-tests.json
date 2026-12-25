@@ -1,0 +1,43 @@
+[
+  {
+    "id": "failure-tests-hold",
+    "check": "daedalus:failure-tests",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every way a kernel model breaks is named by a test or already listed.",
+    "expect": "pass"
+  },
+  {
+    "id": "failure-tests-title-outlives-its-config",
+    "check": "daedalus:failure-tests",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A test's title names a config of the admit model that does not exist, the way a renamed config leaves a title behind.",
+    "edits": [
+      {
+        "write": "packages/kernel/src/door/stale-title-test.ts",
+        "text": "import test from \"node:test\";\ntest(\"two writers at once (models/admit, nolock)\", () => {});\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "names models/admit, nolock, which is no failing config of a kernel model"
+  },
+  {
+    "id": "failure-tests-config-nobody-walks",
+    "check": "daedalus:failure-tests",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The admit model's page gains a config that breaks it, and no test walks that run.",
+    "edits": [
+      {
+        "write": "docs/master/kernel/models/admit/README.md",
+        "text": "# Admit\n\n| Config | Result |\n|---|---|\n| `unwalked.cfg` | Breaks one line per sequence |\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "no test names models/admit, unwalked"
+  }
+]

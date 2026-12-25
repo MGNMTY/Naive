@@ -132,6 +132,18 @@
     }
   },
   {
+    "id": "daedalus:failure-tests",
+    "file": "packages/daedalus/src/checks/check-failure-tests.ts",
+    "about": "Every config that breaks a kernel model has a test whose title names it, or is on a shrink-only list (EE-497).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-failure-tests.ts"
+      ]
+    }
+  },
+  {
     "id": "daedalus:string-references",
     "file": "packages/naive/src/checks/check-string-references.ts",
     "about": "The places that still name a thing by a string and not an import, by kind, never pass a shrink-only baseline (EE-483).",

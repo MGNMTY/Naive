@@ -15,13 +15,13 @@ test("a message waits for the sender's previous message to this receiver, not fo
   assert.equal(admitMessage(has, { id: { box: "p", seq: 340 }, prev: { box: "p", seq: 310 }, after: [] }), "admit");
 });
 
-test("a message waits for every message it names in after", () => {
+test("a message waits for every message it names in after (models/causal-order, noafter)", () => {
   assert.equal(admitMessage(has, { id: { box: "a", seq: 5 }, prev: null, after: [{ box: "c", seq: 2 }] }), "hold");
   on.add("c:2");
   assert.equal(admitMessage(has, { id: { box: "a", seq: 5 }, prev: null, after: [{ box: "c", seq: 2 }] }), "admit");
 });
 
-test("a message already on the timeline is a duplicate", () => {
+test("a message already on the timeline is a duplicate (models/two-doors, unkeyed)", () => {
   assert.equal(admitMessage(has, { id: { box: "p", seq: 310 }, prev: null, after: [] }), "duplicate");
 });
 
@@ -39,12 +39,12 @@ test("an unacknowledged message is sent again with a doubling backoff, capped at
   assert.deepEqual(relayNext(0, 10 * minute, 20), { _tag: "Retry", at: 70 * minute });
 });
 
-test("after seven days without an acknowledgement the message is stale, and the last retry never passes that bound", () => {
+test("after seven days without an acknowledgement the message is stale, and the last retry never passes that bound (models/closing-receiver, nobound)", () => {
   assert.deepEqual(relayNext(0, RELAY_GIVE_UP_MS, 500), { _tag: "Stale" });
   assert.deepEqual(relayNext(0, RELAY_GIVE_UP_MS - 1000, 500), { _tag: "Retry", at: RELAY_GIVE_UP_MS });
 });
 
-test("only a deleted receiver refuses: a paused or closing one can come back, so the relay keeps trying", () => {
+test("only a deleted receiver refuses: a paused or closing one can come back, so the relay keeps trying (models/closing-receiver, refuseclosing)", () => {
   assert.equal(receiverAnswer("active"), "Judge");
   assert.equal(receiverAnswer("paused"), "NotNow");
   assert.equal(receiverAnswer("closing"), "NotNow");
