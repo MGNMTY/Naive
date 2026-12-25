@@ -64,6 +64,11 @@
       "why": "The same."
     },
     {
+      "paths": "packages/naive/src/engine/workflow-wait-test.ts",
+      "verdict": "keep",
+      "why": "Two of its cases waited a fixed number of seconds, which the Postgres tests of this build made too short when a runner carries both. It now waits for the other process instead."
+    },
+    {
       "paths": "test.ts",
       "verdict": "keep",
       "why": "Names the new tests."
