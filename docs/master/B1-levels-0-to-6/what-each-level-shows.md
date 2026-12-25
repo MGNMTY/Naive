@@ -2,7 +2,7 @@
 
 Up: [B1 Levels 0 to 6](README.md)
 
-State: decided by [EE-548](../../decisions/EE-548.json) on 2026-12-25. A first version of the code ran Discovery's nine processes before this page was written, and part 7 says what it showed. None of the rules in part 3 is built on main.
+State: decided by [EE-548](../../decisions/EE-548.json) on 2026-12-25. None of the rules in part 3 is built on main, and part 7 says how each will be proved.
 
 The [levels at a glance](README.md#the-levels-at-a-glance) say what each level is. This page says what each one does while the business runs: when it opens, what it shows, and whether it ever ends.
 
@@ -58,7 +58,7 @@ These states sit beside an element's health, which [`element-state.ts`](../../..
 | LS-10 | If a level's state is read, then it is worked out then, and nothing stores or sets it. | code predicate | `none: not built` |
 | LS-11 | If a founder asks what the business is doing, then one command shows every level of a real business, from its own records and open runs. | the real command on a real folder | `none: not built` |
 
-An input is the part of a record an activity reads, and never more. Ten activities fill the industry record, and each only needs to know which industry it is. When each read the whole record, every write sent the others back. The input also says whether a change matters: interviews are not held again because the customer is described better.
+An input is the part of a record an activity reads, and never more. Ten activities fill the industry record, and each only needs to know which industry it is. If each read the whole record, every write would send the others back. The input also says whether a change matters: interviews are not held again because the customer is described better.
 
 ## 4. The eight aspects
 
@@ -126,24 +126,13 @@ sequenceDiagram
   end
 ```
 
-Failure path, from a run that never ended: 1.1.1.4 writes its part of the industry record, 1.1.1.10 reads the whole record and writes its own part, and that sends 1.1.1.4 back, without end. LS-8 refuses it before anything runs.
+Failure path, a loop that never ends: 1.1.1.4 writes its part of the industry record, 1.1.1.10 reads the whole record and writes its own part, and that sends 1.1.1.4 back, without end. LS-8 refuses it before anything runs.
 
 End state: every group is caught up, and any later change to an input opens its readers again.
 
-## 7. What the code showed
+## 7. How it is proved
 
-A first version of the code was run on 2026-12-25 on Discovery's nine processes, with inputs still under discussion. It made no records: it marked what each activity would hand over.
-
-| Run | Result |
-|---|---|
-| every input there | ends after 16 rounds with every level caught up |
-| each activity reads whole records | never ends |
-| every change sends an activity back | never ends: the customer and the interviews send each other back |
-| work done again at each change | 74 activity runs, where waiting for the changes to settle takes 46 |
-| no idea | groups 1.1 and 2.2 are stuck on it, and the rest wait and name it |
-| interviews came back empty | the rest goes on, then 1.1 and 3.1 are stuck on them |
-
-There is no TLA+ model. A level has no step of its own to model, and the rules can be run on the code itself: LS-5 is held by running every business of three activities over two records to its end, 27,648 of them.
+There is no TLA+ model. A level has no step of its own to model, and the rules can be run on the code itself: the build holds LS-5 by running every business of three activities over two records to its end.
 
 How a founder's use is proved: LS-11 starts the real command on an empty business folder, then with the idea, then with a record that nobody makes, and reads what it prints.
 
