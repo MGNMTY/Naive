@@ -1,7 +1,7 @@
 {
   "id": "2026-12-25-live-state",
   "date": "2026-12-25",
-  "about": "Plans the build of the live state of every requirement (EE-557). Question: is a new command needed? No: roadmap-state.ts already says where the work stands, so it gains a flag. Delete: nothing reports a requirement's state today, so nothing is retired. Simplify: the rules of the kind contracts are the requirements and their listed tests are the proofs, so no new list is written. The way a test's reads are traced (EE-504) is reused instead of a second one. Accelerate: a proof runs again only when something it read changed, and the roadmap's files are read side by side. Automate: a state is worked out on every read.",
+  "about": "Plans the build of the live state of every requirement (EE-558). Question: is a new command needed? No: roadmap-state.ts already says where the work stands, so it gains a flag. Delete: nothing reports a requirement's state today, so nothing is retired. Simplify: the rules of the kind contracts are the requirements and their listed tests are the proofs, so no new list is written. The way a test's reads are traced (EE-504) is reused instead of a second one. Accelerate: a proof runs again only when something it read changed, and the roadmap's files are read side by side. Automate: a state is worked out on every read.",
   "lines": [
     {
       "paths": "packages/daedalus/scripts/runs.ts",
