@@ -857,7 +857,7 @@ example : decide (Legal loop ["root", "start", "mf"]) = false := by decide +kern
 example : decide (Legal loop ["root", "start", "n"]) = false := by decide +kernel
 example : decide (Legal loop ["root", "start", "nf"]) = false := by decide +kernel
 example : decide (Legal loop ["root", "start", "rest"]) = false := by decide +kernel
-example : runToEnd loop ⟨["root", "start"], []⟩ "go" = .noEnd 24 := by decide +kernel
+example : runToEnd loop ⟨["root", "start"], []⟩ "go" = .noEnd 23 := by decide +kernel
 example : runToEnd loop ⟨["root", "start"], []⟩ "twice" = .moved ⟨["root", "rest"], []⟩ [⟨["start"], ["m", "mf"], ["m"]⟩, ⟨["mf", "m"], ["n", "nf"], ["n"]⟩, ⟨["nf", "n"], ["rest"], []⟩] := by decide +kernel
 example : runToEnd loop ⟨["root", "rest"], []⟩ "go" = .noTransition := by decide +kernel
 example : runToEnd loop ⟨["root", "rest"], []⟩ "twice" = .noTransition := by decide +kernel
@@ -903,8 +903,8 @@ example : decide (Legal order ["root", "both", "x", "x1", "y", "y1", "q"]) = fal
 example : decide (Legal order ["root", "both", "x", "x1", "y", "y1", "qf"]) = false := by decide +kernel
 example : decide (Legal order ["root", "both", "x", "x1", "y", "y1", "before"]) = false := by decide +kernel
 example : decide (Legal order ["root", "both", "x", "x1", "y", "y1", "after"]) = false := by decide +kernel
-example : runToEnd order ⟨["root", "both", "x", "x1", "y", "y1"], []⟩ "finish" = .moved ⟨["root", "both", "x", "y", "x2", "y2"], []⟩ [⟨["y1", "x1"], ["x2", "y2"], ["x", "y", "both"]⟩] := by decide +kernel
-example : runToEnd order ⟨["root", "both", "x", "y", "x2", "y2"], []⟩ "finish" = .noTransition := by decide +kernel
+example : runToEnd order ⟨["root", "both", "x", "x1", "y", "y1"], []⟩ "finish" = .moved ⟨["root", "before"], []⟩ [⟨["y1", "x1"], ["x2", "y2"], ["x", "y", "both"]⟩, ⟨["y2", "y", "x2", "x", "both"], ["q", "qf"], ["q"]⟩, ⟨["qf", "q"], ["before"], []⟩] := by decide +kernel
+example : runToEnd order ⟨["root", "before"], []⟩ "finish" = .noTransition := by decide +kernel
 
 /-! ## random2: 19 cases over 10 states -/
 

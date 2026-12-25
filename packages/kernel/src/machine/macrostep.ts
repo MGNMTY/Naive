@@ -127,7 +127,10 @@ export const configOf = <S extends string, E extends string>(c: Chart<S, E>): Re
       // `reenter` is SCXML's external transition, which is what a transition is unless it says `internal`.
       const inside = staysInside(c, t);
       const move = { ...(t.stay ? {} : { target: t.history ? resumed(c, t.to) : `#${idOf(t.to)}`, ...(inside ? {} : { reenter: true }) }), guard: { type: "holds", params: { row } }, actions: [{ type: "takes", params: { row } }] };
-      (t.on === `done.${s}` ? onDone : (on[t.on] ??= [])).push(move);
+      // A state may answer another state's done event too, and XState raises one under its own name for it.
+      const done = t.on.startsWith("done.") ? t.on.slice("done.".length) : null;
+      const event = done !== null && done in c.states ? `${DONE}${idOf(done)}` : t.on;
+      (done === s ? onDone : (on[event] ??= [])).push(move);
     });
     const states = {
       ...Object.fromEntries(kids.map((k) => [idOf(k), node(k)])),
@@ -179,7 +182,7 @@ const snapshotOf = <S extends string>(c: Chart<S, string>, cfg: Config<S>, run: 
 export type Macro<S extends string> =
   | { readonly _tag: "Moved"; readonly cfg: Config<S>; readonly trace: readonly Trace<S>[] }
   | { readonly _tag: "NoTransition" }
-  /** Done events kept raising each other past any bound a chart of this size allows: the event is refused, the node is unchanged. */
+  /** Done events kept raising each other past any bound a chart of this size allows: the event is refused, the node is unchanged. `after` counts the done events run. */
   | { readonly _tag: "NoEnd"; readonly after: number };
 /**
  * One event on a node, run to completion by XState. `each` hears every microstep in order, and each has landed before
@@ -217,7 +220,7 @@ export const macrostep = <S extends string, E extends string>(c: Chart<S, E>, cf
   try {
     [to] = transition(machine, from, { type: ev });
   } catch (x) {
-    if (x instanceof Error && x.message.startsWith("Infinite loop detected")) return { _tag: "NoEnd", after: traces.length };
+    if (x instanceof Error && x.message.startsWith("Infinite loop detected")) return { _tag: "NoEnd", after: traces.length - 1 };
     throw x;
   }
   land();

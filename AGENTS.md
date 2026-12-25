@@ -186,7 +186,7 @@ Not built: elements written this way.
 
 ## Vendored repositories
 
-`tools/repos/effect` (`effect@4.2.1`, with `@effect/platform-node-shared`) and `tools/repos/xstate` (the kernel's machine runs on it) are at their pinned versions.
+`tools/repos/effect` (`effect@4.2.1`, with `@effect/platform-node-shared`) and `tools/repos/xstate` (the kernel runs on it) are pinned.
 Read them, never import them, and edit only when asked.
 Each moves with its pin in one pull request, or `node packages/daedalus/scripts/vendored.ts` fails.
 
