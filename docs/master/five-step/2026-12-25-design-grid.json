@@ -1,0 +1,57 @@
+{
+  "id": "2026-12-25-design-grid",
+  "date": "2026-12-25",
+  "about": "Plans two builds that land one after another: the shape every design states its requirements in, and the check that refuses a design with a blank cell (EE-394, EE-556). Preflight reads a build's five-step lines from main, so this entry lands first. Question: is a new check needed, when a view already has thirteen sections and a gap table? Yes: both prove that text is there, and neither asks a layer or a connection anything. Delete: nothing on main asks these questions today, so nothing is retired. Simplify: one shape and one check, where the profile coverage check of EE-394 and a second list of questions would have been two. Accelerate: the shape lands alone, because three other builds import it. Automate: the check reads every design in the repository on each pull request, and the canary corpus holds a good and a bad design.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/standard/**",
+      "verdict": "add",
+      "why": "The shape of a design, beside the standards index already there. The aspects view names this folder as the home of the encoded aspect list."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/**",
+      "verdict": "add",
+      "why": "The check that asks a design every question, and its tests. No check there reads a layer or a connection."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/**",
+      "verdict": "keep",
+      "why": "The rule registry gains one rule."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "keep",
+      "why": "The canary corpus gains a good and a bad design."
+    },
+    {
+      "paths": "packages/daedalus/skills/**",
+      "verdict": "keep",
+      "why": "The skill that checks a design runs the new check too."
+    },
+    {
+      "paths": "packages/daedalus/scripts/**",
+      "verdict": "keep",
+      "why": "The lists a new file of the kit must join, such as the shrink-only lists."
+    },
+    {
+      "paths": "packages/**/*.design.ts",
+      "verdict": "add",
+      "why": "A design is a module beside the code it designs. The first is the interview invitation."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Names each JSON file that is not a record."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Names every check, to prove that none goes around the term engine."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new tests and the new check."
+    }
+  ]
+}
