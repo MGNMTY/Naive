@@ -20,7 +20,7 @@
       { "source": "EE-556", "case": "DG-10: a stand-in is found from the files a proof loads or starts, and not from what its author says", "test": "packages/daedalus/src/standard/stand-ins-test.ts" }
     ],
     "acceptance": ["packages/daedalus/src/checks/check-design-grid-test.ts", "packages/daedalus/src/standard/plumbing-test.ts", "packages/daedalus/src/standard/stand-ins-test.ts"],
-    "skeleton": "497b71d8b882b5c759caefe348de9d8b47acffe2",
+    "skeleton": "4fe0a3590ea11172f641e428b095c6d2ff647069",
     "frozen": ["packages/daedalus/src/checks/check-design-grid-test.ts", "packages/daedalus/src/standard/plumbing-test.ts", "packages/daedalus/src/standard/stand-ins-test.ts"],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
   }
