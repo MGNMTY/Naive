@@ -20,7 +20,7 @@
 // rate limits, usage prices, and any provider but an OpenAI-compatible one. A host registers its own layer
 // (VentureOverrides.model) when its models sit behind a gateway of its own.
 
-import { Context, Effect, Layer } from "effect";
+import { Context, Data, Effect, Layer } from "effect";
 import type { NaiveConfig as NaiveConfigRecord } from "../../records/types/records.d.ts";
 import { CannotRun, type IoError, type ParseError } from "./errors.ts";
 import { NaiveConfig } from "./config.ts";
@@ -63,6 +63,31 @@ export type ModelShape = {
   /** The settings this run would use, or null when no model is configured. A caller reads it before it starts a loop. */
   readonly settings: (dir?: string) => Effect.Effect<ModelSettings | null, CannotRun | IoError | ParseError>;
 };
+
+/**
+ * Why a tool cannot be used (EE-544), one of five reasons, with what was found in words. `says` holds no key and no part
+ * of one. It travels as the `cause` of the CannotRun a call fails with, so a caller that waits on a person can ask, and
+ * any other caller still reads the message.
+ */
+export type ToolLack = { readonly tool: "model"; readonly reason: "not-built" | "not-chosen" | "not-signed-in" | "refused" | "not-answering"; readonly says: string };
+export class ToolUnusable extends Data.TaggedError("ToolUnusable")<{ readonly lack: ToolLack; readonly message: string }> {}
+/** The reason a call failed on its tool, or null when it failed for another. Pure. */
+export const lackIn = (e: { readonly cause?: unknown }): ToolLack | null => (e.cause instanceof ToolUnusable ? e.cause.lack : null);
+const unusable = (reason: ToolLack["reason"], message: string, says = message): CannotRun => new CannotRun({ message, cause: new ToolUnusable({ lack: { tool: "model", reason, says }, message }) });
+
+/** A far side's words with every word taken out that shares four letters in a row with the key, or that hides part of one behind stars. Pure. */
+export const withoutKey = (said: string, key: string | undefined): string => {
+  const parts = new Set(Array.from({ length: Math.max(0, (key?.length ?? 0) - 3) }, (_, i) => key!.slice(i, i + 4).toLowerCase()));
+  return said.split(/(\s+)/).map((w) => (/\*{2,}/.test(w) || [...parts].some((p) => w.toLowerCase().includes(p)) ? "[key]" : w)).join("");
+};
+/** What a far side said when it turned a call down: its message, or the first of its text. Pure. */
+const wordsOf = (body: string): string => {
+  let said: unknown;
+  try { const e = asObject(asObject(JSON.parse(body))?.["error"]); said = e?.["message"]; } catch { said = undefined; }
+  return (typeof said === "string" ? said : body).trim().replace(/\s+/g, " ").slice(0, 300);
+};
+/** How long one answer may take before the model counts as not answering. */
+const PATIENCE = "10 minutes";
 
 /** The model service. Yield it inside Effect.gen: `const model = yield* Model`. */
 export const Model = Context.Service<"naive/Model", ModelShape>("naive/Model");
@@ -165,7 +190,7 @@ export const ModelOpenAi = (
     settings,
     ask: Effect.fnUntraced(function* (ask: ModelAsk) {
       const found = yield* settings(ask.dir);
-      if (!found) return yield* new CannotRun({ message: NO_MODEL });
+      if (!found) return yield* unusable("not-chosen", NO_MODEL);
       const key = found.key_env ? env[found.key_env] : undefined;
       const url = `${found.base_url}/chat/completions`;
       const answer = yield* Effect.tryPromise({
@@ -175,10 +200,12 @@ export const ModelOpenAi = (
           headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}) },
           body: JSON.stringify(chatBody(found, ask)),
         }),
-        catch: (cause) => new CannotRun({ message: `the model at ${url} could not be reached${cause instanceof Error && cause.message ? `: ${cause.message}` : ""}`, cause }),
-      });
+        catch: (cause) => unusable("not-answering", `the model at ${url} could not be reached${cause instanceof Error && cause.message ? `: ${withoutKey(cause.message, key)}` : ""}`),
+      }).pipe(Effect.timeoutOrElse({ duration: PATIENCE, orElse: () => Effect.fail(unusable("not-answering", `the model at ${url} did not answer in ${PATIENCE}`)) }));
       if (answer.status < 200 || answer.status >= 300) {
-        return yield* new CannotRun({ message: `the model at ${url} answered ${answer.status}${found.key_env && !key ? `, and ${found.key_env} is not set` : ""}` });
+        const message = `the model at ${url} answered ${answer.status}${found.key_env && !key ? `, and ${found.key_env} is not set` : ""}`, words = withoutKey(wordsOf(answer.text), key);
+        const reason = answer.status === 401 ? "not-signed-in" : answer.status >= 500 || answer.status === 408 ? "not-answering" : "refused";
+        return yield* unusable(reason, message, words ? `${message}. It said: ${words}` : message);
       }
       const parsed = yield* Effect.try({ try: (): unknown => JSON.parse(answer.text), catch: () => null }).pipe(Effect.orElseSucceed((): unknown => null));
       const reply = readCompletion(parsed, found.model);

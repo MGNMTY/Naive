@@ -37,6 +37,8 @@
 //
 // judge, overrideProblem and requireProblems are pure. Reading the venture is an Effect through VentureFs (EE-125).
 
+import { readProgramFacts } from "./program/read-facts.ts";
+import { readType } from "./program/records.ts";
 import { Effect } from "effect";
 import { readFileSync } from "node:fs";
 import { basename, join, relative, sep } from "node:path";
@@ -533,6 +535,8 @@ export type BlockedRow = {
   readonly missing: readonly Missing[];
   /** What unblocks it first, or null. */
   readonly first: Missing | null;
+  /** The places it waits on once it has started and that hold no record yet (EE-544). They lock nothing. */
+  readonly lacks: readonly string[];
   /** Whether its role reaches the tools it requires (EE-487), a lock of its own that binds workers only. */
   readonly tools?: ToolLock;
 };
@@ -545,9 +549,16 @@ export const blockedList = Effect.fn("blockedList")(function* (dir: string): Eff
   for (const p of PHASES) for (const w of (yield* loadPhase(p.id)).workflows) if (!phase.has(asProgram(w))) phase.set(asProgram(w), p.id);
   const order: string[] = PHASES.map((p) => p.id);
   const fns = functionsOf(dir);
+  // What a process waits on once it has started is no lock, so it holds back no start. It is listed, because nothing
+  // comes of the process until somebody gives it (EE-544, RL-8).
+  const needs = new Map((yield* readProgramFacts()).programs.map((p) => [p.key, p.needs ?? []] as const)), lacks = new Map<string, readonly string[]>();
+  for (const at of new Set([...verdicts.keys()].flatMap((k) => needs.get(k) ?? []))) {
+    if ((yield* readType(dir, at)).length) continue;
+    for (const k of verdicts.keys()) if (needs.get(k)?.includes(at)) lacks.set(k, [...lacks.get(k) ?? [], at]);
+  }
   const rows = [...verdicts].map(([workflow, v]): BlockedRow => ({
     phase: phase.get(workflow) ?? null, function: workflow.split("/")[0], workflow, title: allFlows().get(workflow)?.title ?? workflow,
-    met: v.met, missing: v.missing, first: v.missing[0] ?? null, tools: tools.get(workflow) ?? notJudged(workflow),
+    met: v.met, missing: v.missing, first: v.missing[0] ?? null, lacks: (lacks.get(workflow) ?? []).filter((at) => !v.missing.some((m) => m.ref === at)), tools: tools.get(workflow) ?? notJudged(workflow),
   }));
   return rows.sort((a, b) => (a.phase === null ? order.length : order.indexOf(a.phase)) - (b.phase === null ? order.length : order.indexOf(b.phase))
     || fns.indexOf(a.function) - fns.indexOf(b.function) || a.workflow.localeCompare(b.workflow));
@@ -649,10 +660,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (!dir) return yield* new CannotRun({ message: "usage: node packages/naive/src/engine/prerequisites.ts <venture dir> [--json]" });
     const rows = yield* blockedList(dir);
-    if (args.includes("--json")) { console.log(JSON.stringify({ blocked: rows.filter((r) => !r.met).length, workflows: rows }, null, 2)); return; }
+    if (args.includes("--json")) { console.log(JSON.stringify({ blocked: rows.filter((r) => !r.met || r.lacks.length > 0).length, workflows: rows }, null, 2)); return; }
     if (!rows.length) { console.log("The venture lists no functions in venture.json departments, so none is listed here. A process you start by hand still says what it waits on."); return; }
-    for (const r of rows) console.log(`${(r.met ? "met" : "blocked").padEnd(8)} ${(r.phase ?? "-").padEnd(11)} ${r.workflow.padEnd(44)} ${r.first ? `${r.first.ref}: ${r.first.why}` : "nothing is missing"}`);
-    const blocked = rows.filter((r) => !r.met).length;
+    const stuck = (r: BlockedRow): boolean => !r.met || r.lacks.length > 0;
+    const why = (r: BlockedRow): string => [...(r.first ? [`${r.first.ref}: ${r.first.why}`] : []), ...(r.lacks.length ? [`nobody has written ${r.lacks.join(", ")} yet, and naive process ${r.workflow.split("/")[1]} asks for ${r.lacks.length === 1 ? "it" : "them"}`] : [])].join(". ") || "nothing is missing";
+    for (const r of rows) console.log(`${(stuck(r) ? "blocked" : "met").padEnd(8)} ${(r.phase ?? "-").padEnd(11)} ${r.workflow.padEnd(44)} ${why(r)}`);
+    const blocked = rows.filter(stuck).length;
     // The tool lock (EE-487), a lock of its own beside the prerequisites: what holds a worker, and what is not judged.
     const judged = rows.filter((r) => r.tools?.state !== "not-judged");
     for (const { workflow, tools } of judged) if (tools?.state === "locked" || tools?.state === "degraded") console.log(`${tools.state.padEnd(8)} ${"tools".padEnd(11)} ${workflow.padEnd(44)} ${tools.why}`);

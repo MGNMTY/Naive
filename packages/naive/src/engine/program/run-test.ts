@@ -10,7 +10,8 @@ import { tmpdir } from "node:os";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { Effect, ManagedRuntime } from "effect";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
-import { MemoryFs, VentureFs } from "../../core/effect/fs.ts";
+import { MemoryFs, nodeFs, VentureFs } from "../../core/effect/fs.ts";
+import { readProgramFacts } from "./read-facts.ts";
 import { ModelFake } from "../../core/effect/model.ts";
 import { useRouter, type RouterArgs } from "../../core/effect/router-port.ts";
 import { activity, every, has, judged, met, process, task } from "./program.ts";
@@ -78,10 +79,14 @@ const run = async (files: Record<string, string>, drafts: string[], verdicts: st
 };
 
 test("no activity opens before the records it reads exist (NeverOpenWithoutInputs)", async () => {
+  // The business is held in memory, and the facts of every program are in the package on disk.
+  await Effect.runPromise(readProgramFacts().pipe(Effect.provideService(VentureFs, nodeFs)));
   const { first, calls } = await run({}, [good], ["cited"]);
   assert.equal(first.outcome, "waiting");
-  assert.match(first.why, /1\.1\.1\.1 waits on strategy\/problem exists/);
-  assert.equal(calls.length, 0);
+  const asks = first.lines.findLast((l) => l.wait === first.waitsOn)?.question;
+  assert.ok(asks?.kind === "lacks", "a person is asked for what is missing");
+  assert.deepEqual(asks.records.map((r) => r.place).toSorted(), ["strategy/problem"]);
+  assert.deepEqual(calls.map((c) => c.route.split("/").slice(0, -1).join("/")), ["operations/requests"], "the only write is the request itself");
 });
 
 test("an unmet activity goes back to its tasks with the reason, then meets, and the next one opens (UnmetCanRetry)", async () => {

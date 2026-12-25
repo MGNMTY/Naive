@@ -13,6 +13,7 @@ import { resolve as resolveRoute } from "../../records/routes/routes.ts";
 import { folderRecords } from "../../store/records-folder.ts";
 import { type KeptType, type RecordAt, type RecordsError, versionOf } from "../../store/records.ts";
 import { isVentureView, type VentureFields, viewOf } from "../venture-views.ts";
+import type { Handle } from "./import.ts";
 import type { Rec } from "./program.ts";
 import { isLive } from "./subject.ts";
 
@@ -28,6 +29,12 @@ const keptAt = (place: string): KeptType => {
   const at = { id: id ?? place, paths: readDataModel().records.find((r) => r.id === id)?.paths ?? [] };
   known.set(place, at);
   return at;
+};
+
+/** The record type a place holds, as code that imports one names it. */
+export const handleAt = (place: string): Handle => {
+  const { id, paths } = keptAt(place), own = readDataModel().records.find((r) => r.id === id);
+  return { id, paths, function: own?.function ?? null } as unknown as Handle;
 };
 
 /** The record type a place holds. */

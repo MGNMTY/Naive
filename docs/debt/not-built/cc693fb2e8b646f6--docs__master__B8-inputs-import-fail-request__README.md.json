@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B8-inputs-import-fail-request/README.md",
+  "anchor": "cc693fb2e8b646f6",
+  "owner": "F-master",
+  "text": "3. **What a run lacks (EE-544):** the 14 rules of [that page](what-a-run-lacks.md#3-rules), one test each. RL-2 (Naive starts a maker by itself), RL-9 (a task declares its tool) and the reminder of RL-13 are not built."
+}

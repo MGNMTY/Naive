@@ -2,11 +2,11 @@
 
 Up: [B8 Inputs](README.md)
 
-State: decided by [EE-544](../../decisions/EE-544.json) on 2026-12-25. The rules in part 3 are not built. Part 1 says what runs today.
+State: decided by [EE-544](../../decisions/EE-544.json) on 2026-12-25. Twelve of the fourteen rules in part 3 run and are held by [one test](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts), which starts the real process. RL-2 and RL-9 are not built, and neither is the reminder of RL-13. Part 1 says what ran before.
 
 A run can lack two things: a record it reads, or a tool it calls. This page says what happens then, which of them reach a person, where the question shows, and how the run goes on.
 
-## 1. What runs today
+## 1. What ran before
 
 Strategy's first process, "Assess the external environment", was started on an empty business on 2026-12-25, with the code of commit db3f61291d.
 
@@ -17,7 +17,7 @@ Strategy's first process, "Assess the external environment", was started on an e
 | test records for the problem and the customer, and a wrong key | "stopped part way", with the model's web address and the number 401 | the run crashed, nothing waits, and the founder is not told to fix the key |
 | `naive blocked`, after the second run | "nothing is missing" | the problem and the customer are missing |
 
-Three parts are there already and are used as they are. `naive process` and the process tool a harness calls show every open question in the founder's own terminal or conversation. `importRecord` writes one request for each missing type ([section 4.1](README.md#41-import-fail-and-request-rules-decided-2026-12-14-1311z-to-1316z)). The tool lock compares a role's tools with the business's connections ([what a role needs from outside](../B14-operators/capability-need.md)), and it judges no process yet, because no element names its role.
+Three parts were there already and are used as they are. `naive process` and the process tool a harness calls show every open question in the founder's own terminal or conversation. `importRecord` writes one request for each missing type ([section 4.1](README.md#41-import-fail-and-request-rules-decided-2026-12-14-1311z-to-1316z)). The tool lock compares a role's tools with the business's connections ([what a role needs from outside](../B14-operators/capability-need.md)), and it judges no process yet, because no element names its role.
 
 ## 2. Which of them reach a person
 
@@ -48,20 +48,20 @@ Each rule becomes one test, which starts the real process on a real business fol
 
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
-| RL-1 | If a run stops on a record that is missing, then one request for that type is open and names every element that waits. | code predicate, model invariant `OneQuestion` | `none: not built` |
+| RL-1 | If a run stops on a record that is missing, then one request for that type is open and names every element that waits. | code predicate, model invariant `OneQuestion` | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
 | RL-2 | If a maker can begin, then Naive starts it and nobody is asked. | model invariant `AskedOnlyWhenNeeded` | `none: not built` |
-| RL-3 | If a missing record is in a circle, or no element makes it, then a person is asked for it. | model property `Finishes` | `none: not built` |
-| RL-4 | If a question about a record is open, then it shows in the terminal and in the harness in the same words: what is missing, who waits, and each field in plain words. | code predicate | `none: not built` |
-| RL-5 | If a person answers in those places, then the record is written as theirs, the request closes and the run goes on without being started again. | model property `Finishes` | `none: not built` |
-| RL-6 | If an agent answers, then it is refused. | model invariant `OnlyAPersonAnswers` | `none: not built` |
-| RL-7 | If a run waits, then it is logged as waiting on what it lacks, never as failed or done. | code predicate | `none: not built` |
-| RL-8 | If a record is missing, then `naive blocked` names it. | code predicate | `none: not built` |
+| RL-3 | If a missing record is in a circle, or no element makes it, then a person is asked for it. | model property `Finishes` | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
+| RL-4 | If a question about a record is open, then it shows in the terminal and in the harness in the same words: what is missing, who waits, and each field in plain words. | code predicate | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
+| RL-5 | If a person answers in those places, then the record is written as theirs, the request closes and the run goes on without being started again. | model property `Finishes` | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
+| RL-6 | If an agent answers, then it is refused. | model invariant `OnlyAPersonAnswers` | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
+| RL-7 | If a run waits, then it is logged as waiting on what it lacks, never as failed or done. | code predicate | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
+| RL-8 | If a record is missing, then `naive blocked` names it. | code predicate | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
 | RL-9 | If a task calls out, then it declares its tool, and a static check refuses one that does not. | code predicate | `none: not built` |
-| RL-10 | If a task's tool is not usable, then the task does not begin, the tasks that do not need it go on, and the question gives one of the five reasons. | code predicate | `none: not built` |
-| RL-11 | If a call goes out, then its tool was read as usable right before it. | model invariant `CallsWithATool` | `none: not built` |
-| RL-12 | If the far side refuses or does not answer, then the run stops on that tool and asks, and the call is not repeated until something changes. | code predicate | `none: not built` |
-| RL-13 | If a person says they do not have it yet, then the question stays open without being put again before its reminder, and what does not need it goes on. | code predicate | `none: not built` |
-| RL-14 | If a question or a log line names a tool's reason, then it holds no key and no part of one. | code predicate | `none: not built` |
+| RL-10 | If a task's tool is not usable, then the task does not begin, the tasks that do not need it go on, and the question gives one of the five reasons. | code predicate | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
+| RL-11 | If a call goes out, then its tool was read as usable right before it. | model invariant `CallsWithATool` | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
+| RL-12 | If the far side refuses or does not answer, then the run stops on that tool and asks, and the call is not repeated until something changes. | code predicate | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
+| RL-13 | If a person says they do not have it yet, then the question stays open without being put again before its reminder, and what does not need it goes on. | code predicate | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
+| RL-14 | If a question or a log line names a tool's reason, then it holds no key and no part of one. | code predicate | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
 
 ## 4. The eight aspects
 
@@ -125,7 +125,7 @@ sequenceDiagram
 
 Failure paths, each a bug path of the model in part 7:
 
-- `wrl-silent.cfg`: the run stops and asks nobody. This is what runs today.
+- `wrl-silent.cfg`: the run stops and asks nobody. This is what ran before.
 - `wrl-twice.cfg`: two activities lack the customer, and the founder is asked twice.
 - `wrl-agent.cfg`: an agent makes up the customer.
 - `wrl-blindcall.cfg`: the far side withdraws the key after the check, and the run calls all the same.
