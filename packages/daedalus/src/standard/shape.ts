@@ -4,7 +4,7 @@
 // It asks one grid of questions: every place the change touches, times the eight aspects, times the five questions. A
 // place is a layer, or the connection between two layers. Each cell holds a requirement or a reason it does not apply.
 // Whether a requirement holds is never written here: it is worked out from real runs.
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 /** The parts of the stack. A layer is added by a decision: EE-550 to EE-555, and EE-553 for `model` and `web-search`. */
 export const LAYERS = [
@@ -137,12 +137,11 @@ const OUTSIDE: ReadonlySet<Layer> = new Set(["outside-tools", "own-mail", "model
 /** Whether a place, or either end of a connection, is a service somebody else runs. Pure. */
 export const isOutside = (place: Place): boolean => layersOf(place).some((layer) => OUTSIDE.has(layer));
 
-/** Whether a file plays a service for tests. Its name says so, as `nango-for-tests.ts` does. Pure. */
-export const isStandIn = (file: string): boolean => /-for-tests\.[mc]?[jt]s$/.test(file);
-
 /** Every cell a design owes an answer: each place it touches, each aspect, each question. Pure. */
 export function cellsOwed(design: Pick<Design, "groundwork">): readonly Cell[] {
   const places = [...new Set(design.groundwork.touches.map((t) => t.place))];
   return places.flatMap((place) => ASPECTS.flatMap((aspect) => Question.literals.map((question) => ({ place, aspect, question }))));
 }
 
+/** Reads a receipt. */
+export const readReceipt = (_receipt: unknown): Effect.Effect<unknown, Schema.SchemaError> => Effect.die("not written yet");
