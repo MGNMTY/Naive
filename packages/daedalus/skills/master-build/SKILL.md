@@ -7,7 +7,7 @@ description: "Use before and during any build in Naive (or a project on its grap
 
 Extends pstack's `principle-sequence-verifiable-units`.
 
-master-design says how a design is made and how much detail it needs. master-build says what must hold before any code is written, and what every build pull request meets. Design comes first, then build. They are used together: a build realizes one or more master design views, and ends by updating their status.
+master-design says how a design is made and how much detail it needs. master-build says what must hold before any code is written, and what every build pull request meets. A build realizes one or more master design views, and ends by updating their status.
 
 Start every build by loading pstack's poteto-mode and reading its harness adapter (project instruction). The gates below name the pstack skill or principle that runs each one.
 
@@ -38,7 +38,7 @@ Run the 5-step algorithm (question, delete, simplify, accelerate, automate) agai
 - First find what already exists. Search code import-aware (cite file:line), the decision ledger, memory and older designs. A miss is "not found by this search", never "none".
 - List every existing artifact the build touches (old workflows, scaffolds, earlier modules, generated files, checks) with one line each: keep, merge or delete, and why.
 - Name duplicates outright: two artifacts that describe one thing will drift. Prefer one source and generate the rest.
-- Keep machinery that matches the design (runners, node kinds, durable waits, proofs); replace content written before the design.
+- Keep machinery that matches the design (runners, node kinds, durable waits, proofs); replace what was written before it.
 
 ## Gate 3: open decisions are settled
 
