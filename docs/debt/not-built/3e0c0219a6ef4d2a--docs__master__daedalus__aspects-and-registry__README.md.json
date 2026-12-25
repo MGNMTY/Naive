@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "3e0c0219a6ef4d2a",
+  "owner": "F-master",
+  "text": "- That list will feed `check-view-sections.ts`, the check that refuses a design with a blank cell, and the profile coverage check (not built)."
+}
