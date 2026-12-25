@@ -1,0 +1,25 @@
+{
+  "id": "EE-557",
+  "date": "2026-12-25",
+  "decision": "The state of every requirement is worked out from recorded runs of its proof, and nobody writes one. A requirement is not built when the code it names is absent, built when the code is there and nothing proves it, waiting when its proof needs a service nobody runs yet, passing or failing when its proof ran on the code as it is now, and stale when something its last run read has changed since. A run names the exact code it ran on, uncommitted changes included, and every file its processes read, so code that goes back to what a run saw needs no new run. A run that passed no test proves nothing, and a run whose own files changed while it ran is not recorded. The rules of the kind contracts are the first requirements read, and roadmap-state.ts prints them, so there is no second command that says where things stand. Runs are kept in the clone's own git folder. Reading a design's requirements (EE-556) and publishing main's own runs are not built.",
+  "why": "Torian asked on 2026-12-25 at 21:14Z that the state of every build and every test be accounted for (cmsg_01TRojivaFzywKqAKrsycdv8Bb6jfaWMbShg2Hnh6Aixwy), and at 21:38Z said yes to the plan that has one command list it, naming it one of the things to review first (cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG). The six states and what makes a run stale are the agent's reading of that plan. RequirementState.tla holds them, and breaks when the newest run is trusted whatever code it ran on, when a run is filed under a commit, when a run is recorded though the code moved, and when a command that ran no test counts as a pass.",
+  "status": "in-force",
+  "related": [
+    "EE-360",
+    "EE-504",
+    "EE-556"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D12-roadmap-state/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A requirement's state typed by a person or an agent, a pass reported for code that has changed since, or a second command that reports the state of requirements. The tests of the live-state build replace this judgment when it lands.",
+    "owner": "F-master"
+  }
+}
