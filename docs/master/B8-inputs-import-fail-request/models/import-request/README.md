@@ -2,9 +2,9 @@
 
 Up: [the master design](../../../README.md)
 
-Two models. `ImportRequest.tla` is the request one missing record raises ([its table](../../README.md#8-models)). `WhatARunLacks.tla` is the model behind [what a run lacks](../../what-a-run-lacks.md). One run that needs three records and one tool. Two of the records need each other, and the far side may refuse the tool once. The table of configurations is [on that page](../../what-a-run-lacks.md#7-model).
+Two models. `ImportRequest.tla` is the request one missing record raises ([its table](../../README.md#8-models)). `what-a-run-lacks/WhatARunLacks.tla` is the model behind [what a run lacks](../../what-a-run-lacks.md). One run that needs three records and one tool. Two of the records need each other, and the far side may refuse the tool once. The table of configurations is [on that page](../../what-a-run-lacks.md#7-model).
 
-Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B8-inputs-import-fail-request/models/import-request wrl-design.cfg`.
+Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B8-inputs-import-fail-request/models/import-request/what-a-run-lacks wrl-design.cfg`.
 
 ## Where the code stands on each action
 

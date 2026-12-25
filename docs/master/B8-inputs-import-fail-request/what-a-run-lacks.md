@@ -135,7 +135,7 @@ End state: the two records are the founder's own words, both requests are closed
 
 ## 7. Model
 
-[`WhatARunLacks.tla`](models/import-request/WhatARunLacks.tla): three records, two of them in a circle, one tool the far side may refuse once, a person and an agent. Checked with TLC 1.7.4 on 2026-12-25.
+[`what-a-run-lacks/WhatARunLacks.tla`](models/import-request/what-a-run-lacks/WhatARunLacks.tla): three records, two of them in a circle, one tool the far side may refuse once, a person and an agent. Checked with TLC 1.7.4 on 2026-12-25.
 
 | Config | Result |
 |---|---|
