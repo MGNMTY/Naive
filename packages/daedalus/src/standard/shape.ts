@@ -4,7 +4,7 @@
 // It asks one grid of questions: every place the change touches, times the eight aspects, times the five questions. A
 // place is a layer, or the connection between two layers. Each cell holds a requirement or a reason it does not apply.
 // Whether a requirement holds is never written here: it is worked out from real runs.
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 /** The parts of the stack. A layer is added by a decision: EE-550 to EE-555, and EE-553 for `model` and `web-search`. */
 export const LAYERS = [
@@ -63,31 +63,17 @@ export type Service = typeof Service.Type;
 const Command = Schema.NonEmptyArray(Schema.NonEmptyString);
 /**
  * What proves it, and what that ran against. `run` alone is our own code on this machine. `standsInFor` runs here
- * against something that plays the service, so it is never proof of the real one. `reaches` calls the real service, and
- * its `receipt` is the file that holds what the service gave back. `waitsFor` can't run until we have the service, and
- * `missing` says why nothing proves it yet.
+ * against something that plays the service, so it is never proof of the real one. `reaches` calls the real service.
+ * `waitsFor` can't run until we have the service, and `missing` says why nothing proves it yet.
  */
 export const Proof = Schema.Union([
   Schema.Struct({ run: Command, standsInFor: Service }),
-  Schema.Struct({ run: Command, reaches: Service, receipt: Schema.NonEmptyString }),
+  Schema.Struct({ run: Command, reaches: Service }),
   Schema.Struct({ run: Command, waitsFor: Service }),
   Schema.Struct({ run: Command }),
   Schema.Struct({ missing: Schema.NonEmptyString }),
 ]);
 export type Proof = typeof Proof.Type;
-
-/** What a real service gave back to one run: ids only it hands out, such as a sent mail's, and never an address or a key. */
-export const Receipt = Schema.Struct({
-  service: Service,
-  run: Command,
-  at: Schema.DateTimeUtcFromString,
-  ids: Schema.NonEmptyArray(Schema.NonEmptyString),
-}).check(Schema.makeFilter((r) => r.service !== "gmail" || r.ids.every((id) => /^[0-9a-f]{16}$/.test(id)) || "Gmail's ids are 16 hexadecimal digits"));
-export type Receipt = typeof Receipt.Type;
-
-/** What a service somebody else runs still needs before a real run, in words, and who gives it. */
-export const Need = Schema.Struct({ service: Service, needs: Schema.NonEmptyString, from: Schema.NonEmptyString });
-export type Need = typeof Need.Type;
 
 /** One thing that must be true, in one cell. `plumbing` names parts of the design's own `plumbing`. */
 export const Requirement = Schema.Struct({
@@ -130,8 +116,6 @@ export const Design = Schema.Struct({
   aspectTests: Schema.Record(Aspect, Proof),
   /** Every part of the code the requirements live in, named once. */
   plumbing: Schema.Record(Schema.String, Part),
-  /** What each outside service a proof names still needs. */
-  outside: Schema.Array(Need),
   requirements: Schema.Array(Requirement),
   notApplicable: Schema.Array(NotApplicable),
 });
@@ -139,8 +123,6 @@ export type Design = typeof Design.Type;
 
 /** Reads a design, and refuses one that holds a field nobody decided on. Left to itself, Effect drops such a field, and a proof with a misspelled `standsInFor` would be read as proof of the real service. */
 export const readDesign = Schema.decodeUnknownEffect(Design, { errors: "all", onExcessProperty: "error" });
-/** Reads a receipt in the same way. */
-export const readReceipt = Schema.decodeUnknownEffect(Receipt, { errors: "all", onExcessProperty: "error" });
 
 /** One question, asked in one aspect of one place. */
 export interface Cell { readonly place: Place; readonly aspect: Aspect; readonly question: Question }
@@ -161,3 +143,5 @@ export function cellsOwed(design: Pick<Design, "groundwork">): readonly Cell[] {
   return places.flatMap((place) => ASPECTS.flatMap((aspect) => Question.literals.map((question) => ({ place, aspect, question }))));
 }
 
+/** Reads a receipt. */
+export const readReceipt = (_receipt: unknown): Effect.Effect<unknown, Schema.SchemaError> => Effect.die("not written yet");
