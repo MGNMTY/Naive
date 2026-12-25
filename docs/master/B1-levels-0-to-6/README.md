@@ -11,7 +11,7 @@ Up: [the master design](../README.md)
 | Verification method | inspection (Torian verified 02:48Z) and analysis: TLA+ models [VersionPin](models/version-pin/VersionPin.tla), [Upcast](models/box-upcasters/Upcast.tla) and [ElementSlot](models/element-slot/ElementSlot.tla) |
 | Evidence | [element tests](../../../packages/naive/src/functions/metamodel/element-test.ts), [PCF element check tests](../../../packages/naive/src/checks/check-pcf-elements-test.ts), [VersionPin](models/version-pin/VersionPin.tla), [box-upcasters](models/box-upcasters/README.md), [ElementSlot](models/element-slot/ElementSlot.tla) |
 | Encoded as schema | partly: [metamodel element module](../../../packages/naive/src/functions/metamodel/element.ts) (levels, slots, level 1 contract rules), [element contract](kinds/element.json), [element-slot contract](kinds/element-slot.json) |
-| Implemented | yes: `check-pcf-elements`, `element` and `element-slot` kinds built; runs pin program and schema versions ([run](../../../packages/naive/src/engine/program/run.ts), [door-migration](../../../packages/naive/src/engine/program/door-migration.ts)); section 13 items 1 to 4 built; Strategy level 1 contract declared, awaiting the founder's confirm ([open work 5](#13-open-work)) |
+| Implemented | yes: `check-pcf-elements`, `element` and `element-slot` kinds built; runs pin program and schema versions ([run](../../../packages/naive/src/engine/program/run.ts), [door-migration](../../../packages/naive/src/engine/program/door-migration.ts)); section 13 items 1 to 4 built (PRs #1144 to #1180); Strategy level 1 contract declared, awaiting the founder's confirm ([open work 5](#13-open-work)) |
 | Sources | 24 Level 0: venture; 24 Level 1: function; 24 Level 2: process group; 24 Level 3: process; 24 Level 4: activity; 24 Level 5: task; 24 Level 6: step; 17 1. The rule; 17 2. The levels; 1 4. Levels |
 | Fold pass | folded 2026-12-15, verified by Torian 04:18Z; updated 2026-12-17 (EE-391) |
 | Serves | FD1 (the enterprise is a stateful graph of typed elements), FD3 (every function boundary is sealed and person-confirmed), FD5 (timeline history is append-only and never rewritten) |
@@ -62,7 +62,7 @@ APQC names and definitions stay verbatim as reference notes separate from author
 
 **Venture ontology (decided by Torian 2026-12-20):** "venture" was filed under party in [ontology.json](../../../packages/naive/src/terms/ontology.json) (`broader: ["party"]`). It is reclassified under box: the company is the party, and the venture is the box, the level 0 versioned model of one enterprise. **Migration note:** the `venture` noun moves from `broader: ["party"]` to `broader: ["box"]`, and the party top category stops naming a venture among its members, so only a person, group, organization or company is a party. A reference that files a venture under party is read as naming the company when it means the legal or deciding organization, and as naming the venture when it means the box and its records. The name "venture" stays where it is a name in code (`venture.json`, `create-venture`, `--venture`). The move is built (PR #1144, open work 4).
 
-While a business runs: [what each level shows](what-each-level-shows.md) (EE-548).
+Running: [what each level shows](what-each-level-shows.md).
 
 ### Level 5 generated plans and research suggestions
 
