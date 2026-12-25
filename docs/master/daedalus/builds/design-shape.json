@@ -18,7 +18,7 @@
       { "source": "EE-556", "case": "SH-8: a design says what each outside service still needs and who gives it", "test": "packages/daedalus/src/standard/shape-test.ts" }
     ],
     "acceptance": ["packages/daedalus/src/standard/shape-test.ts"],
-    "skeleton": "eb786cfce09766a2135cc5d6c29723455f2842f0",
+    "skeleton": "021c776dd050f35632619c5edc35910303861025",
     "frozen": ["packages/daedalus/src/standard/shape-test.ts"],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
   }
