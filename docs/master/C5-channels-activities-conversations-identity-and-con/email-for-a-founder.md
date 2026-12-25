@@ -60,24 +60,24 @@ When a person asks to be deleted, their name and addresses leave the table. A ke
 
 ### What a guest agrees to
 
-The invitation holds a link to a page of Naive's. The guest has no account there. The page has two boxes, being recorded and having what they say kept, and neither is ticked beforehand.
+The invitation holds a link to a page of Naive's. The guest has no account there. The page has one box and one sentence, with the business's name in it: "Magnanimity will record this talk and keep the recording and transcript. I agree." The box is never ticked beforehand. Under it stands a link to the business's privacy policy, which holds the longer explanation. No invitation gets a link before a person of the business agreed the words and named that policy.
 
 ```mermaid
 stateDiagram-v2
   [*] --> Unanswered: the link is sent
-  Unanswered --> Answered: the boxes are saved, ticked or not
+  Unanswered --> Answered: the box is saved, ticked or not
   Answered --> Answered: changed before the talk
   Answered --> Begun: the talk begins
   Unanswered --> Begun: the talk begins
-  Begun --> Begun: a box is taken back, never added
+  Begun --> Begun: a yes is taken back, never given
 ```
 
-| Ticked | What the database takes |
+| The box | What the database takes |
 |---|---|
-| Neither, or no answer | nothing the guest said |
-| Being recorded only | nothing the guest said, because a recording is something kept |
-| Being kept only | notes, quotes and which needs they showed |
-| Both | also the recording and the transcript |
+| Not ticked, or no answer | no recording, no transcript and no quote. The talk can still be held, and the founder may keep their own findings from it |
+| Ticked before the talk began | also the recording, the transcript and quotes |
+
+One box is enough because Naive starts in the United States only. Federal law and most states ask for [one party's consent](https://www.law.cornell.edu/uscode/text/18/2511). Some ask for everybody's, such as [California](https://law.justia.com/codes/california/code-pen/part-1/title-15/chapter-1-5/section-632/), and [Illinois](https://www.ilga.gov/Documents/legislation/ilcs/documents/072000050K14-2.htm) when the recording is secret. So every guest is asked, wherever they are. This is our reading, and no lawyer has checked it.
 
 Whether something may be kept is asked again in the moment it is kept, so a no that comes first wins, as in the [Consent model](README.md#9-model-check-obligations-handle-links-and-consent). Its bug path is the failure to test: agreed when the talk was booked, taken back, and kept all the same.
 
@@ -125,7 +125,7 @@ Every invitation says who writes, why this person, and that a no is enough. It s
 | EM-8 | If a guest's address is known, then it is in the founder's mailbox and in `contact_detail`, and in no record of the business. | code predicate | `none: not built` |
 | EM-9 | If a mail comes in, then nothing is done because its words ask for it. | code predicate | `none: not built` |
 | EM-10 | If a campaign goes out, then every person on it asked for it, and it holds a postal address and a way out. | code predicate | `none: not built` |
-| EM-11 | If something a guest said in a talk is kept, then the guest agreed to it before the talk began and had not taken it back. | code predicate | `none: not built` |
+| EM-11 | If a recording, a transcript or a quote of a talk is kept, then the guest agreed to it before the talk began and had not taken it back. | code predicate | `none: not built` |
 | EM-12 | If a person is deleted, then their name and addresses are gone and the transcript stays. | code predicate | `none: not built` |
 
 "Sent nothing more" has one limit. An answer that lands in the second between Naive's look and its mail cannot be seen. The founder is told when it happened.
