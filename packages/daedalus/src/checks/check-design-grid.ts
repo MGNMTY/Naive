@@ -26,7 +26,7 @@ import { CannotRun } from "../../../kernel/src/ports/errors.ts";
 import { Files } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { definitionsOf, testsIn } from "../standard/plumbing.ts";
-import { cellName, cellsOwed, isOutside, isStandIn, layersOf, readDesign, type Design, type Layer, type Place, type Proof, type Requirement } from "../standard/shape.ts";
+import { cellName, cellsOwed, isOutside, layersOf, readDesign, readReceipt, type Design, type Layer, type Need, type Place, type Proof, type Receipt, type Requirement } from "../standard/shape.ts";
 
 export const RULES = ["blank", "twice", "filler", "untouched", "plumbing", "proof"] as const;
 export type Rule = (typeof RULES)[number];
@@ -87,7 +87,7 @@ function shared<A>(all: readonly A[], key: (a: A) => string): readonly (readonly
 }
 
 /** Everything a design leaves blank or gets wrong. `files` holds the text of each file it names that exists. Pure. */
-export function gridFindings(design: Design, files: ReadonlyMap<string, string>): readonly GridFinding[] {
+export function gridFindings(design: Design, files: ReadonlyMap<string, string>, _receipts: ReadonlyMap<string, Receipt | string> = new Map()): readonly GridFinding[] {
   const out: GridFinding[] = [];
   const say = (rule: Rule, message: string) => { out.push({ rule, message }); };
   const { requirements, notApplicable, plumbing } = design;
@@ -151,18 +151,22 @@ const SAYS: Record<Rule, string> = {
   proof: "a proof that is not there",
 };
 
-/** The requirements by what their proof runs against. Counted, never failed, and never added together. */
+/** The requirements by what their proof runs against. */
 export interface Proofs {
-  /** Our own code on this machine, on a place that is ours. */
+  /** Our own code, on a place that is ours. */
   readonly here: readonly string[];
+  /** The real service, with its receipt. */
   readonly real: readonly string[];
-  readonly standIn: readonly string[];
-  readonly waiting: readonly string[];
-  readonly unproved: readonly string[];
+  /** For each service, what it needs, from whom, and the requirements it keeps open. */
+  readonly notReal: readonly (Need & { readonly standIn: readonly string[]; readonly waiting: readonly string[] })[];
+  readonly missing: readonly { readonly id: string; readonly why: string }[];
 }
 
 /** Sorts the requirements by what their proof runs against. Pure. */
-export function provedBy(_requirements: readonly Requirement[]): Proofs { throw new Error("not written yet"); }
+export function provedBy(_requirements: readonly Requirement[], _outside: readonly Need[]): Proofs { throw new Error("not written yet"); }
+
+/** Whether nothing is left: no finding, and every requirement proven where it really runs. Pure. */
+export function isDone(_r: GridReport): boolean { throw new Error("not written yet"); }
 
 export interface GridReport {
   readonly file: string;
@@ -208,7 +212,7 @@ export const checkDesign = Effect.fn("designGrid.checkDesign")(function* (root: 
     Effect.map((design) => ({ design, refused: null })),
     Effect.catch((e) => Effect.succeed({ design: null, refused: module["design"] === undefined ? "it exports nothing called design" : String(e.message) })),
   );
-  if (read.design === null) return { file: shown, refused: read.refused, cells: 0, requirements: 0, proofs: provedBy([]), findings: [] } satisfies GridReport;
+  if (read.design === null) return { file: shown, refused: read.refused, cells: 0, requirements: 0, proofs: provedBy([], []), findings: [] } satisfies GridReport;
   const { design } = read;
   const files = new Map<string, string>();
   for (const f of filesAsked(design)) {
@@ -220,7 +224,7 @@ export const checkDesign = Effect.fn("designGrid.checkDesign")(function* (root: 
     refused: null,
     cells: cellsOwed(design).length,
     requirements: design.requirements.length,
-    proofs: provedBy(design.requirements),
+    proofs: provedBy(design.requirements, design.outside),
     findings: gridFindings(design, files),
   } satisfies GridReport;
 });

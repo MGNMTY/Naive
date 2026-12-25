@@ -2,8 +2,9 @@
 //   node packages/daedalus/src/checks/check-design-grid-test.ts
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { ASPECTS, cellName, cellsOwed, Question, type Design, type Requirement } from "../standard/shape.ts";
-import { filesAsked, gridFindings, printed, provedBy, type Rule } from "./check-design-grid.ts";
+import { DateTime } from "effect";
+import { ASPECTS, cellName, cellsOwed, Question, type Design, type Receipt, type Requirement } from "../standard/shape.ts";
+import { filesAsked, gridFindings, isDone, printed, provedBy, type GridReport, type Rule } from "./check-design-grid.ts";
 
 const FILES: ReadonlyMap<string, string> = new Map([
   ["store/tables.sql", "create table contact (id text, said_no_at timestamptz);\ncreate function keep() returns void language sql as $$ select 1 $$;"],
@@ -25,10 +26,11 @@ const whole: Design = {
     keep: { layer: "records", kind: "function", file: "store/tables.sql", name: "keep" },
     send: { layer: "outside-tools", kind: "function", file: "port/mail.ts", name: "send" },
   },
+  outside: [{ service: "gmail", needs: "two test accounts", from: "Torian" }],
   requirements: PLACES.flatMap((place) => ASPECTS.map((aspect) => ({ id: `${place}/${aspect}`, place, aspect, question: "works" as const, says: `The ${aspect} of ${place} holds.`, plumbing: [PART[place]], proof: place === "records" ? { run: ["node", "store/one-test.ts"] } : { run: ["node", "store/one-test.ts"], standsInFor: "gmail" } } satisfies Requirement))),
   notApplicable: PLACES.flatMap((place) => ASPECTS.map((aspect) => ({ place, aspect, questions: ["each-error", "edges", "two-at-once", "dies-halfway"] as const, because: `Nothing else is asked of the ${aspect} of ${place}.` }))),
 };
-const found = (d: Design, files = FILES) => gridFindings(d, files);
+const found = (d: Design, files = FILES, receipts?: ReadonlyMap<string, Receipt | string>) => gridFindings(d, files, receipts);
 /** The one finding a change makes, which must be of this rule and name this. */
 const names = (d: Design, rule: Rule, what: string, files = FILES) => {
   const f = found(d, files);
@@ -108,7 +110,7 @@ test("a proof that is there passes, and so does one that waits or is missing and
   assert.deepEqual(proven("node", "--test", "--test-name-pattern", "two at once", "store/keep-test.ts"), []);
   assert.deepEqual(proven("npm", "run", "prove"), []);
   assert.deepEqual(found(change({ proof: { missing: "The table is not written yet." } })), []);
-  assert.equal(found(change({ proof: { run: ["node", "gone.ts"], waitsFor: "neon" } })).length, 1);
+  assert.equal(found(change({ proof: { run: ["node", "gone.ts"], waitsFor: "gmail" } })).length, 1);
 });
 
 test("a file with several tests proves no one requirement until the command names the test", () => {
@@ -128,30 +130,45 @@ test("on a place somebody else runs, a proof that does not say what it ran again
   assert.deepEqual(found(plainRun("records")), []);
 });
 
-test("a proof that says it reaches the real service and loads a stand-in is refused", () => {
-  const files = new Map([...FILES, ["store/real-test.ts", 'import { standIn } from "./mail-for-tests.ts";\ntest("a mail leaves", () => { standIn(); });'], ["store/true-test.ts", 'import { send } from "../port/mail.ts";\ntest("a mail leaves", () => { send(); });']]);
-  const claims = (file: string) => found(change({ proof: { run: ["node", file], reaches: "gmail" } }), files);
-  assert.deepEqual(claims("store/real-test.ts").map((f) => f.rule), ["proof"]);
-  assert.ok(claims("store/real-test.ts")[0]!.message.includes("mail-for-tests.ts"));
-  assert.deepEqual(claims("store/true-test.ts"), []);
+const REAL = { run: ["node", "store/real-test.ts"], reaches: "gmail", receipt: "store/sent.json" } as const;
+const RECEIPT: Receipt = { service: "gmail", run: REAL.run, at: DateTime.makeUnsafe("2026-12-25T22:00:00Z"), ids: ["18f3a2b4c5d6e7f8"] };
+const claims = (code: string, receipt: Receipt | string | null) => found(change({ proof: REAL }), new Map([...FILES, ["store/real-test.ts", code], ["store/mail-for-tests.ts", "export const mail = 1;"]]), new Map(receipt === null ? [] : [["store/sent.json", receipt]]));
+const TRUE = 'import { send } from "../port/mail.ts";\ntest("a mail leaves", () => { send(); });';
+
+test("a real run holds only with the receipt of that same run, from that same service", () => {
+  assert.deepEqual(claims(TRUE, RECEIPT), []);
+  assert.deepEqual([null, "it is not JSON", { ...RECEIPT, service: "neon" as const }, { ...RECEIPT, run: ["node", "another.ts"] as const }].map((r) => claims(TRUE, r).map((f) => f.rule)), [["proof"], ["proof"], ["proof"], ["proof"]]);
 });
+
+test("a proof that says it reaches the real service and loads a stand-in is refused, whatever its receipt says", () => {
+  const f = claims('import { mail } from "./mail-for-tests.ts";\ntest("a mail leaves", () => { mail; });', RECEIPT);
+  assert.deepEqual(f.map((x) => x.rule), ["proof"]);
+  assert.ok(f[0]!.message.includes("store/mail-for-tests.ts"));
+});
+
+test("a service a proof names has a line that says what it needs and who gives it", () => names({ ...whole, outside: [] }, "proof", "gmail"));
 
 test("an aspect's own test is held to the same: it is there, and an outside effect says what it ran against", () => {
   const effects = (proof: Design["aspectTests"]["effects"]): Design => ({ ...whole, aspectTests: { ...whole.aspectTests, effects: proof } });
   names(effects({ run: ["node", "store/gone-test.ts"], standsInFor: "gmail" }), "proof", "store/gone-test.ts");
-  names(effects({ run: ["node", "store/one-test.ts"] }), "proof", "effects");
+  names(effects({ run: ["node", "store/one-test.ts"] }), "proof", "the test of effects");
   assert.deepEqual(found(effects({ run: ["node", "store/one-test.ts"], standsInFor: "gmail" })), []);
 });
 
-test("the report counts what only a stand-in proved apart from what ran for real", () => {
+test("the report puts what is not proven for real first, with what is missing and from whom, and the design is not done", () => {
   const run = ["node", "store/one-test.ts"] as const;
   const [a, b, c, d, e] = whole.requirements;
-  const count = provedBy([{ ...a!, proof: { run } }, { ...b!, proof: { run, standsInFor: "gmail" } }, { ...c!, proof: { run, reaches: "gmail" } }, { ...d!, proof: { run, waitsFor: "gmail" } }, { ...e!, proof: { missing: "-" } }]);
-  assert.deepEqual(count, { here: [a!.id], standIn: [b!.id], real: [c!.id], waiting: [d!.id], unproved: [e!.id] });
-  const lines = printed({ file: "x.design.ts", refused: null, cells: 1, requirements: 5, proofs: count, findings: [] }).join("\n");
-  assert.match(lines, new RegExp(`not proven for real, only against a stand-in: 1 \\(${b!.id}\\)`));
-  assert.match(lines, /names a test of our own code: 1\n/);
-  assert.match(lines, /names a test that reaches the real service: 1\n/);
+  const proofs = provedBy([{ ...a!, proof: { run } }, { ...b!, proof: { run, standsInFor: "gmail" } }, { ...c!, proof: REAL }, { ...d!, proof: { run, waitsFor: "gmail" } }, { ...e!, proof: { missing: "Nobody wrote it." } }], whole.outside);
+  assert.deepEqual(proofs, { here: [a!.id], real: [c!.id], notReal: [{ ...whole.outside[0]!, standIn: [b!.id], waiting: [d!.id] }], missing: [{ id: e!.id, why: "Nobody wrote it." }] });
+  const report: GridReport = { file: "x.design.ts", refused: null, cells: 1, requirements: 5, proofs, findings: [] };
+  const lines = printed(report);
+  assert.match(lines[0]!, /^NOT DONE x\.design\.ts/);
+  assert.match(lines[1]!, /not proven for real: 2 of 5/);
+  assert.match(lines.join("\n"), /gmail needs two test accounts, from Torian/);
+  assert.ok(lines.some((l) => l.includes(b!.id)) && lines.some((l) => l.includes(d!.id)) && lines.some((l) => l.includes("Nobody wrote it.")));
+  assert.equal(isDone(report), false);
+  assert.equal(isDone({ ...report, proofs: provedBy([{ ...a!, proof: { run } }, { ...c!, proof: REAL }], whole.outside) }), true);
+  assert.equal(isDone({ ...report, proofs: { ...proofs, notReal: [], missing: [] }, findings: [{ rule: "blank", message: "-" }] }), false);
 });
 
 test("the files a design asks for are those its plumbing and proofs name", () => {
