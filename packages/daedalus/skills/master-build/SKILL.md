@@ -43,7 +43,7 @@ Run the 5-step algorithm (question, delete, simplify, accelerate, automate) agai
 ## Gate 3: open decisions are settled
 
 - Every decision the pass raised goes on a card, one at a time, with a recommendation and real pushback. Record each (decision-record skill, one EE file per decision).
-- Code decides, and models only answer. Naive decides within limits the business sets, and stops for a person only where the law or the business asks for one. Name which steps are code, judge or person before building.
+- Code decides, and models only answer. Naive decides within limits the business sets, and stops for a person only where the law or the business asks for one. Every decision records who or what made it, on which inputs, and under which limit. Name which steps are code, judge or person before building.
 
 ## Gate 4: state and runs are checked
 
@@ -63,6 +63,7 @@ Run the 5-step algorithm (question, delete, simplify, accelerate, automate) agai
 - A new file must join every registry that lists files, in the same pull request. In Naive today: `direct-writes.json` (any file write), the EE-095 bypass guard registry (`terms/bypass-guard-test.ts`, every check and gate), `naive check`'s not-a-venture list (`interfaces/tests/naive-cli-test.ts`, checks of Naive's own files), `test.ts` steps, `RULE_MAP.md`, `data-model.json` (non-record JSON), `scripts/layers.json` (new folders), graph coverage, the not-built ledger (every `not built` line gets an owner) and `doc-claims.lock.json`. Grep for a sibling file's name to find the lists it is on.
 - Never overwrite a file you have not read; check a name is free before using it.
 - Run only the checks a change touches (`node scripts/quick-check.ts`), never the full suite for a small change. After a failure, rerun only what failed.
+- A clean check never means done. Say what was run and what it showed.
 - Docs change in the same pull request: the README beside the code, AGENTS.md and the view's status header (Encoded, Implemented, Evidence).
 - Never block on helpers while Torian is active: work in short steps between replies; long runs go in the background.
 
