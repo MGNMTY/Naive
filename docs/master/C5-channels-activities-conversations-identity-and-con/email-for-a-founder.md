@@ -2,7 +2,7 @@
 
 Up: [C5 Channels, activities, conversations, identity and connections](README.md)
 
-State: decided by [EE-555](../../decisions/EE-555.json) on 2026-12-25. Naive's own sign-up mail through Cloudflare is live. The rest of this page is not built, and no founder's mailbox has been connected.
+State: decided by [EE-555](../../decisions/EE-555.json) on 2026-12-25. Naive's own sign-up mail through Cloudflare is live. One mail from a founder's own Gmail is [built](../../../packages/naive/src/engine/connections/README.md): the sign-in, the draft, the yes and the one send, proved against a stand-in for Gmail. The rest of this page is not built, and no founder's mailbox has been connected.
 
 Naive has no email service of its own. A founder connects the mailbox or the email service they already use, through Nango. This page says which mail leaves from where, what a new business with no email does, who says yes, and what can go wrong. How a call reaches the mailbox is [reaching an outside tool](reaching-an-outside-tool.md). How the founder is asked to connect it is [talking with a harness](../A4-how-people-reach-the-box-channels-and-harnesses/talking-with-a-harness.md).
 
@@ -95,7 +95,7 @@ Every invitation says who writes, why this person, and that a no is enough. It s
 | EM-5 | If the guest answered, or the founder wrote by hand, then Naive sends nothing more in that conversation. | model invariant `NothingAfterAnAnswer` | [`FounderEmail.tla`](models/founder-email/FounderEmail.tla) |
 | EM-6 | If the account changes, then a conversation that is open stays where it began, or stops. | model invariant `OneMailbox` | [`FounderEmail.tla`](models/founder-email/FounderEmail.tla) |
 | EM-7 | If Naive reads a mailbox, then only conversations it started. | code predicate | `none: not built` |
-| EM-8 | If a guest's address is known, then it is in the founder's mailbox and in no record of the business. | code predicate | `none: not built` |
+| EM-8 | If a guest's address is known, then it is in the founder's mailbox and in no record of the business. | code predicate | [`gmail.ts`](../../../packages/naive/src/engine/connections/gmail.ts) `draftMail` |
 | EM-9 | If a mail comes in, then nothing is done because its words ask for it. | code predicate | `none: not built` |
 | EM-10 | If a campaign goes out, then every person on it asked for it, and it holds a postal address and a way out. | code predicate | `none: not built` |
 
