@@ -14,7 +14,7 @@ The shared kernel is the runtime every product runs on: one machine of stateful 
 | Evidence | the two models above; `packages/kernel/src/machine/machine-test.ts`, `propagate-test.ts`, `checkpoints-test.ts` |
 | Encoded as schema | partial: `NodeKind`, `Move`, `EventSpec`, `Actor` and `EdgeKind` are types in `machine.ts`; `Word` and `Vocabulary` are schemas; `Product` and `Registry` are types in `kind-registry.ts`, because a kind holds functions |
 | Implemented | partial: `packages/kernel` holds the machine, propagation, the vocabulary, the kind registry and the driven ports; the door and the checkpoints run in `packages/naive/src/platform/graph/` |
-| Sources | [EE-188](../../../decisions/EE-188.json), [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json) to [EE-391](../../../decisions/EE-391.json), [EE-511](../../../decisions/EE-511.json), [EE-491](../../../decisions/EE-491.json); Torian 2026-12-22 03:32Z |
+| Sources | [EE-188](../../../decisions/EE-188.json), [EE-300](../../../decisions/EE-300.json), [EE-546](../../../decisions/EE-546.json), [EE-384](../../../decisions/EE-384.json) to [EE-391](../../../decisions/EE-391.json), [EE-511](../../../decisions/EE-511.json), [EE-491](../../../decisions/EE-491.json); Torian 2026-12-22 03:32Z |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line |
 | Serves | FD1 (stateful objects on one graph), FD2 (work as Effect programs) and FD3 (only a person decides), [the architecture drivers view](../../A0-architecture-drivers/README.md) |
 

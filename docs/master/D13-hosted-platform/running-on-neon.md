@@ -42,13 +42,13 @@ sequenceDiagram
 
 End state: the run is done, each step is saved once, and the outside act happened once.
 
-This was run on one machine on 2026-12-24, with Effect's workflow engine on Postgres 16: a five-part job killed at six points went on in 0.8 to 1.3 seconds and saved every row once. A step killed before its result was saved ran again, which is why the key is a rule.
+A step killed before its result was saved runs again, which is why the key is a rule. A trial on one machine on 2026-12-24 went this way, but its log was not kept, so it proves nothing here. The test of HP-3 does, once it is built.
 
 ## 3. What is open
 
 | Question | Recommended | Why |
 |---|---|---|
-| one database for every box, or one each | one for every box | reading is as fast either way, and one each ran out of connections near 100 boxes on the smallest size |
+| one database for every box, or one each | one for every box | reading is as fast either way, and one each ran out of connections near 100 boxes on the smallest size ([the measurements](https://github.com/MGNMTY/Naive/blob/3570e1849790e3439d069fc2a205dc00ad542a71/packages/hosted-neon/bench/results.md), taken on one machine and not on Neon) |
 | where the screens run | not recommended yet | nothing depends on it before there is a web app |
 | where telemetry is viewed | not recommended yet | the traces are sent in one open format, so it can be changed |
 

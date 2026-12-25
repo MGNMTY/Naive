@@ -1,5 +1,5 @@
 ---- MODULE Box ----
-\* One business's box on the hosted Naive platform on Cloudflare (EE-344).
+\* One business's box on the hosted Naive platform on Neon (EE-546).
 \* This model is the box kind (D13 section 10.1): one node per business id, kept by the Naive platform outside the
 \* box, because a box cannot record that it does not exist. It checks the kind's own rules: who sends each event, the grace
 \* period after a close, and an archive that holds every act before a delete. It takes two other models' facts as one
@@ -35,7 +35,7 @@ Found(s) == /\ box = "none" /\ May(s, "found")
             /\ \E f \in BOOLEAN : folder' = f
             /\ box' = "provisioning" /\ graceLeft' = 0 /\ archived' = FALSE /\ fresh' = TRUE
             /\ Sent("found", s)
-\* The door's code made the box's Durable Object and its key: a folder is replayed next, else the box serves acts.
+\* The door's code made the box's row and its key: a folder is replayed next, else the box serves acts.
 Provisioned(s) == /\ box = "provisioning" /\ May(s, "provisioned")
                   /\ box' = IF folder THEN "importing" ELSE "active"
                   /\ UNCHANGED <<folder, graceLeft, archived, fresh>> /\ Sent("provisioned", s)

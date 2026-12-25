@@ -80,7 +80,7 @@ How each face is met, one row per aspect, then the numbered sections. Each row n
 - One box's acts are ordered: the door takes the box's lock inside the transaction that writes the act and its timeline line, so both are there or neither is. [D4](../D4-durability-cluster-and-workers/README.md)'s Business entity at concurrency 1 becomes that lock.
 - A program run is an Effect workflow whose journal is in the same Postgres. A step killed before its result is saved runs again, so every act outside the business carries its step's key. A wait on a person (DurableDeferred) is a stored row and keeps nothing running.
 - Neon stops a function when it is idle. A Neon schedule wakes one, which goes on with every run that can go on. Cross-box jobs (sync polls, retention) are woken the same way.
-- Open, for Torian: one database for every box, or one each. One is recommended. Measured on 2026-12-24 on one machine with the connections of Neon's smallest size: reading is as fast either way, and a database each ran out of connections near 100 boxes. The rules hold in both.
+- Open, for Torian: one database for every box, or one each. One is recommended. On one machine, reading is as fast either way, and one each ran out of connections near 100 boxes ([results](https://github.com/MGNMTY/Naive/blob/3570e1849790e3439d069fc2a205dc00ad542a71/packages/hosted-neon/bench/results.md)). The rules hold in both.
 - Isolation is physical per box, like shape B on main, without running a fleet of Postgres databases.
 
 ## 2. Deployment
@@ -171,7 +171,7 @@ A new Naive platform version reaches boxes in stages: a canary set first, then t
 
 ## 6. What TLC checked
 
-[`BoxLifecycleDO.tla`](models/box-lifecycle/BoxLifecycleDO.tla), with restore from the provider's history and that history ageing out as actions. The model names Cloudflare's 30 days. It holds for any history that ends.
+[`BoxLifecycleDO.tla`](models/box-lifecycle/BoxLifecycleDO.tla), with restore from the provider's history and that history ageing out as actions. It holds for any history that ends, so for Neon's window of up to 30 days.
 
 | Config | Result |
 |---|---|

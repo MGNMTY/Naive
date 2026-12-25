@@ -14,7 +14,7 @@ An executable model is one organization: one door, one timeline, one key set, on
 | Evidence | the models above; draft PR 638 (spike: the door in one Durable Object per executable model, do not merge) |
 | Encoded as schema | no |
 | Implemented | partial: the file host |
-| Sources | [EE-344](../../../decisions/EE-344.json), [EE-383](../../../decisions/EE-383.json), [EE-389](../../../decisions/EE-389.json) |
+| Sources | [EE-546](../../../decisions/EE-546.json), [EE-383](../../../decisions/EE-383.json), [EE-389](../../../decisions/EE-389.json) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line |
 | Serves | the executable model as tenant ([EE-383](../../../decisions/EE-383.json)) |
 
@@ -145,7 +145,7 @@ Bound to `packages/naive/src/platform/graph/timeline.ts` (the line). The receive
 
 - **part-of:** [the shared kernel](../README.md).
 - **allocation:** the kernel to every host; one executable model to one Durable Object ([the hosted Naive platform](../../D13-hosted-platform/README.md)).
-- **realizes:** [EE-389](../../../decisions/EE-389.json), [EE-344](../../../decisions/EE-344.json).
+- **realizes:** [EE-389](../../../decisions/EE-389.json), [EE-546](../../../decisions/EE-546.json).
 - **verify:** [models/two-doors](../models/two-doors/TwoDoors.tla).
 
 ## Runtime view
