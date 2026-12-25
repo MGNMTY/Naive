@@ -4,7 +4,7 @@
 // It asks one grid of questions: every place the change touches, times the eight aspects, times the five questions. A
 // place is a layer, or the connection between two layers. Each cell holds a requirement or a reason it does not apply.
 // Whether a requirement holds is never written here: it is worked out from real runs.
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 /** The parts of the stack. A layer is added by a decision: EE-550 to EE-555, and EE-553 for `model` and `web-search`. */
 export const LAYERS = [
@@ -124,3 +124,10 @@ export function cellsOwed(design: Pick<Design, "groundwork">): readonly Cell[] {
   const places = [...new Set(design.groundwork.touches.map((t) => t.place))];
   return places.flatMap((place) => ASPECTS.flatMap((aspect) => Question.literals.map((question) => ({ place, aspect, question }))));
 }
+
+/** Whether a place is about something somebody else runs. Pure. */
+export function isOutside(_place: Place): boolean { throw new Error("not written yet"); }
+/** Whether a file plays a service that is not ours, for tests. Pure. */
+export function isStandIn(_file: string): boolean { throw new Error("not written yet"); }
+/** Reads a design, and refuses one that holds a field nobody decided on. */
+export const readDesign = (_design: unknown): Effect.Effect<Design, Schema.SchemaError> => Effect.die("not written yet");
