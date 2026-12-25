@@ -1,0 +1,73 @@
+{
+  "id": "runs-on-postgres",
+  "realizes": [
+    "D13",
+    "A4"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546",
+    "EE-554"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "HP-1: a person, an assistant and plain SQL ask for what they have no right to",
+        "test": "packages/naive/src/store/postgres/rights-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "HP-3: the program is killed at ten moments of an answer",
+        "test": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "HP-3: the database drops every connection, or goes away, in the middle of an answer",
+        "test": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "two founders answer one question at once",
+        "test": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "an assistant holding its own key tries to answer for its founder",
+        "test": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "HP-6: the same process on a folder and on Postgres, with a competitor and with none found",
+        "test": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/same-records-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "AP-8: the harness says accept, cancel or decline",
+        "test": "packages/naive/src/interfaces/tests/ask-in-harness-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "AP-5: the question is settled at another door while the harness still shows it",
+        "test": "packages/naive/src/interfaces/tests/ask-in-harness-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/store/postgres/rights-test.ts",
+      "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/on-postgres-test.ts",
+      "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/same-records-test.ts",
+      "packages/naive/src/interfaces/tests/ask-in-harness-test.ts"
+    ],
+    "skeleton": "8dcd6f7c75cff3b5d2d5d856141901e727c25275",
+    "frozen": [
+      "packages/naive/src/store/postgres/rights-test.ts",
+      "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/on-postgres-test.ts",
+      "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/same-records-test.ts",
+      "packages/naive/src/interfaces/tests/ask-in-harness-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FrLUySofHq7JEyAgvThBgu"
+  }
+}

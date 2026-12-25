@@ -52,6 +52,16 @@
       "decision": "EE-125"
     },
     {
+      "name": "@effect/sql-pg",
+      "kind": "library",
+      "version": "4.2.1",
+      "purpose": "Effect's Postgres client: a run's records, its questions and the journal of its finished steps are kept through it.",
+      "view": "D13",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-546"
+    },
+    {
       "name": "@effect/platform-node-shared",
       "kind": "library",
       "version": "4.2.1",
