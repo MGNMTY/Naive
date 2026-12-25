@@ -13,12 +13,12 @@ type Draft = { id: string; threadId: string; raw: string };
 /** Gmail's own no, as Nango hands it over. */
 const upstream = (status: number, reason = "other"): [number, unknown] => [424, { error: { code: "script_http_error", upstream: { status, body: { error: { code: status, errors: [{ reason }] } } } } }];
 const NOT_FOUND = upstream(404);
-/** Nango and one Gmail behind it. `next` is what happens to the next change: it is lost after or before it was made, or answered with a status. */
+/** Nango and one Gmail behind it. `next` is what happens to the next change: it is lost after or before it was made, or answered with a status. `wait` is how many seconds a 429 asks for. */
 export const standIn = () => {
   const s = {
     signIns: [] as { id: string; ref: string; address: string; works: boolean }[], drafts: [] as Draft[], sent: [] as { id: string; threadId: string; raw: string }[], came: [] as Came[],
     asked: [] as { method: string; path: string; headers: Readonly<Record<string, string | undefined>>; body: unknown }[], linkFor: 1800, down: false, signedOut: false,
-    next: null as null | "lost-after" | "lost-before" | "hangs" | number | [number, string], slow: 0, n: 0, moreDrafts: false,
+    next: null as null | "lost-after" | "lost-before" | "hangs" | number | [number, string], slow: 0, wait: 1, n: 0, moreDrafts: false,
   };
   const header = (raw: string, name: string) => new RegExp(`^${name}: (.*)$`, "mi").exec(raw)?.[1] ?? "";
   const subjectOf = (raw: string) => [...raw.matchAll(/=\?UTF-8\?B\?(.*?)\?=/g)].map((m) => Buffer.from(m[1]!, "base64").toString()).join("");
@@ -70,7 +70,7 @@ export const standIn = () => {
     if (s.slow) yield* Effect.sleep(s.slow);
     const a = answer(request.method, url, body);
     if (a === "hangs") return yield* Effect.never;
-    return a === "lost" ? HttpClientResponse.fromWeb(request, new Response(new ReadableStream({ start: (c) => { c.error(new Error("the line was cut")); } }))) : HttpClientResponse.fromWeb(request, new Response(JSON.stringify(a[1]), { status: a[0], headers: { "x-nango-invocation-id": "inv-1", ...(a[0] === 429 ? { "retry-after": "7" } : {}) } }));
+    return a === "lost" ? HttpClientResponse.fromWeb(request, new Response(new ReadableStream({ start: (c) => { c.error(new Error("the line was cut")); } }))) : HttpClientResponse.fromWeb(request, new Response(JSON.stringify(a[1]), { status: a[0], headers: { "x-nango-invocation-id": "inv-1", ...(a[0] === 429 ? { "retry-after": String(s.wait) } : {}) } }));
   }));
   /** The person signs in on Nango's page, for the newest link they were given. */
   const signsIn = (address = OWNER) => {

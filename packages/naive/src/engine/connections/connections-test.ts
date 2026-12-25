@@ -271,15 +271,32 @@ for (const how of ["Nango cannot renew it", "Gmail itself refuses it"]) on(`a si
   assert.equal(m.nango.sent.length, 1);
 });
 
-on("a mail that is turned down gives the reason and is not tried again, and too many calls may be", async (m) => {
+on("a mail that is turned down gives the reason and is not tried again", async (m) => {
   const c = await m.ready();
-  m.nango.next = 429;
-  assert.equal(await m.no(sendMail(m.who, c, "invite/one")), "NotTaken");
   m.nango.next = 400;
   assert.equal(await m.no(sendMail(m.who, c, "invite/one")), "TurnedDown");
   assert.equal(await m.no(sendMail(m.who, c, "invite/one")), "TurnedDown");
-  assert.equal(m.nango.calls("send-draft").length, 2);
-  assert.equal(await m.state("invite/one/send"), "failed failed");
+  assert.equal(m.nango.calls("send-draft").length, 1);
+  assert.equal(await m.state("invite/one/send"), "failed");
+});
+
+on("too many calls: a short wait is waited out and one mail leaves, and each try is a call of its own", async (m) => {
+  const c = await m.ready(), before = Date.now();
+  m.nango.next = 429;
+  await m.ok(sendMail(m.who, c, "invite/one"));
+  assert.ok(Date.now() - before >= 1000, "it waited as long as it was told");
+  assert.equal(m.nango.sent.length, 1);
+  assert.equal(await m.state("invite/one/send"), "failed done");
+});
+
+on("too many calls: a long wait is told at once, and the same mail goes when it is asked for again", async (m) => {
+  const c = await m.ready();
+  Object.assign(m.nango, { next: 429, wait: 60 });
+  assert.equal(await m.no(sendMail(m.who, c, "invite/one")), "NotTaken");
+  assert.equal(m.nango.calls("send-draft").length, 1);
+  await m.ok(sendMail(m.who, c, "invite/one"));
+  assert.equal(m.nango.sent.length, 1);
+  assert.equal(await m.state("invite/one/send"), "failed done");
 });
 
 on("an ended connection is never reached again, is deleted at Nango, also later, and a new one is a new record", async (m) => {
