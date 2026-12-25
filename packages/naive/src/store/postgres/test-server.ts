@@ -45,7 +45,7 @@ export const startPostgres = async (): Promise<TestServer> => {
   }
   const url = (role: string, database: string): string => { const u = new URL(at); if (role !== "owner") u.username = role; u.pathname = `/${database}`; return u.href; };
   const sql: TestServer["sql"] = (database, work) => Effect.runPromise(work.pipe(Effect.provide(PgClient.layer({ url: Redacted.make(url("owner", database)), maxConnections: 1 }))) as Effect.Effect<never>);
-  for (const role of ["naive_app", "naive_jobs"]) await sql("postgres", Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe(`do $$ begin if not exists (select 1 from pg_roles where rolname = '${role}') then create role ${role} login; end if; end $$`)));
+  for (const role of ["naive_app", "naive_jobs", "naive_page"]) await sql("postgres", Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe(`do $$ begin if not exists (select 1 from pg_roles where rolname = '${role}') then create role ${role} login; end if; end $$`)));
   let made = 0;
   const database = async (): Promise<string> => {
     const name = `naive_test_${process.pid}_${made++}`;

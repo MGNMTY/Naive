@@ -24,12 +24,14 @@ const opened = () => open ??= { runtime: ManagedRuntime.make(RecordsLive.pipe(La
 
 const told = (e: unknown): NaiveError => isNaiveError(e) ? e : new CannotRun({ message: `the business's records cannot be reached: ${e instanceof Error ? e.message : String(e)}`, cause: e });
 
-/** Runs work on the business the caller's key opens. */
-export const signedIn = <A>(work: (_dir: string, _who: Session) => Effect.Effect<A, NaiveError, VentureServices>): Effect.Effect<A, NaiveError, VentureServices> => Effect.gen(function* () {
-  const { runtime, dir } = opened(), key = yield* Config.Redacted("NAIVE_KEY").pipe(Effect.mapError(() => new CannotRun({ message: "say who is asking: NAIVE_KEY holds the key Naive gave you" })));
-  const held = yield* runtime.contextEffect.pipe(Effect.mapError(told));
-  return yield* onPostgres(Redacted.value(key), (who) => work(dir, who)).pipe(Effect.provideContext(held), Effect.mapError(told));
+/** Runs work on the business one key opens. */
+export const signedInWith = <A>(key: Redacted.Redacted, work: (_dir: string, _who: Session) => Effect.Effect<A, NaiveError, VentureServices>): Effect.Effect<A, NaiveError, VentureServices> => Effect.suspend(() => {
+  const { runtime, dir } = opened();
+  return runtime.contextEffect.pipe(Effect.mapError(told), Effect.flatMap((held) => onPostgres(Redacted.value(key), (who) => work(dir, who)).pipe(Effect.provideContext(held), Effect.mapError(told))));
 });
+/** Runs work on the business the caller's key opens. */
+export const signedIn = <A>(work: (_dir: string, _who: Session) => Effect.Effect<A, NaiveError, VentureServices>): Effect.Effect<A, NaiveError, VentureServices> =>
+  Config.Redacted("NAIVE_KEY").pipe(Effect.mapError(() => new CannotRun({ message: "say who is asking: NAIVE_KEY holds the key Naive gave you" })), Effect.flatMap((key) => signedInWith(key, work)));
 
 /** Closes the connections, for a command that ends. */
 export const signOut = (): Promise<void> => open?.runtime.dispose() ?? Promise.resolve();

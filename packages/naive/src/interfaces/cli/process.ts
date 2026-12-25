@@ -63,7 +63,7 @@ export type Prompt = (_line: string) => Effect.Effect<string | null>;
 type Call = { readonly dir: string; readonly by: string | undefined; readonly saved: SavedAnswers | undefined; readonly json: boolean; readonly prompt: Prompt | null };
 
 const ANSWERS = ["yes", "no", "retry", "end"] as const;
-type Answer = (typeof ANSWERS)[number];
+export type Answer = (typeof ANSWERS)[number];
 const isAnswer = (s: string | undefined): s is Answer => ANSWERS.some((a) => a === s);
 
 /** What a person calls a record: its name, title or first naming words, or null when it has none. Pure. */
@@ -72,21 +72,21 @@ const nameOf = (value: Readonly<Record<string, unknown>>): string | null => {
   return said === undefined ? null : said.length > 90 ? `${said.slice(0, 89).trimEnd()}…` : said;
 };
 const wordsOf = (type: string): string => type.replaceAll("-", " ");
-const named = (type: string, id: string, value: Readonly<Record<string, unknown>> | undefined): string => {
+export const named = (type: string, id: string, value: Readonly<Record<string, unknown>> | undefined): string => {
   const name = value ? nameOf(value) : null;
   return `${wordsOf(type)} ${name === null ? id : `"${name}"`}`;
 };
 const dayOf = (iso: string): string => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const indent = (text: string, by = "  "): string => text.split("\n").map((l) => (l ? by + l : l)).join("\n");
-const programOf = (id: string): Program | undefined => allPrograms.find((p) => p.id === id);
+export const programOf = (id: string): Program | undefined => allPrograms.find((p) => p.id === id);
 /** Text about a run with each activity named by its title in place of its id. Pure. */
-const inWords = (p: Program, text: string): string => text.replace(/\b\d+(?:\.\d+){2}\.N?\d+(?:\.N\d+)?\b(?::\s*)?/g, (at) => {
+export const inWords = (p: Program, text: string): string => text.replace(/\b\d+(?:\.\d+){2}\.N?\d+(?:\.N\d+)?\b(?::\s*)?/g, (at) => {
   const title = p.activities[at.replace(/:\s*$/, "").split(".").slice(0, 4).join(".")]?.title;
   return title === undefined ? at : `"${title}"${/:\s*$/.test(at) ? ": " : ""}`;
 });
 
 /** The records the process runs once for that have not ended, by id. */
-const subjectsOf = Effect.fnUntraced(function* (dir: string, place: string) {
+export const subjectsOf = Effect.fnUntraced(function* (dir: string, place: string) {
   return new Map((yield* (yield* Keeper)(dir).read(place)).filter((r) => isLive({ id: typeAt(place) }, r)).map((r) => [r.id, r.value]));
 });
 
@@ -232,23 +232,36 @@ const keptOf = (q: OpenQuestion, said: Said | "retry" | "end", next: readonly Op
   return `${kept.length ? `What you gave for ${is(kept)} kept. ` : ""}${lost.length ? `What you gave for ${is(lost)} not kept as you typed it, so look at it below and put it in again. ` : ""}`;
 };
 
-/** Hands one answer over, says what came of it, and answers the run. */
-const give = Effect.fnUntraced(function* (c: Call, q: OpenQuestion, said: Said | "retry" | "end", by: string) {
+/**
+ * What came of one answer. `taken`: it is recorded. `sent-back`: it was not taken, `back` says why, and the question is
+ * put again. `changed`: the records it rests on changed after it was asked, so it was not used. `refused`: the run did not
+ * take it, because another process holds the run or it still waits on the same question.
+ */
+export type Outcome = { readonly is: "taken" | "sent-back" | "changed" | "refused"; readonly back: string | null; readonly ran: Started; readonly next: readonly OpenQuestion[] };
+
+/** Hands one answer to the run that asked, for any door, and works out what came of it. */
+export const handOver = Effect.fnUntraced(function* (dir: string, q: OpenQuestion, said: Said | "retry" | "end", by: string, saved?: SavedAnswers): Effect.fn.Return<Outcome, NaiveError, VentureServices> {
   const p = programOf(q.program.process);
   if (!p) return yield* new CannotRun({ message: `${q.program.process} is no process of this version of Naive` });
-  const taken = `${said === "retry" ? "It tried again" : said === "end" ? "It is ended" : `Your ${said.answer === "confirm" ? "yes" : "no"} is recorded`}, ${by}.`;
-  // The process may stop on a later step, once the answer is already kept: a person hears both.
-  const ran = yield* startRun(p, c.dir, { subject: q.subject ?? "", answer: answerTo(q, said, by), saved: c.saved }).pipe(Effect.tapError(() =>
-    openQuestions(c.dir, { process: p.id }).pipe(Effect.flatMap((left) => c.json || left.some((n) => n.code === q.code) ? Effect.void : out(taken)), Effect.ignore)));
-  if (c.json) return ran;
-  const next = yield* openQuestions(c.dir, { process: p.id, subject: q.subject ?? undefined }), told = outcomeText(p, ran, "");
-  const again = next.flatMap((n) => n.asks.kind === "confirm" && q.asks.kind === "confirm" && n.task === q.task && n.wait !== q.wait && n.asks.record.id === q.asks.record.id ? n.asks.record.back ?? [] : [])[0];
-  const refused = ran.kind === "under-way" || (ran.trace.waitsOn === q.wait) || again !== undefined;
+  const ran = yield* startRun(p, dir, { subject: q.subject ?? "", answer: answerTo(q, said, by), ...(saved ? { saved } : {}) });
+  const next = yield* openQuestions(dir, { process: p.id, subject: q.subject ?? undefined });
+  const back = next.flatMap((n) => n.asks.kind === "confirm" && q.asks.kind === "confirm" && n.task === q.task && n.wait !== q.wait && n.asks.record.id === q.asks.record.id ? n.asks.record.back ?? [] : [])[0] ?? null;
   // The records may have changed while it waited: then nothing was written, and the person hears that and not that it is recorded.
   const about = q.asks.kind === "confirm" ? q.asks.record.id : null, late = about !== null && ran.kind === "ran" && ran.trace.lines.some((l) => l.task === q.task && l.note.startsWith(`${about} no longer waits for this answer`));
-  if (late) yield* out(`Your answer was not used, ${by}, because the records it rests on changed after you were asked.${next.length ? " Here is the question again, as they stand now." : ""}`);
-  else if (!refused && said !== "end") yield* out(taken);
-  if (again !== undefined) yield* out(`Your ${typeof said === "object" && said.answer !== "confirm" ? "no" : "yes"} was not taken: ${again}. ${keptOf(q, said, next)}You are asked again.`);
+  return { is: late ? "changed" : back !== null ? "sent-back" : ran.kind === "under-way" || ran.trace.waitsOn === q.wait ? "refused" : "taken", back, ran, next };
+});
+
+/** Hands one answer over, says what came of it, and answers the run. */
+const give = Effect.fnUntraced(function* (c: Call, q: OpenQuestion, said: Said | "retry" | "end", by: string) {
+  const taken = `${said === "retry" ? "It tried again" : said === "end" ? "It is ended" : `Your ${said.answer === "confirm" ? "yes" : "no"} is recorded`}, ${by}.`;
+  // The process may stop on a later step, once the answer is already kept: a person hears both.
+  const { is, back, ran, next } = yield* handOver(c.dir, q, said, by, c.saved).pipe(Effect.tapError(() =>
+    openQuestions(c.dir, { process: q.program.process }).pipe(Effect.flatMap((left) => c.json || !programOf(q.program.process) || left.some((n) => n.code === q.code) ? Effect.void : out(taken)), Effect.ignore)));
+  if (c.json) return ran;
+  const p = programOf(q.program.process)!, told = outcomeText(p, ran, "");
+  if (is === "changed") yield* out(`Your answer was not used, ${by}, because the records it rests on changed after you were asked.${next.length ? " Here is the question again, as they stand now." : ""}`);
+  else if (is === "taken" && said !== "end") yield* out(taken);
+  if (back !== null) yield* out(`Your ${typeof said === "object" && said.answer !== "confirm" ? "no" : "yes"} was not taken: ${back}. ${keptOf(q, said, next)}You are asked again.`);
   if (told) yield* out(told);
   const made = yield* madeText(c.dir, p, ran);
   if (made) yield* out(made);
@@ -256,7 +269,7 @@ const give = Effect.fnUntraced(function* (c: Call, q: OpenQuestion, said: Said |
 });
 
 /** What a person typed after yes or no, as an answer to the question, or why it cannot be. Pure. */
-const saidOf = (q: OpenQuestion, answer: Answer, changes: readonly Change[], why: string | undefined): { readonly said: Said | "retry" | "end" } | { readonly why: string } => {
+export const saidOf = (q: OpenQuestion, answer: Answer, changes: readonly Change[], why: string | undefined): { readonly said: Said | "retry" | "end" } | { readonly why: string } => {
   const a = q.asks;
   if (answer === "end") return changes.length || why !== undefined ? { why: "end takes no --set and no --why" } : { said: "end" };
   if (a.kind === "retry") return answer === "retry" ? { said: "retry" } : { why: `this one is answered retry or end, not ${answer}` };
