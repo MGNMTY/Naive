@@ -88,7 +88,7 @@ A claim moves from `free` to `held` via atomic create-only push (`git push --for
 
 | Record | Path | Holds |
 |---|---|---|
-| Build record | `docs/master/daedalus/builds/<id>.json` (for D11/D12/D14) or `docs/master/builds/<id>.json` | `id`, `realizes[]`, `five_step`, `decisions[]`, optional `spec` (gates 4 to 6: `model`, `skeleton`, `frozen[]`, `agreed_by`, `version`) |
+| Build record | `docs/master/daedalus/builds/<id>.json` (for D11/D12/D14) or `docs/master/builds/<id>.json` | `id`, `realizes[]`, `five_step`, `decisions[]`, `design` (the path of its `*.design.ts` module) or `no_design` (why it has none), which the preflight asks of every new build that is not a plan (EE-564), optional `spec` (gates 4 to 6: `model`, `skeleton`, `frozen[]`, `agreed_by`, `version`) |
 | Five-step entry | `docs/master/five-step/<id>.json` | `id`, `date`, `lines[]` (`paths` glob, `verdict`: `keep | merge | delete | add`, `why`) |
 | Decision record | `docs/decisions/EE-<NNN>.json` | `id`, `status` (`in-force`), `affects[]`, `enforcer` |
 | Claim ref payload | `refs/claims/<build>` (annotated tag/commit blob) | `build`, `agent`, `branch`, `claimed_at`, `expires_at` |
