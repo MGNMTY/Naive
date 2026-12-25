@@ -53,7 +53,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/process-search-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "ffdc19c5b91c34e975741c559d4e297a7818df76",
     "frozen": [
       "packages/naive/src/interfaces/tests/process-search-test.ts"
     ],
