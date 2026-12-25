@@ -13,7 +13,7 @@ let open: { readonly question: Shown; readonly seen: string } | null = null;
 
 const ask = Effect.fnUntraced(function* <A>(path: string, body?: unknown) {
   const unreached = () => new PageError({ why: "not-reached", message: "This page could not be reached. Check your connection and try again." });
-  const r = yield* Effect.tryPromise({ try: () => fetch(path, body === undefined ? { cache: "no-store" } : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), catch: unreached });
+  const r = yield* Effect.tryPromise({ try: (signal) => fetch(path, body === undefined ? { cache: "no-store", signal } : { method: "POST", signal, headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), catch: unreached });
   const said = yield* Effect.tryPromise({ try: () => r.json() as Promise<unknown>, catch: unreached });
   if (r.ok) return said as A;
   const { why = "unavailable", message } = said as { why?: string; message?: string };
@@ -166,14 +166,16 @@ const drawAgreement = (a: Agreement, asks: boolean): void => {
   at("agree-form").hidden = !asks; at("agree-change").hidden = asks || (a.began && !last?.recorded && !last?.stored);
   show("agree");
 };
-const agreeing = (secret: string): Effect.Effect<void> => ask<Agreement>("/api/agree/look", { secret }).pipe(Effect.map((a) => {
+/** A guest is told when no answer comes. Asking again is safe: the same two boxes twice say the same as once. */
+const askForGuest = (path: string, body: unknown) => ask<Agreement>(path, body).pipe(Effect.timeoutOrElse({ duration: "10 seconds", orElse: () => Effect.fail(new PageError({ why: "not-reached", message: "No answer came back. Check your connection and try again." })) }));
+const agreeing = (secret: string): Effect.Effect<void> => askForGuest("/api/agree/look", { secret }).pipe(Effect.map((a) => {
   let now = a;
   drawAgreement(now, now.answer === null);
   at("agree-change").onclick = () => { trouble(null); drawAgreement(now, true); };
   at("agree-form").onsubmit = (e) => {
     e.preventDefault();
     const ticked = (name: string) => at<HTMLInputElement>(`agree-${name}`).checked;
-    run(ask<Agreement>("/api/agree", { secret, recorded: ticked("recorded"), stored: ticked("stored") }).pipe(Effect.map((next) => { now = next; drawAgreement(now, false); scrollTo(0, 0); })));
+    run(askForGuest("/api/agree", { secret, recorded: ticked("recorded"), stored: ticked("stored") }).pipe(Effect.map((next) => { now = next; drawAgreement(now, false); scrollTo(0, 0); })));
   };
 }), Effect.catch((e) => Effect.sync(() => { at("loading").hidden = true; at("agree").hidden = true; trouble(e.message); })));
 /** What stands at this address, once somebody is signed in. */
