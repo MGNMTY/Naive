@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/projections-and-reads/README.md",
+  "anchor": "3b404d7310fe15a4",
+  "owner": "V5",
+  "text": "For a lookup, a wrong hit shows when the record is read again. A missing hit shows nowhere by itself, so `checkState` also works out each lookup's rows from the records and compares them, and it cuts a sample of the search index's passages again (not built). A lookup that no program asked by in 90 days is reported, so that its declaration can go."
+}

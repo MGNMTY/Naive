@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/projections-and-reads/README.md",
+  "anchor": "bb06324da3a27ca0",
+  "owner": "V5",
+  "text": "A lookup and the search index are projections of the timeline: each can be deleted at any time and built again, is in no export and no archive, and is never read as a record. [What a lookup holds, which fields may be declared, and what an erasure does to it](lookup-details.md#what-a-lookup-holds-and-what-it-gives-away) is on its page (not built)."
+}

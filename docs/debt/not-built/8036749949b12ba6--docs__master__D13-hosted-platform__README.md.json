@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-hosted-platform/README.md",
+  "anchor": "8036749949b12ba6",
+  "owner": "F-master",
+  "text": "Where its state lives: no business record projects the node, because a deleted box's records are shredded while its node must still say deleted. Its events sit on the Naive platform's own timeline, keyed by business id, and its state is replayed from them. That timeline has [a Durable Object of its own](accounts-and-businesses.md#3-which-of-these-are-nodes) (not built)."
+}

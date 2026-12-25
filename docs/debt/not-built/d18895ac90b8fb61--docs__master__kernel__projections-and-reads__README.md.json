@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/projections-and-reads/README.md",
+  "anchor": "d18895ac90b8fb61",
+  "owner": "V5",
+  "text": "Both are copies worked out from the timeline, in the host's own database, and one piece of code keeps both (not built). They differ only where this table says so."
+}

@@ -151,6 +151,14 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["work-instruction", "B15-programs"],
   ["workflow-run", "B15-programs"],
   ["workflows-as-effect", "D3-models-and-ai"],
+  ["account-access", "D13-hosted-platform"],
+  ["business-list", "D13-hosted-platform"],
+  ["kept-records", "D13-hosted-platform"],
+  ["person-erasure", "D13-hosted-platform"],
+  ["sharing", "D13-hosted-platform"],
+  ["field-lookup", "kernel"],
+  ["search-index", "kernel"],
+  ["store-box", "kernel"],
 ];
 
 /** The files that read the models, each of which must find them by walking the tree. */

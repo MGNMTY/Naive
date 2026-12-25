@@ -15,7 +15,7 @@ An executable model has one timeline: an append-only log of every admitted event
 | Encoded as schema | the envelope, the outcome and the line as Effect Schema in `packages/kernel/src/ports/timeline.ts` |
 | Implemented | partial: the port and its adapters in memory and in a folder, the Merkle tree with its signed checkpoints, receipts and proofs, the file timeline Naive writes today, the shared counter and lock, crash repair, upcasters and signed snapshots |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-344](../../../decisions/EE-344.json), [EE-384](../../../decisions/EE-384.json), [EE-385](../../../decisions/EE-385.json), [EE-386](../../../decisions/EE-386.json), [EE-391](../../../decisions/EE-391.json) |
-| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line. [What the payload holds](#what-the-payload-holds) and [the SQL adapter's tables](#the-sql-adapters-tables) were added after that. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
+| Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 03:03Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv8UhAvHWUo83yAmctDp6uMcR`), who took it as right without reading it line by line. [What the payload holds](#what-the-payload-holds) and [the SQL adapter's tables](#the-sql-adapters-tables) were added after that, and so was [how a line is shipped, and taken back](#how-a-line-is-shipped-and-taken-back) with its failure scenario. The nine storage changes of that day were agreed by Torian 2026-12-23 05:32Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv842tXGtALxEHYHH5an1SwDa`), who agreed to the summary of nine changes and has not read every line. What building them showed was written into those sections later that day, with [shipping in detail](shipping.md), and is not verified. It takes over the box-history and box-erasure models from the view of the hosted Naive platform by the five-step pass |
 | Serves | FD1, and the executable model as system of record ([EE-383](../../../decisions/EE-383.json)) |
 
 ## Stakeholders and concerns
@@ -122,6 +122,8 @@ The port reads the payload as one string. Opened, it is one part per event, in t
 - **Each part has its own key**, that of the person it is about. One act can touch two people's records, and under one key, erasing one person would make the other's part unreadable.
 - **Each part has its own salt and digest.** The digests stay in the open beside the encrypted parts, and the envelope's signed `payloadDigest` covers the list of them. With one digest over the whole payload, erasing one part would leave nothing to prove the parts that remain.
 - **A part holds what its event changed**, the fields set and the fields removed, never the whole content. A correction stated for January but recorded in April would otherwise carry March's facts into a read as of February. A node's content is folded from its changes (`contentAsOf`), and a checkpoint caches it.
+- **The large files a part mentions stand in the open**, as `files` in the signed envelope, because the host must know them and cannot open the part. The door refuses a line whose file is not stored. Nothing checks yet that every file a part mentions is listed (not built).
+- **The door writes on the line whether each event moves its node or only corrects it**, as `moves` beside the guards that held. A read as of a past date treats [the two differently](../projections-and-reads/README.md#the-whole-executable-model-as-of-a-time). If the release in use answered that, a later release could change a past answer. Not built: today the kind answers it.
 
 #### The SQL adapter's tables
 
@@ -129,8 +131,11 @@ The port reads the payload as one string. Opened, it is one part per event, in t
 |---|---|---|
 | `line` | `seq`, the primary key; `id`, unique; `answers`, unique, set when a line that is not held answers a draft; `body`, the whole line | the head, a line by its id or sequence, the answer to a draft |
 | `moved` | `node`, `node_seq` and `seq`, keyed by the first two | a node's last sequence |
+| `shipped` | `through`, one row | the last line noted as stored outside |
+| `file` | `name`; `put`, when it was last stored; `named`, the first line that names it | whether a line may name a [large file](../hosts-and-boxes/README.md#large-files), and which files are unused |
+| `timeline_version` | `version`, one row | which form these tables have |
 
-Both are written in one transaction with the rules of the append. `body` is the line, and every other column is worked out from it, so the tables can be rebuilt from the bodies.
+The line, its `moved` rows and the `named` of its files are written in one transaction with the rules of the append. `body` is the line, and the columns of `line` and `moved` are worked out from it, so those two can be rebuilt from the bodies. An envelope over 1 MB is refused with `OverLimit`. The rows of [a lookup by a declared field](../projections-and-reads/lookup-details.md#the-tables-of-a-lookup) sit in the same database, are written after the append and are not part of the port.
 
 #### Archiving old segments
 
@@ -164,6 +169,27 @@ export const mayLeave = (seq: number, shippedThrough: number): boolean => seq <=
 
 A sequence is then reused only for a line nobody outside ever saw, so message ids stay `(box, sequence)`. Shipped lines carry the same encrypted payloads, and the keys are never shipped with them, so an erased person's data stays unreadable after a restore ([Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla), `Erasure-archkeys.cfg`). `mayLeave` and `restoreFrom` are in `packages/kernel/src/ports/timeline.ts`, tested in `timeline-contract.ts` beside it, and a shipped line that was changed is refused with `ChainBroken`.
 
+#### How a line is shipped, and taken back
+
+Shipping is a small port of the host's, beside the timeline port, so the timeline port does not change. [The kernel's README](../../../../packages/kernel/README.md) says what of it is built.
+
+```ts
+export interface OutsideShape {
+  /** Stores a text under a name that holds none, and says whether it did. A failure says nothing: it may still arrive. */
+  readonly putIfAbsent: (name: string, text: string) => Effect.Effect<boolean, StoreFailed>;
+  readonly get: (name: string) => Effect.Effect<string | null, StoreFailed>;
+  /** A page of the names under a folder that sort after this one. Empty only when none is left. */
+  readonly list: (folder: string, after: string) => Effect.Effect<readonly string[], StoreFailed>;
+}
+```
+
+- One shipper sends the lines in order, one stored object per line, named by its sequence in 12 digits (`lines/000000000042`), so that names sort as sequences do. The host notes how far it has shipped; the shipped lines themselves are the truth.
+- **A host that wakes takes back what it lacks before it serves.** It lists what is stored outside from the last line it noted as shipped. That line must still be there, and the rest must chain to it and follow without a gap. An empty host starts from the first line (`restoreFrom`).
+- When a name is taken, the host compares. If a different line is stored there, two histories exist. The host stops serving and a person is called. The check on waking prevents this but for one case: [a write that lands late](shipping.md#a-write-that-lands-late), after the host was put back. Nobody was told either line.
+- A receipt waits for shipping also when an act is sent again and `append` answers with the line it already wrote.
+- When the storage outside does not answer, the line stays on the timeline, the caller is told "kept, not confirmed yet", and an alarm ships it later. At 100 unshipped lines, a setting of the host, the door refuses new acts. A refusal that tells of a line waits for shipping too.
+- While the storage outside is down, a host that wakes serves nobody, reads included. [What each sender hears, waking and the alarm](shipping.md) are on a page of their own.
+
 ## Relationships
 
 - **part-of:** [the shared kernel](../README.md).
@@ -190,7 +216,7 @@ sequenceDiagram
   TL-->>Door: signed receipt (1040, r, inclusion proof)
   TL->>Out: every N lines, a signed checkpoint (size, root)
   Auditor->>TL: consistency proof from checkpoint k to now
-  TL-->>Auditor: proof; the log is checkpoint k extended
+  TL-->>Auditor: proof, the log is checkpoint k extended
 ```
 
 ### Failure scenario: a release dropped a row (TLC bug path of models/kind)
@@ -209,6 +235,10 @@ A release doubles a value a kind folds, under the same table version. With no re
 
 A line is admitted, shipped, and its message is sent; the receiver admits it under sequence 1. The host is then restored from its last backup, taken before that line, so the timeline is empty again. The next act takes sequence 1, and the receiver drops its message as a duplicate (`frombackup.cfg`, 8 states). When a receipt may leave before its line is shipped, even a restore from the shipped lines loses a line the caller was told was kept (`leavefirst.cfg`, 4 states). End state in the design: the restore replays every shipped line, and only lines nobody saw are gone.
 
+### Failure scenario: a host serves behind its shipped lines (TLC bug path of models/store-box)
+
+Lines 1 to 1,040 are shipped. An operator puts the host's database back to line 990. Without the check on waking (`nowakecheck.cfg`, 7 states) the host serves at once, and its next act takes sequence 991, which was shipped for another act. With the check the host takes back lines 991 to 1,040, proves they chain, and only then serves. End state: every line anyone was told about is there. An act nobody was told about can be gone, and its sender sends it again.
+
 ### Failure scenario: a checkpoint one line short (TLC bug path of models/archive)
 
 Two lines are appended and the host seals both, but folds only the first into the checkpoint (`offbyone.cfg`, 3 states). The second line is in the archive and not in the checkpoint, so replay from the checkpoint loses it. The design folds every line up to and including the segment's last.
@@ -223,6 +253,7 @@ Two lines are appended and the host seals both, but folds only the first into th
 | [Bitemporal.tla](../../D13-hosted-platform/models/box-history/Bitemporal.tla) | a correction never changes what a past as-of read said | `Bitemporal-design.cfg` | `Bitemporal-callertime.cfg`, `Bitemporal-inplace.cfg` |
 | [Erasure.tla](../../D13-hosted-platform/models/box-erasure/Erasure.tla) | erased data is unreadable and the log is intact | `Erasure-design.cfg` | `Erasure-plain.cfg`, `Erasure-rewrite.cfg`, `Erasure-archkeys.cfg` |
 | [models/replay-fix](../models/replay-fix/ReplayFix.tla) | a release never changes what a node was read as, and a closed node never reopens because of one | `design.cfg`, 3,015 states | `norecord.cfg`, `nogate.cfg`, `gateonly.cfg`, `onehistory.cfg` |
+| [models/store-box](../models/store-box/StoreBox.tla) | a host serves only the history that was shipped | `design.cfg`, 2,960 distinct states; `late.cfg`, 11,626 | `nowakecheck.cfg`, `overwrites.cfg`, `nocompare.cfg` |
 | [models/restore](../models/restore/Restore.tla) | a restore keeps every line anyone was told about, and no new message is dropped as an old one | `design.cfg` | `leavefirst.cfg`, `frombackup.cfg` |
 
 ## Quality
@@ -260,6 +291,7 @@ CloudEvents 1.0, W3C PROV, [RFC 9162](ref:rfc-9162), SQL:2011, Ed25519 signature
 
 ## Open work
 
+- Build the Durable Object class that ships a timeline and wakes from what it shipped ([hosts and executable models](../hosts-and-boxes/README.md#the-durable-object-host)), which is not built.
 - Move the file timeline behind the port (not built).
 - Build the SQLite adapter with the hosted Naive platform, and the Postgres adapter when Polity needs it (not built).
 - Fold the box-history and box-erasure models into this view by the five-step pass (not built).

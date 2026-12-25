@@ -1,0 +1,81 @@
+[
+  {
+    "id": "model-account-access-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "account-access",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/account-access",
+      "design.cfg"
+    ],
+    "about": "account-access/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-account-access-trustlist",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "account-access",
+      "cfg": "trustlist.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/account-access",
+      "trustlist.cfg"
+    ],
+    "about": "account-access/trustlist.cfg is a bug config: TLC must find NothingAfterRemoval broken.",
+    "expect": "fail",
+    "says": "breaks NothingAfterRemoval"
+  },
+  {
+    "id": "model-account-access-plainaddress",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "account-access",
+      "cfg": "plainaddress.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/account-access",
+      "plainaddress.cfg"
+    ],
+    "about": "account-access/plainaddress.cfg is a bug config: TLC must find ErasedIsUnreadable broken.",
+    "expect": "fail",
+    "says": "breaks ErasedIsUnreadable"
+  },
+  {
+    "id": "model-account-access-oldsessions",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "account-access",
+      "cfg": "oldsessions.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/account-access",
+      "oldsessions.cfg"
+    ],
+    "about": "account-access/oldsessions.cfg is a bug config: TLC must find EndedStaysEnded broken.",
+    "expect": "fail",
+    "says": "breaks EndedStaysEnded"
+  },
+  {
+    "id": "model-account-access-nosweep",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "account-access",
+      "cfg": "nosweep.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/account-access",
+      "nosweep.cfg"
+    ],
+    "about": "account-access/nosweep.cfg is a bug config: TLC must find ErasedStaysGone broken.",
+    "expect": "fail",
+    "says": "breaks ErasedStaysGone"
+  }
+]

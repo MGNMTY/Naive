@@ -1,0 +1,37 @@
+{
+  "id": "EE-536",
+  "date": "2026-12-23",
+  "decision": "A record type declares, in its module and beside its other storage needs, the fields it is looked up by. A program finds records by those fields only, by exact value, and any other field is refused with the list of what is declared. This changes one part of EE-486, which computes the lookup need: whether a type needs an index is still computed, and the fields are declared, because only the type's author knows them.",
+  "why": "Without it a program that wants the one support case of a contact reads every case ever made. Torian, 2026-12-23 05:32Z (cmsg_01TRojivaFzywKqAKrsycdv842tXGtALxEHYHH5an1SwDa): \"Let's do as you recommended\". At 05:33Z the agent told him that it read this as a yes to record types naming the fields they are looked up by, and he did not correct it; at 05:51Z he wrote \"Yes to all.\" to the questions still open. He agreed to the idea, and has not verified the design of the lookup.",
+  "status": "in-force",
+  "related": [
+    "EE-486",
+    "EE-412",
+    "EE-533"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/storage-needs.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/projections-and-reads/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/projections-and-reads/lookup-details.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A program that reads a whole record type to find one record by a field, or a find by a field no lookup declares that answers anything but a refusal.",
+    "owner": "F-master"
+  }
+}

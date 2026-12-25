@@ -35,7 +35,7 @@ flowchart TD
 | [The door and entry classes](door-and-entry-classes/README.md) | Act, draft, observation; authority port; compare and append; who changes approved content | admit, content-change |
 | [The timeline](timeline/README.md) | The port and its adapters; envelope, Merkle log, bitemporal, erasure, table version per line | kind; D13 box-history and box-erasure |
 | [Edges and propagation](edges-and-propagation/README.md) | Derived edges from producers, asserted edges as relation nodes, Effect Graph, three strata | edges; A1 graph-propagation |
-| [Projections and reads](projections-and-reads/README.md) | Checkpoints, as-of reads, the projector port | valid-time; A1 Cache, D13 Bitemporal |
+| [Projections and reads](projections-and-reads/README.md) | Checkpoints, as-of reads, the projector port, `Records`, search | valid-time, field-lookup, search-index; A1 Cache, D13 Bitemporal |
 | [Durable work](durable-work/README.md) | Held drafts, timers, reactions as keyed `effect/workflow` programs | timer |
 | [Hosts and executable models](hosts-and-boxes/README.md) | Files, Durable Object, Postgres; model-qualified ids; messages between executable models | two-doors |
 | [Proofs and conformance](proofs-and-conformance/README.md) | The kernel's own Lean project, cases per product, the conformance suite | all of the above |

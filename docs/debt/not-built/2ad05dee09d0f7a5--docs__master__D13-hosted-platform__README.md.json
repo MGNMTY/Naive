@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-hosted-platform/README.md",
+  "anchor": "2ad05dee09d0f7a5",
+  "owner": "F-master",
+  "text": "- A line fits in one value: the hosted door's envelope limit is 1 MB, and a file always goes to R2 ([large files](../kernel/hosts-and-boxes/README.md#large-files)). [What was measured](beside-the-readme.md#what-was-measured-for-a-line). A check of the setting is not built."
+}

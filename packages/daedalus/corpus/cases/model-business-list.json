@@ -1,0 +1,113 @@
+[
+  {
+    "id": "model-business-list-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "business-list",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/business-list",
+      "design.cfg"
+    ],
+    "about": "business-list/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-business-list-listfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "business-list",
+      "cfg": "listfirst.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/business-list",
+      "listfirst.cfg"
+    ],
+    "about": "business-list/listfirst.cfg is a bug config: TLC must find ListedWasFounded broken.",
+    "expect": "fail",
+    "says": "breaks ListedWasFounded"
+  },
+  {
+    "id": "model-business-list-newid",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "business-list",
+      "cfg": "newid.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/business-list",
+      "newid.cfg"
+    ],
+    "about": "business-list/newid.cfg is a bug config: TLC must find OneFounding broken.",
+    "expect": "fail",
+    "says": "breaks OneFounding"
+  },
+  {
+    "id": "model-business-list-noresume",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "business-list",
+      "cfg": "noresume.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/business-list",
+      "noresume.cfg"
+    ],
+    "about": "business-list/noresume.cfg is a bug config: TLC must find deadlock broken.",
+    "expect": "fail",
+    "says": "breaks deadlock"
+  },
+  {
+    "id": "model-business-list-shredfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "business-list",
+      "cfg": "shredfirst.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/business-list",
+      "shredfirst.cfg"
+    ],
+    "about": "business-list/shredfirst.cfg is a bug config: TLC must find OpenHasItsData broken.",
+    "expect": "fail",
+    "says": "breaks OpenHasItsData"
+  },
+  {
+    "id": "model-business-list-ownplace",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "business-list",
+      "cfg": "ownplace.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/business-list",
+      "ownplace.cfg"
+    ],
+    "about": "business-list/ownplace.cfg is a bug config: TLC must find ListMatches broken.",
+    "expect": "fail",
+    "says": "breaks ListMatches"
+  },
+  {
+    "id": "model-business-list-latecopy",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "business-list",
+      "cfg": "latecopy.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/business-list",
+      "latecopy.cfg"
+    ],
+    "about": "business-list/latecopy.cfg is a bug config: TLC must find ListMatches broken.",
+    "expect": "fail",
+    "says": "breaks ListMatches"
+  }
+]

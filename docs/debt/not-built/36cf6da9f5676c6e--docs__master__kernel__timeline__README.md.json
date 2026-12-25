@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/timeline/README.md",
+  "anchor": "36cf6da9f5676c6e",
+  "owner": "V5",
+  "text": "- **The large files a part mentions stand in the open**, as `files` in the signed envelope, because the host must know them and cannot open the part. The door refuses a line whose file is not stored. Nothing checks yet that every file a part mentions is listed (not built)."
+}

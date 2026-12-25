@@ -1,0 +1,36 @@
+{
+  "id": "EE-535",
+  "date": "2026-12-23",
+  "decision": "A program, a document and every other reader outside the host see a record only as it stood at the last line that is also stored outside the host. Only the door reads to the head, because it judges against everything admitted.",
+  "why": "A host can be put back to an earlier point and lose the lines it had not stored outside yet. TLC on docs/master/kernel/models/store-box: a reader shown a line before it is stored outside holds a record that is then gone (readhead.cfg, 7 states). Torian, 2026-12-23 05:32Z (cmsg_01TRojivaFzywKqAKrsycdv842tXGtALxEHYHH5an1SwDa): \"Let's do as you recommended\", in answer to a summary of nine storage changes that asked for his yes. He agreed to the summary and has not read every line of the views. This was item 4.",
+  "status": "in-force",
+  "related": [
+    "EE-344",
+    "EE-384",
+    "EE-533"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/projections-and-reads/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/timeline/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/models/store-box/StoreBox.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/kernel/models/store-box/readhead.cfg"
+  }
+}

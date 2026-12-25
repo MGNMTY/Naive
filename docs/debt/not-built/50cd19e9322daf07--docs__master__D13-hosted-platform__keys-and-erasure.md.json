@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-hosted-platform/keys-and-erasure.md",
+  "anchor": "50cd19e9322daf07",
+  "owner": "F-master",
+  "text": "| 8 | open | How long it takes with a million records is not measured, and the daily replacement of a `personal` lookup is the slow part; not built |"
+}

@@ -27,5 +27,12 @@
     }
   ],
   "off_graph": [],
-  "requests": []
+  "requests": [
+    {
+      "id": "R1",
+      "raised_by": "D13",
+      "asks": "A trace carries node ids, and a node id can be a word somebody chose, such as a customer's name. Send a hash of the id instead, or state why an id is not content, before traces of several businesses reach one collector.",
+      "status": "requested"
+    }
+  ]
 }

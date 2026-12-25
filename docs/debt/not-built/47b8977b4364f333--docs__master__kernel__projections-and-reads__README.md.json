@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/projections-and-reads/README.md",
+  "anchor": "47b8977b4364f333",
+  "owner": "F-master",
+  "text": "- `find` on both adapters, with the declared lookups, their tables and their check. Lookups that are not `personal` come first; the replacement under a new key comes with the first `personal` one (not built)."
+}

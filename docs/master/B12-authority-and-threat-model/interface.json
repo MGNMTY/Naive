@@ -47,6 +47,12 @@
       "raised_by": "A1",
       "asks": "Messages between boxes: the sending box's act, the receiving door admitting it as an observation that cites that act, and refusal of a sender the receiver has no relationship with, model-checked with two doors before any build (EE-389).",
       "status": "requested"
+    },
+    {
+      "id": "R2",
+      "raised_by": "D13",
+      "asks": "Part 5.9 rule 1: a line may also be sent across the wall by the door's code when it cites a person's standing act that names exactly what may leave, as a fact for a report across businesses does. Today the rule asks for an act a person signs for each message.",
+      "status": "requested"
     }
   ]
 }

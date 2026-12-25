@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/projections-and-reads/README.md",
+  "anchor": "8cc42ca693721866",
+  "owner": "F-master",
+  "text": "- How a program's task names a lookup among its reads, in place of the whole type, is for [the program view](../../B15-programs/README.md) to say (not designed, not built)."
+}

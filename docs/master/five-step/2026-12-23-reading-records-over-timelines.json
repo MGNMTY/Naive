@@ -1,0 +1,57 @@
+{
+  "id": "2026-12-23-reading-records-over-timelines",
+  "date": "2026-12-23",
+  "about": "Five-step pass that plans one way to read records and their declared lookups, over folders and over timelines (EE-533, EE-535, EE-536). Preflight reads a build's five-step lines from main, so this entry lands first. Question: every requirement has an owner, the projections view for the three questions a reader asks and B7 for the lookups a record type declares. Delete: nothing yet; the folder readers go one caller at a time, after the callers have moved, and no caller moves in this build. Simplify: one service, `Records`, answers get, list and find, and both adapters pass one set of cases. Accelerate: a lookup is rows beside the timeline, so a find reads the rows it needs and not every record. Automate: the storage needs check refuses a lookup on a field the record type does not hold.",
+  "lines": [
+    {
+      "paths": "packages/kernel/**",
+      "verdict": "keep",
+      "why": "The SQL store and shipping gain what the lookup tables need: their rows are written with the line that changes them and forgotten when a host takes a line back."
+    },
+    {
+      "paths": "packages/naive/src/store/**",
+      "verdict": "add",
+      "why": "The `Records` service, the folder adapter, the lookup values and the cases every adapter passes live beside the store that already reads record folders."
+    },
+    {
+      "paths": "packages/naive/src/platform/**",
+      "verdict": "add",
+      "why": "The adapter over timelines, the lookup tables' steps and the reader of sealed values live in the graph folder, beside the checkpoints they read."
+    },
+    {
+      "paths": "packages/naive/src/records/**",
+      "verdict": "keep",
+      "why": "A record type declares its lookups in its storage needs, and the check, the schemas and the generated types follow. No record already written changes."
+    },
+    {
+      "paths": "packages/naive/src/core/**",
+      "verdict": "keep",
+      "why": "One entry point to the kernel's host of a timeline, so a unit of Naive imports it the way it imports the other Effect services."
+    },
+    {
+      "paths": "packages/naive/src/functions/**",
+      "verdict": "keep",
+      "why": "The generated catalog of a function's record types carries the declared lookups. Nothing is written by hand."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/**",
+      "verdict": "add",
+      "why": "The tests that need a whole business, over folders and over timelines, and the lookup model walked beside the code."
+    },
+    {
+      "paths": "packages/naive/importers/**",
+      "verdict": "keep",
+      "why": "The generator of record type modules carries the lookups field through."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the new tests."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "Pins the claims of the READMEs this build changes."
+    }
+  ]
+}

@@ -86,11 +86,12 @@ Status: designed (in a verified view), built (code exists), gap (neither).
 | Door | Spoofing: a key is enrolled on a relayed claim, or a hostile recovery takes the box | a key is enrolled only by an act signed with an existing passkey; recovery waits 7 days and the founder can cancel from any key they hold; Naive staff never recover | designed (models/keys) |
 | Door | Information disclosure: a read path (snapshot, stream, tool reply, trace, export) returns a field the reader may not see | every read is filtered at the door by the reader's clearance, as the buttons are ([part 5.7](#57-what-may-leave-the-box-outside-services-are-audiences)) | designed; `mayKnow` built for files |
 | Connector | Spoofing: a webhook or sync claims to be the provider | gap: no stated rule for verifying webhook signatures at the connection port (confirmed by Torian 05:49Z) | gap |
+| Reports store | Information disclosure: a report across businesses gives away what one business did, or a fact leaves that its people never agreed to | a closed list of three typed facts, each on the business's own timeline first and under a person's yes; a figure only over ten or more founders, released once ([reports across businesses](../D13-hosted-platform/reports-across-businesses.md)) | designed 2026-12-23, not verified |
 | Digital worker outside | Elevation: a suspended, ended or expired worker keeps calling models and approved hosts with its sandbox credential | revoke the outside credential in the same act as suspend or end, and give it the worker's expiry (model below) | gap: today suspend does not revoke tokens and sandbox sync is manual (12-07 finding) |
 
 ### 5.5 Keys: enrolment, verification and recovery
 
-Decided by Torian, 2026-12-15 20:52Z (recovery), 20:57Z (passkeys), and 21:03Z, 21:07Z and 21:10Z (session keys. Step-up only where a person sets it, and always for identity acts), EE-342. These are rules of the door, so they belong to the Naive platform. A person's passkeys and their recovery person are records in the box.
+Decided by Torian, 2026-12-15 20:52Z (recovery), 20:57Z (passkeys), and 21:03Z, 21:07Z and 21:10Z (session keys. Step-up only where a person sets it, and always for identity acts), EE-342. These are rules of the door, so they belong to the Naive platform. A person's passkeys and their recovery person are records in the box. The account on the Naive platform keeps its own record of a passkey, which opens the account and no box ([one passkey, two records](../D13-hosted-platform/accounts-and-businesses.md#one-passkey-two-records), 2026-12-23, not verified).
 
 Rules:
 
@@ -170,6 +171,8 @@ An outside service is any party outside the box that receives box data: a model 
 | C4 founder-only | never: C4 is never an agent, and a service is never a person |
 
 A public pull request is the public audience: evidence in it is cut to public fields by code before it leaves.
+
+The Naive company, when it reads across businesses, is not an audience of this kind: it gets no record at any clearance, only the typed facts of [reports across businesses](../D13-hosted-platform/reports-across-businesses.md) (2026-12-23, not verified).
 
 **Every read path is filtered like the buttons (R9).** The door filters every read by the reader's clearance: a snapshot, an SSE stream, an MCP tool reply, a trace, an export. A reader is the person and every service the read passes through, so a read through a harness is filtered by the lower of the person's clearance and the harness's. The interface hiding a field is never the protection.
 

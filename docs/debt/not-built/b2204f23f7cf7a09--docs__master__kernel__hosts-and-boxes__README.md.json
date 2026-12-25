@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/hosts-and-boxes/README.md",
+  "anchor": "b2204f23f7cf7a09",
+  "owner": "F-master",
+  "text": "A program run lives outside the executable model's object and writes through the door, so its request can land and its answer be lost. A signed act carries a random salt. A run that built the act again after a crash would send other bytes under the same id, and the door would refuse an act that had landed. So a run's write is two saved steps: make the signed act, then send it. The act's id comes from the run, the task and the number of the write. A retry sends the same bytes and is answered with the line already written ([models/store-box](../models/store-box/StoreBox.tla), rule `RetryIsAnswered`). It is not built: the runner builds and sends in one step today."
+}

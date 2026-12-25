@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/timeline/README.md",
+  "anchor": "08167a126c1eabfc",
+  "owner": "F-master",
+  "text": "- Build the Durable Object class that ships a timeline and wakes from what it shipped ([hosts and executable models](../hosts-and-boxes/README.md#the-durable-object-host)), which is not built."
+}

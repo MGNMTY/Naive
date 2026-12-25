@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D3-models-and-ai/README.md",
+  "anchor": "f56cd7b4c42ab39b",
+  "owner": "F-master",
+  "text": "[Search](../kernel/projections-and-reads/search.md) turns text into vectors with an embedding model, called through Effect's `EmbeddingModel` behind the Model port. The first model is `@cf/baai/bge-m3`: over 100 languages, 1,024 numbers for a text, no instruction to write, and open weights, so the same vectors can be made elsewhere. A person allows it with `search.send` and `search.set_by` in `naive.config.json`, as `judge.send` works. It is a separate yes, because it covers all searched text and not one question. In a hosted business both are proposed to be [sharing choices](../D13-hosted-platform/reports-across-businesses.md#one-kind-for-every-standing-yes). Without it, search is by words. Contact details, credentials and the names of the business's own staff are taken out first. Not built."
+}

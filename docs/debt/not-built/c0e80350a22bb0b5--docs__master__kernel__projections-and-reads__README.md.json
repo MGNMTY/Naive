@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/projections-and-reads/README.md",
+  "anchor": "c0e80350a22bb0b5",
+  "owner": "V5",
+  "text": "The life of [a lookup](lookup-details.md#the-life-of-a-lookup) and of [the search index](search.md#the-indexs-life) are statecharts on their pages (not built)."
+}

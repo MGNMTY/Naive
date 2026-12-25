@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-hosted-platform/README.md",
+  "anchor": "07ef65a4d171f6a3",
+  "owner": "F-master",
+  "text": "The Naive platform's own timeline, where `box` nodes live, has [a Durable Object of its own](accounts-and-businesses.md#3-which-of-these-are-nodes) and takes the same envelope, Merkle log and receipts, as EE-398 proposed, so a founder's `found` and `close` carry receipts. The actor of a box event is an account id, which holds no name; this is not built."
+}

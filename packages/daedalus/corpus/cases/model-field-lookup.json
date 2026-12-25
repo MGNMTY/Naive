@@ -1,0 +1,129 @@
+[
+  {
+    "id": "model-field-lookup-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "field-lookup",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/field-lookup",
+      "design.cfg"
+    ],
+    "about": "field-lookup/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-field-lookup-early",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "field-lookup",
+      "cfg": "early.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/field-lookup",
+      "early.cfg"
+    ],
+    "about": "field-lookup/early.cfg is a bug config: TLC must find AnswerIsTrue broken.",
+    "expect": "fail",
+    "says": "breaks AnswerIsTrue"
+  },
+  {
+    "id": "model-field-lookup-head",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "field-lookup",
+      "cfg": "head.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/field-lookup",
+      "head.cfg"
+    ],
+    "about": "field-lookup/head.cfg is a bug config: TLC must find AnswerIsTrue broken.",
+    "expect": "fail",
+    "says": "breaks AnswerIsTrue"
+  },
+  {
+    "id": "model-field-lookup-split",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "field-lookup",
+      "cfg": "split.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/field-lookup",
+      "split.cfg"
+    ],
+    "about": "field-lookup/split.cfg is a bug config: TLC must find AnswerIsTrue broken.",
+    "expect": "fail",
+    "says": "breaks AnswerIsTrue"
+  },
+  {
+    "id": "model-field-lookup-deleted",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "field-lookup",
+      "cfg": "deleted.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/field-lookup",
+      "deleted.cfg"
+    ],
+    "about": "field-lookup/deleted.cfg is a bug config: TLC must find AnswerIsTrue broken.",
+    "expect": "fail",
+    "says": "breaks AnswerIsTrue"
+  },
+  {
+    "id": "model-field-lookup-elsewhere",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "field-lookup",
+      "cfg": "elsewhere.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/field-lookup",
+      "elsewhere.cfg"
+    ],
+    "about": "field-lookup/elsewhere.cfg is a bug config: TLC must find AnswerIsTrue broken.",
+    "expect": "fail",
+    "says": "breaks AnswerIsTrue"
+  },
+  {
+    "id": "model-field-lookup-tombskip",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "field-lookup",
+      "cfg": "tombskip.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/field-lookup",
+      "tombskip.cfg"
+    ],
+    "about": "field-lookup/tombskip.cfg is a bug config: TLC must find ErasedIsGone broken.",
+    "expect": "fail",
+    "says": "breaks ErasedIsGone"
+  },
+  {
+    "id": "model-field-lookup-oldkey",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "field-lookup",
+      "cfg": "oldkey.cfg"
+    },
+    "args": [
+      "docs/master/kernel/models/field-lookup",
+      "oldkey.cfg"
+    ],
+    "about": "field-lookup/oldkey.cfg is a bug config: TLC must find ErasedIsGone broken.",
+    "expect": "fail",
+    "says": "breaks ErasedIsGone"
+  }
+]

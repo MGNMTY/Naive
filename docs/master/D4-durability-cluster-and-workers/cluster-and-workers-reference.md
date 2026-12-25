@@ -27,7 +27,7 @@ How Naive uses it:
 | Level 3 resources used after a wait | Acquired in the process body outside any `Activity`, so every replay acquires them again: `Workflow.scope` closes when the run's activation ends, not when the run does ([D1](../D1-the-levels-in-effect/README.md), Scope). `EntityResource` only for handles tied to an entity (e.g. a long-lived connection). |
 | A worker task's dead letter | `DurableQueue` runs on `PersistedQueue`, which has no requeue. The run's deadline race ends the wait ([D1](../D1-the-levels-in-effect/README.md)); the dead item stays as evidence, and trying again is a person's act that offers a new item under a new step key. |
 | Reads | Not through entities; reads go to the store directly (concurrency 1 would make reads queue behind writes). |
-| Now vs hosted | Now `SingleRunner` + SQLite. Hosted: many runners + Postgres, same code. Replaces today's in-memory engine default. |
+| Now vs hosted | Now `SingleRunner` + SQLite. Hosted: Durable Objects with their own SQLite ([EE-344](../../decisions/EE-344.json)), same code; many runners + Postgres is the fallback (agreed by Torian 2026-12-23 05:32Z, chat message `cmsg_01TRojivaFzywKqAKrsycdv842tXGtALxEHYHH5an1SwDa`, to a summary he has not read line by line). Replaces today's in-memory engine default. |
 | Storage | `MessageStorage` / `SqlMessageStorage`, `effect/sql` (@effect/sql-sqlite-node): an execution journal, never facts. Facts enter only the timeline through the router. |
 | Remote calls | `effect/rpc` (entity protocols are Rpc): internal only; outside doors stay MCP and HTTP. |
 | Caches | `effect/persistence`: never a record. |

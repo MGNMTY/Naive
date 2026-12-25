@@ -126,7 +126,7 @@ Each hand-built part moves onto the vendored module in `tools/repos/effect/packa
 | Reaching outside MCP servers (hosted only) | `McpClient`, for read tools only ([Session rules](#session-rules-start-budget-duplicates-and-outside-tools)) |
 | Streaming a run to the web app | `AgUi`, `AgUiServer` (AG-UI protocol) |
 | Recordings | `TranscriptionModel` |
-| Matching, memory search | `EmbeddingModel` |
+| Matching, memory search | `EmbeddingModel` ([search](../kernel/projections-and-reads/search.md)) |
 | Traces and cost | `Telemetry` (`gen_ai.*` attributes) |
 | Hosted keys | `WorkloadIdentity` |
 

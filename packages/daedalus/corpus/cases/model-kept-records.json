@@ -1,0 +1,161 @@
+[
+  {
+    "id": "model-kept-records-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-records",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/kept-records",
+      "design.cfg"
+    ],
+    "about": "kept-records/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-kept-records-oldanswer",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-records",
+      "cfg": "oldanswer.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/kept-records",
+      "oldanswer.cfg"
+    ],
+    "about": "kept-records/oldanswer.cfg is a bug config: TLC must find NeverGuessed broken.",
+    "expect": "fail",
+    "says": "breaks NeverGuessed"
+  },
+  {
+    "id": "model-kept-records-unsetisnone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-records",
+      "cfg": "unsetisnone.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/kept-records",
+      "unsetisnone.cfg"
+    ],
+    "about": "kept-records/unsetisnone.cfg is a bug config: TLC must find NeverGuessed broken.",
+    "expect": "fail",
+    "says": "breaks NeverGuessed"
+  },
+  {
+    "id": "model-kept-records-copylast",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-records",
+      "cfg": "copylast.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/kept-records",
+      "copylast.cfg"
+    ],
+    "about": "kept-records/copylast.cfg is a bug config: TLC must find NothingLost broken.",
+    "expect": "fail",
+    "says": "breaks NothingLost"
+  },
+  {
+    "id": "model-kept-records-waits",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-records",
+      "cfg": "waits.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/kept-records",
+      "waits.cfg"
+    ],
+    "about": "kept-records/waits.cfg is a bug config: TLC must find a temporal property broken.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  },
+  {
+    "id": "model-kept-records-fixedend",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-records",
+      "cfg": "fixedend.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/kept-records",
+      "fixedend.cfg"
+    ],
+    "about": "kept-records/fixedend.cfg is a bug config: TLC must find NeverGuessed broken.",
+    "expect": "fail",
+    "says": "breaks NeverGuessed"
+  },
+  {
+    "id": "model-kept-records-noted",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-records",
+      "cfg": "noted.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/kept-records",
+      "noted.cfg"
+    ],
+    "about": "kept-records/noted.cfg is a bug config: TLC must find a temporal property broken.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  },
+  {
+    "id": "model-kept-records-keyfirst",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-records",
+      "cfg": "keyfirst.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/kept-records",
+      "keyfirst.cfg"
+    ],
+    "about": "kept-records/keyfirst.cfg is a bug config: TLC must find GoneIsExplained broken.",
+    "expect": "fail",
+    "says": "breaks GoneIsExplained"
+  },
+  {
+    "id": "model-kept-records-saysgone",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-records",
+      "cfg": "saysgone.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/kept-records",
+      "saysgone.cfg"
+    ],
+    "about": "kept-records/saysgone.cfg is a bug config: TLC must find ToldTheTruth broken.",
+    "expect": "fail",
+    "says": "breaks ToldTheTruth"
+  },
+  {
+    "id": "model-kept-records-unmarked",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "kept-records",
+      "cfg": "unmarked.cfg"
+    },
+    "args": [
+      "docs/master/D13-hosted-platform/models/kept-records",
+      "unmarked.cfg"
+    ],
+    "about": "kept-records/unmarked.cfg is a bug config: TLC must find StaysOut broken.",
+    "expect": "fail",
+    "says": "breaks StaysOut"
+  }
+]

@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 25 1. The problem; 25 2. Two directions |
-| Fold pass | folded 2026-12-15, verified by Torian 04:43Z |
+| Fold pass | folded 2026-12-15, verified by Torian 04:43Z; section 2d of 2026-12-23, not verified |
 
 **Binds:** [B1](../B1-levels-0-to-6/README.md) level 6 judge and generate steps, [B6](../B6-decisions/README.md) (the judge), A3 (the capability manifest, as skills), [C5](../C5-channels-activities-conversations-identity-and-con/README.md) (the conversation node), [B8](../B8-inputs-import-fail-request/README.md) (failures returned to the model).
 
@@ -98,6 +98,10 @@ We control neither the harness (Claude Code, Codex, Cursor) nor the model. So no
 Measured, not assumed: a conformance suite per harness x model pair (`McpTest` plus recorded runs): calls only allowed tools, handles each tagged failure, never claims a person's act. Results stored with the Naive platform version; a pair below the line is not supported. The line is Torian's, set like a bet line (decided 03:21Z). The probes in [D7](../D7-what-ships-per-harness/README.md) check an installation; this suite checks the model's behaviour.
 
 Not built: the Model port's audience check and the filtering of tool replies at the door (EE-342).
+
+#### 2d. Text that leaves to be searched by meaning
+
+[Search](../kernel/projections-and-reads/search.md) turns text into vectors with an embedding model, called through Effect's `EmbeddingModel` behind the Model port. The first model is `@cf/baai/bge-m3`: over 100 languages, 1,024 numbers for a text, no instruction to write, and open weights, so the same vectors can be made elsewhere. A person allows it with `search.send` and `search.set_by` in `naive.config.json`, as `judge.send` works. It is a separate yes, because it covers all searched text and not one question. In a hosted business both are proposed to be [sharing choices](../D13-hosted-platform/reports-across-businesses.md#one-kind-for-every-standing-yes). Without it, search is by words. Contact details, credentials and the names of the business's own staff are taken out first. Not built.
 
 ## Relationships
 

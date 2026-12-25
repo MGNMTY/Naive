@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/hosts-and-boxes/README.md",
+  "anchor": "454fc8cef7cc5448",
+  "owner": "V5",
+  "text": "- **The line names its files in the open,** as `files` in the signed envelope, because the payload is encrypted. Nothing checks yet that every file a part mentions is listed (not built)."
+}

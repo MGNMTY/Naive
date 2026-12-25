@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/projections-and-reads/README.md",
+  "anchor": "fcda8daa03453355",
+  "owner": "F-master",
+  "text": "A reader may ask only by fields its own visibility lets it see, because the answer to `find` tells which records hold the value; any other field fails as undeclared would. Only the host writes a lookup's rows, and only from lines (not built)."
+}
