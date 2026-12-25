@@ -71,6 +71,25 @@ A system's concerns are called **aspects**, the word ArchiMate uses. ArchiMate 3
 
 Gero's function, behavior, structure ontology is a research ontology, not a standard, so it is background and mapped. "Stack" names only the technology layers in the stack register. The bare word `layer` already names the framework layers, so every new use says "ArchiMate layer".
 
+#### What each aspect is for
+
+Each aspect has a good: the work it is there to do, done well. A design review asks each aspect its question ([EE-541](../../../decisions/EE-541.json)). The idea that a thing's good is its work done well, often between too little and too much, is Aristotle's (Nicomachean Ethics I.7 and II.6). Applying it to these eight is ours.
+
+| Aspect | Its good | The question a review asks | Too little | Too much |
+|---|---|---|---|---|
+| structure | being true to what exists | Is each real thing here once, linked to what it truly depends on? | facts nobody can place | nodes for things that do not matter |
+| behavior | right order | Does it change only in ways that make sense, and is honest work never blocked? | anything can happen | honest work is blocked |
+| function | doing its own work well | Does it turn its inputs into the result it promises, and leave other parts' work alone? | it falls short of its result | it does another part's job |
+| effects | faithful action | Does what was decided happen, once, and do we know whether it did? | it never happens | it happens twice |
+| derivation | sound inference | Does every conclusion follow from the facts, and change when they do? | answers are stale or missing | it claims more than the facts support |
+| authority | justice | Is each decision made by the person it belongs to, and is nobody asked about trivia? | anyone can decide | people approve trivia |
+| observation | truthful knowledge | Can we see what happened and why, without noise or prying? | we are blind | noise, or prying into private lives |
+| purpose | practical wisdom | Does it serve an end a person chose, weighed against their other ends? | drift | one goal crushes the rest |
+
+- **Purpose comes first.** The other seven serve it: a system perfect in those seven can still carry out a bad goal.
+- **Some wrongs have no right amount.** Paying twice or forging a signature is always wrong, so those rules allow no exception. Balance applies to judgment, such as how much to ask a person to approve.
+- **The final good is a person's.** Software is a tool, so its good lies in its use by the founder and the people the business serves. That is why only a person sets the purpose.
+
 #### The core rule, naming every aspect
 
 > Everything we build is described in eight aspects, and each has one home. Structure is records and node kinds on one graph. Behavior is each kind's statechart, driven by one event stream. Function is each element's IDEF0 contract. Outside effects are what an element changes outside the business, such as an email sent or a payment made. All eight aspects run on Effect. Derivation is computed or compiled outputs, never stored twice. Authority is signed acts through the one door, within the limits the business sets. Observation is the timeline, provenance and OpenTelemetry traces. Purpose is signed goals and weights that decisions read. A design names its choice for every aspect, or says "none" with a reason, and the coverage check holds it to that.

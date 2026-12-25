@@ -1,0 +1,29 @@
+{
+  "id": "EE-541",
+  "date": "2026-12-24",
+  "decision": "Each of the eight aspects has a good, the work it is there to do done well, and a design review asks each aspect the question of its good. Purpose is the highest, because the other seven serve it. Some wrongs have no right amount, such as paying twice or forging a signature, so their rules allow no exception, and balance applies to judgment alone. The final good is that of the founder and the people the business serves, so only a person sets the purpose.",
+  "why": "A design can name a choice for every aspect and still not say whether the choice does what the aspect is for. The idea that a thing's good is its work done well is Aristotle's (Nicomachean Ethics I.7 and II.6), and applying it to these eight is ours. Torian agreed on 2026-12-24 at 00:53Z (cmsg_01TRojivaFzywKqAKrsycdv8UBWF8Q8WPXVQKTkhtFKZi9).",
+  "status": "in-force",
+  "related": [
+    "EE-459"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/aspects-and-registry/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/skills/check-design/SKILL.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A design is shown as finished while the question of one aspect's good is answered no, or was not asked.",
+    "owner": "F-master"
+  }
+}
