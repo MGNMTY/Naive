@@ -1,9 +1,10 @@
 // What a run lacks, and how it reaches a person (docs/master/B8-inputs-import-fail-request/what-a-run-lacks.md, EE-544).
 // Every test starts the real process 1.1.1 on a new business with the command a founder types, and the model is asked
 // over a real connection: to an address nobody listens on, or to a far side that turns the call down. No answer of a
-// model is made up here, because these rules are about failing.
+// model is made up here, because these rules are about failing. Naive's own search comes before the model (EE-547), so a
+// far side in this file answers it with one page marked TEST ONLY, and no test here calls a real search service.
 //   node packages/naive/src/interfaces/tests/process-lacks-test.ts
-import { describe, test } from "node:test";
+import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -17,7 +18,7 @@ import { processForAssistant } from "../cli/process.ts";
 
 const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 const NAIVE = at("../cli/naive.ts"), BLOCKED = at("../../engine/prerequisites.ts"), PERSON = "Test Person";
-const ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(MENTURA_|NAIVE_MODEL)/.test(k)));
+const ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(MENTURA_|NAIVE_|EXA_)/.test(k)));
 for (const k of Object.keys(process.env)) if (!(k in ENV)) delete process.env[k];
 
 /** Magnanimity on its first day: it exists, one test person is in it, and it has no record yet. */
@@ -57,6 +58,11 @@ const farSide = async (status: number, body: (_key: string) => string): Promise<
   await new Promise<void>((up) => { server.listen(0, "127.0.0.1", up); });
   return { env: { NAIVE_MODEL_BASE_URL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, NAIVE_MODEL: "a-model" }, calls: () => calls, server };
 };
+
+const FOUND = { requestId: "test-only-request", results: [{ url: "http://127.0.0.1:9/test-only-rival", title: "TEST ONLY rival", highlights: ["TEST ONLY words on the page"] }] };
+let search: Awaited<ReturnType<typeof farSide>>;
+before(async () => { search = await farSide(200, () => JSON.stringify(FOUND)); ENV["NAIVE_SEARCH_BASE_URL"] = search.env["NAIVE_MODEL_BASE_URL"]; });
+after(() => { search.server.close(); });
 
 // Each case has its own folder and its own process, so they run side by side.
 describe("what a run lacks", { concurrency: 3 }, () => {
