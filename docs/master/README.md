@@ -18,6 +18,16 @@ A view's folder holds the view, its node kind contracts in `kinds/`, and the TLA
 
 The plan from today to the end state is [the master roadmap](roadmap/README.md), generated from `docs/master/roadmap/`: each product's phases, exit rows and items in derived order, and what waits on a person (EE-418).
 
+## Decided, and still to be written into the views
+
+These decisions are newer than the views beside them. Where a view disagrees with one, the decision holds. Each view is rewritten once a real walk through Discovery has run, and its row then leaves this table.
+
+| Decision | What it changes | Views it makes out of date |
+|---|---|---|
+| [EE-550](../decisions/EE-550.json) | We own the Naive platform, built from open-source parts, with BPMN, DMN and SHACL each doing one job. | [Programs](B15-programs/README.md), [Levels in Effect](D1-the-levels-in-effect/README.md), [Inputs](B8-inputs-import-fail-request/README.md), [Authority and threat model](B12-authority-and-threat-model/README.md), [Web app](D10-the-web-app/README.md) |
+| [EE-551](../decisions/EE-551.json) | A new business starts from one of nine places, and no order is fixed for everyone. | [The venture and the 13 functions](C1-the-venture-and-the-13-functions/README.md), [Strategy](C2-1-strategy-apqc-1-0/README.md) |
+| [EE-552](../decisions/EE-552.json) | Every layer is tested against the real system underneath it. | [Build readiness](D11-build-readiness/README.md), [The outside](A3-the-outside-boundary-roles-system-of-record-capabi/README.md) |
+
 ## Daedalus
 
 Daedalus, the build kit, holds the standard every view here conforms to. Its own part of the master design is [daedalus/](daedalus/README.md) (EE-392, EE-371).
