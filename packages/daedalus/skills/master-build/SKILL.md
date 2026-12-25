@@ -9,7 +9,7 @@ Extends pstack's `principle-sequence-verifiable-units`.
 
 master-design says how a design is made and how much detail it needs. master-build says what must hold before any code is written, and what every build pull request meets. A build realizes one or more master design views, and ends by updating their status.
 
-Start every build by loading pstack's poteto-mode and reading its harness adapter (project instruction). The gates below name the pstack skill or principle that runs each one.
+Start every build by loading pstack's poteto-mode and reading its harness adapter. The gates below name the pstack skill or principle that runs each one.
 
 ## Gate 0: is this a build at all?
 
