@@ -1,7 +1,7 @@
 /**
- * Two faults the Lean model of the statechart machine found (EE-499, packages/naive/lean/Naive/Graph/Statechart.lean).
+ * Faults the Lean model of the statechart machine found (EE-499, packages/naive/lean/Naive/Graph/Statechart.lean).
  * A parallel finishes with its last region, so its done event comes after theirs (SCXML 1.0, Appendix D, enterStates).
- * And a kind starts in a top-level state, because a node placed in a nested one has a parent that is not active.
+ * A state may answer another state's done event. And a kind starts in a top-level state, because a node placed in a nested one has a parent that is not active.
  */
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -29,6 +29,13 @@ test("two regions that finish in one microstep raise their own done events befor
   assert.ok(out._tag === "Moved");
   assert.deepEqual(out.trace[0]?.done, ["left", "right", "both"]);
   assert.deepEqual([...out.cfg.active], ["root", "other"]);
+});
+
+test("a state answers the done event of another state", () => {
+  const chart: typeof pair = { ...pair, transitions: [...pair.transitions.slice(0, 2), { from: "both", on: "done.left", to: "end" }] };
+  const out = macrostep(chart, initialConfig(chart), "finish");
+  assert.ok(out._tag === "Moved");
+  assert.deepEqual([...out.cfg.active], ["root", "end"]);
 });
 
 test("XState rests in the same state", () => {

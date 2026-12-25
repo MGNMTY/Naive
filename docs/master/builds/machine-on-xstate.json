@@ -1,0 +1,40 @@
+{
+  "id": "machine-on-xstate",
+  "realizes": [
+    "kernel/the-machine"
+  ],
+  "five_step": "2026-12-25-machine-on-xstate",
+  "decisions": [
+    "EE-549"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "random charts with parallel regions, both histories, guards and done events give the configuration, exit order, entry order and done events of SCXML's Appendix D",
+        "test": "packages/kernel/src/machine/macrostep-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "a chart with one of the three shapes on which XState departs from Appendix D is refused, and the row is named",
+        "test": "packages/kernel/src/machine/macrostep-test.ts"
+      },
+      {
+        "source": "docs/master/kernel/the-machine/README.md",
+        "case": "done events that raise each other for ever end with no end, and the event is refused",
+        "test": "packages/kernel/src/machine/macrostep-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/kernel/src/machine/macrostep-test.ts"
+    ],
+    "skeleton": "fc552c534a7f233237272b5143660f61bb960689",
+    "frozen": [
+      "packages/kernel/src/machine/macrostep-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8VTNM1DyRpi9uXyZKHxbgS7"
+  }
+}

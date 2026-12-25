@@ -105,11 +105,11 @@
       "name": "xstate",
       "kind": "library",
       "version": "5.33.5",
-      "purpose": "The reference the kernel's statechart is compared with in tests: an independent interpreter of SCXML's rules. No product code imports it.",
+      "purpose": "Runs the machine under every node kind: which transitions an event takes, and what they leave, enter and remember. Only the kernel imports it. Stately Studio shows the same charts.",
       "view": "none",
       "standard": null,
       "status": "adopted",
-      "decision": "EE-526"
+      "decision": "EE-549"
     },
     {
       "name": "@eslint/js",
