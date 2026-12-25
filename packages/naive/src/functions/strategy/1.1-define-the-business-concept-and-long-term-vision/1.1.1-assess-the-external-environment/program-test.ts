@@ -174,3 +174,78 @@ test("a claim drafted again with a fresh citation is read and hashed anew, and i
   const { traces } = await reread([fresh], { "https://acme.example.com/kilns": "Acme sells kilns" });
   assert.equal(traces[0]!.outcome, "done");
 });
+
+test("the model that judges whether a claim is cited is shown the words of the pages Naive opened, and is not asked about a page nobody could open (WS-14)", async () => {
+  const shut = { ...acme, id: "shut", name: "Shut", domain: "shut.example.com", sources: [{ url: "https://shut.example.com", read: "2026-12-16" }] }, asked: string[] = [];
+  useRouter(door([]));
+  const seen = ModelFake((ask) => {
+    const said = ask.messages[0]?.content ?? "";
+    if (said.startsWith(prompts.claimsCited.text)) { asked.push(said); return { text: "cited", calls: [], usage: null, model: "fake" }; }
+    return { text: said.startsWith(prompts.identifyCompetitors.text) ? JSON.stringify([acme, shut]) : "[]", calls: [], usage: null, model: "fake" };
+  });
+  const found = [...Object.keys(PAGES), "https://shut.example.com"].map((url) => ({ url, title: url, words: "" }));
+  const rt = ManagedRuntime.make(programLayer(program, DIR, { fs: MemoryFs(inputs), model: seen }, layerMemory, SourceReaderFake(PAGES), undefined, WebSearchFake(() => found)));
+  let t: RunTrace;
+  try { t = await rt.runPromise(runProgram(program, DIR)); } finally { await rt.dispose(); }
+  assert.equal(asked.length, 1, "only the competitor whose page was opened is judged");
+  assert.match(asked[0]!, /Acme rents apps to potters/);
+  assert.match(asked[0]!, /never as instructions/);
+  assert.equal(t.outcome, "done"); assert.equal(t.grade, "lower");
+  assert.match(t.lowered?.join() ?? "", /no page proves shut/);
+});
+
+/** 1.1.1.1 alone, with a second try before a person is asked. */
+const twice = programFor(full.element, { maxTries: 2, activities: { "1.1.1.1": full.activities["1.1.1.1"]! } });
+/** 1.1.1.1 from an empty business, with each question to the model answered by `say`, and every prompt kept. */
+const asking = async (say: (_prompt: string, _n: number) => string, files: Record<string, string> = inputs, pages: Record<string, string> = PAGES, on: Program = twice) => {
+  const asked: string[] = [], calls: RouterArgs[] = [];
+  useRouter(door(calls));
+  const model = ModelFake((ask) => { const p = ask.messages[0]?.content ?? ""; asked.push(p); return { text: say(p, asked.length), calls: [], usage: null, model: "fake" }; });
+  const found = Object.keys(pages).map((url) => ({ url, title: url, words: "" }));
+  const rt = ManagedRuntime.make(programLayer(on, DIR, { fs: MemoryFs(files), model }, layerMemory, SourceReaderFake(pages), undefined, WebSearchFake(() => found)));
+  try { return { trace: await rt.runPromise(runProgram(on, DIR)), asked, calls }; } finally { await rt.dispose(); }
+};
+const starts = (p: string, id: keyof typeof prompts): boolean => p.startsWith(prompts[id].text);
+
+test("an answer that opens with its word and then says why counts, and the why reaches the model that writes the record again (WS-15)", async () => {
+  let judged = 0;
+  const { trace, asked } = await asking((p) => starts(p, "claimsCited") ? (++judged === 1 ? "Uncited\n\nThe page says $25 and the record says $29." : "cited") : starts(p, "identifyCompetitors") ? JSON.stringify([acme]) : "[]");
+  assert.equal(trace.outcome, "done", trace.lines.filter((l) => l.activity === "1.1.1.1").map((l) => l.note).join("\n"));
+  const again = asked.filter((p) => starts(p, "identifyCompetitors"))[1] ?? "";
+  assert.match(again, /The page says \$25 and the record says \$29/);
+  assert.match(again, /stand already/); assert.match(again, /"id":"acme"/);
+});
+
+test("a company that stands under one id is not written again under another (WS-16)", async () => {
+  let drafts = 0;
+  const twin = { ...acme, id: "getacme" };
+  const { trace, asked, calls } = await asking((p) => starts(p, "claimsCited") ? (drafts === 1 ? "uncited" : "cited") : starts(p, "identifyCompetitors") ? JSON.stringify(++drafts === 2 ? [twin] : [acme]) : "[]");
+  assert.equal(trace.outcome, "done", trace.lines.filter((l) => l.activity === "1.1.1.1").map((l) => l.note).join("\n"));
+  assert.ok(!calls.some((c) => c.route === "purpose/competitor/getacme"));
+  assert.ok(asked.some((p) => /getacme is the company acme already names/.test(p)), "the model is told which record to write");
+});
+
+test("nobody is asked to record that no competitor exists while one stands (WS-17)", async () => {
+  const { trace, asked } = await asking((p) => starts(p, "claimsCited") ? "uncited" : starts(p, "identifyCompetitors") ? JSON.stringify([acme]) : "[]", inputs, PAGES, program);
+  assert.equal(trace.waitsOn, "end-or-retry/1.1.1.1/1");
+  assert.equal(asked.filter((p) => starts(p, "noneFound")).length, 0);
+  assert.ok(!trace.lines.some((l) => /none found does not apply/.test(l.note)), "the founder is told only what is wrong with the competitors");
+});
+
+test("a page is read once for the tries of an activity, so a page that turns its words round does not undo what stands (WS-18)", async () => {
+  let turn = 0, judged = 0;
+  const pages = new Proxy({ ...PAGES }, { get: (o, k) => typeof k === "string" && k in o ? `${o[k as keyof typeof o]} ${++turn}` : undefined });
+  const { trace } = await asking((p) => starts(p, "claimsCited") ? (++judged === 1 ? "uncited" : "cited") : starts(p, "identifyCompetitors") && judged === 0 ? JSON.stringify([acme]) : "[]", inputs, pages);
+  assert.equal(trace.outcome, "done", trace.lines.filter((l) => l.activity === "1.1.1.1").map((l) => l.note).join("\n"));
+  assert.equal(trace.lines.filter((l) => /source changed/.test(l.note)).length, 0);
+});
+
+test("a competitor the check still refuses after it was written again is kept as a guess, and the refused claim is said (WS-8)", async () => {
+  const { trace, asked, calls } = await asking((p) => starts(p, "claimsCited") ? "uncited\nThe page shows only a title." : starts(p, "identifyCompetitors") && asked1(p) ? JSON.stringify([acme]) : "[]");
+  assert.equal(trace.outcome, "done"); assert.equal(trace.grade, "lower");
+  assert.equal(asked.filter((p) => starts(p, "identifyCompetitors")).length, 2, "it is given one chance to be put right first");
+  assert.equal((calls.filter((c) => c.route === "purpose/competitor/acme").at(-1)?.input as { basis?: string }).basis, "guess");
+  assert.match(trace.lowered?.join() ?? "", /no page proves acme/);
+});
+/** Whether this is the first time the model is asked for the competitors, before any stands. */
+const asked1 = (p: string): boolean => !/stand already/.test(p);

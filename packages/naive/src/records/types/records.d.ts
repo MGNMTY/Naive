@@ -1437,7 +1437,7 @@ export type Competitor = {
     url?: string;
     /** The date the page was read */
     read?: string;
-    /** The sha256 of the page when code first read it (B16 5.2 E8, EE-345) */
+    /** The sha256 of the page's words when code first read it (B16 5.2 E8, EE-345) */
     sha256?: string;
     /** The date code first read and hashed the page */
     fetched?: string;
@@ -1455,7 +1455,7 @@ export type Competitor = {
     read: string;
     /** Who read it: a person's id or an agent's role */
     by?: string;
-    /** The sha256 of the page when code first read it (B16 5.2 E8, EE-345) */
+    /** The sha256 of the page's words when code first read it (B16 5.2 E8, EE-345) */
     sha256?: string;
     /** The date code first read and hashed the page */
     fetched?: string;

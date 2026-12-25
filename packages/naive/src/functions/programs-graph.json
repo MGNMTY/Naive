@@ -45,6 +45,15 @@
           "activity": "1.1.1.1"
         },
         {
+          "id": "1.1.1.1.N8",
+          "do": "Mark as a guess every competitor the check still refuses",
+          "engine": "code",
+          "activity": "1.1.1.1",
+          "writes": [
+            "purpose/competitor/[id]"
+          ]
+        },
+        {
           "id": "1.1.1.1.N3",
           "do": "not written: intake carried from strategy/intake; tasks not written yet",
           "engine": "code",

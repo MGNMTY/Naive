@@ -57,6 +57,10 @@ export type Facts = {
   readonly records: ReadonlyMap<string, readonly Rec[]>;
   readonly met: ReadonlySet<string>;
   readonly verdicts: ReadonlyMap<string, ReadonlyMap<string, string>>;
+  /** Which try of each activity this is, from 1, for a task that does something else once a second try has failed. */
+  readonly tried?: ReadonlyMap<string, number>;
+  /** What a judge said beside its answers, by task and record, for the record that is written again. */
+  readonly whys?: ReadonlyMap<string, ReadonlyMap<string, string>>;
   /** What was wrong with the last answer of each generate task whose drafts were all refused in this try of its activity, by task id. Its records are missing for that reason, and not because the model had none to write. */
   readonly undrafted?: ReadonlyMap<string, string>;
   /** What a call asks for, when one task runs on its own (./call.ts); unset in a run of the whole process. */
@@ -144,7 +148,7 @@ export const judged = (task: string, ...pass: readonly [string, ...string[]]): C
   check: (f) => {
     const v = f.verdicts.get(task);
     if (!v || v.size === 0) return { ok: false, why: `${task} has judged nothing in this run` };
-    const off = [...v].filter(([, a]) => !pass.includes(a)).map(([id, a]) => `${id} is ${a}`);
+    const whys = f.whys?.get(task), off = [...v].filter(([, a]) => !pass.includes(a)).map(([id, a]) => `${id} is ${a}${whys?.has(id) ? ` (${whys.get(id)})` : ""}`);
     return off.length ? { ok: false, why: `${task}: ${off.join(", ")}` } : { ok: true, why: `${task} answered ${pass.join(" or ")} for all ${v.size}` };
   },
 });
@@ -249,6 +253,11 @@ export type JudgeTask = {
   readonly judges: string;
   readonly question: Prompt;
   readonly answers: readonly [string, ...string[]];
+  /**
+   * Set where the question is about the pages a record cites: the model is shown the words of each page this run opened, and
+   * a record with a page nobody could open is given `unread` as its answer without asking. Unset, it is shown the record alone.
+   */
+  readonly pages?: { readonly unread: string };
   /** Saved answers a test or an eval replays in place of the model (run lifecycle, seam 6). Not read by the runner yet. */
   readonly fixtures?: readonly string[];
 };

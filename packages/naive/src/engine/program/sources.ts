@@ -11,8 +11,8 @@ import { Context, Effect, Layer, Stream } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { IoError, Refused } from "../../core/effect/errors.ts";
 
-/** One read of a page: its sha256, or that it could not be read and why. */
-export type PageRead = { readonly ok: true; readonly sha256: string } | { readonly ok: false; readonly why: string };
+/** One read of a page: its sha256 and its words, or that it could not be read and why. */
+export type PageRead = { readonly ok: true; readonly sha256: string; readonly words: string } | { readonly ok: false; readonly why: string };
 
 export type SourceReaderShape = {
   /** Reads one public page. Never fails: a page that cannot be read is an answer, the citation's. */
@@ -26,6 +26,38 @@ export const sha256 = (bytes: Uint8Array | string): string => createHash("sha256
 
 /** The most of a page the reader takes, in bytes. A longer page reads as not readable. */
 export const MAX_PAGE_BYTES = 5 * 1024 * 1024;
+
+/** The most of a page's words a reader hands on, in characters. */
+export const MOST_WORDS = 20_000;
+/** Elements whose content is no word on the page. */
+const SILENT = new Set(["script", "style", "svg", "noscript", "template"]);
+const ENTITIES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+
+/** The words of a page as somebody reads them, with its markup taken out, cut at MOST_WORDS. It goes over the page once. Pure. */
+export const wordsOf = (page: string): string => {
+  const lower = page.toLowerCase(), said: string[] = [];
+  let at = 0, size = 0;
+  while (at < page.length && size < MOST_WORDS * 2) {
+    const open = page.indexOf("<", at), until = open < 0 ? page.length : open, text = page.slice(at, until);
+    if (text.trim()) { said.push(text); size += text.length; }
+    if (open < 0) break;
+    if (lower.startsWith("<!--", open)) { const end = lower.indexOf("-->", open); if (end < 0) break; at = end + 3; continue; }
+    const close = page.indexOf(">", open);
+    if (close < 0) break;
+    const name = /^<([a-z0-9]+)/.exec(lower.slice(open, open + 20))?.[1];
+    if (name === undefined || !SILENT.has(name) || page[close - 1] === "/") { at = close + 1; continue; }
+    const end = lower.indexOf(`</${name}`, close);
+    if (end < 0) break;
+    at = end;
+  }
+  return said.join(" ").replace(/&(#\d{1,6}|[a-z]{2,6});/gi, (whole, e: string) => e.startsWith("#") ? String.fromCodePoint(Math.min(Number(e.slice(1)), 0x10ffff)) : ENTITIES[e.toLowerCase()] ?? whole).replace(/\s+/g, " ").trim().slice(0, MOST_WORDS);
+};
+
+/** A page as the reader hands it on. It is known by its words, so markup that differs on every read is no change. Pure. */
+const readOf = (url: string, page: string): PageRead => {
+  const words = wordsOf(page);
+  return words ? { ok: true, sha256: sha256(words), words } : { ok: false, why: `${url} shows no words to a program, so a person has to open it` };
+};
 
 const v4 = (host: string): readonly number[] | null => {
   const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
@@ -110,16 +142,16 @@ export const SourceReaderLive: Layer.Layer<"naive/SourceReader"> = Layer.effect(
         if (no) return Effect.fail(new Refused({ rule: "public-source", message: `${url} ${no}` }));
         const declared = Number(r.headers["content-length"] ?? "0");
         if (declared > MAX_PAGE_BYTES) return Effect.fail(new Refused({ rule: "public-source", message: `${url} is longer than ${MAX_PAGE_BYTES} bytes` }));
-        const hash = createHash("sha256");
-        let size = 0;
+        const utf8 = new TextDecoder();
+        let size = 0, page = "";
         return r.stream.pipe(
           Stream.runForEach((chunk) => {
             size += chunk.byteLength;
             if (size > MAX_PAGE_BYTES) return Effect.fail(new Refused({ rule: "public-source", message: `${url} is longer than ${MAX_PAGE_BYTES} bytes` }));
-            hash.update(chunk);
+            page += utf8.decode(chunk, { stream: true });
             return Effect.void;
           }),
-          Effect.map((): PageRead => ({ ok: true, sha256: hash.digest("hex") })),
+          Effect.map((): PageRead => readOf(url, page + utf8.decode())),
         );
       }),
       Effect.catch((e) => Effect.succeed<PageRead>({ ok: false, why: e instanceof Error ? e.message : String(e) })),
@@ -131,7 +163,7 @@ export const SourceReaderLive: Layer.Layer<"naive/SourceReader"> = Layer.effect(
 /** A reader over saved pages, by URL: a URL not in the map cannot be read. For tests and fixtures runs. */
 export const SourceReaderFake = (pages: Readonly<Record<string, string>>): Layer.Layer<"naive/SourceReader"> =>
   Layer.succeed(SourceReader, {
-    read: (url) => Effect.succeed<PageRead>(Object.hasOwn(pages, url) ? { ok: true, sha256: sha256(pages[url] ?? "") } : { ok: false, why: `no saved page for ${url}` }),
+    read: (url) => Effect.succeed<PageRead>(Object.hasOwn(pages, url) ? readOf(url, pages[url] ?? "") : { ok: false, why: `no saved page for ${url}` }),
   });
 
 type Json = unknown;

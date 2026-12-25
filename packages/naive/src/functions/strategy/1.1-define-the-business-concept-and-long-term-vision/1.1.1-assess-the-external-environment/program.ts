@@ -43,7 +43,7 @@ export const prompts = {
   },
   claimsCited: {
     id: "claimsCited",
-    text: "Does every claim in this competitor record rest on one of the sources it lists, read on the date it gives?",
+    text: "Do the pages this competitor record cites say what the record claims: what it offers, who it is for, its price, and what it does? A claim in other words than the page's counts as said. A claim no page says, or that a page contradicts, does not.",
   },
   fillDoes: {
     id: "fillDoes",
@@ -163,6 +163,23 @@ const noneFound: Check = {
   },
 };
 
+/** Competitors found, or none found. Where a competitor stands, only what is wrong with the competitors is said. */
+const foundOrNone: Check = (() => {
+  const either = anyOf(competitorsFound, noneFound);
+  return { ...either, check: (f) => (competitorsOf(f).length ? competitorsFound : either).check(f) };
+})();
+
+/** The site a company's domain names, without what differs between two ways to write it. Pure. */
+const siteOf = (r: Rec): string => text(r.value.domain) ? String(r.value.domain).trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0]! : "";
+/** Refuses a draft of a company that another record names already, so no company is kept twice. */
+const sameCompany = (d: Rec, f: Facts, answer: readonly Rec[]): string | null => {
+  const site = siteOf(d), first = answer.findIndex((x) => siteOf(x) === site);
+  if (!site) return null;
+  const other = (f.records.get("purpose/competitor") ?? []).find((r) => r.id !== d.id && siteOf(r) === site) ?? (answer.indexOf(d) > first ? answer[first] : undefined);
+  return other && other.id !== d.id ? `${d.id} is the company ${other.id} already names (${site}), so write ${other.id} again or leave it out` : null;
+};
+const valuesOf = (f: Facts, type: string): readonly unknown[] => (f.records.get(type) ?? []).map((r) => r.value);
+
 /**
  * A named finding is never silent (E5, E7): wherever the judge task answered yes for a record, a request this activity
  * raised for the owner's record type must exist. The model only answers whether the cell names one; code decides.
@@ -226,6 +243,13 @@ const computeProved = (records: ReadonlyMap<string, readonly Rec[]>): readonly R
     return proved === isGuess(r) ? [{ id: r.id, value: { ...r.value, basis: proved ? "public-source" : "guess" } }] : [];
   });
 
+/** The try of 1.1.1.1 after which a claim no page backs is kept as a guess: the first refusal is given back to be put right. */
+const LAST_CHANCE = 2;
+/** Every competitor the check still refuses once it had its chance to be put right, marked a guess (WS-8). Pure. */
+const computeRefused = (f: Facts): readonly Rec[] => (f.tried?.get("1.1.1.1") ?? 1) < LAST_CHANCE ? [] : competitorsOf(f)
+  .filter((r) => !isGuess(r) && r.value.basis !== "interview" && f.verdicts.get("1.1.1.1.N2")?.get(r.id) === "uncited")
+  .map((r) => ({ id: r.id, value: { ...r.value, basis: "guess" } }));
+
 export const program = process(e1_1_1, {
   title: "Assess the external environment",
   // A test from the competitor review: whether new competitor signals arrived. It guards predicting a competitor's next
@@ -241,14 +265,16 @@ export const program = process(e1_1_1, {
     "1.1.1.1": activity({
       title: "Identify competitors",
       entry: has("strategy/problem", "strategy/icp"),
-      exit: anyOf(competitorsFound, noneFound),
+      exit: foundOrNone,
       tasks: {
-        "1.1.1.1.N1": task.worker.generate({ title: "Draft competitor records", reads: ["strategy/problem", "strategy/icp"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: prompts.identifyCompetitors, search: (f) => aim(f, "companies and products", "Find companies that sell something this customer could use in place of ours. Prefer each company's own site and its pricing page. Leave out articles that list many companies.") }),
+        "1.1.1.1.N1": task.worker.generate({ title: "Draft competitor records", reads: ["strategy/problem", "strategy/icp"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: prompts.identifyCompetitors, refuse: sameCompany, search: (f) => aim(f, "companies and products", "Find companies that sell something this customer could use in place of ours. Prefer each company's own site and its pricing page. Leave out articles that list many companies.") }),
         "1.1.1.1.N6": task.code.sources({ title: "Read and hash the pages each competitor cites", of: ["purpose/competitor"] }),
         "1.1.1.1.N7": task.code.compute({ title: "Mark as a guess every competitor no page proves", reads: [Competitor], act: modify(Competitor, ["basis"]), compute: (f) => computeProved(f.records) }),
-        "1.1.1.1.N2": task.worker.judge({ title: "Check every claim cites a source", judges: "purpose/competitor", question: prompts.claimsCited, answers: ["cited", "uncited"] }),
+        "1.1.1.1.N2": task.worker.judge({ title: "Check every claim cites a source", judges: "purpose/competitor", question: prompts.claimsCited, answers: ["cited", "uncited"], pages: { unread: "uncited" } }),
+        "1.1.1.1.N8": task.code.compute({ title: "Mark as a guess every competitor the check still refuses", reads: [Competitor], act: modify(Competitor, ["basis"]), compute: computeRefused }),
         "1.1.1.1.N3": task.hole("Learn the venture's strategy", "intake carried from strategy/intake; tasks not written yet"),
         "1.1.1.1.N4": task.worker.generate({ title: "Record the searches when no competitor is found", reads: ["strategy/problem", "strategy/icp"], writes: "validation/research-syntheses", schema: "research-synthesis.schema.json", prompt: prompts.noneFound,
+          each: (f) => competitorsOf(f).length ? [] : [{ inputs: { "strategy/problem": valuesOf(f, "strategy/problem"), "strategy/icp": valuesOf(f, "strategy/icp") } }],
           finish: (d, f) => ({ ...d, value: { ...d.value, searches: (f.searched ?? []).filter((s) => s.task === "1.1.1.1.N1").map(({ task: _task, ...s }) => s) } }) }),
         "1.1.1.1.N5": task.person({ title: "Confirm that no competitor exists", reads: ["validation/research-syntheses"], writes: "validation/research-syntheses", asks: prompts.confirmNoneFound, confirm: { status: "approved" }, only: (r, f) => r.id === NONE_FOUND && competitorsOf(f).length === 0 }),
       },
