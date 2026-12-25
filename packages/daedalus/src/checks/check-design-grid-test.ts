@@ -3,7 +3,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { ASPECTS, cellName, cellsOwed, Question, type Design, type Requirement } from "../standard/shape.ts";
-import { filesAsked, gridFindings, type Rule } from "./check-design-grid.ts";
+import { filesAsked, gridFindings, printed, provedBy, type Rule } from "./check-design-grid.ts";
 
 const FILES: ReadonlyMap<string, string> = new Map([
   ["store/tables.sql", "create table contact (id text, said_no_at timestamptz);\ncreate function keep() returns void language sql as $$ select 1 $$;"],
@@ -25,7 +25,7 @@ const whole: Design = {
     keep: { layer: "records", kind: "function", file: "store/tables.sql", name: "keep" },
     send: { layer: "outside-tools", kind: "function", file: "port/mail.ts", name: "send" },
   },
-  requirements: PLACES.flatMap((place) => ASPECTS.map((aspect) => ({ id: `${place}/${aspect}`, place, aspect, question: "works" as const, says: `The ${aspect} of ${place} holds.`, plumbing: [PART[place]], proof: { run: ["node", "store/one-test.ts"] } } satisfies Requirement))),
+  requirements: PLACES.flatMap((place) => ASPECTS.map((aspect) => ({ id: `${place}/${aspect}`, place, aspect, question: "works" as const, says: `The ${aspect} of ${place} holds.`, plumbing: [PART[place]], proof: place === "records" ? { run: ["node", "store/one-test.ts"] } : { run: ["node", "store/one-test.ts"], standsInFor: "gmail" } } satisfies Requirement))),
   notApplicable: PLACES.flatMap((place) => ASPECTS.map((aspect) => ({ place, aspect, questions: ["each-error", "edges", "two-at-once", "dies-halfway"] as const, because: `Nothing else is asked of the ${aspect} of ${place}.` }))),
 };
 const found = (d: Design, files = FILES) => gridFindings(d, files);
@@ -119,6 +119,39 @@ test("a test file that picks its own cases is asked for words one of its cases h
   const files = new Map([...FILES, ["store/cases-test.ts", 'const cases = [["a key stops working when it runs out", 1]]; for (const c of cases) console.log(c);']]);
   const asked = (words: string) => found(change({ proof: { run: ["node", "store/cases-test.ts", words] } }), files).map((f) => f.rule);
   assert.deepEqual([asked("a key stops working"), asked("a key never stops")], [[], ["proof"]]);
+});
+
+test("on a place somebody else runs, a proof that does not say what it ran against is refused", () => {
+  const plainRun = (place: string): Design => ({ ...whole, requirements: whole.requirements.map((r) => (r.id === `${place}/effects` ? { ...r, proof: { run: ["node", "store/one-test.ts"] } } : r)) });
+  names(plainRun("outside-tools"), "proof", "outside-tools/effects");
+  names(plainRun("records -> outside-tools"), "proof", "records -> outside-tools/effects");
+  assert.deepEqual(found(plainRun("records")), []);
+});
+
+test("a proof that says it reaches the real service and loads a stand-in is refused", () => {
+  const files = new Map([...FILES, ["store/real-test.ts", 'import { standIn } from "./mail-for-tests.ts";\ntest("a mail leaves", () => { standIn(); });'], ["store/true-test.ts", 'import { send } from "../port/mail.ts";\ntest("a mail leaves", () => { send(); });']]);
+  const claims = (file: string) => found(change({ proof: { run: ["node", file], reaches: "gmail" } }), files);
+  assert.deepEqual(claims("store/real-test.ts").map((f) => f.rule), ["proof"]);
+  assert.ok(claims("store/real-test.ts")[0]!.message.includes("mail-for-tests.ts"));
+  assert.deepEqual(claims("store/true-test.ts"), []);
+});
+
+test("an aspect's own test is held to the same: it is there, and an outside effect says what it ran against", () => {
+  const effects = (proof: Design["aspectTests"]["effects"]): Design => ({ ...whole, aspectTests: { ...whole.aspectTests, effects: proof } });
+  names(effects({ run: ["node", "store/gone-test.ts"], standsInFor: "gmail" }), "proof", "store/gone-test.ts");
+  names(effects({ run: ["node", "store/one-test.ts"] }), "proof", "effects");
+  assert.deepEqual(found(effects({ run: ["node", "store/one-test.ts"], standsInFor: "gmail" })), []);
+});
+
+test("the report counts what only a stand-in proved apart from what ran for real", () => {
+  const run = ["node", "store/one-test.ts"] as const;
+  const [a, b, c, d, e] = whole.requirements;
+  const count = provedBy([{ ...a!, proof: { run } }, { ...b!, proof: { run, standsInFor: "gmail" } }, { ...c!, proof: { run, reaches: "gmail" } }, { ...d!, proof: { run, waitsFor: "gmail" } }, { ...e!, proof: { missing: "-" } }]);
+  assert.deepEqual(count, { here: [a!.id], standIn: [b!.id], real: [c!.id], waiting: [d!.id], unproved: [e!.id] });
+  const lines = printed({ file: "x.design.ts", refused: null, cells: 1, requirements: 5, proofs: count, findings: [] }).join("\n");
+  assert.match(lines, new RegExp(`not proven for real, only against a stand-in: 1 \\(${b!.id}\\)`));
+  assert.match(lines, /names a test of our own code: 1\n/);
+  assert.match(lines, /names a test that reaches the real service: 1\n/);
 });
 
 test("the files a design asks for are those its plumbing and proofs name", () => {

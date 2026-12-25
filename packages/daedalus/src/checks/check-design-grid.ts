@@ -21,12 +21,12 @@
 
 import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { Effect, Schema } from "effect";
+import { Effect } from "effect";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
 import { Files } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { definitionsOf, testsIn } from "../standard/plumbing.ts";
-import { cellName, cellsOwed, Design, layersOf, type Layer, type Place, type Proof } from "../standard/shape.ts";
+import { cellName, cellsOwed, isOutside, isStandIn, layersOf, readDesign, type Design, type Layer, type Place, type Proof, type Requirement } from "../standard/shape.ts";
 
 export const RULES = ["blank", "twice", "filler", "untouched", "plumbing", "proof"] as const;
 export type Rule = (typeof RULES)[number];
@@ -151,15 +151,26 @@ const SAYS: Record<Rule, string> = {
   proof: "a proof that is not there",
 };
 
+/** The requirements by what their proof runs against. Counted, never failed, and never added together. */
+export interface Proofs {
+  /** Our own code on this machine, on a place that is ours. */
+  readonly here: readonly string[];
+  readonly real: readonly string[];
+  readonly standIn: readonly string[];
+  readonly waiting: readonly string[];
+  readonly unproved: readonly string[];
+}
+
+/** Sorts the requirements by what their proof runs against. Pure. */
+export function provedBy(_requirements: readonly Requirement[]): Proofs { throw new Error("not written yet"); }
+
 export interface GridReport {
   readonly file: string;
   /** Why the file does not hold a design, or null when it does. */
   readonly refused: string | null;
   readonly cells: number;
   readonly requirements: number;
-  /** Requirements with no proof written yet, and those whose proof waits for a service. Counted, never failed. */
-  readonly unproved: readonly string[];
-  readonly waiting: readonly string[];
+  readonly proofs: Proofs;
   readonly findings: readonly GridFinding[];
 }
 
@@ -171,8 +182,6 @@ export function printed(r: GridReport): readonly string[] {
     const of = r.findings.filter((f) => f.rule === rule);
     if (of.length > 0) out.push(`  ${rule} (${SAYS[rule]}): ${of.length}`, ...of.map((f) => `    ${f.message}`));
   }
-  if (r.unproved.length > 0) out.push(`  not proved yet: ${r.unproved.length} (${r.unproved.join(", ")})`);
-  if (r.waiting.length > 0) out.push(`  proof waits for a service: ${r.waiting.length} (${r.waiting.join(", ")})`);
   return out;
 }
 
@@ -195,11 +204,11 @@ export const checkDesign = Effect.fn("designGrid.checkDesign")(function* (root: 
     try: (): Promise<Record<string, unknown>> => import(pathToFileURL(path).href),
     catch: (e) => new CannotRun({ message: `${shown}: ${String(e)}`, cause: e }),
   });
-  const read = yield* Schema.decodeUnknownEffect(Design)(module["design"], { errors: "all" }).pipe(
+  const read = yield* readDesign(module["design"]).pipe(
     Effect.map((design) => ({ design, refused: null })),
     Effect.catch((e) => Effect.succeed({ design: null, refused: module["design"] === undefined ? "it exports nothing called design" : String(e.message) })),
   );
-  if (read.design === null) return { file: shown, refused: read.refused, cells: 0, requirements: 0, unproved: [], waiting: [], findings: [] } satisfies GridReport;
+  if (read.design === null) return { file: shown, refused: read.refused, cells: 0, requirements: 0, proofs: provedBy([]), findings: [] } satisfies GridReport;
   const { design } = read;
   const files = new Map<string, string>();
   for (const f of filesAsked(design)) {
@@ -211,8 +220,7 @@ export const checkDesign = Effect.fn("designGrid.checkDesign")(function* (root: 
     refused: null,
     cells: cellsOwed(design).length,
     requirements: design.requirements.length,
-    unproved: design.requirements.filter((r) => "missing" in r.proof).map((r) => r.id),
-    waiting: design.requirements.filter((r) => "waitsFor" in r.proof).map((r) => r.id),
+    proofs: provedBy(design.requirements),
     findings: gridFindings(design, files),
   } satisfies GridReport;
 });
