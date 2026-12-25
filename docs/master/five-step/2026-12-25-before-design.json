@@ -44,6 +44,11 @@
       "why": "The kit's README and its version, because a change to the kit reaches CI by a release."
     },
     {
+      "paths": "packages/daedalus/.claude-plugin/plugin.json",
+      "verdict": "keep",
+      "why": "The plugin's version, which moves with the kit's own version in one change."
+    },
+    {
       "paths": ".claude/skills/verify-naive/**",
       "verdict": "add",
       "why": "The skill the project's instructions name and that does not exist: how to use Naive as a founder and keep the recording."
