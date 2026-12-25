@@ -2,7 +2,7 @@
 
 Up: [D13 Hosted platform](README.md)
 
-The view's README is over its size budget and may only get smaller, so two parts of it live here, word for word.
+The view's README is over its size budget and may only get smaller, so parts of it live here.
 
 Gap table: covered by [the view's table](README.md#8-gap-table).
 
@@ -58,6 +58,10 @@ A refused import goes back to absent and founds nothing, a cancel goes back to a
 
 `found`, `suspend`, `resume`, `close` and `cancel` are the founder's or a holder of the close right's ([B14](../B14-operators/README.md)), the door's code reports, and the cleanup singleton alone deletes; Naive staff never act in a box ([B12](../B12-authority-and-threat-model/README.md), [section 10.1](README.md#101-the-box-kind)).
 
+## The laptop working copy: deleted
+
+The `sync-copy` kind and its offline sync client kept a laptop folder of a business's records in two-way sync with a business store (EE-174, EE-178). That made a second live copy of a box, which the box-only-hosted rule forbids. They were deleted on 2026-12-16 (EE-350), with their TLC models (`models/sync/`, `models/plugin-setup/sync/`). A business keeps records before it has a box in a one-way business folder ([B18](../B18-the-business-folder/README.md)), and moves them into a box by uploading it ([section 10](README.md#10-provisioning-from-a-business-folder-and-the-box-kind)). The rules that said which files of a folder are records stay, in `packages/naive/src/engine/folder-files.ts`.
+
 ## Folded out of the view
 
 - Torian's yes 2026-12-17 09:02Z (EE-384): section 11, the standard for each part of the timeline.
@@ -65,3 +69,4 @@ A refused import goes back to absent and founds nothing, a cancel goes back to a
 - The compute vendor: Torian chose Cloudflare (21:37Z, EE-344), superseding Fly.io (EE-343), which stays the fallback with one Neon Postgres per box. Encore was weighed and not chosen: it is a backend framework that would sit beside Effect.
 - The earlier Postgres-per-box tenancy, its shared cluster journal and the BoxLifecycle model (noshred, noexport) are replaced by sections 1 to 7 and BoxLifecycleDO; they survive only as the fallback named in EE-344.
 - 2026-12-17 (EE-406): the sections of a complete view added around the numbered sections, which are unchanged.
+- 2026-12-25 (EE-546): Neon replaces Cloudflare Durable Objects and the Fly.io fallback, so one object per box, its SQLite, R2 and Cron Triggers left the view.

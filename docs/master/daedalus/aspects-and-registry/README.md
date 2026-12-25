@@ -95,7 +95,7 @@ A **reference profile** is a published, sourced set of recommended choices per a
 | product | effects runtime (effects, technology) | Effect | EE-125 |
 | product | language (structure and behavior, technology) | TypeScript | EE-087 |
 | product | runtime (effects, technology) | Node 22.19 or later | EE-158 |
-| product | hosting and compute (effects, technology) | Cloudflare Workers and Durable Objects; Fly.io plus Neon is the fallback | EE-344 |
+| product | hosting and compute (effects, technology) | Neon Functions, Postgres and Object Storage | EE-546 |
 | product | connector tokens (authority, technology) | Nango | EE-362 |
 | product | sign-in (authority, technology) | Better Auth, self-hosted | EE-363 |
 | product | telemetry (observation, technology) | OpenTelemetry over OTLP; the backend is open | Observability view |

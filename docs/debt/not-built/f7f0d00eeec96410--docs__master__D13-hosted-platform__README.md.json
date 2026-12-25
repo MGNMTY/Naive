@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D13-hosted-platform/README.md",
-  "anchor": "f7f0d00eeec96410",
-  "owner": "F-master",
-  "text": "- A box near 10 GB keeps blobs in R2 already; if records alone approach the cap, the box's storage splits by function (one DO per function under the box); that split is not built and not designed."
-}

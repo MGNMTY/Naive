@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-hosted-platform/README.md",
+  "anchor": "7779621f51674930",
+  "owner": "F-master",
+  "text": "- Files go to Object Storage, never to a row. A type with 20,000 versions took over a second to read in the measurement of 2026-12-24, so a large box needs reads by page; that is not built."
+}

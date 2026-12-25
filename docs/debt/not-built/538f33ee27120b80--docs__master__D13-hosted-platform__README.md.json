@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-hosted-platform/README.md",
+  "anchor": "538f33ee27120b80",
+  "owner": "F-master",
+  "text": "- Effect's workflow journal serializes activity results itself. For shredding to cover the runs' journal, payloads that carry business data must be encrypted before they enter the journal (an encrypting Schema at the activity boundary). That encrypting Schema is not built, and it is a candidate contribution to Effect."
+}

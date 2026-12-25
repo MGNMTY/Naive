@@ -2,7 +2,7 @@
 
 Up: [The shared kernel](../README.md)
 
-An executable model is one organization: one door, one timeline, one key set, one kind registry, one vocabulary (EE-389). A host runs executable models: the file host runs one executable model in a folder for tests and the laptop, the hosted Naive platform runs one executable model per Durable Object with SQLite (EE-344), and a Postgres host runs executable models for products that keep their history there (Polity's act log, later). A node id inside an executable model is `<kind>/<key>#<part>`; across executable models it is `<box>::<kind>/<key>`. One executable model never writes into another. A message travels as an act in the sending executable model, relayed from its outbox, and admitted in the receiving executable model as an observation keyed by the sender's executable model and sequence. This view refines the allocation of [Purpose and context](../purpose-and-context/README.md) and gives EE-389 the two-door model it asked for.
+An executable model is one organization: one door, one timeline, one key set, one kind registry, one vocabulary (EE-389). A host runs executable models: the file host runs one executable model in a folder for tests and the laptop, a Durable Object host keeps one executable model in its own SQLite, and a Postgres host runs executable models for products that keep their history there (Polity's act log, later). A node id inside an executable model is `<kind>/<key>#<part>`; across executable models it is `<box>::<kind>/<key>`. One executable model never writes into another. A message travels as an act in the sending executable model, relayed from its outbox, and admitted in the receiving executable model as an observation keyed by the sender's executable model and sequence. This view refines the allocation of [Purpose and context](../purpose-and-context/README.md) and gives EE-389 the two-door model it asked for.
 
 | Field | Value |
 |---|---|
@@ -14,7 +14,7 @@ An executable model is one organization: one door, one timeline, one key set, on
 | Evidence | the models above; draft PR 638 (spike: the door in one Durable Object per executable model, do not merge) |
 | Encoded as schema | no |
 | Implemented | partial: the file host |
-| Sources | [EE-344](../../../decisions/EE-344.json), [EE-383](../../../decisions/EE-383.json), [EE-389](../../../decisions/EE-389.json) |
+| Sources | [EE-546](../../../decisions/EE-546.json), [EE-383](../../../decisions/EE-383.json), [EE-389](../../../decisions/EE-389.json) |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line |
 | Serves | the executable model as tenant ([EE-383](../../../decisions/EE-383.json)) |
 
@@ -145,7 +145,7 @@ Bound to `packages/naive/src/platform/graph/timeline.ts` (the line). The receive
 
 - **part-of:** [the shared kernel](../README.md).
 - **allocation:** the kernel to every host; one executable model to one Durable Object ([the hosted Naive platform](../../D13-hosted-platform/README.md)).
-- **realizes:** [EE-389](../../../decisions/EE-389.json), [EE-344](../../../decisions/EE-344.json).
+- **realizes:** [EE-389](../../../decisions/EE-389.json), [EE-546](../../../decisions/EE-546.json).
 - **verify:** [models/two-doors](../models/two-doors/TwoDoors.tla).
 
 ## Runtime view
@@ -210,7 +210,7 @@ NIST SP 800-145 (multi-tenancy, EE-383); the transactional outbox pattern; Cloud
 | Decision | Enforcer |
 |---|---|
 | [EE-389](../../../decisions/EE-389.json) one executable model per organization, messages only | [models/two-doors](../models/two-doors/TwoDoors.tla); builds not started |
-| [EE-344](../../../decisions/EE-344.json) one Durable Object per executable model | the view of the hosted Naive platform |
+| [EE-546](../../../decisions/EE-546.json) the hosted Naive platform runs on Neon Postgres, replacing one Durable Object per executable model (EE-344) | the view of the hosted Naive platform |
 
 ## Gap table
 

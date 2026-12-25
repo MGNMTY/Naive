@@ -58,7 +58,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - exit: the hosted Naive platform runs a box, level 7 (our business's box runs on it (the business product's stage 0 uses it)), unmet
 
 - `durability`: Durability: effect/workflow and cluster (waiting, until every item it comes after is done)
-- `hosted-platform`: The hosted Naive platform on Cloudflare (waiting, until every item it comes after is done)
+- `hosted-platform`: The hosted Naive platform on Neon (waiting, until every item it comes after is done)
 - `models`: Models behind the model port (waiting, until every item it comes after is done)
 - `harness-tools`: The door's tools per harness (waiting, until every item it comes after is done)
 - `agent-packs`: Agent packs compiled per harness from the graph (waiting, until every item it comes after is done)
@@ -176,7 +176,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `five-step-spct` waits on Torian to accept the five-step verdicts for SPCT, one keep, move or delete line per artifact, and his act on publishing a private repository
 - `git-observed` waits on Torian to accept Daedalus's module, view and check states come out the same from its own timeline as from the repository at the same commit
 - `healing-and-learning` waits on Torian to accept a red check from a stale generated file fixed with no model and no person, and a lesson's rung read off the graph
-- `hosted-platform` waits on Torian for a Cloudflare account
+- `hosted-platform` waits on Torian for a yes to use the Neon project
 - `master-roadmap` waits on Torian to accept his read of the master roadmap design, which he agreed to without reading it (EE-418)
 - `monorepo-management-view` waits on Torian to accept the view, read before anything it describes is built
 - `naive-on-kernel` waits on Torian to accept Naive runs on the kernel: its words and kinds move out of the machine in one wave
