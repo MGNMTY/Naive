@@ -48,7 +48,6 @@ A step killed before its result was saved runs again, which is why the key is a 
 
 | Question | Recommended | Why |
 |---|---|---|
-| one database for every box, or one each | one for every box | reading is as fast either way, and one each ran out of connections near 100 boxes on the smallest size ([the measurements](https://github.com/MGNMTY/Naive/blob/3570e1849790e3439d069fc2a205dc00ad542a71/packages/hosted-neon/bench/results.md), taken on one machine and not on Neon) |
 | where the screens run | not recommended yet | nothing depends on it before there is a web app |
 | where telemetry is viewed | not recommended yet | the traces are sent in one open format, so it can be changed |
 

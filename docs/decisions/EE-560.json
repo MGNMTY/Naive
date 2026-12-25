@@ -1,0 +1,24 @@
+{
+ "id": "EE-560",
+ "date": "2026-12-25",
+ "decision": "A run acts as itself. When it starts, the founder gives it rights, and it has those and no others until it ends, also when it wakes with nobody there. It needs nobody's key. What it writes is kept as written by the run, with the name of the person who started it. It never says yes for a person. Not built.",
+ "why": "Torian agreed on 2026-12-25 at 22:32Z (cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC), to the first of four choices put to him at 22:11Z (cmsg_01TRojivaFzywKqAKrsycdv88G4f2VyRqmoyADZiqsyrXC). Tried on a local Postgres that day: a run could go on only in a program that already held the founder's or their AI's key, and what it wrote under the founder's key read as written by the founder.",
+ "status": "in-force",
+ "related": [
+  "EE-542",
+  "EE-546"
+ ],
+ "affects": [
+  {
+   "kind": "path",
+   "target": "docs/master/B12-authority-and-threat-model/README.md",
+   "root": "repo",
+   "expect": "exists"
+  }
+ ],
+ "enforcer": {
+  "kind": "needs-judgment",
+  "breaks": "A run that signs in with a person's key, does something it was not given when it started, or writes in a person's name.",
+  "owner": "F-master"
+ }
+}

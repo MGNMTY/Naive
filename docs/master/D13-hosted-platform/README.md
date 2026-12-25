@@ -80,15 +80,16 @@ How each face is met, one row per aspect, then the numbered sections. Each row n
 - One box's acts are ordered: the door takes the box's lock inside the transaction that writes the act and its timeline line, so both are there or neither is. [D4](../D4-durability-cluster-and-workers/README.md)'s Business entity at concurrency 1 becomes that lock.
 - A program run is an Effect workflow whose journal is in the same Postgres. A step killed before its result is saved runs again, so every act outside the business carries its step's key. A wait on a person (DurableDeferred) is a stored row and keeps nothing running.
 - Neon stops a function when it is idle. A Neon schedule wakes one, which goes on with every run that can go on. Cross-box jobs (sync polls, retention) are woken the same way.
-- Open, for Torian: one database for every box, or one each. One is recommended. On one machine, reading is as fast either way, and one each ran out of connections near 100 boxes ([results](https://github.com/MGNMTY/Naive/blob/3570e1849790e3439d069fc2a205dc00ad542a71/packages/hosted-neon/bench/results.md)). The rules hold in both.
-- Isolation is physical per box, like shape B on main, without running a fleet of Postgres databases.
+- Each box has a database of its own, a Neon project for each business ([EE-559](../../decisions/EE-559.json)). One small shared database holds sign-ins, who belongs to which business and where each box's database is, and none of a box's records. The box's id stays on every row as a second lock. How a sleeping box's timers wake its database, and how a change to the tables reaches every database, are not designed.
+- Isolation is physical per box: another box's rows are in another database.
 
 ## 2. Deployment
 
 | Part | What runs | Rent |
 |---|---|---|
 | Front | one function: web app and harness calls, session-key check, the door | Neon Functions |
-| Box | its records and timeline, as rows | Neon Postgres |
+| Box | its records and timeline, as rows of its own database | Neon Postgres, one project for each box |
+| Shared | sign-ins, who belongs to which business, and where each box's database is | Neon Postgres, one small project |
 | Program runs | Effect workflows in functions, their journal as rows | Neon Functions and Postgres |
 | Blobs and archives | per box prefix; owner archives in a separate bucket | Neon Object Storage |
 | Keys | master key as a secret of the function; per-box data keys wrapped by it, kept in a key store with no restorable history (section 4). The private keys for signing acts never live here ([B12](../B12-authority-and-threat-model/README.md)) | Workers KV (decided 21:42Z); kept outside Neon, because restoring Postgres would bring a deleted key back |
@@ -98,13 +99,13 @@ How each face is met, one row per aspect, then the numbered sections. Each row n
 | Telemetry | OpenTelemetry over OTLP; where it is viewed is not chosen | rent |
 | Email | Cloudflare, live | Cloudflare |
 
-The screens' host, one database or one each, and the telemetry viewer are open. Nothing is published and no account is used without Torian's yes.
+The screens' host and the telemetry viewer are open. Nothing is published and no account is used without Torian's yes.
 
 The rules these parts keep, HP-1 to HP-6, each with its test: [running on Neon](running-on-neon.md).
 
 ## 3. Backup and restore
 
-1. Point-in-time recovery: Neon keeps the database's history for a window we set, 1 day by default and up to 30 days on its Scale plan ([restore window](https://neon.com/docs/introduction/restore-window)). A restore takes back the whole database, so one box is restored from its own archive.
+1. Point-in-time recovery: Neon keeps the database's history for a window we set, 1 day by default and up to 30 days on its Scale plan ([restore window](https://neon.com/docs/introduction/restore-window)). A restore takes back the whole database, which is one box and no other. Its own archive restores it too.
 2. A nightly signed archive per box (timeline, records, blob manifest) written to a separate bucket. Any deployment can verify and replay it.
 3. A restore is replay plus verification of the chain and signatures. A box that fails is never served.
 
@@ -112,7 +113,7 @@ The rules these parts keep, HP-1 to HP-6, each with its test: [running on Neon](
 
 - Export whole at any time: document export, JSON data export, signed archive (07:33Z). The JSON data export is a business folder ([B18](../B18-the-business-folder/README.md)), so the same folder can be uploaded again (section 10).
 - Close: signed act with the passkey check, 30-day cancellable grace, final signed archive to the owner.
-- Delete after grace: delete the box's rows and its runs' journal in one transaction, then the box's files, then the box's wrapped data key.
+- Delete after grace: delete the box's Neon project, with its rows and its runs' journal, then the box's files, then the box's wrapped data key.
 - Why encryption in the application: deleted rows stay in Neon's history for the restore window, and anyone with account access could restore them. So record and blob payloads are encrypted under the box's data key before they reach Postgres or Object Storage, and deleting the key makes every copy unreadable at once. The key store must not keep restorable history itself, or a restore brings the key back (TLC config keyinpitr).
 - Effect's workflow journal serializes activity results itself. For shredding to cover the runs' journal, payloads that carry business data must be encrypted before they enter the journal (an encrypting Schema at the activity boundary). That encrypting Schema is not built, and it is a candidate contribution to Effect.
 
@@ -205,7 +206,7 @@ sequenceDiagram
     Note over B: box: closing to active, alarm cleared
   end
   B->>S: grace over (alarm)
-  S->>B: delete the box's rows and its runs' journal
+  S->>B: delete the box's database, with its runs' journal
   S->>R: delete the box prefix
   S->>K: delete the wrapped data key
   Note over S: box: deleted; the provider's history remains for its window but is unreadable
@@ -494,6 +495,7 @@ End state: the box node stays `active`, the log has grown by two lines, and ever
 | Decision | What it says | Enforcer |
 |---|---|---|
 | EE-546 | Neon hosts the Naive platform's code, records and files; it replaces Cloudflare Durable Objects (EE-344). | judgment, until rules HP-1 to HP-6 have their tests |
+| EE-559 | Each business has a database of its own, and one small shared one holds sign-ins and where each is. | judgment |
 | EE-350 | The laptop working copy and its sync are deleted. | none yet, listed in `decision-enforcers.json` |
 | EE-384 | A box's history is its own timeline, each part following an outside standard. | bug path `Checkpoints-noreceipt.cfg` |
 | EE-386 | Erasure by deleting a person's key and appending a tombstone. | bug path `Erasure-rewrite.cfg` |

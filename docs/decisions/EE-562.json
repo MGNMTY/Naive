@@ -1,0 +1,23 @@
+{
+ "id": "EE-562",
+ "date": "2026-12-25",
+ "decision": "Only the founder's own AI may read the transcripts of interviews. The AI of anybody else in the business may not, whatever its person may read. Not built.",
+ "why": "Torian agreed on 2026-12-25 at 22:32Z (cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC), to the third of four choices put to him at 22:11Z (cmsg_01TRojivaFzywKqAKrsycdv88G4f2VyRqmoyADZiqsyrXC). Transcripts are company records and are kept for good (Torian, 21:14Z, cmsg_01TRojivaFzywKqAKrsycdv8Bb6jfaWMbShg2Hnh6Aixwy), and what people said can hold names.",
+ "status": "in-force",
+ "related": [
+  "EE-542"
+ ],
+ "affects": [
+  {
+   "kind": "path",
+   "target": "docs/master/B12-authority-and-threat-model/README.md",
+   "root": "repo",
+   "expect": "exists"
+  }
+ ],
+ "enforcer": {
+  "kind": "needs-judgment",
+  "breaks": "An AI that is not the founder's own and is given the words of an interview.",
+  "owner": "F-master"
+ }
+}
