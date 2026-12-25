@@ -13,12 +13,15 @@ import { call, lockRoutes, routes, routesMd, ventureDir, ventures, type CallArgs
 import { runStreaming } from "../../router/context.ts";
 import { propose, type ProposeInput } from "../../engine/decisions.ts";
 import { refusal as capabilityRefusal } from "../../engine/capabilities.ts";
+import { abilitiesOf, putOpen, type Window, windowOver } from "./ask-person.ts";
 
 // The route lock (packages/naive/src/router/router.ts): the capability registry, which refuses the doing of a
 // capability no checkpoint has unlocked yet (packages/naive/src/engine/capabilities.ts).
 lockRoutes(capabilityRefusal);
 
 const PROTOCOL = "2025-06-18";
+/** The version that lets a server put a link to a person. A client that asks for it gets it, and any other gets PROTOCOL. */
+const WITH_LINKS = "2025-11-25";
 const venture = { type: "string", description: "The venture's id, or its folder path for a nested venture (see mentura_ventures)" };
 const route = { type: "string", description: "A route from mentura_routes, such as purpose/validation/problem" };
 export const TOOLS = [
@@ -98,6 +101,7 @@ export const TOOLS = [
 ];
 
 let client: string | null = null; // the harness, as it named itself at initialize
+let atWindow: ReturnType<typeof windowOver> | null = null; // the harness's window over stdio, once initialize said what it can show
 
 /** A tool call's arguments as the client sent them. The router and the engine check each one. */
 type Args = {
@@ -111,7 +115,7 @@ type Args = {
 /** A JSON-RPC 2.0 message from the client: only the fields this server reads. */
 export type Message = {
   jsonrpc?: string, id?: number | string | null, method?: string,
-  params?: { clientInfo?: { name?: string, version?: string }, arguments?: Args, _meta?: { progressToken?: number | string, "claudecode/toolUseId"?: unknown }, name?: string, uri?: string },
+  params?: { protocolVersion?: string, capabilities?: unknown, clientInfo?: { name?: string, version?: string }, arguments?: Args, _meta?: { progressToken?: number | string, "claudecode/toolUseId"?: unknown }, name?: string, uri?: string },
 };
 /** What a tool call returns before it is sent back: the router's answer or one made here. */
 type Reply = { ok: boolean, result?: unknown, error?: unknown, fix?: unknown, [k: string]: unknown };
@@ -145,7 +149,8 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
   switch (method) {
     case "initialize":
       if (ctx === undefined) client = params.clientInfo ? [params.clientInfo.name, params.clientInfo.version].filter(Boolean).join(" ") : null;
-      return reply({ protocolVersion: PROTOCOL, capabilities: { tools: {}, resources: {} }, serverInfo: { name: "mentura", version: "0.1.0" },
+      if (ctx === undefined) atWindow = windowOver(abilitiesOf(params.capabilities), notify);
+      return reply({ protocolVersion: ctx === undefined && params.protocolVersion === WITH_LINKS ? WITH_LINKS : PROTOCOL, capabilities: { tools: {}, resources: {} }, serverInfo: { name: "mentura", version: "0.1.0" },
         instructions: "Start with mentura_decisions to see which decisions are due and what is held, then mentura_run on system/need-now to see what a venture needs now, so you build only that. Start a process with mentura_process and show the person what it asks: only they answer. Read before you write. Gated records are drafts until a person accepts them." });
     case "notifications/initialized": case "notifications/cancelled": return null;
     case "ping": return reply({});
@@ -226,7 +231,12 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
           // Over stdio this id is all that joins the harness's own trace to ours (WS-11).
           const call = params._meta?.["claudecode/toolUseId"], harness = typeof call === "string" && /^[\w-]{1,100}$/.test(call) ? call : null;
           const { runPromise } = await import("../../core/effect/run.ts");
-          try { r = { ok: true, result: await runPromise(processForAssistant(dir, { process: a.process, for: a.for }).pipe(Effect.provideService(HarnessCall, harness))) }; }
+          const window: Window | null = ctx === undefined ? atWindow?.window ?? null : null;
+          try {
+            const said = await runPromise(processForAssistant(dir, { process: a.process, for: a.for }).pipe(Effect.provideService(HarnessCall, harness)));
+            const put = window === null ? null : await runPromise(putOpen(dir, window, a.process));
+            r = { ok: true, result: put === null ? said : `${said}\n\n${put}` };
+          }
           catch (e) { r = { ok: false, error: (e as Error).message }; }
           break;
         }
@@ -289,10 +299,12 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const rl = createInterface({ input: process.stdin });
+  // What the harness says to a question of ours arrives while the call that asked it is still held, so it does not queue.
+  const answersUs = (line: string): boolean => { try { return atWindow?.heard(JSON.parse(line)) ?? false; } catch { return false; } };
   // Answers go out in the order requests came in: each line waits for the one before.
   let queue = Promise.resolve();
   rl.on("line", (line) => {
-    if (!line.trim()) return;
+    if (!line.trim() || answersUs(line)) return;
     queue = queue.then(async () => {
       let msg: Message;
       try { msg = JSON.parse(line) as Message; } catch { process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "parse error" } }) + "\n"); return; }
