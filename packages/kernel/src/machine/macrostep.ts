@@ -206,6 +206,11 @@ export const legal = <S extends string>(c: Chart<S, string>, active: ReadonlySet
     return n.type === "compound" ? kids.length === 1 : n.type === "parallel" ? kids.length === children(c, s).length : true;
   });
 
+/** The shapes on which XState and SCXML part ways, as one sentence for each row that has one (EE-549). Not filled in yet. */
+export const partings = <S extends string>(_c: Chart<S, string>): readonly string[] => [];
+/** The chart as XState writes one, as plain data (EE-549). Not filled in yet. */
+export const configOf = <S extends string, E extends string>(_c: Chart<S, E>): Record<string, unknown> => ({});
+
 /** A state as a kind writes it. One with no `parent` is a top-level state, and one with no `type` is atomic. */
 export type StateShape<S extends string> = { readonly parent?: S } & (
   | { readonly type?: "atomic"; readonly absorbing?: true }

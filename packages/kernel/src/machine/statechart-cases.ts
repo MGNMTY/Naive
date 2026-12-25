@@ -173,6 +173,9 @@ const order: AnyChart = {
   ],
 };
 
+/** A chart with the rows a kind may have (EE-549). Not filled in yet. */
+export const accepted = (c: AnyChart): AnyChart => c;
+
 /** A small random chart: up to three levels, every type of state, both histories, and transitions of every form. */
 const randomChart = (seed: number): AnyChart => {
   let r = seed * 7919;
