@@ -1,0 +1,62 @@
+{
+  "id": "declared-tools",
+  "realizes": [
+    "B15",
+    "B8"
+  ],
+  "five_step": "2026-12-25-only-our-search",
+  "decisions": [
+    "EE-544",
+    "EE-547"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-25-only-our-search",
+        "case": "WS-13, WS-2, WS-9: with nothing chosen the search runs on Exa, and no person's name leaves",
+        "test": "packages/naive/src/interfaces/tests/process-search-test.ts"
+      },
+      {
+        "source": "2026-12-25-only-our-search",
+        "case": "WS-10: one span names the service, its request id, the pages and the cost, and holds neither the key nor the words",
+        "test": "packages/naive/src/interfaces/tests/process-search-test.ts"
+      },
+      {
+        "source": "2026-12-25-only-our-search",
+        "case": "WS-1, WS-4: our own search is down: the task does not begin, the founder has nothing to do, and it goes on once it is back",
+        "test": "packages/naive/src/interfaces/tests/process-search-test.ts"
+      },
+      {
+        "source": "2026-12-25-only-our-search",
+        "case": "WS-12: a chosen service is called and never Exa, and when it cannot run the founder is told why and may go back to Exa",
+        "test": "packages/naive/src/interfaces/tests/process-search-test.ts"
+      },
+      {
+        "source": "2026-12-25-only-our-search",
+        "case": "WS-6: a search that came back is not paid for again after the run stops",
+        "test": "packages/naive/src/interfaces/tests/process-search-test.ts"
+      },
+      {
+        "source": "2026-12-25-only-our-search",
+        "case": "WS-7, WS-8: a page Naive could not open leaves a guess, and a page its search did not find is not taken",
+        "test": "packages/naive/src/interfaces/tests/process-search-test.ts"
+      },
+      {
+        "source": "2026-12-25-only-our-search",
+        "case": "WS-3, WS-11: a harness's links are refused and nothing is written, and the span carries the id of its tool call",
+        "test": "packages/naive/src/interfaces/tests/process-search-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/process-search-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/process-search-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89f6tNTBC4MJwWKPjRXqCvj"
+  }
+}
