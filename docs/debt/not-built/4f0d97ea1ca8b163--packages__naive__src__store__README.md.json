@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/store/README.md",
+  "anchor": "4f0d97ea1ca8b163",
+  "owner": "F-master",
+  "text": "- Not built: the parts of Naive that N5 to N9, N11 and N12 need before they can pass, which are a reminder that a trigger sends, a deployed function that a schedule wakes, a list of deletions kept outside the database and replayed after a restore, a deletion that removes older branches, and, for N12, words of Naive's own that tell a person why the database refused them. Each of these tests runs what is there, and then says `not run` and names what is missing."
+}
