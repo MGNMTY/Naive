@@ -232,6 +232,3 @@ B12 (roadmap item metamodel-rest: waiting): 0 not built, 0 built, 0 waiting, 0 s
 exit 0
 2026-12-25T23:28:41Z
 ```
-
-The report without `--requirements` was timed in the same checkout, twice each, against main's version of the script: 30.1 and 31.6 seconds on main's, 11.5 and 11.9 on this one.
-Both versions write the same 50,556 bytes of JSON (sha256 `5e29e5e247a2`).
