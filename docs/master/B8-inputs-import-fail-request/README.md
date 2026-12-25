@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Serves | FD1, FD3, FD4 |
 | Verification method | analysis |
-| Evidence | [ImportRequest](models/import-request/ImportRequest.tla), [WhatARunLacks](models/what-a-run-lacks/WhatARunLacks.tla), [request](kinds/request.json) |
+| Evidence | [ImportRequest](models/import-request/ImportRequest.tla), [WhatARunLacks](models/import-request/WhatARunLacks.tla), [request](kinds/request.json) |
 | Encoded as schema | partial (request kind encoded) |
 | Implemented | partial (router, prerequisites lock, decision cards, run stream, and request kind built) |
 | Sources | Torian 2026-12-25 09:48Z (EE-544, EE-545); Inputs: import a record, fail, request (decided 2026-12-14 13:11Z to 13:16Z); EE-217; EE-338; EE-345; R1 and R3 gap triage 2026-12-15 |
@@ -153,7 +153,7 @@ Walked on [its own page](what-a-run-lacks.md#6-runtime-view-an-empty-business-st
 | [NoLock.cfg](models/import-request/NoLock.cfg) | breaks (ProducedWhenReady violated) | the owner starts before its requirements exist |
 | [Cycle.cfg](models/import-request/Cycle.cfg) | breaks (RequestsMet violated) | b and c wait on each other forever, so a person states one of them (EE-544) |
 
-[WhatARunLacks](models/what-a-run-lacks/WhatARunLacks.tla) checks how a missing record or tool reaches a person ([the page](what-a-run-lacks.md#7-model)): `wrl-design.cfg` holds; `wrl-silent.cfg`, `wrl-twice.cfg`, `wrl-agent.cfg`, `wrl-blindcall.cfg` and `wrl-stays.cfg` each break.
+[WhatARunLacks](models/import-request/WhatARunLacks.tla) checks how a missing record or tool reaches a person ([the page](what-a-run-lacks.md#7-model)): `wrl-design.cfg` holds; `wrl-silent.cfg`, `wrl-twice.cfg`, `wrl-agent.cfg`, `wrl-blindcall.cfg` and `wrl-stays.cfg` each break.
 
 The request node's build contract is [request](kinds/request.json).
 

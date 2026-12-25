@@ -21,6 +21,6 @@
   ],
   "enforcer": {
     "kind": "bug-path",
-    "target": "docs/master/B8-inputs-import-fail-request/models/what-a-run-lacks/wrl-silent.cfg"
+    "target": "docs/master/B8-inputs-import-fail-request/models/import-request/wrl-silent.cfg"
   }
 }
