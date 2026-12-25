@@ -172,6 +172,7 @@ export const steps: Step[] = [
   ["build records: every id is in one of docs/master/builds and docs/master/daedalus/builds, where its realizes names (D11, EE-361)", "node", ["packages/daedalus/src/builds.ts"]],
   ["daedalus citations: C1 to C4 break on an in-memory tree, the detector skips links and dates, and --fix only lowers (EE-403)", "node", ["packages/daedalus/src/citations-test.ts"]],
   ["citations: every ref link in docs/master names a record that names the view, every record's views link it, and unlinked citations stay in a list that only shrinks (EE-403)", "node", ["packages/daedalus/src/citations.ts"]],
+  ["daedalus design shape: a design names only layers, aspects and questions that were decided on, and owes an answer to each question of each aspect of each place it touches (EE-556)", "node", ["packages/daedalus/src/standard/shape-test.ts"]],
   ["daedalus standards coverage: K1 to K4 break on an in-memory tree, and --fix only lowers (EE-403)", "node", ["packages/daedalus/src/standard/coverage-test.ts"]],
   ["standards coverage: every element of each standard index is homed or listed in a list that only shrinks, and no record drops coverage unproven before a person signs off (EE-403)", "node", ["packages/daedalus/src/standard/coverage.ts"]],
   ["implementation research: the build method asks a person only about a sketch whose research is clean and current (EE-517)", "node", ["packages/daedalus/src/method/research-guard-test.ts"]],

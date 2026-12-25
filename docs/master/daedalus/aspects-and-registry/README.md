@@ -148,7 +148,7 @@ From answers to a ranking in eight steps:
 
 | Part | Owner | Lives in |
 |---|---|---|
-| The eight aspects and the core rule | Daedalus (the architecture standard) | this view; the encoded aspect list in `packages/daedalus/src/standard/` (not built) |
+| The eight aspects and the core rule | Daedalus (the architecture standard) | this view; the encoded aspect list in [`shape.ts`](../../../../packages/daedalus/src/standard/shape.ts) |
 | Catalog records for standards | Naive's standards catalog | `packages/naive/src/terms/standards/` |
 | Slots, factors, questions, fact kinds, vendors | the registry, Naive platform data shipped with Naive | `packages/naive/library/` (not built) |
 | Our slot decisions | the company | `docs/decisions/` (EE records with a `chooses` list, not built) |
@@ -204,7 +204,8 @@ Bind the eight-aspect vocabulary into Daedalus's standard package and bind the r
 
 ### Function
 
-- The encoded aspect list will live in `packages/daedalus/src/standard/` (not built) alongside `coverage.ts` and feed `check-view-sections.ts` and the profile coverage check (not built).
+- The encoded aspect list lives in `packages/daedalus/src/standard/shape.ts` with the shape every design is written in (EE-556): every place a change touches, times the eight aspects, times five questions, each cell a requirement or a reason it does not apply.
+- That list will feed `check-view-sections.ts`, the check that refuses a design with a blank cell, and the profile coverage check (not built).
 - The scorer folds into the Decisions view's scoring engine so one Effect program ranks options across every slot, computing score sums, top-flip sensitivity, and value-of-information question ordering (not built).
 - The vendor lint will extend the dependency rule checks (`packages/daedalus/scripts/dependency-rules.ts`, `packages/daedalus/scripts/layer-rules.ts`, `packages/daedalus/scripts/stack-rules.ts`) to reject vendor ids outside `packages/naive/src/interfaces/` (not built). Binding: `packages/daedalus/scripts/dependency-rules.ts`, `packages/daedalus/scripts/layer-rules.ts`, `packages/daedalus/scripts/stack-rules.ts`, `packages/daedalus/src/checks/check-view-sections.ts`, `tools/repos/effect/packages/effect/src/Effect.ts`.
 
@@ -327,6 +328,7 @@ ArchiMate (adopted, with our four aspects as an extension), TOGAF (building bloc
 | Id | Decision | Enforcer |
 |---|---|---|
 | EE-394 | The eight aspects, ArchiMate adopted with our four as an extension, and the core rule names every aspect | the profile coverage check (not built) |
+| [EE-556](../../../decisions/EE-556.json) | A design answers five questions in each aspect of each layer and connection it touches, and the grid feeds the twelve gap questions | `needs-judgment` until the check that refuses a blank cell is built |
 | EE-395 | Vendors are Naive platform data; code names none. Narrows EE-222 | the vendor lint (not built) |
 | EE-396 | The stack register is generated from the profiles; its 26 undecided rows move onto one backfill decision | `check-stack-register.ts` once generated (not built) |
 | EE-397 | Reference profiles, narrow scope and the registry's place in Daedalus | the profile coverage check (not built) |
@@ -356,7 +358,7 @@ Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendati
 ## Open work
 
 In roadmap order (item `aspects-registry`, after build method step 8):
-1. The aspects as an encoded list in `packages/daedalus/src/standard/`, the five catalog records, and the term engine admitting the six nouns. Not built.
+1. The five catalog records, and the term engine admitting the six nouns. Not built.
 2. The five-step pass over the language rubric, the visibility rubric and the stack register. Not built.
 3. The builds: the scorer fold into the Decisions view, the registry records for our two profiles, the profile-row kind, reference profiles, the coverage check and the vendor lint. Not built.
 4. One slot decision per Daedalus overlap row above. Not built.
