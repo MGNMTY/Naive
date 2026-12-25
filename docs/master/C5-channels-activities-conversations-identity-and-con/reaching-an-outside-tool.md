@@ -2,7 +2,7 @@
 
 Up: [C5 Channels, activities, conversations, identity and connections](README.md)
 
-State: decided by [EE-553](../../decisions/EE-553.json) on 2026-12-25. The connection record is built, and a connection may be reached only while it is connected. The port, the adapter, the bridge and the rest of this page are not built, and no real call has been made.
+State: decided by [EE-553](../../decisions/EE-553.json) on 2026-12-25. The connection record is built, and a connection may be reached only while it is connected. [The port and the Nango adapter](../../../packages/naive/src/engine/connections/README.md) are built for Gmail and run on Postgres. They were proved against a stand-in for Nango and Gmail, and no real email has been sent. The bridge for incoming events, the look on a schedule and a business's own limits are not built.
 
 A process chooses a tool, such as Gmail to invite an interview guest. This page says how any step reaches any such tool, how the answer and the errors come back, how an event from outside comes in, and how all of it is seen. Which tool a process uses is chosen elsewhere.
 
@@ -52,7 +52,7 @@ Three systems have a port of their own and do not go through this one: the model
 4. The record of this change does not already say it was made.
 5. What leaves is cleared for that tool ([what may leave the box](../B12-authority-and-threat-model/README.md#57-what-may-leave-the-box-outside-services-are-audiences)).
 
-The port writes the record of a change, with its key, before the call goes out.
+The port writes the record of a change, with its key, before the call goes out. In Gmail today a send needs a person's yes to the exact draft each time, because a business cannot set its own limits yet. A change that check 1, 2 or 3 stops leaves a span and no record, since nothing was tried.
 
 ## 3. How a call can end
 
@@ -65,6 +65,8 @@ The port writes the record of a change, with its key, before the call goes out.
 | Too many calls | no | the port waits as long as the tool says, inside the step's time |
 | Down before the call was taken | no | tried again, inside the step's time |
 | No answer | nobody knows | the change is unclear, and is looked up before anything else |
+
+A failure that Nango reports without saying whether the tool acted counts as no answer.
 
 An unclear change is never made again to be safe. When the longest time a call may take is over, Naive looks in the tool for what the step made. If the tool cannot be asked, a person looks. If the change is there, it is recorded as made. If it is not, the step may try again, and that try has a key of its own.
 
@@ -104,11 +106,11 @@ Nango's page does not say that it keeps our trace id. Whether its half can be jo
 | OT-6 | If something happens in a connected tool, then Naive writes it, told or not. | model property `NothingLost` | [`OutsideTool.tla`](models/outside-tool/OutsideTool.tla) |
 | OT-7 | If an event reaches Naive more than once, then it is written once. | model invariant `WrittenOnce` | [`OutsideTool.tla`](models/outside-tool/OutsideTool.tla) |
 | OT-8 | If a message's signature is wrong or its time is old, then it is refused and nothing is written. | code predicate | `none: not built` |
-| OT-9 | If a call ended, then one span of the port says how, and holds no message, address or sign-in. | code predicate | `none: not built` |
+| OT-9 | If a call ended, then one span of the port says how, and holds no message, address or sign-in. | code predicate | [`port.ts`](../../../packages/naive/src/engine/connections/port.ts) `ConnectionsLive` |
 
 ## 7. How it is proved
 
-Each row is a real run on a real test account, never a stand-in ([EE-552](../../decisions/EE-552.json)). None has been made.
+Each row is a real run on a real test account, never a stand-in ([EE-552](../../decisions/EE-552.json)). None has been made. The two Gmail accounts have [a run of their own](../../../packages/naive/src/engine/connections/on-real-gmail.ts), which covers the first and the fifth.
 
 | Case | Proof of use | Technical proof |
 |---|---|---|

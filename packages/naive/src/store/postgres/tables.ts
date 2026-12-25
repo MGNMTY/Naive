@@ -1,4 +1,4 @@
-// Makes the tables on an empty database (./tables.sql), and the people and rights of a business in it.
+// Makes the tables on an empty database (./tables.sql, ./connections.sql), and the people and rights of a business in it.
 // It runs as the database's owner. The app itself signs in as naive_app, which can do neither.
 import { Effect } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -18,7 +18,8 @@ export type Founding = {
 export const makeTables = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient, fs = yield* VentureFs;
   // One block, so the driver takes it as one statement and a failure leaves no table behind.
-  yield* sql.unsafe(`do $tables$ begin\n${yield* fs.readText(new URL("./tables.sql", import.meta.url).pathname)}\nend $tables$`);
+  const [records, connections] = yield* Effect.all(["./tables.sql", "./connections.sql"].map((f) => fs.readText(new URL(f, import.meta.url).pathname)));
+  yield* sql.unsafe(`do $tables$ begin\n${records}\n${connections}\nend $tables$`);
 });
 
 export const found = Effect.fn("found")(function* (f: Founding) {
