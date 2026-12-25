@@ -10,15 +10,15 @@ Up: [the master design](../README.md)
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Serves | FD1, FD3, FD4 |
 | Verification method | analysis |
-| Evidence | [ImportRequest](models/import-request/ImportRequest.tla), [request](kinds/request.json) |
+| Evidence | [ImportRequest](models/import-request/ImportRequest.tla), [WhatARunLacks](models/what-a-run-lacks/WhatARunLacks.tla), [request](kinds/request.json) |
 | Encoded as schema | partial (request kind encoded) |
 | Implemented | partial (router, prerequisites lock, decision cards, run stream, and request kind built) |
-| Sources | Inputs: import a record, fail, request (decided 2026-12-14 13:11Z to 13:16Z); EE-217; EE-338; EE-345; R1 and R3 gap triage 2026-12-15 |
+| Sources | Torian 2026-12-25 09:48Z (EE-544, EE-545); Inputs: import a record, fail, request (decided 2026-12-14 13:11Z to 13:16Z); EE-217; EE-338; EE-345; R1 and R3 gap triage 2026-12-15 |
 | Fold pass | folded 2026-12-15, verified by Torian 04:18Z; 13-section spec pass 2026-12-19 |
 
 ## 2. Stakeholders and concerns
 
-- **Process and program authors** want to declare only the record types an element imports, without naming producers or crossing function boundaries, and want out-of-contract imports and requirement cycles refused before anything runs.
+- **Process and program authors** want to declare only the record types an element imports, without naming producers or crossing function boundaries, and want out-of-contract imports refused before anything runs.
 - **Founders and functional owners** want one deduplicated request per missing record, want person-only records asked from a person on a decision card rather than synthesized by an agent, and want a clear blocker chain showing why work is waiting.
 - **Naive platform and runtime builders** want the door to resolve request owners dynamically from T5 and T8 so owner migrations never strand open requests, and want every wait and ending handled by the shared person-wait and retire mechanisms.
 - **Auditors and verifiers** want every missing-record failure, request, blocker chain, and resolution recorded in the run event stream and governed by code rather than ad-hoc prompts.
@@ -33,8 +33,8 @@ This view does not define the six element levels ([B1](../B1-levels-0-to-6/READM
 
 | Aspect | Contract |
 |---|---|
-| Purpose | Turn any missing input record into a single, deduplicated, owner-resolved request and blocker chain without letting elements name other functions, bypass person-only authority, or deadlock in requirement cycles. |
-| Function | Statically reject imports outside the level 1 contract or own function and reject requirement cycles before execution; at run time, fail a missing import with a tagged missing-record error; raise or join one request node naming only the record type; resolve the owner at the door via T5 and T8; escalate unowned record types into a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md)); wait on missing prerequisites and request each blocker; close requests whose input was removed or withdraw them when the last waiting importer ends. |
+| Purpose | Turn any missing input record into a single, deduplicated, owner-resolved request and blocker chain without letting elements name other functions, bypass person-only authority, or wait forever on each other. |
+| Function | Statically reject imports outside the level 1 contract or own function before execution; at run time, fail a missing import with a tagged missing-record error; raise or join one request node naming only the record type; resolve the owner at the door via T5 and T8; escalate unowned record types into a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md)); wait on missing prerequisites and request each blocker; close requests whose input was removed or withdraw them when the last waiting importer ends. |
 | Authority | Only level 1 authors cross-function boundary contracts. Anyone (including any function agent, EE-345) may raise a request; only a person approves, rejects, or withdraws a request, and only a person produces a person-only record via a decision card. Agents never produce person-only records. |
 | Behavior | A request moves from missing to requested, then waiting (if blockers exist) or ready, then made; a second import of the same missing record joins the open request without creating a duplicate. If the owner's run ends before writing the record, the request returns to requested with the reason. |
 | Structure | A request node ([request](kinds/request.json)) names only the requested record type and tracks waiting importers; its id is its collection key so duplicate raises target one node. Its shared request lifecycle has states requested, approved, rejected, and withdrawn. |
@@ -51,9 +51,11 @@ This view does not define the six element levels ([B1](../B1-levels-0-to-6/READM
 - When the record type has no owner and no writer, the request escalates into a need, its own node kind ([B5](../B5-needs-amendments-and-the-membership-test/README.md), decided 01:21Z).
 - The owner's workflow starts only when the prerequisites lock (EE-217) says its requirements are met. Until then the request waits, and it raises requests for each missing requirement. That chain of blockers is the explanation: why the import failed, and what it would take to succeed.
 - A person-only record (values, a commitment, a decision) is requested from that person as a decision card. An agent never produces it.
-- A cycle (A waits on B and B waits on A) never resolves, so a static check refuses a requirement cycle before anything runs (extending the function checker's workflow cycle check to record requirements).
+- A cycle (A waits on B and B waits on A) never resolves by itself. Naive asks the founder to state the missing record, and a static check refuses only a cycle in which no person may state one (EE-544). Not built: the check today refuses every cycle.
 - The request node, the tagged error, and every message about it go into the run event stream, so a person can watch the reasoning as it happens.
 - The handling is code: the process program and the kind tables decide what a failure is, who is asked, when work may start, and when a person is needed. Skills stay the words for one step (decided 12:45Z: harness skills at the function level, process guidance served on demand).
+
+How a missing record or an unusable tool reaches a person, and how the run goes on: [what a run lacks](what-a-run-lacks.md) (EE-544).
 
 ### 4.2 Owner or contract changes, waits, and endings
 
@@ -66,8 +68,8 @@ This view does not define the six element levels ([B1](../B1-levels-0-to-6/READM
 
 | Aspect | Internal design and binding (platform-independent) |
 |---|---|
-| Purpose | Separate static boundary and cycle validation from runtime missing-record deduplication, dynamic owner resolution, and prerequisite gating, verified by [ImportRequest](models/import-request/ImportRequest.tla). |
-| Function | 1. **Static contract and cycle checker** validates every import against level 1 contracts and rejects requirement graphs with cycles ([B1](../B1-levels-0-to-6/README.md)). 2. **Door request deduplicator** keys requests by record type so concurrent misses join one node ([request](kinds/request.json)). 3. **Dynamic owner resolver** looks up T5 and T8 ownership on every move ([B7](../B7-ownership-and-master-records/README.md)) and escalates unowned types to needs ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). 4. **Prerequisites gate** blocks owner start until blockers exist and raises blocker requests ([ImportRequest](models/import-request/ImportRequest.tla)). |
+| Purpose | Separate static boundary validation from runtime missing-record deduplication, dynamic owner resolution, and prerequisite gating, verified by [ImportRequest](models/import-request/ImportRequest.tla). |
+| Function | 1. **Static contract and cycle checker** validates every import against level 1 contracts and refuses a cycle in which no person may state a record (EE-544) ([B1](../B1-levels-0-to-6/README.md)). 2. **Door request deduplicator** keys requests by record type so concurrent misses join one node ([request](kinds/request.json)). 3. **Dynamic owner resolver** looks up T5 and T8 ownership on every move ([B7](../B7-ownership-and-master-records/README.md)) and escalates unowned types to needs ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). 4. **Prerequisites gate** blocks owner start until blockers exist and raises blocker requests ([ImportRequest](models/import-request/ImportRequest.tla)). |
 | Authority | The door enforces person-only routing to decision cards so agents cannot satisfy person-only records ([ImportRequest](models/import-request/ImportRequest.tla)) and restricts approve, reject, and withdraw transitions to people ([B12](../B12-authority-and-threat-model/README.md)). |
 | Behavior | The import-request protocol follows the seven-transition lifecycle verified by [ImportRequest](models/import-request/ImportRequest.tla), with person waits governed by [PersonWait](../B15-programs/models/person-wait/PersonWait.tla) and withdrawals by [Retire](../B15-programs/models/retire/Retire.tla). |
 | Structure | Request records conform to the [request](kinds/request.json) build contract on the shared request lifecycle; their Effect error and import call bindings live in [D2](../D2-element-and-record-type-modules-in-effect/README.md). |
@@ -132,8 +134,12 @@ Failure paths (each a TLC bug path refused by the design):
 
 - **NoDedupe.cfg** breaks OneRequest in 3 steps: a second import raises a second request. Refused because a request's id is its key, so the second import joins the first.
 - **AgentProducesPersonRecord.cfg** breaks PersonOnlyPerson in 3 steps: an agent produces a person-only record. Refused because person-only records go to a decision card and an agent's draft is held.
-- **Cycle.cfg** breaks RequestsMet in 6 steps: two owners wait on each other forever. Refused before anything runs by the static requirement-cycle check.
+- **Cycle.cfg** breaks RequestsMet in 6 steps: two owners wait on each other forever. The founder is asked for what the circle lacks (EE-544, [the model](what-a-run-lacks.md#7-model)).
 - **NoLock.cfg** breaks ProducedWhenReady in 3 steps: the owner starts before the limit is decided. Refused by the prerequisites lock while the request stays waiting in the stream.
+
+### 7.2 An empty business starts its first process
+
+Walked on [its own page](what-a-run-lacks.md#6-runtime-view-an-empty-business-starts-its-first-process). The founder is asked for the customer and the problem, answers where they work, and the run goes on by itself. Its failure paths: `wrl-silent.cfg` (nobody is asked), `wrl-twice.cfg` (asked twice), `wrl-agent.cfg` (an agent answers), `wrl-blindcall.cfg` (a call on a withdrawn key) and `wrl-stays.cfg` (nothing starts the run again).
 
 ## 8. Models
 
@@ -145,7 +151,9 @@ Failure paths (each a TLC bug path refused by the design):
 | [NoDedupe.cfg](models/import-request/NoDedupe.cfg) | breaks (OneRequest violated) | an import raises a second request for the same record |
 | [AgentProducesPersonRecord.cfg](models/import-request/AgentProducesPersonRecord.cfg) | breaks (PersonOnlyPerson violated) | an agent makes a person-only record |
 | [NoLock.cfg](models/import-request/NoLock.cfg) | breaks (ProducedWhenReady violated) | the owner starts before its requirements exist |
-| [Cycle.cfg](models/import-request/Cycle.cfg) | breaks (RequestsMet violated) | b and c wait on each other forever, so cycles must be refused statically |
+| [Cycle.cfg](models/import-request/Cycle.cfg) | breaks (RequestsMet violated) | b and c wait on each other forever, so a person states one of them (EE-544) |
+
+[WhatARunLacks](models/what-a-run-lacks/WhatARunLacks.tla) checks how a missing record or tool reaches a person ([the page](what-a-run-lacks.md#7-model)): `wrl-design.cfg` holds; `wrl-silent.cfg`, `wrl-twice.cfg`, `wrl-agent.cfg`, `wrl-blindcall.cfg` and `wrl-stays.cfg` each break.
 
 The request node's build contract is [request](kinds/request.json).
 
@@ -165,7 +173,7 @@ stateDiagram-v2
 
 - **Deduplication and single ownership:** OneRequest plus T5 guarantee at most one open request and one owner per missing record type.
 - **Authority safety:** PersonOnlyPerson guarantees agents never produce person-only records.
-- **Prerequisite safety and termination:** ProducedWhenReady blocks premature starts, and static cycle rejection guarantees finite blocker chains (RequestsMet).
+- **Prerequisite safety and termination:** ProducedWhenReady blocks premature starts, and a person states what a circle lacks, so blocker chains are finite (RequestsMet, and `Finishes` in [what a run lacks](what-a-run-lacks.md#7-model)).
 - **Observability:** every missing-record error, blocker chain, wait, and resolution is streamed in the run event stream.
 
 ## 10. Standards
@@ -179,7 +187,8 @@ stateDiagram-v2
 - **Escalation to a need (2026-12-15 01:21Z):** a request for a record type with no owner or writer escalates into a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md)).
 - **Code decides, skills stay words (2026-12-14 12:45Z):** process programs and kind tables decide failures, routing, and waits; skills serve process guidance on demand.
 - **Platform-independent separation:** Effect import calls and tagged error classes live in [D2](../D2-element-and-record-type-modules-in-effect/README.md); this view keeps the domain rules and error fields.
-- **Proposed EE: Define outside-visibility and delivery channels for requests (row 9).** Specify how requests reach people or outside parties on the visibility ladder of [B12](../B12-authority-and-threat-model/README.md) so gap-table row 9 closes.
+- **A run that lacks a record or a tool asks the founder where they work (EE-544, 2026-12-25):** [what a run lacks](what-a-run-lacks.md). A circle between elements starts with what the founder states, and is no longer refused.
+- **Proposed EE: Define outside-visibility and delivery channels for requests (row 9).** Specify how requests reach outside parties on the visibility ladder of [B12](../B12-authority-and-threat-model/README.md) so gap-table row 9 closes.
 
 ## 12. Gap table
 
@@ -189,13 +198,13 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 |---|---|---|
 | 1 | answered | the door resolves the owner again when the owner moves, and a request whose input was removed closes ([section 4.2](#42-owner-or-contract-changes-waits-and-endings), model [OwnerMigration](../B7-ownership-and-master-records/models/owner-migration/OwnerMigration.tla)) |
 | 2 | answered | The prerequisites lock checks requirements when the owner starts (EE-217; model [ImportRequest](models/import-request/ImportRequest.tla) NoLock, ProducedWhenReady); the produced record's later changes reach its readers through basedOn ([B15](../B15-programs/README.md) 8.2). |
-| 3 | answered | [Section 4.1](#41-import-fail-and-request-rules-decided-2026-12-14-1311z-to-1316z) (a failed import raises one request naming the record type); the static requirement-cycle check (Cycle) stops a request chain from feeding itself. |
+| 3 | answered | [Section 4.1](#41-import-fail-and-request-rules-decided-2026-12-14-1311z-to-1316z) (a failed import raises one request naming the record type); a chain that feeds itself ends at a question to the founder (EE-544). |
 | 4 | answered | The whole view: missing-record failure, one request, a request for each missing requirement, escalation to a need when nothing owns or writes the type ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). |
 | 5 | answered | [Section 4.2](#42-owner-or-contract-changes-waits-and-endings), [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla) |
 | 6 | answered | [Section 4.1](#41-import-fail-and-request-rules-decided-2026-12-14-1311z-to-1316z) (a second import of the same missing record joins the request); model [ImportRequest](models/import-request/ImportRequest.tla) (OneRequest, NoDedupe). |
-| 7 | answered | [Section 4.1](#41-import-fail-and-request-rules-decided-2026-12-14-1311z-to-1316z) (a person-only record comes only from that person; PersonOnlyPerson); the owner's write passes the door and gate ([B12](../B12-authority-and-threat-model/README.md)); the static cycle check. |
-| 8 | answered | The static cycle check makes every blocker chain finite; the owner's run carries a budget ([B15](../B15-programs/README.md) 8.4 rule 7) and each wait on a worker races a deadline ([D1](../D1-the-levels-in-effect/README.md), EE-338). |
-| 9 | open | "The many ways this is communicated, and its edge cases, get a section of their own (not written)", so how a request reaches a person or an outside party, and what of it leaves the box, is not designed. The fix is not built: it follows the decision of 2026-12-15 on what may leave the box (outside services are audiences on the visibility ladder), written into [B12](../B12-authority-and-threat-model/README.md) by its own pull request. |
+| 7 | answered | [Section 4.1](#41-import-fail-and-request-rules-decided-2026-12-14-1311z-to-1316z) (a person-only record comes only from that person; PersonOnlyPerson); the owner's write passes the door and gate ([B12](../B12-authority-and-threat-model/README.md)). |
+| 8 | answered | A blocker chain ends at a maker that can begin or at a person (EE-544); the owner's run carries a budget ([B15](../B15-programs/README.md) 8.4 rule 7) and each wait on a worker races a deadline ([D1](../D1-the-levels-in-effect/README.md), EE-338). |
+| 9 | open | A request reaches the business's own people as a question in the terminal or the harness they work in ([what a run lacks](what-a-run-lacks.md), EE-544). How one reaches an outside party, and what of it leaves the box, is not designed. The fix is not built: it follows the decision of 2026-12-15 on what may leave the box (outside services are audiences on the visibility ladder), written into [B12](../B12-authority-and-threat-model/README.md) by its own pull request. |
 | 10 | answered | One request per missing record ([section 4.1](#41-import-fail-and-request-rules-decided-2026-12-14-1311z-to-1316z), OneRequest); one owner per record type (T5), so two owners never race to produce it. |
 | 11 | answered | [Section 4.2](#42-owner-or-contract-changes-waits-and-endings), [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla) |
 | 12 | answered | [Section 4.1](#41-import-fail-and-request-rules-decided-2026-12-14-1311z-to-1316z) (the door resolves the owner from T5 and T8, no element names another function; a person-only record is the person's, never an agent's; the handling is code). |
@@ -221,8 +230,9 @@ The request node kind ([request](kinds/request.json), EE-345) uses the shared re
 
 ## 13. Open work
 
-All three tracked unbuilt items belong to owner F-master:
+All four tracked unbuilt items belong to owner F-master:
 
 1. **Element import references and the run's imports:** `importRecord`, the missing-record error and the static requirement-cycle check landed with build `b8-import-request`. What remains is `element()` and `importRef`, and a run calling `importRecord` for each task's reads so a wait names its blocker, and the owner's side picking a request up.
 2. **Dynamic owner re-resolution and contract-removal closure:** re-resolve request owners on move and close open requests whose input was removed by a contract change.
-3. **Outside delivery and visibility for requests (row 9):** specify how a request reaches a person or outside party under the visibility ladder of [B12](../B12-authority-and-threat-model/README.md).
+3. **What a run lacks (EE-544):** the 14 rules of [that page](what-a-run-lacks.md#3-rules), one test each. Not built.
+4. **Outside delivery and visibility for requests (row 9):** specify how a request reaches an outside party under the visibility ladder of [B12](../B12-authority-and-threat-model/README.md).

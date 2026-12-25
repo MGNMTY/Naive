@@ -1,0 +1,97 @@
+[
+  {
+    "id": "model-what-a-run-lacks-wrl-agent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "what-a-run-lacks",
+      "cfg": "wrl-agent.cfg"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/what-a-run-lacks",
+      "wrl-agent.cfg"
+    ],
+    "about": "what-a-run-lacks/wrl-agent.cfg breaks OnlyAPersonAnswers, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks OnlyAPersonAnswers"
+  },
+  {
+    "id": "model-what-a-run-lacks-wrl-blindcall",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "what-a-run-lacks",
+      "cfg": "wrl-blindcall.cfg"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/what-a-run-lacks",
+      "wrl-blindcall.cfg"
+    ],
+    "about": "what-a-run-lacks/wrl-blindcall.cfg breaks CallsWithATool, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks CallsWithATool"
+  },
+  {
+    "id": "model-what-a-run-lacks-wrl-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "what-a-run-lacks",
+      "cfg": "wrl-design.cfg"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/what-a-run-lacks",
+      "wrl-design.cfg"
+    ],
+    "about": "what-a-run-lacks/wrl-design.cfg holds, as the table on its page says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-what-a-run-lacks-wrl-silent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "what-a-run-lacks",
+      "cfg": "wrl-silent.cfg"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/what-a-run-lacks",
+      "wrl-silent.cfg"
+    ],
+    "about": "what-a-run-lacks/wrl-silent.cfg breaks Finishes, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks Finishes"
+  },
+  {
+    "id": "model-what-a-run-lacks-wrl-stays",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "what-a-run-lacks",
+      "cfg": "wrl-stays.cfg"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/what-a-run-lacks",
+      "wrl-stays.cfg"
+    ],
+    "about": "what-a-run-lacks/wrl-stays.cfg breaks Finishes, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks Finishes"
+  },
+  {
+    "id": "model-what-a-run-lacks-wrl-twice",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "what-a-run-lacks",
+      "cfg": "wrl-twice.cfg"
+    },
+    "args": [
+      "docs/master/B8-inputs-import-fail-request/models/what-a-run-lacks",
+      "wrl-twice.cfg"
+    ],
+    "about": "what-a-run-lacks/wrl-twice.cfg breaks OneQuestion, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks OneQuestion"
+  }
+]

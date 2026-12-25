@@ -1,0 +1,26 @@
+{
+  "id": "EE-544",
+  "date": "2026-12-25",
+  "decision": "A run that lacks a record or a tool asks the founder where they already work: in the terminal or in the harness, until there is a web app. Naive starts a record's maker by itself when the maker can begin. A person is asked only for what no maker can begin on: a record in a circle, a record no element creates, a record only a person may give, or a tool that is not usable. When two processes need each other, Naive asks the founder for the missing piece; for Strategy's first process that is the customer and the problem. A static check no longer refuses such a circle unless no person may state any record in it. A task that calls out names its kind of tool, the tool is read right before each call, and an unusable one gives one of five reasons: not built, not chosen, not signed in, refused, not answering. An answer sets the run going again by itself. Each rule of the page what a run lacks is one test that runs the real process, and none is built.",
+  "why": "Torian agreed on 2026-12-25 09:48Z (cmsg_01TRojivaFzywKqAKrsycdv8NtYJQ7oZC9mfwSqdFnzvCP) to the four design fixes and the reset, after asking on 2026-12-24 23:27Z (cmsg_01TRojivaFzywKqAKrsycdv8QacXYtPuo1wGNdR2vAifUS) for real failures with their exact reasons. The process was run on an empty business on 2026-12-25: with no records it wrote no request and asked no question, with a wrong key it crashed, and naive blocked said nothing was missing.",
+  "status": "in-force",
+  "related": [
+    "EE-217",
+    "EE-345",
+    "EE-487",
+    "EE-542",
+    "EE-543"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B8-inputs-import-fail-request/what-a-run-lacks.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/B8-inputs-import-fail-request/models/what-a-run-lacks/wrl-silent.cfg"
+  }
+}

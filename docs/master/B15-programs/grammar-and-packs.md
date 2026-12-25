@@ -15,6 +15,21 @@ This companion holds the full detail for Parts 1 to 7 and Parts 9 to 12 of the P
 
 Shape B is chosen. Inside it, only prompt text and rule tables are data. Everything that decides is code.
 
+### 1.1 What the process states, and what its elements do (EE-545)
+
+The process is the door. It states what comes in and what goes out, and nothing inside it can add to either. Inside, each element runs its own logic as soon as its inputs let it. The run of the process keeps the version, the budget and the log, and holds no logic of any element.
+
+| Id | Condition | Test kind | Binding |
+|---|---|---|---|
+| PE-1 | If a task reads a record type, then the process states it as an input or another task of the process makes it. | code predicate | `none: not built` |
+| PE-2 | If a process states an input, then a task inside it reads it. | code predicate | `none: not built` |
+| PE-3 | If two elements can begin, then both are under way at the same time. | code predicate | `none: not built` |
+| PE-4 | If one output of an element is recorded, then what reads it can begin before the element's other outputs are there. | model invariant, [per-output hand-off](../B10-wiring-hand-off-and-resource-lifetime/README.md#81-per-output-hand-off-wiring) | `none: not built` |
+| PE-5 | If an element fails, then only what needs its outputs stops. | code predicate | `none: not built` |
+| PE-6 | If an element has inputs and an output, then its logic is one Effect kept with the element, and the run only starts it. | code predicate | `none: not built` |
+
+Each is tested by running Strategy's first process. There is one engine: these rules are added to the runner that is there.
+
 ## 2. The four levels of 1.1.1
 
 **Process 1.1.1 "Assess the external environment"** (authored ICOM)
@@ -170,13 +185,13 @@ Each level narrows what the level above allows. Only a step touches the outside.
 | 1 function | Which outside places the function may reach, as part of its authored contract (for example, Strategy may read public web sources and the interview store). |
 | 3 process | The **connection requirement**: what it reads, writes or has computed outside, by record type and operation, never by vendor. Checked against level 1. |
 | 4 activity | **Defines** the slice its tasks may use, and its entry guard checks that a matching connection is connected. |
-| 5 task | Holds no connection. It only orders its steps. |
+| 5 task | Holds no connection. It names the kind of tool its steps call, never a vendor (EE-544). |
 | 6 step | **Executes**. Two step kinds touch the outside: `fetch` (read through the connection port, stored by hash, origin graded "original") and `send` (write out, memoized as an Effect `Activity`, held until approved where the rule says so). |
 
 Rules:
 
 1. **A model never calls a connector.** A `fetch` step brings the bytes, and the worker step receives them as input. This keeps "code decides" and makes every fact's origin original.
-2. **The vendor is chosen by a person, at level 0.** A resolver in code matches a requirement to a connected connection at run time. With none, the entry guard fails as "connection missing", which raises a request to connect, shown to a person as a card. It never fails silently.
+2. **The vendor is chosen by a person, at level 0.** A resolver in code matches a requirement to a connected connection at run time. With none, the task does not begin, the tasks that need no tool go on, and the founder is asked where they work, with one of five exact reasons. It never fails silently ([what a run lacks](../B8-inputs-import-fail-request/what-a-run-lacks.md), EE-544).
 3. **The credential never enters the box or the model.** The step gets a scoped handle from the port for one call.
 
 
