@@ -72,7 +72,7 @@ The frequent-questions loop is a Customer service contract and lives in [C2.6](.
 
 ### 7. Connections and the marketplace
 
-- Nango sits behind Naive's connection port.
+- Nango sits behind Naive's connection port: [reaching a tool](reaching-an-outside-tool.md).
 - The token vault is a Naive platform service. The box keeps only connection records (provider, scopes, status) and Nango's connection id as a pointer.
 - The Effect modules that realize connections are in [D3](../D3-models-and-ai/README.md) and [D5](../D5-other-effect-modules/README.md).
 - Not built (owner F-master): the connection port, Nango behind it, the token vault, the bridge, the probe and the sweep. Today a person writes a connection's status through the router, and that write makes no trace span.

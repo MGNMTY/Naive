@@ -1,0 +1,97 @@
+[
+  {
+    "id": "model-outside-tool-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "outside-tool",
+      "cfg": "ot-design.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/outside-tool",
+      "ot-design.cfg"
+    ],
+    "about": "outside-tool/ot-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-outside-tool-again",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "outside-tool",
+      "cfg": "ot-again.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/outside-tool",
+      "ot-again.cfg"
+    ],
+    "about": "outside-tool/ot-again.cfg breaks OnceOutside, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnceOutside"
+  },
+  {
+    "id": "model-outside-tool-early",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "outside-tool",
+      "cfg": "ot-early.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/outside-tool",
+      "ot-early.cfg"
+    ],
+    "about": "outside-tool/ot-early.cfg breaks SaysWhatHappened, as its README says.",
+    "expect": "fail",
+    "says": "breaks SaysWhatHappened"
+  },
+  {
+    "id": "model-outside-tool-told-only",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "outside-tool",
+      "cfg": "ot-told-only.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/outside-tool",
+      "ot-told-only.cfg"
+    ],
+    "about": "outside-tool/ot-told-only.cfg breaks a temporal property, as its README says.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  },
+  {
+    "id": "model-outside-tool-twice",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "outside-tool",
+      "cfg": "ot-twice.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/outside-tool",
+      "ot-twice.cfg"
+    ],
+    "about": "outside-tool/ot-twice.cfg breaks WrittenOnce, as its README says.",
+    "expect": "fail",
+    "says": "breaks WrittenOnce"
+  },
+  {
+    "id": "model-outside-tool-unconnected",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "outside-tool",
+      "cfg": "ot-unconnected.cfg"
+    },
+    "args": [
+      "docs/master/C5-channels-activities-conversations-identity-and-con/models/outside-tool",
+      "ot-unconnected.cfg"
+    ],
+    "about": "outside-tool/ot-unconnected.cfg breaks OnlyConnected, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyConnected"
+  }
+]
