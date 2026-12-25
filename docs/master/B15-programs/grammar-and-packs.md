@@ -191,7 +191,7 @@ Each level narrows what the level above allows. Only a step touches the outside.
 Rules:
 
 1. **A model never calls a connector.** A `fetch` step brings the bytes, and the worker step receives them as input. This keeps "code decides" and makes every fact's origin original.
-2. **The vendor is chosen by a person, at level 0.** A resolver in code matches a requirement to a connected connection at run time. With none, the task does not begin, the tasks that need no tool go on, and the founder is asked where they work, with one of five exact reasons. It never fails silently ([what a run lacks](../B8-inputs-import-fail-request/what-a-run-lacks.md), EE-544).
+2. **The vendor is chosen by a person, at level 0.** A resolver in code matches a requirement to a connected connection at run time. With none, the task does not begin, the tasks that need no tool go on, and the founder is asked where they work, with one of five exact reasons. It never fails silently ([what a run lacks](../B8-inputs-import-fail-request/what-a-run-lacks.md), EE-544). Web search is the one exception: its service is Naive's own, and nobody chooses it ([searching the web](searching-the-web.md), EE-547).
 3. **The credential never enters the box or the model.** The step gets a scoped handle from the port for one call.
 
 

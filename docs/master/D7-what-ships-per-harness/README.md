@@ -73,7 +73,7 @@ flowchart LR
 | Purpose | Realize the go-to-market plugin strategy (2026-12-14 04:10Z) via adapter definitions seeded at `packages/naive/src/interfaces/adapters/claude-code.json` and verified through headless probes. |
 | Function | Serves MCP via `tools/repos/effect/packages/effect/src/ai` `McpServer` (`D3:reasoning-loop`) with Streamable HTTP + OAuth 2.1, publishes `/.well-known/agent-skills/index.json`, and installs per-harness rules and MCP entries via `naive agent setup` and `mentura adapters verify`. |
 | Authority | Local signing uses Naive's CLI key store (`B12:signing-key`); door clearance filtering (`B12:permission`, EE-342) caps MCP replies by `min(person clearance, harness clearance)` and excludes C4; `naive sandbox` writes deny rules where the harness supports them and documents gaps plainly where it does not. |
-| Behavior | Probes execute headless commands (`claude -p --bare`, `codex exec`, `grok -p`, `devin -p`, `copilot -p`, `opencode run`) checking tool listing, skill loading, one read, one held write, and direct-edit denial; retirement follows [Retire.tla](../B15-programs/models/retire/Retire.tla) (`B15:workflow-run`). |
+| Behavior | Probes execute headless commands (`claude -p`, `codex exec`, `grok -p`, `devin -p`, `copilot -p`, `opencode run`) checking tool listing, skill loading, one read, one held write, and direct-edit denial; retirement follows [Retire.tla](../B15-programs/models/retire/Retire.tla) (`B15:workflow-run`). |
 | Structure | Maps the APQC hierarchy (`B1:element`) to harness context: 13 function skills installed, process guidance served on demand via `mentura_agent_brief`, activities and tasks as program steps, and step prompts inside generate/judge calls. |
 | Derivation | `start` business onboarding questions derive from the `start` kind's program (EE-346) over MCP; two harnesses used by one person share the same router and `D4:worker` business entity door. |
 | Effects | `naive agent setup` writes idempotently under one fixed Naive key in each harness's config (e.g. `.claude/`, `.cursor/rules/`, `.mcp.json`, `AGENTS.md`); release and nightly probe jobs verify live harness versions. |
@@ -98,7 +98,7 @@ Today's seed: `packages/naive/src/interfaces/adapters/claude-code.json`, `mentur
 
 ### Verification
 
-Each entry is declared until its probe passes on a pinned harness version, then verified, and broken when a probe or a real session fails. A probe is a headless run (`claude -p --bare`, `codex exec`, `grok -p`, `devin -p`, `copilot -p`, `opencode run`) that lists our MCP tools, loads one skill, makes one read and one held write, and checks that a direct file edit is denied. Assistants with no headless mode are checked by hand and marked so. A probe checks an installation; the conformance suite in [D3](../D3-models-and-ai/README.md) checks how a model behaves through it.
+Each entry is declared until its probe passes on a pinned harness version, then verified, and broken when a probe or a real session fails. A probe is a headless run (`claude -p`, `codex exec`, `grok -p`, `devin -p`, `copilot -p`, `opencode run`) that lists our MCP tools, loads one skill, makes one read and one held write, and checks that a direct file edit is denied. Assistants with no headless mode are checked by hand and marked so. Each probe starts from an empty home folder, and Claude Code's runs without `--bare`, which leaves out its web search ([EE-547](../../decisions/EE-547.json)). A probe checks an installation; the conformance suite in [D3](../D3-models-and-ai/README.md) checks how a model behaves through it.
 
 What starts a probe run: every Naive platform release runs all probes before it ships, and a nightly run probes each harness's latest version, so a harness update that breaks an entry is found before a person meets it. A pass at a version moves the entry to verified at that version; a failure moves it to broken. The probe runs and their schedule are not built.
 
@@ -137,7 +137,7 @@ Declared in `interface.json`:
 Trigger: a founder runs `naive agent setup` for a target harness (or installs the marketplace plugin).
 
 1. Setup detects the target harness, reads its config path, and writes the Naive MCP server entry, the 13 function skills, rules, hooks, and `.env*` deny rules under one fixed Naive key (replacing any prior Naive entry so re-running setup leaves exactly one of each).
-2. The post-setup probe runs the harness headlessly (e.g. `claude -p --bare`), confirms exactly one Naive MCP entry is registered, lists Naive MCP tools, loads one function skill, performs one read and one held write, and verifies that a direct file edit is denied.
+2. The post-setup probe runs the harness headlessly (e.g. `claude -p`), confirms exactly one Naive MCP entry is registered, lists Naive MCP tools, loads one function skill, performs one read and one held write, and verifies that a direct file edit is denied.
 3. On pass, the harness entry transitions from declared to verified at that pinned harness version.
 
 ### 2. Live MCP session with clearance filtering, signing, and retirement

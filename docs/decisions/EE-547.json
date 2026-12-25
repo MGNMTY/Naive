@@ -1,0 +1,24 @@
+{
+  "id": "EE-547",
+  "date": "2026-12-25",
+  "decision": "Only Naive's own search counts. Naive runs every web search itself, through one service behind the hosted Naive platform and on Naive's own account, so a founder names no service and brings no key. A harness calls Naive for a search. Links a harness found with its own search are refused with one line that says why. Exa is the first service, and Exa, Firecrawl and Parallel are compared on Magnanimity's own searches. Each business has 500 searches a month unless it raises the number. When the search is down, Naive's own staff are asked, and the founder is told there is nothing to do. Only a page Naive opened itself proves a claim. A site that refuses Naive is not reached through anybody else, and what was found there is kept as a guess. Every use of a search states two proofs from real runs: the person got what they came for, and the traces show the call, joined by the id of the harness's tool call. A harness probe does not start Claude Code with --bare, which has no web search.",
+  "why": "Torian on 2026-12-25 11:38Z: it always fails the harness's search and only uses the search built into our platform (cmsg_01TRojivaFzywKqAKrsycdv8759xpFZa7MYNjzrZMtd893). This replaces the choice of a harness's search he asked for at 11:00Z the same day. He also asked that every design say how it is proved, in use and technically (cmsg_01TRojivaFzywKqAKrsycdv8Gonj9DJKk1LeuDMnRrdsdb). Real runs that day agree: with Claude Code's own search turned off or not allowed, nothing reached Naive and its request stayed open, and Naive could open none of the five pages it found, against nine of ten found by its own search. The monthly number is Claude's default, about $3.50 at the price measured.",
+  "status": "in-force",
+  "related": [
+    "EE-487",
+    "EE-542",
+    "EE-544"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/searching-the-web.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/B15-programs/models/web-search/ws-harness.cfg"
+  }
+}
