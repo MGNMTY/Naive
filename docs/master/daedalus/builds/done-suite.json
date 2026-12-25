@@ -41,7 +41,7 @@
       "packages/daedalus/src/done/done-test.ts",
       "packages/daedalus/src/done/unrun-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "20cc07b293801cf998b70f5473cb3921731b6f10",
     "frozen": [
       "packages/daedalus/src/done/done-test.ts",
       "packages/daedalus/src/done/unrun-test.ts"

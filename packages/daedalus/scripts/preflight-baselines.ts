@@ -46,6 +46,7 @@ export const BASELINES: readonly Baseline[] = [
   b("docs/master/no-spec-builds.json", "packages/daedalus/scripts/preflight.ts"),
   b("packages/daedalus/src/consumer-readiness/unused.json", "packages/daedalus/src/consumer-readiness/check.ts"),
   b("packages/daedalus/src/deletions.json", "packages/daedalus/src/deletions.ts"),
+  b("packages/daedalus/src/done/open.json", "packages/daedalus/src/done/cli.ts", [{ paths: "test.ts" }]),
   b("packages/daedalus/src/placement.json", "packages/daedalus/src/placement.ts"),
   b("packages/daedalus/src/research/practices.json", "packages/daedalus/src/research/check-practices.ts", [{ paths: "packages/**/*.practices.ts" }]),
   b("packages/daedalus/src/root.json", "packages/daedalus/src/root.ts"),
