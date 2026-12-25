@@ -48,6 +48,8 @@ A step killed before its result was saved runs again, which is why the key is a 
 
 | Question | Recommended | Why |
 |---|---|---|
+| where the shared database runs: Cloudflare D1, agreed on 2026-12-23, or a small Neon project | not recommended yet | the choice was made before Neon held the boxes |
+| how a sleeping box's timers wake its database, and how a change to the tables reaches every one | not designed | they follow from one database for each box ([EE-559](../../decisions/EE-559.json)) |
 | where the screens run | not recommended yet | nothing depends on it before there is a web app |
 | where telemetry is viewed | not recommended yet | the traces are sent in one open format, so it can be changed |
 
