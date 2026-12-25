@@ -234,5 +234,5 @@ All four tracked unbuilt items belong to owner F-master:
 
 1. **Element import references and the run's imports:** `importRecord`, the missing-record error and the static requirement-cycle check landed with build `b8-import-request`. What remains is `element()` and `importRef`, and a run calling `importRecord` for each task's reads so a wait names its blocker, and the owner's side picking a request up.
 2. **Dynamic owner re-resolution and contract-removal closure:** re-resolve request owners on move and close open requests whose input was removed by a contract change.
-3. **What a run lacks (EE-544):** the 14 rules of [that page](what-a-run-lacks.md#3-rules), one test each. Not built.
+3. **What a run lacks (EE-544):** the 14 rules of [that page](what-a-run-lacks.md#3-rules), one test each. RL-2 (Naive starts a maker by itself), RL-9 (a task declares its tool) and the reminder of RL-13 are not built.
 4. **Outside delivery and visibility for requests (row 9):** specify how a request reaches an outside party under the visibility ladder of [B12](../B12-authority-and-threat-model/README.md).

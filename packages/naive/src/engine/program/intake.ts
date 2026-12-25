@@ -40,11 +40,5 @@ export const partsOf = (p: ProgramDef, run: "intake" | "subject"): readonly Part
 export const asksModel = (p: ProgramDef, run: "intake" | "subject"): boolean =>
   partsOf(p, run).some(({ id, tasks }) => tasks.some((t) => ["generate", "judge"].includes(p.activities[id]!.tasks[t]!.kind)));
 
-/** Whether a run whose question at `task` got a yes may still ask a model: a later task of that activity, or a later activity. Pure. */
-export const asksModelAfter = (p: ProgramDef, run: "intake" | "subject", task: string): boolean => {
-  const parts = partsOf(p, run), at = parts.findIndex((x) => x.tasks.includes(task));
-  return at < 0 || parts.slice(at).some(({ id, tasks }, n) => tasks.slice(n === 0 ? tasks.indexOf(task) + 1 : 0).some((t) => ["generate", "judge"].includes(p.activities[id]!.tasks[t]!.kind)));
-};
-
 /** The activities one run has a part in. Pure. */
 export const activitiesOf = (p: ProgramDef, run: "intake" | "subject"): readonly string[] => partsOf(p, run).map((x) => x.id);

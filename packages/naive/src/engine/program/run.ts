@@ -48,11 +48,11 @@ import { pinRunSchemaVersion } from "./door-migration.ts";
 import { freedBy, PROGRAMS, beganAt, dropRun, nameOf, newsSince, type Saw, sawOf, type Seen, seenOf } from "./open-runs.ts";
 import { activitiesOf, partsOf, type Part } from "./intake.ts";
 import { ownersOf } from "./subject.ts";
-import { idOfFile, readType, subjectAt, typeAt } from "./records.ts";
+import { handleAt, idOfFile, readType, subjectAt, typeAt } from "./records.ts";
 import { isVentureView } from "../venture-views.ts";
 import { CannotRun, Refused, type NaiveError } from "../../core/effect/errors.ts";
 import { VentureFs, readJson } from "../../core/effect/fs.ts";
-import { Model } from "../../core/effect/model.ts";
+import { lackIn, Model, NO_MODEL, type ToolLack } from "../../core/effect/model.ts";
 import { asProgramRun, runSession } from "../../core/effect/program-run.ts";
 import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
 import { VentureLayer, type VentureOverrides, type VentureServices } from "../../core/effect/runtime.ts";
@@ -67,7 +67,10 @@ import { BUILT_ON_DRAFT, draftFile, settle, sidecar, outOfDate } from "../gate-d
 import { BLOCKS } from "../kinds/blocks.ts";
 import { statesBetween, statusIn } from "../kinds/record-kind.ts";
 import { allows, allowsHeld, misnamed, placeOf, raisedElsewhere, type Act, type ActAnswer, type CreateAct } from "./acts.ts";
-import { importRecord } from "./import.ts";
+import { suppliesOf } from "./facts.ts";
+import { importRecord, requestIdFor } from "./import.ts";
+import { recordFrom, stateOf, suppliers, toolId, toolOf, type StateAsk, type ToolAsk } from "./lacks.ts";
+import { Request } from "../../records/types/request.record.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import type { DecisionRecord as Decision } from "../../records/types/records.d.ts";
 import { resolve as resolveRoute } from "../../records/routes/routes.ts";
@@ -75,11 +78,14 @@ import { validateValue } from "../../records/validate.ts";
 import {
   DEFAULT_TRIES, activityState, allOf, mergeOwned, placesOf, stepsOf, typesOf, unwritten,
   type Activity as ProgramActivity, type Facts, type GenerateTask, type JudgeTask, type LabelTask, type PersonTask, type Program, type Rec, type RepositoryTask, type SourcesTask, type Step, type Task,
-  type Brief,
+  type Brief, type Guard,
   lackOf,
 } from "./program.ts";
 import { RepositoryReader, RepositoryReaderLive, sourceIdOf, type RepositoryRead } from "./repository.ts";
 import { SourceReader, SourceReaderLive, citedUrls, rehash, sha256, type PageRead } from "./sources.ts";
+
+/** Where requests are kept. */
+const REQUESTS = Request.route ?? "operations/requests";
 
 /** The 13 functions by their APQC category number, so a program knows whose worker it runs as. */
 const FUNCTIONS = ["strategy", "products", "marketing-and-sales", "supply-chain", "service-delivery", "customer-service", "human-capital", "it", "finance", "assets", "risk-and-compliance", "external-relationships", "capabilities"] as const;
@@ -96,7 +102,9 @@ export type AskedRecord = { readonly id: string; readonly value: Readonly<Record
  */
 export type Question =
   | { readonly kind: "confirm"; readonly text: string; readonly type: string; readonly schema: string | null; readonly fill: readonly string[]; readonly mayFill?: readonly string[]; readonly why: boolean; readonly whyNeeded?: true; readonly partsStay?: true; readonly along?: readonly string[]; readonly records: readonly AskedRecord[] }
-  | { readonly kind: "retry"; readonly tries: number; readonly why: string | null };
+  | { readonly kind: "retry"; readonly tries: number; readonly why: string | null }
+  /** What the run lacks: each record a person states and each tool a person sees to (./lacks.ts). One answer may name any of them, by its place or its tool's id. */
+  | { readonly kind: "lacks"; readonly records: readonly StateAsk[]; readonly tools: readonly ToolAsk[] };
 
 /** One line of a run's trace: an activity's state, or one step of one task, with the node it touched. */
 export type TraceLine = {
@@ -226,6 +234,9 @@ export const answerOf = (given: WaitAnswer): WaitAnswer | null => {
 };
 
 const Facts$ = Schema.Unknown;
+/** Why a tool cannot be used, as the run's journal keeps it. */
+const Lack = Schema.Struct({ tool: Schema.Literal("model"), reason: Schema.Literals(["not-built", "not-chosen", "not-signed-in", "refused", "not-answering"]), says: Schema.String });
+const isLack = (e: unknown): e is ToolLack => typeof e === "object" && e !== null && "reason" in e && "tool" in e;
 
 /** The provenance log's lines, as the runner reads them: what was written, from what, and under which session. */
 const logged = Effect.fnUntraced(function* (dir: string) {
@@ -376,6 +387,12 @@ type Carried = {
   /** The drafts this run wrote that still wait, by file. */
   drafts: Map<string, OwnDraft>;
   lines: TraceLine[];
+  /** The tools this run cannot use, and the activities each holds back, until a person says it is seen to. */
+  tools: Map<ToolLack["tool"], { readonly lack: ToolLack; readonly held: Set<string> }>;
+  /** What a person said they do not have yet, by place or tool, with the day they said it. */
+  later: Map<string, string>;
+  /** How many times a person said a tool was seen to, by its id. */
+  seenTo: Map<string, number>;
   /** What a call asks about, when the run is one task on its own. */
   about?: string;
   /** The record the run is for: its type, the place of that type, its id, and the others of its type as last read. */
@@ -503,10 +520,10 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const today = yield* Activity.make({ name: "today", success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
   const lines: TraceLine[] = [];
   live.set(run, lines);
-  const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), given: new Map(), back: new Map(), undrafted: new Map(), lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), lines, ...(call ? { about: call.about } : {}),
+  const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), given: new Map(), back: new Map(), undrafted: new Map(), lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
     ...(p.subject && payload.subject && !call ? { subject: { type: p.subject, place: placeOf(p.subject), id: payload.subject, others: [] } } : {}) };
   const ruleOf = (step: string) => ({ dir, workflow: programKey(p), run, step, ...(payload.subject ? { subject: payload.subject } : {}) });
-  let reads = 0, helds = 0, asks = 0, labels = 0, writes = 0, fetches = 0, days = 0, settled = 0, rules = 0;
+  let lacks = 0, tools = 0, reads = 0, helds = 0, asks = 0, labels = 0, writes = 0, fetches = 0, days = 0, settled = 0, rules = 0;
   /** Takes the day again, once a person has answered: a run may wait for weeks, and what it does next is dated then. */
   const readDay = Effect.fnUntraced(function* () {
     c.today = yield* Activity.make({ name: `day/${days++}`, success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
@@ -607,11 +624,17 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     return got as readonly Rec[];
   });
 
+  /** The live records of a place the program does not name, read as a step of the run. */
+  const readLive = Effect.fnUntraced(function* (type: string) {
+    const got = yield* Activity.make({ name: `held/${helds++}`, success: Facts$, error: Schema.String, execute: readType(dir, type).pipe(Effect.mapError((e) => e.message)) });
+    return got as readonly Rec[];
+  });
+
   const ask = Effect.fnUntraced(function* (prompt: string) {
     const said = yield* Activity.make({
-      name: `model/${asks++}`, success: Schema.NullOr(Schema.String), error: Schema.String,
+      name: `model/${asks++}`, success: Schema.NullOr(Schema.String), error: Schema.Union([Schema.String, Lack]),
       execute: Effect.gen(function* () { return (yield* (yield* Model).ask({ dir, messages: [{ role: "user", content: withoutAccounts(prompt) }] })).text; }).pipe(
-        Effect.mapError((e) => e.message)),
+        Effect.mapError((e) => (e._tag === "CannotRun" ? lackIn(e) : null) ?? e.message)),
     });
     return said;
   });
@@ -1090,7 +1113,17 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   });
 
   /** Runs one task once. Answers the reason a rule or repository task gave for failing, else null. */
+  /** Whether a task's tool can be used, read right before the task begins (RL-10, RL-11). It fails with the reason it cannot. */
+  const toolReady = Effect.fnUntraced(function* (tool: ToolLack["tool"]) {
+    const known = c.tools.get(tool);
+    if (known) return yield* Effect.fail(known.lack);
+    const named = yield* Activity.make({ name: `tool/${tools++}`, success: Schema.Boolean, error: Schema.String, execute: Effect.gen(function* () { return (yield* (yield* Model).settings(dir)) !== null; }).pipe(Effect.mapError((e) => e.message)) });
+    if (!named) return yield* Effect.fail<ToolLack>({ tool, reason: "not-chosen", says: NO_MODEL.replace(/:.*$/, "") });
+  });
+
   const taskOnce = Effect.fnUntraced(function* (aid: string, tid: string, t: Task, reason: string | null) {
+    const tool = toolOf(t);
+    if (tool !== null) yield* toolReady(tool);
     const all = yield* readAll(), records = seenBy(all, t.kind === "person" ? [] : placesOf(t));
     switch (t.kind) {
       case "generate": yield* generate(aid, tid, t, records, builtFrom(all, t), reason); break;
@@ -1212,7 +1245,17 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       c.tries.set(aid, tries);
       c.lines.push({ activity: aid, state: "open", note: !c.failed.has(aid) ? `entry guard holds: ${a.entry.says}` : `back to its tasks${tries > 1 ? `, try ${tries}` : ""}: ${c.failed.get(aid)}` });
       c.undrafted.clear();
-      const ruleFails = yield* tasksOnce(aid, tasks, c.failed.get(aid) ?? null);
+      const did = yield* tasksOnce(aid, tasks, c.failed.get(aid) ?? null).pipe(Effect.catchIf(isLack, (lack) => Effect.succeed(lack)));
+      if (isLack(did)) {
+        // A call that never reached an answer is no failed try. What does not need the tool goes on (RL-10).
+        c.tries.set(aid, tries - 1);
+        const at = c.tools.get(did.tool) ?? { lack: did, held: new Set<string>() };
+        at.held.add(aid);
+        c.tools.set(did.tool, at);
+        c.lines.push({ activity: aid, state: "waiting", note: `waits on ${did.tool}, ${did.reason}: ${did.says}` });
+        return;
+      }
+      const ruleFails = did;
       const records = yield* readAll(), v = exit.check(liveFacts(records));
       const why = [...ruleFails, ...(v.ok ? [] : [v.why, ...[...c.undrafted.values()].map((e) => `what the model wrote was refused: ${inWords(e)}`)])].join("; ");
       if (!why) {
@@ -1244,6 +1287,60 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     return JSON.stringify({ process: p.id, version, ...t, lines: c.lines } satisfies RunTrace);
   });
 
+  /**
+   * The records the closed activities wait on that only a person can give, each with one request through the door that
+   * names every element that waits (RL-1, RL-3). One this program makes itself, another process can make now, or a draft of which waits for a person, is not asked for.
+   */
+  const missingRecords = Effect.fnUntraced(function* (closed: readonly (readonly [string, Guard])[], facts: Facts) {
+    const waits = new Map<string, string[]>(), own = new Set([...(p.subject ? [placeOf(p.subject)] : []), ...suppliesOf(p).makes ?? []]);
+    for (const [id, g] of closed) for (const at of new Set(g.reads)) if (!own.has(at) && !(facts.records.get(at) ?? []).length) waits.set(at, [...waits.get(at) ?? [], id]);
+    if (!waits.size) return [];
+    return yield* Activity.make({
+      name: `lacks/${lacks++}`, success: Schema.Array(Schema.Struct({ place: Schema.String, waits: Schema.Array(Schema.String) })), error: Schema.String,
+      execute: Effect.gen(function* () {
+        const by = yield* suppliers(dir, p.id, [...waits.keys()]), ask = yield* Effect.filter([...waits], ([at]) => by.get(at) === null ? Effect.map(heldOf(dir, at), (drafts) => !drafts.length) : Effect.succeed(false));
+        for (const [at, ids] of ask) for (const element of ids) yield* importRecord(dir, handleAt(at), { element, run }, { required: true, today: c.today }).pipe(Effect.catchTag("RecordMissing", () => Effect.void));
+        return ask.map(([place, ids]) => ({ place, waits: ids }));
+      }).pipe(Effect.mapError((e) => e.message)),
+    });
+  });
+
+  /** Puts what the run lacks to a person as one question, takes what they answer of it, and goes back to look again (RL-4 to RL-6, RL-13). */
+  const askLacks = Effect.fnUntraced(function* (missing: readonly { readonly place: string; readonly waits: readonly string[] }[]) {
+    const n = (c.waits.get("lacks") ?? 0) + 1, wait = confirmName("lacks", n);
+    c.waits.set("lacks", n);
+    const titles = (ids: Iterable<string>): string[] => [...ids].map((id) => p.activities[id]!.title), of = (id: string) => ({ ...(c.later.has(id) ? { later: c.later.get(id)! } : {}), ...(c.back.has(`lacks/${id}`) ? { back: c.back.get(`lacks/${id}`)! } : {}) });
+    const records = missing.map(({ place, waits }): StateAsk => { const s = stateOf(place); return { ...s, value: { ...s.value, ...c.given.get(`lacks/${place}`)?.fill }, waits: titles(waits), ...of(place) }; });
+    const lacking = [...c.tools.values()].map(({ lack, held }): ToolAsk => ({ lack, seen: c.seenTo.get(toolId(lack.tool)) ?? 0, waits: titles(held), ...of(toolId(lack.tool)) }));
+    c.lines.push({ activity: missing[0]?.waits[0] ?? [...[...c.tools.values()][0]?.held ?? []][0] ?? p.id, state: "waiting", wait, question: { kind: "lacks", records, tools: lacking }, note: `waits on a person for ${[...records.map((r) => r.place), ...lacking.map((t) => `${t.lack.tool} (${t.lack.reason})`)].join(", ")}` });
+    const said = yield* DurableDeferred.await(confirmPoint(wait));
+    yield* readDay();
+    if (said.answer === "look") return;
+    const stranger = (yield* Activity.make({ name: `who/${wait}`, success: Schema.Struct({ why: Schema.NullOr(Schema.String) }), execute: Effect.sync(() => ({ why: notListedPerson(dir, said.by) })) })).why;
+    const answers = Object.entries(said.records ?? {});
+    for (const [id, one] of answers) {
+      const key = `lacks/${id}`, ask = records.find((r) => r.place === id);
+      if (stranger !== null) { c.back.set(key, `${stranger}, so the answer does not count and nothing of it was kept`); continue; }
+      c.back.delete(key);
+      if (one.answer === "reject") { c.later.set(id, c.today); c.lines.push({ activity: p.id, note: `${said.by} does not have ${id} yet, so the question stays open` }); continue; }
+      c.later.delete(id);
+      // Told that a tool is seen to, the run reads it again and calls it once more.
+      if (!ask) { const tool = lacking.find((t) => toolId(t.lack.tool) === id); if (tool) { c.tools.delete(tool.lack.tool); c.seenTo.set(id, tool.seen + 1); } continue; }
+      const fill = Object.fromEntries(Object.entries({ ...c.given.get(key)?.fill, ...one.fill }).filter(([k, v]) => ask.fill.includes(k) && v !== null));
+      c.given.set(key, { was: ask.value, fill, from: Object.fromEntries(Object.keys(fill).map((k) => [k, said.by])) });
+      const rec = recordFrom(ask, fill, onlyIdOf(ask.place)), less = ask.fill.filter((k) => fill[k] === undefined);
+      const bad = ask.schema === null || less.length ? null : validateValue(ask.schema, ask.names ? { venture: "this", ...rec.value } : rec.value);
+      const why = less.length ? `it still has no ${less.join(" and no ")}` : bad && bad.status !== 0 ? (bad.stdout || bad.stderr).trim().split("\n")[0]! : null;
+      if (why !== null) { c.back.set(key, why); continue; }
+      const w = yield* write(p.id, "lacks", ask.place, rec, [], undefined, [], said.by);
+      c.lines.push({ activity: p.id, step: "state", op: "write", by: said.by, node: routeOf(ask.place, rec.id), before: "missing", after: w.held ? "held" : w.ok ? "live" : "missing", note: w.ok ? `stated by ${said.by}, through the door as that person` : `refused by the door: ${w.error ?? "no reason given"}` });
+      if (!w.ok) { c.back.set(key, w.error ?? "the door refused it"); continue; }
+      c.given.delete(key);
+      const request = (yield* readLive(REQUESTS)).find((r) => r.id === requestIdFor(handleAt(ask.place)));
+      if (request?.value["status"] === "requested") yield* write(p.id, "lacks", REQUESTS, { id: request.id, value: { ...request.value, status: "approved" } }, [], undefined, [request], said.by);
+    }
+  });
+
   if (call) return yield* runCall(call);
   // An answer taken back is asked about first, by the same run that then works out the rest from the new one (AnswerAgain.tla).
   if (payload.again) {
@@ -1263,9 +1360,12 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     if (states.every(([, s]) => s === "met")) {
       return yield* close({ outcome: "done", why: `every activity is met${c.handed.size ? " or handed on" : ""}: ${ids.join(", ")}`, ...gradeOf(c) });
     }
-    const open = parts.find((_, n) => states[n]![1] === "open");
+    const held = new Set([...c.tools.values()].flatMap((t) => [...t.held]));
+    const open = parts.find((x, n) => states[n]![1] === "open" && !held.has(x.id));
     if (!open) {
       const closed = states.filter(([, s]) => s === "waiting").map(([id]) => [id, p.activities[id]!.entry] as const);
+      const missing = yield* missingRecords(closed, facts);
+      if (missing.length || c.tools.size) { yield* askLacks(missing); continue; }
       const reads = closed.some(([, g]) => g === unwritten) ? [] : [...new Set(closed.flatMap(([, g]) => g.reads))].toSorted();
       return yield* close({ outcome: "waiting", why: closed.map(([id, g]) => `${id} waits on ${lackOf(g, facts)}`).join("; ") || "no activity is written", ...(reads.length ? { waitsFor: reads } : {}), ...gradeOf(c) });
     }

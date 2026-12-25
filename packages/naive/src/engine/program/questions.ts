@@ -8,6 +8,7 @@ import { Effect } from "effect";
 import { openRuns } from "../../core/effect/durable.ts";
 import { validateValue } from "../../records/validate.ts";
 import type { ProgramFact } from "./facts.ts";
+import { plainOf, toolId, toolText } from "./lacks.ts";
 import { freedBy, PROGRAMS } from "./open-runs.ts";
 import { readProgramFacts } from "./read-facts.ts";
 import type { AskedRecord, Question, Said, TraceLine, WaitAnswer } from "./run.ts";
@@ -16,11 +17,13 @@ import type { AskedRecord, Question, Said, TraceLine, WaitAnswer } from "./run.t
 export type Asked =
   | (Omit<Extract<Question, { kind: "confirm" }>, "records"> & { readonly record: AskedRecord })
   | Extract<Question, { kind: "retry" }>;
+/** On a question about something a run lacks: which processes' activities wait on it, and the day a person said they do not have it yet. */
+export type Lacking = { readonly waits: readonly string[]; readonly later: string | null; readonly tool: boolean };
 
 /** A question that waits, with the process and the record its run is for, and since when. `freed` names a record written since that lets it go on unanswered. */
 export type OpenQuestion = {
   readonly code: string; readonly program: ProgramFact; readonly subject: string | null; readonly activity: string; readonly task: string | null;
-  readonly run: string; readonly wait: string; readonly since: string; readonly freed: string | null; readonly asks: Asked;
+  readonly run: string; readonly wait: string; readonly since: string; readonly freed: string | null; readonly asks: Asked; readonly lacks?: Lacking;
 };
 
 /** A question's code: 5 letters and digits, with none that read alike. Pure. */
@@ -28,6 +31,8 @@ const codeOf = (parts: readonly unknown[]): string => {
   const letters = "23456789abcdefghjkmnpqrstuvwxyz", hash = createHash("sha256").update(JSON.stringify(parts)).digest();
   return [...hash.subarray(0, 5)].map((b) => letters[b % letters.length]).join("");
 };
+
+const capital = (s: string): string => s.replace(/^./, (c) => c.toUpperCase());
 
 /** Every question that waits on a person, in the order of the processes, or those of one process. */
 export const openQuestions = Effect.fnUntraced(function* (dir: string, only: { readonly process?: string | undefined; readonly subject?: string | undefined } = {}) {
@@ -40,6 +45,20 @@ export const openQuestions = Effect.fnUntraced(function* (dir: string, only: { r
     if (!line || !q) continue;
     const at = { program, subject, activity: line.activity, task: line.task ?? null, run: r.id, wait, since, freed: yield* freedBy(dir, r.waits) };
     if (q.kind === "retry") { out.push({ ...at, code: codeOf([r.id, wait]), asks: q }); continue; }
+    if (q.kind === "lacks") {
+      const add = (id: string, code: readonly unknown[], lacks: Lacking, asks: Asked): void => {
+        // Several runs may wait on one record. It is asked for once, and the question names all of them.
+        const had = out.findIndex((x) => x.lacks && !x.lacks.tool && x.asks.kind === "confirm" && x.asks.record.id === id), first = out[had];
+        if (first?.lacks && !lacks.tool) out[had] = { ...first, lacks: { ...first.lacks, waits: [...new Set([...first.lacks.waits, ...lacks.waits])] } };
+        else out.push({ ...at, code: codeOf([r.id, ...code]), asks, lacks });
+      };
+      const back = (x: { readonly back?: string }) => (x.back === undefined ? {} : { back: x.back });
+      for (const s of q.records) add(s.place, [s.place, s.value, s.back ?? null], { waits: s.waits, later: s.later ?? null, tool: false },
+        { kind: "confirm", text: `${capital(plainOf(s.type))} is not written down yet, and only a person can give the first one.`, type: s.type, schema: s.schema, fill: s.fill, why: false, record: { id: s.place, value: s.value, ...back(s) } });
+      for (const t of q.tools) add(toolId(t.lack.tool), [t.lack, t.back ?? null, t.seen], { waits: t.waits, later: t.later ?? null, tool: true },
+        { kind: "confirm", text: toolText(t.lack), type: "tool", schema: null, fill: [], why: false, record: { id: toolId(t.lack.tool), value: {}, ...back(t) } });
+      continue;
+    }
     const { records, ...rest } = q;
     // The code leaves out which time the run asks, so a question about one record stands while another is answered.
     for (const record of records) out.push({ ...at, code: codeOf([r.id, line.task, record.id, record.value, record.back ?? null]), asks: { ...rest, record } });
@@ -49,7 +68,8 @@ export const openQuestions = Effect.fnUntraced(function* (dir: string, only: { r
 
 /** One line that says how many questions wait and where to answer them, or null when none does, for the commands a person already reads. */
 export const waitingLine = Effect.fnUntraced(function* (dir: string) {
-  const n = (yield* openQuestions(dir)).length;
+  // One a person put off is still open, and is not put again.
+  const n = (yield* openQuestions(dir)).filter((q) => !q.lacks?.later).length;
   return n ? `${n === 1 ? "1 question waits" : `${n} questions wait`} on you: naive process shows ${n === 1 ? "it" : "them"} and how to answer.` : null;
 });
 

@@ -127,6 +127,17 @@
         "strategy/problem",
         "validation/research-syntheses"
       ],
+      "needs": [
+        "industries",
+        "strategy/icp",
+        "strategy/problem",
+        "validation/interviews"
+      ],
+      "makes": [
+        "operations/requests",
+        "purpose/competitor",
+        "validation/research-syntheses"
+      ],
       "asks_model": [
         "intake",
         "subject"
@@ -195,6 +206,15 @@
         "validation/pricing",
         "validation/research-syntheses",
         "validation/solution"
+      ],
+      "needs": [
+        "strategy/icp",
+        "strategy/problem",
+        "validation/interviews"
+      ],
+      "makes": [
+        "validation/plan",
+        "validation/research-syntheses"
       ],
       "asks_model": [
         "intake",
@@ -271,6 +291,12 @@
         "strategy/constraints",
         "strategy/swot"
       ],
+      "needs": [
+        "it/connections",
+        "people/team-plan",
+        "product",
+        "strategy/goals"
+      ],
       "asks_model": [
         "intake",
         "subject"
@@ -321,6 +347,11 @@
       ],
       "writes": [
         "operations/requests",
+        "strategy/vision"
+      ],
+      "needs": [
+        "strategy/constraints",
+        "strategy/problem",
         "strategy/vision"
       ],
       "asks_model": [
@@ -383,6 +414,11 @@
       "writes": [
         "operations/requests",
         "strategy/corporate-transactions"
+      ],
+      "needs": [
+        "governance/ownership",
+        "strategy/constraints",
+        "strategy/goals"
       ],
       "asks_model": [
         "intake",
@@ -5611,6 +5647,9 @@
       "writes": [
         "support/cases",
         "support/cases/[id]"
+      ],
+      "needs": [
+        "support/cases"
       ],
       "asks_model": [
         "intake",

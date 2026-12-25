@@ -65,7 +65,9 @@ test("a founder starts a process, reads its question in words and answers it, by
   const dir = business(KNOWN), rosa = ["--by", "Rosa Marin"];
   assert.match(naive(dir, []).text, /No process asks you anything now/);
   const none = naive(dir, ["1.1.1"]);
-  assert.equal(none.code, 2); assert.match(none.text, /no model is configured.*Nothing was started/);
+  assert.equal(none.code, 5); assert.match(none.text, /AI model.*Not chosen: no model is configured/);
+  const ended = await asked(dir);
+  assert.equal(naive(dir, ["end", ended[0]!.code, ...rosa]).code, 1, "a founder may end it there and start again once a model is named");
 
   const begun = naive(dir, ["1.1.1", "--fixtures", NOBODY]);
   assert.equal(begun.code, 5, begun.text);
@@ -80,7 +82,6 @@ test("a founder starts a process, reads its question in words and answers it, by
   await refused(yes, /say who is answering/);
   await refused([...yes, "--by", "Ana"], /Ana is nobody this business knows/);
   await refused([...yes, ...rosa, "--set", "colour=red"], /Nothing is to be filled in here, so colour is not taken/);
-  await refused(["yes", code, ...rosa], /no model is configured.*Your answer was not taken, and the question still waits/);
   await refused(["retry", code, ...rosa], /answered yes or no/);
   await refused(["yes"], /named by its code/);
   await refused(["1.1.1", "--colour"], /has no --colour/);
@@ -157,13 +158,13 @@ test("an assistant reads the same question through its connection, prints nothin
   assert.match(LEAVE_IT, /Only they answer/);
 });
 
-test("a process that lacks its first records says which, what they hold back and how to write one", async () => {
-  const said = naive(business(), ["1.1.1", "--fixtures", saved({})]).text;
-  assert.match(said, /needs this first: strategy\/problem and strategy\/icp exist/);
-  assert.match(said, /Held back: Identify competitors, and \d+ more that follow/);
-  assert.match(said, /naive strategy\/problem write --input <file\.json> --as person --by "/); assert.match(said, /naive strategy\/icp\/<id> write --input/);
-  assert.match(said, /The file holds:\n +statement: /);
-  assert.doesNotMatch(said, /1\.1\.1\.|N1/, "no activity id");
+test("a process that lacks its first records asks for each, says what waits on it and names no file to write by hand", async () => {
+  const said = naive(business(), ["1.1.1", "--fixtures", saved({})]);
+  assert.equal(said.code, 5);
+  assert.match(said.text, /The problem is not written down yet/); assert.match(said.text, /The customer is not written down yet/);
+  assert.match(said.text, /Waiting for it: Identify competitors/);
+  assert.match(said.text, /What it needs:\n +statement \(needed\): /);
+  assert.doesNotMatch(said.text, /--input|1\.1\.1\.|N1/, "no file to write and no activity id");
 });
 
 test("words a person types become what the record wants", () => {

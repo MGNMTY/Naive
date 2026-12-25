@@ -6,15 +6,13 @@
 import { Effect } from "effect";
 import { runStanding } from "../../core/effect/durable.ts";
 import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
-import { Model, ModelFake, NO_MODEL } from "../../core/effect/model.ts";
+import { ModelFake } from "../../core/effect/model.ts";
 import type { VentureServices } from "../../core/effect/runtime.ts";
 import { now } from "../../platform/clock.ts";
 import { knownKeys, recordRun, type WorkflowRun } from "../due.ts";
 import { mayStartWorkerEffect } from "../prerequisites.ts";
-import { asksModel, asksModelAfter, partsOf } from "./intake.ts";
 import { freedBy, PROGRAMS } from "./open-runs.ts";
-import { lackOf, unwritten, type Facts, type Program } from "./program.ts";
-import { readType } from "./records.ts";
+import type { Program } from "./program.ts";
 import { secretKinds } from "../screen.ts";
 import { type AskAgain, answerOf, functionOf, programKey, programLayer, runName, runProgram, type RunTrace, type WaitAnswer } from "./run.ts";
 import { RepositoryReaderFake, RepositoryReaderLive, type SavedRepository } from "./repository.ts";
@@ -84,20 +82,11 @@ const whysOf = (a: WaitAnswer): readonly string[] => {
   return [said.why, ...Object.values(said.records ?? {}).map((r) => r.why)].filter((w) => typeof w === "string");
 };
 
-/** What the first activity of a run waits on before it can open, or null when it can, or when nobody has written it. */
-const firstLack = Effect.fnUntraced(function* (p: Program, dir: string, part: "intake" | "subject") {
-  const id = partsOf(p, part)[0]?.id, entry = id === undefined ? undefined : p.activities[id]!.entry;
-  if (!entry || entry === unwritten) return null;
-  const records = new Map(yield* Effect.forEach(entry.reads, (place) => Effect.map(readType(dir, place), (rs) => [place, rs] as const)));
-  const facts: Facts = { records, met: new Set(), verdicts: new Map(), today: now().toISOString().slice(0, 10) };
-  return entry.holds(facts) ? null : lackOf(entry, facts);
-});
-
 /**
  * Starts or continues the run of one process for one subject, and writes a finished one in the run log. What the loop
- * would not start is not started by hand either: a process of a function the business does not run, a blocked one, or one that asks a model where none is named. A run
- * that is open already was started, so its prerequisites are not asked about again. One that would reach a model with
- * none named is left waiting, its question unanswered, because a run that fails there is closed and starts over.
+ * would not start is not started by hand either: a process of a function the business does not run, or a blocked one. A run
+ * that is open already was started, so its prerequisites are not asked about again. One that needs a record or a tool it
+ * does not have starts, does what it can, and asks a person for it (./lacks.ts).
  */
 export const startRun = Effect.fn("startRun")(function* (p: Program, dir: string, opts: { readonly subject?: string | undefined; readonly answer?: WaitAnswer | undefined; readonly again?: AskAgain | undefined; readonly saved?: SavedAnswers } = {}): Effect.fn.Return<Started, NaiveError, VentureServices> {
   const { answer, saved } = opts, subject = opts.subject ?? "";
@@ -107,14 +96,6 @@ export const startRun = Effect.fn("startRun")(function* (p: Program, dir: string
   if (!open) {
     if (!(yield* knownKeys(dir)).includes(programKey(p))) return yield* new CannotRun({ message: `this business does not list the function ${functionOf(p)} in venture.json, so ${p.id} was not started. To add it, run: naive add ${functionOf(p)}` });
     yield* mayStartWorkerEffect(dir, programKey(p));
-  }
-  const goesOn = (answer !== undefined && answer.answer !== "end") || (!answer && (!open?.waits || (yield* freedBy(dir, open.waits)) !== null));
-  // A yes that only code acts on reaches no model, so it is taken without one.
-  const part = subject ? "subject" : "intake", said = answer && answerOf(answer), yes = said?.answer === "confirm" && !Object.values(said.records ?? {}).some((r) => r.answer === "reject");
-  if (goesOn && !saved && (yes ? asksModelAfter(p, part, said.wait.split("/")[1]!) : asksModel(p, part)) && !(yield* (yield* Model).settings(dir))) {
-    const first = open ? null : yield* firstLack(p, dir, part);
-    if (first) return yield* new CannotRun({ message: `${p.id} cannot start yet, for two reasons. First, it waits on ${first.replace(/\.$/, "")}. Then, it asks a model, and ${NO_MODEL}. Nothing was started` });
-    return yield* new CannotRun({ message: `${p.id} asks a model, and ${NO_MODEL}. ${answer ? "Your answer was not taken, and the question still waits" : "Nothing was started"}` });
   }
   const layer = saved
     ? programLayer(p, dir, { model: fixtureModel(p, saved.answers ?? {}) }, undefined, SourceReaderFake(saved.pages ?? {}), saved.repositories ? RepositoryReaderFake(saved.repositories) : RepositoryReaderLive)

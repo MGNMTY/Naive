@@ -62,7 +62,7 @@ Every command below is dispatched from [`cli/naive.ts`](./cli/naive.ts) or [`cli
 - `naive authority [--json] [--md] [--check]` runs [`authority.ts`](../engine/authority.ts): who may fire each event of the shipped kinds, the worker and the target part. `--md` renders the authority table as a page, which is written on demand and never committed (EE-361); `--check` renders it to a temporary file and names it, so the suite proves the table still renders from the kinds. It reads no venture.
 - `naive authority --map [--json] [--md] [--check]` runs [`rule-map.ts`](../checks/rule-map.ts) instead: every rule Naive states, coloured by how it is checked. `naive authority --map --md` renders the rule map as a page, on demand and never committed.
 - `naive capabilities [--json]` runs [`capabilities.ts`](../engine/capabilities.ts): what the business may do, which is each capability a subphase's exit unlocks, open or locked, what a locked one still needs, and the routes and workflows it holds. The lock it reads is registered with every harness here, so a write, an append, a claim or a run on a covered route is refused while the capability is locked, through the CLI, the MCP server and `naive api` alike; a read is not. It reads only.
-- `naive blocked [--json]` runs [`prerequisites.ts`](../engine/prerequisites.ts): each of the venture's function workflows in phase, function and workflow order, met or missing, and what unblocks it first (EE-217), and each one a tool its role requires locks for workers or degrades (EE-487).
+- `naive blocked [--json]` runs [`prerequisites.ts`](../engine/prerequisites.ts): each of the venture's function workflows in phase, function and workflow order, met or missing, and what unblocks it first (EE-217), with the records nobody has written yet (EE-544), and each one a tool its role requires locks for workers or degrades (EE-487).
 - `mentura <route> write --as person --by <person>` says whose act the write is. The door proves it ([`router/README.md`](../router/README.md)): once a person's key is active, a write that names nobody is refused.
 - `mentura <route> write --override --by <person> --why <text>` is a person's explicit override of that lock, which the provenance line keeps; an agent never may.
 - `mentura decisions/<id> read|write --scope workspace` reads and writes the workspace's own decisions, in `decisions/` beside `naive-workspace.json`, through the router; a decided one that sets fields of `naive.config.json` flows down to every venture in the workspace ([`workspace-rules.ts`](../engine/workspace-rules.ts), EE-264).
@@ -156,11 +156,12 @@ The site harness (`harness/site.ts`) and `cli/naive.ts` write a venture's record
 At a terminal the questions are put one at a time and typed at; with `--json`, with no terminal or with an agent acting, only the flags answer.
 The code comes from what the question asks, so a second answer, or one to a question that has changed, is refused and never lands on the question after it.
 Only a person answers: `--by` or `MENTURA_PERSON` passes the same check a decision's approval does (`refusedPerson` in [`../engine/decisions.ts`](../engine/decisions.ts)), so an acting agent and a name the business does not list are refused.
-An answer that is refused changes nothing, and neither does one given while no model is configured for a process that goes on to ask one.
+An answer that is refused changes nothing.
+A process that needs a record only a person can give, or an AI model it cannot use, does what it can and then asks for it: what is missing, what waits on it, and each field to fill in or how to fix the tool (EE-544, [what a run lacks](../../../../docs/master/B8-inputs-import-fail-request/what-a-run-lacks.md)). A yes writes the record as yours and the run goes on. A no keeps the question open without putting it again.
 It exits 0 when what ran is done, 1 when a run ended or stopped short, 2 when it refused, and 5 when a question waits or another process holds the run; a list of questions alone exits 0.
 `--fixtures <file>` answers in place of the model from saved answers.
 `naive due`, `naive loop plan` and `naive loop tick` end with how many questions wait.
-Tests: [`tests/process-test.ts`](./tests/process-test.ts).
+Tests: [`tests/process-test.ts`](./tests/process-test.ts) and [`tests/process-lacks-test.ts`](./tests/process-lacks-test.ts).
 
 ## naive check
 

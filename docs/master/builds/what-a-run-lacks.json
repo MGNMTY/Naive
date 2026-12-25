@@ -56,7 +56,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/process-lacks-test.ts"
     ],
-    "skeleton": "8b5664702cf1dc7c42982f341d611c87d4c76ecf",
+    "skeleton": "cbbc7f08c1612d5af408b16fee43d7e2b249d5a4",
     "frozen": [
       "packages/naive/src/interfaces/tests/process-lacks-test.ts"
     ],
