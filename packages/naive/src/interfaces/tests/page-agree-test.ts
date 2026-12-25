@@ -109,10 +109,18 @@ describe("a guest says what may be kept of a talk", { concurrency: 1 }, () => {
   test("the server stops while a guest answers: they are told, their ticks stay, and the same press works later", async () => {
     const g = await invited(), page = await opened(g.link); await record(page).check(); await keep(page).check();
     await running.dispose(); await save(page);
-    await page.getByRole("alert").filter({ hasText: "This page could not be reached" }).waitFor(); await picture(page, "7-not-reached");
+    await page.getByRole("alert").filter({ hasText: "try again" }).waitFor({ timeout: 15_000 }); await picture(page, "7-not-reached");
     assert.deepEqual([await record(page).isChecked(), await keep(page).isChecked()], [true, true]);
     running = serve(); await running.runPromise(Effect.void); await save(page); await says(page, "The talk may be recorded");
     assert.deepEqual(await answers(g.talk), [{ recorded: true, stored: true }]);
+  });
+
+  test("the server takes an answer and never says so: the guest is told, and the same press works", async () => {
+    const g = await invited(), page = await opened(g.link); await keep(page).check();
+    await page.route("**/api/agree", () => {}, { times: 1 }); await save(page);
+    await page.getByRole("alert").filter({ hasText: "No answer came back" }).waitFor({ timeout: 15_000 });
+    assert.equal(await keep(page).isChecked(), true); await save(page); await says(page, "What you say may be kept.");
+    assert.deepEqual(await answers(g.talk), [{ recorded: false, stored: true }]);
   });
 
   test("two windows at once: the last answer counts, and the secret is in no log and no table", async () => {
