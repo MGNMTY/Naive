@@ -46,6 +46,20 @@ export const PAGE = `<!doctype html>
     <p id="joining-says" role="status"></p>
     <button id="joining-back">Go back</button>
   </section>
+  <section id="agree" hidden>
+    <h1 id="agree-title" tabindex="-1"></h1>
+    <p id="agree-opens"></p>
+    <p id="agree-when" class="soft"></p>
+    <p id="agree-now" class="note" role="status" hidden></p>
+    <button id="agree-change" hidden>Change my answer</button>
+    <form id="agree-form" novalidate>
+      <div id="agree-boxes"></div>
+      <p id="agree-free"></p>
+      <button id="agree-save" class="act" type="submit">Save my answer</button>
+    </form>
+    <p id="agree-later" class="soft"></p>
+    <p id="agree-asks" class="soft"></p>
+  </section>
   <section id="answered" hidden>
     <h1 tabindex="-1"></h1>
     <p id="came" role="status"></p>
@@ -88,6 +102,8 @@ p { margin: 0 0 1rem; } .soft { color: var(--soft); font-size: .9375rem; } #wher
 a { color: var(--act); overflow-wrap: anywhere; } ul { padding: 0; margin: 0; list-style: none; } li { border-top: 1px solid var(--rule); } li a { display: block; padding: .75rem 0; text-decoration: none; } li span { display: block; color: var(--soft); font-size: .9375rem; }
 label { display: block; margin: 1.5rem 0 .125rem; font-weight: 600; } .means { margin: 0 0 .375rem; }
 textarea, select { display: block; width: 100%; min-height: 3rem; padding: .625rem .875rem; border: 1px solid var(--soft); border-radius: .5rem; background: var(--paper); color: var(--ink); font: inherit; } textarea { field-sizing: content; resize: vertical; }
+label.box { display: grid; grid-template-columns: 1.75rem 1fr; gap: 0 .75rem; margin: 0 0 .75rem; padding: 1rem; border: 1px solid var(--rule); border-radius: .5rem; cursor: pointer; } .box input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--act); } .box .soft { grid-column: 2; font-weight: 400; margin-top: .25rem; }
+.box:has(:disabled) { opacity: .55; cursor: default; } #agree-free, #agree-later { margin-top: 1.25rem; } #agree-change { margin-bottom: .5rem; }
 .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 1.75rem 0 1rem; } @media (max-width: 30rem) { .buttons { grid-template-columns: 1fr; } }
 button { width: 100%; min-height: 3.25rem; padding: .5rem 1rem; border: 1px solid var(--soft); border-radius: .5rem; background: none; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
 a.act { display: block; min-height: 3.25rem; padding: .8rem 1rem; border-radius: .5rem; text-align: center; font-weight: 600; text-decoration: none; }

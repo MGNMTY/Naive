@@ -141,7 +141,7 @@ describe("what a guest agreed to before a talk", { concurrency: 1 }, () => {
     await other.query("commit"); assert.equal(await waits, "no-consent");
 
     const h = await invited(); good(await guest(h.secret, true, true));
-    await app.query("begin"); await app.query("select sign_in('their-ai')"); await app.query(...([transcript(h.talk)[0], [h.talk]] as const));
+    await app.query("begin"); await app.query("select sign_in('their-ai')"); await app.query(transcript(h.talk)[0], [h.talk]);
     const no = guest(h.secret, false, false, other);
     assert.equal(await Promise.race([no, new Promise((r) => { setTimeout(r, 200, "still waiting"); })]), "still waiting");
     await app.query("commit"); good(await no);

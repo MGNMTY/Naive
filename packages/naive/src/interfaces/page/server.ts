@@ -12,10 +12,13 @@
 //   POST /api/accounts/gmail/ask             connect or disconnect was pressed: what the passkey must sign
 //   POST /api/accounts/gmail/do              what it signed, and where to go on to sign in
 //   GET  /api/accounts/gmail/<business>/<connection>  whether the sign-in at Google is done, and whose account it is
+//   GET  /agree                              the page: a guest says what may be kept of a talk. The link's secret stands after the #
+//   POST /api/agree/look                     what stands behind a guest's link
+//   POST /api/agree                          the two boxes, as the guest left them
 import { createServer } from "node:http";
 import { NodeHttpServer } from "@effect/platform-node";
 import { PgClient } from "@effect/sql-pg";
-import { ByteSize, Effect, Layer, type Redacted, Schema } from "effect";
+import { ByteSize, Effect, Layer, Redacted, Schema } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import { MaxBodySize } from "effect/http/HttpIncomingMessage";
 import type { ServeError } from "effect/http/HttpServerError";
@@ -29,9 +32,10 @@ import { Accounts, AccountsLive } from "./accounts.ts";
 import { Answers, AnswersLive } from "./answers.ts";
 import { pageScript } from "./browser/build.ts";
 import { PAGE, STYLE } from "./browser/html.ts";
+import { Guests, GuestsLive } from "./guest.ts";
 import { AUTH_PATH, OPEN, SignIn, SignInLive } from "./sign-in.ts";
 import type { Who } from "./signing.ts";
-import { Pressed, type Site, siteOf, Touched, Wish } from "./statement.ts";
+import { GuestAnswers, GuestLooks, Pressed, type Site, siteOf, Touched, Wish } from "./statement.ts";
 
 const SAFE = {
   "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
@@ -66,7 +70,7 @@ const Routes = (site: Site, script: string) => {
   const about = <A, E, R>(work: (_who: Who, _code: string) => Effect.Effect<A, E, R>) => Effect.flatMap(asker, (who) => Effect.flatMap(Question, ({ code }) => work(who, code)));
   const file = (body: string, contentType: string) => Effect.succeed(HttpServerResponse.text(body, { contentType })), page = file(PAGE, "text/html; charset=utf-8");
   return HttpRouter.addAll([
-    HttpRouter.route("GET", "/", page), HttpRouter.route("GET", "/q/:code", page), HttpRouter.route("GET", "/first", page), HttpRouter.route("GET", "/accounts/gmail", page),
+    HttpRouter.route("GET", "/", page), HttpRouter.route("GET", "/q/:code", page), HttpRouter.route("GET", "/first", page), HttpRouter.route("GET", "/accounts/gmail", page), HttpRouter.route("GET", "/agree", page),
     HttpRouter.route("GET", "/page.js", file(script, "text/javascript; charset=utf-8")),
     HttpRouter.route("GET", "/page.css", file(STYLE, "text/css; charset=utf-8")),
     HttpRouter.route("POST", "/api/first", fromPage(Effect.gen(function* () {
@@ -84,6 +88,8 @@ const Routes = (site: Site, script: string) => {
     HttpRouter.route("POST", "/api/accounts/gmail/ask", fromPage(Effect.gen(function* () { return yield* (yield* Accounts).ask(yield* asker, yield* HttpServerRequest.schemaBodyJson(Wish)); }))),
     HttpRouter.route("POST", "/api/accounts/gmail/do", fromPage(Effect.gen(function* () { return yield* (yield* Accounts).does(yield* asker, yield* HttpServerRequest.schemaBodyJson(Touched)); }))),
     HttpRouter.route("GET", "/api/accounts/gmail/:business/:connection", told(Effect.gen(function* () { const { business, connection } = yield* Joining; return yield* (yield* Accounts).joined(yield* asker, business, connection); }))),
+    HttpRouter.route("POST", "/api/agree/look", fromPage(Effect.gen(function* () { const { secret } = yield* HttpServerRequest.schemaBodyJson(GuestLooks); return yield* (yield* Guests).look(Redacted.make(secret)); }))),
+    HttpRouter.route("POST", "/api/agree", fromPage(Effect.gen(function* () { const { secret, ...answer } = yield* HttpServerRequest.schemaBodyJson(GuestAnswers); return yield* (yield* Guests).answer(Redacted.make(secret), answer); }))),
     HttpRouter.route("*", `${AUTH_PATH}/*`, told(Effect.gen(function* () {
       const request = yield* HttpServerRequest.HttpServerRequest;
       if (!OPEN.has(request.url.split("?")[0]!)) return yield* new Refused({ rule: "nothing", message: "There is nothing here." });
@@ -97,7 +103,7 @@ export type Serving = { readonly origin: string; readonly port: number; readonly
 export const ServerLive = (o: Serving, vendor: Layer.Layer<Outside> = NangoLive): Layer.Layer<never, CannotRun | SqlError | ServeError, VentureServices> => Layer.unwrap(Effect.gen(function* () {
   const site = siteOf(o.origin), accounts = AccountsLive(site).pipe(Layer.provide(Layer.provideMerge(ConnectionsLive.pipe(Layer.provide(vendor)), RecordsLive).pipe(Layer.provide(PgClient.layer({ url: o.records, maxConnections: 4 })))));
   return HttpRouter.serve(Routes(site, yield* pageScript), { disableLogger: true, disableListenLog: true }).pipe(
-    Layer.provide(AnswersLive(site)), Layer.provide(accounts), Layer.provide(SignInLive(site, o.secret, o.database)), Layer.provide(PgClient.layer({ url: o.database, maxConnections: 4 })),
+    Layer.provide(AnswersLive(site)), Layer.provide(GuestsLive), Layer.provide(accounts), Layer.provide(SignInLive(site, o.secret, o.database)), Layer.provide(PgClient.layer({ url: o.database, maxConnections: 4 })),
     Layer.provide(Layer.succeed(MaxBodySize, ByteSize.bytes(262_144))),
     Layer.provide(NodeHttpServer.layer(() => createServer(), { port: o.port, host: "127.0.0.1" })));
 }));

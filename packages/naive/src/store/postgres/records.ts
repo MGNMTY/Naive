@@ -47,7 +47,7 @@ export const Records = Context.Service<"naive/BusinessRecords", RecordsShape>("n
 export const sha256 = (s: string): string => createHash("sha256").update(s).digest("hex");
 const refuse = (rule: string, message: string) => new Refused({ rule, message });
 /** A refusal the tables raised (`refuse` in ./tables.sql), as one of ours. Any other failure stays what it was. */
-const asRefused = <E>(e: E): E | Refused => {
+export const asRefused = <E>(e: E): E | Refused => {
   const c = (e instanceof SqlError ? e.reason.cause : null) as { readonly code?: string; readonly detail?: string; readonly message?: string } | null;
   return c?.code === "NAIVE" ? refuse(c.detail ?? "refused", c.message ?? "refused") : e;
 };

@@ -24,6 +24,25 @@ stateDiagram-v2
     taken --> [*]
 ```
 
+## A guest's agreement
+
+`/agree#<secret>` is for somebody invited to a talk.
+It has two boxes, being recorded and having what they say kept, and neither is ever ticked beforehand.
+The answer goes to the database, where [`consent.sql`](../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.sql) refuses a recording, a transcript, a quote or a need that the guest did not agree to before the talk began.
+The words are a draft in [`consent.ts`](../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.ts): no link is made for a business until a person there agrees them.
+
+```mermaid
+stateDiagram-v2
+    [*] --> unanswered: the link is opened
+    unanswered --> answered: the boxes are saved, ticked or not
+    answered --> answered: changed before the talk begins
+    answered --> begun: the talk begins
+    begun --> begun: a box is taken back, never added
+```
+
+Whoever can read the invitation can answer it, and that includes the founder, whose sent mail holds the link.
+What was kept stays after a no and after the guest's name and address are deleted.
+
 ## Where things are
 
 | Path | Holds |
@@ -34,6 +53,7 @@ stateDiagram-v2
 | [`view.ts`](./view.ts) | A question in plain words. |
 | [`answers.ts`](./answers.ts) | Look, ask, answer, and what came of an answer. |
 | [`accounts.ts`](./accounts.ts) | `/accounts/gmail`: a person connects their own Gmail, sees which mailbox it is, and disconnects it. |
+| [`guest.ts`](./guest.ts) | `/agree`: a guest with no account says what may be kept of a talk. |
 | [`signing.ts`](./signing.ts) | A touch of the passkey on one exact statement, for an answer and for an account. |
 | [`server.ts`](./server.ts), [`serve.ts`](./serve.ts) | The routes, and the command that serves them. |
 | [`first-passkey.ts`](./first-passkey.ts) | Gives a person the link that adds their first passkey. |
@@ -50,7 +70,8 @@ stateDiagram-v2
   With `--pictures <folder>` it keeps a picture of each screen.
 - `node packages/naive/src/interfaces/tests/page-gmail-test.ts` connects a Gmail on the page, with [a stand-in for Nango and Google](../../engine/connections/nango-for-tests.ts).
   No real account has signed in here yet.
-- `node test.ts` runs neither, because CI has no Postgres.
+- `node packages/naive/src/interfaces/tests/page-agree-test.ts` answers as a guest in Chromium and looks in the database. It takes `--pictures <folder>` too.
+- `node test.ts` runs none of them, because CI has no Postgres.
 
 ## How it connects
 
@@ -67,3 +88,5 @@ stateDiagram-v2
 - A limit on how often one browser may ask: not built.
 - A question that asks for an account by itself, so that a harness opens this screen when a step needs a mailbox: not built.
 - Showing a mail and taking the yes to send it: not built.
+- The guest's link in the invitation mail, and a mail to the guest that says what was answered: not built.
+- Stopping a meeting tool from recording: not built. The database refuses to keep the recording.

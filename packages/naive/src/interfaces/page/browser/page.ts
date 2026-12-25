@@ -3,6 +3,7 @@
 // The page in the browser: sign in with a passkey, read the question, and answer it with the passkey again.
 // Everything that came from a business is put in as text, never as HTML.
 import { Data, Effect } from "effect";
+import type { Agreement } from "../../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.ts";
 import type { Account, Field, GoSignIn, Joined, Look, Shown, Told, ToTouch, Waiting, Word } from "../statement.ts";
 
 class PageError extends Data.TaggedError("PageError")<{ readonly why: string; readonly message: string }> {}
@@ -149,8 +150,34 @@ const signIn = Effect.gen(function* () {
   yield* ask("/api/auth/passkey/verify-authentication", { response: yield* touch(yield* ask("/api/auth/passkey/generate-authenticate-options")) });
   if (location.pathname === "/first") location.replace("/"); else yield* begin;
 });
+/** What a guest's own answer means, in one line. */
+const agreed = ({ recorded, stored }: { readonly recorded: boolean; readonly stored: boolean }): string => stored ? recorded ? "The talk may be recorded, and what you say may be kept." : "The talk may not be recorded. What you say may be kept." : "Nothing of the talk may be recorded or kept.";
+/** Both boxes are always drawn empty, also for a guest who ticked them before. Once the talk began, only a box they ticked is left to tick. */
+const drawAgreement = (a: Agreement, asks: boolean): void => {
+  const { says, answer: last } = a, mayTick = { recorded: !a.began || last?.recorded === true, stored: !a.began || last?.stored === true };
+  at("agree-title").textContent = says.title; at("agree-opens").textContent = says.opens;
+  put("agree-when", a.starts === null ? null : a.began ? "The talk has begun, so a box can no longer be added." : `The talk is on ${when(a.starts)}.`);
+  put("agree-now", last === null ? null : `Your answer from ${when(last.at)}: ${agreed(last)}`);
+  at("agree-boxes").replaceChildren(...(["recorded", "stored"] as const).map((name) => {
+    const box = made("input"); box.type = "checkbox"; box.name = name; box.id = `agree-${name}`; box.disabled = !mayTick[name];
+    const row = made("label", "", "box", box, made("span", says[name].label), made("span", says[name].means, "soft")); row.htmlFor = box.id; return row;
+  }));
+  at("agree-free").textContent = says.free; at("agree-later").textContent = says.later; at("agree-asks").textContent = says.asks;
+  at("agree-form").hidden = !asks; at("agree-change").hidden = asks || (a.began && !last?.recorded && !last?.stored);
+  show("agree");
+};
+const agreeing = (secret: string): Effect.Effect<void> => ask<Agreement>("/api/agree/look", { secret }).pipe(Effect.map((a) => {
+  let now = a;
+  drawAgreement(now, now.answer === null);
+  at("agree-change").onclick = () => { trouble(null); drawAgreement(now, true); };
+  at("agree-form").onsubmit = (e) => {
+    e.preventDefault();
+    const ticked = (name: string) => at<HTMLInputElement>(`agree-${name}`).checked;
+    run(ask<Agreement>("/api/agree", { secret, recorded: ticked("recorded"), stored: ticked("stored") }).pipe(Effect.map((next) => { now = next; drawAgreement(now, false); scrollTo(0, 0); })));
+  };
+}), Effect.catch((e) => Effect.sync(() => { at("loading").hidden = true; at("agree").hidden = true; trouble(e.message); })));
 /** What stands at this address, once somebody is signed in. */
-const begin: Effect.Effect<void> = location.pathname === "/accounts/gmail" ? accounts.pipe(Effect.catch((e) => Effect.sync(() => { if (e.why === "signed-out") show("sign-in"); else trouble(e.message); }))) : look;
+const begin: Effect.Effect<void> = location.pathname === "/agree" ? agreeing(location.hash.slice(1)) : location.pathname === "/accounts/gmail" ? accounts.pipe(Effect.catch((e) => Effect.sync(() => { if (e.why === "signed-out") show("sign-in"); else trouble(e.message); }))) : look;
 const first = Effect.fnUntraced(function* (secret: string) {
   const options = yield* ask<PublicKeyCredentialCreationOptionsJSON>("/api/first", { secret });
   const response = yield* passkey(() => navigator.credentials.create({ publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(options) }), "No passkey was made, so nothing was added.");
@@ -164,7 +191,7 @@ const run = (work: Effect.Effect<void, PageError>): void => {
   trouble(null);
   for (const b of document.querySelectorAll("button")) b.disabled = true;
   Effect.runFork(work.pipe(
-    Effect.catch((e) => (["changed", "ended", "signed-out", "not-signed", "nothing"].includes(e.why) ? begin : Effect.void).pipe(Effect.andThen(Effect.sync(() => { trouble(e.message); })))),
+    Effect.catch((e) => (["changed", "ended", "signed-out", "not-signed", "nothing", "too-late"].includes(e.why) ? begin : Effect.void).pipe(Effect.andThen(Effect.sync(() => { trouble(e.message); })))),
     Effect.ensuring(Effect.sync(() => { for (const b of document.querySelectorAll("button")) b.disabled = false; })),
   ));
 };
