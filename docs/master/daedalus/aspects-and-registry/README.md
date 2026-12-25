@@ -205,8 +205,8 @@ Bind the eight-aspect vocabulary into Daedalus's standard package and bind the r
 ### Function
 
 - The encoded aspect list lives in `packages/daedalus/src/standard/shape.ts` with the shape every design is written in (EE-556): every place a change touches, times the eight aspects, times five questions, each cell a requirement or a reason it does not apply.
-- `packages/daedalus/src/checks/check-design-grid.ts` refuses a design with a blank cell, a place it uses and leaves out, a sentence that fills two cells, or a part or a proof that is not in the code, and names each one.
-- A design is not done while any requirement on an outside service ran only against a stand-in. The check finds the stand-in from the code, and a real run counts only with ids the service itself gave out.
+- `packages/daedalus/src/checks/check-design-grid.ts` refuses by name a blank cell, a place left out, a sentence that fills two cells, and a part or a proof that is not in the code.
+- A design is not done while an outside service was only played by a stand-in, which the check finds from the code. A real run counts only with ids the service gave out.
 - That list will feed `check-view-sections.ts` and the profile coverage check (not built).
 - The scorer folds into the Decisions view's scoring engine so one Effect program ranks options across every slot, computing score sums, top-flip sensitivity, and value-of-information question ordering (not built).
 - The vendor lint will extend the dependency rule checks (`packages/daedalus/scripts/dependency-rules.ts`, `packages/daedalus/scripts/layer-rules.ts`, `packages/daedalus/scripts/stack-rules.ts`) to reject vendor ids outside `packages/naive/src/interfaces/` (not built). Binding: `packages/daedalus/scripts/dependency-rules.ts`, `packages/daedalus/scripts/layer-rules.ts`, `packages/daedalus/scripts/stack-rules.ts`, `packages/daedalus/src/checks/check-view-sections.ts`, `tools/repos/effect/packages/effect/src/Effect.ts`.
