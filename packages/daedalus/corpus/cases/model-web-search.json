@@ -1,0 +1,97 @@
+[
+  {
+    "id": "model-web-search-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "web-search",
+      "cfg": "ws-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/web-search",
+      "ws-design.cfg"
+    ],
+    "about": "web-search/ws-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-web-search-harness",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "web-search",
+      "cfg": "ws-harness.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/web-search",
+      "ws-harness.cfg"
+    ],
+    "about": "web-search/ws-harness.cfg breaks OnlyOurs, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyOurs"
+  },
+  {
+    "id": "model-web-search-silent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "web-search",
+      "cfg": "ws-silent.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/web-search",
+      "ws-silent.cfg"
+    ],
+    "about": "web-search/ws-silent.cfg breaks a temporal property, as its README says.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  },
+  {
+    "id": "model-web-search-spend",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "web-search",
+      "cfg": "ws-spend.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/web-search",
+      "ws-spend.cfg"
+    ],
+    "about": "web-search/ws-spend.cfg breaks WithinLimit, as its README says.",
+    "expect": "fail",
+    "says": "breaks WithinLimit"
+  },
+  {
+    "id": "model-web-search-switch",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "web-search",
+      "cfg": "ws-switch.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/web-search",
+      "ws-switch.cfg"
+    ],
+    "about": "web-search/ws-switch.cfg breaks OnlyChosen, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyChosen"
+  },
+  {
+    "id": "model-web-search-word",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "web-search",
+      "cfg": "ws-word.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/web-search",
+      "ws-word.cfg"
+    ],
+    "about": "web-search/ws-word.cfg breaks ProvedMeansOpened, as its README says.",
+    "expect": "fail",
+    "says": "breaks ProvedMeansOpened"
+  }
+]
