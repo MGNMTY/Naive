@@ -2,8 +2,8 @@
 //   node packages/daedalus/src/standard/shape-test.ts
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { Schema } from "effect";
-import { ASPECTS, cellName, cellsOwed, Design, LAYERS, layersOf, QUESTIONS, Question } from "./shape.ts";
+import { Effect, Result } from "effect";
+import { ASPECTS, cellName, cellsOwed, isOutside, isStandIn, LAYERS, layersOf, QUESTIONS, Question, readDesign } from "./shape.ts";
 
 const nothingYet = { missing: "nothing proves it yet" };
 /** The smallest whole design: one layer, one requirement, and the rest of its cells left blank. */
@@ -15,7 +15,8 @@ const small = {
   requirements: [{ id: "R1", place: "records", aspect: "structure", question: "works", says: "A contact is kept under a code.", plumbing: ["contact"], proof: { run: ["node", "keep-test.ts"] } }],
   notApplicable: [{ place: "records", aspect: "effects", questions: ["works", "edges"], because: "Nothing leaves the database here." }],
 };
-const reads = (design: unknown): boolean => Schema.is(Design)(design);
+const read = (design: unknown) => Effect.runSync(Effect.result(readDesign(design)));
+const reads = (design: unknown): boolean => Result.isSuccess(read(design));
 
 test("a design in the shape is read", () => assert.equal(reads(small), true));
 
@@ -31,6 +32,27 @@ test("a requirement with no plumbing, and a reason with no words, are refused", 
   assert.equal(reads({ ...small, requirements: [{ ...r, plumbing: [] }] }), false);
   assert.equal(reads({ ...small, notApplicable: [{ ...n, because: "" }] }), false);
   assert.equal(reads({ ...small, notApplicable: [{ ...n, questions: [] }] }), false);
+});
+
+test("a proof says what it ran against, in the names of real services, and says it once", () => {
+  const [r] = small.requirements, run = ["node", "keep-test.ts"];
+  const proves = (proof: unknown) => reads({ ...small, requirements: [{ ...r, proof }] });
+  assert.deepEqual([{ run, standsInFor: "gmail" }, { run, reaches: "gmail" }, { run, waitsFor: "gmail" }].map(proves), [true, true, true]);
+  assert.equal(proves({ run, standsInFor: "a mailbox" }), false);
+  assert.equal(proves({ run, standsInFor: "gmail", reaches: "gmail" }), false);
+  assert.equal(proves({ run, standInFor: "gmail" }), false);
+  const waits = read({ ...small, requirements: [{ ...r, proof: { run, waitsFor: "gmail" } }] });
+  assert.deepEqual(Result.isSuccess(waits) && waits.success.requirements[0]!.proof, { run, waitsFor: "gmail" });
+});
+
+test("a place is outside when what it is about is run by somebody else, and a connection is when either end is", () => {
+  assert.deepEqual((["outside-tools", "own-mail", "model", "web-search", "records -> outside-tools", "outside-tools -> records"] as const).map(isOutside), [true, true, true, true, true, true]);
+  assert.deepEqual((["records", "identity", "identity -> records"] as const).map(isOutside), [false, false, false]);
+});
+
+test("a stand-in is told by its file's name, and a real server started for a test is not one", () => {
+  assert.deepEqual(["packages/a/nango-for-tests.ts", "nango-for-tests.mjs"].map(isStandIn), [true, true]);
+  assert.deepEqual(["packages/a/test-server.ts", "packages/a/connections-test.ts", "packages/a/nango.ts"].map(isStandIn), [false, false, false]);
 });
 
 test("a connection says what passes over it, and a layer does not", () => {
