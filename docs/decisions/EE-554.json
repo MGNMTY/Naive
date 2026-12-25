@@ -1,0 +1,25 @@
+{
+ "id": "EE-554",
+ "date": "2026-12-25",
+ "decision": "How Naive and a founder's harness talk is a layer of its own, at the front, for MCP and the CLI alike. A step that needs a person opens one question in the business, and the harness layer gets it to the person: a form for a choice, a link to Naive's own page for a sign-in or anything the law or the business wants a person for, words and an address where a harness has neither. What a harness says is never proof of a person: a step goes on when the account is really connected, and not when the harness says accept. The page lets in only the person the question is for, with a touch of the passkey, and only then asks Nango for a link. A question nobody answered in its time is emailed once, by Naive through Cloudflare. A question is settled once, and a late answer changes nothing. Every use case is tested in the real harness. Not built.",
+ "why": "Torian asked on 2026-12-25 at 18:58Z how the harness and Naive interact, how a founder on MCP or the CLI gets the message that a step needs their email account, and which part of the stack that is (cmsg_01TRojivaFzywKqAKrsycdv8UKbBNPjhkJpVCVXGNCkVpZ). He agreed at 19:07Z to design it with new businesses that have no email (cmsg_01TRojivaFzywKqAKrsycdv8CxuSuZ4yHxibPLJeStAXRT), and at 19:13Z said to draw up the designs, the use cases, the test suites and every gap (cmsg_01TRojivaFzywKqAKrsycdv8LbQEfWvmdRF3cGbFbSo8L4). The rules are the agent's. They rest on a trial in Claude Code 2.1.358 that day: it answers accept before any sign-in, a hook can answer with nobody there, a run with nobody at the screen answers cancel, and a closed window tells the server nothing. Other harnesses were not tried.",
+ "status": "in-force",
+ "related": [
+  "EE-544",
+  "EE-546",
+  "EE-552",
+  "EE-553"
+ ],
+ "affects": [
+  {
+   "kind": "path",
+   "target": "docs/master/A4-how-people-reach-the-box-channels-and-harnesses/talking-with-a-harness.md",
+   "root": "repo",
+   "expect": "exists"
+  }
+ ],
+ "enforcer": {
+  "kind": "bug-path",
+  "target": "docs/master/A4-how-people-reach-the-box-channels-and-harnesses/models/asking-a-person/ap-accept.cfg"
+ }
+}

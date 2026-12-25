@@ -16,7 +16,8 @@ Moved word for word from section White box (subsections 7.2 to 7.4) of [C5 Chann
 ### 7.3 Email for greenfield businesses
 
 - Now: onboarding recommends connecting an existing business email, or creating a Google Workspace or Microsoft 365 account. Naive links to the signup and does not resell. Workspace reselling (the Reseller API plus the Directory API) needs a partner agreement.
-- Later: addresses provided by the Naive platform come through an agent inbox provider. An address is always on the business's own domain, never on Naive's, so the business can leave with its email identity. It is only the address the business's agents send from. The founder's own mail stays in tools they own (03:31Z decision).
+- [Email for a founder](email-for-a-founder.md) says which mail leaves from where. Naive has no email service of its own ([EE-555](../../decisions/EE-555.json)).
+- An address for the business's agents comes from a service the business connects itself. An address is always on the business's own domain, never on Naive's, so the business can leave with its email identity. It is only the address the business's agents send from. The founder's own mail stays in tools they own (03:31Z decision).
 - Either way, the mailbox is a connection, and its system of record is external.
 
 ### 7.4 Capability manifests

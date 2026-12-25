@@ -9,7 +9,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Serves | FD1 (one channel, activity, conversation, identity, and connection graph across all external tools), FD3 (person-only approval for outbound deliveries, cross-party joins, probabilistic handle links, and connection declarations, connects, and revokes) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | analysis: [TLA+](ref:tla-plus) models in [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), [models/plugin-setup/connection/](models/plugin-setup/connection/) and [models/outside-tool/](models/outside-tool/) (35 configs verified with TLC) |
+| Verification method | analysis: [TLA+](ref:tla-plus) models in [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), [models/plugin-setup/connection/](models/plugin-setup/connection/) [models/outside-tool/](models/outside-tool/) and [models/founder-email/](models/founder-email/) (39 configs verified with TLC) |
 | Evidence | [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), [models/plugin-setup/connection/](models/plugin-setup/connection/), [kinds/connection.json](kinds/connection.json) |
 | Encoded as schema | partly (`connection` contract in [kinds/connection.json](kinds/connection.json); other channel kinds unencoded) |
 | Implemented | no |
@@ -47,7 +47,7 @@ The entity of interest is the venture's communication, identity-linking, and ext
 | Structure | One connection per business per system; HMAC link nodes keep zero raw addresses in the box; outbound delivery is one shared kind (including [C4](../C4-meetings-and-scheduling/README.md) pre-meeting sends); inbound requests are named `ask` to stay distinct from [B8](../B8-inputs-import-fail-request/README.md) requests. |
 | Derivation | Conversations (`waiting on us`, `waiting on them`, `active`, `dormant`, `closed`) and question clusters are Computed ([B4](../B4-output-types-and-derivation/README.md)) on read and stored nowhere, so they carry no T8 owner conflict. |
 | Effects | Inbound asks above the judge's yes line open immediately and trigger [B8](../B8-inputs-import-fail-request/README.md) requests to owning functions; overdue causes propagate from asks to conversations and relationships; revoked connections trigger Naive platform token deletion and sweep. |
-| Observation | Verified by seven [TLA+](ref:tla-plus) models across 35 configs (`OutsideTool.tla`, `Channels.tla`, `Connection.tla`, `Obligation.tla`, `HandleLink.tla`, `Consent.tla`, and `QuestionCluster.tla`), plus [kinds/connection.json](kinds/connection.json). |
+| Observation | Verified by eight [TLA+](ref:tla-plus) models across 39 configs (`OutsideTool.tla`, `FounderEmail.tla`, `Channels.tla`, `Connection.tla`, `Obligation.tla`, `HandleLink.tla`, `Consent.tla`, and `QuestionCluster.tla`), plus [kinds/connection.json](kinds/connection.json). |
 
 ## White box
 
@@ -60,7 +60,7 @@ The entity of interest is the venture's communication, identity-linking, and ext
 | Structure | Graph coverage table (section 8) maps all 11 objects: immutable event (Activity), derived kinds (Conversation, Question cluster), shared-lifecycle kinds (Ask, Knowledge and Help articles), and new table kinds (Delivery, Obligation, Handle link, Channel policy, Consent); capability manifests sit in [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md). |
 | Derivation | Conversation state and leg membership are pure read-time derivations under [B4](../B4-output-types-and-derivation/README.md); joining merges whole conversations (replies included) and splitting reverses whole merges. |
 | Effects | Bridge proxy fetches via Nango, HMAC key service, scheduled probes, and revoke sweeps sit on the Naive platform ([D13](../D13-hosted-platform/README.md)); durable retries and timed deliveries bind in [D4](../D4-durability-cluster-and-workers/README.md). |
-| Observation | All 35 TLC configs checked via the Daedalus TLC runner across [models/channels/Channels.cfg](models/channels/Channels.cfg), [models/plugin-setup/connection/Connection.cfg](models/plugin-setup/connection/Connection.cfg), [models/outside-tool/](models/outside-tool/), and [models/channel-kinds/](models/channel-kinds/). |
+| Observation | All 39 TLC configs checked via the Daedalus TLC runner across [models/channels/Channels.cfg](models/channels/Channels.cfg), [models/plugin-setup/connection/Connection.cfg](models/plugin-setup/connection/Connection.cfg), [models/outside-tool/](models/outside-tool/), [models/founder-email/](models/founder-email/), and [models/channel-kinds/](models/channel-kinds/). |
 
 ### 1 to 4. Activities, conversations, identity linking, and channel policy
 
@@ -233,9 +233,13 @@ The four bug configs of the connection model each drop one guard (section 7.5). 
 
 [A guest is invited, and the answer is lost](reaching-an-outside-tool.md#8-runtime-view-a-guest-is-invited-and-the-answer-is-lost). The bug paths `ot-again.cfg`, `ot-early.cfg`, `ot-told-only.cfg`, `ot-twice.cfg` and `ot-unconnected.cfg` break their rules, and `ot-design.cfg` holds ([the model](reaching-an-outside-tool.md#9-model)).
 
+### 6.6 An invitation is changed after the yes
+
+[The founder changes the words after saying yes](email-for-a-founder.md#9-runtime-view-the-founder-changes-the-words-after-saying-yes). `em-edited.cfg`, `em-blind.cfg` and `em-switched.cfg` break their rules, and `em-design.cfg` holds ([the model](email-for-a-founder.md#10-model)).
+
 ## Models
 
-All 35 configs across 7 [TLA+](ref:tla-plus) models are verified with TLC via the Daedalus TLC runner:
+All 39 configs across 8 [TLA+](ref:tla-plus) models are verified with TLC via the Daedalus TLC runner:
 
 ### 5. Model check: conversations, requests and grades
 
@@ -321,7 +325,7 @@ The bug configs are guards that were left out on purpose, so each rule is shown 
 - [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) (system lifecycle stage: design definition).
 - [arc42](ref:arc42) (context, black box, white box, runtime views, quality, decisions).
 - [W3C PROV](ref:prov-o) (activity provenance grades: original, relayed, stated).
-- [TLA+](ref:tla-plus) (formal model checking across 7 models and 35 configs).
+- [TLA+](ref:tla-plus) (formal model checking across 8 models and 39 configs).
 
 ## Decisions
 
@@ -355,13 +359,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - **Owner F-master:** Close Gap 1 (channel policy changed during a live conversation), Gap 6 (deduplicating duplicate inbound provider deliveries), and Gap 8 (rate and cost bounds per channel and connection).
 
 ## Folded out of this view
-- Headings renumbered 1 to 9 and the "Piece N" and "(decided)" labels dropped; every piece here was decided in section 14 (10:33Z to 12:20Z). Internal references follow the new numbers.
-- Frequent questions (section 14, 7) moves to [C2.6](../C2-6-customer-service-apqc-6-0/README.md), which already holds its loop (14, 13).
-- "The Effect modules that realize connections" replaces the line listing `McpClient`, `HttpClient`, `Layer`, `Config`, `Redacted` and `Skill`: those are in [D3](../D3-models-and-ai/README.md) and [D5](../D5-other-effect-modules/README.md). Manifest rendering through Effect's `Skill` and `McpClient` points to D3.
-- Every "platform" now names the Naive platform (key service, token vault, bridge, probes, manifests, diagram box).
-- Old section numbers replaced by links: section 4 to C4, section 13 to B4, section 8 to part 5.
-- Capability manifests (part 7.4) moved to A3 and settled as Naive platform records; part 8's "in Naive's own box" corrected (confirmed by Torian 04:32Z).
-- Evidence now cites the two model folders; verification method stays analysis.
+- The first seven lines of this list are in [graph coverage](graph-coverage.md#folded-out-of-this-view-first-fold-pass), moved word for word to keep this view README under 32 KB.
 - [Activities, conversations, identity linking, and channel policy](activities-and-identity.md): subsections 1 to 4 (1. The activity, 2. The conversation, 3. Identity linking, 4. Channel policy per function), moved word for word from White box to keep this view README under 32 KB.
 - [Inbound events, email for greenfield businesses, and capability manifests](inbound-email-and-manifests.md): subsections 7.2 to 7.4 of section 7, moved word for word from White box to keep this view README under 32 KB.
 - [Objects with no node kind yet (graph coverage)](graph-coverage.md): subsection 8, moved word for word from White box to keep this view README under 32 KB.

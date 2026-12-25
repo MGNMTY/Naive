@@ -1,0 +1,23 @@
+{
+  "id": "harness-and-email-design",
+  "plan": true,
+  "realizes": [
+    "A4",
+    "C5"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-362",
+    "EE-546"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8LbQEfWvmdRF3cGbFbSo8L4"
+  }
+}
