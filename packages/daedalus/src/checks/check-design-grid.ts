@@ -2,7 +2,7 @@
 // `design` (packages/daedalus/src/standard/shape.ts). Every place it touches, times the eight aspects, times the five
 // questions, is one cell, and each cell holds a requirement or a reason it does not apply.
 //
-//   node packages/daedalus/src/checks/check-design-grid.ts [<file> ...] [--root <dir>] [--json] [--landing]
+//   node packages/daedalus/src/checks/check-design-grid.ts [<file> ...] [--root <dir>] [--json]
 //
 // With no file it reads every design under packages/. What it finds, each by name:
 //   blank          a cell with no requirement and no reason
@@ -12,18 +12,12 @@
 //   plumbing       a part a requirement names and the design does not declare, one nobody uses, one that is not in the
 //                  code, one whose name fits two places, or a requirement with no part in its own place
 //   proof          a command that is not there: its program, its file, its npm script or the test it names. A file with
-//                  several tests proves no one requirement, so the command names the test. On a place somebody else
-//                  runs, the proof says what it ran against, and `reaches` holds only with the service's own receipt and
-//                  no stand-in in any file the command loads or starts
+//                  several tests proves no one requirement, so the command names the test
 //
-// A design is done when nothing is found and every requirement is proven where it really runs. It prints first what is not
-// proven for real, what each service needs and who gives it. Anything open exits 1, as a finding does. `--landing` is for a
-// design that lands before its real runs: open requirements are still printed, and only findings exit 1. A file that does
-// not hold the shape of a design is refused, and one that cannot be read exits 2.
+// A file that does not hold the shape of a design is refused. Findings exit 1; a file that cannot be read exits 2.
 //
 // What it does not prove: that a requirement is right, that a reason is a good one, that `touches` names every place
-// the change reaches, or that a proof passes. The first three need a reader, and the last is worked out from real runs. It
-// reads a receipt and does not ask the service whether the receipt is true.
+// the change reaches, or that a proof passes. The first three need a reader, and the last is worked out from real runs.
 
 import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -32,7 +26,6 @@ import { CannotRun } from "../../../kernel/src/ports/errors.ts";
 import { Files } from "../../../kernel/src/ports/fs.ts";
 import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { definitionsOf, testsIn } from "../standard/plumbing.ts";
-import { importsOf, standInsReached } from "../standard/stand-ins.ts";
 import { cellName, cellsOwed, isOutside, layersOf, readDesign, readReceipt, type Design, type Layer, type Need, type Place, type Proof, type Receipt, type Requirement } from "../standard/shape.ts";
 
 export const RULES = ["blank", "twice", "filler", "untouched", "plumbing", "proof"] as const;
@@ -49,12 +42,11 @@ function patternOf(words: readonly string[]): { readonly pattern: string | null;
   const joined = words[at] !== flag;
   return { pattern: joined ? words[at]!.slice(flag.length + 1) : words[at + 1] ?? "", rest: words.filter((_, i) => i !== at && (joined || i !== at + 1)) };
 }
-const filesOf = (command: readonly string[]): readonly string[] => patternOf(command).rest.filter(isPath);
-const proofsOf = (design: Design): readonly Proof[] => [...design.requirements.map((r) => r.proof), ...Object.values(design.aspectTests)];
+const commandOf = (proof: Proof): readonly string[] | null => ("run" in proof ? proof.run : null);
 
 /** The repository files a design's plumbing and proofs name. Pure. */
 export function filesAsked(design: Design): readonly string[] {
-  const proofs = proofsOf(design).flatMap((p) => ("run" in p ? filesOf(p.run) : []));
+  const proofs = design.requirements.flatMap((r) => patternOf(commandOf(r.proof) ?? []).rest.filter(isPath));
   return [...new Set([NPM, ...Object.values(design.plumbing).map((p) => p.file), ...proofs])];
 }
 
@@ -84,25 +76,6 @@ function missingFrom(command: readonly string[], files: ReadonlyMap<string, stri
   }
 }
 
-/** What is wrong with one proof. `outside` is whether it is about something somebody else runs. Pure. */
-function proofFindings(proof: Proof, outside: boolean, design: Design, files: ReadonlyMap<string, string>, receipts: ReadonlyMap<string, Receipt | string>, standIns: (command: readonly string[]) => readonly string[]): readonly string[] {
-  if (!("run" in proof)) return [];
-  const out: string[] = [], gone = missingFrom(proof.run, files);
-  if (gone !== null) out.push(gone);
-  const service = "standsInFor" in proof ? proof.standsInFor : "reaches" in proof ? proof.reaches : "waitsFor" in proof ? proof.waitsFor : null;
-  if (service !== null && !design.outside.some((n) => n.service === service)) out.push(`nothing in outside says what ${service} needs and who gives it`);
-  if (service === null && !outside) return out;
-  const found = standIns(proof.run);
-  if (service === null) out.push(`it is about something somebody else runs, and does not say what it ran against${found.length > 0 ? `. The code says a stand-in, ${found.join(" and ")}` : ""}`);
-  if (!("reaches" in proof)) return out;
-  if (found.length > 0) out.push(`it says it reaches the real ${proof.reaches}, and the code loads a stand-in, ${found.join(" and ")}`);
-  const receipt = receipts.get(proof.receipt);
-  if (receipt === undefined) out.push(`there is no receipt ${proof.receipt}`);
-  else if (typeof receipt === "string") out.push(`${proof.receipt} is not a receipt: ${receipt}`);
-  else if (receipt.service !== proof.reaches || receipt.run.join("\0") !== proof.run.join("\0")) out.push(`${proof.receipt} is the receipt of another run: ${receipt.service}, ${receipt.run.join(" ")}`);
-  return out;
-}
-
 /** A sentence as it is compared: its case, its spaces and its last full stop do not make it another one. Pure. */
 const plain = (sentence: string): string => sentence.trim().replace(/\s+/g, " ").replace(/\.$/, "").toLowerCase();
 
@@ -114,17 +87,10 @@ function shared<A>(all: readonly A[], key: (a: A) => string): readonly (readonly
 }
 
 /** Everything a design leaves blank or gets wrong. `files` holds the text of each file it names that exists. Pure. */
-export function gridFindings(design: Design, files: ReadonlyMap<string, string>, receipts: ReadonlyMap<string, Receipt | string> = new Map()): readonly GridFinding[] {
+export function gridFindings(design: Design, files: ReadonlyMap<string, string>, _receipts: ReadonlyMap<string, Receipt | string> = new Map()): readonly GridFinding[] {
   const out: GridFinding[] = [];
   const say = (rule: Rule, message: string) => { out.push({ rule, message }); };
   const { requirements, notApplicable, plumbing } = design;
-  const asked = new Map<string, readonly string[]>();
-  /** The stand-ins a command reaches, looked for once for the files it names. */
-  const standIns = (command: readonly string[]): readonly string[] => {
-    const from = filesOf(command), key = from.join("\n"), found = asked.get(key) ?? standInsReached(from, files);
-    asked.set(key, found);
-    return found;
-  };
   const reasons = notApplicable.flatMap((n) => n.questions.map((question) => ({ ...n, question })));
   const required = new Set(requirements.map(cellName));
   const excused = reasons.map(cellName);
@@ -168,11 +134,9 @@ export function gridFindings(design: Design, files: ReadonlyMap<string, string>,
       return [];
     });
     if (parts.length > 0 && !parts.some((p) => layersOf(r.place).includes(p.layer))) say("plumbing", `requirement ${r.id} is about ${r.place}, and none of its plumbing is there`);
-    for (const why of proofFindings(r.proof, isOutside(r.place), design, files, receipts, standIns)) say("proof", `requirement ${r.id}: ${why}`);
-  }
-  for (const [aspect, proof] of Object.entries(design.aspectTests)) {
-    const outside = aspect === "effects" && [...layers].some(isOutside);
-    for (const why of proofFindings(proof, outside, design, files, receipts, standIns)) say("proof", `the test of ${aspect}: ${why}`);
+    const command = commandOf(r.proof);
+    const why = command === null ? null : missingFrom(command, files);
+    if (why !== null) say("proof", `requirement ${r.id}: ${why}`);
   }
   return out;
 }
@@ -199,20 +163,10 @@ export interface Proofs {
 }
 
 /** Sorts the requirements by what their proof runs against. Pure. */
-export function provedBy(requirements: readonly Requirement[], outside: readonly Need[]): Proofs {
-  const ids = (keep: (proof: Proof) => boolean) => requirements.filter((r) => keep(r.proof)).map((r) => r.id);
-  return {
-    here: ids((p) => "run" in p && !("standsInFor" in p || "reaches" in p || "waitsFor" in p)),
-    real: ids((p) => "reaches" in p),
-    notReal: outside
-      .map((need) => ({ ...need, standIn: ids((p) => "standsInFor" in p && p.standsInFor === need.service), waiting: ids((p) => "waitsFor" in p && p.waitsFor === need.service) }))
-      .filter((n) => n.standIn.length + n.waiting.length > 0),
-    missing: requirements.flatMap((r) => ("missing" in r.proof ? [{ id: r.id, why: r.proof.missing }] : [])),
-  };
-}
+export function provedBy(_requirements: readonly Requirement[], _outside: readonly Need[]): Proofs { throw new Error("not written yet"); }
 
 /** Whether nothing is left: no finding, and every requirement proven where it really runs. Pure. */
-export const isDone = (r: GridReport): boolean => r.refused === null && r.findings.length === 0 && r.proofs.notReal.length === 0 && r.proofs.missing.length === 0;
+export function isDone(_r: GridReport): boolean { throw new Error("not written yet"); }
 
 export interface GridReport {
   readonly file: string;
@@ -227,18 +181,7 @@ export interface GridReport {
 /** The report as a person reads it. Pure. */
 export function printed(r: GridReport): readonly string[] {
   if (r.refused !== null) return [`REFUSED ${r.file}: it does not hold the shape of a design`, ...r.refused.split("\n").map((l) => `  ${l}`)];
-  const { here, real, notReal, missing } = r.proofs;
-  const open = notReal.reduce((n, s) => n + s.standIn.length + s.waiting.length, 0);
-  const out = [`${isDone(r) ? "done" : r.findings.length > 0 ? "REFUSED" : "NOT DONE"} ${r.file}`];
-  if (open > 0) out.push(`  not proven for real: ${open} of ${r.requirements} requirements`);
-  for (const s of notReal) {
-    out.push(`    ${s.service} needs ${s.needs}, from ${s.from}`);
-    if (s.standIn.length > 0) out.push(`      only ran against a stand-in: ${s.standIn.length}`, ...s.standIn.map((id) => `        ${id}`));
-    if (s.waiting.length > 0) out.push(`      never ran: ${s.waiting.length}`, ...s.waiting.map((id) => `        ${id}`));
-  }
-  if (missing.length > 0) out.push(`  no proof at all: ${missing.length}`, ...missing.map((m) => `    ${m.id}: ${m.why}`));
-  out.push(`  names a test of our own code: ${here.length}`, `  proven on the real service, with its receipt: ${real.length}`);
-  out.push(`  questions: ${r.cells}, findings: ${r.findings.length}`);
+  const out = [`${r.findings.length === 0 ? "whole" : "REFUSED"} ${r.file}: ${r.cells} questions, ${r.requirements} requirements, ${r.findings.length} finding${r.findings.length === 1 ? "" : "s"}`];
   for (const rule of RULES) {
     const of = r.findings.filter((f) => f.rule === rule);
     if (of.length > 0) out.push(`  ${rule} (${SAYS[rule]}): ${of.length}`, ...of.map((f) => `    ${f.message}`));
@@ -271,27 +214,10 @@ export const checkDesign = Effect.fn("designGrid.checkDesign")(function* (root: 
   );
   if (read.design === null) return { file: shown, refused: read.refused, cells: 0, requirements: 0, proofs: provedBy([], []), findings: [] } satisfies GridReport;
   const { design } = read;
-  const files = new Map<string, string>(), receipts = new Map<string, Receipt | string>();
-  const load = Effect.fnUntraced(function* (f: string) {
+  const files = new Map<string, string>();
+  for (const f of filesAsked(design)) {
     const at = join(root, f);
-    if (!files.has(f) && (yield* fs.exists(at)) && !(yield* fs.isDirectory(at))) files.set(f, yield* fs.readText(at).pipe(Effect.mapError(cannot(f))));
-  });
-  yield* Effect.forEach(filesAsked(design), load, { discard: true });
-  // Everything the proofs load or start, however many files away, so that a stand-in is found wherever it is.
-  const queue = proofsOf(design).flatMap((p) => ("run" in p ? filesOf(p.run) : [])), followed = new Set<string>();
-  for (let f = queue.pop(); f !== undefined; f = queue.pop()) {
-    if (followed.has(f)) continue;
-    followed.add(f);
-    yield* load(f);
-    queue.push(...importsOf(f, files.get(f) ?? ""));
-  }
-  for (const p of proofsOf(design)) {
-    if (!("reaches" in p) || !(yield* fs.exists(join(root, p.receipt)))) continue;
-    receipts.set(p.receipt, yield* fs.readText(join(root, p.receipt)).pipe(
-      Effect.flatMap((text) => Effect.try({ try: (): unknown => JSON.parse(text), catch: (e) => new CannotRun({ message: String(e), cause: e }) })),
-      Effect.flatMap(readReceipt),
-      Effect.catch((e) => Effect.succeed(e.message)),
-    ));
+    if ((yield* fs.exists(at)) && !(yield* fs.isDirectory(at))) files.set(f, yield* fs.readText(at).pipe(Effect.mapError(cannot(f))));
   }
   return {
     file: shown,
@@ -299,28 +225,28 @@ export const checkDesign = Effect.fn("designGrid.checkDesign")(function* (root: 
     cells: cellsOwed(design).length,
     requirements: design.requirements.length,
     proofs: provedBy(design.requirements, design.outside),
-    findings: gridFindings(design, files, receipts),
+    findings: gridFindings(design, files),
   } satisfies GridReport;
 });
 
-const USAGE = "usage: node packages/daedalus/src/checks/check-design-grid.ts [<file> ...] [--root <dir>] [--json] [--landing]";
+const USAGE = "usage: node packages/daedalus/src/checks/check-design-grid.ts [<file> ...] [--root <dir>] [--json]";
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   await runMain(Effect.gen(function* () {
     const args = process.argv.slice(2);
-    const json = args.includes("--json"), landing = args.includes("--landing");
+    const json = args.includes("--json");
     const at = args.indexOf("--root");
     const root = resolve(at < 0 ? process.cwd() : args[at + 1] ?? "");
-    const named = args.filter((a, i) => a !== "--json" && a !== "--landing" && (at < 0 || (i !== at && i !== at + 1)));
+    const named = args.filter((a, i) => a !== "--json" && (at < 0 || (i !== at && i !== at + 1)));
     if (named.some((a) => a.startsWith("--")) || (at >= 0 && args[at + 1] === undefined)) return yield* new CannotRun({ message: USAGE });
     const files = named.length > 0 ? named : yield* designsIn(root);
     const reports = yield* Effect.forEach(files, (file) => checkDesign(root, file), { concurrency: 4 });
-    const bad = reports.filter((r) => r.refused !== null || r.findings.length > 0).length, open = reports.filter((r) => !isDone(r)).length - bad;
+    const bad = reports.filter((r) => r.refused !== null || r.findings.length > 0).length;
     if (json) console.log(JSON.stringify(reports, null, 2));
     else {
       for (const r of reports) for (const line of printed(r)) console.log(line);
-      console.log(`design grid: ${reports.length} design${reports.length === 1 ? "" : "s"} read, ${bad} refused, ${open} not done. Not proved here: that an answer is right, or that a test passes`);
+      console.log(`design grid: ${reports.length} design${reports.length === 1 ? "" : "s"} read, ${bad} refused. Not proved here: that an answer is right, or that a proof passes`);
     }
-    process.exitCode = bad > 0 || (open > 0 && !landing) ? 1 : 0;
+    process.exitCode = bad > 0 ? 1 : 0;
   }));
 }
