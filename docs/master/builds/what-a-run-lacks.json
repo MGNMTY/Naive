@@ -1,0 +1,65 @@
+{
+  "id": "what-a-run-lacks",
+  "realizes": [
+    "B8"
+  ],
+  "five_step": "2026-12-25-what-a-run-lacks",
+  "decisions": [
+    "EE-544"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-1, RL-3, RL-7: an empty business is asked for each record nobody makes, one request is open for each, and the run waits",
+        "test": "packages/naive/src/interfaces/tests/process-lacks-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-4: the terminal and the harness ask in the same words",
+        "test": "packages/naive/src/interfaces/tests/process-lacks-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-5, RL-6: a person's answer is written as theirs, closes the request and the run goes on, and an agent's is refused",
+        "test": "packages/naive/src/interfaces/tests/process-lacks-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-8: naive blocked names the records that are missing",
+        "test": "packages/naive/src/interfaces/tests/process-lacks-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-13: not yet leaves the question open without putting it again",
+        "test": "packages/naive/src/interfaces/tests/process-lacks-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-10: a tool nobody has chosen, one that is refused and one that does not answer are told apart",
+        "test": "packages/naive/src/interfaces/tests/process-lacks-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-11: the tool is read again right before each call",
+        "test": "packages/naive/src/interfaces/tests/process-lacks-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-12, RL-14: a refused key is asked about once, with no part of it printed or kept",
+        "test": "packages/naive/src/interfaces/tests/process-lacks-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/process-lacks-test.ts"
+    ],
+    "skeleton": "8b5664702cf1dc7c42982f341d611c87d4c76ecf",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/process-lacks-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8NtYJQ7oZC9mfwSqdFnzvCP"
+  }
+}
