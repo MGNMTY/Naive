@@ -174,3 +174,64 @@ End state: no run is ever filed under code it did not run on, and the next `--ru
 | 10 | answered | two recorders at once each add their own line: [the second runtime view](#runtime-view-the-code-changes-or-the-machine-stops-while-a-proof-runs) |
 | 11 | answered | a run cut off records nothing: [the second runtime view](#runtime-view-the-code-changes-or-the-machine-stops-while-a-proof-runs) |
 | 12 | answered | nobody decides a state: [the eight aspects](#the-eight-aspects) |
+
+## The recording of that walk
+
+This is the whole output of the walk above, run on 2026-12-25 in a clean checkout of commit `8e11000f0`.
+The first command finds a pass recorded earlier on another commit.
+It runs nothing, because nothing that pass read has changed.
+The stale line names the newest run, which was an earlier break of the same line.
+
+```text
+8e11000f047c7697a60d28885b51b133d41419df 2026-12-25T23:27:47Z
+$ node packages/daedalus/scripts/roadmap-state.ts --requirements --only WithinCeiling --run
+1 requirements on commit 8e11000f0: 0 not built, 0 built, 0 waiting, 0 stale, 0 failing, 0 stand-in only, 1 passing
+
+B12 (roadmap item metamodel-rest: waiting): 0 not built, 0 built, 0 waiting, 0 stale, 0 failing, 0 stand-in only, 1 passing
+  passing        B12/permission/WithinCeiling: the reach never passes the delegation's ceiling
+                 node packages/naive/src/engine/kinds/permission-test.ts
+             ran 2026-12-25T21:55:37.930Z on commit 2cb2efcea, code 3bd0dd8db, 0.5s
+exit 0
+$ sed -i 141d packages/naive/src/engine/kinds/permission.ts
+exit 0
+$ git diff -U0 packages/naive/src/engine/kinds/permission.ts
+diff --git a/packages/naive/src/engine/kinds/permission.ts b/packages/naive/src/engine/kinds/permission.ts
+index c072fddd1..366ebef29 100644
+--- a/packages/naive/src/engine/kinds/permission.ts
++++ b/packages/naive/src/engine/kinds/permission.ts
+@@ -141 +140,0 @@ export const permission: NodeKind<Phase, PermissionData, PermissionEvents> = {
+-      if (wider.length) return `${wider.join(", ")} is outside the reach the role derives, and the delegation is the ceiling`;
+exit 0
+$ node packages/daedalus/scripts/roadmap-state.ts --requirements --only WithinCeiling
+1 requirements on commit 8e11000f0 and 1 uncommitted file: 0 not built, 0 built, 0 waiting, 1 stale, 0 failing, 0 stand-in only, 0 passing
+
+B12 (roadmap item metamodel-rest: waiting): 0 not built, 0 built, 0 waiting, 1 stale, 0 failing, 0 stand-in only, 0 passing
+  stale          B12/permission/WithinCeiling: the reach never passes the delegation's ceiling
+                 it failed before, and the code has changed since
+             ran 2026-12-25T22:00:07.744Z on commit 2cb2efcea, code 3cbeb0c22, 0.3s
+exit 0
+$ node packages/daedalus/scripts/roadmap-state.ts --requirements --only WithinCeiling --run
+1 requirements on commit 8e11000f0 and 1 uncommitted file: 0 not built, 0 built, 0 waiting, 0 stale, 1 failing, 0 stand-in only, 0 passing
+1 proof was run and recorded just now
+
+B12 (roadmap item metamodel-rest: waiting): 0 not built, 0 built, 0 waiting, 0 stale, 1 failing, 0 stand-in only, 0 passing
+  FAILING        B12/permission/WithinCeiling: the reach never passes the delegation's ceiling
+                 FAIL  WithinCeiling: a record wider than the ceiling is not activated, for a person either  ""; FAIL  a person's allow still sits under the ceiling  ""
+             ran 2026-12-25T23:28:16.879Z on commit 8e11000f0, code 0dd67865d, 0.4s
+FAIL  B12/permission/WithinCeiling is failing: FAIL  WithinCeiling: a record wider than the ceiling is not activated, for a person either  ""; FAIL  a person's allow still sits under the ceiling  ""
+exit 1
+$ git checkout -- packages/naive/src/engine/kinds/permission.ts
+exit 0
+$ node packages/daedalus/scripts/roadmap-state.ts --requirements --only WithinCeiling
+1 requirements on commit 8e11000f0: 0 not built, 0 built, 0 waiting, 0 stale, 0 failing, 0 stand-in only, 1 passing
+
+B12 (roadmap item metamodel-rest: waiting): 0 not built, 0 built, 0 waiting, 0 stale, 0 failing, 0 stand-in only, 1 passing
+  passing        B12/permission/WithinCeiling: the reach never passes the delegation's ceiling
+                 node packages/naive/src/engine/kinds/permission-test.ts
+             ran 2026-12-25T21:55:37.930Z on commit 2cb2efcea, code 3bd0dd8db, 0.5s
+exit 0
+2026-12-25T23:28:41Z
+```
+
+The report without `--requirements` was timed in the same checkout, twice each, against main's version of the script: 30.1 and 31.6 seconds on main's, 11.5 and 11.9 on this one.
+Both versions write the same 50,556 bytes of JSON (sha256 `5e29e5e247a2`).
