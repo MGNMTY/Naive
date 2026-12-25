@@ -17,14 +17,17 @@
     "EE-395",
     "EE-396",
     "EE-397",
-    "EE-556"
+    "EE-556",
+    "EE-564"
   ],
   "builds": [
     "aspects-registry-plan",
     "aspects-registry-docs",
     "design-grid-plan",
     "design-shape",
-    "design-grid"
+    "design-grid",
+    "design-named-plan",
+    "design-named"
   ],
   "scope": "In order: the six backfilled vendor decisions; the aspects rewrite and the five catalog records (ArchiMate adopted, Gero FBS, SCXML, OpenTelemetry and OMG BMM mapped) plus the term engine for aspect; the aspects and registry part of Daedalus on main (docs/master/daedalus/aspects-and-registry/); the five-step pass over the language and visibility rubrics and the stack register; then the builds (the Decisions view scorer fold, the registry records, the profile-row kind, reference profiles and the coverage check). Narrow at first: only our two reference profiles (product and daedalus) and the slots they use.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
