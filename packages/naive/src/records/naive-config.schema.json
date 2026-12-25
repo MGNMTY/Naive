@@ -234,6 +234,31 @@
     "$schema": {
       "type": "string"
     },
+    "search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "service"
+      ],
+      "description": "The service this business searches the web with, when a person chose one other than the default (Exa, on Naive's own account). Naive runs every search itself, so a harness's own search is never one (EE-547, packages/naive/src/engine/program/search.ts).",
+      "properties": {
+        "service": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The service by its name: exa, firecrawl or parallel. A name Naive has no code for is said to be not built when a search is needed."
+        },
+        "key_env": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "description": "The variable the service's key is read from, by name and never the key itself. Left out, it is the service's usual one, such as FIRECRAWL_API_KEY."
+        },
+        "base_url": {
+          "type": "string",
+          "pattern": "^https?://",
+          "description": "Where the service answers, when it is not its usual address."
+        }
+      }
+    },
     "research": {
       "type": "object",
       "additionalProperties": false,

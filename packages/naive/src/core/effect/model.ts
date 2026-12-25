@@ -69,7 +69,11 @@ export type ModelShape = {
  * of one. It travels as the `cause` of the CannotRun a call fails with, so a caller that waits on a person can ask, and
  * any other caller still reads the message.
  */
-export type ToolLack = { readonly tool: "model"; readonly reason: "not-built" | "not-chosen" | "not-signed-in" | "refused" | "not-answering"; readonly says: string };
+export type ToolLack = {
+  readonly tool: "model" | "search"; readonly reason: "not-built" | "not-chosen" | "not-signed-in" | "refused" | "not-answering"; readonly says: string;
+  /** Of a search: the service by its name, whether it runs on our own account, so a founder has nothing to put right, and the variable its key is read from. */
+  readonly service?: string; readonly ours?: boolean; readonly key_env?: string;
+};
 export class ToolUnusable extends Data.TaggedError("ToolUnusable")<{ readonly lack: ToolLack; readonly message: string }> {}
 /** The reason a call failed on its tool, or null when it failed for another. Pure. */
 export const lackIn = (e: { readonly cause?: unknown }): ToolLack | null => (e.cause instanceof ToolUnusable ? e.cause.lack : null);

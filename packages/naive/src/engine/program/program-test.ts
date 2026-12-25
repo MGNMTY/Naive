@@ -26,7 +26,7 @@ test("each task kind expands to its fixed steps, and every write names its node 
   const g = task.worker.generate({ title: "t", reads: ["a"], writes: "b", schema: "s", prompt: { id: "p", text: "x" } });
   assert.deepEqual(stepsOf(g).map((s) => `${s.op}:${s.by}`), ["read:code", "generate:worker", "validate:code", "write:code"]);
   assert.deepEqual(stepsOf(g).at(-1), { id: "s4", op: "write", by: "code", node: "b", before: "absent", after: "drafted" });
-  const fetched = task.worker.generate({ title: "t", reads: ["a"], writes: "b", schema: "s", prompt: { id: "p", text: "x" }, fetches: ["web"] });
+  const fetched = task.worker.generate({ title: "t", reads: ["a"], writes: "b", schema: "s", prompt: { id: "p", text: "x" }, search: () => null });
   assert.deepEqual(stepsOf(fetched).map((s) => s.op), ["read", "fetch", "generate", "validate", "write"]);
   assert.deepEqual(stepsOf(task.worker.judge({ title: "j", judges: "b", question: { id: "q", text: "?" }, answers: ["y", "n"] })).map((s) => s.op), ["read", "judge", "write"]);
   const label = task.worker.label({ title: "l", reads: ["b"], writes: "b", site: questionsFor("case-triage"), only: () => true, ask: () => ({ state: {}, questions: {} }), decide: (r) => ({ value: r.value, verdict: "settled", why: "" }), owns: ["reason"] });

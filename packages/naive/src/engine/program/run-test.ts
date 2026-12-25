@@ -108,6 +108,22 @@ test("a draft that fails its schema is refused and asked for again, and only the
   assert.equal(calls.length, 1);
 });
 
+test("the model is shown the shape its record has to have, with what that shape refers to, and not only the schema's name", async () => {
+  const asked: string[] = [];
+  useRouter(door([]));
+  const seen = ModelFake((ask) => { const said = ask.messages[0]?.content ?? ""; asked.push(said); return { text: said.startsWith("DRAFT") ? good : "cited", calls: [], usage: null, model: "fake" }; });
+  const rt = ManagedRuntime.make(programLayer(program, DIR, { fs: MemoryFs({ [`${DIR}/strategy/problem.json`]: problem }), model: seen }, layerMemory));
+  try { await rt.runPromise(runProgram(program, DIR)); } finally { await rt.dispose(); }
+  assert.match(asked[0]!, /Its published price, as stated on the page read/, "a field and what it means");
+  assert.match(asked[0]!, /signal\.schema\.json#\/\$defs\/address":\{/, "what it refers to in another schema");
+});
+
+test("a hash the model writes on a page is not kept, because only code that read the page knows it", async () => {
+  const forged = JSON.stringify([{ id: "acme", name: "Acme", offering: "An app", sources: [{ url: "https://acme.example.com", read: "2026-01-01", sha256: "a".repeat(64), fetched: "2026-01-01" }] }]);
+  const { calls } = await run({ [`${DIR}/strategy/problem.json`]: problem }, [forged], ["cited"]);
+  assert.deepEqual((calls[0]?.input as { sources?: unknown }).sources, [{ url: "https://acme.example.com", read: "2026-01-01" }]);
+});
+
 test("a model that keeps getting one record wrong loses that record and no other, and a person is told in words", async () => {
   const mixed = JSON.stringify([...JSON.parse(good) as unknown[], { id: "Not An Id", name: "Broken" }]);
   const { first, calls } = await run({ [`${DIR}/strategy/problem.json`]: problem }, [mixed], ["cited"]);

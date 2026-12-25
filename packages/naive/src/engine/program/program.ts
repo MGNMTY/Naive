@@ -36,6 +36,7 @@ import type { JudgeAnswer, JudgeQuestion } from "../../core/judge-protocol.ts";
 import type { QuestionFile } from "../../core/judge-questions.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import type { LeftOut, RepositoryAt } from "./repository.ts";
+import type { Search } from "./search.ts";
 import { placeOf, type Act, type CreateAct, type FieldOf, type ModifyAct, type TypedHandle } from "./acts.ts";
 
 /**
@@ -56,6 +57,10 @@ export type Facts = {
   readonly records: ReadonlyMap<string, readonly Rec[]>;
   readonly met: ReadonlySet<string>;
   readonly verdicts: ReadonlyMap<string, ReadonlyMap<string, string>>;
+  /** Which try of each activity this is, from 1, for a task that does something else once a second try has failed. */
+  readonly tried?: ReadonlyMap<string, number>;
+  /** What a judge said beside its answers, by task and record, for the record that is written again. */
+  readonly whys?: ReadonlyMap<string, ReadonlyMap<string, string>>;
   /** What was wrong with the last answer of each generate task whose drafts were all refused in this try of its activity, by task id. Its records are missing for that reason, and not because the model had none to write. */
   readonly undrafted?: ReadonlyMap<string, string>;
   /** What a call asks for, when one task runs on its own (./call.ts); unset in a run of the whole process. */
@@ -64,9 +69,14 @@ export type Facts = {
   readonly subject?: Rec;
   /** The texts of the raw sources a task asked for (`GenerateTask.texts`), by source id. */
   readonly texts?: ReadonlyMap<string, string>;
+  /** Every search this run made, in order: for which task, what was looked for, where, when and how many pages came back. */
+  readonly searched?: readonly Searched[];
   /** The other records of the subject's type, for a task that compares. `records` holds only the subject itself. */
   readonly others?: readonly Rec[];
 };
+
+/** One search a run made, as a record that names its searches holds it. */
+export type Searched = { readonly task: string; readonly query: string; readonly where: string; readonly on: string; readonly results: number };
 
 /** An entry guard: pure, over facts, with the sentence it stands for, the record types it reads and the activities it needs met. `lacks` says only the part that does not hold yet, for a guard with more than one part. */
 export type Guard = { readonly says: string; readonly lacks?: (_f: Facts) => string; readonly reads: readonly string[]; readonly needs?: readonly string[]; readonly holds: (_f: Facts) => boolean };
@@ -138,7 +148,7 @@ export const judged = (task: string, ...pass: readonly [string, ...string[]]): C
   check: (f) => {
     const v = f.verdicts.get(task);
     if (!v || v.size === 0) return { ok: false, why: `${task} has judged nothing in this run` };
-    const off = [...v].filter(([, a]) => !pass.includes(a)).map(([id, a]) => `${id} is ${a}`);
+    const whys = f.whys?.get(task), off = [...v].filter(([, a]) => !pass.includes(a)).map(([id, a]) => `${id} is ${a}${whys?.has(id) ? ` (${whys.get(id)})` : ""}`);
     return off.length ? { ok: false, why: `${task}: ${off.join(", ")}` } : { ok: true, why: `${task} answered ${pass.join(" or ")} for all ${v.size}` };
   },
 });
@@ -221,8 +231,12 @@ export type GenerateTask = Acting & {
   readonly finish?: (_draft: Rec, _f: Facts, _answer: readonly Rec[]) => Rec;
   /** The raw sources whose texts the task's own functions read, as `texts` of the facts. A source's record says where a text came from and not what it says. */
   readonly texts?: (_f: Facts) => readonly string[];
-  /** Outside sources a fetch step reads through the connection port before the model is asked. */
-  readonly fetches?: readonly string[];
+  /**
+   * What to look for on the web, worked out by code from the records, or null when there is nothing to look for. Naive runs
+   * the search itself before the model is asked (./search.ts, EE-547), and the draft may cite only the pages it found. A
+   * task with one does not begin while the search cannot run. No field about a person is ever part of it.
+   */
+  readonly search?: (_f: Facts) => Search | null;
   /**
    * The fields of an existing record this task writes, as dotted paths (`cells.rivalry`). Code copies only these from
    * the model's draft into the record as it stands, so a task never overwrites what another task wrote. Unset, the
@@ -239,6 +253,11 @@ export type JudgeTask = {
   readonly judges: string;
   readonly question: Prompt;
   readonly answers: readonly [string, ...string[]];
+  /**
+   * Set where the question is about the pages a record cites: the model is shown the words of each page this run opened, and
+   * a record with a page nobody could open is given `unread` as its answer without asking. Unset, it is shown the record alone.
+   */
+  readonly pages?: { readonly unread: string };
   /** Saved answers a test or an eval replays in place of the model (run lifecycle, seam 6). Not read by the runner yet. */
   readonly fixtures?: readonly string[];
 };
@@ -444,13 +463,13 @@ const step = (n: number, op: Op, by: Performer, node: string | null = null, befo
 export const stepsOf = (t: Task): readonly Step[] => {
   switch (t.kind) {
     case "generate": {
-      const fetches = t.fetches ?? [];
+      const looks = t.search ? 1 : 0;
       return [
         step(1, "read", "code", t.reads.join(", ") || null, "unchanged", "unchanged"),
-        ...fetches.map((f, i) => step(2 + i, "fetch", "code", f, null, "original")),
-        step(2 + fetches.length, "generate", "worker"),
-        step(3 + fetches.length, "validate", "code"),
-        step(4 + fetches.length, "write", "code", t.writes, "absent", "drafted"),
+        ...(looks ? [step(2, "fetch", "code", "the web", null, "found")] : []),
+        step(2 + looks, "generate", "worker"),
+        step(3 + looks, "validate", "code"),
+        step(4 + looks, "write", "code", t.writes, "absent", "drafted"),
       ];
     }
     case "judge":
