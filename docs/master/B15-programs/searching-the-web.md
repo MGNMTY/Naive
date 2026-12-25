@@ -2,25 +2,22 @@
 
 Up: [B15 Programs](README.md)
 
-State: proposed by [EE-547](../../decisions/EE-547.json) on 2026-12-25. Every number in part 1 was measured that day in real runs of Claude Code 2.1.358 and against the real Exa.
+State: proposed by [EE-547](../../decisions/EE-547.json) on 2026-12-25.
 
 Strategy's first process, "Assess the external environment", stopped at "Identify competitors": no task is given any search, and a model may not make a company up. Torian settled on the same day that Naive always runs the search and a harness's own never counts, and that the founder may choose which service Naive searches with. This page says who searches, what comes back, what counts as proof, and how each part is shown to work.
 
-## 1. What was measured
+## 1. Why Naive searches itself
 
-The same question was asked two ways, from inside Claude Code with its tracing on. The lines each run wrote are in [the runs](searching-the-web-runs.md).
+The same question was asked two ways, from inside Claude Code with its tracing on. What differed is what Naive could see:
 
 | | Naive searches | Claude Code searches |
 |---|---|---|
-| What came back | 10 pages, most of them a product's own site | 5 links, all to listing sites |
-| Pages Naive could then open itself | 9 of 10 | 0 of 5: both sites refuse programs |
 | What Naive holds afterwards | the words searched, each page, the time, the cost and the service's request id | the links it was handed |
 | When the search cannot run | the exact reason | nothing: the person is told, and Naive's request stays open |
-| Whole run | 6 seconds, about $0.008 | 10 seconds, about $0.012 |
 
-It is one question. Exa was told to rank product pages first and Claude Code was asked for at most five links, so this compares what Naive can see, not whose results are better.
+Neither way says whose results are better, and no rule here rests on that.
 
-Three more facts came out of the runs:
+Three facts about Claude Code shape the design:
 
 - Claude Code tells a server neither that it has a search nor that it lacks one. A server can only ask, in the text it returns.
 - Over HTTP, Claude Code passes its trace to Naive. Over stdio it passes none. Both ways it passes the id of the tool call, and the same id is on its own span.
@@ -44,7 +41,7 @@ Links a harness found with its own search are refused, whoever asked for them. T
 
 Every service does the same job behind one step: words and an aim go in, and pages come out. Which one stays the default is settled by running Magnanimity's own searches on Exa, Firecrawl and Parallel. Until the hosted Naive platform runs, a run on our own machines reads our Exa key from its environment.
 
-Each business has 500 searches a month to begin with, a limit we chose and not one we measured. That is about $3.50 at the $0.007 Exa charged for one. The count is read before each call, whoever's account pays.
+Each business has 500 searches a month to begin with, a limit we chose and not one we measured. The count is read before each call, whoever's account pays.
 
 When a search cannot run, who is asked depends on whose it is to fix:
 
@@ -80,7 +77,7 @@ A page comes back with its address, its title and the words the service read the
 
 ## 5. How it is proved
 
-Two proofs for each use. Both are real runs, never a stand-in: a person gets what they came for, and the parts really spoke to each other.
+Two proofs for each use, and both have to be real runs, never a stand-in: a person gets what they came for, and the parts really spoke to each other.
 
 | Picture | Proof of use | Technical proof |
 |---|---|---|
@@ -96,7 +93,7 @@ Two proofs for each use. Both are real runs, never a stand-in: a person gets wha
 
 The search is proved the same way in every harness, because the proof is Naive's own span. Only the harness's half differs. Where a harness's trace cannot be read, its row says "harness side not proved". Cursor sends its trace only on its Enterprise plan, and Hermes has not been looked at.
 
-A trace id alone never proves that two sides belong together. Every run started from one shell shares that shell's, as the first runs on 2026-12-25 did. The call id does.
+A trace id alone never proves that two sides belong together. Every run started from one shell shares that shell's. The call id does.
 
 ## 6. Runtime view: a founder asks for competitors, and the harness searches by itself
 
