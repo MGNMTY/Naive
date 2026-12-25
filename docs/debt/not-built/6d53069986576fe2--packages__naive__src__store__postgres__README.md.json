@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/store/postgres/README.md",
+  "anchor": "6d53069986576fe2",
+  "owner": "L4",
+  "text": "- A write is not refused here while the process that makes it is blocked, as it is in a folder: not built."
+}

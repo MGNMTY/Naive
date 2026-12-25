@@ -39,41 +39,31 @@
 // entity first (D4).
 
 import { createHash } from "node:crypto";
-import { basename, dirname } from "node:path";
 import { Context, Data, Effect, type Exit, Layer, Option, Schema } from "effect";
 import { Activity, DurableDeferred, Workflow } from "effect/workflow";
 import type { WorkflowEngine } from "effect/workflow/WorkflowEngine";
-import { claimFile, claimRun, durableEngine, noteRunAnswer, noteRunAgain, noteRunWait, openRunEffect, openRunVersion, runEngine, runStanding } from "../../core/effect/durable.ts";
-import { pinRunSchemaVersion } from "./door-migration.ts";
-import { freedBy, PROGRAMS, beganAt, dropRun, nameOf, newsSince, type Saw, sawOf, type Seen, seenOf } from "./open-runs.ts";
+import { durableEngine, runEngine } from "../../core/effect/durable.ts";
+import { Keeper, type KeeperShape, Wrote } from "./keeper.ts";
+import { PROGRAMS, nameOf, type Saw, sawOf, type Seen, seenOf } from "./open-runs.ts";
 import { activitiesOf, partsOf, type Part } from "./intake.ts";
 import { ownersOf } from "./subject.ts";
-import { handleAt, idOfFile, readType, subjectAt, typeAt } from "./records.ts";
-import { isVentureView } from "../venture-views.ts";
+import { handleAt, onlyIdOf, routeOf, typeAt } from "./records.ts";
 import { CannotRun, Refused, type NaiveError } from "../../core/effect/errors.ts";
-import { VentureFs, readJson } from "../../core/effect/fs.ts";
 import { lackIn, Model, NO_MODEL, type ToolLack } from "../../core/effect/model.ts";
-import { asProgramRun, runSession } from "../../core/effect/program-run.ts";
-import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
 import { VentureLayer, type VentureOverrides, type VentureServices } from "../../core/effect/runtime.ts";
-import { ventureFile } from "../../core/venture-paths.ts";
 import { withoutAccounts, withoutAccountsIn } from "../../platform/redact.ts";
 import type { JudgeAnswer } from "../../core/judge-protocol.ts";
 import { now } from "../../platform/clock.ts";
-import { lockFile, recordEffect } from "../../core/provenance.ts";
 import { judgeEffect } from "../caching.ts";
-import { lacksRight, notListedPerson, signed } from "../decisions.ts";
-import { BUILT_ON_DRAFT, draftFile, settle, sidecar, outOfDate } from "../gate-drafts.ts";
 import { BLOCKS } from "../kinds/blocks.ts";
 import { statesBetween, statusIn } from "../kinds/record-kind.ts";
 import { allows, allowsHeld, misnamed, placeOf, raisedElsewhere, type Act, type ActAnswer, type CreateAct } from "./acts.ts";
 import { suppliesOf } from "./facts.ts";
-import { importRecord, requestIdFor } from "./import.ts";
+import { requestIdFor } from "./import.ts";
 import { recordFrom, stateOf, suppliers, theirs, toolId, toolsOf, type StateAsk, type ToolAsk } from "./lacks.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import type { DecisionRecord as Decision } from "../../records/types/records.d.ts";
-import { resolve as resolveRoute } from "../../records/routes/routes.ts";
 import { shownSchema, validateValue } from "../../records/validate.ts";
 import {
   DEFAULT_TRIES, activityState, allOf, mergeOwned, placesOf, stepsOf, typesOf, unwritten,
@@ -171,9 +161,6 @@ export const programKey = (p: Program): string => `${functionOf(p)}/${p.id}`;
 /** A record value's version, the hash of its JSON: what a write's derived_from names. Pure. */
 const versionOfValue = (v: unknown): string => createHash("sha256").update(JSON.stringify(v)).digest("hex").slice(0, 12);
 
-/** The route of one record of a type: the type's own when it is a single record (`strategy/problem`), and one of its items when it keeps many. */
-const routeOf = (type: string, id: string): string => (onlyIdOf(type) === null ? `${type}/${id}` : type);
-
 /** What a person answers when an activity used up its tries. */
 const Answer = Schema.Literals(["retry", "end"]);
 /** A wait point, by its name: the run suspends there until a person answers retry or end. */
@@ -241,60 +228,6 @@ const Facts$ = Schema.Unknown;
 const Lack = Schema.Struct({ tool: Schema.Literals(["model", "search"]), service: Schema.optionalKey(Schema.String), ours: Schema.optionalKey(Schema.Boolean), key_env: Schema.optionalKey(Schema.String), reason: Schema.Literals(["not-built", "not-chosen", "not-signed-in", "refused", "not-answering"]), says: Schema.String });
 const isLack = (e: unknown): e is ToolLack => typeof e === "object" && e !== null && "reason" in e && "tool" in e;
 
-/** The provenance log's lines, as the runner reads them: what was written, from what, and under which session. */
-const logged = Effect.fnUntraced(function* (dir: string) {
-  const fs = yield* VentureFs, log = ventureFile(dir, "provenance.jsonl");
-  if (!(yield* fs.exists(log))) return [];
-  return (yield* fs.readText(log)).split("\n").filter(Boolean).flatMap((l) => { try { return [JSON.parse(l) as { readonly entity: string; readonly activity: string; readonly derived_from?: readonly string[]; readonly agent?: { readonly session?: string } }]; } catch { return []; } });
-});
-
-/** The files a type's records are kept in, from the route table. The table ships with the code and takes 100 ms to build, so each type is looked up once a process. */
-const filesByType = new Map<string, readonly string[]>();
-const filesOf = (type: string): readonly string[] => {
-  const known = filesByType.get(type);
-  if (known) return known;
-  const files = (() => { try { return resolveRoute(type).r?.files ?? []; } catch { return []; } })();
-  filesByType.set(type, files);
-  return files;
-};
-
-/** The records of a type held as drafts for a person to accept (../gate-drafts.ts): what an agent's write became when the door did not let it go live. With a run, only the drafts that run was the last to write, by the log. One that cannot be read fails with its file's name; one settled since the folder was listed is gone. */
-const heldOf = Effect.fnUntraced(function* (dir: string, type: string, run?: string) {
-  const fs = yield* VentureFs;
-  const folder = ventureFile(dir, "_drafts");
-  if (!(yield* fs.exists(folder))) return [];
-  const waiting = yield* fs.list(folder);
-  const log = run === undefined || !waiting.length ? [] : yield* logged(dir);
-  const ours = (file: string): boolean => run === undefined || log.findLast((l) => l.entity === file)?.agent?.session?.startsWith(`run:${run}/`) === true;
-  const out: Rec[] = [];
-  for (const pattern of filesOf(type)) {
-    const [before = "", after] = draftFile(pattern).replace(/^_drafts\//, "").split("*");
-    for (const name of waiting.toSorted()) {
-      if (after === undefined ? name !== before : !(name.startsWith(before) && name.endsWith(after) && !name.slice(before.length, name.length - after.length).includes("__"))) continue;
-      const held = `_drafts/${name}`;
-      if (!ours(held)) continue;
-      const v = yield* readJson(`${folder}/${name}`).pipe(Effect.catchTag("NotFound", () => Effect.succeed(null)));
-      if (v !== null && typeof v === "object") out.push({ id: after === undefined ? idOfFile(pattern) : name.slice(before.length, name.length - after.length), value: v as Record<string, unknown>, held });
-    }
-  }
-  return out;
-});
-
-/** Where the draft of one record waits, by each file its type may keep it in. */
-const draftsOf = (type: string, id: string): readonly string[] => filesOf(type).map((p) => draftFile(p.replace("*", id)));
-/**
- * Whether the live record changed after this run drafted a change to it, by the door's own rule (`outOfDate` in
- * ../gate-drafts.ts). A person's yes is checked by the door itself; this is for what the run does on its own drafts.
- */
-const movedSince = Effect.fnUntraced(function* (dir: string, type: string, id: string) {
-  const fs = yield* VentureFs, log = yield* logged(dir);
-  for (const file of filesOf(type).map((p) => p.replace("*", id))) {
-    const at = ventureFile(dir, file);
-    if ((yield* fs.exists(at)) && outOfDate(log, { draft: draftFile(file), file, live: yield* fs.readText(at) })) return true;
-  }
-  return false;
-});
-
 /**
  * What a record becomes on its way from how it stands to what a person said, one body for each state its lifecycle passes
  * through. The door moves a record that exists one step at a time, so a person who approves a live draft takes each step
@@ -312,34 +245,6 @@ const isStepOf = (type: string, live: Readonly<Record<string, unknown>>, next: R
   const at = BLOCKS.find((x) => x.record === typeAt(type) && x.list === null)?.at;
   return at !== undefined && JSON.stringify({ ...next, [at]: live[at] }) === JSON.stringify(live);
 };
-
-/**
- * Settles the draft a person's live write answers: it, its variants and its sidecar go (../gate-drafts.ts). A draft the
- * run takes back became no record, so the log says it was withdrawn before the file goes: a draft that is gone with no
- * line for it is a fault (../../platform/check-timeline.ts).
- */
-const settleHeld = Effect.fnUntraced(function* (dir: string, type: string, id: string, by: string, withdrawn?: { readonly session: string }) {
-  const fs = yield* VentureFs;
-  for (const file of draftsOf(type, id)) {
-    if (!(yield* fs.exists(ventureFile(dir, file)))) continue;
-    if (withdrawn) yield* recordEffect(dir, { entity: file, route: routeOf(type, id), activity: "withdraw", agent: { kind: "agent", via: "program", id: by, session: withdrawn.session } });
-    yield* Effect.try({ try: () => settle(dir, file, { by }), catch: (e) => new CannotRun({ message: `the draft ${file} is live and could not be cleared: ${String(e)}` }) });
-  }
-});
-
-/**
- * The id of the one record a type keeps in a single file (strategy/swot, its file's name), or null for a type kept one
- * file per record. The door writes the first at the place itself and the second at the place and the id (`patternOf`). A
- * view of venture.json (strategy/core) is one record with no file, so its id is its record type's (./records.ts).
- */
-export const onlyIdOf = (type: string): string | null => {
-  if (isVentureView(typeAt(type))) return typeAt(type);
-  const files = filesOf(type);
-  return files.length > 0 && files.every((f) => !f.includes("/*")) ? idOfFile(files[0]!) : null;
-};
-
-/** What one write through the door came to: live, there already, held as a draft (in which file, and only because of what it was built on), or refused. */
-const Wrote = Schema.Struct({ ok: Schema.Boolean, there: Schema.optional(Schema.Boolean), held: Schema.optional(Schema.Boolean), draft: Schema.optional(Schema.String), waits: Schema.optional(Schema.Boolean), error: Schema.optional(Schema.String) });
 
 /**
  * A draft this run wrote that still waits: the task and record it is, what it was worked out from, the drafts it was
@@ -465,7 +370,7 @@ const answerIn = (text: string, answers: readonly string[]): { readonly answer: 
 };
 
 /** The line of one write: the node, its state before (absent, or as it stood) and after, and what the door answered. */
-const writeLine = (activity: string, task: string, t: Task, before: readonly Rec[], id: string, w: typeof Wrote.Type, place = stepAt(t, "write")?.node): TraceLine => {
+const writeLine = (activity: string, task: string, t: Task, before: readonly Rec[], id: string, w: Wrote, place = stepAt(t, "write")?.node): TraceLine => {
   const s = stepAt(t, "write");
   const node = `${place ?? "?"}/${id}`;
   const had = before.find((r) => r.id === id), was = !had ? "absent" : had.held === undefined ? "written" : "held";
@@ -534,7 +439,7 @@ const seen = new Map<string, Seen>();
 
 /** The body of one program's workflow: the loop at the top of this file. Its result is the run's trace, as JSON. */
 const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: { readonly dir: string; readonly run: string; readonly subject: string; readonly call?: Call; readonly again?: AskAgain }) {
-  const { dir, run, call } = payload;
+  const { dir, run, call } = payload, keeper = (yield* Keeper)(dir);
   const version = versionOf(p);
   const actor = `${functionOf(p)}-agent`;
   const types = typesOf(p);
@@ -554,7 +459,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const readOnce = Effect.fnUntraced(function* () {
     const got = yield* Activity.make({
       name: `read/${reads++}`, success: Facts$, error: Schema.String,
-      execute: Effect.forEach(types, (t) => Effect.zipWith(readType(dir, t), heldOf(dir, t, run), (rs, held) => [t, [...rs, ...held]] as const)).pipe(
+      execute: Effect.forEach(types, (t) => Effect.zipWith(keeper.read(t), keeper.held(t, run), (rs, held) => [t, [...rs, ...held]] as const)).pipe(
         Effect.mapError((e) => e.message)),
     });
     const all = new Map(got as readonly (readonly [string, readonly Rec[]])[]);
@@ -595,7 +500,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       yield* Activity.make({
         name: `settle/${settled++}`, success: Schema.Void, error: Schema.String,
         execute: Effect.gen(function* () {
-          if ((yield* heldOf(dir, d.type, run)).some((r) => r.held === f) && (sidecar(dir, f)?.variants.length ?? 1) < 2) yield* settleHeld(dir, d.type, d.id, actor, { session: runSession({ run, task: d.task }) });
+          if ((yield* keeper.held(d.type, run)).some((r) => r.held === f) && !keeper.rivalled(f)) yield* keeper.settle(d.type, d.id, actor, { run, task: d.task });
         }).pipe(Effect.mapError((e) => e.message)),
       });
       c.lines.push({ activity: d.activity, task: d.task, node: `${d.type}/${d.id}`, before: "held", after: "taken back", note: f === file ? `taken back: ${why}` : `taken back, because it was built on ${name}: ${why}` });
@@ -622,11 +527,11 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       const w = yield* Activity.make({
         name: `settle/${settled++}`, success: Wrote,
         execute: Effect.gen(function* () {
-          yield* lockFile(claimFile(dir, "records", `${d.type}#${d.id}`));
-          const live = (yield* readType(dir, d.type)).find((r) => r.id === d.id), done = JSON.stringify(live?.value) === JSON.stringify(d.value);
-          if (live && !done && (yield* movedSince(dir, d.type, d.id))) return { ok: false, error: "the live record changed after this draft was written" };
+          yield* keeper.hold(`${d.type}#${d.id}`);
+          const live = (yield* keeper.read(d.type)).find((r) => r.id === d.id), done = JSON.stringify(live?.value) === JSON.stringify(d.value);
+          if (live && !done && (yield* keeper.moved(d.type, d.id))) return { ok: false, error: "the live record changed after this draft was written" };
           const got = done ? { ok: true } : yield* through(d.task, d.type, d, from);
-          if (got.ok && !("held" in got)) yield* settleHeld(dir, d.type, d.id, actor);
+          if (got.ok && !("held" in got)) yield* keeper.settle(d.type, d.id, actor);
           return got;
         }).pipe(Effect.scoped, Effect.catch((e) => Effect.succeed({ ok: false, error: e.message }))),
       });
@@ -642,13 +547,13 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
 
   /** The drafts of one type the door holds, read as a step of the run. */
   const readHeld = Effect.fnUntraced(function* (type: string) {
-    const got = yield* Activity.make({ name: `held/${helds++}`, success: Facts$, error: Schema.String, execute: heldOf(dir, type).pipe(Effect.mapError((e) => e.message)) });
+    const got = yield* Activity.make({ name: `held/${helds++}`, success: Facts$, error: Schema.String, execute: keeper.held(type).pipe(Effect.mapError((e) => e.message)) });
     return got as readonly Rec[];
   });
 
   /** The live records of a place the program does not name, read as a step of the run. */
   const readLive = Effect.fnUntraced(function* (type: string) {
-    const got = yield* Activity.make({ name: `held/${helds++}`, success: Facts$, error: Schema.String, execute: readType(dir, type).pipe(Effect.mapError((e) => e.message)) });
+    const got = yield* Activity.make({ name: `held/${helds++}`, success: Facts$, error: Schema.String, execute: keeper.read(type).pipe(Effect.mapError((e) => e.message)) });
     return got as readonly Rec[];
   });
 
@@ -662,22 +567,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   });
 
   /** One write through the door, under the task's session, and whether it is live or held. */
-  const through = Effect.fnUntraced(function* (task: string, type: string, rec: Rec, from: readonly string[], person?: string, answers: readonly string[] = []): Effect.fn.Return<typeof Wrote.Type, never, VentureServices> {
-    const door = theRouter();
-    if (!door) return { ok: false, error: NO_ROUTER };
-    const by = { run, task };
-    const said = {
-      venture: `./${basename(dir)}`, workspace: dirname(dir), route: routeOf(type, rec.id), action: "write", input: rec.value, actor: person ? "person" : "agent", actor_id: person ?? actor, via: "program",
-      provenance: { agent: { id: person ?? actor, session: runSession(by) }, ...(answers.length ? { activity: "accept" } : {}), derived_from: [...answers, ...from] },
-    };
-    // The run's own write is marked as the run's (EE-531), which nothing else in this process does. A person's is theirs.
-    const a = yield* door(person === undefined ? asProgramRun(said, by) : said).pipe(Effect.catch((e: NaiveError) => Effect.succeed({ ok: false, error: e.message })));
-    if (!a.ok) return { ok: false, error: "gate_rule" in a && a.gate_rule === "draft-out-of-date" ? "the live record changed after this draft was written, so a yes would put the older one over it. Say no, and it is drafted again from the record as it is now" : a.error ?? "the door refused the write" };
-    const got = "result" in a ? a.result as { readonly draft?: unknown; readonly written?: unknown; readonly gate_rule?: unknown } | null | undefined : null;
-    if (got?.draft !== true) return { ok: true };
-    // The door may take a write and hold it, a person's too where a source opens a pull request. Then nothing is live.
-    return { ok: true, held: true, ...(typeof got.written === "string" && /^_drafts\/.*\.draft$/.test(got.written) ? { draft: got.written } : {}), ...(got.gate_rule === BUILT_ON_DRAFT ? { waits: true } : {}) };
-  });
+  const through = (task: string, type: string, rec: Rec, from: readonly string[], person?: string, answers: readonly string[] = []) =>
+    keeper.write({ run, task, actor, ...(person === undefined ? {} : { person }) }, type, rec, from, answers);
 
   /** One write of a task: held to its act, kept to the drafts it was built on, and remembered while it waits. */
   const write = Effect.fnUntraced(function* (activity: string, task: string, type: string, rec: Rec, basedOn: readonly string[], act: Act | undefined, read: readonly Rec[], person?: string) {
@@ -688,7 +579,6 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     const w = yield* Activity.make({
       name: `write/${writes++}`, success: Wrote,
       execute: Effect.gen(function* () {
-        if (!theRouter()) return { ok: false, error: NO_ROUTER };
         // A record is found by its file's name and named by its id, so the two are one.
         if (typeof rec.value["id"] === "string" && rec.value["id"] !== rec.id) return { ok: false, error: `the record's id is ${rec.value["id"]} and it would be written as ${rec.id}` };
         // An act looks at the record as it stands and writes under one claim on that record, so a call and a whole run
@@ -696,19 +586,19 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         const stranger = misnamed(act, rec.id);
         if (stranger) return { ok: false, error: stranger };
         const about = act?.act === "create" ? aboutOf(act, rec) : rec.id;
-        if (act || person !== undefined) yield* lockFile(claimFile(dir, "records", `${type}#${about}`));
-        const held = act?.act === "create" || person !== undefined ? yield* heldOf(dir, type) : [];
+        if (act || person !== undefined) yield* keeper.hold(`${type}#${about}`);
+        const held = act?.act === "create" || person !== undefined ? yield* keeper.held(type) : [];
         const draft = person === undefined ? undefined : held.find((r) => r.id === rec.id);
         if (draft) {
-          const live = (yield* readType(dir, type)).find((r) => r.id === rec.id);
+          const live = (yield* keeper.read(type)).find((r) => r.id === rec.id);
           const answer = allowsHeld(act, draft.value, live?.value ?? null, rec.value);
           const elsewhere = raisedElsewhere(act, draft.value, task);
           if (elsewhere) return { ok: false, error: elsewhere };
           if (answer.go === "refuse") return { ok: false, error: answer.why };
-          if (answer.go === "there-already") { yield* settleHeld(dir, type, rec.id, person!); return { ok: true, there: true }; }
+          if (answer.go === "there-already") { yield* keeper.settle(type, rec.id, person!); return { ok: true, there: true }; }
         } else {
-          const ours = yield* heldOf(dir, type, run), live = yield* readType(dir, type), at = live.find((r) => r.id === rec.id);
-          if (at && ours.some((r) => r.id === rec.id) && (yield* movedSince(dir, type, rec.id))) return { ok: false, error: "the live record changed after this run drafted a change to it, so nothing is built on that draft" };
+          const ours = yield* keeper.held(type, run), live = yield* keeper.read(type), at = live.find((r) => r.id === rec.id);
+          if (at && ours.some((r) => r.id === rec.id) && (yield* keeper.moved(type, rec.id))) return { ok: false, error: "the live record changed after this run drafted a change to it, so nothing is built on that draft" };
           if (act) {
             // This run's own draft is the record as it stands. Any other draft is there already for a create, so a second
             // run never drafts it twice.
@@ -728,24 +618,24 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         // A decision a person's answer changes carries who said it, a no too, and the name is checked here, never taken from the record.
         let last = rec.value;
         if (person !== undefined && typeAt(type) === DecisionRecord.id) {
-          const sign = signed(dir, read.find((r) => r.id === rec.id)?.value ?? {}, rec.value as unknown as Decision, person, "program");
-          if (!sign.ok) return { ok: false, error: sign.error };
+          const sign = yield* keeper.signed(read.find((r) => r.id === rec.id)?.value ?? {}, rec.value as unknown as Decision, person);
+          if (sign.ok === false) return { ok: false, error: sign.error };
           last = { ...sign.result };
         }
         // A person's one yes walks the record through each state on the way to the one it ends in. A yes to a draft names it,
         // as `naive accept` does, so the door refuses it when the live record changed since. Their own write may have
         // stopped between two states: the live record is then one of them, and nobody else changed it.
-        const now = person === undefined ? undefined : (yield* readType(dir, type)).find((r) => r.id === rec.id)?.value;
-        const answers = draft && !(now !== undefined && isStepOf(type, now, rec.value)) ? yield* Effect.filter(draftsOf(type, rec.id), (f) => VentureFs.pipe(Effect.flatMap((fs) => fs.exists(ventureFile(dir, f))))) : [];
-        const steps = person === undefined ? [] : stepsBetween(type, now, rec.value);
-        let got: typeof Wrote.Type = { ok: true };
+        const now = person === undefined ? undefined : (yield* keeper.read(type)).find((r) => r.id === rec.id)?.value;
+        const answers = draft && !(now !== undefined && isStepOf(type, now, rec.value)) ? yield* keeper.answers(type, rec.id) : [];
+        const steps = person === undefined || !keeper.walks ? [] : stepsBetween(type, now, rec.value);
+        let got: Wrote = { ok: true };
         for (const [n, value] of [...steps, last].entries()) {
           // Only the first write answers the draft: from the second on, what changed the live record is this same yes.
           got = yield* through(task, type, { id: rec.id, value }, basedOn, person, n === 0 ? answers : []);
           if (!got.ok || got.held) break;
         }
         // A person's write is live, so the draft it answers is settled and nobody is asked for it again.
-        if (got.ok && !got.held && person !== undefined) yield* settleHeld(dir, type, rec.id, person);
+        if (got.ok && !got.held && person !== undefined) yield* keeper.settle(type, rec.id, person);
         return got;
       }).pipe(Effect.scoped, Effect.catch((e) => Effect.succeed({ ok: false, error: e.message }))),
     });
@@ -798,10 +688,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const textsOf = Effect.fnUntraced(function* (ids: readonly string[]) {
     const got = yield* Activity.make({
       name: `texts/${fetches++}`, success: Schema.Array(Schema.Tuple([Schema.String, Schema.String])), error: Schema.String,
-      execute: Effect.gen(function* () {
-        const fs = yield* VentureFs;
-        return yield* Effect.forEach(ids, (id) => fs.readText(ventureFile(dir, `raw/sources/${id}/text.md`)).pipe(Effect.map((text) => [id, text] as const)));
-      }).pipe(Effect.mapError((e) => e.message)),
+      execute: Effect.forEach(ids, (id) => keeper.text(id).pipe(Effect.map((text) => [id, text] as const))).pipe(Effect.mapError((e) => e.message)),
     });
     return new Map(got);
   });
@@ -965,7 +852,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       return said.length ? `${said.join("; ")}, and a yes takes that too` : "";
     };
     /** Asks the business who may answer, once for each answer, so a run picked up later never judges an old answer by today's people. */
-    const refusedBy = (name: string, ask: () => string | null) => Activity.make({ name, success: Schema.Struct({ why: Schema.NullOr(Schema.String) }), execute: Effect.sync(() => ({ why: ask() })) }).pipe(Effect.map((a) => a.why));
+    const refusedBy = (name: string, ask: ReturnType<KeeperShape["stranger"]>) => Activity.make({ name, success: Schema.Struct({ why: Schema.NullOr(Schema.String) }), execute: Effect.map(ask, (why) => ({ why })).pipe(Effect.catch((e) => Effect.succeed({ why: e.message }))) }).pipe(Effect.map((a) => a.why));
     const fits = (value: unknown): string | null => { const v = t.act ? validateValue(t.act.record.schema, value) : null; return v === null || v.status === 0 ? null : (v.stdout || v.stderr).trim().split("\n")[0]!.replace(/^(\S+): (?:\[\]|''|"") should be non-empty$/, "$1 is empty, and it needs something in it"); };
     while (left.length) {
       const n = (c.waits.get(tid) ?? 0) + 1;
@@ -998,7 +885,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       const forAll = left.length === 1 || (answer === "reject" && !t.reject);
       const of = (r: Rec): Said | undefined => said.records ? said.records[r.id] : forAll ? { ...said, answer } : undefined;
       // Nothing a stranger typed is kept, so the next person's yes never signs it.
-      const stranger = yield* refusedBy(`who/${wait}`, () => notListedPerson(dir, said.by));
+      const stranger = yield* refusedBy(`who/${wait}`, keeper.stranger(said.by));
       if (stranger !== null) {
         for (const r of left) c.back.set(key(r), `${stranger}, so the answer does not count and nothing of it was kept`);
         c.lines.push(lineOf(aid, tid, stepAt(t, "ask"), `${ids} is asked about again: ${stranger}`));
@@ -1069,7 +956,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
             continue;
           }
           const right = t.right?.(filled(r), at.facts) ?? null;
-          const barred = right === null ? null : yield* refusedBy(`right/${wait}/${r.id}`, () => lacksRight(dir, said.by, right, `${t.writes}/${r.id}`));
+          const barred = right === null ? null : yield* refusedBy(`right/${wait}/${r.id}`, keeper.lacks(said.by, right, `${t.writes}/${r.id}`));
           if (barred !== null) { again(barred); continue; }
         }
         const value: Record<string, unknown> = one.answer === "confirm" ? { ...filled(r).value, ...(typeof yes === "function" ? yes(filled(r), at.facts, said.by) : yes) } : { ...r.value, ...t.reject!(one.why ?? "", r, at.facts, said.by) };
@@ -1257,7 +1144,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     if (there) return end({ outcome: "done", why: `${act.place}/${there.id} is there already`, made: { place: act.place, id: there.id } });
     const wants = yield* Activity.make({
       name: "needs", success: Schema.Array(Schema.String), error: Schema.String,
-      execute: Effect.forEach("needs" in t ? t.needs ?? [] : [], (type) => importRecord(dir, type, { element: aid, run }, { required: true, today: c.today }).pipe(
+      execute: Effect.forEach("needs" in t ? t.needs ?? [] : [], (type) => keeper.need(type, { element: aid, run }, c.today).pipe(
         Effect.as([] as readonly string[]),
         Effect.catchTag("RecordMissing", (e) => Effect.succeed([e.request])))).pipe(Effect.map((all) => all.flat()), Effect.mapError((e) => e.message)),
     });
@@ -1352,8 +1239,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     return yield* Activity.make({
       name: `lacks/${lacks++}`, success: Schema.Array(Schema.Struct({ place: Schema.String, waits: Schema.Array(Schema.String) })), error: Schema.String,
       execute: Effect.gen(function* () {
-        const by = yield* suppliers(dir, p.id, [...waits.keys()]), ask = yield* Effect.filter([...waits], ([at]) => by.get(at) === null ? Effect.map(heldOf(dir, at), (drafts) => !drafts.length) : Effect.succeed(false));
-        for (const [at, ids] of ask) for (const element of ids) yield* importRecord(dir, handleAt(at), { element, run }, { required: true, today: c.today }).pipe(Effect.catchTag("RecordMissing", () => Effect.void));
+        const by = yield* suppliers(keeper.read, p.id, [...waits.keys()]), ask = yield* Effect.filter([...waits], ([at]) => by.get(at) === null ? Effect.map(keeper.held(at), (drafts) => !drafts.length) : Effect.succeed(false));
+        for (const [at, ids] of ask) for (const element of ids) yield* keeper.need(handleAt(at), { element, run }, c.today).pipe(Effect.catchTag("RecordMissing", () => Effect.void));
         return ask.map(([place, ids]) => ({ place, waits: ids }));
       }).pipe(Effect.mapError((e) => e.message)),
     });
@@ -1380,7 +1267,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     // Our own search may be back by now, so a run that is looked at tries it once more. Nobody has to say so (WS-4).
     for (const { lack } of [...c.tools.values()]) if (!theirs(lack)) c.tools.delete(lack.tool);
     if (said.answer === "look") return;
-    const stranger = (yield* Activity.make({ name: `who/${wait}`, success: Schema.Struct({ why: Schema.NullOr(Schema.String) }), execute: Effect.sync(() => ({ why: notListedPerson(dir, said.by) })) })).why;
+    const stranger = (yield* Activity.make({ name: `who/${wait}`, success: Schema.Struct({ why: Schema.NullOr(Schema.String) }), error: Schema.String, execute: keeper.stranger(said.by).pipe(Effect.map((why) => ({ why })), Effect.mapError((e) => e.message)) })).why;
     const answers = Object.entries(said.records ?? {});
     for (const [id, one] of answers) {
       const key = `lacks/${id}`, ask = records.find((r) => r.place === id);
@@ -1545,17 +1432,17 @@ const waitingOn = (p: Program, version: string, run: string, started: string, wa
 export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: string, opts: { readonly subject?: string; readonly answer?: WaitAnswer; readonly call?: Call; readonly again?: AskAgain | undefined } = {}) {
   const subject = opts.subject ?? "";
   const name = runName(p, subject, opts.call);
-  const engines = yield* RunEngines;
+  const engines = yield* RunEngines, keeper = (yield* Keeper)(dir);
   if (p.subject && !opts.call && subject === "" && !activitiesOf(p, "intake").length) return yield* new CannotRun({ message: `${p.id} runs once for each ${p.subject.id}, and none is named` });
   return yield* Effect.scoped(Effect.gen(function* () {
-    yield* claimRun(dir, PROGRAMS, name);
-    const open = yield* runStanding(dir, PROGRAMS, name);
+    yield* keeper.runs.claim(name);
+    const open = yield* keeper.runs.standing(name);
     if (p.subject && !opts.call && subject !== "") {
-      const about = `${p.subject.id} ${subject}`, record = yield* subjectAt(p.subject, placeOf(p.subject), dir, subject);
+      const about = `${p.subject.id} ${subject}`, record = yield* keeper.subject(p.subject, placeOf(p.subject), subject);
       if (!record || (!record.live && !p.evenEnded)) {
         if (!open) return yield* new Refused({ rule: record ? "subject-ended" : "known-subject", message: record ? `${about} has ended, so ${p.id} does not run for it` : `there is no ${about}, so ${p.id} cannot run for it` });
-        const started = yield* beganAt(dir, name);
-        yield* dropRun(dir, name, open.id);
+        const started = yield* keeper.runs.began(name);
+        yield* keeper.runs.close(name, open.id);
         live.delete(open.id);
         return { process: p.id, version: versionOf(p), outcome: "ended", why: `${about} ${record ? "has ended" : "is gone"}, so its run is closed${open.waits ? ` and ${open.waits.wait} is asked of nobody` : ""}`, run: open.id, started, subjectEnded: true, lines: (open.waits?.lines ?? []) as readonly TraceLine[] } satisfies RunTrace;
       }
@@ -1573,19 +1460,18 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
     // An answer no wait can read would be kept with the run and fail every later drive of it, so it is refused here and
     // the question stands. One an older version kept that way is let go, and the question is asked again.
     const read = opts.answer ? answerOf(opts.answer) : null, keptAnswer = open?.answer ? answerOf(open.answer as WaitAnswer) : null;
-    const run = yield* openRunEffect(dir, PROGRAMS, name, undefined, versionOf(p));
-    if (opts.again) yield* noteRunAgain(dir, PROGRAMS, name, opts.again);
+    const run = yield* keeper.runs.open(name, versionOf(p), typesOf(p));
+    if (opts.again) yield* keeper.runs.again(name, opts.again);
     const again = opts.again ?? (open?.again as AskAgain | null | undefined) ?? undefined;
-    const started = yield* beganAt(dir, name);
-    yield* pinRunSchemaVersion(dir, run);
+    const started = yield* keeper.runs.began(name);
     // A resume builds its payload, and so its wait tokens, from the version the run was opened under (B15 8.1), and
     // the pin is checked before anything replays: a run whose program changed since it was opened is refused, and it
     // stays waiting on its pinned version, because a person ends it and starts a new one.
-    const pinned = yield* openRunVersion(dir, PROGRAMS, name);
+    const pinned = (yield* keeper.runs.standing(name))?.version ?? null;
     const payload = { dir, run, subject, ...(pinned === null ? {} : { version: pinned }), ...(opts.call ? { call: opts.call } : {}), ...(again ? { again } : {}) };
     // A person may end a run at any question, and one pinned to an older program can only be ended: nothing is replayed.
     if (says === "end" && (opts.answer!.wait.startsWith("confirm/") || (pinned !== null && pinned !== versionOf(p)))) {
-      yield* dropRun(dir, name, run);
+      yield* keeper.runs.close(name, run);
       live.delete(run);
       return { process: p.id, version: pinned ?? versionOf(p), outcome: "ended", why: `a person ended it at ${opts.answer!.wait}`, run, started, lines: (open?.waits?.lines ?? []) as readonly TraceLine[] } satisfies RunTrace;
     }
@@ -1596,20 +1482,20 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
     if (opts.answer && !read) return yield* new CannotRun({ message: `the answer to ${opts.answer.wait} cannot be read, so it is not taken and the question stands: ${opts.answer.wait.startsWith("confirm/") ? "say who answers in `by`, and give `answer` as yes or no, for the one record or for each under `records`" : "give `answer` as retry or end"}` });
     // A run out of tries goes on by itself once somebody wrote what it could not (OutOfTries.tla), and a question is held
     // against the records again once they change: settled at the decision door, or joined by something new.
-    const freed = open?.waits && !opts.answer ? yield* freedBy(dir, open.waits) : null;
+    const freed = open?.waits && !opts.answer ? yield* keeper.runs.freed(open.waits) : null;
     const answer: WaitAnswer | undefined = read ?? (freed && open?.waits ? { run: open.id, wait: open.waits.wait, answer: "retry" } : undefined);
-    const look: Handed | null = !answer && open?.waits && ((yield* newsSince(dir, open.waits)) || waitsOnUs(open.waits.lines as readonly TraceLine[], open.waits.wait)) ? { run, wait: open.waits.wait, answer: "look", by: "the runner" } : null;
+    const look: Handed | null = !answer && open?.waits && ((yield* keeper.runs.news(open.waits)) || waitsOnUs(open.waits.lines as readonly TraceLine[], open.waits.wait)) ? { run, wait: open.waits.wait, answer: "look", by: "the runner" } : null;
     if (open?.waits && !answer && !look) return waitingOn(p, versionOf(p), run, started, open.waits.wait, open.waits.lines as readonly TraceLine[]);
-    if (answer) yield* noteRunAnswer(dir, PROGRAMS, name, answer);
+    if (answer) yield* keeper.runs.answered(name, answer);
     // An answer a process took and died with is still on the run's file, so this one hands it over again.
     const got = yield* drive(p, payload, answer ?? look ?? keptAnswer).pipe(Effect.provide(engines(name)));
     if (got.kind === "waits") {
-      yield* noteRunWait(dir, PROGRAMS, name, { wait: got.on, since: now().toISOString(), lines: got.lines, ...(seen.has(run) ? { saw: seen.get(run)! } : {}) });
+      yield* keeper.runs.waits(name, { wait: got.on, since: now().toISOString(), lines: got.lines, ...(seen.has(run) ? { saw: seen.get(run)! } : {}) });
       return waitingOn(p, versionOf(p), run, started, got.on, got.lines);
     }
     // The engine keeps a finished workflow's result, a crash included, so its run closes whatever the outcome and the next
     // request is a new run that reads the records afresh.
-    yield* dropRun(dir, name, run);
+    yield* keeper.runs.close(name, run);
     live.delete(run);
     const text = yield* got.exit.pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
     return { ...JSON.parse(text) as RunTrace, run, started };

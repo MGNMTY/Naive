@@ -113,6 +113,7 @@ import { isFunction, programMethods } from "../engine/research-programs.ts";
 import { statementsIn, viewOf, withView } from "../engine/venture-views.ts";
 import { telosView } from "../../frameworks/telos/adapter.ts";
 import { migrated, scale } from "../engine/canonical.ts";
+import { asksForVenture } from "../records/validate.ts";
 import { readSchema, schemaNameOf } from "../records/index.ts";
 import { migrateDoorWrite } from "../records/door-migration-store.ts";
 import { looseningRefusal, workspaceOf } from "../engine/workspace-rules.ts";
@@ -1194,11 +1195,7 @@ function render(route: string, answer: Answer): string {
 }
 
 /** Whether a type requires its record to name the venture it belongs to, by the id in venture.json. Pure over the shipped schemas. */
-const namesVenture = (schema: string): boolean => {
-  const s = readSchema(schemaNameOf(schema)) as { readonly required?: readonly string[]; readonly properties?: Readonly<Record<string, { readonly type?: unknown; readonly pattern?: string }>> };
-  const field = s.properties?.venture;
-  return s.required?.includes("venture") === true && field?.type === "string" && field.pattern === undefined;
-};
+const namesVenture = (schema: string): boolean => asksForVenture(readSchema(schemaNameOf(schema)));
 
 /** What the overview reads of purpose/validation/assess (packages/naive/src/engine/assess-problem.ts). */
 type Assessed = { supports: unknown; next: unknown; assumptions: { assumption: string; label: string }[]; missing: unknown[] };

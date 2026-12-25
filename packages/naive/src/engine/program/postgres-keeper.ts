@@ -1,0 +1,171 @@
+// A run's keeper (./keeper.ts) on Postgres. Every call goes to the tables as one signed-in person, with the run named as
+// speaking for them, so the tables decide what the run may see and write (../../store/postgres/tables.sql): what it writes
+// where a person must approve waits as a draft, and only that person's own answer makes it live.
+//
+// A claim and a hold are locks of one database session, so they end when the process that holds them dies. The address must
+// therefore be the database's direct one and never a pooled one.
+//
+// Not built: the text of a raw source, and a decision's signature with its cited files, which still read the business folder.
+
+import { Effect, Layer } from "effect";
+import type { Scope } from "effect/Scope";
+import * as SqlClient from "effect/sql/SqlClient";
+import { CannotRun, isNaiveError, type NaiveError, Refused } from "../../core/effect/errors.ts";
+import { Request } from "../../records/types/request.record.ts";
+import { versionOf } from "../../store/records.ts";
+import { engine as jobsEngine, JobsDatabase } from "../../store/postgres/jobs.ts";
+import { type Read, Records, type RecordsShape, type Session, type Value } from "../../store/postgres/records.ts";
+import { RecordMissing, requestFor } from "./import.ts";
+import { Keeper, type KeeperShape, type Writer, type Written, type Wrote } from "./keeper.ts";
+import { type Saw, sawOf, type Seen, seenOf } from "./open-runs.ts";
+import type { Rec } from "./program.ts";
+import { onlyIdOf, typeAt } from "./records.ts";
+import { isLive } from "./subject.ts";
+
+const REQUESTS = Request.route ?? "operations/requests";
+const notYet = (what: string) => new CannotRun({ message: `${what} is not built on Postgres yet` });
+/** A failure in the words of whoever asked. What the database itself said stays in the cause, for the log. */
+export const told = (e: unknown): NaiveError => isNaiveError(e) ? e : new CannotRun({ message: "Naive cannot reach its records now, so this was not finished. What was saved before is kept. Try again in a moment", cause: e });
+
+/** The record a run names, `strategy/swot` or `strategy/icp/acme`, by its type and id. Pure. */
+const namedBy = (route: string): Omit<Read, "n"> => {
+  const only = onlyIdOf(route), cut = route.lastIndexOf("/");
+  return only === null ? { type: typeAt(route.slice(0, cut)), id: route.slice(cut + 1) } : { type: typeAt(route), id: only };
+};
+
+/** The keeper of one business for the person who signed in. A person's answer counts only when it is theirs. */
+export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, person: Session, engine: KeeperShape["runs"]["engine"]): KeeperShape => {
+  const speaking = (actor: string): Session => ({ ...person, via: person.via ?? actor });
+  const run = speaking("a run"), lockOf = (what: string) => `${person.business} ${what}`;
+  const read = (place: string) => records.list(run, typeAt(place)).pipe(Effect.map((ks) => ks.map((k): Rec => ({ id: k.id, value: k.value }))), Effect.mapError(told));
+  const waiting = (place: string) => records.waiting(run).pipe(Effect.map((ds) => ds.filter((d) => d.type === typeAt(place))), Effect.mapError(told));
+  const asRun = <A, E>(work: Effect.Effect<A, E>) => records.as(run, work).pipe(Effect.mapError(told));
+
+  /** Holds one name for as long as the scope lasts, on a connection of its own. */
+  const lock = (what: string, wait: boolean): Effect.Effect<boolean, NaiveError, Scope> => Effect.gen(function* () {
+    const c = yield* sql.reserve, key = [lockOf(what)] as const;
+    if (wait) yield* c.executeRaw("select pg_advisory_lock(hashtextextended($1, 0))", key);
+    else {
+      const [got] = yield* c.execute("select pg_try_advisory_lock(hashtextextended($1, 0)) as held", key, undefined);
+      if (got?.held !== true) return false;
+    }
+    yield* Effect.addFinalizer(() => Effect.ignore(c.executeRaw("select pg_advisory_unlock(hashtextextended($1, 0))", key)));
+    return true;
+  }).pipe(Effect.mapError(told));
+
+  /** What a write was worked out from: the exact versions its names stand for, and the drafts. One that is no version here is an error, never left out. */
+  const restsOn = Effect.fnUntraced(function* (from: readonly string[]) {
+    const reads: Read[] = [], builtOn: Omit<Read, "n">[] = [], open = from.some((f) => !f.includes("@")) ? yield* records.waiting(run) : [];
+    for (const f of new Set(from)) {
+      const cut = f.lastIndexOf("@");
+      if (cut < 0) { const d = open.find((x) => x.draft === f); if (d) builtOn.push({ type: d.type, id: d.id }); continue; }
+      const { type, id } = namedBy(f.slice(0, cut)), was = (yield* records.history(run, type, id)).findLast((k) => versionOf(k.value) === f.slice(cut + 1));
+      if (!was) return yield* new Refused({ rule: "not-read", message: `${f} is no version of a record here, so nothing is written from it` });
+      reads.push({ type, id, n: was.n });
+    }
+    return { reads, builtOn };
+  });
+  const newest = (type: string, id: string) => records.as(run, sql<{ n: number }>`select newest(${type}, ${id}) as n`).pipe(Effect.map((rows) => rows[0]?.n ?? 0));
+
+  const write = (by: Writer, place: string, rec: Rec, from: readonly string[], answers: readonly string[]): Effect.Effect<Wrote> => Effect.gen(function* () {
+    const type = typeAt(place), value = rec.value as Value, theirs = by.person !== undefined;
+    if (theirs && (by.person !== person.person || person.via !== null)) return { ok: false, error: `${by.person} is not who is signed in here, so the answer is not theirs` };
+    const who = theirs ? person : speaking(by.actor);
+    const draft = theirs && answers.length ? (yield* records.waiting(person)).find((d) => answers.includes(d.draft)) : undefined;
+    if (draft) {
+      yield* records.decide(person, draft.draft, true, undefined, JSON.stringify(draft.value) === JSON.stringify(value) ? undefined : value, draft.rev, `run:${by.run}/${by.task}`);
+      return { ok: true };
+    }
+    const { reads, builtOn } = yield* restsOn(from);
+    // A change is made to the version its writer read, so one written over a newer version is refused.
+    const base = reads.find((r) => r.type === type && r.id === rec.id)?.n ?? (yield* newest(type, rec.id));
+    const did = yield* records.change(who, { type, id: rec.id, base, value, reads, task: `run:${by.run}/${by.task}`, ...(builtOn.length ? { builtOn } : {}) });
+    return "waits" in did ? { ok: true, held: true, draft: did.waits, ...(did.asks ? {} : { waits: true }) } : { ok: true };
+  }).pipe(Effect.catch((e) => Effect.succeed<Wrote>({ ok: false, error: told(e).message })));
+
+  /** Changes the open run of one name. */
+  const onRun = (name: string, set: ReturnType<typeof sql<object>>) => Effect.asVoid(asRun(sql`update run set ${set} where name = ${name} and closed is null`));
+  const json = (v: unknown) => sql`${JSON.stringify(v ?? null)}::text::json`;
+  const seenNow = (places: readonly string[]) => Effect.map(Effect.forEach(places, (p) => Effect.map(read(p), (rs) => [p, rs] as const)), (all) => new Map(all));
+
+  return {
+    read,
+    wrote: (places, of) => asRun(sql<{ type: string; id: string; value: Value; person: string; via: string | null; at: Date; task: string }>`select type, id, value, person, via, at, task from version where task like ${`run:${of ?? ""}%`} order by at, n`).pipe(
+      Effect.map((rows) => rows.flatMap((r): readonly Written[] => {
+        const by = /^run:([^/]+)\/(.+)$/.exec(r.task), place = places.find((p) => typeAt(p) === r.type);
+        return by === null || place === undefined ? [] : [{ place, id: r.id, run: by[1]!, task: by[2]!, by: r.via ?? r.person, person: r.via === null, at: r.at.toISOString(), hash: versionOf(r.value) }];
+      }))),
+    // Nobody types a name here: whoever holds the key is who answers.
+    meant: (name) => Effect.succeed(person.via !== null ? { why: `an assistant is signed in here for ${person.person}` } : name === person.person ? { by: name } : { why: `${name} is not who is signed in here` }),
+    held: (place, by) => Effect.map(waiting(place), (ds) => ds.filter((d) => by === undefined || d.task?.startsWith(`run:${by}/`) === true).map((d): Rec => ({ id: d.id, value: d.value, held: d.draft }))),
+    moved: (place, id) => Effect.gen(function* () {
+      const d = (yield* waiting(place)).find((x) => x.id === id);
+      return d !== undefined && (yield* newest(d.type, id)) !== d.base;
+    }).pipe(Effect.mapError(told)),
+    answers: (place, id) => Effect.map(waiting(place), (ds) => ds.filter((d) => d.id === id).map((d) => d.draft)),
+    // One draft of a record waits at a time (`one_open_draft`), so none has a rival.
+    rivalled: () => false,
+    write,
+    settle: (place, id, by, withdrawn) => Effect.gen(function* () {
+      for (const d of yield* waiting(place)) if (d.id === id) yield* records.withdraw(run, d.draft, withdrawn ? `taken back by ${by} for ${withdrawn.task}` : `answered by ${by}`);
+    }).pipe(Effect.mapError(told)),
+    walks: false,
+    hold: (record) => Effect.asVoid(lock(`record ${record}`, true)),
+    text: () => Effect.fail(notYet("reading a raw source")),
+    stranger: (name) => Effect.succeed(name === person.person && person.via === null ? null : `${name} is not who is signed in here`),
+    lacks: (name, right) => asRun(sql<{ ok: boolean }>`select i_can('approve', '*') as ok`).pipe(Effect.map((rows) => name === person.person && rows[0]?.ok ? null : `${name} may not say yes to this: it needs the right ${right}`)),
+    signed: () => Effect.fail(notYet("signing a decision")),
+    need: (type, by, today) => Effect.gen(function* () {
+      if ((yield* records.list(run, type.id)).length) return;
+      const asked = requestFor(type, by, today, (yield* records.list(run, Request.id)).find((r) => r.id === `wants-${type.id}`)?.value);
+      const gone = (why: string) => new RecordMissing({ record_type: type.id, request: asked.id, owner: type.function, message: `${type.id} is missing for ${asked.who}: ${why}` });
+      if (asked.input === null) return yield* gone(`request ${asked.id} already names this importer`);
+      const w = yield* write({ run: by.run, task: by.element, actor: `program:${by.element}` }, REQUESTS, { id: asked.id, value: asked.input }, [], []);
+      return yield* gone(w.ok ? `${asked.joined ? "joined" : "raised"} request ${asked.id}` : `the request was not written: ${w.error}`);
+    }).pipe(Effect.mapError((e) => (e instanceof RecordMissing ? e : told(e)))),
+    subject: (type, place, id) => Effect.map(read(place), (rs) => { const r = rs.find((x) => x.id === id); return r ? { live: isLive(type, r) } : null; }),
+    runs: {
+      // Every business here runs every function: which ones it has switched off is not built.
+      may: () => Effect.void,
+      ended: (line) => Effect.as(asRun(sql`select run_ended(${line.run ?? null}::uuid, ${JSON.stringify(line)}::json)`), line),
+      scheduled: false,
+      engine,
+      claim: (name) => Effect.flatMap(lock(`run ${name}`, false), (held) => held ? Effect.void : Effect.fail(new Refused({ rule: "one-run", message: `another process is running ${name}`, hint: "Wait for it to finish, then run it again." }))),
+      standing: (name) => asRun(sql<{ id: string; version: string; waits: never; answer: unknown; again: unknown }>`select run::text as id, version, waits, answer, again from run where name = ${name} and closed is null`).pipe(Effect.map((rows) => rows[0] ?? null)),
+      open: (name, version, places) => asRun(Effect.gen(function* () {
+        const [open] = yield* sql<{ id: string }>`select run::text as id from run where name = ${name} and closed is null`;
+        if (open) return open.id;
+        const reads = [...new Set([...places.map(typeAt), Request.id])];
+        yield* sql`insert into run ${sql.insert({ business: person.business, name, version, reads: reads as never, person: person.person })}`;
+        return (yield* sql<{ id: string }>`select run::text as id from run where name = ${name} and closed is null`)[0]!.id;
+      })),
+      began: (name) => asRun(sql<{ at: Date }>`select opened as at from run where name = ${name} and closed is null`).pipe(Effect.map((rows) => (rows[0]?.at ?? new Date(0)).toISOString())),
+      waits: (name, on) => onRun(name, sql`waits = ${json(on)}, answer = null`),
+      answered: (name, answer) => onRun(name, sql`waits = null, answer = ${json(answer)}`),
+      again: (name, again) => onRun(name, sql`again = ${json(again)}`),
+      close: (name, id) => Effect.asVoid(asRun(sql`update run set closed = clock_timestamp() where name = ${name} and run = ${id}::uuid`)),
+      freed: (on) => Effect.gen(function* () {
+        const saw = (on.lines as readonly { readonly wait?: string; readonly saw?: Saw }[]).findLast((l) => l.wait === on.wait)?.saw;
+        if (!saw) return null;
+        const places = Object.keys(saw.places), now = sawOf(places, yield* seenNow(places), saw.subject).places;
+        for (const place of places) for (const k of yield* records.list(run, typeAt(place))) if (k.via === null && now[place]?.[k.id] !== undefined && saw.places[place]?.[k.id] !== now[place][k.id]) return `${place}/${k.id}`;
+        return null;
+      }).pipe(Effect.orElseSucceed(() => null)),
+      news: (on) => Effect.gen(function* () {
+        const saw = on.saw as Seen | undefined;
+        return saw !== undefined && on.wait.startsWith("confirm/") && seenOf(yield* seenNow(saw.places), saw.subject).digest !== saw.digest;
+      }).pipe(Effect.orElseSucceed(() => false)),
+      list: () => asRun(sql<{ id: string; name: string; opened: Date; waits: never }>`select run::text as id, name, opened, waits from run where closed is null order by opened`).pipe(
+        Effect.map((rows) => rows.map((r) => ({ id: r.id, name: r.name, opened: r.opened.toISOString(), ...(r.waits ? { waits: r.waits } : {}) }))), Effect.orElseSucceed(() => [])),
+    },
+  };
+};
+
+/** The engine that remembers what a run has finished, in the same database under a role of its own. */
+const onJobs = jobsEngine().pipe(Layer.provide(JobsDatabase), Layer.orDie);
+
+/** Runs work with one signed-in person's records on Postgres as its keeper, for the business their key opens. */
+export const onPostgres = Effect.fnUntraced(function* <A, E, R>(token: string, work: (_who: Session) => Effect.Effect<A, E, R>) {
+  const records = yield* Records, sql = yield* SqlClient.SqlClient, who = yield* records.connect(token);
+  return yield* work(who).pipe(Effect.provideService(Keeper, () => postgresKeeper(records, sql, who, onJobs)));
+});

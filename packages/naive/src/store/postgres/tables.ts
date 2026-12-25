@@ -1,0 +1,37 @@
+// Makes the tables on an empty database (./tables.sql), and the people and rights of a business in it.
+// It runs as the database's owner. The app itself signs in as naive_app, which can do neither.
+import { Effect } from "effect";
+import * as SqlClient from "effect/sql/SqlClient";
+import { VentureFs } from "../../core/effect/fs.ts";
+import { sha256 } from "./records.ts";
+
+export type Can = "read" | "write" | "approve";
+export type Founding = {
+  readonly business: { readonly id: string; readonly name: string };
+  readonly people: readonly { readonly id: string; readonly name: string; readonly role: string; readonly key: string; readonly aiKey?: string }[];
+  /** What each role may do, by record type; '*' is every type. */
+  readonly rights: Readonly<Record<string, Readonly<Record<string, readonly Can[]>>>>;
+  /** Record types whose every change waits for a person. */
+  readonly gated: readonly string[];
+};
+
+export const makeTables = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient, fs = yield* VentureFs;
+  // One block, so the driver takes it as one statement and a failure leaves no table behind.
+  yield* sql.unsafe(`do $tables$ begin\n${yield* fs.readText(new URL("./tables.sql", import.meta.url).pathname)}\nend $tables$`);
+});
+
+export const found = Effect.fn("found")(function* (f: Founding) {
+  const sql = yield* SqlClient.SqlClient, b = f.business.id;
+  yield* sql.withTransaction(Effect.gen(function* () {
+    yield* sql`insert into business (id, name) values (${b}, ${f.business.name})`;
+    for (const [role, types] of Object.entries(f.rights)) for (const [type, cans] of Object.entries(types)) for (const can of cans) yield* sql`insert into role_right values (${b}, ${role}, ${type}, ${can})`;
+    for (const type of f.gated) yield* sql`insert into gated values (${b}, ${type})`;
+    for (const p of f.people) {
+      yield* sql`insert into person (id, name) values (${p.id}, ${p.name}) on conflict do nothing`;
+      yield* sql`insert into member (business, person, role) values (${b}, ${p.id}, ${p.role})`;
+      yield* sql`insert into access values (${sha256(p.key)}, ${b}, ${p.id}, null)`;
+      if (p.aiKey) yield* sql`insert into access values (${sha256(p.aiKey)}, ${b}, ${p.id}, 'their AI')`;
+    }
+  }));
+});

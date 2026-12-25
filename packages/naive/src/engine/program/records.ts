@@ -40,6 +40,30 @@ export const handleAt = (place: string): Handle => {
 /** The record type a place holds. */
 export const typeAt = (place: string): string => keptAt(place).id;
 
+/** The files a type's records are kept in, from the route table. The table ships with the code and takes 100 ms to build, so each type is looked up once a process. */
+const filesByType = new Map<string, readonly string[]>();
+export const filesOf = (type: string): readonly string[] => {
+  const known = filesByType.get(type);
+  if (known) return known;
+  const files = (() => { try { return resolveRoute(type).r?.files ?? []; } catch { return []; } })();
+  filesByType.set(type, files);
+  return files;
+};
+
+/**
+ * The id of the one record a type keeps in a single file (strategy/swot, its file's name), or null for a type kept one
+ * file per record. The door writes the first at the place itself and the second at the place and the id (`patternOf`). A
+ * view of venture.json (strategy/core) is one record with no file, so its id is its record type's (./records.ts).
+ */
+export const onlyIdOf = (type: string): string | null => {
+  if (isVentureView(typeAt(type))) return typeAt(type);
+  const files = filesOf(type);
+  return files.length > 0 && files.every((f) => !f.includes("/*")) ? idOfFile(files[0]!) : null;
+};
+
+/** The route of one record of a type: the type's own when it is a single record (`strategy/problem`), and one of its items when it keeps many. */
+export const routeOf = (type: string, id: string): string => (onlyIdOf(type) === null ? `${type}/${id}` : type);
+
 /** A record as a program reads it, with the version a run names in `basedOn`. */
 export type ReadRecord = Rec & { readonly version: string };
 const live = (r: RecordAt): readonly ReadRecord[] => (r._tag === "Live" ? [{ id: r.id, value: r.value, version: r.version }] : []);

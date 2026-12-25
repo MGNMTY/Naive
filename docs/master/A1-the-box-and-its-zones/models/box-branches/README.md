@@ -17,7 +17,7 @@ Not modelled: several sandboxes, a sandbox forked from an older point of the lin
 
 ## Where the code holds each action today
 
-- A draft is held off the line until a person accepts it: [`heldDraft` in gate-hooks.ts](../../../../../packages/naive/src/router/gate-hooks.ts#L128-L133) stores an agent's held draft beside the record, never in it. This is the nearest thing to a sandbox in the code today.
+- A draft is held off the line until a person accepts it: [`heldDraft` in gate-hooks.ts](../../../../../packages/naive/src/router/gate-hooks.ts#L140-L145) stores an agent's held draft beside the record, never in it. This is the nearest thing to a sandbox in the code today.
 - A `Replay` that read a stale record is refused: [the compare on write in record-write.ts](../../../../../packages/naive/src/store/record-write.ts#L12-L15) fails with `VersionConflict` and writes nothing when the record moved since the caller read it.
 
 Run with `node packages/daedalus/scripts/tla.ts docs/master/A1-the-box-and-its-zones/models/box-branches <cfg>`.

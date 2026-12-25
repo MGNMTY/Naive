@@ -61,7 +61,7 @@
       "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/same-records-test.ts",
       "packages/naive/src/interfaces/tests/ask-in-harness-test.ts"
     ],
-    "skeleton": "8dcd6f7c75cff3b5d2d5d856141901e727c25275",
+    "skeleton": "ec5a8f1f65b3967ae2053cfe1b550cf02d2b18b8",
     "frozen": [
       "packages/naive/src/store/postgres/rights-test.ts",
       "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/on-postgres-test.ts",
