@@ -42,7 +42,7 @@ A tool is not usable for one of five reasons, and the question names which:
 4. **Refused.** The far side turned the call down, with its own words.
 5. **Not answering.** Calls to it fail or run out of time.
 
-Web search is Naive's own tool. When it is down, Naive's staff are asked, and the founder is told there is nothing to do ([searching the web](../B15-programs/searching-the-web.md#2-who-searches), EE-547).
+Web search is Naive's own tool, on Exa unless the founder chose another service. When our Exa is down, Naive's staff are asked, and the founder is told there is nothing to do. When the service they chose is down, they are asked ([searching the web](../B15-programs/searching-the-web.md#2-who-searches), EE-547).
 
 ## 3. Rules
 

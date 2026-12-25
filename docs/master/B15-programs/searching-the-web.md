@@ -4,11 +4,11 @@ Up: [B15 Programs](README.md)
 
 State: proposed by [EE-547](../../decisions/EE-547.json) on 2026-12-25. Every number in part 1 was measured that day in real runs of Claude Code 2.1.358 and against the real Exa.
 
-Strategy's first process, "Assess the external environment", stopped at "Identify competitors": no task is given any search, and a model may not make a company up. Torian settled on the same day that only Naive's own search counts, and a harness's never does. This page says who searches, what comes back, what counts as proof, and how each part is shown to work.
+Strategy's first process, "Assess the external environment", stopped at "Identify competitors": no task is given any search, and a model may not make a company up. Torian settled on the same day that Naive always runs the search and a harness's own never counts, and that the founder may choose which service Naive searches with. This page says who searches, what comes back, what counts as proof, and how each part is shown to work.
 
 ## 1. What was measured
 
-The same question was asked two ways, from inside Claude Code with its tracing on.
+The same question was asked two ways, from inside Claude Code with its tracing on. The lines each run wrote are in [the runs](searching-the-web-runs.md).
 
 | | Naive searches | Claude Code searches |
 |---|---|---|
@@ -28,19 +28,30 @@ Three more facts came out of the runs:
 
 ## 2. Who searches
 
-Naive does, always, through one service behind the hosted Naive platform and on Naive's own account. A founder names nothing, signs in to nothing and never sees a key. A harness calls Naive and gets the result.
+Naive does, always. A harness calls Naive and gets the result.
+
+What Naive searches with is the founder's to choose:
+
+| | Exa, unless the founder says otherwise | A service the founder chose, such as Firecrawl or Parallel |
+|---|---|---|
+| What they do | nothing | name it in the business's settings, once |
+| Whose account | ours, and they never see a key | theirs, with the key held like that of any other tool they connect |
+| Who puts it right when it stops | our staff | the founder, or they go back to Exa |
+
+The choice is theirs until they change it. When the service they chose cannot run, Naive says why and offers Exa. It never changes the service without telling them. A harness's own search is not on the list and cannot be chosen.
 
 Links a harness found with its own search are refused, whoever asked for them. The refusal says so in one line: "Naive only uses its own search. Ask it to search instead." A link a person gives by themselves is not a search. It is a source they state, and Naive opens it like any other page.
 
-Exa is the first service. Firecrawl and Parallel do the same job. Which one stays is settled by running Magnanimity's own searches on all three, and changing it changes nothing for a founder. Until the hosted Naive platform runs, a run on our own machines reads our Exa key from its environment.
+Every service does the same job behind one step: words and an aim go in, and pages come out. Which one stays the default is settled by running Magnanimity's own searches on Exa, Firecrawl and Parallel. Until the hosted Naive platform runs, a run on our own machines reads our Exa key from its environment.
 
-Each business has 500 searches a month, about $3.50 at the price measured above. The count is read before each call.
+Each business has 500 searches a month to begin with, a limit we chose and not one we measured. That is about $3.50 at the $0.007 Exa charged for one. The count is read before each call, whoever's account pays.
 
 When a search cannot run, who is asked depends on whose it is to fix:
 
 | Why | Who is asked | What the founder sees |
 |---|---|---|
-| no key, a refused key, or the service does not answer | Naive's own on-call staff | "Naive's search is down. There is nothing for you to do, and this goes on once it is back." |
+| our own Exa has no key, a refused key, or gives no answer | Naive's own on-call staff | "Naive's search is down. There is nothing for you to do, and this goes on once it is back." |
+| the service they chose has no key, a refused key, or gives no answer | the founder | which service, why, and the choice to put it right or go back to Exa |
 | the month's searches are used up | the founder | how many were used, and the choice to raise the number or wait for the next month |
 
 ## 3. What a search is
@@ -56,7 +67,7 @@ A page comes back with its address, its title and the words the service read the
 | WS-1 | If a task needs the web, then it declares `search`, and with no usable search it does not begin and names which of the five reasons it is. | code predicate | `none: not built` |
 | WS-2 | If a search is needed, then Naive makes the call, whatever harness it runs in. | model invariant `OnlyOurs` | [`WebSearch.tla`](models/web-search/WebSearch.tla) |
 | WS-3 | If a harness hands over links it searched for, then they are refused with the one line that says why, and nothing is written. | model invariant `OnlyOurs` | [`WebSearch.tla`](models/web-search/WebSearch.tla) |
-| WS-4 | If Naive's search is down, then our own staff are told, and the founder is told there is nothing to do. | model property `Finishes` | [`WebSearch.tla`](models/web-search/WebSearch.tla) |
+| WS-4 | If our own Exa is down, then our own staff are told, and the founder is told there is nothing to do. | model property `Finishes` | [`WebSearch.tla`](models/web-search/WebSearch.tla) |
 | WS-5 | If a business's searches of the month are used up, then no call goes out and the founder is asked once. | model invariant `WithinLimit` | [`WebSearch.tla`](models/web-search/WebSearch.tla) |
 | WS-6 | If a run goes on after a crash, then a search that came back is not paid for again. | code predicate | `none: not built` |
 | WS-7 | If a page proves a claim, then Naive opened it itself. | model invariant `ProvedMeansOpened` | [`WebSearch.tla`](models/web-search/WebSearch.tla) |
@@ -64,6 +75,8 @@ A page comes back with its address, its title and the words the service read the
 | WS-9 | If words are sent to a service, then none come from a field about a person. | code predicate | `none: not built` |
 | WS-10 | If a search ran, then one span names the service, its request id, the count of pages and the cost, and holds neither the key nor the words. | code predicate | `none: not built` |
 | WS-11 | If a harness called Naive, then the span carries the id of its tool call. | code predicate | `none: not built` |
+| WS-12 | If the founder chose a service, then every search runs on it until they change it, and when it cannot run they are told why and offered Exa. | model invariant `OnlyChosen` | [`WebSearch.tla`](models/web-search/WebSearch.tla) |
+| WS-13 | If the founder chose none, then the search runs on Exa and they are asked nothing. | code predicate | `none: not built` |
 
 ## 5. How it is proved
 
@@ -73,8 +86,10 @@ Two proofs for each use. Both are real runs, never a stand-in: a person gets wha
 |---|---|---|
 | A founder in a harness asks who their competitors are | competitors on record, each with a page they can open | the harness's trace holds the call to Naive, Naive's span carries the same call id, and the service's request id is on that span |
 | The harness searches by itself and hands Naive its links | the founder reads that Naive only uses its own search, and then gets Naive's results | the harness's search is in its trace, Naive refused the links, and no record holds one of them |
+| A founder names Firecrawl or Parallel | the same competitors' list, with nothing else to do | the span names that service, and no call went to Exa |
+| The service they chose turns the key down | one question: put it right, or go back to Exa | one refused call to it, and none to Exa before they answer |
 | The harness's search is turned off | nothing changes for them | the same call, the same span |
-| Naive's key stops working half way | one line that says it is down and not theirs to fix, and the run goes on once it is back | the refused call is in the trace once, and our staff have the reason |
+| Our Exa key stops working half way | one line that says it is down and not theirs to fix, and the run goes on once it is back | the refused call is in the trace once, and our staff have the reason |
 | The month's searches are used up | one question, with the number used | no call left Naive |
 | A page refuses programs | the competitor is there, marked as a guess | one refused read, and no second route to that page |
 | A new version of the harness comes out | nothing changes for them | the same run on that version, before a founder meets it |
@@ -128,11 +143,12 @@ sequenceDiagram
 Failure paths, each a bug path of the model in part 7:
 
 - `ws-harness.cfg`: the harness's links are taken, and nobody can say what it searched for or saw.
+- `ws-switch.cfg`: the service the founder chose cannot run, and Exa is called without a word to them.
 - `ws-silent.cfg`: the search cannot run, nobody is told, and the run waits for good.
 - `ws-spend.cfg`: a call goes out with none left, and the bill grows.
 - `ws-word.cfg`: a link is taken as proof, and nobody opened the page.
 
-End state: every competitor names its page, came from Naive's own search, and says whether Naive opened it.
+End state: every competitor names its page, came from Naive's own search on the service the founder chose, and says whether Naive opened it.
 
 ## 7. Model
 
@@ -144,7 +160,7 @@ stateDiagram-v2
   Wanted --> Wanted: a harness hands over links, refused
   Searching --> Found: pages come back
   Searching --> Wanted: the service turns it down
-  Asked --> Wanted: our staff or the founder settle it
+  Asked --> Wanted: our staff put it right, or the founder does, goes back to Exa or raises the limit
   Found --> Proved: Naive opened the page
   Found --> Guess: the site refuses
   Proved --> [*]
@@ -155,8 +171,9 @@ stateDiagram-v2
 
 | Config | Result |
 |---|---|
-| `ws-design.cfg` | holds, 48 distinct states |
+| `ws-design.cfg` | holds, 98 distinct states |
 | `ws-harness.cfg` (a harness's links are taken) | `OnlyOurs` breaks in 1 step |
+| `ws-switch.cfg` (another service is called without a word) | `OnlyChosen` breaks in 1 step |
 | `ws-silent.cfg` (nobody is told) | `Finishes` breaks at the first state |
 | `ws-spend.cfg` (the month is not counted) | `WithinLimit` breaks in 1 step |
 | `ws-word.cfg` (a link is proof) | `ProvedMeansOpened` breaks in 3 steps |
@@ -167,10 +184,10 @@ stateDiagram-v2
 |---|---|
 | Structure | No new kind. A search is a `fetch` step of a run, and a page is a source. |
 | Behavior | The statechart in part 7. |
-| Function | In: words and an aim. Control: the month's limit. Out: pages with the words read there, or one of five reasons. Mechanism: the service behind the hosted Naive platform. |
+| Function | In: words and an aim. Control: the month's limit and the founder's choice of service. Out: pages with the words read there, or one of five reasons. Mechanism: Exa on our account, or the service the founder chose on theirs. |
 | Effects | One call to a service, or none. It changes nothing outside and it costs money. |
 | Derivation | The words and the aim are worked out from records on every run. Proved or guess is worked out from Naive's own read. |
-| Authority | Naive searches by itself within the month's limit ([EE-542](../../decisions/EE-542.json)). The founder may raise it. |
+| Authority | Naive searches by itself within the month's limit ([EE-542](../../decisions/EE-542.json)). The founder may raise it, and only the founder changes the service. |
 | Observation | One span for each search, joined to the harness by the id of its tool call. The words searched stay with the run ([redaction](../D9-observability/README.md#redaction)). |
 | Purpose | A founder learns who they are up against, and can check every name. |
 
@@ -191,4 +208,4 @@ The 12 questions of the [gap table](../README.md#gap-table), for one search.
 | 9 | answered | only the words and the aim leave, and none come from a field about a person: WS-9 in [part 4](#4-rules) |
 | 10 | answered | searches run side by side, and each takes one from the month before its call: [part 2](#2-who-searches) |
 | 11 | answered | a run that ends drops its search, and what comes back after that is not written: [part 3](#3-what-a-search-is) |
-| 12 | answered | Naive searches by itself, only the founder raises the limit, and no harness may stand in: [part 2](#2-who-searches) |
+| 12 | answered | Naive searches by itself, only the founder raises the limit or changes the service, and no harness may stand in: [part 2](#2-who-searches) |
