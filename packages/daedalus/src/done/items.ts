@@ -67,7 +67,7 @@ const blank: Refusal = {
 const unasked = (table: string, what: string): Refusal => ({
   change: `the database keeps a ${what} nobody agreed to`,
   edits: [{ replace: CONSENT_SQL, from: `create trigger agreed before insert or update on ${table} `, to: `-- create trigger agreed before insert or update on ${table} ` }],
-  says: ["each way of leaving the two boxes keeps exactly what it allows"],
+  says: ["a recording, a transcript and a quote are kept only after a yes, and the founder's own findings always"],
 });
 
 /** Each Neon test by its number in the list Torian asked to keep, as the command prints it. */
@@ -80,12 +80,12 @@ export const ITEMS: readonly Item[] = [
     id: 1, raised: "Agreement before the call", doneMeans: "No tick, no recording and no transcript", where: "checkout",
     proofs: [
       {
-        run: node(CONSENT), says: ["each way of leaving the two boxes keeps exactly what it allows"],
+        run: node(CONSENT), says: ["a recording, a transcript and a quote are kept only after a yes, and the founder's own findings always"],
         refuses: [unasked("said", "transcript"), unasked("recording", "recording")],
       },
       {
         run: node(BOXES), says: ["no box is ticked beforehand"],
-        refuses: [{ change: "the page's boxes are ticked before the guest sees them", edits: [{ replace: "packages/naive/src/interfaces/page/browser/page.ts", from: "box.disabled = !mayTick[name];", to: "box.disabled = !mayTick[name]; box.checked = true;" }], says: ["a box is ticked beforehand on the first visit"] }],
+        refuses: [{ change: "the page's box is ticked before the guest sees it", edits: [{ replace: "packages/naive/src/interfaces/page/browser/page.ts", from: "box.checked = false; box.disabled = a.began;", to: "box.checked = true; box.disabled = a.began;" }], says: ["the box is ticked beforehand on the first visit"] }],
       },
     ],
   },

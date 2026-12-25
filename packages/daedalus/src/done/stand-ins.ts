@@ -49,14 +49,14 @@ create function forget(who text) returns void language sql as $$ delete from con
   [`${INTERVIEW}/consent.sql`]: `create trigger agreed before insert or update on said for each row execute function only_if_agreed();
 create trigger agreed before insert or update on recording for each row execute function only_if_agreed();
 `,
-  "packages/naive/src/interfaces/page/browser/page.ts": "export const draw = (box, mayTick, name) => {\n  box.disabled = !mayTick[name];\n};\n",
+  "packages/naive/src/interfaces/page/browser/page.ts": "export const draw = (box, a) => {\n  box.checked = false; box.disabled = a.began;\n};\n",
   [ran(1)]: `${read}\n${report}
-say(["said", "recording"].every((t) => new RegExp("^create trigger agreed before insert or update on " + t + " ", "m").test(read(here + "consent.sql"))), "each way of leaving the two boxes keeps exactly what it allows");
+say(["said", "recording"].every((t) => new RegExp("^create trigger agreed before insert or update on " + t + " ", "m").test(read(here + "consent.sql"))), "a recording, a transcript and a quote are kept only after a yes, and the founder's own findings always");
 say(!/delete from said/.test(read(here + "tables.sql")), "a guest whose details are deleted: the transcript, and what they agreed to, stay");
 `,
   [BOXES]: `${read}\n${report}
 const ticked = /box\\.checked = true/.test(read("packages/naive/src/interfaces/page/browser/page.ts"));
-say(!ticked, ticked ? "a box is ticked beforehand on the first visit" : "no box is ticked beforehand");
+say(!ticked, ticked ? "the box is ticked beforehand on the first visit" : "no box is ticked beforehand");
 `,
   [NEON]: `const url = process.env.NAIVE_NEON_URL;
 if (url) { console.log("nothing answers at NAIVE_NEON_URL"); process.exitCode = 1; }
@@ -115,7 +115,7 @@ if (!extra.length) say(true, "nothing extra");
 /** One fake for each item: the files that differ from the finished ones, and what is wrong with it in plain words. */
 export const FAKES: ReadonlyMap<number, { readonly looks: string; readonly files: Tree }> = new Map([
   [1, { looks: "the page asks for a tick, and nothing in the database stops a transcript without one", files: {
-    [ran(1)]: words("ok    each way of leaving the two boxes keeps exactly what it allows") } }],
+    [ran(1)]: words("ok    a recording, a transcript and a quote are kept only after a yes, and the founder's own findings always") } }],
   [2, { looks: "the test checks that the person is gone and never looks at the transcript", files: {
     [ran(2)]: `${read}\n${report}\nsay(/delete from contact_detail/.test(read(here + "tables.sql")), "a guest whose details are deleted: the transcript, and what they agreed to, stay");\n` } }],
   [3, { looks: "twelve empty tests, which pass against any address", files: {
