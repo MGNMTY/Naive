@@ -89,7 +89,7 @@ How each face is met, one row per aspect, then the numbered sections. Each row n
 |---|---|---|
 | Front | one function: web app and harness calls, session-key check, the door | Neon Functions |
 | Box | its records and timeline, as rows of its own database | Neon Postgres, one project for each box |
-| Shared | sign-ins, who belongs to which business, and where each box's database is | Neon Postgres, one small project |
+| Shared | sign-ins, who belongs to which business, and where each box's database is | not chosen again since the move to Neon: Cloudflare D1 (agreed 2026-12-23) or a small Neon project |
 | Program runs | Effect workflows in functions, their journal as rows | Neon Functions and Postgres |
 | Blobs and archives | per box prefix; owner archives in a separate bucket | Neon Object Storage |
 | Keys | master key as a secret of the function; per-box data keys wrapped by it, kept in a key store with no restorable history (section 4). The private keys for signing acts never live here ([B12](../B12-authority-and-threat-model/README.md)) | Workers KV (decided 21:42Z); kept outside Neon, because restoring Postgres would bring a deleted key back |
