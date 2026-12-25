@@ -13,10 +13,12 @@
       { "source": "EE-556", "case": "SH-3: if a connection does not say what passes over it, then the design is not read", "test": "packages/daedalus/src/standard/shape-test.ts" },
       { "source": "EE-556", "case": "SH-4: if a design leaves out one aspect's own test, then it is not read", "test": "packages/daedalus/src/standard/shape-test.ts" },
       { "source": "EE-556", "case": "SH-5: a design owes one answer for each place it touches, each aspect and each question, and a place named twice is asked about once", "test": "packages/daedalus/src/standard/shape-test.ts" },
-      { "source": "EE-556", "case": "SH-6: a proof says what it ran against, so if it has a field nobody decided on, or claims both a stand-in and the real service, then the design is not read", "test": "packages/daedalus/src/standard/shape-test.ts" }
+      { "source": "EE-556", "case": "SH-6: a proof says what it ran against, so if it has a field nobody decided on, or claims both a stand-in and the real service, then the design is not read", "test": "packages/daedalus/src/standard/shape-test.ts" },
+      { "source": "EE-556", "case": "SH-7: if a proof says it reaches the real service and names no receipt, or the receipt holds no id the service gave out, then it is not read", "test": "packages/daedalus/src/standard/shape-test.ts" },
+      { "source": "EE-556", "case": "SH-8: a design says what each outside service still needs and who gives it", "test": "packages/daedalus/src/standard/shape-test.ts" }
     ],
     "acceptance": ["packages/daedalus/src/standard/shape-test.ts"],
-    "skeleton": "2dc6cefb3350665eaf6db75494a27c35766c3861",
+    "skeleton": "eb786cfce09766a2135cc5d6c29723455f2842f0",
     "frozen": ["packages/daedalus/src/standard/shape-test.ts"],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
   }
