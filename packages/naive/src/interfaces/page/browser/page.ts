@@ -3,7 +3,7 @@
 // The page in the browser: sign in with a passkey, read the question, and answer it with the passkey again.
 // Everything that came from a business is put in as text, never as HTML.
 import { Data, Effect } from "effect";
-import type { Field, Look, Shown, Told, ToTouch, Waiting, Word } from "../statement.ts";
+import type { Account, Field, GoSignIn, Joined, Look, Shown, Told, ToTouch, Waiting, Word } from "../statement.ts";
 
 class PageError extends Data.TaggedError("PageError")<{ readonly why: string; readonly message: string }> {}
 const at = <E extends HTMLElement = HTMLElement>(id: string): E => document.getElementById(id) as E;
@@ -92,26 +92,65 @@ const look: Effect.Effect<void> = ask<Look>(here).pipe(Effect.flatMap((l) => Eff
   open = l.is === "open" ? l : null;
   if (l.is === "open") drawQuestion(l.question, (word) => { run(answer(word)); });
   else if (l.is === "answered") drawTold(l.told); else if (code !== null) show("nothing"); else { at("none").hidden = l.more.length > 0; show("list"); }
+  at("to-accounts").hidden = code !== null;
   drawMore(l.more, code === null ? null : l.more.length === 1 ? "One more waits for you" : `${l.more.length} more wait for you`);
   if (l.is === "answered" && l.told.is === "working") yield* follow(l.id);
 })), Effect.catch((e) => Effect.sync(() => {
   if (e.why === "signed-out") show("sign-in"); else if (e.why === "bad-request") show("nothing"); else trouble(e.message);
 })));
+/** What the server is sent of a passkey's answer. */
+const signedBy = Effect.fnUntraced(function* ({ id, publicKey }: ToTouch) {
+  const { id: used, rawId, type, response } = yield* touch(publicKey);
+  return { id, credential: { id: used, rawId, type, clientExtensionResults: {}, response: { clientDataJSON: response["clientDataJSON"], authenticatorData: response["authenticatorData"], signature: response["signature"] } } };
+});
 const answer = Effect.fnUntraced(function* (word: Word) {
   if (open === null) return;
   const why = at<HTMLTextAreaElement>("why").value.trim();
-  const { id, publicKey } = yield* ask<ToTouch>(`${here}/ask`, { answer: word, changes: word === "yes" ? changes(open.question) : [], why: word === "no" && open.question.why !== "none" && why ? why : null, seen: open.seen });
-  const { id: used, rawId, type, response } = yield* touch(publicKey);
+  const signed = yield* signedBy(yield* ask<ToTouch>(`${here}/ask`, { answer: word, changes: word === "yes" ? changes(open.question) : [], why: word === "no" && open.question.why !== "none" && why ? why : null, seen: open.seen }));
   drawTold({ is: "working" }); drawMore([], null); scrollTo(0, 0);
-  const got = yield* ask<{ readonly id: string; readonly told: Told }>(`${here}/answer`, { id, credential: { id: used, rawId, type, clientExtensionResults: {}, response: { clientDataJSON: response["clientDataJSON"], authenticatorData: response["authenticatorData"], signature: response["signature"] } } });
+  const got = yield* ask<{ readonly id: string; readonly told: Told }>(`${here}/answer`, signed);
   if (got.told.is === "working") return yield* follow(got.id);
   drawTold(got.told);
   drawMore((yield* ask<Look>("/api/questions")).more, "What else waits for you");
 });
+const GMAIL = "/api/accounts/gmail", SAYS: Readonly<Record<Account["is"], string>> = { none: "No Gmail is connected.", connected: "Connected as", broken: "Google does not take this sign-in any more. Sign in again, to the same account.", unknown: "A Gmail is connected, and Google could not be asked just now." };
+/** Signs a wish with the passkey and has it done. */
+const wish = Effect.fnUntraced(function* (does: "connect" | "disconnect", a: Pick<Account, "business" | "connection">) {
+  return yield* ask<GoSignIn | null>(`${GMAIL}/do`, yield* signedBy(yield* ask<ToTouch>(`${GMAIL}/ask`, { does, business: a.business, connection: a.connection })));
+});
+const connect = Effect.fnUntraced(function* (a: Account) {
+  const go = yield* wish("connect", a);
+  if (go === null) return;
+  at<HTMLAnchorElement>("google").href = go.url;
+  at("to-google").hidden = false;
+  at("joining-says").textContent = `Sign in to the mailbox that ${a.called} may use, and then come back here. Naive looks every few seconds.`;
+  show("joining");
+  Effect.runFork(watch(a, go.connection).pipe(Effect.catch((e) => Effect.sync(() => { at("to-google").hidden = true; at("joining-says").textContent = ""; trouble(e.message); }))));
+});
+const watch = Effect.fnUntraced(function* (a: Account, connection: string) {
+  const here = `${GMAIL}/${encodeURIComponent(a.business)}/${encodeURIComponent(connection)}`;
+  let now: Joined = { is: "waiting" };
+  while (now.is === "waiting" && !at("joining").hidden) { yield* Effect.sleep("3 seconds"); now = yield* ask<Joined>(here); }
+  if (at("joining").hidden) return;
+  at("to-google").hidden = true;
+  if (now.is === "connected") yield* accounts;
+  else at("joining-says").textContent = "The half hour to sign in is over, and nothing was connected. Go back to start again.";
+});
+const slotOf = (a: Account): HTMLElement => {
+  const buttons = [...(a.is === "none" || a.is === "broken" ? [["Connect my Gmail", () => connect(a), "act"] as const] : []), ...(a.is !== "none" ? [[a.is === "connected" ? "Not this one, disconnect it" : "Disconnect it", () => Effect.andThen(wish("disconnect", a), accounts), ""] as const] : [])];
+  return made("div", "", "", made("h2", a.called), made("p", a.account === null ? SAYS[a.is] : `${SAYS[a.is]} ${a.account}.`), ...buttons.map(([label, does, name]) => { const b = made("button", label, name); b.addEventListener("click", () => { run(does()); }); return b; }));
+};
+const accounts: Effect.Effect<void, PageError> = ask<readonly Account[]>(GMAIL).pipe(Effect.map((all) => {
+  at("sign-out").hidden = false;
+  at("slots").replaceChildren(...(all.length ? all.map(slotOf) : [made("p", "None of your businesses lets you connect an account.")]));
+  show("accounts");
+}));
 const signIn = Effect.gen(function* () {
   yield* ask("/api/auth/passkey/verify-authentication", { response: yield* touch(yield* ask("/api/auth/passkey/generate-authenticate-options")) });
-  if (location.pathname === "/first") location.replace("/"); else yield* look;
+  if (location.pathname === "/first") location.replace("/"); else yield* begin;
 });
+/** What stands at this address, once somebody is signed in. */
+const begin: Effect.Effect<void> = location.pathname === "/accounts/gmail" ? accounts.pipe(Effect.catch((e) => Effect.sync(() => { if (e.why === "signed-out") show("sign-in"); else trouble(e.message); }))) : look;
 const first = Effect.fnUntraced(function* (secret: string) {
   const options = yield* ask<PublicKeyCredentialCreationOptionsJSON>("/api/first", { secret });
   const response = yield* passkey(() => navigator.credentials.create({ publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(options) }), "No passkey was made, so nothing was added.");
@@ -125,16 +164,16 @@ const run = (work: Effect.Effect<void, PageError>): void => {
   trouble(null);
   for (const b of document.querySelectorAll("button")) b.disabled = true;
   Effect.runFork(work.pipe(
-    Effect.catch((e) => (["changed", "ended", "signed-out", "not-signed", "nothing"].includes(e.why) ? look : Effect.void).pipe(Effect.andThen(Effect.sync(() => { trouble(e.message); })))),
+    Effect.catch((e) => (["changed", "ended", "signed-out", "not-signed", "nothing"].includes(e.why) ? begin : Effect.void).pipe(Effect.andThen(Effect.sync(() => { trouble(e.message); })))),
     Effect.ensuring(Effect.sync(() => { for (const b of document.querySelectorAll("button")) b.disabled = false; })),
   ));
 };
 const onPress = (id: string, work: () => Effect.Effect<void, PageError>): void => { at(id).addEventListener("click", () => { run(work()); }); };
-onPress("use", () => signIn); onPress("use-added", () => signIn); onPress("sign-out", () => signOut);
+onPress("use", () => signIn); onPress("use-added", () => signIn); onPress("sign-out", () => signOut); onPress("joining-back", () => accounts);
 if (location.pathname === "/first") {
   // The secret leaves the address bar at once, so it is not kept in the browser's history.
   const secret = location.hash.slice(1);
   history.replaceState(null, "", "/first");
   onPress("add", () => first(secret));
   show("first");
-} else Effect.runFork(look);
+} else Effect.runFork(begin);

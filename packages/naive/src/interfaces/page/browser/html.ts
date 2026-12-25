@@ -35,6 +35,17 @@ export const PAGE = `<!doctype html>
     <h1 tabindex="-1">What waits for you</h1>
     <p id="none">Nothing waits for you now.</p>
   </section>
+  <section id="accounts" hidden>
+    <h1 tabindex="-1">Your Gmail</h1>
+    <p>Naive can write drafts in your own mailbox, and sends one only after you say yes to it. Naive keeps no password and no address.</p>
+    <div id="slots"></div>
+  </section>
+  <section id="joining" hidden>
+    <h1 tabindex="-1">Sign in at Google</h1>
+    <p id="to-google"><a id="google" class="act" target="_blank" rel="noopener noreferrer">Go on to Google</a></p>
+    <p id="joining-says" role="status"></p>
+    <button id="joining-back">Go back</button>
+  </section>
   <section id="answered" hidden>
     <h1 tabindex="-1"></h1>
     <p id="came" role="status"></p>
@@ -55,6 +66,7 @@ export const PAGE = `<!doctype html>
     </form>
   </section>
   <aside id="more" hidden><h2></h2><ul></ul></aside>
+  <p id="to-accounts" hidden><a href="/accounts/gmail">Your Gmail</a></p>
 </main>
 <script src="/page.js"></script>
 </body>
@@ -78,8 +90,9 @@ label { display: block; margin: 1.5rem 0 .125rem; font-weight: 600; } .means { m
 textarea, select { display: block; width: 100%; min-height: 3rem; padding: .625rem .875rem; border: 1px solid var(--soft); border-radius: .5rem; background: var(--paper); color: var(--ink); font: inherit; } textarea { field-sizing: content; resize: vertical; }
 .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 1.75rem 0 1rem; } @media (max-width: 30rem) { .buttons { grid-template-columns: 1fr; } }
 button { width: 100%; min-height: 3.25rem; padding: .5rem 1rem; border: 1px solid var(--soft); border-radius: .5rem; background: none; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
-button.act { background: var(--act); color: var(--on-act); border-color: var(--act); } button:disabled { opacity: .55; cursor: default; }
+a.act { display: block; min-height: 3.25rem; padding: .8rem 1rem; border-radius: .5rem; text-align: center; font-weight: 600; text-decoration: none; }
+button.act, a.act { background: var(--act); color: var(--on-act); border-color: var(--act); } button:disabled { opacity: .55; cursor: default; }
 button.quiet { width: auto; min-height: 2.75rem; border: none; color: var(--soft); font-weight: 400; font-size: .9375rem; padding: 0 .25rem; text-decoration: underline; }
-aside { margin-top: 2.5rem; }
+aside, #to-accounts { margin-top: 2.5rem; } #slots > div { border-top: 1px solid var(--rule); padding: 0 0 1.5rem; } #slots button + button { margin-top: .75rem; }
 :focus-visible { outline: 3px solid var(--act); outline-offset: 2px; }
 `;

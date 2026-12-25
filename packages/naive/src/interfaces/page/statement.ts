@@ -54,3 +54,12 @@ export type Look = { readonly more: readonly Waiting[] } & (
 export const Came = Schema.Struct({ is: Schema.Literals(["taken", "not-taken"]), says: Schema.String });
 export type Came = typeof Came.Type;
 export type Told = Came | { readonly is: "working" };
+
+/** What a person may do with an outside account here. */
+export const Wish = Schema.Struct({ does: Schema.Literals(["connect", "disconnect"]), business: text(200), connection: Schema.NullOr(text(200)) });
+export type Wish = typeof Wish.Type;
+/** One mailbox slot of a business: whether this person's account is connected there, and which one it is, as the service itself says. */
+export type Account = { readonly business: string; readonly called: string; readonly connection: string | null; readonly is: "none" | "connected" | "broken" | "unknown"; readonly account: string | null };
+/** Where the person goes on to sign in. The address holds a secret, so it goes to their browser and nowhere else. */
+export type GoSignIn = { readonly connection: string; readonly url: string };
+export type Joined = { readonly is: "connected"; readonly account: string } | { readonly is: "waiting" | "expired" };
