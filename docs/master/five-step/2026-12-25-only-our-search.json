@@ -51,7 +51,17 @@
     {
       "paths": "packages/naive/src/interfaces/mcp/**",
       "verdict": "keep",
-      "why": "Refuses the links a harness found by itself, and passes on the id of its tool call."
+      "why": "Passes on the id of the harness's tool call."
+    },
+    {
+      "paths": "packages/naive/src/router/**",
+      "verdict": "keep",
+      "why": "The one door: a link an agent brings from its own search is refused here, so no way in goes round it."
+    },
+    {
+      "paths": "packages/naive/importers/**",
+      "verdict": "keep",
+      "why": "Writes the facts of each program, which gain the places a program searches for."
     },
     {
       "paths": "packages/naive/src/interfaces/cli/process.ts",
