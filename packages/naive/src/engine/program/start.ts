@@ -4,13 +4,12 @@
 // engine imports neither.
 
 import { Effect } from "effect";
-import { runStanding } from "../../core/effect/durable.ts";
 import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
 import { ModelFake } from "../../core/effect/model.ts";
 import type { VentureServices } from "../../core/effect/runtime.ts";
 import { now } from "../../platform/clock.ts";
-import { knownKeys, recordRun, type WorkflowRun } from "../due.ts";
-import { mayStartWorkerEffect } from "../prerequisites.ts";
+import type { WorkflowRun } from "../due.ts";
+import { Keeper } from "./keeper.ts";
 import { freedBy, PROGRAMS } from "./open-runs.ts";
 import type { Program } from "./program.ts";
 import { secretKinds } from "../screen.ts";
@@ -93,14 +92,11 @@ export const startRun = Effect.fn("startRun")(function* (p: Program, dir: string
   const { answer, saved } = opts, subject = opts.subject ?? "";
   const shows = answer ? secretKinds(whysOf(answer).join("\n")) : [];
   if (shows.length) return yield* new CannotRun({ message: `your reason holds what looks like a secret (${shows.join(", ")}), and a model reads it. Your answer was not taken, and the question still waits. Leave the secret out and answer again` });
-  const open = yield* runStanding(dir, PROGRAMS, runName(p, subject));
-  if (!open) {
-    if (!(yield* knownKeys(dir)).includes(programKey(p))) return yield* new CannotRun({ message: `this business does not list the function ${functionOf(p)} in venture.json, so ${p.id} was not started. To add it, run: naive add ${functionOf(p)}` });
-    yield* mayStartWorkerEffect(dir, programKey(p));
-  }
+  const { runs } = (yield* Keeper)(dir), engine = runs.engine ?? undefined;
+  if (!(yield* runs.standing(runName(p, subject)))) yield* runs.may(programKey(p), functionOf(p), p.id);
   const harness = yield* HarnessCall, layer = saved
-    ? programLayer(p, dir, { model: fixtureModel(p, saved.answers ?? {}) }, undefined, SourceReaderFake(saved.pages ?? {}), saved.repositories ? RepositoryReaderFake(saved.repositories) : RepositoryReaderLive, WebSearchFake(saved.searches ?? (() => Object.entries(saved.pages ?? {}).map(([url, words]) => ({ url, title: url, words })))))
-    : programLayer(p, dir, {}, undefined, undefined, undefined, WebSearchLive(harness));
+    ? programLayer(p, dir, { model: fixtureModel(p, saved.answers ?? {}) }, engine, SourceReaderFake(saved.pages ?? {}), saved.repositories ? RepositoryReaderFake(saved.repositories) : RepositoryReaderLive, WebSearchFake(saved.searches ?? (() => Object.entries(saved.pages ?? {}).map(([url, words]) => ({ url, title: url, words })))))
+    : programLayer(p, dir, {}, engine, undefined, undefined, WebSearchLive(harness));
   const ran = yield* runProgram(p, dir, { subject, ...(answer ? { answer } : {}), ...(opts.again ? { again: opts.again } : {}) }).pipe(
     Effect.map((trace) => ({ kind: "ran" as const, trace })),
     Effect.catchTag("Refused", (e) => e.rule === "one-run" ? Effect.succeed({ kind: "under-way" as const, why: e.message }) : Effect.fail(e)),
@@ -109,5 +105,5 @@ export const startRun = Effect.fn("startRun")(function* (p: Program, dir: string
     Effect.catchDefect((e) => Effect.fail(new CannotRun({ message: `${p.id} stopped part way: ${(e instanceof Error ? e.message : String(e)).replace(/\.$/, "")}. What it wrote is kept, and starting it again goes on from there`, cause: e }))));
   if (ran.kind === "under-way") return ran;
   const line = runLine(p, ran.trace, now().toISOString());
-  return { ...ran, recorded: line === null ? null : yield* recordRun(dir, subject ? { ...line, for: subject } : line) };
+  return { ...ran, recorded: line === null ? null : yield* runs.ended(subject ? { ...line, for: subject } : line) };
 });

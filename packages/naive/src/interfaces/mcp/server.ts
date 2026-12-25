@@ -223,8 +223,9 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
           break;
         }
         case "mentura_process": {
-          const dir = ventureDir(a.venture);
-          if (!dir) { r = { ok: false, error: `no venture ${a.venture}` }; break; }
+          const { isOnPostgres, signedIn } = await import("../signed-in.ts");
+          const folder = isOnPostgres() ? null : ventureDir(a.venture);
+          if (!folder && !isOnPostgres()) { r = { ok: false, error: `no venture ${a.venture}` }; break; }
           const { processForAssistant } = await import("../cli/process.ts");
           const { HarnessCall } = await import("../../engine/program/search.ts");
           const { Effect } = await import("effect");
@@ -233,9 +234,14 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
           const { runPromise } = await import("../../core/effect/run.ts");
           const window: Window | null = ctx === undefined ? atWindow?.window ?? null : null;
           try {
-            const said = await runPromise(processForAssistant(dir, { process: a.process, for: a.for }).pipe(Effect.provideService(HarnessCall, harness)));
-            const put = window === null ? null : await runPromise(putOpen(dir, window, a.process));
-            r = { ok: true, result: put === null ? said : `${said}\n\n${put}` };
+            const work = Effect.fnUntraced(function* (dir: string) {
+              const said = yield* processForAssistant(dir, { process: a.process, for: a.for }).pipe(Effect.provideService(HarnessCall, harness));
+              const put = window === null ? null : yield* putOpen(dir, window, a.process);
+              return put === null ? said : `${said}\n\n${put}`;
+            });
+            const { CannotRun } = await import("../../core/effect/errors.ts");
+            r = { ok: true, result: await runPromise(folder ? work(folder) : signedIn((dir, who) => a.venture !== undefined && a.venture !== who.business
+              ? Effect.fail(new CannotRun({ message: `your key opens ${who.business}, not ${a.venture}` })) : work(dir))) };
           }
           catch (e) { r = { ok: false, error: (e as Error).message }; }
           break;
