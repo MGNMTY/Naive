@@ -1,0 +1,81 @@
+{
+  "id": "before-design",
+  "realizes": [
+    "D14"
+  ],
+  "five_step": "2026-12-25-before-design",
+  "decisions": [
+    "EE-557",
+    "EE-412"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Stream.ts",
+      "tools/repos/effect/packages/effect/src/process/ChildProcess.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "BD-1: if a design names no code, or a file nobody has written, or no proof that can run, then it is refused as having no running code",
+        "test": "packages/daedalus/src/checks/check-groundwork-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "BD-2: if the finish line was never run before the design, or it passed then, or it could not start, then the design is refused",
+        "test": "packages/daedalus/src/checks/check-groundwork-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "BD-3: if the design's code lives in a layer, or reaches one through an import, that it does not say it touches, then it is refused and the layer is named",
+        "test": "packages/daedalus/src/checks/check-groundwork-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "BD-4: if an earlier decision its words come near is not answered, then it is refused by that decision's id; one that no longer holds needs a decision in force that replaces it",
+        "test": "packages/daedalus/src/checks/check-groundwork-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "BD-5: the change that kept contact details in the database, replayed with nobody naming EE-412, is refused by EE-412",
+        "test": "packages/daedalus/src/checks/check-groundwork-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "BD-6: if nobody used it, or the run is older than its use, or a layer was reached with no hand on it, then it is refused",
+        "test": "packages/daedalus/src/checks/check-groundwork-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "BD-7: a use types a command, answers at a real terminal, opens a page, reads a row in Postgres and kills a command halfway, and each names what it did not find",
+        "test": "packages/daedalus/src/groundwork/run-use-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "BD-8: a draft that links no design module is refused, unless main already holds that file word for word",
+        "test": "packages/daedalus/src/checks/check-draft-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "BD-9: the way in starts from the use and the code, with the page last, and check-design holds the eight questions and tests as the data has them",
+        "test": "packages/daedalus/src/checks/daedalus-skills-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-groundwork-test.ts",
+      "packages/daedalus/src/groundwork/run-use-test.ts",
+      "packages/daedalus/src/checks/check-draft-test.ts",
+      "packages/daedalus/src/checks/daedalus-skills-test.ts"
+    ],
+    "skeleton": "52962b2bc3e3340d55f58f11882afd83105732db",
+    "frozen": [
+      "packages/daedalus/src/checks/check-groundwork-test.ts",
+      "packages/daedalus/src/groundwork/run-use-test.ts",
+      "packages/daedalus/src/checks/check-draft-test.ts",
+      "packages/daedalus/src/checks/daedalus-skills-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  }
+}
