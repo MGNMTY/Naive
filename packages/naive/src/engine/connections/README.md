@@ -6,7 +6,7 @@ Up: [engine](../README.md)
 
 The one way a step reaches a tool outside the business ([EE-553](../../../../../docs/decisions/EE-553.json), [EE-555](../../../../../docs/decisions/EE-555.json)). A step asks the connection port for a job by its name, such as sending a mail. The port checks that the tool is connected and that a person said yes, writes the call down in Postgres, and only then asks the vendor. Nango is the vendor and Gmail is the one tool. [The design](../../../../../docs/master/C5-channels-activities-conversations-identity-and-con/reaching-an-outside-tool.md) says why.
 
-It has run against a stand-in for Nango and Gmail on a real Postgres. No real mail has been sent.
+Its tests run on a real Postgres against a stand-in for Nango and Gmail. On 2026-12-25 it also ran on two real Gmail accounts of one person, and [what that showed](#what-the-real-run-showed) is below.
 
 ## Where things are
 
@@ -46,6 +46,8 @@ stateDiagram-v2
 
 An unclear mail is looked for only once it can no longer land, three minutes after it left. Until then `sendMail` fails with `Unclear`. After that, asking again makes it look first. When Gmail cannot say, a person looks, and `looked` keeps what they saw.
 
+A lost draft is looked for by its subject and by a header of our own, `X-Draft-Mark`. Gmail drops that header once a person changes the draft. So a draft with the same subject and no mark means a person has to look, and no second draft is made.
+
 ## What came back
 
 `repliesTo` reads the conversation of a mail that Naive sent, and no other. Each reply has its mail id, its time, its words, how many files it has, and a kind:
@@ -58,12 +60,21 @@ An unclear mail is looked for only once it can no longer land, three minutes aft
 
 ## Deleting a draft
 
-`dropMail` deletes a draft that Naive made and that never left, for a person who said no or asked to be deleted. It needs no yes. It says `deleted`, `gone`, `sent` or `never-made`. While a mail or a draft may still land it fails with `Unclear` and deletes nothing, so ask again after the time it names. It fails with `cannot-tell` when the draft is gone and the last 5,000 sent mails do not show whether it left.
+`dropMail` deletes a draft that Naive made and that never left, for a person who said no or asked to be deleted. It needs no yes. It says `deleted`, `gone`, `sent` or `never-made`. While a mail or a draft may still land it fails with `Unclear` and deletes nothing, so ask again after the time it names. The caller gives the subject, which is used only to find a draft whose own answer was lost.
+
+## What the real run showed
+
+- A draft reads back as it was written, and without a yes it was not sent. With a yes, asked for twice, one mail arrived.
+- One send had its answer thrown away, and one program was killed right after its send. Both mails were found and not sent again.
+- A draft that a person changed in Gmail was held back with `changed-since`, and sent after a new yes. Gmail had rewritten it as `multipart/alternative`, without our header.
+- A sent mail is in its draft's own conversation. An answer written by hand was read once, as a person's.
+- Gmail replaces a draft's Message-ID with its own, so a draft cannot be found by ours.
+- Nango gives Gmail's own no as a 424 with Gmail's status under `upstream`. A 404 was seen. Gmail's 401 was not.
 
 ## Run and test
 
 - `node packages/naive/src/engine/connections/connections-test.ts`: starts a Postgres of its own and prints one line for each test. It needs no key and reaches nothing outside.
-- `node packages/naive/src/engine/connections/on-real-gmail.ts <step> <private folder>`: the same on two real test accounts, on the Postgres at `NAIVE_OWNER_URL`. The steps are `links`, `mails`, `by-hand` and `ended`, and the top of the file says what a person does between them. Mail goes only between the two accounts. `mails` loses one answer and kills one program on purpose, so it takes about six minutes.
+- `node packages/naive/src/engine/connections/on-real-gmail.ts <step> <private folder>`: the same on two real accounts, on the Postgres at `NAIVE_OWNER_URL`. The steps are `links`, `mails`, `by-hand` and `ended`, and the top of the file says what a person does between them. Mail goes only between the two accounts. `mails` loses two answers and kills one program on purpose, so it takes about eight minutes.
 
 ## How it connects
 

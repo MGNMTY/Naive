@@ -12,7 +12,7 @@ import { registryOf, Validator, type Json } from "../../records/validate.ts";
 import { Records, RecordsLive, type Session } from "../../store/postgres/records.ts";
 import { found, makeTables } from "../../store/postgres/tables.ts";
 import { startPostgres } from "../../store/postgres/test-server.ts";
-import { draftMail, dropMail, GMAIL, type Mail, permitMail, repliesTo, seeMail, sendMail as sendTo } from "./gmail.ts";
+import { draftMail, dropMail as dropIt, GMAIL, type Mail, permitMail, repliesTo, seeMail, sendMail as sendTo } from "./gmail.ts";
 import { nangoOver } from "./nango.ts";
 import { GUEST, OWNER, standIn } from "./nango-for-tests.ts";
 import { Connections, ConnectionsLive } from "./port.ts";
@@ -21,6 +21,8 @@ import * as SqlClient from "effect/sql/SqlClient";
 const KEY = "test-only-nango-key";
 /** Sends to the one address the business has for this mail. */
 const sendMail = (who: Session, connection: string, name: string, to = GUEST) => sendTo(who, connection, name, Effect.succeed(to));
+/** Deletes a draft, with the subject the business has for it. */
+const dropMail = (who: Session, connection: string, name: string) => dropIt(who, connection, name, Effect.succeed(HELLO.subject));
 const HELLO: Mail = { to: GUEST, subject: "A test – invitation", words: "Hello test guest,\nmay I ask you three questions?" };
 
 const pg = await startPostgres();
@@ -147,7 +149,7 @@ on("a mail that was sent and whose answer was lost is unclear, then found, and n
   m.nango.next = "lost-after";
   assert.equal(await m.no(sendMail(m.who, c, "invite/one")), "Unclear");
   assert.equal(await m.no(sendMail(m.who, c, "invite/one")), "Unclear", "it is not looked for while it may still land");
-  assert.equal(m.nango.calls("list-messages").length, 0);
+  assert.equal(m.nango.calls("get-thread").length, 0);
   await m.later("2 days");
   assert.deepEqual(await m.ok(sendMail(m.who, c, "invite/one")), { mail: m.nango.sent[0]!.id, thread: m.nango.sent[0]!.threadId });
   assert.equal(m.nango.sent.length, 1);
@@ -176,7 +178,7 @@ on("a process that dies in the middle of a call leaves a record, and the next on
   assert.equal(await m.state("invite/one/send"), "calling");
   await m.later("4 minutes");
   await m.ok(sendMail(m.who, c, "invite/one"));
-  assert.equal(m.nango.calls("list-messages").length, 1);
+  assert.equal(m.nango.calls("get-thread").length, 1);
   assert.equal(m.nango.sent.length, 1);
 });
 
@@ -191,11 +193,47 @@ on("eight steps send the same mail at once, and one mail leaves", async (m) => {
 
 on("a draft whose answer was lost is found by its own mark, and is one draft", async (m) => {
   const c = await m.connect();
+  await m.ok(draftMail(m.who, c, "invite/other", HELLO));
+  await m.ok(draftMail(m.who, c, "invite/of-their-own", { ...HELLO, subject: "Something else" }));
   m.nango.next = "lost-after";
   assert.equal(await m.no(draftMail(m.who, c, "invite/one", HELLO)), "Unclear");
   await m.later("4 minutes");
   assert.equal((await m.ok(draftMail(m.who, c, "invite/one", HELLO))).to, GUEST);
+  assert.equal(m.nango.drafts.length, 3);
+  assert.equal(m.nango.calls("get-message").length, 2, "a draft with another subject is not opened");
+  assert.equal((await m.sql<{ d: string }>(`select outcome->>'draft' as d from call where key = 'invite/one/draft'`))[0]!.d, m.nango.drafts[2]!.id);
+});
+
+on("a lost draft that is not among the newest hundred is for a person to look for, and no second one is made", async (m) => {
+  const c = await m.connect();
+  m.nango.next = "lost-before"; m.nango.moreDrafts = true;
+  await m.no(draftMail(m.who, c, "invite/one", HELLO));
+  await m.later("4 minutes");
+  assert.equal(await m.no(draftMail(m.who, c, "invite/one", HELLO)), "a person looks");
+  assert.equal(m.nango.calls("create-draft").length, 1);
+});
+
+on("a lost draft that the person changed has no mark any more, so a person looks and no second one is made", async (m) => {
+  const c = await m.connect();
+  m.nango.next = "lost-after";
+  await m.no(draftMail(m.who, c, "invite/one", HELLO));
+  m.nango.drafts[0]!.raw = m.nango.drafts[0]!.raw.replace(/^X-Draft-Mark: .*\r\n/m, "");
+  await m.later("4 minutes");
+  assert.equal(await m.no(draftMail(m.who, c, "invite/one", HELLO)), "a person looks");
+  assert.equal(await m.no(dropMail(m.who, c, "invite/one")), "a person looks");
   assert.equal(m.nango.drafts.length, 1);
+});
+
+on("Gmail's own no to a change is a no, too many is not taken, and its own fault is unclear", async (m) => {
+  const c = await m.ready();
+  for (const [next, is, state] of [[[403, "rateLimitExceeded"], "NotTaken", "failed"], [[429, "x"], "NotTaken", "failed"], [[503, "backendError"], "Unclear", "unclear"], [[400, "invalidArgument"], "TurnedDown", "failed"]] as const) {
+    m.nango.next = [...next];
+    assert.equal(await m.no(sendMail(m.who, c, "invite/one")), is, String(next));
+    assert.equal((await m.state("invite/one/send")).split(" ").at(-1), state, String(next));
+    await m.later("4 minutes");
+  }
+  assert.equal(await m.status(c), "connected");
+  assert.equal(m.nango.sent.length, 0);
 });
 
 on("when Gmail cannot say whether a mail left, a person looks, and what they saw stands", async (m) => {

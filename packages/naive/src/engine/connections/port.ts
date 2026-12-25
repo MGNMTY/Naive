@@ -36,8 +36,8 @@ export type Looked<Kept> = { readonly there: Kept } | "not-there" | "cannot-tell
 
 /** The sign-in is refused at the service, or gone. The connection is failing until the person signs in again. */
 export class SignInRefused extends Data.TaggedError("SignInRefused")<{ readonly service: string; readonly message: string }> {}
-/** The tool said no and did nothing. */
-export class TurnedDown extends Data.TaggedError("TurnedDown")<{ readonly service: string; readonly message: string }> {}
+/** The tool said no and did nothing. `missing` is true when what was asked about is not there. */
+export class TurnedDown extends Data.TaggedError("TurnedDown")<{ readonly service: string; readonly message: string; readonly missing?: boolean }> {}
 /** The service, or Naive's way to it, is not taking calls now. Nothing was done. `wait` is in milliseconds, when it was said. */
 export class NotTaken extends Data.TaggedError("NotTaken")<{ readonly service: string; readonly message: string; readonly wait: number | null }> {}
 /** No answer. A change may have been made. */

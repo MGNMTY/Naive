@@ -2,7 +2,7 @@
 
 Up: [C5 Channels, activities, conversations, identity and connections](README.md)
 
-State: decided by [EE-555](../../decisions/EE-555.json) on 2026-12-25. Naive's own sign-up mail through Cloudflare is live. One mail from a founder's own Gmail is [built](../../../packages/naive/src/engine/connections/README.md): the sign-in, the draft, the yes, the one send, reading the replies when a step asks, and deleting a draft that never left, proved against a stand-in for Gmail. The rest of this page is not built, and no founder's mailbox has been connected.
+State: decided by [EE-555](../../decisions/EE-555.json) on 2026-12-25. Naive's own sign-up mail through Cloudflare is live. One mail from a founder's own Gmail is [built](../../../packages/naive/src/engine/connections/README.md): the sign-in, the draft, the yes, the one send, reading the replies when a step asks, and deleting a draft that never left. It ran on [two real Gmail accounts](../../../packages/naive/src/engine/connections/README.md#what-the-real-run-showed) on 2026-12-25. The rest of this page is not built.
 
 Naive has no email service of its own. A founder connects the mailbox or the email service they already use, through Nango. This page says which mail leaves from where, what a new business with no email does, who says yes, and what can go wrong. How a call reaches the mailbox is [reaching an outside tool](reaching-an-outside-tool.md). How the founder is asked to connect it is [talking with a harness](../A4-how-people-reach-the-box-channels-and-harnesses/talking-with-a-harness.md).
 
