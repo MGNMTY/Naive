@@ -57,7 +57,7 @@ export type Told = Came | { readonly is: "working" };
 
 /** What a guest's browser sends: the secret of their link, and the two boxes as they left them. */
 export const GuestLooks = Schema.Struct({ secret: text(200) });
-export const GuestAnswers = Schema.Struct({ secret: text(200), recorded: Schema.Boolean, stored: Schema.Boolean });
+export const GuestAnswers = Schema.Struct({ secret: text(200), agreed: Schema.Boolean });
 
 /** What a person may do with an outside account here. */
 export const Wish = Schema.Struct({ does: Schema.Literals(["connect", "disconnect"]), business: text(200), connection: Schema.NullOr(text(200)) });

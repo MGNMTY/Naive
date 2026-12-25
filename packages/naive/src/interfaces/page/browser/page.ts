@@ -150,23 +150,18 @@ const signIn = Effect.gen(function* () {
   yield* ask("/api/auth/passkey/verify-authentication", { response: yield* touch(yield* ask("/api/auth/passkey/generate-authenticate-options")) });
   if (location.pathname === "/first") location.replace("/"); else yield* begin;
 });
-/** What a guest's own answer means, in one line. */
-const agreed = ({ recorded, stored }: { readonly recorded: boolean; readonly stored: boolean }): string => stored ? recorded ? "The talk may be recorded, and what you say may be kept." : "The talk may not be recorded. What you say may be kept." : "Nothing of the talk may be recorded or kept.";
-/** Both boxes are always drawn empty, also for a guest who ticked them before. Once the talk began, only a box they ticked is left to tick. */
+/** The box is always drawn empty, also for a guest who ticked it before. Once the talk began it cannot be ticked. */
 const drawAgreement = (a: Agreement, asks: boolean): void => {
-  const { says, answer: last } = a, mayTick = { recorded: !a.began || last?.recorded === true, stored: !a.began || last?.stored === true };
+  const { says, answer: last } = a, box = at<HTMLInputElement>("agree-box"), policy = at<HTMLAnchorElement>("agree-policy");
   at("agree-title").textContent = says.title; at("agree-opens").textContent = says.opens;
-  put("agree-when", a.starts === null ? null : a.began ? "The talk has begun, so a box can no longer be added." : `The talk is on ${when(a.starts)}.`);
-  put("agree-now", last === null ? null : `Your answer from ${when(last.at)}: ${agreed(last)}`);
-  at("agree-boxes").replaceChildren(...(["recorded", "stored"] as const).map((name) => {
-    const box = made("input"); box.type = "checkbox"; box.name = name; box.id = `agree-${name}`; box.disabled = !mayTick[name];
-    const row = made("label", "", "box", box, made("span", says[name].label), made("span", says[name].means, "soft")); row.htmlFor = box.id; return row;
-  }));
-  at("agree-free").textContent = says.free; at("agree-later").textContent = says.later; at("agree-asks").textContent = says.asks;
-  at("agree-form").hidden = !asks; at("agree-change").hidden = asks || (a.began && !last?.recorded && !last?.stored);
+  put("agree-when", a.starts === null ? null : a.began ? "The talk has begun, so you can no longer agree to it." : `The talk is on ${when(a.starts)}.`);
+  put("agree-now", last === null ? null : `Your answer from ${when(last.at)}: ${last.agreed ? "I agree. The talk is recorded, and the recording and transcript are kept." : "I don't agree. Nothing is recorded."}`);
+  at("agree-says").textContent = says.agree; at("agree-free").textContent = says.free; box.checked = false; box.disabled = a.began;
+  policy.textContent = says.policy; policy.href = a.policy;
+  at("agree-form").hidden = !asks; at("agree-change").hidden = asks || (a.began && !last?.agreed);
   show("agree");
 };
-/** A guest is told when no answer comes. Asking again is safe: the same two boxes twice say the same as once. */
+/** A guest is told when no answer comes. Asking again is safe: the same answer twice says the same as once. */
 const askForGuest = (path: string, body: unknown) => ask<Agreement>(path, body).pipe(Effect.timeoutOrElse({ duration: "10 seconds", orElse: () => Effect.fail(new PageError({ why: "not-reached", message: "No answer came back. Check your connection and try again." })) }));
 const agreeing = (secret: string): Effect.Effect<void> => askForGuest("/api/agree/look", { secret }).pipe(Effect.map((a) => {
   let now = a;
@@ -174,8 +169,7 @@ const agreeing = (secret: string): Effect.Effect<void> => askForGuest("/api/agre
   at("agree-change").onclick = () => { trouble(null); drawAgreement(now, true); };
   at("agree-form").onsubmit = (e) => {
     e.preventDefault();
-    const ticked = (name: string) => at<HTMLInputElement>(`agree-${name}`).checked;
-    run(askForGuest("/api/agree", { secret, recorded: ticked("recorded"), stored: ticked("stored") }).pipe(Effect.map((next) => { now = next; drawAgreement(now, false); scrollTo(0, 0); })));
+    run(askForGuest("/api/agree", { secret, agreed: at<HTMLInputElement>("agree-box").checked }).pipe(Effect.map((next) => { now = next; drawAgreement(now, false); scrollTo(0, 0); })));
   };
 }), Effect.catch((e) => Effect.sync(() => { at("loading").hidden = true; at("agree").hidden = true; trouble(e.message); })));
 /** What stands at this address, once somebody is signed in. */

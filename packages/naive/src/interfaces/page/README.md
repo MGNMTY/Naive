@@ -29,17 +29,17 @@ stateDiagram-v2
 The guest was invited by the business, so nothing they see on this page names Naive. The page's script still does.
 
 `/agree#<secret>` is for somebody invited to a talk.
-It has two boxes, being recorded and having what they say kept, and neither is ever ticked beforehand.
-The answer goes to the database, where [`consent.sql`](../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.sql) refuses a recording, a transcript, a quote or a need that the guest did not agree to before the talk began.
-The words are a draft in [`consent.ts`](../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.ts): no link is made for a business until a person there agrees them.
+It has one box, that the talk is recorded and the recording and transcript kept, and it is never ticked beforehand. It links to the privacy policy of the business.
+The answer goes to the database, where [`consent.sql`](../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.sql) refuses a recording, a transcript or a quote of a guest who did not agree before the talk began. The founder's own findings from the talk need no yes.
+The words are in [`consent.ts`](../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.ts): no link is made for a business until a person there agrees them and names its privacy policy.
 
 ```mermaid
 stateDiagram-v2
     [*] --> unanswered: the link is opened
-    unanswered --> answered: the boxes are saved, ticked or not
+    unanswered --> answered: the box is saved, ticked or not
     answered --> answered: changed before the talk begins
     answered --> begun: the talk begins
-    begun --> begun: a box is taken back, never added
+    begun --> begun: a yes is taken back, never given
 ```
 
 Whoever can read the invitation can answer it, and that includes the founder, whose sent mail holds the link.
@@ -55,7 +55,7 @@ What was kept stays after a no and after the guest's name and address are delete
 | [`view.ts`](./view.ts) | A question in plain words. |
 | [`answers.ts`](./answers.ts) | Look, ask, answer, and what came of an answer. |
 | [`accounts.ts`](./accounts.ts) | `/accounts/gmail`: a person connects their own Gmail, sees which mailbox it is, and disconnects it. |
-| [`guest.ts`](./guest.ts) | `/agree`: a guest with no account says what may be kept of a talk. |
+| [`guest.ts`](./guest.ts) | `/agree`: a guest with no account says whether a talk may be recorded and kept. |
 | [`signing.ts`](./signing.ts) | A touch of the passkey on one exact statement, for an answer and for an account. |
 | [`server.ts`](./server.ts), [`serve.ts`](./serve.ts) | The routes, and the command that serves them. |
 | [`first-passkey.ts`](./first-passkey.ts) | Gives a person the link that adds their first passkey. |
