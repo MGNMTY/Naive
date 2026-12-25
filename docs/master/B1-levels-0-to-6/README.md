@@ -11,7 +11,7 @@ Up: [the master design](../README.md)
 | Verification method | inspection (Torian verified 02:48Z) and analysis: TLA+ models [VersionPin](models/version-pin/VersionPin.tla), [Upcast](models/box-upcasters/Upcast.tla) and [ElementSlot](models/element-slot/ElementSlot.tla) |
 | Evidence | [element tests](../../../packages/naive/src/functions/metamodel/element-test.ts), [PCF element check tests](../../../packages/naive/src/checks/check-pcf-elements-test.ts), [VersionPin](models/version-pin/VersionPin.tla), [box-upcasters](models/box-upcasters/README.md), [ElementSlot](models/element-slot/ElementSlot.tla) |
 | Encoded as schema | partly: [metamodel element module](../../../packages/naive/src/functions/metamodel/element.ts) (levels, slots, level 1 contract rules), [element contract](kinds/element.json), [element-slot contract](kinds/element-slot.json) |
-| Implemented | yes: `check-pcf-elements`, `element` and `element-slot` kinds built; runs pin program and schema versions ([run](../../../packages/naive/src/engine/program/run.ts), [door-migration](../../../packages/naive/src/engine/program/door-migration.ts)); section 13 items 1 to 4 built and wired (PRs #1144, #1145, #1148, #1150, #1178, #1179, #1180); Strategy level 1 contract declared, awaiting the founder's confirm ([open work 5](#13-open-work)) |
+| Implemented | yes: `check-pcf-elements`, `element` and `element-slot` kinds built; runs pin program and schema versions ([run](../../../packages/naive/src/engine/program/run.ts), [door-migration](../../../packages/naive/src/engine/program/door-migration.ts)); section 13 items 1 to 4 built (PRs #1144 to #1180); Strategy level 1 contract declared, awaiting the founder's confirm ([open work 5](#13-open-work)) |
 | Sources | 24 Level 0: venture; 24 Level 1: function; 24 Level 2: process group; 24 Level 3: process; 24 Level 4: activity; 24 Level 5: task; 24 Level 6: step; 17 1. The rule; 17 2. The levels; 1 4. Levels |
 | Fold pass | folded 2026-12-15, verified by Torian 04:18Z; updated 2026-12-17 (EE-391) |
 | Serves | FD1 (the enterprise is a stateful graph of typed elements), FD3 (every function boundary is sealed and person-confirmed), FD5 (timeline history is append-only and never rewritten) |
@@ -61,6 +61,8 @@ B1 defines the seven-level enterprise metamodel (Levels 0 to 6) grounded in [IDE
 APQC names and definitions stay verbatim as reference notes separate from authored definitions.
 
 **Venture ontology (decided by Torian 2026-12-20):** "venture" was filed under party in [ontology.json](../../../packages/naive/src/terms/ontology.json) (`broader: ["party"]`). It is reclassified under box: the company is the party, and the venture is the box, the level 0 versioned model of one enterprise. **Migration note:** the `venture` noun moves from `broader: ["party"]` to `broader: ["box"]`, and the party top category stops naming a venture among its members, so only a person, group, organization or company is a party. A reference that files a venture under party is read as naming the company when it means the legal or deciding organization, and as naming the venture when it means the box and its records. The name "venture" stays where it is a name in code (`venture.json`, `create-venture`, `--venture`). The move is built (PR #1144, open work 4).
+
+Running: [what each level shows](what-each-level-shows.md).
 
 ### Level 5 generated plans and research suggestions
 
@@ -296,7 +298,7 @@ The 12 questions are in [the master design gap table](../README.md#gap-table).
 
 ## 13. Open work
 
-Items 1 to 4 are built. The D1 line above that is still open is tracked in the [not-built ledger](../../debt/not-built/):
+Items 1 to 4 are built. The D1 line still open above is in the [not-built ledger](../../debt/not-built/):
 
 1. **Schema migrations (R5, built, PRs #1148, #1178, #1179):** [version-pin](../../../packages/naive/src/engine/program/version-pin.ts), [door-migration](../../../packages/naive/src/engine/program/door-migration.ts) and [schema-catalog-check](../../../packages/naive/src/records/schema-catalog-check.ts) wire door migration, run pins, retire guards and CI schema checks ([door](../../../packages/naive/src/engine/program/door-migration-test.ts), [catalog](../../../packages/naive/src/records/schema-catalog-check-test.ts)).
 2. **Timeline event versions, upcasters and signed snapshots (EE-391, EE-482, built, PRs #1150, #1180):** [upcasters](../../../packages/naive/src/platform/graph/upcasters.ts) and [timeline-versions](../../../packages/naive/src/platform/graph/timeline-versions.ts) wire event versions into `appendJournal`, upcasted reads into `timelineOf`, and signed snapshots into `naive box pin move` ([tests](../../../packages/naive/src/platform/graph/wire-timeline-versions-test.ts)).
