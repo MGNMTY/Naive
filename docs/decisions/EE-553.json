@@ -1,0 +1,26 @@
+{
+  "id": "EE-553",
+  "date": "2026-12-25",
+  "decision": "Every step reaches an outside tool one way: the step asks the connection port for a job, the port hands it to the Nango adapter, and Nango holds the sign-in and calls the tool. The port, the adapter, the bridge for incoming events and the traces belong to the Naive platform and are the same for every business. A business keeps its connection records, its limits and the record of each call. The function the step sits in owns the step. Only the adapter names Nango. The model, Naive's own web search and the store have ports of their own. The port writes the record of a change before the call leaves, because Nango forgets a key after 24 hours. A call with no answer is unclear. It is looked up in the tool once it can no longer land, or by a person, and is never made again to be safe. Naive looks on a schedule for events it was not told about in every connected tool that can be asked, because Nango tries a message again only twice. Every ending has a name, and one span of the port says which it was. Open: whether Nango's own traces join ours, and by which id. Not built.",
+  "why": "Torian said on 2026-12-25 at 18:37Z that the systems layer is how Naive connects to outside tools, with its ports, its wiring and its traces, and not a list of tools (cmsg_01TRojivaFzywKqAKrsycdv82uvGj2s3D8AZYHVTFfAytd). He was shown this path with the three gaps found in Nango's documentation, said at 18:45Z \"Yes, this is what I meant. Let's add it to our designs\", and asked whether it is all part of the platform (cmsg_01TRojivaFzywKqAKrsycdv89eg9UCchp5zYykgu8ptEhX). Nango was chosen on 2026-12-15 (EE-362). How each gap is closed is the agent's. The facts about Nango come from its documentation as read that day, and no real call has been made to check them.",
+  "status": "in-force",
+  "related": [
+    "EE-362",
+    "EE-542",
+    "EE-547",
+    "EE-550",
+    "EE-552"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C5-channels-activities-conversations-identity-and-con/reaching-an-outside-tool.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/C5-channels-activities-conversations-identity-and-con/models/outside-tool/ot-again.cfg"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "outside-tool-design",
+  "plan": true,
+  "realizes": [
+    "C5"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-362"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "d0471b4a9a27ccb292700153e5c92b0ebf69a782",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89eg9UCchp5zYykgu8ptEhX"
+  }
+}
