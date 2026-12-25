@@ -1,0 +1,72 @@
+{
+  "id": "2026-12-25-live-state",
+  "date": "2026-12-25",
+  "about": "Plans the build of the live state of every requirement (EE-558). Question: is a new command needed? No: roadmap-state.ts already says where the work stands, so it gains a flag. Delete: nothing reports a requirement's state today, so nothing is retired. Simplify: the rules of the kind contracts are the requirements and their listed tests are the proofs, so no new list is written. The way a test's reads are traced (EE-504) is reused instead of a second one. Accelerate: a proof runs again only when something it read changed, and the roadmap's files are read side by side. Automate: a state is worked out on every read.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/scripts/runs.ts",
+      "verdict": "add",
+      "why": "Records what a proof came to on which exact code. The step reads map says which tests a change touches, and holds no result."
+    },
+    {
+      "paths": "packages/daedalus/scripts/runs-test.ts",
+      "verdict": "add",
+      "why": "Its tests."
+    },
+    {
+      "paths": "packages/daedalus/scripts/requirement-state.ts",
+      "verdict": "add",
+      "why": "Reads the kind contracts' rules and works out each state. Kept apart from roadmap-state.ts, which reads one commit where this reads the working folder."
+    },
+    {
+      "paths": "packages/daedalus/scripts/requirement-state-test.ts",
+      "verdict": "add",
+      "why": "Its tests, on a small repository of their own: break the code, watch the state change, put it back."
+    },
+    {
+      "paths": "packages/daedalus/scripts/roadmap-state.ts",
+      "verdict": "keep",
+      "why": "Gains the flag, and reads its files side by side."
+    },
+    {
+      "paths": "packages/daedalus/scripts/**",
+      "verdict": "keep",
+      "why": "The lists a new file of the kit must join, such as the layer list and the shrink-only lists."
+    },
+    {
+      "paths": "packages/daedalus/src/kinds.ts",
+      "verdict": "keep",
+      "why": "Gains the requirement kind beside the four derived kinds."
+    },
+    {
+      "paths": "packages/daedalus/src/*-test.ts",
+      "verdict": "keep",
+      "why": "The tests of the kinds and of the extension name the new kind."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/**",
+      "verdict": "keep",
+      "why": "The trace of what a test reads can also name the modules it loads. Off unless asked for."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/**",
+      "verdict": "keep",
+      "why": "The lists a new file or a new line of a doc must join."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "keep",
+      "why": "One case for each config of the new model."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Names each JSON file that is not a record."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new tests."
+    }
+  ]
+}
