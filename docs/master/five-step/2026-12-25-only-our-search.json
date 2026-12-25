@@ -79,6 +79,21 @@
       "why": "Gains the search block, which names the service a founder chose, beside the model block."
     },
     {
+      "paths": "packages/naive/src/engine/prerequisites.ts",
+      "verdict": "keep",
+      "why": "Says why a record is not taken at the door, which gains the refusal of a harness's own links (WS-3)."
+    },
+    {
+      "paths": "packages/naive/src/records/competitor.schema.json",
+      "verdict": "keep",
+      "why": "Says what a page's hash is taken from: its words, because a page's markup changes on every read."
+    },
+    {
+      "paths": "packages/naive/src/records/validate.ts",
+      "verdict": "keep",
+      "why": "Holds the schemas, and shows whoever writes a record the whole shape it has to have."
+    },
+    {
       "paths": "packages/naive/src/records/types/**",
       "verdict": "keep",
       "why": "Generated from the schemas."
