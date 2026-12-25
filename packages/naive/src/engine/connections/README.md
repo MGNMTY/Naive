@@ -70,7 +70,8 @@ A lost draft is looked for by its subject and by a header of our own, `X-Draft-M
 - A draft that a person changed in Gmail was held back with `changed-since`, and sent after a new yes. Gmail had rewritten it as `multipart/alternative`, without our header.
 - A sent mail is in its draft's own conversation. An answer written by hand was read once, as a person's.
 - Gmail replaces a draft's Message-ID with its own, so a draft cannot be found by ours.
-- Nango gives Gmail's own no as a 424 with Gmail's status under `upstream`. A 404 was seen. Gmail's 401 was not.
+- Once the person took the access away at Google, the next call said `SignInRefused`, the connection became `failing`, and nothing more left over it. Ending both connections left no sign-in at Nango.
+- Nango gives Gmail's own no as a 424 with Gmail's status under `upstream`. A 404 was seen. Access taken away comes as Nango's own `invalid_credentials` inside the same 424, and Gmail's 401 was never seen.
 
 ## Run and test
 

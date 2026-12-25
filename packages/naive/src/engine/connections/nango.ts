@@ -9,7 +9,8 @@
 // names a sign-in, and none of what was sent. Our trace id is not sent.
 //
 // When Gmail itself says no, Nango answers 424 `script_http_error` with Gmail's own status under `upstream`, seen on a real
-// account on 2026-12-25. Nango's own 424 `invalid_credentials` means the sign-in is gone. Any other failure of a change does
+// account on 2026-12-25. Once a person took the access away at Google, the
+// same 424 holds Nango's own error inside, `invalid_credentials`, and its status is not Gmail's. Any other failure of a change does
 // not say whether Gmail acted, so it counts as no answer, and the change is looked up.
 
 import { Config, DateTime, Effect, Layer, Redacted, Schedule, Schema } from "effect";
@@ -19,11 +20,14 @@ import { NoAnswer, NotTaken, Outside, type OutsideError, SignInRefused, TurnedDo
 const API = "https://api.nango.dev";
 const Link = Schema.Struct({ data: Schema.Struct({ connect_link: Schema.String, expires_at: Schema.String }) });
 const SignIns = Schema.Struct({ connections: Schema.Array(Schema.Struct({ connection_id: Schema.String, provider_config_key: Schema.String, errors: Schema.Array(Schema.Struct({ type: Schema.String })) })) });
-const Problem = Schema.Struct({ error: Schema.Struct({ code: Schema.String, upstream: Schema.optional(Schema.Struct({ status: Schema.Number, body: Schema.optional(Schema.Unknown) })), original: Schema.optional(Schema.Struct({ status: Schema.String, output: Schema.optional(Schema.Unknown) })) }) });
+const Problem = Schema.Struct({ error: Schema.Struct({ code: Schema.String, payload: Schema.optional(Schema.Unknown), upstream: Schema.optional(Schema.Struct({ status: Schema.Number, body: Schema.optional(Schema.Unknown) })), original: Schema.optional(Schema.Struct({ status: Schema.String, output: Schema.optional(Schema.Unknown) })) }) });
 type Problem = typeof Problem.Type["error"];
 
 /** What Nango calls a sign-in it no longer has or can no longer renew. Deleting and calling name it differently. */
 const GONE: ReadonlySet<string> = new Set(["invalid_credentials", "connection_not_found", "unknown_connection"]);
+const Inside = Schema.Struct({ error: Schema.Struct({ code: Schema.String }) });
+/** Nango's own error inside a tool's. Its code is a word, and Gmail's is a number. Pure. */
+const insideOf = (payload: unknown): string | null => Schema.is(Inside)(payload) ? payload.error.code : null;
 /** Google says "too many" with a 403 as well as a 429, and names it in the reason. Pure. */
 const tooMany = (up: { readonly status: number; readonly body?: unknown }): boolean => up.status === 429 || up.status === 403 && /"reason":"(?:userRateLimitExceeded|rateLimitExceeded|dailyLimitExceeded|quotaExceeded)"/.test(JSON.stringify(up.body) ?? "");
 /** How long to wait, in milliseconds, as the answer says it. Pure. */
@@ -37,9 +41,9 @@ export const nangoOver = Layer.effect(Outside, Effect.gen(function* () {
 
   /** Why a call did not come back with a result. Nango's own words are left out: they may repeat what was sent. */
   const whyNot = (service: string, status: number, said: Problem | null, wait: number | null): OutsideError => {
-    const code = said?.code ?? "no reason given";
+    const inside = insideOf(said?.payload), code = inside ?? said?.code ?? "no reason given";
     const up = said?.upstream, gone = `${service} does not take this sign-in any more`;
-    if (up && up.status < 500) {
+    if (up && up.status < 500 && inside === null) {
       if (up.status === 401) return new SignInRefused({ service, message: `${gone} (401)` });
       if (tooMany(up)) return new NotTaken({ service, message: `${service} takes no more calls now`, wait });
       return new TurnedDown({ service, message: `${service} turned it down (${up.status})`, missing: up.status === 404 });

@@ -53,7 +53,7 @@ export const standIn = () => {
     if (!c && method === "DELETE") return [400, { error: { code: "unknown_connection" } }];
     if (!c) return [404, { error: { code: "connection_not_found" } }];
     if (method === "DELETE") { s.signIns = s.signIns.filter((x) => x !== c); return [200, { success: true }]; }
-    if (!c.works) return [424, { error: { code: "invalid_credentials", message: `no more for ${c.address}` } }];
+    if (!c.works) return [424, { error: { code: "script_http_error", payload: { error: { code: "invalid_credentials", message: `no more for ${c.address}` } }, upstream: { status: 424, body: { error: { code: "invalid_credentials" } } } } }];
     if (s.signedOut) return upstream(401);
     const change = name === "create-draft" || name === "send-draft" || name === "delete-draft", next = change ? s.next : null;
     if (change) s.next = null;
