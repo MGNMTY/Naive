@@ -4,7 +4,7 @@
 // It asks one grid of questions: every place the change touches, times the eight aspects, times the five questions. A
 // place is a layer, or the connection between two layers. Each cell holds a requirement or a reason it does not apply.
 // Whether a requirement holds is never written here: it is worked out from real runs.
-import { Effect, Schema } from "effect";
+import { Schema } from "effect";
 
 /** The parts of the stack. A layer is added by a decision: EE-550 to EE-555, and EE-553 for `model` and `web-search`. */
 export const LAYERS = [
@@ -56,10 +56,21 @@ export const Part = Schema.Struct({
 });
 export type Part = typeof Part.Type;
 
-/** What proves it: a command that runs, one that needs a service we do not run yet, or nothing yet, and why. */
+/** The services that somebody else runs and a proof can need. */
+export const Service = Schema.Literals(["neon", "gmail", "model", "web-search", "own-mail"]);
+export type Service = typeof Service.Type;
+
+const Command = Schema.NonEmptyArray(Schema.NonEmptyString);
+/**
+ * What proves it, and what that ran against. `run` alone is our own code on this machine. `standsInFor` runs here
+ * against something that plays the service, so it is never proof of the real one. `reaches` calls the real service.
+ * `waitsFor` can't run until we have the service, and `missing` says why nothing proves it yet.
+ */
 export const Proof = Schema.Union([
-  Schema.Struct({ run: Schema.NonEmptyArray(Schema.NonEmptyString) }),
-  Schema.Struct({ run: Schema.NonEmptyArray(Schema.NonEmptyString), waitsFor: Schema.Literals(["neon", "gmail"]) }),
+  Schema.Struct({ run: Command, standsInFor: Service }),
+  Schema.Struct({ run: Command, reaches: Service }),
+  Schema.Struct({ run: Command, waitsFor: Service }),
+  Schema.Struct({ run: Command }),
   Schema.Struct({ missing: Schema.NonEmptyString }),
 ]);
 export type Proof = typeof Proof.Type;
@@ -110,6 +121,9 @@ export const Design = Schema.Struct({
 });
 export type Design = typeof Design.Type;
 
+/** Reads a design, and refuses one that holds a field nobody decided on. Left to itself, Effect drops such a field, and a proof with a misspelled `standsInFor` would be read as proof of the real service. */
+export const readDesign = Schema.decodeUnknownEffect(Design, { errors: "all", onExcessProperty: "error" });
+
 /** One question, asked in one aspect of one place. */
 export interface Cell { readonly place: Place; readonly aspect: Aspect; readonly question: Question }
 
@@ -119,15 +133,16 @@ export const cellName = (c: Cell): string => `${c.place} / ${c.aspect} / ${c.que
 /** The layers a place stands on: itself, or both ends of a connection. Pure. */
 export const layersOf = (place: Place): readonly Layer[] => place.split(" -> ") as Layer[];
 
+const OUTSIDE: ReadonlySet<Layer> = new Set(["outside-tools", "own-mail", "model", "web-search"]);
+/** Whether a place, or either end of a connection, is a service somebody else runs. Pure. */
+export const isOutside = (place: Place): boolean => layersOf(place).some((layer) => OUTSIDE.has(layer));
+
+/** Whether a file plays a service for tests. Its name says so, as `nango-for-tests.ts` does. Pure. */
+export const isStandIn = (file: string): boolean => /-for-tests\.[mc]?[jt]s$/.test(file);
+
 /** Every cell a design owes an answer: each place it touches, each aspect, each question. Pure. */
 export function cellsOwed(design: Pick<Design, "groundwork">): readonly Cell[] {
   const places = [...new Set(design.groundwork.touches.map((t) => t.place))];
   return places.flatMap((place) => ASPECTS.flatMap((aspect) => Question.literals.map((question) => ({ place, aspect, question }))));
 }
 
-/** Whether a place is about something somebody else runs. Pure. */
-export function isOutside(_place: Place): boolean { throw new Error("not written yet"); }
-/** Whether a file plays a service that is not ours, for tests. Pure. */
-export function isStandIn(_file: string): boolean { throw new Error("not written yet"); }
-/** Reads a design, and refuses one that holds a field nobody decided on. */
-export const readDesign = (_design: unknown): Effect.Effect<Design, Schema.SchemaError> => Effect.die("not written yet");
