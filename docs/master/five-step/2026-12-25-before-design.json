@@ -1,0 +1,82 @@
+{
+  "id": "2026-12-25-before-design",
+  "date": "2026-12-25",
+  "about": "Plans one build: the check that refuses a design whose groundwork is missing, the runner that uses a thing as its person would, and the skills that start there (EE-557). Preflight reads a build's five-step lines from main, so this entry lands first. Question: do we need a second check, when check-design exists? Yes: it reads a page and finds missing text, and no check today asks whether anything runs, which earlier decision a change breaks, or whether anybody used it. Delete: the first step of the Daedalus way in, which sent a designer to the owning page. Simplify: one copy of the eight aspect questions and tests, as data that the check prints. Accelerate: the runner plays any use from one file, so a thread stops writing its own demo script. Automate: the earlier decisions are found by a command from the design's own words, and the recording is written by the run and never by hand.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/groundwork/**",
+      "verdict": "add",
+      "why": "The check, the runner and the look back, with their tests, and the list of views with no running code, which only shrinks."
+    },
+    {
+      "paths": "packages/daedalus/src/standard/**",
+      "verdict": "add",
+      "why": "The eight aspect questions, principles and tests as data, beside the shape of a design."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/**",
+      "verdict": "keep",
+      "why": "The draft check asks for running code and prints the eight tests."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/**",
+      "verdict": "keep",
+      "why": "The rule registry gains one rule."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "keep",
+      "why": "The canary corpus gains a design that is refused and one that is let through."
+    },
+    {
+      "paths": "packages/daedalus/skills/**",
+      "verdict": "keep",
+      "why": "The way in starts with the groundwork, and the step that began from the owning page goes."
+    },
+    {
+      "paths": "packages/daedalus/scripts/**",
+      "verdict": "keep",
+      "why": "The lists a new file of the kit must join, such as the shrink-only lists and the stack register."
+    },
+    {
+      "paths": "packages/daedalus/*",
+      "verdict": "keep",
+      "why": "The kit's README and its version, because a change to the kit reaches CI by a release."
+    },
+    {
+      "paths": ".claude/skills/verify-naive/**",
+      "verdict": "add",
+      "why": "The skill the project's instructions name and that does not exist: how to use Naive as a founder and keep the recording."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/**",
+      "verdict": "keep",
+      "why": "The first real use: a founder invites a person to an interview on today's Naive, with its recording."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Names each JSON file that is not a record."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Names every check, to prove that none goes around the term engine."
+    },
+    {
+      "paths": "package.json",
+      "verdict": "keep",
+      "why": "playwright-core, which opens a page as a person would. It is used by tests and recordings only."
+    },
+    {
+      "paths": "package-lock.json",
+      "verdict": "keep",
+      "why": "The lock file that goes with it."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new tests and the new check."
+    }
+  ]
+}
