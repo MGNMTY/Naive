@@ -23,12 +23,14 @@ const server = ManagedRuntime.make(PgClient.layer({ url: Redacted.make(pg.url("o
 const admin = (q: string) => server.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe(q)));
 // The tables belong to someone who is no superuser, as on a hosted Postgres.
 await admin(`do $$ begin if not exists (select 1 from pg_roles where rolname = '${OWNER}') then create role ${OWNER}; end if; end $$`);
+await admin(`grant ${OWNER} to current_user`);
 await admin(`create database ${DB} owner ${OWNER}`);
 const owner = ManagedRuntime.make(Layer.merge(PgClient.layer({ url: at("owner"), startupParameters: { role: OWNER } }), NodeFs));
 await owner.runPromise(makeTables);
 const app = ManagedRuntime.make(RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: at("naive_app"), maxConnections: 20 }))));
 
-/** The same database as its superuser, only to read its files. */
+/** The same database as its superuser, only to read its files. A hosted Postgres gives nobody one, so there the files are not looked at. */
+const seesDisk = ((await admin("select rolsuper as yes from pg_roles where rolname = current_user"))[0] as Row | undefined)?.["yes"] === true;
 const disk = ManagedRuntime.make(PgClient.layer({ url: at("owner") }));
 
 /** What came back, or the words of the refusal. */
@@ -450,7 +452,7 @@ holds("a value of 1 MB is kept, waits, is approved and is read back whole", Effe
 }));
 
 // Erasing (proposed in ./erase.sql)
-holds("what is erased is gone from every version, draft and document, and from the files on disk", Effect.gen(function* () {
+holds(`what is erased is gone from every version, draft and document${seesDisk ? ", and from the files on disk" : ""}`, Effect.gen(function* () {
   yield* tell(`do $erase$ begin\n${readFileSync(new URL("./erase.sql", import.meta.url), "utf8")}\nend $erase$`);
   const x = yield* business({ ada: "owner", ben: "strategist" }), b = x.b, name = `Testname "Q" Zyxwv${b}`;
   yield* x.change("ada", "icp", "a", 0, icp(`${name} said so`)); yield* x.change("ada", "icp", "a", 1, icp("no name now"));
@@ -458,14 +460,14 @@ holds("what is erased is gone from every version, draft and document, and from t
   yield* said(Effect.flatMap(x.session("ada"), (s) => x.r.file(s, { title: "t", reader: name, body: `Dear ${name}`, reads: [{ type: "icp", id: "a", n: 1 }] })));
   const root = (q: string) => Effect.promise(() => disk.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe<Row>(q))));
   const onDisk = root("checkpoint").pipe(Effect.andThen(root(`select c.relname, position(convert_to('Zyxwv${b}', 'UTF8') in pg_read_binary_file(pg_relation_filepath(c.oid))) > 0 as found from pg_class c where c.relkind in ('r', 't', 'i') and pg_relation_filepath(c.oid) is not null and pg_relation_size(c.oid) > 0`)));
-  const before = yield* onDisk;
+  const before = seesDisk ? yield* onDisk : [];
   const byApp = yield* plain(x.key("ada"), `select * from erase('${b}', 'x', array['Testname'])`), short = yield* tell(`select * from erase('${b}', 'x', array['a'])`);
   const did = yield* tell(`select * from erase('${b}', '${b}-ada', array['${name}'])`);
   const left = yield* truth(`select (select count(*)::int from version where value::text like '%Zyxwv${b}%') + (select count(*)::int from draft where value::text like '%Zyxwv${b}%') + (select count(*)::int from document where body || reader like '%Zyxwv${b}%') as n, (select value ->> 'who' from version where business = '${b}' and id = 'a' and n = 1) as who`);
   for (const t of ["version", "draft", "answer", "document"]) yield* tell(`vacuum (full, analyze) ${t}`);
-  const files = yield* onDisk;
+  const files = seesDisk ? yield* onDisk : [];
   return { "the app may not": is(no(byApp), byApp), "nor a word too short to be safe": is(no(short), short), "two versions' places and the rest are named": is(count(did) === 3, did), "no row holds it": is(left[0]?.n === 0, left), "the rest of the sentence stays": is(left[0]?.who === "Test customer: [erased] said so", left),
-    "the files held it before": is(before.some((f) => f.found), "they did not"), "no file of the database holds it": is(files.length > 20 && files.every((f) => !f.found), files.filter((f) => f.found)) };
+    ...(seesDisk ? { "the files held it before": is(before.some((f) => f.found), "they did not"), "no file of the database holds it": is(files.length > 20 && files.every((f) => !f.found), files.filter((f) => f.found)) } : {}) };
 }));
 
 const wanted = process.argv.slice(2).join(" ");
@@ -483,5 +485,5 @@ try {
   await admin(`drop database ${DB} with (force)`); await server.dispose();
   pg.stop();
 }
-console.log(`${ran - failed} of ${ran} hold`);
+console.log(`${ran - failed} of ${ran} hold${seesDisk ? "" : ", and the files on disk were not looked at, because that takes a superuser"}`);
 process.exit(failed || !ran ? 1 : 0);
