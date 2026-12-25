@@ -1,0 +1,72 @@
+{
+  "id": "2026-12-25-what-a-run-lacks",
+  "date": "2026-12-25",
+  "about": "Plans the build of EE-544: a run that lacks a record or a tool asks the founder and waits. Preflight reads a build's five-step lines from main, so this entry lands first. Question: a run on an empty business ended as failed with nothing to answer, and a wrong key stopped it part way. Delete: the refusal to start without a model, and the text that asks for a hand-written file. Simplify: one question kind for both, on the questions a founder already sees. Accelerate: eight cases start the real process side by side. Automate: the test runs in CI, and the rules of the page name it.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/interfaces/tests/process-lacks-test.ts",
+      "verdict": "add",
+      "why": "The acceptance test. Each case starts the real 1.1.1 on an empty business folder with a real HTTP call. A stand-in answer is never the proof of a rule about failing (EE-544)."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/lacks.ts",
+      "verdict": "add",
+      "why": "What a run lacks and how it reads to a person: who makes the record, its fields in plain words, and a tool's reason. The runner, the questions and the CLI all read it, so it is one file beside them."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/**",
+      "verdict": "keep",
+      "why": "The runner, its questions, records, facts and start. They stop closing a run that lacks something and ask instead."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/intake.ts",
+      "verdict": "keep",
+      "why": "Loses the rule that asked whether a later task needs a model, because a run is no longer refused for that."
+    },
+    {
+      "paths": "packages/naive/src/engine/prerequisites*",
+      "verdict": "keep",
+      "why": "naive blocked names the records nobody has written, which it said were not missing."
+    },
+    {
+      "paths": "packages/naive/src/core/effect/model*",
+      "verdict": "keep",
+      "why": "The one place a model is called, so the one place that tells the five reasons apart and takes the key out of what the far side said."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/process.ts",
+      "verdict": "keep",
+      "why": "Shows the new question in the words the harness shows."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/**",
+      "verdict": "keep",
+      "why": "The test of naive process expected a refusal to start and a hand-written file. Both are what EE-544 replaces."
+    },
+    {
+      "paths": "packages/naive/src/functions/programs-facts.json",
+      "verdict": "keep",
+      "why": "Generated. Gains what each process needs and makes."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/**",
+      "verdict": "keep",
+      "why": "Each task that needs the web says so, so a run names the missing search as the reason (RL-9)."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/effect-foundation.json",
+      "verdict": "keep",
+      "why": "A baseline that only shrinks."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the new test, so CI runs it."
+    },
+    {
+      "paths": "docs/debt/not-built/**",
+      "verdict": "keep",
+      "why": "The rules that get a test leave the ledger. Starting a maker, the reminder and the declared tool stay on it until they are built."
+    }
+  ]
+}
