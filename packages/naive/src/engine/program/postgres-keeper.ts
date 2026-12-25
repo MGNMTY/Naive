@@ -7,7 +7,7 @@
 //
 // Not built: the text of a raw source, and a decision's signature with its cited files, which still read the business folder.
 
-import { Effect, Layer } from "effect";
+import { Effect, Fiber, Layer } from "effect";
 import type { Scope } from "effect/Scope";
 import * as SqlClient from "effect/sql/SqlClient";
 import { CannotRun, isNaiveError, type NaiveError, Refused } from "../../core/effect/errors.ts";
@@ -26,6 +26,12 @@ const REQUESTS = Request.route ?? "operations/requests";
 const notYet = (what: string) => new CannotRun({ message: `${what} is not built on Postgres yet` });
 /** A failure in the words of whoever asked. What the database itself said stays in the cause, for the log. */
 export const told = (e: unknown): NaiveError => isNaiveError(e) ? e : new CannotRun({ message: "Naive cannot reach its records now, so this was not finished. What was saved before is kept. Try again in a moment", cause: e });
+
+/** Whether a crash came from the database or from the engine that stands on it, which then has no words of its own. Pure. */
+const isLost = (e: unknown): boolean => {
+  const { _tag, cause } = (typeof e === "object" && e !== null ? e : {}) as { readonly _tag?: unknown; readonly cause?: unknown };
+  return _tag === "SqlError" || _tag === "PersistenceError" || (cause !== undefined && cause !== e && isLost(cause));
+};
 
 /** The record a run names, `strategy/swot` or `strategy/icp/acme`, by its type and id. Pure. */
 const namedBy = (route: string): Omit<Read, "n"> => {
@@ -125,6 +131,21 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     }).pipe(Effect.mapError((e) => (e instanceof RecordMissing ? e : told(e)))),
     subject: (type, place, id) => Effect.map(read(place), (rs) => { const r = rs.find((x) => x.id === id); return r ? { live: isLive(type, r) } : null; }),
     runs: {
+      // The engine tries again for as long as the database is away, also to let go of its locks, so nobody would hear from
+      // it. The work therefore has a fiber of its own, and is left to end by itself once the database was silent for long.
+      within: Effect.fnUntraced(function* (work) {
+        const at = yield* Effect.forkDetach(work);
+        const silent = Effect.gen(function* () {
+          for (let missed = 0; missed < 3;) {
+            yield* Effect.sleep("1 second");
+            missed = yield* sql`select 1`.pipe(Effect.timeout("3 seconds"), Effect.match({ onSuccess: () => 0, onFailure: () => missed + 1 }));
+          }
+          return yield* told(null);
+        });
+        return yield* Effect.raceFirst(Fiber.join(at), silent).pipe(
+          Effect.ensuring(Effect.forkDetach(Fiber.interrupt(at))),
+          Effect.catchDefect((e) => isLost(e) ? Effect.fail(told(e)) : Effect.die(e)));
+      }),
       // Every business here runs every function: which ones it has switched off is not built.
       may: () => Effect.void,
       ended: (line) => Effect.as(asRun(sql`select run_ended(${line.run ?? null}::uuid, ${JSON.stringify(line)}::json)`), line),

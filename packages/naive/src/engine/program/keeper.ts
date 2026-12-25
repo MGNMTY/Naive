@@ -67,6 +67,8 @@ export type KeeperShape = {
   readonly subject: (_type: Pick<RecordHandle, "id">, _place: string, _id: string) => Does<{ readonly live: boolean } | null>;
   /** The open run of one name. */
   readonly runs: {
+    /** Drives a run, and ends in the words of whoever asked when what keeps its records cannot be reached any more. */
+    readonly within: <A, R>(_work: Effect.Effect<A, NaiveError, R>) => Effect.Effect<A, NaiveError, R>;
     /** Fails when the business may not start this process now. `fn` is the function it belongs to. */
     readonly may: (_key: string, _fn: string, _process: string) => Does<void>;
     /** Keeps the line a finished run leaves in the run log. */

@@ -193,6 +193,9 @@ create function change(kind text, rid text, from_n int, v json, reads jsonb, for
     perform hold_still();
     if not i_can('write', kind) then perform refuse('no-right', format('%s may not write %s records', me(), kind)); end if;
     select * into kept from version x where x.business = here() and x.type = kind and x.id = rid order by x.n desc limit 1;
+    -- A task of a run that did not hear its write was saved writes it again. It is the same write, so it is saved once.
+    if for_task like 'run:%/%' and kept.task = for_task and kept.person = me() and kept.via is not distinct from through() and kept.value::jsonb = v::jsonb and not is_back(kept) then
+      return jsonb_build_object('unchanged', jsonb_build_object('type', kind, 'id', rid, 'n', kept.n)); end if;
     if coalesce(kept.n, 0) <> from_n then perform refuse('moved', format('%s %s is at version %s, and this change was written from version %s. Read it again.', kind, rid, coalesce(kept.n, 0), from_n)); end if;
     perform must_have_read(reads);
     asks := must_ask(kind, kept);

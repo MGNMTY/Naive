@@ -136,6 +136,7 @@ export const folderKeeper = (dir: string): KeeperShape => ({
     ended: (line) => recordRun(dir, line),
     scheduled: true,
     engine: null,
+    within: (work) => work,
     claim: (name) => Effect.asVoid(claimRun(dir, PROGRAMS, name)),
     standing: (name) => Effect.zipWith(runStanding(dir, PROGRAMS, name), openRunVersion(dir, PROGRAMS, name), (at, version) => at && { ...at, version }),
     open: (name, version) => openRunEffect(dir, PROGRAMS, name, undefined, version).pipe(Effect.tap((run) => pinRunSchemaVersion(dir, run))),
