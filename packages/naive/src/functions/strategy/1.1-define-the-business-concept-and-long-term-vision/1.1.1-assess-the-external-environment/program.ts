@@ -12,7 +12,7 @@ import { predictNextMoveRule } from "./1.1.1.2-analyze-and-evaluate-competition/
 import { identifySocialAndCulturalChangesRule } from "./1.1.1.7-identify-social-and-cultural-changes/identify-social-and-cultural-changes.ts";
 import { identifySocialAndCulturalChangesCheckCitationsRule } from "./heard-since-last-run.ts";
 import type { Search } from "../../../../engine/program/search.ts";
-import { modify } from "../../../../engine/program/acts.ts";
+import { modify, placeOf } from "../../../../engine/program/acts.ts";
 import { citationProblem, citedUrls, unreadUrls } from "../../../../engine/program/sources.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
 import { Constraints } from "../../../../records/types/constraints.record.ts";
@@ -26,6 +26,9 @@ import {
   activity, allOf, anyOf, asWhen, both, every, has, judged, met, process, task, unchecked, unwritten,
   type Check, type Facts, type Rec,
 } from "../../../../engine/program/program.ts";
+
+/** Where each record type this process names is kept, worked out from the type. */
+const COMPETITORS = placeOf(Competitor), INDUSTRIES = placeOf(IndustryAnatomy), ICPS = placeOf(Icp), PROBLEMS = placeOf(ValidationProblem);
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
 export const prompts = {
@@ -94,7 +97,7 @@ const isAlternative = (r: Rec): boolean => r.value.kind === "alternative";
 /** What a search is about: every customer profile and the problem, in the words the records hold. No field about a person is read. Pure. */
 const aim = (f: Facts, look: string, objective: string): Search | null => {
   const said = (type: string, field: string): string => (f.records.get(type) ?? []).map((r) => r.value[field]).filter((x): x is string => typeof x === "string" && x.trim().length > 0).join("; ");
-  const who = said("strategy/icp", "who"), problem = said("strategy/problem", "statement");
+  const who = said(ICPS, "who"), problem = said(PROBLEMS, "statement");
   return who ? { query: `${look} for ${who}${problem ? `: ${problem}` : ""}`.slice(0, MOST_WORDS), objective } : null;
 };
 /** The longest search, in characters: the shortest limit of the services Naive searches with, less a margin. */
@@ -103,7 +106,7 @@ const toOneCell = "Prefer official, dated pages that state a figure or a rule. L
 
 /** The research synthesis 1.1.1.1 writes when it finds no competitor (B16 5.2, E1). */
 export const NONE_FOUND = "competitors-none-found";
-const competitorsOf = (f: Facts): readonly Rec[] => (f.records.get("purpose/competitor") ?? []).filter((r) => !isAlternative(r));
+const competitorsOf = (f: Facts): readonly Rec[] => (f.records.get(COMPETITORS) ?? []).filter((r) => !isAlternative(r));
 
 /** A competitor no page has proved yet: kept, and marked so wherever it is read (WS-8). */
 const isGuess = (r: Rec): boolean => r.value.basis === "guess";
@@ -132,7 +135,7 @@ const citedOrGuess: Check = (() => {
 /** Competitors found: at least one record of kind competitor, each complete, and each one judged cited or marked a guess, which lowers the grade. */
 const competitorsFound: Check = (() => {
   const each = allOf(
-    every("purpose/competitor", "names its domain, offering, who it is for, and a source with the date it was read, each page read and hashed and unchanged since or the competitor marked a guess", competitorProblem),
+    every(COMPETITORS, "names its domain, offering, who it is for, and a source with the date it was read, each page read and hashed and unchanged since or the competitor marked a guess", competitorProblem),
     citedOrGuess,
   );
   return {
@@ -152,7 +155,7 @@ const competitorsFound: Check = (() => {
  */
 const noneFound: Check = {
   says: "none found, with its searches, approved by a person",
-  reads: ["purpose/competitor", "validation/research-syntheses"],
+  reads: [COMPETITORS, "validation/research-syntheses"],
   check: (f) => {
     if (competitorsOf(f).length) return { ok: false, why: "competitor records exist, so none found does not apply" };
     const s = (f.records.get("validation/research-syntheses") ?? []).find((r) => r.id === NONE_FOUND);
@@ -175,7 +178,7 @@ const siteOf = (r: Rec): string => text(r.value.domain) ? String(r.value.domain)
 const sameCompany = (d: Rec, f: Facts, answer: readonly Rec[]): string | null => {
   const site = siteOf(d), first = answer.findIndex((x) => siteOf(x) === site);
   if (!site) return null;
-  const other = (f.records.get("purpose/competitor") ?? []).find((r) => r.id !== d.id && siteOf(r) === site) ?? (answer.indexOf(d) > first ? answer[first] : undefined);
+  const other = (f.records.get(COMPETITORS) ?? []).find((r) => r.id !== d.id && siteOf(r) === site) ?? (answer.indexOf(d) > first ? answer[first] : undefined);
   return other && other.id !== d.id ? `${d.id} is the company ${other.id} already names (${site}), so write ${other.id} again or leave it out` : null;
 };
 const valuesOf = (f: Facts, type: string): readonly unknown[] => (f.records.get(type) ?? []).map((r) => r.value);
@@ -198,7 +201,7 @@ const requested = (judge: string, from: string, wants: string, what: string): Ch
 });
 
 /** The check that every named industry cell is known or estimated, dated, and carries its source. */
-const cells = (...names: readonly string[]): Check => every("industries", `has ${names.join(", ")} known or estimated, dated and sourced, each cited page read and hashed and unchanged since`, (r) => {
+const cells = (...names: readonly string[]): Check => every(INDUSTRIES, `has ${names.join(", ")} known or estimated, dated and sourced, each cited page read and hashed and unchanged since`, (r) => {
   const c = (r.value.cells ?? {}) as Record<string, { status?: unknown; valid_from?: unknown; note?: unknown; evidence?: unknown } | undefined>;
   const off = names.filter((n) => {
     const cell = c[n];
@@ -218,8 +221,8 @@ export const rivalryOf = (count: number): "low" | "medium" | "high" => count <= 
 
 /** Each industry record with its rivalry cell worked out from the competitor records. Pure. */
 const computeRivalry = (records: ReadonlyMap<string, readonly Rec[]>, today: string): readonly Rec[] => {
-  const n = (records.get("purpose/competitor") ?? []).filter((r) => !isAlternative(r)).length;
-  return (records.get("industries") ?? []).map((r) => ({
+  const n = (records.get(COMPETITORS) ?? []).filter((r) => !isAlternative(r)).length;
+  return (records.get(INDUSTRIES) ?? []).map((r) => ({
     id: r.id,
     value: { ...r.value, cells: { ...(r.value.cells as object), rivalry: { status: "estimated", value: rivalryOf(n), valid_from: today, note: `${n} competitor record${n === 1 ? "" : "s"} chase the venture's customer` } } },
   }));
@@ -228,14 +231,14 @@ const computeRivalry = (records: ReadonlyMap<string, readonly Rec[]>, today: str
 /** Every alternative whose basis is interview but whose name no interview record holds, marked a guess. Pure. */
 const computeGuesses = (records: ReadonlyMap<string, readonly Rec[]>): readonly Rec[] => {
   const heard = (records.get("validation/interviews") ?? []).map((r) => JSON.stringify(r.value).toLowerCase());
-  return (records.get("purpose/competitor") ?? [])
+  return (records.get(COMPETITORS) ?? [])
     .filter((r) => isAlternative(r) && r.value.basis === "interview")
     .filter((r) => !heard.some((h) => [r.id, r.value.name].some((x) => typeof x === "string" && h.includes(x.toLowerCase().replace(/-/g, " ")))))
     .map((r) => ({ id: r.id, value: { ...r.value, basis: "guess" } }));
 };
 
 /** Every competitor with a page no code could read, marked a guess (WS-8), and every guess whose pages have been read since, marked as resting on them. What an interview said stands. Pure. */
-const computeProved = (records: ReadonlyMap<string, readonly Rec[]>): readonly Rec[] => (records.get("purpose/competitor") ?? [])
+const computeProved = (records: ReadonlyMap<string, readonly Rec[]>): readonly Rec[] => (records.get(COMPETITORS) ?? [])
   // A page that changed since it was read is not a guess: its claim is stale, and it is drafted again.
   .filter((r) => !isAlternative(r) && r.value.basis !== "interview" && !/changed since/.test(citationProblem(r.value) ?? ""))
   .flatMap((r) => {
@@ -256,74 +259,74 @@ export const program = process(e1_1_1, {
   // move, which is a task 1.1.1.2 does not hold yet, so it stays with the process until that task is written.
   unplaced: [predictNextMoveRule],
   inputs: [
-    { type: "strategy/problem", required: true },
-    { type: "strategy/icp", required: true },
+    { type: PROBLEMS, required: true },
+    { type: ICPS, required: true },
     { type: "validation/interviews", required: false },
     { type: "product", required: false },
   ],
   activities: {
     "1.1.1.1": activity({
       title: "Identify competitors",
-      entry: has("strategy/problem", "strategy/icp"),
+      entry: has(PROBLEMS, ICPS),
       exit: foundOrNone,
       tasks: {
-        "1.1.1.1.N1": task.worker.generate({ title: "Draft competitor records", reads: ["strategy/problem", "strategy/icp"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: prompts.identifyCompetitors, refuse: sameCompany, search: (f) => aim(f, "companies and products", "Find companies that sell something this customer could use in place of ours. Prefer each company's own site and its pricing page. Leave out articles that list many companies.") }),
-        "1.1.1.1.N6": task.code.sources({ title: "Read and hash the pages each competitor cites", of: ["purpose/competitor"] }),
+        "1.1.1.1.N1": task.worker.generate({ title: "Draft competitor records", reads: [PROBLEMS, ICPS], writes: COMPETITORS, schema: "competitor.schema.json", prompt: prompts.identifyCompetitors, refuse: sameCompany, search: (f) => aim(f, "companies and products", "Find companies that sell something this customer could use in place of ours. Prefer each company's own site and its pricing page. Leave out articles that list many companies.") }),
+        "1.1.1.1.N6": task.code.sources({ title: "Read and hash the pages each competitor cites", of: [COMPETITORS] }),
         "1.1.1.1.N7": task.code.compute({ title: "Mark as a guess every competitor no page proves", reads: [Competitor], act: modify(Competitor, ["basis"]), compute: (f) => computeProved(f.records) }),
-        "1.1.1.1.N2": task.worker.judge({ title: "Check every claim cites a source", judges: "purpose/competitor", question: prompts.claimsCited, answers: ["cited", "uncited"], pages: { unread: "uncited" } }),
+        "1.1.1.1.N2": task.worker.judge({ title: "Check every claim cites a source", judges: COMPETITORS, question: prompts.claimsCited, answers: ["cited", "uncited"], pages: { unread: "uncited" } }),
         "1.1.1.1.N8": task.code.compute({ title: "Mark as a guess every competitor the check still refuses", reads: [Competitor], act: modify(Competitor, ["basis"]), compute: computeRefused }),
         "1.1.1.1.N3": task.hole("Learn the venture's strategy", "intake carried from strategy/intake; tasks not written yet"),
-        "1.1.1.1.N4": task.worker.generate({ title: "Record the searches when no competitor is found", reads: ["strategy/problem", "strategy/icp"], writes: "validation/research-syntheses", schema: "research-synthesis.schema.json", prompt: prompts.noneFound,
-          each: (f) => competitorsOf(f).length ? [] : [{ inputs: { "strategy/problem": valuesOf(f, "strategy/problem"), "strategy/icp": valuesOf(f, "strategy/icp") } }],
+        "1.1.1.1.N4": task.worker.generate({ title: "Record the searches when no competitor is found", reads: [PROBLEMS, ICPS], writes: "validation/research-syntheses", schema: "research-synthesis.schema.json", prompt: prompts.noneFound,
+          each: (f) => competitorsOf(f).length ? [] : [{ inputs: { [PROBLEMS]: valuesOf(f, PROBLEMS), [ICPS]: valuesOf(f, ICPS) } }],
           finish: (d, f) => ({ ...d, value: { ...d.value, searches: (f.searched ?? []).filter((s) => s.task === "1.1.1.1.N1").map(({ task: _task, ...s }) => s) } }) }),
         "1.1.1.1.N5": task.person({ title: "Confirm that no competitor exists", reads: ["validation/research-syntheses"], writes: "validation/research-syntheses", asks: prompts.confirmNoneFound, confirm: { status: "approved" }, only: (r, f) => r.id === NONE_FOUND && competitorsOf(f).length === 0 }),
       },
     }),
     "1.1.1.2": activity({
       title: "Analyze and evaluate competition",
-      entry: both(has("industries"), met("1.1.1.1")),
+      entry: both(has(INDUSTRIES), met("1.1.1.1")),
       exit: allOf(
         // Least 0: its entry is 1.1.1.1 met, which is either competitors read or none found approved (E1).
-        every("purpose/competitor", "says what it does and does not do", (r) => isAlternative(r) || (list(r.value.does) && list(r.value.does_not)) ? null : "does or does_not is empty", 0),
+        every(COMPETITORS, "says what it does and does not do", (r) => isAlternative(r) || (list(r.value.does) && list(r.value.does_not)) ? null : "does or does_not is empty", 0),
         cells("rivalry"),
       ),
       tasks: {
-        "1.1.1.2.N1": task.worker.generate({ title: "Fill does and does_not", reads: ["purpose/competitor", "product"], writes: "purpose/competitor", schema: "competitor.schema.json", owns: ["does", "does_not", "notes"], prompt: prompts.fillDoes }),
-        "1.1.1.2.N2": task.code.compute({ title: "Compute rivalry from the competitors chasing the same customer", reads: ["purpose/competitor", "industries"], writes: "industries", compute: (f) => computeRivalry(f.records, f.today) }),
+        "1.1.1.2.N1": task.worker.generate({ title: "Fill does and does_not", reads: [COMPETITORS, "product"], writes: COMPETITORS, schema: "competitor.schema.json", owns: ["does", "does_not", "notes"], prompt: prompts.fillDoes }),
+        "1.1.1.2.N2": task.code.compute({ title: "Compute rivalry from the competitors chasing the same customer", reads: [COMPETITORS, INDUSTRIES], writes: INDUSTRIES, compute: (f) => computeRivalry(f.records, f.today) }),
       },
     }),
     "1.1.1.3": activity({
       title: "Identify potential product or service alternatives",
       entry: has("validation/interviews"),
-      exit: every("purpose/competitor", "is an alternative whose basis is interview only where an interview names it", (r) => !isAlternative(r) || text(r.value.basis) ? null : "no basis"),
+      exit: every(COMPETITORS, "is an alternative whose basis is interview only where an interview names it", (r) => !isAlternative(r) || text(r.value.basis) ? null : "no basis"),
       tasks: {
-        "1.1.1.3.N1": task.worker.generate({ title: "Draft alternatives", reads: ["validation/interviews", "strategy/icp"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: prompts.identifyAlternatives }),
-        "1.1.1.3.N2": task.code.compute({ title: "Mark the alternatives no interview names as guesses", reads: ["purpose/competitor", "validation/interviews"], writes: "purpose/competitor", compute: (f) => computeGuesses(f.records) }),
+        "1.1.1.3.N1": task.worker.generate({ title: "Draft alternatives", reads: ["validation/interviews", ICPS], writes: COMPETITORS, schema: "competitor.schema.json", prompt: prompts.identifyAlternatives }),
+        "1.1.1.3.N2": task.code.compute({ title: "Mark the alternatives no interview names as guesses", reads: [COMPETITORS, "validation/interviews"], writes: COMPETITORS, compute: (f) => computeGuesses(f.records) }),
       },
     }),
     "1.1.1.4": activity({
       title: "Identify economic trends",
-      entry: has("strategy/problem", "strategy/icp", "industries"),
+      entry: has(PROBLEMS, ICPS, INDUSTRIES),
       exit: cells("buyer_power", "capital_intensity", "time_to_revenue_days"),
       tasks: {
-        "1.1.1.4.N1": task.worker.generate({ title: "Draft the economic cells", reads: ["strategy/icp", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.buyer_power", "cells.capital_intensity", "cells.time_to_revenue_days"], prompt: prompts.economicTrends, search: (f) => aim(f, "market size, spending and prices", toOneCell) }),
-        "1.1.1.4.N2": task.code.sources({ title: "Read and hash the pages the economic cells cite", of: ["industries"] }),
+        "1.1.1.4.N1": task.worker.generate({ title: "Draft the economic cells", reads: [ICPS, INDUSTRIES], writes: INDUSTRIES, schema: "industry-anatomy.schema.json", owns: ["cells.buyer_power", "cells.capital_intensity", "cells.time_to_revenue_days"], prompt: prompts.economicTrends, search: (f) => aim(f, "market size, spending and prices", toOneCell) }),
+        "1.1.1.4.N2": task.code.sources({ title: "Read and hash the pages the economic cells cite", of: [INDUSTRIES] }),
       },
     }),
     "1.1.1.5": activity({
       title: "Identify political and regulatory factors",
-      entry: has("strategy/icp", "industries"),
+      entry: has(ICPS, INDUSTRIES),
       exit: allOf(
-        every("industries", "has a regulation cell of none, light, licensed or heavy", (r) => ["none", "light", "licensed", "heavy"].includes(String((r.value.cells as Record<string, { value?: unknown }> | undefined)?.regulation?.value)) ? null : "regulation is not none, light, licensed or heavy"),
+        every(INDUSTRIES, "has a regulation cell of none, light, licensed or heavy", (r) => ["none", "light", "licensed", "heavy"].includes(String((r.value.cells as Record<string, { value?: unknown }> | undefined)?.regulation?.value)) ? null : "regulation is not none, light, licensed or heavy"),
         cells("regulation"),
         judged("1.1.1.5.N3", "yes", "no"),
         requested("1.1.1.5.N3", "1.1.1.5", "obligation", "an obligation"),
       ),
       tasks: {
-        "1.1.1.5.N1": task.worker.generate({ title: "Draft the regulation cell", reads: ["strategy/icp", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.regulation"], prompt: prompts.regulation, search: (f) => aim(f, "laws, licences and standards for selling software", toOneCell) }),
-        "1.1.1.5.N4": task.code.sources({ title: "Read and hash the pages the regulation cell cites", of: ["industries"] }),
-        "1.1.1.5.N2": task.worker.generate({ title: "Raise each obligation as a request to risk and compliance", reads: ["industries"], writes: "operations/requests", schema: "request.schema.json", prompt: prompts.raiseObligations }),
-        "1.1.1.5.N3": task.worker.judge({ title: "Does the regulation cell name an unmet obligation?", judges: "industries", question: prompts.namesObligation, answers: ["yes", "no"] }),
+        "1.1.1.5.N1": task.worker.generate({ title: "Draft the regulation cell", reads: [ICPS, INDUSTRIES], writes: INDUSTRIES, schema: "industry-anatomy.schema.json", owns: ["cells.regulation"], prompt: prompts.regulation, search: (f) => aim(f, "laws, licences and standards for selling software", toOneCell) }),
+        "1.1.1.5.N4": task.code.sources({ title: "Read and hash the pages the regulation cell cites", of: [INDUSTRIES] }),
+        "1.1.1.5.N2": task.worker.generate({ title: "Raise each obligation as a request to risk and compliance", reads: [INDUSTRIES], writes: "operations/requests", schema: "request.schema.json", prompt: prompts.raiseObligations }),
+        "1.1.1.5.N3": task.worker.judge({ title: "Does the regulation cell name an unmet obligation?", judges: INDUSTRIES, question: prompts.namesObligation, answers: ["yes", "no"] }),
       },
     }),
     "1.1.1.6": activity({
@@ -344,11 +347,11 @@ export const program = process(e1_1_1, {
     }),
     "1.1.1.8": activity({
       title: "Assess new technologies",
-      entry: both(has("industries"), met("1.1.1.1")),
+      entry: both(has(INDUSTRIES), met("1.1.1.1")),
       exit: cells("clockspeed", "threat_of_substitutes"),
       tasks: {
-        "1.1.1.8.N1": task.worker.generate({ title: "Draft the technology cells", reads: ["purpose/competitor", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.clockspeed", "cells.threat_of_substitutes"], prompt: prompts.technologies, search: (f) => aim(f, "new technologies and substitutes", toOneCell) }),
-        "1.1.1.8.N2": task.code.sources({ title: "Read and hash the pages the technology cells cite", of: ["industries"] }),
+        "1.1.1.8.N1": task.worker.generate({ title: "Draft the technology cells", reads: [COMPETITORS, INDUSTRIES], writes: INDUSTRIES, schema: "industry-anatomy.schema.json", owns: ["cells.clockspeed", "cells.threat_of_substitutes"], prompt: prompts.technologies, search: (f) => aim(f, "new technologies and substitutes", toOneCell) }),
+        "1.1.1.8.N2": task.code.sources({ title: "Read and hash the pages the technology cells cite", of: [INDUSTRIES] }),
       },
     }),
     "1.1.1.9": activity({
@@ -359,17 +362,17 @@ export const program = process(e1_1_1, {
     }),
     "1.1.1.10": activity({
       title: "Evaluate intellectual property",
-      entry: both(has("industries"), met("1.1.1.1")),
+      entry: both(has(INDUSTRIES), met("1.1.1.1")),
       exit: allOf(
         cells("threat_of_entrants"),
         judged("1.1.1.10.N3", "yes", "no"),
         requested("1.1.1.10.N3", "1.1.1.10", "risk", "a possible infringement"),
       ),
       tasks: {
-        "1.1.1.10.N1": task.worker.generate({ title: "Draft the entrants cell", reads: ["purpose/competitor", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.threat_of_entrants"], prompt: prompts.intellectualProperty, search: (f) => aim(f, "patents and trademarks on software", toOneCell) }),
-        "1.1.1.10.N4": task.code.sources({ title: "Read and hash the pages the entrants cell cites", of: ["industries"] }),
-        "1.1.1.10.N2": task.worker.generate({ title: "Hand anything that reads as infringement to risk and compliance", reads: ["industries"], writes: "operations/requests", schema: "request.schema.json", prompt: prompts.raiseInfringements }),
-        "1.1.1.10.N3": task.worker.judge({ title: "Does the entrants cell name a possible infringement?", judges: "industries", question: prompts.namesInfringement, answers: ["yes", "no"] }),
+        "1.1.1.10.N1": task.worker.generate({ title: "Draft the entrants cell", reads: [COMPETITORS, INDUSTRIES], writes: INDUSTRIES, schema: "industry-anatomy.schema.json", owns: ["cells.threat_of_entrants"], prompt: prompts.intellectualProperty, search: (f) => aim(f, "patents and trademarks on software", toOneCell) }),
+        "1.1.1.10.N4": task.code.sources({ title: "Read and hash the pages the entrants cell cites", of: [INDUSTRIES] }),
+        "1.1.1.10.N2": task.worker.generate({ title: "Hand anything that reads as infringement to risk and compliance", reads: [INDUSTRIES], writes: "operations/requests", schema: "request.schema.json", prompt: prompts.raiseInfringements }),
+        "1.1.1.10.N3": task.worker.judge({ title: "Does the entrants cell name a possible infringement?", judges: INDUSTRIES, question: prompts.namesInfringement, answers: ["yes", "no"] }),
       },
     }),
   },
