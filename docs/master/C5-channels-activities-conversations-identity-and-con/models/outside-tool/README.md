@@ -6,4 +6,4 @@ The model behind [reaching an outside tool](../../reaching-an-outside-tool.md). 
 
 Run one config with `node packages/daedalus/scripts/tla.ts docs/master/C5-channels-activities-conversations-identity-and-con/models/outside-tool ot-design.cfg`.
 
-No action of the model is built.
+Not built: every action of this model. There is no code to pin yet.
