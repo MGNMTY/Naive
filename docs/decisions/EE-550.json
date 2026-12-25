@@ -1,0 +1,28 @@
+{
+  "id": "EE-550",
+  "date": "2026-12-25",
+  "decision": "Naive owns its platform. It is assembled from open-source parts, and we write only what nobody offers. Each layer has one job. APQC's Process Classification Framework (PCF) names the work. BPMN says which activity must follow another inside one process, run by a small translator we write on Effect. DMN holds decisions as tables, run by an existing engine that is not chosen yet. SHACL says what must be true of the records, checked by rudof. XState holds the state of one thing (EE-549). Effect does the work, and its workflow engine remembers long work. Postgres on Neon keeps the records (EE-546). Better Auth signs people in. The screens are React, and bpmn.io draws and edits BPMN and DMN, with its logo visible as its licence asks. A BPMN chart never starts an activity whose inputs are not ready, so EE-542 and EE-543 stand: a chart only adds an order that the inputs do not show, and it never sets the order between processes. The translator runs only the BPMN parts our processes use and refuses the rest. If Discovery needs parts that are hard to run correctly, Flowable runs the charts instead. Open: the DMN engine, and whether the check of who may do what gets a layer of its own. This records a direction. None of the BPMN, DMN or SHACL parts is built, and building waits for Torian's go.",
+  "why": "Torian asked on 2026-12-25 at 18:04Z that building on a platform or owning one be an actual decision, made by choosing a stack and comparing it with what platforms offer (cmsg_01TRojivaFzywKqAKrsycdv8CLXHqD4RgL9oEabnrACgT1). He chose at 18:07Z: \"let's do as you suggested with owning the platform. I lean towards this direction\" (cmsg_01TRojivaFzywKqAKrsycdv8Le6s6J6QpvzD8R5Qu6zasj). Compared: Camunda 8, whose production use needs a paid licence; Trisotech, closest to these standards but closed; Palantir, closest to the idea but closed; Appian, Pega and ServiceNow; and Flowable, open source and written in Java. None was found that arrives with a founder's business already worked out. The cost of owning: we keep the parts working together and maintain the translator. The rule that a chart never overrides an input, and that charts stay inside one process, is the agent's, so that this fits EE-542 and EE-543. It was put to Torian the same day, and he has not answered it by itself.",
+  "status": "in-force",
+  "related": [
+    "EE-125",
+    "EE-340",
+    "EE-542",
+    "EE-543",
+    "EE-546",
+    "EE-549"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A layer run by a closed platform, an engine of our own where an open-source one does the job, a chart that starts an activity before its inputs are ready, or a chart that sets the order between processes.",
+    "owner": "F-master"
+  }
+}

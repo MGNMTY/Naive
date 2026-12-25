@@ -1,0 +1,27 @@
+{
+  "id": "EE-551",
+  "date": "2026-12-25",
+  "decision": "A new business has no single order in which it must be worked out. A founder begins Discovery from what they already have, moves through it in the way they choose, may change route at any time, and keeps the work already done. A starting point is a template that suggests the first processes. Every template uses the same processes and the same finish line, and templates combine. A process still begins only when its inputs let it. There are nine starting points, each with a first move by PCF number: a vision (1.1.4); a customer or a problem (1.1.2); a product idea (2.2.2); an industry, a place or a change in the world (1.1.1); skills, a team, money, land or equipment (1.1.3.6); something already made (1.1.2); a buyer already asking (1.1.2); a business that works elsewhere (1.1.1); and only a personal reason, for which no PCF process was found and Naive helps the founder find an idea. A founder who fits none is asked, never forced into one. Hours, money and the date income is needed are limits asked about on every route, never starting points. Co-founders may start from different places, and Naive keeps each one and shows where they conflict. This covers a business that does not exist yet. Buying, inheriting or already running one is not covered. For a new business, 1.2.1.1 Define current business describes the idea and is done again once there is a product, and only 1.1.3.6 of process 1.1.3 applies. When a co-founder disagrees with the vision, work carries on and is done again if the vision changes. Not built.",
+  "why": "Torian said on 2026-12-25 at 18:13Z that there is no set order in which a business develops, and that any order for Discovery is a template (cmsg_01TRojivaFzywKqAKrsycdv8B4Rbags6rUfihtxrk6JS7R). At 18:18Z he asked for a hunt for missing starting points, for businesses that do not exist yet (cmsg_01TRojivaFzywKqAKrsycdv8YZYuTX1GtVjeLrbYaNEJb9). At 18:24Z he agreed to the nine and called them a good enough list (cmsg_01TRojivaFzywKqAKrsycdv82r423V1YeqdWJxwyMbmnZf). He agreed at 18:04Z on the co-founder who disagrees (cmsg_01TRojivaFzywKqAKrsycdv8CLXHqD4RgL9oEabnrACgT1). The list was checked against Drucker's seven sources of opportunity, Agarwal and Shah's employee, academic and user founders, and the motives the Global Entrepreneurship Monitor asks about. That does not prove it complete, which is why a founder who fits none is asked. The first move of each starting point is the agent's draft and changes when a real walk through Discovery shows another is better.",
+  "status": "in-force",
+  "related": [
+    "EE-126",
+    "EE-279",
+    "EE-542",
+    "EE-543",
+    "EE-548"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "One fixed order for Discovery, a separate Discovery per starting point, finished work lost when a founder changes route, or a founder forced into a starting point that does not fit.",
+    "owner": "F-master"
+  }
+}
