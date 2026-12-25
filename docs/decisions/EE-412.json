@@ -3,7 +3,7 @@
   "date": "2026-12-17",
   "decision": "Contact details never enter a box. A record type's schema has no field for an email address, a phone number or a postal address, and no field with format email; a record type that points at a party, a person or a contact closes its schema (additionalProperties false), so such a field cannot ride along. The box keeps only an HMAC of a normalized handle, to recognize an address without being able to produce one. A check reads every record schema and holds today's exceptions in a baseline that may only shrink.",
   "why": "Torian decided on 2026-12-14 03:31Z that channels live only in the founder's own tools and the box keeps an HMAC of a handle; the authority view (part 5.3) recorded it with no decision id and no check, and data-master.schema.json still accepts any field beside a party. Recorded with the authority view's completion, 2026-12-17.",
-  "status": "in-force",
+  "status": "superseded",
   "related": [
     "EE-342",
     "EE-387"

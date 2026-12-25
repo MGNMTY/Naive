@@ -130,9 +130,9 @@ The observation class, its connector key and the signed import manifest are not 
 
 ### 5.3 What never enters the box
 
-Credentials live outside the box behind a redacted secret wrapper and never enter box records; contact details never enter a box (EE-412). Full rules in [white-box details](white-box-details.md#53-what-never-enters-the-box).
+Credentials live outside the box behind a redacted secret wrapper and never enter box records; a person's name, address and number are in one table of the business's database and in no record (EE-563). Full rules in [white-box details](white-box-details.md#53-what-never-enters-the-box).
 
-The contact-details check is built (EE-412): it reads every record schema and fails a contact-detail field, an email format, or an open party schema that the shrink-only list does not name. `data-master.schema.json` still accepts any field beside a party (`additionalProperties: true`). Not built (owner F-master): the door refusing a contact detail at write.
+The contact-details check is built (EE-563, first EE-412): it reads every record schema and fails a contact-detail field, an email format, or an open party schema that the shrink-only list does not name. `data-master.schema.json` still accepts any field beside a party (`additionalProperties: true`). Not built (owner F-master): the door refusing a contact detail at write.
 
 ### 5.4 Threat model (STRIDE per element of the A-0 boundary)
 
@@ -281,7 +281,7 @@ stateDiagram-v2
 | EE-387 | Three entry classes; only an act decides. | needs judgment |
 | EE-389 | One box per organization; only messages travel between boxes. | bug paths `Messages-unknown.cfg`, `Messages-decide.cfg` |
 | EE-398 | The door maps a sender to an entry class. | needs judgment |
-| EE-412 | Contact details never enter a box; a record schema has no contact field and a schema that points at a party is closed. | built: the contact-details check. Not built (owner F-master): the door refusing one at write |
+| EE-563 | Contact details are in the table `contact_detail` and in no record; a guest agrees before a talk to what is kept of it; a transcript stays when its person is deleted. Replaces EE-412. | built: the contact-details check. Not built (owner F-master): the door refusing one at write, the table and the guest's page |
 | EE-411 | Role and actor: a mechanism names a role; an actor holds it; ownership by module. | needs judgment |
 | EE-531 | A program's own run works on a record of a decision class live while it is only proposed and no person has acted on it. | [program-draft-test.ts](../../../packages/naive/src/engine/program/program-draft-test.ts); bug paths `says.cfg`, `personacted.cfg` |
 

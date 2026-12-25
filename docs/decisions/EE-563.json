@@ -1,0 +1,46 @@
+{
+  "id": "EE-563",
+  "date": "2026-12-25",
+  "decision": "A business's own database keeps the name, email, phone number and profile link of the people it talks to, in one table, contact_detail, and nowhere else in the database. No record type gets a field for them: records name a person by a code, and the contact-details check holds that as before. The founder's AI never reads the table. When a person asks to be deleted, their rows in that table go, a keyed hash of each address stays so that they are not asked again, and the business's records stay. A transcript is a business record. It is kept, and it is not deleted with the person. Before a talk the guest says on a page of Naive's whether it may be recorded and whether what they say may be kept, in two boxes that are never ticked beforehand. Without that answer the database refuses the recording, the transcript and anything else they said. Only the guest answers. Once the talk began a box can be taken back and not added, and what was kept before stays.",
+  "why": "Torian agreed on 2026-12-25 at 21:03Z that names, emails and phone numbers are kept, and that a person can be deleted while the records stay (cmsg_01TRojivaFzywKqAKrsycdv848bjLVrrUP2n6XKgfcFQs9). At 21:14Z he said that transcripts are company records and are not deleted, and that people agree to being recorded and stored by ticking a box before the call (cmsg_01TRojivaFzywKqAKrsycdv8Bb6jfaWMbShg2Hnh6Aixwy). This replaces EE-412, which let no contact detail in at all, and the sentence of EE-555 that a guest's address stays in the founder's mailbox. The rest of EE-555 stands. The agent's own choices: two boxes and not one, a transcript needing both, a no that counts after the talk began, and the keyed hash that outlives a deletion. Not agreed yet: the words a guest reads, which wait for Torian's yes. No lawyer has read them. Some laws may let a person withdraw their agreement and ask for the transcript itself to go, and this decision does not provide for that.",
+  "status": "in-force",
+  "supersedes": [
+    "EE-412"
+  ],
+  "related": [
+    "EE-342",
+    "EE-387",
+    "EE-546",
+    "EE-555"
+  ],
+  "affects": [
+    {
+      "kind": "decision",
+      "target": "EE-412",
+      "expect": "superseded"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C5-channels-activities-conversations-identity-and-con/email-for-a-founder.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/checks/check-contact-details.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A name, an address or a number of a person in any table but contact_detail; an AI that reads that table; a recording or a transcript of a guest who did not agree before the talk began; or a deletion that takes a transcript.",
+    "owner": "F-master"
+  }
+}

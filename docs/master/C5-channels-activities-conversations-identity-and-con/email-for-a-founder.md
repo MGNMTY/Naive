@@ -46,15 +46,42 @@ Nango has [a Gmail sign-in of its own that is ready to use](https://nango.dev/do
 
 ## 3. Where a guest's address is kept
 
-A box never holds an address ([identity linking](activities-and-identity.md)): it can recognize one and cannot produce one. An invitation needs one. So the address stays in the mailbox it is sent from:
+No record holds an address. An invitation needs one, so it is kept in one table of the business's database, `contact_detail`, beside the code that records use for the person (EE-563):
 
-1. The founder types the address on Naive's page, or picks it from their own mail. The harness is not asked for it.
-2. Naive writes a draft in the founder's own mailbox, with the address and the words, and keeps the draft's id and the address's keyed hash.
+1. The founder types the address on Naive's page or picks it from their own mail, or an assistant adds one it found. An assistant never reads one back.
+2. Naive writes a draft in the founder's own mailbox, with the address and the words, and keeps the draft's id with the invitation.
 3. A yes covers that draft: the address, the subject and the words, by their hash.
 4. Right before sending, Naive reads the draft again. If anything changed, it asks again.
 5. A reminder is an answer in the same conversation, so it needs no address either.
 
-The same keyed hash lets Naive see that two founders are about to invite one person, and that a person said no before.
+The person's code lets Naive see that two founders are about to invite one person, and that a person said no before.
+
+When a person asks to be deleted, their name and addresses leave the table. A keyed hash of each address stays, so that nobody asks them again. What the business learned stays.
+
+### What a guest agrees to
+
+The invitation holds a link to a page of Naive's. The guest has no account there. The page has two boxes, being recorded and having what they say kept, and neither is ticked beforehand.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Unanswered: the link is sent
+  Unanswered --> Answered: the boxes are saved, ticked or not
+  Answered --> Answered: changed before the talk
+  Answered --> Begun: the talk begins
+  Unanswered --> Begun: the talk begins
+  Begun --> Begun: a box is taken back, never added
+```
+
+| Ticked | What the database takes |
+|---|---|
+| Neither, or no answer | nothing the guest said |
+| Being recorded only | nothing the guest said, because a recording is something kept |
+| Being kept only | notes, quotes and which needs they showed |
+| Both | also the recording and the transcript |
+
+Whether something may be kept is asked again in the moment it is kept, so a no that comes first wins, as in the [Consent model](README.md#9-model-check-obligations-handle-links-and-consent). Its bug path is the failure to test: agreed when the talk was booked, taken back, and kept all the same.
+
+The weak place is the link. Whoever can read the invitation can answer it, and the founder's sent mail holds it. Not built: a mail to the guest that says what was answered.
 
 ## 4. What Naive may read
 
@@ -95,9 +122,11 @@ Every invitation says who writes, why this person, and that a no is enough. It s
 | EM-5 | If the guest answered, or the founder wrote by hand, then Naive sends nothing more in that conversation. | model invariant `NothingAfterAnAnswer` | [`FounderEmail.tla`](models/founder-email/FounderEmail.tla) |
 | EM-6 | If the account changes, then a conversation that is open stays where it began, or stops. | model invariant `OneMailbox` | [`FounderEmail.tla`](models/founder-email/FounderEmail.tla) |
 | EM-7 | If Naive reads a mailbox, then only conversations it started. | code predicate | `none: not built` |
-| EM-8 | If a guest's address is known, then it is in the founder's mailbox and in no record of the business. | code predicate | `none: not built` |
+| EM-8 | If a guest's address is known, then it is in the founder's mailbox and in `contact_detail`, and in no record of the business. | code predicate | `none: not built` |
 | EM-9 | If a mail comes in, then nothing is done because its words ask for it. | code predicate | `none: not built` |
 | EM-10 | If a campaign goes out, then every person on it asked for it, and it holds a postal address and a way out. | code predicate | `none: not built` |
+| EM-11 | If something a guest said in a talk is kept, then the guest agreed to it before the talk began and had not taken it back. | code predicate | `none: not built` |
+| EM-12 | If a person is deleted, then their name and addresses are gone and the transcript stays. | code predicate | `none: not built` |
 
 "Sent nothing more" has one limit. An answer that lands in the second between Naive's look and its mail cannot be seen. The founder is told when it happened.
 
