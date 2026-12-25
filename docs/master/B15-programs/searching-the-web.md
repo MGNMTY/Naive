@@ -17,7 +17,7 @@ The same question was asked two ways, from inside Claude Code with its tracing o
 
 Neither way says whose results are better, and no rule here rests on that.
 
-Three more facts came out of the runs:
+Three facts about Claude Code shape the design:
 
 - Claude Code tells a server neither that it has a search nor that it lacks one. A server can only ask, in the text it returns.
 - Over HTTP, Claude Code passes its trace to Naive. Over stdio it passes none. Both ways it passes the id of the tool call, and the same id is on its own span.
@@ -77,7 +77,7 @@ A page comes back with its address, its title and the words the service read the
 
 ## 5. How it is proved
 
-Two proofs for each use. Both are real runs, never a stand-in: a person gets what they came for, and the parts really spoke to each other.
+Two proofs for each use, and both have to be real runs, never a stand-in: a person gets what they came for, and the parts really spoke to each other.
 
 | Picture | Proof of use | Technical proof |
 |---|---|---|
@@ -93,7 +93,7 @@ Two proofs for each use. Both are real runs, never a stand-in: a person gets wha
 
 The search is proved the same way in every harness, because the proof is Naive's own span. Only the harness's half differs. Where a harness's trace cannot be read, its row says "harness side not proved". Cursor sends its trace only on its Enterprise plan, and Hermes has not been looked at.
 
-A trace id alone never proves that two sides belong together. Every run started from one shell shares that shell's, as the first runs on 2026-12-25 did. The call id does.
+A trace id alone never proves that two sides belong together. Every run started from one shell shares that shell's. The call id does.
 
 ## 6. Runtime view: a founder asks for competitors, and the harness searches by itself
 
