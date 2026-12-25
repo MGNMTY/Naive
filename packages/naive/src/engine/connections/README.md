@@ -16,7 +16,7 @@ It has run against a stand-in for Nango and Gmail on a real Postgres. No real ma
 | [`nango.ts`](./nango.ts) | The Nango adapter, the only file that knows Nango. It reads `NANGO_API_KEY`. |
 | [`gmail.ts`](./gmail.ts) | Gmail: its connection record, its jobs, and `draftMail`, `seeMail`, `permitMail` and `sendMail`. |
 | [`../../store/postgres/connections.sql`](../../store/postgres/connections.sql) | The tables, and the functions that decide who may connect, who said yes and whether a change may be made. The app cannot write these tables itself. |
-| [`connections-test.ts`](./connections-test.ts) | The tests. |
+| [`connections-test.ts`](./connections-test.ts), [`nango-for-tests.ts`](./nango-for-tests.ts) | The tests, and the stand-in for Nango and Gmail they share with the page's. |
 | [`on-real-gmail.ts`](./on-real-gmail.ts) | The same on two real test accounts, run by a person. |
 
 ## Signing in
@@ -52,7 +52,7 @@ An unclear mail is looked for only once it can no longer land, three minutes aft
 
 ## How it connects
 
-- Called by: nothing yet. The sign-in page and the steps that send mail are joined to it next.
+- Called by: [Naive's page](../../interfaces/page/accounts.ts), where a person connects their Gmail. No step sends mail with it yet.
 - Calls: [`Records`](../../store/postgres/records.ts) for who is asking, and Nango over HTTPS.
 - Loaded by: [`makeTables`](../../store/postgres/tables.ts), which makes these tables with the others.
 

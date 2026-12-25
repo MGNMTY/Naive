@@ -1,0 +1,67 @@
+// A stand-in for Nango and the Gmail behind it, for tests: it speaks Nango's HTTP, keeps drafts and sent mail, and can lose an
+// answer. It proves what our side does, and never what Gmail does.
+import { Effect } from "effect";
+import * as Base64Url from "effect/encoding/Base64Url";
+import { HttpClient, HttpClientResponse } from "effect/http";
+
+export const OWNER = "test-founder@example.com", GUEST = "test-guest@example.com";
+
+type Draft = { id: string; threadId: string; raw: string };
+/** Nango and one Gmail behind it. `next` is what happens to the next change: it is lost after or before it was made, or answered with a status. */
+export const standIn = () => {
+  const s = {
+    signIns: [] as { id: string; ref: string; address: string; works: boolean }[], drafts: [] as Draft[], sent: [] as { id: string; threadId: string; raw: string }[],
+    asked: [] as { method: string; path: string; headers: Readonly<Record<string, string | undefined>>; body: unknown }[], linkFor: 1800, down: false, signedOut: false,
+    next: null as null | "lost-after" | "lost-before" | "hangs" | number, slow: 0, n: 0,
+  };
+  const header = (raw: string, name: string) => new RegExp(`^${name}: (.*)$`, "mi").exec(raw)?.[1] ?? "";
+  const payload = (raw: string) => {
+    const words = Buffer.from(raw.split("\r\n\r\n")[1] ?? "", "base64"), subject = [...raw.matchAll(/=\?UTF-8\?B\?(.*?)\?=/g)].map((m) => Buffer.from(m[1]!, "base64").toString()).join("");
+    return { mimeType: "text/plain", filename: "", headers: [{ name: "To", value: header(raw, "To") }, ...(header(raw, "Cc") ? [{ name: "Cc", value: header(raw, "Cc") }] : []), { name: "Subject", value: subject }], body: { size: words.length, data: Base64Url.encode(new Uint8Array(words)) } };
+  };
+  const tool = (name: string, input: Record<string, unknown>, who: string): [number, unknown] => {
+    const id = () => `t${++s.n}`;
+    if (name === "list-send-as-aliases") return [200, { sendAsAliases: [{ sendAsEmail: "other-name@example.com", isPrimary: false }, { sendAsEmail: who, isPrimary: true }] }];
+    if (name === "create-draft") { const d = { id: id(), threadId: id(), raw: Buffer.from(String(input["raw"]), "base64url").toString() }; s.drafts.push(d); return [200, { id: d.id, messageId: "m", threadId: d.threadId }]; }
+    if (name === "list-drafts") { const q = /rfc822msgid:(.*)/.exec(String(input["q"] ?? ""))?.[1]; return [200, { drafts: s.drafts.filter((d) => !q || d.raw.includes(`<${q}>`)).map((d) => ({ id: d.id, message: { id: "m", threadId: d.threadId } })) }]; }
+    if (name === "list-messages") return [200, { messages: s.sent.map(({ id: i, threadId }) => ({ id: i, threadId })) }];
+    const d = s.drafts.find((x) => x.id === input["id"]);
+    if (!d) return [500, { error: { code: "function_runtime_error", payload: { status: 404 } } }];
+    if (name === "get-draft") return [200, { id: d.id, message: { id: "m", threadId: d.threadId, payload: payload(d.raw) } }];
+    s.drafts = s.drafts.filter((x) => x !== d);
+    const m = { ...d, id: id() }; s.sent.push(m);
+    return [200, { id: m.id, threadId: m.threadId, labelIds: ["SENT"] }];
+  };
+  const answer = (method: string, url: URL, body: Record<string, unknown>): [number, unknown] | "lost" | "hangs" => {
+    if (s.down) return "lost";
+    if (url.pathname.startsWith("/connect/sessions")) return [201, { data: { token: "secret-link", connect_link: "https://connect.nango.dev/?session_token=secret-link", expires_at: new Date(Date.now() + s.linkFor * 1000).toISOString() } }];
+    if (method === "GET") { const ref = url.searchParams.get("tags[connection]"); return [200, { connections: s.signIns.filter((c) => c.ref === ref).map((c) => ({ connection_id: c.id, provider_config_key: "google-mail", errors: c.works ? [] : [{ type: "auth", log_id: "l" }] })) }]; }
+    const [, , id, , name] = url.pathname.split("/"), c = s.signIns.find((x) => x.id === id);
+    if (!c && method === "DELETE") return [400, { error: { code: "unknown_connection" } }];
+    if (!c) return [404, { error: { code: "connection_not_found" } }];
+    if (method === "DELETE") { s.signIns = s.signIns.filter((x) => x !== c); return [200, { success: true }]; }
+    if (!c.works) return [424, { error: { code: "invalid_credentials", message: `no more for ${c.address}` } }];
+    if (s.signedOut) return [500, { error: { code: "function_runtime_error", payload: { error: { code: 401, message: "Invalid Credentials" } } } }];
+    const change = name === "create-draft" || name === "send-draft", next = change ? s.next : null;
+    if (change) s.next = null;
+    if (next === "lost-before") return "lost";
+    if (next === "hangs") return "hangs";
+    if (typeof next === "number") return [next, { error: { code: "no", message: `not to ${GUEST}` } }];
+    const did = tool(name!, body["input"] as Record<string, unknown>, c.address);
+    return next === "lost-after" ? "lost" : did;
+  };
+  const client = HttpClient.make((request, url) => Effect.gen(function* () {
+    const body = request.body._tag === "Uint8Array" ? JSON.parse(new TextDecoder().decode(request.body.body)) as Record<string, unknown> : {};
+    s.asked.push({ method: request.method, path: url.pathname, headers: { ...request.headers }, body });
+    if (s.slow) yield* Effect.sleep(s.slow);
+    const a = answer(request.method, url, body);
+    if (a === "hangs") return yield* Effect.never;
+    return a === "lost" ? HttpClientResponse.fromWeb(request, new Response(new ReadableStream({ start: (c) => { c.error(new Error("the line was cut")); } }))) : HttpClientResponse.fromWeb(request, new Response(JSON.stringify(a[1]), { status: a[0], headers: { "x-nango-invocation-id": "inv-1", ...(a[0] === 429 ? { "retry-after": "7" } : {}) } }));
+  }));
+  /** The person signs in on Nango's page, for the newest link they were given. */
+  const signsIn = (address = OWNER) => {
+    const last = s.asked.findLast((a) => a.path.startsWith("/connect/sessions"))!.body as { tags: { connection: string }; connection_id?: string };
+    if (last.connection_id) { const c = s.signIns.find((x) => x.id === last.connection_id)!; c.works = true; c.address = address; s.signedOut = false; } else s.signIns.push({ id: `sign-in-${++s.n}`, ref: last.tags.connection, address, works: true });
+  };
+  return Object.assign(s, { client, signsIn, calls: (name: string) => s.asked.filter((a) => a.path.endsWith(`/${name}/calls`)) });
+};
