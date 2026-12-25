@@ -1437,7 +1437,7 @@ export type Competitor = {
     url?: string;
     /** The date the page was read */
     read?: string;
-    /** The sha256 of the page when code first read it (B16 5.2 E8, EE-345) */
+    /** The sha256 of the page's words when code first read it (B16 5.2 E8, EE-345) */
     sha256?: string;
     /** The date code first read and hashed the page */
     fetched?: string;
@@ -1455,7 +1455,7 @@ export type Competitor = {
     read: string;
     /** Who read it: a person's id or an agent's role */
     by?: string;
-    /** The sha256 of the page when code first read it (B16 5.2 E8, EE-345) */
+    /** The sha256 of the page's words when code first read it (B16 5.2 E8, EE-345) */
     sha256?: string;
     /** The date code first read and hashed the page */
     fetched?: string;
@@ -7725,6 +7725,15 @@ export type NaiveConfig = {
     };
   };
   $schema?: string;
+  /** The service this business searches the web with, when a person chose one other than the default (Exa, on Naive's own account). Naive runs every search itself, so a harness's own search is never one (EE-547, packages/naive/src/engine/program/search.ts). */
+  search?: {
+    /** The service by its name: exa, firecrawl or parallel. A name Naive has no code for is said to be not built when a search is needed. */
+    service: string;
+    /** The variable the service's key is read from, by name and never the key itself. Left out, it is the service's usual one, such as FIRECRAWL_API_KEY. */
+    key_env?: string;
+    /** Where the service answers, when it is not its usual address. */
+    base_url?: string;
+  };
   /** Autoresearch over the venture's recipes. */
   research?: {
     /** The share of noise receptions surfaced anyway and marked as probes, so a recipe can be scored on signals the current one never surfaced (packages/naive/src/engine/recipes/probes.ts). 0 by default, because probes cost attention. Marking probes in reception files is build plan item 9 (not built). */

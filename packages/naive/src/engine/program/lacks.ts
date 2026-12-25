@@ -4,7 +4,7 @@
 //   makerOf(facts, process, place, live)    the process that can make a missing record now, or null when only a person can
 //   stateOf(place)                          what a person has to say to state a record, from its schema
 //   recordFrom(ask, fill, n)                the record their words make
-//   toolOf(task)                            the tool a task calls, or null
+//   toolsOf(task)                           the tools a task calls, in the order it calls them
 //   toolText(lack)                          a tool's reason in words, with what to do about it
 //
 // Every part here is pure except `suppliers`, which reads the facts and the folder.
@@ -18,6 +18,7 @@ import { readSchema } from "../../records/index.ts";
 import { resolve as resolveRoute } from "../../records/routes/routes.ts";
 import type { ProgramFacts } from "./facts.ts";
 import type { Task } from "./program.ts";
+import { DEFAULT_SERVICE, SERVICES } from "./search.ts";
 import { readProgramFacts } from "./read-facts.ts";
 import { readType, typeAt } from "./records.ts";
 
@@ -95,9 +96,10 @@ export const recordFrom = (ask: Pick<StateAsk, "type" | "schema" | "value">, fil
   return { id, value: { ...(s.properties?.["id"] ? { id } : {}), ...value } };
 };
 
-/** The tool each kind of task calls. A person's own step and what code works out from records call none. */
+/** Whether each kind of task calls a model. A person's own step and what code works out from records call none. */
 const TOOLS: Readonly<Record<Task["kind"], ToolLack["tool"] | null>> = { generate: "model", judge: "model", label: null, compute: null, rule: null, person: null, sources: null, repository: null, send: null, hole: null };
-export const toolOf = (t: Pick<Task, "kind">): ToolLack["tool"] | null => TOOLS[t.kind];
+/** The tools a task needs before it begins: the model first, so nobody pays for a search whose pages no model can read. Pure. */
+export const toolsOf = (t: Task): readonly ToolLack["tool"][] => [...(TOOLS[t.kind] === null ? [] : [TOOLS[t.kind]!]), ...(t.kind === "generate" && t.search ? ["search" as const] : [])];
 
 const REASON: Readonly<Record<ToolLack["reason"], string>> = { "not-built": "Not built", "not-chosen": "Not chosen", "not-signed-in": "Not signed in", refused: "Refused", "not-answering": "Not answering" };
 const KEY = `the variable model.key_env names, or ${DEFAULT_KEY_ENV}`;
@@ -108,5 +110,13 @@ const FIX: Readonly<Record<ToolLack["reason"], string>> = {
   refused: "Settle it with the service that turned the call down, or name another one in naive.config.json.",
   "not-answering": "Check that the address is right and that the service is up.",
 };
+/** What a founder reads when our own search is down (WS-4). Why it is stays in the trace and on the run's line, for our staff. */
+const DOWN = "Naive's search is down. There is nothing for you to do, and this goes on once it is back.";
+/** What to do about a search on a service the founder chose. Pure. */
+const searchFix = (l: ToolLack): string => l.reason === "not-signed-in" ? `Put a working key in the variable ${l.key_env ?? "search.key_env names"}. Never type the key into an answer.` : l.reason === "not-built" || l.reason === "not-chosen" ? "Name another service in naive.config.json." : FIX[l.reason].replace(/, or name another one.*$/, ", or name another one in naive.config.json.");
+/** Whether a person can do something about a tool. Our own search is ours to put right. Pure. */
+export const theirs = (l: ToolLack): boolean => !(l.tool === "search" && l.ours);
 /** A tool's reason in words, with what to do about it. Pure. */
-export const toolText = (l: ToolLack): string => `This work asks an AI model, and it cannot be used. ${REASON[l.reason]}: ${l.says.replace(/\.$/, "")}.\n${FIX[l.reason]}\nSay yes once it is fixed, and the work goes on.`;
+export const toolText = (l: ToolLack): string => !theirs(l) ? DOWN
+  : l.tool === "search" ? `This work searches the web with ${l.service}, and it cannot be used. ${REASON[l.reason]}: ${l.says.replace(/\.$/, "")}.\n${searchFix(l)}\nSay yes once it is fixed, or go back to ${SERVICES[DEFAULT_SERVICE]!.name}, on Naive's own account, with --set service=${DEFAULT_SERVICE}.`
+  : `This work asks an AI model, and it cannot be used. ${REASON[l.reason]}: ${l.says.replace(/\.$/, "")}.\n${FIX[l.reason]}\nSay yes once it is fixed, and the work goes on.`;

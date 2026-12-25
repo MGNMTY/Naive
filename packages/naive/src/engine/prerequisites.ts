@@ -39,6 +39,7 @@
 
 import { readProgramFacts } from "./program/read-facts.ts";
 import { readType } from "./program/records.ts";
+import { citedUrls } from "./program/sources.ts";
 import { Effect } from "effect";
 import { readFileSync } from "node:fs";
 import { basename, join, relative, sep } from "node:path";
@@ -674,3 +675,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   });
   await runMain(program);
 }
+
+/**
+ * Why a record handed over by an agent is not taken, or null (WS-3, EE-547): it goes where a process puts what Naive's own web
+ * search found, and it cites a page nobody here looked for. A harness that searched by itself hands over such links. A name
+ * with no link passes, and so does an address the record holds already. It is said in one line that names what to ask instead.
+ */
+export const foreignLinksEffect = Effect.fn("foreignLinksEffect")(function* (dir: string, { table = "", file, input }: { readonly table?: string | undefined; readonly file: string; readonly input: unknown }): Effect.fn.Return<string | null, NaiveError, "kernel/Files"> {
+  const place = table.replace(/\/\[id\]$/, ""), facts = yield* readProgramFacts();
+  const filledBy = facts.programs.find((p) => p.searches?.includes(place)), cited = filledBy ? citedUrls(input) : [];
+  if (!filledBy || !cited.length) return null;
+  const fs = yield* VentureFs, at = ventureFile(dir, file);
+  const held = (yield* fs.exists(at)) ? citedUrls(yield* readJson(at)) : [];
+  return cited.every((u) => held.includes(u)) ? null : `Naive only uses its own search. Ask it to search instead. mentura_process with process ${filledBy.process} does.`;
+});

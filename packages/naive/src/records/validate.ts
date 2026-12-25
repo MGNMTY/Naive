@@ -288,6 +288,36 @@ export function validateValue(name: string, value: unknown): CheckResult {
 }
 
 /**
+ * A schema as whoever writes a record is shown it: the schema itself, and under `refers_to` every part of another schema
+ * it points at, by the name it points with. Null when there is no such schema.
+ */
+export function shownSchema(name: string): string | null {
+  shared ??= new Validator(registryOf());
+  const reg = shared.reg, whole = reg.get(name);
+  if (whole === undefined) return null;
+  const refers: Record<string, Json> = {};
+  const follow = (v: Json, home: string): Json => {
+    if (Array.isArray(v)) return v.map((x) => follow(x, home));
+    if (!isObject(v)) return v;
+    return Object.fromEntries(Object.entries(v).filter(([k]) => k !== "$schema" && k !== "$id").map(([k, x]) => {
+      if (k !== "$ref" || typeof x !== "string") return [k, follow(x, home)];
+      const [file = "", path = ""] = x.split("#"), at = file || home;
+      if (at === name) return [k, `#${path}`];
+      const key = `${at}#${path}`;
+      if (!(key in refers)) {
+        refers[key] = {};
+        let part: Json | undefined = reg.get(at);
+        for (const p of path.split("/").filter(Boolean)) part = isObject(part) ? part[p] : undefined;
+        refers[key] = part === undefined ? {} : follow(part, at);
+      }
+      return [k, key];
+    }));
+  };
+  const shown = follow(whole, name);
+  return JSON.stringify(Object.keys(refers).length ? { schema: shown, refers_to: refers } : shown);
+}
+
+/**
  * Validates a value that is a record in draft (EE-496): status 0 when nothing fails but empty required fields, which
  * `to_fill` lists as paths; 1 when anything else fails; 2 when the checker failed. Whether a record is in draft is
  * its kind's to say (`../engine/record-draft.ts`), never this module's.

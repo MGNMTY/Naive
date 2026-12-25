@@ -74,7 +74,7 @@
         "sha256": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$",
-          "description": "The sha256 of the page when code first read it (B16 5.2 E8, EE-345)"
+          "description": "The sha256 of the page's words when code first read it (B16 5.2 E8, EE-345)"
         },
         "fetched": {
           "type": "string",
@@ -131,7 +131,7 @@
           "sha256": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$",
-            "description": "The sha256 of the page when code first read it (B16 5.2 E8, EE-345)"
+            "description": "The sha256 of the page's words when code first read it (B16 5.2 E8, EE-345)"
           },
           "fetched": {
             "type": "string",

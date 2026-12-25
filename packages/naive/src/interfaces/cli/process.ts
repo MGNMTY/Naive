@@ -120,6 +120,8 @@ const questionText = (q: OpenQuestion, subject: Readonly<Record<string, unknown>
       indent(q.freed ? `${q.freed} was written since, so it goes on by itself: naive process ${p.process}${q.subject === null ? "" : ` --for ${q.subject}`}` : "Should it try again? You may also write the missing record yourself, and it then goes on."),
       ...(how ? ["", line("retry <question>"), line("end <question>")] : [])].join("\n");
   }
+  // Nobody here can put this right, so they are told and nothing is asked of them (WS-4).
+  if (q.lacks?.told) return [`${p.title} (${p.process})${about ? `, for ${about}` : ""}, since ${dayOf(q.since)}.`, "", indent(a.text), "", indent(`Waiting for it: ${q.lacks.waits.join("; ")}.`)].join("\n");
   if (q.lacks) {
     const put = q.lacks.later === null ? [] : [`You said not yet on ${dayOf(q.lacks.later)}, so this is not put to you again. It stays open here.`, ""];
     return [head, "", ...put.map((l) => indent(l)), indent(a.text), "", indent(`Waiting for it: ${q.lacks.waits.join("; ")}.`),
@@ -319,7 +321,7 @@ const putAll = Effect.fnUntraced(function* (c: Call, only: Parameters<typeof ope
   const later = new Set<string>();
   let by = c.by, code: number | null = null;
   while (true) {
-    const q = (yield* openQuestions(c.dir, only)).find((x) => !later.has(x.code) && !x.freed && !x.lacks?.later);
+    const q = (yield* openQuestions(c.dir, only)).find((x) => !later.has(x.code) && !x.freed && !x.lacks?.later && !x.lacks?.told);
     if (!q) return code;
     yield* show(c, [q], false);
     const said = yield* putTo(c, q, prompt);
@@ -364,7 +366,8 @@ const list = Effect.fnUntraced(function* (c: Call): Effect.fn.Return<number, Nai
   if (c.json) { yield* out(JSON.stringify({ questions }, null, 2)); return 0; }
   yield* sayNow(c, questions);
   if (!questions.length) { yield* out("No process asks you anything now. Start one with naive process <id>, such as naive process 6.2.2. naive due lists what is due."); return 0; }
-  yield* out(`${questions.length === 1 ? "1 question waits" : `${questions.length} questions wait`} on you.`);
+  const asked = questions.filter((q) => !q.lacks?.told).length;
+  if (asked) yield* out(`${asked === 1 ? "1 question waits" : `${asked} questions wait`} on you.`);
   if (c.prompt) yield* putAll(c, {}, c.prompt); else yield* show(c, questions, true);
   return 0;
 });

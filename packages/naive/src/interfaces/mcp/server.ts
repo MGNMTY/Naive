@@ -111,7 +111,7 @@ type Args = {
 /** A JSON-RPC 2.0 message from the client: only the fields this server reads. */
 export type Message = {
   jsonrpc?: string, id?: number | string | null, method?: string,
-  params?: { clientInfo?: { name?: string, version?: string }, arguments?: Args, _meta?: { progressToken?: number | string }, name?: string, uri?: string },
+  params?: { clientInfo?: { name?: string, version?: string }, arguments?: Args, _meta?: { progressToken?: number | string, "claudecode/toolUseId"?: unknown }, name?: string, uri?: string },
 };
 /** What a tool call returns before it is sent back: the router's answer or one made here. */
 type Reply = { ok: boolean, result?: unknown, error?: unknown, fix?: unknown, [k: string]: unknown };
@@ -221,8 +221,12 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
           const dir = ventureDir(a.venture);
           if (!dir) { r = { ok: false, error: `no venture ${a.venture}` }; break; }
           const { processForAssistant } = await import("../cli/process.ts");
+          const { HarnessCall } = await import("../../engine/program/search.ts");
+          const { Effect } = await import("effect");
+          // Over stdio this id is all that joins the harness's own trace to ours (WS-11).
+          const call = params._meta?.["claudecode/toolUseId"], harness = typeof call === "string" && /^[\w-]{1,100}$/.test(call) ? call : null;
           const { runPromise } = await import("../../core/effect/run.ts");
-          try { r = { ok: true, result: await runPromise(processForAssistant(dir, { process: a.process, for: a.for })) }; }
+          try { r = { ok: true, result: await runPromise(processForAssistant(dir, { process: a.process, for: a.for }).pipe(Effect.provideService(HarnessCall, harness))) }; }
           catch (e) { r = { ok: false, error: (e as Error).message }; }
           break;
         }

@@ -26,7 +26,9 @@
           "tasks": [
             "1.1.1.1.N1",
             "1.1.1.1.N6",
+            "1.1.1.1.N7",
             "1.1.1.1.N2",
+            "1.1.1.1.N8",
             "1.1.1.1.N3",
             "1.1.1.1.N4",
             "1.1.1.1.N5"
@@ -137,6 +139,13 @@
         "operations/requests",
         "purpose/competitor",
         "validation/research-syntheses"
+      ],
+      "searches": [
+        "industries",
+        "purpose/competitor"
+      ],
+      "acts": [
+        "competitor"
       ],
       "asks_model": [
         "intake",
