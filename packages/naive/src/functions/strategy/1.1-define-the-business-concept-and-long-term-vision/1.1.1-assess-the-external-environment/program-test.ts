@@ -7,6 +7,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { Effect, ManagedRuntime } from "effect";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
 import { MemoryFs, VentureFs } from "../../../../core/effect/fs.ts";
@@ -249,3 +251,13 @@ test("a competitor the check still refuses after it was written again is kept as
 });
 /** Whether this is the first time the model is asked for the competitors, before any stands. */
 const asked1 = (p: string): boolean => !/stand already/.test(p);
+
+/** Every program as the engine reads it, which says who makes a missing record. */
+const FACTS = fileURLToPath(new URL("../../../programs-facts.json", import.meta.url));
+test("an activity that needs an industry nobody has named asks for it at once, and no model is asked to work without it", async () => {
+  const pair = programFor(full.element, { maxTries: 3, activities: { "1.1.1.1": full.activities["1.1.1.1"]!, "1.1.1.2": full.activities["1.1.1.2"]! } });
+  const { trace, asked } = await asking((p) => starts(p, "claimsCited") ? "cited" : starts(p, "identifyCompetitors") ? JSON.stringify([acme]) : "[]", { ...inputs, [FACTS]: readFileSync(FACTS, "utf8") }, PAGES, pair);
+  assert.equal(asked.filter((p) => starts(p, "fillDoes")).length, 0);
+  assert.equal(trace.outcome, "waiting");
+  assert.ok(trace.lines.some((l) => l.activity === "1.1.1.2" && /industries/.test(l.note)), trace.lines.map((l) => `${l.activity} ${l.state} ${l.note}`).join("\n"));
+});

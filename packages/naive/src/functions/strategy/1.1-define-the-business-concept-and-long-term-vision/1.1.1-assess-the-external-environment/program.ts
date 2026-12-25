@@ -281,7 +281,7 @@ export const program = process(e1_1_1, {
     }),
     "1.1.1.2": activity({
       title: "Analyze and evaluate competition",
-      entry: met("1.1.1.1"),
+      entry: both(has("industries"), met("1.1.1.1")),
       exit: allOf(
         // Least 0: its entry is 1.1.1.1 met, which is either competitors read or none found approved (E1).
         every("purpose/competitor", "says what it does and does not do", (r) => isAlternative(r) || (list(r.value.does) && list(r.value.does_not)) ? null : "does or does_not is empty", 0),
