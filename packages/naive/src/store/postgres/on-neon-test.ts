@@ -24,7 +24,9 @@ import { onPostgres } from "../../engine/program/postgres-keeper.ts";
 import { answerTo, openQuestions } from "../../engine/program/questions.ts";
 import { programLayer, runProgram } from "../../engine/program/run.ts";
 import { program as external } from "../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/program.ts";
+import { makeInterviewTables } from "../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.ts";
 import { runMain } from "../../core/effect/run.ts";
+import { makePageTables } from "../../interfaces/page/tables.ts";
 import { signedInWith } from "../../interfaces/signed-in.ts";
 import { engine, JobsDatabase, owed } from "./jobs.ts";
 import { cleaner, Needs, openPlace, type Place, rows, scratch, settings, type Settings, whyOf, wordsOf } from "./neon-for-tests.ts";
@@ -309,7 +311,14 @@ const trials: readonly Trial[] = [
     const told = yield* Effect.gen(function* () {
       yield* write("p-1"); taken.push("p-1");
       return yield* Effect.scoped(Effect.gen(function* () {
-        const opened = yield* Effect.forEach(Array.from({ length: size!.most + 5 }), () => Effect.result(PgClient.makeClient({ url, connectTimeout: "15 seconds" }).pipe(Effect.flatMap((c) => c`select 1`))), { concurrency: 10 });
+        const open = Effect.result(PgClient.makeClient({ url, connectTimeout: "15 seconds" }).pipe(Effect.flatMap((c) => c`select 1`)));
+        const opened = yield* Effect.forEach(Array.from({ length: size!.most + 5 }), () => open, { concurrency: 10 });
+        // One that is turned away holds a place for a moment, so its neighbour can be turned away too early. The server is full once five in a row are refused.
+        for (let row = 0, left = 50; row < 5 && left > 0; left--) {
+          yield* Effect.sleep("50 millis");
+          const one = yield* open;
+          opened.push(one); row = Result.isFailure(one) ? row + 1 : 0;
+        }
         const refused = opened.filter(Result.isFailure);
         assert.ok(refused.length > 0, `all ${opened.length} connections were taken`);
         yield* write("p-2"); taken.push("p-2");
@@ -347,7 +356,7 @@ export const check = Effect.fn("on-neon")(function* (o: { readonly settings: Set
       const unset = o.rehearse ? [] : t.needs.filter((n) => !place[n]).map((n) => NEEDS[n]), needs = [...(unset.length ? [`set ${unset.join(", and ")}`] : []), ...(t.missing ? [t.missing] : [])].join("; ");
       if (unset.length) { say("not-run", `needs: ${needs}`); continue; }
       const end = yield* Effect.exit(Effect.scoped(Effect.gen(function* () {
-        const database = yield* scratch(place, first, o.spoil?.[t.id] ?? []);
+        const database = yield* scratch(place, first, Effect.andThen(makeInterviewTables, makePageTables), o.spoil?.[t.id] ?? []);
         return yield* t.work({ ...place, database });
       })).pipe(Effect.timeout(o.patience ?? (o.rehearse ? "40 seconds" : "6 minutes"))));
       if (Exit.isSuccess(end)) {

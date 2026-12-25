@@ -2,13 +2,11 @@
 // taken away again, and the control of Neon's compute and branches. Nothing here reads a .env file or prints a secret.
 import { randomBytes } from "node:crypto";
 import { PgClient } from "@effect/sql-pg";
-import { Cause, Config, Data, Effect, Option, Redacted, Schedule, Schema, type Scope } from "effect";
+import { Cause, Config, Data, Effect, type Layer, Option, Redacted, Schedule, Schema, type Scope } from "effect";
 import { HttpClient, HttpClientRequest } from "effect/http";
 import * as SqlClient from "effect/sql/SqlClient";
 import { SqlError } from "effect/sql/SqlError";
 import { NodeFs } from "../../core/effect/fs.ts";
-import { makeInterviewTables } from "../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants/consent.ts";
-import { makePageTables } from "../../interfaces/page/tables.ts";
 import { makeJobTables } from "./jobs.ts";
 import { type Founding, found, makeTables } from "./tables.ts";
 
@@ -104,12 +102,12 @@ export const PEOPLE: readonly Founding[] = [
   { business: { id: "test-other", name: "TEST other" }, gated: [], rights: { founder: { "*": ["read", "write", "approve"] } }, people: [{ id: "test-outsider", name: "Test outsider", role: "founder", key: "outsider" }] },
 ];
 
-/** A database with all of Naive's tables and two test businesses, dropped when the scope closes. `spoil` breaks a rule in it. */
-export const scratch = Effect.fnUntraced(function* (at: Place, first: string, spoil: readonly string[]) {
+/** A database with all of Naive's tables and two test businesses, dropped when the scope closes. `others` makes the tables of the layers above the store. `spoil` breaks a rule in it. */
+export const scratch = Effect.fnUntraced(function* <E>(at: Place, first: string, others: Effect.Effect<unknown, E, SqlClient.SqlClient | Layer.Success<typeof NodeFs>>, spoil: readonly string[]) {
   const name = `${SCRATCH}${randomBytes(4).toString("hex")}_${++made}`;
   yield* Effect.acquireRelease(rows(at.url("owner", first), `create database ${name}`), () => Effect.ignore(drop(at.url, first, name)));
   yield* on(at.url("owner", name), Effect.gen(function* () {
-    yield* makeTables; yield* makeInterviewTables; yield* makePageTables;
+    yield* makeTables; yield* others;
     for (const p of PEOPLE) yield* found(p);
   }).pipe(Effect.provide(NodeFs)));
   yield* makeJobTables(at.url("owner", name));
