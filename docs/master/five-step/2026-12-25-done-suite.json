@@ -42,6 +42,11 @@
       "paths": "test.ts",
       "verdict": "keep",
       "why": "Runs the new test and check, and the tests that nothing runs today."
+    },
+    {
+      "paths": ".github/workflows/test.yml",
+      "verdict": "keep",
+      "why": "The docs job runs the size budgets too. A docs-only pull request skipped them, so #1713 broke main unseen."
     }
   ]
 }
