@@ -42,7 +42,7 @@ const as = async (key: string, ...statements: readonly (readonly [string, (reado
 };
 const done = (r: Record<string, unknown>[] | string) => { assert.ok(typeof r !== "string", String(r)); return r; };
 const change = (type: string, id: string, from: number, v: object) => ["select change($1, $2, $3, $4::text::json, '[]', null)", [type, id, from, JSON.stringify(v)]] as const;
-done(await as("founder", ["select agree_wording(id) from consent_wording"]));
+done(await as("founder", ["select agree_wording(id, 'https://example.com/privacy') from consent_wording"]));
 let made = 0;
 /** What a test guest finds in their mail, for a talk that begins this many seconds from now. */
 const invited = async (seconds = 86_400) => {
@@ -51,9 +51,9 @@ const invited = async (seconds = 86_400) => {
   return { talk, link: `${origin}/agree#${String(row!["s"])}`, secret: String(row!["s"]) };
 };
 const keeps = (talk: string) => as("their-ai", ["insert into said (business, interview, about, words) values ('magnanimity', $1, 'transcript', 'TEST words')", [talk]]);
-const answers = async (talk: string) => (await owner.query("select recorded, stored from consent where outreach = replace($1, 'i-', 'o-') order by n", [talk])).rows;
+const answers = async (talk: string) => (await owner.query("select agreed from consent where outreach = replace($1, 'i-', 'o-') order by n", [talk])).rows;
 const opened = async (link: string): Promise<Page> => { const page = await (await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 1280, height: 860 } })).newPage(); page.setDefaultTimeout(8000); await page.goto(link); await page.getByRole("heading", { name: "Before we talk" }).waitFor(); return page; };
-const record = (page: Page) => page.getByRole("checkbox", { name: /You may record our talk/ }), keep = (page: Page) => page.getByRole("checkbox", { name: /You may keep what I say/ });
+const box = (page: Page) => page.getByRole("checkbox", { name: "Magnanimity will record this talk and keep the recording and transcript. I agree." });
 const save = (page: Page) => page.getByRole("button", { name: "Save my answer" }).click();
 const says = (page: Page, words: string) => page.locator("#agree-now").filter({ hasText: words }).waitFor();
 const picture = async (page: Page, name: string): Promise<void> => {
@@ -64,35 +64,35 @@ const picture = async (page: Page, name: string): Promise<void> => {
 describe("a guest says what may be kept of a talk", { concurrency: 1 }, () => {
   test("no box is ticked beforehand, not on the first visit and not after an answer", async () => {
     const g = await invited(), page = await opened(g.link);
-    const unticked = async (when: string) => { assert.equal(await page.locator("input[type=checkbox]").count(), 2); for (const b of [record(page), keep(page)]) assert.equal(await b.isChecked(), false, `a box is ticked beforehand ${when}`); };
+    const unticked = async (when: string) => { assert.equal(await page.locator("input[type=checkbox]").count(), 1); assert.equal(await box(page).isChecked(), false, `the box is ticked beforehand ${when}`); };
     await unticked("on the first visit"); await picture(page, "1-asked");
     assert.doesNotMatch(`${await page.title()} ${await page.locator("body").innerText()}`, /naive/i, "a guest is not told of Naive");
     assert.match(await page.locator("#agree").innerText(), /Magnanimity has invited you/); assert.doesNotMatch(await page.locator("#agree").innerText(), /\{business\}/);
     assert.equal(await keeps(g.talk), "no-consent", "opening the page is no answer");
-    await record(page).check(); await keep(page).check(); await picture(page, "2-ticked"); await save(page);
-    await says(page, "The talk may be recorded, and what you say may be kept."); await picture(page, "3-answered");
+    assert.equal(await page.getByRole("link", { name: "Magnanimity's privacy policy" }).getAttribute("href"), "https://example.com/privacy");
+    await box(page).check(); await picture(page, "2-ticked"); await save(page);
+    await says(page, "I agree. The talk is recorded"); await picture(page, "3-answered");
     done(await keeps(g.talk));
-    await page.reload(); await says(page, "The talk may be recorded");
+    await page.reload(); await says(page, "I agree.");
     await page.getByRole("button", { name: "Change my answer" }).click(); await unticked("after an answer");
   });
 
-  test("with neither box ticked the answer is a no, and the database keeps nothing", async () => {
+  test("with the box left empty the answer is a no, and the database keeps nothing", async () => {
     const g = await invited(), page = await opened(g.link);
-    await save(page); await says(page, "Nothing of the talk may be recorded or kept."); await picture(page, "4-neither");
-    assert.deepEqual(await answers(g.talk), [{ recorded: false, stored: false }]); assert.equal(await keeps(g.talk), "no-consent");
+    await save(page); await says(page, "Nothing is recorded."); await picture(page, "4-no");
+    assert.deepEqual(await answers(g.talk), [{ agreed: false }]); assert.equal(await keeps(g.talk), "no-consent");
   });
 
-  test("after the talk began a box can be taken back, and cannot be added", async () => {
-    const g = await invited(4), page = await opened(g.link);
-    await keep(page).check(); await save(page); await says(page, "What you say may be kept.");
-    await page.getByRole("button", { name: "Change my answer" }).click(); await record(page).check();
+  test("after the talk began a yes can be taken back, and cannot be given", async () => {
+    const late = await invited(4), g = await invited(4), page = await opened(late.link), other = await opened(g.link);
+    await box(other).check(); await save(other); await says(other, "I agree."); await box(page).check();
     await owner.query("select pg_sleep(4)"); await save(page); // the page was open since before the talk
-    await page.getByRole("alert").filter({ hasText: "The talk has begun" }).waitFor();
-    await page.getByRole("button", { name: "Change my answer" }).click(); await picture(page, "5-too-late");
-    assert.equal(await record(page).isDisabled(), true); assert.equal(await keep(page).isDisabled(), false);
-    await save(page); await says(page, "Nothing of the talk may be recorded or kept.");
-    assert.deepEqual(await answers(g.talk), [{ recorded: false, stored: true }, { recorded: false, stored: false }]);
-    assert.equal(await page.getByRole("button", { name: "Change my answer" }).isVisible(), false);
+    await page.getByRole("alert").filter({ hasText: "The talk has begun" }).waitFor(); await picture(page, "5-too-late");
+    assert.equal(await box(page).isDisabled(), true); assert.deepEqual(await answers(late.talk), []);
+    await other.reload(); await other.getByRole("button", { name: "Change my answer" }).click(); assert.equal(await box(other).isDisabled(), true);
+    await save(other); await says(other, "Nothing is recorded.");
+    assert.deepEqual(await answers(g.talk), [{ agreed: true }, { agreed: false }]);
+    assert.equal(await other.getByRole("button", { name: "Change my answer" }).isVisible(), false);
   });
 
   test("a wrong link shows nothing of anybody, and another site cannot answer for a guest", async () => {
@@ -100,35 +100,35 @@ describe("a guest says what may be kept of a talk", { concurrency: 1 }, () => {
     for (const secret of ["", "0".repeat(64)]) { await page.goto("about:blank"); await page.goto(`${origin}/agree#${secret}`); await page.getByRole("alert").filter({ hasText: "does not lead to an invitation" }).waitFor(); assert.doesNotMatch(await page.locator("main").innerText(), /Magnanimity/); }
     await picture(page, "6-wrong-link");
     const g = await invited(), send = (body: unknown, from: string) => fetch(`${origin}/api/agree`, { method: "POST", headers: { "content-type": "application/json", origin: from }, body: JSON.stringify(body) });
-    assert.equal((await send({ secret: g.secret, recorded: true, stored: true }, "https://elsewhere.example")).status, 403);
-    assert.equal((await send({ secret: g.secret, recorded: "yes", stored: true }, origin)).status, 400);
-    assert.equal((await send({ secret: g.secret, stored: true }, origin)).status, 400, "a box that is not named is never taken for a yes");
+    assert.equal((await send({ secret: g.secret, agreed: true }, "https://elsewhere.example")).status, 403);
+    assert.equal((await send({ secret: g.secret, agreed: "yes" }, origin)).status, 400);
+    assert.equal((await send({ secret: g.secret }, origin)).status, 400, "a box that is not named is never taken for a yes");
     assert.deepEqual(await answers(g.talk), []);
   });
 
-  test("the server stops while a guest answers: they are told, their ticks stay, and the same press works later", async () => {
-    const g = await invited(), page = await opened(g.link); await record(page).check(); await keep(page).check();
+  test("the server stops while a guest answers: they are told, their tick stays, and the same press works later", async () => {
+    const g = await invited(), page = await opened(g.link); await box(page).check();
     await running.dispose(); await save(page);
     await page.getByRole("alert").filter({ hasText: "try again" }).waitFor({ timeout: 15_000 }); await picture(page, "7-not-reached");
-    assert.deepEqual([await record(page).isChecked(), await keep(page).isChecked()], [true, true]);
-    running = serve(); await running.runPromise(Effect.void); await save(page); await says(page, "The talk may be recorded");
-    assert.deepEqual(await answers(g.talk), [{ recorded: true, stored: true }]);
+    assert.equal(await box(page).isChecked(), true);
+    running = serve(); await running.runPromise(Effect.void); await save(page); await says(page, "I agree.");
+    assert.deepEqual(await answers(g.talk), [{ agreed: true }]);
   });
 
   test("the server takes an answer and never says so: the guest is told, and the same press works", async () => {
-    const g = await invited(), page = await opened(g.link); await keep(page).check();
+    const g = await invited(), page = await opened(g.link); await box(page).check();
     await page.route("**/api/agree", () => {}, { times: 1 }); await save(page);
     await page.getByRole("alert").filter({ hasText: "No answer came back" }).waitFor({ timeout: 15_000 });
-    assert.equal(await keep(page).isChecked(), true); await save(page); await says(page, "What you say may be kept.");
-    assert.deepEqual(await answers(g.talk), [{ recorded: false, stored: true }]);
+    assert.equal(await box(page).isChecked(), true); await save(page); await says(page, "I agree.");
+    assert.deepEqual(await answers(g.talk), [{ agreed: true }]);
   });
 
   test("two windows at once: the last answer counts, and the secret is in no log and no table", async () => {
     const g = await invited(), one = await opened(g.link), two = await opened(g.link);
-    await keep(one).check(); await record(two).check(); await keep(two).check(); await Promise.all([save(one), save(two)]);
-    await says(one, "may be kept"); await says(two, "may be kept");
-    const all = await answers(g.talk); assert.equal(all.length, 2);
-    await one.reload(); await says(one, (all[1] as { recorded: boolean }).recorded ? "The talk may be recorded" : "The talk may not be recorded");
+    await box(two).check(); await Promise.all([save(one), save(two)]);
+    await says(one, "Your answer from"); await says(two, "Your answer from");
+    const all = await answers(g.talk) as { agreed: boolean }[]; assert.equal(all.length, 2);
+    await one.reload(); await says(one, all[1]!.agreed ? "I agree." : "Nothing is recorded.");
     assert.doesNotMatch(heard.join("\n"), new RegExp(g.secret));
     assert.equal((await owner.query("select 1 from consent_link where token_sha256 = $1", [g.secret])).rowCount, 0);
   });

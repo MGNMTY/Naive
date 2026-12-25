@@ -36,7 +36,7 @@ create table interview (
   business text not null, id text not null, contact text not null, came_from text,
   status text not null check (status in ('booked', 'held', 'missed', 'cancelled')), held_by text not null check (held_by in ('video', 'phone', 'in-person', 'written')),
   starts_at timestamptz not null, minutes int check (minutes > 0),
-  problem_first text, -- kept only when they agreed to it, as everything they say is: ./consent.sql
+  problem_first text,
   n int not null, primary key (business, id), foreign key (business, contact) references contact, foreign key (business, came_from) references outreach
 );
 -- One invitation is for one talk, so what a guest agreed to for one never covers another.

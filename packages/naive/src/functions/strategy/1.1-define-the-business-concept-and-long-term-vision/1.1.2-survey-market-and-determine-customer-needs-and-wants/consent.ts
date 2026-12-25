@@ -3,32 +3,26 @@ import { Effect, Schema } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { VentureFs } from "../../../../core/effect/fs.ts";
 
-const Box = Schema.Struct({ label: Schema.String, means: Schema.String });
-/** The words of the agreement page. `{business}` stands for the name of the business that asks. */
-export const Words = Schema.Struct({ title: Schema.String, opens: Schema.String, recorded: Box, stored: Box, free: Schema.String, later: Schema.String, asks: Schema.String });
+/** The words of the agreement page. `{business}` stands for the name of the business that asks. `agree` stands beside the box. */
+export const Words = Schema.Struct({ title: Schema.String, opens: Schema.String, agree: Schema.String, free: Schema.String, policy: Schema.String });
 export type Words = typeof Words.Type;
-const Answer = Schema.Struct({ recorded: Schema.Boolean, stored: Schema.Boolean });
-/** The two boxes, as a guest leaves them. */
-export type Answer = typeof Answer.Type;
-/** What stands behind a guest's link. `began` means the talk has started, so a box can be taken back and not added. */
+/** What stands behind a guest's link. `policy` is the address of the business's privacy policy. `began` means the talk has started, so a yes can be taken back and not given. */
 export const Agreement = Schema.Struct({
-  business: Schema.String, wording: Schema.String, says: Words, starts: Schema.NullOr(Schema.String), began: Schema.Boolean,
-  answer: Schema.NullOr(Schema.Struct({ ...Answer.fields, at: Schema.String })),
+  business: Schema.String, wording: Schema.String, says: Words, policy: Schema.String, starts: Schema.NullOr(Schema.String), began: Schema.Boolean,
+  answer: Schema.NullOr(Schema.Struct({ agreed: Schema.Boolean, at: Schema.String })),
 });
 export type Agreement = typeof Agreement.Type;
 
 /**
- * DRAFT. Not agreed by Torian and not read by a lawyer. No link is made with these words for a business until a person there
- * agrees them (`agree_wording`). Changing one letter makes another wording, which has to be agreed again.
+ * Torian agreed the sentence beside the box on 2026-12-25. No link is made with these words for a business until a person there
+ * agrees them and names its privacy policy (`agree_wording`). Changing one letter makes another wording, which has to be agreed again.
  */
 export const WORDS: Words = {
   title: "Before we talk",
-  opens: "{business} has invited you to a talk. Please say what may be kept of it.",
-  recorded: { label: "You may record our talk", means: "The sound, and the picture if it is a video call. A recording is kept only if you tick the second box too." },
-  stored: { label: "You may keep what I say", means: "{business} keeps what you say in its own business records, with no end date. That includes notes, and a written copy of the talk if you tick both boxes." },
-  free: "Both are up to you. If you tick neither, we can still talk, and nothing you say in the talk is kept.",
-  later: "You can change your answer here until the talk begins. After that you can still take back a yes, and from then on nothing more is kept. What was kept before stays in {business}'s records, even if you ask for your name, email and phone number to be deleted.",
-  asks: "If something is not clear, reply to your invitation and ask before you answer.",
+  opens: "{business} has invited you to a talk.",
+  agree: "{business} will record this talk and keep the recording and transcript. I agree.",
+  free: "If you don't tick this, we can still talk, and nothing is recorded.",
+  policy: "{business}'s privacy policy",
 };
 
 /** Makes this process's tables, with the words in them. It runs as the database's owner, once, after makeTables. */

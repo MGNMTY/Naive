@@ -14,7 +14,7 @@
 //   GET  /api/accounts/gmail/<business>/<connection>  whether the sign-in at Google is done, and whose account it is
 //   GET  /agree                              the page: a guest says what may be kept of a talk. The link's secret stands after the #
 //   POST /api/agree/look                     what stands behind a guest's link
-//   POST /api/agree                          the two boxes, as the guest left them
+//   POST /api/agree                          the box, as the guest left it
 import { createServer } from "node:http";
 import { NodeHttpServer } from "@effect/platform-node";
 import { PgClient } from "@effect/sql-pg";
@@ -89,7 +89,7 @@ const Routes = (site: Site, script: string) => {
     HttpRouter.route("POST", "/api/accounts/gmail/do", fromPage(Effect.gen(function* () { return yield* (yield* Accounts).does(yield* asker, yield* HttpServerRequest.schemaBodyJson(Touched)); }))),
     HttpRouter.route("GET", "/api/accounts/gmail/:business/:connection", told(Effect.gen(function* () { const { business, connection } = yield* Joining; return yield* (yield* Accounts).joined(yield* asker, business, connection); }))),
     HttpRouter.route("POST", "/api/agree/look", fromPage(Effect.gen(function* () { const { secret } = yield* HttpServerRequest.schemaBodyJson(GuestLooks); return yield* (yield* Guests).look(Redacted.make(secret)); }))),
-    HttpRouter.route("POST", "/api/agree", fromPage(Effect.gen(function* () { const { secret, ...answer } = yield* HttpServerRequest.schemaBodyJson(GuestAnswers); return yield* (yield* Guests).answer(Redacted.make(secret), answer); }))),
+    HttpRouter.route("POST", "/api/agree", fromPage(Effect.gen(function* () { const { secret, agreed } = yield* HttpServerRequest.schemaBodyJson(GuestAnswers); return yield* (yield* Guests).answer(Redacted.make(secret), agreed); }))),
     HttpRouter.route("*", `${AUTH_PATH}/*`, told(Effect.gen(function* () {
       const request = yield* HttpServerRequest.HttpServerRequest;
       if (!OPEN.has(request.url.split("?")[0]!)) return yield* new Refused({ rule: "nothing", message: "There is nothing here." });
