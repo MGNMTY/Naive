@@ -26,7 +26,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/held-call-test.ts"
     ],
-    "skeleton": "2ebd545edc7a1912eefe799a299502c99031ef94",
+    "skeleton": "376c3b25a6e2b06a5e80e6c18f0b30c4339e78e2",
     "frozen": [
       "packages/naive/src/interfaces/tests/held-call-test.ts"
     ],
