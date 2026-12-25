@@ -1,0 +1,47 @@
+{
+  "id": "2026-12-25-done-suite",
+  "date": "2026-12-25",
+  "about": "Plans one build: a command that says whether each of the eleven items agreed on 2026-12-25 at 21:38Z is really done. Preflight reads a build's five-step lines from main, so this entry lands first. Question: is a new command needed, when the canary already tries each check on a good and a bad case? Yes: the canary proves that a check works, and nothing proves that a piece of work a person asked for is finished. Delete: nothing on main answers that today, so nothing is retired. Simplify: the changes are made by the canary's own runner and the checks are the rule registry's, so the build adds no second runner and no second list of checks. Accelerate: an item whose files are not here yet is answered without a run. Automate: CI holds what is finished, and names a new test or check that nothing runs.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/done/**",
+      "verdict": "add",
+      "why": "The eleven items with what proves each, the command that runs them, and the list of what is still open, which may only shrink."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/**",
+      "verdict": "keep",
+      "why": "The rule registry gains one rule."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "keep",
+      "why": "The canary corpus gains a good and a bad case."
+    },
+    {
+      "paths": "packages/daedalus/scripts/**",
+      "verdict": "keep",
+      "why": "The lists a new file of the kit must join, such as the shrink-only lists."
+    },
+    {
+      "paths": "packages/daedalus/README.md",
+      "verdict": "keep",
+      "why": "Links the new folder's README."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Names each JSON file that is not a record."
+    },
+    {
+      "paths": "packages/naive/src/engine/**",
+      "verdict": "keep",
+      "why": "A test that nothing ran and that fails today is corrected when it joins the suite."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test and check, and the tests that nothing runs today."
+    }
+  ]
+}
