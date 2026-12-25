@@ -36,12 +36,11 @@ create table interview (
   business text not null, id text not null, contact text not null, came_from text,
   status text not null check (status in ('booked', 'held', 'missed', 'cancelled')), held_by text not null check (held_by in ('video', 'phone', 'in-person', 'written')),
   starts_at timestamptz not null, minutes int check (minutes > 0),
-  consent_at timestamptz, consent_words text, -- which wording they ticked: to be recorded, and to have what they said stored
-  consent_method text check (consent_method in ('written', 'verbal-recorded', 'form', 'email')), consent_ended_at timestamptz,
-  problem_first text,
-  n int not null, primary key (business, id), foreign key (business, contact) references contact, foreign key (business, came_from) references outreach,
-  check ((consent_at is null) = (consent_method is null) and (consent_at is null) = (consent_words is null)), check (consent_at <= starts_at)
+  problem_first text, -- kept only when they agreed to it, as everything they say is: ./consent.sql
+  n int not null, primary key (business, id), foreign key (business, contact) references contact, foreign key (business, came_from) references outreach
 );
+-- One invitation is for one talk, so what a guest agreed to for one never covers another.
+create unique index one_talk on interview (business, came_from) where status not in ('missed', 'cancelled');
 create table need (
   business text not null, id text not null, wording text not null, kind text not null check (kind in ('need', 'want')),
   met_when text, narrower_than text, target boolean not null,
@@ -55,7 +54,7 @@ create table interview_need (
   n int not null, primary key (business, id), foreign key (business, interview) references interview, foreign key (business, need) references need
 );
 create unique index one_first on interview_need (business, interview) where ranked_first;
--- What somebody said: the whole transcript, and under a need the words that show it.
+-- What somebody said: the whole transcript, and under a need the words that show it. Whether it may be kept: ./consent.sql.
 create table said (
   business text not null, interview text not null, about text not null, words text not null check (words <> ''), -- about: 'transcript', or a need
   person text not null default me() references person, via text default through(), at timestamptz not null default clock_timestamp(),
@@ -83,7 +82,7 @@ create function as_columns() returns trigger language plpgsql security definer s
     when unique_violation then
       get stacked diagnostics broke = constraint_name;
       perform refuse('already-there', format('%s %s: %s', new.type, new.id, case broke when 'one_invitation' then 'this person was already invited this way' when 'one_target' then 'another need is already the target'
-        when 'one_first' then 'this interview already puts another need first' when 'outreach_business_message_ref_key' then 'this message is already kept' else broke end));
+        when 'one_first' then 'this interview already puts another need first' when 'one_talk' then 'this invitation already has a talk, so invite them again for another' when 'outreach_business_message_ref_key' then 'this message is already kept' else broke end));
     when foreign_key_violation then
       get stacked diagnostics more = pg_exception_detail;
       perform refuse('no-record', format('%s %s names something that is not kept here, or is still named by something: %s', new.type, new.id, more));
@@ -182,18 +181,6 @@ create function call_it_off() returns trigger language plpgsql security definer 
   end
 $$;
 create trigger call_off after update of said_no_at on contact for each row when (old.said_no_at is null and new.said_no_at is not null) execute function call_it_off();
--- What somebody said is kept only when they agreed to it before the talk began, and while that lasts. It is the business's
--- record: deleting a person takes out who they are, and leaves what was said (Torian, 2026-12-25).
-create function with_consent() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
-  begin
-    if not exists (select 1 from interview i where i.business = new.business and i.id = new.interview and i.consent_at is not null and i.consent_ended_at is null) then
-      perform refuse('no-consent', format('nobody agreed that the words of %s are kept', new.interview)); end if;
-    if new.about <> 'transcript' and not exists (select 1 from interview_need x where x.business = new.business and x.interview = new.interview and x.need = new.about) then
-      perform refuse('no-record', format('%s says nothing about %s', new.interview, new.about)); end if;
-    return new;
-  end
-$$;
-create trigger consent before insert or update on said for each row execute function with_consent();
 do $do$ declare t text; begin
   foreach t in array array['contact', 'outreach', 'interview', 'need', 'interview_need', 'contact_detail', 'said'] loop
     execute format('alter table %I enable row level security', t);
