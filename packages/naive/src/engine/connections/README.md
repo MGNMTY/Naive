@@ -44,6 +44,8 @@ stateDiagram-v2
   Failed --> [*]
 ```
 
+When the tool says "too many calls" and how long to wait, the port waits up to 20 seconds and tries again, twice at most, and each try is a call of its own. A longer wait, or one with no time, is told as `NotTaken`, and asking again later sends the same mail once.
+
 An unclear mail is looked for only once it can no longer land, three minutes after it left. Until then `sendMail` fails with `Unclear`. After that, asking again makes it look first. When Gmail cannot say, a person looks, and `looked` keeps what they saw.
 
 A lost draft is looked for by its subject and by a header of our own, `X-Draft-Mark`. Gmail drops that header once a person changes the draft. So a draft with the same subject and no mark means a person has to look, and no second draft is made.

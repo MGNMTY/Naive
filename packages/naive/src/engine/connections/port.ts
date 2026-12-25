@@ -66,6 +66,8 @@ export class Outside extends Context.Service<Outside, {
   static readonly PATIENCE = "60 seconds";
   /** How long a call may still land after it left: the vendor works on one for two minutes at most, and a minute for the road. */
   static readonly LANDS_WITHIN = "3 minutes";
+  /** The longest pause, in milliseconds, that a call waits out by itself. A longer one is told, and the run comes back later. */
+  static readonly WAITS_FOR = 20_000;
 }
 
 /** A service as a business connects it: the words of its connection record, and the job that says whose account it is. */
@@ -107,6 +109,8 @@ export class Connections extends Context.Service<Connections, {
 
 const told = (e: unknown): NaiveError => isNaiveError(e) ? e : new CannotRun({ message: `the business's connections cannot be reached: ${e instanceof Error ? e.message : String(e)}`, cause: e });
 const unreadable = (service: string) => new NoAnswer({ service, message: `${service} answered in a form Naive cannot read` });
+/** A pause short enough to wait out here. */
+const pauses = (e: ConnectionError): e is NotTaken & { readonly wait: number } => e._tag === "NotTaken" && e.wait !== null && e.wait <= Outside.WAITS_FOR;
 /** How often a second asker looks whether the first one's call has ended. */
 const LOOK = "300 millis";
 
@@ -240,7 +244,10 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
       // Somebody else asked for the same change a moment ago.
       const theirs = yield* earlier(began.stands);
       return Option.isSome(theirs) ? theirs.value : yield* new TurnedDown({ service: job.service, message: "the same change, asked for a moment ago, was not made" });
-    })).pipe(Effect.withSpan("naive.connection.call", span(job, true)));
+    }).pipe(
+      // The tool did nothing and said how long to wait. Each try is a call of its own in the records (reaching an outside tool, part 3).
+      Effect.tapError((e) => pauses(e) ? Effect.sleep(e.wait) : Effect.void), Effect.retry({ times: 2, while: pauses }),
+    )).pipe(Effect.withSpan("naive.connection.call", span(job, true)));
   };
 
   const became = Effect.fnUntraced(function* <I, O, K>(who: Session, connection: string, job: ChangeJob<I, O, K>, c: Pick<Change<I>, "key" | "input">) {
