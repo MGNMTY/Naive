@@ -20,6 +20,26 @@ Where a venture's records are read and written: the connector contract, the file
 | [`record-write-test.ts`](./record-write-test.ts) | Tests the writer: a valid record is written and logged. The artifact it writes names its audience as ids from the audience catalog (EE-303). An invalid one is refused with nothing written or logged, a text file is logged without a schema, and each version reads back as of its time. A write whose base no longer matches fails with VersionConflict and writes nothing, its companions included, and a fresh one writes each companion with its own line before the record. A companion whose own base no longer matches fails the whole write the same way, and one whose base matches is written. |
 | [`as-of.ts`](./as-of.ts) | As-of reads. `readAsOf(dir, routeOrPath, t)` returns `{ entity, at, activity, sha256, content }` for a record as it was at transaction time `t` (a Date, an ISO 8601 string or milliseconds): the last provenance line for that path at or before `t`, read from the blob store ([`../core/blobs.ts`](../core/blobs.ts)). It never reads the record's current file, so nothing written after `t` reaches it. `routeOrPath` is a logical path, an address in another source (`<source>://<path>`) or a concrete route the record was written through. Draft lines are skipped, and a move line ends the old path. `pathsAsOf(dir, t)` lists every path `readAsOf` answers for at `t`. |
 
+## The tests that need Neon
+
+Twelve things about Naive can be proved only on Neon, the hosted Postgres it will run on ([EE-546](../../../../docs/decisions/EE-546.json)). They are written as tests, N1 to N12, and none of them has run there. Each says `not run` until it did.
+
+- `node packages/naive/src/store/postgres/on-neon-test.ts`: with no address it prints the twelve with `not run` and exits 0. With an address it runs them, and exits 1 when one fails or when none could run. Name some to run only those, such as `N3 N12`. `--json` gives a list of `{ id, says, state, why }`.
+- `node packages/naive/src/store/postgres/on-neon-test.ts --rehearse`: runs the same bodies on a Postgres of your own machine. What holds there is called `rehearsed` and never `passed`, and is counted as not run.
+- `node packages/naive/src/store/postgres/on-neon-rehearsal-test.ts`: tests the tests on two servers it starts itself. Every body holds once as it is, and fails once with the rule it guards broken in its own database.
+
+| Variable | What it is |
+|---|---|
+| `NAIVE_NEON_URL` | The direct address of a compute in a new, empty Neon project, signed in as the project's owner. Nothing runs without it. |
+| `NAIVE_NEON_POOLED_URL` | The pooled address of the same compute, with `-pooler` in its host name. N3 and N4 need it. |
+| `NEON_API_KEY`, `NEON_PROJECT_ID`, `NEON_BRANCH_ID` | A key for that project alone, and the project and branch the address belongs to. N1, N2, N6, N8 and N9 need them, to stop the compute and to make and remove branches. |
+
+The command makes and drops databases, roles and branches, and it stops the compute. So it looks in every database of the server first, and refuses a server that holds a table, a function, a type or a role of Naive's or of anybody's. It takes away what it made, also when it is cut short with Ctrl-C, and says so when something is left. It refuses to run on a Postgres that is not Neon unless it is a rehearsal.
+
+A rehearsal shows that a body works and can fail. It shows nothing about Neon: the sleep is a cut connection, a branch is a copy of the database, the shared connections are the app's own pool, and nothing stands in for the pooled address in N4.
+
+- Not built: the parts of Naive that N5 to N9, N11 and N12 need before they can pass, which are a reminder that a trigger sends, a deployed function that a schedule wakes, a list of deletions kept outside the database and replayed after a restore, a deletion that removes older branches, and, for N12, words of Naive's own that tell a person why the database refused them. Each of these tests runs what is there, and then says `not run` and names what is missing.
+
 ## Written in Effect
 
 Effect is the foundation (EE-125): code here reaches files through `VentureFs`, fails with the tagged errors in [`../core/effect/errors.ts`](../core/effect/README.md), starts a process through the process service, prints through `out`, and runs an Effect only at an edge. `packages/daedalus/src/checks/effect-foundation.json` counts what is left, and the store holds eleven, all of one kind: a plain shape that runs an Effect for a caller that is not an Effect yet.
