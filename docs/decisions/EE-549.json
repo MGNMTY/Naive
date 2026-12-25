@@ -1,0 +1,33 @@
+{
+  "id": "EE-549",
+  "date": "2026-12-25",
+  "decision": "The machine under every node kind runs on XState's core package (5.33.5), in place of the statechart algorithm we wrote. XState works out which transitions an event takes, what they leave, enter and remember, and which done events follow. The kernel keeps everything XState does not do: who may fire an event, why an event is refused, the guards' answers on the line, the data, the causes and the timers. A node's configuration stays in the store, and XState holds nothing between two events. Kinds are written as before, and one function writes a kind as XState configuration, which Stately Studio opens. The Studio only shows a chart: a chart is changed in code. Who may act stays a check of its own, never part of the chart. No kind may have one of the three shapes on which XState departs from SCXML's Appendix D: a move between the regions of a parallel state, or out of a whole region and back into it; a move to the history of a state the node is in; and one event with a row both in a region and on the parallel state or above it. A test holds XState to Appendix D on random charts, and the Lean cases are checked against its answers, so a new XState version that behaves differently fails. Not built yet. Superseded: EE-526 (XState for tests only), held until commit 24ccc7814f.",
+  "why": "Torian asked on 2026-12-25 at 15:11Z why Stately is not used (cmsg_01TRojivaFzywKqAKrsycdv89TFvPkTqMQ1g18gfBqN1xo) and at 15:14Z why a state machine should know who may do what (cmsg_01TRojivaFzywKqAKrsycdv82SL1CZyr6R4CozQ865qicz). It need not, so the first reason in EE-526 falls. The second, that the Lean proofs do not cover XState, is met another way: the proofs are about the model, and generated cases tie the model to whatever code runs. Compared: keeping our own algorithm, which was only ever weighed against another of our own (EE-300), and XState. A prototype outside this repository found no difference on the written kinds or on random charts without the three shapes, and is not evidence here: the build's tests must show both before the swap lands. No kind has nested states today, so none has such a shape. The cost: a move is slower, and the package ships one more library. Torian used the Studio on our charts, said it helps him see them, and gave the go at 16:06Z (cmsg_01TRojivaFzywKqAKrsycdv8VTNM1DyRpi9uXyZKHxbgS7). The three shapes are the agent's finding, made after that go.",
+  "status": "in-force",
+  "supersedes": [
+    "EE-526"
+  ],
+  "related": [
+    "EE-300",
+    "EE-499"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/kernel/src/machine/macrostep.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/kernel/the-machine/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A second statechart algorithm in product code, a chart that holds who may act, or a node's state kept inside XState between two events. The random charts and the Lean cases replace this judgment for what a move does.",
+    "owner": "F-master"
+  }
+}

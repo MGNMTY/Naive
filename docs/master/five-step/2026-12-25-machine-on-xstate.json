@@ -1,0 +1,82 @@
+{
+  "id": "2026-12-25-machine-on-xstate",
+  "date": "2026-12-25",
+  "about": "Plans the build of EE-549: XState runs the machine under every node kind. Question: does Naive need a statechart algorithm of its own? No, XState gives the same answers on every kind and every accepted random chart. Delete: our transition selection, exit, entry and history code, and the test that compared it with XState. Simplify: one function writes a kind as XState configuration, for running it and for Studio. Accelerate: kinds, the store and the door do not change. Automate: random charts held to the standard and the Lean cases fail when a new XState version behaves differently.",
+  "lines": [
+    {
+      "paths": "packages/kernel/src/machine/**",
+      "verdict": "keep",
+      "why": "macrostep.ts keeps its interface and runs XState inside; kindProblems refuses the three shapes; the conformance kind and the Lean charts lose the rows that have one."
+    },
+    {
+      "paths": "packages/kernel/src/machine/macrostep-xstate-test.ts",
+      "verdict": "delete",
+      "why": "It compares our algorithm with XState. With XState running, it would compare XState with itself; macrostep-test.ts holds XState to the standard."
+    },
+    {
+      "paths": "packages/kernel/**",
+      "verdict": "keep",
+      "why": "The README and the package file name what the kernel runs on."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/**",
+      "verdict": "keep",
+      "why": "The test that holds every flat kind to its own table runs on XState unchanged."
+    },
+    {
+      "paths": "packages/naive/lean/**",
+      "verdict": "keep",
+      "why": "The generated cases are XState's answers, and the README says so."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/**",
+      "verdict": "keep",
+      "why": "The README names what interprets a kind."
+    },
+    {
+      "paths": "packages/daedalus/**",
+      "verdict": "keep",
+      "why": "The stack register says what XState is for, the generator's comment names it, and the measured seconds lose the deleted test."
+    },
+    {
+      "paths": "docs/master/**",
+      "verdict": "keep",
+      "why": "The machine view and the kernel views that name the algorithm say XState runs it."
+    },
+    {
+      "paths": "docs/debt/**",
+      "verdict": "keep",
+      "why": "The ledger follows the sentences that change."
+    },
+    {
+      "paths": "package.json",
+      "verdict": "keep",
+      "why": "xstate moves from a development dependency to a dependency, because the installed package runs it."
+    },
+    {
+      "paths": "package-lock.json",
+      "verdict": "keep",
+      "why": "The lock npm writes for that."
+    },
+    {
+      "paths": "tools/**",
+      "verdict": "keep",
+      "why": "The README says the copy of XState's source is now of a library Naive runs on."
+    },
+    {
+      "paths": "AGENTS.md",
+      "verdict": "keep",
+      "why": "The map says the same."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Loses the deleted test's step."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The pins of the docs whose lines move."
+    }
+  ]
+}
