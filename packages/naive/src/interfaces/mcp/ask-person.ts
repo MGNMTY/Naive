@@ -10,7 +10,7 @@
 // setting can say it with nobody there. So an answer changes no record here. The question stays open in the business until
 // a person settled it on the page (AP-2, AP-8).
 //
-// Not built: the page itself, the email after 15 minutes (AP-4), the form for a choice Naive may make itself, and the
+// The page is ../page/. Not built: the email after 15 minutes (AP-4), the form for a choice Naive may make itself, and the
 // newest version of MCP, where a question can only be the answer to a call.
 import { Effect, Option } from "effect";
 import { openQuestions } from "../../engine/program/questions.ts";
