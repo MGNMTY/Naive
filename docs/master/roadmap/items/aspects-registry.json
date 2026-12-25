@@ -30,5 +30,5 @@
     "design-named"
   ],
   "scope": "In order: the six backfilled vendor decisions; the aspects rewrite and the five catalog records (ArchiMate adopted, Gero FBS, SCXML, OpenTelemetry and OMG BMM mapped) plus the term engine for aspect; the aspects and registry part of Daedalus on main (docs/master/daedalus/aspects-and-registry/); the five-step pass over the language and visibility rubrics and the stack register; then the builds (the Decisions view scorer fold, the registry records, the profile-row kind, reference profiles and the coverage check). Narrow at first: only our two reference profiles (product and daedalus) and the slots they use.",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  "agreed_by": "EE-564"
 }

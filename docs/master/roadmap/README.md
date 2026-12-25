@@ -105,13 +105,13 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `spec-complete-gates`: The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids (in progress, 5 builds merged, until a person's `closed_by` says its scope is built)
 - `terms-with-teeth`: Terms with teeth: a load-bearing word holds its meaning wherever it is used (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
 
-### 1. Releases, ports and consumers: in progress
+### 1. Releases, ports and consumers: building
 
 - exit: a consumer other than this repository takes a release, level 7 (its uses edge to a released pin passes the consumer readiness check), unmet
 
 - `daedalus-catch-up-gate`: No design or build starts before its views and open pull requests are listed and answered (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-ci-pin`: Per-pull-request checks run from the pinned Daedalus release, not the branch under test (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
-- `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (in progress, 5 builds merged, until a person's `closed_by` says its scope is built)
+- `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
 - `daedalus-page-gap-table`: A design page fails without its gap table (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-release-migrations`: Codemods and migrations shipped with each Daedalus release (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `daedalus-rule-registry`: One rule registry in Daedalus, with an id per rule (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
