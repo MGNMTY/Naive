@@ -1,0 +1,87 @@
+{
+  "id": "2026-12-25-only-our-search",
+  "date": "2026-12-25",
+  "about": "Plans the build of EE-547: Naive runs every web search itself, on Exa or on the service the founder chose, and a harness's own links are refused. Preflight reads a build's five-step lines from main, so this entry lands with the design. Question: does a founder need to do anything to have a search? No. Delete: the fetches field of a task, which nothing used and which printed that nothing was fetched. Simplify: one step with one table of services, and the question a missing model already uses. Accelerate: the cases run side by side in their own folders. Automate: the test runs in CI and the rules of the page name it.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/interfaces/tests/process-search-test.ts",
+      "verdict": "add",
+      "why": "The acceptance test. Each case starts the real 1.1.1, or the real MCP server, with a real HTTP call to a search far side."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/search*",
+      "verdict": "add",
+      "why": "The one place a web search is made: the services a founder may choose, the five reasons one cannot run, and the span. The runner is its only caller, so it sits beside it."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/**",
+      "verdict": "keep",
+      "why": "The runner, what a run lacks and the questions. A task says it needs a search, and the fetches field nothing used goes."
+    },
+    {
+      "paths": "packages/naive/src/core/effect/model*",
+      "verdict": "keep",
+      "why": "Holds the type of a tool's reason, which gains the search beside the model."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/**",
+      "verdict": "keep",
+      "why": "The tasks that need the web say what to look for, and a competitor no page proves is a guess."
+    },
+    {
+      "paths": "packages/naive/src/functions/**/level-limits-test.ts",
+      "verdict": "keep",
+      "why": "Names the fetches field that goes."
+    },
+    {
+      "paths": "packages/naive/src/functions/programs-*.json",
+      "verdict": "keep",
+      "why": "Generated from the programs."
+    },
+    {
+      "paths": "packages/naive/src/functions/README.md",
+      "verdict": "keep",
+      "why": "Names what a task may declare."
+    },
+    {
+      "paths": "packages/naive/src/checks/**",
+      "verdict": "keep",
+      "why": "Tests of the programs that name a task's fields. Baselines only shrink."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/mcp/**",
+      "verdict": "keep",
+      "why": "Refuses the links a harness found by itself, and passes on the id of its tool call."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/process.ts",
+      "verdict": "keep",
+      "why": "Shows a search that is down as a notice with nothing to answer."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/**",
+      "verdict": "keep",
+      "why": "Tests of naive process and of the MCP server that start a process which now searches."
+    },
+    {
+      "paths": "packages/naive/src/records/naive-config.schema.json",
+      "verdict": "keep",
+      "why": "Gains the search block, which names the service a founder chose, beside the model block."
+    },
+    {
+      "paths": "packages/naive/src/records/types/**",
+      "verdict": "keep",
+      "why": "Generated from the schemas."
+    },
+    {
+      "paths": "packages/daedalus/**",
+      "verdict": "keep",
+      "why": "The shrink-only lists and the lists that name every file."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the acceptance test."
+    }
+  ]
+}
