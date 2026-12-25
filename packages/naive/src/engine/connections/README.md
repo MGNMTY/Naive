@@ -63,7 +63,7 @@ An unclear mail is looked for only once it can no longer land, three minutes aft
 ## Run and test
 
 - `node packages/naive/src/engine/connections/connections-test.ts`: starts a Postgres of its own and prints one line for each test. It needs no key and reaches nothing outside.
-- `node packages/naive/src/engine/connections/on-real-gmail.ts <private folder>`: writes one sign-in link for each of two test accounts into the folder, waits for both, then sends mail from the first to the second and one answer back. It loses one answer on purpose, so it takes about five minutes.
+- `node packages/naive/src/engine/connections/on-real-gmail.ts <step> <private folder>`: the same on two real test accounts, on the Postgres at `NAIVE_OWNER_URL`. The steps are `links`, `mails`, `by-hand` and `ended`, and the top of the file says what a person does between them. Mail goes only between the two accounts. `mails` loses one answer and kills one program on purpose, so it takes about six minutes.
 
 ## How it connects
 
