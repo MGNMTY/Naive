@@ -24,7 +24,7 @@ These decisions are newer than the views beside them. Where a view disagrees wit
 
 | Decision | What it changes | Views it makes out of date |
 |---|---|---|
-| [EE-550](../decisions/EE-550.json) | We own the platform, built from open-source parts, with BPMN, DMN and SHACL each doing one job. | [Programs](B15-programs/README.md), [Levels in Effect](D1-the-levels-in-effect/README.md), [Inputs](B8-inputs-import-fail-request/README.md), [Authority and threat model](B12-authority-and-threat-model/README.md), [Web app](D10-the-web-app/README.md) |
+| [EE-550](../decisions/EE-550.json) | We own the Naive platform, built from open-source parts, with BPMN, DMN and SHACL each doing one job. | [Programs](B15-programs/README.md), [Levels in Effect](D1-the-levels-in-effect/README.md), [Inputs](B8-inputs-import-fail-request/README.md), [Authority and threat model](B12-authority-and-threat-model/README.md), [Web app](D10-the-web-app/README.md) |
 | [EE-551](../decisions/EE-551.json) | A new business starts from one of nine places, and no order is fixed for everyone. | [The venture and the 13 functions](C1-the-venture-and-the-13-functions/README.md), [Strategy](C2-1-strategy-apqc-1-0/README.md) |
 | [EE-552](../decisions/EE-552.json) | Every layer is tested against the real system underneath it. | [Build readiness](D11-build-readiness/README.md), [The outside](A3-the-outside-boundary-roles-system-of-record-capabi/README.md) |
 
