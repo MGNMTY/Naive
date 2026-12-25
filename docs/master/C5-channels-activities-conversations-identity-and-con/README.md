@@ -9,7 +9,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Serves | FD1 (one channel, activity, conversation, identity, and connection graph across all external tools), FD3 (person-only approval for outbound deliveries, cross-party joins, probabilistic handle links, and connection declarations, connects, and revokes) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | analysis: [TLA+](ref:tla-plus) models in [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), and [models/plugin-setup/connection/](models/plugin-setup/connection/) (29 configs verified with TLC) |
+| Verification method | analysis: [TLA+](ref:tla-plus) models in [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), [models/plugin-setup/connection/](models/plugin-setup/connection/) and [models/outside-tool/](models/outside-tool/) (35 configs verified with TLC) |
 | Evidence | [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), [models/plugin-setup/connection/](models/plugin-setup/connection/), [kinds/connection.json](kinds/connection.json) |
 | Encoded as schema | partly (`connection` contract in [kinds/connection.json](kinds/connection.json); other channel kinds unencoded) |
 | Implemented | no |
@@ -47,7 +47,7 @@ The entity of interest is the venture's communication, identity-linking, and ext
 | Structure | One connection per business per system; HMAC link nodes keep zero raw addresses in the box; outbound delivery is one shared kind (including [C4](../C4-meetings-and-scheduling/README.md) pre-meeting sends); inbound requests are named `ask` to stay distinct from [B8](../B8-inputs-import-fail-request/README.md) requests. |
 | Derivation | Conversations (`waiting on us`, `waiting on them`, `active`, `dormant`, `closed`) and question clusters are Computed ([B4](../B4-output-types-and-derivation/README.md)) on read and stored nowhere, so they carry no T8 owner conflict. |
 | Effects | Inbound asks above the judge's yes line open immediately and trigger [B8](../B8-inputs-import-fail-request/README.md) requests to owning functions; overdue causes propagate from asks to conversations and relationships; revoked connections trigger Naive platform token deletion and sweep. |
-| Observation | Verified by six [TLA+](ref:tla-plus) models across 29 configs (`Channels.tla`, `Connection.tla`, `Obligation.tla`, `HandleLink.tla`, `Consent.tla`, and `QuestionCluster.tla`), plus [kinds/connection.json](kinds/connection.json). |
+| Observation | Verified by seven [TLA+](ref:tla-plus) models across 35 configs (`OutsideTool.tla`, `Channels.tla`, `Connection.tla`, `Obligation.tla`, `HandleLink.tla`, `Consent.tla`, and `QuestionCluster.tla`), plus [kinds/connection.json](kinds/connection.json). |
 
 ## White box
 
@@ -60,7 +60,7 @@ The entity of interest is the venture's communication, identity-linking, and ext
 | Structure | Graph coverage table (section 8) maps all 11 objects: immutable event (Activity), derived kinds (Conversation, Question cluster), shared-lifecycle kinds (Ask, Knowledge and Help articles), and new table kinds (Delivery, Obligation, Handle link, Channel policy, Consent); capability manifests sit in [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md). |
 | Derivation | Conversation state and leg membership are pure read-time derivations under [B4](../B4-output-types-and-derivation/README.md); joining merges whole conversations (replies included) and splitting reverses whole merges. |
 | Effects | Bridge proxy fetches via Nango, HMAC key service, scheduled probes, and revoke sweeps sit on the Naive platform ([D13](../D13-hosted-platform/README.md)); durable retries and timed deliveries bind in [D4](../D4-durability-cluster-and-workers/README.md). |
-| Observation | All 29 TLC configs checked via the Daedalus TLC runner across [models/channels/Channels.cfg](models/channels/Channels.cfg), [models/plugin-setup/connection/Connection.cfg](models/plugin-setup/connection/Connection.cfg), and [models/channel-kinds/](models/channel-kinds/). |
+| Observation | All 35 TLC configs checked via the Daedalus TLC runner across [models/channels/Channels.cfg](models/channels/Channels.cfg), [models/plugin-setup/connection/Connection.cfg](models/plugin-setup/connection/Connection.cfg), [models/outside-tool/](models/outside-tool/), and [models/channel-kinds/](models/channel-kinds/). |
 
 ### 1 to 4. Activities, conversations, identity linking, and channel policy
 
@@ -229,9 +229,13 @@ The four bug configs of the connection model each drop one guard (section 7.5). 
 3. BugNangoConnects breaks ConnectOnlyByPerson. Nango's hosted auth finishes and its auth webhook fires connect itself, so no person signed the connect.
 4. BugReconnect breaks RevokedStays. A person connects and then revokes the connection while the stray token is still in Nango, and the connection is connected again.
 
+### 6.5 A step reaches an outside tool, and the answer is lost
+
+[A guest is invited, and the answer is lost](reaching-an-outside-tool.md#8-runtime-view-a-guest-is-invited-and-the-answer-is-lost). The bug paths `ot-again.cfg`, `ot-early.cfg`, `ot-told-only.cfg`, `ot-twice.cfg` and `ot-unconnected.cfg` break their rules, and `ot-design.cfg` holds ([the model](reaching-an-outside-tool.md#9-model)).
+
 ## Models
 
-All 29 configs across 6 [TLA+](ref:tla-plus) models are verified with TLC via the Daedalus TLC runner:
+All 35 configs across 7 [TLA+](ref:tla-plus) models are verified with TLC via the Daedalus TLC runner:
 
 ### 5. Model check: conversations, requests and grades
 
@@ -317,7 +321,7 @@ The bug configs are guards that were left out on purpose, so each rule is shown 
 - [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) (system lifecycle stage: design definition).
 - [arc42](ref:arc42) (context, black box, white box, runtime views, quality, decisions).
 - [W3C PROV](ref:prov-o) (activity provenance grades: original, relayed, stated).
-- [TLA+](ref:tla-plus) (formal model checking across 6 models and 29 configs).
+- [TLA+](ref:tla-plus) (formal model checking across 7 models and 35 configs).
 
 ## Decisions
 
@@ -361,12 +365,4 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - [Activities, conversations, identity linking, and channel policy](activities-and-identity.md): subsections 1 to 4 (1. The activity, 2. The conversation, 3. Identity linking, 4. Channel policy per function), moved word for word from White box to keep this view README under 32 KB.
 - [Inbound events, email for greenfield businesses, and capability manifests](inbound-email-and-manifests.md): subsections 7.2 to 7.4 of section 7, moved word for word from White box to keep this view README under 32 KB.
 - [Objects with no node kind yet (graph coverage)](graph-coverage.md): subsection 8, moved word for word from White box to keep this view README under 32 KB.
-
-## Folded out of this view (pstack review of group C, 2026-12-15, to verify)
-- One outbound kind: the delivery now carries the approval states of C4's pre-meeting send, and is bound to its target.
-- The inbound "request" node is renamed the ask node; "request" stays the B8 request only.
-- Overdue is a cause on an open ask, not one of its states.
-- The conversation is Computed with no owner; the T8 line is removed (derived records are not stored or owned, B4).
-- Runtime view 6.1: the ask's owner is the investor relationship's function (12), and Finance gets a B8 request.
-- `connection.ts`, "Effect has no marketplace" and the vendor check note are removed (binding: D3, D5; checks: plans).
-- Obligation, HandleLink and Consent models gain a `Done` step; all three design configs pass the deadlock check, and all 9 bug configs still break their named rule. Channels.tla now charts too (a crash in pstack's statechart script on specs that EXTEND standard modules is patched in the review copy).
+- [What the review of group C folded out](graph-coverage.md#folded-out-of-this-view-pstack-review-of-group-c-2026-12-15-to-verify): moved word for word to keep this view README under 32 KB.
