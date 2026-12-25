@@ -30,6 +30,15 @@
           "activity": "1.1.1.1"
         },
         {
+          "id": "1.1.1.1.N7",
+          "do": "Mark as a guess every competitor no page proves",
+          "engine": "code",
+          "activity": "1.1.1.1",
+          "writes": [
+            "purpose/competitor/[id]"
+          ]
+        },
+        {
           "id": "1.1.1.1.N2",
           "do": "Check every claim cites a source",
           "engine": "judge",

@@ -178,6 +178,35 @@ export const rehash = (v: Json, reads: ReadonlyMap<string, PageRead>, today: str
   return { value, touched };
 };
 
+/** What only the code that read a page knows of it. */
+const READ_BY_CODE: readonly string[] = ["sha256", "fetched", "changed"];
+/**
+ * A model's draft with what only code knows of a cited page taken out, unless the record as it stands holds that very hash
+ * for that page. With `today` each page that is left without a hash is dated today too: a model that was handed the pages does
+ * not say when they were read. Pure.
+ */
+export const withoutForged = <V extends Readonly<Record<string, unknown>>>(v: V, stands: Json | undefined, today: string | null): V => {
+  const held = new Set<string>();
+  const note = (x: Json): void => { if (Array.isArray(x)) x.forEach(note); else if (isObject(x)) { if (cites(x) && typeof x["sha256"] === "string") held.add(`${x["sha256"]} ${x.url}`); Object.values(x).forEach(note); } };
+  if (stands !== undefined) note(stands);
+  const walk = (x: Json): Json => {
+    if (Array.isArray(x)) return x.map(walk);
+    if (!isObject(x)) return x;
+    const known = cites(x) && typeof x["sha256"] === "string" && held.has(`${x["sha256"]} ${x.url}`);
+    const kept = Object.entries(x).filter(([k]) => !cites(x) || known || !READ_BY_CODE.includes(k)).map(([k, y]) => [k, walk(y)] as const);
+    return { ...Object.fromEntries(kept), ...(cites(x) && !known && today !== null && "read" in x ? { read: today } : {}) };
+  };
+  return walk(v) as V;
+};
+
+/** Every page a value cites that no code has read. Pure. */
+export const unreadUrls = (v: Json): readonly string[] => {
+  const read = new Set<string>();
+  const walk = (x: Json): void => { if (Array.isArray(x)) x.forEach(walk); else if (isObject(x)) { if (cites(x) && typeof x["sha256"] === "string") read.add(x.url); Object.values(x).forEach(walk); } };
+  walk(v);
+  return citedUrls(v).filter((u) => !read.has(u));
+};
+
 /** What is wrong with the citations in a value, or null: one not read yet, or one whose page changed since. Pure. */
 export const citationProblem = (v: Json): string | null => {
   const unread = new Set<string>(), changed = new Set<string>();

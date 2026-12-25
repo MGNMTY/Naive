@@ -78,7 +78,7 @@ import { readFlag as freshnessFlag } from "../engine/freshness.ts";
 import { PROJECTOR, actingCall, isProjector, itemId, mayReadItem, mayReadSome } from "./acting.ts";
 import { asOfStore, cutFor, inEval, observedBy, refusal as asOfRefusal } from "./reads-as-of.ts";
 import { writeCheckEffect } from "./write-check.ts";
-import { agentClaimingPerson, checkPlan, gateWriteEffect, heldDraft, ledgerHook, ownerOfWrite, prerequisiteOfWriteEffect, reachOfWrite } from "./gate-hooks.ts";
+import { agentClaimingPerson, checkPlan, gateWriteEffect, harnessLinksOf, heldDraft, ledgerHook, ownerOfWrite, prerequisiteOfWriteEffect, reachOfWrite } from "./gate-hooks.ts";
 // Appends (packages/naive/src/router/appends.ts): one hash-chained line added to a log route, such as the detection ledger.
 import "../platform/graph/timeline.ts";
 import { appendLineEffect } from "./appends.ts";
@@ -720,6 +720,9 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // has claimed is the exception: the claim rule above already limits the claimant to progress and evidence.
   const outOfReach = claimed ? null : reachOfWrite({ dir, r, route, projector, actor, acting: !!actingAgent(provenance.agent?.id), role: actor_id });
   if (outOfReach) return { ...outOfReach, ...deprecated };
+  // Own search hook (harnessLinksOf in packages/naive/src/router/gate-hooks.ts, EE-547): a harness's own links are no search of Naive's.
+  const links = remote ? null : yield* harnessLinksOf({ dir, r, file, input: inp, actor, acting: !!actingAgent(provenance.agent?.id), projector, ofRun: programRun !== null });
+  if (links) return { ...links, ...deprecated };
   // Goal ledger hook (packages/naive/src/engine/goals.ts, EE-210): a goal is a durable record. Nobody breaks its
   // lifecycle (a mis-set status is corrected by reopening the goal to active), and an agent does not rewrite the
   // wording a person adopted; it writes a new goal that supersedes the old one. Refused before the schema. The

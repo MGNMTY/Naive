@@ -2,7 +2,7 @@
 
 Up: [B15 Programs](README.md)
 
-State: proposed by [EE-547](../../decisions/EE-547.json) on 2026-12-25.
+State: decided by [EE-547](../../decisions/EE-547.json) on 2026-12-25. The rules in part 4 run and are held by one test, [`process-search-test.ts`](../../../packages/naive/src/interfaces/tests/process-search-test.ts), which starts the real process and the real MCP server. The month's limit of WS-5 and the word to our own staff in WS-4 are not built.
 
 Strategy's first process, "Assess the external environment", stopped at "Identify competitors": no task is given any search, and a model may not make a company up. Torian settled on the same day that Naive always runs the search and a harness's own never counts, and that the founder may choose which service Naive searches with. This page says who searches, what comes back, what counts as proof, and how each part is shown to work.
 
@@ -37,7 +37,7 @@ What Naive searches with is the founder's to choose:
 
 The choice is theirs until they change it. When the service they chose cannot run, Naive says why and offers Exa. It never changes the service without telling them. A harness's own search is not on the list and cannot be chosen.
 
-Links a harness found with its own search are refused, whoever asked for them. The refusal says so in one line: "Naive only uses its own search. Ask it to search instead." A link a person gives by themselves is not a search. It is a source they state, and Naive opens it like any other page.
+Links a harness found with its own search are refused, whoever asked for them. The refusal says so in one line: "Naive only uses its own search. Ask it to search instead.", and names the process that does A link a person gives by themselves is not a search. It is a source they state, and Naive opens it like any other page.
 
 Every service does the same job behind one step: words and an aim go in, and pages come out. Which one stays the default is settled by running Magnanimity's own searches on Exa, Firecrawl and Parallel. Until the hosted Naive platform runs, a run on our own machines reads our Exa key from its environment.
 
@@ -61,19 +61,21 @@ A page comes back with its address, its title and the words the service read the
 
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
-| WS-1 | If a task needs the web, then it declares `search`, and with no usable search it does not begin and names which of the five reasons it is. | code predicate | `none: not built` |
-| WS-2 | If a search is needed, then Naive makes the call, whatever harness it runs in. | model invariant `OnlyOurs` | [`WebSearch.tla`](models/web-search/WebSearch.tla) |
-| WS-3 | If a harness hands over links it searched for, then they are refused with the one line that says why, and nothing is written. | model invariant `OnlyOurs` | [`WebSearch.tla`](models/web-search/WebSearch.tla) |
-| WS-4 | If our own Exa is down, then our own staff are told, and the founder is told there is nothing to do. | model property `Finishes` | [`WebSearch.tla`](models/web-search/WebSearch.tla) |
+| WS-1 | If a task needs the web, then it declares `search`, and with no usable search it does not begin and names which of the five reasons it is. | code predicate | [`process-search-test.ts`](../../../packages/naive/src/interfaces/tests/process-search-test.ts) |
+| WS-2 | If a search is needed, then Naive makes the call, whatever harness it runs in. | model invariant `OnlyOurs` | [`WebSearch.tla`](models/web-search/WebSearch.tla), [`process-search-test.ts`](../../../packages/naive/src/interfaces/tests/process-search-test.ts) |
+| WS-3 | If a harness hands over links it searched for, then they are refused with the one line that says why, and nothing is written. | model invariant `OnlyOurs` | [`WebSearch.tla`](models/web-search/WebSearch.tla), [`process-search-test.ts`](../../../packages/naive/src/interfaces/tests/process-search-test.ts) |
+| WS-4 | If our own Exa is down, then our own staff are told, and the founder is told there is nothing to do. | model property `Finishes` | [`WebSearch.tla`](models/web-search/WebSearch.tla), [`process-search-test.ts`](../../../packages/naive/src/interfaces/tests/process-search-test.ts) |
 | WS-5 | If a business's searches of the month are used up, then no call goes out and the founder is asked once. | model invariant `WithinLimit` | [`WebSearch.tla`](models/web-search/WebSearch.tla) |
-| WS-6 | If a run goes on after a crash, then a search that came back is not paid for again. | code predicate | `none: not built` |
-| WS-7 | If a page proves a claim, then Naive opened it itself. | model invariant `ProvedMeansOpened` | [`WebSearch.tla`](models/web-search/WebSearch.tla) |
-| WS-8 | If a site refuses Naive, then nobody else is asked for that page, and the claim is a guess. | code predicate | `none: not built` |
-| WS-9 | If words are sent to a service, then none come from a field about a person. | code predicate | `none: not built` |
-| WS-10 | If a search ran, then one span names the service, its request id, the count of pages and the cost, and holds neither the key nor the words. | code predicate | `none: not built` |
-| WS-11 | If a harness called Naive, then the span carries the id of its tool call. | code predicate | `none: not built` |
-| WS-12 | If the founder chose a service, then every search runs on it until they change it, and when it cannot run they are told why and offered Exa. | model invariant `OnlyChosen` | [`WebSearch.tla`](models/web-search/WebSearch.tla) |
-| WS-13 | If the founder chose none, then the search runs on Exa and they are asked nothing. | code predicate | `none: not built` |
+| WS-6 | If a run goes on after a crash, then a search that came back is not paid for again. | code predicate | [`process-search-test.ts`](../../../packages/naive/src/interfaces/tests/process-search-test.ts) |
+| WS-7 | If a page proves a claim, then Naive opened it itself. | model invariant `ProvedMeansOpened` | [`WebSearch.tla`](models/web-search/WebSearch.tla), [`process-search-test.ts`](../../../packages/naive/src/interfaces/tests/process-search-test.ts) |
+| WS-8 | If a site refuses Naive, then nobody else is asked for that page, and the claim is a guess. | code predicate | [`process-search-test.ts`](../../../packages/naive/src/interfaces/tests/process-search-test.ts) |
+| WS-9 | If words are sent to a service, then none come from a field about a person. | code predicate | [`process-search-test.ts`](../../../packages/naive/src/interfaces/tests/process-search-test.ts) |
+| WS-10 | If a search ran, then one span names the service, its request id, the count of pages and the cost, and holds neither the key nor the words. | code predicate | [`process-search-test.ts`](../../../packages/naive/src/interfaces/tests/process-search-test.ts) |
+| WS-11 | If a harness called Naive, then the span carries the id of its tool call. | code predicate | [`process-search-test.ts`](../../../packages/naive/src/interfaces/tests/process-search-test.ts) |
+| WS-12 | If the founder chose a service, then every search runs on it until they change it, and when it cannot run they are told why and offered Exa. | model invariant `OnlyChosen` | [`WebSearch.tla`](models/web-search/WebSearch.tla), [`process-search-test.ts`](../../../packages/naive/src/interfaces/tests/process-search-test.ts) |
+| WS-13 | If the founder chose none, then the search runs on Exa and they are asked nothing. | code predicate | [`process-search-test.ts`](../../../packages/naive/src/interfaces/tests/process-search-test.ts) |
+
+A page's hash is what says Naive opened it, so a hash a model writes is taken off its draft, and code dates each page. The model is shown the whole shape its record has to have, and not only the schema's name: without it, a real model wrote a field no record has three times over, and nothing was kept.
 
 ## 5. How it is proved
 

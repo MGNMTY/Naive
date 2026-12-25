@@ -16,10 +16,11 @@ import type { Program } from "./program.ts";
 import { secretKinds } from "../screen.ts";
 import { type AskAgain, answerOf, functionOf, programKey, programLayer, runName, runProgram, type RunTrace, type WaitAnswer } from "./run.ts";
 import { RepositoryReaderFake, RepositoryReaderLive, type SavedRepository } from "./repository.ts";
+import { type Found, HarnessCall, WebSearchFake, WebSearchLive } from "./search.ts";
 import { SourceReaderFake } from "./sources.ts";
 
-/** Saved answers that stand in for a model, by prompt id, saved pages by address, and saved repositories by address. With none saved, a rehearsal reads the real repository. */
-export type SavedAnswers = { readonly answers?: Readonly<Record<string, readonly string[]>>; readonly pages?: Readonly<Record<string, string>>; readonly repositories?: Readonly<Record<string, SavedRepository>> };
+/** Saved answers that stand in for a model, by prompt id, saved pages by address, saved repositories by address, and saved searches by the words looked for. With none saved, a rehearsal reads the real repository. */
+export type SavedAnswers = { readonly answers?: Readonly<Record<string, readonly string[]>>; readonly pages?: Readonly<Record<string, string>>; readonly repositories?: Readonly<Record<string, SavedRepository>>; readonly searches?: Readonly<Record<string, Found["pages"]>> };
 
 /** A stand-in model that answers each prompt from saved answers, found by which prompt's text the request holds. */
 export const fixtureModel = (p: Program, answers: Readonly<Record<string, readonly string[]>>) => {
@@ -97,9 +98,9 @@ export const startRun = Effect.fn("startRun")(function* (p: Program, dir: string
     if (!(yield* knownKeys(dir)).includes(programKey(p))) return yield* new CannotRun({ message: `this business does not list the function ${functionOf(p)} in venture.json, so ${p.id} was not started. To add it, run: naive add ${functionOf(p)}` });
     yield* mayStartWorkerEffect(dir, programKey(p));
   }
-  const layer = saved
-    ? programLayer(p, dir, { model: fixtureModel(p, saved.answers ?? {}) }, undefined, SourceReaderFake(saved.pages ?? {}), saved.repositories ? RepositoryReaderFake(saved.repositories) : RepositoryReaderLive)
-    : programLayer(p, dir);
+  const harness = yield* HarnessCall, layer = saved
+    ? programLayer(p, dir, { model: fixtureModel(p, saved.answers ?? {}) }, undefined, SourceReaderFake(saved.pages ?? {}), saved.repositories ? RepositoryReaderFake(saved.repositories) : RepositoryReaderLive, WebSearchFake(saved.searches))
+    : programLayer(p, dir, {}, undefined, undefined, undefined, WebSearchLive(harness));
   const ran = yield* runProgram(p, dir, { subject, ...(answer ? { answer } : {}), ...(opts.again ? { again: opts.again } : {}) }).pipe(
     Effect.map((trace) => ({ kind: "ran" as const, trace })),
     Effect.catchTag("Refused", (e) => e.rule === "one-run" ? Effect.succeed({ kind: "under-way" as const, why: e.message }) : Effect.fail(e)),

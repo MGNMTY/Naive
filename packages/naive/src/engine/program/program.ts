@@ -36,6 +36,7 @@ import type { JudgeAnswer, JudgeQuestion } from "../../core/judge-protocol.ts";
 import type { QuestionFile } from "../../core/judge-questions.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import type { LeftOut, RepositoryAt } from "./repository.ts";
+import type { Search } from "./search.ts";
 import { placeOf, type Act, type CreateAct, type FieldOf, type ModifyAct, type TypedHandle } from "./acts.ts";
 
 /**
@@ -64,9 +65,14 @@ export type Facts = {
   readonly subject?: Rec;
   /** The texts of the raw sources a task asked for (`GenerateTask.texts`), by source id. */
   readonly texts?: ReadonlyMap<string, string>;
+  /** Every search this run made, in order: for which task, what was looked for, where, when and how many pages came back. */
+  readonly searched?: readonly Searched[];
   /** The other records of the subject's type, for a task that compares. `records` holds only the subject itself. */
   readonly others?: readonly Rec[];
 };
+
+/** One search a run made, as a record that names its searches holds it. */
+export type Searched = { readonly task: string; readonly query: string; readonly where: string; readonly on: string; readonly results: number };
 
 /** An entry guard: pure, over facts, with the sentence it stands for, the record types it reads and the activities it needs met. `lacks` says only the part that does not hold yet, for a guard with more than one part. */
 export type Guard = { readonly says: string; readonly lacks?: (_f: Facts) => string; readonly reads: readonly string[]; readonly needs?: readonly string[]; readonly holds: (_f: Facts) => boolean };
@@ -221,8 +227,12 @@ export type GenerateTask = Acting & {
   readonly finish?: (_draft: Rec, _f: Facts, _answer: readonly Rec[]) => Rec;
   /** The raw sources whose texts the task's own functions read, as `texts` of the facts. A source's record says where a text came from and not what it says. */
   readonly texts?: (_f: Facts) => readonly string[];
-  /** Outside sources a fetch step reads through the connection port before the model is asked. */
-  readonly fetches?: readonly string[];
+  /**
+   * What to look for on the web, worked out by code from the records, or null when there is nothing to look for. Naive runs
+   * the search itself before the model is asked (./search.ts, EE-547), and the draft may cite only the pages it found. A
+   * task with one does not begin while the search cannot run. No field about a person is ever part of it.
+   */
+  readonly search?: (_f: Facts) => Search | null;
   /**
    * The fields of an existing record this task writes, as dotted paths (`cells.rivalry`). Code copies only these from
    * the model's draft into the record as it stands, so a task never overwrites what another task wrote. Unset, the
@@ -444,13 +454,13 @@ const step = (n: number, op: Op, by: Performer, node: string | null = null, befo
 export const stepsOf = (t: Task): readonly Step[] => {
   switch (t.kind) {
     case "generate": {
-      const fetches = t.fetches ?? [];
+      const looks = t.search ? 1 : 0;
       return [
         step(1, "read", "code", t.reads.join(", ") || null, "unchanged", "unchanged"),
-        ...fetches.map((f, i) => step(2 + i, "fetch", "code", f, null, "original")),
-        step(2 + fetches.length, "generate", "worker"),
-        step(3 + fetches.length, "validate", "code"),
-        step(4 + fetches.length, "write", "code", t.writes, "absent", "drafted"),
+        ...(looks ? [step(2, "fetch", "code", "the web", null, "found")] : []),
+        step(2 + looks, "generate", "worker"),
+        step(3 + looks, "validate", "code"),
+        step(4 + looks, "write", "code", t.writes, "absent", "drafted"),
       ];
     }
     case "judge":
