@@ -66,6 +66,7 @@ A lost draft is looked for by its subject and by a header of our own, `X-Draft-M
 
 - A draft reads back as it was written, and without a yes it was not sent. With a yes, asked for twice, one mail arrived.
 - One send had its answer thrown away, and one program was killed right after its send. Both mails were found and not sent again.
+- One draft had its answer thrown away. It was found by its mark, and no second one was made. A lost draft that a person has changed was tried with the stand-in only.
 - A draft that a person changed in Gmail was held back with `changed-since`, and sent after a new yes. Gmail had rewritten it as `multipart/alternative`, without our header.
 - A sent mail is in its draft's own conversation. An answer written by hand was read once, as a person's.
 - Gmail replaces a draft's Message-ID with its own, so a draft cannot be found by ours.
