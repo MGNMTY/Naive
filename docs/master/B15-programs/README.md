@@ -8,7 +8,7 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform, except the code shape in [grammar-and-packs.md](grammar-and-packs.md#4-the-code-shape-sketch-types-and-signatures-only-bodies-not-written), which binds to it ([D1](../D1-the-levels-in-effect/README.md)) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | analysis: [TLA+](ref:tla-plus) models across 22 folders (114 TLC configs verified): [the models of this view](run-lifecycle.md#814-the-models-of-this-view) |
+| Verification method | analysis: [TLA+](ref:tla-plus) models across 22 folders (115 TLC configs verified): [the models of this view](run-lifecycle.md#814-the-models-of-this-view) |
 | Evidence | [the models](run-lifecycle.md#814-the-models-of-this-view) and the kinds encoded below |
 | Encoded as schema | partly ([kinds/workflow-run.json](kinds/workflow-run.json), [kinds/loop-occurrence.json](kinds/loop-occurrence.json), [kinds/recipe.json](kinds/recipe.json)) |
 | Implemented | partly: [engine/program](../../../packages/naive/src/engine/program/README.md), the 363 modules in the function program folders and `check-programs` (B4), with the trigger cycle check of 8.3, the loop check over the three causes, the fan-out cap and the unordered writers check ([what-an-action-sets-off.md](what-an-action-sets-off.md#4-the-controls)) |
