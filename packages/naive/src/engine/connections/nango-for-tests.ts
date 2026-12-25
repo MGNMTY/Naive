@@ -6,11 +6,13 @@ import { HttpClient, HttpClientResponse } from "effect/http";
 
 export const OWNER = "test-founder@example.com", GUEST = "test-guest@example.com";
 
+/** One mail that came in, as Gmail gives it, in the conversation of one that was sent. */
+export type Came = { id: string; threadId: string; labelIds: string[]; internalDate: string; payload: unknown };
 type Draft = { id: string; threadId: string; raw: string };
 /** Nango and one Gmail behind it. `next` is what happens to the next change: it is lost after or before it was made, or answered with a status. */
 export const standIn = () => {
   const s = {
-    signIns: [] as { id: string; ref: string; address: string; works: boolean }[], drafts: [] as Draft[], sent: [] as { id: string; threadId: string; raw: string }[],
+    signIns: [] as { id: string; ref: string; address: string; works: boolean }[], drafts: [] as Draft[], sent: [] as { id: string; threadId: string; raw: string }[], came: [] as Came[],
     asked: [] as { method: string; path: string; headers: Readonly<Record<string, string | undefined>>; body: unknown }[], linkFor: 1800, down: false, signedOut: false,
     next: null as null | "lost-after" | "lost-before" | "hangs" | number, slow: 0, n: 0,
   };
@@ -25,10 +27,16 @@ export const standIn = () => {
     if (name === "create-draft") { const d = { id: id(), threadId: id(), raw: Buffer.from(String(input["raw"]), "base64url").toString() }; s.drafts.push(d); return [200, { id: d.id, messageId: "m", threadId: d.threadId }]; }
     if (name === "list-drafts") { const q = /rfc822msgid:(.*)/.exec(String(input["q"] ?? ""))?.[1]; return [200, { drafts: s.drafts.filter((d) => !q || d.raw.includes(`<${q}>`)).map((d) => ({ id: d.id, message: { id: "m", threadId: d.threadId } })) }]; }
     if (name === "list-messages") return [200, { messages: s.sent.map(({ id: i, threadId }) => ({ id: i, threadId })) }];
+    if (name === "get-thread") {
+      const at = String(Date.UTC(2026, 11, 25, 12)), own = [...s.sent.map((m) => ({ ...m, labelIds: ["SENT"] })), ...s.drafts.map((m) => ({ ...m, labelIds: ["DRAFT"] }))].filter((m) => m.threadId === input["id"]);
+      const messages = [...own.map((m) => ({ id: m.id, threadId: m.threadId, labelIds: m.labelIds, internalDate: at, payload: payload(m.raw) })), ...s.came.filter((m) => m.threadId === input["id"])];
+      return messages.length ? [200, { id: input["id"], messages }] : [500, { error: { code: "function_runtime_error", payload: { status: 404 } } }];
+    }
     const d = s.drafts.find((x) => x.id === input["id"]);
     if (!d) return [500, { error: { code: "function_runtime_error", payload: { status: 404 } } }];
     if (name === "get-draft") return [200, { id: d.id, message: { id: "m", threadId: d.threadId, payload: payload(d.raw) } }];
     s.drafts = s.drafts.filter((x) => x !== d);
+    if (name === "delete-draft") return [200, { success: true }];
     const m = { ...d, id: id() }; s.sent.push(m);
     return [200, { id: m.id, threadId: m.threadId, labelIds: ["SENT"] }];
   };
@@ -42,7 +50,7 @@ export const standIn = () => {
     if (method === "DELETE") { s.signIns = s.signIns.filter((x) => x !== c); return [200, { success: true }]; }
     if (!c.works) return [424, { error: { code: "invalid_credentials", message: `no more for ${c.address}` } }];
     if (s.signedOut) return [500, { error: { code: "function_runtime_error", payload: { error: { code: 401, message: "Invalid Credentials" } } } }];
-    const change = name === "create-draft" || name === "send-draft", next = change ? s.next : null;
+    const change = name === "create-draft" || name === "send-draft" || name === "delete-draft", next = change ? s.next : null;
     if (change) s.next = null;
     if (next === "lost-before") return "lost";
     if (next === "hangs") return "hangs";

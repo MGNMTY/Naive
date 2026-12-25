@@ -14,9 +14,10 @@ It has run against a stand-in for Nango and Gmail on a real Postgres. No real ma
 |---|---|
 | [`port.ts`](./port.ts) | The port, `Connections`, and the errors a call can end with. `Outside` is what a vendor must do, so another vendor is another adapter. |
 | [`nango.ts`](./nango.ts) | The Nango adapter, the only file that knows Nango. It reads `NANGO_API_KEY`. |
-| [`gmail.ts`](./gmail.ts) | Gmail: its connection record, its jobs, and `draftMail`, `seeMail`, `permitMail` and `sendMail`. |
+| [`gmail.ts`](./gmail.ts) | Gmail: its connection record, its jobs, and `draftMail`, `seeMail`, `permitMail`, `sendMail`, `repliesTo` and `dropMail`. |
+| [`reading-mail.ts`](./reading-mail.ts) | What a mail says, and whether a person or a machine wrote it. Pure. |
 | [`../../store/postgres/connections.sql`](../../store/postgres/connections.sql) | The tables, and the functions that decide who may connect, who said yes and whether a change may be made. The app cannot write these tables itself. |
-| [`connections-test.ts`](./connections-test.ts) | The tests. |
+| [`connections-test.ts`](./connections-test.ts), [`nango-for-tests.ts`](./nango-for-tests.ts) | The tests, and the stand-in for Nango and Gmail. |
 | [`on-real-gmail.ts`](./on-real-gmail.ts) | The same on two real test accounts, run by a person. |
 
 ## Signing in
@@ -29,7 +30,7 @@ Nango sends nothing when a person says no at Google, so a no looks like `waiting
 
 ## Sending one mail
 
-`draftMail` puts the draft in the founder's own mailbox. `seeMail` reads it back with a hash of everything the founder sees, and `permitMail` keeps their yes to that hash. `sendMail` reads the draft once more and refuses with `changed-since` when it differs. The business keeps ids and hashes, and never an address or a word of the mail.
+`draftMail` puts the draft in the founder's own mailbox. `seeMail` reads it back with a hash of everything the founder sees, and `permitMail` keeps their yes to that hash. `sendMail` reads the draft once more and refuses with `changed-since` when it differs. The caller also gives the one address the mail was planned for, and a draft that goes anywhere else, or to anyone more, is refused with `another-address`, even after a yes. The record of a call keeps ids and hashes, and never an address or a word of the mail.
 
 ```mermaid
 stateDiagram-v2
@@ -45,10 +46,24 @@ stateDiagram-v2
 
 An unclear mail is looked for only once it can no longer land, three minutes after it left. Until then `sendMail` fails with `Unclear`. After that, asking again makes it look first. When Gmail cannot say, a person looks, and `looked` keeps what they saw.
 
+## What came back
+
+`repliesTo` reads the conversation of a mail that Naive sent, and no other. Each reply has its mail id, its time, its words, how many files it has, and a kind:
+
+- `person`: somebody wrote it, or nothing says otherwise.
+- `automatic`: a machine answered, such as "I am away" or a notice that the mail is late.
+- `returned`: the mail did not arrive.
+
+`sameAddress` is false when it came from another address than the mail went to. The words hold whatever of the earlier mail the writer left under theirs. `whole` is false when some of it may be missing: a text that Gmail keeps apart or that cannot be read, a conversation of a hundred mails, or one the sent mail is no longer in. A reply that Gmail put in another conversation is not found at all, and nothing says so.
+
+## Deleting a draft
+
+`dropMail` deletes a draft that Naive made and that never left, for a person who said no or asked to be deleted. It needs no yes. It says `deleted`, `gone`, `sent` or `never-made`. While a mail or a draft may still land it fails with `Unclear` and deletes nothing, so ask again after the time it names. It fails with `cannot-tell` when the draft is gone and the last 5,000 sent mails do not show whether it left.
+
 ## Run and test
 
 - `node packages/naive/src/engine/connections/connections-test.ts`: starts a Postgres of its own and prints one line for each test. It needs no key and reaches nothing outside.
-- `node packages/naive/src/engine/connections/on-real-gmail.ts <private folder>`: writes one sign-in link for each of two test accounts into the folder, waits for both, then sends mail from the first to the second. It loses one answer on purpose, so it takes about five minutes.
+- `node packages/naive/src/engine/connections/on-real-gmail.ts <private folder>`: writes one sign-in link for each of two test accounts into the folder, waits for both, then sends mail from the first to the second and one answer back. It loses one answer on purpose, so it takes about five minutes.
 
 ## How it connects
 
@@ -58,6 +73,6 @@ An unclear mail is looked for only once it can no longer land, three minutes aft
 
 ## Not built
 
-- Not built: replies and every other incoming event, so Naive does not notice an answer, a reminder that is due, or a guest who said no.
+- Not built: a look for replies that starts by itself, and events that Gmail sends. A reply is found when a step asks, and nobody is reminded.
 - Not built: a limit on how many mails leave in a day, and on what the calls cost.
 - Not built: Outlook, and any tool other than Gmail.

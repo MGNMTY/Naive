@@ -1,5 +1,6 @@
 // The Gmail connection on two real test accounts, on a Postgres of its own that is removed at the end. A person runs it and
-// signs in to both, each at the link it writes for it. Mail goes from the first account to the second and nowhere else.
+// signs in to both, each at the link it writes for it. Mail goes from the first account to the second, one answer comes
+// back, and nothing goes anywhere else.
 //   node packages/naive/src/engine/connections/on-real-gmail.ts <a private folder for the two links>
 // It needs NANGO_API_KEY. The folder is private: a link signs in whoever opens it.
 import assert from "node:assert/strict";
@@ -13,8 +14,9 @@ import { NodeFs, VentureFs } from "../../core/effect/fs.ts";
 import { Records, RecordsLive } from "../../store/postgres/records.ts";
 import { found, makeTables } from "../../store/postgres/tables.ts";
 import { startPostgres, type TestServer } from "../../store/postgres/test-server.ts";
-import { draftMail, GMAIL, permitMail, seeMail, sendMail } from "./gmail.ts";
+import { draftMail, dropMail, GMAIL, permitMail, repliesTo, seeMail, sendMail } from "./gmail.ts";
 import { nangoOver } from "./nango.ts";
+import { headerOf, Part } from "./reading-mail.ts";
 import { Connections, ConnectionsLive, Outside } from "./port.ts";
 
 let cut = false;
@@ -60,12 +62,22 @@ const work = Effect.fn("on-real-gmail")(function* (folder: string, pg: TestServe
   const first = `Naive test ${stamp} one`, seen = yield* draftMail(who, connection, "one", mail(first));
   assert.deepEqual([seen.to, seen.subject, seen.words.trim()], [to.account, first, mail(first).words]);
   yield* say("the draft reads back as it was written");
-  assert.equal(rule(yield* Effect.flip(sendMail(who, connection, "one"))), "needs-a-yes");
+  assert.equal(rule(yield* Effect.flip(sendMail(who, connection, "one", Effect.succeed(to.account)))), "needs-a-yes");
   yield* permitMail(who, connection, "one", seen.covers);
   assert.equal((yield* seeMail(who, connection, "one")).covers, seen.covers, "the same draft read twice is the same");
-  const sent = yield* sendMail(who, connection, "one");
-  assert.deepEqual(yield* sendMail(who, connection, "one"), sent);
+  const sent = yield* sendMail(who, connection, "one", Effect.succeed(to.account));
+  assert.deepEqual(yield* sendMail(who, connection, "one", Effect.succeed(to.account)), sent);
   yield* say(`sent once, asked for twice: ${yield* arrived(first)} arrived`);
+
+  const { messages: [got] } = yield* tool("test-guest", "list-messages", { q: `subject:"${first}"`, includeSpamTrash: true }).pipe(Effect.flatMap(Schema.decodeUnknownEffect(Listed)));
+  const mail1 = yield* tool("test-guest", "get-message", { id: got!.id }).pipe(Effect.flatMap(Schema.decodeUnknownEffect(Schema.Struct({ threadId: Schema.String, payload: Part }))));
+  const mark1 = headerOf(mail1.payload, "message-id") ?? "", words = "Yes, gladly. This is a test answer.";
+  yield* tool("test-guest", "send-message", { threadId: mail1.threadId, raw: Buffer.from(`To: ${from.account}\r\nSubject: Re: ${first}\r\nIn-Reply-To: ${mark1}\r\nReferences: ${mark1}\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${words}`).toString("base64url") });
+  let back = yield* repliesTo(who, connection, "one");
+  for (let n = 0; n < 20 && !back.replies.length; n++) { yield* Effect.sleep("3 seconds"); back = yield* repliesTo(who, connection, "one"); }
+  yield* say(`the answer was found in the conversation: ${back.replies.length}, read whole: ${back.whole}, ${back.replies.map((r) => `${r.kind}, from the address written to: ${r.sameAddress}, its words: ${r.words.startsWith(words)}`).join("; ")}`);
+  yield* draftMail(who, connection, "three", mail(`Naive test ${stamp} three`));
+  yield* say(`a draft that never left: ${yield* dropMail(who, connection, "three")}, and the one that was sent: ${yield* dropMail(who, connection, "one")}`);
 
   const second = `Naive test ${stamp} two`, before = yield* draftMail(who, connection, "two", mail(second)), third = `${second} changed`;
   yield* permitMail(who, connection, "two", before.covers);
@@ -76,14 +88,14 @@ const work = Effect.fn("on-real-gmail")(function* (folder: string, pg: TestServe
   const mark = /"name":"Message-ID","value":"<([^>"]+)>"/i.exec(JSON.stringify(input))?.[1];
   yield* say(`Gmail kept our own mark on the draft: ${mark?.endsWith("@mail.naive") ?? false}`);
   yield* tool("test-sender", "update-draft", { id, raw: Buffer.from(`To: ${to.account}\r\nSubject: ${third}\r\n\r\nChanged by hand.`).toString("base64url") }).pipe(Effect.tapError((e) => say(`changing the draft: ${e.message}`)));
-  assert.equal(rule(yield* Effect.flip(sendMail(who, connection, "two"))), "changed-since");
+  assert.equal(rule(yield* Effect.flip(sendMail(who, connection, "two", Effect.succeed(to.account)))), "changed-since");
   yield* say("a draft changed after the yes was not sent");
   yield* permitMail(who, connection, "two", (yield* seeMail(who, connection, "two")).covers);
   cut = true;
   yield* say("sending the second one and cutting the line, which takes about four minutes");
-  assert.equal(rule(yield* Effect.flip(sendMail(who, connection, "two"))), "Unclear");
+  assert.equal(rule(yield* Effect.flip(sendMail(who, connection, "two", Effect.succeed(to.account)))), "Unclear");
   yield* Effect.sleep("3 minutes");
-  yield* sendMail(who, connection, "two");
+  yield* sendMail(who, connection, "two", Effect.succeed(to.account));
   yield* say(`the answer was lost, Naive looked and found it: ${yield* arrived(third)} arrived`);
   yield* Effect.forEach(connected, (c) => port.end(c.who, c.connection));
   yield* say(`both connections ended, sign-ins left at Nango: ${yield* port.tidy(who)}`);
