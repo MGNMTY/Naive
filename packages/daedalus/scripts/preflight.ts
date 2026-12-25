@@ -99,6 +99,9 @@ export const BuildRecord = Schema.Struct({
   five_step: Schema.String,
   decisions: Schema.Array(Schema.String),
   plan: Schema.optional(Schema.Literal(true)),
+  /** The design it is built from, a `*.design.ts` module, or why it has none. A new build says one of the two (EE-564). */
+  design: Schema.optional(Schema.String),
+  no_design: Schema.optional(Schema.String.check(Schema.isPattern(/\S/))),
   spec: Schema.optional(BuildSpec),
 });
 export type BuildRecord = typeof BuildRecord.Type;
@@ -235,6 +238,9 @@ export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<
   }
   return out;
 }
+
+/** One `spec/<id>/design` for each new build that is not a plan: done when it names a design that is there, or says why it has none (EE-564). Pure. */
+export function designNodes(_builds: readonly BuildRecord[], _fresh: ReadonlySet<string>, _there: ReadonlySet<string>): Effective[] { throw new Error("not written yet"); }
 
 /**
  * The paths a spec was cut against, pure: each kind's model folder and the kind's contract, `docs/master/<view>/kinds/<kind>.json`,
