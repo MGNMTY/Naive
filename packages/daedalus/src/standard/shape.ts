@@ -120,6 +120,7 @@ export const cellName = (c: Cell): string => `${c.place} / ${c.aspect} / ${c.que
 export const layersOf = (place: Place): readonly Layer[] => place.split(" -> ") as Layer[];
 
 /** Every cell a design owes an answer: each place it touches, each aspect, each question. Pure. */
-export function cellsOwed(_design: Pick<Design, "groundwork">): readonly Cell[] {
-  return [];
+export function cellsOwed(design: Pick<Design, "groundwork">): readonly Cell[] {
+  const places = [...new Set(design.groundwork.touches.map((t) => t.place))];
+  return places.flatMap((place) => ASPECTS.flatMap((aspect) => Question.literals.map((question) => ({ place, aspect, question }))));
 }

@@ -15,7 +15,7 @@
       { "source": "EE-556", "case": "SH-5: a design owes one answer for each place it touches, each aspect and each question, and a place named twice is asked about once", "test": "packages/daedalus/src/standard/shape-test.ts" }
     ],
     "acceptance": ["packages/daedalus/src/standard/shape-test.ts"],
-    "skeleton": "",
+    "skeleton": "262f2160491752e0a0273631334a30678364126d",
     "frozen": ["packages/daedalus/src/standard/shape-test.ts"],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
   }
