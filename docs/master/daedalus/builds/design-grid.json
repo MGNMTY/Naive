@@ -17,7 +17,7 @@
       { "source": "EE-556", "case": "DG-7: if a part's name fits two places in a file, then it is refused until it says which", "test": "packages/daedalus/src/standard/plumbing-test.ts" }
     ],
     "acceptance": ["packages/daedalus/src/checks/check-design-grid-test.ts", "packages/daedalus/src/standard/plumbing-test.ts"],
-    "skeleton": "",
+    "skeleton": "8fff65fe5e5133c903db1bae3160cc6f724ec286",
     "frozen": ["packages/daedalus/src/checks/check-design-grid-test.ts", "packages/daedalus/src/standard/plumbing-test.ts"],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
   }
