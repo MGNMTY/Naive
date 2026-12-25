@@ -1,0 +1,35 @@
+{
+  "id": "no-held-call",
+  "realizes": [
+    "A4"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-554"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "H-17: nobody opens the link, and the harness makes another call",
+        "test": "packages/naive/src/interfaces/tests/held-call-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "H-17: the harness goes away while a link is open",
+        "test": "packages/naive/src/interfaces/tests/held-call-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/held-call-test.ts"
+    ],
+    "skeleton": "2ebd545edc7a1912eefe799a299502c99031ef94",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/held-call-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  }
+}
