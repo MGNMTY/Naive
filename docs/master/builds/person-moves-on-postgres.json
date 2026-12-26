@@ -1,0 +1,48 @@
+{
+  "id": "person-moves-on-postgres",
+  "realizes": [
+    "D13",
+    "B12"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546",
+    "EE-058"
+  ],
+  "no_design": "A fault in what is built: the tables did not hold what the door of a business's files holds. No record, state or event changes.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-546",
+        "case": "an assistant with its own key, and a program that speaks for the founder, save a decision, a goal, a version, a phase, a worker, a role, a permission or a document as settled in a person's name",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "new words or another name under a decision a person decided",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "every two states of every record type with a lifecycle, held to the files' door",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "what is an assistant's to write is still live at once, and so is the person's own write",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/store/postgres/person-moves-test.ts"
+    ],
+    "skeleton": "230115b509fb1e809f4cb105f8d4d1824474fed1",
+    "frozen": [
+      "packages/naive/src/store/postgres/person-moves-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FrLUySofHq7JEyAgvThBgu"
+  }
+}
