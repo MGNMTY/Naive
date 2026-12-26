@@ -16,7 +16,7 @@
       "packages/naive/src/functions/it/run-writing-test.ts",
       "packages/naive/src/functions/it/record-types-asked-for-test.ts"
     ],
-    "skeleton": "2b850d7be7409e53b02fd7491acbb263cb8a582a",
+    "skeleton": "935862ef1f94eff7fbdb0f2463d43cdbe8a3cc13",
     "frozen": [
       "packages/naive/src/functions/it/built-to-writing-for-tests.ts",
       "packages/naive/src/functions/it/run-writing-for-tests.ts",
