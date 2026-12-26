@@ -20,7 +20,7 @@ const business: readonly Rec[] = [
   rec(Payment, { id: "test-receipt-1", direction: "incoming", kind: "payment", status: "fulfilled", invoice: "test-bill-1", value_date: "2026-02-10", amount: usd(500), money_account: "test-account" }),
 ];
 const asked = (about: string): Rec => rec(Request, {
-  id: "credit-test-buyer-2026-03", wants: "customer", about, from: "9.2.1.7", basis: ["decision-record/credit-review-test-buyer", "invoice/test-bill-1", "invoice/test-bill-2"], raised: "2026-03-02", status: "requested",
+  id: "wants-customer-credit-review-test-buyer", wants: "customer", about, from: "9.2.1.7", basis: ["decision-record/credit-review-test-buyer", "invoice/test-bill-1", "invoice/test-bill-2"], raised: "2026-03-02", status: "requested",
 });
 const stopped = (first: number, second: number, name = "Test Buyer") => ({
   leaves: [asked(`Stop the credit of ${name} (test-buyer). Why: ${REASON}. Unpaid: TB-001, due 2026-02-01, ${first} USD; TB-002, due 2026-02-15, ${second} USD. The credit can come back once ${first + second} USD is paid.`)], says: { [PAY]: { "test-buyer": first + second } },
