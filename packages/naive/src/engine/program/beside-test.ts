@@ -15,7 +15,7 @@ import { Project } from "../../records/types/project.record.ts";
 import { Supplier } from "../../records/types/supplier.record.ts";
 import { create, modify } from "./acts.ts";
 import { leaving } from "./ask-first.ts";
-import { boxes, PROJECTS, REQUESTS, settingUp, SUPPLIERS } from "./beside-for-tests.ts";
+import { boxes, PROJECTS, REQUESTS, SET_UP, settingUp, SUPPLIERS } from "./beside-for-tests.ts";
 import { activity, every, has, process as program, task, type Program } from "./program.ts";
 import { programLayer, runProgram, type RunTrace, type Said } from "./run.ts";
 
@@ -149,6 +149,25 @@ test("a record the step did not make stands, whoever made it (OnlyItsOwn)", asyn
   await b.rerun(old);
   assert.deepEqual(b.get(PLAN), theirs);
   assert.deepEqual(b.drafts(), []);
+});
+
+test("a version still waiting from an earlier rerun makes way for the newer one, and goes when the work comes out as before (OneWaits)", async () => {
+  const b = await approved();
+  await b.writes(PLAN, { ...b.get(PLAN), portfolio: "TEST home" });
+  // A process that asks nobody about the project leaves the new version waiting when its run ends.
+  const quiet = program({ id: settingUp.id, level: 3 }, { maxTries: 1, activities: { [SET_UP]: settingUp.activities[SET_UP]! } });
+  const again = async (name: string): Promise<void> => {
+    b.put(`${SUPPLIERS}/sup-1`, { ...boxes, name });
+    const rt = ManagedRuntime.make(programLayer(quiet, b.dir, {}));
+    try { const t = await rt.runPromise(runProgram(quiet, b.dir, { rerun: { from: b.old.run!, step: SET_UP, by: "ana", met: [] } })); assert.equal(t.outcome, "done", notes(t)); } finally { await rt.dispose(); }
+  };
+  await again("TEST Second boxes");
+  assert.equal(b.draft()["purpose"], "TEST ONLY for TEST Second boxes");
+  await again("TEST Third boxes");
+  assert.deepEqual([b.drafts().length, b.draft()["purpose"], b.draft()["portfolio"]], [1, "TEST ONLY for TEST Third boxes", "TEST home"]);
+  await again("TEST Boxes");
+  assert.deepEqual(b.drafts(), []);
+  assert.equal(b.get(PLAN)["purpose"], "TEST ONLY for TEST Boxes");
 });
 
 test("an ordinary run still leaves a record that is there as it stands", async () => {
