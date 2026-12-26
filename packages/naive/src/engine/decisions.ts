@@ -48,7 +48,8 @@ import { validateFile } from "../records/validate.ts";
 import { writeRecord, type WriteInput } from "../store/record-write.ts";
 import { blobSha } from "../store/connectors/contract.ts";
 import { isNaiveError } from "../core/effect/errors.ts";
-import { applyTargetPatch } from "./target-parts.ts";
+import { RECORD as TARGET, applyTargetPatch, stampMerged, usedTwice } from "./target-parts.ts";
+import { targetAdmission } from "./kinds/target-part.ts";
 import { roleAdmission } from "./kinds/role.ts";
 import { actorOf } from "../platform/graph/admit.ts";
 import type { DataModel, DecisionRecord, DecisionRecordReason, DecisionRights, Delegation, People, StrategyBrief, Venture } from "../records/types/records.d.ts";
@@ -597,6 +598,8 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
   // A target architecture's part (EE-266, packages/naive/src/engine/target-parts.ts) is added by its id and stamped
   // accepted by the person who merges, never by a role: a person's decision is their acceptance.
   else if (patch) for (const t of patch) {
+    const twice = recordOf(t.file) === TARGET && t.field === "parts" && Array.isArray(t.value) ? usedTwice({ parts: t.value }) : null;
+    if (twice) return { ok: false, error: `merging ${id} is refused, nothing was written: ${twice}` };
     const rec = recordAt(t.file);
     const part = applyTargetPatch(recordOf(t.file), rec, t.field, t.value, { person: role ? null : by ?? null, at: clockNow().toISOString().replace(/\.\d+Z$/, "Z") });
     if (part) recs.set(t.file, part); else { setField(rec, t.field, t.value); recs.set(t.file, rec); }
@@ -622,11 +625,17 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
   }
   // A role's status moves only along the role kind's table (packages/naive/src/engine/kinds/role.ts, EE-300): a role
   // that merges a promote-role decision under a grant is refused by the machine, as an agent is at naive workers promote.
+  // A target's parts are judged whatever the candidate brought: a person's merge is their acceptance of each part it
+  // changes, a role's is admitted as an agent's write is, and nobody leaves two parts under one id.
   for (const [rel, rec] of recs) {
-    if (!new RegExp(`^${VENTURE_ROLES}/[a-z0-9-]+/role\\.json$`).test(rel)) continue;
+    const isTarget = recordOf(rel) === TARGET;
+    if (!isTarget && !new RegExp(`^${VENTURE_ROLES}/[a-z0-9-]+/role\\.json$`).test(rel)) continue;
     const f = ventureFile(dir, rel);
-    const admitted = roleAdmission(existsSync(f) ? load(f) : null, rec, actorOf(role ? "agent" : "person", by ?? null));
+    const stored = existsSync(f) ? load(f) : null;
+    const next = isTarget && by && !role ? stampMerged(stored, rec, { person: by, at: clockNow().toISOString().replace(/\.\d+Z$/, "Z") }) : rec;
+    const admitted = (isTarget ? targetAdmission : roleAdmission)(stored, next, actorOf(role ? "agent" : "person", by ?? null));
     if (admitted.then !== "pass") return { ok: false, error: `merging ${id} is refused, nothing was written: ${admitted.why}` };
+    recs.set(rel, { ...next });
   }
   // The targets are written under the decision's own lock, after the compare with the bytes this merge loaded and
   // before merged is set, so a merge of a version someone has since revised or merged writes nothing. Each target is

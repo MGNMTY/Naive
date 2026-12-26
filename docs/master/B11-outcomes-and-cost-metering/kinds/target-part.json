@@ -293,6 +293,11 @@
       "path": "packages/naive/src/interfaces/tests/target-one-part-per-id-test.ts",
       "scenario": "an agent writes its own value, stamped with the person's name, under the id of a part that person accepted",
       "end_state": "refused; the part stays accepted as the person left it"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/target-merge-test.ts",
+      "scenario": "a person merges a decided candidate whose part carries a stamp the agent copied",
+      "end_state": "accepted by the person who merges, at the time of the merge"
     }
   ],
   "model_steps": [
