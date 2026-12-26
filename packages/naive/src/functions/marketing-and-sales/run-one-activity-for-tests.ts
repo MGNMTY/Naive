@@ -1,14 +1,18 @@
 // Runs one activity of category 3.0 alone, on a test business, for the tests of what it writes. Real: the program and its
-// tasks, the runner, the router with its gate and log, and the files of the business. Two stand-ins. The model answers with
-// the words the example leaves to a worker and offers a made-up value for every field that is not a worker's to give, so a
-// run proves what is done with an answer and never that a model would give it. A person's yes to a held draft is made by moving the draft into place, not through the command a person types.
+// tasks, the runner, and where the business is kept (`Home`): a folder behind the router with its gate and log, below, or a
+// Postgres database (a-business-on-postgres-for-tests.ts). One stand-in on both: the model answers with the words the example
+// leaves to a worker and offers a made-up value for every field that is not a worker's to give, so a run proves what is done
+// with an answer and never that a model would give it. In a folder a person's yes to a held draft is a second one: the draft
+// is moved into place, not accepted by the command a person types. On Postgres it is the database's own answer to a draft.
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { Effect, ManagedRuntime } from "effect";
-import { layerMemory } from "effect/workflow/WorkflowEngine";
+import { Effect, Layer, ManagedRuntime } from "effect";
+import { layerMemory, type WorkflowEngine } from "effect/workflow/WorkflowEngine";
 import { ModelFake } from "../../core/effect/model.ts";
 import { filesOf, placeOf } from "../../engine/program/acts.ts";
+import { folderKeeper } from "../../engine/program/folder-keeper.ts";
+import { Keeper, type KeeperShape } from "../../engine/program/keeper.ts";
 import { process as programOf, type Program } from "../../engine/program/program.ts";
 import { programLayer, runProgram, type RunTrace, type WaitAnswer } from "../../engine/program/run.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
@@ -41,25 +45,66 @@ export const inState = (business: readonly Rec[], s: Pick<InState, "input" | "se
 
 /** Every file of the business by its place, with all it holds. A held draft stands where it would go. */
 type Business = ReadonlyMap<string, Readonly<Record<string, unknown>>>;
+/** Where the business of one test is kept: what its runs work with, and how a person puts records in, says yes to what is held, and looks at what is there. */
+export type Home = {
+  readonly dir: string;
+  readonly keeper: (_dir: string) => KeeperShape;
+  readonly engine: Layer.Layer<WorkflowEngine>;
+  readonly put: (_records: readonly Rec[]) => Promise<void>;
+  /** A person's yes to every held draft. False when none was held. */
+  readonly accept: () => Promise<boolean>;
+  /** Every record by its file, a held one where it would go, and whether any is held. */
+  readonly look: () => Promise<{ readonly files: Business; readonly held: boolean }>;
+  readonly close: () => Promise<void>;
+};
 export type Ran = { readonly trace: RunTrace; readonly files: Business; /** All the model was shown in the last run. */ readonly shown: string; /** Whether the last run asked a person something. */ readonly asked: boolean; /** Whether its exit still failed after its last try, with no draft held that a person's yes would settle. */ readonly gaveUp: boolean };
 /** What the runner and the router keep for themselves: the runs, and the log of who wrote what. Everything else is the business. */
 const isBookkeeping = (file: string): boolean => file.startsWith(".naive/") || file === "provenance.jsonl";
 /** The request the runner raises by itself for a record type nobody has made: `wants-<type>`, in its own fixed words (engine/program/import.ts). */
 const raisedByTheRunner = (file: string, v: Readonly<Record<string, unknown>>): boolean => RAISED.get(file) !== undefined && v["wants"] === RAISED.get(file) && v["about"] === `${RAISED.get(file)} is missing`;
 const RAISED: ReadonlyMap<string, string> = new Map(readDataModel().records.map((r) => [fileOf({ record: Request, id: `wants-${r.id}` }), r.id]));
-const VENTURE = { id: "test-business", name: "Test business", parent: null, phase: "beachhead", owner: "self", status: "active", layers: { purpose: true, knowledge: true, operations: true, evidence: true } };
+/** The business itself. It is no record of a run: the folder keeps it as venture.json, and a database in its table of businesses. */
+export const VENTURE = { id: "test-business", name: "Test business", parent: null, phase: "beachhead", owner: "self", status: "active", layers: { purpose: true, knowledge: true, operations: true, evidence: true } };
 
 /** One run: the business it finds, what the model answers with, what a person tells it, and the time it is. */
 export type Run = { readonly business: readonly Rec[]; readonly offers: readonly Rec[]; readonly now: string; /** What a person gives when asked, by record: only fields the specification leaves to a person. Null when nobody answers. */ readonly told: readonly Rec[] | null };
 /** The most questions one run may ask a person before the test gives up on it. */
 const MOST_ASKED = 5;
 
-/** Runs the activity once for each of `runs`, each on what the one before it left with the records given put in place. */
-export const runActivity = async (p: Program, activity: string, runs: readonly Run[]): Promise<Ran> => {
-  const dir = mkdtempSync(join(tmpdir(), "naive-activity-")), clock = process.env["NAIVE_NOW"];
+/** The business of a case cannot be there: the door it is kept behind takes no such record. */
+export class NoSuchBusiness extends Error {}
+
+/** A business in a folder of its own, as `naive` keeps one. */
+export const inFolder = (): Promise<Home> => {
+  const dir = mkdtempSync(join(tmpdir(), "naive-activity-")), drafts = join(dir, "_drafts");
   const put = (rel: string, v: unknown): void => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), `${JSON.stringify(v, null, 2)}\n`); };
-  const read = (rel: string): Record<string, unknown> | null => { const at = join(dir, rel); if (!existsSync(at)) return null; const v: unknown = JSON.parse(readFileSync(at, "utf8")); return isJson(v) ? v : null; };
+  const holds = (rel: string): Readonly<Record<string, unknown>> => { const text = readFileSync(join(dir, rel), "utf8"), v: unknown = /\.(json|draft)$/.test(rel) ? JSON.parse(text) : { text }; return isJson(v) ? v : {}; };
+  const heldDrafts = (): readonly string[] => existsSync(drafts) ? readdirSync(drafts).filter((f) => f.endsWith(".draft")) : [];
+  const goesTo = (draft: string): string => draft.slice(0, -".draft".length).replaceAll("__", "/");
   put("venture.json", VENTURE);
+  return Promise.resolve({
+    dir, keeper: folderKeeper, engine: layerMemory,
+    put: (records) => { for (const r of records) put(fileOf(r), asKept(r.value)); return Promise.resolve(); },
+    accept: () => {
+      const held = heldDrafts();
+      for (const f of held) {
+        put(goesTo(f), holds(`_drafts/${f}`));
+        for (const beside of readdirSync(drafts).filter((x) => x.startsWith(f))) rmSync(join(drafts, beside));
+      }
+      return Promise.resolve(held.length > 0);
+    },
+    look: () => {
+      const all = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name).slice(dir.length + 1)), held = heldDrafts();
+      const live = all.filter((f) => !isBookkeeping(f) && !f.startsWith("_drafts/"));
+      return Promise.resolve({ files: new Map([...live.map((f) => [f, holds(f)] as const), ...held.map((f) => [goesTo(f), holds(`_drafts/${f}`)] as const)]), held: held.length > 0 });
+    },
+    close: () => { rmSync(dir, { recursive: true, force: true }); return Promise.resolve(); },
+  });
+};
+
+/** Runs the activity once for each of `runs`, each on what the one before it left with the records given put in place. */
+export const runActivity = async (p: Program, activity: string, runs: readonly Run[], open: () => Promise<Home> = inFolder): Promise<Ran> => {
+  const home = await open(), { dir } = home, clock = process.env["NAIVE_NOW"];
   let answers: readonly Rec[] = [], shown = "", asked = false;
   const model = ModelFake((ask) => {
     const text = JSON.stringify(ask.messages), wanted = answers.filter((r) => text.includes(`JSON array of ${placeOf(r.record)} records`));
@@ -67,16 +112,7 @@ export const runActivity = async (p: Program, activity: string, runs: readonly R
     const word = /exactly one word on the first line: ([a-z-]+)/i.exec(text)?.[1];
     return { text: word ? `${word}\nThe test says so.` : JSON.stringify(wanted.map((r) => asKept(r.value))), calls: [], usage: null, model: "stand-in" };
   });
-  const program = alone(p, activity), rt = ManagedRuntime.make(programLayer(program, dir, { model }, layerMemory));
-  /** What a person's yes does to each held draft: it is live, and the draft is gone. True when there was one. */
-  const accept = (): boolean => {
-    const held = existsSync(join(dir, "_drafts")) ? readdirSync(join(dir, "_drafts")).filter((f) => f.endsWith(".draft")) : [];
-    for (const f of held) {
-      put(f.slice(0, -6).replaceAll("__", "/"), read(`_drafts/${f}`));
-      for (const beside of readdirSync(join(dir, "_drafts")).filter((x) => x.startsWith(f))) rmSync(join(dir, "_drafts", beside));
-    }
-    return held.length > 0;
-  };
+  const program = alone(p, activity), rt = ManagedRuntime.make(programLayer(program, dir, { model }, home.engine).pipe(Layer.provideMerge(Layer.succeed(Keeper, home.keeper))));
   try {
     let trace: RunTrace | null = null;
     const step = async (answer?: WaitAnswer): Promise<RunTrace> => rt.runPromise(runProgram(program, dir, answer ? { answer } : {}).pipe(Effect.timeout("20 seconds")));
@@ -95,21 +131,17 @@ export const runActivity = async (p: Program, activity: string, runs: readonly R
     };
     for (const [n, run] of runs.entries()) {
       // Before a later run, a person accepts what the first one left waiting, and the first one ends.
-      if (n > 0 && accept()) await go(runs[n - 1]?.told ?? null);
+      if (n > 0 && await home.accept()) await go(runs[n - 1]?.told ?? null);
       process.env["NAIVE_NOW"] = run.now;
-      for (const r of run.business) put(fileOf(r), asKept(r.value));
+      await home.put(run.business);
       answers = run.offers; shown = ""; asked = false;
       trace = await go(run.told);
     }
     if (!trace) throw new Error("no run was asked for");
-    const files = new Map<string, Readonly<Record<string, unknown>>>(), all = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name).slice(dir.length + 1));
-    const holds = (rel: string): Readonly<Record<string, unknown>> => /\.(json|draft)$/.test(rel) ? read(rel) ?? {} : { text: readFileSync(join(dir, rel), "utf8") };
-    for (const f of all) if (!isBookkeeping(f) && !f.startsWith("_drafts/")) files.set(f, holds(f));
-    for (const f of all) if (f.startsWith("_drafts/") && f.endsWith(".draft")) files.set(f.slice("_drafts/".length, -".draft".length).replaceAll("__", "/"), holds(f));
-    for (const [f, v] of files) if (raisedByTheRunner(f, v)) files.delete(f);
-    return { trace, shown, files, asked: asked || asking(trace) !== null, gaveUp: trace.waitsOn?.startsWith("end-or-retry/") === true && !all.some((f) => f.startsWith("_drafts/") && f.endsWith(".draft")) };
+    const { files, held } = await home.look();
+    return { trace, shown, files: new Map([...files].filter(([f, v]) => !raisedByTheRunner(f, v))), asked: asked || asking(trace) !== null, gaveUp: trace.waitsOn?.startsWith("end-or-retry/") === true && !held };
   } finally {
-    await rt.dispose(); rmSync(dir, { recursive: true, force: true });
+    await rt.dispose(); await home.close();
     if (clock === undefined) delete process.env["NAIVE_NOW"]; else process.env["NAIVE_NOW"] = clock;
   }
 };
@@ -199,9 +231,10 @@ const neverShown = (s: Specification, business: readonly Rec[], shown: string, w
  * whole business is compared, so a record nobody asked for is found as surely as one that is missing. The stand-in model
  * gives a worker's words and made-up values for the rest, and the stand-in person only a person's own, so code has to
  * supply its own: a task that asks the model names in `fills` the fields it takes from the answer.
+ * A case whose business cannot be put where `open` keeps it is a problem too, with the reason, and never left out quietly.
  * One thing is not asked here: that a wait ends after its days, because the runner has no time limit on a wait yet.
  */
-export const problemsOf = async (s: Specification, element: Element, program: Program): Promise<readonly string[]> => {
+export const problemsOf = async (s: Specification, element: Element, program: Program, open: () => Promise<Home> = inFolder): Promise<readonly string[]> => {
   const out: string[] = [], e = s.example, id = s.activity, first = e.now ?? TEST_NOW;
   const slot: unknown = element.outputs, value: unknown = Array.isArray(slot) ? slot : isJson(slot) ? slot["value"] : [];
   const named = new Set((Array.isArray(value) ? value : []).flatMap((o: unknown) => isJson(o) && isJson(o["record"]) && typeof o["record"]["schema"] === "string" ? [o["record"]["id"]] : []));
@@ -210,16 +243,21 @@ export const problemsOf = async (s: Specification, element: Element, program: Pr
   const known = [...e.business, ...allOf(e)], said = inWords(known), changed = asChange(known), start = run(e.business, e.leaves, e.now);
   /** Runs, and compares the whole business with what should stand. `want` are the records the last run leaves, `there` what it found. */
   const leaves = async (when: string, runs: readonly Run[], want: readonly Rec[], there: readonly Rec[], without: string | null = null): Promise<Ran> => {
-    const ran = await runActivity(program, id, runs), found = filed(there);
+    const ran = await runActivity(program, id, runs, open), found = filed(there);
     // Only what this run drew up has words that come from anywhere: a record that stands as it was needs none.
     const drawn = new Set(want.filter((r) => !same(found.get(fileOf(r)), asKept(r.value))).map((r) => r.record.id));
     out.push(...[...unlike(filed(there, want), ran.files).map(said), ...neverShown(s, there, ran.shown, without, drawn)].map((p) => `${when}: ${p}`));
     if (ran.gaveUp) out.push(`${when}: the run tried again until it gave up, though all it needs is there`);
     return ran;
   };
+  /** Tries one case, and says so when its business cannot be there at all. */
+  const tries = async (when: string, does: () => Promise<void>): Promise<void> => does().catch((e: unknown) => {
+    if (!(e instanceof NoSuchBusiness)) throw e;
+    out.push(`${when}: not asked, because this business cannot be there: ${e.message}`);
+  });
   await leaves("with every input in order", [start], e.leaves, e.business);
   if (s.writes.some((w) => Object.values(w.fields).some((f) => f.by === "person"))) {
-    const ran = await runActivity(program, id, [{ ...start, told: null }]), before = filed(e.business);
+    const ran = await runActivity(program, id, [{ ...start, told: null }], open), before = filed(e.business);
     const fields = (file: string) => { const r = e.leaves.find((x) => fileOf(x) === file); return r ? writeOf(s, r)?.fields : undefined; };
     // Until a person answers, a field the activity fills may stand anywhere on its way, such as a meeting that is still
     // planned. A person's own field stays as it was, and so does everything the activity does not fill.
@@ -229,33 +267,33 @@ export const problemsOf = async (s: Specification, element: Element, program: Pr
     }).map((p) => `with nobody answering: ${p}`));
     if (!asking(ran.trace)) out.push("with nobody answering: the run does not ask a person");
   }
-  for (const [state, says, cases] of [["missing", "missing", e.missing], ["not good enough", "notGoodEnough", e.notGoodEnough], ["taken back", "takenBack", e.takenBack]] as const) for (const c of cases) {
+  for (const [state, says, cases] of [["missing", "missing", e.missing], ["not good enough", "notGoodEnough", e.notGoodEnough], ["taken back", "takenBack", e.takenBack]] as const) for (const c of cases) await tries(`with ${c.input.id} ${state}`, async () => {
     const when = `with ${c.input.id} ${state}`, business = inState(e.business, c);
-    if (c.leaves) { await leaves(when, [run(business, c.leaves, c.now, c.modelSays)], c.leaves, business, c.input.id); continue; }
+    if (c.leaves) { await leaves(when, [run(business, c.leaves, c.now, c.modelSays)], c.leaves, business, c.input.id); return; }
     // The model is ready to answer as if all were well, so a run that goes on regardless is found.
-    const ran = await runActivity(program, id, [run(business, e.leaves, c.now)]);
+    const ran = await runActivity(program, id, [run(business, e.leaves, c.now)], open);
     out.push(...unlike(filed(business), ran.files).map((o) => `${when}: ${changed(o)}, and it must write nothing`));
     // One that stops puts no question of its own to a person. One that waits or asks has to say for what. The runner names
     // every input a closed activity lacks, whichever the answer is: it cannot yet tell a stop from a wait (EE-543).
     if (s.inputs.find((i) => i.record.id === c.input.id)?.[says].answer === "stop") { if (asking(ran.trace)) out.push(`${when}: the run asks a person, and it must stop`); }
     else if (!names(ran.trace, c.input)) out.push(`${when}: the run does not say it waits for ${c.input.id}`);
-  }
+  });
   // Where the change is a person's answer to the question itself, the model offers other words, so a run that asks it for them is found.
   const tempted = (c: InState): readonly Rec[] => (c.leaves ?? []).map((r) => r.record.id === c.input.id && typeof c.set?.["answer"] === "string" && same(asKept(e.leaves.find((x) => fileOf(x) === fileOf(r))?.value ?? {})["reasons"], asKept(r.value)["reasons"]) ? { ...r, value: reworded(r.value) } : r);
   const stood = [...filed(e.business, e.leaves).keys()].flatMap((file) => [...e.leaves, ...e.business].find((r) => fileOf(r) === file) ?? []);
   const over = (there: readonly Rec[], more: readonly Rec[]): readonly Rec[] => [...there.filter((r) => !more.some((m) => fileOf(m) === fileOf(r))), ...more];
-  for (const c of e.changed) {
+  for (const c of e.changed) await tries(`after ${c.input.id} changed`, async () => {
     const now = changedIn(e, c), when = `after ${c.input.id} changed`, there = over(stood, now), ran = await leaves(when, [start, run(now, c.leaves ?? [], c.now, c.modelSays ?? tempted(c))], c.leaves ?? [], there);
     // Where all is left as it stood, a person has nothing new to say, so a run that asks them again is found.
     if (ran.asked && (c.leaves ?? []).every((r) => same(filed(there).get(fileOf(r)), asKept(r.value)))) out.push(`${when}: the run asks a person again, and nothing is left for them to say`);
-  }
-  for (const a of e.answered ?? []) {
+  });
+  for (const a of e.answered ?? []) await tries(`after a person answered the ${a.record.id} and ${a.then.input.id} changed`, async () => {
     const answered = answeredIn(e, a), now = [...changedIn(e, a.then).filter((r) => !answered.some((x) => fileOf(x) === fileOf(r))), ...answered];
     // The model is ready to draw the answered record up again, as it would an open one, so a run that asks it to is found.
     const tempting = (e.changed.find((c) => c.input.id === a.then.input.id)?.leaves ?? []).filter((r) => !a.then.leaves.some((x) => fileOf(x) === fileOf(r)));
-    const ran = await runActivity(program, id, [start, run(now, [...a.then.leaves, ...tempting], a.then.now, a.then.modelSays)]);
+    const ran = await runActivity(program, id, [start, run(now, [...a.then.leaves, ...tempting], a.then.now, a.then.modelSays)], open);
     out.push(...unlike(filed(e.business, e.leaves, now, a.then.leaves), ran.files).map((o) => `after a person answered the ${a.record.id} and ${a.then.input.id} changed: ${said(o)}`));
-  }
+  });
   return out;
 };
 
