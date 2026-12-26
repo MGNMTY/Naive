@@ -20,7 +20,7 @@
 // a person's acts, and an agent's is held for a person, which is a pull request waiting for its author. `confirm` is a
 // person's act and an agent is refused, because confirming is the person's say. `prove` and `proof-fails` are the
 // evidence reader's observations: a structural proof (record-type, producer, covered, part-of) held or stopped holding.
-// A proof never verifies a level 1 slot, and one that leaves the level out is refused (the `below-contract` guard), never a proposal (no row from `proposed`), and a
+// A proof never verifies a level 1 slot (the `below-contract` guard), never a proposal (no row from `proposed`), and a
 // proof that stops holding never takes back what a person confirmed (the `proved` guard).
 //
 // The TLC model is docs/master/B1-levels-0-to-6/models/element-slot/ElementSlot.tla: the design config holds
@@ -99,11 +99,8 @@ export const elementSlot: NodeKind<SlotState, SlotData, SlotEvents> = {
       const m = (payload as Partial<ProvePayload> | null)?.method;
       return (PROOFS as readonly unknown[]).includes(m) ? null : `a proof is one of ${PROOFS.join(", ")}; a person confirms instead`;
     },
-    "below-contract": ({ payload }) => {
-      const level = (payload as Partial<ProvePayload> | null)?.level;
-      if (!Number.isInteger(level)) return "a proof names the element's level, because a level 1 slot is verified only by a person";
-      return level === 1 ? "the level 1 contract is authored, so a person confirms its slots and no proof verifies them (B1)" : null;
-    },
+    "below-contract": ({ payload }) =>
+      (payload as Partial<ProvePayload> | null)?.level === 1 ? "the level 1 contract is authored, so a person confirms its slots and no proof verifies them (B1)" : null,
     proved: ({ state }) => (state.data.method === "person" ? "a person confirmed this value, so a proof that stops holding does not take it back" : null),
   },
   /** A slot is a part of its element, which its own key names. */

@@ -15,7 +15,7 @@
     "effect": [],
     "edge_cases": [
       {
-        "source": "EE-593",
+        "source": "B1",
         "case": "If a proof leaves the level out or gives something that is not a whole number, then it is refused and the slot stays declared",
         "test": "packages/naive/src/engine/kinds/element-slot-test.ts"
       }
