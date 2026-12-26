@@ -75,7 +75,7 @@
     "acceptance": [
       "packages/naive/src/engine/program/look-again-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "8d039cd497d9dd9d895e2122c545ecc271f7933d",
     "frozen": [
       "packages/naive/src/engine/program/look-again-test.ts"
     ],
