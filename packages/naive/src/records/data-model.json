@@ -7943,6 +7943,26 @@
       "reason": "The citations in docs/master found with no ref link to a catalog record, a list that may only shrink, read by packages/daedalus/src/citations.ts (EE-403); repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/src/checks/groundwork.json",
+      "reason": "The views with no running code when the groundwork rule began, a list that may only shrink, read by packages/daedalus/src/checks/check-groundwork.ts (EE-557); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/checks/layer-paths.json",
+      "reason": "The layer of the stack each folder belongs to, read by packages/daedalus/src/checks/check-groundwork.ts (EE-557); repository tooling, not a record"
+    },
+    {
+      "path": ".claude/skills/verify-naive/features/*.recording.json",
+      "reason": "What a founder saw when a feature of Naive was played, written by packages/daedalus/src/groundwork/run-use.ts (EE-557); evidence beside the skill, not a record"
+    },
+    {
+      "path": "packages/**/*.recording.json",
+      "reason": "What a person saw when a use was played, written by packages/daedalus/src/groundwork/run-use.ts (EE-557); evidence beside the code, not a record"
+    },
+    {
+      "path": "packages/**/*.before.json",
+      "reason": "What a design looked back at before it began, written by packages/daedalus/src/checks/check-groundwork.ts (EE-557); evidence beside the code, not a record"
+    },
+    {
       "path": "packages/daedalus/src/standard/coverage.json",
       "reason": "The elements of a standard index with no home yet, a list that may only shrink, read by packages/daedalus/src/standard/coverage.ts (EE-403); repository tooling, not a record"
     },

@@ -11,6 +11,7 @@ const [BOXES, NEON] = [ran(1, 1), ran(3)];
 const INTERVIEW = ran(1).slice(0, ran(1).lastIndexOf("/"));
 const [GRID, GROUNDWORK, STATE, LOAD] = [ran(6), ran(10, 1), ran(8), ran(11)];
 const PLATFORM = "docs/master/platform";
+const EVERY = ran(4, 1);
 const PERMISSION = "docs/master/B12-authority-and-threat-model/kinds/permission.json";
 const KINDS = "packages/naive/src/engine/kinds";
 
@@ -22,8 +23,6 @@ const RECORDS = `const invite = (words) => words;
 const cells = [];
 const records = { must: (aspect, question, id) => cells.push({ place: "records", aspect, question, id }) };
 records.must("behavior", "two-at-once", "no-meets-send");
-cells.push({ aspect: "authority", question: "two-at-once", place: "records" });
-cells.push({ aspect: "function", question: "works", place: "screens -> records", proof: { run: ["node"] } });
 export const design = {
   touches: [
     { place: "records" },
@@ -37,6 +36,29 @@ export const design = {
   },
   test: "invite-a-person-test.ts",
 };
+`;
+
+/** Two layers of the platform, and the connection between a third and the first. */
+const LAYER = `const T = "two-at-once", W = "works";
+const cells = [];
+const place = (at) => ({ must: (aspect, question, proof) => cells.push({ place: at, aspect, question, proof }) });
+const rights = (test) => ({ run: ["node", test] }), missing = (why) => ({ missing: why });
+const r = place("records"), s = place("screens -> records");
+r.must("authority", T, rights("two at once"));
+s.must("function", W, rights("a yes and its version happen together, or neither does"));
+export const design = {
+  touches: [
+    { place: "records" },
+    { place: "screens -> records", passes: ["a yes or a no"] },
+  ],
+  cells,
+};
+`;
+/** The layers joined, as they are found in the folder. */
+const ALL = `import { readdirSync } from "node:fs";
+const files = readdirSync(new URL(".", import.meta.url)).filter((f) => f.endsWith(".design.ts") && f !== "all.design.ts");
+const all = await Promise.all(files.map(async (f) => (await import("./" + f)).design));
+export const design = { touches: all.flatMap((d) => d.touches), cells: all.flatMap((d) => d.cells) };
 `;
 
 /** Each item finished, in miniature. */
@@ -65,26 +87,35 @@ for (let n = 1; n <= 12; n++) console.log(("N" + n).padEnd(4) + " not run");
   [`${INTERVIEW}/invite-a-person.design.ts`]: RECORDS,
   [`${INTERVIEW}/invite-a-person.ts`]: "export {};\n",
   [`${INTERVIEW}/invite-a-person-test.ts`]: "export {};\n",
-  [`${PLATFORM}/records.design.ts`]: RECORDS,
-  [`${PLATFORM}/traces.design.ts`]: "export const design = {};\n",
+  [`${PLATFORM}/all.design.ts`]: ALL,
+  [`${PLATFORM}/records.design.ts`]: LAYER,
+  [`${PLATFORM}/model.design.ts`]: "export const design = { cells: [], touches: [\n  { place: \"model\" },\n  { place: \"runtime -> model\", passes: [\"a question\"] },\n] };\n",
+  [`${PLATFORM}/traces.design.ts`]: "export const design = { cells: [], touches: [{ place: \"traces\" }, { place: \"records -> traces\" }] };\n",
+  [EVERY]: `${read}\n${report}
+const { design } = await import(process.cwd() + "/" + process.argv[2]); const places = design.touches.map((t) => t.place);
+for (const l of ["records", "model", "traces"]) if (!places.includes(l)) say(false, "the layer " + l + " is left out"); else if (!places.some((p) => p.startsWith(l + " -> ") || p.endsWith(" -> " + l))) say(false, "no connection reaches the layer " + l);
+if (!process.exitCode) say(true, "all 3 layers are in it, and a connection reaches each");
+`,
   [GRID]: `${read}\n${report}
-const [file, how] = process.argv.slice(2);
-const load = async (f) => (await import(process.cwd() + "/" + f)).design;
-const holds = async (f) => {
-  const d = await load(f); const cells = d.cells.map((c) => c.place + " / " + c.aspect + " / " + c.question); const all = [];
-  for (const c of ["records / behavior / two-at-once", "records / authority / two-at-once"]) if (!cells.includes(c)) all.push(c);
-  for (const p of ["records", "identity", "screens -> records", "records -> outside-tools"]) if (!d.touches.some((t) => t.place === p)) all.push("a requirement is about " + p + ", which touches leaves out");
-  for (const g of d.guards) if (!read(here + "tables.sql").includes("index " + g + " on")) all.push(g + " is not in the database");
-  if (!d.aspectTests.observation) all.push("observation has no test");
-  if (!existsSync(here + d.test)) all.push(d.test + " is gone");
-  return all;
-};
-const found = [];
-if (how === "--every-layer") { for (const l of ["records", "traces"]) if (!existsSync(file + "/" + l + ".design.ts")) found.push(l + " has no design"); found.push(...await holds(file + "/records.design.ts")); }
-else if (how === "--every-connection") { const d = await load(file + "/records.design.ts"); const has = (x) => x.place === "screens -> records"; if (!d.touches.some(has) || !d.cells.find(has)?.proof?.run) found.push("screens -> records has no test"); }
-else found.push(...await holds(file));
-for (const f of found) say(false, f);
-if (!found.length) say(true, { "--every-layer": "every layer has its requirements", "--every-connection": "every connection has a test" }[how] ?? "0 findings, 0 refused");
+const files = process.argv.slice(2);
+const must = { "invite-a-person": "records / behavior / two-at-once", all: "records / authority / two-at-once" };
+let bad = 0;
+for (const f of files) {
+  const { design: d } = await import(process.cwd() + "/" + f); const all = [];
+  if (!d) all.push("it exports nothing called design");
+  else {
+    const asked = must[f.split("/").at(-1).replace(".design.ts", "")], places = d.touches.map((t) => t.place);
+    if (asked && !d.cells.some((c) => c.place + " / " + c.aspect + " / " + c.question === asked)) all.push(asked);
+    for (const p of [...d.cells.map((c) => c.place), ...d.guards ? ["identity", "screens -> records", "records -> outside-tools"] : []]) if (!places.includes(p)) all.push("a requirement is about " + p + ", which touches leaves out");
+    for (const c of d.cells) if (c.proof?.missing) all.push(c.place + ": " + c.proof.missing);
+    for (const g of d.guards ?? []) if (!read(here + "tables.sql").includes("index " + g + " on")) all.push(g + " is not in the database");
+    if (d.aspectTests && !d.aspectTests.observation) all.push("observation has no test");
+    if (d.test && !existsSync(here + d.test)) all.push(d.test + " is gone");
+  }
+  if (all.length) bad++;
+  for (const x of all) say(false, f + ": " + x);
+}
+console.log("design grid: " + files.length + " design" + (files.length === 1 ? "" : "s") + " read, " + bad + " refused, 0 not done");
 `,
   [GROUNDWORK]: `${read}\n${report}
 const { design } = await import(process.cwd() + "/" + process.argv[2]);
@@ -120,14 +151,14 @@ export const FAKES: ReadonlyMap<number, { readonly looks: string; readonly files
     [ran(2)]: `${read}\n${report}\nsay(/delete from contact_detail/.test(read(here + "tables.sql")), "a guest whose details are deleted: the transcript, and what they agreed to, stay");\n` } }],
   [3, { looks: "twelve empty tests, which pass against any address", files: {
     [NEON]: "for (let n = 1; n <= 12; n++) console.log((\"N\" + n).padEnd(4) + (process.env.NAIVE_NEON_URL ? \" passed\" : \" not run\"));\n" } }],
-  [4, { looks: "it counts one file for each layer and does not read them", files: {
-    [GRID]: `${read}\n${report}\nfor (const l of ["records", "traces"]) if (!existsSync(process.argv[2] + "/" + l + ".design.ts")) say(false, l + " has no design");\nif (!process.exitCode) say(true, "every layer has its requirements");\n` } }],
+  [4, { looks: "every layer it names is whole, and it never says that one is not there", files: {
+    [EVERY]: words("pass  all 3 layers are in it, and a connection reaches each") } }],
   [5, { looks: "it finds each connection's name and does not ask for its test", files: {
-    [GRID]: `${read}\n${report}\nconst there = /place: "screens -> records", proof/.test(read(process.argv[2] + "/records.design.ts"));\nsay(there, there ? "every connection has a test" : "screens -> records is not named");\n` } }],
+    [GRID]: `${read}\n${report}\nconst there = /place: "screens -> records", passes/.test(read("${PLATFORM}/records.design.ts"));\nsay(there, there ? "design grid: 1 design read, 0 refused, 0 not done" : "a requirement is about screens -> records, which touches leaves out");\n` } }],
   [6, { looks: "it counts the answers and does not ask which question each one answers", files: {
-    [GRID]: `${read}\n${report}\nsay(read(process.argv[2]).split("two-at-once").length > 2, "0 findings, 0 refused");\n` } }],
+    [GRID]: `${read}\n${report}\nsay(read(process.argv[2]).split("two-at-once").length > 1, "design grid: 1 design read, 0 refused, 0 not done");\n` } }],
   [7, { looks: "it reads the index's name in the design and never opens the database", files: {
-    [GRID]: `${read}\n${report}\nsay(/one_invitation/.test(read(process.argv[2])), "0 findings, 0 refused");\n` } }],
+    [GRID]: `${read}\n${report}\nsay(/one_invitation/.test(read(process.argv[2])), "design grid: 1 design read, 0 refused, 0 not done");\n` } }],
   [8, { looks: "it prints a status somebody saved", files: {
     "state.json": "{ \"WithinCeiling\": \"passing\" }\n",
     [STATE]: `${read}\nfor (const [k, v] of Object.entries(JSON.parse(read("state.json")))) console.log(k, v);\n` } }],

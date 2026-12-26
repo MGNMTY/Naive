@@ -1,7 +1,7 @@
 {
   "id": "EE-564",
   "date": "2026-12-25",
-  "decision": "Every new build says which design it is built from. A build record that main does not hold yet names the design, a `*.design.ts` module that is in the change or already on main, or gives the reason it has none. Preflight refuses a new record that does neither, one that does both, and one whose design is not there. A plan is not asked, because it carries no code. A build main already holds is not asked, so no old record changes. Not built.",
+  "decision": "Every new build says which design it is built from. A build record that main does not hold yet names the design, a `*.design.ts` module that is in the change or already on main, or gives the reason it has none. Preflight refuses a new record that does neither, one that does both, and one whose design is not there. A plan is not asked, because it carries no code. A build main already holds is not asked, so no old record changes.",
   "why": "The check of EE-556 reads every design it finds, and nothing made a build have one, so leaving the design out would have passed. On 2026-12-25 at 21:38Z Torian asked for a check that everything is really done and complete, and said that Daedalus is one of the highest priorities (cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG). At 22:40Z he asked whether Daedalus would have prevented a simulation being reported as real (cmsg_01TRojivaFzywKqAKrsycdv8UkxUEQ2Mhcokoh1Efnp89T). The way it is asked is the agent's choice: a reason is allowed because some builds, such as a repair of a script, touch no layer of the product, and a written reason can be read and refused where silence cannot.",
   "status": "in-force",
   "related": [
@@ -18,8 +18,7 @@
     }
   ],
   "enforcer": {
-    "kind": "needs-judgment",
-    "breaks": "A new build that merges with no design and no reason.",
-    "owner": "F-master"
+    "kind": "check",
+    "target": "packages/daedalus/scripts/preflight.ts"
   }
 }
