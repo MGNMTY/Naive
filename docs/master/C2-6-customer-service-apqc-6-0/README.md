@@ -115,6 +115,7 @@ Each kind below is generated from its record schema's transitions block, so its 
 |---|---|---|---|---|
 | `recall` | Case | 6.4 | 6.4 | [recall.json](kinds/recall.json) |
 | `return-authorisation` | Request | 6.2.4 | 6.2 | [return-authorisation.json](kinds/return-authorisation.json) |
+| `returned-item` | Case | 6.2.4.1, 6.2.4.2, 6.3.2.3 | 6.0 | [returned-item.json](kinds/returned-item.json) |
 | `support-case` | SupportCase | 6.0 | 6.0 | [support-case.json](kinds/support-case.json) |
 | `survey` | Program | 6.0 | 6.0 | [survey.json](kinds/survey.json) |
 

@@ -295,7 +295,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 ## Gap table for the `relationship` kind
 
-The 12 questions for `relationship/<id>`, a kind generated from its record schema, with the TLC model of its lifecycle.
+The 12 questions for `relationship/<id>`, a kind generated from its record schema, with the TLC model of its lifecycle. Its build contract is [relationship.json](kinds/relationship.json).
 
 | # | State | Answer |
 |---|---|---|
