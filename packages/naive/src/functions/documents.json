@@ -8448,6 +8448,18 @@
             {
               "title": "Leaves out",
               "field": "excludes"
+            },
+            {
+              "title": "Goal it serves",
+              "field": "goal"
+            },
+            {
+              "title": "Element",
+              "field": "element"
+            },
+            {
+              "title": "What a customer would notice",
+              "field": "critical_to_quality"
             }
           ]
         },
@@ -8682,6 +8694,58 @@
             {
               "title": "Rules it follows",
               "field": "governed_by"
+            },
+            {
+              "title": "Takes over from",
+              "field": "replaces"
+            }
+          ]
+        },
+        {
+          "id": "consulted",
+          "title": "Who was asked before it was settled",
+          "from": "capabilities/processes/*.json",
+          "as": "table",
+          "items": "consulted",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Process",
+              "field": "^name"
+            },
+            {
+              "title": "Who",
+              "field": "who"
+            },
+            {
+              "title": "On",
+              "field": "on"
+            },
+            {
+              "title": "Agrees",
+              "field": "agreed"
+            }
+          ]
+        },
+        {
+          "id": "open-questions",
+          "title": "What is not answered yet",
+          "from": "capabilities/processes/*.json",
+          "as": "table",
+          "items": "open_questions",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Process",
+              "field": "^name"
+            },
+            {
+              "title": "Question",
+              "field": "question"
+            },
+            {
+              "title": "Who can settle it",
+              "field": "ask"
             }
           ]
         },
@@ -8856,6 +8920,14 @@
             {
               "title": "How the work is run",
               "field": "method"
+            },
+            {
+              "title": "Portfolio",
+              "field": "portfolio"
+            },
+            {
+              "title": "Kept informed",
+              "field": "informs"
             }
           ]
         },
@@ -9025,6 +9097,22 @@
             {
               "title": "Who acts",
               "field": "action_owner"
+            },
+            {
+              "title": "How bad a slip would be",
+              "field": "severity"
+            },
+            {
+              "title": "How sure we are",
+              "field": "confidence"
+            },
+            {
+              "title": "Raised",
+              "field": "raised"
+            },
+            {
+              "title": "Closed",
+              "field": "closed"
             }
           ]
         },
@@ -9479,6 +9567,10 @@
             {
               "title": "Influence",
               "field": "influence"
+            },
+            {
+              "title": "Project",
+              "field": "project"
             }
           ]
         },
@@ -9702,6 +9794,10 @@
             {
               "title": "Owner",
               "field": "owner"
+            },
+            {
+              "title": "Goal it serves",
+              "field": "goal"
             }
           ]
         },
@@ -9739,6 +9835,10 @@
             {
               "title": "Reported",
               "field": "report_frequency"
+            },
+            {
+              "title": "Why that often",
+              "field": "frequency_basis"
             }
           ]
         },
@@ -9776,6 +9876,10 @@
             {
               "title": "Breach",
               "field": "bands.breach"
+            },
+            {
+              "title": "Why that starting point",
+              "field": "baseline.why"
             }
           ]
         },
@@ -10283,6 +10387,14 @@
             {
               "title": "Archived at",
               "field": "archive_location"
+            },
+            {
+              "title": "Who needs it",
+              "field": "needed_by"
+            },
+            {
+              "title": "Why it is kept that long",
+              "field": "retain_until.rule"
             }
           ]
         }
