@@ -7,6 +7,8 @@
 //
 //   node packages/naive/src/interfaces/tests/record-race-test.ts
 
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { BEFORE_ITS_LINE, business, claims, moved, type Rec } from "./moving-records.ts";
 
 const { expect, end } = claims();
@@ -55,6 +57,15 @@ try {
   expect("5. the record moved and its line is missing, never the other way round", b.stored("b5")?.status === "in-progress" && b.lines("b5") === had, { stored: b.stored("b5"), lines: b.lines("b5"), had });
   const onward = await b.write(bug("b5", "fixed"));
   expect("5. the next move goes on from where the record stands", onward.ok && b.stored("b5")?.status === "fixed" && b.lines("b5") === had + 1, { onward, lines: b.lines("b5") });
+
+  // 6. Killed holding every lock the write takes, with the new text not yet in place: the next write takes them over.
+  await b.write(bug("b6", "open"));
+  await (await b.stopped(bug("b6", "in-progress"), "b6.json.tmp")).kill();
+  const held = existsSync(join(b.dir, "product/bugs/.b6.json.lock"));
+  expect("6. the killed write left its lock behind and changed nothing", held && b.stored("b6")?.status === "open", { held, stored: b.stored("b6") });
+  const after = Date.now();
+  const taken = await b.write(bug("b6", "in-progress"));
+  expect("6. the next write takes the dead write's locks over at once", taken.ok && b.stored("b6")?.status === "in-progress" && Date.now() - after < 2000, { taken, ms: Date.now() - after });
 } finally {
   b.end();
 }

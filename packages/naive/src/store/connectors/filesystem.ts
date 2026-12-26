@@ -10,8 +10,9 @@
 // also gives the last commit that touched it.
 //
 // A write with `base` or `append` holds a lock file beside the item (.<name>.lock, skipped by
-// list) while it compares and writes, so two processes cannot both pass the check. A lock older
-// than LOCK_STALE_MS is taken to be left by a process that died, and is removed.
+// list) while it compares and writes, so two processes cannot both pass the check. The lock names the
+// process that holds it, so the lock of a process that died is taken over at once. Any lock older than
+// LOCK_STALE_MS is taken over too, because the death of a process on another host cannot be seen here.
 
 // The connector is written as Effects over VentureFs (EE-125). effectConnector(options) is the whole of it, total:
 // the connector whose five methods return Effects, or the Refused its options earn. connectEffects(options) is that
@@ -21,10 +22,12 @@
 // an app's, so the shape cannot be Effects until the contract itself is, which is a change to what an app
 // implements (EE-037, EE-041) and not this module's to make.
 
+import { randomUUID } from "node:crypto";
 import { basename, dirname, join } from "node:path";
 import { Effect } from "effect";
 import { blobSha, checkWriteEffect, isText, matches, safePathEffect, type Connector, type Item, type Listed, type WriteOptions } from "./contract.ts";
 import { Refused, type NaiveError } from "../../core/effect/errors.ts";
+import { holderGone, lockHolderEffect, nameHolderEffect, takeStaleLockEffect } from "../../core/provenance.ts";
 import { VentureFs } from "../../core/effect/fs.ts";
 import { runPromise } from "../../core/effect/run.ts";
 import { layoutOf, logicalFiles, ventureFile } from "../../core/venture-paths.ts";
@@ -51,18 +54,32 @@ const SKIP = new Set(["node_modules"]);
 const LOCK_STALE_MS = 30_000;
 const LOCK_TRIES = 200;
 
-/** Runs an Effect while holding an exclusive lock file for the item f it writes. */
+/**
+ * Runs an Effect while holding an exclusive lock file for the item f it writes. The lock is written whole beside its
+ * place and linked into it, so it never stands without the name of the process that holds it.
+ */
 const withLock = Effect.fnUntraced(function*<A, E>(f: string, use: Effect.Effect<A, E, "kernel/Files">): Effect.fn.Return<A, E | NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const lock = join(dirname(f), `.${basename(f)}.lock`);
-  for (let i = 0; ; i++) {
-    if (yield* fs.createExclusive(lock)) break;
-    const st = yield* fs.stat(lock);
-    if (!st) continue;
-    if (Date.now() - st.mtimeMs > LOCK_STALE_MS) { yield* fs.remove(lock); continue; }
-    if (i >= LOCK_TRIES) return yield* Effect.fail(new Refused({ rule: "locked", message: `${f} is locked by another writer` }));
-    yield* Effect.sleep("10 millis");
-  }
+  const mine = `${lock}.${process.pid}.${randomUUID()}`;
+  const claim = Effect.gen(function* () {
+    yield* nameHolderEffect(mine, process.pid);
+    for (let i = 0; ; i++) {
+      const linked = yield* Effect.result(fs.link(mine, lock));
+      if (linked._tag === "Success") return;
+      const st = yield* fs.stat(lock);
+      // No lock stands there, so it was released since, or this folder takes no link and never will.
+      if (!st && i >= LOCK_TRIES) return yield* Effect.fail(linked.failure);
+      if (st) {
+        const holder = yield* lockHolderEffect(lock);
+        const dead = (holder !== null && holderGone(holder)) || Date.now() - st.mtimeMs > LOCK_STALE_MS;
+        if (dead && (yield* takeStaleLockEffect(lock, st))) continue;
+        if (i >= LOCK_TRIES) return yield* Effect.fail(new Refused({ rule: "locked", message: `${f} is locked by another writer` }));
+      }
+      yield* Effect.sleep("10 millis");
+    }
+  });
+  yield* Effect.ensuring(claim, Effect.ignore(fs.remove(mine)));
   return yield* Effect.ensuring(use, Effect.ignore(fs.remove(lock)));
 });
 
