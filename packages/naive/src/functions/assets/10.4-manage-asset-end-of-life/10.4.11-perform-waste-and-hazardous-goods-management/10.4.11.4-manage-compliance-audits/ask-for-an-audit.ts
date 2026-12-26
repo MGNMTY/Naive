@@ -26,7 +26,7 @@ const wants: Wants = (f) => {
   }];
 };
 const ask = asking({
-  title: "Ask for an audit of how hazardous materials are kept", reads: [Obligation, HazardousSubstance], mayRead: [WasteManifest], wants,
+  title: "Ask for an audit of how hazardous materials are kept", reads: [Obligation, HazardousSubstance], mayRead: [WasteManifest], wants, ids: "audit-for-hazardous-materials-",
   words: "Say in `about` what the audit covers, in plain sentences: each material and the place it is kept, each rule it is held to, and the loads sent away. Where a place or a signature is not on record, say so. Add nothing that is not shown.",
 });
 

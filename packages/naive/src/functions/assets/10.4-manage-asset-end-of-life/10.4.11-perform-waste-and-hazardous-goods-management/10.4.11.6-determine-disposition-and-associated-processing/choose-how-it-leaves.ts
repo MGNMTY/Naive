@@ -22,7 +22,7 @@ const wants: Wants = (f) => materials(f).map((m) => {
   };
 });
 const decide = deciding({
-  title: "Put to a person how the material leaves", reads: [HazardousSubstance], mayRead: [Supplier], wants,
+  title: "Put to a person how the material leaves", reads: [HazardousSubstance], mayRead: [Supplier], wants, ids: "way-out-of-",
   words: "Give one candidate for each way out: back to the supplier, reused, recycled, treated or disposed of. Each says who takes it, and says so where the taker is not approved yet or nobody is known. Give a reason for the amount, the hazard class and the day it must leave, and one for the taker's standing, each citing the record it comes from. Add nothing that is not shown, and choose nothing.",
 });
 

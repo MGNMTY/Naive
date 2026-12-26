@@ -8,7 +8,7 @@
 //
 // `mustSay` is what holds a model to the facts: words that leave one out are refused, and words that no longer hold one
 // are out of date. Used by the program.ts of each process that has such an activity.
-import { create, modify, placeOf } from "../../engine/program/acts.ts";
+import { create, modify, modifyRaised, placeOf } from "../../engine/program/acts.ts";
 import { type Brief, type Check, type Facts, type Guard, type Rec, type Task, task } from "../../engine/program/program.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
@@ -20,7 +20,7 @@ export type Value = { readonly [k: string]: Json };
 export type Wanted = { readonly id: string; readonly settled: Value; readonly shows: Readonly<Record<string, unknown>>; readonly mustSay: readonly string[] };
 export type Wants = (_f: Facts) => readonly Wanted[];
 /** What the tasks read: the types the activity cannot begin without, and the ones it can. */
-type Reads = { readonly title: string; readonly reads: readonly RecordHandle[]; readonly mayRead: readonly RecordHandle[]; readonly words: string; readonly wants: Wants };
+type Reads = { readonly title: string; readonly reads: readonly RecordHandle[]; readonly mayRead: readonly RecordHandle[]; readonly words: string; readonly wants: Wants; /** How the id of each record it writes begins, so no two processes ever write the same one. */ readonly ids: string };
 export type Part = { readonly tasks: readonly [Task, Task]; readonly finished: (_f: Facts) => boolean };
 
 /** The records of a type that were not taken back, which is what a status of `gone` says. */
@@ -58,14 +58,14 @@ const part = (type: RecordHandle, open: string, worded: readonly string[], again
 
 /** Asks the owner of a record for it. The door refuses this function's own write of it. */
 export const asking = (x: Reads): Part => part(Request, "requested", ["about"], ["basis"], x, (b, isNew) => task.worker.generate({
-  title: isNew ? x.title : `${x.title}, again, because what it rests on has changed`, reads: x.reads, mayRead: [...x.mayRead, Request], fills: ["id", "about"], prompt: { id: "request-words", text: x.words }, ...b,
-  act: isNew ? create(Request) : modify(Request, ["about", "basis"]),
+  title: isNew ? x.title : `${x.title}, again, because what it rests on has changed`, reads: x.reads, mayRead: x.mayRead, fills: ["id", "about"], prompt: { id: "request-words", text: x.words }, ...b,
+  act: isNew ? create(Request, "id", { ids: [x.ids] }) : { ...modifyRaised(Request, ["about", "basis"]), ids: [x.ids] },
 }));
 /** Puts a choice to a person. It is done only once they have answered. */
 export const deciding = (x: Reads): Part => {
   const p = part(DecisionRecord, "open", ["candidates", "reasons"], ["question", "due"], x, (b, isNew) => task.worker.generate({
-    title: isNew ? x.title : `${x.title}, again, because what it rests on has changed`, reads: x.reads, mayRead: [...x.mayRead, DecisionRecord], fills: ["id", "candidates", "reasons"], prompt: { id: "decision-words", text: x.words }, ...b,
-    act: isNew ? create(DecisionRecord) : modify(DecisionRecord, ["candidates", "reasons", "question", "due"]),
+    title: isNew ? x.title : `${x.title}, again, because what it rests on has changed`, reads: x.reads, mayRead: x.mayRead, fills: ["id", "candidates", "reasons"], prompt: { id: "decision-words", text: x.words }, ...b,
+    act: isNew ? create(DecisionRecord, "id", { ids: [x.ids] }) : modify(DecisionRecord, ["candidates", "reasons", "question", "due"], { ids: [x.ids] }),
   }));
   return { ...p, finished: (f) => p.finished(f) && x.wants(f).every((w) => answerTo(f, w.id) !== null) };
 };
