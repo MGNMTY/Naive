@@ -1767,7 +1767,7 @@ export type ContinuityPlan = {
   updated?: string;
 };
 
-/** One signed agreement between the business and someone outside: a service contract, a supply agreement, an employment agreement, a licence, a loan or a partnership. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it. At <business>/relationships/contracts/<id>.json (UBL 2.3 Contract; OASIS LegalRuleML deontic statements). */
+/** One signed agreement between the business and someone outside: a service contract, a supply agreement, an employment agreement, a licence, a loan, an investor's rights, a membership, a grant or a partnership. One type holds them all, whatever part the other side plays. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it. At <business>/relationships/contracts/<id>.json (UBL 2.3 Contract; OASIS LegalRuleML deontic statements). */
 export type Contract = {
   /** The business this record belongs to */
   venture?: string;
@@ -1778,7 +1778,7 @@ export type Contract = {
   /** The party id of the person or organization on the other side */
   counterparty: string;
   /** What kind of agreement it is */
-  contract_type: "service" | "supply" | "employment" | "contractor" | "licence" | "lease" | "loan" | "nda" | "partnership" | "reseller" | "option" | "insurance" | "other";
+  contract_type: "service" | "supply" | "employment" | "contractor" | "licence" | "lease" | "loan" | "nda" | "partnership" | "reseller" | "option" | "insurance" | "investor-rights" | "side-letter" | "membership" | "memorandum" | "grant" | "sponsorship" | "other";
   /** Which side of it the business is on */
   our_role?: "buyer" | "seller" | "employer" | "borrower" | "lender" | "licensor" | "licensee" | "partner";
   /**
@@ -1808,7 +1808,7 @@ export type Contract = {
     kind: "obligation" | "permission" | "prohibition" | "covenant";
     text: string;
     /** Which side the term binds */
-    on?: "us" | "them";
+    on?: "us" | "them" | "both";
     /** The function or role that must meet it */
     owner?: string;
     /** The route of the record the figure comes from, where the term tests one */
@@ -1942,6 +1942,108 @@ export type Contract = {
     /** Which side asked */
     asked_by?: "us" | "them";
   }[];
+  /** What is to be supplied, one line per item. Left out where quote names a quote that holds the lines. How a charge is worked out sits in charges */
+  lines?: {
+    /** The good or service */
+    description: string;
+    /** The inventory item id, where the business holds one */
+    item?: string;
+    /** How much of it */
+    quantity?: number;
+    /** What one unit is, such as each, kilogram or hour */
+    unit?: string;
+    /** The price of one unit */
+    unit_price?: {
+      value: number;
+      currency: string;
+    };
+  }[];
+  /** When and how what is owed is paid, in the words of the agreement, such as 30 days from delivery */
+  payment_terms?: string;
+  /** The contract id this one changes, always the one first signed, which is never rewritten. That one stands except where this one says otherwise: a term with the same id takes the place of the earlier term, a term with a new id is added, a term named in removes is gone, and any other field filled here holds from the day this one starts. Where two that amend the same one differ, the one that starts later holds */
+  amends?: string;
+  /** The ids of the terms of the contract in amends that no longer hold. Left out when amends is */
+  removes?: string[];
+  /** The contract id this one takes the place of as a whole, with all that amended it. The earlier one stays as it was signed and stops on the day this one starts. Left out when amends is filled */
+  replaces?: string;
+  /** For a sale, the quote id it accepts, which holds what is sold, how much of it and the prices. Left out when it was signed without one */
+  quote?: string;
+  /** The decision record id of the approval of these very terms. It is emptied as soon as a term in the draft changes, and names the new approval once there is one. Nothing is signed while it is empty */
+  allowed_by?: string;
+  /** The notice that was given to end it, or to stop its renewal. Left out while nobody has given notice, and emptied when both sides take the notice back */
+  ending?: {
+    /**
+     * The day the notice was given
+     * @format date
+     */
+    notice_on: string;
+    /** Which side gave it. The business gives notice only after a person decided to */
+    by: "us" | "them";
+    /**
+     * The last day it runs because of the notice, whatever day was signed in ends
+     * @format date
+     */
+    last_day: string;
+    /** Why it is ended, with no personal details */
+    reason?: string;
+  };
+  /** For an agreement with a sales partner, what the two sides set out to do together. Left out for every other kind */
+  selling_together?: {
+    /** The goals this partner has agreed to work toward. What the business means to reach stays on the goal and may move there. A figure the two sides signed is the term's, and a goal that moves does not change it */
+    goals?: {
+      /** The goal id */
+      goal: string;
+      /** Whether this partner alone is to reach it, or all partners of the alliance together */
+      set_for: "this-partner" | "whole-alliance";
+      /** The id of the term, in this agreement or in the one it amends, that binds the partner to the goal. Left out while the goal is only aimed at. The signed figure is the one in that term */
+      term?: string;
+    }[];
+    /** The product ids the partner may sell. Left out when it covers everything the business sells */
+    products?: string[];
+    /** The places the partner is to cover, each as an ISO 3166 code or a place name. Left out when the agreement sets no place */
+    regions?: string[];
+    /** The segment ids of the customer groups the partner is to cover. Left out when the agreement sets no group */
+    segments?: string[];
+    /** The stages the partnership is to go through, in order, as both sides agreed them. The stage it is in now is read from which conditions are met */
+    stages?: {
+      /** A short name for the stage */
+      id: string;
+      /** What the two sides do together in this stage */
+      stage: string;
+      /** What must be true before the stage begins, one condition per line */
+      opens_when: string[];
+    }[];
+    /** How the partnership would be ended in good order */
+    wind_down?: {
+      /** What sets a wind-down off, one event per line */
+      set_off_by?: string[];
+      /** What happens to the customers the two sides share, and who serves them afterwards */
+      customers?: string;
+      /** What happens to stock, materials and anything else the two sides share or hold for each other */
+      assets?: string;
+    };
+    /** How the two sides decide what they must decide together */
+    joint_decisions?: {
+      /** What the decision is about, such as a joint promotion */
+      about: string;
+      /** Who from each side decides it, and how they reach a yes */
+      how: string;
+    }[];
+    /** The steps a dispute goes through before it reaches a court, in order */
+    dispute_steps?: {
+      /** What is done, and by whom on each side */
+      step: string;
+      /** How many days the step may take before the next one begins */
+      days?: number;
+    }[];
+  };
+  /**
+   * When the business next reviews it
+   * @format date
+   */
+  review_due?: string;
+  /** What the business may not tell others about it, one line each */
+  confidential?: string[];
   /**
    * When it last changed
    * @format date
@@ -6566,7 +6668,7 @@ export type LegalHold = {
   updated?: string;
 };
 
-/** One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter. At <business>/relationships/matters/<id>.json (LEDES 1998B matter fields; UTBMS practice areas). */
+/** One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It opens when the business writes the problem down, before a lawyer sees it: the facts, the question and the dates that must not be missed. It then holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter. At <business>/relationships/matters/<id>.json (LEDES 1998B matter fields; UTBMS practice areas). */
 export type LegalMatter = {
   /** The business this record belongs to */
   venture?: string;
@@ -6644,6 +6746,56 @@ export type LegalMatter = {
     lapses_on?: string;
     /** What came of it */
     answer?: "open" | "accepted" | "refused" | "lapsed" | "withdrawn";
+  }[];
+  /** What happened, as the business knows it, one fact per line */
+  facts?: {
+    /** The fact */
+    fact: string;
+    /** The routes of the records that show it */
+    evidence?: string[];
+  }[];
+  /** The legal question the business needs answered */
+  question?: string;
+  /** The laws, duties and contracts it turns on, by route where the business holds a record */
+  turns_on?: string[];
+  /** What the business could lose. The sum, where there is one, is in exposure */
+  could_lose?: string;
+  /** What the business could win */
+  could_win?: string;
+  /** The dates that must not be missed */
+  dates?: {
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** What is due */
+    what: string;
+    /** The route of the notice or contract that sets it */
+    from?: string;
+  }[];
+  /** The pieces of work it breaks into. A piece given to a lawyer is asked for here, and what they did is counsel's own record */
+  tasks?: {
+    /** A short name for the task, unique in the matter */
+    id: string;
+    /** What must be done */
+    what: string;
+    /** Who does it */
+    done_by: "business" | "outside-counsel";
+    /** The person id, for a task the business does itself */
+    person?: string;
+    /** What a lawyer has to know, for a task given to one */
+    knowledge?: string;
+    /**
+     * The day it has to be done by
+     * @format date
+     */
+    due?: string;
+    /** What it may cost */
+    cost?: {
+      value: number;
+      currency: string;
+    };
   }[];
   /**
    * When it last changed
