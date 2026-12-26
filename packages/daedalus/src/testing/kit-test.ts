@@ -2,7 +2,7 @@
 // kit, and which from the branch under test (EE-371, docs/master/daedalus/models/inherit). The rules are pure, so this test
 // reads them directly; test.ts turns each answer into a step and .github/workflows/test.yml provides the checkout.
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { atLeast, branchCanaryRuns, CHECKS, kitRun, type KitCheck } from "./kit.ts";
 
@@ -13,6 +13,11 @@ test("every check in the table names a script this checkout holds", () => {
   for (const id of IDS) {
     assert.ok(existsSync(`${ROOT}${CHECKS[id].script}`), `${id} names ${CHECKS[id].script}, which this checkout does not hold`);
   }
+});
+
+test("no check waits for a release this kit has not reached, so a check that runs from the branch always has an end (EE-451, EE-565)", () => {
+  const { version } = JSON.parse(readFileSync(`${ROOT}packages/daedalus/package.json`, "utf8")) as { version: string };
+  for (const id of IDS) assert.ok(atLeast(version, CHECKS[id].since), `${id} waits for ${CHECKS[id].since}, and the kit here is ${version}`);
 });
 
 test("atLeast compares the three parts as numbers and reads a version it cannot parse as older", () => {
