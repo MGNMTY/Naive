@@ -85,6 +85,15 @@ example : owner ([["venture", "1.0", "1.1", "1.1.5", "1.1.5.1"], ["venture", "1.
 example : lifted ([["venture", "1.0", "1.1", "1.1.5", "1.1.5.1"], ["venture", "1.0", "1.1", "1.1.5", "1.1.5.2"], ["venture", "1.0", "1.1", "1.1.5", "1.1.5.3"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
 example : lcp2 (["venture", "1.0", "1.1", "1.1.5", "1.1.5.1"] : List String) ["venture", "1.0", "1.1", "1.1.5", "1.1.5.2"] = ["venture", "1.0", "1.1", "1.1.5"] := by decide
 
+-- record type customer-requirement, written by 5.4.1.2
+example : owner ([["venture", "5.0", "5.4", "5.4.1", "5.4.1.2"]] : List (List String)) = some ["venture", "5.0", "5.4", "5.4.1", "5.4.1.2"] := by decide
+example : lifted ([["venture", "5.0", "5.4", "5.4.1", "5.4.1.2"]] : List (List String)) = some ["venture", "5.0", "5.4"] := by decide
+
+-- record type decision-record, written by 5.1.1.1, 5.1.1.3, 5.2.1.4, 5.2.1.7, 5.2.2.3, 5.3.3
+example : owner ([["venture", "5.0", "5.1", "5.1.1", "5.1.1.1"], ["venture", "5.0", "5.1", "5.1.1", "5.1.1.3"], ["venture", "5.0", "5.2", "5.2.1", "5.2.1.4"], ["venture", "5.0", "5.2", "5.2.1", "5.2.1.7"], ["venture", "5.0", "5.2", "5.2.2", "5.2.2.3"], ["venture", "5.0", "5.3", "5.3.3"]] : List (List String)) = some ["venture", "5.0"] := by decide
+example : lifted ([["venture", "5.0", "5.1", "5.1.1", "5.1.1.1"], ["venture", "5.0", "5.1", "5.1.1", "5.1.1.3"], ["venture", "5.0", "5.2", "5.2.1", "5.2.1.4"], ["venture", "5.0", "5.2", "5.2.1", "5.2.1.7"], ["venture", "5.0", "5.2", "5.2.2", "5.2.2.3"], ["venture", "5.0", "5.3", "5.3.3"]] : List (List String)) = some ["venture", "5.0"] := by decide
+example : lcp2 (["venture", "5.0", "5.1", "5.1.1", "5.1.1.1"] : List String) ["venture", "5.0", "5.1", "5.1.1", "5.1.1.3"] = ["venture", "5.0", "5.1", "5.1.1"] := by decide
+
 -- record type industry-anatomy, written by 1.1.1.10, 1.1.1.2, 1.1.1.4, 1.1.1.5, 1.1.1.8
 example : owner ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.10"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.2"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.4"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.5"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.8"]] : List (List String)) = some ["venture", "1.0", "1.1", "1.1.1"] := by decide
 example : lifted ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.10"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.2"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.4"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.5"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.8"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
@@ -94,15 +103,34 @@ example : lcp2 (["venture", "1.0", "1.1", "1.1.1", "1.1.1.10"] : List String) ["
 example : owner ([["venture", "1.0", "1.1", "1.1.2", "1.1.2.1"]] : List (List String)) = some ["venture", "1.0", "1.1", "1.1.2", "1.1.2.1"] := by decide
 example : lifted ([["venture", "1.0", "1.1", "1.1.2", "1.1.2.1"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
 
--- record type request, written by 1.1.1.10, 1.1.1.5, 1.1.4.3, 1.1.5.3
-example : owner ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.10"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.5"], ["venture", "1.0", "1.1", "1.1.4", "1.1.4.3"], ["venture", "1.0", "1.1", "1.1.5", "1.1.5.3"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
-example : lifted ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.10"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.5"], ["venture", "1.0", "1.1", "1.1.4", "1.1.4.3"], ["venture", "1.0", "1.1", "1.1.5", "1.1.5.3"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
+-- record type request, written by 1.1.1.10, 1.1.1.5, 1.1.4.3, 1.1.5.3, 5.1.1.4, 5.2.1.3, 5.2.1.4, 5.2.1.6, 5.2.2.1, 5.2.2.4, 5.2.2.6, 5.2.3.1, 5.2.3.2, 5.2.3.3, 5.2.3.4, 5.2.3.5, 5.3.1, 5.3.4, 5.4.3.2
+example : owner ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.10"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.5"], ["venture", "1.0", "1.1", "1.1.4", "1.1.4.3"], ["venture", "1.0", "1.1", "1.1.5", "1.1.5.3"], ["venture", "5.0", "5.1", "5.1.1", "5.1.1.4"], ["venture", "5.0", "5.2", "5.2.1", "5.2.1.3"], ["venture", "5.0", "5.2", "5.2.1", "5.2.1.4"], ["venture", "5.0", "5.2", "5.2.1", "5.2.1.6"], ["venture", "5.0", "5.2", "5.2.2", "5.2.2.1"], ["venture", "5.0", "5.2", "5.2.2", "5.2.2.4"], ["venture", "5.0", "5.2", "5.2.2", "5.2.2.6"], ["venture", "5.0", "5.2", "5.2.3", "5.2.3.1"], ["venture", "5.0", "5.2", "5.2.3", "5.2.3.2"], ["venture", "5.0", "5.2", "5.2.3", "5.2.3.3"], ["venture", "5.0", "5.2", "5.2.3", "5.2.3.4"], ["venture", "5.0", "5.2", "5.2.3", "5.2.3.5"], ["venture", "5.0", "5.3", "5.3.1"], ["venture", "5.0", "5.3", "5.3.4"], ["venture", "5.0", "5.4", "5.4.3", "5.4.3.2"]] : List (List String)) = some ["venture"] := by decide
+example : lifted ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.10"], ["venture", "1.0", "1.1", "1.1.1", "1.1.1.5"], ["venture", "1.0", "1.1", "1.1.4", "1.1.4.3"], ["venture", "1.0", "1.1", "1.1.5", "1.1.5.3"], ["venture", "5.0", "5.1", "5.1.1", "5.1.1.4"], ["venture", "5.0", "5.2", "5.2.1", "5.2.1.3"], ["venture", "5.0", "5.2", "5.2.1", "5.2.1.4"], ["venture", "5.0", "5.2", "5.2.1", "5.2.1.6"], ["venture", "5.0", "5.2", "5.2.2", "5.2.2.1"], ["venture", "5.0", "5.2", "5.2.2", "5.2.2.4"], ["venture", "5.0", "5.2", "5.2.2", "5.2.2.6"], ["venture", "5.0", "5.2", "5.2.3", "5.2.3.1"], ["venture", "5.0", "5.2", "5.2.3", "5.2.3.2"], ["venture", "5.0", "5.2", "5.2.3", "5.2.3.3"], ["venture", "5.0", "5.2", "5.2.3", "5.2.3.4"], ["venture", "5.0", "5.2", "5.2.3", "5.2.3.5"], ["venture", "5.0", "5.3", "5.3.1"], ["venture", "5.0", "5.3", "5.3.4"], ["venture", "5.0", "5.4", "5.4.3", "5.4.3.2"]] : List (List String)) = some ["venture"] := by decide
 example : lcp2 (["venture", "1.0", "1.1", "1.1.1", "1.1.1.10"] : List String) ["venture", "1.0", "1.1", "1.1.1", "1.1.1.5"] = ["venture", "1.0", "1.1", "1.1.1"] := by decide
 
 -- record type research-synthesis, written by 1.1.1.1, 1.1.2.3
 example : owner ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.1"], ["venture", "1.0", "1.1", "1.1.2", "1.1.2.3"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
 example : lifted ([["venture", "1.0", "1.1", "1.1.1", "1.1.1.1"], ["venture", "1.0", "1.1", "1.1.2", "1.1.2.3"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
 example : lcp2 (["venture", "1.0", "1.1", "1.1.1", "1.1.1.1"] : List String) ["venture", "1.0", "1.1", "1.1.2", "1.1.2.3"] = ["venture", "1.0", "1.1"] := by decide
+
+-- record type service-engagement, written by 5.4.1.2, 5.4.2.2
+example : owner ([["venture", "5.0", "5.4", "5.4.1", "5.4.1.2"], ["venture", "5.0", "5.4", "5.4.2", "5.4.2.2"]] : List (List String)) = some ["venture", "5.0", "5.4"] := by decide
+example : lifted ([["venture", "5.0", "5.4", "5.4.1", "5.4.1.2"], ["venture", "5.0", "5.4", "5.4.2", "5.4.2.2"]] : List (List String)) = some ["venture", "5.0", "5.4"] := by decide
+example : lcp2 (["venture", "5.0", "5.4", "5.4.1", "5.4.1.2"] : List String) ["venture", "5.0", "5.4", "5.4.2", "5.4.2.2"] = ["venture", "5.0", "5.4"] := by decide
+
+-- record type service-run, written by 5.3.3, 5.3.4
+example : owner ([["venture", "5.0", "5.3", "5.3.3"], ["venture", "5.0", "5.3", "5.3.4"]] : List (List String)) = some ["venture", "5.0", "5.3"] := by decide
+example : lifted ([["venture", "5.0", "5.3", "5.3.3"], ["venture", "5.0", "5.3", "5.3.4"]] : List (List String)) = some ["venture", "5.0", "5.3"] := by decide
+example : lcp2 (["venture", "5.0", "5.3", "5.3.3"] : List String) ["venture", "5.0", "5.3", "5.3.4"] = ["venture", "5.0", "5.3"] := by decide
+
+-- record type service-solution, written by 5.4.2.2
+example : owner ([["venture", "5.0", "5.4", "5.4.2", "5.4.2.2"]] : List (List String)) = some ["venture", "5.0", "5.4", "5.4.2", "5.4.2.2"] := by decide
+example : lifted ([["venture", "5.0", "5.4", "5.4.2", "5.4.2.2"]] : List (List String)) = some ["venture", "5.0", "5.4"] := by decide
+
+-- record type service-system, written by 5.3.1, 5.3.2
+example : owner ([["venture", "5.0", "5.3", "5.3.1"], ["venture", "5.0", "5.3", "5.3.2"]] : List (List String)) = some ["venture", "5.0", "5.3"] := by decide
+example : lifted ([["venture", "5.0", "5.3", "5.3.1"], ["venture", "5.0", "5.3", "5.3.2"]] : List (List String)) = some ["venture", "5.0", "5.3"] := by decide
+example : lcp2 (["venture", "5.0", "5.3", "5.3.1"] : List String) ["venture", "5.0", "5.3", "5.3.2"] = ["venture", "5.0", "5.3"] := by decide
 
 -- record type support-case, written by 6.2.2.2
 example : owner ([["venture", "6.0", "6.2", "6.2.2", "6.2.2.2"]] : List (List String)) = some ["venture", "6.0", "6.2", "6.2.2", "6.2.2.2"] := by decide

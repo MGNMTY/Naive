@@ -388,6 +388,40 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 11 | answered | a run stopped part way is interrupted, and ends done or missed ([Scenario 4](#scenario-4-a-run-is-missed-and-the-cause-is-written-on-it-533-and-534), step 2) |
 | 12 | answered | code writes what the performer reports, and an agent's own attempt is held under the design ([Scenario 4](#scenario-4-a-run-is-missed-and-the-cause-is-written-on-it-533-and-534), step 5) |
 
+## Gap table for the `customer-requirement` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | its table changes only by a Naive pull request; a need that changes after approval is a new record that names the old one in `replaces` ([its schema](../../../packages/naive/src/records/customer-requirement.schema.json)) |
+| 2 | open | not built (owner F-master): the engagement, the opportunity or the law a need came from changes, and nothing looks at the need again |
+| 3 | open | not built (owner F-master): no program writes one yet. 5.4.1.2 is declared to, and a person can write one now |
+| 4 | answered | a need without its statement, its party, its strength and its origin is refused, and what is still open is kept in `questions` ([its schema](../../../packages/naive/src/records/customer-requirement.schema.json)) |
+| 5 | answered | until a person approves it, it stays in review, and code has no way to approve it ([its schema](../../../packages/naive/src/records/customer-requirement.schema.json)) |
+| 6 | answered | a second `approve` finds no row from approved and is refused ([its schema](../../../packages/naive/src/records/customer-requirement.schema.json)) |
+| 7 | answered | a person approves each need, `agreed` keeps who on the customer's side agreed to the words, and `rewordings` keeps how they changed ([its schema](../../../packages/naive/src/records/customer-requirement.schema.json)) |
+| 8 | open | not built (owner F-master): the budget rule of [the programs view](../B15-programs/README.md) bounds the program that will write it |
+| 9 | not applicable | the record says what was asked; nothing leaves the business when it is written |
+| 10 | open | not built (owner F-master): two records that state the same need, or needs that contradict each other |
+| 11 | open | not built (owner F-master): a need is retired while a solution or a deliverable still answers it |
+| 12 | answered | code or a person drafts it and puts it forward; only a person approves, replaces or retires it ([its schema](../../../packages/naive/src/records/customer-requirement.schema.json)) |
+
+## Gap table for the `service-solution` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | its table changes only by a Naive pull request; a changed solution is a new version that names the old one in `replaces` ([its schema](../../../packages/naive/src/records/service-solution.schema.json)) |
+| 2 | open | not built (owner F-master): a need it answers is replaced after the solution was approved |
+| 3 | open | not built (owner F-master): no program writes one yet. 5.4.2.2 is declared to, and a person can write one now |
+| 4 | answered | a solution that does not say what it does is refused, and a need nobody has judged has no answer under `met` ([its schema](../../../packages/naive/src/records/service-solution.schema.json)) |
+| 5 | answered | until a person approves it, it stays in review, and code has no way to approve it ([its schema](../../../packages/naive/src/records/service-solution.schema.json)) |
+| 6 | answered | a second `approve` finds no row from approved and is refused ([its schema](../../../packages/naive/src/records/service-solution.schema.json)) |
+| 7 | answered | what fell short is kept in `shortfalls` with its proof and its owner, and the next version puts it right ([its schema](../../../packages/naive/src/records/service-solution.schema.json)) |
+| 8 | open | not built (owner F-master): the budget rule of [the programs view](../B15-programs/README.md) bounds the program that will write it |
+| 9 | not applicable | the record says how the work will be done; the deliverables leave under the service engagement |
+| 10 | open | not built (owner F-master): two approved solutions for one engagement, with neither replacing the other |
+| 11 | open | not built (owner F-master): a solution is retired while its engagement is still being delivered |
+| 12 | answered | code or a person drafts it; only a person puts it forward, approves, replaces or retires it ([its schema](../../../packages/naive/src/records/service-solution.schema.json)) |
+
 ## Open work
 
 - The rest of the field changes of needs N4 and N5. The service system and the service run have their schemas.

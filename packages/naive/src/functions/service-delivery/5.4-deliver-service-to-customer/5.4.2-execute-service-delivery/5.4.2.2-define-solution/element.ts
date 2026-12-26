@@ -26,11 +26,11 @@ export const e5_4_2_2: Element = {
     shown_by: proposed({ record: ServiceSolution }, TEMPLATE_DRAFT),
     approved_by: proposed({ decision: ProceedWithChangeDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: ServiceEngagement, type: "stored", place: "inside" },
     { record: ServiceSolution, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: ServiceEngagement, place: "inside" },
     { record: ServiceOffer, place: "inside" },

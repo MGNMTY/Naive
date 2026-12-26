@@ -2,7 +2,7 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e5_4_3 } from "./element.ts";
-import { activity, process, unchecked, unwritten, type Rec } from "../../../../engine/program/program.ts";
+import { activity, changed, process, reaches, unchecked, unwritten, type Rec } from "../../../../engine/program/program.ts";
 import { Invoice } from "../../../../records/types/invoice.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
 import { all, raising, ref } from "../../raises.ts";
@@ -69,6 +69,7 @@ export const program = process(e5_4_3, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "request" }],
+  // A job may owe its final amount once its last piece of work is accepted, and at the latest when it is closed.
+  triggers: [{ kind: "request" }, changed(ServiceEngagement, ["deliverables"]), reaches(ServiceEngagement, "closed", {})],
   writes: [ServiceEngagement],
 });

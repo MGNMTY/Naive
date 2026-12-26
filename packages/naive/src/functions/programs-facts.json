@@ -4892,11 +4892,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "service-delivery/5.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "5.1.2.1",
@@ -5562,11 +5558,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "service-delivery/5.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "5.4.1.1",
@@ -5631,11 +5623,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "service-delivery/5.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "5.4.2.1",
@@ -5692,6 +5680,19 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "service-delivery/engagements",
+          "fields": [
+            "deliverables"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "service-delivery/engagements",
+          "state": "closed",
+          "where": {}
         }
       ],
       "requires": {},

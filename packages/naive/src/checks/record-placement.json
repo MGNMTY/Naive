@@ -159,7 +159,6 @@
     "saved-view",
     "segment",
     "service",
-    "service-engagement",
     "service-level",
     "service-offer",
     "service-request",
@@ -212,5 +211,7 @@
     "worker",
     "worker-memory"
   ],
-  "unproved": []
+  "unproved": [
+    "decision-record"
+  ]
 }

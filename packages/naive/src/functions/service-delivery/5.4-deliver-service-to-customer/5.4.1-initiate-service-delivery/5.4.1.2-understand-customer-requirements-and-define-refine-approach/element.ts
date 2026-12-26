@@ -39,11 +39,11 @@ export const e5_4_1_2: Element = {
       settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     }),
   ], TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: ServiceEngagement, type: "stored", place: "inside" },
     { record: CustomerRequirement, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: ServiceEngagement, place: "inside" },
     { record: CustomerContract, place: "inside" },

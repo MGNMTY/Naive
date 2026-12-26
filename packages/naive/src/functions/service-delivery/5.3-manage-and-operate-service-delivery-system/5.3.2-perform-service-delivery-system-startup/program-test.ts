@@ -123,13 +123,19 @@ for (const status of ["draft", "turned-down", "retired"]) test(`a system that is
     assert.deepEqual([r.is, r.asked, r.made], [s, [], []], a);
   }
 });
-test("with no service system the run waits for one and asks for it once, in the name of the process", async () => {
+test("with no service system the run waits, and nobody is asked for one while 5.3.1 can make it from the offer", async () => {
   const { "service-system": _none, ...rest } = given(system("planned"));
   const [got] = await runs(whole, "5.3.2.N1", [{ put: rest }]);
   assert.equal(got!.trace.outcome, "waiting");
   assert.ok(said(got!.trace).includes("service-delivery/service-systems"), said(got!.trace));
+  assert.deepEqual([got!.files.has(fileOf("request", "wants-service-system")), got!.files.size], [false, Object.values(rest).flat().length]);
+});
+test("with no service system and no offer to make one from, the run asks for one once, in the name of the process", async () => {
+  const { "service-system": _none, "service-offer": _offer, ...rest } = given(system("planned"));
+  const [got] = await runs(whole, "5.3.2.N1", [{ put: rest }]);
+  assert.equal(got!.trace.outcome, "waiting");
   const asked = got!.files.get(fileOf("request", "wants-service-system"));
-  assert.deepEqual([asked?.["wants"], asked?.["from"], got!.files.size], ["service-system", "5.3.2", Object.values(rest).flat().length + 1]);
+  assert.deepEqual([asked?.["wants"], asked?.["from"]], ["service-system", "5.3.2"]);
 });
 
 /** A whole business and the real process on it, one system at a time, where a person can give words and fields with an answer. */

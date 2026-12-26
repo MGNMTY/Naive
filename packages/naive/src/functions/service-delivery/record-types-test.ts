@@ -7,6 +7,7 @@
 // schema is caught. It is what says these tests are strict enough.
 //
 // Every record here is practice text made to test a shape. It stands for no business and no person.
+import { readDataModel } from "../../records/index.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { registryOf, Validator, type Json as Value, type Schema } from "../../records/validate.ts";
@@ -21,7 +22,6 @@ type Json = Record<string, unknown>;
 type Rec = Readonly<Json>;
 const isObj = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
 const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
-const read = <T>(rel: string): T => JSON.parse(readFileSync(join(import.meta.dirname, rel), "utf8")) as T;
 const words = (s: string): readonly string[] => s.split(/\s+/).filter(Boolean);
 
 /** What a type has to be. Every path is written as `parts[].id`. */
@@ -211,7 +211,7 @@ const broken = (schema: Json): readonly (readonly [string, Json])[] => {
   return out;
 };
 
-const model = read<{ records: { id: string; data: string; route?: string; refs?: { field: string; to: string }[] }[] }>("../../records/data-model.json").records;
+const model = readDataModel().records;
 interface Block { readonly events: Record<string, { by: string; agent: string }>; readonly moves: { from: string; on: string; to: string }[] }
 for (const [id, a] of Object.entries(AGREED)) {
   const file = join(import.meta.dirname, "../../records", `${id}.schema.json`), entry = model.find((r) => r.id === id);
@@ -226,7 +226,7 @@ for (const [id, a] of Object.entries(AGREED)) {
   ok(`${id} is moved by Naive's code or a person, and by a person alone where only one may`, JSON.stringify(moved("code-or-person")) === JSON.stringify(a.codeOrPerson.toSorted()) && JSON.stringify(moved("person")) === JSON.stringify(a.person.toSorted())
     && block?.moves.length === a.codeOrPerson.length + a.person.length, { code_or_person: moved("code-or-person"), person: moved("person") });
   ok(`an agent's own try to move a ${id} waits for a person`, block !== undefined && Object.values(block.events).every((e) => e.agent === "hold"));
-  const names = (w: string) => { const o = (elements.find((e) => e.id === w)?.outputs as { value?: readonly { readonly record?: { readonly id?: string } }[] } | undefined)?.value; return Array.isArray(o) && o.some((x) => x.record?.id === id && !("owed" in x.record)); };
+  const names = (w: string) => { type Named = readonly { readonly record?: { readonly id?: string } }[]; const slot = elements.find((e) => e.id === w)?.outputs as Named | { value?: Named } | undefined, o = slot && "value" in slot ? slot.value : slot; return Array.isArray(o) && o.some((x) => x.record?.id === id && !("owed" in x.record)); };
   const silent = a.writers.filter((w) => !names(w));
   ok(`${id} is an output of ${a.writers.join(", ")}`, silent.length === 0, { do_not_name_it: silent });
   // Caught is a fault the schema as it stands does not have, so one that is wrong already hides nothing.
