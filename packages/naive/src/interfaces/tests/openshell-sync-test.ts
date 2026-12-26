@@ -2,6 +2,7 @@
 // real `naive workers sandbox sync` processes: one killed halfway, or two started at once. A stand-in plays the OpenShell
 // host (openshell-stand-in.ts), so this proves the bridge and not a real OpenShell.
 // Run: node packages/naive/src/interfaces/tests/openshell-sync-test.ts
+import { setTimeout as wait } from "node:timers/promises";
 import { done, expect, standIn } from "./openshell-stand-in.ts";
 
 {
@@ -75,5 +76,18 @@ import { done, expect, standIn } from "./openshell-stand-in.ts";
   const later = await sync();
   expect("EndedLeavesNoSandbox: a worker whose resume was refused leaves no stopped sandbox after it ends, and gets no new one later (a stand-in plays the OpenShell host)",
     refused !== 0 && ended === 0 && later === 0 && Object.keys(boxes()).length === 0, { refused, ended, later, boxes: boxes(), logged: logged() });
+}
+
+{
+  const { boxes, logged, nextSyncDiesAsking, started, step, sync } = standIn();
+  const late = started("Be killed before OpenShell asks");
+  nextSyncDiesAsking();
+  const first = await sync(), second = await sync();
+  await wait(2500);
+  const now = boxes();
+  expect("AtMostOneRunning: a sandbox OpenShell makes after its sync was killed is deleted too, and one is left (a stand-in plays the OpenShell host)",
+    first !== 0 && second === 0 && Object.values(now).join() === "running" && Object.keys(now).every((b) => logged().includes(b)), { first, second, now, logged: logged() });
+  step(late, "end"); await sync();
+  expect("EndedLeavesNoSandbox: and none is left once that worker ends (a stand-in plays the OpenShell host)", Object.keys(boxes()).length === 0, boxes());
 }
 done();

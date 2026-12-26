@@ -1,5 +1,6 @@
 // The agent host hook and the OpenShell bridge.
-// A stand-in command runner: activate creates once, suspend stops, resume creates generation 2 and deletes generation 1,
+// openshell-for-tests.ts stands in for OpenShell and refuses a command its documentation does not have, so this proves the
+// bridge and not a real OpenShell. Activate creates once, suspend stops, resume creates generation 2 and deletes generation 1,
 // end deletes, a create that fails halfway deletes what it made,
 // a rerun of sync does nothing, a worker wider than its role is refused before any command, and an agent
 // cannot cause a create. The bridge never issues a worker token.
@@ -15,6 +16,7 @@ import type { CommandResult } from "../../core/runtime.ts";
 import { runPromise, runSync } from "../../core/effect/run.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { deploy, move } from "./workers.ts";
+import { boxes, openshell, undocumented } from "./openshell-for-tests.ts";
 import { openShellAgent, sandboxActions, sandboxOf, syncSandboxes } from "./openshell-bridge.ts";
 import type { CommandRunner } from "./openshell-bridge.ts";
 
@@ -38,17 +40,21 @@ delete process.env.NAIVE_AGENT_CMD;
 const api = { host: "api.naive.test", port: 443 };
 type Call = { args: string[]; policy?: string };
 const calls: Call[] = [];
+const host = mkdtempSync(join(tmpdir(), "openshell-host-"));
 const run: CommandRunner = (args) => {
   const policyAt = args.indexOf("--policy");
   const policy = policyAt >= 0 && args[policyAt + 1] ? readFileSync(args[policyAt + 1], "utf8") : undefined;
   calls.push({ args: [...args], policy });
-  if (args[0] === "sandbox" && args[1] === "create") {
-    const worker = args[args.indexOf("--worker") + 1];
-    const generation = args[args.indexOf("--generation") + 1];
-    return { status: 0, stdout: `sbx-${worker}-${generation}\n`, stderr: "" };
-  }
-  return { status: 0, stdout: "", stderr: "" };
+  return openshell(host, args);
 };
+/** The names of the sandboxes this worker has on a host now, each with its generation. */
+const sandboxesOf = (at: string, worker: string): Record<string, string> => Object.fromEntries(Object.entries(boxes(at))
+  .filter(([, box]) => box.annotations.includes(`naive.worker=${worker}`)).map(([name, box]) => [name, box.annotations.find((a) => a.startsWith("naive.generation="))?.split("=")[1] ?? ""]));
+const nameIn = (call: Call | undefined): string => call?.args[call.args.indexOf("--name") + 1] ?? "";
+
+expect("the stand-in refuses each command the bridge used to send, and a flag the documentation lacks",
+  [["sandbox", "create", "--worker", "w", "--generation", "1"], ["policy", "apply", "s", "--policy", "p"], ["provider", "attach", "s", "--name", "n"], ["rule", "approve", "h", "--sandbox", "s"], ["rule", "reject", "h", "--sandbox", "s"],
+    ["config", "get", "automatic-approval"], ["sandbox", "delete", "s", "--force"], ["rule", "get", "s", "--output", "json"]].every((args) => undocumented(args) !== null && openshell(host, args).status === 2));
 const creates = (): Call[] => calls.filter((call) => call.args[0] === "sandbox" && call.args[1] === "create");
 const refused = (): string => {
   try { runSync(syncSandboxes("/no/such/venture", { api, run })); return ""; }
@@ -95,10 +101,10 @@ try {
 
   const created = await go();
   const first = creates();
-  expect("activate creates once, generation 1", created.ok && first.length === 1 && first[0]?.args.includes("--generation") && first[0]?.args[first[0].args.indexOf("--generation") + 1] === "1" && created.applied[0]?.sandbox_id === `sbx-${proposed.id}-1`, { created, first });
-  expect("create applies the policy and names the worker token, with no secret",
-    calls.some((call) => call.args[0] === "policy" && call.args[1] === "apply")
-    && calls.some((call) => call.args[0] === "provider" && call.args.includes("--credential") && call.args[call.args.indexOf("--credential") + 1] === "worker-token")
+  expect("activate creates once, generation 1", created.ok && first.length === 1 && sandboxesOf(host, proposed.id)[created.applied[0]?.sandbox_id ?? ""] === "1" && boxes(host)[nameIn(first[0])]?.phase === "Ready", { created, first });
+  const one = nameIn(first[0]);
+  expect("create gives the policy and names the provider that holds the worker token, with no secret",
+    !!first[0]?.policy?.includes("api.naive.test") && first[0].args[first[0].args.indexOf("--provider") + 1] === "naive-api" && boxes(host)[one]?.providers.join() === "naive-api"
     && calls.every((call) => !call.args.join(" ").includes("nwt_") && !(call.policy ?? "").includes("nwt_") && !(call.policy ?? "").includes("secret")),
     calls.map((call) => call.args));
   const record = JSON.parse(readFileSync(ventureFile(dir, `operations/workers/${proposed.id}.json`), "utf8")) as { sandbox_id?: unknown; generation?: unknown };
@@ -108,24 +114,24 @@ try {
   runSync(move(dir, proposed.id, { event: "suspend", by: PERSON }));
   const stopped = await go();
   const stops = calls.slice(afterCreate).filter((call) => call.args[0] === "sandbox" && call.args[1] === "stop");
-  expect("suspend stops that sandbox", stopped.ok && stops.length === 1 && stops[0]?.args[2] === `sbx-${proposed.id}-1`, { stopped, stops });
+  expect("suspend stops that sandbox", stopped.ok && stops.length === 1 && stops[0]?.args[2] === one && boxes(host)[one]?.phase === "Stopped", { stopped, stops });
 
   const afterStop = calls.length;
   runSync(move(dir, proposed.id, { event: "resume", by: PERSON }));
   const resumed = await go();
-  const second = creates().slice(1);
-  expect("resume creates generation 2", resumed.ok && second.length === 1 && second[0]?.args[second[0].args.indexOf("--generation") + 1] === "2" && resumed.applied[0]?.sandbox_id === `sbx-${proposed.id}-2` && calls.length > afterStop, { resumed, second });
+  const second = creates().slice(1), two = nameIn(second[0]);
+  expect("resume creates generation 2", resumed.ok && second.length === 1 && resumed.applied[0]?.sandbox_id === two && sandboxesOf(host, proposed.id)[two] === "2" && two !== one && calls.length > afterStop, { resumed, second });
 
   // The worker model's shortest leak (docs/master/D4-durability-cluster-and-workers/models/hosted-worker/): suspend stops generation 1, resume makes
   // generation 2, and nothing ever deleted generation 1. Resume now deletes the stopped sandbox it replaces.
   const oldDeletes = calls.slice(afterStop).filter((call) => call.args[0] === "sandbox" && call.args[1] === "delete");
-  expect("resume deletes the stopped generation 1 sandbox it replaces", oldDeletes.length === 1 && oldDeletes[0]?.args[2] === `sbx-${proposed.id}-1`, oldDeletes.map((call) => call.args));
+  expect("resume deletes the stopped generation 1 sandbox it replaces", oldDeletes.length === 1 && oldDeletes[0]?.args[2] === one && !boxes(host)[one], oldDeletes.map((call) => call.args));
 
   const afterResume = calls.length;
   runSync(move(dir, proposed.id, { event: "end", by: PERSON }));
   const ended = await go();
   const deletes = calls.slice(afterResume).filter((call) => call.args[0] === "sandbox" && call.args[1] === "delete");
-  expect("end deletes the generation 2 sandbox", ended.ok && deletes.length === 1 && deletes[0]?.args[2] === `sbx-${proposed.id}-2`, { ended, deletes });
+  expect("end deletes the generation 2 sandbox", ended.ok && deletes.length === 1 && deletes[0]?.args[2] === two && Object.keys(boxes(host)).length === 0, { ended, deletes });
 
   const settled = calls.length;
   const log = readFileSync(ventureFile(dir, ".naive/sandboxes.jsonl"), "utf8");
@@ -157,28 +163,38 @@ try {
   const proverNo = await go({ prover: () => ({ status: 1, stdout: "", stderr: "wider than the boundary" } satisfies CommandResult) });
   expect("a policy the prover refuses creates nothing", !proverNo.ok && calls.length === beforeProver && proverNo.errors.some((error) => error.worker === proved.id && /boundary/.test(error.error)), proverNo);
   const proverYes = await go({ prover: () => ({ status: 0, stdout: "", stderr: "" }) });
-  const provedCreates = creates().filter((call) => call.args.includes(proved.id));
+  const provedCreates = creates().filter((call) => call.args.includes(`naive.worker=${proved.id}`));
   expect("a prover pass then creates that worker once, at generation 1", proverYes.applied.some((row) => row.worker === proved.id && row.action === "create" && row.generation === 1) && provedCreates.length === 1 && calls.length > beforeProver, { proverYes, provedCreates });
 
-  // The model's other leak: openshell made the sandbox, then policy apply failed. The hook threw, the bridge logged
-  // nothing, and the next sync made a second sandbox while the first kept running. The hook now deletes what it made.
-  const halfCalls: Call[] = [];
-  let applyFails = true;
-  let halfMade = 0;
+  // The model's other leak: openshell made the sandbox, then the create failed. The hook threw, the bridge logged
+  // nothing, and the next sync made a second sandbox while the first kept running. The bridge now logs the name before
+  // it asks for the sandbox, and deletes what the failed create left.
+  const halfHost = mkdtempSync(join(tmpdir(), "openshell-half-"));
+  let createFails = true;
+  const halfNames: string[] = [];
+  const logFile = ventureFile(dir, ".naive/sandboxes.jsonl");
+  let loggedFirst = true;
   const halfRun: CommandRunner = (args) => {
-    halfCalls.push({ args: [...args] });
-    if (args[0] === "sandbox" && args[1] === "create") { halfMade++; return { status: 0, stdout: `half-${halfMade}\n`, stderr: "" }; }
-    if (args[0] === "policy" && args[1] === "apply" && applyFails) { applyFails = false; return { status: 1, stdout: "", stderr: "apply failed" }; }
-    return { status: 0, stdout: "", stderr: "" };
+    if (args[1] === "create") {
+      const name = args[args.indexOf("--name") + 1] ?? "";
+      halfNames.push(name);
+      loggedFirst &&= readFileSync(logFile, "utf8").includes(name);
+    }
+    const said = openshell(halfHost, args);
+    if (args[1] !== "create" || !createFails) return said;
+    createFails = false;
+    return { status: 1, stdout: "", stderr: "sandbox entered error phase while provisioning" };
   };
-  const half = runSync(deploy(dir, { role: "strategy-agent", by: "strategy-agent", sponsor: PERSON, task: "Survive a failed policy apply.", writes: ["purpose/competitor/*"] }));
+  const half = runSync(deploy(dir, { role: "strategy-agent", by: "strategy-agent", sponsor: PERSON, task: "Survive a create that fails halfway.", writes: ["purpose/competitor/*"] }));
   runSync(move(dir, half.id, { event: "activate", by: PERSON }));
   const failedOnce = await runPromise(syncSandboxes(dir, { api, run: halfRun }));
+  const left = sandboxesOf(halfHost, half.id);
   const retried = await runPromise(syncSandboxes(dir, { api, run: halfRun }));
-  const halfDeletes = halfCalls.filter((call) => call.args[0] === "sandbox" && call.args[1] === "delete").map((call) => call.args[2]);
-  expect("a create that fails after openshell made the sandbox deletes that sandbox", !failedOnce.ok && halfDeletes.includes("half-1"), { failedOnce, halfDeletes });
-  const alive = Array.from({ length: halfMade }, (_, i) => `half-${i + 1}`).filter((id) => !halfDeletes.includes(id));
-  expect("the retry then leaves exactly one sandbox for that worker, the second", retried.applied.some((row) => row.worker === half.id && row.sandbox_id === "half-2") && alive.length === 1 && alive[0] === "half-2", { retried, alive, halfDeletes });
+  expect("a create that fails after openshell made the sandbox deletes that sandbox", !failedOnce.ok && halfNames.length >= 1 && Object.keys(left).length === 0, { failedOnce, left });
+  const alive = Object.keys(sandboxesOf(halfHost, half.id));
+  expect("the retry then leaves exactly one sandbox for that worker, a second one", retried.applied.some((row) => row.worker === half.id && row.sandbox_id === alive[0]) && alive.length === 1 && alive[0] !== halfNames[0], { retried, alive, halfNames });
+  expect("a sandbox's name is in the log before openshell is asked for it, and is one openshell takes", loggedFirst && halfNames.every((name) => /^[a-z0-9-]{1,19}$/.test(name)), halfNames);
+  rmSync(halfHost, { recursive: true, force: true });
 
   process.env.NAIVE_RUNTIME = "hosted";
   const seen: string[] = [];
@@ -203,7 +219,7 @@ catch (error) { expect("the test ran", false, error instanceof Error ? error.sta
 finally {
   delete process.env.NAIVE_RUNTIME;
   clearHooks();
-  rmSync(ws, { recursive: true, force: true });
+  for (const at of [ws, host]) rmSync(at, { recursive: true, force: true });
 }
 
 if (failed) { console.error(`${failed} failed`); process.exit(1); }
