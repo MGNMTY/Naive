@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { runPromise } from "../../../kernel/src/ports/run.ts";
-import { compare, lowerList, summaryOf, type Listed } from "./cli.ts";
+import { checksSaid, compare, failingOf, lowerList, summaryOf, type Listed, type Ruled } from "./cli.ts";
 import { ITEMS } from "./items.ts";
 import { proveAll, verdictOf, waitsOf, type Standing } from "./prove.ts";
 import { FAKES, FINISHED } from "./stand-ins.ts";
@@ -84,6 +84,18 @@ test("the summary starts with what waits on a person, names each item once and g
     "Never run: 1 test or check, and 1 rule whose command checks nothing.",
   ]);
   assert.deepEqual(summaryOf([standing(2, true)], [], []), ["Waiting on a person: no check names anything.", "Done: 1 of 1 (Transcripts stay)."]);
+});
+
+test("a check with no change to judge counts neither as passing nor as failing, and is named", () => {
+  const rules: readonly Ruled[] = [{ id: "a:whole", state: "pass", why: "" }, { id: "a:change", state: "no change", why: "" }, { id: "a:broken", state: "FAIL", why: "FAIL  two" }, { id: "a:lost", state: "not run", why: "no file" }];
+  assert.deepEqual(failingOf(rules).map((r) => r.id), ["a:broken", "a:lost"]);
+  assert.deepEqual(checksSaid(rules), [
+    "Checks on this repository: 1 of 4 pass",
+    "  not run, since they judge a change and there is none here: a:change",
+    "  FAIL  a:broken: FAIL  two",
+    "  not run  a:lost: no file",
+  ]);
+  assert.deepEqual(checksSaid(rules.slice(0, 1)), ["Checks on this repository: 1 of 1 pass"]);
 });
 
 test("a command that says nothing, crashes, or fails as it is proves nothing", () => {
