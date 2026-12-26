@@ -232,12 +232,29 @@ const idsOf = (p: Program, type: string, typed: (places: readonly string[]) => s
 };
 
 /**
+ * The places a program works from, so that another program's record there gives it something new to do. Two reads are left
+ * out, because they see only what the program wrote itself: a task that reads back its own records (`own` and
+ * `ownRaised` in ../engine/program/acts.ts, which the runner holds it to), and an exit check that looks whether the records its own
+ * activity's tasks write stand. Pure.
+ */
+const worksFrom = (p: Program): readonly string[] => placesOf({
+  ...p,
+  activities: Object.fromEntries(Object.entries(p.activities).map(([id, a]) => {
+    const written = new Set(Object.values(a.tasks).flatMap(writesOfTask));
+    return [id, {
+      ...a, exit: { ...a.exit, reads: a.exit.reads.filter((place) => !written.has(place)) },
+      tasks: Object.fromEntries(Object.entries(a.tasks).map(([tid, t]) => [tid, t.kind === "compute" && t.ownOf ? { ...t, reads: t.reads.filter((place) => !t.ownOf?.has(place)) } : t])),
+    }];
+  })),
+}).reads;
+
+/**
  * Every program as the controls over what one action sets off read it (../engine/action-controls.ts): the record types it
  * writes (by a task or carried), reads and listens for, whether a person or only a clock breaks a chain at it, the
  * programs it requires, the keys it owns, how its records are named, and the record types it only ever creates. `typeOf` names the record type at a place. Pure.
  */
 export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place): AsWritten => new Map(programs.map((p) => {
-  const { reads, writes, carried } = placesOf(p);
+  const { writes, carried } = placesOf(p), reads = worksFrom(p);
   const typed = (places: readonly string[]): string[] => places.flatMap((place) => typeOf(place) ?? []);
   const carries = new Set(carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])), written = new Set([...typed(writes), ...carries]);
   const tasked = new Set(typed(writes)), planned = new Set([...carries].filter((type) => !tasked.has(type)));

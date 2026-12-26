@@ -7,7 +7,7 @@ import { elementId } from "../core/element-id.ts";
 import { runPromise } from "../core/effect/run.ts";
 import { controlLines, controlProblems, controlsOf, everyAction, fanOut, readFanOut, unorderedWriters, FanOutSetting } from "../engine/action-controls.ts";
 import type { Action } from "../engine/action-effects.ts";
-import { create, modify, modifyRaised, placeOf, type ModifyAct } from "../engine/program/acts.ts";
+import { create, modify, modifyRaised, own, placeOf, type ModifyAct, type OwnRecords } from "../engine/program/acts.ts";
 import { activity, process, task, unchecked, unwritten, type Program, type ProgramTrigger, type Task } from "../engine/program/program.ts";
 import { allPrograms } from "../functions/programs.ts";
 import type { RecordHandle } from "../records/record-type.ts";
@@ -168,6 +168,17 @@ test("fo-ids: two programs that each say how their records are named pass when n
   assert.deepEqual(made(changes(B, ["recall-"]), changes(C, ["pay-", "engage-"])), []);
   assert.deepEqual(made(changes(B, ["recall-"]), changes(C)), [`${B} ${C} goal`]);
   assert.deepEqual(made(changes(B, ["pay-"]), changes(C, ["pay-late-"])), [`${B} ${C} goal`]);
+});
+test("a program that reads back only what it wrote is not made stale by another writer of the type, and one that reads all of it is", () => {
+  const keeps = (id: string, back: readonly (RecordHandle | OwnRecords)[], exitReads: readonly string[] = []): Program => process({ id: elementId(id), level: 3 }, {
+    activities: { [`${id}.N1`]: activity({ title: "a", entry: unwritten, exit: { ...unchecked, reads: exitReads }, tasks: { [`${id}.N1.N1`]: task.code.compute({ title: "keep", act: create(Goal, "id", { ids: [`${id}-`] }), reads: [], mayRead: back, compute: () => [] }) } }) },
+    triggers: [asked],
+  });
+  const started = (p: Program) => fanOut(asWritten([keeps(A, []), p], (place) => (place === placeOf(Goal) ? Goal.id : place)))(start(A));
+  assert.deepEqual(started(keeps(B, [own(Goal, [`${B}-`])])), [A]);
+  assert.deepEqual(started(keeps(B, [], [placeOf(Goal)])), [A], "its exit check looks at what it wrote");
+  assert.deepEqual(started(keeps(B, [Goal])), [A, B]);
+  assert.deepEqual(started(keeps(B, [Goal, own(Goal, [`${B}-`])])), [A, B]);
 });
 test("two writers of one record type that no one action starts together pass, and so does one started only after a person acts", () => {
   assert.deepEqual(problems([prog(A, { writes: [Goal] }), prog(B, { writes: [Goal] })]), []);
