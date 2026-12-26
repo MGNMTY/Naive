@@ -37,6 +37,9 @@ export interface Baseline {
   readonly routing: "checkable";
   /** Files outside the docs that clearing an entry touches. Docs (READMEs, views) need no line. */
   readonly fixes: readonly FixTarget[];
+  /** The baseline's lists, in the order an entry may move along. Set, the file is held entry by entry: an entry may
+   *  leave or move to a later list, and none joins or moves back, also when the number of entries stays the same. */
+  readonly moves?: readonly string[];
 }
 
 const b = (file: string, check: string, fixes: readonly FixTarget[] = []): Baseline => ({ file, check, owner: "F-master", routing: "checkable", fixes });
@@ -195,6 +198,12 @@ export function growthExemption(pinBumped: boolean, decisions: readonly Decision
   if (pinBumped) return "the Daedalus version pin moved to a higher release (upgrade pull request, EE-371)";
   const reset = decisions.find(isSignedBaselineReset);
   return reset ? `${reset.path} is a person-signed baseline reset` : null;
+}
+
+/** What a change to a baseline held entry by entry may not do: each entry the base does not hold, and each one moved
+ *  back, by name. Pure. */
+export function moveProblems(moves: readonly string[], before: unknown, after: unknown): string[] {
+  throw new Error(`not built: ${moves.length} ${typeof before} ${typeof after}`);
 }
 
 /** What the meta-check sees of one JSON file: its size on main (null when new) and at the head (null when gone). */

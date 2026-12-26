@@ -1,0 +1,52 @@
+{
+  "id": "placement-first-writer",
+  "realizes": [
+    "D11",
+    "B3"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-339",
+    "EE-371"
+  ],
+  "no_design": "It adds no part of its own: one rule on a list two existing checks already hold.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "in a baseline that names the order its entries move along, an entry may leave or move to a later list; one main does not hold is refused by name, also when another entry leaves in the same change, and one that moves back is refused by name",
+        "test": "packages/daedalus/scripts/baseline-moves-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a baseline reset a person signed still lets an entry in, as it does for growth",
+        "test": "packages/daedalus/scripts/baseline-moves-test.ts"
+      },
+      {
+        "source": "B3",
+        "case": "a record type's first writer, below its declared owner, moves its entry from no_writer to unproved, and a second function's writer proves it",
+        "test": "packages/naive/src/checks/record-placement-moves-test.ts"
+      },
+      {
+        "source": "B3",
+        "case": "a type the lists do not hold is never added, and a type that loses its last writer does not go back to no_writer",
+        "test": "packages/naive/src/checks/record-placement-moves-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/baseline-moves-test.ts",
+      "packages/naive/src/checks/record-placement-moves-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/baseline-moves-test.ts",
+      "packages/naive/src/checks/record-placement-moves-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
