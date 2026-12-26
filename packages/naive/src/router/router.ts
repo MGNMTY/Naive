@@ -60,7 +60,6 @@ import { withRecordLockEffect } from "../store/record-write.ts";
 import { decisionAdmission, decisionFile, holding, locked, notListedPerson, oneWayDoors, undecidedFor } from "../engine/decisions.ts";
 
 // Goal ledger hook (EE-210): a goal's lifecycle is a person's (packages/naive/src/engine/goals.ts).
-import { claimedStatus } from "../engine/kinds/document.ts";
 import { goalSettles, goalWriteRefusal } from "../engine/goals.ts";
 // Version scope hook (EE-264): only a person commits what a version ships (packages/naive/src/engine/version-scopes.ts).
 import { versionScopeCommits } from "../engine/version-scopes.ts";
@@ -916,7 +915,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // Taking a new version of a document a person approved approves it, so the record says who took it (EE-543).
   if (r.record === "artifact" && provenance.activity === "accept" && !remote && !rec.approved_by) {
     const live = yield* liveText(dir, file);
-    if (live !== null && ["approved", "published"].includes(claimedStatus(JSON.parse(live) as Parameters<typeof claimedStatus>[0]))) {
+    if (live !== null && (JSON.parse(live) as Obj)["approved_by"]) {
       const by = provenance.agent?.id ?? actor_id ?? process.env["MENTURA_PERSON"];
       const nobody = by ? notListedPerson(dir, by) : "a new version of a document somebody approved needs a name";
       if (!by || nobody) return { ok: false, error: `${file} was approved by a person, so taking its new version approves that one: ${nobody}; say who with --by <name>`, gate_rule: "document-approval", ...deprecated };
