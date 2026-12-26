@@ -8,7 +8,9 @@ import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from ".
 import { CustomerContract, IssueQuoteDecision, MarketingAndSalesAgent, OfferRequirementOrStaffingRequest, Profitability, ProposalDocument, QuotesValidityTimerMovesItToExpiredControl } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { Meeting } from "../../../../records/types/meeting.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
@@ -16,6 +18,7 @@ import { PriceList } from "../../../../records/types/price-list.record.ts";
 import { ProductCapability } from "../../../../records/types/product-capability.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { Quote } from "../../../../records/types/quote.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
@@ -47,6 +50,9 @@ export const e3_5_3: Element = {
     { record: ProposalDocument, type: "compiled", place: "inside" },
     { record: IssueQuoteDecision, type: "stored", place: "inside" },
     { record: OfferRequirementOrStaffingRequest, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: Meeting, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","compiled"], VIEW_DRAFT),
   inputs: proposed([
