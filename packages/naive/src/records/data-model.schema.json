@@ -348,6 +348,13 @@
                   "type": "string",
                   "description": "A record type id, or a parenthesised name for a non-record target"
                 },
+                "names": {
+                  "enum": [
+                    "id",
+                    "item"
+                  ],
+                  "description": "How the value names its target: by the record's id, or by the id of an item inside a list record. Left out while nobody has said, and then no check looks it up"
+                },
                 "checked_by": {
                   "type": [
                     "string",

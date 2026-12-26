@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "survey-response.schema.json",
   "title": "Survey response",
-  "description": "One customer's answers to one survey, dated, with the case or customer it came from. It is appended once and never edited; a score is computed from the responses on each read. At <business>/support/survey-responses/<id>.json (ISO 20252:2019 4.7 data collection).",
+  "description": "One person's answers to one survey, a customer's or one of the business's own people's, dated, with the case or customer it came from. It is appended once and never edited; a score is computed from the responses on each read. At <business>/support/survey-responses/<id>.json (ISO 20252:2019 4.7 data collection).",
   "type": "object",
   "required": [
     "id",

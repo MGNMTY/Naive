@@ -71,6 +71,18 @@ const good: readonly Try[] = [
     scope: { depth: "consumer", sales_stopped_on: day }, risk_assessment: { injury: "limited", likelihood: "remote", assessed_on: day },
     instructions: { do_now: "Test instruction", claim: "Test way to claim" }, regulator_reference: "TEST-1",
     termination: { requested_on: day } }],
+  ["product-registration", "a registration of one unit with how it was registered and the proof", { id: "reg", product: "test-product", customer: "test-customer", serial: "TEST-1",
+    registered_on: day, registered_by: "web", bought_on: day, proof: ["test-receipt"], reach: { safety: "email" } }],
+  ["contact-review", "a review with a mark and a reason for each question", { id: "rev", interaction: "test-interaction", picked: { how: "sample" }, reviewed_on: day,
+    marks: [{ question: "Test question", mark: "met", why: "Test reason" }], marked_by: [{ kind: "person", id: "test-person" }] }],
+  ["warranty-claim", "a claim with the part, the term it falls under, who is responsible and what was found", { id: "claim", case: "problem", registration: "reg", failed_on: day, asks_for: "repair",
+    failed_part: { name: "Test part" }, cover: { covered: "yes", term: "Test term", why: "Test reason" }, investigation: { found: "Test finding" }, responsible: { who: "supplier", supplier: "test-supplier", why: "Test reason" } }],
+  ["supplier-recovery-claim", "a claim on a supplier with each cost and what came back", { id: "recover", supplier: "test-supplier", fault: "Test fault", asks_for: "money", goods: [{ what: "Test part", count: 2 }],
+    costs: [{ what: "labour", quantity: 2, rate: 40, sum: { amount: 80, currency: "USD" }, shown_by: "warranty-claim/claim" }], recovered: [{ on: day, sum: { amount: 50, currency: "USD" } }] }],
+  ["recall-holder", "a holder of recalled units who was told and checked", { id: "holder", recall: "rec", holder: { kind: "buyer", customer: "test-customer" }, units: { count: 2, ids: ["TEST-1", "TEST-2"] },
+    told: [{ on: day, by: "email", reached: true }], done: [{ what: "returned", count: 1, on: day }], checked: [{ how: "Test call", by: "test-person", on: day, verdict: "effective", units_left: 1 }] }],
+  ["returned-item", "one unit that came back, what was found and where it ended up", { id: "unit", item: "test-item", return: "ret", serial: "TEST-1", received_on: day,
+    checks: [{ on: day, by: "test-person", how: "Test look", condition: "repairable" }], ended: { where: "scrapped", on: day } }],
 ];
 for (const [type, what, value] of good) {
   const done = await write(type, String(value["id"] ?? "policy"), value);
@@ -84,6 +96,12 @@ const bad: readonly Try[] = [
   ["recall", "a likelihood the hazard worksheet does not offer", { id: "bad4", product: "test-product", hazard: "Test hazard", remedy: "refund", risk_assessment: { likelihood: "probably" } }],
   ["return-authorisation", "a return paid for by nobody the schema knows", { id: "bad5", customer: "test-customer", reason: "Test reason", lines: [{ item: "test-item", quantity: 1 }], send_back: { paid_by: "nobody" } }],
   ["survey", "a follow-up question that names no answer", { id: "bad6", name: "Test survey", questions: [{ id: "q", text: "Test", answer: "text", ask_when: { question: "p", answers: [] } }] }],
+  ["product-registration", "a registration with no customer", { id: "bad7", product: "test-product", registered_on: day }],
+  ["contact-review", "a mark with no reason", { id: "bad8", interaction: "test-interaction", picked: { how: "sample" }, reviewed_on: day, marks: [{ question: "Test question", mark: "met" }], marked_by: [{ kind: "person", id: "test-person" }] }],
+  ["warranty-claim", "a claim that says it is covered and not why", { id: "bad9", case: "problem", cover: { covered: "yes" } }],
+  ["supplier-recovery-claim", "a cost in no known currency", { id: "bad10", supplier: "test-supplier", fault: "Test fault", asks_for: "money", costs: [{ what: "parts", sum: { amount: 1, currency: "dollars" } }] }],
+  ["recall-holder", "a person's own name where only an organization belongs", { id: "bad11", recall: "rec", holder: { kind: "buyer", name: "Test person" }, units: { count: 1 } }],
+  ["returned-item", "a condition nobody defined", { id: "bad12", item: "test-item", checks: [{ on: day, condition: "fine" }] }],
 ];
 for (const [type, what, value] of bad) {
   const done = await write(type, String(value["id"]), value);

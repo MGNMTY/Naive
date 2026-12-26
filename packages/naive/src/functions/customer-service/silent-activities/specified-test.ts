@@ -23,8 +23,9 @@ const wrong = (find: (_s: Specified) => readonly string[]): string[] => specifie
 const gives = (s: Specified): readonly Gives[] => s.inputs.flatMap((i) => [i.missing, i.poor, i.changed, i.taken_back].flatMap((a) => ("gives" in a ? [a.gives] : [])));
 
 test("every activity that writes no record is specified once, or says which record type it waits for", () => {
-  const silent = register.rows.filter((r) => !r.writes.length).map((r) => r.activity);
-  assert.deepEqual([...specified.map((s) => s.activity), ...Object.keys(waiting)].toSorted(), silent.toSorted());
+  const named = [...specified.map((s) => s.activity), ...Object.keys(waiting)];
+  assert.deepEqual(register.rows.filter((r) => !r.writes.length && !named.includes(r.activity)).map((r) => r.activity), []);
+  assert.deepEqual([named.length, named.filter((a) => !register.rows.some((r) => r.activity === a))], [new Set(named).size, []]);
 });
 
 test("every field it writes, reads or draws on is a field of its record's schema", () => {

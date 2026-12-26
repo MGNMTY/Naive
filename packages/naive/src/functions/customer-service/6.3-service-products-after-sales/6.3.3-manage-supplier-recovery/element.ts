@@ -11,6 +11,7 @@ import { Process } from "../../../../records/types/process.record.ts";
 import { PurchaseOrder } from "../../../../records/types/purchase-order.record.ts";
 import { Recall } from "../../../../records/types/recall.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
+import { SupplierRecoveryClaim } from "../../../../records/types/supplier-recovery-claim.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 
 const SupplierNamedResponsible = owed("supplier-named-responsible", "trigger", "an event with no module yet", "a claim's investigation names a supplier as responsible");
@@ -18,7 +19,7 @@ const SupplierNamedResponsible = owed("supplier-named-responsible", "trigger", "
 // APQC PCF 8.0, element 20106, name: "Manage supplier recovery"
 // APQC PCF 8.0, element 20106, definition: "Managing the recovery of costs from suppliers for individual claims."
 // Ours, printed from the slots below, name: "Manage the process for recovering the cost of warranty claims from suppliers"
-// Ours, printed from the slots below, definition: "Manage the process for recovering the cost of warranty claims from suppliers, so that recovering the cost of warranty claims from suppliers comes out the same way each time, whoever does the work. What starts it is stated by the support case record. What it takes in is stated by the supplier record, the purchase order record and the recall record. The steps are stated by the process record. The rules it is held to are stated by the decision rights record. What comes out is stated by the pursue recovery decision and a request to recover cost that activity 6.3.3.2 raises. Whether it goes right is seen from nothing, because nothing works out how much of the cost suppliers pay back. Who answers for it is stated by the process record. It starts when a claim's investigation names a supplier as responsible. It reads the support case, supplier, purchase order and recall records. It is held to the decision rights record. The customer service agent performs it. It records the pursue recovery decision. It raises a request to recover cost."
+// Ours, printed from the slots below, definition: "Manage the process for recovering the cost of warranty claims from suppliers, so that recovering the cost of warranty claims from suppliers comes out the same way each time, whoever does the work. What starts it is stated by the support case record. What it takes in is stated by the supplier record, the purchase order record and the recall record. The steps are stated by the process record. The rules it is held to are stated by the decision rights record. What comes out is stated by the pursue recovery decision and a request to recover cost that activity 6.3.3.2 raises. Whether it goes right is seen from nothing, because nothing works out how much of the cost suppliers pay back. Who answers for it is stated by the process record. It starts when a claim's investigation names a supplier as responsible. It reads the support case, supplier, purchase order and recall records. It is held to the decision rights record. The customer service agent performs it. It writes the supplier recovery claim record. It records the pursue recovery decision. It raises a request to recover cost."
 export const e6_3_3: Element = {
   id: "6.3.3", level: 3, parent: E6_3,
   pcf_id: 20106,
@@ -35,6 +36,7 @@ export const e6_3_3: Element = {
   outputs: proposed([
     { record: PursueRecoveryDecision, type: "stored", place: "inside" },
     { record: RecoverCostRequest, type: "stored", place: "inside" },
+    { record: SupplierRecoveryClaim, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

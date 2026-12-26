@@ -1,7 +1,7 @@
-// The record types customer service still needs, first drafted on December 23 and checked here against today's rule: a
-// record is a fact the business asserts, never a document, a part of one or a figure worked out from others. A
-// specification that waits for a person's yes: nothing reads it, and no type is in the catalog (../record-types.json).
-// On a yes each `entry` moves there as it stands and the register's items name its fields.
+// The record types customer service was missing, as Torian agreed them on 2026-12-26: a record is a fact the business
+// asserts, never a document, a part of one or a figure worked out from others. Each `entry` is in the catalog
+// (../record-types.json) as it stands, and acceptance-test.ts holds the schemas and the register to this file.
+// returned-item is the one several functions read; it is built as the shared types' specification says it.
 
 import type { CatalogEntry, SchemaFragment } from "../../../records/record-catalog.ts";
 
@@ -17,6 +17,7 @@ export type Drafted = {
 };
 
 const text = (description: string): SchemaFragment => ({ type: "string", minLength: 1, description });
+const id = (description: string): SchemaFragment => ({ type: "string", pattern: "^[a-z0-9-]+$", description });
 const day = (description: string): SchemaFragment => ({ type: "string", format: "date", description });
 const one = (description: string, ...values: readonly string[]): SchemaFragment => ({ enum: values, description });
 const list = (description: string, items: SchemaFragment = { type: "string", minLength: 1 }): SchemaFragment => ({ type: "array", items, description });
@@ -43,7 +44,7 @@ export const drafted: readonly Drafted[] = [
         reach: group("What this customer said yes to when registering. A safety notice needs no yes", ["safety"], { safety: one("How to reach them about safety", "email", "phone", "post"), marketing: { type: "boolean", description: "They also agreed to hear about offers" } }),
         passed_to: text("The customer who has it now, when it changed hands"),
       },
-      refs: [{ field: "product", to: "product" }, { field: "customer", to: "customer" }, { field: "order", to: "sales-order" }, { field: "passed_to", to: "customer" }],
+      refs: [{ field: "product", to: "product", names: "id" }, { field: "customer", to: "customer", names: "id" }, { field: "order", to: "sales-order", names: "id" }, { field: "passed_to", to: "customer", names: "id" }],
       need_now: { discovery: 0, validation: 0, beachhead: 0.3, scale: 0.6, platform: 0.7 }, why: "A business that does not know who has its product cannot warn them when it is unsafe",
     },
     closes: [
@@ -70,7 +71,7 @@ export const drafted: readonly Drafted[] = [
         told: group("What the worker was told", ["what", "on"], { what: text("What they were told"), on: day("The day"), by: text("The person who told them"), answer: text("What they answered") }),
         teaches: list("What it teaches: a gap in training, a knowledge article or a policy to mend"),
       },
-      refs: [{ field: "interaction", to: "interaction" }, { field: "worker", to: "worker" }],
+      refs: [{ field: "interaction", to: "interaction", names: "id" }, { field: "worker", to: "worker", names: "id" }],
       need_now: { discovery: 0, validation: 0, beachhead: 0.2, scale: 0.6, platform: 0.7 }, why: "Without reading some exchanges again, the business learns how it treats customers only from those who complain",
     },
     closes: [writes("6.2.1.4", "Who reviewed it and when", "marked_by", "reviewed_on"), writes("6.2.1.4", "The answer to each criterion, with a comment on what it rests on", "marks[].mark", "marks[].why")],
@@ -96,7 +97,7 @@ export const drafted: readonly Drafted[] = [
         cost: sum("What the parts and labour cost. Money paid to the customer is on the payment"), payment: text("The payment that settled it, when money was paid"),
         checked: group("The check of the claim against its records before it closes", ["on", "by"], { on: day("The day"), by: text("Who checked, and follows up what does not match"), differs: text("What does not match, and why") }),
       },
-      refs: [{ field: "case", to: "support-case" }, { field: "registration", to: "product-registration" }, { field: "responsible.supplier", to: "supplier" }, { field: "decision", to: "decision-record" }, { field: "payment", to: "payment" }],
+      refs: [{ field: "case", to: "support-case", names: "id" }, { field: "registration", to: "product-registration", names: "id" }, { field: "responsible.supplier", to: "supplier", names: "id" }, { field: "decision", to: "decision-record", names: "id" }, { field: "payment", to: "payment", names: "id" }],
       need_now: { discovery: 0, validation: 0, beachhead: 0.2, scale: 0.6, platform: 0.6 }, why: "A customer whose product failed must get the answer the warranty promised, for the reason it gives",
     },
     closes: [
@@ -143,7 +144,7 @@ export const drafted: readonly Drafted[] = [
         agreed: group("What both agreed in writing", ["what", "on"], { what: text("The agreement"), on: day("The day"), document: text("The document that holds it") }),
         recovered: list("What came back, each time", group("One time", ["on", "sum"], { on: day("The day"), sum: sum("How much, in money or credit") })), decision: text("The decision to claim"),
       },
-      refs: [{ field: "supplier", to: "supplier" }, { field: "purchase_order", to: "purchase-order" }, { field: "recall", to: "recall" }, { field: "term.contract", to: "contract" }, { field: "decision", to: "decision-record" }],
+      refs: [{ field: "supplier", to: "supplier", names: "id" }, { field: "purchase_order", to: "purchase-order", names: "id" }, { field: "recall", to: "recall", names: "id" }, { field: "term.contract", to: "contract", names: "id" }, { field: "decision", to: "decision-record", names: "id" }],
       need_now: { discovery: 0, validation: 0, beachhead: 0.2, scale: 0.6, platform: 0.6 }, why: "A fault a supplier caused should not be paid for by the business",
     },
     closes: [
@@ -171,7 +172,7 @@ export const drafted: readonly Drafted[] = [
         checked: list("Each check that the notice worked", group("One check", ["how", "by", "on", "verdict"], { how: text("How it was checked, such as a call, a visit or a photo"), by: text("Who checked"), on: day("The day"), units_left: count("How many units they still had"), verdict: one("What the check found", "effective", "ineffective", "out-of-business") })),
         tell_again_on: day("The day they are to be told again"),
       },
-      refs: [{ field: "recall", to: "recall" }, { field: "holder.customer", to: "customer" }],
+      refs: [{ field: "recall", to: "recall", names: "id" }, { field: "holder.customer", to: "customer", names: "id" }],
       code_events: ["start", "resolve"],
       need_now: { discovery: 0, validation: 0, beachhead: 0.1, scale: 0.5, platform: 0.6 }, why: "A recall is finished only when every holder has been reached and their units are accounted for",
     },
@@ -185,6 +186,28 @@ export const drafted: readonly Drafted[] = [
     ],
     left_out: { "holder.name": "A person who holds a unit is their customer record, so only an organization is named here.", "told.delivery": "It pointed to a message no record type on main holds." },
   },
+  {
+    asserts: "This unit came back, was found in this condition and ended up here.",
+    entry: {
+      id: "returned-item", title: "Returned item", folder: "support/returned-items", data: "transactional", source_role: "of-record", lifecycle: "case", code_events: ["start", "resolve"],
+      description: "One unit that came back, from the day it arrived to where it ended up: which product, its serial number and lot, each look at it and what condition it was in. How many arrived is counted from these records.",
+      standard: "ISO 9001:2015 clause 8.7 (goods that fall short are marked, kept apart and decided on); schema.org OfferItemCondition; coverage unproven", required: ["item"],
+      properties: {
+        item: id("The product"), return: id("The return it came back under"), serial: text("The unit's serial number"), lot: id("The lot it came from"), received_on: day("The day it arrived"),
+        checks: list("Each look at the unit", group("One look", ["on", "condition"], { on: day("The day"), by: id("Who looked"), how: text("How it was looked at"), condition: one("The condition it was in", "as-new", "used", "repairable", "beyond-repair") })),
+        ended: group("Where the unit ended up", ["where", "on"], { where: one("The place it went", "stock", "customer", "supplier", "used-for-parts", "recycled", "scrapped"), on: day("The day") }),
+      },
+      refs: [{ field: "item", to: "inventory-item", names: "id" }, { field: "return", to: "return-authorisation", names: "id" }, { field: "lot", to: "lot", names: "id" }, { field: "checks[].by", to: "people", names: "item" }],
+      need_now: { discovery: 0, validation: 0, beachhead: 0.3, scale: 0.5, platform: 0.6 }, why: "Goods that come back must be kept from good stock, judged and sent somewhere before one is lost, sold as new by mistake or hurts someone",
+    },
+    closes: [
+      writes("6.2.4.1", "Each product going back with its quantity and its lot or serial number", "item", "lot", "serial"),
+      writes("6.2.4.2", "How many units actually arrived against how many were authorized", "return", "received_on"), writes("6.2.4.2", "What was finally done with the units, and when", "ended.where", "ended.on"),
+      writes("6.3.2.3", "How the item was examined, by whom and when", "checks[].how", "checks[].by", "checks[].on"),
+      reads("6.3.4.1", "The unit the customer hands over, its condition and how to handle it", "serial", "checks[].condition"),
+    ],
+    left_out: { quantity: "One record is one unit, so how many came back is counted." },
+  },
 ];
 
 /** The draft that becomes no type, because a type on main already holds its facts: each field of the draft, and where it is kept. */
@@ -193,8 +216,3 @@ export const reused = {
   fields: { title: "title", issue: "issue", environment: "environment", cause: "cause", resolution: "resolution", audience: "audience", product: "product", owner: "owner", review_due: "review_due", captured_from: "cases" },
   missing: { sent_back_because: "Why a person said no to an article. Capabilities specifies it on content-review, one dated reading of one article, because an article can be refused more than once." },
 } as const;
-
-/** Contents a draft was said to hold and none of these closes, with whose they are. */
-export const elsewhere: readonly { readonly activity: string; readonly item: string; readonly why: string }[] = [
-  { activity: "6.3.4.1", item: "The unit the customer hands over, its condition and how to handle it", why: "Its condition is on returned-item, which another function drafted. The registration holds only the serial number." },
-];

@@ -6,12 +6,13 @@ import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../m
 import { AccessAndRetentionDecision, CustomerServiceAgent, ReceiveStockRequest, RefundDecision, RefundPaymentRequest } from "../../../../shared/owed.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { ReturnAuthorisation } from "../../../../../records/types/return-authorisation.record.ts";
+import { ReturnedItem } from "../../../../../records/types/returned-item.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 
 // APQC PCF 8.0, element 20095, name: "Process return and record reason"
 // APQC PCF 8.0, element 20095, definition: "Notating the reason for the return of the product."
 // Ours, printed from the slots below, name: "Record the information about goods that customers sent back, and why"
-// Ours, printed from the slots below, definition: "Record the information about goods that customers sent back, and why, so that anyone who may see it can rely on what is on record about goods that customers sent back, and why. What it says is stated by the return authorisation record. Where it comes from is stated by the return authorisation record and the sales order record. What it is used for is stated by a request to refund payment that activity 6.2.4.2 raises and a request to receive stock that activity 6.2.4.2 raises. That it is right is shown by the sales order record. Who may see and change it is stated by the access and retention decision. How long it is kept is stated by the access and retention decision. It starts when the refund decision is taken. It reads the return authorisation, refund, sales order and product records. It is held to the support policy and decision rights records. The customer service agent performs it. It writes the return authorisation record. It raises a request to refund payment and a request to receive stock."
+// Ours, printed from the slots below, definition: "Record the information about goods that customers sent back, and why, so that anyone who may see it can rely on what is on record about goods that customers sent back, and why. What it says is stated by the return authorisation record. Where it comes from is stated by the return authorisation record and the sales order record. What it is used for is stated by a request to refund payment that activity 6.2.4.2 raises and a request to receive stock that activity 6.2.4.2 raises. That it is right is shown by the sales order record. Who may see and change it is stated by the access and retention decision. How long it is kept is stated by the access and retention decision. It starts when the refund decision is taken. It reads the return authorisation, refund, sales order and product records. It is held to the support policy and decision rights records. The customer service agent performs it. It writes the return authorisation and returned item records. It raises a request to refund payment and a request to receive stock."
 export const e6_2_4_2: Element = {
   id: "6.2.4.2", level: 4, parent: E6_2_4,
   pcf_id: 20095,
@@ -24,11 +25,12 @@ export const e6_2_4_2: Element = {
     access: proposed({ decision: AccessAndRetentionDecision }, TEMPLATE_DRAFT),
     kept_until: proposed({ decision: AccessAndRetentionDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: ReturnAuthorisation, type: "stored", place: "inside" },
     { record: RefundPaymentRequest, type: "stored", place: "inside" },
     { record: ReceiveStockRequest, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
+    { record: ReturnedItem, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ReturnAuthorisation, place: "inside" },

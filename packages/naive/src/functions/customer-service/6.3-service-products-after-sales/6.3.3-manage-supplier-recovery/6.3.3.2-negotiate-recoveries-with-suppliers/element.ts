@@ -9,12 +9,13 @@ import { Payment } from "../../../../../records/types/payment.record.ts";
 import { PurchaseOrder } from "../../../../../records/types/purchase-order.record.ts";
 import { Recall } from "../../../../../records/types/recall.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
+import { SupplierRecoveryClaim } from "../../../../../records/types/supplier-recovery-claim.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 
 // APQC PCF 8.0, element 20108, name: "Negotiate recoveries with suppliers"
 // APQC PCF 8.0, element 20108, definition: "Arranging the returns of recalled products to suppliers."
 // Ours, printed from the slots below, name: "Negotiate the agreement on what a supplier pays back or takes back"
-// Ours, printed from the slots below, definition: "Negotiate the agreement on what a supplier pays back or takes back, so that each side knows what it promised about what a supplier pays back or takes back, and can hold the other to it. Who is bound is stated by the supplier record and the purchase order record. What each side must do is stated by a request to recover cost that activity 6.3.3.2 raises. It binds the business only once signed by the decision rights record. When it starts and ends is stated by nothing, because no record gives the settlement a start or an end. Whether it is kept is seen from the payment record. What follows when it is not kept is stated by nothing, because nothing says what follows when a supplier does not pay. It starts when the pursue recovery decision is taken. It reads the pursue recovery, support case, supplier, purchase order and recall records. It is held to the decision rights record. The customer service agent performs it. It raises a request to recover cost."
+// Ours, printed from the slots below, definition: "Negotiate the agreement on what a supplier pays back or takes back, so that each side knows what it promised about what a supplier pays back or takes back, and can hold the other to it. Who is bound is stated by the supplier record and the purchase order record. What each side must do is stated by a request to recover cost that activity 6.3.3.2 raises. It binds the business only once signed by the decision rights record. When it starts and ends is stated by nothing, because no record gives the settlement a start or an end. Whether it is kept is seen from the payment record. What follows when it is not kept is stated by nothing, because nothing says what follows when a supplier does not pay. It starts when the pursue recovery decision is taken. It reads the pursue recovery, support case, supplier, purchase order and recall records. It is held to the decision rights record. The customer service agent performs it. It writes the supplier recovery claim record. It raises a request to recover cost."
 export const e6_3_3_2: Element = {
   id: "6.3.3.2", level: 4, parent: E6_3_3,
   pcf_id: 20108,
@@ -27,7 +28,10 @@ export const e6_3_3_2: Element = {
     kept: proposed({ record: Payment }, TEMPLATE_DRAFT),
     broken: proposed({ none: "nothing says what follows when a supplier does not pay" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: RecoverCostRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [
+    { record: RecoverCostRequest, type: "stored", place: "inside" },
+    { record: SupplierRecoveryClaim, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: PursueRecoveryDecision, place: "inside" },

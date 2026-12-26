@@ -8,9 +8,10 @@ import { InformationTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E2_1_2, E2_1_3, E2_1_4 } from "../../../products/handles.ts";
 import { E11_2_2 } from "../../../risk-and-compliance/handles.ts";
-import { AccessAndRetentionDecision, ConsentControl, CustomerServiceAgent, ProductRegistration } from "../../../shared/owed.ts";
+import { AccessAndRetentionDecision, ConsentControl, CustomerServiceAgent } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { ProductRegistration } from "../../../../records/types/product-registration.record.ts";
 import { Recall } from "../../../../records/types/recall.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
@@ -35,7 +36,7 @@ export const e6_3_1: Element = {
     access: proposed({ decision: AccessAndRetentionDecision }, TEMPLATE_DRAFT),
     kept_until: proposed({ decision: AccessAndRetentionDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ProductRegistration, type: "stored", place: "inside" }], VIEW_DRAFT),
+  outputs: [{ record: ProductRegistration, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Product, place: "inside" },

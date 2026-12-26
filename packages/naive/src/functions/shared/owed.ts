@@ -598,7 +598,6 @@ export const ProductFeedbackRequest = owed("product-feedback", "request", "a req
 export const ProductMarketFitBy = owed("product-market-fit", "computation", "a computation with no module yet");
 export const ProductPerformance = owed("product-performance", "record-type", "a derived record type with no module yet");
 export const ProductPerformanceComputation = owed("product-performance", "computation", "a computation with no module yet");
-export const ProductRegistration = owed("product-registration", "record-type", "the function views name it; its schema is not built");
 export const ProductRequirementRequest = owed("product-requirement", "request", "a request kind with no module yet", "product requirement");
 export const ProductSatisfaction = owed("product-satisfaction", "record-type", "a derived record type with no module yet");
 export const ProductSatisfactionComputation = owed("product-satisfaction", "computation", "a computation with no module yet");

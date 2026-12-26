@@ -21,6 +21,9 @@ export type LifecycleShape = {
 /** A JSON Schema fragment, as the catalog carries it. */
 export type SchemaFragment = Record<string, unknown>;
 
+/** The check that looks up a reference whose catalog entry says how it names its target. */
+export const REFERENCES_CHECK = "packages/naive/src/checks/check-folder.ts";
+
 /** One record type in a function's catalog. */
 export type CatalogEntry = {
   id: string;
@@ -34,7 +37,8 @@ export type CatalogEntry = {
   standard: string;
   properties: Record<string, SchemaFragment>;
   required?: string[];
-  refs?: { field: string; to: string }[];
+  /** `names` says how the value names its target: by the record's `id`, or by the id of an `item` inside a list record. The folder check looks a ref up once this is said. */
+  refs?: { field: string; to: string; names?: "id" | "item" }[];
   decision_class?: string;
   writer?: "function" | "person";
   /** Of record or mirrored (EE-390); left out while the type does not declare one yet. */
@@ -159,7 +163,7 @@ export function dataModelEntryOf(e: CatalogEntry, fn: string | null, layer: stri
     route: e.folder,
     catalog: CATALOG_PATH(fn ?? "shared"),
     paths: [`instance/**/${e.folder}/*.json`, `packages/naive/src/records/examples/**/${e.folder}/*.json`],
-    refs: (e.refs ?? []).map((r) => ({ field: r.field, to: r.to, checked_by: null })),
+    refs: (e.refs ?? []).map((r) => ({ field: r.field, to: r.to, ...(r.names ? { names: r.names } : {}), checked_by: r.names ? REFERENCES_CHECK : null })),
     note: e.description,
     ...(e.decision_class ? { decision_class: e.decision_class } : {}),
     ...(e.source_role ? { source_role: e.source_role } : {}),

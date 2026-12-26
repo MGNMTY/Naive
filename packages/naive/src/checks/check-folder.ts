@@ -11,6 +11,7 @@
 //   schema        every record decodes against its record type's schema. A record in draft may lack required fields
 //                 (EE-496): they are listed as still to fill (`folderToFill`), and every other error fails
 //   state         every state a record claims is reachable in its kind's machine from the kind's first state
+//   reference     a reference whose data model entry says how it names its target (`names`) names a record of the folder
 //   decision      a decision under a function's folder decides something that function owns, when the record names
 //                 what it decides, and no two files hold one decision id
 //   decider       a decision that claims decided names the person who decided it: only a person decides (B6 section 5).
@@ -28,16 +29,14 @@
 // claimed state passes when some path of moves reaches it. The import replays the same records through the door,
 // guards and all, so this checker is a preview of import and never a second judge.
 //
-// That every reference names a record of the folder is not checked (not built). The data model declares 522
-// references (`refs`: a field and the record type it names), but not how a value names its target: by the target's
-// `id`, its file name, an item inside a list record, or an entry of a catalog the Naive platform ships rather than the
-// folder. Tried on the examples, reading every value as an `id` or file name of a folder record gives false findings
-// on all five, so the rule waits for that to be declared.
+// The other references of the data model (`refs`) do not say how a value names its target: by the target's `id`, its
+// file name, an item inside a list record, or an entry of a catalog the Naive platform ships. Reading every value as an
+// `id` gives false findings on all five examples, so each is looked up once its entry says `names`, and not before.
 //
 // It prints each finding with its file and line and exits 1 on any, 2 when it cannot run. A warning or a field still to fill
 // never changes the exit.
 
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../core/effect/errors.ts";
 import { VentureFs } from "../core/effect/fs.ts";
@@ -50,9 +49,10 @@ import { checkDraft, inDraft, proposedStates } from "../engine/record-draft.ts";
 import { pathKind, readDataModel, venturePaths } from "../records/index.ts";
 import { DecisionRecord } from "../records/types/decision-record.record.ts";
 import { validateValue } from "../records/validate.ts";
+import { refsAt } from "./check-derivation.ts";
 import { namedApprover } from "./lint-money.ts";
 
-export type Rule = "conventions" | "route" | "schema" | "state" | "decision" | "decider" | "acts";
+export type Rule = "conventions" | "route" | "schema" | "state" | "reference" | "decision" | "decider" | "acts";
 export interface Finding { readonly file: string; readonly line: number | null; readonly rule: Rule; readonly why: string }
 
 /** One file of a folder as the checker sees it: its logical path and its parsed content (undefined when unreadable). */
@@ -180,6 +180,29 @@ export function stateProblem(path: string, content: unknown, kinds: readonly Kin
   return { file: path, line: null, rule: "state", why: `claims ${claimed}, which the ${kind.id} kind never reaches from ${kind.initial}` };
 }
 
+/** The references a record holds that name nothing in the folder, for the ones whose entry says how they name it. Pure. */
+export function referenceProblems(files: readonly FolderFile[], refs: readonly DeclaredRef[] = declaredRefs()): Finding[] {
+  const typed = files.map((f) => ({ ...f, type: recordTypeForPath(f.path) }));
+  const held = new Map<string, Set<string>>();
+  const idsOf = (to: string, names: "id" | "item"): Set<string> => {
+    const key = `${to} ${names}`, known = held.get(key);
+    if (known) return known;
+    const ids = new Set(typed.filter((f) => f.type === to).flatMap((f) => names === "id" ? [idOf(f)] : itemIds(f.content)));
+    held.set(key, ids);
+    return ids;
+  };
+  return typed.flatMap((f) => refs.filter((r) => r.from === f.type).flatMap((r) =>
+    refsAt(f.content, r.field.replaceAll("[]", "")).filter((value) => !idsOf(r.to, r.names).has(value))
+      .map((value): Finding => ({ file: f.path, line: null, rule: "reference", why: `${r.field} names ${r.to} ${value}, and the folder holds none` }))));
+}
+
+export type DeclaredRef = { readonly from: string; readonly field: string; readonly to: string; readonly names: "id" | "item" };
+/** Every reference of the data model that says how it names its target. */
+export const declaredRefs = (): DeclaredRef[] => readDataModel().records.flatMap((t) => (t.refs ?? []).flatMap((r) => r.names ? [{ from: t.id, field: r.field, to: r.to, names: r.names }] : []));
+const idOf = (f: FolderFile): string => isObj(f.content) && typeof f.content["id"] === "string" ? f.content["id"] : basename(f.path).replace(/(\.decision)?\.\w+$/, "");
+const itemIds = (content: unknown): string[] => !isObj(content) ? [] : Object.values(content).flatMap((v) =>
+  Array.isArray(v) ? v.flatMap((x) => isObj(x) && typeof x["id"] === "string" ? [x["id"]] : []) : []);
+
 const topOf = (path: string): string => path.split("/")[0] ?? "";
 
 /** What a decision names in `decides`, the function that owns that record type and the folders the type is kept in; null when it names no owned type. */
@@ -294,7 +317,7 @@ export function folderProblems(folder: Folder, kinds: readonly KindView[] = kind
     const decider = deciderProblem(f.path, f.content);
     if (decider) out.push(decider);
   }
-  out.push(...decisionProblems(records));
+  out.push(...referenceProblems(records), ...decisionProblems(records));
   if (folder.acts) out.push(...actsProblems(folder.acts, records, kinds));
   return out;
 }

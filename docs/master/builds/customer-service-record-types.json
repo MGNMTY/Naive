@@ -8,7 +8,7 @@
   "decisions": [
     "EE-390"
   ],
-  "no_design": "A specification of record types only: drafted.ts is the shape, and no person has agreed it yet.",
+  "no_design": "A specification of record types only: drafted.ts is the shape, and Torian agreed it on 2026-12-26.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -37,6 +37,6 @@
     "frozen": [
       "packages/naive/src/functions/customer-service/drafted-types/acceptance-test.ts"
     ],
-    "agreed_by": "not agreed yet"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
   }
 }

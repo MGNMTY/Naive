@@ -1,5 +1,5 @@
-// What each activity of customer service that writes no record today should write (APQC 6.2 to 6.5). A specification
-// that waits for a person's yes: no element and no program reads it. A request is how an element asks for a record
+// What each activity of customer service that writes no record today should write (APQC 6.2 to 6.5). Torian agreed
+// it on 2026-12-26; no program does it yet. A request is how an element asks for a record
 // another function owns (request.schema.json), and a decision is opened here and taken by a person at the decision door.
 
 import type { RecordHandle } from "../../../records/record-type.ts";
@@ -414,9 +414,9 @@ export const specified: readonly Specified[] = [
   },
 ];
 
-/** The activities that write nothing because nothing on main can hold what they produce. */
+/** The activities that write nothing and are not specified yet. */
 export const waiting: Readonly<Record<string, string>> = {
-  "6.3.1": "It files a product registration, and product-registration is not on main. No existing type says which unit one customer holds.",
+  "6.3.1": "It files a product registration. The type is in the catalog now, and what this activity writes is not specified yet.",
 };
 
 /** The handle of each record type the specification names, for a reader that has only the id. */

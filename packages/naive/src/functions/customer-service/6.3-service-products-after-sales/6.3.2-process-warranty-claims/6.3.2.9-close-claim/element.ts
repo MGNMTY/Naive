@@ -7,11 +7,12 @@ import { ApproveOrRejectClaimDecision, AuthorizePaymentDecision, Founder, Warran
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../../records/types/support-policy.record.ts";
+import { WarrantyClaim } from "../../../../../records/types/warranty-claim.record.ts";
 
 // APQC PCF 8.0, element 20105, name: "Close claim"
 // APQC PCF 8.0, element 20105, definition: "Archiving and closing the warranty claim after a final decision has been made to either approve or reject."
 // Ours, printed from the slots below, name: "Close each request for warranty cover that has had its final answer"
-// Ours, printed from the slots below, definition: "Close each request for warranty cover that has had its final answer, so that whoever asks for warranty cover that has had its final answer gets a fair answer in time. Who asks is stated by the support case record. What is asked is stated by the support case record. What entitles them to it is stated by the support policy record and the warranty policy record. Who may answer it is stated by the decision rights record. By when it is answered is stated by the support policy record. The answer, and why, is stated by the approve or reject claim decision and the authorize payment decision. It starts when the approve or reject claim decision is taken or the authorize payment decision is taken. It reads the support case, approve or reject claim and authorize payment records. It is held to the support policy and decision rights records. The founder performs it. It writes the support case record."
+// Ours, printed from the slots below, definition: "Close each request for warranty cover that has had its final answer, so that whoever asks for warranty cover that has had its final answer gets a fair answer in time. Who asks is stated by the support case record. What is asked is stated by the support case record. What entitles them to it is stated by the support policy record and the warranty policy record. Who may answer it is stated by the decision rights record. By when it is answered is stated by the support policy record. The answer, and why, is stated by the approve or reject claim decision and the authorize payment decision. It starts when the approve or reject claim decision is taken or the authorize payment decision is taken. It reads the support case, approve or reject claim and authorize payment records. It is held to the support policy and decision rights records. The founder performs it. It writes the support case and warranty claim records."
 export const e6_3_2_9: Element = {
   id: "6.3.2.9", level: 4, parent: E6_3_2,
   pcf_id: 20105,
@@ -24,7 +25,10 @@ export const e6_3_2_9: Element = {
     due: proposed({ record: SupportPolicy }, TEMPLATE_DRAFT),
     answer: proposed([{ decision: ApproveOrRejectClaimDecision }, { decision: AuthorizePaymentDecision }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: SupportCase, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [
+    { record: SupportCase, type: "stored", place: "inside" },
+    { record: WarrantyClaim, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: SupportCase, place: "inside" },

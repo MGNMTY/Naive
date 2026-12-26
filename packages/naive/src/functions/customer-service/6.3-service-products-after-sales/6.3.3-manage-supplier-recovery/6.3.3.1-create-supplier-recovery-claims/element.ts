@@ -7,12 +7,13 @@ import { Founder, PursueRecoveryDecision, RecoverCostRequest } from "../../../..
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { PurchaseOrder } from "../../../../../records/types/purchase-order.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
+import { SupplierRecoveryClaim } from "../../../../../records/types/supplier-recovery-claim.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 
 // APQC PCF 8.0, element 20107, name: "Create supplier recovery claims"
 // APQC PCF 8.0, element 20107, definition: "Raising a supplier recovery claim. This is based off the decision made in Receive investigation result/recommendation for corrective action [20100]."
 // Ours, printed from the slots below, name: "Make the decision about claiming a cost back from a supplier"
-// Ours, printed from the slots below, definition: "Make the decision about claiming a cost back from a supplier, so that the choice about claiming a cost back from a supplier is made once, by the one who may make it, for reasons that can be read later. The question is stated by the support case record. What could be chosen is stated by nothing, because no record lists what else could be done about the cost. The options are judged by the purchase order record. What is known about each option is stated by the support case record and the supplier record. Who may decide is stated by the decision rights record. What follows from it is stated by a request to recover cost that activity 6.3.3.2 raises. It starts when a claim's investigation names a supplier as responsible. It reads the support case, supplier and purchase order records. It is held to the decision rights record. The founder performs it. It records the pursue recovery decision."
+// Ours, printed from the slots below, definition: "Make the decision about claiming a cost back from a supplier, so that the choice about claiming a cost back from a supplier is made once, by the one who may make it, for reasons that can be read later. The question is stated by the support case record. What could be chosen is stated by nothing, because no record lists what else could be done about the cost. The options are judged by the purchase order record. What is known about each option is stated by the support case record and the supplier record. Who may decide is stated by the decision rights record. What follows from it is stated by a request to recover cost that activity 6.3.3.2 raises. It starts when a claim's investigation names a supplier as responsible. It reads the support case, supplier and purchase order records. It is held to the decision rights record. The founder performs it. It writes the supplier recovery claim record. It records the pursue recovery decision."
 export const e6_3_3_1: Element = {
   id: "6.3.3.1", level: 4, parent: E6_3_3,
   pcf_id: 20107,
@@ -25,7 +26,10 @@ export const e6_3_3_1: Element = {
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     consequences: proposed({ request: RecoverCostRequest, raised_by: E6_3_3_2 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PursueRecoveryDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [
+    { record: PursueRecoveryDecision, type: "stored", place: "inside" },
+    { record: SupplierRecoveryClaim, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: SupportCase, place: "inside" },
