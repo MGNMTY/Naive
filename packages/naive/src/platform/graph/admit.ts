@@ -20,8 +20,8 @@
 // when it was written, so step is asked with admitted set.
 
 import { currentSigned } from "../../core/identity.ts";
-import type { Actor, Authority, EdgeKind, Effective, Instant, KindId, NodeId, NodeState, RefuseRule, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
-import { parseNodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, Authority, EdgeKind, Effective, Instant, KindId, NodeId, NodeState, RefuseRule, RegisteredKind, StepCtx } from "../../../../statechart/src/machine.ts";
+import { parseNodeId } from "../../../../statechart/src/machine.ts";
 import { extensionOf } from "../extensions/extension.ts";
 import type { Effect } from "effect";
 import type { IoError, ParseError } from "../../core/effect/errors.ts";

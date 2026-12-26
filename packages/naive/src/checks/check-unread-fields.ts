@@ -5,7 +5,7 @@
 //
 // The TypeScript checker decides what a read is: `e.verb.generic` counts only when `e` is an element, so a field of the
 // same name on another type is no reader, and a loop over every slot (`e[slot]`) reads none by name. Code that runs is
-// packages/naive/src and packages/kernel/src without tests, checks, the metamodel and the element declarations: those
+// packages/naive/src and packages/statechart/src without tests, checks, the metamodel and the element declarations: those
 // describe, count or print an element, and none of them does what it says.
 //
 // The fields nothing read when the check started are in unread-fields.json by name. The list may only shrink: make the
@@ -25,7 +25,7 @@ import { out } from "../core/effect/print.ts";
 import { runMain } from "../core/effect/run.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
-const SRC = "packages/naive/src", KERNEL = "packages/kernel/src";
+const SRC = "packages/naive/src", STATECHART = "packages/statechart/src";
 export const BASELINE = "packages/naive/src/checks/unread-fields.json";
 /** The shapes that say what a business does, by file and the name the walk starts from. */
 export const CONTRACTS = [
@@ -136,8 +136,8 @@ export const fieldProblems = (unread: readonly Field[], listed: readonly string[
 const check = Effect.fnUntraced(function* (lower: boolean): Effect.fn.Return<void, CannotRun | Refused, "kernel/Files"> {
   const fs = yield* VentureFs;
   const io = <A, E>(e: Effect.Effect<A, E>) => e.pipe(Effect.mapError((x) => new CannotRun({ message: String(x) })));
-  const kernel = (yield* io(fs.listTree(join(ROOT, KERNEL)))).filter(isRunning).map((f) => join(ROOT, KERNEL, f));
-  const running = [...(yield* io(fs.listTree(join(ROOT, SRC)))).filter(isRunning).map((f) => join(ROOT, SRC, f)), ...kernel];
+  const stateRules = (yield* io(fs.listTree(join(ROOT, STATECHART)))).filter(isRunning).map((f) => join(ROOT, STATECHART, f));
+  const running = [...(yield* io(fs.listTree(join(ROOT, SRC)))).filter(isRunning).map((f) => join(ROOT, SRC, f)), ...stateRules];
   const { unread, all } = yield* Effect.try({
     try: () => {
       const config = ts.readConfigFile(join(ROOT, "tsconfig.strict.json"), ts.sys.readFile);

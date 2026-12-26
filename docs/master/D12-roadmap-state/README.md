@@ -124,8 +124,9 @@ A phase is done when all its items are done, and otherwise it takes the earliest
 - `--check-plan --base <ref> --head <ref>` checks a change to the plan (EE-360), and the preflight workflow runs it on every pull request: a build record the change adds is listed by an item; no listed build is unlisted, only moved (to the standing item when no other fits); an item removed has its followers rewired onto what it came after, or a follower that loses an earlier item cites the change; any other change to an item's intent gives it a new `agreed_by`, and an item added or removed, or a phase changed, gives `plan.json` a new one. Listing builds and recording a person's answer need no citation.
 - `--plan-chart` prints the plan as a chart without states. Nothing is committed: states are printed on read, and a committed chart would go stale on every merge and conflict between pull requests (EE-361). `test.ts` runs `--plan-chart --check`, which renders the page to a temporary file, so a chart that stops rendering from the plan fails the suite.
 - `--critical-path` and `--init-roadmap` group each Release by `lifecycle_phase` and V-Model `verification_level` ([lifecycle.md](lifecycle.md)).
+- `--requirements` prints [the live state of every requirement](requirements.md), from recorded runs (EE-558).
 - The Claude Doc roadmap stays the prose plan; its top note points to `roadmap-state.ts` as live state.
-- Roadmap vs critical path: [lifecycle.md](lifecycle.md).
+- Roadmap vs critical path: [lifecycle.md](lifecycle.md). It also walks Torian asking where the roadmap stands.
 
 ## The master roadmap
 
@@ -232,6 +233,19 @@ sequenceDiagram
 
 End state: the order a before c holds, the open pull request for w is still on the roadmap under maintenance, and nothing was stored.
 
+## Runtime view: a requirement's code changes after it passed
+
+The code changes after a proof passes ([drawn](requirements.md)). Each broken [model](../daedalus/models/requirement-state/README.md) says passing, against `PassingIsTrue`:
+
+| Config | The walk | Result |
+|---|---|---|
+| `requirement-state/design.cfg` | any order of edits and runs | holds in 3,154 states |
+| `trust-latest.cfg` | a line breaks; the design reads stale | breaks |
+| `key-by-commit.cfg` | the same, not committed | breaks |
+| `record-anyway.cfg` | saved while its proof runs; the design records nothing | breaks |
+| `stand-in-passes.cfg` | the proof met a stand-in, not the real service | breaks |
+| `empty-passes.cfg` | no test runs; the design reads built | breaks |
+
 ## Runtime view: a plan change the preflight refuses
 
 This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg`, `vacuous-done.cfg`, `accept-unanswered.cfg` and `plan-counts.cfg` get wrong. Each failure is a seeded bad input in the plan, accept or tested test of [`packages/daedalus/scripts/`](../../../packages/daedalus/scripts/).
@@ -259,29 +273,6 @@ sequenceDiagram
 ```
 
 End state: only a plan that keeps every rule reaches main, and every read derives states from it.
-
-## Runtime view: Torian asks where the roadmap stands
-
-```mermaid
-sequenceDiagram
-  box A checkout of the repository (CI or a clone)
-  participant C as packages/daedalus/scripts/roadmap-state.ts
-  participant M as machine (roadmap-item kind)
-  end
-  box Repository main
-  participant R as plan, item files, views, ledger, decisions, build records
-  end
-  C->>R: read the plan and the records it names
-  C->>M: one node per item, view, ledger line and build
-  M->>M: derive each item: first failing gate
-  Note over M: B4 item: building (B15 does not read Implemented: yes); Strategy item: waiting (after B4)
-  M-->>C: phases with item states and failing gates
-  alt a view regresses (new not-built line)
-    M->>M: next read derives built, not done, and later items show waiting
-  end
-```
-
-End state: every read shows the true state, and no one edits status by hand.
 
 ## Runtime view: an item's own view moves while the item it follows is not done
 

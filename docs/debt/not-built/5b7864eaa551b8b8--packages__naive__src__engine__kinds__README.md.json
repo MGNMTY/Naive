@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/kinds/README.md",
+  "anchor": "5b7864eaa551b8b8",
+  "owner": "F-master",
+  "text": "- The door admits no component write through the component kind, and nothing stores a per-component limit, so its `within-its-limit` guard reads the limit the caller hands in."
+}

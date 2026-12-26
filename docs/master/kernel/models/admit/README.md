@@ -2,7 +2,7 @@
 
 Up: [the shared kernel](../../README.md)
 
-Two writers race on one node at the door ([the door and entry classes](../../door-and-entry-classes/README.md)). The door judges each event against the node's state, then the timeline appends it.
+Two writers race on one node at the door. The door judges each event against the node's state, then the timeline appends it.
 
 | File | Holds |
 |---|---|

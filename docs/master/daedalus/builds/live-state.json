@@ -1,0 +1,84 @@
+{
+  "id": "live-state",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-25-live-state",
+  "decisions": [
+    "EE-558",
+    "EE-360"
+  ],
+  "no_design": "It reads states and touches no layer of the product, and its tests were frozen before the shape every design is written in landed.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "requirement",
+        "model": "docs/master/daedalus/models/requirement-state",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "trust-latest.cfg",
+          "key-by-commit.cfg",
+          "record-anyway.cfg",
+          "empty-passes.cfg",
+          "stand-in-passes.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-558",
+        "case": "LS-1: if the code a proof read changes, then its pass is stale at once, and putting the code back makes that same pass count again",
+        "test": "packages/daedalus/scripts/requirement-state-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "LS-2: if a state is written by hand into a contract, then it is refused",
+        "test": "packages/daedalus/scripts/requirement-state-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "LS-3: if a proof's own files change while it runs, then the run is not recorded",
+        "test": "packages/daedalus/scripts/requirement-state-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "LS-4: if a recorder dies halfway through a line, then only that line is lost",
+        "test": "packages/daedalus/scripts/requirement-state-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "LS-5: if two recorders run at once, then both record",
+        "test": "packages/daedalus/scripts/requirement-state-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "LS-6: if a command exits 0 and no test passed, then it proves nothing",
+        "test": "packages/daedalus/scripts/runs-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "LS-8: if a proof met only a stand-in for an outside service, then the requirement never reads passing",
+        "test": "packages/daedalus/scripts/requirement-state-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "LS-7: if a proof waits for a service nobody runs, then the requirement reads waiting and never passing",
+        "test": "packages/daedalus/scripts/requirement-state-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/runs-test.ts",
+      "packages/daedalus/scripts/requirement-state-test.ts"
+    ],
+    "skeleton": "0885372c59f77f734efa510a8e5eaef5d5320198",
+    "frozen": [
+      "packages/daedalus/scripts/runs-test.ts",
+      "packages/daedalus/scripts/requirement-state-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  }
+}

@@ -1,5 +1,5 @@
 // The box as a node kind (D13 section 10.1, EE-300, EE-344): one node per business id, `box/<business id>`, on the
-// one machine every node kind runs (packages/kernel/src/machine/machine.ts). The table is the statechart TLC
+// one machine every node kind runs (packages/statechart/src/machine.ts). The table is the statechart TLC
 // checked in docs/master/D13-hosted-platform/models/box-lifecycle/Box.tla, whose rules are PersonActsArePersons, DoorReportsImport,
 // OnlyCleanupDeletes, DeletedAfterGrace, FinalArchiveBeforeDelete and RefusedFoundsNothing. Its build contract is
 // docs/master/D13-hosted-platform/kinds/box.json.
@@ -34,8 +34,8 @@
 // events, who sends each, moves and the guards' names) is the contract's. The door that sends these events, the
 // cleanup singleton and the platform timeline that logs them are D13's and are not built here.
 
-import type { Actor, EventSpec, Instant, KindId, NodeKind, NodeState, Occurrence, Parsed, Refusal, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
-import { describe, replay } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, EventSpec, Instant, KindId, NodeKind, NodeState, Occurrence, Parsed, Refusal, RegisteredKind } from "../../../../statechart/src/machine.ts";
+import { describe, replay } from "../../../../statechart/src/machine.ts";
 
 const KIND = "box" as KindId;
 

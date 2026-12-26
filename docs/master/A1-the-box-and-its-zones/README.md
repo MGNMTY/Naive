@@ -69,7 +69,7 @@ How the box meets each face, one row per aspect, then the parts that say it at l
 | Authority | Part 5.1: the door's mechanism is Naive platform code, its policy is box data read on every act. Part 5.3: a person enters only as a pointer, a channel and a role, and acts only by a signed act. Binding: the door, `packages/naive/src/router/router.ts`, and the policy, `B12:permission`. |
 | Behavior | Part 5.7: drafts and scenarios run in a sandbox, and a result reaches the box only as a new act signed at its door. Binding: the model [box-branches](models/box-branches/README.md) and the box's lifecycle, `D13:box`. |
 | Structure | Part 5.2 (zones), part 5.6 (one box per organization). Partition: modules are Naive platform code, the store's content is the box, outside is outside. Records and kinds: the box is one `box` node; its records are owned per T5 and T8. Binding: `D13:box`. |
-| Derivation | Part 5.5: the machine holds no business's data, and the graph's state is a replay. Binding: `packages/kernel/src/machine/machine.ts`. |
+| Derivation | Part 5.5: the machine holds no business's data, and the graph's state is a replay. Binding: `packages/statechart/src/machine.ts`. |
 | Effects | none: a box at rest runs nothing; the Naive platform's services (storage, clock, durable runs, model port, keys) hold and run it, and none lives in it (part 5.1). |
 | Observation | Part 5.1: a box at rest has no door, so its timeline is hash-chained and its acts signed. Binding: `packages/naive/src/platform/graph/timeline.ts` and the model [box-history](../D13-hosted-platform/models/box-history/README.md). |
 
