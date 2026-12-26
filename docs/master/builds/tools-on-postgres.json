@@ -9,6 +9,7 @@
     "EE-546",
     "EE-554"
   ],
+  "no_design": "The rules it builds were designed before designs were code, on the harness page (EE-554) and the running-on-Neon page (EE-546), and its acceptance tests were cut from those.",
   "spec": {
     "version": 1,
     "kinds": [],

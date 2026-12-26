@@ -9,6 +9,7 @@
     "EE-546",
     "EE-554"
   ],
+  "no_design": "Written before designs were code: what it must do is the running-on-Neon page and EE-546, and its acceptance tests were cut from those.",
   "spec": {
     "version": 1,
     "kinds": [],

@@ -260,6 +260,7 @@ export const steps: Step[] = [
   ["A question in a harness (EE-554): it opens as a link in the harness's own window, from a folder and from Postgres, and nothing the harness says counts as the person's answer", "node", ["packages/naive/src/interfaces/tests/ask-in-harness-test.ts"]],
   ["A link nobody opens (EE-554, H-17): the call that put it ends, the next one is answered, and the server ends when the harness leaves", "node", ["packages/naive/src/interfaces/tests/held-call-test.ts"]],
   ["What a harness can do with a business on Postgres (EE-546): it is offered only tools that work there, reads and writes records with their versions, never says yes for a person, and opens no business over HTTP", "node", ["packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"]],
+  ["A link nobody opens, on a business on Postgres (EE-554, H-17): the same two cases over a real local Postgres", "node", ["packages/naive/src/interfaces/tests/held-call-on-postgres-test.ts"]],
   ["Naive's own search (EE-547): the real 1.1.1 searches on Exa or the service the founder chose, says why when it cannot, keeps only pages Naive opened as proof, and refuses the links a harness found by itself", "node", ["packages/naive/src/interfaces/tests/process-search-test.ts"]],
   ["one CLI: naive new, and every record command through naive", "node", ["packages/naive/src/interfaces/tests/naive-cli-test.ts"]],
   ["naive api: the HTTP API started as a harness keeps the capability route lock", "node", ["packages/naive/src/interfaces/tests/naive-api-test.ts"]],
