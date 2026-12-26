@@ -39,10 +39,8 @@ export interface ProgramAsWritten extends ProgramRecords {
   readonly planned?: ReadonlySet<string>,
   /** The record types it only ever makes new records of (a create act), so no write of its lands on a record another holds. */
   readonly creates: ReadonlySet<string>,
-  /** The record types it makes new records of and otherwise only changes for the one record its run is for (a modify act in a program with a subject). */
-  readonly ownOnly?: ReadonlySet<string>,
-  /** The record types every write of which carries an act, each with the fields its modify acts change, of any record and of only the records it raised itself, and whether it also makes new ones. */
-  readonly changes?: ReadonlyMap<string, { readonly any: readonly string[], readonly raised: readonly string[], readonly makes: boolean }>,
+  /** The record types every write of which carries an act, each with the fields its modify acts change, of any record and of only the records it raised itself. None for a type it only makes new records of. */
+  readonly changes?: ReadonlyMap<string, { readonly any: readonly string[], readonly raised: readonly string[] }>,
 }
 export type AsWritten = ReadonlyMap<string, ProgramAsWritten>;
 
@@ -123,21 +121,19 @@ export const newRuns = reachedBy(new Set<Cause>(["record-state", "request"]));
 
 /**
  * Whether two programs never write one key of one record: both only make new records of the type, or each says which keys
- * its tasks own and none is shared, or each says how its records are named and no name fits both, or one only makes new records and the other changes only its own subject's, or
- * their acts change no field both do except on the records each raised itself, or one names its records and the other only
+ * its tasks own and none is shared, or each says how its records are named and no name fits both, or
+ * every write of both carries an act and they change no field both do except on the records each raised itself, whether or not one also makes new records (EE-608), or one names its records and the other only
  * lists the type, which is held to those names once a task writes it. A create never lands on a record that is there, so the second of two asks for one id
  * changes nothing (./program/acts.ts). Pure.
  */
 const keptApart = (a: ProgramAsWritten, b: ProgramAsWritten, record: string): boolean => {
   if (a.creates.has(record) && b.creates.has(record)) return true;
-  if ((a.creates.has(record) && b.ownOnly?.has(record)) || (b.creates.has(record) && a.ownOnly?.has(record))) return true;
   const m = a.ids?.get(record), n = b.ids?.get(record);
   if (m && n && !m.some((k) => n.some((l) => k.startsWith(l) || l.startsWith(k)))) return true;
   if ((m && b.planned?.has(record)) || (n && a.planned?.has(record))) return true;
   const p = a.changes?.get(record), q = b.changes?.get(record), meet = (xs: readonly string[], ys: readonly string[]) => xs.some((k) => ys.some((l) => overlap(k, l)));
-  // Changing any record of a type another makes depends on which ran first, unless it is only one's own subject's.
-  const early = (x: ProgramAsWritten, made: boolean) => made && Boolean(x.changes?.get(record)?.any.length) && !x.ownOnly?.has(record);
-  if (p && q && !meet(p.any, [...q.any, ...q.raised]) && !meet(q.any, p.raised) && !early(a, q.makes) && !early(b, p.makes)) return true;
+  // A record one makes while the other changes the type is not lost: before a run says done it looks once more for new ones (EE-606).
+  if (p && q && !meet(p.any, [...q.any, ...q.raised]) && !meet(q.any, p.raised)) return true;
   const x = a.keys.get(record), y = b.keys.get(record);
   return Boolean(x && y && !x.some((k) => y.some((l) => overlap(k, l))));
 };
@@ -178,7 +174,7 @@ export const controlProblems = (programs: AsWritten, setting: FanOutSetting): st
         const key = `${record} ${a} ${b}`;
         if (seen.has(key)) return [];
         seen.add(key);
-        return [`unordered writers: ${titleOf(action)} starts ${a} and ${b}, which both write ${record}; make one require the other or listen for a record it writes, have each own different keys, have both only create records, or have each act say how its records are named (B15 AE-3)`];
+        return [`unordered writers: ${titleOf(action)} starts ${a} and ${b}, which both write ${record}; make one require the other or listen for a record it writes, have each own different keys, have every write of both carry an act and change different fields, or have each act say how its records are named (B15 AE-3)`];
       }),
     ];
   });

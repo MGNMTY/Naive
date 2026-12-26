@@ -50,7 +50,7 @@
       "packages/naive/src/checks/check-programs-shared-record-test.ts",
       "packages/naive/src/checks/check-programs-fan-out-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "adbdaddfe5885f40f45c159565da5e0bf406548d",
     "frozen": [
       "packages/naive/src/checks/check-programs-shared-record-test.ts",
       "packages/naive/src/checks/check-programs-fan-out-test.ts"

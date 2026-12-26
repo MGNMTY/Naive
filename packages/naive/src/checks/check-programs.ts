@@ -216,23 +216,14 @@ const actsOn = (p: Program, type: string, typed: (places: readonly string[]) => 
 const onlyCreates = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): boolean =>
   !carried.has(type) && actsOn(p, type, typed).every((act) => act?.act === "create");
 
-/**
- * Whether a program with a subject writes a type only by a create or a modify act. The runner leaves every record of another
- * subject alone (`whose` in ../engine/program/run.ts), so such a program changes only records that name its own. Pure.
- */
-const ownOnly = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): boolean =>
-  p.subject !== undefined && !carried.has(type) && actsOn(p, type, typed).every((act) => act !== null);
-
 /** The fields of a type a program's modify acts change, of any record and of only those it raised, or null when one of its writes carries no act. Pure. */
-const changesOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): { readonly any: readonly string[]; readonly raised: readonly string[]; readonly makes: boolean } | null => {
+const changesOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): { readonly any: readonly string[]; readonly raised: readonly string[] } | null => {
   const any: string[] = [], raised: string[] = [];
-  let makes = false;
   for (const act of actsOn(p, type, typed)) {
     if (!act) return null;
     if (act.act === "modify") (act.raisedHere ? raised : any).push(...act.owns);
-    else makes = true;
   }
-  return carried.has(type) ? null : { any, raised, makes };
+  return carried.has(type) ? null : { any, raised };
 };
 /** How the ids of a program's records of a type begin, or null when a write of it does not say (an act's `ids`). Pure. */
 const idsOf = (p: Program, type: string, typed: (places: readonly string[]) => string[], carried: ReadonlySet<string>): readonly string[] | null => {
@@ -264,7 +255,6 @@ export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place)
     keys: new Map([...written].map((type) => [type, keysOf(p, type, typed, carries)])),
     ids: new Map([...written].flatMap((type) => { const ids = idsOf(p, type, typed, carries); return ids ? [[type, ids] as const] : []; })),
     creates: new Set([...written].filter((type) => onlyCreates(p, type, typed, carries))),
-    ownOnly: new Set([...written].filter((type) => ownOnly(p, type, typed, carries))),
     changes: new Map([...written].flatMap((type) => { const c = changesOf(p, type, typed, carries); return c ? [[type, c] as const] : []; })),
   }];
 }));
