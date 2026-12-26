@@ -1,0 +1,53 @@
+{
+  "id": "signed-on-postgres",
+  "realizes": [
+    "D13",
+    "B6"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546",
+    "EE-599"
+  ],
+  "no_design": "A gap named in what is built: signing on Postgres was refused as not built. It puts the same fields on a decision as on files, and no record, state or event changes.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-546",
+        "case": "a yes to the drafted words, and one with other words, leave the same decision on files and on Postgres",
+        "test": "packages/naive/src/engine/program/signed-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a cited record changes between the question and the answer",
+        "test": "packages/naive/src/engine/program/signed-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "the business has no phase on record, or a reason cites a text Postgres does not keep",
+        "test": "packages/naive/src/engine/program/signed-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "an assistant with its own key, or somebody else's name, answers",
+        "test": "packages/naive/src/engine/program/signed-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a withdrawn decision is settled",
+        "test": "packages/naive/src/engine/program/signed-on-postgres-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/signed-on-postgres-test.ts"
+    ],
+    "skeleton": "c27a7f293c7c6c691cb4929393c1ac0b586bfaa7",
+    "frozen": [
+      "packages/naive/src/engine/program/signed-on-postgres-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FrLUySofHq7JEyAgvThBgu"
+  }
+}

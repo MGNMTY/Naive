@@ -29,8 +29,12 @@ A business's records on Postgres, for the hosted Naive platform (EE-546). Every 
 - `NAIVE_DATABASE_URL` signs in as `naive_app`, and `NAIVE_JOBS_URL` as `naive_jobs`. Both are the database's direct address, never a pooled one, because a run's claim is a lock of one session.
 - Called by: [`signed-in.ts`](../../interfaces/signed-in.ts), for `naive process` and the MCP server.
 
+## What a signed decision says
+
+A decision a person settles in a run is signed as on files: who, when, in which phase, whose words, and the sha256 of each record a reason cites, over the text the record has as a file. The phase comes from the business's own `venture` record. Without one, or with a cited text that Postgres does not keep, nothing is signed and the reason is given. What a run says a person decided waits for that person ([signed-on-postgres-test.ts](../../engine/program/signed-on-postgres-test.ts)).
+
 ## Not built
 
 - It has never run on Neon ([running on Neon](../../../../../docs/master/D13-hosted-platform/running-on-neon.md)).
 - A write is not refused here while the process that makes it is blocked, as it is in a folder: not built.
-- Not built: the text of a raw source, a decision's signature, which functions a business has switched off, what is due for a process that runs once for each record, refusing a move no lifecycle has when a person makes it, and holding the moves inside a record's lists, such as a meeting's agenda or the parts of a target.
+- Not built: the text of a raw source, which functions a business has switched off, what is due for a process that runs once for each record, refusing a move no lifecycle has when a person makes it, and holding the moves inside a record's lists, such as a meeting's agenda or the parts of a target.
