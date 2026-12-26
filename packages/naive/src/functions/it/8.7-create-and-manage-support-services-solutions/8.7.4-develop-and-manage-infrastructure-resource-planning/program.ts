@@ -5,7 +5,8 @@ import { e8_7_4 } from "./element.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
-import { licenses, limits } from "./parts.ts";
+import { directions, licenses, limits, replacements } from "./parts.ts";
+import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Forecast } from "../../../../records/types/forecast.record.ts";
@@ -18,12 +19,7 @@ export const program = process(e8_7_4, {
   title: "Develop and manage infrastructure resource planning",
   behind: true,
   activities: {
-    "8.7.4.1": activity({
-      title: "Develop IT service delivery strategy",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.7.4.1": asSpecified(...directions),
     "8.7.4.2": activity({
       title: "Assess IT infrastructure business objectives",
       entry: unwritten,
@@ -31,15 +27,10 @@ export const program = process(e8_7_4, {
       tasks: {},
     }),
     "8.7.4.3": asSpecified(...limits),
-    "8.7.4.4": activity({
-      title: "Plan IT infrastructure change",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.7.4.4": asSpecified(...replacements),
     "8.7.4.5": asSpecified(...licenses),
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, Handoff, Forecast, Metric, Request, Requirement],
+  writes: [DecisionRecord, Connection, Handoff, Forecast, Metric, Request, Requirement, ChangeRequest],
 });

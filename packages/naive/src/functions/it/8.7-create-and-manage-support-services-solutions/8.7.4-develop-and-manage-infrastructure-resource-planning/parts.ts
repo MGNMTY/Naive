@@ -1,21 +1,52 @@
 // What 8.7.4's own activities add to what a person agreed they write (./what-it-writes.ts): which records the work calls
 // for, what the model is asked, and what a person is asked. ../../as-specified.ts makes the activities from the two.
-import type { Rec } from "../../../../engine/program/program.ts";
+import { placeOf } from "../../../../engine/program/acts.ts";
+import type { Facts, Rec } from "../../../../engine/program/program.ts";
+import { addDays } from "../../../../platform/clock.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
+import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
+import { ContinuityPlan } from "../../../../records/types/continuity-plan.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Forecast } from "../../../../records/types/forecast.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
+import { Product } from "../../../../records/types/product.record.ts";
 import { Requirement } from "../../../../records/types/requirement.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
 import type { How, Item } from "../../as-specified.ts";
-import { E8_7_4_3, E8_7_4_5 } from "../../handles.ts";
+import { E8_7_4_1, E8_7_4_3, E8_7_4_4, E8_7_4_5 } from "../../handles.ts";
 import { specOf } from "../../spec-of.ts";
 import type { Writing } from "../../writing.ts";
-import { groupedBy, inUse, lastDayOf, linesOf, stands, wordsAt } from "../which-records.ts";
+import { goes } from "../../8.5-develop-and-manage-services-solutions/8.5.2-manage-service-solution-lifecycle-planning/parts.ts";
+import { groupedBy, inUse, lastDayOf, linesOf, linked, lookedBackOn, stands, wordsAt } from "../which-records.ts";
 import { writing } from "./what-it-writes.ts";
+
+/** What the systems run on has three parts, each with a direction of its own, and the sorts of system that belong to each. */
+const PARTS = { hosting: ["application", "environment", "data-store", "domain", "account"], network: ["network"], devices: ["device"] } as const;
+const directionFor = (part: string): string => `direction-for-${part}`;
+
+export const directions: readonly [Writing, How] = [specOf(writing, E8_7_4_1), {
+  title: "Develop IT service delivery strategy",
+  parts: {
+    [DecisionRecord.id]: {
+      prompt: "The record's id names one part of what the systems run on: hosting, the network or the devices people work with. Set out the directions the business could take for that one part, with staying as things are among them where the inputs show something in use. Hold each against the goals, what the product needs and how long the work may stand still. Do not choose one.",
+      items: (read) => {
+        // A goal nobody has agreed to is no ground for a choice that is costly to turn around.
+        const goals = read(Goal).filter((g) => g.value["status"] === "active"), systems = read(ConfigurationItem).filter(inUse);
+        return goals.length ? Object.entries(PARTS).map(([part, kinds]) => ({
+          about: directionFor(part), settled: { decides: { record: ConfigurationItem.id } },
+          from: [[Goal, goals], [Product, read(Product).filter(stands)], [ConfigurationItem, systems.filter((s) => (kinds as readonly unknown[]).includes(s.value["kind"]))], [ContinuityPlan, read(ContinuityPlan).filter(stands)]],
+        })) : [];
+      },
+      question: "Which way do we go with this, for the years ahead? Would it mean moving everything again if we turned back, and what should be true in a year if we chose well?",
+      yes: (r, f) => ({ status: "decided", ...lookedBackOn(r, addDays(f.today.slice(0, 10), 365)) }),
+    },
+  },
+}];
 
 /** The most a system can carry, once somebody has looked it up. */
 const limitOf = (system: Rec): { readonly value: number; readonly unit: string } | null => {
@@ -62,6 +93,62 @@ export const limits: readonly [Writing, How] = [specOf(writing, E8_7_4_3), {
         return goals.length ? tooMuch(read(Forecast).filter(stands), read(ConfigurationItem).filter(inUse)).map((x) => ({ about: `carry-${x.measure}`, from: [[Forecast, x.forecasts], [ConfigurationItem, x.systems], [Goal, goals]] })) : [];
       },
       question: "Your systems can't carry what is coming. Who answers for getting this done, and at what stage of the business does it have to be there?",
+    },
+  },
+}];
+
+/** What software runs on: devices, servers, networks and hosting accounts. The programs on them, with their parts and their data, are kept up elsewhere. */
+const UNDER_THE_SOFTWARE: readonly unknown[] = ["device", "environment", "network", "account"];
+/** How far ahead a replacement is planned, and how far while nobody has said which way the business goes. */
+const A_YEAR = 365, CANT_WAIT = 90;
+/** How long a device is taken to last where nobody has said. */
+const USUAL_LIFE_MONTHS = 60;
+/** The day a device is past its working life. */
+const wornOutOn = (asset: Rec): string | null => {
+  const [bought] = wordsAt(asset, "acquired"), life = asset.value["useful_life_months"];
+  return bought === undefined ? null : addDays(bought.slice(0, 10), Math.round((typeof life === "number" ? life : USUAL_LIFE_MONTHS) * 30.44));
+};
+const CARRY = "carry-", REPLACE = "replace-";
+/** Whether a load ahead that no system can carry (8.7.4.3 writes them) is of the kind this system carries. */
+const outgrows = (need: Rec, system: Rec): boolean => { const limit = limitOf(system); return need.id.startsWith(CARRY) && limit !== null && countsTheSame(need.id.slice(CARRY.length), limit.unit); };
+const draftOf = (f: Facts, id: string): Rec | undefined => f.records.get(placeOf(ChangeRequest))?.find((c) => c.id === id);
+
+export const replacements: readonly [Writing, How] = [specOf(writing, E8_7_4_4), {
+  title: "Plan IT infrastructure change",
+  parts: {
+    [ChangeRequest.id]: {
+      // What comes in its place is for a person to say, and a request that does not say it asks for nothing.
+      first: true,
+      prompt: "The system in the inputs is due to be replaced, upgraded or moved. Say which, and give the reason: its maker stops fixing it, it is past its working life, or it can't carry the growth ahead. Give the days and figures the inputs give and no others. Where the inputs no longer show any such reason, or the system is no longer in use, say that the reason is gone and the request can be cancelled. Do not say what comes in its place.",
+      items: (read, f) => {
+        const today = f.today.slice(0, 10), systems = read(ConfigurationItem), assets = read(FixedAsset), needs = read(Requirement).filter((n) => stands(n) && linked(wordsAt(n, "constrains"), ["it"]));
+        const settling = read(DecisionRecord).filter((d) => stands(d) && wordsAt(d, "decides.record").includes(ConfigurationItem.id));
+        const itemFor = (id: string): Item => {
+          const system = systems.filter((s) => s.id === id), kind = system[0]?.value["kind"];
+          const [part] = Object.entries(PARTS).find(([, kinds]) => (kinds as readonly unknown[]).includes(kind)) ?? [];
+          const others = [...Object.keys(PARTS).filter((p) => p !== part).map(directionFor), ...systems.filter((s) => s.id !== id).map((s) => `future-of-${s.id}`)];
+          return {
+            about: `${REPLACE}${id}`, settled: { type: "normal", configuration_items: [id], services: system.flatMap((s) => wordsAt(s, "services")) },
+            from: [[ConfigurationItem, system], [Requirement, needs.filter((n) => !n.id.startsWith(CARRY) || system.some((s) => outgrows(n, s)))],
+              [FixedAsset, assets.filter((a) => system.some((s) => s.value["fixed_asset"] === a.id))], [DecisionRecord, settling.filter((d) => !others.includes(d.id))]],
+          };
+        };
+        const due = systems.filter((s) => {
+          if (!inUse(s) || !UNDER_THE_SOFTWARE.includes(s.value["kind"]) || wordsAt(s, "planned_retirement.on").length) return false;
+          const rests = itemFor(s.id).from.flatMap(([r, rs]) => r.id === DecisionRecord.id ? rs : []);
+          // Somebody has said that it stays.
+          if (rests.some((d) => d.id === `future-of-${s.id}` && wordsAt(d, "answer").length > 0 && !goes(d))) return false;
+          // While the direction is still open, only what can't wait for it is planned.
+          const by = addDays(today, rests.some((d) => d.id.startsWith(directionFor("")) && !wordsAt(d, "answer").length) ? CANT_WAIT : A_YEAR);
+          const ends = [...wordsAt(s, "support_ends"), ...assets.filter((a) => stands(a) && s.value["fixed_asset"] === a.id).flatMap((a) => wornOutOn(a) ?? [])];
+          return ends.some((d) => d <= by) || needs.some((n) => outgrows(n, s));
+        }).map((s) => s.id);
+        // A request that has left the draft is in somebody's hands, so it is not written again.
+        const drafts = (f.records.get(placeOf(ChangeRequest)) ?? []).filter((c) => c.id.startsWith(REPLACE) && c.value["status"] === "draft").map((c) => c.id.slice(REPLACE.length));
+        return [...new Set([...due.filter((id) => (draftOf(f, `${REPLACE}${id}`)?.value["status"] ?? "draft") === "draft"), ...drafts])].map(itemFor);
+      },
+      none: "nothing the software runs on has to be replaced within a year",
+      question: "This has to be replaced, upgraded or moved. Which of the three is it, and what comes in its place? What is the first day it could be done, and by which day must it be done? Say no if it stays as it is.",
     },
   },
 }];

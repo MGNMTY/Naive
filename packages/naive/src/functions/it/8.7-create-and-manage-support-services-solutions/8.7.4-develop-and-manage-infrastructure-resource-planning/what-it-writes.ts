@@ -42,6 +42,7 @@ export const writing: ProcessWriting = {
       inputs: [
         {
           record: Goal, enough: { fields: ["statement", "status"], says: "There is a goal in force, said in one sentence" },
+          shows: { "status": "active" },
           missing: { does: "wait", says: "A direction for hosting and devices can't be right or wrong without something it has to serve" },
           weak: { does: "wait", says: "A goal nobody has yet agreed to is no ground for a choice that is costly to turn around" },
           changed: { does: "open again", says: "The direction is weighed again when it was taken for a goal that now reads differently" },
@@ -148,6 +149,7 @@ export const writing: ProcessWriting = {
       inputs: [
         {
           record: ConfigurationItem, enough: { fields: ["name", "version", "services", "support_ends"], says: "Each system says what version runs, what rests on it and when its maker stops fixing it" },
+          shows: { "kind": "device", "fixed_asset": "test-fixed-asset" },
           missing: { does: "wait", says: "There is no system on record that could be replaced" },
           weak: { does: "go on", says: "A system with no known last day of fixes is judged by its age and by what growth needs, and the reason says so" },
           changed: { does: "open again", says: "An earlier last day of fixes moves its replacement up the order" },
@@ -169,6 +171,7 @@ export const writing: ProcessWriting = {
         },
         {
           record: DecisionRecord, enough: { fields: ["question", "answer"], says: "The direction for hosting, network and devices has been picked" },
+          shows: { "decides.record": "configuration-item" },
           missing: { does: "go on", says: "Each system is replaced by the nearest like it, and the description says that no direction had been set" },
           weak: { does: "go on", says: "While the direction is still open only what can't wait for it is planned, and the description says which choice is still to come" },
           changed: { does: "open again", says: "Replacements that have not been made yet are held against the new direction" },
