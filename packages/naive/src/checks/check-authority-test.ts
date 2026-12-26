@@ -4,7 +4,7 @@
 
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { appends, check, findings } from "./check-authority.ts";
+import { check, findings } from "./check-authority.ts";
 import { runPromise } from "../core/effect/run.ts";
 
 let failed = 0;
@@ -16,13 +16,6 @@ expect("comparing the actor's kind is a finding", findings(sample, "if (actor.ki
 expect("a function's definition is not a call", findings(sample, "export function targetWriteRefusal() { return null; }\n").length === 0);
 expect("a comment is not a decision", findings(sample, "// actor.kind === \"person\"\n").length === 0);
 expect("the door itself is not a finding", findings("packages/naive/src/platform/graph/admit.ts", "return actor.kind === \"person\";\n").length === 0);
-
-const takes = 'import { Timeline, type Line } from "../../../kernel/src/ports/timeline.ts";\n';
-expect("an append outside the door is a finding, whatever the service is called there", appends(sample, `${takes}const t = yield* Timeline;\nyield* t.append(line, 3);\n`).length === 1);
-expect("so is an append taken off the service", appends("packages/daedalus/src/example.ts", `${takes}const { append } = yield* Timeline;\n`).length === 1);
-expect("reading the timeline is not a finding", appends(sample, `${takes}yield* (yield* Timeline).read(0);\n`).length === 0);
-expect("another thing's append is not a finding", appends(sample, "log.append(line);\n").length === 0);
-expect("the kernel's door appends", appends("packages/kernel/src/door/door.ts", `${takes}yield* timeline.append(line, 3);\n`).length === 0);
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "../../../..");
 const found = await runPromise(check(root));

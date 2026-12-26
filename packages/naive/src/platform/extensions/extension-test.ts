@@ -5,11 +5,12 @@
 //
 //   node packages/naive/src/platform/extensions/extension-test.ts
 
-import type { EventSpec, KindId, NodeKind } from "../../../../kernel/src/machine/machine.ts";
+import type { EventSpec, KindId, NodeKind } from "../../../../statechart/src/machine.ts";
 import { Effect } from "effect";
-import { registryOf } from "../../../../kernel/src/registry/kind-registry.ts";
+import { KERNEL_WORDS } from "../../../../statechart/src/kernel-words.ts";
+import { merge } from "../../../../statechart/src/vocabulary.ts";
 import type { Extension as Ext } from "./extension.ts";
-import { Extension, extensionOf, idsOf, productOf, qualify } from "./extension.ts";
+import { Extension, extensionOf, idsOf, qualify } from "./extension.ts";
 import type { Core } from "./rules.ts";
 import { e1, e2, e3, e4, migrateState, problems } from "./rules.ts";
 
@@ -112,15 +113,15 @@ expect("E4 fails a later version that drops a whole kind", e4(v1, Extension.make
 expect("problems is empty over a clean extension and its migrated release", problems([v2], core, [v1]).length === 0, problems([v2], core, [v1]));
 expect("problems carries E4 from the released version", problems([v2NoMigration], core, [v1]).some((p) => p.rule === "E4"));
 
-// The registry of a business that enables it
+// Its words
 const word = { group: "system", word: "sample:clerk", means: "who files the tickets", life: { s: "active" } } as const;
 const withWord = Extension.make({ ...base, version: "1.0.0", kinds: [ticketV1], words: [word] });
-const registry = Effect.runSync(registryOf([productOf(withWord)]));
-expect("a business that enables an extension registers its kinds and its words under its name",
-  registry.kinds.has(ticketV1.id) && registry.vocabulary.words.some((w) => w.word === word.word));
-expect("an extension that declares no words brings none", productOf(v1).words.length === 0);
-expect("enabling one extension twice is refused, since its kinds are registered already",
-  /registered already/.test(Effect.runSync(registryOf([productOf(v1), productOf(v1)]).pipe(Effect.flip)).message));
+const wordsOf = (x: Ext) => ({ product: x.id, words: x.words ?? [] });
+expect("an extension keeps its kinds, and its words join the vocabulary under its name",
+  withWord.kinds.some((k) => k.id === ticketV1.id) && Effect.runSync(merge(KERNEL_WORDS, [wordsOf(withWord)])).words.some((w) => w.word === word.word));
+expect("an extension that declares no words brings none", wordsOf(v1).words.length === 0);
+expect("enabling one extension twice is refused, since its words and its kinds are there already",
+  Effect.runSync(merge(KERNEL_WORDS, [wordsOf(withWord), wordsOf(withWord)]).pipe(Effect.flip))._tag === "VocabularyClash" && e1([v1, v1], core).some((p) => /declared twice/.test(p.detail)));
 
 const _types: Ext = v1;
 void _types;

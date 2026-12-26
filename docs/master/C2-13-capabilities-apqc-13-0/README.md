@@ -7,7 +7,7 @@ Up: [the master design](../README.md)
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Serves | FD4 (APQC levels and contracts), FD3 (only a person commits the business), FD1 (one live model of the business) |
+| Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document, Program, Register and Request lifecycle shapes |
 | Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
@@ -84,7 +84,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | The business knows how it works, measures itself the same way every time, and improves on purpose. | Goals and weights from Strategy, read as records: `C2.1:goal`. |
 | Function | 46 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person adopts and retires processes, activates projects, accepts the quality plan, approves changes, sets targets and approves what is published. | Decisions and their states: `B6:decision`. |
+| Authority | A person adopts and retires processes, activates projects, accepts the quality plan, approves changes, sets targets and approves what is published. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | Lifecycles of the four kinds under Build contracts, in four shapes; the improvement project's statechart of decision EE-346. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | Record types owned at a process group, at 13.0 or at the venture (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. Content systems: `C5:connection`. |
 | Derivation | Computed: every measure's figure, performance trends, the portfolio view, change adoption, quality evaluations. Compiled: the status report, the performance report, the safety report, the sustainability statement. | The computed state of a measure: `B17:metric-state`. Budget and the money summary, both Finance's. |

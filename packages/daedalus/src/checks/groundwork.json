@@ -71,16 +71,9 @@
     "daedalus/rule-registry",
     "daedalus/standards-coverage",
     "daedalus/testing-and-releases",
-    "kernel/door-and-entry-classes",
-    "kernel/durable-work",
     "kernel/edges-and-propagation",
-    "kernel/hosts-and-boxes",
-    "kernel/projections-and-reads",
     "kernel/proofs-and-conformance",
-    "kernel/purpose-and-context",
-    "kernel/releases-and-consumers",
     "kernel/the-machine",
-    "kernel/timeline",
     "kernel/vocabulary"
   ]
 }

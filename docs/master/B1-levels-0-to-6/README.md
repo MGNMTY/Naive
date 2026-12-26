@@ -22,7 +22,7 @@ Up: [the master design](../README.md)
 |---|---|
 | Founder (Torian) | Every enterprise decomposes into one clean seven-level hierarchy (0 to 6) with sealed boundaries, person-authored level 1 contracts, append-only timeline history and zero silent drift when schemas or versions move. |
 | Function and process owners | Clear accountability at levels 1 and 2 (record ownership, master documents, authored contracts) and customization freedom at level 5 tasks without breaking parent contracts. |
-| Performers (people, models, code) | Unambiguous level 6 operation-to-engine rules: code computes and compiles, the judge judges, a person decides, and every step is idempotent on retry. |
+| Performers (people, models, code) | Unambiguous level 6 operation-to-engine rules: code computes and compiles, the judge judges, a person decides, or Naive within the business's limits (EE-542), and every step is idempotent on retry. |
 | Binding architects | A metamodel independent of the Effect platform whose kinds (`element`, `element-slot`) and versioning rules (R5, EE-391) bind cleanly to [D1](../D1-the-levels-in-effect/README.md) without leaking runtime mechanics into the metamodel. |
 
 ## 3. Context
@@ -39,7 +39,7 @@ B1 defines the seven-level enterprise metamodel (Levels 0 to 6) grounded in [IDE
 |---|---|
 | Purpose | Define the seven-level metamodel (venture through step), its boundary-sealing rules, its slot-verification lifecycle (`element`, `element-slot`), its version-pinning rules (R5) and its append-only upcaster rules (EE-391). |
 | Function | Partition enterprise work across levels 0 to 6; check level 2 computed ICOM against person-confirmed level 1 contracts; govern allowed operation-to-engine pairs at level 6; validate model-generated task/step plans against parent contracts; track slot verification (`Hole`, `Proposed`, `Declared`, `Verified`); pin live runs to versions and upcast old timeline lines without rewriting history. |
-| Authority | Only a person authors/confirms level 1 contracts, declares or clears `element-slot` values, performs `decide` steps, approves external `communicate` acts, and moves a box's release pin. The judge proposes slot values with evidence; code checks plans, computes level 2 ICOM, proves level 3+ slots and derives `element` state. |
+| Authority | Only a person authors/confirms level 1 contracts, declares or clears `element-slot` values and moves a box's release pin. A `decide` step and an outside `communicate` act are a person's, or Naive's own within a limit the business set (EE-542). The judge proposes slot values with evidence; code checks plans, computes level 2 ICOM, proves level 3+ slots and derives `element` state. |
 | Behavior | Each `element-slot` moves `Hole -> Proposed -> Declared -> Verified` (by person or structural proof; proofs never verify level 1). `element` derives its state as the weakest of its slots. Versioned definitions follow drain (programs/contracts), migrate-and-upcast-writes (record schemas), code-hash cache keys (derived modules), append-only upcasters (timeline events), and append-only wire fields (persisted messages). Waits on confirmation follow R1; retirements follow R3. |
 | Structure | Seven nested levels (0 Venture, 1 Function, 2 Process group, 3 Process, 4 Activity, 5 Task, 6 Step); two node kinds (`element`, `element-slot`); six level 6 operations (`store`, `compute`, `compile`, `judge`, `decide`, `communicate`); four engines (code, judge, model, person). |
 | Derivation | Level 2 ICOM derives from its child level 3 processes. `element` verification state derives purely from its child `element-slot` states (weakest wins: any `Hole` -> `Hole`, any `Proposed` -> `Proposed`, any `Declared` -> `Declared`, all `Verified` -> `Verified`). |
@@ -271,7 +271,6 @@ Settled decisions encoded in this view:
 - **Torian 2026-12-15 02:44Z:** Model-generated task/step plans are checked as data against the parent contract before execution; person-only acts stay person-only.
 - **Torian 2026-12-15 04:18Z:** Venture holds records and timeline only; router and decision queue belong to the Naive platform.
 - **EE-391 (Torian 2026-12-17 09:17Z):** Versioned timeline events and pure `v -> v + 1` upcasters; never rewrite timeline lines; record migrations append new lines.
-- **Torian 2026-12-20:** `venture` is reclassified from party to box in the Naive ontology: the company is the party and the venture is the box, with the migration note in [The levels at a glance](#the-levels-at-a-glance).
 - **Torian 2026-12-20:** Strategy (APQC 1.0) is the first level 1 function contract to author and person-confirm, because it sits at the root of the Phase 2 roadmap dependency graph.
 - **Torian 2026-12-20 (EE-391 snapshots):** Signed snapshots that retire old timeline upcasters are cut on explicit release pin moves first; periodic snapshots every N events are added later only if replay latency warrants it.
 
@@ -294,7 +293,7 @@ The 12 questions are in [the master design gap table](../README.md#gap-table).
 | 9 | answered | Level 6 `communicate` row (person approval or standing approval); [B15](../B15-programs/README.md) 8.4 smaller rules (send holds until person approves); [B4](../B4-output-types-and-derivation/README.md) rule 2 (what leaves is snapshotted). |
 | 10 | answered | [B15](../B15-programs/README.md) 8.4 smaller rules (one run per process and subject); [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) rule 1 (concurrent layers from wiring); [B7](../B7-ownership-and-master-records/README.md) section 3 (per-section base check). |
 | 11 | answered | [Waits and endings](#waits-and-endings-r1-r3) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla). |
-| 12 | answered | Level 1 and 2 tests (one accountable owner role), level 5 (one performer role), level 6 (`decide` is person only); [B15](../B15-programs/README.md) section 1 rule 4; operator layer resolves role to person at decide time ([B14](../B14-operators/README.md)). |
+| 12 | answered | Level 1 and 2 tests (one accountable owner role), level 5 (one performer role), level 6 (a person decides, until limits exist); [B15](../B15-programs/README.md) section 1 rule 4; operator layer resolves role to person at decide time ([B14](../B14-operators/README.md)). |
 
 ## 13. Open work
 

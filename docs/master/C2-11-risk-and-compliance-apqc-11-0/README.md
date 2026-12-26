@@ -7,7 +7,7 @@ Up: [the master design](../README.md)
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Serves | FD4 (APQC levels and contracts), FD3 (only a person commits the business), FD5 (a disclosure is a snapshot of a compiled document) |
+| Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD5 (a disclosure is a snapshot of a compiled document) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the risk shape and the disclosure model; proof: the placement theorems in Lean |
 | Evidence | the two pages beside this file; [the build contracts](kinds/); [the record lifecycle models](../D2-element-and-record-type-modules-in-effect/models/record-types/); [the disclosure model](models/disclosure/) |
@@ -77,7 +77,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | The business knows its risks and duties, meets them, puts things right after harm, and can carry on through a disruption. | Goals and constraints from Strategy, read as records. |
 | Function | 16 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person sets tolerance and recovery limits, approves each of this function's policies, signs and files, answers an authority and releases a hold. | Decisions and their states: `B6:decision`. |
+| Authority | A person sets tolerance and recovery limits, approves each of this function's policies, signs and files, answers an authority and releases a hold. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | Lifecycles of the kinds under Build contracts, and of the disclosure. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 13 record types owned at 11.0's process groups, and its own policies, controls and control tests, owned at the venture (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
 | Derivation | Computed: expected loss, the compliance position and scorecard, obligations and risks due, continuity coverage. Compiled: the risk register, the compliance calendar, the privacy policy, and one control set per function. | Budget and the money summary, both Finance's. |

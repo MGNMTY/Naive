@@ -42,7 +42,7 @@ The entity of interest is the venture's meeting lifecycle, cadence obligations, 
 |---|---|
 | Purpose | Tie every meeting to the cadence obligation or engagement round it satisfies, rank available slots in pure code, separate asks, offers, and internal briefings, and guarantee pre-meeting deliveries go only to the exact approved meeting. |
 | Function | Manage `meeting-cadence` rules (RFC 5545 RRULE plus window), typed scheduling windows, pure-code slot ranking, `meeting` and `meeting-agenda-item` lifecycles, derived cadence occurrences (`due`, `met`, `missed`), and meeting-bound pre-meeting deliveries. |
-| Authority | Only a person proposes a meeting, confirms a parsed window, approves or re-approves a pre-meeting delivery, calls, starts, closes, or abandons a meeting, or moves an agenda item. Agents draft slots, agendas, briefings, and documents. |
+| Authority | Only a person proposes a meeting, confirms a parsed window, approves or re-approves a pre-meeting delivery, calls, starts, closes, or abandons a meeting, or moves an agenda item. Agents draft slots, agendas, briefings, and documents. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). |
 | Behavior | Scheduling meetings move `proposed -> booked -> held` (with `booked -> proposed` reschedule and `proposed|booked -> cancelled`). Built execution kinds move `planned -> open -> closed|abandoned` and agenda items `pending <-> skipped|handed-off -> done`. Pre-meeting deliveries go `stale` if any input changes and `withdrawn` if the bound meeting cancels. |
 | Structure | Three distinct times (cadence, window, booking) and three unmixed lists (asks, offers, internal briefing). Booking state lives on the meeting only; cadence occurrence state is derived on read and never stored. |
 | Derivation | Cadence occurrence status (`due`, `met`, `missed`) is derived from linked meetings and window bounds; ranked candidate slots are pure functions of window, duration, free/busy, weights, and location. |
@@ -257,7 +257,7 @@ The built kinds' model, MeetingWalk, is in [6.4](#64-the-meeting-as-built-and-it
 
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
-| C4-1 | Only a person proposes or books a meeting, approves a pre-meeting send, or moves the built meeting or an agenda item. | model invariant | `Meeting.cfg`, `MeetingWalk.cfg`, `MeetingSend.cfg` |
+| C4-1 | Until the business sets limits (EE-542), only a person proposes or books a meeting, approves a pre-meeting send, or moves the built meeting or an agenda item. | model invariant | `Meeting.cfg`, `MeetingWalk.cfg`, `MeetingSend.cfg` |
 | C4-2 | If a pre-meeting send is scheduled, then delivery logs intent first, rechecks bytes and active booking at send time, and never sends twice or sends for a cancelled meeting. | model invariant | `MeetingSend.cfg` |
 | C4-3 | If a meeting is rebooked after a prior booking, then the derived occurrence reflects the current booking without silent misses or stale pending items at close. | model invariant | `Meeting.cfg`, `MeetingWalk.cfg` |
 | C4-4 | Obligation owner is the relationship's function citing the agreement, and scheduling reads only the founder's calendar. | person's act | `B6:decision` (decided 2026-12-14 04:30Z, 05:08Z) |
