@@ -3,8 +3,8 @@
 // A change is made in a git worktree of HEAD by the corpus runner, so the checkout is never written.
 import { basename, dirname, join } from "node:path";
 import { Effect, Semaphore } from "effect";
-import type { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { Files } from "../../../kernel/src/ports/fs.ts";
+import type { CannotRun } from "../../../effect-base/src/errors.ts";
+import { Files } from "../../../effect-base/src/fs.ts";
 import type { Case, Edit, Observed } from "../testing/case.ts";
 import { runCase } from "../testing/runner.ts";
 import type { Item, Proof } from "./items.ts";

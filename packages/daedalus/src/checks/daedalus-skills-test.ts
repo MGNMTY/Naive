@@ -4,8 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join, normalize } from "node:path";
 import { Effect, Schema } from "effect";
-import { readJson, Files } from "../../../kernel/src/ports/fs.ts";
-import { runPromise } from "../../../kernel/src/ports/run.ts";
+import { readJson, Files } from "../../../effect-base/src/fs.ts";
+import { runPromise } from "../../../effect-base/src/run.ts";
 import { askedOf } from "../standard/aspects.ts";
 import { root } from "./check-design-docs-baseline.ts";
 
