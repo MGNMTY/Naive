@@ -28,7 +28,7 @@
     "acceptance": [
       "packages/daedalus/scripts/rule-tests-two-writers-cover-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "98a416599287e9e2277a71885a011e227d74cbad",
     "frozen": [],
     "agreed_by": "not agreed yet"
   }
