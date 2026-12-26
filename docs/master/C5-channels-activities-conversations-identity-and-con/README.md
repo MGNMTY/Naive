@@ -42,7 +42,7 @@ The entity of interest is the venture's communication, identity-linking, and ext
 |---|---|
 | Purpose | Give the venture one provenance-graded activity log, derived cross-channel conversations, privacy-preserving identity links, consent-gated outbound deliveries, and crash-safe external connections. |
 | Function | Ingest immutable inbound activities (`original`, `relayed`, `stated`), derive conversations across legs, link handles via HMAC hashes, apply per-function channel policies, manage `delivery`, `ask`, `obligation`, `handle-link`, `consent`, and `connection` lifecycles. |
-| Authority | Only a person approves outbound deliveries, joins conversations across different parties, confirms probabilistic handle links, moves obligation due dates, and declares, connects, or revokes a connection. Only the external party grants consent. |
+| Authority | Only a person approves outbound deliveries, joins conversations across different parties, confirms probabilistic handle links, moves obligation due dates, and declares, connects, or revokes a connection. Only the external party grants consent. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). Connecting a tool stays a person's ([reaching an outside tool](reaching-an-outside-tool.md)). |
 | Behavior | Inbound activities are immutable; grade improves only via corroboration. Deliveries move `drafted -> approved -> sending -> sent|delivered|failed|withdrawn` (with `stale` on input change). Connections move `declared -> connected <-> failing -> revoked` (absorbing, box-first revoke). |
 | Structure | One connection per business per system; HMAC link nodes keep zero raw addresses; outbound delivery is one shared kind (including [C4](../C4-meetings-and-scheduling/README.md) pre-meeting sends); inbound requests are named `ask` to stay distinct from [B8](../B8-inputs-import-fail-request/README.md) requests. |
 | Derivation | Conversations (`waiting on us`, `waiting on them`, `active`, `dormant`, `closed`) and question clusters are Computed ([B4](../B4-output-types-and-derivation/README.md)) on read and stored nowhere, so they carry no T8 owner conflict. |
@@ -158,7 +158,7 @@ sequenceDiagram
   end
 ```
 
-- **Authority:** only a person approves the outbound document. The agent drafts it.
+- **Authority:** a person approves the outbound document, or a limit the business set allows it (EE-542). The agent drafts it.
 - **Credentials:** Nango holds the Gmail and Slack tokens in the Naive platform. The box holds only connection records.
 - **Built:** none of this is built. It reuses the judge seam, the timeline, the gate and the publication policy, which are built.
 

@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { MemoryFs } from "../../../kernel/src/ports/fs.ts";
+import { MemoryFs } from "../../../effect-base/src/fs.ts";
 import { checkConfigManifest, MANIFEST_PATH } from "./check-config-manifest.ts";
 
 function baseFiles(): Record<string, string> {

@@ -8,8 +8,6 @@
   "affects": [
     { "kind": "path", "target": "docs/master/kernel/vocabulary/README.md", "root": "repo", "expect": "exists" },
     { "kind": "path", "target": "docs/master/kernel/models/chained-timer/ChainedTimer.tla", "root": "repo", "expect": "exists" },
-    { "kind": "path", "target": "docs/master/kernel/models/valid-time/ValidTime.tla", "root": "repo", "expect": "exists" },
-    { "kind": "path", "target": "docs/master/kernel/models/content-change/ContentChange.tla", "root": "repo", "expect": "exists" },
     { "kind": "path", "target": "docs/master/kernel/models/timer/Timer.tla", "root": "repo", "expect": "exists" }
   ],
   "enforcer": { "kind": "needs-judgment", "breaks": "A kernel view that uses a word the vocabulary view does not list, a timer that outlives its state, a read as of a date that meets a move with no row, or an agent changing approved content. The timers, valid-time and content-change tests replace this judgment once the machine and the reads are built on them.", "owner": "F-master" }

@@ -48,7 +48,7 @@ Nango has [a Gmail sign-in of its own that is ready to use](https://nango.dev/do
 
 No record holds an address. An invitation needs one, so it is kept in one table of the business's database, `contact_detail`, beside the code that records use for the person (EE-563):
 
-1. The founder types the address on Naive's page or picks it from their own mail, or an assistant adds one it found. An assistant never reads one back.
+1. The founder types the address on Naive's page or picks it from their own mail, or, as proposed, an assistant adds one it found and never reads one back.
 2. Naive writes a draft in the founder's own mailbox, with the address and the words, and keeps the draft's id with the invitation.
 3. A yes covers that draft: the address, the subject and the words, by their hash.
 4. Right before sending, Naive reads the draft again. If anything changed, it asks again.
@@ -56,11 +56,13 @@ No record holds an address. An invitation needs one, so it is kept in one table 
 
 The person's code lets Naive see that two founders are about to invite one person, and that a person said no before.
 
-When a person asks to be deleted, their name and addresses leave the table. A keyed hash of each address stays, so that nobody asks them again. What the business learned stays.
+When a person asks to be deleted, their name and addresses leave the table. What the business learned stays. Proposed: a keyed hash of each address stays too, so that nobody asks them again.
 
 ### What a guest agrees to
 
-The invitation holds a link to a page of Naive's. The guest has no account there. The page has one box and one sentence, with the business's name in it: "Magnanimity will record this talk and keep the recording and transcript. I agree." The box is never ticked beforehand. Under it stands a link to the business's privacy policy, which holds the longer explanation. No invitation gets a link before a person of the business agreed the words and named that policy.
+The invitation holds a link to a page of Naive's. The guest has no account there. The page has one box and one sentence, with the business's name in it: "Magnanimity will record this talk and keep the recording and transcript. I agree." Under it stands a link to the business's privacy policy, which holds the longer explanation. A guest who does not tick it can still talk, and nothing is recorded. That much is decided (EE-563).
+
+Proposed, and not agreed yet: the box is never ticked beforehand; no invitation gets a link before a person of the business agreed the words and named that policy; an answer changes as the chart shows; and quotes and findings are kept as the table shows.
 
 ```mermaid
 stateDiagram-v2
@@ -74,8 +76,8 @@ stateDiagram-v2
 
 | The box | What the database takes |
 |---|---|
-| Not ticked, or no answer | no recording, no transcript and no quote. The talk can still be held, and the founder may keep their own findings from it |
-| Ticked before the talk began | also the recording, the transcript and quotes |
+| Not ticked, or no answer | no recording and no transcript (decided), and no quote (proposed). The founder may keep their own findings from the talk (proposed) |
+| Ticked before the talk began | also the recording and the transcript (decided), and quotes (proposed) |
 
 One box is enough because Naive starts in the United States only. Federal law and most states ask for [one party's consent](https://www.law.cornell.edu/uscode/text/18/2511). Some ask for everybody's, such as [California](https://law.justia.com/codes/california/code-pen/part-1/title-15/chapter-1-5/section-632/), and [Illinois](https://www.ilga.gov/Documents/legislation/ilcs/documents/072000050K14-2.htm) when the recording is secret. So every guest is asked, wherever they are. This is our reading, and no lawyer has checked it.
 
@@ -125,7 +127,7 @@ Every invitation says who writes, why this person, and that a no is enough. It s
 | EM-8 | If a guest's address is known, then it is in the founder's mailbox and in `contact_detail`, and in no record of the business. | code predicate | `none: not built` |
 | EM-9 | If a mail comes in, then nothing is done because its words ask for it. | code predicate | `none: not built` |
 | EM-10 | If a campaign goes out, then every person on it asked for it, and it holds a postal address and a way out. | code predicate | `none: not built` |
-| EM-11 | If a recording, a transcript or a quote of a talk is kept, then the guest agreed to it before the talk began and had not taken it back. | code predicate | `none: not built` |
+| EM-11 | If a recording or a transcript of a talk is kept, then the guest agreed to it before the talk. Proposed: the same for a quote, and the guest had not taken it back. | code predicate | `none: not built` |
 | EM-12 | If a person is deleted, then their name and addresses are gone and the transcript stays. | code predicate | `none: not built` |
 
 "Sent nothing more" has one limit. An answer that lands in the second between Naive's look and its mail cannot be seen. The founder is told when it happened.

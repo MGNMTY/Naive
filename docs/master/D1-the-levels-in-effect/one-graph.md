@@ -30,7 +30,7 @@ flowchart LR
 Checked on main at `8bca9925e`. There are two structures.
 
 - `packages/naive/src/engine/element-graph.ts` builds an Effect `Graph` of elements, workflows, routes and record types. It computes the feeds edges while building and stores them in that graph.
-- `packages/kernel/src/machine/machine.ts` registers node kinds on its own and does not import the element graph.
+- `packages/statechart/src/machine.ts` registers node kinds on its own and does not import the element graph.
 
 Merging them is open work 5 of [the README](README.md#13-open-work).
 

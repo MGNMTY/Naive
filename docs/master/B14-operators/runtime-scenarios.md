@@ -104,7 +104,7 @@ Bug path 1 without rule 8: P is appointed CFO, delegates payments to a worker, a
 
 ## Scenario 5. A solo founder approves a payment they also record
 
-Trigger: the founder, as CEO, approves a payment, and as the only person also records it. Separation of duties cannot hold. The door admits the act, records the conflict on the timeline and applies the business's compensating control: the act takes effect after the set delay, and a worker reviewer flags anything unusual for the founder. The worker never decides. When a second person joins, the separation conflict detector proposes splitting the duty.
+Trigger: the founder, as CEO, approves a payment, and as the only person also records it. Separation of duties cannot hold. The door admits the act, records the conflict on the timeline and applies the business's compensating control: the act takes effect after the set delay, and a worker reviewer flags anything unusual for the founder. The worker decides nothing here. When a second person joins, the separation conflict detector proposes splitting the duty.
 
 ## Scenario 6. A lead agent tries to make a role durable (the AgentPromotes bug path)
 

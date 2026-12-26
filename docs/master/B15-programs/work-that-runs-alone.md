@@ -13,7 +13,7 @@ At the task level a verb is a function over a record type, never a word beside i
 | create | every input whose answer holds the element until it is there (EE-543) | the record exists, and then it answers with the one that exists | the record in its kind's first state |
 | modify | the record, and the inputs it reads | the record does not exist, or the change touches a field the task does not own | the owned fields changed, and the event its kind names |
 | decide | the options and what they were scored on | the decision is outside the business's limits, or left to a person who hasn't answered | a decision record |
-| send | an approved message and a live connection | no person approved it, or the same message was already sent | a send record with the outside system's receipt |
+| send | a message a person approved or a limit allows, and a live connection | neither approved it, or the same message was already sent | a send record with the outside system's receipt |
 | end | the record, and the reason | its kind allows no end from its state | the record in its end state, by the one retire act |
 
 Checking, judging and computing write no record of their own. They are steps of the act that needs their answer, or a rule task that says whether the activity may go on.
@@ -43,7 +43,7 @@ Nobody declares a task callable. The contracts decide it:
 2. **Missing inputs are requested.** If the task's input does not exist, the call raises a request for it, which is itself a call to that input's creator. The call waits, and says on what. It never runs an earlier task of its own process in silence.
 3. **One claim per task and subject.** A call and a whole run of the same process take the same claim. The second one waits, then reads the record the first one made.
 4. **Its own check.** The task's record is checked by its schema and by the task's own check before the caller gets it. The activity's exit check stays with the process.
-5. **Everything else is the same as a run.** The program version is pinned, the budget is the process's, a person step still asks a person, and a send still holds until one approves. A call has its own run node, whose timeline names the caller.
+5. **Everything else is the same as a run.** The program version is pinned, the budget is the process's, a person step still asks a person, and a send still holds until one approves it or a limit the business set allows it (EE-542). A call has its own run node, whose timeline names the caller.
 
 ## 5. The code shape
 
@@ -143,7 +143,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for a task that is 
 | 6 | answered | the second call finds the record there and makes nothing: [WA-2](#8-conditions), model config `otc-norefuse` |
 | 7 | answered | the record's schema and the task's own check are run before the caller gets it: [part 4](#4-what-a-call-does-and-does-not-do) rule 4 |
 | 8 | answered | the budget is the process's: [part 4](#4-what-a-call-does-and-does-not-do) rule 5 |
-| 9 | answered | a send still holds until a person approves it: [part 4](#4-what-a-call-does-and-does-not-do) rule 5 |
+| 9 | answered | a send still holds until a person approves it or a limit allows it: [part 4](#4-what-a-call-does-and-does-not-do) rule 5 |
 | 10 | answered | a call and a whole run take one claim: [part 4](#4-what-a-call-does-and-does-not-do) rule 3, model config `otc-noclaim` |
 | 11 | answered | a task is the smallest work that can stop with every rule still true: [part 2](#2-what-may-be-called-on-its-own), model config `otc-cut` |
 | 12 | answered | the program fires the task, and a person picks when several could make the record: [part 3](#3-whom-a-call-reaches) rules 3 and 4 |

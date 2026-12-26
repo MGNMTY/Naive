@@ -58,7 +58,7 @@ Whether an element ends depends on its verb and its object:
 MIT's "decide" splits in our catalog:
 
 - **assess**: frame, score, rank, recommend ([B6](../B6-decisions/README.md)); code or a judge step may perform it;
-- **decide**: commit; only a person.
+- **decide**: commit; a person, or Naive within a limit the business set (EE-542).
 
 ## 4.5 Narrowing is checked on objects
 
