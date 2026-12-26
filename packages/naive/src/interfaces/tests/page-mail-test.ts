@@ -26,6 +26,7 @@ import { startPostgres } from "../../store/postgres/test-server.ts";
 import { firstLink } from "../page/first-passkey.ts";
 import { ServerLive } from "../page/server.ts";
 import { makePageTables } from "../page/tables.ts";
+import { signOut } from "../signed-in.ts";
 
 const wants = process.argv.indexOf("--pictures"), pictures = wants > 0 ? process.argv[wants + 1]! : null;
 if (pictures) mkdirSync(pictures, { recursive: true });
@@ -46,7 +47,7 @@ console.error = (...a: unknown[]) => { heard.push(a.join(" ")); log(...a); };
 const server = ManagedRuntime.make(ServerLive({ origin, port, database: url("naive_page"), records: url("naive_app"), secret: Redacted.make("for-this-test-only-and-nowhere-else") }, vendor).pipe(
   Layer.provideMerge(VentureLayer(".")), Layer.provideMerge(ConfigProvider.layer(ConfigProvider.fromUnknown({ NANGO_API_KEY: "test-only-nango-key", NAIVE_DATABASE_URL: Redacted.value(url("naive_app")), NAIVE_JOBS_URL: Redacted.value(url("naive_jobs")) })))));
 await server.runPromise(Effect.void);
-stops.push(() => server.dispose());
+stops.push(() => server.dispose(), signOut);
 const rows = <A extends object>(q: string) => pg.sql(db, Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe<A>(q)));
 
 const picture = async (page: Page, name: string): Promise<void> => {
