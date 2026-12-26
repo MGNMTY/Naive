@@ -1,10 +1,22 @@
 // Tests the loop occurrence kind (EE-183, EE-300, loop-occurrence.ts) over every state, event and payload the loop
 // can hand it, then the bug path the TLA+ model found (docs/master/B15-programs/models/loop/Loop.cfg): an occurrence the loop
-// already acted on is never started again on the same answer.
+// already acted on is never started again on the same answer. Last, the bound on tries, on the real loop, its real store
+// and real processes: a program that never gets to run, one that runs at the second try, one that ran and failed, and a
+// loop killed between two tries.
 //
 //   node packages/naive/src/engine/kinds/loop-occurrence-test.ts
 
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { NaiveError } from "../../core/effect/errors.ts";
+import { runPromise, runSync } from "../../core/effect/run.ts";
 import { kindProblems } from "../../platform/graph/naive-words.ts";
+import { readRuns } from "../due.ts";
+import { readJournal } from "../loop-journal.ts";
+import { setMode, tick } from "../loop.ts";
+import type { LoopResult } from "../loop.ts";
 import { EVENTS, MODES, REGISTERED, STATES, loopOccurrence, nextEvent, occurrenceState, transition } from "./loop-occurrence.ts";
 import type { OccurrencePayload } from "./loop-occurrence.ts";
 
@@ -51,6 +63,87 @@ const fails = transition(s, "run-failed", ask(), "evidence");
 s = fails.to;
 const again = transition(s, "start", ask({ mode: "auto", failed: true, answer: "start" }));
 expect("the model's bug path is refused: a failed occurrence is not started again on the answer that started it", first.to === "started" && fails.to === "failed" && !again.moved && again.refused?.rule === "no-row", { first, fails, again });
+
+// ---- The bound on tries (BoundedTries in Loop.tla), on the real loop.
+// What stands in for a machine that will not run a program: a module that every node process loads first, which counts
+// each start of the program runner and kills the first few before a line of Naive has run. Everything else is real.
+const ws = mkdtempSync(join(tmpdir(), "loop-occurrence-"));
+const SRC = new URL("../../", import.meta.url).pathname;
+const PROGRAM = "products/2.1.1";
+writeFileSync(join(ws, "machine.mjs"), `
+import { appendFileSync, readFileSync } from "node:fs";
+if (process.argv[1]?.endsWith("/run-program.ts")) {
+  appendFileSync(process.env.TRIES, "try\\n");
+  if (readFileSync(process.env.TRIES, "utf8").split("\\n").length - 1 <= Number(process.env.REFUSES)) process.kill(process.pid, "SIGKILL");
+}`);
+for (const k of ["MENTURA_ACTOR", "MENTURA_ACTOR_ID", "MENTURA_MODEL", "MENTURA_SESSION", "NAIVE_NOW"]) Reflect.deleteProperty(process.env, k);
+// The program asks no model before it ends. The loop only wants one to be named.
+Object.assign(process.env, { NAIVE_MODEL: "m", NAIVE_MODEL_BASE_URL: "http://127.0.0.1:9", NODE_OPTIONS: `--import=file://${join(ws, "machine.mjs")}` });
+
+/** A business whose one due program the loop may start by itself, on a machine that refuses its first starts. */
+function business(name: string, refuses: number, retry: { attempts: number; first: string; cap: string }) {
+  const dir = join(ws, name), tries = join(ws, `${name}.tries`);
+  mkdirSync(dir);
+  writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: name, name, phase: "discovery", departments: ["products"] }));
+  runSync(setMode(dir, "auto", { by: "Ada", workflow: PROGRAM }));
+  const waits = (r: typeof retry): void => {
+    const config = join(dir, "naive.config.json"), was = JSON.parse(readFileSync(config, "utf8")) as { loops: object };
+    writeFileSync(config, JSON.stringify({ ...was, loops: { ...was.loops, retry: r } }));
+  };
+  waits(retry);
+  const machine = { TRIES: tries, REFUSES: String(refuses) };
+  return {
+    dir, machine, waits,
+    tries: () => (existsSync(tries) ? readFileSync(tries, "utf8").split("\n").length - 1 : 0),
+    runs: () => runSync(readRuns(dir)).filter((r) => r.workflow === PROGRAM),
+    unsettled: () => runSync(readJournal(dir)).started.length,
+    /** One tick of the loop in this process, which starts the program in a process of its own. */
+    tick: (): Promise<LoopResult | undefined> => {
+      Object.assign(process.env, machine);
+      return runPromise(tick(dir, new Date().toISOString())).then((r) => r.find((x) => x.workflow === PROGRAM));
+    },
+  };
+}
+const quick = { first: "1 millis", cap: "1 millis" };
+try {
+  const never = business("never", 99, { attempts: 3, ...quick });
+  const gaveUp = await never.tick();
+  expect("BoundedTries: with 3 attempts allowed, a program that is killed as it starts is tried 3 times, then recorded failed once",
+    never.tries() === 3 && gaveUp?.attempts === 3 && gaveUp.did === "started-failed" && never.runs().map((r) => r.outcome).join() === "failed" && never.unsettled() === 0,
+    { tries: never.tries(), gaveUp, runs: never.runs() });
+  const next = await never.tick();
+  const after = await never.tick();
+  expect("BoundedTries: the ticks after that ask a person and then wait, and try nothing",
+    next?.did === "asked" && after?.action === "wait" && never.tries() === 3 && never.runs().length === 1, { next, after, tries: never.tries() });
+
+  const single = business("single", 99, { attempts: 1, ...quick });
+  const once = await single.tick();
+  expect("BoundedTries: with 1 attempt allowed there is no second try", single.tries() === 1 && once?.attempts === 1 && once.did === "started-failed", { tries: single.tries(), once });
+
+  const flaky = business("flaky", 1, { attempts: 3, ...quick });
+  const ran = await flaky.tick();
+  const own = flaky.runs();
+  expect("BoundedTries: a try is allowed while the program has not run, and the first one that runs is the last: the run that ran and failed is not tried again",
+    flaky.tries() === 2 && ran?.attempts === 2 && own.length === 1 && typeof own[0]?.run === "string", { tries: flaky.tries(), ran, own });
+
+  // A loop killed while it waits for its second try. The process is really stopped, so nothing it holds is let go.
+  const stopped = business("stopped", 99, { attempts: 3, first: "10 minutes", cap: "10 minutes" });
+  const loop = spawn(process.execPath, [join(SRC, "engine/loop.ts"), stopped.dir, "tick"], { env: { ...process.env, ...stopped.machine }, stdio: "ignore" });
+  const gone = new Promise<string | null>((done) => loop.on("close", (_code, signal) => done(signal)));
+  for (let i = 0; i < 1200 && stopped.tries() === 0; i++) await new Promise((ok) => setTimeout(ok, 50));
+  const beside = await stopped.tick().then(() => null, (e: NaiveError) => e);
+  expect("BoundedTries: a second tick beside one that is still trying is refused, so the two never add up to more tries",
+    beside?._tag === "Refused" && beside.rule === "one-loop" && stopped.tries() === 1 && loop.exitCode === null, { beside, tries: stopped.tries() });
+  loop.kill("SIGKILL");
+  const signal = await gone;
+  expect("the killed loop leaves its start in the journal, with nothing in the run log", signal === "SIGKILL" && stopped.unsettled() === 1 && stopped.runs().length === 0, { signal, runs: stopped.runs() });
+  stopped.waits({ attempts: 3, ...quick });
+  const back = await stopped.tick();
+  expect("BoundedTries: the loop that starts after it was killed does not count its tries from the start again: it records the run failed and asks a person",
+    stopped.tries() === 1 && back?.did === "asked" && stopped.runs().map((r) => r.outcome).join() === "failed" && stopped.unsettled() === 0, { tries: stopped.tries(), back, runs: stopped.runs() });
+} finally {
+  rmSync(ws, { recursive: true, force: true });
+}
 
 if (failed) { console.error(`${failed} failed`); process.exit(1); }
 console.log("loop occurrence kind tests passed");
