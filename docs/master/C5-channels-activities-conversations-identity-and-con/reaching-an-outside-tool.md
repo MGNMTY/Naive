@@ -2,7 +2,7 @@
 
 Up: [C5 Channels, activities, conversations, identity and connections](README.md)
 
-State: decided by [EE-553](../../decisions/EE-553.json) on 2026-12-25. The connection record is built, and a connection may be reached only while it is connected. [The port and the Nango adapter](../../../packages/naive/src/engine/connections/README.md) are built for Gmail and run on Postgres. They were proved against a stand-in for Nango and Gmail, and no real email has been sent. The bridge for incoming events, the look on a schedule and a business's own limits are not built.
+State: decided by [EE-553](../../decisions/EE-553.json) on 2026-12-25. The connection record is built, and a connection may be reached only while it is connected. [The port and the Nango adapter](../../../packages/naive/src/engine/connections/README.md) are built for Gmail and run on Postgres. They ran on two real Gmail accounts on 2026-12-25, and [their README](../../../packages/naive/src/engine/connections/README.md#what-the-real-run-showed) says what that showed. The bridge for incoming events, the look on a schedule and a business's own limits are not built.
 
 A process chooses a tool, such as Gmail to invite an interview guest. This page says how any step reaches any such tool, how the answer and the errors come back, how an event from outside comes in, and how all of it is seen. Which tool a process uses is chosen elsewhere.
 
@@ -131,7 +131,7 @@ Each row is a real run on a real test account, never a stand-in ([EE-552](../../
 | 2 | The connection port | the connection record, the limits, the record of the call | the record of the call with its key | the call: ready to calling |
 | 3 | The adapter, through Nango | the sign-in, which Nango holds | the email, in Gmail | the call: calling |
 | 4 | The connection port, at its deadline | nothing came back | "unclear" | the call: calling to unclear |
-| 5 | The connection port, once the call can no longer land | Gmail's sent mail | "made" | the call: unclear to done |
+| 5 | The connection port, once the call can no longer land | the draft's own conversation in Gmail | "made" | the call: unclear to done |
 | 6 | The guest | the email | a reply | nothing yet |
 | 7 | The bridge | the signed message, or its own look | the reply, once | the activity: written |
 | 8 | The step | the record of the call | goes on | its run: running |
@@ -149,7 +149,7 @@ sequenceDiagram
   N->>G: send
   G--xP: the answer is lost
   P->>P: unclear
-  P->>N: look in sent mail
+  P->>N: look in the draft's conversation
   N->>G: search
   G-->>P: it is there
   P-->>S: sent
