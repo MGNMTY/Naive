@@ -1,0 +1,97 @@
+[
+  {
+    "id": "model-child-run-cr-asleep",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "child-run",
+      "cfg": "cr-asleep.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/child-run",
+      "cr-asleep.cfg"
+    ],
+    "about": "child-run/cr-asleep.cfg breaks ComesBack, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks ComesBack"
+  },
+  {
+    "id": "model-child-run-cr-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "child-run",
+      "cfg": "cr-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/child-run",
+      "cr-design.cfg"
+    ],
+    "about": "child-run/cr-design.cfg holds, as the table on its page says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-child-run-cr-hopes",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "child-run",
+      "cfg": "cr-hopes.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/child-run",
+      "cr-hopes.cfg"
+    ],
+    "about": "child-run/cr-hopes.cfg breaks FinishedMeansChildFinished, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks FinishedMeansChildFinished"
+  },
+  {
+    "id": "model-child-run-cr-nameless",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "child-run",
+      "cfg": "cr-nameless.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/child-run",
+      "cr-nameless.cfg"
+    ],
+    "about": "child-run/cr-nameless.cfg breaks NamesItsParent, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NamesItsParent"
+  },
+  {
+    "id": "model-child-run-cr-nokey",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "child-run",
+      "cfg": "cr-nokey.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/child-run",
+      "cr-nokey.cfg"
+    ],
+    "about": "child-run/cr-nokey.cfg breaks OneChildPerStep, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks OneChildPerStep"
+  },
+  {
+    "id": "model-child-run-cr-orphan",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "child-run",
+      "cfg": "cr-orphan.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/child-run",
+      "cr-orphan.cfg"
+    ],
+    "about": "child-run/cr-orphan.cfg breaks NoOrphan, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NoOrphan"
+  }
+]
