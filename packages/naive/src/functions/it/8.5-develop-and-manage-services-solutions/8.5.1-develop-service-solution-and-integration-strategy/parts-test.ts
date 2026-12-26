@@ -4,12 +4,12 @@ import { test } from "node:test";
 import type { Facts, Rec } from "../../../../engine/program/program.ts";
 import { ArchitecturePrinciple } from "../../../../records/types/architecture-principle.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { InstructionFile } from "../../../../records/types/instruction-file.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
+import { Product } from "../../../../records/types/product.record.ts";
 import { Requirement } from "../../../../records/types/requirement.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import type { Item, Read } from "../../as-specified.ts";
-import { buildOrBuy, leaveToDepart, testsForReadyMadeParts } from "./parts.ts";
+import { buildOrBuy, testsForReadyMadeParts, toolsForTheWork } from "./parts.ts";
 
 const none: Facts = { today: "2026-03-02", records: new Map(), met: new Set(), verdicts: new Map() };
 const readOf = (all: Readonly<Record<string, readonly Rec[]>>): Read => (r) => all[r.id] ?? [];
@@ -25,13 +25,22 @@ test("each need of the systems gets its own question of build or buy, and one th
   assert.deepEqual(items.map((i) => [i.about, linksTo(i, Requirement.id), linksTo(i, SpendRegister.id)]), [["build-or-buy-a", ["a"], ["paid"]], ["build-or-buy-for-it", ["for-it"], ["paid"]]]);
 });
 
-test("the two sets of rules are asked for once each, from the needs, rules and standards that still count", () => {
-  const read = readOf({
-    [Requirement.id]: [rec("a"), rec("gone", { status: "deleted" })], [ArchitecturePrinciple.id]: [rec("rule"), rec("old-rule", { status: "retired" })],
-    [InstructionFile.id]: [rec("standards"), rec("old-standards", { status: "retired" })],
-  });
-  const parts = testsForReadyMadeParts[1].parts[Policy.id]!.items(read, none), leave = leaveToDepart[1].parts[Policy.id]!.items(read, none);
+test("the rules on ready-made parts are asked for once, from the needs and building rules that still count", () => {
+  const read = readOf({ [Requirement.id]: [rec("a"), rec("gone", { status: "deleted" })], [ArchitecturePrinciple.id]: [rec("rule"), rec("old-rule", { status: "retired" })] });
+  const parts = testsForReadyMadeParts[1].parts[Policy.id]!.items(read, none);
   assert.deepEqual(parts.map((i) => [linksTo(i, Requirement.id), linksTo(i, ArchitecturePrinciple.id)]), [[["a"], ["rule"]]]);
-  assert.deepEqual(leave.map((i) => [linksTo(i, InstructionFile.id), linksTo(i, ArchitecturePrinciple.id)]), [[["standards"], ["rule"]]]);
-  assert.notEqual(parts[0]!.about, leave[0]!.about);
+});
+
+test("each job in making a product gets its own question, and a product that is no software gets none", () => {
+  const read = readOf({
+    [Product.id]: [rec("app"), rec("chair", { software: false }), rec("old", { status: "retired" })],
+    [SpendRegister.id]: [rec("tool", { function: "it" }), rec("adverts", { function: "marketing-and-sales" })],
+  });
+  const items = toolsForTheWork[1].parts[DecisionRecord.id]!.items(read, none);
+  assert.deepEqual(items.map((i) => i.about), ["tool-for-keeping-the-code-of-app", "tool-for-testing-of-app", "tool-for-putting-into-use-of-app"]);
+  for (const i of items) assert.deepEqual([linksTo(i, Product.id), linksTo(i, SpendRegister.id)], [["app"], ["tool"]]);
+});
+
+test("a limit a solution has to live within is no need to build or buy for", () => {
+  assert.deepEqual(buildOrBuy[1].parts[DecisionRecord.id]!.items(readOf({ [Requirement.id]: [rec("limit-on-money"), rec("a")] }), none).map((i) => i.about), ["build-or-buy-a"]);
 });

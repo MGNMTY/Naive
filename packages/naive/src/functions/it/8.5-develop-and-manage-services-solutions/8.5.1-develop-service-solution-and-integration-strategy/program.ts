@@ -5,15 +5,15 @@ import { e8_5_1 } from "./element.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
-import { buildOrBuy, leaveToDepart, testsForReadyMadeParts } from "./parts.ts";
+import { buildOrBuy, testsForReadyMadeParts, toolsForTheWork } from "./parts.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_5_1, {
   title: "Develop service/solution and integration strategy",
+  behind: true,
   activities: {
     "8.5.1.1": asSpecified(...buildOrBuy),
     "8.5.1.2": activity({
@@ -22,12 +22,7 @@ export const program = process(e8_5_1, {
       exit: unchecked,
       tasks: {},
     }),
-    "8.5.1.3": activity({
-      title: "Identify, deploy, and support development methodologies and tools",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.5.1.3": asSpecified(...toolsForTheWork),
     "8.5.1.4": asSpecified(...testsForReadyMadeParts),
     "8.5.1.5": activity({
       title: "Understand and select reusable service components",
@@ -41,9 +36,14 @@ export const program = process(e8_5_1, {
       exit: unchecked,
       tasks: {},
     }),
-    "8.5.1.7": asSpecified(...leaveToDepart),
+    "8.5.1.7": activity({
+      title: "Establish development standards exception governance",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, Handoff, DecisionRights, Request],
+  writes: [DecisionRecord, Connection, Handoff, Request],
 });
