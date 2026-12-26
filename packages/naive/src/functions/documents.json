@@ -5479,6 +5479,40 @@
           ]
         },
         {
+          "id": "reviews",
+          "title": "How each supplier was judged",
+          "from": "supply-chain/suppliers/*.json",
+          "as": "table",
+          "items": "evaluations",
+          "columns": [
+            {
+              "title": "Supplier",
+              "field": "^name"
+            },
+            {
+              "title": "Judged for",
+              "field": "stage"
+            },
+            {
+              "title": "On",
+              "field": "on"
+            },
+            {
+              "title": "By",
+              "field": "by"
+            },
+            {
+              "title": "Outcome",
+              "field": "outcome"
+            },
+            {
+              "title": "Why",
+              "field": "reason"
+            }
+          ],
+          "optional": true
+        },
+        {
           "id": "orders",
           "title": "Purchase orders",
           "from": "supply-chain/purchase-orders/*.json",
@@ -5493,6 +5527,10 @@
               "field": "supplier"
             },
             {
+              "title": "Contract",
+              "field": "contract"
+            },
+            {
               "title": "Total",
               "field": "total"
             },
@@ -5505,7 +5543,11 @@
               "field": "ordered_on"
             },
             {
-              "title": "Delivered",
+              "title": "First promised",
+              "field": "first_promised_on"
+            },
+            {
+              "title": "Delivery date",
               "field": "delivery_date"
             },
             {
@@ -5527,6 +5569,10 @@
           "items": "lines",
           "columns": [
             {
+              "title": "Order",
+              "field": "^id"
+            },
+            {
               "title": "Item",
               "field": "item"
             },
@@ -5541,6 +5587,60 @@
             {
               "title": "Unit price",
               "field": "unit_price"
+            },
+            {
+              "title": "Category",
+              "field": "category"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "id": "problems",
+          "title": "What went wrong on an order",
+          "from": "supply-chain/purchase-orders/*.json",
+          "as": "table",
+          "items": "exceptions",
+          "columns": [
+            {
+              "title": "Order",
+              "field": "^id"
+            },
+            {
+              "title": "Problem",
+              "field": "kind"
+            },
+            {
+              "title": "Item",
+              "field": "item"
+            },
+            {
+              "title": "Units",
+              "field": "quantity"
+            },
+            {
+              "title": "Found",
+              "field": "found_on"
+            },
+            {
+              "title": "What was found",
+              "field": "description"
+            },
+            {
+              "title": "What was agreed",
+              "field": "action"
+            },
+            {
+              "title": "Agreed by",
+              "field": "agreed_by"
+            },
+            {
+              "title": "Settled",
+              "field": "settled_on"
+            },
+            {
+              "title": "How it ended",
+              "field": "settlement"
             }
           ],
           "optional": true
