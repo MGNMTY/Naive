@@ -171,7 +171,7 @@ export const program = process(e1_1_5, {
         "1.1.5.3.4": task.worker.judge({ title: "Evaluate divesture options", judges: DEALS, question: prompts.divestitureFits, answers: ANSWERS }),
         "1.1.5.3.N1": task.person({ title: "Decide to pursue the deal", reads: [DEALS], writes: DEALS, asks: prompts.pursueDeal, confirm: { status: "active" }, only: (r, f) => toPursue(f)?.id === r.id }),
         "1.1.5.3.N2": task.person({ title: "Decide to cancel the deals still open", reads: [DEALS], writes: DEALS, asks: prompts.dropDeals, confirm: { status: "cancelled" }, only: isOpen }),
-        "1.1.5.3.N3": task.code.compute({ title: "Ask Finance to carry the deal out", reads: [CorporateTransaction], mayRead: [Request], act: create(Request), compute: carryOut }),
+        "1.1.5.3.N3": task.code.compute({ title: "Ask Finance to carry the deal out", reads: [CorporateTransaction], mayRead: [Request], act: create(Request, "id", { ids: ["carry-out-"] }), compute: carryOut }),
         "1.1.5.3.N4": task.hole("Ask External Relationships to carry its side of the deal out", "a person owes the record type to ask for: the view sends a request to External Relationships when a deal goes ahead (RO2) and names no record type it wants"),
       },
     }),

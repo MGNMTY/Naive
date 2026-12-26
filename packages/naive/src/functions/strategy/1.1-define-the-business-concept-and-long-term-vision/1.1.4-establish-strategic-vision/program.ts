@@ -108,7 +108,7 @@ export const program = process(e1_1_4, {
       entry: both(has(VISION), met("1.1.4.1")),
       exit: bothAsked,
       tasks: {
-        "1.1.4.3.N1": task.code.compute({ title: "Ask Marketing and Sales for the message and External Relationships for the stakeholder update", reads: [Vision], mayRead: [Request], act: create(Request), compute: askToTell }),
+        "1.1.4.3.N1": task.code.compute({ title: "Ask Marketing and Sales for the message and External Relationships for the stakeholder update", reads: [Vision], mayRead: [Request], act: create(Request, "id", { ids: ["vision-"] }), compute: askToTell }),
       },
     }),
   },
