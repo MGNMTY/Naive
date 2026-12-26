@@ -6,6 +6,7 @@ import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } fro
 import { ItAgent, ItSupportModelDecision, OperationsHealthComputation } from "../../../../shared/owed.ts";
 import { ConfigurationItem } from "../../../../../records/types/configuration-item.record.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
+import { Ranking } from "../../../../../records/types/ranking.record.ts";
 import { SpendRegister } from "../../../../../records/types/spend-register.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../../records/types/support-policy.record.ts";
@@ -14,7 +15,7 @@ import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 // APQC PCF 8.0, element 20879, name: "Provide service support tools and technology"
 // APQC PCF 8.0, element 20879, definition: "Providing the tools and techniques to support users of IT services and solutions, and choosing the most appropriate tools and techniques. Evaluate the pros and cons of all the methodologies and tools available. Choose the most efficient and effective methodology."
 // Ours, printed from the slots below, name: "Choose and provide the system for taking and answering requests for IT help"
-// Ours, printed from the slots below, definition: "Choose and provide the system for taking and answering requests for IT help, so that those who rely on taking and answering requests for IT help can count on it to work, and know what happens when it does not. What it does for its users is stated by the IT support model decision. What it is made of is stated by the support policy record and the connection record. What it is connected to is stated by the connection record. Who uses it is stated by the team plan record. How well it is working is seen from operations health, which activity 8.7.6.1 computes. What happens when it fails is stated by the connection record. Who answers for it is stated by the configuration item record. It starts when the first service request is made or support load crosses a line. It reads the support case and spend register records. The IT agent performs it. It records the IT support model decision."
+// Ours, printed from the slots below, definition: "Choose and provide the system for taking and answering requests for IT help, so that those who rely on taking and answering requests for IT help can count on it to work, and know what happens when it does not. What it does for its users is stated by the IT support model decision. What it is made of is stated by the support policy record and the connection record. What it is connected to is stated by the connection record. Who uses it is stated by the team plan record. How well it is working is seen from operations health, which activity 8.7.6.1 computes. What happens when it fails is stated by the connection record. Who answers for it is stated by the configuration item record. It starts when the first service request is made or support load crosses a line. It reads the support case and spend register records. The IT agent performs it. It writes the ranking record. It records the IT support model decision."
 export const e8_7_2_6: Element = {
   id: "8.7.2.6", level: 4, parent: E8_7_2,
   pcf_id: 20879,
@@ -28,7 +29,10 @@ export const e8_7_2_6: Element = {
     failure: proposed({ record: Connection }, TEMPLATE_DRAFT),
     owner: proposed({ record: ConfigurationItem }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ItSupportModelDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: ItSupportModelDecision, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: SupportCase, place: "inside" },

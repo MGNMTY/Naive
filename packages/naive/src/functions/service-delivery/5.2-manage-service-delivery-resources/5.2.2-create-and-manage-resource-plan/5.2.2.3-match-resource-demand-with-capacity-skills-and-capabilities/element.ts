@@ -7,11 +7,12 @@ import { CoverCapacityGapDecision, Founder, ResourcePlan, ResourcePlanComputatio
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { Ranking } from "../../../../../records/types/ranking.record.ts";
 
 // APQC PCF 8.0, element 20053, name: "Match resource demand with capacity, skills, and capabilities"
 // APQC PCF 8.0, element 20053, definition: "Matching demand with skills and capability. Enlisting suppliers and partners to help with demand when needed."
 // Ours, printed from the slots below, name: "Make the decision about how to cover delivery work the team has no time or skills for"
-// Ours, printed from the slots below, definition: "Make the decision about how to cover delivery work the team has no time or skills for, so that the choice about how to cover delivery work the team has no time or skills for is made once, by the one who may make it, for reasons that can be read later. The question is stated by the cover capacity gap decision. What could be chosen is stated by the cover capacity gap decision. The options are judged by the budget record. What is known about each option is stated by resource plan, which activity 5.2.2.2 computes, service demand, which activity 5.2.1.2 computes and skill gap, which activity 5.2.1.5 computes. Who may decide is stated by the decision rights record. What follows from it is stated by a staffing and shifts request that activity 5.2.2.6 raises and a subcontract request that activity 5.2.2.4 raises. It starts when the service demand changes, the assignments of a service engagement change or the weekly review falls due. It reads the resource plan, service demand, skill gap and budget records. It is held to the decision rights record. The founder performs it. It records the cover capacity gap decision. It computes resource plan."
+// Ours, printed from the slots below, definition: "Make the decision about how to cover delivery work the team has no time or skills for, so that the choice about how to cover delivery work the team has no time or skills for is made once, by the one who may make it, for reasons that can be read later. The question is stated by the cover capacity gap decision. What could be chosen is stated by the cover capacity gap decision. The options are judged by the budget record. What is known about each option is stated by resource plan, which activity 5.2.2.2 computes, service demand, which activity 5.2.1.2 computes and skill gap, which activity 5.2.1.5 computes. Who may decide is stated by the decision rights record. What follows from it is stated by a staffing and shifts request that activity 5.2.2.6 raises and a subcontract request that activity 5.2.2.4 raises. It starts when the service demand changes, the assignments of a service engagement change or the weekly review falls due. It reads the resource plan, service demand, skill gap and budget records. It is held to the decision rights record. The founder performs it. It writes the ranking record. It records the cover capacity gap decision. It computes resource plan."
 export const e5_2_2_3: Element = {
   id: "5.2.2.3", level: 4, parent: E5_2_2,
   pcf_id: 20053,
@@ -27,8 +28,9 @@ export const e5_2_2_3: Element = {
   outputs: proposed([
     { record: ResourcePlan, type: "computed", place: "inside", by: ResourcePlanComputation },
     { record: CoverCapacityGapDecision, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
-  output_types: proposed(["computed","stored"], CONTRACT_CHOICE),
+  output_types: proposed(["computed","stored", "stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ResourcePlan, place: "inside" },
     { record: ServiceDemand, place: "inside" },

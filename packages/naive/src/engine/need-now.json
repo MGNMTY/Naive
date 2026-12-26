@@ -2714,6 +2714,16 @@
         "platform": 0.8
       },
       "why": "From the first person it talks to, a business has to know whom it has and whom it could have in each role, who looks after them and what happens next, or people go quiet and nobody notices"
+    },
+    "ranking": {
+      "base": {
+        "discovery": 0.1,
+        "validation": 0.2,
+        "beachhead": 0.4,
+        "scale": 0.7,
+        "platform": 0.8
+      },
+      "why": "When there are more openings, projects, risks or jobs than money and people, putting them on one list by one stated rule is how the business says what it does first and what it leaves"
     }
   }
 }

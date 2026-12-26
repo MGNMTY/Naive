@@ -7669,7 +7669,13 @@
         "instance/**/strategy/prioritization-models/*.json",
         "packages/naive/src/records/examples/**/strategy/prioritization-models/*.json"
       ],
-      "refs": [],
+      "refs": [
+        {
+          "field": "criteria[].goal",
+          "to": "goal",
+          "checked_by": null
+        }
+      ],
       "note": "The criteria initiatives are scored against: what each criterion means, how much it weighs, the lowest and highest score it can get and what a score on it means, and who set the weights. It is set before anything is scored, and every later scoring is read against it. How far a weight can move before the order changes is worked out on read and never kept here.",
       "source_role": "of-record"
     },
@@ -7938,6 +7944,60 @@
         }
       ],
       "note": "One party in one role to the business: a customer, a lender, a candidate, a regulator, a journalist or a partner. The party record names them once; this says what they are to the business, why them, who looks after them, who speaks for them, how they were found and what each side gains. How well it is aligned is worked out from its evidence and stored nowhere.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "ranking",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/ranking.schema.json",
+      "generator": "packages/naive/src/engine/generators/ranking.ts",
+      "route": "business/rankings",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/rankings/*.json",
+        "packages/naive/src/records/examples/**/business/rankings/*.json"
+      ],
+      "refs": [
+        {
+          "field": "model",
+          "to": "prioritization-model",
+          "checked_by": null
+        },
+        {
+          "field": "judges[].person",
+          "to": "people",
+          "checked_by": null
+        },
+        {
+          "field": "judges[].role",
+          "to": "role",
+          "checked_by": null
+        },
+        {
+          "field": "items[].moved.by",
+          "to": "people",
+          "checked_by": null
+        },
+        {
+          "field": "means.budget",
+          "to": "budget",
+          "checked_by": null
+        },
+        {
+          "field": "replaces",
+          "to": "ranking",
+          "checked_by": null
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": null
+        }
+      ],
+      "note": "One round of scoring: things of one kind, each given a score on each criterion of one model, on one day, by named judges, with the money and the days of work at hand. It is never changed, and a new round is a new ranking that names the one it replaces. A place is stored only where a person moved an item by hand and said why.",
       "source_role": "of-record"
     }
   ],

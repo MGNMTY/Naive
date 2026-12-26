@@ -8,11 +8,12 @@ import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
+import { Ranking } from "../../../../../records/types/ranking.record.ts";
 
 // APQC PCF 8.0, element 20688, name: "Optimize IT resource allocation"
 // APQC PCF 8.0, element 20688, definition: "Create process to assign and manage IT assets that support organization's strategic goals."
 // Ours, printed from the slots below, name: "Make the decision about where IT's money and people go"
-// Ours, printed from the slots below, definition: "Make the decision about where IT's money and people go, so that the choice about where IT's money and people go is made once, by the one who may make it, for reasons that can be read later. The question is stated by the IT measures and allocation decision. What could be chosen is stated by the IT measures and allocation decision. The options are judged by the goal record. What is known about each option is stated by it performance, which activity 8.2.5.3 computes, it spend, which activity 8.2.5.4 computes and the budget record. Who may decide is stated by the decision rights record. What follows from it is stated by the IT measures and allocation decision. It starts when the it performance record is written or the it spend record is written. It reads the it performance, it spend, budget and project records. It is held to the decision rights record. The founder performs it. It records the IT measures and allocation decision."
+// Ours, printed from the slots below, definition: "Make the decision about where IT's money and people go, so that the choice about where IT's money and people go is made once, by the one who may make it, for reasons that can be read later. The question is stated by the IT measures and allocation decision. What could be chosen is stated by the IT measures and allocation decision. The options are judged by the goal record. What is known about each option is stated by it performance, which activity 8.2.5.3 computes, it spend, which activity 8.2.5.4 computes and the budget record. Who may decide is stated by the decision rights record. What follows from it is stated by the IT measures and allocation decision. It starts when the it performance record is written or the it spend record is written. It reads the it performance, it spend, budget and project records. It is held to the decision rights record. The founder performs it. It writes the ranking record. It records the IT measures and allocation decision."
 export const e8_2_5_6: Element = {
   id: "8.2.5.6", level: 4, parent: E8_2_5,
   pcf_id: 20688,
@@ -25,7 +26,10 @@ export const e8_2_5_6: Element = {
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     consequences: proposed({ decision: ItMeasuresAndAllocationDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ItMeasuresAndAllocationDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: ItMeasuresAndAllocationDecision, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ItPerformance, place: "inside" },

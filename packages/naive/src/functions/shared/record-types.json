@@ -990,6 +990,308 @@
         "platform": 0.8
       },
       "why": "From the first person it talks to, a business has to know whom it has and whom it could have in each role, who looks after them and what happens next, or people go quiet and nobody notices"
+    },
+    {
+      "id": "ranking",
+      "title": "Ranking",
+      "description": "One round of scoring: things of one kind, each given a score on each criterion of one model, on one day, by named judges, with the money and the days of work at hand. It is never changed, and a new round is a new ranking that names the one it replaces. A place is stored only where a person moved an item by hand and said why.",
+      "folder": "business/rankings",
+      "data": "transactional",
+      "lifecycle": null,
+      "standard": "ISO 21504:2022; NIST CSWP 29 ID.RA-06; Multi-criteria analysis: a manual (UK government, 2009)",
+      "source_role": "of-record",
+      "required": [
+        "name",
+        "ranks",
+        "model",
+        "scored_on",
+        "items"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What this list settles, in a few words, such as IT projects for next year"
+        },
+        "ranks": {
+          "enum": [
+            "market-opportunity",
+            "it-opportunity",
+            "outcome",
+            "project",
+            "risk",
+            "opportunity",
+            "maintenance-task",
+            "other"
+          ],
+          "description": "What kind of thing is on the list; one list holds one kind, so that like is weighed against like"
+        },
+        "model": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The prioritization model the scores were given against, by id. It holds the criteria and what each weighs, and this record does not repeat them"
+        },
+        "scored_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the scores were given"
+        },
+        "judges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [],
+            "additionalProperties": false,
+            "properties": {
+              "person": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The person, by people record id"
+              },
+              "role": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The role, by id, when an agent or whoever holds the role judged"
+              }
+            }
+          },
+          "description": "Who gave the scores"
+        },
+        "method": {
+          "type": "object",
+          "required": [
+            "technique"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "technique": {
+              "enum": [
+                "figures",
+                "scenarios",
+                "site-visit",
+                "expert-panel",
+                "judgement"
+              ],
+              "description": "The technique used to judge the items"
+            }
+          },
+          "description": "How the scores were reached"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The item's id within this ranking"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is, in a few words"
+              },
+              "record": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The route of the record that holds it, such as a project, a risk, a segment or a goal"
+              },
+              "why": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Why it is on the list"
+              },
+              "scores": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "criterion",
+                    "score"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "criterion": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]+$",
+                      "description": "The id of a criterion of the model"
+                    },
+                    "score": {
+                      "type": "number",
+                      "description": "The score given, on the criterion's own scale"
+                    },
+                    "why": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The reason for the score"
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "description": "What the score rests on"
+                    }
+                  }
+                },
+                "description": "The score a person or role gave the item on each criterion"
+              },
+              "cost": {
+                "type": "object",
+                "required": [
+                  "value",
+                  "currency"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "description": "The amount"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$",
+                    "description": "The currency, by its three letter code"
+                  }
+                },
+                "description": "How much money it takes"
+              },
+              "work_days": {
+                "type": "number",
+                "minimum": 0,
+                "description": "How many days of people's work it takes"
+              },
+              "ready_by": {
+                "type": "string",
+                "format": "date",
+                "description": "The day it would start to help"
+              },
+              "moved": {
+                "type": "object",
+                "required": [
+                  "place",
+                  "why",
+                  "by"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "place": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "The place the person gave it, with 1 at the top"
+                  },
+                  "why": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The reason it stands there and not where the scores put it"
+                  },
+                  "by": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]+$",
+                    "description": "Who moved it, by people record id"
+                  }
+                },
+                "description": "Where a person put the item in spite of the computed order"
+              }
+            }
+          },
+          "minItems": 1,
+          "description": "Everything that is ranked, in no order of its own. The weighted total and the order are worked out from the scores and the model on every read"
+        },
+        "means": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {
+            "budget": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$",
+              "description": "The budget the money comes from, by id"
+            },
+            "money": {
+              "type": "object",
+              "required": [
+                "value",
+                "currency"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "description": "The amount"
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$",
+                  "description": "The currency, by its three letter code"
+                }
+              },
+              "description": "The money at hand, when no budget holds it yet"
+            },
+            "work_days": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The days of people's work at hand"
+            }
+          },
+          "description": "The money and people at hand, from which code works out how far down the list they reach"
+        },
+        "replaces": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The earlier ranking this one takes the place of, by id"
+        },
+        "decision": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The decision record id of the choice a person made from this ranking"
+        }
+      },
+      "refs": [
+        {
+          "field": "model",
+          "to": "prioritization-model"
+        },
+        {
+          "field": "judges[].person",
+          "to": "people"
+        },
+        {
+          "field": "judges[].role",
+          "to": "role"
+        },
+        {
+          "field": "items[].moved.by",
+          "to": "people"
+        },
+        {
+          "field": "means.budget",
+          "to": "budget"
+        },
+        {
+          "field": "replaces",
+          "to": "ranking"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record"
+        }
+      ],
+      "need_now": {
+        "discovery": 0.1,
+        "validation": 0.2,
+        "beachhead": 0.4,
+        "scale": 0.7,
+        "platform": 0.8
+      },
+      "why": "When there are more openings, projects, risks or jobs than money and people, putting them on one list by one stated rule is how the business says what it does first and what it leaves"
     }
   ]
 }

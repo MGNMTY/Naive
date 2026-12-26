@@ -6,12 +6,13 @@ import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../m
 import { BreachActionDecision, Founder, ItServiceLevel, ItServicePerformance, ItServicePerformanceComputation } from "../../../../shared/owed.ts";
 import { Bug } from "../../../../../records/types/bug.record.ts";
 import { Incident } from "../../../../../records/types/incident.record.ts";
+import { Ranking } from "../../../../../records/types/ranking.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
 
 // APQC PCF 8.0, element 20650, name: "Triage SLA compliance issues"
 // APQC PCF 8.0, element 20650, definition: "Prioritizing SLA compliance issues and plan for remediation."
 // Ours, printed from the slots below, name: "Answer each issue with an IT service that missed its promised level"
-// Ours, printed from the slots below, definition: "Answer each issue with an IT service that missed its promised level, so that what has gone wrong with an IT service that missed its promised level is put right, and does not come back. What went wrong is stated by it service performance, which activity 8.1.7.1 computes. Whom it harms, and how badly, is stated by the incident record. Why it happened is stated by the incident record and the bug record. What puts it right is stated by the breach action decision. Who answers for it is stated by the service record. That it is over is shown by it service performance, which activity 8.1.7.1 computes. It starts when the it service performance record is written. It reads the it service performance, it service level, incident and bug records. The founder performs it. It records the breach action decision."
+// Ours, printed from the slots below, definition: "Answer each issue with an IT service that missed its promised level, so that what has gone wrong with an IT service that missed its promised level is put right, and does not come back. What went wrong is stated by it service performance, which activity 8.1.7.1 computes. Whom it harms, and how badly, is stated by the incident record. Why it happened is stated by the incident record and the bug record. What puts it right is stated by the breach action decision. Who answers for it is stated by the service record. That it is over is shown by it service performance, which activity 8.1.7.1 computes. It starts when the it service performance record is written. It reads the it service performance, it service level, incident and bug records. The founder performs it. It writes the ranking record. It records the breach action decision."
 export const e8_1_7_2: Element = {
   id: "8.1.7.2", level: 4, parent: E8_1_7,
   pcf_id: 20650,
@@ -24,7 +25,10 @@ export const e8_1_7_2: Element = {
     owner: proposed({ record: Service }, TEMPLATE_DRAFT),
     closed_when: proposed({ computed: ItServicePerformanceComputation, from: E8_1_7_1 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: BreachActionDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: BreachActionDecision, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ItServicePerformance, place: "inside" },

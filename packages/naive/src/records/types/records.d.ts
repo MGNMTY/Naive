@@ -9952,10 +9952,19 @@ export type PrioritizationModel = {
   id: string;
   /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
   status?: "proposed" | "active" | "retired";
+  /** The kind of thing the model is for */
+  ranks?: "market-opportunity" | "it-opportunity" | "outcome" | "project" | "risk" | "opportunity" | "maintenance-task" | "other";
+  /**
+   * The day the criteria were settled, which comes before any score
+   * @format date
+   */
+  set_on?: string;
   /** What an initiative is scored on, one line a criterion */
   criteria: {
     /** The criterion's id, which a score names */
     id: string;
+    /** The goal the criterion comes from, by id */
+    goal?: string;
     /** What the criterion means, in words */
     definition: string;
     /** How much it counts, read against the sum of the weights */
@@ -11022,6 +11031,104 @@ export type Raise = {
   /** The id of the decision record that accepts or declines the terms, once a person takes it */
   decision?: string;
   note?: string;
+};
+
+/** One round of scoring: things of one kind, each given a score on each criterion of one model, on one day, by named judges, with the money and the days of work at hand. It is never changed, and a new round is a new ranking that names the one it replaces. A place is stored only where a person moved an item by hand and said why. At <business>/business/rankings/<id>.json (ISO 21504:2022; NIST CSWP 29 ID.RA-06; Multi-criteria analysis: a manual (UK government, 2009)). */
+export type Ranking = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** What this list settles, in a few words, such as IT projects for next year */
+  name: string;
+  /** What kind of thing is on the list; one list holds one kind, so that like is weighed against like */
+  ranks: "market-opportunity" | "it-opportunity" | "outcome" | "project" | "risk" | "opportunity" | "maintenance-task" | "other";
+  /** The prioritization model the scores were given against, by id. It holds the criteria and what each weighs, and this record does not repeat them */
+  model: string;
+  /**
+   * The day the scores were given
+   * @format date
+   */
+  scored_on: string;
+  /** Who gave the scores */
+  judges?: {
+    /** The person, by people record id */
+    person?: string;
+    /** The role, by id, when an agent or whoever holds the role judged */
+    role?: string;
+  }[];
+  /** How the scores were reached */
+  method?: {
+    /** The technique used to judge the items */
+    technique: "figures" | "scenarios" | "site-visit" | "expert-panel" | "judgement";
+  };
+  /** Everything that is ranked, in no order of its own. The weighted total and the order are worked out from the scores and the model on every read */
+  items: {
+    /** The item's id within this ranking */
+    id: string;
+    /** What it is, in a few words */
+    name: string;
+    /** The route of the record that holds it, such as a project, a risk, a segment or a goal */
+    record?: string;
+    /** Why it is on the list */
+    why?: string;
+    /** The score a person or role gave the item on each criterion */
+    scores?: {
+      /** The id of a criterion of the model */
+      criterion: string;
+      /** The score given, on the criterion's own scale */
+      score: number;
+      /** The reason for the score */
+      why?: string;
+      /** What the score rests on */
+      evidence?: string[];
+    }[];
+    /** How much money it takes */
+    cost?: {
+      /** The amount */
+      value: number;
+      /** The currency, by its three letter code */
+      currency: string;
+    };
+    /** How many days of people's work it takes */
+    work_days?: number;
+    /**
+     * The day it would start to help
+     * @format date
+     */
+    ready_by?: string;
+    /** Where a person put the item in spite of the computed order */
+    moved?: {
+      /** The place the person gave it, with 1 at the top */
+      place: number;
+      /** The reason it stands there and not where the scores put it */
+      why: string;
+      /** Who moved it, by people record id */
+      by: string;
+    };
+  }[];
+  /** The money and people at hand, from which code works out how far down the list they reach */
+  means?: {
+    /** The budget the money comes from, by id */
+    budget?: string;
+    /** The money at hand, when no budget holds it yet */
+    money?: {
+      /** The amount */
+      value: number;
+      /** The currency, by its three letter code */
+      currency: string;
+    };
+    /** The days of people's work at hand */
+    work_days?: number;
+  };
+  /** The earlier ranking this one takes the place of, by id */
+  replaces?: string;
+  /** The decision record id of the choice a person made from this ranking */
+  decision?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** Where a founder-supplied source came from, at raw/sources/<id>/source.json (EE-070, EE-192). text.md is the text, written with this record. original.* stays out of git. Raw is immutable. fetched_at, url, archive_of, http_status and self_reported are null when not known. sha256 is the text, written by the router on a new write. A record from before EE-192 may omit the new fields. */

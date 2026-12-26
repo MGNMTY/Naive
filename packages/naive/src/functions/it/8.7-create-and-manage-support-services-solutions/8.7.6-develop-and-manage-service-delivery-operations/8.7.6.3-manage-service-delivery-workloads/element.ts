@@ -6,6 +6,7 @@ import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../m
 import { ItAgent, OperationsHealth, OperationsHealthComputation } from "../../../../shared/owed.ts";
 import { ConfigurationItem } from "../../../../../records/types/configuration-item.record.ts";
 import { Incident } from "../../../../../records/types/incident.record.ts";
+import { Ranking } from "../../../../../records/types/ranking.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
 import { SpendRegister } from "../../../../../records/types/spend-register.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
@@ -13,7 +14,7 @@ import { Supplier } from "../../../../../records/types/supplier.record.ts";
 // APQC PCF 8.0, element 20908, name: "Manage service delivery workloads"
 // APQC PCF 8.0, element 20908, definition: "Analyze and manage workload needs in relation to service delivery. Plan resources and mechanism around those workload needs so that services could be delivered smoothly."
 // Ours, printed from the slots below, name: "Manage the resources for getting through each day's IT work"
-// Ours, printed from the slots below, definition: "Manage the resources for getting through each day's IT work, so that the work of getting through each day's IT work is not stopped or slowed for want of something it needs. What is needed, and how much, is stated by operations health, which activity 8.7.6.3 computes. What is there is stated by the configuration item record. When it is needed is stated by the service record. Where it comes from is stated by the configuration item record and the supplier record. What it costs is stated by the spend register record. What happens when there is not enough is stated by the incident record. It starts when a probe fails, a check fails or a job misses. It reads the service and configuration item records. The IT agent performs it. It computes operations health."
+// Ours, printed from the slots below, definition: "Manage the resources for getting through each day's IT work, so that the work of getting through each day's IT work is not stopped or slowed for want of something it needs. What is needed, and how much, is stated by operations health, which activity 8.7.6.3 computes. What is there is stated by the configuration item record. When it is needed is stated by the service record. Where it comes from is stated by the configuration item record and the supplier record. What it costs is stated by the spend register record. What happens when there is not enough is stated by the incident record. It starts when a probe fails, a check fails or a job misses. It reads the service and configuration item records. The IT agent performs it. It writes the ranking record. It computes operations health."
 export const e8_7_6_3: Element = {
   id: "8.7.6.3", level: 4, parent: E8_7_6,
   pcf_id: 20908,
@@ -26,8 +27,11 @@ export const e8_7_6_3: Element = {
     cost: proposed({ record: SpendRegister }, TEMPLATE_DRAFT),
     short: proposed({ record: Incident }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: OperationsHealth, type: "computed", place: "inside", by: OperationsHealthComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: OperationsHealth, type: "computed", place: "inside", by: OperationsHealthComputation },
+    { record: Ranking, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["computed", "stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Service, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
