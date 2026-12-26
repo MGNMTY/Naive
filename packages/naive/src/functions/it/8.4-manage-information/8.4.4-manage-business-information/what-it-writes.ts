@@ -189,13 +189,6 @@ export const writing: ProcessWriting = {
           takenBack: { does: "keep", says: "Use from the time those rights were in force was allowed then and stays so" },
         },
         {
-          record: TraceSpan, enough: { fields: ["name", "start", "status"], says: "Each step an agent took says what it did, to what, when and whether it was let through" },
-          missing: { does: "go on", says: "No agent has worked yet, so only the logs of the outside systems are read" },
-          weak: { does: "go on", says: "A step that does not say what it touched is counted, and the scope says how many there were" },
-          changed: { does: "open again", says: "A log line that was altered is itself something to explain, so that stretch is read again" },
-          takenBack: { does: "keep", says: "What was read in the log before it was cleared stays in the report" },
-        },
-        {
           record: Connection, enough: { fields: ["title", "access.reads[].what"], says: "Each outside system says what may be read from it" },
           missing: { does: "go on", says: "The report covers only what agents did in the business's own records" },
           weak: { does: "go on", says: "Everything read from a system that does not say what may be read is looked at" },
@@ -203,6 +196,7 @@ export const writing: ProcessWriting = {
           takenBack: { does: "keep", says: "The report still tells how that system was used while the business had it" },
         },
       ],
+      unread: [{ record: TraceSpan, says: "The steps agents took are kept as lines of a log, which no program can read as records today. Until one can, a round reads only the logs of the outside systems, and its scope says that the agents' own steps were not looked at" }],
       done: "The report names the logs that were read and the days they cover, each use that went too far has somebody to explain it, and one sentence says whether information is used as it should be",
       waits: [{ type: "access-event", says: "Each single opening by a person in an outside system, and each try that was refused: until it exists these are read in that system's own log" }],
     },

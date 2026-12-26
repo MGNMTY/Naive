@@ -27,6 +27,8 @@ export type AskedFor = {
   /** The outside source the fields rest on. */
   readonly standard: string;
   readonly required: readonly [string, ...string[]];
+  /** What each entry of a list, or a part of a record, can't do without once it is there. Every other field inside one may be left out. */
+  readonly required_inside?: readonly [string, ...string[]];
   readonly fields: Readonly<Record<string, readonly [Kind, string]>>;
   /** Contents of the register that a field holds once the type exists. */
   readonly holds: readonly (Content & { readonly fields: readonly [string, ...string[]] })[];

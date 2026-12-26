@@ -2,18 +2,21 @@
 //   node packages/naive/src/functions/it/what-it-writes-test.ts                    the specifications hold together, and none is built unsaid
 //   node packages/naive/src/functions/it/what-it-writes-test.ts --accept [8.3.1.8]  the acceptance tests, which fail until the activity is built
 //
-// The first run proves that each acceptance test can be passed: it builds the activity from its own specification, and
-// the test accepts that and refuses it once any one part is taken out. A specification no program could meet fails here.
+// An acceptance test has two halves. ./accept-writing.ts reads the activity's declarations, guard and check. ./run-writing-for-tests.ts
+// runs its tasks and reads the records they leave. The first run here proves the first half: an activity built from its own
+// specification is accepted, and refused once any one part is taken out. ./run-writing-test.ts proves the second half.
 import { readFileSync } from "node:fs";
 import { definesPath, type Register, splitField } from "../../checks/check-document-contents.ts";
 import type { ElementId } from "../../core/element-id.ts";
-import { placeOf } from "../../engine/program/acts.ts";
-import { activity, type Activity, type Check, type Facts, type Guard, type Rec, type Task, unchecked, unwritten } from "../../engine/program/program.ts";
+import { type Activity, unchecked, unwritten } from "../../engine/program/program.ts";
 import { readDataModel, readSchema } from "../../records/index.ts";
 import type { Element } from "../metamodel/element.ts";
 import { pcfElements } from "../metamodel/pcf-elements.ts";
-import { filled, inputWrong, lacks, left, sampleOf } from "./accept-writing.ts";
+import { filled, inputWrong, lacks } from "./accept-writing.ts";
+import { builtFrom, elementFor } from "./built-to-writing-for-tests.ts";
 import { programs } from "./programs.ts";
+import { wrongsOf } from "./run-writing-for-tests.ts";
+import { sampleOf, stepsIn } from "./samples.ts";
 import { WRITING } from "./what-it-writes.ts";
 import { A_PERSON, THE_CLOCK, THE_RUN, type Writing } from "./writing.ts";
 
@@ -23,9 +26,12 @@ const BUILT: readonly ElementId[] = [];
 const specs = WRITING.flatMap((p) => p.writes), leftOut = WRITING.flatMap((p) => p.left);
 const elements = new Map(pcfElements.map((e) => [e.id as string, e] as const));
 const programOf = new Map(programs.flatMap((p) => Object.entries(p.activities)));
-const stillLacks = (s: Writing): readonly string[] => {
+/** What an activity as it ships still lacks. Its tasks are run once its declarations, guard and check are right. */
+const stillLacks = async (s: Writing): Promise<readonly string[]> => {
   const e = elements.get(s.activity), a = programOf.get(s.activity);
-  return e && a ? lacks(s, e, a) : [`${s.activity} has no ${e ? "program" : "element"}`];
+  if (!e || !a) return [`${s.activity} has no ${e ? "program" : "element"}`];
+  const declared = lacks(s, e, a);
+  return declared.length ? declared : wrongsOf(s, a);
 };
 
 if (process.argv.includes("--accept")) {
@@ -34,7 +40,7 @@ if (process.argv.includes("--accept")) {
   if (asked.length === 0) { console.log(`FAIL  no specification of ${only ?? "any activity"}`); process.exit(1); }
   let red = 0;
   for (const s of asked) {
-    const why = stillLacks(s);
+    const why = await stillLacks(s);
     if (why.length) red++;
     console.log(`${why.length ? "FAIL" : "pass"}  ${s.activity} writes what its specification says${why.length ? `: ${why.join("; ")}` : ""}`);
   }
@@ -65,6 +71,7 @@ for (const s of specs) {
   const read = new Set(s.inputs.map((i) => i.record.id));
   if (read.size !== s.inputs.length) at("one input is stated twice");
   if (new Set(s.writes.map((w) => w.record.id)).size !== s.writes.length) at("one record type is written twice; one entry says how many records there are");
+  for (const u of s.unread ?? []) if (read.has(u.record.id)) at(`${u.record.id} is an input, and it is said that no program can read it`);
   for (const i of s.inputs) {
     for (const f of i.enough.fields) if (!definesPath(i.record.id, f)) at(`${i.record.id}.${f} is not a field`);
     for (const f of Object.keys(i.calls ?? {})) if (!definesPath(i.record.id, f)) at(`${i.record.id}.${f} is not a field`);
@@ -84,13 +91,14 @@ for (const s of specs) {
       if (!before) at(`it changes a ${w.record.id} it does not read`);
       else if (Object.keys(w.fields).every((f) => before.enough.fields.includes(f))) at(`every field it changes on ${w.record.id} has to be filled before it begins`);
     }
+    for (const l of w.later ?? []) if (!Object.keys(w.fields).some((f) => stepsIn(f)[0] === l)) at(`${w.record.id}.${l} follows later, and it is none of the fields it writes`);
     if (Object.keys(w.fields).length === 0) at(`it names no field of ${w.record.id}`);
     for (const [f, rule] of Object.entries(w.fields)) {
       if (!definesPath(w.record.id, f)) at(`${w.record.id}.${f} is not a field`);
       for (const from of rule.from) {
         if ([A_PERSON, THE_CLOCK, THE_RUN].includes(from)) continue;
         const source = splitField(from);
-        if (!source || !read.has(source.type)) at(`${w.record.id}.${f} comes from ${from}, which is none of its inputs`);
+        if (!source || !(read.has(source.type) || s.unread?.some((u) => u.record.id === source.type))) at(`${w.record.id}.${f} comes from ${from}, which is none of its inputs`);
         else if (!definesPath(source.type, source.path)) at(`${from} is not a field`);
       }
     }
@@ -103,39 +111,23 @@ for (const s of specs) {
 }
 
 // 3. Each acceptance test can be passed, and refuses the same activity with any one part taken out.
-type Parts = { readonly entry: boolean; readonly exit: boolean; readonly output: boolean; readonly task: boolean };
-const ALL: Parts = { entry: true, exit: true, output: true, task: true };
-const built = (s: Writing, parts: Parts): readonly [Element, Activity] => {
-  const of = (f: Facts, place: string): readonly Rec[] => f.records.get(place) ?? [];
-  const entry: Guard = { says: "its inputs are there and good enough", reads: s.inputs.map((i) => placeOf(i.record)), holds: (f) => s.inputs.every((i) => {
-    const rs = of(f, placeOf(i.record));
-    if (rs.length === 0) return i.missing.does === "go on";
-    return i.weak.does === "go on" || rs.every((r) => i.enough.fields.every((p) => filled(r.value, p)));
-  }) };
-  const exit: Check = { says: "it left what it is to write", reads: s.writes.map((w) => placeOf(left(w))), check: (f) => {
-    const ok = s.writes.every((w) => {
-      const rs = of(f, placeOf(left(w)));
-      return w.act === "ask" ? w.onlyIf !== undefined || rs.some((r) => r.value["from"] === s.activity && r.value["wants"] === w.record.id)
-        : (rs.length > 0 || w.onlyIf !== undefined) && rs.every((r) => Object.keys(w.fields).every((p) => filled(r.value, p)));
-    });
-    return { ok, why: ok ? "every record is there" : "a record or a field is not there" };
-  } };
-  const tasks = Object.fromEntries(s.writes.map((w, n) => [`${s.activity}.N${n + 1}`, { kind: "compute", title: "Write it", reads: [], writes: placeOf(left(w)), compute: () => [] } satisfies Task]));
-  const stored = (r: Writing["writes"][number]["record"]) => ({ record: r, type: "stored" as const, place: "inside" as const });
-  const e = { ...elements.get(s.activity)!, outputs: parts.output ? s.writes.map((w) => stored(left(w))) : [], inputs: s.inputs.map((i) => ({ record: i.record, place: "inside" as const })) };
-  return [e, activity({ title: "Built from its specification", entry: parts.entry ? entry : unwritten, exit: parts.exit ? exit : unchecked, tasks: parts.task ? tasks : {} })];
-};
 if (bad.length === 0) for (const s of specs) {
-  const whole = lacks(s, ...built(s, ALL));
+  const e = elementFor(s), a = builtFrom(s), whole = lacks(s, e, a);
   if (whole.length) bad.push(`${s.activity}: an activity built to the letter is refused: ${whole.join("; ")}`);
-  for (const part of Object.keys(ALL) as (keyof Parts)[]) if (lacks(s, ...built(s, { ...ALL, [part]: false })).length === 0) bad.push(`${s.activity}: an activity with no ${part} is accepted`);
-  const [e, a] = built(s, ALL);
-  if (lacks(s, e, { ...a, exit: { ...a.exit, check: () => ({ ok: true, why: "anything passes" }) } }).length === 0) bad.push(`${s.activity}: an exit check that passes anything is accepted`);
-  if (s.inputs.some((i) => i.missing.does !== "go on") && lacks(s, e, { ...a, entry: { ...a.entry, holds: () => true } }).length === 0) bad.push(`${s.activity}: an entry guard that always holds is accepted`);
+  const without: readonly (readonly [string, Element, Activity])[] = [
+    ["an activity with no entry guard", e, { ...a, entry: unwritten }],
+    ["an activity with no exit check", e, { ...a, exit: unchecked }],
+    ["an activity that names no output", { ...e, outputs: [] }, a],
+    ["an activity with no task", e, { ...a, tasks: {} }],
+    ["an exit check that passes anything", e, { ...a, exit: { ...a.exit, check: () => ({ ok: true, why: "anything passes" }) } }],
+    ...(s.inputs.some((i) => i.missing.does !== "go on") ? [["an entry guard that always holds", e, { ...a, entry: { ...a.entry, holds: () => true } }] as const] : []),
+  ];
+  for (const [words, element, activity] of without) if (lacks(s, element, activity).length === 0) bad.push(`${s.activity}: ${words} is accepted`);
 }
 
 // 4. What is built is said to be built, and stays so.
-const passing = specs.filter((s) => stillLacks(s).length === 0).map((s) => s.activity);
+const passing: ElementId[] = [];
+for (const s of specs) if ((await stillLacks(s)).length === 0) passing.push(s.activity);
 for (const a of passing) if (!BUILT.includes(a)) bad.push(`${a} is built, so add it to BUILT`);
 for (const a of BUILT) if (!passing.includes(a)) bad.push(`${a} is in BUILT and no longer writes what its specification says`);
 

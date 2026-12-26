@@ -57,6 +57,7 @@ export const writing: ProcessWriting = {
       writes: [
         {
           act: "create", record: PreRegistration, one: "one for each technology tried out: the plan fixed before the trial, with what was seen added as it runs",
+          later: ["results"],
           fields: {
             "title": { from: [THE_RUN], says: "A short name for the trial, such as reading invoices with a new tool" },
             "status": { from: [A_PERSON], says: "Registered once a person fixes the plan, and left there, since judging the trial comes afterwards" },
@@ -156,7 +157,7 @@ export const writing: ProcessWriting = {
       ],
       inputs: [
         {
-          record: PreRegistration, enough: { fields: ["measures[].threshold.value", "results[].observed", "results[].verdict"], says: "Every measure has a line set beforehand and a count to hold against it" },
+          record: PreRegistration, enough: { fields: ["measures[].threshold.value", "results[].observed", "results[].verdict", "assumptions[].statement", "exclusions[].statement", "registered_at", "registered_by"], says: "The plan was fixed by a person before the first result, every measure has a line set beforehand and a count to hold against it, and the plan names what it took for granted and what does not count as proof" },
           missing: { does: "wait", says: "There is nothing to judge until a trial has been run" },
           weak: { does: "wait", says: "A measure without a count is still being tried, so the verdict waits until it has been counted" },
           changed: { does: "open again", says: "A corrected count can turn a pass into a fail, so the verdict is put to a person once more" },

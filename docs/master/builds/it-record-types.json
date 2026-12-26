@@ -13,10 +13,15 @@
     "edge_cases": [],
     "acceptance": [
       "packages/naive/src/functions/it/what-it-writes-test.ts",
+      "packages/naive/src/functions/it/run-writing-test.ts",
       "packages/naive/src/functions/it/record-types-asked-for-test.ts"
     ],
     "skeleton": "d894e495a5576af171e5245885da9fa596c29c75",
     "frozen": [
+      "packages/naive/src/functions/it/built-to-writing-for-tests.ts",
+      "packages/naive/src/functions/it/run-writing-for-tests.ts",
+      "packages/naive/src/functions/it/run-writing-test.ts",
+      "packages/naive/src/functions/it/samples.ts",
       "packages/naive/src/functions/it/writing.ts",
       "packages/naive/src/functions/it/accept-writing.ts",
       "packages/naive/src/functions/it/what-it-writes.ts",
@@ -73,6 +78,7 @@
       "packages/naive/src/functions/it/record-types-asked-for/owned-elsewhere.ts",
       "packages/naive/src/functions/it/record-types-asked-for/penetration-testing.ts",
       "packages/naive/src/functions/it/record-types-asked-for/refused.ts",
+      "packages/naive/src/functions/it/record-types-asked-for/schema-of.ts",
       "packages/naive/src/functions/it/record-types-asked-for/security-alert.ts",
       "packages/naive/src/functions/it/record-types-asked-for/shape.ts",
       "packages/naive/src/functions/it/record-types-asked-for/system-testing.ts",

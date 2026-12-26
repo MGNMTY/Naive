@@ -18,7 +18,7 @@ export const writing: ProcessWriting = {
     {
       activity: E8_2_5_1,
       writes: [{
-        act: "create", record: Metric, one: "one for each question about how well the services do their job, and one that puts all service measures together into a single index; help with IT and the watch on online services have measures of their own, which the index takes in",
+        act: "create", record: Metric, one: "one for each question about how well the services do their job, and one that puts all service measures together into a single index; help with IT and the watch on online services have measures of their own, which the index takes in", besides: 1,
         fields: {
           "name": { from: [THE_RUN], says: "The name the figure goes by, or the name of the index" },
           "information_need": { from: ["goal.statement", A_PERSON], says: "The question it answers, such as whether the people who depend on a service can count on it" },

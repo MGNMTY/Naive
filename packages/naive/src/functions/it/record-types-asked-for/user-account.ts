@@ -11,6 +11,7 @@ export const userAccount: AskedFor = {
   folder: "it/user-accounts",
   standard: "ISO/IEC 24760-1, identity management; ISO/IEC 27001:2022 Annex A 5.18, access rights; NIST SP 800-63B-4, authentication",
   required: ["holder", "directory", "opens"],
+  required_inside: ["holder.kind", "holder.id", "opens[].system", "opens[].reach", "proofs[].kind", "locked.on", "locked.why", "reviewed.answer", "reviewed.by", "reviewed.on"],
   fields: {
     "holder.kind": [{ one_of: ["person", "agent", "program", "outside-helper"] }, "What sort of holder it has, which says where the id leads: a person to the people record, an agent to its worker record, a program to its configuration item and an outside helper to its party record"],
     "holder.id": ["text", "The id of the one holder, who answers for the account. Never a name"],

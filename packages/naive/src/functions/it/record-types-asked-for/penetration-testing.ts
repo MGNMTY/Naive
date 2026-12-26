@@ -11,6 +11,7 @@ export const penetrationTest: AskedFor = {
   folder: "it/penetration-tests",
   standard: "NIST SP 800-115, technical guide to information security testing and assessment",
   required: ["name", "leave", "off_limits", "starts", "ends", "tester"],
+  required_inside: ["leave[].system", "leave[].given_by", "leave[].on", "leave[].written_in", "found[].finding", "found[].severity"],
   fields: {
     "name": ["text", "What the test is called"],
     "leave[].system": [{ id: "configuration-item" }, "One system that may be attacked"],

@@ -12,6 +12,7 @@ export const systemTest: AskedFor = {
   folder: "it/system-tests",
   standard: "ISO/IEC/IEEE 29119-3:2021, test documentation",
   required: ["title", "kind", "checks"],
+  required_inside: ["checks[].task", "checks[].expected"],
   fields: {
     "title": ["text", "What is tried, in one line"],
     "kind": [

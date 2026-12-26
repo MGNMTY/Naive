@@ -16,7 +16,7 @@ export const writing: ProcessWriting = {
     {
       activity: E8_4_1_1,
       writes: [{
-        act: "create", record: Goal, one: "one for each thing the business wants its data to make possible, and one for how that data is guarded while it moves between systems",
+        act: "create", record: Goal, one: "one for each thing the business wants its data to make possible, and one for how that data is guarded while it moves between systems", besides: 1,
         fields: {
           "statement": { from: ["requirement.statement", A_PERSON], says: "One sentence, such as knowing by Monday which customers are about to leave" },
           "kind": { from: [THE_RUN], says: "A goal of one function, since the data work serves the wider goals" },

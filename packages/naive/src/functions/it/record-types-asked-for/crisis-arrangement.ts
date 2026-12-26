@@ -11,6 +11,7 @@ export const crisisArrangement: AskedFor = {
   folder: "it/crisis-arrangements",
   standard: "ISO 22301:2019, clause 8.4.2 (response structure) and clause 8.4.3 (warning and communication)",
   required: ["leads", "stands_in", "signs", "may_start", "tells", "copies"],
+  required_inside: ["signs[].shows", "hands_over[].team", "hands_over[].who", "tells[].who", "tells[].within_hours", "tells[].told_by", "copies[].place", "copies[].held_by"],
   fields: {
     "leads": ["text", "The person id or role that leads in a crisis"],
     "stands_in": ["texts", "The person ids or roles that lead when the leader cannot be reached, in order. An empty list says that nobody can"],

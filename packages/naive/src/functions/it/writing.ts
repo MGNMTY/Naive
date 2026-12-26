@@ -53,6 +53,10 @@ export type Write = {
   readonly one: string;
   readonly change?: true;
   readonly onlyIf?: string;
+  /** How many more there are that code makes by itself, beside the ones that are written one for each thing found. */
+  readonly besides?: number;
+  /** Fields the record can't have yet when it is made, such as what a trial showed before its plan was fixed. They follow once a person has settled it. */
+  readonly later?: readonly [string, ...string[]];
   readonly fields: Readonly<Record<string, FieldRule>>;
 };
 
@@ -61,6 +65,8 @@ export type Writing = {
   readonly activity: ElementId;
   readonly writes: readonly [Write, ...Write[]];
   readonly inputs: readonly [InputRule, ...InputRule[]];
+  /** A record type it is to read that exists and that no program can read yet, and what it does meanwhile. */
+  readonly unread?: readonly { readonly record: RecordHandle; readonly says: string }[];
   /** What a person can look at to see that it is done. */
   readonly done: string;
   /** What of its document still has no record, and the type that would hold it. */

@@ -12,6 +12,7 @@ export const itCalendarEntry: AskedFor = {
   folder: "it/calendar",
   standard: "RFC 5545 iCalendar (DTSTART, DURATION and RRULE, read in a named time zone); ISO/IEC 20000-1:2018 clause 8.1, operational planning and control",
   required: ["name", "kind", "starts"],
+  required_inside: ["copies[].place"],
   fields: {
     "name": ["text", "What the entry is called on the calendar"],
     "kind": [
