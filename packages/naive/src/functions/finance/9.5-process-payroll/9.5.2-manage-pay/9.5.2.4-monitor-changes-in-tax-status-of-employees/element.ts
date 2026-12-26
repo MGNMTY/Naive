@@ -27,10 +27,10 @@ export const e9_5_2_4: Element = {
     approved_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     done: proposed({ record: PayRun }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: PayRun, type: "stored", place: "inside" },
     { record: WithholdingStatement, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: PayRun, place: "inside" },

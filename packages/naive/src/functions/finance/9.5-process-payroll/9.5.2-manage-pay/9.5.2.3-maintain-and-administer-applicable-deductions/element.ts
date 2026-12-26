@@ -27,10 +27,10 @@ export const e9_5_2_3: Element = {
     access: proposed({ record: Permission }, TEMPLATE_DRAFT),
     kept_until: proposed({ none: "no record says how long pay details are kept" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: PayRun, type: "stored", place: "inside" },
     { record: PayDeduction, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: PayRun, place: "inside" },

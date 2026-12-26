@@ -31,10 +31,10 @@ export const e9_11_8: Element = {
     due: proposed({ none: "no record says when customs answers a claim" }, TEMPLATE_DRAFT),
     answer: proposed({ record: CustomsDeclaration }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: CustomsDeclaration, type: "stored", place: "inside" },
     { record: OriginCertificate, type: "stored", place: "inside" },
-  ], VIEW_DRAFT),
+  ],
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Product, place: "inside" },

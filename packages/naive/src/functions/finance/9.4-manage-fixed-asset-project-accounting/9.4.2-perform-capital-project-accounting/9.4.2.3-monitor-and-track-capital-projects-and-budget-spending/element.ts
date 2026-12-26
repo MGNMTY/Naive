@@ -25,10 +25,10 @@ export const e9_4_2_3: Element = {
     causes: proposed({ record: VarianceExplanation }, TEMPLATE_DRAFT),
     answer: proposed({ none: "the design names no step for a project that goes over its budget" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: CapitalProjectSpend, type: "computed", place: "inside", by: CapitalProjectSpendComputation },
     { record: VarianceExplanation, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
+  ],
   output_types: proposed(["stored","computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Project, place: "inside" },

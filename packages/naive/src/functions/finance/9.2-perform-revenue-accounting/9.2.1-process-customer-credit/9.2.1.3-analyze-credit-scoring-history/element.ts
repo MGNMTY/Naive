@@ -25,10 +25,10 @@ export const e9_2_1_3: Element = {
     by: proposed({ record: ActivityAssignments }, TEMPLATE_DRAFT),
     next: proposed({ decision: CreditDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: CreditScore, type: "computed", place: "inside", by: CreditScoreComputation },
     { record: CreditReview, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
+  ],
   output_types: proposed(["stored","computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Invoice, place: "inside" },

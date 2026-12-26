@@ -29,10 +29,10 @@ export const e9_3_4_8: Element = {
     due: proposed({ none: "no record says how soon after a period ends this is due" }, TEMPLATE_DRAFT),
     signed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: FinancialStatement, type: "stored", place: "inside" },
     { record: GroupCompany, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: JournalEntry, place: "inside" },

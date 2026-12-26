@@ -25,10 +25,10 @@ export const e9_7_4_8: Element = {
     closed: proposed({ none: "no record says when a period is closed to new entries" }, TEMPLATE_DRAFT),
     keeper: proposed({ none: "no decision right covers who may post an entry" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: JournalEntry, type: "stored", place: "inside" },
     { record: MarketRate, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([{ record: FinancialInstrument, place: "inside" }], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
