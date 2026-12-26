@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/capabilities/README.md",
+  "anchor": "f0fb607aa03258fe",
+  "owner": "F-master",
+  "text": "| [new-types.ts](./new-types.ts) | The 13 record types and the fields this function's documents need, each held to one rule: a record is a fact the business asserts. [new-record-types.json](./new-record-types.json) holds their fields, who writes them and what they settle. No person has agreed them and they are not built. [new-types-test.ts](./new-types-test.ts) fails for each until it is there |"
+}
