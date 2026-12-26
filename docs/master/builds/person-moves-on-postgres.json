@@ -6,8 +6,7 @@
   ],
   "five_step": "2026-12-25-runs-on-postgres",
   "decisions": [
-    "EE-546",
-    "EE-058"
+    "EE-546"
   ],
   "no_design": "A fault in what is built: the tables did not hold what the door of a business's files holds. No record, state or event changes. Torian agreed that what only a person may do waits as a draft for a person, and that some runs which finished on their own will now stop and ask. He was not told these details: any change to a live worker, permission, signing key or connection waits here, where files refuse some and let others through; a database that already exists does not get the new tables by itself; and a move that no lifecycle has is now refused here for a person too, as it is on files.",
   "spec": {
