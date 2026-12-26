@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B9-documents-and-snapshots/README.md",
+  "anchor": "5986116b31fc6b97",
+  "owner": "F-master",
+  "text": "| 1 | open | A held component keeps its binding, and nothing restales it when the document's own definition rebinds that passage to another field. The record changing is row 2; the binding changing is not built, and follows this view's row 1. |"
+}

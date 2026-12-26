@@ -1,0 +1,11 @@
+stateDiagram-v2
+    [*] --> empty: a component that is filled
+    [*] --> derived: a component that is computed
+    empty --> waiting: fill, from the records as they stand
+    stale --> waiting: fill again
+    waiting --> held: a person approves
+    waiting --> held: Naive approves, where the limit says it may
+    derived --> held: compute, once what it reads has a value
+    stale --> held: compute again
+    waiting --> stale: a record it binds was written again
+    held --> stale: a record it binds was written again

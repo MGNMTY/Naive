@@ -1,0 +1,326 @@
+quick check: 109 changed files since origin/main, 216 steps, by names
+pass  docs/reference/ROUTES.md renders from the kits and is not committed (print it with node packages/naive/src/router/router.ts --md)
+pass  packages/naive/src/engine/kinds/blocks.ts and packages/naive/src/checks/graph-coverage.json match the transitions blocks of the record schemas (regenerate with node packages/naive/importers/record-kinds.ts, EE-300, EE-305)
+pass  schema records are valid (validate.ts)
+pass  eslint on 46 changed files
+pass  validate.ts on a record in draft: a missing required field is still to fill and every other error fails, on small schemas and on one example of every record type (EE-496)
+pass  owed names: every name an element or a program uses for a thing with no module yet is counted by kind and function in owed-names.json, and one whose module exists, one owed as two kinds or a stale count fails (check-owed-names.ts, EE-483)
+pass  process contracts (EE-483, build process-contracts): every process makes and reads what its table on the function view says, states its five slots, and its activities and tasks name only what it has
+pass  importing a record: a present one comes with its version, a missing required one fails RecordMissing and raises or joins the one request for its type through the door, a missing optional one is none
+pass  program runner: no activity opens before its inputs, an unmet activity goes back with the reason, a refused draft is asked for again, used-up tries wait on a person who ends the run, every write through the door
+pass  programs on every layout: a record written through the door is found by a prerequisite, an entry guard, a task, an exit check and an import (runner-reads-by-layout)
+pass  the compiled package: dist/ builds (npm run build, EE-159)
+pass  program held drafts: a write the door holds is put to a person, their yes makes it live and their no ends the draft
+pass  door migration wiring (B1 R5, build spec b1-wire-door-migration): the run start pins the run to the record schema version, the door migrates a write from a run pinned to an old version before storing with basedOn kept, and a retire is refused while a live run pins the old version
+pass  a person's question in a program run says what each record is, a yes the task refuses is asked again with the reason, and code adds its fields to a checked draft
+pass  a person's answer in a program run: the question shows the record, the answer is judged and dated on the day it is given, a yes that cannot stand is sent back with the reason, and a draft is found on every folder layout
+pass  program drafts: a program works on a proposed record of a decision class live, and is held once it moves it past proposed, a person has acted on it or anything else holds it
+pass  validate.ts agrees with Python's jsonschema: same verdicts and failing paths on every record and its mutants
+pass  program draft doors: only the program runner passes a decision class on a proposed record; an agent, a kit, a batch, MCP, HTTP, the agent filesystem and the CLI are held whatever they say they are
+pass  program sources: a task that hashes what a record cites writes only the field it owns
+pass  a program reads a view of venture.json (strategy/core) as one record with the view's own fields, an import finds the same one, and a business that has said none of it has no such record
+pass  program call: one task runs on its own for the record it creates, and nothing else of its process runs
+pass  a program run out of tries goes on once a person writes the record by hand, tries once for each thing a person does, and is never woken by another run's write
+pass  record schema catalog (B1 R5): checkSchemaCatalog over the real record schemas against main's copies, findings outside the shrink-only baseline fail
+pass  Strategy 1.1.1's failure modes (B16 5.2, EE-345): no competitor found waits on a person, whose approval meets 1.1.1.1 graded lower, and a rejection leaves it unmet; an obligation or a possible infringement the judge names is unmet until a request for obligation or risk covers it; a cited page is hashed when first read, and one that changed or is gone leaves the claim unmet until it is drafted again
+pass  Strategy 1.1.5 run on an in-memory business (B15): a person is asked to pursue one deal and never two at once, a deal pursued asks Finance once for the ownership record, a person who pursues none cancels every deal, and a diligence question with no finding stops the run before the decision
+pass  program run crash: a run whose workflow fails drops its record schema pin and closes, and the next request starts a new run
+pass  Strategy 1.1 in the agreed element shape (EE-483, build strategy-1-1-elements): the rewritten elements print their pinned names and definitions, a slot is a hole only where listed, every value is a suggestion, programs 1.1.1 to 1.1.3 agree with their elements both ways, and what the exit checks of 1.1.2 and 1.1.3 refuse
+pass  program held chain (B15 8.13, hc-design.cfg): later tasks build on the run's own held draft, what they build waits and goes live or is taken back with it, a person is asked once, no check counts it, and a killed run ends the same
+pass  RecordValidator and record views: every example record decodes, a broken one fails with the validator lines, an unknown schema cannot run, another registry
+pass  parties: the schema takes an organization and a person and refuses what each kind forbids; check-ventures fails a relationship record naming an unknown party and a person who is a member of anything but an organization
+pass  saved views: the schema holds each layout to its fields; viewProblems finds every field, filter, sort and layout field the viewed record type lacks or types wrongly; check-ventures fails a view that does not fit
+pass  run-program records a finished run under its program key: done with the activities met, failed when ended, waiting on records or with no activity written, nothing while a person is waited on; two real runs on a copy of the coaching example read back by due (B15 section 9)
+pass  ontology metamodel: packages/naive/src/terms/ontology.json validates, change lines with an unknown key or a wrong kind are rejected, SKOS and OWL mappings
+pass  operating rules: default module, invalid module, venture override
+FAIL  data model and kits
+      FAIL  packages/naive/src/functions/strategy/document-contents.json: no record type in packages/naive/src/records/data-model.json covers this file
+pass  the README template is in the build kit: it sits at packages/daedalus/readme-template.md, not under docs/, it carries the README shape, and the docs that send a writer to it name its new path (EE-359, EE-361)
+pass  design additions (use model, gate, uncertain)
+pass  types (tsc checkJs, every file)
+pass  ontology membership gate
+pass  caching: record and judgment caches, lifetimes, per-action memo
+pass  freshness: revalidate records by time and on demand
+pass  the venture development lifecycle: phases, gates, exit criteria met by a person
+pass  releases: naive build and naive start (frozen records, live holes, cover card, export)
+pass  the gate: naive.config.json, one gate per venture, who is acting
+pass  task routing rule 1 on the judge: labels at the line, a possible one-way door to a person, no judge says so (EE-257)
+pass  model steps: use model, judgments, kit boundaries, uncertain routing
+pass  guardrails on untrusted text: raw sources, remote signals, sync pulls, site pages and migrate, code only with no judge (EE-259)
+pass  the independent write check: the judge's confidence before the gate, never a person's write (EE-257)
+pass  a decision under a renamed route still locks what it unlocks; product-exists holds an agent's product card
+pass  two people working one decision at once: a stale door or merge writes nothing, a crashed merge converges
+pass  context: header first, session layouts, prefetch, context budget, agent vitals
+pass  The force on `version` (EE-546): the owner's own connection obeys the policies, so it reads no business record, counts no hidden row and rewrites nothing, while the engine still reads what it must; and what the force does not stop
+pass  what a run lacks (EE-544): the real 1.1.1 on an empty business asks a person for each record nobody makes and for the AI model it cannot use, with the exact reason, and goes on once they answer
+pass  Every record type's table really loads (EE-546): each one and its copy made on a real Postgres beside the history, and every type that cannot have one yet named with its reason
+pass  Strategy's first process on its own tables (EE-546): the real process runs on a real Postgres, the founder's answers are kept, and each record is a row in its own table that SQL can question
+pass  A record type's table, worked out from its schema (EE-546): every field becomes a column or waits in rest, and two rows for one record can never cover the same day
+pass  A record written through the door fills its own table (EE-546): real columns, what has no column kept whole, one row per record at the newest version, the history still whole, and nothing but the copy writing it
+pass  naive process: a founder starts a process, reads every question in words and answers it by flags or at the terminal; a stranger, an agent, a wrong field, a no without a reason and a second answer are refused and leave the question as it was
+pass  People's rights on Postgres (HP-1, EE-546): plain SQL and many connections at once try to read, write and approve what they may not, on a real Postgres
+pass  Process 1.1.1 leaves the same records on a folder and on Postgres (HP-6, EE-546)
+pass  Process 1.1.1 when its database is cut off at every stage, or stays away (HP-3, EE-546): each answer is kept once, and the program says why it stopped
+FAIL  checker tests (with cases that must fail)
+      ok   a version that is not SemVer fails
+      ok   a shipped scope whose capability is not live fails
+      ok   an exit criterion naming a route the router does not serve fails
+      ok   a class the role does not own fails
+      ok   a brief with no Outcome is not ready
+      ok   a brief with a TBD is not ready
+      ok   an unknown product is not ready
+      ok   an unknown decision is not ready
+      ok   a criterion calling a missing script is not ready
+      ok   a method naming a part the MAD record lacks is not ready
+      ok   a method naming a template not adopted for the part is not ready
+      ok   a part with no method chosen in MAD is not ready
+pass  the HTTP API's OpenAPI 3.1 contract: every schema a component, every served route's verbs, every $ref resolves, served at /openapi.json and printed by naive openapi
+pass  derived read routes: operations/skipped, it/languages, it/languages/score, documents/audiences, strategy/goal-tree and strategy/goal-history/[id] answer through the router and write nothing, and a command route ending in [id] hands the id to its script
+pass  Process 1.1.1 on a real Postgres (HP-3, EE-546): it waits on what only a person can say, an assistant and a stranger cannot answer, and a program killed or cut off from its database leaves one record and goes on
+pass  A question in a harness (EE-554): it opens as a link in the harness's own window, from a folder and from Postgres, and nothing the harness says counts as the person's answer
+pass  Naive's own search (EE-547): the real 1.1.1 searches on Exa or the service the founder chose, says why when it cannot, keeps only pages Naive opened as proof, and refuses the links a harness found by itself
+pass  router write steps as Effects: the schema check through RecordValidator, the gate through Gate, each replaced by a provided service
+pass  the pattern library route: the whole library, one catalog and one block with the blocks that require it, a reference that names nothing, and strategy/target/patterns through the router (EE-268)
+pass  setup in the model's harness (state and artifact over MCP, relayed answers the founder confirms)
+pass  blob store and as-of reads: each write's blob, the content at t and nothing later, null before the first write, one blob for the same content
+pass  spend register: finance/spend/[id] is written only by finance-agent or a person (any other role is refused, one the team plan widens included), the template's access matrix masters each field once and check-sources refuses a tie on a register field, and founder-to-finance-agent holds the register's classes
+pass  marketing content through the router: marketing/content/<page>/<item> takes one public variant as text, the marketing agent's lands live with provenance where the layout keeps it, an agent's variant naming approved_by is held as a draft, another function's agent is refused, and the public gate checks it
+pass  researcher read clamp: reads, lists, views and agent files as of the cut and nothing later, no late signal, no read without a cut, no live action, writes not clamped, nothing under _eval/
+pass  handoff brief through the router: brief_text beside a handoff's fields writes the Markdown brief its record names, with provenance, so check-ready.ts finds it; a brief outside the folder, an empty one, one after a claim and one the gate would hold are refused
+pass  a yes to an old draft never replaces what changed after the draft was made, for a JSON record or a text one, and the refusal names the version to read
+pass  research programs: programs/<function>.md is a person's (an agent's write is refused, a researcher's included, through the router and the agent filesystem; a person's lands live with provenance), a researcher reads its own program live, and a program's methods are research methods (the router refuses one that is not, and check-research-programs catches a hand edit)
+pass  agent tools over MCP: mentura_agent_brief gives a function agent's role SKILL.md, workflows, decision matrix and MENTURA_ACTOR_ID with repo-relative paths, a lead's spec, and an error naming the roles for an unknown one; mentura_route_task sends finance and risk and compliance to finance-lead
+pass  MCP over HTTP: naive api serves Streamable HTTP at POST /mcp, a worker token writes provenance naming the worker and the token, a bad token and --require-token with none are 401, and stdio still answers initialize
+pass  detection ledger through the router: an accepted held draft is a false alarm, a reverted write a miss, the chain holds under parallel appends
+pass  writes, reads and boundaries: the call wrapper, containment, private folders
+pass  investors lint: raise, terms, unconfirmed update numbers
+pass  product lint: ICP, feature jobs and pricing
+pass  handoff claim through the router: claims race and one wins, a claim on a non-ready or wrong-role handoff is refused, only the claimant writes progress and evidence and only the requester verifies and accepts
+pass  customers lint: ICP match and promises the product keeps
+pass  finance lint: spend, price below cost, metric targets
+pass  legal lint: a public claim with no source, an agreement with no counterparty
+pass  strategy lint: mission, ICP jobs, alignment checks, problem forms
+pass  strategy-elements migration: the telos, exit criteria, constraints and core fields folded into the strategy records (EE-283)
+pass  what a program writes names the files it was worked out from, so a change to one finds the record
+pass  function agent reach: <function>-agent writes only decisions/* and its function's record routes (finance-agent writing a customer is refused before the schema and nothing lands; its decision and a person's customer are not refused)
+pass  structure checks read where files sit: a migrated telos, departments in k-base/, what stays at the top
+pass  brand: tokens, voice, glossary, sitemap and assets
+pass  capabilities unlock at subphase checkpoints: what each capability covers, the router refusing the doing of a locked one for a person and an agent alike while a read stays open, the offer statement site-publish and outreach need beyond their checkpoint, a lock that fails closed, and several route locks composing
+pass  permission configurations through the router: the door refuses to activate a record wider than the role's reach, only a person activates one, an active record is the reach the router enforces, and the widening path goes through a person (EE-308)
+pass  a time box write is refused unless it ends after it starts, an agent never writes one, and a closed one names who closed it (EE-186, EE-264)
+pass  the hidden layout end to end: init-venture --layout hidden, every record route through the router, provenance and blobs, sync's list unchanged, and naive upgrade --layout hidden from flat and structured
+pass  the weekly reviews' judge sites: bug triage down the product tree, pipeline stage criteria, lead screening, compliance duties with their dates in code, the postmortem screen settling the rest of a run, and bet evidence screening (EE-263)
+pass  memory search across runs: plain term matching and its ranking, a person seeing every memory and an agent only its own worker memory and the takeaways addressed to it, a private record kept from every agent, narrowing to one worker or one meeting, the command and the MCP tool
+pass  the model cascade's plan and per-field check: the cheap model only with a person's config and its variable set, a field passing only at or below the no line, and every other case escalating (EE-263)
+pass  premise-attack linter (questions by formula, rules off|warn|error, findings proposed open)
+pass  judge steps in an observed run and the judge's review of proof of work: the feed-decisions call against its lines, the fallback to the agent with no judge or no consent, a judge step's answer line as its evidence, and the review flag beside the verdict (EE-256, EE-261)
+pass  proof of work: each step result checked against the provenance log and the blob store, every way a claim can be false, a hand-recorded package, naive workflow run over a stand-in harness and a durable run resumed after a kill (EE-227)
+pass  the run event stream: a run's events from the two journals in timeline order, the cursor a watcher resumes with, and a run a stand-in agent drives, followed as it goes (EE-227)
+pass  a person's step waits: the question the runner files, the refusals that keep the answer a person's, one decision per run and step, the answer read before the wait, the wake through the DurableDeferred, a run picked up in another process and the same on sqlite (EE-227)
+pass  naive runs show: the workflow-run kind's chart as mermaid from its own table with the run's state marked, each step with its result, engine, why and evidence, and the children a run has (EE-227)
+pass  the run event stream over HTTP and MCP: naive api serves a run's events as Server-Sent Events while a stand-in agent drives the run, Last-Event-ID resumes, and mentura_run_events gives the same events after a cursor (EE-227)
+pass  workers on teams, each with its own memory: two data architects on two teams both active, each in a vacant seat of its role and naming its team; each writes its own memory and no other agent may, a person may; each brief and prompt carries its own team and memory only; no vacant seat or no team refuses a deployment; the team never changes; an ended worker's seat is taken again; check-team holds worker, seat and memory to one another (EE-277)
+pass  staffing gate: SAD's 0A to 1B gate questions asked of the venture's records, holes that never block, a staffing plan drafted as one decision with candidates only once 1B is reached, and only a person applying it (EE-236)
+pass  pre-registration: a draft is written freely, a person registers it, and the thesis, assumptions, method, measures, thresholds, dates, exclusions and decision rules then do not change for anyone; deviations and results are append-only, a measure's pass or fail is arithmetic, and a new version supersedes with a reason (EE-220)
+pass  bets end to end: an agent's draft held and a person's write live, an agent's odds and verdict refused with the person's command named, registration fixing the claim, a plan that names the bet freezing it, a person's resolution scored on the prior, and check-bets catching a hand edit, two disjoint lines and a premise cycle (EE-221)
+pass  digital workers: the deploy rules, a person activating, a reach never wider than the role or the deployer, the router refusing a write outside it or a move off the statechart, naive workers, naive agent spawn as a temporary worker, and lead-written roles promoted only by a person (EE-235)
+pass  the pattern library: every catalog validates, block ids unique, requires and conflicts name blocks of the same catalog, conflicts symmetric, no block requires what it conflicts with, every slot a sub-matrix of the Venture Anatomy Matrix, every source a reference id, and the business model vocabulary's St. Gallen ids are the catalog's (EE-268)
+pass  the experiment catalog: every experiment's phase is a phase module, its themes are the catalog's, its four scores sit in their scales, its page kind is one the site has and only on a public experiment, every record it writes is in the data model, pre-registration among them, a confirmed title names a locator, and every example threshold and action is one a pre-registration can carry
+pass  the capability registry: every capability some subphase unlocks is registered and no other, every route it claims is one the router serves and belongs to it alone, every program it names is a program in programs-facts.json, and what it requires beyond its checkpoint resolves
+pass  naive disclose: a drafted disclosure keeps its bytes in the blob store, only a person approves it (an agent is refused by the command and at the door), nothing is delivered before it is logged, a log is refused when the bytes changed after approval, a disclosure is delivered once, known is the latest delivered per document kind, and changed names the sections that differ (EE-334)
+pass  the first door end to end: naive capture resolve marks an idea resolved into a business by a person, refuses a missing person, an acting agent, a stranger, a business outside the workspace and a rerun, and an override with a reason keeps the earlier resolution and is recorded in provenance (EE-271)
+pass  the observed runner on a workflow with a subject: the subject rules, and customer-interview run end to end through a frozen strategy/run-experiment on a copy of the software example venture with a stand-in agent, ending in a registered plan, a result per measure and the founder's verdict and decision
+pass  the target architecture end to end on a venture made with init-venture: an agent proposes parts and cannot accept one by the command or by writing accepted_by through the router, a person's accept and mentura's decide and merge land the part accepted in their name, a St. Gallen block adopted and a wrong-slot adoption refused, a product target nested under the business target, and naive target show printing it (EE-266)
+pass  gated gaps block the phase change on a venture made with init-venture: no target and an unaccepted part hold nothing, an ungated open gap never blocks, a gated open gap refuses naive phase naming the part and its decision, phase-gate and its route list it, a person's --override passes and is recorded, and a person's change-the-target with a reason lets the move pass (EE-269)
+pass  judges: the shipped question files (EE-253)
+pass  seam detectors: tools against spend fires on a drifted copy and stays quiet on a clean one, opens a decision for the finance lead carrying its trial, files the same drift once, and a decision acted on resolves a hit and one dismissed a false alarm
+pass  roles: the role library (every role file valid against role.schema.json, its id its folder, every verifier a known role and never itself, ids and aliases unique, no person role with an agent tier, every library role.ts a valid program) (EE-229, EE-237)
+pass  roles: every PCF element of levels 1 to 3 has a responsible or accountable role (EE-232)
+pass  decision roadmaps and lifecycle playbooks (no cycles, known frames, a decider per step, one-way doors the founder's; installs propose open; gate evidence from the playbook)
+pass  role programs: the default checks from role.json, the architect's and product and design lead's role.ts over an in-memory VentureFs, findings logged with lint role, and naive role check (EE-237)
+pass  the baseline and the gap end to end on a venture made with init-venture: accepted parts met, open (differs) and open (unknown) from cited evidence, only parts the Discovery gate reads blocking, naive target gap --propose filing change-the-thing and change-the-target drafted by strategy-agent and a rerun filing nothing, only a person deciding, change-the-target clearing the block only with a reason, change-the-thing clearing it once the evidence matches, and the strategy/target/gap route (EE-267, EE-269)
+pass  ci paths: a docs-only change skips the suite, and the site job starts only for the website and the files it imports
+pass  docs claim only what is built (commands, flags, files and routes in the docs, master docs and skills)
+pass  frameworks map onto canonical records only
+pass  the canonical core and frameworks for thinking (telos-to-goals, canonical exit criteria, fallback)
+pass  the stack register (every name a tracked package.json or pin file holds is in packages/daedalus/scripts/stack-register.json at the version it pins, and each entry names a view that exists or none, EE-355)
+pass  to-ts: references to a converted module are rewritten, others left
+pass  record-kinds: a record schema's transitions block is held to its published shape, merges with the shared lifecycle it extends, becomes a kind the machine accepts, and the door passes, holds or refuses a write by the table alone (EE-300, EE-305)
+pass  element anatomy: every part sits in a listed group, every group has a part, rule ids are derived from their part, levels and lone performer, and every part, level and performer is covered by exactly one rule (EE-302)
+pass  leaving draft at the door: a person who accepts a draft with gaps is refused and told each field still to fill (EE-496, B7)
+pass  view bindings: every white-box aspect answer names a binding that resolves, or none with a reason (EE-410)
+pass  delegation and the verification substrate (cases that must fail)
+pass  quick-check: a new checker, lint or gate runs every test that lists the checkers, and a new helper beside them does not
+pass  who may approve: a process marked as an agent is held and logged as that agent when it says a person approved, and a call that says it is a person and gives an agent's own name is refused; an agent's edit of a record a person approved is held for every kind (EE-300)
+pass  the record door: a record whose schema carries a transitions block is admitted at the one door, so a move the table has no row for is refused for a person too and a move only a person makes is held for an agent, over a bug, a meeting with its agenda items and a goal (EE-305, EE-300)
+pass  what a business holds: a content item with no binding can never be filled, one whose record the business lacks is empty rather than impossible, one of several records holding it is enough, and the three counts add up to the contents
+pass  what each activity's document must contain, held against the records it writes: a held item names a field the schema really defines, on a record the activity really writes, an absent item names a way to close it, and the gap may only shrink
+pass  the connection door: an agent's connect or revoke is refused and writes nothing, a person's lands, a jump the table has no row for is refused, and a revoked connection stays revoked (EE-310)
+pass  naive workspace init and rename, and the clock
+pass  document component: filled from the records as they stand, approved by a person or by Naive within its limit, computed with no approval, a stored computation whose figures a later write leaves standing, and stale once a record it binds moves
+pass  a document made from the records in the business's own tables: every section reads the record type its binding names, a copy follows the records and cites the version it was made of, a reader with no right gets it withheld rather than unwritten, a record taken back and a draft waiting for a person are not in it, and two records at one path are refused
+pass  where every document fetches from and everywhere each record is fetched to: the field paths of a list, a table and a caret, a section that reads nothing, a path no record type resolves to, the handwritten sections held to no record, and both directions over the real catalog
+pass  element anatomy records: strategy's category and process groups read built on the six parts that had no home, and each broken copy fails (EE-302)
+pass  activity (active minutes, days in the venture's zone, streak)
+pass  version scopes through the router: an agent's proposed cut of the vision lands, its commit, ship or supersede is held as a draft, a person's commit lands, and check-ventures passes on what was written (EE-264)
+pass  goal ledger through the router: an agent proposes and is held, its settling write is never live, a person's lands, rewording an adopted goal is refused (EE-210)
+pass  lint findings log: one schema for the publish and artifact lints, append and read through VentureFs, report by rule, role and harness (EE-231)
+pass  publish lint: copy distance, leaks, brand, claims, marks, personal data, secrets, and the findings loop
+pass  decision versions: propose, approve, merge, rollback
+pass  decision candidates: several ideas on one undecided record, one command to withdraw a question or an idea, the chosen idea written, a person's reopen (EE-211)
+pass  decision index: open-decision impact, phase weight and requirements, updates equal to a rebuild, rank history
+pass  decision impact: a merge maps what depends on it across functions, marks it stale, proposes follow-ups
+pass  signed identity end to end: bootstrap, unsigned person acts refused, signed ones kept on the provenance line, forged holders, replays and stale acts refused, and check-signatures catching an edited line
+pass  gate calibration: interview counts, item minimums and boundaries, staleness, override policy and problem confirmation from the venture's market and industry, unknown cells as assumptions, the proposed decision, the CLI and the route (EE-157)
+pass  decision reasons: cited reasons frozen at approval; a changed citation makes the decision stale
+pass  field visibility: only a person sets public, the public reader, the publish check
+FAIL  recipes: the example venture's recipe, plan, experiment log and receptions agree (check-recipes)
+      FAIL  packages/naive/src/records/examples/signals/competitors/[id]/signals.recipe.ts: its exports could not be read in the sandbox: the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.
+      FAIL  packages/naive/src/records/examples/signals/competitors/acme-robotics/signals.reception.json: names signal 3a50ad6dfb3a46b0f160cc36, which the recipe does not hear about acme-robotics as of 2026-11-06T12:00:00Z
+      FAIL  packages/naive/src/records/examples/signals/competitors/acme-robotics/signals.reception.json: the recipe that rendered it fails in the sandbox now: the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.
+      FAIL  check-recipes: 1 recipe(s) in 1 venture folder(s), 3 problem(s)
+pass  recipe probes: a deterministic share of noise per consumer, the probe mark and its schema, propensities and the inverse propensity estimate
+FAIL  recipe routes: an agent's keep lands as a held draft, a discard is refused, a retry spends nothing; stale base, budget and gate refuse before scoring; no recipe file is written around the route
+      FAIL  keep: an agent's better recipe is kept as better  {"ok":false,"outcome":"fail","verdict":"fail","error":"failed: the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.","line":{"kind":"experiment","id":"15f9a11eaab8a600f8c9b021","at":"2026-12-26T04:55:50.477Z","pattern":"competitors/[id]/signals","plan":"87c72c20d9c6b84b8decf31cef9729de05472398e94f76371c952bb1ff42585c","candidate":"618bb7cf2e9bbf030ca9633c8ec40b93d72b9cccc9dde6c407ec02263bfdf35d","base":"95394745f5433dd136a3deb9f3816fe6af9925ff4f5fae663c953bdce8aa93bc","verdict":"fail","reason":"the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restri
+      FAIL  keep: it lands as a held draft, and the live recipe is unchanged  ""
+      FAIL  keep: the draft is the tip now  {"pattern":"competitors/[id]/signals","tip":"95394745f5433dd136a3deb9f3816fe6af9925ff4f5fae663c953bdce8aa93bc","source":"// competitors/[id]/signals.recipe.ts: the example venture's recipe for every competitor's signals record\n// (autoresearch design, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, \"The recipe\"). It folds\n// each competitor-funding signal rated at least min_rating into funding, keeps first_seen and last_seen, and forecasts\n// p_raise_90d from the months since the last round. Its types are declared here because naive typegen does not yet\n// generate them from JSON Schema; the sandbox erases them before the module runs. No literal here may equal a\n/
+      FAIL  keep: one experiment line, chained from genesis, naming the candidate, the base and the draft's provenance line  [{"kind":"experiment","id":"15f9a11eaab8a600f8c9b021","at":"2026-12-26T04:55:50.477Z","pattern":"competitors/[id]/signals","plan":"87c72c20d9c6b84b8decf31cef9729de05472398e94f76371c952bb1ff42585c","candidate":"618bb7cf2e9bbf030ca9633c8ec40b93d72b9cccc9dde6c407ec02263bfdf35d","base":"95394745f5433dd136a3deb9f3816fe6af9925ff4f5fae663c953bdce8aa93bc","verdict":"fail","reason":"the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.","actor":{"kind":"agent","via":"mcp","id":"strategy-researcher"},"span":{"trace_id":"ced7b2d4-75b2-4266-a74e-867544474382","span_id":"aef2c4d0-03d9-404c-9620-78e91cde6dc5"}
+      FAIL  keep: the draft's provenance line and the experiment line name one judgment span  [null,{"kind":"experiment","id":"15f9a11eaab8a600f8c9b021","at":"2026-12-26T04:55:50.477Z","pattern":"competitors/[id]/signals","plan":"87c72c20d9c6b84b8decf31cef9729de05472398e94f76371c952bb1ff42585c","candidate":"618bb7cf2e9bbf030ca9633c8ec40b93d72b9cccc9dde6c407ec02263bfdf35d","base":"95394745f5433dd136a3deb9f3816fe6af9925ff4f5fae663c953bdce8aa93bc","verdict":"fail","reason":"the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.","actor":{"kind":"agent","via":"mcp","id":"strategy-researcher"},"span":{"trace_id":"ced7b2d4-75b2-4266-a74e-867544474382","span_id":"aef2c4d0-03d9-404c-9620-78e91cde6
+      pass  keep: the evaluator, not the agent, writes the log
+      FAIL  retry: the same write answers the logged line and logs nothing  {"ok":false,"outcome":"fail","verdict":"fail","error":"failed: the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.","line":{"kind":"experiment","id":"15f9a11eaab8a600f8c9b021","at":"2026-12-26T04:55:50.477Z","pattern":"competitors/[id]/signals","plan":"87c72c20d9c6b84b8decf31cef9729de05472398e94f76371c952bb1ff42585c","candidate":"618bb7cf2e9bbf030ca9633c8ec40b93d72b9cccc9dde6c407ec02263bfdf35d","base":"95394745f5433dd136a3deb9f3816fe6af9925ff4f5fae663c953bdce8aa93bc","verdict":"fail","reason":"the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restri
+      FAIL  refused: a base that is not the tip, naming the tip, logging nothing  {"ok":false,"outcome":"fail","verdict":"fail","error":"failed: the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.","line":{"kind":"experiment","id":"8a57c7e6a0dd76c722a00335","at":"2026-12-26T04:55:50.977Z","pattern":"competitors/[id]/signals","plan":"87c72c20d9c6b84b8decf31cef9729de05472398e94f76371c952bb1ff42585c","candidate":"6249c69700ba0bfb36e10198ad36a7f9b1d98570ff36f7ab9cd9f130e4e9b221","base":"95394745f5433dd136a3deb9f3816fe6af9925ff4f5fae663c953bdce8aa93bc","verdict":"fail","reason":"the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restri
+      FAIL  refused: a candidate that is the tip already  {"ok":false,"error":"the base 618bb7cf2e9bbf030ca9633c8ec40b93d72b9cccc9dde6c407ec02263bfdf35d is not the tip 95394745f5433dd136a3deb9f3816fe6af9925ff4f5fae663c953bdce8aa93bc: read recipes/competitors/[id]/signals, edit the tip's source and write again","conflict":{"tip":"95394745f5433dd136a3deb9f3816fe6af9925ff4f5fae663c953bdce8aa93bc"},"acting":{"kind":"agent","role":"strategy-researcher"}}
+      FAIL  discard: a worse recipe is refused with its verdict  {"ok":false,"error":"the base 618bb7cf2e9bbf030ca9633c8ec40b93d72b9cccc9dde6c407ec02263bfdf35d is not the tip 95394745f5433dd136a3deb9f3816fe6af9925ff4f5fae663c953bdce8aa93bc: read recipes/competitors/[id]/signals, edit the tip's source and write again","conflict":{"tip":"95394745f5433dd136a3deb9f3816fe6af9925ff4f5fae663c953bdce8aa93bc"},"acting":{"kind":"agent","role":"strategy-researcher"}}
+      FAIL  discard: logged, counted, and the tip and the draft unchanged  ""
+      FAIL  retry: a retried discard answers the same verdict and spends nothing  {"ok":false,"error":"the base 618bb7cf2e9bbf030ca9633c8ec40b93d72b9cccc9dde6c407ec02263bfdf35d is not the tip 95394745f5433dd136a3deb9f3816fe6af9925ff4f5fae663c953bdce8aa93bc: read recipes/competitors/[id]/signals, edit the tip's source and write again","conflict":{"tip":"95394745f5433dd136a3deb9f3816fe6af9925ff4f5fae663c953bdce8aa93bc"},"acting":{"kind":"agent","role":"strategy-researcher"}}
+FAIL  recipe accept and monitor: the holdout check passes, fails and is overridden; a retry spends nothing; a regression on forward points proposes one rollback decision; the recipe kind holds a keep the gate passed and a masked call, and files one question per live recipe
+      FAIL  setup: the smaller recipe is kept as smaller and held as a draft  {"ok":false,"outcome":"fail","verdict":"fail","error":"failed: the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.","line":{"kind":"experiment","id":"9b83863d67dc13b3e8480779","at":"2026-12-26T04:55:53.583Z","pattern":"competitors/[id]/signals","plan":"25db64e047036c29dd571c191b07f1c13a3f7b91c5ccffd3b771472d2fd8cf47","candidate":"e1d503bf59aac71b9ecd74e105735d15cde5f4fbe8b6f0b5b4b0da4d9eadfa88","base":"95394745f5433dd136a3deb9f3816fe6af9925ff4f5fae663c953bdce8aa93bc","verdict":"fail","reason":"the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restri
+      FAIL  pass: the holdout check passes, the tip is written live and its draft removed  {"ok":false,"error":"nothing to accept at recipes/competitors/[id]/signals: the tip is live already","acting":{"kind":"person","role":"founder"}}
+      FAIL  pass: one holdout line, the person's, naming the tip, the bit and the accept's provenance line  []
+      FAIL  pass: accepting again finds nothing held, and logs nothing  {"ok":false,"error":"nothing to accept at recipes/competitors/[id]/signals: the tip is live already","acting":{"kind":"person","role":"founder"}}
+      FAIL  monitor: right after an accept no forward point has settled  {"ok":true,"result":{"status":"idle","note":"the live recipe at competitors/[id]/signals has not changed through the log, so there is nothing to monitor"},"acting":{"kind":"agent","role":"ops"},"acting_changed":{"from":{"kind":"agent","role":"strategy-researcher"},"to":{"kind":"agent","role":"ops"},"may":{"read":["**"],"write":["**"]}}}
+      FAIL  setup: the overfit recipe is kept as better on dev and held  {"ok":false,"error":"the base e1d503bf59aac71b9ecd74e105735d15cde5f4fbe8b6f0b5b4b0da4d9eadfa88 is not the tip 95394745f5433dd136a3deb9f3816fe6af9925ff4f5fae663c953bdce8aa93bc: read recipes/competitors/[id]/signals, edit the tip's source and write again","conflict":{"tip":"95394745f5433dd136a3deb9f3816fe6af9925ff4f5fae663c953bdce8aa93bc"},"acting":{"kind":"agent","role":"strategy-researcher"},"acting_changed":{"from":{"kind":"agent","role":"ops"},"to":{"kind":"agent","role":"strategy-researcher"},"may":{"read":["**"],"write":["**"]}}}
+      FAIL  fail: the holdout check fails, the accept is refused with only the bit, and the draft and live recipe stay  {"ok":false,"error":"nothing to accept at recipes/competitors/[id]/signals: the tip is live already","acting":{"kind":"person","role":"founder"}}
+      FAIL  fail: logged as a holdout line with result fail  ""
+      FAIL  fail: accepting again reuses the bit, runs no check and logs nothing  {"ok":false,"error":"nothing to accept at recipes/competitors/[id]/signals: the tip is live already","acting":{"kind":"person","role":"founder"}}
+      FAIL  override: the tip is written live over the failed check, and the draft removed  {"ok":false,"error":"nothing to accept at recipes/competitors/[id]/signals: the tip is live already","acting":{"kind":"person","role":"founder"}}
+      FAIL  override: logged as over_holdout on a third line, while the plan has spent two checks  ""
+      FAIL  pull: a pull that commits runs monitor, which finds the live recipe regressed and proposes a rollback  {"ok":false,"status":"failed","touched":{},"written":[],"verified":[],"kept":[],"proposed":[],"marked":[],"receptions":[],"hindsight":[],"monitored":[],"noise":0,"problems":[],"error":"a live recipe cannot be read, so its pattern is not rendered: competitors/[id]/signals.recipe.ts: the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions."}
+pass  observed org: null owners and decision-makers, no guessed founder or agent (EE-193)
+pass  one writer per file: only the signal projector writes a projection record; a person is refused with the emit hint; the person's master record stays theirs
+pass  check-signals: Naive's packages and the example library (types, worked cases, signals, the day log, listeners)
+pass  competitors package: its open signal types and listeners hold together, its projections write records it owns, and every worked case matches its type and its records
+pass  customer case triage (6.2.2.2, EE-258): severity, reason, what it concerns, duplicates, escalations and the route, then the real 6.2.2 program with a stand-in judge writing the sure labels, a person taking on an escalation, and no consent
+FAIL  a recipe for a pattern with no [id] end to end: init, a pull renders the one record with its receptions, plan, check and scoring on the one subject, hindsight, monitor, check-recipes, the probe estimate and the lint
+      FAIL  naive recipes init writes the starter for a pattern with no [id]  refused: the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.
+      FAIL  the pull renders the one record through the recipe and writes its receptions beside it  {"ok":true,"status":"nothing new","touched":{},"written":[],"verified":[],"kept":[],"proposed":[],"marked":[],"receptions":[],"hindsight":[],"monitored":[],"noise":0,"problems":[]}
+      Error: ENOENT: no such file or directory, open '/tmp/recipe-whole-test-1hCuJn/ventures/omega/competition/landscape.json'
+pass  thresholds as detectors: shipped defaults hold today's constants, a venture's detector file moves the line, overrides keep precedence, yes_when below matches the gate
+pass  founders before ventures: opaque ids, ideas, references, inspirations, _private/ secrets, only the founder confirms
+FAIL  rendering through recipes end to end: two ventures, naive recipes init and the example recipe, receptions beside each record, hindsight past the horizon; a second pull writes nothing
+      pass  init refuses a pattern that is not a projected record type
+      FAIL  naive recipes init writes the starter recipe  refused: the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.
+      FAIL  the starter is logged in provenance as the person's, its bytes in the blob store  undefined
+      FAIL  init never overwrites a recipe  refused: the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.
+      FAIL  gamma's pull writes the master record, the record through its recipe, and the receptions beside it  {"ok":true,"status":"pulled","touched":{"acme-robotics":["new signal 3a50ad6dfb3a46b0f160cc36","new signal 702d1c3cb47c86e4398b3cac","new signal 8a559c3246f47f49083c82f9"]},"written":["competitors/acme-robotics.json","competitors/acme-robotics/signals.json"],"verified":[],"kept":[],"proposed":[],"marked":[],"receptions":[],"hindsight":[],"monitored":[],"noise":1,"problems":[]}
+      FAIL  the starter renders exactly the plain fold  {"competitor":"acme-robotics","funding":[{"series":"seed","amount":3000000,"currency":"USD","signal":"3a50ad6dfb3a46b0f160cc36","support":"supported"}],"first_seen":"2026-11-05","last_seen":"2026-11-05"}{"competitor":"acme-robotics","funding":[{"series":"seed","amount":3000000,"currency":"USD","signal":"3a50ad6dfb3a46b0f160cc36","support":"supported"},{"series":"series-a","amount":20000000,"currency":"USD","signal":"702d1c3cb47c86e4398b3cac","support":"supported"}],"first_seen":"2026-11-05","last_seen":"2026-11-06"}
+      pass  a signal observed after the render is not heard
+      Error: ENOENT: no such file or directory, open '/tmp/recipe-render-test-XwapUQ/ventures/gamma/competitors/acme-robotics/signals.reception.json'
+pass  child runs: what a call must hold, the id a parent run and its step derive against the RunPlusNoKey bug path, what run proof makes of a calling step, and a real child that finishes, one that does not and one that cannot start
+pass  record paths: the resolver resolves every schema, and the check breaks on copies that bypass it
+pass  rerunning a workflow from a step: which steps a rerun carries, every refusal the command gives, and a real rerun that carries the proven steps and runs the rest
+pass  direct writes: the check breaks on copies that write directly, add a write, or keep a stale entry
+pass  the signal pull end to end: two ventures, one shared library, local corrections; a second pull writes nothing
+pass  importing a record that is there and cannot be read stops by its name and raises no request, and stops no program that reads another type
+FAIL  the ledger check finds each kind of line, excludes code and headings, and breaks on a missing, gone, misanchored or unowned entry
+      # Subtest: a sentence that says a thing is not built is an item, and a heading is not
+      ok 1 - a sentence that says a thing is not built is an item, and a heading is not
+      # Subtest: the phrase in a code span or inside a fenced block is not an item
+      ok 3 - the phrase in a code span or inside a fenced block is not an item
+      # Subtest: a line the ledger holds passes, and one it does not fails, naming the owners doc
+      ok 8 - a line the ledger holds passes, and one it does not fails, naming the owners doc
+      # Subtest: an entry whose anchor is not the hash of its text fails
+      ok 10 - an entry whose anchor is not the hash of its text fails
+      # Subtest: an owner the owners doc does not list fails, and names the ones it lists
+      ok 11 - an owner the owners doc does not list fails, and names the ones it lists
+      # Subtest: a ledger that is not a directory of entries, and an owners doc with no row, cannot run
+      ok 17 - a ledger that is not a directory of entries, and an owners doc with no row, cannot run
+pass  a copy of a business folder beside it: a write lands in the folder it ran in, and a name two folders answer to writes nothing
+pass  validation lint: claims, shelf life, agent grades, Discovery-grade decisions
+pass  knowledge connectors through the router: router, catalog, matrix and attribute evals
+pass  the audience catalog: one id enum, every catalog id in it and every enum value in the catalog, a function that is a department or null, and a source that is a reference id (EE-303)
+pass  the document catalog: formats, rules, one ladder, kinds whose sections read real record types or are holes, and style fields the brand schemas define (EE-218, EE-230)
+pass  the problem tree and its ranking: the accepted record (a core problem, one cause, one narrower case), the counts from the interviews and the labels primary, secondary and tertiary (EE-219)
+FAIL  autoresearch record types: recipe, eval plan, experiment log, receptions and settles; the examples validate and agree, the schemas refuse each forbidden shape, and the generators draft records that pass
+      FAIL  the example recipe's hears and knobs pass recipe.schema.json  the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.
+      FAIL  the example recipe renders the example record exactly, in the sandbox  the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.
+      FAIL  the receptions generator, given the render, writes the example reception file
+      FAIL  a withdrawn signal stays salient with support withdrawn, and the record has no time to report
+      FAIL  a signal rated below min_rating is noise and the record is null
+      ok    plan: a holdout not yet settled when the plan was made is refused
+      FAIL  recipe: the drafted recipe runs in the sandbox, renders no record and calls every signal noise  the sandbox refused the job: the QuickJS realm did not load: Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.
+      ok    recipe: a pattern that is not a route pattern is refused
+      ok    reception: a reception for a signal not heard is refused
+pass  signal library record types: the examples validate, a signal's id is the address of its content, the schemas refuse each forbidden shape, and the generators draft records that pass
+pass  decision affects grammar: malformed entries rejected, well-formed accepted
+pass  decisions: examples
+pass  site presence (weights, prominence, score)
+pass  workspace decisions flow down (EE-264): written at the workspace scope, inherited, a loosening refused
+pass  decision harness demo (an agent over MCP, paused until the founder decides)
+pass  reading a person's edits to the business folder's pages back into the records, with an edited question refused and every page of a record that changed rendered again
+pass  shard balance: the long steps land on different shards, and the slowest shard's planned minutes are under round-robin
+FAIL  lost sentences: every sentence taken out of a view has a line under Lost sentences in the draft body (check-lost-sentences.ts)
+      FAIL  lost sentences: undeclared, 5 sentence(s) of the design gone from their view (A4 1, B15 2, D13 2)
+        A4 629195737563 "AP-8 If a harness says "cancel" or nothing, then the question stays open. code predicate none: not built": no line under Lost sentences
+        D13 84e3066ed4e5 "HP-1 If a person asks for a row of a box they have no right in, then Postgres gives nothing. code predicate none: not built": no line under Lost sentences
+pass  artifact lint: protocol rules always error, design rules off|warn|error, every finding logged with kind, role and harness, and naive lint report (EE-231)
+pass  docs/reference/RULE_MAP.md renders every rule Naive states, coloured by how it is checked, and is not committed (print it with naive authority --map --md)
+pass  Effect is the foundation: no source file runs more outside Effect than packages/daedalus/src/checks/effect-foundation.json allows, a baseline that only shrinks (EE-125)
+FAIL  no symbolic check bypasses EE-095: each check and gate is registered, and a symbolic one reaches the engine, admit or a Lean theorem
+      pass  fixture: a theorem name packages/naive/lean/Naive does not declare does not count
+      pass  fixture: a commented-out engine import does not count
+      pass  fixture: an engine import in a trailing // comment does not count
+      pass  fixture: an engine import in a mid-line block comment does not count
+      pass  fixture: an engine import inside a single-quoted string does not count
+      pass  fixture: an engine import inside a template literal does not count
+      pass  fixture: a message that mentions admit.ts does not count as running it
+      pass  fixture: an import type of the engine does not count
+      pass  fixture: an import of only type names from the engine does not count
+      pass  fixture: reaching the engine only through a type-only re-export does not count
+      pass  fixture: an unwired entry is reported, not failed
+      FAIL  packages/naive/src/checks/check-document-contents-test.ts is not in the registry, and it neither imports packages/naive/src/terms/engine.ts nor runs packages/naive/src/terms/admit.ts, and names no Lean theorem in packages/naive/lean/Naive. Wire it through the engine, or register it with a reason
+FAIL  design docs: the D11 docs gates (platform word, binding terms, B concepts bound, runtime view, bug paths, model pins) hold, or their findings are listed, and the list only shrinks (EE-346)
+
+pass  build records: every id is in one of docs/master/builds and docs/master/daedalus/builds, where its realizes names (D11, EE-361)
+pass  adopted standards: every standard a sentence of docs/master says the design adopts has an adopted record in the standards catalog (EE-356, EE-357)
+pass  docs claim only what is built (check-docs-claims.ts)
+pass  generated inventory blocks match manifest and disk (check-generated-blocks.ts)
+pass  canonical manifest and package/plugin metadata (check-config-manifest.ts)
+FAIL  the registry check: every new file is in each registry that must cover it (check-registries.ts)
+      FAIL  bypass-guard: packages/naive/src/checks/check-document-contents-test.ts: packages/naive/src/terms/bypass-guard-test.ts does not name "packages/naive/src/checks/check-document-contents-test.ts": Every check and gate in the units EE-095 guards has an entry in the bypass guard's REGISTRY.
+      FAIL  bypass-guard: packages/naive/src/checks/check-document-contents.ts: packages/naive/src/terms/bypass-guard-test.ts does not name "packages/naive/src/checks/check-document-contents.ts": Every check and gate in the units EE-095 guards has an entry in the bypass guard's REGISTRY.
+      FAIL  bypass-guard: packages/naive/src/checks/check-document-fetching-test.ts: packages/naive/src/terms/bypass-guard-test.ts does not name "packages/naive/src/checks/check-document-fetching-test.ts": Every check and gate in the units EE-095 guards has an entry in the bypass guard's REGISTRY.
+      FAIL  bypass-guard: packages/naive/src/checks/check-document-fetching.ts: packages/naive/src/terms/bypass-guard-test.ts does not name "packages/naive/src/checks/check-document-fetching.ts": Every check and gate in the units EE-095 guards has an entry in the bypass guard's REGISTRY.
+      FAIL  naive-check: packages/naive/src/checks/check-document-contents.ts: packages/naive/src/interfaces/cli/naive.ts or packages/naive/src/interfaces/tests/naive-cli-test.ts does not name "check-document-contents": Every checker either runs in naive check or is in the CLI test's notVenture set, the checkers of Naive's own files.
+      FAIL  naive-check: packages/naive/src/checks/check-document-fetching.ts: packages/naive/src/interfaces/cli/naive.ts or packages/naive/src/interfaces/tests/naive-cli-test.ts does not name "check-document-fetching": Every checker either runs in naive check or is in the CLI test's notVenture set, the checkers of Naive's own files.
+      FAIL  registries: 6 problems over 57 new files
+pass  direct writes: code outside the router writes a file only through the shared record writer, or is on a list that only shrinks
+pass  validation study: interviews, feedback, bugs, telemetry and feedback routing
+pass  layer rules (every source file has a layer in packages/daedalus/scripts/layers.json, and no import goes the wrong way between layers beyond the list in packages/daedalus/scripts/layer-rules.json, which may only shrink)
+pass  venture graph coverage: every element graph node kind and every schema status field is a node kind or listed with a reason of a fixed class, and the list only shrinks (EE-305)
+FAIL  every line of a living doc that says a thing the code does not do yet is owned by a workstream in docs/debt/not-built/, a ledger that only shrinks
+      FAIL  packages/naive/src/engine/README.md:138: "| Interface | The document catalog (EE-218) | `packages/naive/src/records/docume" is not in docs/debt/not-built; add it with the workstream that builds it (docs/debt/README.md lists them)
+      FAIL  packages/naive/src/engine/README.md: no line says "| Interface | The document catalog (EE-218) | `packages/naiv" any more; drop its entry from docs/debt/not-built (--fix does it)
+pass  router, CLI, MCP server and API
+FAIL  one CLI: naive new, and every record command through naive
+      AssertionError [ERR_ASSERTION]: naive check leaves out: check-document-contents, check-document-fetching
+
+READMEs next to changed code that this change does not update (docs-required asks for them or a "No docs change:" line):
+packages/daedalus/README.md
+packages/naive/src/engine/kinds/README.md
+packages/naive/src/functions/strategy/README.md
+packages/naive/src/interfaces/tests/README.md
+packages/naive/src/records/README.md
+packages/naive/src/router/README.md
+
+15 failing

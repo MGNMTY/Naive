@@ -1283,6 +1283,145 @@ example : step change_request "absent" "no-such-event" { principal := .system, s
 
 /-! ## channel: the rows of access-grant, whose 68 cases are its own -/
 
+/-! ## component: 136 cases over 6 states and 4 events -/
+
+example : step component "void" "fill" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "void" "fill" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "void" "fill" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "void" "fill" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "void" "approve" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "void" "approve" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "void" "approve" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "void" "approve" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "void" "compute" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "void" "compute" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "void" "compute" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "void" "compute" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "void" "bound-record-changed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "void" "bound-record-changed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "void" "bound-record-changed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "void" "bound-record-changed" { principal := .system, system := "projector", party := false, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "void" "bound-record-changed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noRow } := by decide
+example : step component "empty" "fill" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .guard } := by decide
+example : step component "empty" "fill" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .guard } := by decide
+example : step component "empty" "fill" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .guard } := by decide
+example : step component "empty" "fill" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .guard } := by decide
+example : step component "empty" "fill" { principal := .person, system := "", party := false, overriding := false } (fun n => (["has-a-record"] : List String).contains n) = { to := "waiting", verdict := .moved } := by decide
+example : step component "empty" "fill" { principal := .agent, system := "", party := false, overriding := false } (fun n => (["has-a-record"] : List String).contains n) = { to := "waiting", verdict := .moved } := by decide
+example : step component "empty" "fill" { principal := .agent, system := "", party := true, overriding := false } (fun n => (["has-a-record"] : List String).contains n) = { to := "waiting", verdict := .moved } := by decide
+example : step component "empty" "fill" { principal := .system, system := "clock", party := false, overriding := false } (fun n => (["has-a-record"] : List String).contains n) = { to := "waiting", verdict := .moved } := by decide
+example : step component "empty" "approve" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .noRow } := by decide
+example : step component "empty" "approve" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .noRow } := by decide
+example : step component "empty" "approve" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .noRow } := by decide
+example : step component "empty" "approve" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .noRow } := by decide
+example : step component "empty" "compute" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .noRow } := by decide
+example : step component "empty" "compute" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .noRow } := by decide
+example : step component "empty" "compute" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .noRow } := by decide
+example : step component "empty" "compute" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .noRow } := by decide
+example : step component "empty" "bound-record-changed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .noRow } := by decide
+example : step component "empty" "bound-record-changed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .noRow } := by decide
+example : step component "empty" "bound-record-changed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .noRow } := by decide
+example : step component "empty" "bound-record-changed" { principal := .system, system := "projector", party := false, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .noRow } := by decide
+example : step component "empty" "bound-record-changed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "empty", verdict := .refused .noRow } := by decide
+example : step component "derived" "fill" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .noRow } := by decide
+example : step component "derived" "fill" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .noRow } := by decide
+example : step component "derived" "fill" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .noRow } := by decide
+example : step component "derived" "fill" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .noRow } := by decide
+example : step component "derived" "approve" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .noRow } := by decide
+example : step component "derived" "approve" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .noRow } := by decide
+example : step component "derived" "approve" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .noRow } := by decide
+example : step component "derived" "approve" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .noRow } := by decide
+example : step component "derived" "compute" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .guard } := by decide
+example : step component "derived" "compute" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .guard } := by decide
+example : step component "derived" "compute" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .guard } := by decide
+example : step component "derived" "compute" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .guard } := by decide
+example : step component "derived" "compute" { principal := .person, system := "", party := false, overriding := false } (fun n => (["has-a-record"] : List String).contains n) = { to := "held", verdict := .moved } := by decide
+example : step component "derived" "compute" { principal := .agent, system := "", party := false, overriding := false } (fun n => (["has-a-record"] : List String).contains n) = { to := "held", verdict := .moved } := by decide
+example : step component "derived" "compute" { principal := .agent, system := "", party := true, overriding := false } (fun n => (["has-a-record"] : List String).contains n) = { to := "held", verdict := .moved } := by decide
+example : step component "derived" "compute" { principal := .system, system := "clock", party := false, overriding := false } (fun n => (["has-a-record"] : List String).contains n) = { to := "held", verdict := .moved } := by decide
+example : step component "derived" "bound-record-changed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .noRow } := by decide
+example : step component "derived" "bound-record-changed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .noRow } := by decide
+example : step component "derived" "bound-record-changed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .noRow } := by decide
+example : step component "derived" "bound-record-changed" { principal := .system, system := "projector", party := false, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .noRow } := by decide
+example : step component "derived" "bound-record-changed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "derived", verdict := .refused .noRow } := by decide
+example : step component "waiting" "fill" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .noRow } := by decide
+example : step component "waiting" "fill" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .noRow } := by decide
+example : step component "waiting" "fill" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .noRow } := by decide
+example : step component "waiting" "fill" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .noRow } := by decide
+example : step component "waiting" "approve" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .guard } := by decide
+example : step component "waiting" "approve" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .guard } := by decide
+example : step component "waiting" "approve" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .guard } := by decide
+example : step component "waiting" "approve" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .guard } := by decide
+example : step component "waiting" "approve" { principal := .person, system := "", party := false, overriding := false } (fun n => (["within-its-limit"] : List String).contains n) = { to := "held", verdict := .moved } := by decide
+example : step component "waiting" "approve" { principal := .agent, system := "", party := false, overriding := false } (fun n => (["within-its-limit"] : List String).contains n) = { to := "held", verdict := .moved } := by decide
+example : step component "waiting" "approve" { principal := .agent, system := "", party := true, overriding := false } (fun n => (["within-its-limit"] : List String).contains n) = { to := "held", verdict := .moved } := by decide
+example : step component "waiting" "approve" { principal := .system, system := "clock", party := false, overriding := false } (fun n => (["within-its-limit"] : List String).contains n) = { to := "held", verdict := .moved } := by decide
+example : step component "waiting" "compute" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .noRow } := by decide
+example : step component "waiting" "compute" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .noRow } := by decide
+example : step component "waiting" "compute" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .noRow } := by decide
+example : step component "waiting" "compute" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .noRow } := by decide
+example : step component "waiting" "bound-record-changed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .guard } := by decide
+example : step component "waiting" "bound-record-changed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .guard } := by decide
+example : step component "waiting" "bound-record-changed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .guard } := by decide
+example : step component "waiting" "bound-record-changed" { principal := .system, system := "projector", party := false, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .guard } := by decide
+example : step component "waiting" "bound-record-changed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "waiting", verdict := .refused .guard } := by decide
+example : step component "waiting" "bound-record-changed" { principal := .person, system := "", party := false, overriding := false } (fun n => (["not-pinned"] : List String).contains n) = { to := "waiting", verdict := .refused .authority } := by decide
+example : step component "waiting" "bound-record-changed" { principal := .agent, system := "", party := false, overriding := false } (fun n => (["not-pinned"] : List String).contains n) = { to := "waiting", verdict := .refused .authority } := by decide
+example : step component "waiting" "bound-record-changed" { principal := .agent, system := "", party := true, overriding := false } (fun n => (["not-pinned"] : List String).contains n) = { to := "waiting", verdict := .refused .authority } := by decide
+example : step component "waiting" "bound-record-changed" { principal := .system, system := "projector", party := false, overriding := false } (fun n => (["not-pinned"] : List String).contains n) = { to := "stale", verdict := .moved } := by decide
+example : step component "waiting" "bound-record-changed" { principal := .system, system := "clock", party := false, overriding := false } (fun n => (["not-pinned"] : List String).contains n) = { to := "waiting", verdict := .refused .authority } := by decide
+example : step component "held" "fill" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .noRow } := by decide
+example : step component "held" "fill" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .noRow } := by decide
+example : step component "held" "fill" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .noRow } := by decide
+example : step component "held" "fill" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .noRow } := by decide
+example : step component "held" "approve" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .noRow } := by decide
+example : step component "held" "approve" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .noRow } := by decide
+example : step component "held" "approve" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .noRow } := by decide
+example : step component "held" "approve" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .noRow } := by decide
+example : step component "held" "compute" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .noRow } := by decide
+example : step component "held" "compute" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .noRow } := by decide
+example : step component "held" "compute" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .noRow } := by decide
+example : step component "held" "compute" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .noRow } := by decide
+example : step component "held" "bound-record-changed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .guard } := by decide
+example : step component "held" "bound-record-changed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .guard } := by decide
+example : step component "held" "bound-record-changed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .guard } := by decide
+example : step component "held" "bound-record-changed" { principal := .system, system := "projector", party := false, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .guard } := by decide
+example : step component "held" "bound-record-changed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "held", verdict := .refused .guard } := by decide
+example : step component "held" "bound-record-changed" { principal := .person, system := "", party := false, overriding := false } (fun n => (["not-pinned"] : List String).contains n) = { to := "held", verdict := .refused .authority } := by decide
+example : step component "held" "bound-record-changed" { principal := .agent, system := "", party := false, overriding := false } (fun n => (["not-pinned"] : List String).contains n) = { to := "held", verdict := .refused .authority } := by decide
+example : step component "held" "bound-record-changed" { principal := .agent, system := "", party := true, overriding := false } (fun n => (["not-pinned"] : List String).contains n) = { to := "held", verdict := .refused .authority } := by decide
+example : step component "held" "bound-record-changed" { principal := .system, system := "projector", party := false, overriding := false } (fun n => (["not-pinned"] : List String).contains n) = { to := "stale", verdict := .moved } := by decide
+example : step component "held" "bound-record-changed" { principal := .system, system := "clock", party := false, overriding := false } (fun n => (["not-pinned"] : List String).contains n) = { to := "held", verdict := .refused .authority } := by decide
+example : step component "stale" "fill" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .guard } := by decide
+example : step component "stale" "fill" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .guard } := by decide
+example : step component "stale" "fill" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .guard } := by decide
+example : step component "stale" "fill" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .guard } := by decide
+example : step component "stale" "fill" { principal := .person, system := "", party := false, overriding := false } (fun n => (["has-a-record"] : List String).contains n) = { to := "waiting", verdict := .moved } := by decide
+example : step component "stale" "fill" { principal := .agent, system := "", party := false, overriding := false } (fun n => (["has-a-record"] : List String).contains n) = { to := "waiting", verdict := .moved } := by decide
+example : step component "stale" "fill" { principal := .agent, system := "", party := true, overriding := false } (fun n => (["has-a-record"] : List String).contains n) = { to := "waiting", verdict := .moved } := by decide
+example : step component "stale" "fill" { principal := .system, system := "clock", party := false, overriding := false } (fun n => (["has-a-record"] : List String).contains n) = { to := "waiting", verdict := .moved } := by decide
+example : step component "stale" "approve" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .noRow } := by decide
+example : step component "stale" "approve" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .noRow } := by decide
+example : step component "stale" "approve" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .noRow } := by decide
+example : step component "stale" "approve" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .noRow } := by decide
+example : step component "stale" "compute" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .guard } := by decide
+example : step component "stale" "compute" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .guard } := by decide
+example : step component "stale" "compute" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .guard } := by decide
+example : step component "stale" "compute" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .guard } := by decide
+example : step component "stale" "compute" { principal := .person, system := "", party := false, overriding := false } (fun n => (["has-a-record"] : List String).contains n) = { to := "held", verdict := .moved } := by decide
+example : step component "stale" "compute" { principal := .agent, system := "", party := false, overriding := false } (fun n => (["has-a-record"] : List String).contains n) = { to := "held", verdict := .moved } := by decide
+example : step component "stale" "compute" { principal := .agent, system := "", party := true, overriding := false } (fun n => (["has-a-record"] : List String).contains n) = { to := "held", verdict := .moved } := by decide
+example : step component "stale" "compute" { principal := .system, system := "clock", party := false, overriding := false } (fun n => (["has-a-record"] : List String).contains n) = { to := "held", verdict := .moved } := by decide
+example : step component "stale" "bound-record-changed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .noRow } := by decide
+example : step component "stale" "bound-record-changed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .noRow } := by decide
+example : step component "stale" "bound-record-changed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .noRow } := by decide
+example : step component "stale" "bound-record-changed" { principal := .system, system := "projector", party := false, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .noRow } := by decide
+example : step component "stale" "bound-record-changed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "stale", verdict := .refused .noRow } := by decide
+example : step component "void" "no-such-event" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noEvent } := by decide
+example : step component "void" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noEvent } := by decide
+example : step component "void" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noEvent } := by decide
+example : step component "void" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "void", verdict := .refused .noEvent } := by decide
+
 /-! ## configuration-item: the rows of access-grant, whose 68 cases are its own -/
 
 /-! ## conformance: 174 cases over 5 states and 7 events -/
