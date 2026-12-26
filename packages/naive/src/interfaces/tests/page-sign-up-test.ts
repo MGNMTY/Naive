@@ -62,8 +62,8 @@ const { PgClient } = await import("@effect/sql-pg");
 const sqlAs = (role: string, db: string, q: string) => Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe(q)).pipe(Effect.as("it worked"), Effect.catch((e) => Effect.succeed(String((e.reason.cause as { message?: string } | undefined)?.message))), Effect.provide(PgClient.layer({ url: Redacted.make(pg.url(role, db)), maxConnections: 1 }))) as Effect.Effect<string>;
 type World = Awaited<ReturnType<typeof world>>;
 
-const person = async () => {
-  const context = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 1000, height: 800 }, timezoneId: "America/Chicago" }), page = await context.newPage(), cdp = await context.newCDPSession(page);
+const person = async (timezoneId = "America/Chicago") => {
+  const context = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 1000, height: 800 }, timezoneId }), page = await context.newPage(), cdp = await context.newCDPSession(page);
   await cdp.send("WebAuthn.enable");
   const { authenticatorId } = await cdp.send("WebAuthn.addVirtualAuthenticator", { options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
   return { page, proves: (isUserVerified: boolean) => cdp.send("WebAuthn.setUserVerified", { authenticatorId, isUserVerified }) };
@@ -99,7 +99,8 @@ describe("a founder with nothing signs up", () => {
     assert.deepEqual(await businesses(w), [], "nothing of a business is written yet");
     await typeCode(page, await w.code(0));
     await heading(page, "You and your business");
-    await page.getByLabel("First name").fill("Test"); await page.getByLabel("Last name").fill("Founder"); await page.getByLabel("What your business is called").fill("Test Business"); await picture(page, "you-and-your-business");
+    await page.getByLabel("First name").fill("Test"); await page.getByLabel("Last name").fill("Founder"); await page.getByLabel("What your business is called").fill("Test Business");
+    const region = page.getByLabel("Where its records are kept"); assert.equal(await region.inputValue(), "us", "filled in from Chicago's time zone"); await picture(page, "you-and-your-business");
     await press(page, "Go on"); await heading(page, "Add your passkey"); await picture(page, "passkey");
     assert.deepEqual(await businesses(w), [], "nor before the passkey");
     await press(page, "Add my passkey"); await heading(page, "Your passkey is added"); await press(page, "Use my passkey");
@@ -117,6 +118,17 @@ describe("a founder with nothing signs up", () => {
     assert.equal((await w.owner("select 1 from version where via is null and type not in ('request', 'venture')")).length, 1, "the answer is kept as the founder's own");
     const left = await w.owner<{ n: number }>("select count(*)::int as n from access where until > clock_timestamp() + interval '13 hours'");
     assert.equal(left[0]!.n, 0, "no lasting key was made");
+  });
+
+  test("where the records are kept: filled in from the time zone, changed by the founder, and kept as they chose", async () => {
+    const w = await world(), { page } = await person("Europe/Paris"), region = page.getByLabel("Where its records are kept");
+    await askCode(w, page); await typeCode(page, await w.code(0)); await heading(page, "You and your business");
+    assert.equal(await region.inputValue(), "eu");
+    await region.selectOption("us"); await about(page); await press(page, "Add my passkey"); await heading(page, "Your passkey is added");
+    assert.deepEqual(await w.owner("select region from sign_in.begun"), [{ region: "us" }]);
+    const other = (await person("Europe/Paris")).page, address = "test-paris@example.com";
+    await askCode(w, other, address); await typeCode(other, await w.code(1)); await about(other); await press(other, "Add my passkey"); await heading(other, "Your passkey is added");
+    assert.deepEqual(await w.owner("select region from sign_in.begun order by region"), [{ region: "eu" }, { region: "us" }]);
   });
 
   test("a code: a wrong one is said, three end it, a new one ends the old, and one works once", async () => {
@@ -179,13 +191,14 @@ describe("a founder with nothing signs up", () => {
     assert.equal((await w.post("/api/sign-up/code", { address: ADDRESS, instead: null }, "https://elsewhere.example")).status, 403);
     assert.equal((await w.post("/api/sign-up/code", { address: "no address", instead: null })).status, 400);
     assert.equal((await w.post("/api/sign-up/prove", { id, code: "123456" })).status, 409);
-    assert.equal((await w.post("/api/sign-up/about", { secret: NO, name: "Test", business: "Test", zone: null })).status, 403);
+    assert.equal((await w.post("/api/sign-up/about", { secret: NO, name: "Test", business: "Test", zone: null, region: "us" })).status, 403);
     assert.equal((await w.post("/api/first", { secret: NO })).status, 403);
     // A code that was proved, with no name given: no passkey can be made on it.
     await askCode(w, page); const proof = page.waitForResponse((r) => r.url().endsWith("/api/sign-up/prove")); await typeCode(page, await w.code(0));
     const { secret } = await (await proof).json() as { secret: string };
     assert.equal((await w.post("/api/first", { secret })).status, 403);
-    assert.equal((await w.post("/api/sign-up/about", { secret, name: "Test", business: "   ", zone: null })).status, 422);
+    assert.equal((await w.post("/api/sign-up/about", { secret, name: "Test", business: "   ", zone: null, region: "us" })).status, 422);
+    for (const region of ["mars", null]) assert.equal((await w.post("/api/sign-up/about", { secret, name: "Test", business: "Test", zone: null, region })).status, 400);
     assert.deepEqual(await businesses(w), []);
   });
 
