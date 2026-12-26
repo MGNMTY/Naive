@@ -6,14 +6,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { definesPath, type Register } from "../../checks/check-document-contents.ts";
+import type { Register } from "../../checks/check-document-contents.ts";
 import { readDataModel } from "../../records/index.ts";
-import type { Shapes } from "../../records/record-catalog.ts";
-import { faultsOf } from "./record-types-to-come/faults-for-tests.ts";
+import { schemaOf, type Shapes } from "../../records/record-catalog.ts";
+import { faultsOf, missingOf } from "./record-types-to-come/faults-for-tests.ts";
 import { ASKED_OF_US, NO_TYPE, TYPES_TO_COME } from "./record-types-to-come/index.ts";
 import { LEFT, SPECIFIED } from "./silent-activities.ts";
 
 const register: Register = JSON.parse(readFileSync(new URL("document-contents.json", import.meta.url), "utf8"));
+// Record types another function specifies that a field we ask for may sit on.
+const COMES: readonly string[] = ["service-solution"];
 const shapes: Shapes = JSON.parse(readFileSync(new URL("../../records/lifecycle-shapes.json", import.meta.url), "utf8")).shapes;
 
 for (const t of TYPES_TO_COME) void test(`${t.entry.id}: the specification can be trusted`, () => { assert.deepEqual(faultsOf(t, TYPES_TO_COME, register, shapes), []); });
@@ -23,16 +25,27 @@ void test("no content is closed by two types", () => {
   assert.deepEqual(closed.filter((c, n) => closed.indexOf(c) < n), []);
 });
 
-void test("a draft that is no type is not specified as one, and the fields it asks for instead are not there yet", () => {
-  const known = readDataModel().records.map((r) => r.id);
+void test("a draft that is no type is not specified as one, and each field asked for is on a record type that exists", () => {
+  const model = readDataModel().records;
   for (const n of NO_TYPE) {
-    assert.ok(!TYPES_TO_COME.some((t) => t.entry.id === n.id) && !known.includes(n.id), `${n.id} is a type after all`);
-    for (const f of n.insteadOn) { assert.ok(known.includes(f.type), `${f.type} is no record type`); assert.ok(!definesPath(f.type, f.field), `${f.type}.${f.field} is there now`); }
+    assert.ok(!TYPES_TO_COME.some((t) => t.entry.id === n.id) && !model.some((r) => r.id === n.id), `${n.id} is a type after all`);
+    for (const f of n.insteadOn) assert.ok(model.some((r) => r.id === f.type) || COMES.includes(f.type), `${f.type} is no record type`);
   }
+  for (const f of ASKED_OF_US) assert.equal(model.find((r) => r.id === f.type)?.function, "marketing-and-sales", `${f.type} is not ours`);
 });
 
-void test("a field another function asks for is on a record of ours, and is not there yet", () => {
-  for (const f of ASKED_OF_US) { assert.equal(readDataModel().records.find((r) => r.id === f.type)?.function, "marketing-and-sales", `${f.type} is not ours`); assert.ok(!definesPath(f.type, f.field), `${f.type}.${f.field} is there now`); }
+void test("a type built to its specification has nothing missing, and one built wrong is found", () => {
+  for (const t of TYPES_TO_COME) {
+    const e = t.entry, refs = [...e.refs ?? [], ...t.waitingRefs].map((r) => ({ field: r.field, to: r.to }));
+    const model = [{ id: e.id, data: e.data, function: "marketing-and-sales", schema: "s", refs }] as unknown as ReturnType<typeof readDataModel>["records"];
+    const whole = { rows: register.rows.map((r) => ({ ...r, writes: t.writers.some((w) => w.activity === r.activity) ? [...r.writes, e.id] : r.writes, contents: r.contents.map((x) => { const c = t.closes.find((y) => y.activity === r.activity && y.item === x.item); return c ? { ...x, state: "held", fix: null, fields: c.fields.map((f) => `${e.id}.${f}`) } : x; }) })) } as unknown as Register;
+    const schema = schemaOf(e, shapes), asBuilt = (s: unknown) => missingOf(t, whole, shapes, model, () => s);
+    assert.deepEqual(asBuilt(schema), []);
+    assert.notDeepEqual(asBuilt({ ...schema, required: ["id"] }), [], `${e.id}: other required fields are not found`);
+    assert.notDeepEqual(asBuilt({ ...schema, properties: Object.fromEntries(Object.entries(schema["properties"] as object).map(([k]) => [k, { type: "string" }])) }), [], `${e.id}: fields of another shape are not found`);
+    assert.notDeepEqual(missingOf(t, whole, shapes, model.map((m) => ({ ...m, refs: [] })), () => schema), refs.length ? [] : null, `${e.id}: a reference left out is not found`);
+    assert.notDeepEqual(missingOf(t, register, shapes, model, () => schema), [], `${e.id}: contents nobody holds are not found`);
+  }
 });
 
 // The types another function specifies. An activity of ours that needs one waits for that function's draft.

@@ -24,7 +24,7 @@ export const type: TypeToCome = {
       relationship: { type: "string", pattern: ID, description: "The relationship id of the sales partner it is made with, which says who looks after the partner and how things stand" },
       goals: {
         type: "array",
-        description: "The goals this partner has agreed to work toward. The statement, the figure and the day of each stay on the goal",
+        description: "The goals this partner has agreed to work toward. What the business means to reach stays on the goal and may move there. A figure the two sides signed is the term's, and a goal that moves does not change it",
         items: {
           type: "object",
           required: ["goal", "set_for"],
@@ -32,6 +32,7 @@ export const type: TypeToCome = {
           properties: {
             goal: { type: "string", pattern: ID, description: "The goal id" },
             set_for: { enum: ["this-partner", "whole-alliance"], description: "Whether this partner alone is to reach it, or all partners of the alliance together" },
+            term: { type: "string", pattern: ID, description: "The id of the term in this agreement that binds the partner to the goal. Left out while the goal is only aimed at. The signed figure is the one in that term" },
           },
         },
       },
@@ -129,7 +130,7 @@ export const type: TypeToCome = {
   nearest: [
     { type: "contract", differs: "This is the part of contract whose other side is a sales partner. The decision to split contracts by the role of the other side (C1-E4) gives each part to the function that deals with that side, and contract keeps the roles External Relationships holds, such as lenders, agencies and trade groups. Its dates, renewal, notice, terms, law and signed copy work as they do there. New here are the goals, the places and customers covered, the stages, the wind-down, joint decisions and dispute steps. Until contract is narrowed, its kinds partnership and reseller still overlap with this type." },
     { type: "partner", differs: "A partner record says what an outside organization is to the business and who looks after it, whether anything is signed or not. This is one signed agreement, and one partner can sign several in turn." },
-    { type: "goal", differs: "A goal says what is to be reached, by how much and by when. It names no partner. This lists the goals agreed with one partner and repeats nothing of them." },
+    { type: "goal", differs: "A goal says what is to be reached, by how much and by when. It names no partner. This lists the goals agreed with one partner and names the term that binds each. What was signed is the term's and stays as signed when the goal moves." },
   ],
   writers: [
     {
@@ -152,7 +153,7 @@ export const type: TypeToCome = {
     },
     {
       activity: E3_4_2_9,
-      fills: ["terms", "joint_decisions", "dispute_steps", "governing_law", "starts", "ends", "renewal", "notice_days", "signed_on", "document", "replaces"],
+      fills: ["terms", "goals[].term", "joint_decisions", "dispute_steps", "governing_law", "starts", "ends", "renewal", "notice_days", "signed_on", "document", "replaces"],
       reads: ["partner-agreement", "relationship", "decision-record", "obligation", "risk", "party"],
       missing: { answer: "wait", days: 14, says: "Terms are drawn up around goals and places, so it waits for the draft that holds them and asks for it after 14 days." },
       notGoodEnough: { answer: "ask-its-maker", days: 7, says: "Nobody can sign for a party whose legal name is not known, so whoever chose the partner is asked for it before a person is asked to sign." },
@@ -173,7 +174,7 @@ export const type: TypeToCome = {
   ],
   waitingRefs: [{ field: "relationship", to: "relationship" }],
   dropped: [
-    { what: "Each sales target with its figure and its day", why: "The draft was only described and never written out. The figure and the day are the goal's own, so the agreement lists the goal. A target both sides signed is also a term, in the words they signed." },
+    { what: "Each sales target with its figure and its day", why: "The draft was only described and never written out. What we aim at is the goal's own, so the agreement lists the goal. A target both sides signed is a term, in the words they signed, and the goal's line names that term." },
     { what: "The contract type's fields contract_type and our_role", why: "A partner agreement is always with a sales partner and the business is always the other partner, so both would say the same thing on every record." },
     { what: "The contract type's field amount", why: "What a partner earns is a share, held on the channel or the price list, and what the partnership brought in is worked out from orders." },
     { what: "The contract type's field obligations", why: "Risk and compliance opens the obligations and none of our activities fills the list. An obligation already cites the term it comes from in its basis." },
@@ -182,7 +183,7 @@ export const type: TypeToCome = {
     { id: "test-partner-one-2026", status: "draft", title: "Test agreement with test partner one", counterparty: "test-partner-one", relationship: "test-partner-one-partner", goals: [{ goal: "test-first-ten-sales", set_for: "this-partner" }], regions: ["Test region north"] },
     {
       id: "test-partner-two-2026", status: "issued", title: "Test agreement with test partner two", counterparty: "test-partner-two", relationship: "test-partner-two-partner",
-      goals: [{ goal: "test-yearly-sales", set_for: "this-partner" }, { goal: "test-alliance-reach", set_for: "whole-alliance" }],
+      goals: [{ goal: "test-yearly-sales", set_for: "this-partner", term: "yearly-target" }, { goal: "test-alliance-reach", set_for: "whole-alliance" }],
       regions: ["Test region south", "Test region west"], segments: ["test-small-shops"],
       stages: [
         { id: "try-out", stage: "The test partner sells one test product", opens_when: ["Both sides have signed"] },

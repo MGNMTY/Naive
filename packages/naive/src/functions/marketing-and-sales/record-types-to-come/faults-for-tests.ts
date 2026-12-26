@@ -2,7 +2,7 @@
 // beside this folder.
 import { definesPath, type Register } from "../../../checks/check-document-contents.ts";
 import { parseFieldPath, schemaHasPath } from "../../../core/field-path.ts";
-import { readDataModel } from "../../../records/index.ts";
+import { readDataModel, readSchema } from "../../../records/index.ts";
 import { catalogProblems, schemaOf, type Shapes } from "../../../records/record-catalog.ts";
 import { Validator, registryOf } from "../../../records/validate.ts";
 import type { TypeToCome } from "./shape.ts";
@@ -15,7 +15,6 @@ export const faultsOf = (t: TypeToCome, all: readonly TypeToCome[], register: Re
   const e = t.entry, out: string[] = [], model = readDataModel().records;
   const known = new Set([...model.map((r) => r.id), ...all.map((x) => x.entry.id)]);
   out.push(...catalogProblems({ function: FUNCTION, types: [e] }, shapes, known, () => FUNCTION));
-  if (model.some((r) => r.id === e.id)) out.push(`${e.id} is in the data model already`);
   const schema = schemaOf(e, shapes), has = (path: string): boolean => { const steps = parseFieldPath(path); return steps !== null && schemaHasPath(schema as never, steps); };
   for (const w of t.writers) {
     if (!register.rows.some((r) => r.activity === w.activity)) out.push(`${e.id}: its writer ${w.activity} is no activity of this function`);
@@ -51,17 +50,29 @@ export const faultsOf = (t: TypeToCome, all: readonly TypeToCome[], register: Re
   return out;
 };
 
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+/** What of a specified schema a built one does not have, or has otherwise, by path. The built one may say more in words. */
+const unlike = (want: unknown, got: unknown, at: string): readonly string[] => {
+  if (Array.isArray(want) || typeof want !== "object" || want === null) return same(want, got) ? [] : [`${at} is ${JSON.stringify(got) ?? "not there"} and not ${JSON.stringify(want)}`];
+  if (typeof got !== "object" || got === null) return [`${at} is not there`];
+  return Object.entries(want).flatMap(([k, v]) => ["description", "title", "$id", "$schema", "x-schema-version"].includes(k) && typeof v === "string" ? [] : unlike(v, (got as Record<string, unknown>)[k], `${at}.${k}`));
+};
+
 /** What is still missing before the type can be used. Empty once it is built to its specification. */
-export const missingOf = (t: TypeToCome, register: Register): readonly string[] => {
-  const e = t.entry, out: string[] = [], built = readDataModel().records.find((r) => r.id === e.id);
-  if (!built) return [`${e.id} is not in the data model`];
+export const missingOf = (t: TypeToCome, register: Register, shapes: Shapes, model = readDataModel().records, read: (_schema: string) => unknown = readSchema): readonly string[] => {
+  const e = t.entry, out: string[] = [], built = model.find((r) => r.id === e.id);
+  if (!built?.schema) return [`${e.id} is not in the data model`];
   if (built.data !== e.data) out.push(`${e.id} is ${built.data ?? "of no class"} in the data model and ${e.data} here`);
-  for (const p of Object.keys(e.properties)) if (!definesPath(e.id, p)) out.push(`the ${e.id} schema does not define ${p}`);
+  if (built.function !== FUNCTION) out.push(`${e.id} belongs to ${built.function ?? "no function"} in the data model`);
+  out.push(...unlike(schemaOf(e, shapes), read(built.schema), e.id));
+  // A reference left out until its type exists is owed for as long as the type is without it.
+  for (const r of [...e.refs ?? [], ...t.waitingRefs]) if (!built.refs?.some((x) => x.field === r.field && x.to === r.to)) out.push(`${e.id}.${r.field} is no reference to ${r.to}`);
   for (const w of t.writers) if (!register.rows.find((r) => r.activity === w.activity)?.writes.includes(e.id)) out.push(`${w.activity} does not write ${e.id}`);
-  // A content is closed when the activity's own record holds it, or when the document reads it from this type.
+  // A content is closed when the activity's own record holds it in these fields, or when the document reads it from this type.
   for (const c of t.closes) {
     const now = register.rows.find((r) => r.activity === c.activity)?.contents.find((x) => x.item === c.item);
-    if (now?.state !== "held" && !(now?.fix === "other-record" && now.holder === e.id)) out.push(`"${c.item}" of ${c.activity} is not held`);
+    const held = now?.state === "held" && c.fields.every((f) => now.fields.some((x) => x === `${e.id}.${f}`)), elsewhere = now?.fix === "other-record" && now.holder === e.id;
+    if (!held && !elsewhere) out.push(`"${c.item}" of ${c.activity} is not held by ${c.fields.join(", ")}`);
   }
   return out;
 };
