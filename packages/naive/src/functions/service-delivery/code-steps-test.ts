@@ -115,6 +115,14 @@ const reviewed = on({ ...twoClosed, "/v/.naive/workflow-runs.jsonl": runs }, two
 expect("review-procedures counts only the engagements that closed since the last finished run",
   !reviewed.holds && /1 engagement has closed since this workflow last finished on 2026-10-01/.test(reviewed.why), reviewed);
 
+// The day a job closed decides, not the day it was planned to end.
+const closedOn = (id: string, end: string | null, closed_on: string) => ({ ...ended(id, ""), end, closed_on, closed_by: "p-maya" });
+const sinceReview = (...jobs: { id: string }[]) => on({ ...copy(Object.fromEntries(jobs.map((j) => [`/v/service-delivery/engagements/${j.id}.json`, j]))), "/v/.naive/workflow-runs.jsonl": runs }, twoEngagementsClosed(ctx("5-1-2-develop-service-delivery-strategies", "review-procedures")));
+const closedLate = sinceReview(closedOn("a", "2026-09-20", "2026-10-10"), closedOn("b", null, "2026-10-12"));
+expect("review-procedures counts a job closed after the review, whether its planned end was earlier or it had none", closedLate.holds, closedLate);
+const closedEarly = sinceReview(closedOn("a", "2026-12-01", "2026-09-01"), closedOn("b", "2026-12-01", "2026-09-01"));
+expect("review-procedures leaves out a job closed before the review, though its planned end is later", !closedEarly.holds && /0 engagements have closed/.test(closedEarly.why), closedEarly);
+
 // ---- CODE_STEPS runs functions this file exports, each from a service-delivery step, and names no step and kind twice.
 const exported = new Set<unknown>(Object.values(own).filter((v) => typeof v === "function"));
 const keys = CODE_STEPS.map(keyOf);

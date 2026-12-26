@@ -57,8 +57,19 @@
         "type": "object",
         "required": [
           "id",
-          "measures",
-          "target"
+          "measures"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "target"
+            ]
+          },
+          {
+            "required": [
+              "threshold"
+            ]
+          }
         ],
         "additionalProperties": false,
         "properties": {
@@ -74,7 +85,7 @@
           "target": {
             "type": "string",
             "minLength": 1,
-            "description": "The line it must meet, as it is written to the customer (99.5 percent, 4 working hours)"
+            "description": "The line it must meet, as it is written to the customer (99.5 percent, 4 working hours), when no figure can stand for it"
           },
           "window": {
             "enum": [
@@ -89,6 +100,73 @@
           "method": {
             "type": "string",
             "description": "How it is measured and from which record or tool"
+          },
+          "metric": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "The metric that reads it, by id. Its readings are what was delivered, and its bands say how near a miss is"
+          },
+          "threshold": {
+            "type": "object",
+            "required": [
+              "comparison",
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "The line as figures, for code to compare a reading with; the sentence the customer reads is written from it. Give this or target, never both. Whether it was met is worked out and never stored",
+            "properties": {
+              "comparison": {
+                "enum": [
+                  "at-least",
+                  "at-most"
+                ]
+              },
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The unit the reading is in (percent, working hours)"
+              }
+            }
+          },
+          "remedy": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false,
+            "dependentRequired": {
+              "value": [
+                "unit"
+              ],
+              "unit": [
+                "value"
+              ]
+            },
+            "description": "What one miss of this target is worth to whoever it was promised to",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "credit",
+                  "repeat",
+                  "extension",
+                  "other"
+                ],
+                "description": "Money back, the work done again, more time, or something else"
+              },
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What value counts (percent of the month's fee, days)"
+              }
+            }
           }
         }
       }
@@ -106,7 +184,7 @@
     },
     "remedy": {
       "type": "string",
-      "description": "What the customer gets when a target is missed (a service credit, a free month, an extension)"
+      "description": "How a remedy is claimed and what holds for every target; what one miss of one target is worth is on the target"
     },
     "review_cycle": {
       "enum": [

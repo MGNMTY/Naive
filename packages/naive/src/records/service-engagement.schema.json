@@ -2,9 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "service-engagement.schema.json",
   "title": "Service engagement",
-  "description": "One client engagement, at service-delivery/engagements/<id>.json (route service-delivery/engagements/[id]): the client, the offer it delivers, each deliverable with its acceptance criteria and due date, approved and pending change requests, the budget and the status. It follows APQC PCF 5.3 (deliver service to customer: initiate, execute and complete service delivery). The work itself runs as handoffs, which the engagement lists by id. The service-delivery function owns it, and only the service-delivery agent (role service-delivery-agent) or a person writes it. Signing the statement of work is a legal-or-terms decision, and the engagement only records that it was signed.",
+  "description": "One client engagement, at service-delivery/engagements/<id>.json (route service-delivery/engagements/[id]): the client, the offer it delivers, each deliverable with its acceptance criteria and due date, approved and pending change requests, the budget and the status. It follows APQC PCF 5.4 (deliver service to customer: initiate, execute and complete service delivery). The work itself runs as handoffs, which the engagement lists by id. The service-delivery function owns it, and only the service-delivery agent (role service-delivery-agent) or a person writes it. Signing the statement of work is a legal-or-terms decision, and the engagement only records that it was signed.",
   "type": "object",
   "required": ["id", "client", "title", "deliverables", "status"],
+  "dependentRequired": { "closed_on": ["closed_by"], "closed_by": ["closed_on"] },
+  "allOf": [{ "if": { "required": ["closed_on"] }, "then": { "properties": { "status": { "enum": ["closed", "cancelled"] } } } }],
   "additionalProperties": false,
   "properties": {
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The engagement's id, the file name without .json" },
@@ -13,13 +15,121 @@
     "title": { "type": "string", "minLength": 1 },
     "sow_signed": { "type": ["string", "null"], "format": "date", "description": "The date both sides signed the statement of work, or null before then" },
     "start": { "type": ["string", "null"], "format": "date" },
-    "end": { "type": ["string", "null"], "format": "date", "description": "The planned end, or the actual end once closed" },
+    "end": { "type": ["string", "null"], "format": "date", "description": "The planned end. The day the job really closed is closed_on, so the plan is not lost" },
+    "contract": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The signed contract, by id. Its terms, dates, price and file stay there" },
+    "meetings": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" }, "description": "The meetings held on the job, by id: the kick-off, the reviews" },
+    "objectives": {
+      "type": "array",
+      "description": "What the client wants for its own business from the job, set at the start and answered at the close",
+      "items": {
+        "type": "object",
+        "required": ["id", "statement"],
+        "dependentRequired": { "target": ["measure", "unit"], "baseline": ["measure", "unit"] },
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "statement": { "type": "string", "minLength": 1, "description": "The result, in the client's words" },
+          "measure": { "type": "string", "minLength": 1, "description": "The figure that shows it" },
+          "unit": { "type": "string", "minLength": 1, "description": "What the figure counts" },
+          "source": { "type": "string", "minLength": 1, "description": "Where the figure is read" },
+          "baseline": { "type": "object", "required": ["value"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "as_of": { "type": "string", "format": "date" } }, "description": "Where the figure stands before the work" },
+          "target": { "type": "number", "description": "Where the figure should get to" },
+          "due": { "type": "string", "format": "date", "description": "When the client means to reach it, which is usually after the job ends" },
+          "owner": { "type": "string", "minLength": 1, "description": "Who answers for it on the client's side: a stakeholder or a role" },
+          "result": { "enum": ["met", "partly", "missed", "too-early"], "description": "Whether it was met, answered when the job is reviewed" },
+          "evidence": { "type": "string", "minLength": 1, "description": "What the answer rests on: a record id or a link" }
+        }
+      }
+    },
+    "approach": { "type": "string", "minLength": 1, "description": "How this job will be done, and where it departs from the offer's own procedure" },
+    "readiness": {
+      "type": "array",
+      "description": "What must be in place before work starts, or before a deliverable goes in, on either side",
+      "items": {
+        "type": "object",
+        "required": ["id", "what", "by"],
+        "dependentRequired": { "ready_on": ["checked_by"] },
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "what": { "type": "string", "minLength": 1, "description": "The thing, in plain words" },
+          "kind": { "enum": ["people", "access", "tool", "data", "compliance"], "description": "What sort of thing it is. people: someone of the client's. A place of ours with nobody in it is an assignment without a holder" },
+          "by": { "enum": ["us", "client"], "description": "Which side has to have it ready" },
+          "deliverable": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The deliverable that waits for it, by its id on this engagement. Absent: the start of the job waits for it" },
+          "record": { "type": "string", "minLength": 1, "description": "The route of the record the check was read from, when there is one" },
+          "ready_on": { "type": "string", "format": "date", "description": "The day it was found to be in place, or arrived from the client. Absent: it is not ready yet" },
+          "checked_by": { "type": "string", "minLength": 1, "description": "Who found it to be in place: a person or a role" },
+          "owner": { "type": "string", "minLength": 1, "description": "Who will close the gap" },
+          "due": { "type": "string", "format": "date", "description": "When it has to be ready" }
+        }
+      }
+    },
+    "assignments": {
+      "type": "array",
+      "description": "Each place on the job, who fills it and when. A place with no holder is an open gap, and starts is the day it must be filled by. Free hours and overfull weeks are worked out across jobs and never stored",
+      "items": {
+        "type": "object",
+        "required": ["id", "role"],
+        "dependentRequired": { "released_on": ["holder"] },
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "role": { "type": "string", "minLength": 1, "description": "The role, by id" },
+          "does": { "type": "string", "minLength": 1, "description": "What it answers for on this job" },
+          "holder": { "type": "object", "required": ["kind", "id"], "additionalProperties": false, "properties": { "kind": { "enum": ["person", "worker", "supplier", "fixed-asset"] }, "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" } }, "description": "The one person, digital worker, supplier or piece of equipment that fills it" },
+          "deliverables": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" }, "description": "The deliverables it works on, by their ids on this engagement. The one that answers for a deliverable is its owner" },
+          "skills": {
+          "type": "array",
+          "description": "What the place takes on this job",
+          "items": {
+            "type": "object",
+            "required": ["skill"],
+            "additionalProperties": false,
+            "properties": {
+              "skill": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The skill, by id" },
+              "level": { "type": "integer", "minimum": 1, "description": "The level the work needs, by its number on the skill" }
+            }
+          }
+        },
+          "starts": { "type": "string", "format": "date" },
+          "ends": { "type": "string", "format": "date", "description": "The day it is due to be free" },
+          "hours_per_week": { "type": "number", "minimum": 0, "description": "The hours a week it gives this job" },
+          "requisition": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The requisition that asks for the help, by id, when the place is filled from outside. The supplier's order is reached through it" },
+          "released_on": { "type": "string", "format": "date", "description": "The day it was really released" }
+        }
+      }
+    },
+    "engagement_rules": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The rules for dealing with this client, beyond the business's standing policy" },
+    "approvals": {
+      "type": "array",
+      "description": "Each yes a side gave, dated. The plan as it was approved is this record as it stood at that moment, so no second copy is kept",
+      "items": {
+        "type": "object",
+        "required": ["id", "of", "side", "by", "at"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "of": { "enum": ["plan", "change", "start"], "description": "What was approved" },
+          "change": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The change approved, by its id on this engagement" },
+          "side": { "enum": ["us", "client"] },
+          "by": { "type": "string", "minLength": 1, "description": "Who approved it: a person of ours or of theirs, by id" },
+          "at": { "type": "string", "format": "date-time" },
+          "decision": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The decision record behind our own yes, by id" },
+          "proof": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The artifact or interaction that shows it, by id" }
+        },
+        "allOf": [
+          { "if": { "properties": { "of": { "const": "change" } } }, "then": { "required": ["change"] }, "else": { "not": { "required": ["change"] } } },
+          { "if": { "properties": { "side": { "const": "client" } } }, "then": { "not": { "required": ["decision"] } } }
+        ]
+      }
+    },
     "deliverables": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
         "required": ["id", "description", "acceptance", "status"],
+        "allOf": [{ "if": { "required": ["delivered_on"] }, "then": { "properties": { "status": { "not": { "const": "planned" } } } } }],
         "additionalProperties": false,
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
@@ -27,13 +137,63 @@
           "acceptance": { "type": "string", "minLength": 1, "description": "The test the client applies to accept it. No deliverable starts without one" },
           "due": { "type": ["string", "null"], "format": "date" },
           "status": { "enum": ["planned", "in-progress", "delivered", "accepted", "rejected"] },
+          "term": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The term of the contract it meets, by its id in contract.terms" },
+          "owner": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The assignment that answers for it, by its id on this engagement. What a person is meant to achieve on the job is the deliverables they own" },
+          "effort": {
+            "type": "array",
+            "description": "The planned hours, skill by skill, where they differ from what the offer says one sale takes or the work is custom",
+            "items": {
+              "type": "object",
+              "required": ["skill", "hours"],
+              "additionalProperties": false,
+              "properties": {
+                "skill": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The skill, by id" },
+                "hours": { "type": "number", "minimum": 0, "description": "The planned hours" }
+              }
+            }
+          },
+          "place": { "type": "string", "minLength": 1, "description": "Where it goes: the client's site, system or person" },
+          "delivered_on": { "type": "string", "format": "date", "description": "The day it was handed over, beside due, the day it was promised" },
+          "rollback": { "type": "string", "minLength": 1, "description": "How to go back if it fails once in place, and until when that is possible" },
+          "left_with": {
+            "type": "array",
+            "description": "What the client is left with to run it",
+            "items": {
+              "type": "object",
+              "required": ["kind", "what"],
+              "additionalProperties": false,
+              "properties": {
+                "kind": { "enum": ["guide", "access", "training", "source"], "description": "What sort of thing it is" },
+                "what": { "type": "string", "minLength": 1, "description": "The thing, in plain words" },
+                "where": { "type": "string", "minLength": 1, "description": "A link or an artifact id. Never a password or a key" }
+              }
+            }
+          },
+          "reviews": {
+            "type": "array",
+            "description": "Each time the client judged it, oldest first, so the reason for a rejection outlives the acceptance after it. status agrees with the last one",
+            "items": {
+              "type": "object",
+              "required": ["on", "accepted", "by"],
+              "additionalProperties": false,
+              "properties": {
+                "on": { "type": "string", "format": "date", "description": "The day it was judged" },
+                "accepted": { "type": "boolean" },
+                "by": { "type": "string", "minLength": 1, "description": "Who judged it for the client: a party or a stakeholder by id" },
+                "reason": { "type": "string", "minLength": 1, "description": "Why. A no always says" }
+              },
+              "allOf": [
+                { "if": { "properties": { "accepted": { "const": false } } }, "then": { "required": ["reason"] } }
+              ]
+            }
+          },
           "evidence": { "type": "string", "description": "The evidence record that shows the client accepted it" }
         }
       }
     },
     "changes": {
       "type": "array",
-      "description": "Change requests (APQC 5.3.2.4 to 5.3.2.5): every scope change, with its effect on price and date, approved before the work",
+      "description": "Change requests (APQC 5.4.2.4 to 5.4.2.5): every scope change, with its effect on price and date, approved before the work",
       "items": {
         "type": "object",
         "required": ["id", "change", "status"],
@@ -43,6 +203,12 @@
           "change": { "type": "string", "minLength": 1 },
           "price_impact": { "type": "number", "description": "Added (or, negative, removed) price in the engagement's currency" },
           "days_impact": { "type": "integer", "description": "Days added to (or, negative, removed from) the end date" },
+          "reason": { "type": "string", "minLength": 1, "description": "Why it is needed: the fault found, or the new wish behind it" },
+          "requested_by": { "enum": ["us", "client"], "description": "Which side asked for it" },
+          "requested_on": { "type": "string", "format": "date", "description": "The day it was asked for" },
+          "deliverables": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" }, "description": "The deliverables it touches, by their ids on this engagement" },
+          "hours_impact": { "type": "number", "description": "Hours of work added (or, negative, removed), which is what a fixed-price change costs a small team" },
+          "if_not_made": { "type": "string", "minLength": 1, "description": "What the client loses if the answer is no" },
           "status": { "enum": ["requested", "approved", "rejected"] }
         }
       }
@@ -52,7 +218,27 @@
     "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code, such as USD" },
     "handoffs": { "type": "array", "items": { "type": "string" }, "description": "The ids of the handoffs that carry the work (operations/handoffs/<id>.json)" },
     "status": { "enum": ["proposed", "active", "paused", "closed", "cancelled"] },
-    "review": { "type": "string", "description": "The close review (APQC 5.3.3): what went well, why anything overran, what can be reused, the client's feedback" },
+    "review": { "type": "string", "description": "The close review (APQC 5.4.3): what went well, why anything overran, what can be reused, the client's feedback" },
+    "open_items": {
+      "type": "array",
+      "description": "What is still to be settled or done on either side that is no deliverable, from the first review of the contract to after the job closes",
+      "items": {
+        "type": "object",
+        "required": ["id", "item", "owner"],
+        "not": { "required": ["done_on", "dropped_because"] },
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "item": { "type": "string", "minLength": 1, "description": "What is left to do" },
+          "owner": { "type": "string", "minLength": 1, "description": "Who has it: a person, or a role at the client" },
+          "due": { "type": "string", "format": "date" },
+          "done_on": { "type": "string", "format": "date", "description": "The day it was done. Absent, with no dropped_because: it is still open" },
+          "dropped_because": { "type": "string", "minLength": 1, "description": "Why it will not be done after all" }
+        }
+      }
+    },
+    "closed_on": { "type": "string", "format": "date", "description": "The day the job was declared closed" },
+    "closed_by": { "type": "string", "minLength": 1, "description": "Who declared it closed: a person or a role" },
     "note": { "type": "string" }
   }
 }
