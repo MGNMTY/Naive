@@ -1,5 +1,5 @@
-// What 3.3.7.3 "Execute packaging strategy" is to write. It is specified and not built: the element names a request to carry
-// the packaging on the product and no activity raises it, so a package a person chose reaches nobody who can make it.
+// What 3.3.7.3 "Execute packaging strategy" writes. A request asks whoever makes the product to carry the package a
+// person chose.
 import { create } from "../../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";

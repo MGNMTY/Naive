@@ -1,5 +1,5 @@
-// What 3.5.3.10 "Conduct profitability analysis" is to write. It is specified and not built: the element still writes
-// nothing. It starts the question of whether a quote may go out, and 3.5.3.12 puts it to a person. No margin is stored.
+// What 3.5.3.10 "Conduct profitability analysis" writes. It starts the question of whether a quote may go out, and
+// 3.5.3.12 puts it to a person. No margin is stored.
 import { create } from "../../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";

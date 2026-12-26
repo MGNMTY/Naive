@@ -1,5 +1,5 @@
-// What 3.5.3.11 "Manage internal reviews" is to write. It is specified and not built: the element still writes nothing, so
-// nobody is asked to review a quote. It opens no decision: 3.5.3.12 reads the verdict into the one on the quote.
+// What 3.5.3.11 "Manage internal reviews" writes. One meeting reviews a finished quote. It opens no decision: 3.5.3.12
+// reads the verdict into the one on the quote.
 import { create } from "../../../../../engine/program/acts.ts";
 import { Meeting } from "../../../../../records/types/meeting.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";

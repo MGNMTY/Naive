@@ -1,5 +1,5 @@
-// What 3.4.2.7 "Develop partner and alliance management strategies" is to write. It is specified and not built: the
-// element writes nothing, so a partnership comes up for renewal and nobody is asked whether to keep it.
+// What 3.4.2.7 "Develop partner and alliance management strategies" writes. When a partnership comes up for renewal, a
+// person is asked whether to keep it.
 import { create } from "../../../../../engine/program/acts.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";

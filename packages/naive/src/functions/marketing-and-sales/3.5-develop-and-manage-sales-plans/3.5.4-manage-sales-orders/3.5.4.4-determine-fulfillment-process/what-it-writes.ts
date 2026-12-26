@@ -1,5 +1,5 @@
-// What 3.5.4.4 "Determine fulfillment process" is to write. It is specified and not built: the element names an owed request
-// to fulfil the order, and nothing raises it, so an accepted order reaches nobody who can fill it.
+// What 3.5.4.4 "Determine fulfillment process" writes. The order says how it is filled, and a request goes to whoever
+// fills it.
 import { create, modify } from "../../../../../engine/program/acts.ts";
 import { InventoryItem } from "../../../../../records/types/inventory-item.record.ts";
 import { Process } from "../../../../../records/types/process.record.ts";

@@ -1,5 +1,5 @@
-// What 3.2.5.3 "Monitor and report events influencing factors" is to write. It is specified and not built: the element
-// still works out a channel's results and writes nothing, so no record says which events may have moved them.
+// What 3.2.5.3 "Monitor and report events influencing factors" writes. A channel's results stay worked out, and the
+// channel says which events may have moved them.
 import { modify } from "../../../../../engine/program/acts.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";

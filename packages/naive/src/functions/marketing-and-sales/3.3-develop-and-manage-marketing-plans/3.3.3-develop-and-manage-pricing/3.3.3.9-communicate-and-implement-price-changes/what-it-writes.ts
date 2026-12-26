@@ -1,5 +1,5 @@
-// What 3.3.3.9 "Communicate and implement price changes" is to write. It is specified and not built: the element names only the
-// notice, which is drawn from the price lists, so nobody can see which customers were told of a new price, or when.
+// What 3.3.3.9 "Communicate and implement price changes" writes. The notice stays drawn from the price lists, and each
+// customer who was told has one exchange that says so and when.
 import { create } from "../../../../../engine/program/acts.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";

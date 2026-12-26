@@ -1,5 +1,5 @@
-// What 3.5.1.7 "Determine sales resource allocation" is to write. It is specified and not built: the element names an owed
-// decision, and nothing opens it, so who works on which sales is never asked and never kept.
+// What 3.5.1.7 "Determine sales resource allocation" writes. A person is asked who works on which sales, and the answer
+// is kept.
 import { create } from "../../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";

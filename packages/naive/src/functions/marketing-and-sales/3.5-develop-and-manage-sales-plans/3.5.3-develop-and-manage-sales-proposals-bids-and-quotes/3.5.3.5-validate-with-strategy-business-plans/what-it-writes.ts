@@ -1,5 +1,5 @@
-// What 3.5.3.5 "Validate with strategy/business plans" is to write. It is specified and not built: the element still writes
-// nothing. It adds the choices to the bid question that 3.5.3.3 started, puts it to a person, and opens no other.
+// What 3.5.3.5 "Validate with strategy/business plans" writes. It adds the choices to the bid question that 3.5.3.3
+// started, puts it to a person, and opens no other.
 import { modify } from "../../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";

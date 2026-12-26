@@ -1,5 +1,5 @@
-// What 3.4.2.12 "Communicate planning information to customer teams" is to write. It is specified and not built: the
-// element names the customer account, a type that does not exist yet, so nothing shows which customer was told what.
+// What 3.4.2.12 "Communicate planning information to customer teams" writes. One exchange for each message says which
+// customer was told what. The customer account waits for its own type.
 import { create } from "../../../../../engine/program/acts.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";

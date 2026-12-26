@@ -1,5 +1,5 @@
-// What 3.2.3.4 "Approve pricing strategies/policies and targets" is to write. It is specified and not built: the element
-// names a pricing decision that has no module, so today nobody is asked whether the rules and the prices may start.
+// What 3.2.3.4 "Approve pricing strategies/policies and targets" writes. A person is asked whether the rules and the
+// prices may start.
 //
 // It opens no second question. It finishes the one decision `pricing-strategy`: 3.2.3.2 made it, put off, with the sets of
 // rules, 3.2.3.3 added the targets, and this one adds `options` and `reasons` and moves `status` to open. The test record

@@ -1,5 +1,5 @@
-// What 3.2.3.3 "Establish pricing targets" is to write. It is specified and not built: the element names a pricing
-// decision that has no module, so today nobody is asked what price each product or service should aim for.
+// What 3.2.3.3 "Establish pricing targets" writes. The decision on the rules says what price each product or service
+// would aim for under each of them.
 //
 // It asks nothing of its own. It adds the target prices (`outcomes`) to the one decision `pricing-strategy`, which 3.2.3.2
 // makes, put off, with the sets of rules, and which 3.2.3.4 finishes and opens. The test record is the one 3.2.3.2 leaves.

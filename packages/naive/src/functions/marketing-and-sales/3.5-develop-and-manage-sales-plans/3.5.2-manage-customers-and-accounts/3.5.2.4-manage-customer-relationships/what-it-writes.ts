@@ -1,5 +1,5 @@
-// What 3.5.2.4 "Manage customer relationships" is to write. It is specified and not built: how each customer stands belongs
-// on the relationship, which is not in the data model yet, and what passes between the two sides is kept nowhere.
+// What 3.5.2.4 "Manage customer relationships" writes. What passes between the two sides is kept. How each customer
+// stands waits for the relationship, a type that is not in the data model.
 import { create } from "../../../../../engine/program/acts.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";

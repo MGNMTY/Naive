@@ -1,5 +1,5 @@
-// What 3.4.2.3 "Select alliances" is to write. It is specified and not built: the element names the relationship, a type
-// that does not exist yet, so nobody is asked today which partner to take on.
+// What 3.4.2.3 "Select alliances" writes. A person is asked which partner to take on. The relationship itself waits for
+// its own type.
 import { create } from "../../../../../engine/program/acts.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";

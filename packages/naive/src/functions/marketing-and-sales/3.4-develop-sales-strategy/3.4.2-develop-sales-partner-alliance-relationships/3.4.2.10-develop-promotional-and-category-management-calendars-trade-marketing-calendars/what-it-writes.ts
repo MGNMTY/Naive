@@ -1,5 +1,5 @@
-// What 3.4.2.10 "Develop promotional and category management calendars (trade marketing calendars)" is to write. It is
-// specified and not built: the element only compiles a calendar, so no trade program ever gets its deadlines from it.
+// What 3.4.2.10 "Develop promotional and category management calendars (trade marketing calendars)" writes. Each trade
+// program gets its deadlines from whoever plans it, and the calendar is compiled from them.
 import { modify } from "../../../../../engine/program/acts.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
 import { E3_4_2_10 } from "../../../handles.ts";

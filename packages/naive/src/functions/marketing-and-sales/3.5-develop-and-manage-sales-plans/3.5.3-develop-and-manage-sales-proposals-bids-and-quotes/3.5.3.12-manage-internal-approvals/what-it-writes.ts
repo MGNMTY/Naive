@@ -1,5 +1,5 @@
-// What 3.5.3.12 "Manage internal approvals" is to write. It is specified and not built: the element still writes nothing.
-// It completes the question 3.5.3.10 started and puts it to whoever decides. A person gives the answer.
+// What 3.5.3.12 "Manage internal approvals" writes. It completes the question 3.5.3.10 started and puts it to whoever
+// decides. A person gives the answer.
 import { modify } from "../../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";

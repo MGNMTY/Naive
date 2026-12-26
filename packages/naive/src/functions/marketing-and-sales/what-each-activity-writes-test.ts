@@ -1,6 +1,5 @@
-// The specifications of what the silent activities of category 3.0 are to write are sound, whether or not anybody has
-// built them. Green now. Whether an activity is built to its specification is asked by
-// what-each-activity-writes-acceptance-test.ts, which is red until it is.
+// The specifications of what the activities of category 3.0 write are sound, whether or not the code keeps to them. That it
+// does is asked by what-each-activity-writes-acceptance-test.ts.
 //
 //   node packages/naive/src/functions/marketing-and-sales/what-each-activity-writes-test.ts
 import { test } from "node:test";

@@ -1,5 +1,5 @@
-// What 3.2.2.4 "Assess brand performance management" is to write. It is specified and not built: the element still works
-// the figures out and writes nothing, so nobody is asked what to change when the brand is not seen as it was meant to be.
+// What 3.2.2.4 "Assess brand performance management" writes. The figures stay worked out. When the brand is not seen as
+// it was meant to be, a person is asked what to change.
 import { create } from "../../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";

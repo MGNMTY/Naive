@@ -1,5 +1,5 @@
-// What 3.4.5 "Establish customer management measures" is to write. It is specified and not built: the element names a
-// decision on the measures and its program has no work in it, so the customer figures of 3.3.5 have no measure to follow.
+// What 3.4.5 "Establish customer management measures" writes. A person is asked which measures of its customers
+// the business follows, so the customer figures of 3.3.5 have a measure to follow.
 import { create } from "../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";

@@ -1,5 +1,5 @@
-// What 3.2.7.2 "Acquire members to customer loyalty program" is to write. It is specified and not built: the element
-// names a customer account that is not in the data model, so today nobody is invited and no member is written down.
+// What 3.2.7.2 "Acquire members to customer loyalty program" writes. People are invited to the loyalty program by a
+// campaign. Who joined waits for the customer account, a type that is not in the data model.
 import { create } from "../../../../../engine/program/acts.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";

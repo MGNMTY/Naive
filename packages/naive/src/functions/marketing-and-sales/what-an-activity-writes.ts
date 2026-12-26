@@ -1,9 +1,10 @@
 // The shape of one activity's specification: which record it writes, which fields, from which inputs, and what it does in
 // each state an input can be in (EE-543). Nothing here runs the work. An activity's own specification sits in the folder
-// of its element (`what-it-writes.ts`), and silent-activities.ts lists them with the activities that still write nothing.
+// of its element (`what-it-writes.ts`), beside the element and the code its program runs.
 //
-// A specification changes no element. Torian agreed the specifications on 2026-12-26 (message
-// cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA). They are now being built: the element, its program and its words follow.
+// Torian agreed the specifications on 2026-12-26 (message cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA), and each
+// activity is built to its own: what-each-activity-writes-acceptance-test.ts holds it there. What nobody has built yet is
+// under "What the activities write" in README.md.
 import type { ElementId } from "../../core/element-id.ts";
 import type { FieldOf, ModifyAct, CreateAct, TypedHandle } from "../../engine/program/acts.ts";
 import type { Owed, RecordHandle } from "../../records/record-type.ts";

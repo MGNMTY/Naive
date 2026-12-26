@@ -1,5 +1,5 @@
-// What 3.5.2.3 "Manage sales/key account plan" is to write. It is specified and not built: the plan belongs on the customer
-// account, which is not in the data model yet, and the review held with the customer is kept nowhere.
+// What 3.5.2.3 "Manage sales/key account plan" writes. The review held with each key customer is kept. The plan itself
+// waits for the customer account, a type that is not in the data model.
 import { create } from "../../../../../engine/program/acts.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";

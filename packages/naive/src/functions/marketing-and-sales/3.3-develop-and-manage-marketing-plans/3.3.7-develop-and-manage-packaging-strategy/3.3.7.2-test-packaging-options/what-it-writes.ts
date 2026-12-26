@@ -1,5 +1,5 @@
-// What 3.3.7.2 "Test packaging options" is to write. It is specified and not built: the view puts the packaging tests on the same
-// decision 3.3.7.1 drafts, as evidence. So it fills the reasons of that decision and then opens it to a person.
+// What 3.3.7.2 "Test packaging options" writes. The view puts the packaging tests on the decision 3.3.7.1 drafts, as
+// evidence. So it fills the reasons of that decision and then opens it to a person.
 import { modify } from "../../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { PreRegistration } from "../../../../../records/types/pre-registration.record.ts";

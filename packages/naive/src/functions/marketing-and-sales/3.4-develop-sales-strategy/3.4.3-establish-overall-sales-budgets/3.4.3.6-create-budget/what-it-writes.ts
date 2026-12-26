@@ -1,5 +1,4 @@
-// What 3.4.3.6 "Create budget" is to write. It is specified and not built: the element names a request for the sales
-// budget line and its program raises none, so Finance is never asked for the money that selling needs.
+// What 3.4.3.6 "Create budget" writes. A request asks Finance for the money that selling needs.
 import { create } from "../../../../../engine/program/acts.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";

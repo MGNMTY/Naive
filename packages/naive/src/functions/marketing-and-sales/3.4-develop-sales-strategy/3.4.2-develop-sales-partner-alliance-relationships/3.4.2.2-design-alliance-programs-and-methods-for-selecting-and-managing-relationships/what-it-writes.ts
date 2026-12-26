@@ -1,5 +1,5 @@
-// What 3.4.2.2 "Design alliance programs and methods for selecting and managing relationships" is to write. It is
-// specified and not built: the element names the alliance program decision, and nothing opens it, so nobody is asked.
+// What 3.4.2.2 "Design alliance programs and methods for selecting and managing relationships" writes. A person is
+// asked how the business picks its partners and works with them.
 import { create } from "../../../../../engine/program/acts.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";

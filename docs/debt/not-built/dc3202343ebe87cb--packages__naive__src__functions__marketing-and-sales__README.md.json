@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/marketing-and-sales/README.md",
+  "anchor": "dc3202343ebe87cb",
+  "owner": "F-workflows",
+  "text": "- Only the calendar (3.2.6) and the trade work (3.4.2) are due by themselves, when a campaign changes. That any other of these activities starts by itself when a record it reads changes is not built: somebody asks for it."
+}

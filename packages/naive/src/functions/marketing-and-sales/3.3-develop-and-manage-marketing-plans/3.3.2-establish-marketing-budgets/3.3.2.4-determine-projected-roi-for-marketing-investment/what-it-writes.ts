@@ -1,5 +1,5 @@
-// What 3.3.2.4 "Determine projected ROI for marketing investment" is to write. It is specified and not built: the element
-// still names only the return, which is worked out, so nobody is ever asked whether the money should be spent.
+// What 3.3.2.4 "Determine projected ROI for marketing investment" writes. The return stays worked out, and a person is
+// asked whether the money should be spent.
 import { create } from "../../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { MarketingPlan } from "../../../../../records/types/marketing-plan.record.ts";

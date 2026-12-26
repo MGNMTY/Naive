@@ -1,5 +1,5 @@
-// What 3.5.2.1 "Select key customers/accounts" is to write. It is specified and not built: the mark belongs on the customer
-// account, which is not in the data model yet, so today the choice is neither asked nor kept anywhere.
+// What 3.5.2.1 "Select key customers/accounts" writes. A person is asked which customers get the closest care. The mark
+// on the customer account waits for that type.
 import { create } from "../../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";

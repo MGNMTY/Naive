@@ -1,5 +1,5 @@
-// What 3.2.3.2 "Establish guidelines for applying pricing and discounting" is to write. It is specified and not built:
-// the element names a pricing decision that has no module, so today nobody is asked which rules every price must follow.
+// What 3.2.3.2 "Establish guidelines for applying pricing and discounting" writes. A person is asked which rules every
+// price must follow.
 //
 // The pricing strategy is ONE decision, `pricing-strategy`, that three activities draw up in turn. This one makes it, put
 // off, with the sets of rules to choose from (`candidates`). 3.2.3.3 adds the price each set aims for (`outcomes`). 3.2.3.4

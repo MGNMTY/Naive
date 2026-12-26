@@ -1,5 +1,5 @@
-// What 3.5.5.3 "Evaluate partner/alliance results" is to write. It is specified and not built: the results stay worked out
-// from the sales, but what to do about a partner is a choice, and nothing asks it or keeps the reason.
+// What 3.5.5.3 "Evaluate partner/alliance results" writes. The results stay worked out from the sales. What to do about
+// a partner is a choice, so a person is asked and the reason is kept.
 import { create } from "../../../../../engine/program/acts.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";

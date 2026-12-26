@@ -1,5 +1,5 @@
-// What 3.3.7.1 "Plan packaging strategy" is to write. It is specified and not built: the element names the packaging strategy
-// decision and no activity opens it. It drafts the question and its options, and 3.3.7.2 adds the tests and opens it to a person.
+// What 3.3.7.1 "Plan packaging strategy" writes. It drafts the question of how to package a product and its options,
+// and 3.3.7.2 adds the tests and opens it to a person.
 import { create } from "../../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { MarketingBrand } from "../../../../../records/types/marketing-brand.record.ts";

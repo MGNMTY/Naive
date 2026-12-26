@@ -1,5 +1,5 @@
-// What 3.2.7.4 "Monitor customer loyalty program benefits to the enterprise and the customer" is to write. It is specified
-// and not built: the element still works the figures out and writes nothing, so nobody is asked what to change.
+// What 3.2.7.4 "Monitor customer loyalty program benefits to the enterprise and the customer" writes. The figures stay
+// worked out, and a person is asked what to change in the program.
 import { create } from "../../../../../engine/program/acts.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";

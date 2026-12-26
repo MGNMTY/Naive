@@ -1,5 +1,5 @@
-// What 3.5.5.2 "Provide marketing materials to sales partners/alliances" is to write. It is specified and not built: nothing
-// keeps which pieces a partner was sent or when, so an old piece in a partner's hands cannot be found.
+// What 3.5.5.2 "Provide marketing materials to sales partners/alliances" writes. Which pieces a partner was sent and
+// when is kept, so an old piece in a partner's hands can be found.
 import { create } from "../../../../../engine/program/acts.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";

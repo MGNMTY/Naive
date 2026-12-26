@@ -1,5 +1,5 @@
-// What 3.5.3.3 "Review RFP/RFQ request" is to write. It is specified and not built: the element still writes nothing, so
-// nobody is asked whether to bid. It starts that one question, and 3.5.3.5 adds the choices and puts it to a person.
+// What 3.5.3.3 "Review RFP/RFQ request" writes. It starts the one question of whether to bid, and 3.5.3.5 adds the
+// choices and puts it to a person.
 import { create } from "../../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";

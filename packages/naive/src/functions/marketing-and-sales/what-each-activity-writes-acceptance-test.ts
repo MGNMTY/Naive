@@ -1,7 +1,6 @@
-// The acceptance tests of the activities of category 3.0 that write no record today. RED ON PURPOSE: each fails until its
-// activity is built to its specification (`what-it-writes.ts` in the folder of its element). Torian agreed the
-// specifications on 2026-12-26 (message cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA), and they are now being
-// built. Nobody weakens one to make it pass.
+// The acceptance tests of the activities of category 3.0 that have a specification (`what-it-writes.ts` in the folder of
+// their element). Each holds its activity to it. Torian agreed the specifications on 2026-12-26 (message
+// cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA). Nobody weakens one to make it pass.
 //
 // For each activity, on a test business: its element names every record it writes; a run leaves exactly the fields the
 // specification says; and each input that is missing, not good enough, changed or taken back gets the answer the

@@ -1,5 +1,5 @@
-// What 3.2.5.4 "Analyze channel performance" is to write. It is specified and not built: the element still works out how
-// far each channel is from its target and writes nothing, so nobody is asked what to do with one that falls short.
+// What 3.2.5.4 "Analyze channel performance" writes. How far a channel is from its target stays worked out, and a
+// person is asked what to do with one that falls short.
 import { create } from "../../../../../engine/program/acts.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";

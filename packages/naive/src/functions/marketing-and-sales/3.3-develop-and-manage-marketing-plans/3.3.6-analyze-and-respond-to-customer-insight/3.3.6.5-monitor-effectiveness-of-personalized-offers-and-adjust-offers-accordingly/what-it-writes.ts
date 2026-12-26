@@ -1,5 +1,5 @@
-// What 3.3.6.5 "Monitor effectiveness of personalized offers and adjust offers accordingly" is to write. It is specified and
-// not built: how well an offer does is worked out, and today nobody is asked to keep, change or drop it, or to mend what broke.
+// What 3.3.6.5 "Monitor effectiveness of personalized offers and adjust offers accordingly" writes. How well an offer
+// does stays worked out. A person is asked to keep, change or drop it, and a request asks to mend what broke.
 import { create } from "../../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";

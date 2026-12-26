@@ -1,5 +1,5 @@
-// What 3.4.2.6 "Conduct planning activities for major trade customers" is to write. It is specified and not built: the
-// element names the customer account, a type that does not exist yet, so no planning meeting is ever called.
+// What 3.4.2.6 "Conduct planning activities for major trade customers" writes. A planning meeting is called for each
+// promotion and customer. The customer account waits for its own type.
 import { create } from "../../../../../engine/program/acts.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";

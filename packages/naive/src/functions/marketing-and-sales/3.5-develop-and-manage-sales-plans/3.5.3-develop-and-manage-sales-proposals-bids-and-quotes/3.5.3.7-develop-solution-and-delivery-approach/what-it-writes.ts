@@ -1,5 +1,5 @@
-// What 3.5.3.7 "Develop solution and delivery approach" is to write. It is specified and not built: the element still
-// writes nothing, so an offer the business lacks is never asked for. The approach itself waits for its own record type.
+// What 3.5.3.7 "Develop solution and delivery approach" writes. A request asks for an offer the business lacks. The
+// approach itself waits for its own record type.
 import { create } from "../../../../../engine/program/acts.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";

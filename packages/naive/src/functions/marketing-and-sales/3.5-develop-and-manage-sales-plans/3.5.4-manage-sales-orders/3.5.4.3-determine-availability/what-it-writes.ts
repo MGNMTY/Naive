@@ -1,5 +1,5 @@
-// What 3.5.4.3 "Determine availability" is to write. It is specified and not built: how much is free stays worked out, but
-// the day the customer is promised is a word the business gives, and nothing puts it on the order.
+// What 3.5.4.3 "Determine availability" writes. How much is free stays worked out. The day the customer is promised is
+// a word the business gives, so it goes on the order.
 import { modify } from "../../../../../engine/program/acts.ts";
 import { InventoryItem } from "../../../../../records/types/inventory-item.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";

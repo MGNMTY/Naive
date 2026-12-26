@@ -1,5 +1,5 @@
-// The activities of category 3.0 that write no record today, each with what is to happen to it.
-// `SPECIFIED` holds the ones whose record type exists: what each is to write is in the folder of its element.
+// The activities of category 3.0 that wrote no record when the document register was drawn up, each with what became of it.
+// `SPECIFIED` holds the ones whose record type exists: each writes what the specification in the folder of its element says.
 // `LEFT` holds the rest, with the reason it writes nothing for now.
 import type { ElementId } from "../../core/element-id.ts";
 import * as H from "./handles.ts";

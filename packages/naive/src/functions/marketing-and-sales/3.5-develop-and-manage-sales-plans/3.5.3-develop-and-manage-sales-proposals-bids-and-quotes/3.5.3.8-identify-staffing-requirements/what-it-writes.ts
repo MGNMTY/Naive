@@ -1,5 +1,5 @@
-// What 3.5.3.8 "Identify staffing requirements" is to write. It is specified and not built: the element still writes
-// nothing, so a role a bid needs and nobody fills is never asked for. The team plan itself belongs to Human capital.
+// What 3.5.3.8 "Identify staffing requirements" writes. A request asks for a role a bid needs and nobody fills. The
+// team plan itself belongs to Human capital.
 import { create } from "../../../../../engine/program/acts.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";

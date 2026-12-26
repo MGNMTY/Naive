@@ -1,5 +1,5 @@
-// What 3.4.4 "Establish sales goals and measures" is to write. It is specified and not built: the element names a request
-// for sales goals and a decision on the sales measures, and its program has no work in it, so neither is ever written.
+// What 3.4.4 "Establish sales goals and measures" writes. A person is asked which sales measures to follow, and a request
+// asks for the sales goals the business lacks.
 import { create } from "../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";

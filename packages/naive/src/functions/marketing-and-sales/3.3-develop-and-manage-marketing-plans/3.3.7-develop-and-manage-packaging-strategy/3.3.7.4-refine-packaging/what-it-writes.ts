@@ -1,5 +1,5 @@
-// What 3.3.7.4 "Refine packaging" is to write. It is specified and not built: the view makes a refinement a new decision, and no
-// activity opens one, so what customers say about a package never comes back to the person who chose it.
+// What 3.3.7.4 "Refine packaging" writes. The view makes a refinement a new decision, so what customers say about a
+// package comes back to the person who chose it.
 import { create } from "../../../../../engine/program/acts.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";

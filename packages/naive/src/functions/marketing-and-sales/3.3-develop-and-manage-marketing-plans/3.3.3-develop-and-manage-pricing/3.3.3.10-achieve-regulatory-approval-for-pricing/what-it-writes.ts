@@ -1,5 +1,5 @@
-// What 3.3.3.10 "Achieve regulatory approval for pricing" is to write. It is specified and not built: the element names a
-// request and no activity raises it, so a price the law controls could go on sale with nobody asked.
+// What 3.3.3.10 "Achieve regulatory approval for pricing" writes. A price the law controls is asked about before it
+// goes on sale.
 import { create } from "../../../../../engine/program/acts.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";

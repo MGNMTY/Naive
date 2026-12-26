@@ -1,5 +1,5 @@
-// What 3.2.4.5 "Identify required channel capabilities" is to write. It is specified and not built: the element names a
-// request that has no module, so today nobody records what a channel can carry or asks for the tool it lacks.
+// What 3.2.4.5 "Identify required channel capabilities" writes. Each channel says what it can carry, and a request asks
+// for the tool it lacks.
 import { create, modify } from "../../../../../engine/program/acts.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";

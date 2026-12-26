@@ -1,5 +1,5 @@
-// What 3.2.6.1 "Develop customer communication calendar" is to write. It is specified and not built: the element still
-// compiles a calendar from the campaigns and writes nothing, so no campaign ever gets its days from it.
+// What 3.2.6.1 "Develop customer communication calendar" writes. Each campaign gets its days, and the calendar is
+// compiled from them.
 import { modify } from "../../../../../engine/program/acts.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
 import { MarketingPlan } from "../../../../../records/types/marketing-plan.record.ts";
