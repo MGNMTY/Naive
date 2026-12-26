@@ -1,6 +1,7 @@
 // Which records the work of 8.7.5's activities calls for. Every value is a test value.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { placeOf } from "../../../../engine/program/acts.ts";
 import type { Facts, Rec } from "../../../../engine/program/program.ts";
 import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
 import { Incident } from "../../../../records/types/incident.record.ts";
@@ -72,4 +73,9 @@ test("a roster is due only where several help, and names nobody whose hours are 
 test("every service is judged by its requests, and by its failures once one names it", () => {
   const items = measures[1].parts[Metric.id]!.items(readOf({ [Service.id]: [rec("a"), rec("b")], [ServiceRequest.id]: [rec("on-a", { service: "a" })], [Incident.id]: [rec("outage", { services: ["a"] }), rec("unsaid")] }), f);
   assert.deepEqual(items.map((i) => [i.about, linksTo(i, ServiceRequest.id), linksTo(i, Incident.id)]), [["hours-to-settle-requests-a", ["on-a"], []], ["hours-to-end-failures-a", [], ["outage"]], ["hours-to-settle-requests-b", [], []]]);
+});
+
+test("a roster that stands for this month is looked at again when nobody is left to share the work", () => {
+  const drawn = (id: string): Facts => ({ ...f, records: new Map([[placeOf(ShiftSchedule), [rec(id)]]]) }), items = (on: Facts): readonly Item[] => rosterAndDoor[1].parts[ShiftSchedule.id]!.items(readOf({}), on);
+  assert.deepEqual([about(items(drawn("it-support-2026-03"))), about(items(drawn("it-support-2026-02"))), about(items(f))], [["it-support-2026-03"], [], []]);
 });

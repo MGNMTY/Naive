@@ -108,15 +108,17 @@ export const rosterAndDoor: readonly [Writing, How] = [specOf(writing, E8_7_5_7)
   title: "Manage IT service support resources",
   parts: {
     [ShiftSchedule.id]: {
-      prompt: "Several share the work of helping with IT, so somebody has to know whose turn it is. Say what the roster has to cover this month and when most people ask. Never give a person more hours than they have for the business.",
+      prompt: "Several share the work of helping with IT, so somebody has to know whose turn it is. Say what the roster has to cover this month and when most people ask. Never give a person more hours than they have for the business. Where a roster stands and its roles are gone from the inputs, give their stretches to a person.",
       items: (read, f) => {
         // Nobody is put down who has not said how many hours they have, and no role that is empty or does not say who holds it.
         const people = withLines(read(People), "people", (p) => typeof p["hours_per_week"] === "number"), roles = withLines(read(TeamPlan), "roles", (r) => r["status"] === "filled" && r["occupant"] !== undefined);
         // Those who help are the ones who have picked requests up. Where no request says who did, any agent may, and the founder always does.
         const requests = read(ServiceRequest).filter(asked), known = new Set(requests.flatMap((r) => wordsAt(r, "assigned_to")));
         const helpers = known.size || linesIn(roles, "roles").filter((r) => r["occupant"] === "agent").length + Math.max(1, linesIn(people, "people").length), month = f.today.slice(0, 7);
-        return roles.length && helpers > 1 ? [{
-          about: `it-support-${month}`, settled: { ends: lastDayOf(month) },
+        // A roster that stands for this month is looked at again also when there is nobody left to share the work with.
+        const about = `it-support-${month}`, drawn = (f.records.get(placeOf(ShiftSchedule)) ?? []).some((r) => r.id === about && stands(r));
+        return drawn || (roles.length && helpers > 1) ? [{
+          about, settled: { ends: lastDayOf(month) },
           from: [[TeamPlan, roles], ...(people.length ? [[People, people] as const] : []), [Service, read(Service).filter(inUse)], [ServiceRequest, requests]],
         }] : [];
       },
