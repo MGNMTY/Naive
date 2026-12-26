@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-inputs names for this file");
 // The route kind's rule (EE-305): locked beats held beats open, and the route has no events of its own.
 import { test } from "node:test";
 import assert from "node:assert/strict";

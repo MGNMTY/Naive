@@ -1,0 +1,68 @@
+{
+  "id": "rule-tests-inputs",
+  "realizes": [
+    "B5",
+    "B6",
+    "B7",
+    "B8",
+    "C1"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-348",
+    "EE-558"
+  ],
+  "no_design": "Tests of rules the kind contracts already state. No code under test changes, so there is nothing to design.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-348",
+        "case": "decision OnlyPersonDecides: only a person decides",
+        "test": "packages/naive/src/engine/kinds/decision-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "idea-slot ConfirmedByPerson: a confirmed slot was confirmed by the person",
+        "test": "packages/naive/src/engine/kinds/idea-slot-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "idea-slot InferredQuotesWords: an inferred reading quotes the person's words",
+        "test": "packages/naive/src/engine/kinds/idea-slot-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "idea-slot KeptReadingSureEnough: an inferred reading below the no line is not kept",
+        "test": "packages/naive/src/engine/kinds/idea-slot-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "phase OneStepMoves: a phase change moves from the phase the person read",
+        "test": "packages/naive/src/engine/kinds/phase-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "route NoDeadlock: declaring writes never locks a route behind itself: some declared writer of each route can run from nothing",
+        "test": "packages/naive/src/engine/kinds/route-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "request PersonOnlyPerson: only a person answers a request, and a person-only record is never made by an agent",
+        "test": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/program-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/decision-test.ts",
+      "packages/naive/src/engine/kinds/idea-slot-test.ts",
+      "packages/naive/src/engine/kinds/phase-test.ts",
+      "packages/naive/src/engine/kinds/route-test.ts",
+      "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/program-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv83LXUQe23X8HhNgv3272ota"
+  }
+}

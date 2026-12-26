@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-inputs names for this file");
 // Tests the decision kind (EE-058, EE-300, EE-306, decision.ts) over every status, event and actor, then the door's
 // reading of a decision record's write. The properties are the reference model's (docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/
 // decision/Decision.tla): only a person decides, withdraws or reopens, and a reopen past Validation needs a person's

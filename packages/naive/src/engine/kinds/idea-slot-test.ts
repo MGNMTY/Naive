@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-inputs names for this file");
 // The idea slot kind (EE-279, EE-300): a reading lands as unconfirmed, only a person confirms, sets or clears a slot,
 // and a reading never overwrites a confirmed slot, for a person too.
 import { test } from "node:test";

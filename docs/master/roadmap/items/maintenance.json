@@ -35,6 +35,7 @@
     "daedalus-configuration-management-guardrails",
     "daedalus-upgrade-baseline-exemption",
     "daedalus-build-1-walking-skeleton",
+    "rule-tests-inputs",
     "help-never-acts",
     "daedalus-effect-core-migration",
     "daedalus-lifecycle-roadmap",

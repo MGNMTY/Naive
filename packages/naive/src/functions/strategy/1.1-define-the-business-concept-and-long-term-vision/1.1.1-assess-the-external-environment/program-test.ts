@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-inputs names for this file");
 // Strategy 1.1.1 on an in-memory business, for the failure modes of B16 5.2 that change the program (EE-345). Each test
 // is one property of docs/master/B16-plans-verbs-and-requirements/models/failure-modes-1-1-1: a market with no competitor reaches met graded lower once a
 // person approves the searches (NoneFound, EventuallyMet and NoneMetGradedLower), and never before (NoneMetOnlyApproved);
