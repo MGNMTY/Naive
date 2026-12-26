@@ -341,6 +341,40 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 11 | open | not built (owner F-master): an initiative stopped part way by 1.3.6; [B15](../B15-programs/README.md) 8.4 rule 8 |
 | 12 | answered | [section 11](#person-choices-cards-later): person choices; only a person settles a drafted item |
 
+### Gap table for the `material-topic` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | A breaking change to its schema raises the version and ships a migration, and a run pinned to the old version has its write migrated at the door ([B1](../B1-levels-0-to-6/README.md)) |
+| 2 | answered | It keeps no copy of what it was judged from, so a changed source does not change it; a person writes the next version, and each version keeps the period it held ([B7](../B7-ownership-and-master-records/README.md#48-a-master-record-keeps-the-period-each-version-held)) |
+| 3 | answered | Activity 1.2.2.8 drafts it or a person writes it; it starts nothing, itself included ([Build contracts](#build-contracts)) |
+| 4 | answered | A required field that is missing fails the schema and nothing is written ([the contract](kinds/material-topic.json), write material-topic); a missing record its activity reads raises a request ([B8](../B8-inputs-import-fail-request/README.md)) |
+| 5 | open | not built (owner F-record-types): a material topic nobody puts in force stays proposed, and nothing asks the person again |
+| 6 | answered | The door admits an act id once ([B12 part 5.2](../B12-authority-and-threat-model/README.md#52-what-the-door-checks)) |
+| 7 | answered | A person reads it before it is in force; a wrong one is corrected in a later version, and the earlier version keeps its period ([B7](../B7-ownership-and-master-records/README.md#48-a-master-record-keeps-the-period-each-version-held)) |
+| 8 | answered | A draft is made inside a run, under the run's budget ([B15](../B15-programs/README.md#84-the-other-rules)) |
+| 9 | not applicable | the record stays in the box, and nothing sends it out |
+| 10 | answered | Two acts on one record are ordered by the timeline, and the second is refused; two edits of one draft are a version conflict ([the contract](kinds/material-topic.json), time) |
+| 11 | answered | Retired is absorbing, and the retired record stays readable ([Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla)) |
+| 12 | answered | Code or a person proposes it, only a person puts it in force or retires it from force, and an agent's own act is held ([Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla)) |
+
+### Gap table for the `prioritization-model` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | A breaking change to its schema raises the version and ships a migration, and a run pinned to the old version has its write migrated at the door ([B1](../B1-levels-0-to-6/README.md)) |
+| 2 | answered | It holds its own criteria and weights and declares no reference to another record, so no change elsewhere changes it ([the agreed specification](../../../packages/naive/src/functions/strategy/record-types-needed.md)) |
+| 3 | answered | Activity 1.3.3.1 drafts it or a person writes it; it starts nothing, itself included ([Build contracts](#build-contracts)) |
+| 4 | answered | A required field that is missing fails the schema and nothing is written ([the contract](kinds/prioritization-model.json), write prioritization-model); a missing record its activity reads raises a request ([B8](../B8-inputs-import-fail-request/README.md)) |
+| 5 | open | not built (owner F-record-types): a prioritization model nobody puts in force stays proposed, and nothing asks the person again |
+| 6 | answered | The door admits an act id once ([B12 part 5.2](../B12-authority-and-threat-model/README.md#52-what-the-door-checks)) |
+| 7 | answered | A person reads the criteria and weights before it is in force; a wrong one is retired and another is proposed ([Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla)) |
+| 8 | answered | A draft is made inside a run, under the run's budget ([B15](../B15-programs/README.md#84-the-other-rules)) |
+| 9 | not applicable | the record stays in the box, and nothing sends it out |
+| 10 | answered | Two acts on one record are ordered by the timeline, and the second is refused; two edits of one draft are a version conflict ([the contract](kinds/prioritization-model.json), time) |
+| 11 | answered | Retired is absorbing, and the retired record stays readable ([Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla)) |
+| 12 | answered | Code or a person proposes it, only a person puts it in force or retires it from force, and an agent's own act is held ([Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla)) |
+
 ## Open work
 
 - Resolve person choices P1 to P6 (section 11) with Torian.
