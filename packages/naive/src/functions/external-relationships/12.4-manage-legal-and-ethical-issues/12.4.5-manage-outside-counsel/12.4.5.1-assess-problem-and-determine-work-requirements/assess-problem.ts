@@ -48,8 +48,12 @@ export const keptFromModels = (f: Facts, m: Matter): string | null => {
 const inside = (t: string): string => t.trim().replace(/[.]+$/, "");
 /** A text as a sentence, with one full stop at its end. */
 const stop = (t: string): string => `${inside(t)}.`;
+/** What a matter says while no record says what losing it would cost. It says when, because a sum may be written down later. */
+const COST_UNSAID = "When this was written, nothing on record said what losing this would cost";
+/** Whether a record says what losing a matter would cost: the matter states what is at stake, or a notice demands a sum. */
+const costOnRecord = (m: Matter, notices: ReturnType<typeof noticesOf>): boolean => m.exposure !== undefined || notices.some((n) => (n.amount?.value ?? 0) > 0);
 /** The parts code settles from the records, for each one the matter does not say yet. */
-const settledPart = (f: Facts, m: Matter): Pick<Matter, "facts" | "turns_on" | "dates"> => {
+const settledPart = (f: Facts, m: Matter): Pick<Matter, "facts" | "turns_on" | "dates" | "could_lose"> => {
   const { risk, notices, duties, contracts } = known(f, m);
   const facts: readonly Fact[] = [
     { fact: `${stop(m.name)} Kind of matter: ${m.matter_type}${m.opened_on ? `, opened on ${m.opened_on}` : ""}${m.forum ? `, before ${m.forum}` : ""}.` },
@@ -62,6 +66,7 @@ const settledPart = (f: Facts, m: Matter): Pick<Matter, "facts" | "turns_on" | "
     facts: m.facts?.length ? m.facts : [...facts],
     ...(m.turns_on?.length ? { turns_on: m.turns_on } : turnsOn.length ? { turns_on: turnsOn } : {}),
     ...(m.dates?.length ? { dates: m.dates } : dates.length ? { dates: [...dates] } : {}),
+    ...(m.could_lose === undefined && !costOnRecord(m, notices) ? { could_lose: COST_UNSAID } : {}),
   };
 };
 
@@ -148,7 +153,7 @@ export const matterInWords = (r: Rec, f: Facts): string => {
   const by = (t: Tasks[number]): string => t.done_by === "outside-counsel" ? `for a lawyer${t.knowledge ? `, who must know this: ${inside(t.knowledge)}` : ""}` : t.person ? `for ${staff.find((p) => p.id === t.person)?.name ?? t.person}` : "for the business, and nobody is named yet";
   return [
     "What happened:", ...(m.facts ?? []).map((x) => `- ${x.fact}${x.evidence?.length ? ` (${named(x.evidence)})` : ""}`), `The question: ${m.question}`,
-    ...(m.could_lose ? [`What the business could lose: ${m.could_lose}`] : []), ...(m.could_win ? [`What it could win: ${m.could_win}`] : []),
+    ...(m.could_lose ? [`What the business could lose: ${stop(m.could_lose)}`] : []), ...(m.could_win ? [`What it could win: ${stop(m.could_win)}`] : []),
     ...(m.turns_on?.length ? [`It turns on: ${named(m.turns_on)}`] : []), ...(m.exposure ? [`At stake: ${money(m.exposure)}.`] : []),
     ...(m.hold ? [`Records to keep: ${stop(m.hold)}`] : []), ...(m.dates ?? []).map((d) => `By ${d.on}: ${d.what}`),
     "The tasks:", ...(m.tasks ?? []).map((t) => `- ${stop(t.what)} It is ${by(t)}${t.due ? `, due on ${t.due}` : ""}. ${t.cost ? `It may cost ${money(t.cost)}.` : "Nobody has said what it may cost."} (\`${t.id}\`)`),

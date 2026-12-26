@@ -396,6 +396,18 @@ test("a question to a person ends each sentence once, whatever full stop the mod
   await b.close();
 });
 
+test("what losing would cost is said not to be on record when no record says it, and never guessed by a model", async () => {
+  const guess = { ...DRAFT, could_lose: "It loses its customers" }, notice = { id: "n1", authority: "Test Court", received_on: "2026-12-01", kind: "assessment", subject: "Test notice", status: "open", risk: "r1" };
+  const lost = async (over: Partial<LegalMatter>, files: Files = {}) => { const b = business({ ...matter("m1", over), ...files }, () => guess); const t = await b.runFor("m1"), q = t.lines.findLast((l) => l.wait === t.waitsOn)?.question; await b.close(); return q?.kind === "confirm" ? q.records[0]?.value["could_lose"] : undefined; };
+  const unsaid = "When this was written, nothing on record said what losing this would cost";
+  assert.equal(await lost({}), unsaid);
+  assert.equal(await lost({ privileged: true }), unsaid, "a matter no model may be shown says it too");
+  assert.equal(await lost({ exposure: usd(9000) }), guess.could_lose);
+  assert.equal(await lost({ could_lose: "My own words" }), "My own words");
+  assert.equal(await lost({ risk: "r1" }, { "legal/authority-notices/n1.json": notice }), unsaid);
+  assert.equal(await lost({ risk: "r1" }, { "legal/authority-notices/n1.json": { ...notice, amount: usd(400) } }), guess.could_lose);
+});
+
 test("a matter names the business's own contract with the other side, and no draft or cancelled one", async () => {
   const paper = (id: string, over = {}): Files => ({ [`relationships/contracts/${id}.json`]: { id, title: "Wholesale agreement", counterparty: "north-roasters", contract_type: "reseller", status: "issued", ...over } });
   const b = business({ ...matter("m1"), ...paper("whole"), ...paper("old", { status: "void" }), ...paper("new", { status: "draft" }), ...paper("else", { counterparty: "ruiz" }) });
