@@ -1,0 +1,56 @@
+{
+  "id": "rule-tests-programs",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-348",
+    "EE-558"
+  ],
+  "no_design": "Tests of rules the kind contracts already state. No code under test changes, so there is nothing to design.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-348",
+        "case": "loop-occurrence BoundedTries: tries are bounded",
+        "test": "packages/naive/src/engine/kinds/loop-occurrence-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "recipe HeldTipNeverRenders: a held tip never renders",
+        "test": "packages/naive/src/engine/kinds/recipe-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "workflow-run HonestRunVerifies: an honest run verifies",
+        "test": "packages/naive/src/engine/kinds/workflow-run-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "workflow-run NoRerunOfStored: a stored step is never run again",
+        "test": "packages/naive/src/engine/kinds/workflow-run-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "workflow-run PersonSettlesTheirStep: only a person settles their step",
+        "test": "packages/naive/src/engine/kinds/workflow-run-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "workflow-run NothingFailed: a run that only found its records missing is never on record as failed",
+        "test": "packages/naive/src/engine/kinds/workflow-run-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/loop-occurrence-test.ts",
+      "packages/naive/src/engine/kinds/workflow-run-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv83LXUQe23X8HhNgv3272ota"
+  }
+}

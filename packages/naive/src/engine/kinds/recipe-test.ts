@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-programs names for this file");
 // Tests the recipe kind (EE-300, recipe.ts) against the rules its TLA+ model checks
 // (docs/master/B15-programs/models/recipe/Recipe.tla): the table breaks none of the machine's rules, only a person makes a recipe
 // live, an agent's keep is held for a person, an agent never accepts, a failed holdout goes live only over it, the

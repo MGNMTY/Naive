@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-programs names for this file");
 // Tests the workflow run kind (EE-227, EE-300, workflow-run.ts): the table breaks none of the machine's rules, the
 // four end states absorb, only a person answers or abandons, a run with a person's step unanswered never finishes,
 // the step after a parallel group starts only when every step of the group has settled, a step that calls another
