@@ -70,7 +70,7 @@ Two rows are open because Torian has not answered them. Neither is guessed at he
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | a run is pinned to its program's version ([the programs view](../../../../../docs/master/B15-programs/README.md)) |
-| 2 | open | not built: a change to an input rewrites a draft, an open decision or a request nobody answered. What it does to a record a person approved is not settled |
+| 2 | open | not built: a change to an input rewrites a draft, an open decision or a request nobody answered. What it does to a record a person approved is not settled. It is one open choice for every process, under "Open: a record that a person already approved" in the page on running again ([pull request 1809](https://github.com/MGNMTY/Naive/pull/1809)) |
 | 3 | answered | a change to a field the specification names starts it ([how it runs](#how-such-an-activity-runs)). 10.2.1.1 and 10.3.1.2 write the plan they read, and only fields they do not wait on |
 | 4 | answered | it waits, or goes on and says what was not known ([the 14](#the-14-that-are-specified)) |
 | 5 | open | not built: nobody answers a request yet, so 10.1.1.2 waits for a requirement that 10.1.1.1 can only ask for |
