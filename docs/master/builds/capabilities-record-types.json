@@ -1,0 +1,20 @@
+{
+  "id": "capabilities-record-types",
+  "realizes": ["C2.13"],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": ["packages/naive/src/functions/capabilities/new-types-test.ts"],
+    "skeleton": "20119a2771345c5114cefbda4de01687e2096b1b",
+    "frozen": [
+      "packages/naive/src/functions/capabilities/new-types-test.ts",
+      "packages/naive/src/functions/capabilities/new-types.ts",
+      "packages/naive/src/functions/capabilities/new-record-types.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
