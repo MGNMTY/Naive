@@ -1,0 +1,22 @@
+{
+  "says": "What is still open: the items of items.ts that a checkout can prove and that are not done, and the tests and checks nothing runs. It may only shrink: cli.ts --check fails when an item leaves it unfinished, when a finished one stays on it, or when a new test or check is run by nothing (EE-409).",
+  "items": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "unrun": [
+    "daedalus:first-consumer",
+    "daedalus:readiness-real-use",
+    "daedalus:subsystem.leaky-view",
+    "daedalus:subsystem.split-candidate",
+    "daedalus:subsystem.unrecognized"
+  ]
+}
