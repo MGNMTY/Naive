@@ -170,12 +170,14 @@ test("fo-ids: two programs that each say how their records are named pass when n
   assert.deepEqual(made(changes(B, ["pay-"]), changes(C, ["pay-late-"])), [`${B} ${C} goal`]);
 });
 test("a program that reads back only what it wrote is not made stale by another writer of the type, and one that reads all of it is", () => {
-  const keeps = (id: string, back: readonly (RecordHandle | OwnRecords)[], exitReads: readonly string[] = []): Program => process({ id: elementId(id), level: 3 }, {
-    activities: { [`${id}.N1`]: activity({ title: "a", entry: unwritten, exit: { ...unchecked, reads: exitReads }, tasks: { [`${id}.N1.N1`]: task.code.compute({ title: "keep", act: create(Goal, "id", { ids: [`${id}-`] }), reads: [], mayRead: back, compute: () => [] }) } }) },
+  const keeps = (id: string, back: readonly (RecordHandle | OwnRecords)[], exitReads: readonly string[] = [], reads: readonly (RecordHandle | OwnRecords)[] = []): Program => process({ id: elementId(id), level: 3 }, {
+    activities: { [`${id}.N1`]: activity({ title: "a", entry: unwritten, exit: { ...unchecked, reads: exitReads }, tasks: { [`${id}.N1.N1`]: task.code.compute({ title: "keep", act: create(Goal, "id", { ids: [`${id}-`] }), reads, mayRead: back, compute: () => [] }) } }) },
     triggers: [asked],
   });
   const started = (p: Program) => fanOut(asWritten([keeps(A, []), p], (place) => (place === placeOf(Goal) ? Goal.id : place)))(start(A));
   assert.deepEqual(started(keeps(B, [own(Goal, [`${B}-`])])), [A]);
+  assert.deepEqual(started(keeps(B, [], [], [own(Goal, [`${B}-`])])), [A], "one it waits for");
+  assert.deepEqual(started(keeps(B, [own(Goal, [`${B}-`])], [], [Goal])), [A, B]);
   assert.deepEqual(started(keeps(B, [], [placeOf(Goal)])), [A], "its exit check looks at what it wrote");
   assert.deepEqual(started(keeps(B, [Goal])), [A, B]);
   assert.deepEqual(started(keeps(B, [Goal, own(Goal, [`${B}-`])])), [A, B]);

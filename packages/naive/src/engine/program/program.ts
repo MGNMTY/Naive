@@ -426,7 +426,7 @@ type WithAct<T extends { readonly reads: readonly string[] }> = Omit<T, "kind" |
   readonly act: Act; readonly reads: readonly RecordHandle[]; readonly mayRead?: readonly RecordHandle[];
 };
 /** A compute task may also read back only what its own process wrote of a type. */
-type ComputeWithAct = Omit<WithAct<ComputeTask>, "mayRead" | "ownOf"> & { readonly mayRead?: readonly (RecordHandle | OwnRecords)[] };
+type ComputeWithAct = Omit<WithAct<ComputeTask>, "reads" | "mayRead" | "ownOf"> & { readonly reads: readonly (RecordHandle | OwnRecords)[]; readonly mayRead?: readonly (RecordHandle | OwnRecords)[] };
 /** The fields a task's act settles, in the shape the runner reads. Pure. */
 const acting = <T extends WithAct<GenerateTask | ComputeTask | PersonTask | LabelTask>>(t: T) => {
   const { mayRead = [], ...rest } = t;
@@ -452,10 +452,10 @@ export const task = {
   code: {
     compute: (t: Omit<ComputeTask, "kind" | "act" | "ownOf"> | ComputeWithAct): ComputeTask => {
       if (!hasAct(t)) return { kind: "compute", ...t };
-      const { mayRead = [], ...rest } = t, isOwn = (r: RecordHandle | OwnRecords): r is OwnRecords => "own" in r, typeRead = (r: RecordHandle | OwnRecords): RecordHandle => (isOwn(r) ? r.own : r);
+      const { mayRead = [], ...rest } = t, all = [...t.reads, ...mayRead], isOwn = (r: RecordHandle | OwnRecords): r is OwnRecords => "own" in r, typeRead = (r: RecordHandle | OwnRecords): RecordHandle => (isOwn(r) ? r.own : r);
       // A type the task also reads in full is not narrowed.
-      const full = new Set([...t.reads, ...mayRead.filter((r) => !isOwn(r)).map(typeRead)].map((r) => r.id)), back = mayRead.filter(isOwn).filter((r) => !full.has(r.own.id));
-      return { kind: "compute", ...acting({ ...rest, mayRead: mayRead.map(typeRead) }), ...(back.length ? { ownOf: new Map(back.map((r) => [placeOf(r.own), r])) } : {}) };
+      const full = new Set(all.filter((r) => !isOwn(r)).map((r) => typeRead(r).id)), back = all.filter(isOwn).filter((r) => !full.has(r.own.id));
+      return { kind: "compute", ...acting({ ...rest, reads: t.reads.map(typeRead), mayRead: mayRead.map(typeRead) }), ...(back.length ? { ownOf: new Map(back.map((r) => [placeOf(r.own), r])) } : {}) };
     },
     /** With acts, one modify for each record type it checks, whose fields are the ones that hold the citations. */
     sources: (t: Omit<SourcesTask, "kind" | "acts"> | (Pick<SourcesTask, "title" | "only"> & { readonly acts: readonly [ModifyAct, ...ModifyAct[]] })): SourcesTask =>
