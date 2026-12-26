@@ -131,9 +131,9 @@ export const noteTick = Effect.fnUntraced(function* (dir: string, at: string, ev
 /** Whether a run line is of the occurrence a start was for: the same program, and the same record or, like it, none. Pure. */
 const isOf = (e: Pick<StartedEntry, "workflow" | "subject">) => (r: Pick<WorkflowRun, "workflow" | "for">): boolean => r.workflow === e.workflow && (r.for ?? null) === (e.subject ?? null);
 
-/** How many lines the run log holds for what a start is for. A tick counts them before a start and reads them again after it. */
-export const linesFor = Effect.fnUntraced(function* (dir: string, e: Pick<StartedEntry, "workflow" | "subject">): Effect.fn.Return<number, NaiveError, "kernel/Files"> {
-  return (yield* readRuns(dir)).filter(isOf(e)).length;
+/** The run log's lines for what a start is for. A tick reads them before a start and again after it. */
+export const linesFor = Effect.fnUntraced(function* (dir: string, e: Pick<StartedEntry, "workflow" | "subject">): Effect.fn.Return<WorkflowRun[], NaiveError, "kernel/Files"> {
+  return (yield* readRuns(dir)).filter(isOf(e));
 });
 
 /** The person a start's run waits on, as its open run says, or null when no run of it is open on a person. */

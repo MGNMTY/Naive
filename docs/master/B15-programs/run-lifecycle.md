@@ -318,6 +318,7 @@ Three kinds carry a run on the graph today. Their build contracts are [the workf
 | `LoopNoJournal` | no journal, so a crash loses a started occurrence | `NoneLost` breaks |
 | `LoopRetryAnyFailure` | the tick retries any failure, not only a start that did not run | `NoDoubleRun` breaks |
 | `LoopTrustsExit` | the tick takes a run that returned as recorded and does not look in the run log | `NoneLost` breaks |
+| `LoopRetriesKilled` | the tick reads a killed run as one that did not start | `NoDoubleRun` breaks |
 | [`Recipe.tla`](models/recipe/Recipe.tla) `Recipe`, `Chart` | all three repairs: hold, unmask and once | hold |
 | `ShippedGate` | a gate that passes `recipes/**` for agents | `OnlyAPersonMakesLive` breaks |
 | `ShippedMask` | an agent that says it is a person | `OnlyAPersonMakesLive` breaks |
@@ -331,7 +332,7 @@ Trigger: a loop tick and a person both start the same due workflow for one subje
 2. The runner settles step 1 and stores its result. A crash here resumes from storage (`ConcurrentClaimedCrash` holds).
 3. The runner reaches a person's step, files one decision, and waits: running to waiting. The person answers, and the run goes on (`WorkflowWait`). Skipping the step instead breaks `PersonSettlesTheirStep` (`WorkflowWaitSkip`).
 4. The last step settles: waiting to running to finished.
-5. Failure path (`Concurrent`): with no claim, both processes run step 1 and `OneProcessPerRun` breaks. The loop's own bug paths are the same kind of double act: a coarse key (`Loop`) lets one answer start two runs, and a retry of any failure (`LoopRetryAnyFailure`) runs a started workflow twice. The opposite fault is a start that leaves no trace: a tick that trusts the exit of a run that stopped part way (`LoopTrustsExit`) breaks `NoneLost`, so the tick looks in the run log and records the run failed.
+5. Failure path (`Concurrent`): with no claim, both processes run step 1 and `OneProcessPerRun` breaks. The loop's own bug paths are the same kind of double act: a coarse key (`Loop`) lets one answer start two runs, and a retry of any failure (`LoopRetryAnyFailure`) runs a started workflow twice, and so does reading a killed process, which has no exit code, as one that did not start (`LoopRetriesKilled`). The opposite fault is a start that leaves no trace: a tick that trusts the exit of a run that stopped part way (`LoopTrustsExit`) breaks `NoneLost`, so the tick looks in the run log and records the run failed.
 
 ```mermaid
 sequenceDiagram
@@ -439,7 +440,7 @@ All 115 TLC configurations across the 22 model folders were verified with TLC (s
 | [missing-records](models/missing-records/MissingRecords.tla) | A run that finds records missing ends with nothing failed, and goes on when one is written ([grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program)) | `mr-design.cfg` holds; `mr-failed.cfg`, `mr-deaf.cfg`, `mr-end.cfg` and `mr-echo.cfg` break |
 | [retire](models/retire/Retire.tla) | One retire act freezes, drains and guards retirement ([run-lifecycle.md](#87-one-retire-act-for-everything-that-ends)) | `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break |
 | [workflow-run](models/workflow-run/WorkflowRun.tla), [WorkflowWait](models/workflow-run/WorkflowWait.tla) | Durable run claims, crash recovery and wait latches ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg` and `WorkflowWaitSkip.cfg` break |
-| [loop](models/loop/Loop.tla) | Loop journal and exact retry policy ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg`, `LoopRetryAnyFailure.cfg` and `LoopTrustsExit.cfg` break |
+| [loop](models/loop/Loop.tla) | Loop journal and exact retry policy ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg`, `LoopRetryAnyFailure.cfg`, `LoopTrustsExit.cfg` and `LoopRetriesKilled.cfg` break |
 | [recipe](models/recipe/Recipe.tla) | Recipe gate, mask and rollback invariants ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `Chart.cfg` and `Recipe.cfg` hold; `ShippedGate.cfg`, `ShippedMask.cfg` and `ShippedRollback.cfg` break |
 | [work-instruction](models/work-instruction/README.md) | Only a person puts an instruction in force; one text per run ([grammar-and-packs.md](grammar-and-packs.md#11-work-instructions-ee-413)) | `WorkInstruction-design.cfg` holds; `WorkInstruction-nopin.cfg` and `WorkInstruction-agentapproves.cfg` break |
 | [subject-runs](models/subject-runs/README.md) | One run per subject: nobody is held up, no change is missed ([one-run-per-subject.md](one-run-per-subject.md#statechart-and-models)) | `sr-design.cfg` and `sr-chart.cfg` hold; `sr-onerun.cfg`, `sr-memory.cfg`, `sr-end.cfg`, `sr-all.cfg` and `sr-second.cfg` break |
