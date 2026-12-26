@@ -18,6 +18,7 @@
     "computed-output-function",
     "printed-definition",
     "owed-names-count",
-    "process-contracts"
+    "process-contracts",
+    "record-schemas"
   ]
 }
