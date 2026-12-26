@@ -58,7 +58,7 @@
       "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts",
       "packages/naive/src/engine/program/held-chain-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2c9e3bf9435bd2e31c1a3aeff62e03b2a06eb60f",
     "frozen": [
       "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts"
     ]
