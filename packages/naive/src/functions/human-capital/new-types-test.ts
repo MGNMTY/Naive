@@ -80,7 +80,7 @@ describe("the acceptance check", () => {
     const types = (JSON.parse(readFileSync(new URL("./record-types.json", import.meta.url), "utf8")) as Catalog).types;
     for (const t of types) {
       assert.deepEqual(differences(clone(schemaOf(t, shapes)), registry.get(`${t.id}.schema.json`) as Node), [], t.id);
-      assert.deepEqual((records.find((r) => r.id === t.id)?.refs ?? []).map(({ field, to }) => ({ field, to })), t.refs ?? [], t.id);
+      assert.deepEqual((records.find((r) => r.id === t.id)?.refs ?? []).map(({ field, to }) => ({ field, to })), (t.refs ?? []).map(({ field, to }) => ({ field, to })), t.id);
     }
   });
   test("it passes a build that puts a description better", () => {
