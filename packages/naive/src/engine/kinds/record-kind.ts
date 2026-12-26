@@ -25,8 +25,8 @@
 import type {
   Actor, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, NodeState, Parsed, RefuseRule,
   RegisteredKind, Stage,
-} from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+} from "../../../../statechart/src/machine.ts";
+import { describe, nodeId } from "../../../../statechart/src/machine.ts";
 import type { Admission, Intent as DoorIntent } from "../../platform/graph/admit.ts";
 import { admit, isRunner } from "../../platform/graph/admit.ts";
 import { approvedEdit, personStates } from "./approved-edit.ts";

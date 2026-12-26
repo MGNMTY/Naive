@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/door-and-entry-classes/README.md",
-  "anchor": "c2645c538deb9099",
-  "owner": "F-master",
-  "text": "- Move Naive's writes onto the kernel's door, with the `Stored.intents` adapters in Naive (not built)."
-}

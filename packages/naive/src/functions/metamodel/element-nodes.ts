@@ -11,8 +11,8 @@
 // read as declared, because only a person verifies the level 1 contract (check-pcf-elements fails it as
 // `contract-by-person` too).
 
-import type { Effective, NodeId } from "../../../../kernel/src/machine/machine.ts";
-import { nodeId, type KindId } from "../../../../kernel/src/machine/machine.ts";
+import type { Effective, NodeId } from "../../../../statechart/src/machine.ts";
+import { nodeId, type KindId } from "../../../../statechart/src/machine.ts";
 import { elementState, type ElementState, STATUSES as ELEMENT_STATES } from "../../engine/kinds/element.ts";
 import { elementSlot, slotNode, STATUSES as SLOT_STATES, transition, type By, type Proof, type SlotData, type SlotEvent, type SlotState } from "../../engine/kinds/element-slot.ts";
 import { type Element, isDerived, isHole, isProposed, isVerified, SLOTS } from "./element.ts";

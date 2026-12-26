@@ -6,8 +6,8 @@
  *
  * Design for the kernel (EE-497), not wired: today's `NodeKind` lacks the three written slots.
  */
-import type { SideEffect } from "../../../../kernel/src/runs/program.ts";
-import type { Authority, EdgeKind, FieldPath, Effective, EventOf, GuardCtx, KindId, NodeKind, NodeState } from "../../../../kernel/src/machine/machine.ts";
+import type { SideEffect } from "../../../../statechart/src/program.ts";
+import type { Authority, EdgeKind, FieldPath, Effective, EventOf, GuardCtx, KindId, NodeKind, NodeState } from "../../../../statechart/src/machine.ts";
 
 // ---------------------------------------------------------------- the deliberate absence
 

@@ -199,7 +199,7 @@ stateDiagram-v2
 | `ot-told-only.cfg` (Naive never looks for itself) | `NothingLost` breaks |
 | `ot-twice.cfg` (the event's id is not its key) | `WrittenOnce` breaks in 3 steps |
 
-A whole program of several such calls, with a cancel and a lost engine, is [the kernel's model of outside work](../kernel/durable-work/README.md).
+This model covers one call. The model of a whole program of several such calls, with a cancel and a lost engine, left main with the kernel ([EE-539](../../decisions/EE-539.json)).
 
 ## 10. The eight aspects
 

@@ -46,7 +46,7 @@ The black-box view of this view, under Daedalus's standard for a complete archit
 |---|---|---|
 | Purpose | metrics each function is accountable for (KPIs) | not declared |
 | Function | how a definition is written: verb, object, restriction, trigger, purpose (prose) | verb frames (plans and verbs view, no kind, off graph) |
-| Authority | anyone creates a metric (an agent's draft is held); only a person activates or retires it. Anyone proposes or rewords a noun; only a person's decision admits, rejects, reopens or retires it | the Decisions view's `decision`: decide and reopen, `OnlyPersonDecides` |
+| Authority | anyone creates a metric (an agent's draft is held); only a person activates or retires it. Anyone proposes or rewords a noun; only a person's decision admits, rejects, reopens or retires it. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | the Decisions view's `decision`: decide and reopen, `OnlyPersonDecides` |
 | Behavior | metric proposed, active, retired; noun absent, proposed, admitted, retired, rejected | the inputs view's `request`: a breach raises one, and a child that needs an undeclared noun asks its parent; the Decisions view's decision state |
 | Structure | `metric` and `metric-reading` records; one `noun` file per noun | the ownership view's `route` |
 | Derivation | metric state; reading; noun state, verdict and citations | readings from the timeline; the term engine's verdict per text hash (request R-N1) |
@@ -150,7 +150,7 @@ APQC's tables say "Metric ID" and "KPI". The record type that followed ISO/IEC 1
 
 - A kept condition of an ongoing activity (B16 section 4.3) is a metric staying in its band.
 - Variance against a plan (B16) is a metric. A breach starts replanning (9.1.2.5).
-- A breach raises one request to the owning element, once, until it recovers or a person acknowledges it. A person decides the response.
+- A breach raises one request to the owning element, once, until it recovers or a person acknowledges it. A person decides the response, or Naive within a limit the business set (EE-542).
 - A metric is a computed characteristic noun. A person defines it, code computes it, an activity monitors it.
 - **Goodhart's law.** Every KPI is paired with a guard metric (handle time with repeat contacts).
 - **Leading and lagging links** ("training hours drive first-contact resolution") are hypotheses: a `bet` with evidence, tested by the readings.
@@ -188,7 +188,7 @@ The white-box view: how each face above is met, taken from the same kind contrac
 | Behavior | the metric record schema's transitions (the kind is generated from the schema); the noun kind's move table in [its contract](kinds/noun.json) |
 | Structure | `metric` and `metric-reading`, owned by Capabilities (13.0); `noun` files, owned and written by IT (8.0) through merged pull requests ([metric](kinds/metric.json), [noun](kinds/noun.json)) |
 | Derivation | state (5 worked examples) and reading (1); noun state (5 worked examples) and citations (1); [the metric state kind](../../../packages/naive/src/engine/kinds/metric-state.ts) |
-| Effects | `NotFound` raises a request, `VersionConflict` retries, `SchemaInvalid` parks or fails; a noun read fails closed; `VentureFs` readText, exists and listEntries ([the file service](../../../packages/kernel/src/ports/fs.ts)) |
+| Effects | `NotFound` raises a request, `VersionConflict` retries, `SchemaInvalid` parks or fails; a noun read fails closed; `VentureFs` readText, exists and listEntries ([the file service](../../../packages/effect-base/src/fs.ts)) |
 | Observation | ordering by the door's timeline position of the reading; a noun's by the git commit that changed its file ([the graph machine](../../../packages/naive/src/platform/graph/README.md)) |
 
 ### 6b. The noun kind (EE-382, EE-404)
@@ -329,7 +329,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 9 | not applicable | A metric and its readings stay in the box; a scorecard that leaves is a snapshot (B9). |
 | 10 | answered | Two recomputes of one metric are serialized by the door; readings are appended in order ([section 6](#6-business-performance-measurement)). |
 | 11 | answered | A superseded metric keeps its readings and raises no new requests ([section 6](#6-business-performance-measurement)). |
-| 12 | answered | Only a person defines a metric, chooses a KPI, sets a target and decides a breach response; code computes ([section 6](#6-business-performance-measurement)). |
+| 12 | answered | Until the business sets limits (EE-542), only a person defines a metric, chooses a KPI, sets a target and decides a breach response; code computes ([section 6](#6-business-performance-measurement)). |
 
 ## 9a. Gap table for `metric-state`
 
