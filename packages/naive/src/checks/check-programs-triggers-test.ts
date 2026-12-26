@@ -1,5 +1,6 @@
 // The typed triggers and the static trigger cycle check (B15 run lifecycle 8.3, model TriggerCycle.tla and its three
 // configs). Build spec typed-triggers, written before the bodies.
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { elementId } from "../core/element-id.ts";
@@ -65,9 +66,19 @@ test("a task's write named by place counts through typeOf, the same as a carried
   assert.deepEqual(triggerCycles([a, b], (place) => typeOfPlace(table, place)), [["9.1.1", "9.1.2"]]);
 });
 test("the three shipped record-state triggers name their record types by handle", () => {
-  const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [[p.id, t.type, t.state] as const] : []));
+  const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" && !t.fields ? [[p.id, t.type, t.state] as const] : []));
   assert.deepEqual(found.map(([id, type, state]) => [id, type.id, state]).toSorted(), [["1.3.2", "bet", "registered"], ["13.3.3", "handoff", "failed"], ["6.2.2", "support-case", "created"]]);
   for (const [, type] of found) assert.equal(type, [Bet, Handoff, SupportCase].find((h) => h.id === type.id));
+});
+test("every shipped trigger that waits for fields names its record type by handle, and each field is one its schema has", async () => {
+  const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" && t.fields ? [{ id: p.id, type: t.type, fields: t.fields }] : []));
+  for (const { id, type, fields } of found) {
+    const module: Record<string, unknown> = await import(`../records/types/${type.id}.record.ts`);
+    assert.ok(Object.values(module).includes(type), `${id} waits for ${type.id} by its handle`);
+    const schema: { readonly properties: Record<string, unknown> } = JSON.parse(readFileSync(new URL(`../records/${type.id}.schema.json`, import.meta.url), "utf8"));
+    assert.ok(fields.length > 0, `${id} names a field of ${type.id}`);
+    for (const field of fields) assert.ok(field in schema.properties, `${id} waits for ${type.id}.${field}`);
+  }
 });
 test("the shipped programs have no trigger cycle", () => {
   const table = routes();
