@@ -50,7 +50,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/check-removals-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "456c21adff9b6679f4cfffaf93735c988889fab8",
     "frozen": [
       "packages/daedalus/src/checks/check-removals-test.ts"
     ],
