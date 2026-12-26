@@ -1,0 +1,31 @@
+{
+  "id": "risk-and-compliance-activities-that-write",
+  "realizes": [
+    "C2.11"
+  ],
+  "five_step": "2026-12-24-element-logic",
+  "decisions": [
+    "EE-542"
+  ],
+  "no_design": "Eleven activities the view already describes get the rule that writes their record. The view gains only the record types those outputs are.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [
+      "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-test.ts",
+      "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-run-test.ts",
+      "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-spec-test.ts"
+    ],
+    "skeleton": "a51796e4678cc73b108b0cefa2a9dced0f4472e9",
+    "frozen": [
+      "packages/naive/src/functions/risk-and-compliance/what-an-activity-writes.ts",
+      "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-values.ts",
+      "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-test.ts",
+      "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-run-test.ts",
+      "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-spec-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}
