@@ -1,0 +1,45 @@
+{
+  "id": "model-says-why",
+  "realizes": [
+    "B8"
+  ],
+  "five_step": "2026-12-25-what-a-run-lacks",
+  "decisions": [
+    "EE-544"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-10: a model or a search that is asked too often does not answer for now, and the founder is not told that it refused them",
+        "test": "packages/naive/src/core/effect/model-answers-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-10: an answer that was cut off is not taken for a whole one, and the model itself can still be used",
+        "test": "packages/naive/src/core/effect/model-answers-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-12: each call to a model is a span with its tokens and the name of what went wrong, and holds no key and none of the words",
+        "test": "packages/naive/src/core/effect/model-answers-test.ts"
+      },
+      {
+        "source": "2026-12-25-what-a-run-lacks",
+        "case": "RL-10: a call that is given up is ended",
+        "test": "packages/naive/src/core/effect/model-answers-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/core/effect/model-answers-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/core/effect/model-answers-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  }
+}
