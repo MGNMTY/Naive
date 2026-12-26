@@ -16,7 +16,8 @@ flowchart LR
     N[naive: the venture in a box]
     CV[create-venture: the generator]
     D[daedalus: the build kit]
-    EC[kernel: the shared kernel's driven ports]
+    EC[effect-base: the shared Effect primitives]
+    SC[statechart: the state rules]
   end
   subgraph C[company/: our own business]
     AG[agents: the roles that work here]
@@ -26,7 +27,9 @@ flowchart LR
     R[repos: vendored source, read-only]
   end
   N --> EC
+  N --> SC
   D --> EC
+  D --> SC
   CV --> N
   D -. checks .-> N
 ```
@@ -61,9 +64,10 @@ Daedalus writes this table from [`daedalus.manifest.json`](./daedalus.manifest.j
 |---|---|---|
 | `create-venture` | `packages/create-venture` | CLI scaffolder for creating a new Naive venture. |
 | `daedalus` | `packages/daedalus` | Daedalus, the build kit: the architecture graph, configuration management, monorepo management, preflight, claims and the checks every package is built under (EE-359, EE-491). |
-| `kernel` | `packages/kernel` | The shared kernel every product runs on (EE-497, EE-511): its driven ports for errors, files, processes, tracing and running an effect, used by packages/daedalus and packages/naive. |
+| `effect-base` | `packages/effect-base` | The Effect primitives every package shares (EE-539): tagged errors, files, processes, tracing and running an effect. |
 | `naive-framework` | `.` (`packages/naive`) | Naive, a venture in a box: one live model of a business as code, every part a stateful object on one graph, driven by one timeline. |
 | `naive-site` | `company/site` | Our marketing site (Next.js and Nextra), in the company zone. |
+| `statechart` | `packages/statechart` | The state rules every node kind runs on (EE-539): the statechart machine, timers, propagation over edges and the words they are typed in. |
 <!-- generated:repo-packages end -->
 
 Coming in, not built: Polity's formal verification of law and ethics, starting with SPCT, and NTS. Their plan is on the master roadmap under the monorepo product.
