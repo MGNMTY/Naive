@@ -7,7 +7,7 @@
   "decisions": [
     "EE-125"
   ],
-  "no_design": "a fix: what the recipe sandbox may read is on main (realmReads in packages/naive/src/engine/recipes/sandbox.ts), and the child is let read the QuickJS packages where they really are, but looks them up by name, through a link it may not read",
+  "no_design": "a fix: what the recipe sandbox may read is on main (realmReads in packages/naive/src/engine/recipes/sandbox.ts), and the child is let read the QuickJS packages where they really are, but looks them up by name, through a link it may not read. The code was written on 2026-12-26 before Torian agreed it, and he agreed it the same day before it was marked ready",
   "spec": {
     "version": 1,
     "kinds": [],
