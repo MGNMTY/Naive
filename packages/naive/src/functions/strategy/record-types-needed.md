@@ -1,13 +1,15 @@
-# The record types Strategy still needs
+# The record types Strategy needed
 
 Up: [strategy](./README.md)
 
-A proposal. Torian has not agreed it, and no record type is added until he does.
-The specification a builder works from is the build record [`strategy-record-types`](../../../../../docs/master/builds/strategy-record-types.json), the frozen specification [`needed-record-types-strategy.ts`](../../checks/needed-record-types-strategy.ts) and its acceptance test [`needed-record-types-strategy-test.ts`](../../checks/needed-record-types-strategy-test.ts).
+Torian agreed this page on 2026-12-26 (`cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA`), and the three types it specifies are built: `prioritization-model`, `material-topic` and `initiative-performance`, defined in [`record-types.json`](./record-types.json).
+The page keeps what was measured before them, how the drafts were vetted and why each shape is as it is.
+The specification they were built from is the build record [`strategy-record-types`](../../../../../docs/master/builds/strategy-record-types.json), the frozen specification [`needed-record-types-strategy.ts`](../../checks/needed-record-types-strategy.ts) and its acceptance test [`needed-record-types-strategy-test.ts`](../../checks/needed-record-types-strategy-test.ts).
 
 ## What was measured
 
-Strategy's register, [`document-contents.json`](./document-contents.json), as `node packages/naive/src/checks/check-document-contents.ts` reads it on 2026-12-26: 88 rows, 466 contents, 40 held, 59 partly held and 367 absent.
+Strategy's register, [`document-contents.json`](./document-contents.json), as `node packages/naive/src/checks/check-document-contents.ts` read it on 2026-12-26 before the three types were built: 88 rows, 466 contents, 40 held, 59 partly held and 367 absent.
+With them built it reads 46 held, 59 partly held and 361 absent, and 1 content with no holder in place of 7.
 
 | Kind of gap | Count | What closes it |
 |---|---|---|
@@ -39,7 +41,7 @@ The other eight are below.
 | `current-business` | transactional | 5 contents in 1.2.1.1, 2 of them held by `mission` today | No. It is the business definition memo itself, a document put together from `product`, `business-model` and `process`. Its one claim of its own, where the business differs from what it says, is a finding. | Nothing a record should hold. | `mission`, `business-model`, `capability-cluster`. |
 | `structure-review` | transactional | 5 contents in 1.2.5.1 | No. Its levels and spans are counted from `org-unit`, so they are computed on read, and the rest is findings. | Nothing a record should hold. | `org-unit` for the counts, `audit-finding` for the units out of range. |
 
-Of the eight: four pass the rule, and each of the four overlaps an existing type, so each is a choice for the owner and none is specified here.
+Of the eight: four pass the rule, and each of the four overlaps an existing type, so each was a choice for the owner and none is specified here.
 Four fail, three as documents and one as a computation.
 None of the eight holds any of the seven contents with a null holder.
 
@@ -69,7 +71,7 @@ flowchart LR
 A type whose fields are there by name and take anything is not the type specified.
 So the specification says, for each field, what it takes and whether a record must carry it, and for a reference the record type it points at.
 It also gives records that are right and records that are wrong, and a built type must take the first and refuse the second.
-The register's notes name the fields and say nothing of their shapes, so each shape below is the plain reading, decided here and open to the owner like the rest of this page.
+The register's notes name the fields and say nothing of their shapes, so each shape below is the plain reading, decided here and agreed with the rest of this page.
 
 | Type | Field | What it takes | A record must carry it |
 |---|---|---|---|
@@ -94,8 +96,8 @@ Every record and every group in it is closed, as the repository's schemas are: a
 `set_by` is words and not a reference, as `owner` is on `strategic-initiative`, because a person is outside the box and no record type stands for one here.
 A schema cannot tell the id of one record type from the id of another, so where a reference points is held by the data model's references, and a wrong record can only show an id that is not in the form of one.
 
-Six of the seven contents become held.
-The seventh stays unheld by design, and what the register says of a computed content is the owner's to settle.
+Six of the seven contents are held.
+The seventh stays unheld by design: it is computed on read, and the register has no way yet to say so.
 
 A shared draft of December 23, `ranking`, comes near `prioritization-model`: it keeps the criteria and weights inside each ranking event.
 It has no definition of a criterion, no anchors for a score and no name of who set the weights.
@@ -128,12 +130,13 @@ Not part of this specification. The registers name a Strategy type as the holder
 
 Two of the `strategic-initiative` fields go with `prioritization-model`: `scores[]`, each initiative scored against each criterion, and `rank`.
 
-## Open choices for the owner
+## What was agreed on each choice
 
-Each has a recommendation, and none is taken. The specification is written to the recommendation, so a different answer changes the frozen test.
+Torian took the recommendation of each choice that has one. Choices 1 and 2 are built here.
+Choices 3, 4 and 6 are agreed and are builds of their own, choice 5 waits for the External Relationships view, and choice 7 has no recommendation here and stays open.
 
 1. **How the scoring model is kept.** (a) `prioritization-model`, a reference record Strategy owns, with scores and rank as fields of `strategic-initiative`. (b) The shared draft `ranking`, one event holding criteria, weights and every score together. Recommended: (a). The criteria are set before anything is scored and are read by every later scoring, which is what a reference list is. Under (b) the criteria are copied into each ranking and can differ between two rankings that should be comparable.
-2. **What `initiative-performance` is.** `shared/owed.ts` calls it a derived record type, and the element of 1.3.4.3 declares it computed. (a) A transactional record Strategy owns that holds the explanation, with the gap still computed on read. (b) No type: the explanation goes into `decision-record.reasons` when a decision is asked for, and is unheld when none is. (c) A field on Capabilities' `metric-reading`. Recommended: (a). The explanation is a person's claim about one period and is owed whether or not a decision follows. It changes the element's declared output from computed to stored, which is why it is a choice.
+2. **What `initiative-performance` is.** `shared/owed.ts` called it a derived record type, and the element of 1.3.4.3 declared it computed. (a) A transactional record Strategy owns that holds the explanation, with the gap still computed on read. (b) No type: the explanation goes into `decision-record.reasons` when a decision is asked for, and is unheld when none is. (c) A field on Capabilities' `metric-reading`. Recommended: (a). The explanation is a person's claim about one period and is owed whether or not a decision follows. It changed the element's declared output from computed to stored, which is why it was a choice.
 3. **What the register says of a computed content.** The sensitivity test of 1.3.3.1 has a null holder and can never get one. (a) Mark it `drop` with a note that the document computes it. (b) Give the register a way to say a content is computed, naming the computation. Recommended: (b), because a computed content is still owed by the document and `drop` says it is not ours to hold. Either way the count of contents with no holder falls from 7 to 0 only after this is settled; this build alone takes it to 1.
 4. **`strategic-option`.** (a) A master record Strategy owns, one per option, with `decision-record.candidates[]` pointing at it. (b) More fields on `decision-record.candidates[]`, which is the register's answer today. (c) The draft as written, an event with a judgement written onto it later. Recommended: (a). An option outlives the decision that weighs it, carries a cost over a horizon that a candidate label cannot, and 11 contents in 8 activities ask for it. (c) breaks the class.
 5. **`stakeholder-analysis` and `stakeholder-profile`.** (a) Widen Capabilities' `project-stakeholder-register` to cover the whole business. (b) Add Strategy's two drafted types. Recommended: wait for the External Relationships view, because the relationship kind it decides names the profile, and then prefer (a) unless that view needs the profile as a record.

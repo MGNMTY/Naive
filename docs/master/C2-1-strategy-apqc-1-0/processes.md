@@ -100,7 +100,7 @@ Each process group has its own page:
 | 1.1.4 | intake, or a change to the venture-goal | vision | vision, stakeholder-profile, alignment-map, request: communicate vision | venture-goal, validation-problem, constraints, goal, people, stakeholder-list | 1.1 |
 | 1.1.5 | an offer arrives, or the review set by a goal falls due | decision: restructuring | decision: restructuring, request: carry out deal | goal, constraints, ownership, exit, money-summary, competitor | B6 or B8 node |
 | 1.2.1 | the vision is accepted, or the founder opens the business strategy document | mission | mission, values, request: communicate mission | venture-goal, vision, validation-problem, stakeholder-profile, constraints, product | 1.2 |
-| 1.2.2 | the mission is accepted, or a bet review falls due | value-proposition | value-proposition, swot, bet | mission, validation-problem, stakeholder-profile, constraints, goal, market-analysis, industry-anatomy, competitor, money-summary, product, research-synthesis, validation-pricing, validation-solution | 1.2 |
+| 1.2.2 | the mission is accepted, or a bet review falls due | value-proposition | value-proposition, swot, bet, material-topic | mission, validation-problem, stakeholder-profile, constraints, goal, market-analysis, industry-anatomy, competitor, money-summary, product, research-synthesis, validation-pricing, validation-solution | 1.2 |
 | 1.2.3 | the value proposition is accepted | long-term-strategy | long-term-strategy, exit, strategic-plan | value-proposition, bet, mission, goal, ownership | 1.2 |
 | 1.2.4 | a goal or initiative changes in any function | cross-functional alignment | cross-functional alignment, request: realign | goal, strategic-initiative, long-term-strategy | computed |
 | 1.2.5 | the long-term strategy changes, or the team plan no longer covers the goals | decision: organizational design | decision: organizational design, request: team plan | team-plan, validation-team, goal, long-term-strategy | B6 or B8 node |
@@ -110,7 +110,7 @@ Each process group has its own page:
 | 1.2.9 | the strategy changes, or a stakeholder update falls due | strategy brief | strategy brief, request: communicate | mission, values, vision, goal, long-term-strategy, marketing-message | compiled |
 | 1.3.1 | objectives accepted, or the CX roadmap changes | strategic-initiative | strategic-initiative | goal, customer-experience-strategy, long-term-strategy, money-summary, validation-plan | 1.3 |
 | 1.3.2 | a candidate initiative is added | strategic-initiative | strategic-initiative | stakeholder-profile, money-summary, budget, validation-pricing | 1.3 |
-| 1.3.3 | candidates scored, or the budget changes | strategic-initiative | strategic-initiative, request: inform | constraints, money-summary, team-plan | 1.3 |
+| 1.3.3 | candidates scored, or the budget changes | strategic-initiative | strategic-initiative, prioritization-model, request: inform | constraints, money-summary, team-plan | 1.3 |
 | 1.3.4 | an initiative is selected | strategic-initiative | strategic-initiative, initiative-performance | goal, money-summary, product-market-fit | 1.3 |
 | 1.3.5 | an initiative is selected and measured | request: start initiative | request: start initiative | strategic-initiative | B6 or B8 node |
 | 1.3.6 | a review date on an initiative, or a measure crosses a line | execution review | execution review, decision: keep, change or stop | strategic-initiative, initiative-performance, bet | computed |

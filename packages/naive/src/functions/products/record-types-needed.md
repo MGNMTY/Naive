@@ -1,13 +1,15 @@
-# The record types Products still needs
+# The record type Products needed
 
 Up: [products](./README.md)
 
-A proposal. Torian has not agreed it, and no record type is added until he does.
-The specification a builder works from is the build record [`products-record-types`](../../../../../docs/master/builds/products-record-types.json), the frozen specification [`needed-record-types-products.ts`](../../checks/needed-record-types-products.ts) and its acceptance test [`needed-record-types-products-test.ts`](../../checks/needed-record-types-products-test.ts).
+Torian agreed this page on 2026-12-26 (`cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA`), and the one type it specifies is built: `warranty-claim-code`, defined in [`record-types.json`](./record-types.json).
+The page keeps what was measured before it, how the drafts were vetted and why each shape is as it is.
+The specification it was built from is the build record [`products-record-types`](../../../../../docs/master/builds/products-record-types.json), the frozen specification [`needed-record-types-products.ts`](../../checks/needed-record-types-products.ts) and its acceptance test [`needed-record-types-products-test.ts`](../../checks/needed-record-types-products-test.ts).
 
 ## What was measured
 
-Products' register, [`document-contents.json`](./document-contents.json), as `node packages/naive/src/checks/check-document-contents.ts` reads it on 2026-12-26: 66 rows, 467 contents, 67 held, 34 partly held and 366 absent.
+Products' register, [`document-contents.json`](./document-contents.json), as `node packages/naive/src/checks/check-document-contents.ts` read it on 2026-12-26 before the type was built: 66 rows, 467 contents, 67 held, 34 partly held and 366 absent.
+With it built it reads 68 held, 34 partly held and 365 absent, and every content names a holder.
 
 | Kind of gap | Count | What closes it |
 |---|---|---|
@@ -37,7 +39,7 @@ The fifth, `feature-map`, belonged to an activity that branch added, reading a p
 | `work-item` | transactional | 15 contents in 2 silent activities: 2.3.1.1 (7) and 2.3.1.9 (8) | Yes as a fact, no as an event. Work that is assigned, done and given a result is updated, so it is not one event. | The team with their roles and hours, which the register asks of `project`. | `project` of Capabilities for 8 of the 15, `pre-registration` for the question, the criteria and the results of a prototype, `risk`, and `handoff` of Service Delivery as the unit of agreed work. Reuse. |
 | `product-design` | master | 7 contents in 1 silent activity, 2.3.1.8 | No. It is the design description itself, a document. Each of its sections is held by a record that exists: `product`, `target-architecture`, `bill-of-materials`, `artifact`, `decision-record`, `requirement`, and `risk` for its hazards. | The interfaces between the parts, which the register asks of `target-architecture`. | The seven types named. |
 
-Of the four: three pass the rule, and each of the three overlaps an existing type, so two are a choice for the owner and one is plain reuse.
+Of the four: three pass the rule, and each of the three overlaps an existing type, so two were a choice for the owner and one is plain reuse.
 One fails as a document.
 One draft, `warranty-policy`, holds part of the content with a null holder, inside a record of the wrong class and without trouble codes.
 
@@ -61,7 +63,7 @@ flowchart LR
 A type whose fields are there by name and take anything is not the type specified.
 So the specification says, for each field, what it takes and whether a record must carry it.
 It also gives records that are right and records that are wrong, and a built type must take the first and refuse the second.
-The register's note names the fields and says nothing of their shapes, so each shape below is the plain reading, decided here and open to the owner like the rest of this page.
+The register's note names the fields and says nothing of their shapes, so each shape below is the plain reading, decided here and agreed with the rest of this page.
 
 | Field | What it takes | A record must carry it |
 |---|---|---|
@@ -72,9 +74,9 @@ The register's note names the fields and says nothing of their shapes, so each s
 | `repair_minutes` | A whole number of minutes from nothing up | No: a code with no repair, such as a fault, leaves it out |
 
 The record is closed, as the repository's schemas are: a field nobody specified is refused.
-`cover` is words and not a reference until the owner settles where the warranty's terms live, which is the second open choice below.
+`cover` is words and not a reference until `warranty-policy` exists, which is the second choice below.
 
-The one content with a null holder becomes held.
+The one content with a null holder is held.
 
 ## Needed early from a draft Products does not own
 
@@ -95,9 +97,10 @@ Not part of this specification. The register names a Products type as the holder
 
 Products' register also names a Strategy type as the holder of 9 such contents, counted in [Strategy's page](../strategy/record-types-needed.md).
 
-## Open choices for the owner
+## What was agreed on each choice
 
-Each has a recommendation, and none is taken. The specification is written to the recommendation, so a different answer changes the frozen test.
+Torian took the recommendation of each choice that has one. Choice 1 is built here, and choice 3 needs no build.
+Choice 2 is agreed and is a build of its own, once the Risk and Compliance thread is told. Choice 4 has no recommendation here and stays open.
 
 1. **How the claim codes are kept.** (a) `warranty-claim-code`, a reference record, one for each code, so a claim names a code that a check can resolve. (b) One reference record holding the whole list. (c) The draft: a `claim_codes` list inside a warranty policy. Recommended: (a). A list claims are read against is reference data, and one record for each code lets a code be added or retired without a new version of the promise to customers.
 2. **Where the warranty's terms live.** (a) `policy` of Risk and Compliance with a warranty topic and three more fields, which is the register's answer today. (b) The drafted `warranty-policy`, owned by Products, without its `claim_codes`. Recommended: (b), told to the Risk and Compliance thread before anything is built. A written warranty has parts a rule set does not: who may claim, when cover starts, how long it lasts and the remedy, each read by `support-case` when a claim comes in. 11 contents in 4 activities ask for them. It is not specified here because the register names an existing holder, and reuse is the rule until the owner says otherwise.

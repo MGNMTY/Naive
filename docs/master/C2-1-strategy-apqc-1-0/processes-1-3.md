@@ -61,7 +61,7 @@ Definition: Chooses and orders the initiatives the business will fund, within it
 
 | Activity | What it adds |
 |---|---|
-| 1.3.3.1 Prioritize strategic initiatives | priority and selection on each initiative |
+| 1.3.3.1 Prioritize strategic initiatives | the criteria initiatives are scored against, and priority and selection on each initiative |
 | 1.3.3.2 Communicate strategic initiatives to business units and stakeholders | requests to the performing functions and stakeholders to tell them |
 
 | Contract (drafted, person confirms) | Value |
@@ -69,7 +69,7 @@ Definition: Chooses and orders the initiatives the business will fund, within it
 | Trigger | candidates scored, or the budget changes |
 | End state | a selected, ordered set accepted by the founder |
 | Primary output | strategic-initiative |
-| Outputs | strategic-initiative (Stored); request: inform (Request) |
+| Outputs | strategic-initiative (Stored); prioritization-model (Stored); request: inform (Request) |
 | Inputs | constraints (function); money-summary (boundary); team-plan (boundary) |
 | Controls | decision rights |
 | Mechanisms | strategy agent (generate, judge); founder (decide, person store) |
@@ -86,14 +86,14 @@ Definition: Gives each selected initiative measures of value, with baselines; it
 |---|---|
 | 1.3.4.1 Identify business value drivers | value drivers on each initiative |
 | 1.3.4.2 Establish baselines for business value drivers | baselines |
-| 1.3.4.3 Monitor performance against baselines | computed performance against baselines |
+| 1.3.4.3 Monitor performance against baselines | each reading against the baseline with the explanation a person gave; the gap is computed on read |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | an initiative is selected |
 | End state | every selected initiative has measures and baselines |
 | Primary output | strategic-initiative |
-| Outputs | strategic-initiative (Stored); initiative-performance (Computed) |
+| Outputs | strategic-initiative (Stored); initiative-performance (Stored) |
 | Inputs | goal (function); money-summary (boundary); product-market-fit (function) |
 | Controls | exit criteria of the phase |
 | Mechanisms | strategy agent (generate, judge); code (store, compute, compile) |
