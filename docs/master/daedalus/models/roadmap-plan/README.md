@@ -26,10 +26,10 @@ Not modelled: an item marked milestone, which lists nothing and is done when the
 
 ## Where the code holds each action
 
-- `Add`, `AddFollow` and the shape rules (`NoDangling`, `NoCycle`, `NothingFollowsStanding`): [`problems` in packages/daedalus/scripts/roadmap-state.ts](../../../../../packages/daedalus/scripts/roadmap-state.ts#L210-L257), which refuses an unknown item in `after`, a follow of the standing item and a cycle.
-- `Remove` and `Rescope` (`NoOrphanBuild`, `OrderKept`): [`planChanges`](../../../../../packages/daedalus/scripts/roadmap-state.ts#L385-L392) refuses a build record no item lists and a listed build no item lists any more, and [its order rule](../../../../../packages/daedalus/scripts/roadmap-state.ts#L400-L409) refuses a follower that loses an earlier item without a new agreed_by.
+- `Add`, `AddFollow` and the shape rules (`NoDangling`, `NoCycle`, `NothingFollowsStanding`): [`problems` in packages/daedalus/scripts/roadmap-state.ts](../../../../../packages/daedalus/scripts/roadmap-state.ts#L214-L261), which refuses an unknown item in `after`, a follow of the standing item and a cycle.
+- `Remove` and `Rescope` (`NoOrphanBuild`, `OrderKept`): [`planChanges`](../../../../../packages/daedalus/scripts/roadmap-state.ts#L389-L396) refuses a build record no item lists and a listed build no item lists any more, and [its order rule](../../../../../packages/daedalus/scripts/roadmap-state.ts#L404-L413) refuses a follower that loses an earlier item without a new agreed_by.
 - The tested-build guard (`DoneMeansShown`, `plan-counts.cfg`): [`requiresOf`](../../../../../packages/daedalus/scripts/roadmap-state.ts) adds the node `tested/<item>`, done only when a listed build is merged and its spec lists an acceptance test (`untestedAt` reads the records), and the `building` gate of [`roadmapItemState`](../../../../../packages/naive/src/engine/kinds/roadmap-item.ts) holds the item while it is open.
-- `Change` (`AllCited`): [the plan.json rule](../../../../../packages/daedalus/scripts/roadmap-state.ts#L410-L416) and the intent comparison above.
+- `Change` (`AllCited`): [the plan.json rule](../../../../../packages/daedalus/scripts/roadmap-state.ts#L414-L420) and the intent comparison above.
 - The derived state (`DoneMeansShown`, `PersonGateHolds`, `StandingNeverDone`): [`roadmapItemState` in roadmap-item.ts](../../../../../packages/naive/src/engine/kinds/roadmap-item.ts#L69-L91), where the standing, person and unplanned gates come before any build is read, and an unanswered acceptance fails the last gate.
 
 Run with `node packages/daedalus/scripts/tla.ts docs/master/daedalus/models/roadmap-plan <cfg>`.

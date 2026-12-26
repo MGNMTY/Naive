@@ -3,12 +3,12 @@
  "note": "What each of Strategy's activities must produce, and whether a record it writes can hold it. The contents come from published templates and named methods, named per row in source; the state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold).",
  "function": "strategy",
  "baseline": {
-  "items": 420,
-  "held": 38,
-  "partly": 57,
-  "absent": 325,
+  "items": 466,
+  "held": 40,
+  "partly": 59,
+  "absent": 367,
   "noHolder": 7,
-  "uncovered": 6
+  "uncovered": 0
  },
  "rows": [
   {
@@ -2566,6 +2566,74 @@
    ]
   },
   {
+   "activity": "1.2.4",
+   "pcf": 10040,
+   "name": "Coordinate and align cross-functional and process strategies",
+   "document": "Strategy alignment matrix",
+   "alternative": "Catchball record, one sheet per function",
+   "basis": "standard",
+   "source": "Hoshin kanri (policy deployment) X-matrix, with catchball between levels",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The long-term objectives and the objectives for this year that they break into",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal.horizon and goal.cycle.year hold both, with goal.parent tying the year's objective to the long-term one, but the process writes no record",
+     "fields": [],
+     "holder": "goal"
+    },
+    {
+     "item": "Each function's own goals and top priorities for the year",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "goal.kind can say a goal is a function's, but no field of goal names which function it belongs to",
+     "fields": [],
+     "holder": "goal"
+    },
+    {
+     "item": "Which function goal serves which objective, and how strongly",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "goal.parent holds the link itself, and nothing holds the strength of the tie that the matrix marks in each cell",
+     "fields": [],
+     "holder": "goal"
+    },
+    {
+     "item": "The measure and the target each priority is held to",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal.measures[].statement and goal.measures[].target hold them on the goal record, which this process only reads",
+     "fields": [],
+     "holder": "goal"
+    },
+    {
+     "item": "Who answers for each priority and who supports it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "goal.owner names the one who answers, and no field names the functions that support",
+     "fields": [],
+     "holder": "goal"
+    },
+    {
+     "item": "The conflicts and the gaps found between a function's plan and the strategy",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit-finding.criterion would cite the objective and audit-finding.condition what the function's plan says instead; the alignment the element computes is stored nowhere",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "What each function is asked to change, and its answer",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "request.about, request.from and request.status hold an ask and its answer, and the process writes no request yet",
+     "fields": [],
+     "holder": "request"
+    }
+   ]
+  },
+  {
    "activity": "1.2.5.1",
    "pcf": 10049,
    "name": "Evaluate breadth and depth of organizational structure",
@@ -3607,6 +3675,87 @@
    ]
   },
   {
+   "activity": "1.2.9",
+   "pcf": 18916,
+   "name": "Communicate strategies internally and externally",
+   "document": "Strategic plan summary for publication",
+   "alternative": "Strategy communication plan, one line per audience",
+   "basis": "sourced",
+   "source": "https://www.business.nv.gov/siteassets/content/files/strategic-plan-template-v.1.pdf",
+   "writes": [
+    "strategy-brief"
+   ],
+   "contents": [
+    {
+     "item": "The questions a reader needs answered, in order, each pointing to the record that answers it",
+     "state": "held",
+     "fix": null,
+     "note": "strategy-brief.questions[].ask holds each question and statements[].record with statements[].attribute name the record field that answers it",
+     "fields": [
+      "strategy-brief.questions[].ask",
+      "strategy-brief.questions[].statements[].record",
+      "strategy-brief.questions[].statements[].attribute"
+     ]
+    },
+    {
+     "item": "The vision, as printed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "vision.statement holds it; strategy-brief only points at a record and holds no words of its own",
+     "fields": [],
+     "holder": "vision"
+    },
+    {
+     "item": "The mission, as printed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "mission.statement holds it; strategy-brief.questions[].statements[].attribute can only point there",
+     "fields": [],
+     "holder": "mission"
+    },
+    {
+     "item": "The core values",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "values.values[].name and values.values[].meaning hold them on the values record, which this process reads",
+     "fields": [],
+     "holder": "values"
+    },
+    {
+     "item": "The goals, with the objectives under each saying how much and by when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal.statement, goal.parent, goal.measures[].target and goal.due hold them on the goal record",
+     "fields": [],
+     "holder": "goal"
+    },
+    {
+     "item": "The strategies: the actions that will reach each objective",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "strategic-initiative.name, strategic-initiative.why and strategic-initiative.serves hold each action and the goal it serves",
+     "fields": [],
+     "holder": "strategic-initiative"
+    },
+    {
+     "item": "The opening message from the person who leads the business",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no field of strategy-brief holds prose; a written section that no record holds is a passage of the document, and publication-policy.channels[].rules[].role says in whose name it goes out",
+     "fields": [],
+     "holder": "document-passages"
+    },
+    {
+     "item": "Which readers inside and outside get it, through which channel, and who approves it going out",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "publication-policy.channels[].audience, channels[].rules[].content and channels[].rules[].approvers hold this, and the request to communicate is not written yet",
+     "fields": [],
+     "holder": "publication-policy"
+    }
+   ]
+  },
+  {
    "activity": "1.3.1.1",
    "pcf": 19975,
    "name": "Identify strategic priorities",
@@ -4218,6 +4367,245 @@
    ]
   },
   {
+   "activity": "1.3.5",
+   "pcf": 19507,
+   "name": "Execute strategic initiatives",
+   "document": "Initiative management plan",
+   "alternative": "Start request to each function that carries part of the work",
+   "basis": "sourced",
+   "source": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Templates_with_Instructions/Project_Management_Plan_PMP_Template_with_Instructions.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The approach: how the initiative will be run, in a summary an executive could read alone",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "project.purpose says what the business gets and no field of project says how the work is run",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "Who sponsors it, who runs it and what each answers for",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project.sponsor and project.manager hold the two roles; strategic-initiative.owner is one name and the process writes nothing",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "The scope, schedule and cost baselines the work is held to",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project.deliverables, project.milestones[].due and project.budget.value hold the three baselines",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "Who may decide what while the work runs, and what must go up for decision",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-rights.classes[].owner and classes[].level hold who decides each class and whether it is escalated",
+     "fields": [],
+     "holder": "decision-rights"
+    },
+    {
+     "item": "Who is told what, how often and by whom while the work runs",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project-stakeholder-register.engagement, frequency and owner hold it per stakeholder",
+     "fields": [],
+     "holder": "project-stakeholder-register"
+    },
+    {
+     "item": "The risks and open issues, and how one is escalated",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.cause, risk.owner and risk.treatment_plan hold a risk and the handoff or decision that carries it",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The authorization that tells each function to start its part, and its answer",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "request.about, request.from and request.status hold an ask and its answer, and the request to start an initiative is not written yet",
+     "fields": [],
+     "holder": "request"
+    },
+    {
+     "item": "How the result passes into the running of the business",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "project.deliverables lists what is produced and no field of project says who takes each one over or when",
+     "fields": [],
+     "holder": "project"
+    }
+   ]
+  },
+  {
+   "activity": "1.3.6",
+   "pcf": 21422,
+   "name": "Review execution of strategic initiatives",
+   "document": "Initiative assurance review report",
+   "alternative": "Keep, change or stop decision memo",
+   "basis": "sourced",
+   "source": "https://assets.publishing.service.gov.uk/media/68a58d2a0e26ebf0d8fb10e3/Assurance_Review_Report_Template_V3.1_August_2025.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The rating of whether delivery to time, cost and quality looks likely, with the reason in two sentences",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "audit.conclusion holds the reason in a sentence and no field of audit holds a red, amber or green rating; the review the element computes is stored nowhere",
+     "fields": [],
+     "holder": "audit"
+    },
+    {
+     "item": "Each concern with the evidence behind it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit-finding.condition, audit-finding.cause and audit-finding.effect hold a concern in the parts a finding needs",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "The recommendations in priority order, each classed as do now, do by a date or worth doing",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "corrective-action.steps[].step and steps[].due hold the action and its date, and no field holds the class of urgency",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "The blockers outside the initiative's control, with the consequence and where each is escalated",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.cause, risk.consequence and risk.treatment_plan hold a blocker, what it does and the decision that carries it",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "What changed in the market, and whether the case for the initiative still stands",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bet.evidence[].supports and bet.resolution.outcome hold what was observed against the claim the initiative rests on",
+     "fields": [],
+     "holder": "bet"
+    },
+    {
+     "item": "Progress against the recommendations of the review before",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps[].done and corrective-action.verified_on hold whether each earlier action was carried out and checked",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "The owner's comments and the decision to keep, change or stop",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.options, decision-record.answer and decision-record.decided_by hold the choice and who made it; the decision the element names is not written yet",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "When the next review is due and what it will cover",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "strategic-initiative.ends and milestones[].due are the only dates on the record, and no field holds a review date",
+     "fields": [],
+     "holder": "strategic-initiative"
+    }
+   ]
+  },
+  {
+   "activity": "1.3.7",
+   "pcf": 21423,
+   "name": "Refine strategic initiatives and project plans as needed",
+   "document": "Initiative change request",
+   "alternative": "Re-baselined initiative plan with its version history",
+   "basis": "sourced",
+   "source": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Templates_with_Instructions/Change_Request_Form_Template_with_Instructions.docx",
+   "writes": [
+    "strategic-initiative"
+   ],
+   "contents": [
+    {
+     "item": "What is to change, and whether it is scope, time or cost",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.question and candidates[].patch[].field with its value hold a proposed change to a record field by field; strategic-initiative holds only the plan as it now stands",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "Why: the review, the market shift or the performance that forces it, and what follows if nothing changes",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.reasons[].claim and reasons[].citations[].ref hold the reasons and what they rest on; strategic-initiative.why is why the initiative exists, not why it changes",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "The plan as revised: dates, budget and milestones",
+     "state": "held",
+     "fix": null,
+     "note": "strategic-initiative.starts, ends, budget.amount and milestones[].due hold the plan once the change is made",
+     "fields": [
+      "strategic-initiative.starts",
+      "strategic-initiative.ends",
+      "strategic-initiative.budget.amount",
+      "strategic-initiative.milestones[].name",
+      "strategic-initiative.milestones[].due"
+     ]
+    },
+    {
+     "item": "How far each date and figure moved against the plan as it stood before",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "strategic-initiative.updated dates the last change and no field keeps the baseline it replaced, so the movement cannot be shown",
+     "fields": [],
+     "holder": "strategic-initiative"
+    },
+    {
+     "item": "Whom and what else the change touches: goals, functions and other work",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "strategic-initiative.serves names the goals touched, and no field names the functions or the other initiatives that depend on it",
+     "fields": [
+      "strategic-initiative.serves"
+     ],
+     "holder": "strategic-initiative"
+    },
+    {
+     "item": "The risks of making the change and how each is met",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.cause and risk.treatment_plan hold a risk and its answer; strategic-initiative has no field for risk",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The alternatives considered and why each was set aside",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.candidates[].label and candidates[].withdrawn_why hold each option and why it left the table",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "The disposition: approved, sent back, deferred or refused, by whom and when",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "strategic-initiative.status can show an initiative dropped, and decision-record.status, decided_by and decided_at hold the ruling on the change itself",
+     "fields": [
+      "strategic-initiative.status"
+     ],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
    "activity": "1.4.1.1",
    "pcf": 20946,
    "name": "Assemble business model information",
@@ -4696,6 +5084,74 @@
      "note": "change-request.outcome is the only verification field in reach. Nothing the activity writes records a check.",
      "fields": [],
      "holder": "change-request"
+    }
+   ]
+  },
+  {
+   "activity": "1.4.3",
+   "pcf": 20955,
+   "name": "Establish business model governance",
+   "document": "Business model governance plan",
+   "alternative": "Terms of reference for whoever holds the business model",
+   "basis": "sourced",
+   "source": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Templates_with_Instructions/Governance_Management_Plan_Template_with_Instructions.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Each kind of decision about the business model, with who holds it and whether they decide, recommend or escalate",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-rights.classes[].description, classes[].owner and classes[].level hold exactly this, and the governance decision the element names is not written yet",
+     "fields": [],
+     "holder": "decision-rights"
+    },
+    {
+     "item": "How far each holder may go alone before a higher authority must approve",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "decision-rights.classes[].condition is free words and no field holds a threshold such as how many blocks of the model or how much revenue a change may move",
+     "fields": [],
+     "holder": "decision-rights"
+    },
+    {
+     "item": "What has been handed down, to whom and until when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "delegation.grants[].to, grants[].classes and grants[].expires hold each grant",
+     "fields": [],
+     "holder": "delegation"
+    },
+    {
+     "item": "Any standing body that advises or decides, its seats and how often it meets",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "board.boards[].kind, boards[].seats[].person and boards[].meets hold it, with boards[].reserved_matters for what only it may decide",
+     "fields": [],
+     "holder": "board"
+    },
+    {
+     "item": "How a matter is raised for decision, what must be prepared, and how the decision is recorded and told",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.rules[].text holds each rule of the procedure and policy.scope whom it binds; business-model has no field for how it is governed",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "How a change made outside the rules is noticed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control.objective, control.kind and control.frequency hold a detective control, and the element says nothing looks for such a change yet",
+     "fields": [],
+     "holder": "control"
+    },
+    {
+     "item": "What follows a change made outside the rules",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.trigger, containment[].step and steps[].step hold what stops the harm and puts it right, and the element says no record holds this yet",
+     "fields": [],
+     "holder": "corrective-action"
     }
    ]
   }
