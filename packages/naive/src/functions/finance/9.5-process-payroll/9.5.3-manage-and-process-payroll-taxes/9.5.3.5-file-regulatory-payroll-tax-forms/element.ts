@@ -3,11 +3,12 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ReportTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { FileRequest, FinanceAgent, PayrollTaxFormsDocument } from "../../../../shared/owed.ts";
+import { FinanceAgent, PayrollTaxFormsDocument } from "../../../../shared/owed.ts";
 import { Filing } from "../../../../../records/types/filing.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { PayRun } from "../../../../../records/types/pay-run.record.ts";
 import { Payment } from "../../../../../records/types/payment.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 import { TaxRegistration } from "../../../../../records/types/tax-registration.record.ts";
 
 // APQC PCF 8.0, element 10868, name: "File regulatory payroll tax forms"
@@ -27,11 +28,8 @@ export const e9_5_3_5: Element = {
     due: proposed([{ record: TaxRegistration }, { record: Obligation }], TEMPLATE_DRAFT),
     signed_by: proposed({ record: Filing }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
-    { record: PayrollTaxFormsDocument, type: "compiled", place: "inside" },
-    { record: FileRequest, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["compiled","stored"], CONTRACT_CHOICE),
+  outputs: proposed([{ record: Request, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: PayRun, place: "inside" },
     { record: Payment, place: "inside" },

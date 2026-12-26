@@ -33,6 +33,7 @@ export const e9_5_3_4: Element = {
     { record: PayRun, place: "inside" },
     { record: People, place: "inside" },
     { record: TaxRegistration, place: "inside" },
+    { record: Obligation, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),

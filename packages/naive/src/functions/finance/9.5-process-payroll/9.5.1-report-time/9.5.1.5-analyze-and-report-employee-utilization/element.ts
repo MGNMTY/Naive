@@ -3,12 +3,13 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { MetricTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { FinanceAgent, LeaveAndUtilization, LeaveAndUtilizationComputation, TimeEntry } from "../../../../shared/owed.ts";
+import { FinanceAgent, LeaveAndUtilization, LeaveAndUtilizationComputation } from "../../../../shared/owed.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../../records/types/metric.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
+import { Timesheet } from "../../../../../records/types/timesheet.record.ts";
 
 // APQC PCF 8.0, element 10857, name: "Analyze and report employee utilization"
 // APQC PCF 8.0, element 10857, definition: "Monitoring the number of productive hours for employees."
@@ -20,7 +21,7 @@ export const e9_5_1_5: Element = {
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.53), content: proposed("work out", TEMPLATE_DRAFT) },
   object: proposed(objectOf(MetricTemplate, { of: People, words: "working time spent on productive work" }, {
     question: proposed({ record: Metric }, TEMPLATE_DRAFT),
-    measured: proposed([{ record: TimeEntry }, { record: ServiceEngagement }, { record: Project }], TEMPLATE_DRAFT),
+    measured: proposed([{ record: Timesheet }, { record: ServiceEngagement }, { record: Project }], TEMPLATE_DRAFT),
     calculation: proposed({ record: Metric }, TEMPLATE_DRAFT),
     latest: proposed({ computed: LeaveAndUtilizationComputation, from: E9_5_1_5 }, TEMPLATE_DRAFT),
     baseline: proposed({ record: MetricReading }, TEMPLATE_DRAFT),
@@ -30,10 +31,9 @@ export const e9_5_1_5: Element = {
   outputs: proposed([{ record: LeaveAndUtilization, type: "computed", place: "inside", by: LeaveAndUtilizationComputation }], CONTRACT_CHOICE),
   output_types: proposed(["computed"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: TimeEntry, place: "inside" },
+    { record: Timesheet, place: "inside" },
+    { record: Metric, place: "inside" },
     { record: People, place: "inside" },
-    { record: ServiceEngagement, place: "inside" },
-    { record: Project, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),

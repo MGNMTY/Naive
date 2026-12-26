@@ -5,7 +5,7 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { TaxTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { FileRequest, FinanceAgent, PayRunPaid, PayrollTaxFormsDocument, PayrollTaxPlanDecision } from "../../../shared/owed.ts";
+import { FinanceAgent, PayRunPaid, PayrollTaxFormsDocument } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Filing } from "../../../../records/types/filing.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
@@ -13,6 +13,9 @@ import { PayRun } from "../../../../records/types/pay-run.record.ts";
 import { Payment } from "../../../../records/types/payment.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { TaxRegistration } from "../../../../records/types/tax-registration.record.ts";
+import { Policy } from "../../../../records/types/policy.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 const FilingDateNear = owed("filing-date-near", "trigger", "a schedule with no module yet", "a filing date on an obligation nears");
 
@@ -34,9 +37,9 @@ export const e9_5_3: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: Payment, type: "stored", place: "inside" },
-    { record: PayrollTaxPlanDecision, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
     { record: PayrollTaxFormsDocument, type: "compiled", place: "inside" },
-    { record: FileRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","compiled"], VIEW_DRAFT),
   inputs: proposed([
@@ -44,6 +47,10 @@ export const e9_5_3: Element = {
     { record: TaxRegistration, place: "inside" },
     { record: Obligation, place: "inside" },
     { record: People, place: "inside" },
+    { record: Payment, place: "inside" },
+    { record: Policy, place: "inside" },
+    { record: Filing, place: "inside" },
+    { record: DecisionRecord, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: Obligation, source: E9 }], VIEW_DRAFT),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, VIEW_DRAFT),

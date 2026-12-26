@@ -3,7 +3,7 @@ import { controlsOfItsProcesses, inputsFromOutside, outputsOfItsProcesses, reade
 import { type Element, derived, objectOf, proposed } from "../../metamodel/element.ts";
 import { ProcessTemplate } from "../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
-import { PayrollTaxFormsDocument, TimeEntry } from "../../shared/owed.ts";
+import { PayrollTaxFormsDocument } from "../../shared/owed.ts";
 import { ElementOwners } from "../../../records/types/element-owners.record.ts";
 import { Obligation } from "../../../records/types/obligation.record.ts";
 import { PayRun } from "../../../records/types/pay-run.record.ts";
@@ -12,6 +12,7 @@ import { People } from "../../../records/types/people.record.ts";
 import { Policy } from "../../../records/types/policy.record.ts";
 import { Process } from "../../../records/types/process.record.ts";
 import { TaxRegistration } from "../../../records/types/tax-registration.record.ts";
+import { Timesheet } from "../../../records/types/timesheet.record.ts";
 
 // APQC PCF 8.0, element 10732, name: "Process payroll"
 // APQC PCF 8.0, element 10732, definition: "Handling reporting time, managing pay, and processing taxes from salaries. Pay employees. Withhold taxes. Confirm the correct funds are paid to the correct government agency. Suggested KPIs"
@@ -23,7 +24,7 @@ export const e9_5: Element = {
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.47), content: proposed("run", TEMPLATE_DRAFT) },
   object: proposed(objectOf(ProcessTemplate, { of: PayRun, words: "paying people and the taxes on their pay" }, {
     start: proposed({ record: PayRun }, TEMPLATE_DRAFT),
-    uses: proposed([{ record: TimeEntry }, { record: People }, { record: TaxRegistration }], TEMPLATE_DRAFT),
+    uses: proposed([{ record: Timesheet }, { record: People }, { record: TaxRegistration }], TEMPLATE_DRAFT),
     steps: proposed({ record: Process }, TEMPLATE_DRAFT),
     rules: proposed([{ record: Policy }, { record: Obligation }], TEMPLATE_DRAFT),
     result: proposed([{ record: Payment }, { record: PayrollTaxFormsDocument }], TEMPLATE_DRAFT),

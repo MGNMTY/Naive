@@ -5,10 +5,12 @@ import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { Founder, PayrollTaxPlanDecision } from "../../../../shared/owed.ts";
 import { ActivityAssignments } from "../../../../../records/types/activity-assignments.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { PayRun } from "../../../../../records/types/pay-run.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { Policy } from "../../../../../records/types/policy.record.ts";
 import { TaxRegistration } from "../../../../../records/types/tax-registration.record.ts";
 
 // APQC PCF 8.0, element 14075, name: "Develop tax plan"
@@ -29,10 +31,11 @@ export const e9_5_3_1: Element = {
     progress: proposed({ record: PayRun }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PayrollTaxPlanDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([{ record: DecisionRecord, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: People, place: "inside" },
+    { record: PayRun, place: "inside" },
+    { record: Policy, place: "inside" },
     { record: TaxRegistration, place: "inside" },
     { record: Obligation, place: "inside" },
   ], CONTRACT_CHOICE),

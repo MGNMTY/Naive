@@ -5,10 +5,13 @@ import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { FinanceAgent, PayrollTaxPlanDecision } from "../../../../shared/owed.ts";
 import { ActivityAssignments } from "../../../../../records/types/activity-assignments.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { Filing } from "../../../../../records/types/filing.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { PayRun } from "../../../../../records/types/pay-run.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { Policy } from "../../../../../records/types/policy.record.ts";
 
 // APQC PCF 8.0, element 14076, name: "Manage tax plan"
 // APQC PCF 8.0, element 14076, definition: "Overseeing maintaining the reduction of payroll taxes [14075]."
@@ -28,12 +31,13 @@ export const e9_5_3_2: Element = {
     progress: proposed({ record: PayRun }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PayrollTaxPlanDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([{ record: DecisionRecord, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: PayrollTaxPlanDecision, place: "inside" },
+    { record: DecisionRecord, place: "inside" },
     { record: PayRun, place: "inside" },
-    { record: People, place: "inside" },
+    { record: Filing, place: "inside" },
+    { record: Policy, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),

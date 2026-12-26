@@ -3,12 +3,13 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { FinanceAgent, TimeEntry, TimePolicyControl } from "../../../../shared/owed.ts";
+import { FinanceAgent, TimePolicyControl } from "../../../../shared/owed.ts";
 import { PayRun } from "../../../../../records/types/pay-run.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
+import { ShiftSchedule } from "../../../../../records/types/shift-schedule.record.ts";
 import { Timesheet } from "../../../../../records/types/timesheet.record.ts";
 
 // APQC PCF 8.0, element 10854, name: "Collect and record employee time worked"
@@ -19,20 +20,22 @@ export const e9_5_1_2: Element = {
   id: "9.5.1.2", level: 4, parent: E9_5_1,
   pcf_id: 10854,
   verb: { generic: proposed("combine", TEMPLATE_DRAFT), content: proposed("collect", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(InformationTemplate, { of: TimeEntry, words: "each person's hours, day by day" }, {
-    holds: proposed({ record: TimeEntry }, TEMPLATE_DRAFT),
+  object: proposed(objectOf(InformationTemplate, { of: Timesheet, words: "each person's hours, day by day" }, {
+    holds: proposed({ record: Timesheet }, TEMPLATE_DRAFT),
     source: proposed([{ record: People }, { record: Project }, { record: ServiceEngagement }], TEMPLATE_DRAFT),
     used_for: proposed({ record: PayRun }, TEMPLATE_DRAFT),
     correct: proposed({ record: Timesheet }, TEMPLATE_DRAFT),
     access: proposed({ record: Permission }, TEMPLATE_DRAFT),
     kept_until: proposed({ none: "no record says how long hours and leave are kept" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: TimeEntry, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([{ record: Timesheet, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: Timesheet, place: "inside" },
     { record: People, place: "inside" },
     { record: ServiceEngagement, place: "inside" },
     { record: Project, place: "inside" },
+    { record: ShiftSchedule, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: TimePolicyControl, source: E9_5_1 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
