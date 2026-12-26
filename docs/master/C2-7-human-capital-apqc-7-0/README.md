@@ -27,7 +27,7 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. Payroll's record is Finance's pay run. A founder is a person entry with the role founder. One-on-one meeting obligations are Human capital's.
 
-Not built; owner F-master: the re-derived contract of Human capital. The code today holds the five kinds listed under Build contracts, and no Human capital workflow writes any of them.
+Not built; owner F-master: the re-derived contract of Human capital. The code today holds the 26 kinds listed under Build contracts, and no Human capital workflow writes any of them.
 
 ## Stakeholders and concerns
 
@@ -76,7 +76,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business knows who does its work, on what terms, and has the skills its goals need. | Goals and weights from Strategy, read as records. |
 | Function | 38 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person approves each requisition, signs each hire, decides each grievance and each reward, and approves each timesheet. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. Who may act for whom: `B14:role`. |
-| Behavior | Lifecycles of the five kinds under Build contracts, in three shapes. A requisition's states opened, approved, posted, filled, closed. | Runs pinned to a program version: `B15:workflow-run`. |
+| Behavior | Lifecycles of the 26 kinds under Build contracts, in eight shapes. A requisition's states opened, approved, posted, filled, closed. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 21 record types owned at 7.0 or at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
 | Derivation | Computed: the validation team, retention themes, policy and practice gaps. Compiled: the org chart, the HR strategy, the HR report. | The money summary and the activity summary, both computed elsewhere. |
 | Effects | None of its own. A posting or a message leaves as a delivery of External relationships. | None. |
@@ -108,6 +108,27 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `training-plan` | Document | 7.3 | 7.3 | [training-plan.json](kinds/training-plan.json) |
 | `timesheet` | Request | 7.7.6 | 7.7 | [timesheet.json](kinds/timesheet.json) |
 | `shift-schedule` | Document | 7.7.6 | 7.7 | [shift-schedule.json](kinds/shift-schedule.json) |
+| `assessment-tool` | Register | 7.2.3 | 7.2 | [assessment-tool.json](kinds/assessment-tool.json) |
+| `background-check` | Request | 7.2.5 | 7.2 | [background-check.json](kinds/background-check.json) |
+| `bargaining-round` | Case | 7.4.2 | 7.4 | [bargaining-round.json](kinds/bargaining-round.json) |
+| `benefit-claim` | Mirror | 7.5.2 | 7.5 | [benefit-claim.json](kinds/benefit-claim.json) |
+| `benefit-enrollment` | Mirror | 7.5.2 | 7.5 | [benefit-enrollment.json](kinds/benefit-enrollment.json) |
+| `career-plan` | Document | 7.3.3 | 7.3 | [career-plan.json](kinds/career-plan.json) |
+| `compensation-plan` | Document | 7.5 | 7.5 | [compensation-plan.json](kinds/compensation-plan.json) |
+| `departure` | Case | 7.6.2 | 7.6 | [departure.json](kinds/departure.json) |
+| `employee-certificate` | Register | 7.3.4 | 7.3 | [employee-certificate.json](kinds/employee-certificate.json) |
+| `employee-journey` | Document | 7.1.1 | 7.1 | [employee-journey.json](kinds/employee-journey.json) |
+| `employee-suggestion` | Case | 7.7.9 | 7.7 | [employee-suggestion.json](kinds/employee-suggestion.json) |
+| `employer-promise` | Document | 7.1.1 | 7.1 | [employer-promise.json](kinds/employer-promise.json) |
+| `employment-contract` | Commitment | 7.0 | 7.0 | [employment-contract.json](kinds/employment-contract.json) |
+| `inclusion-plan` | Document | 7.1.2 | 7.1 | [inclusion-plan.json](kinds/inclusion-plan.json) |
+| `job-family` | Register | 7.1.2 | 7.1 | [job-family.json](kinds/job-family.json) |
+| `job-requisition` | Opening | 7.0 | 7.0 | [job-requisition.json](kinds/job-requisition.json) |
+| `leave-of-absence` | Request | 7.6.2 | 7.6 | [leave-of-absence.json](kinds/leave-of-absence.json) |
+| `performance-review` | Document | 7.3.2 | 7.3 | [performance-review.json](kinds/performance-review.json) |
+| `recruiting-event` | Program | 7.2.2 | 7.2 | [recruiting-event.json](kinds/recruiting-event.json) |
+| `succession-plan` | Document | 7.3.3 | 7.3 | [succession-plan.json](kinds/succession-plan.json) |
+| `work-assignment` | Request | 7.6.3 | 7.6 | [work-assignment.json](kinds/work-assignment.json) |
 
 Every contract gives each event one sender by the same rule:
 
@@ -115,7 +136,9 @@ Every contract gives each event one sender by the same rule:
 - Every other act the code opens to `anyone` (`fulfil`) is a person's.
 - An event the schema gives to a person stays a person's.
 
-The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+The 21 newest kinds, from `assessment-tool` to `work-assignment`, already name code or a person for each event, so an agent's attempt is held.
+On a benefit enrollment and a benefit claim every event is the connection's own, because the benefits provider decides them.
+The schemas of the other five still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
 
 The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
 
@@ -124,10 +147,16 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla) | Request-design.cfg holds | Request-anyone.cfg breaks AgentNeverMoves |
+| [Case](../D2-element-and-record-type-modules-in-effect/models/record-types/Case.tla) | Case-design.cfg holds | Case-anyone.cfg breaks AgentNeverMoves |
+| [Commitment](../D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla) | Commitment-design.cfg holds | Commitment-anyone.cfg breaks AgentNeverMoves |
+| [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla) | Program-design.cfg holds | Program-anyone.cfg breaks AgentNeverMoves |
+| [Opening](../D2-element-and-record-type-modules-in-effect/models/record-types/Opening.tla) | Opening-design.cfg holds | Opening-anyone.cfg breaks AgentNeverMoves |
+| [Mirror](../D2-element-and-record-type-modules-in-effect/models/record-types/Mirror.tla) | Mirror-design.cfg holds | Mirror-anyone.cfg breaks AgentNeverMoves |
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
-Record types the re-derivation binds and no contract holds yet: `people`, `team-plan`, `team`, `role`, `training-record`, and the new types of the needs, `job-requisition`, `performance-review`, `employee-case`, `employment-contract`, `compensation-plan`, `benefit-enrollment`, `employee-suggestion`, `employee-survey`, `employee-survey-response` and `employee-communication` (Open work).
+Record types the re-derivation binds and no contract holds yet: `people`, `team-plan`, `team`, `role`, `training-record`, `employee-case`, `employee-survey-response` and `employee-communication` (Open work).
+Staff questions use the `survey` type every function shares, so there is no `employee-survey` (Torian, 2026-12-26).
 
 ## Runtime view
 
@@ -156,6 +185,8 @@ sequenceDiagram
 2. Code checks the draft and moves it on. Node `timesheet`: draft to submitted (`submit`, code).
 3. A person reads it and acts in the web app. Node `timesheet`: submitted to approved (`approve`, person).
 4. Failure, the bug path of Request-anyone.cfg: an agent fires `create` itself, with no schema check and no person. TLC's path is two states long: absent, then draft with `by = agent`. Under the design (Request-design.cfg) the agent's attempt is held and the node stays absent. The same path breaks Document-anyone.cfg and Register-anyone.cfg for the other kinds of this view, and their design configs hold (Document-design.cfg and Register-design.cfg).
+   Opening-anyone.cfg breaks the same way for a `job-requisition`: an agent fires `create`, and an opening nobody asked for stands as opened. Under Opening-design.cfg code or a person creates it, and only a person approves, posts, fills or closes it.
+   Mirror-anyone.cfg breaks it for a `benefit-claim`: an agent fires `create` and then `accept`, and the record says a claim was accepted that the provider never decided. Under Mirror-design.cfg only the connection moves it, so the agent's attempt is refused and the node stays absent.
 5. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`, and the writer reads again.
 6. End: the node is approved.
 
@@ -292,8 +323,8 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 ## Open work
 
-- Not built; owner F-master: record schemas for the ten new types of the needs, account pointer and status fields on a person entry, and the role labor representative on the relationship kind.
-- One build contract per record type listed at the end of Build contracts, and lifecycle models for the requisition, the employee case, the employment contract and the account pointer.
+- Not built; owner F-master: record schemas for the employee case, the answers of staff to a survey and employee communication, account pointer and status fields on a person entry, and the role labor representative on the relationship kind.
+- One build contract per record type listed at the end of Build contracts, and lifecycle models for the employee case and the account pointer.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions HC-2 to HC-8.
 - Gap rows 7, 10 and 11.

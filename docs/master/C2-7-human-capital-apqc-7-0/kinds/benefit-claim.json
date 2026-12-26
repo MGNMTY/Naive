@@ -1,0 +1,178 @@
+{
+  "kind": "benefit-claim",
+  "machine": {
+    "from_schema": "benefit-claim"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "benefit-claim",
+      "sender": "code"
+    },
+    {
+      "kind": "accept",
+      "payload": "benefit-claim",
+      "sender": "code"
+    },
+    {
+      "kind": "refuse",
+      "payload": "benefit-claim",
+      "sender": "code"
+    },
+    {
+      "kind": "appeal",
+      "payload": "benefit-claim",
+      "sender": "code"
+    },
+    {
+      "kind": "end",
+      "payload": "benefit-claim",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/benefit-claim.schema.json: false for an agent on every event"
+    },
+    {
+      "name": "a code state is reached by code",
+      "tla": "SystemOnly",
+      "predicate": "mayFire: every event is the connection's own (by sync), so a person's or an agent's attempt is refused"
+    }
+  ],
+  "operations": [
+    {
+      "name": "draft benefit-claim",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    },
+    {
+      "name": "write benefit-claim",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file changed while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "benefit-claim",
+      "route": "<business>/people/benefit-claims/<id>.json",
+      "writer": "7.5.2",
+      "owner": "7.5",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "Mirror-anyone.cfg: an agent fires create on a record of the type benefit-claim itself, with no program check and no person",
+      "end_state": "absent"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft benefit-claim",
+      "prompt": "the questions of packages/naive/src/engine/generators/benefit-claim.ts (describe), answered from what the person said",
+      "output": "benefit-claim",
+      "check": "catalogGenerator(\"benefit-claim\").draft validates the answer against packages/naive/src/records/benefit-claim.schema.json; code writes it only when valid",
+      "fixture": "packages/naive/src/engine/kinds/record-acts-test.ts: a ModelFake answer for benefit-claim"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "updated: stamped from packages/naive/src/platform/clock.ts on every write"
+    ],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second finds no row from the new state and is refused; two edits of one draft are a VersionConflict, retried after a fresh read; two drafts of one thing are two records with two ids"
+  },
+  "terms": [
+    "benefit-claim",
+    "record type",
+    "node kind",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/benefit-claim.schema.json",
+      "packages/naive/src/engine/generators/benefit-claim.ts"
+    ],
+    "non_goals": [
+      "deciding the claim, which the benefits provider does",
+      "the timers the clock reads would start"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of benefit-claim is computed from its other fields; every field is written"
+    }
+  ]
+}
