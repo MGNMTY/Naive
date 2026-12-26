@@ -8,6 +8,7 @@
     "EE-558",
     "EE-360"
   ],
+  "no_design": "It reads states and touches no layer of the product, and its tests were frozen before the shape every design is written in landed.",
   "spec": {
     "version": 1,
     "kinds": [

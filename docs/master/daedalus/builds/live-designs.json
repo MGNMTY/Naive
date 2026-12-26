@@ -4,6 +4,7 @@
     "D12"
   ],
   "five_step": "2026-12-25-live-state",
+  "no_design": "It adds one more source of requirements to the command EE-558 describes, touches no layer of the product, and its shape is the typed code in its own skeleton commit.",
   "decisions": [
     "EE-558",
     "EE-556",
