@@ -28,7 +28,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/caching-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "6c5e5aad74b76d194f724579297686851c13c7dd",
     "frozen": [
       "packages/naive/src/interfaces/tests/caching-test.ts"
     ],
