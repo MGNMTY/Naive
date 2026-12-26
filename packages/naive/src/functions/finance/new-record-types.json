@@ -1,5 +1,5 @@
 {
- "note": "A proposal, not agreed yet, and read by no generator: the record types Finance's documents need, each written the way record-types.json writes one, and the one lifecycle main does not have. closes lists, for each type, the contents of document-contents.json that it settles, and writers the activities that write it. fields lists the contents that one more field on a record type of main settles. choices lists the contents that wait for a person to pick. worked_out lists the contents code works out, so nothing stores them. new-types.ts says why. When a person agrees the types they move to record-types.json and this file goes.",
+ "note": "A proposal, not agreed yet, and read by no generator: the record types Finance's documents need, each written the way record-types.json writes one, and the one lifecycle main does not have. closes lists, for each type, the contents of document-contents.json that it settles, and writers the activities that write it. fields lists the contents that one more field on a record type of main settles. worked_out lists the contents code works out, so nothing stores them. new-types.ts says why. When a person agrees the types they move to record-types.json and this file goes.",
  "shapes": {
   "mirror": {
    "start": "pending",
@@ -2421,6 +2421,24 @@
    "field": "invoices"
   },
   {
+   "activity": "9.3.3.2",
+   "item": "The date it was first put to use",
+   "type": "fixed-asset",
+   "field": "in_use_on"
+  },
+  {
+   "activity": "9.3.3.2",
+   "item": "How long it should last, and how its cost is spread over that time",
+   "type": "fixed-asset",
+   "field": "spread[].method"
+  },
+  {
+   "activity": "9.3.3.2",
+   "item": "What it should fetch at the end of its life",
+   "type": "fixed-asset",
+   "field": "spread[].end_worth"
+  },
+  {
    "activity": "9.3.3.3",
    "item": "Which asset came in or went out",
    "type": "journal-entry",
@@ -2433,10 +2451,148 @@
    "field": "lines[].fixed_asset"
   },
   {
+   "activity": "9.3.3.4",
+   "item": "Whether it is an improvement, a new valuation, a move or a correction",
+   "type": "fixed-asset",
+   "field": "changes[].kind"
+  },
+  {
+   "activity": "9.3.3.4",
+   "item": "What a new value rests on, who gave it and when",
+   "type": "fixed-asset",
+   "field": "worth[].basis"
+  },
+  {
+   "activity": "9.3.3.6",
+   "item": "Each asset and the date it was put to use",
+   "type": "fixed-asset",
+   "field": "in_use_on"
+  },
+  {
+   "activity": "9.3.3.6",
+   "item": "What it should fetch at the end",
+   "type": "fixed-asset",
+   "field": "spread[].end_worth"
+  },
+  {
+   "activity": "9.3.3.6",
+   "item": "The method used, and the rule for a part month",
+   "type": "fixed-asset",
+   "field": "spread[].method"
+  },
+  {
+   "activity": "9.3.3.7",
+   "item": "Additions, disposals and adjustments in the period, each shown apart",
+   "type": "fixed-asset",
+   "field": "changes[].amount"
+  },
+  {
+   "activity": "9.3.3.9",
+   "item": "Each asset with the tax class it falls in and the share of its use that is business",
+   "type": "fixed-asset",
+   "field": "spread[].tax_class"
+  },
+  {
+   "activity": "9.3.3.9",
+   "item": "The month it was first put to use",
+   "type": "fixed-asset",
+   "field": "in_use_on"
+  },
+  {
+   "activity": "9.3.3.9",
+   "item": "The tax life, method and first-year rule",
+   "type": "fixed-asset",
+   "field": "spread[].life_months"
+  },
+  {
+   "activity": "9.3.3.9",
+   "item": "Any part of the cost deducted in full in the first year",
+   "type": "fixed-asset",
+   "field": "spread[].first_year"
+  },
+  {
+   "activity": "9.4.2.4",
+   "item": "The date it was first ready for use",
+   "type": "fixed-asset",
+   "field": "in_use_on"
+  },
+  {
    "activity": "9.6.1.8",
    "item": "Which run it went out in, so the run can be totalled",
    "type": "payment",
    "field": "bank_batch"
+  },
+  {
+   "activity": "9.6.3.2",
+   "item": "Who would carry the card",
+   "type": "financial-instrument",
+   "field": "card.holder"
+  },
+  {
+   "activity": "9.6.3.2",
+   "item": "The limit asked for on one purchase",
+   "type": "financial-instrument",
+   "field": "card.limits[].per_purchase"
+  },
+  {
+   "activity": "9.6.3.3",
+   "item": "Who the card is for",
+   "type": "financial-instrument",
+   "field": "card.holder"
+  },
+  {
+   "activity": "9.6.3.3",
+   "item": "The limit on one purchase",
+   "type": "financial-instrument",
+   "field": "card.limits[].per_purchase"
+  },
+  {
+   "activity": "9.6.3.3",
+   "item": "When it was ordered, when it arrived and when it was switched on",
+   "type": "financial-instrument",
+   "field": "card.switched_on"
+  },
+  {
+   "activity": "9.6.3.5",
+   "item": "Whose card it is",
+   "type": "financial-instrument",
+   "field": "card.holder"
+  },
+  {
+   "activity": "9.6.3.5",
+   "item": "The limit on one purchase, if that changes",
+   "type": "financial-instrument",
+   "field": "card.limits[].per_purchase"
+  },
+  {
+   "activity": "9.6.3.5",
+   "item": "Whether it is temporary, and when it ends",
+   "type": "financial-instrument",
+   "field": "card.limits[].to"
+  },
+  {
+   "activity": "9.6.3.6",
+   "item": "Whose card it is",
+   "type": "financial-instrument",
+   "field": "card.holder"
+  },
+  {
+   "activity": "9.6.3.6",
+   "item": "When it was asked for and when the bank stopped the card",
+   "type": "financial-instrument",
+   "field": "card.ended.blocked_at"
+  },
+  {
+   "activity": "9.6.3.6",
+   "item": "Why it was cancelled, such as lost, stolen or the person left",
+   "type": "financial-instrument",
+   "field": "card.ended.reason"
+  },
+  {
+   "activity": "9.6.3.6",
+   "item": "What became of the card itself",
+   "type": "financial-instrument",
+   "field": "card.ended.became_of_it"
   },
   {
    "activity": "9.9.2.4",
@@ -2445,120 +2601,6 @@
    "field": "rate_changes"
   }
  ],
- "choices": {
-  "asset-book-record": [
-   {
-    "activity": "9.3.3.2",
-    "item": "The date it was first put to use"
-   },
-   {
-    "activity": "9.3.3.2",
-    "item": "How long it should last, and how its cost is spread over that time"
-   },
-   {
-    "activity": "9.3.3.2",
-    "item": "What it should fetch at the end of its life"
-   },
-   {
-    "activity": "9.3.3.4",
-    "item": "Whether it is an improvement, a new valuation, a move or a correction"
-   },
-   {
-    "activity": "9.3.3.4",
-    "item": "What a new value rests on, who gave it and when"
-   },
-   {
-    "activity": "9.3.3.6",
-    "item": "Each asset and the date it was put to use"
-   },
-   {
-    "activity": "9.3.3.6",
-    "item": "What it should fetch at the end"
-   },
-   {
-    "activity": "9.3.3.6",
-    "item": "The method used, and the rule for a part month"
-   },
-   {
-    "activity": "9.3.3.7",
-    "item": "Additions, disposals and adjustments in the period, each shown apart"
-   },
-   {
-    "activity": "9.3.3.9",
-    "item": "Each asset with the tax class it falls in and the share of its use that is business"
-   },
-   {
-    "activity": "9.3.3.9",
-    "item": "The month it was first put to use"
-   },
-   {
-    "activity": "9.3.3.9",
-    "item": "The tax life, method and first-year rule"
-   },
-   {
-    "activity": "9.3.3.9",
-    "item": "Any part of the cost deducted in full in the first year"
-   },
-   {
-    "activity": "9.4.2.4",
-    "item": "The date it was first ready for use"
-   },
-   {
-    "activity": "9.9.2.4",
-    "item": "What the same asset stands at for tax"
-   }
-  ],
-  "card-holding": [
-   {
-    "activity": "9.6.3.2",
-    "item": "Who would carry the card"
-   },
-   {
-    "activity": "9.6.3.2",
-    "item": "The limit asked for on one purchase"
-   },
-   {
-    "activity": "9.6.3.3",
-    "item": "Who the card is for"
-   },
-   {
-    "activity": "9.6.3.3",
-    "item": "The limit on one purchase"
-   },
-   {
-    "activity": "9.6.3.3",
-    "item": "When it was ordered, when it arrived and when it was switched on"
-   },
-   {
-    "activity": "9.6.3.5",
-    "item": "Whose card it is"
-   },
-   {
-    "activity": "9.6.3.5",
-    "item": "The limit on one purchase, if that changes"
-   },
-   {
-    "activity": "9.6.3.5",
-    "item": "Whether it is temporary, and when it ends"
-   },
-   {
-    "activity": "9.6.3.6",
-    "item": "Whose card it is"
-   },
-   {
-    "activity": "9.6.3.6",
-    "item": "When it was asked for and when the bank stopped the card"
-   },
-   {
-    "activity": "9.6.3.6",
-    "item": "Why it was cancelled, such as lost, stolen or the person left"
-   },
-   {
-    "activity": "9.6.3.6",
-    "item": "What became of the card itself"
-   }
-  ]
- },
  "worked_out": [
   {
    "activity": "9.1.4.2",
@@ -2583,6 +2625,10 @@
   {
    "activity": "9.3.3.9",
    "item": "Depreciation in the books for the same assets, to compare"
+  },
+  {
+   "activity": "9.9.2.4",
+   "item": "What the same asset stands at for tax"
   }
  ]
 }

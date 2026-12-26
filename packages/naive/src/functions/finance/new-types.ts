@@ -4,9 +4,8 @@
 //
 //   FACTS         the 11 that pass, and why each is a fact. new-record-types.json holds their fields, their class, who writes
 //                 them and the contents of document-contents.json each one settles
-//   FIELDS        the 5 drafts that a field on a record type of main replaces, so no new type is needed
+//   FIELDS        the 7 drafts that a field on a record type of main replaces, so no new type is needed
 //   WORKED_OUT    the draft, and the parts of drafts, that code works out, so nothing stores them
-//   CHOICES       the 2 where both answers work, so a person picks. Nothing here picks
 //   ELSEWHERE     types our documents wait for that another function's draft owns. The twentieth draft folds into one of them
 //
 // new-types-test.ts holds this page to the register and the record schemas, and fails for each type until it is agreed and built.
@@ -46,6 +45,14 @@ export const FIELDS: Readonly<Record<string, { readonly instead: string; readonl
     instead: "the day it came in and the bank's batch, on payment",
     why: "A deposit is the payments the bank counted as one line, so each payment names that line.",
   },
+  "asset-book-record": {
+    instead: "the day it went into use, how its cost is spread for the books and for tax, and each change of worth, on fixed-asset, which Assets owns",
+    why: "Finance's design page already sends asset facts to Assets as a request, and the asset already holds its cost and its life. Assets lists the fields in needed-types.ts of its own proposal.",
+  },
+  "card-holding": {
+    instead: "who holds the card, its limits and how it ended, on financial-instrument",
+    why: "Finance's design page already keeps each card as an instrument, with its limit and its end there. A second record would hold the same card twice.",
+  },
   "payment-batch": {
     instead: "the bank's batch, on payment",
     why: "It is the same fact for money going out. Who made and who released a payment is on the payment's own history.",
@@ -58,20 +65,7 @@ export const WORKED_OUT: Readonly<Record<string, string>> = {
   "payment-application.difference.amount": "it is the sum that came less what was laid out",
   "payment-application.unplaced.amount": "it is the sum that came less what was laid out",
   "variance-explanation.difference": "it is the actual figure less the planned one",
-  "asset-book-record.changes.amount": "it is on the journal entry, once a line of the entry names its asset",
-};
-
-export const CHOICES: Readonly<Record<string, { readonly question: string; readonly either: string; readonly or: string }>> = {
-  "asset-book-record": {
-    question: "Where is it kept how an asset's cost is spread, for the books and for tax?",
-    either: "On the asset itself, which Assets keeps. It would gain the day it was put to use, the method, its end worth and the tax rules, and one asset stays one record.",
-    or: "In a record of its own that Finance keeps and that names the asset, so that the two are changed and approved apart.",
-  },
-  "card-holding": {
-    question: "Where is it kept who holds a company card, and with what limits?",
-    either: "On the financial instrument, one for each card. It would gain the holder, the limits with their days, and how the card ended.",
-    or: "In a record of its own for each card in somebody's hands, while the financial instrument stays the one agreement with the bank that all cards draw on.",
-  },
+  "asset-book-record.tax worth": "what an asset stands at for tax is its cost less what its tax spread has taken so far",
 };
 
 /** The types other drafts own, and how many contents of our documents wait for each. */

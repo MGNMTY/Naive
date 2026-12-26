@@ -15,7 +15,7 @@ import { readDataModel } from "../../records/index.ts";
 import { type Catalog, type CatalogEntry, catalogProblems, schemaOf, type Shapes } from "../../records/record-catalog.ts";
 import { type Json, registryOf, type Schema, Validator } from "../../records/validate.ts";
 import { elements } from "./elements.ts";
-import { CHOICES, ELSEWHERE, FACTS, FIELDS, WORKED_OUT } from "./new-types.ts";
+import { ELSEWHERE, FACTS, FIELDS, WORKED_OUT } from "./new-types.ts";
 
 type Closes = { readonly activity: string; readonly item: string; readonly field: string; readonly as: "held" | "partly" | "named" };
 type Proposal = {
@@ -23,7 +23,6 @@ type Proposal = {
   readonly closes: Readonly<Record<string, readonly Closes[]>>;
   readonly writers: Readonly<Record<string, readonly string[]>>;
   readonly fields: readonly { readonly activity: string; readonly item: string; readonly type: string; readonly field: string }[];
-  readonly choices: Readonly<Record<string, readonly { readonly activity: string; readonly item: string }[]>>;
   readonly worked_out: readonly { readonly activity: string; readonly item: string }[];
 };
 type Item = { readonly state: string; readonly fields: readonly string[]; readonly holder?: string | null; readonly note?: string | null };
@@ -102,7 +101,7 @@ const short = (all: readonly string[]): string => `${all.slice(0, 3).join("; ")}
 
 describe("the proposal", () => {
   test("every content no record type can hold is settled by one list, and by one only", () => {
-    const listed = [...Object.values(proposal.closes).flat(), ...proposal.fields, ...Object.values(proposal.choices).flat(), ...proposal.worked_out].map((c) => `${c.activity} ${c.item}`);
+    const listed = [...Object.values(proposal.closes).flat(), ...proposal.fields, ...proposal.worked_out].map((c) => `${c.activity} ${c.item}`);
     assert.equal(new Set(listed).size, listed.length, "a content is listed twice");
     assert.deepEqual(listed.filter((k) => !register.rows.some((r) => r.contents.some((i) => `${r.activity} ${i.item}` === k))), [], "not in the register, word for word");
     const waiting = register.rows.flatMap((r) => r.contents
@@ -116,7 +115,7 @@ describe("the proposal", () => {
   });
   test("every type has a reason to be a fact, and none is judged twice", () => {
     assert.deepEqual(Object.keys(FACTS).toSorted(), NEW.toSorted());
-    const all = [FACTS, FIELDS, WORKED_OUT, CHOICES, ELSEWHERE].flatMap((l) => Object.keys(l));
+    const all = [FACTS, FIELDS, WORKED_OUT, ELSEWHERE].flatMap((l) => Object.keys(l));
     assert.equal(new Set(all).size, all.length);
   });
   test("the type nearest to each one is on main, and still lacks what it is said to lack", () => {
@@ -126,7 +125,7 @@ describe("the proposal", () => {
     }
   });
   test("the catalog's own checks take every type, once the types it points at are there", () => {
-    const known = new Set([...onMain, ...Object.keys(CHOICES), ...Object.keys(ELSEWHERE)]);
+    const known = new Set([...onMain, ...Object.keys(ELSEWHERE)]);
     assert.deepEqual(catalogProblems({ function: "finance", types: [...proposal.types] }, shapes, known, (folder) => PACKAGE_FUNCTION[folder.split("/")[0] ?? ""] ?? null), []);
   });
   test("every content is settled through a field the type has, and held only where its own activity writes the type", () => {
@@ -176,10 +175,5 @@ describe("the repository", () => {
     const i = contentOf(f.activity, f.item);
     const held = i?.holder === f.type || i?.fields.some((x) => x.startsWith(`${f.type}.`));
     assert.deepEqual({ field: definesPath(f.type, f.field), register: held ?? false }, { field: true, register: true });
-  });
-  // Either answer to a choice settles its contents, so this asks only that some record type that exists holds each one.
-  for (const [id, c] of Object.entries(CHOICES)) test(`${id}: ${c.question} Its ${proposal.choices[id]?.length ?? 0} contents have a holder`, () => {
-    const open = (proposal.choices[id] ?? []).filter((x) => { const i = contentOf(x.activity, x.item); return i?.state !== "held" && !(i?.holder && onMain.has(i.holder)); });
-    assert.ok(!open.length, short(open.map((x) => `${x.activity} "${x.item}"`)));
   });
 });
