@@ -1,0 +1,37 @@
+{
+  "id": "judge-wording",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-26-judge-wording",
+  "decisions": [
+    "EE-340",
+    "EE-545"
+  ],
+  "no_design": "It moves one function to the file that defines the error it describes, and changes no behavior.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-340",
+        "case": "JW-1: if a judgment was withheld because no person allowed it, or because no judge answers, then the shared sentence says which, from the caching module",
+        "test": "packages/naive/src/interfaces/tests/caching-test.ts"
+      },
+      {
+        "source": "EE-340",
+        "case": "JW-2: if the judge was asked and failed, then the sentence says it failed, in the judge's own words",
+        "test": "packages/naive/src/interfaces/tests/caching-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/caching-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/caching-test.ts"
+    ],
+    "agreed_by": ""
+  }
+}
