@@ -20,6 +20,7 @@ import { TrainingPlan } from "../../../../records/types/training-plan.record.ts"
 
 export const program = process(e8_7_5, {
   title: "Define service support planning",
+  behind: true,
   activities: {
     "8.7.5.1": activity({
       title: "Understand IT support demand patterns",

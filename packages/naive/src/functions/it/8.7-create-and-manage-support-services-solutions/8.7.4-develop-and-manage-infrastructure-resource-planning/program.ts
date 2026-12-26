@@ -16,6 +16,7 @@ import { Requirement } from "../../../../records/types/requirement.record.ts";
 
 export const program = process(e8_7_4, {
   title: "Develop and manage infrastructure resource planning",
+  behind: true,
   activities: {
     "8.7.4.1": activity({
       title: "Develop IT service delivery strategy",

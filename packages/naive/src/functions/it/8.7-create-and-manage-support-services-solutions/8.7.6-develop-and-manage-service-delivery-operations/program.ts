@@ -13,6 +13,7 @@ import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_7_6, {
   title: "Develop and manage service delivery operations",
+  behind: true,
   activities: {
     "8.7.6.1": activity({
       title: "Operate and monitor online systems",
