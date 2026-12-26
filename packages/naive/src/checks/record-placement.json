@@ -211,6 +211,7 @@
     "worker-memory"
   ],
   "unproved": [
+    "glossary",
     "request"
   ]
 }
