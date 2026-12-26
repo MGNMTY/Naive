@@ -1,0 +1,70 @@
+{
+  "id": "records-on-older-inputs",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-543"
+  ],
+  "no_design": "It lets a program read what the agreed rule 8.2 of the Programs view already states, that an output's freshness is worked out from the versions it was made from, and touches no layer of the platform.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs/master/B15-programs/models/run-lifecycle/st-design.cfg",
+        "case": "a later run is told which of its process's records rests on an older input, which activity read the input, and both versions",
+        "test": "packages/naive/src/engine/program/behind-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/models/run-lifecycle/st-noversions.cfg",
+        "case": "nothing is stored: an input that says again what was read is no longer shown",
+        "test": "packages/naive/src/engine/program/behind-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "an input that is gone is shown with no version that stands",
+        "test": "packages/naive/src/engine/program/behind-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "another process's record, and a record that was taken away, are not shown",
+        "test": "packages/naive/src/engine/program/behind-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "nothing is written because of it, and a program that does not ask is told nothing",
+        "test": "packages/naive/src/engine/program/behind-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record that was worked out again is no longer shown",
+        "test": "packages/naive/src/engine/program/behind-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record a person completed or accepted rests on what every step before them read, and what was built on a draft rests on the record it became",
+        "test": "packages/naive/src/engine/program/behind-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the same on Postgres, where one draft held what two tasks wrote",
+        "test": "packages/naive/src/interfaces/tests/behind-on-postgres-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/behind-test.ts",
+      "packages/naive/src/interfaces/tests/behind-on-postgres-test.ts"
+    ],
+    "skeleton": "f02303c1877bf48e4f6ebdaf90e88ba59f88fa7e",
+    "frozen": [
+      "packages/naive/src/engine/program/behind-test.ts",
+      "packages/naive/src/interfaces/tests/behind-on-postgres-test.ts"
+    ],
+    "agreed_by": "EE-543"
+  }
+}
