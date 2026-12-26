@@ -4,10 +4,10 @@
  "function": "service-delivery",
  "baseline": {
   "items": 408,
-  "held": 92,
-  "partly": 278,
-  "absent": 38,
-  "noHolder": 104,
+  "held": 135,
+  "partly": 262,
+  "absent": 11,
+  "noHolder": 49,
   "uncovered": 0
  },
  "rows": [
@@ -179,13 +179,15 @@
     {
      "item": "Why each missed target was missed",
      "state": "partly",
-     "fix": "add-field",
-     "note": "the drafted service-run holds it in shortfall.cause and caused_by, with the target missed in shortfall.service_level and target. corrective-action.root_cause holds it only for a miss serious enough to have a plan, and incident.cause only for one opened as an incident",
+     "fix": "other-record",
+     "note": "service-run holds it in shortfall.cause, shortfall.caused_by, shortfall.service_level and shortfall.target, which 5.3.3 and 5.3.4 write",
      "fields": [
-      "corrective-action.root_cause",
-      "incident.cause"
+      "service-run.shortfall.cause",
+      "service-run.shortfall.caused_by",
+      "service-run.shortfall.service_level",
+      "service-run.shortfall.target"
      ],
-     "holder": null
+     "holder": "service-run"
     },
     {
      "item": "What is being done about each miss, who does it and by when",
@@ -695,12 +697,15 @@
     {
      "item": "The suppliers and tools each service cannot be delivered without",
      "state": "partly",
-     "fix": "add-field",
-     "note": "service-offer.equipment[] holds the tools as a need, and the offer names no supplier. The drafted service-system holds what fills each need in parts[].supplier, connection and fixed_asset, with what each is there for in needed_for",
+     "fix": "other-record",
+     "note": "service-system holds it in parts[].supplier, parts[].connection, parts[].fixed_asset and parts[].needed_for, which 5.3.1 and 5.3.2 write",
      "fields": [
-      "service-offer.equipment[].what"
+      "service-system.parts[].supplier",
+      "service-system.parts[].connection",
+      "service-system.parts[].fixed_asset",
+      "service-system.parts[].needed_for"
      ],
-     "holder": null
+     "holder": "service-system"
     },
     {
      "item": "Each limit on the service: how much at once, on what technology, at what notice",
@@ -1128,20 +1133,22 @@
     {
      "item": "When each deal should close and the work start",
      "state": "partly",
-     "fix": "add-field",
-     "note": "opportunity.expected_close is when the deal closes, not when delivery begins. The drafted customer-requirement names the opportunity and holds the day the work must be finished in due; it lacks starts, the day the customer wants it to begin.",
+     "fix": "other-record",
+     "note": "customer-requirement holds it in starts, which 5.4.1.2 and 5.4.2.1 write",
      "fields": [
-      "opportunity.expected_close"
+      "customer-requirement.starts"
      ],
-     "holder": null
+     "holder": "customer-requirement"
     },
     {
      "item": "The hours of delivery work each deal would bring",
      "state": "partly",
      "fix": "add-field",
-     "note": "service-offer.skills[].hours is what one sale takes, but nothing on the opportunity says which service it is; Marketing and Sales proposes opportunity.service (a service-offer id), not agreed yet. The total weighted by chance is computed. For custom work the drafted service-solution names the opportunity and holds takes.people[] in roles and days; it lacks the skill and hours of each.",
+     "note": "service-offer.skills[].hours is what one sale takes, but nothing on the opportunity says which service it is; Marketing and Sales proposes opportunity.service (a service-offer id), not agreed yet. For custom work service-solution names the opportunity and holds the hours of each role in takes.people[]. The total weighted by chance is computed.",
      "fields": [
-      "service-offer.skills[].hours"
+      "service-offer.skills[].hours",
+      "service-solution.opportunity",
+      "service-solution.takes.people[].hours"
      ],
      "holder": "opportunity"
     },
@@ -1286,28 +1293,37 @@
     {
      "item": "What work they expect to ask for and how much of it",
      "state": "partly",
-     "fix": "add-field",
-     "note": "opportunity.title says what in words and nothing says how much. The drafted customer-requirement holds the work in statement and delivers.includes[]; it lacks how much of each is wanted, a quantity and unit on delivers.includes[].",
+     "fix": "other-record",
+     "note": "customer-requirement holds it in statement, delivers.includes[].what, delivers.includes[].quantity and delivers.includes[].unit, which 5.4.1.2 and 5.4.2.1 write",
      "fields": [
-      "opportunity.title"
+      "customer-requirement.statement",
+      "customer-requirement.delivers.includes[].what",
+      "customer-requirement.delivers.includes[].quantity",
+      "customer-requirement.delivers.includes[].unit"
      ],
-     "holder": null
+     "holder": "customer-requirement"
     },
     {
      "item": "When they want it to start and the date it must be done by",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "expected_close is when the deal closes, not when the work is wanted, and sales-order.delivery.requested_by exists only once an order is placed. The drafted customer-requirement holds the day it must be done by in due; it lacks starts, the day the customer wants it to begin.",
-     "fields": [],
-     "holder": null
+     "state": "partly",
+     "fix": "other-record",
+     "note": "customer-requirement holds it in starts and due, which 5.4.1.2 and 5.4.2.1 write",
+     "fields": [
+      "customer-requirement.starts",
+      "customer-requirement.due"
+     ],
+     "holder": "customer-requirement"
     },
     {
      "item": "The budget and other limits the work must fit",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "opportunity.value is what we expect the deal to be worth, not what the customer can spend, and decision_criteria is how they judge options. The drafted customer-requirement holds the other limits in terms[]; it lacks budget, the sum the customer can spend.",
-     "fields": [],
-     "holder": null
+     "state": "partly",
+     "fix": "other-record",
+     "note": "customer-requirement holds it in budget and terms[], which 5.4.1.2 and 5.4.2.1 write",
+     "fields": [
+      "customer-requirement.budget",
+      "customer-requirement.terms[]"
+     ],
+     "holder": "customer-requirement"
     },
     {
      "item": "Who must approve it on their side",
@@ -1798,12 +1814,12 @@
     {
      "item": "The group each skill sits in",
      "state": "partly",
-     "fix": "other-record",
-     "note": "skill.kind is only the top split into skill, knowledge and attitude, and reuse_level is how widely a skill carries, not a group. The drafted skill-group holds the group in name, the skills sorted into it in skills[] and the wider group in part_of.",
+     "fix": "add-field",
+     "note": "skill.kind is only the top split into skill, knowledge and attitude, and reuse_level is how widely a skill carries, not a group. A group is a wider skill, so skill gains part_of, the id of the wider skill it is part of. Human Capital keeps the list of skills",
      "fields": [
       "skill.kind"
      ],
-     "holder": null
+     "holder": "skill"
     },
     {
      "item": "Which services call for the skill, and at which level",
@@ -2124,12 +2140,12 @@
      "item": "Which services stop without it",
      "state": "partly",
      "fix": "other-record",
-     "note": "service-offer.skills[] and equipment[] say what a service needs and not what fills the need. The drafted service-system holds that in parts[], each with its supplier, fixed_asset, connection, lease or role, and names the offer, so the services that stop are read back from it; continuity-plan.activity is only a sentence",
+     "note": "service-system holds it in offer and parts[], which 5.3.1 and 5.3.2 write",
      "fields": [
-      "service-offer.skills[].skill",
-      "service-offer.equipment[].what"
+      "service-system.offer",
+      "service-system.parts[]"
      ],
-     "holder": null
+     "holder": "service-system"
     },
     {
      "item": "How many are normally used and how many are needed to keep going",
@@ -2918,7 +2934,9 @@
    "alternative": "Service delivery plan, one per service, in the plainer form charities write for funders",
    "basis": "sourced",
    "source": "https://wiki.en.it-processmaps.com/index.php/Checklist_Service_Design_Package_SDP",
-   "writes": [],
+   "writes": [
+    "service-system"
+   ],
    "contents": [
     {
      "item": "What the service has to do, and what it needs from the customer before it can start",
@@ -2948,38 +2966,38 @@
     },
     {
      "item": "The outside tools, systems and suppliers it runs on, and who answers for the whole",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "the drafted service-system holds each one in parts[].connection and supplier with what it is there for in needed_for, and who answers for the whole in owner. service-offer.equipment[] names only the need and owner answers for the service sold; a configuration item names the connection and the IT services behind it",
+     "state": "held",
+     "fix": null,
+     "note": "service-system holds it in parts[].connection, parts[].supplier, parts[].needed_for and owner",
      "fields": [
-      "service-offer.equipment[].what",
-      "service-offer.owner",
-      "configuration-item.connection",
-      "configuration-item.services[]"
-     ],
-     "holder": null
+      "service-system.parts[].connection",
+      "service-system.parts[].supplier",
+      "service-system.parts[].needed_for",
+      "service-system.owner"
+     ]
     },
     {
      "item": "The equipment, places and people it needs, with who answers for each",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "service-offer.equipment[], places[] and skills[] hold what is needed. The drafted service-system holds what fills each need in parts[].fixed_asset, lease and role, and who answers for each part in parts[].owner",
+     "state": "held",
+     "fix": null,
+     "note": "service-system holds it in parts[].fixed_asset, parts[].lease, parts[].role and parts[].owner",
      "fields": [
-      "service-offer.equipment[].what",
-      "service-offer.places[].used_for",
-      "service-offer.skills[].skill"
-     ],
-     "holder": null
+      "service-system.parts[].fixed_asset",
+      "service-system.parts[].lease",
+      "service-system.parts[].role",
+      "service-system.parts[].owner"
+     ]
     },
     {
      "item": "How much work it can carry, set beside the demand expected",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "the drafted service-system holds how much it can carry in capacity (amount, unit, per). The demand side is forecast.lines[].quantity, and the spare or short figure is computed from the two and never stored; service-offer.constraints[] with kind volume is how much one sale can take, not this",
+     "state": "held",
+     "fix": null,
+     "note": "service-system holds it in capacity.amount, capacity.unit and capacity.per",
      "fields": [
-      "forecast.lines[].quantity"
-     ],
-     "holder": null
+      "service-system.capacity.amount",
+      "service-system.capacity.unit",
+      "service-system.capacity.per"
+     ]
     },
     {
      "item": "What happens when a part it depends on fails",
@@ -3024,7 +3042,9 @@
    "alternative": "Go-live checklist, one page of yes and no answers",
    "basis": "sourced",
    "source": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Executing_Templates_with_Instructions/Operational_Readiness_Assessment_ORA_Template_with_Instructions.docx",
-   "writes": [],
+   "writes": [
+    "service-system"
+   ],
    "contents": [
     {
      "item": "Each outside tool is connected and working",
@@ -3075,15 +3095,15 @@
     },
     {
      "item": "A trial run, with what was tried and whether it passed",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "the drafted service-system holds it in trial.on, passed, evidence and failed_part; it lacks what was tried, the test case itself. evidence.results[].passed cannot hold it, because subject.kind does not allow a service",
+     "state": "held",
+     "fix": null,
+     "note": "service-system holds it in trial.on, trial.tried, trial.passed and trial.evidence",
      "fields": [
-      "evidence.ran_at",
-      "evidence.runner",
-      "evidence.results[].passed"
-     ],
-     "holder": null
+      "service-system.trial.on",
+      "service-system.trial.tried",
+      "service-system.trial.passed",
+      "service-system.trial.evidence"
+     ]
     },
     {
      "item": "What is still not ready, who puts it right and what shows it is done",
@@ -3131,31 +3151,32 @@
    "alternative": "Operations runbook, the steps to follow on every run, which service-offer.runbook already points at",
    "basis": "sourced",
    "source": "https://edocs.dhs.state.mn.us/lfserver/Public/DHS-4691-ENG",
-   "writes": [],
+   "writes": [
+    "service-run"
+   ],
    "contents": [
     {
      "item": "Which customer it was for, and which service they had bought",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "the drafted service-run holds it in customer, offer and sales_order. sales-order.customer names the buyer, but lines[] can name only a product and no service",
+     "state": "held",
+     "fix": null,
+     "note": "service-run holds it in customer, offer and sales_order",
      "fields": [
-      "sales-order.customer",
-      "sales-order.lines[].description"
-     ],
-     "holder": null
+      "service-run.customer",
+      "service-run.offer",
+      "service-run.sales_order"
+     ]
     },
     {
      "item": "When it was due, and when it started and ended",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "the drafted service-run holds it in due, due_end, started_at and ended_at. sales-order.delivery holds one promised and one delivered day for the whole order and no clock time, and timesheet.entries[] is one person's hours for a day, so a visit nobody made leaves none",
+     "state": "held",
+     "fix": null,
+     "note": "service-run holds it in due, due_end, started_at and ended_at",
      "fields": [
-      "sales-order.delivery.promised_by",
-      "sales-order.delivery.delivered_on",
-      "timesheet.entries[].date",
-      "timesheet.entries[].hours"
-     ],
-     "holder": null
+      "service-run.due",
+      "service-run.due_end",
+      "service-run.started_at",
+      "service-run.ended_at"
+     ]
     },
     {
      "item": "Where it was done",
@@ -3169,44 +3190,45 @@
     },
     {
      "item": "Who did the work",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "the drafted service-run holds it in performers[], or in supplier when someone outside did it. timesheet.person with entries[].customer says who worked for whom on a day, but a supplier has no timesheet",
+     "state": "held",
+     "fix": null,
+     "note": "service-run holds it in performers[] and supplier",
      "fields": [
-      "timesheet.person",
-      "timesheet.entries[].customer"
-     ],
-     "holder": null
+      "service-run.performers[]",
+      "service-run.supplier"
+     ]
     },
     {
      "item": "What was done, against the steps the service calls for",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "the drafted service-run says what was not done in interruptions[] and shortfall.what; it lacks steps_done, the steps of the process that were carried out. timesheet.entries[].task is free words on what the hours were for, and process.steps[] says how the work goes and not how one run went",
+     "state": "held",
+     "fix": null,
+     "note": "service-run holds it in steps_done[].step and steps_done[].done",
      "fields": [
-      "timesheet.entries[].task"
-     ],
-     "holder": null
+      "service-run.steps_done[].step",
+      "service-run.steps_done[].done"
+     ]
     },
     {
      "item": "Whether it was done, missed or broken off, and why",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "the drafted service-run holds it in ended_at, interruptions[].what, shortfall.what and shortfall.cause. incident with kind delivery covers only a failure, so a visit that went well leaves no record",
+     "state": "held",
+     "fix": null,
+     "note": "service-run holds it in ended_at, interruptions[].what, shortfall.what and shortfall.cause",
      "fields": [
-      "incident.kind",
-      "incident.impact",
-      "incident.cause"
-     ],
-     "holder": null
+      "service-run.ended_at",
+      "service-run.interruptions[].what",
+      "service-run.shortfall.what",
+      "service-run.shortfall.cause"
+     ]
     },
     {
      "item": "The customer's word that they received it",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "the drafted service-run holds only what shows it was delivered, in evidence; it lacks confirmed_by and confirmed_on. service-engagement.deliverables[].evidence shows acceptance of a deliverable on one job, not of a repeated visit, and survey-response scores opinion and does not confirm receipt",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "service-run holds it in confirmed_by and confirmed_on",
+     "fields": [
+      "service-run.confirmed_by",
+      "service-run.confirmed_on"
+     ]
     }
    ]
   },
@@ -3218,7 +3240,9 @@
    "alternative": "Service review meeting pack, the same figures talked through with the customer",
    "basis": "sourced",
    "source": "https://canadabuys.canada.ca/documents/pub/att/2017/09/11/5f6aa907c1db43027c1653cc559a6df8/appendix_b_to_annex_a_-_service_level_descriptions_-_final.pdf",
-   "writes": [],
+   "writes": [
+    "service-run"
+   ],
    "contents": [
     {
      "item": "Each promise, with the line it had to meet and over what period",
@@ -3252,16 +3276,14 @@
     },
     {
      "item": "How many visits, sessions or hours of service were delivered as promised",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "computed from the drafted service-run, one record per run, by counting due, ended_at and shortfall. timesheet.entries[] counts the hours worked for a customer and sales-order.delivery one promised and one delivered day per order; neither counts visits made or missed",
+     "state": "held",
+     "fix": null,
+     "note": "service-run holds it in due, ended_at and shortfall",
      "fields": [
-      "timesheet.entries[].hours",
-      "timesheet.entries[].customer",
-      "sales-order.delivery.promised_by",
-      "sales-order.delivery.delivered_on"
-     ],
-     "holder": null
+      "service-run.due",
+      "service-run.ended_at",
+      "service-run.shortfall"
+     ]
     },
     {
      "item": "Each miss in the period, with what happened and who it affected",
@@ -3277,13 +3299,13 @@
     },
     {
      "item": "The cause of each miss",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "the drafted service-run holds it in shortfall.cause and caused_by, for every shortfall. incident.cause holds it only for a miss that was opened as an incident",
+     "state": "held",
+     "fix": null,
+     "note": "service-run holds it in shortfall.cause and shortfall.caused_by",
      "fields": [
-      "incident.cause"
-     ],
-     "holder": null
+      "service-run.shortfall.cause",
+      "service-run.shortfall.caused_by"
+     ]
     },
     {
      "item": "What is being done so it does not happen again, by whom and by when",
@@ -3349,12 +3371,11 @@
      "item": "What the customer is buying, and what is left out",
      "state": "partly",
      "fix": "other-record",
-     "note": "deliverables[] holds what is in, and the offer's excludes[] only the standard list of what is not; the drafted customer-requirement holds what this customer was told is left out, in delivers.leaves_out",
+     "note": "customer-requirement holds it in delivers.leaves_out, which 5.4.1.2 and 5.4.2.1 write",
      "fields": [
-      "service-engagement.deliverables[].description",
-      "service-offer.excludes[]"
+      "customer-requirement.delivers.leaves_out"
      ],
-     "holder": null
+     "holder": "customer-requirement"
     },
     {
      "item": "What each side has to do under the terms, and by when",
@@ -3437,61 +3458,69 @@
    "basis": "sourced",
    "source": "https://docs.google.com/document/d/1yjBDhkM-PndCeFf69OgpWjZL4pf0NGGD/export?format=pdf",
    "writes": [
-    "service-engagement"
+    "service-engagement",
+    "customer-requirement"
    ],
    "contents": [
     {
      "item": "Each thing the customer needs, one per line",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "the engagement holds deliverables and no needs, and requirement records are the business's own; the drafted customer-requirement holds one need each in statement, and names the job in engagement",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement holds it in statement and engagement",
+     "fields": [
+      "customer-requirement.statement",
+      "customer-requirement.engagement"
+     ]
     },
     {
      "item": "How much each need matters",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "no field of the engagement ranks a need; the drafted customer-requirement holds it in strength, which is must or wish",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement holds it in strength",
+     "fields": [
+      "customer-requirement.strength"
+     ]
     },
     {
      "item": "Who asked for each need",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "changes[].requested_by covers only a later change; the drafted customer-requirement holds who has the need in voice, and who said it or which paper it comes from in source",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement holds it in voice and source.from",
+     "fields": [
+      "customer-requirement.voice",
+      "customer-requirement.source.from"
+     ]
     },
     {
      "item": "The deliverable that meets each need, and the test it has to pass",
      "state": "partly",
      "fix": "other-record",
-     "note": "deliverables[] holds the test but not the need it answers; the drafted service-solution links each need to what answers it in meets[] (requirement, how), but it lacks the id of the deliverable",
+     "note": "service-solution holds it in meets[].requirement and meets[].deliverable, which 5.4.2.1, 5.4.2.2, 5.4.2.3, 5.4.2.6 and 5.4.2.7 write",
      "fields": [
-      "service-engagement.deliverables[].description",
-      "service-engagement.deliverables[].acceptance"
+      "service-solution.meets[].requirement",
+      "service-solution.meets[].deliverable"
      ],
-     "holder": null
+     "holder": "service-solution"
     },
     {
      "item": "What will not be done",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "the offer's excludes[] holds only the standard list; the drafted customer-requirement holds what is left out for this customer in delivers.leaves_out, and the drafted service-solution what the solution leaves out in does_not",
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement holds it in delivers.leaves_out",
      "fields": [
-      "service-offer.excludes[]"
-     ],
-     "holder": null
+      "customer-requirement.delivers.leaves_out"
+     ]
     },
     {
      "item": "What is taken for granted, and what changes if it proves wrong",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "no field of the engagement holds an assumption; the drafted service-solution holds each in assumptions[] (what, sign, owner), but it lacks what changes if it proves wrong",
-     "fields": [],
-     "holder": null
+     "note": "service-solution holds it in assumptions[].what and assumptions[].if_wrong, which 5.4.2.1, 5.4.2.2, 5.4.2.3, 5.4.2.6 and 5.4.2.7 write",
+     "fields": [
+      "service-solution.assumptions[].what",
+      "service-solution.assumptions[].if_wrong"
+     ],
+     "holder": "service-solution"
     },
     {
      "item": "The approach for this customer, and where it departs from the standard one",
@@ -3504,11 +3533,14 @@
     },
     {
      "item": "The customer's agreement to the list, and its date",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "approvals[].of is only the plan, a change or the start, and sow_signed dates the statement of work; the drafted customer-requirement holds the customer's yes to each need in agreed (on, by, interaction)",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement holds it in agreed.on, agreed.by and agreed.interaction",
+     "fields": [
+      "customer-requirement.agreed.on",
+      "customer-requirement.agreed.by",
+      "customer-requirement.agreed.interaction"
+     ]
     }
    ]
   },
@@ -3671,11 +3703,14 @@
     },
     {
      "item": "What else has to happen for the result to come",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "readiness[] is only what the work itself waits for; the drafted service-solution holds what is taken for granted in assumptions[] (what, sign, owner), but it lacks the objective it bears on",
-     "fields": [],
-     "holder": null
+     "note": "service-solution holds it in assumptions[].what and assumptions[].objective, which 5.4.2.1, 5.4.2.2, 5.4.2.3, 5.4.2.6 and 5.4.2.7 write",
+     "fields": [
+      "service-solution.assumptions[].what",
+      "service-solution.assumptions[].objective"
+     ],
+     "holder": "service-solution"
     }
    ]
   },
@@ -3884,13 +3919,13 @@
      "item": "The pieces of work under each deliverable, in order, with dates",
      "state": "partly",
      "fix": "other-record",
-     "note": "handoffs[] lists the pieces of work and each handoff its role, with no deliverable, order or date; the drafted service-solution holds the order and dates in steps[] (what, role, due, after, done_on), but it lacks the deliverable a step belongs to",
+     "note": "service-solution holds it in steps[].deliverable, steps[].after and steps[].due, which 5.4.2.1, 5.4.2.2, 5.4.2.3, 5.4.2.6 and 5.4.2.7 write",
      "fields": [
-      "service-engagement.handoffs[]",
-      "handoff.title",
-      "handoff.role"
+      "service-solution.steps[].deliverable",
+      "service-solution.steps[].after",
+      "service-solution.steps[].due"
      ],
-     "holder": null
+     "holder": "service-solution"
     },
     {
      "item": "When the customer is billed, for how much and on what event",
@@ -3962,69 +3997,77 @@
    "basis": "sourced",
    "source": "https://cs.ucf.edu/courses/eel5881/ConOpsTemplate.html",
    "writes": [
-    "service-engagement"
+    "service-engagement",
+    "customer-requirement",
+    "service-solution"
    ],
    "contents": [
     {
      "item": "How the client does this work today, and what is wrong with it",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "no field of the engagement holds it; the drafted service-solution holds it in today, which says where things stand now and why that is not good enough",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in today",
+     "fields": [
+      "service-solution.today"
+     ]
     },
     {
      "item": "Each thing the client needs",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "objectives[] holds the results the client wants, not each need; the drafted customer-requirement holds each need in statement and names the engagement",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement holds it in statement and engagement",
+     "fields": [
+      "customer-requirement.statement",
+      "customer-requirement.engagement"
+     ]
     },
     {
      "item": "Who at the client has each need",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "no field of the engagement ties a person to a need; the drafted customer-requirement holds it in voice, a party id",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement holds it in voice",
+     "fields": [
+      "customer-requirement.voice"
+     ]
     },
     {
      "item": "Which needs must be met and which the client would only like",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "no field of the engagement ranks a need; the drafted customer-requirement holds it in strength, must or wish",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement holds it in strength",
+     "fields": [
+      "customer-requirement.strength"
+     ]
     },
     {
      "item": "What each need costs the client today, or what meeting it is worth",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "objectives[] has a figure for each result the client wants, not for each need; the drafted customer-requirement is where it belongs and it lacks worth, what the need costs today or what meeting it is worth",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement holds it in worth.statement and worth.amount",
+     "fields": [
+      "customer-requirement.worth.statement",
+      "customer-requirement.worth.amount"
+     ]
     },
     {
      "item": "Where each need was heard",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "interaction holds the exchange, its day and the client's own words, but does not say which need was heard in it; the drafted customer-requirement holds that in source.interaction, source.from and source.on",
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement holds it in source.interaction, source.from and source.on",
      "fields": [
-      "interaction.happened_at",
-      "interaction.outcome"
-     ],
-     "holder": null
+      "customer-requirement.source.interaction",
+      "customer-requirement.source.from",
+      "customer-requirement.source.on"
+     ]
     },
     {
      "item": "How we will know each need is met",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "deliverables[].acceptance is the test of a deliverable, not of a need; the drafted customer-requirement holds the need's own test in met_when",
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement holds it in met_when",
      "fields": [
-      "service-engagement.deliverables[].acceptance"
-     ],
-     "holder": null
+      "customer-requirement.met_when"
+     ]
     }
    ]
   },
@@ -4037,67 +4080,80 @@
    "basis": "sourced",
    "source": "https://www.cms.gov/research-statistics-data-and-systems/cms-information-technology/tlc/downloads/system-design-document.docx",
    "writes": [
-    "service-engagement"
+    "service-engagement",
+    "service-solution"
    ],
    "contents": [
     {
      "item": "The solution in a few sentences",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "approach says how the job will be done, not what the solution is; the drafted service-solution holds it in title and does[]",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in title and does[]",
+     "fields": [
+      "service-solution.title",
+      "service-solution.does[]"
+     ]
     },
     {
      "item": "The parts it is made of and what each does",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "deliverables[] holds what is handed over, not what it is made of; the drafted service-solution holds each part in parts[].name and parts[].kind and how it fits the others in parts[].joins, but it lacks what each part does",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in parts[].name, parts[].does and parts[].joins",
+     "fields": [
+      "service-solution.parts[].name",
+      "service-solution.parts[].does",
+      "service-solution.parts[].joins"
+     ]
     },
     {
      "item": "Which need each deliverable answers",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "no field of deliverables[] names a need; the drafted service-solution ties each need to the solution in meets[].requirement and meets[].how, but it lacks the deliverable that answers it",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in meets[].requirement and meets[].deliverable",
+     "fields": [
+      "service-solution.meets[].requirement",
+      "service-solution.meets[].deliverable"
+     ]
     },
     {
      "item": "How it works in use, on a normal day and when something fails",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "no field of the engagement walks through it in use; the drafted service-solution says in does[] what the solution does, but it lacks scenarios, a short walk-through of a normal day and of a failure",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in scenarios[].when and scenarios[].goes",
+     "fields": [
+      "service-solution.scenarios[].when",
+      "service-solution.scenarios[].goes"
+     ]
     },
     {
      "item": "What it connects to at the client",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "no field of the engagement names the client's systems; the drafted service-solution holds each in setting[] with kind system, but it lacks what passes between that system and the solution, since parts[].joins covers only its own parts",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in setting[].what and setting[].passes",
+     "fields": [
+      "service-solution.setting[].what",
+      "service-solution.setting[].passes"
+     ]
     },
     {
      "item": "The limits it must stay within",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "budget and end hold the money and the date; the drafted service-solution holds every other limit in setting[], as a place, people, a system or a rule",
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in setting[].kind and setting[].what",
      "fields": [
-      "service-engagement.budget",
-      "service-engagement.end"
-     ],
-     "holder": null
+      "service-solution.setting[].kind",
+      "service-solution.setting[].what"
+     ]
     },
     {
      "item": "What the design assumes",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "no field of the engagement holds an assumption; the drafted service-solution holds each in assumptions[].what, with the sign that it is no longer true and who then changes the plan",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in assumptions[].what and assumptions[].sign",
+     "fields": [
+      "service-solution.assumptions[].what",
+      "service-solution.assumptions[].sign"
+     ]
     },
     {
      "item": "The other options looked at and why this one won",
@@ -4123,24 +4179,29 @@
    "basis": "sourced",
    "source": "https://www-ssrl.slac.stanford.edu/lcls/Reviews/LUSI/2009_CXI_FIDR_June03/Backup_docs/PDR_Reports/TR39100316_LUSI_DCO_IntensityPositionMonitorPDR_Report.pdf",
    "writes": [
-    "service-engagement"
+    "service-engagement",
+    "service-solution"
    ],
    "contents": [
     {
      "item": "Each need, and whether the solution meets it",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "no field of the engagement sets the solution beside the needs; the drafted service-solution holds each need and what answers it in meets[] and what falls short in shortfalls[], but it lacks a yes or no for each need",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in meets[].requirement and meets[].met",
+     "fields": [
+      "service-solution.meets[].requirement",
+      "service-solution.meets[].met"
+     ]
     },
     {
      "item": "What the judgment rests on, such as a calculation, a prototype or a trial",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "evidence.results[].output and results[].artifact would hold it, but evidence.subject.kind has no engagement, so no evidence record can be about this solution until it gains that kind; the drafted service-solution only points at evidence, in shortfalls[].evidence",
-     "fields": [],
-     "holder": "evidence"
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in rests_on[].kind and rests_on[].shows",
+     "fields": [
+      "service-solution.rests_on[].kind",
+      "service-solution.rests_on[].shows"
+     ]
     },
     {
      "item": "Who reviewed it and when",
@@ -4156,14 +4217,13 @@
     },
     {
      "item": "Whether it can be made for the agreed price and by the agreed date",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "budget and end hold the agreed price and date; the drafted service-solution holds the expected cost and days in takes.cost and takes.days, and the answer is computed from the four",
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in takes.cost and takes.days",
      "fields": [
-      "service-engagement.budget",
-      "service-engagement.end"
-     ],
-     "holder": null
+      "service-solution.takes.cost",
+      "service-solution.takes.days"
+     ]
     },
     {
      "item": "What could go wrong with it and the answer to each",
@@ -4181,19 +4241,24 @@
     },
     {
      "item": "Each point to put right, and how it was answered",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "no field of the engagement holds a review point; the drafted service-solution holds each in shortfalls[] with what should be different and who takes it on, but it lacks the answer given and the day the point was closed",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in shortfalls[].short, shortfalls[].answer and shortfalls[].closed_on",
+     "fields": [
+      "service-solution.shortfalls[].short",
+      "service-solution.shortfalls[].answer",
+      "service-solution.shortfalls[].closed_on"
+     ]
     },
     {
      "item": "The verdict: go on, or put right first",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "approvals[] holds a yes to the plan, a change or the start, not a verdict on the solution; the drafted service-solution holds it in its status, where approved means go on, with what must be put right first in shortfalls[]",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in its status, where approved means go on, with what must be put right first in shortfalls[]",
+     "fields": [
+      "service-solution.status",
+      "service-solution.shortfalls[].short"
+     ]
     }
    ]
   },
@@ -4370,66 +4435,65 @@
    "basis": "standard",
    "source": "Federal Acquisition Regulation 15.407-2(e), make-or-buy program, information the program must include",
    "writes": [
-    "service-engagement"
+    "service-engagement",
+    "service-solution"
    ],
    "contents": [
     {
      "item": "Each part to be made or bought",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "no field of the engagement lists the parts; the drafted service-solution holds them in parts[].name and parts[].kind",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in parts[].name and parts[].kind",
+     "fields": [
+      "service-solution.parts[].name",
+      "service-solution.parts[].kind"
+     ]
     },
     {
      "item": "Whether each part is built or bought",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "no field of the engagement says it; the drafted service-solution holds it in parts[].got: built, bought or in hand",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in parts[].got",
+     "fields": [
+      "service-solution.parts[].got"
+     ]
     },
     {
      "item": "Why it is built or bought",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "no field of the engagement gives the ground; the drafted service-solution says in parts[].got whether a part is built or bought, but it lacks why",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in parts[].why",
+     "fields": [
+      "service-solution.parts[].why"
+     ]
     },
     {
      "item": "Who builds each built part",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "handoffs[] lists the work and handoff.role who holds each piece, but nothing says which part a handoff builds; the drafted service-solution names who does each step in steps[].role and steps[].person, but it lacks the handoff that builds each part",
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in parts[].handoff",
      "fields": [
-      "service-engagement.handoffs[]",
-      "handoff.role"
-     ],
-     "holder": null
+      "service-solution.parts[].handoff"
+     ]
     },
     {
      "item": "Who each bought part comes from, and at what price",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "the order holds the supplier and the price and is reached from its requisition, but nothing leads from a part to the requisition; the drafted service-solution lists suppliers in takes.suppliers[], but it lacks the requisition of each bought part",
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in parts[].requisition",
      "fields": [
-      "requisition.purchase_order",
-      "purchase-order.supplier",
-      "purchase-order.lines[].unit_price"
-     ],
-     "holder": null
+      "service-solution.parts[].requisition"
+     ]
     },
     {
      "item": "How far each part has got",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "handoff.status says how far each piece of work has got, not each part; the drafted service-solution holds that in parts[].started_on and parts[].ready_on",
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in parts[].started_on and parts[].ready_on",
      "fields": [
-      "service-engagement.handoffs[]",
-      "handoff.status"
-     ],
-     "holder": null
+      "service-solution.parts[].started_on",
+      "service-solution.parts[].ready_on"
+     ]
     }
    ]
   },
@@ -4442,7 +4506,8 @@
    "basis": "sourced",
    "source": "https://www.cms.gov/research-statistics-data-and-systems/cms-information-technology/tlc/downloads/implementation-plan.docx",
    "writes": [
-    "service-engagement"
+    "service-engagement",
+    "service-solution"
    ],
    "contents": [
     {
@@ -4477,15 +4542,14 @@
     },
     {
      "item": "The steps, in order, with who does each",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "handoffs[] lists the work, with who holds each in handoff.role and what is to be done in handoff.brief, but no order; the drafted service-solution holds the steps in steps[], with who does each, by when and in after[] what must be finished first",
+     "state": "held",
+     "fix": null,
+     "note": "service-solution holds it in steps[].what, steps[].person and steps[].after",
      "fields": [
-      "service-engagement.handoffs[]",
-      "handoff.role",
-      "handoff.brief"
-     ],
-     "holder": null
+      "service-solution.steps[].what",
+      "service-solution.steps[].person",
+      "service-solution.steps[].after"
+     ]
     },
     {
      "item": "The day each thing was handed over",

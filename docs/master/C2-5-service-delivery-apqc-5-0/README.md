@@ -29,7 +29,7 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. The four processes that manage and operate the delivery system have no APQC activities, so they write at level 3. The process group that manages delivery resources stores nothing: every result of it is computed, a decision or a request.
 
-Not built; owner F-master: the re-derived contract of Service delivery. The code today holds the one kind listed under Build contracts, and no workflow writes a service system or a service run.
+Not built; owner F-master: the re-derived contract of Service delivery. The code today holds the three kinds listed under Build contracts, and no workflow writes a service system or a service run.
 
 ## Stakeholders and concerns
 
@@ -115,6 +115,8 @@ Each kind below is generated from its record schema's transitions block, so its 
 | Kind | Lifecycle model | Writer | Owner | Contract |
 |---|---|---|---|---|
 | `service-level` | Document | 5.0 (5.1.1, 5.3.1 and 5.3.4 write it) | 5.0 | [service-level.json](kinds/service-level.json) |
+| `service-system` | System | 5.3.1 (5.3.2 writes it too) | 5.3 | [service-system.json](kinds/service-system.json) |
+| `service-run` | ServiceRun | 5.3.3 (5.3.4 writes it too) | 5.3 | [service-run.json](kinds/service-run.json) |
 
 Every contract gives each event one sender by the same rule:
 
@@ -193,6 +195,64 @@ sequenceDiagram
 7. Switched off later by a person: every element of 5.0 is off with a reason, its records stay readable, and open engagements keep their state. (drafted, person confirms)
 8. End: the function is on, a person switched it, and the act is on the timeline.
 
+### Scenario 3: a service system is started and put live (5.3.2)
+
+Trigger: a person agreed the plan of a service system, so it is planned and its parts are named. Where: the hosted working copy. Node: `service-system:<id>` (route service-delivery/service-systems). Not one step of this scenario is in a program; the record's own table refuses the wrong moves today.
+
+```mermaid
+sequenceDiagram
+  participant R as Workflow run of 5.3.2
+  participant D as Door
+  participant P as Person
+  R->>D: start (code)
+  D-->>R: service-system starting
+  R->>R: check that each part is in place
+  P->>P: carry out one pretend job and write down what happened
+  alt a part fails or the trial fails
+    R->>D: hold, with the reason (code)
+    D-->>R: service-system held
+    R->>D: restart, once the part is put right (code)
+    D-->>R: service-system starting
+  end
+  P->>D: go-live (a signed act)
+  D-->>P: service-system live
+```
+
+1. The run starts the system. Node `service-system`: planned to starting (`start`, code).
+2. Code checks each part, and a person carries out one pretend job. The result is written on the record.
+3. A part or the trial fails. Node `service-system`: starting to held (`hold`, code). It goes back only to starting (`restart`, code), so it is tried again before anyone relies on it.
+4. A person puts it live. Node `service-system`: starting to live (`go-live`, person).
+5. Failure, the bug path of System-anyone.cfg: an agent fires `create` itself, with no schema check and no person. TLC's path is two states long: absent, then draft with `by = agent`. Under the design (System-design.cfg) the agent's attempt is held and the node stays absent.
+6. End: the node is live, and it was tried first.
+
+### Scenario 4: a run is missed and the cause is written on it (5.3.3 and 5.3.4)
+
+Trigger: the day of a run that is due. Where: the hosted working copy. Node: `service-run:<id>` (route service-delivery/service-runs). Not one step of this scenario is in a program.
+
+```mermaid
+sequenceDiagram
+  participant R as Workflow run of 5.3.3
+  participant P as Performer
+  participant D as Door
+  participant A as Workflow run of 5.3.4
+  R->>D: create, one run for one delivery (code)
+  D-->>R: service-run due
+  P->>R: it was not delivered, and why
+  R->>D: miss (code)
+  D-->>R: service-run missed
+  A->>D: write the shortfall: what fell short, who caused it, the target missed
+  D-->>A: service-run missed, with its cause
+  A->>D: finish (code)
+  D-->>A: refused: missed is final
+```
+
+1. Each delivery of a service the business sells is one run. Node `service-run`: absent to due (`create`, code).
+2. The performer says what happened. Node `service-run`: due to missed (`miss`, code), or to interrupted (`interrupt`, code) and from there to done or missed.
+3. 5.3.4 writes the shortfall on the run. The state stays missed. The cause is held here once, and an incident points at it.
+4. Failure, someone tries to turn the missed run into a done one: the table has no row out of missed, so the door refuses it.
+5. Failure, the bug path of ServiceRun-anyone.cfg: an agent fires `create` itself, with no schema check and no person. TLC's path is two states long: absent, then due with `by = agent`. Under the design (ServiceRun-design.cfg) the agent's attempt is held and the node stays absent.
+6. End: the run is missed, and its cause is on it.
+
 ## Relationships
 
 Views this one names in plain text have no kind on the graph to point at, or are named only as neighbours.
@@ -221,10 +281,12 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 | Model | Design config | Bug config |
 |---|---|---|
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
+| [System](../D2-element-and-record-type-modules-in-effect/models/record-types/System.tla) | System-design.cfg holds | System-anyone.cfg breaks AgentNeverMoves |
+| [ServiceRun](../D2-element-and-record-type-modules-in-effect/models/record-types/ServiceRun.tla) | ServiceRun-design.cfg holds | ServiceRun-anyone.cfg breaks AgentNeverMoves |
 
-Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
+Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays. System-design.cfg also holds TriedBeforeLive and AgreedBeforeStart, and ServiceRun-design.cfg holds OutcomeStays.
 
-The service offer, the service engagement, the service system, the service run and the function switch have no model in this view (Open work).
+The service offer, the service engagement and the function switch have no model in this view (Open work).
 
 ## Quality
 
@@ -292,11 +354,45 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 11 | open | not built (owner F-master): an engagement cancelled part way, and what state its deliverables, subcontract orders and final bill are left in |
 | 12 | answered | a person switches, approves and decides; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
+## Gap table for the `service-system` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a new plan for an offer already served is a second record beside the live one, named in `replaces` ([the contract](kinds/service-system.json)) |
+| 2 | open | not built (owner F-master): a connection, asset or supplier it is made of stops working while the system is live, and nothing holds it |
+| 3 | answered | 5.3.2 starts it, and it never puts itself live ([Scenario 3](#scenario-3-a-service-system-is-started-and-put-live-532), step 4) |
+| 4 | answered | a part that is not in place holds it, with the reason ([Scenario 3](#scenario-3-a-service-system-is-started-and-put-live-532), step 3) |
+| 5 | answered | until a person acts it stays starting, and no table row takes it live ([Scenario 3](#scenario-3-a-service-system-is-started-and-put-live-532), step 4) |
+| 6 | answered | the second `go-live` finds no row from live and is refused ([the contract](kinds/service-system.json)) |
+| 7 | answered | a plan turned down is written again and agreed anew, and a pretend job shows a wrong plan before a customer meets it ([Scenario 3](#scenario-3-a-service-system-is-started-and-put-live-532), step 2) |
+| 8 | answered | its runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
+| 9 | not applicable | the record only describes what the business delivers on; the deliveries leave as runs |
+| 10 | open | not built (owner F-master): two live systems for one offer, and which one a new run is made on |
+| 11 | open | not built (owner F-master): a system is retired or held while runs on it are still due |
+| 12 | answered | a person agrees its plan, puts it live and retires it; code drafts, starts and holds it ([the contract](kinds/service-system.json)) |
+
+## Gap table for the `service-run` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a run names the system and the offer it was made from, and its table changes only by a Naive pull request ([the contract](kinds/service-run.json)) |
+| 2 | open | not built (owner F-master): the order or the system behind a run that is due is cancelled or held |
+| 3 | open | not built (owner F-master): no program makes the runs of an order that repeats |
+| 4 | open | not built (owner F-master): a run is due and its performer or its place is not named |
+| 5 | open | not built (owner F-master): the day passes and nobody says whether the run was done |
+| 6 | answered | a second `finish` finds no row from done and is refused ([the contract](kinds/service-run.json)) |
+| 7 | answered | an outcome is never rewritten; what fell short is added to the run beside it ([Scenario 4](#scenario-4-a-run-is-missed-and-the-cause-is-written-on-it-533-and-534), steps 3 and 4) |
+| 8 | answered | its process is bounded by the budget rule of [the programs view](../B15-programs/README.md) |
+| 9 | open | not built (owner F-master): a service already given cannot be taken back, and the remedy the customer is owed is not decided by code or put to a person |
+| 10 | open | not built (owner F-master): two runs due at one time for one performer |
+| 11 | answered | a run stopped part way is interrupted, and ends done or missed ([Scenario 4](#scenario-4-a-run-is-missed-and-the-cause-is-written-on-it-533-and-534), step 2) |
+| 12 | answered | code writes what the performer reports, and an agent's own attempt is held under the design ([Scenario 4](#scenario-4-a-run-is-missed-and-the-cause-is-written-on-it-533-and-534), step 5) |
+
 ## Open work
 
-- Record schemas for the service system and the service run, and the field changes of needs N4 and N5.
+- The rest of the field changes of needs N4 and N5. The service system and the service run have their schemas.
 - The function switch as a venture control with its decision card, shared with Supply chain.
-- Build contracts and lifecycle models for the service offer, the service engagement, the service system, the service run and the switch; the service-level contract brought to the writers and owner the placement rule gives.
+- Build contracts and lifecycle models for the service offer, the service engagement and the switch; the service-level contract brought to the writers and owner the placement rule gives.
 - The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions SD-3 to SD-9.

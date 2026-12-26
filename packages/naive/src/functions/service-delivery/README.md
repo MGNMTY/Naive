@@ -21,20 +21,19 @@ A program imports the ones its elements run ([the shape of a rule](../../engine/
 | Path | Holds |
 |---|---|
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
-| [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `service-level` (`service-delivery/service-levels/[id]`). `node packages/naive/importers/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
+| [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `service-level` (`service-delivery/service-levels/[id]`), `service-system` (`service-delivery/service-systems/[id]`), what a service is delivered on, and `service-run` (`service-delivery/service-runs/[id]`), one visit, session or job. The two it writes that Marketing and Sales writes too, `customer-requirement` and `service-solution`, are in [the shared list](../shared/record-types.json). `node packages/naive/importers/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [decisions.json](./decisions.json) | The decision matrix |
 | [document-contents.json](./document-contents.json) | The document register: for each activity, and each process with no activities, the document it produces, the published source its contents come from, and for each content the record field that holds it or the record that should. `node packages/naive/src/checks/check-document-contents.ts` holds it to the schemas; the counts in its head may only improve. |
 | [records-test.ts](./records-test.ts) | What this function's own records must be able to hold, one case per thing its documents need, with the shapes they must refuse |
-| [what-silent-activities-write.ts](./what-silent-activities-write.ts) | A specification no person has agreed yet: for each activity that names no record type that exists, the record it should write and from which fields, and what it does with an input that is missing, not good enough, changed or taken back |
+| [what-silent-activities-write.ts](./what-silent-activities-write.ts) | A specification a person agreed on December 26: for each activity that names no record type that exists, the record it should write and from which fields, and what it does with an input that is missing, not good enough, changed or taken back |
 | [what-silent-activities-write-test.ts](./what-silent-activities-write-test.ts) | Whether that specification is whole and true to the records. With `--accept`, one acceptance test per activity on the real runner, which fails until the activity is built |
-| [new-record-types.ts](./new-record-types.ts), [new-record-type-shapes.ts](./new-record-type-shapes.ts) | A specification no person has agreed yet: four record types the register waits on, with why each is a record, its class, its shape, who writes it and the contents it closes, and the choices left to a person |
-| [new-record-types-test.ts](./new-record-types-test.ts) | Whether that specification is whole. With `--accept`, what has to be true once the types are built |
+| [record-types-test.ts](./record-types-test.ts) | What the four record types have to take, refuse, point at and be moved by, as a person agreed them, and that every way to weaken one is caught |
 
 ## What the silent activities should write
 
-30 of the 57 activities name no record type that exists.
+26 of the 57 activities name no record type as an output.
 9 of them rightly store nothing, because their result is worked out on every read.
-19 are specified over record types that exist today, and 2 wait for a new type: these 21 are not built.
+The other 17, and 5.3.1 and 5.3.4, raise a request or a decision: these 19 are not built.
 
 ```mermaid
 flowchart LR
@@ -44,7 +43,7 @@ flowchart LR
   act -->|"another function owns the result"| ask["request: requested"]
   act -->|"a person has to choose"| decide["decision-record: open"]
   act -->|"the result can be worked out"| nothing["writes nothing"]
-  act -->|"no type holds the result"| wait["waits for service-system or service-run"]
+  act -->|"this function owns the result"| own["service-system or service-run"]
   ask --> person["A person grants or refuses it"]
   decide --> person
 ```

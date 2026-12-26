@@ -129,7 +129,9 @@ if (accept) {
   const slot = (v: unknown): readonly { readonly record?: unknown }[] => { const x = (v as { value?: unknown } | undefined)?.value; return Array.isArray(x) ? x as { record?: unknown }[] : []; };
   const leaves = elements.filter((e) => !elements.some((x) => x.parent === e.id) && Number(e.level) >= 3);
   const silent = leaves.filter((e) => !slot(e.outputs).some((o) => typed(o.record))).map((e) => e.id).toSorted();
-  ok("the specification has one row for each activity that names no record type that exists, and no other", JSON.stringify(silent) === JSON.stringify(ROWS.map((r) => r.activity).toSorted()), { silent, rows: ROWS.map((r) => r.activity) });
+  // Two activities name a record of their own and also ask for another's.
+  const asking = [...silent, "5.3.1", "5.3.4"].toSorted();
+  ok("the specification has one row for each activity that names no record type, and the two that also ask", JSON.stringify(asking) === JSON.stringify(ROWS.map((r) => r.activity).toSorted()), { asking, rows: ROWS.map((r) => r.activity) });
 
   const props = (type: string): Rec => { const s = JSON.parse(readFileSync(join(import.meta.dirname, "../../records", `${type}.schema.json`), "utf8")) as { properties: Record<string, { items?: { properties?: Rec } }> }; return { ...s.properties, ...(type === "people" ? s.properties["people"]?.items?.properties : {}) }; };
   const rows = ROWS.flatMap((r) => ("writes" in r ? [r] : []));

@@ -1,10 +1,10 @@
-// What each Service Delivery activity that writes no record today should write. A specification: nothing runs it yet,
-// no element is changed by it, and a person has not agreed it (docs/master/C2-5-service-delivery-apqc-5-0 is its base).
+// What each Service Delivery activity that wrote no record should write. A person agreed it on December 26
+// (docs/master/C2-5-service-delivery-apqc-5-0 is its base).
 //
-// Thirty of the 57 activities name no record type that exists. Each has one row here, and exactly one of:
+// Twenty-six of the 57 activities name no record type as an output, and 5.3.1 and 5.3.4 ask for records beside the ones
+// they name. Each has one row here, and exactly one of:
 //   writes     the record types that exist today and hold its result, with the source of every field
 //   computed   why it rightly stores nothing: its result is worked out from records on every read
-//   waits_for  the record type that has to exist first (new-record-types.ts)
 //
 // The rule behind the choice of type: an activity writes its own function's records itself, asks for another
 // function's record through a `request`, and puts a choice to a person as an open `decision-record`.
@@ -35,7 +35,6 @@ export interface Write {
 export type Row = { readonly activity: string; readonly name: string } & (
   | { readonly writes: readonly Write[]; readonly inputs: readonly Input[]; readonly waits_too?: { readonly for: string; readonly what: string } }
   | { readonly computed: string }
-  | { readonly waits_for: string; readonly because: string }
 );
 
 /** True of every row. Torian has not said what a new run does to a record a person has already approved, so no row says it. */
@@ -186,8 +185,6 @@ export const ROWS: readonly Row[] = [
       input("service-offer", ["id", "name", "equipment", "status"], "an offer that names no equipment asks for nothing, and the run says which offer named none"),
       optional("fixed-asset", ["id", "name", "status"], "all the equipment the offer names is asked for", "a disposed asset is left out; equipment is matched by name, so one kept under another name is asked for and the person who answers sees it"),
     ], waits_too: { for: "service-system", what: "the system itself: its parts, its capacity and whether each part is in place. A program that writes it was drafted on December 23 and replaces this row once the type exists" } },
-  { activity: "5.3.2", name: "Perform service delivery system startup", waits_for: "service-system", because: "going live is a choice about one system that was tried, and no record holds a system or its trial" },
-  { activity: "5.3.3", name: "Operate service delivery system", waits_for: "service-run", because: "its result is one delivery done on one day for one customer, and no record holds that" },
   { activity: "5.3.4", name: "Assure service delivery system service",
     writes: [
       ask("invoice", "remedy-<engagement id>-<deliverable id>", "a deliverable was delivered after its due day and the offer's service level states a remedy", "the remedy owed to the customer of <engagement title>: <remedy>", "service-engagement/<id> and service-level/<id>"),
