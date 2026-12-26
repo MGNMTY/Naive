@@ -353,3 +353,24 @@ export const CHOICES: readonly Choice[] = [
     contents: [2, 6, 7].map((at) => ({ activity: "11.4.2", at })),
   },
 ];
+
+/** A change to a record type this function has today, asked for by a document that cannot say what it must. Not agreed, not built. */
+export type Change = { readonly type: string; readonly asked_by: string; readonly change: string; readonly why: string };
+
+export const CHANGES = {
+  drills_of_an_emergency_plan: {
+    type: "exercise", asked_by: "capabilities",
+    change: "Add `emergency_plan`, and require either it or `plan`",
+    why: "A fire drill tests the emergency plan of a place and not a continuity plan. It waits for the emergency-plan type, which Capabilities specifies in pull request 1847.",
+  },
+  a_policy_on_quality: {
+    type: "policy", asked_by: "capabilities",
+    change: "Add `quality` to the topics",
+    why: "The policy on how quality work is done can only be filed under `other` today, where nobody finds it by topic.",
+  },
+  how_long_proof_is_kept: {
+    type: "control", asked_by: "risk-and-compliance",
+    change: "Add `evidence_kept_for` with the years and the rule that asks for them",
+    why: "It closes the one content that regulatory-record was drafted for.",
+  },
+} as const satisfies Readonly<Record<string, Change>>;

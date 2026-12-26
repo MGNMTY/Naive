@@ -14,7 +14,7 @@ import { isFieldPath, parseFieldPath, schemaHasPath } from "../../core/field-pat
 import { schemaOf, validate } from "../../engine/generators/generate.ts";
 import { readDataModel, ROOT } from "../../records/index.ts";
 import { elements } from "./elements.ts";
-import { ASKED_FOR, CHOICES, OWNED_ELSEWHERE, REFUSED, type AskedFor, type Content, type Kind } from "./record-types-asked-for.ts";
+import { ASKED_FOR, CHANGES, CHOICES, OWNED_ELSEWHERE, REFUSED, type AskedFor, type Content, type Kind } from "./record-types-asked-for.ts";
 
 const register: Register = runSync(readJson(join(ROOT, "packages/naive/src/functions/risk-and-compliance/document-contents.json"))) as Register;
 const named = (c: Content): string => `${c.activity} content ${c.at}`;
@@ -127,3 +127,21 @@ for (const t of ASKED_FOR) {
     for (const l of t.lends) assert.equal(itemOf(l).holder, t.type, `${named(l)} names ${t.type} as its holder: ${itemOf(l).item}`);
   });
 }
+
+/** An exercise as its schema asks for it today, with no plan yet. Test values. */
+const exercise = { id: "test-a", objective: "Test words", kind: "full" };
+test(`exercise has to take a drill of an emergency plan: ${CHANGES.drills_of_an_emergency_plan.change}`, () => {
+  assert.deepEqual(validate("exercise", { ...exercise, plan: "test-plan" }).errors, [], "a drill of a continuity plan is taken, as today");
+  assert.equal(validate("exercise", exercise).ok, false, "a drill of no plan is refused, as today");
+  assert.deepEqual(validate("exercise", { ...exercise, emergency_plan: "test-plan" }).errors, [], "a drill of an emergency plan is taken");
+});
+
+test(`policy has to take the topic quality: ${CHANGES.a_policy_on_quality.change}`, () => {
+  const topics: readonly unknown[] = (schemaOf("policy").properties["topic"] as { readonly enum?: readonly unknown[] }).enum ?? [];
+  assert.ok(topics.includes("other"), "the topics are the list a policy is filed under");
+  assert.ok(topics.includes("quality"), "quality is one of the topics");
+});
+
+test(`control has to say how long its proof is kept: ${CHANGES.how_long_proof_is_kept.change}`, () => {
+  for (const f of ["evidence_kept_for.years", "evidence_kept_for.rule"]) assert.ok(schemaHasPath(schemaOf("control"), parseFieldPath(f)!), `control defines ${f}`);
+});
