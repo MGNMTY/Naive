@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+throw new Error("not written yet: the rules build rule-tests-outward names for this file");
 // A generated kind's lifecycle through the router (EE-305, EE-300) on a venture made with init-venture. No record
 // type is named in the router: each of these doors comes from its schema's transitions block, so what is tested
 // here is the one generic path, with a bug (the shared case lifecycle), a meeting (its own status and each agenda

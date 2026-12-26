@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-outward names for this file");
 // Tests the connection kind (EE-310, EE-300, connection.ts) over every state, event and actor: the rules of
 // docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/connection/Connection.tla, that revoked is absorbing, that only a person connects
 // or revokes one, and that the door decodes one write into the one event between the two statuses.

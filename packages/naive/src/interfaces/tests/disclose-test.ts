@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+throw new Error("not written yet: the rules build rule-tests-outward names for this file");
 // naive disclose end to end (EE-334), on a copy of the coaching example: a disclosure is drafted with its bytes in
 // the blob store, only a person approves it (an agent is refused by the command and at the door), nothing is
 // delivered before it is logged, a log is refused when the records moved after approval, and a disclosure is
