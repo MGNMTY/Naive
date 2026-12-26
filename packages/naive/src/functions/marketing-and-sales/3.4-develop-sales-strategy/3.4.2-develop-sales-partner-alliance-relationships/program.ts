@@ -11,7 +11,7 @@
 
 import { e3_4_2 } from "./element.ts";
 import { create, modify } from "../../../../engine/program/acts.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, changed, process, reaches, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
 import { Campaign } from "../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../records/types/channel.record.ts";
@@ -276,7 +276,8 @@ export const program = process(e3_4_2, {
       },
     }),
   },
-  triggers: [{ kind: "request" }],
+  // A trade program that a person starts, or whose days move, is what there is to prepare and to tell customers of.
+  triggers: [{ kind: "request" }, reaches(Campaign, "active", { kind: ["trade-program"] }), changed(Campaign, ["starts", "ends"])],
   requires: { meetings: [E3_1_1] },
   writes: [Opportunity],
 });
