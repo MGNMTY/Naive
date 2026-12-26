@@ -79,5 +79,13 @@ let held = 0;
 for (const [says, ok, why] of cases) { if (ok) { held += 1; console.log(`pass  ${says}`); } else console.log(`FAIL  ${says}\n      ${why}`); }
 console.log(`${held} of ${cases.length} hold`);
 console.log(`what the run left behind: ${filled.map((t) => `${t.name} ${t.rows}`).join(", ") || "nothing"}`);
+// The rows themselves, so a person can see real columns rather than take the count on trust.
+for (const t of filled) {
+  const cols = await rows(`select string_agg(column_name, ', ' order by ordinal_position) as names from information_schema.columns where table_name = '${t.name}' and column_name not in ('business', 'known', 'rest')`);
+  const some = await rows(`select * from ${t.name} limit 2`);
+  console.log(`
+${t.name} (${cols[0]?.names})`);
+  for (const r of some) console.log(`  ${JSON.stringify(r, (_k, v: unknown) => typeof v === "bigint" ? Number(v) : v)}`);
+}
 await pg.stop();
 if (held !== cases.length) process.exitCode = 1;

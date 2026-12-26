@@ -1,7 +1,6 @@
 // Every record type's table, worked out from the data model, and the statements that make them.
 //   node packages/naive/src/store/postgres/shape/all-tables.ts          what it would make, and what it cannot
-import { readFileSync } from "node:fs";
-import { readDataModel, recordPath } from "../../../records/index.ts";
+import { readDataModel, readSchema } from "../../../records/index.ts";
 import { copyStatements, type Table, tableFor, tableSql } from "./table-from-schema.ts";
 
 /** A record type that cannot have a table yet, and why. Nothing is skipped quietly. */
@@ -17,7 +16,8 @@ export const shapeOfRecords = (): Shape => {
   for (const r of readDataModel().records) {
     if (!r.schema) { owed.push({ type: r.id, why: "the record type has no schema yet, so its columns are not decided" }); continue; }
     let schema: unknown;
-    try { schema = JSON.parse(readFileSync(recordPath(r.schema), "utf8")); }
+    // The records module is the one place a schema is read, so this file stays free of the file system.
+    try { schema = readSchema(r.schema.replace(/^.*\//, "")); }
     catch (e) { owed.push({ type: r.id, why: `its schema could not be read: ${(e as Error).message}` }); continue; }
     const t = tableFor(r.id, schema as never);
     const already = taken.get(t.name);
