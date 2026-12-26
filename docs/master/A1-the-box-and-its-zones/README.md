@@ -51,7 +51,7 @@ What the box provides to the views written against it, and what it requires from
 |---|---|---|
 | Purpose | The one definition of a business as a box (EE-383), which every view cites. | None: the business's own goals and weights are records inside the box, owned by the Decisions view. |
 | Function | The A-0 IDEF0 box of a business. Inputs: signed acts, drafts and observations. Outputs: records, sends and snapshots. Controls: the box's policy and the laws of the pinned Naive platform version. Mechanisms: everything that performs work, outside (part 5.4). | Every element below level 0 (`B1:element`), each with its own IDEF0 contract. |
-| Authority | The rule that a box changes only by entries through its door, in three entry classes, and that only a person's act decides (EE-387). | Who may act and with which key: the permission kind (`B12:permission`). Messages between boxes need an entry the receiving door admits (request R1 in the authority view). |
+| Authority | The rule that a box changes only by entries through its door, in three entry classes, and that an entry decides only as a person's signed act (EE-387) or within a limit the business set (EE-542). | Who may act and with which key: the permission kind (`B12:permission`). Messages between boxes need an entry the receiving door admits (request R1 in the authority view). |
 | Behavior | A box's history is one line; nothing merges into it (EE-385). | The box's own lifecycle: the `box` kind (`D13:box`). A sandbox copy of a whole box (request R1 in the Hosted Naive platform view). |
 | Structure | The three zones and the four inside parts: knowledge, institution, procedure supplied by the Naive platform, mechanism contracts (parts 5.2 to 5.4). One box per organization (EE-389). | Each record type's role, of record or mirrored (EE-390): request R1 in the ownership view. |
 | Derivation | The graph's state is never stored; it is worked out by replaying one box's timeline through the machine (part 5.5). A figure across boxes is derived on read and stored nowhere. | None. |
@@ -367,7 +367,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 9 | answered | Only snapshots, sends and messages leave, each after a person's act ([7.1](#71-an-investors-question-reaches-finance-and-the-answer-goes-back-out)). |
 | 10 | answered | One door per box puts every act in one order ([D13 part 1](../D13-hosted-platform/README.md#1-tenancy-every-row-carries-its-box-pstack-architect)). |
 | 11 | answered | Close, export and delete in [D13 part 4](../D13-hosted-platform/README.md#4-export-close-and-delete); erasing one person by key deletion (EE-386). |
-| 12 | answered | Only a person's signed act decides (EE-387); who may act is the permission kind in [B12](../B12-authority-and-threat-model/README.md). |
+| 12 | answered | A person's signed act decides (EE-387), or Naive within a limit the business set (EE-542); who may act is the permission kind in [B12](../B12-authority-and-threat-model/README.md). |
 
 ## 13. Open work
 

@@ -103,11 +103,11 @@ What this view provides to the views written against it, and what it requires, o
 |---|---|---|
 | Purpose | Every run serves one element's outputs and stops at its budget; a program holds no goals of its own. | None: goals and weights are the Decisions view's records, read by the steps that rank. |
 | Function | One program per level 3 process: activities as definitions with entry guards and exit checks, tasks with one performer each, steps from a fixed grammar (parts 1 to 4); a work instruction as the control on each step (part 11). | The element's contract and slots: `B1:element`. |
-| Authority | Who performs each task, by rule: code, a worker or a person; a person step wherever a value, a decision or a commitment is written; only a person puts a work instruction in force (part 11). | Every answer and write is admitted at the door: `B12:permission`. Performers are roles: `B14:role`. A decision is written by the deciding element: `B6:decision`. |
+| Authority | Who performs each task, by rule: code, a worker or a person; a person step where the law needs a person or the business has said so (EE-542); only a person puts a work instruction in force (part 11). | Every answer and write is admitted at the door: `B12:permission`. Performers are roles: `B14:role`. A decision is written by the deciding element: `B6:decision`. |
 | Behavior | The lifecycles of the `workflow-run`, `loop-occurrence` and `recipe` kinds (part 8.11), the activity's derived states (part 5), and the work instruction's (part 11). | A worker's lifecycle: `D4:worker`. A held draft is a route's held state: `B7:route`. |
 | Structure | The tree process, activity, task, step, numbered parent.N1 below APQC; prompts and rule tables kept as data beside their steps (parts 2 and 4). | The element tree: `B1:element`. |
 | Derivation | The activity's state, an output's freshness and a run's program version are worked out on read (parts 5, 8.1 and 8.2); an agent pack is compiled from the graph and stored nowhere (part 12). | None. |
-| Effects | Runs are durable Effect workflows, keyed by process and subject; only a fetch or a send step touches the outside, and a send holds until a person approves (parts 3, 7 and 8.4). | Connection records: `C5:connection`. A missing input fails as a request to its owner: `B8:request`. |
+| Effects | Runs are durable Effect workflows, keyed by process and subject; only a fetch or a send step touches the outside, and a send holds until a person approves it or a limit the business set allows it (EE-542; parts 3, 7 and 8.4). | Connection records: `C5:connection`. A missing input fails as a request to its owner: `B8:request`. |
 | Observation | Each run's trace: every step with its node and that node's state before and after, the program version and the work instruction versions it read (parts 2 and 11). | None: the timeline that holds the acts is the store's. |
 
 ## White box
@@ -292,7 +292,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view: an e
 | 6 | answered | [8.4](#84-the-other-rules), smaller rules: one run per process and subject |
 | 7 | answered | [part 5](#5-the-activity-as-a-node-kind-derived-like-the-route): an unmet exit check returns to the tasks; [8.4](#84-the-other-rules) rule 6: fixtures and evaluation sets |
 | 8 | answered | [8.4](#84-the-other-rules) rule 7: a budget per run |
-| 9 | answered | [part 3](#3-the-step-grammar-one-pattern-per-task-kind): a send holds until a person approves; [part 12](#12-agent-packs-ee-414) rule 3: a pack carries words and tool names, never records |
+| 9 | answered | [part 3](#3-the-step-grammar-one-pattern-per-task-kind): a send holds until a person approves it or a limit allows it (EE-542); [part 12](#12-agent-packs-ee-414) rule 3: a pack carries words and tool names, never records |
 | 10 | answered | [8.11](#811-the-runs-node-kinds-and-their-models): one claim per run (the Concurrent bug path) |
 | 11 | answered | [8.4](#84-the-other-rules) rule 8 and [8.7](#87-one-retire-act-for-everything-that-ends), model [Retire](models/retire/Retire.tla) |
 | 12 | answered | [What it is](#what-it-is) rule 4 and [11.1](#111-rules) rule 2: one performer by rule, and only a person puts an instruction in force |
@@ -309,7 +309,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view: an e
 | 6 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules), smaller rules (the idempotency key) |
 | 7 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules) rule 6 |
 | 8 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules) rule 7 |
-| 9 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules), smaller rules (a send holds until a person approves) |
+| 9 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules), smaller rules (a send holds until a person approves it or a limit allows it) |
 | 10 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules), smaller rules (one run per process and subject) |
 | 11 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules) rule 8 and [run-lifecycle.md](run-lifecycle.md#87-one-retire-act-for-everything-that-ends), model [Retire](models/retire/Retire.tla) |
 | 12 | answered | [What it is](#what-it-is) rule 4 (one performer by rule), and the operator layer ([B14](../B14-operators/README.md)) |

@@ -7,7 +7,7 @@ Up: [the master design](../README.md)
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Serves | FD4 (APQC levels and contracts), FD3 (only a person commits the business), FD1 (one live model of the business) |
+| Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Commitment, Document and Register lifecycle shapes and on the disclosure model |
 | Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
@@ -78,7 +78,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | The parties outside the business that are not customers hear from it on time, with true figures, through a person. | Goals and values from Strategy, read as records. |
 | Function | 23 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person approves the bytes of every send, takes every position, signs every agreement and decides every settlement. | Decisions and their states: `B6:decision`. |
+| Authority | A person approves the bytes of every send, takes every position, signs every agreement and decides every settlement. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | Lifecycles of the four kinds under Build contracts, in three shapes, and of the disclosure. | Runs pinned to a program version: `B15:workflow-run`. Disclosures: `C2.11:disclosure`. |
 | Structure | 6 record types owned at 12.0 or at a process group (the contract page, "Owners placed by T5 and T8"); relationships written in 12's roles. | Meetings: `C4:meeting`. Board meetings: `C1:board-meeting`. Legal matters: `C2.11:legal-matter`. |
 | Derivation | Compiled: the lender packet, analyst briefing, board update, financial results report, audit findings report, code of ethics, governance summary and press release. Computed: relationship reviews, the compliance status at the boundary. | Statements, findings and the money summary, all other functions'. |
