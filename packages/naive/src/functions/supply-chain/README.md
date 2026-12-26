@@ -25,6 +25,7 @@ A program imports the ones its elements run ([the shape of a rule](../../engine/
 | [decisions.json](./decisions.json) | The decision matrix |
 | [document-contents.json](./document-contents.json) | The document each of the 121 activities produces, what it must contain with the source for it, and which record field holds each item or which record would. `node packages/naive/src/checks/check-document-contents.ts` checks it against the record definitions |
 | [silent-activities.ts](./silent-activities.ts) | What each of the 49 activities that write no record should write. A specification, not yet agreed by a person. [silent-activities-test.ts](./silent-activities-test.ts) runs it on a real Postgres and is red today |
+| [new-record-types.json](./new-record-types.json) | Seven record types this function's documents wait for, in the shape of `record-types.json`. A specification, not yet agreed by a person. [new-record-types.ts](./new-record-types.ts) says why each stays a type, who writes it, the six fields that go on types that exist and the 106 contents they close. [new-record-types-test.ts](./new-record-types-test.ts) is red today |
 
 ### The activities that write nothing
 
