@@ -7751,6 +7751,262 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "service-engagement",
+    "record": "service-engagement",
+    "schema": "service-engagement.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where one client engagement stands. Starting, pausing and ending it are a person's.",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "open"
+      },
+      "paused": {
+        "stage": "open"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "cancelled": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "propose": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed."
+      },
+      "start": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person starts {id}, once the client signed the statement of work."
+      },
+      "pause": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person pauses {id}."
+      },
+      "resume": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person starts {id} again."
+      },
+      "close": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person closes {id}."
+      },
+      "cancel": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person cancels {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "propose",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "start",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "pause",
+        "to": "paused"
+      },
+      {
+        "from": "paused",
+        "on": "resume",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "close",
+        "to": "closed"
+      },
+      {
+        "from": [
+          "proposed",
+          "active",
+          "paused"
+        ],
+        "on": "cancel",
+        "to": "cancelled"
+      }
+    ]
+  },
+  {
+    "kind": "service-engagement-changes",
+    "record": "service-engagement",
+    "schema": "service-engagement.schema.json",
+    "field": "changes[].status",
+    "list": "changes",
+    "at": "status",
+    "part_id": "id",
+    "says": "Where one change of scope stands. A person approves it before the work.",
+    "fallback": "requested",
+    "states": {
+      "requested": {
+        "stage": "proposed"
+      },
+      "approved": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "rejected": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "request": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes the change down first as a request."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves a change of scope, because it changes the price and the date."
+      },
+      "reject": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person turns a change of scope down."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "request",
+        "to": "requested"
+      },
+      {
+        "from": "requested",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "requested",
+        "on": "reject",
+        "to": "rejected"
+      }
+    ]
+  },
+  {
+    "kind": "service-engagement-deliverables",
+    "record": "service-engagement",
+    "schema": "service-engagement.schema.json",
+    "field": "deliverables[].status",
+    "list": "deliverables",
+    "at": "status",
+    "part_id": "id",
+    "says": "Where one thing promised to the client stands. Handing it over and the client's answer are recorded by a person.",
+    "fallback": "planned",
+    "states": {
+      "planned": {
+        "stage": "proposed"
+      },
+      "in-progress": {
+        "stage": "open"
+      },
+      "delivered": {
+        "stage": "open"
+      },
+      "accepted": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "rejected": {
+        "stage": "open"
+      }
+    },
+    "events": {
+      "plan": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person plans the deliverable first."
+      },
+      "work": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person records that work on the deliverable began, again after the client turned it down."
+      },
+      "deliver": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person hands the deliverable to the client."
+      },
+      "accept": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person records that the client accepted the deliverable."
+      },
+      "turn-down": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person records that the client turned the deliverable down."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "plan",
+        "to": "planned"
+      },
+      {
+        "from": [
+          "planned",
+          "rejected"
+        ],
+        "on": "work",
+        "to": "in-progress"
+      },
+      {
+        "from": "in-progress",
+        "on": "deliver",
+        "to": "delivered"
+      },
+      {
+        "from": "delivered",
+        "on": "accept",
+        "to": "accepted"
+      },
+      {
+        "from": "delivered",
+        "on": "turn-down",
+        "to": "rejected"
+      }
+    ]
+  },
+  {
     "kind": "service-level",
     "record": "service-level",
     "schema": "service-level.schema.json",
@@ -7851,6 +8107,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       {
         "from": "draft",
         "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "service-offer",
+    "record": "service-offer",
+    "schema": "service-offer.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where one service on the catalogue stands. A person approves it for sale.",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "offered": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as a draft."
+      },
+      "offer": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person offers {id} for sale, because its price and promise are made in public."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person takes {id} off sale."
+      },
+      "drop-draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person drops {id} while it is a draft."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "draft",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "offer",
+        "to": "offered"
+      },
+      {
+        "from": "offered",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "drop-draft",
         "to": "retired"
       }
     ]

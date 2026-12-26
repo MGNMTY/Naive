@@ -29,7 +29,7 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. The four processes that manage and operate the delivery system have no APQC activities, so they write at level 3. The process group that manages delivery resources stores nothing: every result of it is computed, a decision or a request.
 
-Not built; owner F-master: the re-derived contract of Service delivery. The code today holds the one kind listed under Build contracts, and no workflow writes a service system or a service run.
+Not built; owner F-master: the re-derived contract of Service delivery. The code today holds the five kinds listed under Build contracts, and no workflow writes a service system or a service run.
 
 ## Stakeholders and concerns
 
@@ -115,6 +115,71 @@ Each kind below is generated from its record schema's transitions block, so its 
 | Kind | Lifecycle model | Writer | Owner | Contract |
 |---|---|---|---|---|
 | `service-level` | Document | 5.0 (5.1.1, 5.3.1 and 5.3.4 write it) | 5.0 | [service-level.json](kinds/service-level.json) |
+| `service-offer` | ServiceOffer | 5.1.2 | 5.1 | [service-offer.json](kinds/service-offer.json) |
+| `service-engagement` | ServiceEngagement | 5.4 | 5.4 | [service-engagement.json](kinds/service-engagement.json) |
+| `service-engagement-changes`, one change of scope | ServiceEngagementChanges | 5.4 | 5.4 | [service-engagement-changes.json](kinds/service-engagement-changes.json) |
+| `service-engagement-deliverables`, one thing promised | ServiceEngagementDeliverables | 5.4 | 5.4 | [service-engagement-deliverables.json](kinds/service-engagement-deliverables.json) |
+
+An offer and an engagement have lifecycles of their own. So does each change of scope and each deliverable inside an engagement: they sit in its record, and each is a node by its own id. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
+
+```mermaid
+stateDiagram-v2
+  state "Service offer" as ServiceOffer {
+    state "draft" as serviceOffer_draft
+    state "offered" as serviceOffer_offered
+    state "retired" as serviceOffer_retired
+    [*] --> serviceOffer_draft: draft !
+    serviceOffer_draft --> serviceOffer_offered: offer
+    serviceOffer_offered --> serviceOffer_retired: retire
+    serviceOffer_draft --> serviceOffer_retired: drop draft !
+    serviceOffer_retired --> [*]
+  }
+  state "Service engagement" as ServiceEngagement {
+    state "proposed" as serviceEngagement_proposed
+    state "active" as serviceEngagement_active
+    state "paused" as serviceEngagement_paused
+    state "closed" as serviceEngagement_closed
+    state "cancelled" as serviceEngagement_cancelled
+    [*] --> serviceEngagement_proposed: propose !
+    serviceEngagement_proposed --> serviceEngagement_active: start
+    serviceEngagement_active --> serviceEngagement_paused: pause
+    serviceEngagement_paused --> serviceEngagement_active: resume
+    serviceEngagement_active --> serviceEngagement_closed: close
+    serviceEngagement_proposed --> serviceEngagement_cancelled: cancel
+    serviceEngagement_active --> serviceEngagement_cancelled: cancel
+    serviceEngagement_paused --> serviceEngagement_cancelled: cancel
+    serviceEngagement_closed --> [*]
+    serviceEngagement_cancelled --> [*]
+  }
+  state "Service engagement changes" as ServiceEngagementChanges {
+    state "requested" as serviceEngagementChanges_requested
+    state "approved" as serviceEngagementChanges_approved
+    state "rejected" as serviceEngagementChanges_rejected
+    [*] --> serviceEngagementChanges_requested: request !
+    serviceEngagementChanges_requested --> serviceEngagementChanges_approved: approve
+    serviceEngagementChanges_requested --> serviceEngagementChanges_rejected: reject
+    serviceEngagementChanges_approved --> [*]
+    serviceEngagementChanges_rejected --> [*]
+  }
+  state "Service engagement deliverables" as ServiceEngagementDeliverables {
+    state "planned" as serviceEngagementDeliverables_planned
+    state "in-progress" as serviceEngagementDeliverables_in_progress
+    state "delivered" as serviceEngagementDeliverables_delivered
+    state "accepted" as serviceEngagementDeliverables_accepted
+    state "rejected" as serviceEngagementDeliverables_rejected
+    [*] --> serviceEngagementDeliverables_planned: plan !
+    serviceEngagementDeliverables_planned --> serviceEngagementDeliverables_in_progress: work !
+    serviceEngagementDeliverables_rejected --> serviceEngagementDeliverables_in_progress: work !
+    serviceEngagementDeliverables_in_progress --> serviceEngagementDeliverables_delivered: deliver
+    serviceEngagementDeliverables_delivered --> serviceEngagementDeliverables_accepted: accept
+    serviceEngagementDeliverables_delivered --> serviceEngagementDeliverables_rejected: turn down
+    serviceEngagementDeliverables_accepted --> [*]
+  }
+```
+
+Two people moving one of these records at once: the first write lands, and the second is refused because the record moved since it was judged. A process that dies halfway leaves the record in a state the table has, with its timeline line missing and never one too many. [`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds both rules and [`service-delivery-door-test.ts`](../../../packages/naive/src/interfaces/tests/service-delivery-door-test.ts) runs them.
+
+Not built (owner F-master): the guards between them, that an engagement starts only once the statement of work is signed, that work on a deliverable starts only while its engagement is active, that a change of scope is approved before its work begins, and that an engagement closes only when every deliverable is accepted.
 
 Every contract gives each event one sender by the same rule:
 
@@ -193,6 +258,33 @@ sequenceDiagram
 7. Switched off later by a person: every element of 5.0 is off with a reason, its records stay readable, and open engagements keep their state. (drafted, person confirms)
 8. End: the function is on, a person switched it, and the act is on the timeline.
 
+### Scenario 3: two people act on one engagement, and a process dies (5.4)
+
+Trigger: the founder starts an engagement while a co-founder records that the client cancelled it. Where: the business's own folder, through the router.
+
+```mermaid
+sequenceDiagram
+  participant A as Founder
+  participant B as Co-founder
+  participant D as The door
+  participant T as Timeline
+  A->>D: start E, the client signed
+  Note over D: service-engagement:E: proposed, and the move is judged from it
+  B->>D: cancel E
+  D->>T: cancelled, by the co-founder
+  Note over D: service-engagement:E: proposed to cancelled
+  D-->>A: refused: the record changed while this was being checked
+  Note over D: service-engagement:E: stays cancelled
+```
+
+1. The founder records that the client signed and E starts. Node `service-engagement:E`: proposed. The door judges the move from the bytes it read.
+2. Before that write lands, the co-founder records that the client cancelled E. Node `service-engagement:E`: proposed to cancelled (`cancel`, person), with its line on the timeline.
+3. The founder's write takes the record's lock and compares. The record moved, so nothing is written and the founder is told to read it again. Node `service-engagement:E`: stays cancelled.
+4. Failure: without that compare, work would start for a client who had cancelled, and a retired offer or a rejected change of scope would come back the same way (ServiceOffer-norecheck.cfg, ServiceEngagement-norecheck.cfg, ServiceEngagementChanges-norecheck.cfg, ServiceEngagementDeliverables-norecheck.cfg). The router did this until the build `record-move-compared`.
+5. Failure: an agent makes a person's move itself (ServiceOffer-anyone.cfg, ServiceEngagement-anyone.cfg, ServiceEngagementChanges-anyone.cfg, ServiceEngagementDeliverables-anyone.cfg). The door holds its write as a draft, and the node does not move.
+6. Failure: the process dies between the record and its timeline line. The record stands at the new state with no line for it, and the next move goes on from there. Were the line written first (ServiceOffer-logfirst.cfg, ServiceEngagement-logfirst.cfg, ServiceEngagementChanges-logfirst.cfg, ServiceEngagementDeliverables-logfirst.cfg), the timeline would say a move happened that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
+7. End: E is cancelled once, nobody starts work on it, and the founder knows why.
+
 ## Relationships
 
 Views this one names in plain text have no kind on the graph to point at, or are named only as neighbours.
@@ -221,10 +313,14 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 | Model | Design config | Bug config |
 |---|---|---|
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
+| [ServiceOffer](../D2-element-and-record-type-modules-in-effect/models/record-types/ServiceOffer.tla) | ServiceOffer-design.cfg holds | ServiceOffer-anyone.cfg breaks AgentNeverMoves, ServiceOffer-norecheck.cfg breaks EveryMoveHasARow, ServiceOffer-logfirst.cfg breaks LineIsNeverAhead |
+| [ServiceEngagement](../D2-element-and-record-type-modules-in-effect/models/record-types/ServiceEngagement.tla) | ServiceEngagement-design.cfg holds | ServiceEngagement-anyone.cfg, ServiceEngagement-norecheck.cfg and ServiceEngagement-logfirst.cfg break the same three |
+| [ServiceEngagementChanges](../D2-element-and-record-type-modules-in-effect/models/record-types/ServiceEngagementChanges.tla) | ServiceEngagementChanges-design.cfg holds | ServiceEngagementChanges-anyone.cfg, ServiceEngagementChanges-norecheck.cfg and ServiceEngagementChanges-logfirst.cfg break the same three |
+| [ServiceEngagementDeliverables](../D2-element-and-record-type-modules-in-effect/models/record-types/ServiceEngagementDeliverables.tla) | ServiceEngagementDeliverables-design.cfg holds | ServiceEngagementDeliverables-anyone.cfg, ServiceEngagementDeliverables-norecheck.cfg and ServiceEngagementDeliverables-logfirst.cfg break the same three |
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
-The service offer, the service engagement, the service system, the service run and the function switch have no model in this view (Open work).
+The service system, the service run and the function switch have no model in this view (Open work).
 
 ## Quality
 
