@@ -57,6 +57,15 @@ export const canon = (v: unknown): string => Array.isArray(v) ? `[${v.map(canon)
 
 export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
+  // The serving connection is never the tables' owner. An owner may turn a policy off or alter the tables, and no
+  // policy inside Postgres can stop it, so what keeps the records safe is which role serves requests. This refuses to
+  // start on the wrong one rather than serve quietly past every rule.
+  const mine = yield* sql<{ readonly owner: string; readonly me: string }>`
+    select tableowner as owner, current_user as me from pg_tables where tablename = 'version'`;
+  const row = mine[0];
+  if (row && row.owner === row.me) {
+    return yield* new Refused({ rule: "serving-as-the-owner", message: `this connection is ${row.me}, which owns the tables, so every policy on them would be skipped`, hint: "Serve with the app's own role (naive_app). The owner's password belongs to the migration path alone." });
+  }
   const reg = registryOf(), validator = new Validator(reg);
   const schemas = new Map(readDataModel().records.flatMap((r) => r.schema ? [[r.id, r.schema.replace(/^.*\//, "")] as const] : []));
   const json = (v: unknown) => sql`${JSON.stringify(v)}::text::jsonb`;

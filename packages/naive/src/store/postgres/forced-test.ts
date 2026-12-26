@@ -62,6 +62,13 @@ const cases: readonly (readonly [string, () => Promise<boolean>, string])[] = [
     const after = await asOwnerMarked("select value ->> 'who' as who from version where type = 'icp'");
     return after[0]?.who === "Test customer";
   }, "what it cannot read, it cannot quietly rewrite"],
+  ["so the engine refuses to serve on the owner's connection at all", async () => {
+    const wrong = ManagedRuntime.make(RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: Redacted.make(pg.url("owner", DB)), startupParameters: { role: OWNER } }))));
+    const words = await wrong.runPromise(Effect.exit(Effect.flatMap(Records, (r) => r.connect("test-key-ada"))))
+      .then((out) => JSON.stringify(out), (e: unknown) => `${(e as Error).message} ${JSON.stringify(e)}`);
+    await wrong.dispose();
+    return /owns the tables|serving-as-the-owner/.test(words);
+  }, "the guard in records.ts should stop it before a single row is read"],
   ["what it does not stop: the owner can turn the force off in one statement", async () => {
     await asOwner("alter table version no force row level security");
     const seen = await asOwner("select count(*)::int as n from version");
