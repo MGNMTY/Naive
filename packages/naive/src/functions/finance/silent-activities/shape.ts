@@ -69,7 +69,7 @@ export const asksFor = (wants: string, asserts: string, about: Omit<Fills, "fiel
   record: Request,
   asserts,
   fields: [
-    { field: "id", from: ["a new name made from what is asked for and the date"], by: "worked out by code" },
+    { field: "id", from: ["the record type asked for, and what the request is about"], by: "worked out by code" },
     { field: "wants", from: [`the record type asked for, which is always ${wants}`], by: "worked out by code" },
     { field: "about", ...about },
     { field: "from", from: ["the number of this activity"], by: "worked out by code" },

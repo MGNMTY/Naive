@@ -9,14 +9,27 @@ import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from ".
 import { ChangeMixRequest, CostDriverMeasures, CostDriverMeasuresComputation, CustomerAccount, FinanceAgent, FinancialPerformance, FinancialPerformanceComputation, PeriodEnded, Profitability, ProfitabilityComputation } from "../../../shared/owed.ts";
 import { E1_3_7 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { BillOfMaterials } from "../../../../records/types/bill-of-materials.record.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { Forecast } from "../../../../records/types/forecast.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
+import { Invoice } from "../../../../records/types/invoice.record.ts";
+import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";
+import { LedgerAccount } from "../../../../records/types/ledger-account.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
+import { PayRun } from "../../../../records/types/pay-run.record.ts";
+import { PriceList } from "../../../../records/types/price-list.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
+import { ShiftSchedule } from "../../../../records/types/shift-schedule.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
+import { Timesheet } from "../../../../records/types/timesheet.record.ts";
 import { ValidationPricing } from "../../../../records/types/validation-pricing.record.ts";
 
 const NewProductProposed = owed("new-product-proposed", "trigger", "an event with no module yet", "a new product is proposed");
@@ -24,7 +37,7 @@ const NewProductProposed = owed("new-product-proposed", "trigger", "an event wit
 // APQC PCF 8.0, element 10741, name: "Evaluate and manage financial performance"
 // APQC PCF 8.0, element 10741, definition: "Checking and achieving predetermined financial targets and timelines. Assess and manage the profitability, feasibility, and consistency of a business or project. Study the revenues generated."
 // Ours, printed from the slots below, name: "Judge the performance of the business in money terms"
-// Ours, printed from the slots below, definition: "Judge the performance of the business in money terms, so that where the business in money terms falls short is seen while there is still time to act. What was expected is stated by the goal record and the budget record. What happened is stated by profitability, which activity 9.1.3.6 computes. How far apart the two are is financial performance, which activity 9.1.5.1 computes. Why they differ is stated by cost driver measures, which activity 9.1.4.2 computes. What is done about it is stated by a change mix request that activity 9.1.5.4 raises and the spend register record. It starts when a period ends or a new product is proposed. It reads the profitability, cost driver measures, opportunity, product, validation pricing, goal, service engagement, spend register, budget and customer account records. It is held to the decision rights record. The finance agent performs it. It writes the spend register record. It raises a change mix request. It computes financial performance."
+// Ours, printed from the slots below, definition: "Judge the performance of the business in money terms, so that where the business in money terms falls short is seen while there is still time to act. What was expected is stated by the goal record and the budget record. What happened is stated by profitability, which activity 9.1.3.6 computes. How far apart the two are is financial performance, which activity 9.1.5.1 computes. Why they differ is stated by cost driver measures, which activity 9.1.4.2 computes. What is done about it is stated by a change mix request that activity 9.1.5.4 raises and the spend register record. It starts when a period ends or a new product is proposed. It reads the profitability, cost driver measures, opportunity, product, validation pricing, goal, service engagement, spend register, budget, customer account, journal entry, invoice, ledger account, timesheet, forecast, project, bill of materials, shift schedule, price list, metric, metric reading and pay run records. It is held to the decision rights record. The finance agent performs it. It writes the spend register and request records. It computes financial performance."
 export const e9_1_5: Element = {
   id: "9.1.5", level: 3, parent: E9_1,
   pcf_id: 10741,
@@ -39,7 +52,7 @@ export const e9_1_5: Element = {
   outputs: proposed([
     { record: FinancialPerformance, type: "computed", place: "inside", by: FinancialPerformanceComputation },
     { record: SpendRegister, type: "stored", place: "inside" },
-    { record: ChangeMixRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -53,6 +66,18 @@ export const e9_1_5: Element = {
     { record: SpendRegister, place: "inside" },
     { record: Budget, place: "inside" },
     { record: CustomerAccount, place: "inside" },
+    { record: JournalEntry, place: "inside" },
+    { record: Invoice, place: "inside" },
+    { record: LedgerAccount, place: "inside" },
+    { record: Timesheet, place: "inside" },
+    { record: Forecast, place: "inside" },
+    { record: Project, place: "inside" },
+    { record: BillOfMaterials, place: "inside" },
+    { record: ShiftSchedule, place: "inside" },
+    { record: PriceList, place: "inside" },
+    { record: Metric, place: "inside" },
+    { record: MetricReading, place: "inside" },
+    { record: PayRun, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, VIEW_DRAFT),

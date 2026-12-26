@@ -10311,7 +10311,8 @@
       "title": "Perform planning/budgeting/forecasting",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {
@@ -10343,13 +10344,18 @@
         {
           "id": "9.1.2.5",
           "title": "Perform variance analysis against forecasts and budgets",
-          "tasks": []
+          "tasks": [],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
         "finance/budget/[id]",
         "purpose/money/summary"
+      ],
+      "needs": [
+        "finance/budget",
+        "finance/journal",
+        "legal/policies"
       ],
       "asks_model": [
         "intake",
@@ -10362,6 +10368,148 @@
       "process": "9.1.3",
       "title": "Perform cost accounting and control",
       "triggers": [
+        {
+          "kind": "schedule",
+          "every": "monthly"
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "state": "issued",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "state": "void",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/accounts",
+          "fields": [
+            "account_type",
+            "taxonomy_element",
+            "cost_driver"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/invoices",
+          "state": "issued",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/invoices",
+          "state": "void",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/invoices",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/bills-of-materials",
+          "state": "approved",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/bills-of-materials",
+          "fields": [
+            "lines",
+            "makes",
+            "unit_cost",
+            "assembly_minutes"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/purchase-orders",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/production-orders",
+          "state": "completed",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/production-orders",
+          "fields": [
+            "produced"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/pay-runs",
+          "state": "completed",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "sales/price-lists",
+          "state": "approved",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "sales/price-lists",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "state": "created",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "fields": [
+            "value"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/statements",
+          "state": "approved",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/policies",
+          "state": "approved",
+          "where": {
+            "topic": [
+              "budget"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/policies",
+          "fields": [
+            "limits"
+          ]
+        },
         {
           "kind": "request"
         }
@@ -10380,32 +10528,47 @@
         {
           "id": "9.1.3.2",
           "title": "Perform profit center accounting",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.3.3",
           "title": "Perform cost of sales analysis",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.3.4",
           "title": "Perform product costing",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.3.5",
           "title": "Perform variance analysis",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.3.6",
           "title": "Report on profitability",
-          "tasks": []
+          "tasks": [],
+          "written": true
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "purpose/money/summary"
+      "writes": [],
+      "needs": [
+        "capabilities/metric-readings",
+        "finance/accounts",
+        "finance/invoices",
+        "finance/journal",
+        "finance/pay-runs",
+        "finance/statements",
+        "legal/policies",
+        "people/org-units",
+        "supply-chain/bills-of-materials",
+        "supply-chain/production-orders",
+        "supply-chain/purchase-orders"
       ],
       "asks_model": [
         "intake",
@@ -10421,6 +10584,47 @@
         {
           "kind": "schedule",
           "every": "monthly"
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "state": "issued",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "state": "void",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/journal",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/accounts",
+          "fields": [
+            "account_type",
+            "taxonomy_element",
+            "cost_driver"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "state": "created",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "fields": [
+            "value"
+          ]
         },
         {
           "kind": "request"
@@ -10440,7 +10644,8 @@
         {
           "id": "9.1.4.2",
           "title": "Measure cost drivers",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.4.3",
@@ -10454,11 +10659,14 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
         "finance/budget/[id]",
         "finance/spend/[id]",
         "money/[id]",
         "purpose/money/summary"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "finance/accounts"
       ],
       "asks_model": [
         "intake",
@@ -10472,7 +10680,8 @@
       "title": "Evaluate and manage financial performance",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {
@@ -10484,32 +10693,41 @@
         {
           "id": "9.1.5.1",
           "title": "Assess customer and product profitability",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.5.2",
           "title": "Evaluate new products",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.5.3",
           "title": "Perform life cycle costing",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.5.4",
           "title": "Optimize customer and product mix",
-          "tasks": []
+          "tasks": [
+            "9.1.5.4.N1",
+            "9.1.5.4.N2"
+          ],
+          "written": true
         },
         {
           "id": "9.1.5.5",
           "title": "Track performance of new-customer and product strategies",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.5.6",
           "title": "Prepare activity-based performance measures",
-          "tasks": []
+          "tasks": [],
+          "written": true
         },
         {
           "id": "9.1.5.7",
@@ -10518,7 +10736,31 @@
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "capabilities/metrics",
+        "capabilities/projects",
+        "finance/accounts",
+        "finance/forecasts",
+        "finance/invoices",
+        "finance/journal",
+        "finance/spend",
+        "people/schedules",
+        "people/timesheets",
+        "product",
+        "sales/opportunities",
+        "sales/price-lists",
+        "strategy/goals",
+        "supply-chain/bills-of-materials",
+        "validation/pricing"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",

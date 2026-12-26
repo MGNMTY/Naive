@@ -71,7 +71,7 @@ Definition: Works out what products, units and sales cost and earn, and why actu
 | End state | profitability and cost variance computed for the period, each cited to journal entries |
 | Primary output | profitability |
 | Outputs | profitability (Computed); cost-variance (Computed); journal-entry (Stored); profitability report (Compiled) |
-| Inputs | journal-entry (function); ledger-account (function); product (boundary); service-offer (boundary); purchase-order (boundary); budget (function); customer-account (boundary) |
+| Inputs | journal-entry (function); ledger-account (function); product (boundary); service-offer (boundary); purchase-order (boundary); budget (function); customer-account (boundary); org-unit (boundary); metric-reading (boundary); invoice (function); bill-of-materials (boundary); production-order (boundary); pay-run (boundary); price-list (boundary); policy (function); financial-statement (function) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge) |
 | Measures | share of cost traced to a product or unit |
@@ -96,7 +96,7 @@ Definition: Finds what drives cost, measures it, and keeps the register of the s
 | End state | every recurring charge has a spend register line, and drivers are measured |
 | Primary output | spend-register |
 | Outputs | spend-register (Stored); ledger-account (Stored); cost-driver-measures (Computed) |
-| Inputs | connection (boundary); fixed-asset (boundary); lease (boundary); invoice (function); payment (function); journal-entry (function); budget (function); spend-register (own) |
+| Inputs | connection (boundary); fixed-asset (boundary); lease (boundary); invoice (function); payment (function); journal-entry (function); budget (function); spend-register (own); metric-reading (boundary) |
 | Controls | spend-register-upkeep decision class |
 | Mechanisms | finance agent (generate, judge); code (store, compute, compile, sync); outside rail (bank, card, billing, accounting or payroll sync); founder (decide, approve, sign) |
 | Measures | recurring charges without a register line (should be 0); cost per driver unit |
@@ -113,7 +113,7 @@ Definition: Checks whether products, customers and the business as a whole earn 
 | 9.1.5.1 Assess customer and product profitability | customer and product profitability read from the computed view |
 | 9.1.5.2 Evaluate new products | a computed case for each new product |
 | 9.1.5.3 Perform life cycle costing | life cycle cost per product, in the computed view |
-| 9.1.5.4 Optimize customer and product mix | a request to Products and Marketing and Sales to change the product or customer mix |
+| 9.1.5.4 Optimize customer and product mix | a request to Products to make first what earns the most with the hours there are |
 | 9.1.5.5 Track performance of new-customer and product strategies | tracking of new customer and product strategies against goals |
 | 9.1.5.6 Prepare activity-based performance measures | activity-based measures in the computed view |
 | 9.1.5.7 Manage continuous cost improvement | cuts and downgrades on the spend register (cancel-or-downgrade decisions) |
@@ -123,8 +123,8 @@ Definition: Checks whether products, customers and the business as a whole earn 
 | Trigger | a period closes, or a new product is proposed |
 | End state | financial performance computed, and each cut or mix change decided or requested |
 | Primary output | financial-performance |
-| Outputs | financial-performance (Computed); spend-register (Stored); request: change mix (Request) |
-| Inputs | profitability (computed); cost-driver-measures (computed); opportunity (boundary); product (boundary); validation-pricing (boundary); goal (boundary); service-engagement (boundary); spend-register (own); budget (function); customer-account (boundary) |
+| Outputs | financial-performance (Computed); spend-register (Stored); request (Stored, for a change of the product mix) |
+| Inputs | profitability (computed); cost-driver-measures (computed); opportunity (boundary); product (boundary); validation-pricing (boundary); goal (boundary); service-engagement (boundary); spend-register (own); budget (function); customer-account (boundary); journal-entry (function); invoice (function); ledger-account (function); timesheet (boundary); forecast (function); project (boundary); bill-of-materials (boundary); shift-schedule (boundary); price-list (boundary); metric (boundary); metric-reading (boundary); pay-run (boundary) |
 | Controls | cancel-or-downgrade decision class |
 | Mechanisms | code (store, compute, compile, sync); finance agent (generate, judge); founder (decide, approve, sign) |
 | Measures | margin per product; cost removed per period |

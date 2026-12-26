@@ -13,7 +13,7 @@ import { OrgUnit } from "../../../../../records/types/org-unit.record.ts";
 // APQC PCF 8.0, element 14057, name: "Perform profit center accounting"
 // APQC PCF 8.0, element 14057, definition: "Determining the revenue, profits, and losses incurred by each unit within the organization that produces profit."
 // Ours, printed from the slots below, name: "Work out each metric of each unit's profit"
-// Ours, printed from the slots below, definition: "Work out each metric of each unit's profit, so that how each unit's profit is doing is seen in a figure that means the same thing each time and asks someone to act. The question it answers is stated by the metric record. What is measured is stated by the metric record. It is worked out by the metric record. The latest reading is profitability, which activity 9.1.3.2 computes. Later readings are compared with the metric reading record. The target, and the bands around it, are stated by the metric record. Who answers for it is stated by the metric record. It starts when the journal entry record is written. It reads the journal entry and ledger account records. The finance agent performs it. It computes profitability."
+// Ours, printed from the slots below, definition: "Work out each metric of each unit's profit, so that how each unit's profit is doing is seen in a figure that means the same thing each time and asks someone to act. The question it answers is stated by the metric record. What is measured is stated by the metric record. It is worked out by the metric record. The latest reading is profitability, which activity 9.1.3.2 computes. Later readings are compared with the metric reading record. The target, and the bands around it, are stated by the metric record. Who answers for it is stated by the metric record. It starts when the journal entry record is written. It reads the journal entry, org unit, ledger account and metric reading records. The finance agent performs it. It computes profitability."
 export const e9_1_3_2: Element = {
   id: "9.1.3.2", level: 4, parent: E9_1_3,
   pcf_id: 14057,
@@ -31,7 +31,9 @@ export const e9_1_3_2: Element = {
   output_types: proposed(["computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: JournalEntry, place: "inside" },
+    { record: OrgUnit, place: "inside" },
     { record: LedgerAccount, place: "inside" },
+    { record: MetricReading, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),

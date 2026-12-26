@@ -2,10 +2,10 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e9_1_2 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { budgetVariance } from "./9.1.2.5-perform-variance-analysis-against-forecasts-and-budgets/budget-variance.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 
 export const program = process(e9_1_2, {
@@ -37,12 +37,13 @@ export const program = process(e9_1_2, {
     }),
     "9.1.2.5": activity({
       title: "Perform variance analysis against forecasts and budgets",
-      entry: unwritten,
-      exit: unchecked,
+      ...budgetVariance,
       tasks: {},
     }),
   },
-  triggers: [{ kind: "request" }],
+  // A schedule and no record trigger: this process and Treasury's 9.7.2 both write the budget, and one posted entry would
+  // start both with nothing to say which comes first. Within a week a correction is in the figures.
+  triggers: [{ kind: "schedule", every: "weekly" }],
   requires: { meetings: [E9_1_1] },
-  writes: [DecisionRecord, Budget, MoneySummary],
+  writes: [Budget, MoneySummary],
 });

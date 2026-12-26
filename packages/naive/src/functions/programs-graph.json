@@ -8452,7 +8452,7 @@
       "function": "finance",
       "title": "Perform planning/budgeting/forecasting",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -8493,7 +8493,7 @@
       "function": "finance",
       "title": "Perform cost accounting and control",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -8575,7 +8575,7 @@
       "function": "finance",
       "title": "Evaluate and manage financial performance",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -8598,10 +8598,22 @@
           "activity": "9.1.5.3"
         },
         {
-          "id": "9.1.5.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "9.1.5.4.N1",
+          "do": "Ask the owner of the products to make the best one first",
           "engine": "code",
-          "activity": "9.1.5.4"
+          "activity": "9.1.5.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.1.5.4.N2",
+          "do": "Bring an open request up to date, and withdraw one that no longer holds",
+          "engine": "code",
+          "activity": "9.1.5.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "9.1.5.5.N0",
