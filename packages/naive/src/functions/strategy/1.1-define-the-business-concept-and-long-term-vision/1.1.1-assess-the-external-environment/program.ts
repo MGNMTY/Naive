@@ -14,6 +14,7 @@ import { identifySocialAndCulturalChangesCheckCitationsRule } from "./heard-sinc
 import type { Search } from "../../../../engine/program/search.ts";
 import { modify, placeOf } from "../../../../engine/program/acts.ts";
 import { citationProblem, citedUrls, unreadUrls } from "../../../../engine/program/sources.ts";
+import { askedBy } from "../../../../records/request-join.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
 import { Constraints } from "../../../../records/types/constraints.record.ts";
 import { ExitCriteria } from "../../../../records/types/exit-criteria.record.ts";
@@ -185,14 +186,14 @@ const valuesOf = (f: Facts, type: string): readonly unknown[] => (f.records.get(
 
 /**
  * A named finding is never silent (E5, E7): wherever the judge task answered yes for a record, a request this activity
- * raised for the owner's record type must exist. The model only answers whether the cell names one; code decides.
+ * raised or joined for the owner's record type must exist. The model only answers whether the cell names one; code decides.
  */
 const requested = (judge: string, from: string, wants: string, what: string): Check => ({
   says: `every industry the judge says names ${what} has a request for ${wants} from ${from}`,
   reads: ["operations/requests"],
   check: (f) => {
     const named = [...(f.verdicts.get(judge) ?? [])].filter(([, a]) => a === "yes").map(([id]) => id);
-    const ours = (f.records.get("operations/requests") ?? []).filter((r) => r.value.from === from && r.value.wants === wants);
+    const ours = (f.records.get("operations/requests") ?? []).filter((r) => askedBy(r.value, from) && r.value.wants === wants);
     const silent = named.filter((id) => !ours.some((r) => Array.isArray(r.value.basis) ? (r.value.basis as unknown[]).includes(`industries/${id}`) : false));
     return silent.length
       ? { ok: false, why: `${silent.join(", ")} name${silent.length === 1 ? "s" : ""} ${what} and no request for ${wants} from ${from} has it as its basis` }

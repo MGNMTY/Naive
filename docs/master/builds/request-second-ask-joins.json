@@ -1,0 +1,68 @@
+{
+  "id": "request-second-ask-joins",
+  "realizes": [
+    "B8"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-345"
+  ],
+  "no_design": "a fix: the rule and its model are on main (docs/master/B8-inputs-import-fail-request sections 4.1, 4.2 and 7.1, models/import-request/ImportRequest.tla, OneRequest), and the router wrote a second ask over the first",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/router/requests.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "ImportRequest.tla OneRequest",
+        "case": "a second element's ask under an id already asked for joins the first, which keeps who asked and for what",
+        "test": "packages/naive/src/interfaces/tests/request-join-test.ts"
+      },
+      {
+        "source": "kinds/request.json OneRequest",
+        "case": "a request whose id is not its file name is refused",
+        "test": "packages/naive/src/interfaces/tests/request-join-test.ts"
+      },
+      {
+        "source": "B8 4.2",
+        "case": "basis names the second element and its run beside what each ask was raised from, and asking again adds nothing",
+        "test": "packages/naive/src/interfaces/tests/request-join-test.ts"
+      },
+      {
+        "source": "ObligationRequest.tla NamedNeverSilent",
+        "case": "the second element's exit check counts the request it joined, so its run is met",
+        "test": "packages/naive/src/interfaces/tests/request-join-test.ts"
+      },
+      {
+        "source": "B8 gap table for request, row 10",
+        "case": "two asks at once never write over each other",
+        "test": "packages/naive/src/interfaces/tests/request-join-test.ts"
+      },
+      {
+        "source": "kinds/request.json, answer a request",
+        "case": "a second ask on an approved, rejected or withdrawn request is refused and the answer stands",
+        "test": "packages/naive/src/interfaces/tests/request-join-test.ts"
+      },
+      {
+        "source": "EE-345",
+        "case": "an ask for another record type under a taken id is refused, and the first stands",
+        "test": "packages/naive/src/interfaces/tests/request-join-test.ts"
+      },
+      {
+        "source": "EE-345",
+        "case": "a person's edit of an open request's words is an edit, not a second ask",
+        "test": "packages/naive/src/interfaces/tests/request-join-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/request-join-test.ts"
+    ],
+    "skeleton": "dcf132b30cdaed409a0314742f93e79c52a35dc6",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/request-join-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
