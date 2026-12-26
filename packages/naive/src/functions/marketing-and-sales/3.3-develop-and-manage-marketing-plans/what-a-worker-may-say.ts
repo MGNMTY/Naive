@@ -31,7 +31,7 @@ export const refusedIn = (f: Facts, ...tasks: readonly string[]): readonly strin
 export type Reason = NonNullable<DecisionRecord["reasons"]>[number];
 
 /** Every number in a text, as a number, so 9,000 and 9000 are one and so are 05 and 5. */
-const numbersIn = (text: string): readonly number[] => (text.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => Number(n.replaceAll(",", "")));
+const numbersIn = (text: string): readonly number[] => (text.match(/(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?/g) ?? []).map((n) => Number(n.replaceAll(",", "")));
 /** What is wrong when a text gives a number that is nowhere in what the worker was shown, or null. */
 export const madeUpNumber = (text: string, shown: unknown): string | null => {
   const there = new Set(numbersIn(JSON.stringify(shown))), n = numbersIn(text).find((x) => !there.has(x));
