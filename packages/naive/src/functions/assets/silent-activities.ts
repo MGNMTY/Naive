@@ -8,7 +8,7 @@
 //   2. An input that was taken back counts as missing. What waited on it waits again.
 //   3. A change to a field named in `restarts` starts the process again. The id comes from what the record is about, so
 //      the same record is written again while it is a draft, open or only asked for. What a rerun does to a record a person has approved is not settled, so nothing
-//      here says it.
+//      here says it: pull request 1809 puts that one choice, for every process, in docs/master/B15-programs/run-again.md.
 import type { RecordHandle } from "../../records/record-type.ts";
 import { Contract } from "../../records/types/contract.record.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
