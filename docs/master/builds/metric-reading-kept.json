@@ -22,6 +22,21 @@
         "source": "EE-542",
         "case": "MR-2: if the business holds readings for a person, then the held reading is not reported as kept",
         "test": "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MR-3: if a source changed since the day's first reading, then the next reading is added beside the first and the first is unchanged",
+        "test": "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MR-4: if nothing changed since the day's last reading, then computing again adds no reading",
+        "test": "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MR-5: if a metric has two readings of one day, then its state rests on the one computed from the sources as they are now, in whatever order the two are read",
+        "test": "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
       }
     ],
     "acceptance": [
