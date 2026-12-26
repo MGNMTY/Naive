@@ -52,7 +52,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/other-source-hold-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "28ce06865b105d06ae94a9b45211c3a23dc46e42",
     "frozen": [
       "packages/naive/src/interfaces/tests/other-source-hold-test.ts"
     ],
