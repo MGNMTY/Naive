@@ -292,13 +292,13 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 2 | answered | a figure is computed on read, so a changed source record changes the next read and nothing stale is stored ([Scenario 2](#scenario-2-a-function-declares-a-measure-and-reads-its-figure-1373), step 3) |
 | 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); none starts itself |
 | 4 | answered | a missing input raises a request to its owner or is a need ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
-| 5 | open | not built (owner F-master): a proposed measure or project that no person accepts, and what reads of its figure return meanwhile; decided: its figure is shown marked as proposed, and no decision reads it (EE-590) |
+| 5 | open | not built (owner F-master): a proposed measure or project that no person accepts, and what reads of its figure return meanwhile; decided: its figure is shown marked as proposed, and no decision reads it (EE-593) |
 | 6 | answered | a write carries the version it read; a second arrival fails with a version conflict ([Scenario 1](#scenario-1-a-model-drafts-a-project-a-person-moves-it), step 4) |
-| 7 | open | not built (owner F-master): a definition that counts the wrong thing, how it is caught, and who may supersede it; decided: a person in the function that owns the definition supersedes it, and past figures keep the old one (EE-590) |
+| 7 | open | not built (owner F-master): a definition that counts the wrong thing, how it is caught, and who may supersede it; decided: a person in the function that owns the definition supersedes it, and past figures keep the old one (EE-593) |
 | 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
 | 9 | answered | nothing leaves the box here; the statement leaves through External relationships on request ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
-| 10 | open | not built (owner F-master): two functions declaring the same measure under two definitions; decided: the second definition is refused until a person renames it or uses the first (EE-590) |
-| 11 | open | not built (owner F-master): a project or a change stopped part way, and what state its change plan and its measures are left in; decided: it goes on hold with its unfinished items listed, and a person closes it (EE-590) |
+| 10 | open | not built (owner F-master): two functions declaring the same measure under two definitions; decided: the second definition is refused until a person renames it or uses the first (EE-593) |
+| 11 | open | not built (owner F-master): a project or a change stopped part way, and what state its change plan and its measures are left in; decided: it goes on hold with its unfinished items listed, and a person closes it (EE-593) |
 | 12 | answered | a person adopts, activates, accepts and sets targets; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
 ## Open work

@@ -280,16 +280,16 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | a kind's table changes only by a Naive pull request, and a run is pinned to its program's version ([the programs view](../B15-programs/README.md)) |
-| 2 | open | not built (owner F-master): a customer contract or a service level changes while an engagement or a review window is open; decided: work under way keeps the terms it started with, unless a person approves a change of scope (EE-590) |
+| 2 | open | not built (owner F-master): a customer contract or a service level changes while an engagement or a review window is open; decided: work under way keeps the terms it started with, unless a person approves a change of scope (EE-593) |
 | 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); none starts itself, and the function starts only by a person's switch ([Scenario 2](#scenario-2-the-function-is-switched-on)) |
 | 4 | answered | a missing input raises a request to its owner or is a need ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | an unanswered card leaves the switch off and requests refused with a reason ([Scenario 2](#scenario-2-the-function-is-switched-on), step 6) |
 | 6 | answered | a write carries the version it read; a second arrival fails with a version conflict ([Scenario 1](#scenario-1-a-model-drafts-a-service-level-a-person-moves-it), step 5) |
 | 7 | answered | code checks a model's draft against the record schema, and a person approves each service level ([Scenario 1](#scenario-1-a-model-drafts-a-service-level-a-person-moves-it)) |
 | 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
-| 9 | open | not built (owner F-master): a delivery made or a message sent to a customer that cannot be taken back, and what the remedy path records; decided: the record holds what was sent, when, who approved it and what was offered to put it right (EE-590) |
-| 10 | open | not built (owner F-master): two engagements claiming the same person or the same capacity in one period; decided: the clash is shown before either engagement starts, and a person chooses (EE-590) |
-| 11 | open | not built (owner F-master): an engagement cancelled part way, and what state its deliverables, subcontract orders and final bill are left in; decided: the unfinished items, the orders to suppliers and the final bill are listed, and a person settles each (EE-590) |
+| 9 | open | not built (owner F-master): a delivery made or a message sent to a customer that cannot be taken back, and what the remedy path records; decided: the record holds what was sent, when, who approved it and what was offered to put it right (EE-593) |
+| 10 | open | not built (owner F-master): two engagements claiming the same person or the same capacity in one period; decided: the clash is shown before either engagement starts, and a person chooses (EE-593) |
+| 11 | open | not built (owner F-master): an engagement cancelled part way, and what state its deliverables, subcontract orders and final bill are left in; decided: the unfinished items, the orders to suppliers and the final bill are listed, and a person settles each (EE-593) |
 | 12 | answered | a person switches, approves and decides; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
 ## Open work

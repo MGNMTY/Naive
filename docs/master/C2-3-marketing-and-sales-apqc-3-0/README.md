@@ -290,7 +290,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | a run is pinned to its program's version ([the programs view](../B15-programs/README.md)); a changed contract reaches new runs only |
-| 2 | open | not built (owner F-master): an issued quote is not checked again when the price list it was drawn from is superseded; decided: the quote keeps its price until its end date, and the person who sent it is told (EE-590) |
+| 2 | open | not built (owner F-master): an issued quote is not checked again when the price list it was drawn from is superseded; decided: the quote keeps its price until its end date, and the person who sent it is told (EE-593) |
 | 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); none starts itself |
 | 4 | answered | a missing input raises a request to its owner ([requests RQ1 to RQ5](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | a quote nobody answers is the expiry failure of [section 3](#3-runtime-view-a-quote-becomes-an-order-353-then-354), step 7, which is not built |
@@ -305,7 +305,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 ## Open work
 
 - Not built; owner F-master: record schemas for customer-account, customer-contract, partner-agreement and marketing-content, the side field on opportunity, and campaign results and site presence made computed.
-- Not built; owner F-master: an expired step on the quote, which code sets after `valid_until` (EE-590).
+- Not built; owner F-master: an expired step on the quote, which code sets after `valid_until` (EE-593).
 - One build contract each for the opportunity, the customer account and the other bound types, with lifecycle models, and the four changed owners brought into the price-list, marketing-plan, campaign and customer-journey contracts.
 - The writers of all 23 record types declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.

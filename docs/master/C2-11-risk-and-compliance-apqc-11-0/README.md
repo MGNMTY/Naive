@@ -123,7 +123,7 @@ Every contract declares a person as the sender of each act and code as the sende
 
 Disclosure sits here because a disclosure to a regulator or an investor is a compliance act. Its writer is the disclose program, and no element declares that write yet.
 
-An agent may write the first draft of a disclosure. A person approves the exact bytes before any of it is sent ([EE-591](../../decisions/EE-591.json)).
+An agent may write the first draft of a disclosure. A person approves the exact bytes before any of it is sent ([EE-594](../../decisions/EE-594.json)).
 
 What the contracts declare and the code does not do yet:
 
@@ -306,11 +306,11 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 4 | answered | a missing input raises a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | a function that never answers leaves the request open and the duty unmet in the compliance position ([Scenario 3](#scenario-3-a-new-duty-is-reflected-in-another-functions-policy-1122), step 7) |
 | 6 | answered | a disclosure is delivered once, and the log names the bytes ([Scenario 2](#scenario-2-the-business-sends-an-audit-pack-to-an-authority-1122), step 4) |
-| 7 | open | not built (owner F-master): a risk sized wrong, a duty missed or a control test passed in error, and who may correct it; decided: a person records a correction with the reason, and the old entry stays visible (EE-590) |
+| 7 | open | not built (owner F-master): a risk sized wrong, a duty missed or a control test passed in error, and who may correct it; decided: a person records a correction with the reason, and the old entry stays visible (EE-593) |
 | 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
 | 9 | answered | what leaves is a disclosure, logged before it is delivered, with the bytes a person approved ([Scenario 2](#scenario-2-the-business-sends-an-audit-pack-to-an-authority-1122)) |
-| 10 | open | not built (owner F-master): two remediations opened for one finding, or two holds placed on one source; decided: one open remediation per finding; several holds may stand on one source, which stays protected until the last is lifted (EE-590) |
-| 11 | open | not built (owner F-master): a legal matter, a remediation or an exercise stopped part way, and what state its holds and corrective actions are left in; decided: its holds stay in force and its actions stay open until a person closes each one (EE-590) |
+| 10 | open | not built (owner F-master): two remediations opened for one finding, or two holds placed on one source; decided: one open remediation per finding; several holds may stand on one source, which stays protected until the last is lifted (EE-593) |
+| 11 | open | not built (owner F-master): a legal matter, a remediation or an exercise stopped part way, and what state its holds and corrective actions are left in; decided: its holds stay in force and its actions stay open until a person closes each one (EE-593) |
 | 12 | answered | a person sets limits, approves, files, answers and releases; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
 ## Open work
