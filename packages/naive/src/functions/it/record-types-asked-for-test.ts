@@ -14,11 +14,9 @@ import { registryOf, Validator, type Json, type Schema } from "../../records/val
 import { pcfElements } from "../metamodel/pcf-elements.ts";
 import { ASKED_FOR, CHOICES, MOVED, OWNED_ELSEWHERE, REFUSED } from "./record-types-asked-for/index.ts";
 import { refsOf, schemaFor, unlike } from "./record-types-asked-for/schema-of.ts";
+import { WRITTEN } from "./built.ts";
 import { WRITING } from "./what-it-writes.ts";
 import type { AskedFor, Content, Kind } from "./record-types-asked-for/shape.ts";
-
-/** The types written to their specification so far. One is added when its acceptance test passes, and none is taken out. */
-const WRITTEN: readonly string[] = [];
 
 const register = JSON.parse(readFileSync(new URL("./document-contents.json", import.meta.url), "utf8")) as Register;
 const shapes = (JSON.parse(readFileSync(new URL("../../records/lifecycle-shapes.json", import.meta.url), "utf8")) as { readonly shapes: Shapes }).shapes;

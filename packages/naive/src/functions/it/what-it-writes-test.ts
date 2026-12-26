@@ -15,13 +15,11 @@ import { pcfElements } from "../metamodel/pcf-elements.ts";
 import { filled, inputWrong, lacks } from "./accept-writing.ts";
 import { builtFrom, elementFor } from "./built-to-writing-for-tests.ts";
 import { programs } from "./programs.ts";
+import { BUILT } from "./built.ts";
 import { wrongsOf } from "./run-writing-for-tests.ts";
 import { sampleOf, stepsIn } from "./samples.ts";
 import { WRITING } from "./what-it-writes.ts";
 import { A_PERSON, THE_CLOCK, THE_RUN, type Writing } from "./writing.ts";
-
-/** The activities built to their specification so far. One is added when its acceptance test passes, and none is taken out. */
-const BUILT: readonly ElementId[] = [];
 
 const specs = WRITING.flatMap((p) => p.writes), leftOut = WRITING.flatMap((p) => p.left);
 const elements = new Map(pcfElements.map((e) => [e.id as string, e] as const));
