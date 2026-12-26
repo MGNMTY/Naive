@@ -25,11 +25,11 @@ export const e10_3_1_7: Element = {
     watched: proposed({ record: WorkOrder }, TEMPLATE_DRAFT),
     owner: proposed({ record: MaintenancePlan }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: MaintenancePlan, type: "stored", place: "inside" },
     { record: MaintenanceProcedure, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([{ record: MaintenancePlan, place: "inside" }], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),

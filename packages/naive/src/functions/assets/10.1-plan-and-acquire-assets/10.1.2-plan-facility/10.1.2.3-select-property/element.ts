@@ -27,12 +27,12 @@ export const e10_1_2_3: Element = {
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     consequences: proposed({ record: Lease }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: PropertyOption, type: "stored", place: "inside" },
     { record: PropertySelectionDecision, type: "stored", place: "inside" },
     { record: SiteSurvey, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: PropertyOption, place: "inside" },
     { record: PropertyStrategy, place: "inside" },

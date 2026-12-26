@@ -27,11 +27,11 @@ export const e10_2_4_3: Element = {
     access: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     kept_until: proposed({ none: "no record says how long the entry is kept once the asset is gone" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: FixedAsset, type: "stored", place: "inside" },
     { record: AssetCondition, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: ConstructionPlan, place: "inside" },
     { record: WorkOrder, place: "inside" },

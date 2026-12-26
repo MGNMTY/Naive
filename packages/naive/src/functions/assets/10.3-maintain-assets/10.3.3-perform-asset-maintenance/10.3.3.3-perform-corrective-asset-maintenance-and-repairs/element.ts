@@ -25,12 +25,12 @@ export const e10_3_3_3: Element = {
     owner: proposed({ record: WorkOrder }, TEMPLATE_DRAFT),
     closed_when: proposed({ record: WorkOrder }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: WorkOrder, type: "stored", place: "inside" },
     { record: RepairSpendDecision, type: "stored", place: "inside" },
     { record: AssetCondition, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: WorkOrder, place: "inside" },
     { record: FixedAsset, place: "inside" },

@@ -25,11 +25,11 @@ export const e10_1_2_1: Element = {
     check: proposed({ record: PropertyOption }, TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: PropertyStrategy, type: "stored", place: "inside" },
     { record: WorkplaceLayout, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: PropertyStrategy, place: "inside" },
     { record: TeamPlan, place: "inside" },

@@ -25,11 +25,11 @@ export const e10_4_11_3: Element = {
     evidence: proposed({ record: HazardousSubstance }, TEMPLATE_DRAFT),
     failed: proposed({ none: "the entry shows a missing safeguard, and no record says what follows" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: HazardousSubstance, type: "stored", place: "inside" },
     { record: WasteStream, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: HazardousSubstance, place: "inside" },
     { record: Obligation, place: "inside" },

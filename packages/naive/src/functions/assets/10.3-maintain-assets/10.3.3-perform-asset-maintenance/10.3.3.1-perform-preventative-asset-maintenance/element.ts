@@ -25,11 +25,11 @@ export const e10_3_3_1: Element = {
     watched: proposed({ computed: MaintenancePerformanceComputation, from: E10_3_2_7 }, TEMPLATE_DRAFT),
     owner: proposed({ record: MaintenancePlan }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: WorkOrder, type: "stored", place: "inside" },
     { record: AssetCondition, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: WorkOrder, place: "inside" },
     { record: MaintenancePlan, place: "inside" },

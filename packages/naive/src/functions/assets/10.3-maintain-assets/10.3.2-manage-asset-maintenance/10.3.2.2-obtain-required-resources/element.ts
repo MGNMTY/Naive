@@ -27,11 +27,11 @@ export const e10_3_2_2: Element = {
     cost: proposed({ record: WorkOrder }, TEMPLATE_DRAFT),
     short: proposed({ none: "no record says what gives way when nobody can do the job on its date" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: WorkOrder, type: "stored", place: "inside" },
     { record: JobReadiness, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: WorkOrder, place: "inside" },
     { record: FixedAsset, place: "inside" },

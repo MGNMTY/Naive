@@ -551,7 +551,7 @@
         {
           "field": "for",
           "to": "icp",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "Why its customers choose the business over the alternatives (EE-283): the statement, the profiles it is for, the competitive advantage (the one home of core.competence and core.unfair_advantage) and proof points; a strategy statement, gated",
@@ -571,9 +571,9 @@
       ],
       "refs": [
         {
-          "field": "segments.icp",
+          "field": "segments[].icp",
           "to": "icp",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "The market the business sells into (EE-283): total, serviceable and obtainable market as anatomy cells with evidence, segments and trends (the industry is venture.json's)"
@@ -592,14 +592,14 @@
       ],
       "refs": [
         {
-          "field": "revenue_streams.product",
+          "field": "revenue_streams[].product",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "cost_structure.budget",
           "to": "budget",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "How the business creates, delivers and captures value (EE-283, APQC 1.4): the Business Model Canvas's blocks less segments and value proposition, which other records hold, and cost structure by reference to a budget; a strategy statement, gated",
@@ -635,12 +635,12 @@
         {
           "field": "serves",
           "to": "goal",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "budget.source",
           "to": "budget",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One piece of work committed to so a goal is met (EE-283, APQC 1.3): goals served, owner, dates, budget and milestones, which take the place of the telos's phase exit criteria",
@@ -904,7 +904,7 @@
         {
           "field": "icp",
           "to": "icp",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "problems.problem",
@@ -914,12 +914,12 @@
         {
           "field": "transcript.source",
           "to": "raw-source",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "follow_up.evidence",
           "to": "evidence",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One problem interview in the validation study: an anonymised person, consent, the transcript's raw source, bottlenecks, current solutions, the chosen problem, a prediction with Naive and without, and the follow-up that checks it. Names stay in _private."
@@ -1212,7 +1212,7 @@
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "The impact map of a merged decision version: per function, the records that depend on what changed, which were marked stale, and the follow-up decisions proposed (packages/naive/src/engine/impact.ts)"
@@ -2179,7 +2179,7 @@
         {
           "field": "product",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One service catalogue entry (ITIL 4 service catalogue management; APQC PCF 5.1.2): outcome, inclusions and exclusions, price model and price, duration and prerequisites. Owned by the service-delivery function; only the service-delivery agent (service-delivery-agent) or a person writes it (writer function)"
@@ -2201,17 +2201,17 @@
         {
           "field": "client",
           "to": "customer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "offer",
           "to": "service-offer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "handoffs[]",
           "to": "handoff",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One client engagement (APQC PCF 5.3): client, offer, deliverables with acceptance criteria, change requests, budget, status and close review. Its work runs as handoffs it lists by id. Owned by the service-delivery function; only the service-delivery agent or a person writes it (writer function)"
@@ -2283,7 +2283,7 @@
         {
           "field": "process",
           "to": "process",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One blameless postmortem (Google SRE book ch. 15; ISO 9001:2015 clause 10.2; APQC PCF 13.3.3): summary, impact, timeline, contributing causes as process or system conditions, corrective and preventive actions with owners, and lessons. The capabilities agent drafts it; a person reviews it before it closes"
@@ -3125,7 +3125,7 @@
         {
           "field": "channels[].connection",
           "to": "connection",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "decision_class": "public-commitment",
@@ -3148,22 +3148,22 @@
         {
           "field": "customer",
           "to": "customer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "reason",
           "to": "support-policy",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "bug",
           "to": "bug",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "refund.decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One customer contact and its handling: a question, problem, request or complaint, tagged with a contact reason, from first reply to resolution (APQC PCF 6.2.2 and 6.2.3, ISO 10002 for complaints). No transcript and no contact details: the customer is a customer record id and the conversation stays in the helpdesk. Owned by the support package and the customer service function; only the customer service agent or a person writes it (writer function)"
@@ -3205,17 +3205,17 @@
         {
           "field": "targets[].investor",
           "to": "investor",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "meetings[].investor",
           "to": "investor",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One fundraise as a bounded project (APQC PCF 12.1; Graham, How to Raise Money): the ask and the milestone it reaches, opening and stop dates, the securities exemption, materials, target investors with their pipeline status, and every meeting with its follow-up. Only the external-relationships agent or a person writes it (writer function). Accepting terms is an ownership-or-control decision a person takes"
@@ -3279,7 +3279,7 @@
         {
           "field": "account",
           "to": "money-account",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One line of the spend register, one paid service per record (lead agents design, build plan item 2). Only the finance agent (finance-agent) or a person writes it (writer function). The access matrix is the source map's spend-register rules: the bank statement sync masters amount, currency and dates, finance owns status, IT's tool record masters approval (packages/naive/template/knowledge/sources.json)",
@@ -3324,7 +3324,7 @@
         {
           "field": "supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One purchase order to a supplier (APQC PCF 4.2.3; Incoterms 2020): lines, currency, Incoterms rule and named place, delivery date, payment terms and status. Owned by the supply-chain function; only the supply-chain agent or a person writes it. It commits money, so its writes carry decision class spend-money and an agent's write is held as a draft for a person",
@@ -3362,12 +3362,12 @@
         {
           "field": "spend",
           "to": "spend-register",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lease",
           "to": "lease",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One entry of the asset register: a piece of equipment, its custodian, cost and disposal (ISO 55000:2024; APQC 10.3.2). Only the assets agent (assets-agent) or a person writes it (writer function)"
@@ -3389,7 +3389,7 @@
         {
           "field": "spend",
           "to": "spend-register",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One lease or space commitment: term, rent, notice days, auto-renewal and personal guarantee (ASC 842, IFRS 16; APQC 10.1.3). Signing, renewing or giving notice is a founder decision. Only the assets agent (assets-agent) or a person writes it (writer function)"
@@ -3597,7 +3597,7 @@
         {
           "field": "detector",
           "to": "detector",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "The detection ledger beside each detector: one append-only line per call (score, criterion in force, call) and one per resolution (hit, miss, false alarm or correct rejection), hash-chained like provenance. Rates, sensitivity and ROC area are computed from it"
@@ -4103,22 +4103,22 @@
         {
           "field": "account",
           "to": "account",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "customer",
           "to": "customer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "icp",
           "to": "icp",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "outcome.competitor",
           "to": "competitor",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One potential sale in the pipeline, from lead to won or lost (APQC PCF 3.5.1), with MEDDIC qualification and a win-loss reason once closed. Owned by the sales package and the marketing and sales function; only the marketing and sales agent (marketing-and-sales-agent) or a person writes it (writer function). Leads and win-loss reasons are the function's first research patterns"
@@ -4304,7 +4304,7 @@
       ],
       "refs": [
         {
-          "field": "composes.type",
+          "field": "composes[].type",
           "to": "signal-type",
           "checked_by": null
         }
@@ -4408,12 +4408,12 @@
       ],
       "refs": [
         {
-          "field": "rounds.signal",
+          "field": "rounds[].signal",
           "to": "signal",
           "checked_by": null
         },
         {
-          "field": "launches.signal",
+          "field": "launches[].signal",
           "to": "signal",
           "checked_by": null
         }
@@ -4464,15 +4464,15 @@
         {
           "field": "competitor",
           "to": "competitor",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
-          "field": "funding.signal",
+          "field": "funding[].signal",
           "to": "signal",
           "checked_by": null
         },
         {
-          "field": "launches.signal",
+          "field": "launches[].signal",
           "to": "signal",
           "checked_by": null
         }
@@ -4670,17 +4670,17 @@
         {
           "field": "survey",
           "to": "survey",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "customer",
           "to": "customer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "case",
           "to": "support-case",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One customer's answers to one survey, dated, with the case or customer it came from. It is appended once and never edited; a score is computed from the responses on each read."
@@ -4703,12 +4703,12 @@
         {
           "field": "product",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One recall or corrective action on a product already in customers' hands: the hazard, the affected units, the remedy, who is notified and how many were reached. Starting and closing one is a person's decision.",
@@ -4732,12 +4732,12 @@
         {
           "field": "customer",
           "to": "customer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "case",
           "to": "support-case",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One customer's request to return goods, authorised or refused by the business, then received and refunded or replaced.",
@@ -4762,22 +4762,22 @@
         {
           "field": "asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "plan",
           "to": "maintenance-plan",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "spend",
           "to": "spend-register",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One piece of work on an asset or a site: what is to be done, who does it, when it is due and what it cost. It carries the job as it was done, so the history of an item is read from its work orders instead of from a note. Approving one commits money, so a person approves it.",
@@ -4802,27 +4802,27 @@
         {
           "field": "capital_lines[].goal",
           "to": "goal",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "capital_lines[].replaces",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "capital_lines[].guaranteed_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "capital_lines[].purchase_orders",
           "to": "purchase-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "budget",
           "to": "budget",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One plan for a class of assets or a site: the maintenance approach per class with the reason for it, the targets the founder set, and the purchases planned with the month each is needed and the goal it serves. One plan, not a plan per conversation.",
@@ -4847,17 +4847,17 @@
         {
           "field": "lease",
           "to": "lease",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "contractor",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One permission the venture needs before it builds, occupies or operates: a building, electrical or fire permit, the landlord's written consent, an occupancy certificate or an insurance endorsement. It holds what was applied for, what the authority gave back and what it requires while the venture holds it. Only a person signs or files one.",
@@ -4882,7 +4882,7 @@
         {
           "field": "supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One hazardous material the venture holds, read from its safety data sheet: what it is, how it is classified, how much there is, where it is kept, what the sheet requires for storage and handling, and whether those controls are actually in place."
@@ -4906,27 +4906,27 @@
         {
           "field": "transporter",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "facility",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "wastes[].substance",
           "to": "hazardous-substance",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "assets",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "spend",
           "to": "spend-register",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One shipment of hazardous waste off the venture's site, from the venture to a transporter to a receiving facility: what is in it, who carries it, who takes it and the date it arrived. A person certifies it, and it settles when the facility's signed copy comes back.",
@@ -4951,12 +4951,12 @@
         {
           "field": "contractor",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lease",
           "to": "lease",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One key, fob, badge or code issued to one holder for one place: what it opens, who has it, when it was issued and when it came back. Keys outlive the people who held them, so this is the list that is checked against the people record and the list a person revokes from."
@@ -4980,7 +4980,7 @@
         {
           "field": "lease",
           "to": "lease",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One place the venture could work from, read from a public listing: what it is, what it holds, what it costs over a common period including the cost of getting out, and how it scores against the written requirement. Staying remote is one of the options and is costed beside the rest."
@@ -5003,17 +5003,17 @@
         {
           "field": "metric",
           "to": "metric",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "source",
           "to": "reference",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "peer_group.industry",
           "to": "naics",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One comparison of one of the business's metrics with a peer figure, from public sources only: what the business reads, what the peer group reads, which peer group it is, and whether the two are comparable at all. It is appended once and dated, and a figure that is not comparable is marked so rather than adjusted into agreement."
@@ -5036,12 +5036,12 @@
         {
           "field": "product",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "cases[]",
           "to": "support-case",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One reusable answer written in the words the question was asked in: the issue, the environment it applies to, the cause and the resolution, with the cases it came from and the day it is next reviewed. It is captured in the course of the work, not afterwards, and a person approves it before it is used outside the team."
@@ -5064,12 +5064,12 @@
         {
           "field": "benefits[].metric",
           "to": "metric",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One piece of work with a start, an end and a budget that is not part of the running of the business: a build, a fit-out, a system change, a move or a process change. Its portfolio field says which portfolio or program it sits in, its milestones say where it stands, and its benefits name the metrics it is meant to move. Activating one is a person's decision, because it commits money and people.",
@@ -5093,17 +5093,17 @@
         {
           "field": "party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "project",
           "to": "project",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One person or organisation a project or a change affects or depends on: what they stand to gain or lose, how much they can influence it, where they stand today, and who in the business holds the relationship. It carries no contact details; those sit on the party or people record it points at."
@@ -5126,22 +5126,22 @@
         {
           "field": "party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "contacts[].party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "agreement",
           "to": "contract",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "obligations",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One outside organization the business keeps a standing relationship with, and the role it plays: a partner or alliance, an analyst, a publication or outlet, a government body, a standards body, a trade group or a community. The organization itself is a party record; this says what it is to the business, who holds the relationship, what it costs and when it is next up for renewal."
@@ -5164,12 +5164,12 @@
         {
           "field": "bodies",
           "to": "partner",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "risk",
           "to": "risk",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One position the business takes on a rule or a public question: what it asks for, why, which bodies it would be put to, and whether asking crosses a lobbying registration or reporting line. Most businesses hold none, and a record saying the business does not lobby is a real answer.",
@@ -5193,7 +5193,7 @@
         {
           "field": "issued_to",
           "to": "partner",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "publication",
@@ -5203,7 +5203,7 @@
         {
           "field": "approval",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One announcement the business issues outside: the headline, the words, the quote, the records behind each claim, where it went and when. The text a person approves is the text that goes out, so issuing it is a commitment and not a draft.",
@@ -5227,17 +5227,17 @@
         {
           "field": "board",
           "to": "board",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "materials",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decisions",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One meeting of the board: when and where it was held, the notice given, who attended and whether a quorum was present, what was on the agenda, the motions and how they were voted, and the minutes once they are approved."
@@ -5260,7 +5260,7 @@
         {
           "field": "counterparty",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "document",
@@ -5270,7 +5270,7 @@
         {
           "field": "obligations",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One signed agreement between the business and someone outside: a service contract, a supply agreement, an employment agreement, a licence, a loan or a partnership. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it.",
@@ -5294,17 +5294,17 @@
         {
           "field": "counsel",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "counterparty",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "risk",
           "to": "risk",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter.",
@@ -5328,12 +5328,12 @@
         {
           "field": "holder",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "products",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One piece of intellectual property the business holds or claims: a patent, a trademark, a design, a copyright work, a trade secret or a domain name. It says where it is registered, who holds it on paper, who made it, what it protects and when the next renewal falls due."
@@ -5356,12 +5356,12 @@
         {
           "field": "parent",
           "to": "ledger-account",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "money_account",
           "to": "money-account",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One account of the business's chart of accounts: its code, what it holds, where it sits under its parent and the taxonomy element it reports as. An account that tracks a cost driver names the driver, so costs can be read by what causes them, and a cash account names the money account it mirrors."
@@ -5384,17 +5384,17 @@
         {
           "field": "lines[].account",
           "to": "ledger-account",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "exchange_rate",
           "to": "exchange-rate",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "reverses",
           "to": "journal-entry",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One balanced entry posted to the ledger: its date, its period, its lines of debits and credits against ledger accounts, and the record it came from. The set of entries is the general ledger, and a trial balance is read from them rather than stored; a conversion names the exchange rate it used."
@@ -5417,17 +5417,17 @@
         {
           "field": "figures[].account",
           "to": "ledger-account",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "translated_from",
           "to": "financial-statement",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "exchange_rate",
           "to": "exchange-rate",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One statement for one period: the balance sheet, the profit or loss, the cash flow or the changes in equity, with its figures, its basis and the currency it is presented in. A statement translated into another currency names the rate it was translated at and the statement it came from."
@@ -5450,32 +5450,32 @@
         {
           "field": "customer",
           "to": "customer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "order",
           "to": "purchase-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lines[].account",
           "to": "ledger-account",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lines[].product",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "spend",
           "to": "spend-register",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One invoice the business issued to a customer or one bill it received from a supplier: its lines, its tax, what is payable and when. What is still owed on it is read from the payments against it, so a receivable is derived and never stored, and a payment plan is the installments it is due in."
@@ -5498,27 +5498,27 @@
         {
           "field": "money_account",
           "to": "money-account",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "counterparty",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "invoice",
           "to": "invoice",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "spend",
           "to": "spend-register",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "journal_entry",
           "to": "journal-entry",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One payment out or in: what it is for, the invoice it settles, the money account it moves on and the date the bank reports it. A person approves one, and the approval counts the payments already approved against that invoice and not yet fulfilled as well as what is already paid, because approving only against what is paid lets two approved payments settle one invoice twice and overpay it (the TLA+ model InvoicePayment, invariant NeverOverpaid). It carries no bank details, only the money account id.",
@@ -5542,27 +5542,27 @@
         {
           "field": "person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lines[].account",
           "to": "ledger-account",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "money_account",
           "to": "money-account",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "payment",
           "to": "payment",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "spend",
           "to": "spend-register",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One person's claim for costs they paid, or one period of company card lines to account for: each line with its date, its receipt and the account it is coded to. It names the person by people id and the card by money account id, and never a card number.",
@@ -5603,17 +5603,17 @@
         {
           "field": "lines[].account",
           "to": "ledger-account",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lines[].product",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "budget",
           "to": "budget",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One forward look under one scenario: cash, sales, demand or production, by week, month or quarter, with the assumptions it rests on. The budget is the scenario a person committed to, so a sales budget is a forecast whose lines feed a budget record, and a master production schedule is a forecast of kind production."
@@ -5636,17 +5636,17 @@
         {
           "field": "counterparty",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "money_account",
           "to": "money-account",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "collateral",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One loan, investment, hedge, letter of credit or company card the business holds or owes: its terms, its counterparty and the account it settles on. It carries the instrument's terms and never a card number or a bank account number, which belong to the money account it points at.",
@@ -5670,12 +5670,12 @@
         {
           "field": "authority",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "obligation",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One tax the business is registered for in one place: the scheme, the authority, the identifier it files under, how often it files and when the next one is due. The long-term duty it creates belongs in the obligation it points at, and each return filed against it is a filing the risk and compliance function owns."
@@ -5698,27 +5698,27 @@
         {
           "field": "accounts[]",
           "to": "money-account",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "involves[]",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "reported_to",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "risk",
           "to": "risk",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One suspected or proven fraud against the business: the scheme it follows, how it came to light, what it cost, what was recovered and who it was reported to. People and organisations are named by record id, and nothing about an investigation that is not for the whole business belongs here."
@@ -5741,22 +5741,22 @@
         {
           "field": "lines[].person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "tax_registration",
           "to": "tax-registration",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "payment",
           "to": "payment",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "journal_entry",
           "to": "journal-entry",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One payroll run for one period: each person's gross, their earnings and deductions, the employer taxes and what they are paid net. The lines are the payslips, each person is named by people id, and the money leaves as a payment against a money account, so no bank details sit here.",
@@ -5780,12 +5780,12 @@
         {
           "field": "party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "screened_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One dated check of a party or a shipment against the restricted party lists, with the export control determination that goes with it: the lists checked, their version, what came back and whether a licence is needed. It is appended once and never edited, because the point of it is what was known on the day."
@@ -5808,27 +5808,27 @@
         {
           "field": "exporter",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "importer",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "broker",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "screening",
           "to": "trade-screening",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "payment",
           "to": "payment",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One declaration to a customs authority for goods moving in or out: the goods with their tariff classification and value, the duty and tax calculated on them, and any preference claimed under a trade agreement. The screening it rests on and the payment of the duty are named by id.",
@@ -5852,7 +5852,7 @@
         {
           "field": "unit_of",
           "to": "org-unit",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "markets[]",
@@ -5862,32 +5862,32 @@
         {
           "field": "head.person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "head.role",
           "to": "role",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "posts[].role",
           "to": "role",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "posts[].person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "posts[].worker",
           "to": "worker",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "team",
           "to": "team",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One unit of the business and the seats in it: what it is for, which unit it sits under, who heads it and which role each seat carries, held by a person or by a digital worker. The chart is the set of units, read on each call from the units that are active."
@@ -5910,22 +5910,22 @@
         {
           "field": "held_by[].person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "needed_by[].role",
           "to": "role",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "gap.decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "gap.blocks",
           "to": "goal",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One competency the work takes, in the business's own words: what it is, the levels it is judged at, who holds it and which roles need it. The register is the business's skills taxonomy, and a skill nobody holds is a gap a person decides about."
@@ -5948,27 +5948,27 @@
         {
           "field": "needs[].competency",
           "to": "skill",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "needs[].people",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "needs[].blocks",
           "to": "goal",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "actions[].provider",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "What the business will have learned over a period and how: the competency gaps it starts from, the action against each one with the real task it will be practised on, how each will be judged, and the money and hours it may cost.",
@@ -5992,22 +5992,22 @@
         {
           "field": "person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "competency",
           "to": "skill",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "plan",
           "to": "training-plan",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "provider",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One dated statement that a person was trained on something and what it changed: the competency, what was done, the result of any test, and the certificate expiry where the work may not lawfully be done without one. It is appended once and never moved."
@@ -6030,27 +6030,27 @@
         {
           "field": "workplaces[].asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "shifts[].person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "shifts[].role",
           "to": "role",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "shifts[].skill",
           "to": "skill",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "rules[].obligation",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "Who works when and where over one period: the shifts as dated intervals against a person or a role, the places the work is done from, and the labour rules the schedule has to satisfy."
@@ -6073,22 +6073,22 @@
         {
           "field": "person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "approver",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "entries[].customer",
           "to": "customer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "schedule",
           "to": "shift-schedule",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One person's hours over one period, entry by entry, with what each was for and whether it is billable. It is submitted, approved by a named person and only then read as the hours worked, because payroll and customer billing both read it.",
@@ -6112,17 +6112,17 @@
         {
           "field": "supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "connections[]",
           "to": "connection",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "configuration_items[]",
           "to": "configuration-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One service the business must keep running, for its own people or for its customers: what it does, who depends on it, the hours it is kept up and the systems it runs on. The set of them is the service catalog."
@@ -6145,27 +6145,27 @@
         {
           "field": "supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "connection",
           "to": "connection",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "fixed_asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "depends_on[]",
           "to": "configuration-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "services[]",
           "to": "service",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One thing the business's systems are made of: an application, a dependency, a device, an environment, a data store or an account, with what it is, where it runs and what it rests on. The set of them is the inventory a release, an incident and a security baseline all read."
@@ -6188,27 +6188,27 @@
         {
           "field": "services[]",
           "to": "service",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "configuration_items[]",
           "to": "configuration-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "connection",
           "to": "connection",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "risk",
           "to": "risk",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "postmortem",
           "to": "postmortem",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One unplanned interruption or loss of quality: a system down, a security or privacy event, a service the business failed to deliver. It is opened when it is noticed, worked, resolved, and closed by a person once the cause and the fix are written down."
@@ -6231,12 +6231,12 @@
         {
           "field": "service",
           "to": "service",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "connection",
           "to": "connection",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One request from someone inside the business for something the IT side provides: access to a system, a device, a piece of software, an answer or a small standard change. A person approves it, and it is fulfilled or cancelled."
@@ -6259,17 +6259,17 @@
         {
           "field": "services[]",
           "to": "service",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "configuration_items[]",
           "to": "configuration-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "release",
           "to": "software-release",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One proposed change to something that is already running: what changes, why, what it touches, when it is done, how it is backed out and how it went. A person approves it before anything moves."
@@ -6292,32 +6292,32 @@
         {
           "field": "version_scope",
           "to": "version-scope",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "product",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "services[]",
           "to": "service",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "configuration_items[]",
           "to": "configuration-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "changes[]",
           "to": "change-request",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "incidents[]",
           "to": "incident",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One deployment of a version of the business's own software or configuration into an environment: what goes out, into what, when, how it was checked afterwards and how it is backed out. It is not Naive's frozen release shell.",
@@ -6341,7 +6341,7 @@
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One rule the business's systems are built to, with the reason behind it and what it means for the work. A design is judged against the principles that are active; an exception to one is the risk and compliance function's policy exception."
@@ -6364,7 +6364,7 @@
         {
           "field": "systems[]",
           "to": "configuration-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "The business's own model of what its product and its operations store: the entities, what each one means, the attributes that make them up and the rules that bind them. It is the model the 1B gate asks for, and it is not Naive's own data model."
@@ -6387,27 +6387,27 @@
         {
           "field": "party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "customer",
           "to": "customer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "opportunity",
           "to": "opportunity",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "campaign",
           "to": "campaign",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "channel",
           "to": "channel",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One dated exchange between the business and someone outside it: a call, a visit, an email, a post or a mention. It is appended once and never moved, and the pipeline, campaign and coverage counts are read from the interactions rather than stored."
@@ -6430,22 +6430,22 @@
         {
           "field": "goal",
           "to": "goal",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "audience",
           "to": "segment",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "channels[]",
           "to": "channel",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "time_box",
           "to": "time-box",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One promotion, launch, trade program or run of outreach: what it offers, who it goes to, which channels carry it, when it runs and what came back. A person activates it, because a campaign speaks in public and usually spends money.",
@@ -6469,22 +6469,22 @@
         {
           "field": "objectives[].goal",
           "to": "goal",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "segments[]",
           "to": "segment",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "campaigns[]",
           "to": "campaign",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "budget",
           "to": "budget",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "The marketing plan for one period: where the business stands, what it means to achieve, whom it is for, how the marketing mix is set, what it asks finance for and how progress is checked. A go-to-market plan for a launch is the same record with its period set to the launch."
@@ -6507,12 +6507,12 @@
         {
           "field": "audience",
           "to": "segment",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "connection",
           "to": "connection",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One way the business reaches people: a search listing, an email list, an event series, a reseller, a marketplace. It says who it reaches, who owns it, what it costs and what is counted on it, so channels are chosen on evidence instead of habit."
@@ -6535,22 +6535,22 @@
         {
           "field": "segment",
           "to": "segment",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lines[].product",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lines[].offer",
           "to": "service-offer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "supersedes",
           "to": "price-list",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "The prices the business offers, as a catalogue of lines valid over a period: what each item costs, what a bundle holds, which discounts are allowed and the rule for changing a price. Approving one is a person's decision, because it sets what the business will charge.",
@@ -6574,7 +6574,7 @@
         {
           "field": "obligation",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "A standing program customers belong to: who may join, what they earn, what they can redeem and what one redemption costs the business. A member's own standing is kept on their customer record, not here.",
@@ -6598,32 +6598,32 @@
         {
           "field": "party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "customer",
           "to": "customer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "opportunity",
           "to": "opportunity",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lines[].product",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "price_list",
           "to": "price-list",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One priced offer between the business and another party: issued when the business quotes a buyer, received when a seller quotes the business, requested when the business asks for a quote. Issuing one is a person's decision, because it is an offer the business can be held to.",
@@ -6647,32 +6647,32 @@
         {
           "field": "customer",
           "to": "customer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "opportunity",
           "to": "opportunity",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "quote",
           "to": "quote",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lines[].product",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "engagement",
           "to": "service-engagement",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One order a customer placed and the business accepted: what was bought, for how much, when it is wanted and what happens next. Accepting one is a person's decision, because it is a contract to deliver.",
@@ -6696,17 +6696,17 @@
         {
           "field": "icp",
           "to": "icp",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "market",
           "to": "market-anatomy",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "study",
           "to": "market-study",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One group of buyers the business treats as one: how a buyer is placed in it, how many there are, what one is worth and whether it is being pursued. It narrows a customer profile and sits inside a market."
@@ -6729,12 +6729,12 @@
         {
           "field": "market",
           "to": "market-anatomy",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "segments[]",
           "to": "segment",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One piece of research into a market: the question it set out to answer, how it was done, what was found, the trends and counts it produced and what it cannot say. It is the record a market cell, a segment and a plan cite."
@@ -6757,22 +6757,22 @@
         {
           "field": "segment",
           "to": "segment",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "stages[].channel",
           "to": "channel",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "stages[].message",
           "to": "marketing-message",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "How one kind of buyer moves from first hearing of the business to being a customer: the stages, what the person is trying to do at each, the page or person they meet, and the record that would show someone reached it. It names where the path breaks and the one change proposed."
@@ -6796,12 +6796,12 @@
         {
           "field": "supersedes",
           "to": "policy",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One written rule set the business binds itself to, on one topic: what it is for, who it binds, the rules themselves and the figures they fix, such as the risk tolerance. A person approves it, and every later duty, control and exception points back at the rule it serves.",
@@ -6826,22 +6826,22 @@
         {
           "field": "policy",
           "to": "policy",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "compensating_controls[]",
           "to": "control",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "risk",
           "to": "risk",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One request to depart from a rule a policy sets, with the reason, what holds the risk down meanwhile and the date it lapses. Approving one widens what the rules permit, so a person approves it and it always expires.",
@@ -6866,17 +6866,17 @@
         {
           "field": "risks[]",
           "to": "risk",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "obligations[]",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "connection",
           "to": "connection",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One thing the business actually does to keep a risk down or a duty met: what it is for, who performs it, how often, and which catalogue entry it comes from. The register of them is what an audit and a control test read."
@@ -6900,12 +6900,12 @@
         {
           "field": "control",
           "to": "control",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "finding",
           "to": "audit-finding",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One dated test of one control: how it was tested, how much was examined, what failed and what the test read. It is appended once and never moved, so the history of a control is the tests under it."
@@ -6929,12 +6929,12 @@
         {
           "field": "party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "findings[]",
           "to": "audit-finding",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One audit of the business, internal or by somebody outside: what it was against, what period it covered, who performed it and what it concluded. The compliance scorecard is counted from these and from the obligations register, not written by hand."
@@ -6958,27 +6958,27 @@
         {
           "field": "audit",
           "to": "audit",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "control",
           "to": "control",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "obligation",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "risk",
           "to": "risk",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "corrective_action",
           "to": "corrective-action",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One thing an audit, a control test or a review found wrong, written in the four parts a finding needs: what the rule said, what was actually so, why, and what it costs. It stays open until somebody answers it."
@@ -7002,17 +7002,17 @@
         {
           "field": "finding",
           "to": "audit-finding",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "risk",
           "to": "risk",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "The plan after something has gone wrong: what stops the harm now, what the cause was, what puts it right, and the dated steps with owners. Stopping the harm is kept apart from putting it right, because merging them is how the urgent part slips."
@@ -7036,27 +7036,27 @@
         {
           "field": "dependencies[].connection",
           "to": "connection",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "dependencies[].party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "obligations[]",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "risks[]",
           "to": "risk",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One priority activity the business cannot stop doing, the founder's two limits on it, what it depends on, and the runbook somebody could follow on a bad day. It names where a backup or a credential is kept and never the credential itself."
@@ -7080,12 +7080,12 @@
         {
           "field": "plan",
           "to": "continuity-plan",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "raises[]",
           "to": "risk",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One run of a continuity plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first."
@@ -7109,12 +7109,12 @@
         {
           "field": "counsel",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One dated instruction to stop changing or deleting what a live matter touches: what set the duty off, who holds the material, which sources are frozen and which routine deletions are suspended. It names records and systems, never a credential.",
@@ -7139,12 +7139,12 @@
         {
           "field": "obligation",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "money_account",
           "to": "money-account",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One return, report or registration the business files with an authority: what it is made on, the period it covers, when it was due, who signed and filed it, and what proves it was received.",
@@ -7169,22 +7169,22 @@
         {
           "field": "filing",
           "to": "filing",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "obligation",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "risk",
           "to": "risk",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One letter from a tax authority, regulator, registry or court, with its own reference, what it is about, the clock on it and the answer the business sent back. Only a person answers an authority."
@@ -7207,12 +7207,12 @@
         {
           "field": "offer",
           "to": "service-offer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "customer",
           "to": "customer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One promise about how well a service is delivered: the targets it is measured against, the hours they hold in, what is left out and what the customer gets when a target is missed. One record is the standard promise for an offer, or the promise made to one customer.",
@@ -7236,12 +7236,12 @@
         {
           "field": "counterparty",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One deal that changes who owns what: buying or selling a business or a line of it, taking investment, merging, or changing the entity itself. It holds the shape of the deal, what diligence found, what the close is conditioned on and the dates it was signed and closed.",
@@ -7265,17 +7265,17 @@
         {
           "field": "interviews[]",
           "to": "validation-interview",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "sources[]",
           "to": "raw-source",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "informs[]",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "What the business concluded from its research taken together: the question it set out to answer, who was studied and how, the findings with how strongly each is held, what the research cannot say and what is still open. The interviews and sources hold the research itself; this holds the reading of it."
@@ -7298,12 +7298,12 @@
         {
           "field": "product",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One thing the business holds: a part, a material, a packaging item or a finished unit, with how it is identified, how many are held and free to sell, and where they sit."
@@ -7326,12 +7326,12 @@
         {
           "field": "item",
           "to": "inventory-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lot",
           "to": "lot",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One counting of one item at one place: what was counted, when, how many were found against how many the record held, and who counted. It is appended once and never edited; the item's position is corrected with the count named as its source."
@@ -7354,17 +7354,17 @@
         {
           "field": "purchase_order",
           "to": "purchase-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "customer",
           "to": "customer",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "carrier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One consignment moving in or out: what is in it, who carries it, where it goes, the date promised against the date it arrived, and what happened on delivery."
@@ -7387,12 +7387,12 @@
         {
           "field": "product",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "supersedes",
           "to": "bill-of-materials",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One revision of what goes into one product: the items and the quantity of each, what a unit costs in materials, and who approved it. A bill is superseded rather than edited, so a unit made last month can still be read against the bill it was made from."
@@ -7415,17 +7415,17 @@
         {
           "field": "budget",
           "to": "budget",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "suggested_supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "purchase_order",
           "to": "purchase-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One request from inside the business to buy something: what is wanted, what it is for, by when and roughly what it costs. A person approves it, and the approved requisition is what a purchase order is raised from.",
@@ -7449,12 +7449,12 @@
         {
           "field": "suppliers",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "risks",
           "to": "risk",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One plan for a category of spend, for the materials a period needs, or for where stock is held and how it moves: what it covers, what it costs a year, the suppliers in scope, the approach and what it is meant to save."
@@ -7477,22 +7477,22 @@
         {
           "field": "product",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "bill_of_materials",
           "to": "bill-of-materials",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lot",
           "to": "lot",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "contract_manufacturer",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One batch the business makes: the product, the bill it is built to, how many were asked for, when it ran, the lot it produced and how many units came out good."
@@ -7515,27 +7515,27 @@
         {
           "field": "item",
           "to": "inventory-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "product",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "production_order",
           "to": "production-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "consumed_lots",
           "to": "lot",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "purchase_orders",
           "to": "purchase-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One batch of a product or material the business can name: its number as marked, how many units it holds, which orders and lots fed it, and where its units stand now. It is what a traceability question is answered from."
@@ -7558,17 +7558,17 @@
         {
           "field": "item",
           "to": "inventory-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lot",
           "to": "lot",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One check performed against a named acceptance standard: what was inspected, the procedure followed, the sample taken, the verdict and the certificate behind it. It covers an incoming or final quality check, a commissioning check and an equipment calibration. It is appended once and never edited."
@@ -7608,7 +7608,7 @@
         {
           "field": "stale[].decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One file of instructions agents read in the business (an AGENTS.md, a CLAUDE.md, a SKILL.md or a harness rule file): where it is, whether Naive generates it, who keeps it, and when the instruction steward last checked it against the code. Only a person activates one or retires an active one, so an agent can propose a stale instruction for deletion and never delete one."
@@ -7631,7 +7631,7 @@
         {
           "field": "goal",
           "to": "goal",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One metric the business computes the same way every window: the question it answers, what is measured, how the figure is derived, its unit and frequency, the records it is computed from, and the reading that would make the business do something different. A definition that has to change becomes a new metric dated from the day it takes force, so a break in the series is never read as a trend."
@@ -7654,7 +7654,7 @@
         {
           "field": "metric",
           "to": "metric",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them."
@@ -7678,102 +7678,102 @@
         {
           "field": "asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lease",
           "to": "lease",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "builders[].supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "rules[].obligation",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "permissions[].permit",
           "to": "permit",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "permissions[].papers",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "resources[].asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "resources[].item",
           "to": "inventory-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "resources[].supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "resources[].quote",
           "to": "quote",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "resources[].also_looked_at[].supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "resources[].also_looked_at[].quote",
           "to": "quote",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "tasks[].work_orders",
           "to": "work-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "changes",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "maintenance_plan",
           "to": "maintenance-plan",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "builders[].overseen_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "resources[].people",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "date_changes.by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "milestones[].signed_off_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One plan for one build, whether a building, a fit-out, a machine or a tool: what it must do, the rules and permissions it needs, who builds it and how, what it takes, the dated pieces of work and the points at which it is judged. The designs compared are on the decision that chose one, the money is on the project's budget and the maintenance plan's line, each risk is on its risk, each permission is on its permit, and how far the work has come is worked out from the work orders and the site diary.",
@@ -7799,52 +7799,52 @@
         {
           "field": "covers.assets",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "people.roles",
           "to": "role",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "people.skills",
           "to": "skill",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "parts[].item",
           "to": "inventory-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "tools[].asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "substances",
           "to": "hazardous-substance",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "shut_off.obligations",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "steps[].picture",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "owner",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "replaces",
           "to": "maintenance-procedure",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "How one upkeep job is done on one kind of equipment or building part: what the thing must go on doing, the steps, when the job is due, who may do it, what it takes, how the power is shut off and locked, how it is checked before it goes back to work, and what is written down. The maintenance plan says which approach each class of asset gets and what it costs. A work order is the job done once by these steps.",
@@ -7869,77 +7869,77 @@
         {
           "field": "comes_from.process",
           "to": "process",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "comes_from.assets",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "contains[].substance",
           "to": "hazardous-substance",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "judged.person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "judged.document",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "limits[].obligation",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "ways[].route",
           "to": "take-back-route",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "ways[].obligation",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "owner",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "watch.person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "watch.tells",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "calls[].said_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "calls[].told",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "less[].person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One kind of waste the business makes: the work it comes from, whether it is hazardous and how that is known, how it is held, what stands there now and the ways it may go. A dangerous material that is still of use is a hazardous substance, and this record points at it. What became of a load once it had gone is on its waste manifest.",
@@ -7963,52 +7963,52 @@
         {
           "field": "asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lease",
           "to": "lease",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "looked_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "outside_party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "work_order",
           "to": "work-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "signs[].taken_with",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "signs[].photo",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "if_it_fails.goals",
           "to": "goal",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "if_it_fails.risk",
           "to": "risk",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "with",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One look at one asset on one day: why it was looked at, how well it works, what was measured or seen, how hard it is used, what follows if it fails, and whether it is sound. It is written once and never edited, so how an asset ages is read from its looks in order. The work that follows is a work order. A check that passes or fails goods, a new installation or a gauge is an inspection.",
@@ -8033,82 +8033,82 @@
         {
           "field": "asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "taken_out.work_order",
           "to": "work-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "substances",
           "to": "hazardous-substance",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "waste_stream",
           "to": "waste-stream",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "settled.decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "settled.person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "route",
           "to": "take-back-route",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "hands[].person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "hands[].party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "hands[].shipment",
           "to": "shipment",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "destination.asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "destination.item",
           "to": "inventory-item",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "destination.party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "proofs[].document",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "missing.stock_count",
           "to": "stock-count",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "destination.manifest",
           "to": "waste-manifest",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One part taken out of an asset at the end of its life, or one set of like parts that stay together: which asset it came out of, what was settled for it and why, who has had it since, and where it ended with the proof. The asset itself stays on the asset register, and what a recycler made of the part is on the waste manifest.",
@@ -8133,142 +8133,142 @@
         {
           "field": "lease",
           "to": "lease",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "assets",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "decision",
           "to": "decision-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "examination.person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "examination.supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "examination.report",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "findings[].substance",
           "to": "hazardous-substance",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "steps[].lead",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "steps[].work_order",
           "to": "work-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "steps[].permit",
           "to": "permit",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lines[].proven_dead_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "told[].party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "told[].obligation",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "told[].filing",
           "to": "filing",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "told[].document",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "debris[].manifest",
           "to": "waste-manifest",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "kept_out[].then_by",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "left_behind[].substance",
           "to": "hazardous-substance",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "bring_back_to[].obligation",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "tests[].supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "tests[].report",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "payers[].party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "accepted[].party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "accepted[].notice",
           "to": "authority-notice",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "accepted[].document",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "handover.signatures[].person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "handover.signatures[].party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "handover.document",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One place or piece of equipment the business leaves for good, from the reason for leaving to the day both sides signed for it. It holds what was found there, what was shut off, who was told, what was left and how clean it had to be. The rent and notice stay on the lease, each job and its cost on its work order, and the duty to watch the place afterwards on its obligation.",
@@ -8294,77 +8294,77 @@
         {
           "field": "construction_plan",
           "to": "construction-plan",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "on_site[].supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "built[].work_order",
           "to": "work-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "built[].photos",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "delivered[].purchase_order",
           "to": "purchase-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "rounds[].training_records",
           "to": "training-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "checks[].inspection",
           "to": "inspection",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "found[].work_order",
           "to": "work-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "found[].corrective_action",
           "to": "corrective-action",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "found[].request",
           "to": "request",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "restarts[].diary",
           "to": "site-diary",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "on_site[].machines[].asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "instructions[].by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "kept_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "on_site[].people",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One day on one building site: the weather, who worked there, what was built and delivered, who looked round for danger, which quality checks were made, what was found wrong, late or unsafe, what work was stopped and what let it start again. It is written on the day and not changed afterwards.",
@@ -8389,52 +8389,52 @@
         {
           "field": "job.construction_plan",
           "to": "construction-plan",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "job.work_order",
           "to": "work-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "needs[].purchase_order",
           "to": "purchase-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "needs[].request",
           "to": "request",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "needs[].permit",
           "to": "permit",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "needs[].safe_work_permit",
           "to": "safe-work-permit",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "people[].training_records",
           "to": "training-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "equipment[].asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "looked_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "start.by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One look at whether one building or repair job can start: what it needs and whether each thing is on the spot, what each person showed that they are trained and licensed for, whether each tool and machine was found safe, and who said the job may start. It is written once. A later look at the same job is a new record.",
@@ -8459,117 +8459,117 @@
         {
           "field": "work_order",
           "to": "work-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "procedure",
           "to": "maintenance-procedure",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "obligations",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "authority_permit",
           "to": "permit",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "beside",
           "to": "safe-work-permit",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "dangers[].risk",
           "to": "risk",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "dangers[].substance",
           "to": "hazardous-substance",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "dangers[].seen_in_place_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "crew[].person",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "crew[].party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "crew[].training",
           "to": "training-record",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "crew[].proof",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "shut_offs[].asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "tests[].taken_with",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "tools[].asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "tools[].looked_at_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "issued_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "may_stop.people",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "extended[].agreed_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "stops[].by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "stops[].party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "stops[].again_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "clear.seen_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One leave, given inside the business, to start one dangerous job at one place for a set number of hours: the dangers, how each machine is shut off and who holds the keys, who does the work, which tools were found sound, who said it may start and who may stop it, and that all was clear before the machine ran again. What an authority allows is a permit. What the job is and what it costs is on its work order.",
@@ -8594,52 +8594,52 @@
         {
           "field": "run_by.party",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "contract",
           "to": "contract",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "place.lease",
           "to": "lease",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "accepts[].product",
           "to": "product",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "accepts[].waste_stream",
           "to": "waste-stream",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "read_from.document",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "passes_on_to[].supplier",
           "to": "supplier",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "spend",
           "to": "spend-register",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "obligations",
           "to": "obligation",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "owner",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One way by which things at the end of their use are taken back: a maker's or a shop's scheme, a recycler, a public collection point, or a center the business runs itself. It holds what the route takes, what it pays or charges, what it asks for first, how each thing is judged there and who takes it on. An item that went by the route is on its own record, which names the route.",
@@ -8664,52 +8664,52 @@
         {
           "field": "asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "work_order",
           "to": "work-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "production_order",
           "to": "production-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "process",
           "to": "process",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "comes_back.first",
           "to": "asset-booking",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "asked_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "clashes[].booking",
           "to": "asset-booking",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "clashes[].production_order",
           "to": "production-order",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "clashes[].said_by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "clashes[].moved_to",
           "to": "asset-booking",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One stretch of time in which one machine or one place is set aside for one use: which it is, from when to when, how often it comes back, who asked, what it clashed with and who gave way, and when it was really used. The people who work in that time are on the shift schedule. The job done in it is a work order or a production order.",
@@ -8733,22 +8733,22 @@
         {
           "field": "lease",
           "to": "lease",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "areas[].unit",
           "to": "org-unit",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "fitted[].asset",
           "to": "fixed-asset",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "replaces",
           "to": "workplace-layout",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One version of how one place of work is laid out: which area is for what, how people, materials and customers move through it, what is fitted in it, the ways out, how people with disabilities use it, how it can grow and what it costs. Each design drawn up for a place is a version of its own.",
@@ -8773,42 +8773,42 @@
         {
           "field": "property_option",
           "to": "property-option",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lease",
           "to": "lease",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "project",
           "to": "project",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "looks[].document",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "ownership.owner",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "ownership.offered_by",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "ownership.claims[].holder",
           "to": "party",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "uses[].permit",
           "to": "permit",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One study of one piece of land or one building, made before the business commits to it or breaks into it. It says who may sell or let it, which uses are allowed, what it was used for before, what is in the ground and the walls, what state it is in and what must be put right. The rent, the terms and the score against the needs stay on the property option.",
@@ -8833,52 +8833,52 @@
         {
           "field": "project",
           "to": "project",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "property_option",
           "to": "property-option",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "budget",
           "to": "budget",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "lines[].quote",
           "to": "quote",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "second_estimate.document",
           "to": "artifact",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "like_work[].project",
           "to": "project",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "overruns[].risk",
           "to": "risk",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "finding.by",
           "to": "people",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "layout",
           "to": "workplace-layout",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "risk",
           "to": "risk",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One estimate of what a building, a fit-out or another large piece of work will cost, from the design to the day it opens and over the years after. Each cost is one line with where its figure comes from, and the estimate says what it takes for granted, how far it could run over, where the money comes from and whether the work can be done for it. The purchases the business plans to make are lines of the maintenance plan, and the price of taking one place is on its property option.",
@@ -9041,6 +9041,10 @@
     {
       "path": "packages/naive/src/checks/bare-tasks.json",
       "reason": "The written tasks that write a record and name no act, a list that may only shrink, read by packages/naive/src/checks/check-programs.ts; repository tooling, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/record-references.json",
+      "reason": "The references of Naive's own example businesses that point at no record, a list that may only shrink, read by packages/naive/src/checks/check-record-references.ts; repository tooling, not a record"
     },
     {
       "path": "packages/naive/src/checks/source-roles.json",

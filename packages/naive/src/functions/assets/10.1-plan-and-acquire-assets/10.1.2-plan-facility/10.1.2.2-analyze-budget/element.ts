@@ -24,11 +24,11 @@ export const e10_1_2_2: Element = {
     charged_to: proposed({ record: Budget }, TEMPLATE_DRAFT),
     answer: proposed({ decision: PropertySelectionDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: PropertyOption, type: "stored", place: "inside" },
     { record: CostEstimate, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: PropertyOption, place: "inside" },
     { record: Budget, place: "inside" },

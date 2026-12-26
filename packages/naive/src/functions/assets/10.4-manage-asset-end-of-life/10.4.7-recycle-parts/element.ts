@@ -32,11 +32,11 @@ export const e10_4_7: Element = {
     watched: proposed({ record: PartDisposition }, TEMPLATE_DRAFT),
     owner: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: PartDisposition, type: "stored", place: "inside" },
     { record: FixedAsset, type: "stored", place: "inside" },
-  ], VIEW_DRAFT),
-  output_types: proposed(["stored"], VIEW_DRAFT),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: PartDisposition, place: "inside" },
     { record: FixedAsset, place: "inside" },

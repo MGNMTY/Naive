@@ -12911,9 +12911,13 @@ export type RecordTypeCatalog = {
       [key: string]: unknown;
     };
     required?: string[];
+    /** Fields of which a record needs at least one */
+    at_least_one_of?: string[];
     refs?: {
       field: string;
       to: string;
+      /** A narrower check that already follows this field. Left out, the shared check does (packages/naive/src/checks/check-record-references.ts) */
+      checked_by?: string;
     }[];
     decision_class?: string;
     writer?: "function" | "person";

@@ -27,8 +27,8 @@ export const e10_2_2_4: Element = {
     shown_by: proposed({ record: WorkOrder }, TEMPLATE_DRAFT),
     approved_by: proposed({ decision: ApproveBuildDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ConstructionPlan, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: ConstructionPlan, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: CapitalPlan, place: "inside" },
     { record: PropertyStrategy, place: "inside" },

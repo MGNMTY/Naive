@@ -32,12 +32,12 @@ export const e10_4_4: Element = {
     access: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     kept_until: proposed({ none: "no record says when a way to hand items back is read again or dropped" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: TakeBackRoute, type: "stored", place: "inside" },
     { record: FixedAsset, type: "stored", place: "inside" },
     { record: ProductTakeBackRequest, type: "stored", place: "inside" },
-  ], VIEW_DRAFT),
-  output_types: proposed(["stored"], VIEW_DRAFT),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: FixedAsset, place: "inside" },
     { record: Product, place: "inside" },
