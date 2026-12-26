@@ -8,35 +8,12 @@ import { ConfigurationItem } from "../../../../records/types/configuration-item.
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { ControlTest } from "../../../../records/types/control-test.record.ts";
 import { Control } from "../../../../records/types/control.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
-import { Obligation } from "../../../../records/types/obligation.record.ts";
-import { Policy } from "../../../../records/types/policy.record.ts";
 import type { Item, Read } from "../../as-specified.ts";
-import { applicationSecurity, governance } from "./parts.ts";
+import { applicationSecurity } from "./parts.ts";
 
 const none: Facts = { today: "2026-03-02", records: new Map(), met: new Set(), verdicts: new Map() };
 const readOf = (all: Readonly<Record<string, readonly Rec[]>>): Read => (r) => all[r.id] ?? [];
 const linksTo = (item: Item, type: string): readonly string[] => item.from.filter(([r]) => r.id === type).flatMap(([, rs]) => rs.map((r) => r.id));
-
-test("the question of who answers for security rests on the rules about it and the duties that apply", () => {
-  const read = readOf({
-    [Policy.id]: [{ id: "privacy", value: { topic: "privacy", status: "approved" } }, { id: "prices", value: { topic: "pricing", status: "approved" } }, { id: "old", value: { topic: "security", status: "retired" } }],
-    [Obligation.id]: [{ id: "applies", value: { status: "upcoming" } }, { id: "does-not", value: { status: "not-applicable" } }],
-  });
-  const [item, ...more] = governance[1].parts[DecisionRecord.id]!.items(read, none);
-  assert.equal(more.length, 0);
-  assert.deepEqual(linksTo(item!, Policy.id), ["privacy"]);
-  assert.deepEqual(linksTo(item!, Obligation.id), ["applies"]);
-});
-
-test("no draft lets an agent loosen a safeguard by itself", () => {
-  const refuse = governance[1].parts[DecisionRights.id]!.refuse!, item: Item = { about: "decision-rights", from: [] };
-  const by = (owner: string, level: string): string | null => refuse({ classes: [{ id: "security-loosening", owner, level }] }, item);
-  assert.notEqual(by("it-agent", "decide"), null);
-  assert.equal(by("it-agent", "recommend-approve"), null);
-  assert.equal(by("founder", "decide"), null);
-});
 
 test("each application in use is looked at, with its own protections and the shared ones", () => {
   const read = readOf({

@@ -5,14 +5,14 @@ import { e8_3_5 } from "./element.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
-import { applicationSecurity, governance } from "./parts.ts";
+import { applicationSecurity } from "./parts.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_3_5, {
   title: "Develop and manage IT security, privacy, and data protection",
+  behind: true,
   activities: {
     "8.3.5.1": activity({
       title: "Assess IT regulatory and confidentiality requirements and policies",
@@ -20,15 +20,20 @@ export const program = process(e8_3_5, {
       exit: unchecked,
       tasks: {},
     }),
-    "8.3.5.2": asSpecified(...governance),
+    "8.3.5.2": activity({
+      title: "Create IT security, privacy, and data protection risk governance",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
     "8.3.5.3": activity({
       title: "Define IT data security and privacy policies, standards, and procedures",
       entry: unwritten,
       exit: unchecked,
       tasks: {},
     }),
-    // Its specification calls for the stores, devices and accounts whose data a stranger may not see, and the business it is
-    // tested on holds a public application alone, so an activity that keeps the rule can't pass yet.
+    // Its specification calls for the stores, devices and accounts whose data a stranger may not see. Its acceptance test puts
+    // a public application in place of the one it changed, so an activity that keeps the rule can't pass yet.
     "8.3.5.4": activity({
       title: "Review and monitor physical and logical IT data security measures",
       entry: unwritten,
@@ -51,5 +56,5 @@ export const program = process(e8_3_5, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, DecisionRights, Request, Connection],
+  writes: [DecisionRecord, Request, Connection],
 });
