@@ -88,8 +88,9 @@ export const over = (counts: Readonly<Record<string, number>>): readonly string[
 
 /** The whole report, as this check reads the repository. */
 export const checkRecordObligations = Effect.fn("checkRecordObligations")(function* () {
-  const model = readDataModel();
-  const shape = shapeOfRecords();
+  // Both read files of the repository as they stand, so each read is an effect of this step and not a constant.
+  const model = yield* Effect.sync(() => readDataModel());
+  const shape = yield* Effect.sync(() => shapeOfRecords());
   const stored = new Set(shape.tables.map((t) => t.type));
   // No record table is dated yet: makeRecordTables calls statementsFor without the flag, so application time is
   // worked out and never loaded. That is why every master record type leaves dated-versions unkept today.
