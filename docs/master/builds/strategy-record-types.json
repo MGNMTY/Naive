@@ -1,0 +1,159 @@
+{
+  "id": "strategy-record-types",
+  "realizes": [
+    "C2.1"
+  ],
+  "five_step": "2026-12-26-record-types-strategy-and-products",
+  "decisions": [
+    "EE-184"
+  ],
+  "no_design": "A specification and failing tests only, written before any type is added so that the owner agrees it first. What it must do is the register packages/naive/src/functions/strategy/document-contents.json and the rule for what a record is; packages/naive/src/functions/strategy/record-types-needed.md holds the vetting of the December 23 drafts and the reasons. It adds no kind, no lifecycle and no program, so it has no design module.",
+  "open_choices": [
+    {
+      "choice": "How the scoring model is kept",
+      "options": [
+        "prioritization-model, a reference record Strategy owns, with scores and rank as fields of strategic-initiative",
+        "the shared draft ranking, one event holding criteria, weights and every score"
+      ],
+      "recommended": "the first: criteria are set before anything is scored and every later scoring reads them",
+      "changes": "the prioritization-model cases of the frozen test"
+    },
+    {
+      "choice": "What initiative-performance is, which shared/owed.ts calls derived and the element of 1.3.4.3 declares computed",
+      "options": [
+        "a transactional record Strategy owns that holds the explanation, the gap still computed on read",
+        "no type: the explanation goes into decision-record.reasons when a decision is asked for",
+        "a field on metric-reading of Capabilities"
+      ],
+      "recommended": "the first: the explanation is a person's claim about one period, owed whether or not a decision follows",
+      "changes": "the initiative-performance cases of the frozen test, and the declared output of element 1.3.4.3"
+    },
+    {
+      "choice": "What the register says of a computed content, such as the sensitivity test of 1.3.3.1",
+      "options": [
+        "mark it drop, with a note that the document computes it",
+        "give the register a way to say a content is computed, naming the computation"
+      ],
+      "recommended": "the second: a computed content is still owed by the document",
+      "changes": "nothing in this build; until it is settled Strategy keeps 1 content with no holder"
+    },
+    {
+      "choice": "strategic-option, which 11 contents in 8 activities ask for",
+      "options": [
+        "a master record Strategy owns, with decision-record.candidates[] pointing at it",
+        "more fields on decision-record.candidates[], the register's answer today",
+        "the December 23 draft as written, an event with a judgement written onto it later"
+      ],
+      "recommended": "the first; the third breaks the class",
+      "changes": "a type added to this specification, or fields asked of the owner of decision-record"
+    },
+    {
+      "choice": "stakeholder-analysis and stakeholder-profile",
+      "options": [
+        "widen project-stakeholder-register of Capabilities to the whole business",
+        "add Strategy's two drafted types"
+      ],
+      "recommended": "wait for the External Relationships view, whose relationship kind names the profile, then prefer the first",
+      "changes": "nothing in this build"
+    },
+    {
+      "choice": "process-baseline",
+      "options": [
+        "reuse: a baseline is one metric-reading that metric names as its baseline",
+        "the drafted master record"
+      ],
+      "recommended": "the first: the reading exists and is never rewritten",
+      "changes": "nothing in this build"
+    },
+    {
+      "choice": "How strategic-initiative differs from project",
+      "options": [
+        "open before this work"
+      ],
+      "recommended": "not settled here",
+      "changes": "what 1.3.5 writes"
+    }
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "packages/naive/src/functions/strategy/document-contents.json",
+        "case": "prioritization-model: the data model has it, owned by Strategy, with the class reference: the criteria every initiative's score is read against",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/document-contents.json",
+        "case": "prioritization-model: its schema defines criteria[].id, criteria[].definition, criteria[].weight, criteria[].scale, criteria[].anchors, set_by, and does not define sensitivity, which is worked out on read and stored nowhere",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/document-contents.json",
+        "case": "prioritization-model: activity 1.3.3.1 Prioritize strategic initiatives writes it, and an owed name of the same spelling does not count as a write",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/document-contents.json",
+        "case": "prioritization-model: three contents of 1.3.3.1 become held by its fields: the criteria and what each means (criteria[].id, criteria[].definition), their weights and who set them (criteria[].weight, set_by), and the scale and the anchor for each score (criteria[].scale, criteria[].anchors)",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/document-contents.json",
+        "case": "material-topic: the data model has it, owned by Strategy, with the class master: one environmental, social or governance topic the business judged material, a lasting fact kept in dated versions",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/document-contents.json",
+        "case": "material-topic: its schema defines name, pillar, value_chain, impact.score",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/document-contents.json",
+        "case": "material-topic: activity 1.2.2.8 Evaluate sustainability options writes it, and an owed name of the same spelling does not count as a write",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/document-contents.json",
+        "case": "material-topic: two contents of 1.2.2.8 become held by its fields: the topics across the business and its value chain (name, pillar, value_chain), and each topic scored for the impact the business has (impact.score)",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/document-contents.json",
+        "case": "initiative-performance: the data model has it, owned by Strategy, with the class transactional: one reading of one initiative against its baseline with the explanation a person gave, one event that a later reading never rewrites",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/document-contents.json",
+        "case": "initiative-performance: its schema defines initiative, metric, as_of, explanation, and does not define gap, which is worked out on read and stored nowhere",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/document-contents.json",
+        "case": "initiative-performance: activity 1.3.4.3 Monitor performance against baselines writes it, and an owed name of the same spelling does not count as a write",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/document-contents.json",
+        "case": "initiative-performance: one content of 1.3.4.3 becomes held by its field: the gap explained (explanation)",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "EE-184",
+        "case": "each of the four rules fails on a made-up type and a copy of one register row, and all four hold once the type, its schema, its writer and the register's content are there",
+        "test": "packages/naive/src/checks/needed-record-types-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+    ],
+    "skeleton": "2ddb396a06991943a2fe61c3e10730a397ac2a01",
+    "frozen": [
+      "packages/naive/src/checks/needed-record-types-strategy-test.ts",
+      "packages/naive/src/checks/needed-record-types.ts",
+      "packages/naive/src/checks/needed-record-types-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}

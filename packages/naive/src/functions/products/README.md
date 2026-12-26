@@ -22,6 +22,7 @@ A program imports the ones its elements run ([the shape of a rule](../../engine/
 |---|---|
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
 | [decisions.json](./decisions.json) | The decision matrix |
+| [record-types-needed.md](./record-types-needed.md) | A proposal Torian has not agreed: the record types this function's register ([document-contents.json](./document-contents.json)) needs and the data model lacks, each with its class, its writer and the contents it would hold; the record types drafted on December 23 held against the rule for what a record is; and the open choices. `node packages/naive/src/checks/needed-record-types-products-test.ts` is its frozen acceptance test, which fails until the types exist |
 
 ## Its APQC elements as code
 

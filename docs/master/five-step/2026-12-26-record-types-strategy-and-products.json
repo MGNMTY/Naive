@@ -1,0 +1,67 @@
+{
+  "id": "2026-12-26-record-types-strategy-and-products",
+  "date": "2026-12-26",
+  "about": "Plans two builds, strategy-record-types and products-record-types: the record types the two registers need and the data model lacks. Question: do the registers need the ten and five types drafted on December 23? No: of the twelve that bear on a register, seven pass the rule for what a record is and every one of the seven overlaps a type that exists, and five fail as a document or a computation. Four types no draft covers hold the seven of eight contents that have no holder and can have one. Delete: nothing; the drafts never reached main. Simplify: one set of four rules for every function, in one module. Accelerate: the acceptance tests read the data model, the schemas and the register, and need no database. Automate: each test is a step of test.ts and is frozen in its build record.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/checks/needed-record-types*",
+      "verdict": "add",
+      "why": "The four rules a needed record type is held to, their test, and one frozen acceptance test for each of the two functions."
+    },
+    {
+      "paths": "packages/naive/src/checks/README.md",
+      "verdict": "keep",
+      "why": "Names the four new files."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/record-types-needed.md",
+      "verdict": "add",
+      "why": "The vetting of Strategy's December 23 drafts, the three types no draft covers and the open choices."
+    },
+    {
+      "paths": "packages/naive/src/functions/products/record-types-needed.md",
+      "verdict": "add",
+      "why": "The vetting of Products' December 23 drafts, the one type no draft covers and the open choices."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/README.md",
+      "verdict": "keep",
+      "why": "Each of the two names its new page."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/record-types.json",
+      "verdict": "keep",
+      "why": "The three types are added here by the builder, after the specification is agreed."
+    },
+    {
+      "paths": "packages/naive/src/functions/products/record-types.json",
+      "verdict": "add",
+      "why": "Products has no catalog of its own types yet. The builder adds it with warranty-claim-code, after the specification is agreed."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/document-contents.json",
+      "verdict": "keep",
+      "why": "The builder marks the seven contents held and lowers each baseline."
+    },
+    {
+      "paths": "packages/naive/src/functions/shared/owed.ts",
+      "verdict": "keep",
+      "why": "initiative-performance leaves the owed names when it becomes a stored type."
+    },
+    {
+      "paths": "packages/naive/src/records/**",
+      "verdict": "keep",
+      "why": "The generators write each type's schema, data-model entry and module; nobody edits them by hand."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the three new tests."
+    },
+    {
+      "paths": "docs/master/builds/*-record-types.json",
+      "verdict": "add",
+      "why": "The two build records."
+    }
+  ]
+}
