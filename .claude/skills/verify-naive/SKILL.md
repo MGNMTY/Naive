@@ -48,6 +48,7 @@ A use is a list of steps (`packages/daedalus/src/groundwork/use.ts`):
 `keep` holds on to a part of what was printed, such as the code beside a question, and a later step says `{name}`.
 
 Start from the [feature map](./features/README.md). For a new feature, write its use before the design, in the folder the feature will live in.
+A use inside `packages/naive` is plain data and imports nothing of the build kit (EE-420). The runner checks its shape when it loads it, and refuses a misspelled field by name.
 
 ## Evidence
 

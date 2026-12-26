@@ -12,7 +12,7 @@
 import { existsSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { Clock, Console, Deferred, Effect, Fiber, Queue, Ref, Stream } from "effect";
+import { Clock, Console, Deferred, Effect, Fiber, Queue, Ref, Schema, Stream } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import type { BrowserContext, Page } from "playwright-core";
 import { CannotRun } from "../../../kernel/src/ports/errors.ts";
@@ -20,7 +20,7 @@ import { Files } from "../../../kernel/src/ports/fs.ts";
 import { NodeSpawner, Process } from "../../../kernel/src/ports/process.ts";
 import { runMain } from "../../../kernel/src/ports/run.ts";
 import { freshPostgres } from "./fresh-postgres.ts";
-import { asPage, filled, missingFrom, plain, steady, type Played, type Recording, type Step, type Use, type World } from "./use.ts";
+import { asPage, filled, missingFrom, plain, steady, type Played, type Recording, Step, type Use, type World } from "./use.ts";
 
 const LONGEST = "2 minutes";
 /** Where this repository is on this machine, which a recording does not hold. */
@@ -142,6 +142,7 @@ export const play = Effect.fn("playUse")(function* (use: Use, name: string, from
   return { recording: { use: use.id, who: use.who, wants: use.wants, ...from, at, steps }, pictures } satisfies Take;
 }, Effect.scoped, Effect.provide(NodeSpawner));
 
+const readSteps = Schema.decodeUnknownEffect(Schema.NonEmptyArray(Step), { errors: "all", onExcessProperty: "error" });
 const isUse = (u: unknown): u is Use => typeof u === "object" && u !== null && "world" in u && typeof u.world === "function" && "steps" in u && Array.isArray(u.steps) && "id" in u;
 
 /** Loads the use a file exports, and the commit the repository is at. */
@@ -149,6 +150,8 @@ export const loadUse = Effect.fn("loadUse")(function* (file: string) {
   const loaded: unknown = yield* Effect.tryPromise({ try: () => import(pathToFileURL(resolve(file)).href) as Promise<unknown>, catch: cannot(file) });
   const use = typeof loaded === "object" && loaded !== null && "use" in loaded ? loaded.use : undefined;
   if (!isUse(use)) return yield* new CannotRun({ message: `${file} exports no \`use\` with a world and steps` });
+  // A misspelled field would check nothing, and a use in the product can't import the type that would catch it (EE-420).
+  yield* readSteps(use.steps).pipe(Effect.mapError(cannot(`${file} has steps that cannot be played`)));
   return use;
 });
 

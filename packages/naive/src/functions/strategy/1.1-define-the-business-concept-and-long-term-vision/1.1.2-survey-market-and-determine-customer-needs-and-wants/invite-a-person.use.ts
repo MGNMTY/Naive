@@ -2,17 +2,17 @@
 // built. The person is a test person, and no mail is sent.
 //   node packages/daedalus/src/groundwork/run-use.ts <this file> --write
 import { Effect } from "effect";
-import type { Use } from "../../../../../../daedalus/src/groundwork/use.ts";
 
 const NAIVE = ["node", new URL("../../../../interfaces/cli/naive.ts", import.meta.url).pathname] as const;
 /** Every naive command after the first runs inside the business the first one made. */
 const inside = (...words: readonly string[]): readonly string[] => ["env", "-C", "magnanimity", ...NAIVE, ...words];
 
-export const use: Use = {
+// The product imports nothing of the build kit (EE-420), so the runner checks this shape when it loads the file.
+export const use = {
   id: "invite-a-person",
   who: "a founder on the first day, who knows one person to interview",
   wants: "A founder invites a person to an interview",
-  world: (given) => Effect.succeed({ ...given, env: {} }),
+  world: (given: { readonly folder: string; readonly database?: string }) => Effect.succeed({ ...given, env: {} }),
   steps: [
     {
       _tag: "Type", says: "I start my business", at: ["harness", "records"],
