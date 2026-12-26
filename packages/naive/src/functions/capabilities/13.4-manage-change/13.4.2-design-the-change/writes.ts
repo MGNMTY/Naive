@@ -34,6 +34,9 @@ export const writes: Specifications = {
           dependencies: [{
             on: "test-new-website", side: "waits-on", needs: "The booking page is live before staff stop taking calls", effect: "Staff run both ways of booking for longer",
             severity: "medium", confidence: "high", action: "Agree the date of the booking page before staff are told", link_owner: "test-founder", action_owner: "test-operations", raised: "2026-01-02",
+          }, {
+            on: "test-new-phones", side: "holds-up", needs: "How many calls are left once clients book on the page", effect: "Phones are bought that nobody needs",
+            severity: "low", confidence: "medium", action: "Order the phones once the page has run for a month", link_owner: "test-operations", action_owner: "test-operations", raised: "2026-01-02",
           }],
         },
         closes: [1, 2, 3, 4, 5],
@@ -44,19 +47,27 @@ export const writes: Specifications = {
         record: Project, for: "the change itself, and every other project still open, with its dates and what it produces", needed: true,
         missing: { wait: "There is no change to compare with anything. It opens once the change has a project." },
         good: { id: "test-new-booking", name: "Test new booking", purpose: "Test value: clients book without calling", sponsor: "test-founder", manager: "test-operations", status: "proposed", starts: "2026-02-01", ends: "2026-04-30", deliverables: ["A booking page staff and clients use"] },
+        also: [{ id: "test-new-phones", name: "Test new phones", purpose: "Test value: staff answer calls away from the desk", sponsor: "test-founder", manager: "test-operations", status: "active", starts: "2026-03-01", ends: "2026-05-31", deliverables: ["A phone for each of the staff"] }],
         poor: { when: "the change was cancelled", like: { status: "cancelled" }, then: { wait: "A cancelled change waits on nothing and holds nothing up. It opens again if the change is taken up." } },
         changed: { propose_again: "Moved dates or a new result can make or break a link, so the links are compared again and new ones proposed. A closed link stays on the list with its date." },
         taken_back: { mark: "Every link to it is marked, so whoever was waiting on it is told it is not coming." },
       },
       {
         record: StrategicInitiative, for: "the larger efforts under way, the goals each serves and who answers for each", needed: false,
-        missing: { go_on: "The change is compared with other projects only, and the result says no larger effort was found." },
+        missing: { go_on: "The change is compared with other projects only, and the result says no larger effort was found.", leaves: [{ write: 0, is: { dependencies: [{
+            on: "test-new-phones", side: "holds-up", needs: "How many calls are left once clients book on the page", effect: "Phones are bought that nobody needs",
+            severity: "low", confidence: "medium", action: "Order the phones once the page has run for a month", link_owner: "test-operations", action_owner: "test-operations", raised: "2026-01-02",
+          }] } }] },
         good: { id: "test-new-website", name: "Test new website", serves: ["test-more-repeat-clients"], owner: "test-founder", starts: "2026-01-05", ends: "2026-03-01", status: "active" },
-        poor: { when: "it was dropped", like: { status: "dropped" }, then: { go_on: "Work that was dropped is left out of the comparison." } },
+        poor: { when: "it was dropped", like: { status: "dropped" }, then: { go_on: "Work that was dropped is left out of the comparison.", leaves: [{ write: 0, is: { dependencies: [{
+            on: "test-new-phones", side: "holds-up", needs: "How many calls are left once clients book on the page", effect: "Phones are bought that nobody needs",
+            severity: "low", confidence: "medium", action: "Order the phones once the page has run for a month", link_owner: "test-operations", action_owner: "test-operations", raised: "2026-01-02",
+          }] } }] } },
         changed: { propose_again: "New dates or goals on that effort mean its link is judged again. The other links stand." },
         taken_back: { mark: "The link to it is marked. The owner of the link says whether the change still needs what it was waiting for." },
       },
     ],
+    tries: [],
     left: [],
   },
   "13.4.2.2": {
@@ -86,7 +97,8 @@ export const writes: Specifications = {
       },
       asks({
         from: "13.4.2.2", wants: Risk, closes: [7], drawn: ["project.deliverables", "project-stakeholder-register.interest", "project-stakeholder-register.influence"], basis: ["project/test-new-booking", "project-stakeholder-register/test-front-desk"],
-        only_when: "something could go wrong that is not on the list of risks",
+        only_when: "a person names something that could go wrong and is not watched yet", due: { in_order: true, by: "person" },
+        asked: "What could go wrong because of this change that nobody is watching yet, what would it do to the business, and what is already planned to stop it?",
         saying: "what could go wrong because of the change, what it would do to the business, and what is already planned to stop it",
         about: "Test value: older clients may stop booking when the phone line closes. The line stays open for the first two months.",
       }),
@@ -109,6 +121,12 @@ export const writes: Specifications = {
         taken_back: { go_on: "A group taken off the list needs nothing from the change, so the plan goes on for the ones who remain." },
       },
     ],
+    tries: [
+      {
+        when: "another change, which touches another group", reads: { project: { id: "test-new-invoices" }, "project-stakeholder-register": { id: "test-bookkeepers", project: "test-new-invoices" } },
+        leaves: [{ write: 2, is: { basis: ["project/test-new-invoices", "project-stakeholder-register/test-bookkeepers"] } }],
+      },
+    ],
     left: [{ contents: [2, 4, 5, 8], why: "They wait for a change plan and a project plan, two types that are drafted. No type has a place for today beside the situation wanted, for what is left out, for each part on the team, or for the dated steps." }],
   },
   "13.4.2.3": {
@@ -119,7 +137,7 @@ export const writes: Specifications = {
         drawn: ["project-stakeholder-register.name", "project-stakeholder-register.needs", "project-stakeholder-register.headcount", "project.starts", "project.hours_allowed", "project.budget", "skill.held_by"],
         basis: ["project-stakeholder-register/test-front-desk", "project/test-new-booking", "skill/test-online-booking"],
         saying: "each skill the new way calls for, who lacks it and the level they need, the hours and money training may use, the day it must be done by, and the task to watch before and after",
-        about: "Test value: two people at the front desk need to move and cancel bookings on the new page, well enough to work alone, by February 1. Up to 6 hours and 200 USD. It worked if each moves a real booking without help.",
+        about: "Test value: two people at the front desk need to move and cancel bookings on the new page, well enough to work alone, by February 1. Up to 6 hours and 200 USD. It worked if each moves a real booking without help. One of them, the test assistant, has begun and is at level 1.",
       }),
     ],
     reads: [
@@ -135,17 +153,23 @@ export const writes: Specifications = {
         record: Project, for: "the day the change starts, and the hours and money it may use", needed: true,
         missing: { wait: "Without the change there is no day to be ready by. It opens once the change has a project." },
         good: { id: "test-new-booking", name: "Test new booking", purpose: "Test value: clients book without calling", sponsor: "test-founder", status: "active", starts: "2026-02-01", hours_allowed: 40, budget: { value: 2000, currency: "USD" } },
-        poor: { when: "nobody has said yes to the change yet", like: { status: "proposed" }, then: { go_on: "The request says the dates hold only if the change goes ahead, so nothing is booked or paid for before then." } },
+        poor: { when: "nobody has said yes to the change yet", like: { status: "proposed" }, then: { go_on: "The request says the dates hold only if the change goes ahead, so nothing is booked or paid for before then.", leaves: [{ write: 0, is: { about: "Test value: two people at the front desk need to move and cancel bookings on the new page, well enough to work alone, by February 1. Up to 6 hours and 200 USD. It worked if each moves a real booking without help. One of them, the test assistant, has begun and is at level 1. This holds only if the change goes ahead, so book and pay for nothing before then." } }] } },
         changed: { propose_again: "A new start date moves the day people must be ready, and the request is raised again with that date. Too early and they forget." },
         taken_back: { mark: "The request is marked to be withdrawn before money is spent on it." },
       },
       {
         record: Skill, for: "who can already do it, and at what level", needed: false,
-        missing: { go_on: "Everyone in the group is counted as new to it, and the request says nobody's level was checked." },
+        missing: { go_on: "Everyone in the group is counted as new to it, and the request says nobody's level was checked.", leaves: [{ write: 0, is: { about: "Test value: two people at the front desk need to move and cancel bookings on the new page, well enough to work alone, by February 1. Up to 6 hours and 200 USD. It worked if each moves a real booking without help. Nobody's level was checked, so both are counted as new to it.", basis: ["project-stakeholder-register/test-front-desk", "project/test-new-booking"] } }] },
         good: { id: "test-online-booking", name: "Test online booking", held_by: [{ person: "test-assistant", level: 1, assessed_on: "2025-11-03" }] },
-        poor: { when: "nobody has been checked", like: { held_by: [] }, then: { go_on: "The same as when no skill is recorded: all are counted as new to it." } },
+        poor: { when: "nobody has been checked", like: { held_by: [] }, then: { go_on: "The same as when no skill is recorded: all are counted as new to it.", leaves: [{ write: 0, is: { about: "Test value: two people at the front desk need to move and cancel bookings on the new page, well enough to work alone, by February 1. Up to 6 hours and 200 USD. It worked if each moves a real booking without help. Nobody's level was checked, so both are counted as new to it.", basis: ["project-stakeholder-register/test-front-desk", "project/test-new-booking"] } }] } },
         changed: { go_on: "Somebody who learned it since is dropped when the training is booked. The request does not need to be raised again for that." },
         taken_back: { mark: "The request is marked, because it may name a skill the business has decided it does not use." },
+      },
+    ],
+    tries: [
+      {
+        when: "another change, another group and another skill", reads: { project: { id: "test-new-invoices" }, "project-stakeholder-register": { id: "test-bookkeepers" }, skill: { id: "test-online-invoices" } },
+        leaves: [{ write: 0, is: { basis: ["project-stakeholder-register/test-bookkeepers", "project/test-new-invoices", "skill/test-online-invoices"] } }],
       },
     ],
     left: [{ contents: [2, 3, 4, 5], why: "A training plan has no place yet for what each person can do afterwards, who teaches when nobody is hired, where it happens or what must be ready first. Each waits for a field of its own." }],
@@ -156,7 +180,7 @@ export const writes: Specifications = {
       {
         record: ProjectStakeholderRegister, act: "modify", one: "one entry for each audience",
         fields: {
-          engagement: { computed: ["project-stakeholder-register.influence", "project-stakeholder-register.interest"], by: "those whose own work changes are at least involved, those who can stop it are at least consulted, and everyone else is told" },
+          engagement: { computed: ["project-stakeholder-register.influence", "project-stakeholder-register.needs"], by: "involve a group whose needs name something it must know or be able to do. Of the others, consult a group with high influence and inform the rest" },
           needs: { written: ["project-stakeholder-register.needs", "project.purpose", "project.starts"], saying: "the one thing they must know and the one thing they must do after hearing about it" },
           sensitivities: { asked: "What could upset or confuse this group, and what happens if they hear it badly?" },
         },
@@ -165,7 +189,7 @@ export const writes: Specifications = {
       },
       {
         record: DecisionRecord, act: "create", one: "one sign-off for the sensitive words about one change",
-        only_when: "some part of the news could upset a group",
+        only_when: "a person says that some part of the news could upset a group", due: { in_order: true, by: "person" },
         fields: {
           id: { computed: ["project.id"], by: "the change, then the words sensitive-messages" },
           question: { set: "Which words do we use for the part of this change that could upset people?" },
@@ -190,7 +214,13 @@ export const writes: Specifications = {
         record: Project, for: "what is changing, why, and the day it starts", needed: true,
         missing: { wait: "There is no news to tell. It opens once the change has a project." },
         good: { id: "test-new-booking", name: "Test new booking", purpose: "Test value: clients book without calling", sponsor: "test-founder", problem: "Test value: one call in five is missed", starts: "2026-02-01" },
-        poor: { when: "the change has already started", like: { starts: "2025-12-01" }, then: { go_on: "The first words say that it has begun and that people should have heard sooner. Those whose work changes hear first." } },
+        poor: { when: "the change has already started", like: { starts: "2025-12-01" }, then: { go_on: "The words say that it has begun and that people should have heard sooner.", leaves: [
+          { write: 0, is: { needs: "Know that the page has been in use since December 1, and that you should have heard sooner. Try it this week." } },
+          { write: 1, is: {
+            options: ["This began on December 1 and you should have heard sooner. Nobody loses hours.", "The page has taken the simple bookings since December 1. We are sorry to tell you late. We do not know yet who will look after it."],
+            answer: "This began on December 1 and you should have heard sooner. Nobody loses hours.",
+          } },
+        ] } },
         changed: { propose_again: "When the reason or the date changes, the words are wrong. New ones are put up for sign-off before anything more goes out." },
         taken_back: { mark: "The signed words are marked not to be sent. If some were sent, those people are told the change is off." },
       },
@@ -201,6 +231,17 @@ export const writes: Specifications = {
         poor: { when: "the only audience is everyone at once", like: { name: "Everyone" }, then: { ask: "Which groups would hear this news differently from the others?" } },
         changed: { mark: "The signed words are marked for another look when a group gains a new worry. A new headcount does not matter." },
         taken_back: { go_on: "One audience fewer needs no new words. The others hear what was signed." },
+      },
+    ],
+    tries: [
+      { when: "another change", reads: { project: { id: "test-new-invoices" } }, leaves: [{ write: 1, is: { id: "test-new-invoices-sensitive-messages" } }] },
+      {
+        when: "a group that can stop the change and needs nothing from it", reads: { "project-stakeholder-register": { needs: "" } },
+        leaves: [{ write: 0, is: { engagement: "consult", needs: "Know the phone line stays open for two months. Say before February 1 if anything speaks against it." } }],
+      },
+      {
+        when: "a group that cannot stop the change and needs nothing from it", reads: { "project-stakeholder-register": { needs: "", influence: "low" } },
+        leaves: [{ write: 0, is: { engagement: "inform", needs: "Know the phone line stays open for two months. There is nothing to do." } }],
       },
     ],
     left: [{ contents: [1, 5, 6, 7], why: "They wait for a change plan, a type that is drafted. No type holds the messages, their dates and channels, who writes and sends each one, or how anyone checks it was understood." }],
@@ -230,7 +271,7 @@ export const writes: Specifications = {
       },
       {
         record: Process, act: "create", one: "one short routine for the change, however many people speak for it",
-        only_when: "the people who speak for the change do not already talk every week with the one who runs it",
+        only_when: "a person says that those who speak for the change do not already talk every week with the one who runs it", due: { in_order: true, by: "person" },
         fields: {
           id: { computed: ["project.id"], by: "the change, then the words what-we-hear" },
           name: { written: ["project.name"], saying: "that this is how word gets back about the change" },
@@ -239,19 +280,20 @@ export const writes: Specifications = {
           trigger: { asked: "How often can the people who speak for the change talk together?" },
           steps: { written: ["project-stakeholder-register.name", "project.manager"], saying: "each one says what they heard, the one who runs the change answers or takes it away, and the answer goes back to the team" },
           outputs: { set: "What was heard, and the answer each team gets" },
-          ends_when: { computed: ["project.ends"], by: "the day the change is planned to finish" },
+          ends_when: { computed: ["project.ends"], by: "the words The change is finished, planned for, and then the month and the day of that date" },
           status: { set: "draft" },
         },
         example: {
           id: "test-new-booking-what-we-hear", name: "Test new booking: what we hear", purpose: "What people say about the change reaches the one who can act on it.", owner: "test-operations", trigger: "Every Friday, ten minutes",
-          steps: [{ id: "say", do: "Say what your team said this week", by: "test-assistant" }, { id: "answer", do: "Answer it, or say who will and by when", by: "test-operations" }, { id: "return", do: "Take the answer back to the team", by: "test-assistant" }],
+          steps: [{ id: "say", do: "Say what your team said this week", by: "test-front-desk" }, { id: "answer", do: "Answer it, or say who will and by when", by: "test-operations" }, { id: "return", do: "Take the answer back to the team", by: "test-front-desk" }],
           outputs: ["What was heard, and the answer each team gets"], ends_when: "The change is finished, planned for April 30", status: "draft",
         },
         closes: [5],
       },
       asks({
         from: "13.4.2.5", wants: TrainingPlan, closes: [6], drawn: ["project-stakeholder-register.needs", "project.deliverables", "people.people[].skills"], basis: ["project-stakeholder-register/test-front-desk", "project/test-new-booking", "people/people"],
-        only_when: "somebody who speaks for the change cannot yet answer what their team will ask",
+        only_when: "a person says that somebody who speaks for the change cannot yet answer what their team will ask", due: { in_order: true, by: "person" },
+        asked: "What must those who speak for the change learn before their team asks them about it, and by when?",
         saying: "what those who speak for the change must know before anyone asks them, and that they learn it ahead of their team",
         about: "Test value: the test assistant tries every step of the new page and hears the reasons for the change, a week before the front desk does.",
       }),
@@ -275,11 +317,28 @@ export const writes: Specifications = {
       },
       {
         record: People, for: "each person's part in the business, what they can do and the hours they give it", needed: false,
-        missing: { go_on: "The founder names people from memory, and the decision says nobody's hours were checked." },
+        missing: { go_on: "The founder names people from memory, and the decision says nobody's hours were checked.", leaves: [
+          { write: 0, is: { options: ["Somebody the founder names from memory speaks for it at the front desk. Nobody's hours were checked", "The founder speaks for it to everyone"] } },
+          { write: 2, is: { basis: ["project-stakeholder-register/test-front-desk", "project/test-new-booking"] } },
+        ] },
         good: { venture: "test-business", mode: "team", people: [{ id: "test-assistant", name: "Test assistant", role: "assistant", hours_per_week: 30, skills: ["Test value: talking to clients"] }] },
         poor: { when: "nobody has any hours to give", like: { people: [{ id: "test-assistant", name: "Test assistant", role: "assistant", hours_per_week: 0 }] }, then: { ask: "What can somebody put down so that they have time for this?" } },
         changed: { mark: "The decision is marked when somebody it names leaves or has fewer hours." },
         taken_back: { mark: "The decision is marked, since the person it names may not work here." },
+      },
+    ],
+    tries: [
+      {
+        when: "another change, run by somebody else, which ends on another day and touches another group",
+        reads: { project: { id: "test-new-invoices", manager: "test-bookkeeper", ends: "2026-06-15" }, "project-stakeholder-register": { id: "test-back-office" } },
+        leaves: [
+          { write: 0, is: { id: "test-new-invoices-who-speaks-for-it" } },
+          { write: 1, is: {
+            id: "test-new-invoices-what-we-hear", owner: "test-bookkeeper", ends_when: "The change is finished, planned for June 15",
+            steps: [{ id: "say", do: "Say what your team said this week", by: "test-front-desk" }, { id: "answer", do: "Answer it, or say who will and by when", by: "test-bookkeeper" }, { id: "return", do: "Take the answer back to the team", by: "test-front-desk" }],
+          } },
+          { write: 2, is: { basis: ["project-stakeholder-register/test-back-office", "project/test-new-invoices", "people/people"] } },
+        ],
       },
     ],
     left: [{ contents: [1, 2, 3], why: "They wait for a change plan, a type that is drafted. The decision says who was chosen and why. No type has a list of the people who speak for a change, what each does and the hours each gives." }],
@@ -292,7 +351,7 @@ export const writes: Specifications = {
         fields: {
           id: { computed: ["project.id"], by: "the change, then the word rewards" },
           question: { set: "How do we reward people for taking up this change?" },
-          options: { written: ["project.benefits", "project.deliverables", "budget.lines"], saying: "ways that cost nothing, ways that cost money, and no reward at all, each with what it would take from the budget" },
+          options: { written: ["project.benefits", "project.deliverables", "project.ends", "budget.lines", "budget.currency", "budget.end"], saying: "ways that cost nothing, ways that cost money, and no reward at all, each with what it would take from the budget and any month of the change the budget does not cover" },
           answer: { asked: "Which of these do you want?" },
           reasons: { asked: "Why would this make people work the new way, and could it feel unfair to anyone?" },
           decided_by: { asked: "Who approves it?" },
@@ -301,7 +360,7 @@ export const writes: Specifications = {
         },
         example: {
           id: "test-new-booking-rewards", question: "How do we reward people for taking up this change?",
-          options: ["Thank people by name at the Friday meeting", "A free half day for each person who has moved over", "No reward"],
+          options: ["Thank people by name at the Friday meeting", "A free half day for each person who has moved over, out of the 4,000 USD planned for pay in February", "No reward"],
           answer: "A free half day for each person who has moved over", reasons: [{ claim: "Test value: everyone can earn it, so nobody has to win against another", kind: "for" }],
           decided_by: "test-founder", decided_at: "2026-01-02", status: "decided",
         },
@@ -309,14 +368,14 @@ export const writes: Specifications = {
       },
       {
         record: Process, act: "create", one: "one way of choosing, the same for everyone",
-        only_when: "the answer is a reward that somebody has to be chosen or checked for",
+        only_when: "a person says that somebody has to be chosen or checked for the reward", due: { in_order: true, by: "person" },
         fields: {
           id: { computed: ["project.id"], by: "the change, then the words choosing-rewards" },
           name: { written: ["project.name"], saying: "that this is how people are rewarded for the change" },
           purpose: { set: "Everyone is put forward and chosen in the same way." },
           owner: { copied: "project.sponsor" },
           trigger: { asked: "When are people put forward?" },
-          steps: { written: ["project.benefits", "project.sponsor"], saying: "anyone may put a person forward, the work is checked against what was asked for, and one person who was not put forward says yes" },
+          steps: { written: ["project.benefits", "project.deliverables", "project.manager", "project.sponsor"], saying: "anyone may put a person forward, the work is checked against what was asked for, and one person who was not put forward says yes" },
           status: { set: "draft" },
         },
         example: {
@@ -328,8 +387,9 @@ export const writes: Specifications = {
       },
       asks({
         from: "13.4.2.6", wants: Budget, closes: [7], drawn: ["project.benefits", "project.ends", "budget.currency", "budget.lines"], basis: ["project/test-new-booking", "budget/2026-base"],
-        only_when: "the answer costs money",
-        saying: "what the rewards should cost each month and the count that rests on, or that they cost nothing and need no line",
+        only_when: "a person says that the reward costs money", due: { in_order: true, by: "person" },
+        asked: "What does the reward cost in each month, and what does that figure rest on?",
+        saying: "what the rewards should cost each month and the count that rests on",
         about: "Test value: 3 half days in all, about 240 USD of paid time, 80 USD a month from February to April. It rests on three people moving over.",
       }),
     ],
@@ -337,18 +397,34 @@ export const writes: Specifications = {
       {
         record: Project, for: "what the change should bring, which is what a reward has to encourage", needed: true,
         missing: { wait: "With no change there is nothing to reward. It opens once the change has a project." },
-        good: { id: "test-new-booking", name: "Test new booking", purpose: "Test value: clients book without calling", sponsor: "test-founder", ends: "2026-04-30", deliverables: ["A booking page staff and clients use"], benefits: [{ what: "Test value: fewer missed bookings" }] },
+        good: { id: "test-new-booking", name: "Test new booking", purpose: "Test value: clients book without calling", sponsor: "test-founder", manager: "test-operations", ends: "2026-04-30", deliverables: ["A booking page staff and clients use"], benefits: [{ what: "Test value: fewer missed bookings" }] },
         poor: { when: "it does not say what should get better", like: { benefits: [] }, then: { ask: "What do you want to see people do differently?" } },
         changed: { mark: "The decision is marked when the aim changes, because a reward for the old aim pulls people the wrong way." },
         taken_back: { mark: "The decision is marked. A person says whether rewards already promised are still given." },
       },
       {
         record: Budget, for: "the money there is, by month, and its currency", needed: false,
-        missing: { go_on: "The choices that cost nothing are put first, and the request says there is no budget yet." },
+        missing: { go_on: "The choices that cost nothing are put first, the options say there is no budget yet, and the request rests on the change alone.", leaves: [
+          { write: 0, is: { options: ["Thank people by name at the Friday meeting", "No reward", "A free half day for each person who has moved over. There is no budget yet to take it from"] } },
+          { write: 2, is: { basis: ["project/test-new-booking"] } },
+        ] },
         good: { id: "2026-base", title: "Test budget", currency: "USD", scenario: "base", start: "2026-01", end: "2026-12", opening_cash: { amount: 10000, as_of: "2026-01-01", source: "money/_summary" }, lines: [{ category: "payroll", period: "2026-02", kind: "spend", amount: 4000, source: "people/team-plan" }] },
-        poor: { when: "it ends before the change does", like: { end: "2026-02" }, then: { go_on: "The request names the months the budget does not cover." } },
+        poor: { when: "it ends before the change does", like: { end: "2026-02" }, then: { go_on: "The options name the months the budget does not cover.", leaves: [{ write: 0, is: { options: ["Thank people by name at the Friday meeting", "A free half day for each person who has moved over, out of the 4,000 USD planned for pay in February. The budget does not cover March and April", "No reward"] } }] } },
         changed: { mark: "The decision is marked when the money for it was cut. More money changes nothing that was promised." },
         taken_back: { mark: "The decision is marked, and no new reward is promised until there is a budget again." },
+      },
+    ],
+    tries: [
+      {
+        when: "another change with another sponsor, and another budget", reads: { project: { id: "test-new-invoices", sponsor: "test-partner" }, budget: { id: "2026-second" } },
+        leaves: [
+          { write: 0, is: { id: "test-new-invoices-rewards" } },
+          { write: 1, is: {
+            id: "test-new-invoices-choosing-rewards", owner: "test-partner",
+            steps: [{ id: "put-forward", do: "Name a person and what they did", by: "anyone" }, { id: "check", do: "See that the person books every client on the new page", by: "test-operations", control_point: true }, { id: "say-yes", do: "Say yes or no, and tell the person why", by: "test-partner", control_point: true }],
+          } },
+          { write: 2, is: { basis: ["project/test-new-invoices", "budget/2026-second"] } },
+        ],
       },
     ],
     left: [{ contents: [1, 2, 3, 4, 5], why: "They wait for a reward plan, a type that is drafted. The decision names the way chosen. No type has a place for who can earn a reward, what earns it, what it is worth and when it is given." }],
@@ -357,25 +433,26 @@ export const writes: Specifications = {
     leaves: "For each new or changed role, the role is asked for with the reason for it, and so are its seat, its rights and its skills wherever they are not settled yet.",
     writes: [
       asks({
-        from: "13.4.2.8", wants: TeamPlan, closes: [1], drawn: ["process.steps", "process.purpose", "team-plan.roles"], basis: ["process/test-booking-clients-next", "team-plan/test-plan"],
+        from: "13.4.2.8", wants: TeamPlan, closes: [1], drawn: ["process.steps", "process.purpose", "team-plan.roles"], basis: ["process/test-booking-clients-next", "team-plan/team-plan"],
         saying: "the name of each role the new way of working needs and no role covers, why it exists, and any role whose reason has gone",
         about: "Test value: a role named booking lead, because somebody must keep the times on the page right. It can be part of the operations role.",
       }),
       asks({
-        from: "13.4.2.8", wants: OrgUnit, closes: [2, 6], drawn: ["process.steps", "process.owner", "project.starts", "org-unit.posts"], basis: ["process/test-booking-clients-next", "project/test-new-booking", "org-unit/test-front-desk"],
-        only_when: "the role has no seat, or its holder or the one it reports to changes",
+        from: "13.4.2.8", wants: OrgUnit, closes: [2, 6], drawn: ["process.steps", "process.owner", "project.starts", "project.sponsor", "org-unit.name", "org-unit.status", "org-unit.posts"], basis: ["process/test-booking-clients-next", "project/test-new-booking", "org-unit/test-front-desk"],
+        only_when: "a step is done by a role that has no seat in the team", due: { in_order: true, by: "rule" },
         saying: "where each role sits, who it reports to, who is proposed to hold it and from which day, or that nobody holds it yet",
         about: "Test value: the booking lead sits at the front desk and reports to operations. The test assistant is proposed from February 1.",
       }),
       asks({
         from: "13.4.2.8", wants: DecisionRights, closes: [4], drawn: ["process.steps", "process.owner"], basis: ["process/test-booking-clients-next"],
-        only_when: "the holder may settle something that role could not settle before",
+        only_when: "a step is done by a role that does not own the process", due: { in_order: true, by: "rule" },
         saying: "what the holder may settle alone and what goes to somebody else first",
         about: "Test value: the booking lead may move any booking alone. Closing a whole day goes to the operations role first.",
       }),
       asks({
-        from: "13.4.2.8", wants: Skill, closes: [5], drawn: ["process.steps", "team-plan.roles"], basis: ["process/test-booking-clients-next"],
-        only_when: "the role needs a skill that nobody has written down for it",
+        from: "13.4.2.8", wants: Skill, closes: [5], drawn: ["process.steps", "team-plan.roles"], basis: ["process/test-booking-clients-next", "team-plan/team-plan"],
+        only_when: "a person names a skill the role needs that nobody has written down for it", due: { in_order: true, by: "person" },
+        asked: "What must the holder of this role be able to do that nobody has written down for it yet, how well, and for which step?",
         saying: "each skill the role needs, the level, and the step that calls for it",
         about: "Test value: the booking lead must be able to change times on the page alone, because clients see them at once.",
       }),
@@ -399,19 +476,44 @@ export const writes: Specifications = {
       },
       {
         record: TeamPlan, for: "the roles there are, so that a new one is asked for only when none fits", needed: false,
-        missing: { go_on: "Every role is asked for as new, and the request says no team plan was read." },
+        missing: { go_on: "Every role is asked for as new, and the request says no team plan was read.", leaves: [
+          { write: 0, is: { about: "Test value: a role named booking lead, because somebody must keep the times on the page right. It is asked for as new, because no team plan was read.", basis: ["process/test-booking-clients-next"] } },
+          { write: 3, is: { basis: ["process/test-booking-clients-next"] } },
+        ] },
         good: { venture: "test-business", roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "discovery", status: "filled" }] },
-        poor: { when: "its roles are only planned", like: { roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "discovery", status: "planned" }] }, then: { go_on: "A role nobody holds cannot take on more. The new one is asked for, and the request says which planned role is near it." } },
+        poor: { when: "its roles are only planned", like: { roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "discovery", status: "planned" }] }, then: { go_on: "A role nobody holds cannot take on more. The new one is asked for, and the request says which planned role is near it.", leaves: [{ write: 0, is: { about: "Test value: a role named booking lead, because somebody must keep the times on the page right. The operations role is near it, but it is only planned and nobody holds it, so a new role is asked for." } }] } },
         changed: { mark: "A request is marked when a role it asked for has been added in the meantime." },
         taken_back: { mark: "The requests are marked, since they counted on roles that may not be there." },
       },
       {
         record: OrgUnit, for: "the seats there are and who holds each today", needed: false,
-        missing: { go_on: "In a small business the role reports to the founder, and the request says so." },
+        missing: { go_on: "In a small business the role reports to the founder, and the request says so.", leaves: [{ write: 1, is: { about: "Test value: the booking lead reports to the founder, because no team is written down. Nobody is proposed for it yet. It is needed from February 1.", basis: ["process/test-booking-clients-next", "project/test-new-booking"] } }] },
         good: { id: "test-front-desk", name: "Test front desk", status: "active", posts: [{ id: "test-desk-seat", role: "test-assistant", person: "test-assistant", since: "2025-03-01" }] },
-        poor: { when: "the team was closed", like: { status: "retired" }, then: { go_on: "The role is asked for without a team, and the request says that the old one closed." } },
+        poor: { when: "the team was closed", like: { status: "retired" }, then: { go_on: "The role is asked for without a team, and the request says that the old one closed.", leaves: [{ write: 1, is: { about: "Test value: the booking lead has no team, because the test front desk has closed. It reports to operations. Nobody is proposed for it yet. It is needed from February 1." } }] } },
         changed: { mark: "The request is marked when the person it proposes has moved to another seat." },
         taken_back: { mark: "The request is marked, because the seat it placed the role in is gone." },
+      },
+    ],
+    tries: [
+      {
+        when: "another process, change and team", reads: { process: { id: "test-sending-invoices" }, project: { id: "test-new-invoices" }, "org-unit": { id: "test-back-office" } },
+        leaves: [
+          { write: 0, is: { basis: ["process/test-sending-invoices", "team-plan/team-plan"] } },
+          { write: 1, is: { basis: ["process/test-sending-invoices", "project/test-new-invoices", "org-unit/test-back-office"] } },
+          { write: 2, is: { basis: ["process/test-sending-invoices"] } },
+          { write: 3, is: { basis: ["process/test-sending-invoices", "team-plan/team-plan"] } },
+        ],
+      },
+      {
+        when: "the role has a seat already", reads: { "org-unit": { posts: [{ id: "test-desk-seat", role: "test-booking-lead", person: "test-assistant", since: "2025-03-01" }] } },
+        leaves: [{ write: 1, not_written: true }],
+      },
+      {
+        when: "the role that does the step owns the process", reads: { process: { owner: "test-booking-lead" } },
+        leaves: [
+          { write: 1, is: { about: "Test value: the booking lead sits at the front desk, answers for the whole process and reports to the founder. The test assistant is proposed from February 1." } },
+          { write: 2, not_written: true },
+        ],
       },
     ],
     left: [{ contents: [3, 7], why: "They wait for a job description, a type that is drafted. No type holds the results a holder answers for, or how the work was held before." }],
@@ -424,7 +526,7 @@ export const writes: Specifications = {
         fields: {
           id: { computed: ["project.id"], by: "the change, then the word spending" },
           question: { set: "Do we spend this on the change and the roles it brings?" },
-          options: { written: ["project.deliverables", "team-plan.roles", "budget.lines"], saying: "spend it all, do it with the people there are, or do nothing, each with how the work is done today and what follows if the role stays empty" },
+          options: { written: ["project.purpose", "project.deliverables", "team-plan.roles", "budget.lines", "budget.currency"], saying: "spend it all, do it with the people there are, or do nothing, each with how the work is done today and what follows if the role stays empty" },
           assigned_to: { copied: "project.sponsor" },
           answer: { asked: "Which of these do you choose?" },
           reasons: { asked: "What speaks for it, and what would you have to give up?" },
@@ -434,8 +536,8 @@ export const writes: Specifications = {
         },
         example: {
           id: "test-new-booking-spending", question: "Do we spend this on the change and the roles it brings?",
-          options: ["Pay for the page and four hours a week of extra help", "Pay for the page only, and the operations role keeps the times right", "Do nothing: one call in five goes on being missed"],
-          assigned_to: "test-founder", answer: "Pay for the page only, and the operations role keeps the times right",
+          options: ["Pay for the page and for a booking lead who keeps the times right", "Pay for the page only, and nobody is named to keep the times right", "Do nothing. Clients go on calling, and the 100 USD planned for software in February is not touched"],
+          assigned_to: "test-founder", answer: "Pay for the page only",
           reasons: [{ claim: "Test value: four hours a week can be found once the phone rings less", kind: "for" }, { claim: "Test value: the operations role has no spare time in the first month", kind: "against" }],
           decided_by: "test-founder", decided_at: "2026-01-02", status: "decided",
         },
@@ -443,7 +545,7 @@ export const writes: Specifications = {
       },
       {
         record: Project, act: "modify", one: "the project that is the change, once the decision is made",
-        only_when: "the answer is to spend money",
+        only_when: "a person says what the change may cost", due: { in_order: true, by: "person" },
         fields: {
           budget: { asked: "How much may this change cost in all?" },
           benefits: { asked: "What do you expect back for the money, such as a saving or more sales, and by when?" },
@@ -455,8 +557,9 @@ export const writes: Specifications = {
         closes: [4, 6],
       },
       asks({
-        from: "13.4.2.9", wants: Budget, closes: [1], drawn: ["project.purpose", "project.deliverables", "project.starts", "project.ends", "budget.currency", "team-plan.roles"], basis: ["project/test-new-booking", "budget/2026-base"],
-        only_when: "the answer is to spend money", one: "one request for the money, which says what it is for and why",
+        from: "13.4.2.9", wants: Budget, closes: [1], drawn: ["project.purpose", "project.deliverables", "project.starts", "project.ends", "budget.currency", "team-plan.roles"], basis: ["project/test-new-booking", "budget/2026-base", "team-plan/team-plan"],
+        only_when: "a person says that money has to be found for it", due: { in_order: true, by: "person" },
+        asked: "What is the money for, how much in each month, and which part is pay for a new role?", one: "one request for the money, which says what it is for and why",
         saying: "what the money is for, why it is needed, how much in each month, and which part is pay for a new role",
         about: "Test value: 2,000 USD for a booking page, 1,000 in February and 1,000 in March, because missed calls lose clients. No new pay.",
       }),
@@ -472,7 +575,11 @@ export const writes: Specifications = {
       },
       {
         record: Budget, for: "what is already planned in the months the change runs", needed: false,
-        missing: { go_on: "The request asks for the first budget, and the decision says that no plan of the money was read." },
+        missing: { go_on: "The options say that no plan of the money was read, the change names no budget the money comes from, and the request does not rest on one.", leaves: [
+          { write: 0, is: { options: ["Pay for the page and for a booking lead who keeps the times right", "Pay for the page only, and nobody is named to keep the times right", "Do nothing, and clients go on calling. No plan of the money was read"] } },
+          { write: 1, is: { budget: { value: 2000, currency: "USD" } } },
+          { write: 2, is: { basis: ["project/test-new-booking", "team-plan/team-plan"] } },
+        ] },
         good: { id: "2026-base", title: "Test budget", currency: "USD", scenario: "base", start: "2026-01", end: "2026-12", opening_cash: { amount: 10000, as_of: "2026-01-01", source: "money/_summary" }, lines: [{ category: "software", period: "2026-02", kind: "spend", amount: 100, source: "finance/spend/test-tools" }] },
         poor: { when: "it is the hopeful case and not the plan the business works to", like: { scenario: "upside" }, then: { ask: "Would you still spend this if sales came in as planned and no better?" } },
         changed: { mark: "The decision is marked when less money is left than it counted on." },
@@ -480,11 +587,24 @@ export const writes: Specifications = {
       },
       {
         record: TeamPlan, for: "which roles the change needs that nobody holds", needed: false,
-        missing: { go_on: "The request covers the change alone, and says no new role was counted." },
+        missing: { go_on: "The options cover the change alone and say no new role was counted. The request does not rest on a team plan.", leaves: [
+          { write: 0, is: { options: ["Pay for the page. No new role was counted", "Do nothing. Clients go on calling, and the 100 USD planned for software in February is not touched"] } },
+          { write: 2, is: { basis: ["project/test-new-booking", "budget/2026-base"] } },
+        ] },
         good: { venture: "test-business", roles: [{ id: "test-booking-lead", name: "Test booking lead", occupant: "person", needed_by: "discovery", status: "open", why: "Test value: keeps the times right" }] },
-        poor: { when: "every role is held", like: { roles: [{ id: "test-booking-lead", name: "Test booking lead", occupant: "person", needed_by: "discovery", status: "filled" }] }, then: { go_on: "No pay for a new role is asked for." } },
+        poor: { when: "every role is held", like: { roles: [{ id: "test-booking-lead", name: "Test booking lead", occupant: "person", needed_by: "discovery", status: "filled" }] }, then: { go_on: "No option holds pay for a new role.", leaves: [{ write: 0, is: { options: ["Pay for the page, and the booking lead there is keeps the times right", "Do nothing. Clients go on calling, and the 100 USD planned for software in February is not touched"] } }] } },
         changed: { propose_again: "A role added after the decision is a new cost, so it is put up as its own choice." },
         taken_back: { mark: "The part of the request that pays for that role is marked." },
+      },
+    ],
+    tries: [
+      {
+        when: "another change with another sponsor, and another budget", reads: { project: { id: "test-new-invoices", sponsor: "test-partner" }, budget: { id: "2026-second" } },
+        leaves: [
+          { write: 0, is: { id: "test-new-invoices-spending", assigned_to: "test-partner" } },
+          { write: 1, is: { budget: { value: 2000, currency: "USD", source: "finance/budget/2026-second" } } },
+          { write: 2, is: { basis: ["project/test-new-invoices", "budget/2026-second", "team-plan/team-plan"] } },
+        ],
       },
     ],
     left: [

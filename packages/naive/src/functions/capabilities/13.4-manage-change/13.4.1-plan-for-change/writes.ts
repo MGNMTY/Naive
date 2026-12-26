@@ -22,7 +22,7 @@ import { Skill } from "../../../../records/types/skill.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
 import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
 import { Values } from "../../../../records/types/values.record.ts";
-import { asks, type Specifications, type Unspecified } from "../../specified.ts";
+import { asks, type Specifications, type Unspecified, type Write } from "../../specified.ts";
 
 // Test values that several activities read: one change in a business of three people.
 const change = {
@@ -39,45 +39,109 @@ const three = {
 };
 const quoting = { id: "test-quoting", name: "Test quoting", purpose: "Test value: give a customer a price", trigger: "A customer asks for a price", owner: "test-office", status: "active" };
 const slow = "Test value: a quote takes four days because only one person knows the prices, and two customers went elsewhere last month";
+const written = [
+  { id: "test-look", do: "Test value: look at what is broken", by: "maker" },
+  { id: "test-price", do: "Test value: work out the price", by: "founder" },
+  { id: "test-send", do: "Test value: send the price", by: "office-lead" },
+];
 const today = [
   { id: "test-look", do: "Test value: look at what is broken", by: "maker" },
   { id: "test-wait-for-price", do: "Test value: wait for the founder to give a price", by: "maker", adds_value: false },
 ];
+// What the decision on a change says about the roles, so that nobody has to guess whether a team plan was read.
+const noPlan = "No team plan was read.";
 const maker = { id: "test-maker-in-quoting", name: "Test maker", project: "test-change", status: "active", interest: "Test value: fewer calls while at the bench" };
+
+// Two measures as they stand once they are written.
+const readinessMeasure = {
+  id: "readiness-for-change", name: "Readiness for change", information_need: "Which area is not ready for this change yet?", kind: "indicator",
+  attribute: "readiness as scored by the people the change touches", unit: "points from 1 to 5",
+  measurement_function: "the sum of the scores for the area, over the number of people who scored it", target: { value: 4, direction: "up" }, bands: { warning: 4, breach: 3 },
+};
+const daysMeasure = {
+  id: "days-from-start-to-finish", name: "Days from start to finish", information_need: "How long does this work take from the moment it is asked for?", kind: "derived",
+  entity: "process", attribute: "days from what starts it to done", unit: "days", measurement_function: "the middle value of the days each run in the period took",
+};
+// Another measure the business has, which is not the one an activity looks for.
+const otherMeasure = {
+  id: "test-orders-on-time", name: "Test orders on time", information_need: "Test value: do orders leave when we said?", kind: "derived", attribute: "sent by the day promised", unit: "percent", status: "active",
+};
+// The five areas that have to be ready for a change. Each is its own reading, because each is scored on its own.
+const readiness = (area: string, value: number, closes: readonly number[] = []): Write => ({
+  record: MetricReading, act: "create", one: `the one reading for this area: ${area}`,
+  fields: {
+    id: { set: "the measure, the change, the area and the day" }, metric: { set: "readiness-for-change" }, as_of: { set: "the day the scores were given" },
+    value: { asked: `From 1, not at all, to 5, fully: how ready is this area for the change: ${area}? Each person scores alone, and the average is kept.` },
+    count: { computed: ["project-stakeholder-register.person", "project-stakeholder-register.status"], by: "how many active entries on the register name a person, since each of them is asked for a score" },
+    entity: { set: area }, source: { set: "the scores people gave that day" },
+  },
+  example: {
+    id: `readiness-for-change-test-change-${area}-2026-01-02`, metric: "readiness-for-change", as_of: "2026-01-02", value, count: 2, entity: area,
+    source: "the scores people gave that day",
+  },
+  closes,
+});
+
+// How far the test change could reach, with the steps it touches, with what it does for the goal, or with both.
+const reach = (steps: boolean, goal: boolean): readonly string[] => ([
+  ["Standard jobs only", "the step that works out their price", "part of the way to half of the quotes"],
+  ["Standard jobs and repairs", "the step that works out the price of both", "all the way to half of the quotes"],
+  ["Every job, with special work", "the step that works out any price", "no nearer to half of the quotes than the one before"],
+] as const).map(([what, touches, brings]) => `${what}.${steps ? ` It changes ${touches}.` : ""}${goal ? ` It brings us ${brings}.` : ""}`);
+
+const twoPrices = "Test value: for one month some prices come from the old way and some from the sheet, so a customer may get two different prices. Perhaps one quote in twenty, at about 200 dollars each. The office lead checks every quote for the first two weeks, and we look again on January 31.";
+
+// One habit is scored twice, as it is now and as people would like it, and each has a measure of its own.
+type When = "now" | "wanted";
+const habitId = "the name of the value people are asked about, in small letters with dashes, or problems-are-raised-early when no value is written, and then now or wanted";
+const habitScore = (when: When, value: number, closes: readonly number[]): Write => ({
+  record: MetricReading, act: "create", one: `one reading of the habit, ${when === "now" ? "as it is now" : "as people would like it"}, for everybody together. A group of three or more who hold one role also gets its own, and a smaller one does not, so that no score can be traced to a person`,
+  fields: {
+    id: { set: "the measure, the group and the day" }, metric: { computed: ["values.values"], by: habitId }, as_of: { set: "the day the scores were given" },
+    value: { asked: `From 1, never, to 5, always: how true ${when === "now" ? "is this of us today" : "would you like this to be of us"}? Each person answers alone, and the average is kept.` },
+    count: { computed: ["people.people"], by: "how many people work here, since each of them is asked for a score" },
+    entity: { written: ["people.people", "team-plan.roles"], saying: "the group the score is for, or the whole business" },
+    source: { set: "the scores people gave that day" },
+  },
+  example: { id: `test-open-${when}-whole-business-2026-01-02`, metric: `test-open-${when}`, as_of: "2026-01-02", value, count: 3, entity: "the whole business", source: "the scores people gave that day" },
+  closes,
+});
+const habitMeasure = (when: When): Write => ({
+  record: Metric, act: "create", one: `the measure of the habit, ${when === "now" ? "as it is now" : "as people would like it"}. It closes no content by itself, but a reading has to name its measure`,
+  only_when: "there is no measure with this id yet", due: { in_order: false, by: "rule" },
+  fields: {
+    id: { computed: ["values.values"], by: habitId }, name: { written: ["values.values"], saying: "the habit in a few words, and whether it is as it is or as wanted" },
+    information_need: { written: ["values.values"], saying: "the question a score answers about how people work together" },
+    kind: { set: "base" }, attribute: { set: "how often people see it done, or how often they would like to" }, unit: { set: "points from 1 to 5" }, frequency: { set: "yearly" },
+  },
+  example: habit(when),
+  closes: [],
+});
+function habit(when: When) {
+  return {
+    id: `test-open-${when}`, name: `We are open, as it is ${when}`, information_need: `${when === "now" ? "Is" : "Should"} a problem ${when === "now" ? "" : "be "}raised here the day it is seen?`, kind: "base",
+    attribute: "how often people see it done, or how often they would like to", unit: "points from 1 to 5", frequency: "yearly",
+  };
+}
+
+const phones = "Test value: the change waits on new phones. If they are late, calls still reach one person and the change stops there. Perhaps one chance in three.";
 
 export const writes: Specifications = {
   "13.4.1.2": {
     leaves: "Each area that has to be ready has a score with a date, and one decision says whether the change starts, waits or is planned again.",
     writes: [
-      {
-        record: MetricReading, act: "create", one: "one reading for each area scored: the messages, the sponsor, the people affected, the team and its time, and the training",
-        fields: {
-          id: { set: "the measure, the change, the area and the day" }, metric: { set: "readiness-for-change" }, as_of: { set: "the day the scores were given" },
-          value: { asked: "From 1, not at all, to 5, fully: how ready is this area for the change? Each person scores alone, and the average is kept." },
-          count: { computed: ["project-stakeholder-register.person"], by: "how many of the people the change touches gave a score" },
-          entity: { set: "the area scored" },
-          source: { set: "the scores people gave that day" },
-        },
-        example: {
-          id: "readiness-for-change-test-change-training-2026-01-02", metric: "readiness-for-change", as_of: "2026-01-02", value: 2.5, count: 2, entity: "training",
-          source: "the scores people gave that day",
-        },
-        closes: [4],
-      },
+      // The training is listed first and closes the content for all five.
+      readiness("training", 2.5, [4]), readiness("messages", 3), readiness("sponsor", 4.5), readiness("people-affected", 3.5), readiness("team-and-its-time", 3),
       {
         record: Metric, act: "create", one: "the measure the readings belong to, written once and used for every change after. It closes no content by itself, but a reading has to name its measure",
-        only_when: "no change was scored before, so the measure does not exist yet",
+        only_when: "there is no measure called readiness-for-change yet", due: { in_order: true, by: "rule" },
         fields: {
           id: { set: "readiness-for-change" }, name: { set: "Readiness for change" },
           information_need: { set: "Which area is not ready for this change yet?" }, kind: { set: "indicator" }, attribute: { set: "readiness as scored by the people the change touches" },
           unit: { set: "points from 1 to 5" }, measurement_function: { set: "the sum of the scores for the area, over the number of people who scored it" },
           target: { asked: "What score means an area is ready?" }, bands: { asked: "Below what score should a change not start?" },
         },
-        example: {
-          id: "readiness-for-change", name: "Readiness for change", information_need: "Which area is not ready for this change yet?", kind: "indicator",
-          attribute: "readiness as scored by the people the change touches", unit: "points from 1 to 5",
-          measurement_function: "the sum of the scores for the area, over the number of people who scored it", target: { value: 4, direction: "up" }, bands: { warning: 4, breach: 3 },
-        },
+        example: readinessMeasure,
         closes: [],
       },
       {
@@ -89,11 +153,16 @@ export const writes: Specifications = {
           answer: { asked: "Here are the scores, the weakest area first. Do we start, wait or change the plan?" },
           reasons: { asked: "What decided it? If an area scored low and you start anyway, say why." },
           decided_by: { asked: "Who made this decision?" }, decided_at: { set: "the moment the person answered" }, status: { set: "decided" },
+          note: {
+            computed: ["team-plan.roles"],
+            by: "says 'Every role on the team plan is filled.', or 'Not filled on the team plan:' with the name of each role that is not, or 'No team plan was read.' when there is none",
+          },
         },
         example: {
           id: "test-change-ready-to-start-2026-01-02", question: "Do quotes start going out the same day now?", options: ["Start now", "Wait", "Change the plan"],
           answer: "Wait", reasons: [{ claim: "Test value: nobody but the office lead can use the price sheet yet", kind: "against" }],
           decided_by: "test-founder", decided_at: "2026-01-02T09:00:00Z", status: "decided",
+          note: "Every role on the team plan is filled.",
         },
         closes: [6],
       },
@@ -111,18 +180,37 @@ export const writes: Specifications = {
         record: ProjectStakeholderRegister, for: "the people the change touches, who are the ones to ask", needed: true,
         missing: { wait: "It opens once 13.4.1.1 has named who the change touches. Asking only the sponsor would say little." },
         good: { ...maker, person: "test-maker" },
+        also: [{ ...maker, id: "test-office-in-quoting", name: "Test office lead", person: "test-office", interest: "Test value: fewer customers chasing a price" }],
         poor: { when: "its entries are proposed and nobody has agreed that these are the people", like: { status: "proposed" }, then: { ask: "Are these the people the change touches, and is anyone missing?" } },
         changed: { mark: "Someone added marks the scores as given without them. They are asked before the change starts." },
         taken_back: { mark: "The scores are marked when a person who gave one turns out not to be touched by the change." },
       },
       {
         record: TeamPlan, for: "whether the roles the change leans on are filled", needed: false,
-        missing: { go_on: "The team and its time are scored on what people say alone, and the decision says no team plan was read." },
+        missing: { go_on: "The team and its time are scored on what people say alone, and the decision says no team plan was read.", leaves: [{ write: 6, is: { note: noPlan } }] },
         good: { venture: "test-business", roles: [{ id: "test-office", name: "Test office lead", occupant: "person", needed_by: "discovery", status: "filled" }] },
-        poor: { when: "a role on it is still open", like: { roles: [{ id: "test-office", name: "Test office lead", occupant: "person", needed_by: "discovery", status: "open" }] }, then: { go_on: "The open role is shown beside the score for the team, so nobody scores as if it were filled." } },
+        poor: { when: "a role on it is still open", like: { roles: [{ id: "test-office", name: "Test office lead", occupant: "person", needed_by: "discovery", status: "open" }] }, then: { go_on: "The decision names the open role, so nobody decides as if it were filled.", leaves: [{ write: 6, is: { note: "Not filled on the team plan: Test office lead." } }] } },
         changed: { mark: "A role that falls empty before the start marks a decision to start. A role added later changes nothing." },
         taken_back: { go_on: "The scores came from people and still hold. The next check reads the new plan." },
       },
+      {
+        record: Metric, for: "the measures the business has, to see whether the one of readiness is among them", needed: false,
+        missing: { go_on: "The measure of readiness is written, as it is whenever it is not there yet.", leaves: [] },
+        good: otherMeasure,
+        poor: { when: "the measure of readiness is there and was retired", like: { id: "readiness-for-change", status: "retired" }, then: { ask: "The measure of readiness was retired. Is it used again, or what takes its place?" } },
+        changed: { mark: "The scores are marked, because they were given under the old wording and are not compared with new ones." },
+        taken_back: { mark: "Every reading of it is marked, since what it measured no longer stands." },
+      },
+    ],
+    tries: [
+      {
+        when: "one of the two people is no longer touched by the change", reads: { "project-stakeholder-register": { status: "retired" } },
+        leaves: [
+          { write: 0, is: { count: 1, value: 2 } }, { write: 1, is: { count: 1 } }, { write: 2, is: { count: 1, value: 5 } },
+          { write: 3, is: { count: 1, value: 4 } }, { write: 4, is: { count: 1 } },
+        ],
+      },
+      { when: "a change was scored before", reads: { metric: { ...readinessMeasure, target: { value: 3.5, direction: "up" } } }, leaves: [{ write: 5, not_written: true }] },
     ],
     left: [
       { contents: [1], why: "13.4.1.5 writes the change and what it will produce on the project. This activity reads it there, and a second copy could come to differ." },
@@ -143,7 +231,7 @@ export const writes: Specifications = {
           decided_by: { asked: "Who made this decision?" }, decided_at: { set: "the moment the person answered" }, status: { set: "decided" },
         },
         example: {
-          id: "test-change-champions", question: "Who speaks for same day quotes among the people it touches?", options: ["Test maker", "Test office lead"],
+          id: "test-change-champions", question: "Who speaks for the change test-change among the people it touches?", options: ["Test maker", "Test office lead"],
           answer: "Test office lead", reasons: [{ claim: "Test value: they lead the work on the price sheet, and the maker already goes to them with questions", kind: "for" }],
           decided_by: "test-founder", decided_at: "2026-01-02T09:00:00Z", status: "decided",
         },
@@ -151,7 +239,7 @@ export const writes: Specifications = {
       },
       asks({
         from: "13.4.1.3", wants: TrainingPlan, closes: [6], drawn: ["people.people", "project-stakeholder-register.needs"], basis: ["people/people", "project-stakeholder-register/test-office-in-quoting"],
-        only_when: "a champion has something to learn before colleagues come to them",
+        only_when: "an active person on the register who is a supporter or a champion of the change has something written under needs", due: { in_order: true, by: "rule" },
         saying: "which champion needs to learn what before colleagues come to them, and who helps them when they are stuck",
         about: "Test value: the office lead needs one hour on explaining the price sheet to others, before the first week. The founder is on hand for questions they cannot answer.",
       }),
@@ -169,9 +257,31 @@ export const writes: Specifications = {
         record: ProjectStakeholderRegister, for: "who already backs the change, and who has to be won over", needed: true,
         missing: { wait: "A champion is chosen from people whose view is known. It opens once 13.4.1.1 has written where each one stands." },
         good: { ...maker, id: "test-office-in-quoting", name: "Test office lead", person: "test-office", interest: "Test value: fewer customers chasing a price", attitude: "supporter", needs: "Test value: how to explain the price sheet to others" },
+        also: [{ ...maker, person: "test-maker", attitude: "supporter" }],
         poor: { when: "everyone on it is against the change", like: { attitude: "blocker" }, then: { ask: "Nobody the change touches backs it. What would it take for one of them to, or should the change itself be looked at again?" } },
         changed: { mark: "A champion who has gone cold marks the choice. Someone else coming round is good news and changes nothing." },
         taken_back: { mark: "The choice is marked when the entry was the champion's own, since their support was read from it." },
+      },
+    ],
+    tries: [
+      {
+        when: "the one with something to learn does not back the change", reads: { "project-stakeholder-register": { attitude: "neutral" } },
+        leaves: [
+          { write: 0, is: { options: ["Test maker"], answer: "Test maker", reasons: [{ claim: "Test value: they are at the bench where the questions come up", kind: "for" }] } },
+          { write: 1, not_written: true },
+        ],
+      },
+      {
+        when: "somebody else backs the change and has something to learn", reads: { "project-stakeholder-register": { id: "test-founder-in-quoting", name: "Test founder", person: "test-founder" } },
+        leaves: [
+          { write: 0, is: { options: ["Test maker", "Test founder"], answer: "Test founder", reasons: [{ claim: "Test value: they know every price, and the others already ask them", kind: "for" }] } },
+          {
+            write: 1, is: {
+              about: "Test value: the founder needs one hour on explaining the price sheet to others, before the first week. The office lead is on hand for questions they cannot answer.",
+              basis: ["people/people", "project-stakeholder-register/test-founder-in-quoting"],
+            },
+          },
+        ],
       },
     ],
     left: [
@@ -188,7 +298,7 @@ export const writes: Specifications = {
           manager: { asked: "Who leads the design of this change from day to day? One person." },
           milestones: { asked: "What will the team hand over first, what comes after it, and by what day is each due?" },
           working_agreement: { asked: "How often does the team meet, where does it talk, and who keeps it moving?" },
-          decision: { set: "the decision below, unless the project already names the one that started it" },
+          decision: { computed: ["project.decision"], by: "the decision the project already names, and the id of the decision below when it names none" },
         },
         example: {
           manager: "test-office",
@@ -203,16 +313,21 @@ export const writes: Specifications = {
         fields: {
           id: { set: "the change and the words design team" },
           question: { written: ["project.name"], saying: "who designs this change, and what they may settle without the sponsor" },
-          options: { written: ["people.people", "project.purpose"], saying: "the teams that could be made from the people here, each with someone who does the work today" },
+          options: { written: ["people.people", "team-plan.roles", "project.purpose"], saying: "the teams that could be made from the people here and the digital workers whose role is filled, each with someone who does the work today" },
           answer: { asked: "Which team do you choose, and what must it bring back to you before it goes ahead?" },
           reasons: { asked: "Why these people, and what will they stop doing to make the time?" },
           decided_by: { copied: "project.sponsor" }, decided_at: { set: "the moment the sponsor answered" }, status: { set: "decided" },
+          note: {
+            computed: ["team-plan.roles"],
+            by: "says 'Digital workers who can take part:' with the name of each whose role is filled, or 'No digital worker can take part yet.' when none is, or 'No team plan was read.' when there is no plan",
+          },
         },
         example: {
           id: "test-change-design-team", question: "Who designs quotes that go out the same day, and what may they settle alone?",
-          options: ["The office lead and the maker", "The office lead alone, asking the maker when needed"],
-          answer: "The office lead and the maker. They settle the layout of the price sheet alone and bring any change to a price to the founder.",
+          options: ["The office lead and the maker", "The office lead and the test drafter, a digital worker"],
+          answer: "The office lead and the maker. They settle the layout of the price sheet alone and bring any change to a price back to me.",
           reasons: [{ claim: "Test value: the maker knows what each job really takes", kind: "for" }], decided_by: "test-founder", decided_at: "2026-01-02T09:00:00Z", status: "decided",
+          note: "Digital workers who can take part: Test drafter.",
         },
         closes: [],
       },
@@ -236,11 +351,17 @@ export const writes: Specifications = {
       },
       {
         record: TeamPlan, for: "which roles are filled by a digital worker, who can do part of the design work", needed: false,
-        missing: { go_on: "The team is made from people only, and the decision says no team plan was read." },
+        missing: { go_on: "The team is made from people only, and the decision says no team plan was read.", leaves: [{ write: 1, is: { options: ["The office lead and the maker", "The office lead alone, asking the maker when needed"], note: noPlan } }] },
         good: { venture: "test-business", roles: [{ id: "test-drafter", name: "Test drafter", occupant: "agent", needed_by: "discovery", status: "filled" }] },
-        poor: { when: "the role on it is only planned", like: { roles: [{ id: "test-drafter", name: "Test drafter", occupant: "agent", needed_by: "discovery", status: "planned" }] }, then: { go_on: "A planned role cannot take on work, so it is not offered as a member." } },
+        poor: { when: "the role on it is only planned", like: { roles: [{ id: "test-drafter", name: "Test drafter", occupant: "agent", needed_by: "discovery", status: "planned" }] }, then: { go_on: "A planned role cannot take on work, so it is not offered as a member.", leaves: [{ write: 1, is: { options: ["The office lead and the maker", "The office lead alone, asking the maker when needed"], note: "No digital worker can take part yet." } }] } },
         changed: { go_on: "A role filled later can join at the next meeting. The team already agreed stays as it is." },
         taken_back: { mark: "The team is marked when it counted on a role that is not there." },
+      },
+    ],
+    tries: [
+      {
+        when: "the change has another sponsor and already names the decision that started it", reads: { project: { sponsor: "test-office", decision: "test-start-the-change" } },
+        leaves: [{ write: 0, is: { decision: "test-start-the-change" } }, { write: 1, is: { decided_by: "test-office" } }],
       },
     ],
     left: [
@@ -277,13 +398,18 @@ export const writes: Specifications = {
           answer: { asked: "Which version do you choose, and what stays as it is?" },
           reasons: { asked: "Why not the narrower one, and why not the wider one?" },
           decided_by: { asked: "Who made this decision?" }, decided_at: { set: "the moment the person answered" }, status: { set: "decided" },
+          note: {
+            computed: ["process.name", "process.status", "goal.id", "goal.status"],
+            by: "two sentences. First 'Measured against the steps of' and the name of the process, or 'No process in use was there to measure against.' when there is none or it is retired. Then 'Judged by the goal' and its id, or 'No goal was there to judge by.' when there is none, or 'The goal', its id and 'was dropped, so it was not used.'",
+          },
           provenance: { asked: "Do you approve this scope as it is written here?" },
         },
         example: {
           id: "test-change-scope", question: "Which quotes go out the same day?",
-          options: ["Standard jobs only", "Standard jobs and repairs", "Every job, with special work"], answer: "Standard jobs and repairs. Special work is priced as it is now.",
+          options: reach(true, true), answer: "Standard jobs and repairs. Special work is priced as it is now.",
           reasons: [{ claim: "Test value: repairs are half of the late quotes", kind: "for" }, { claim: "Test value: no two special jobs are alike, so a sheet would be wrong", kind: "against" }],
           decided_by: "test-founder", decided_at: "2026-01-02T09:00:00Z", status: "decided",
+          note: "Measured against the steps of Test quoting. Judged by the goal test-win-more-quotes.",
           provenance: { drafted_by: { kind: "agent", id: "capabilities" }, approved_by: "test-founder", approved_at: "2026-01-02T09:00:00Z", phase: "discovery" },
         },
         closes: [6, 8],
@@ -300,19 +426,31 @@ export const writes: Specifications = {
       },
       {
         record: Process, for: "the work the change could touch, so that each version names real steps", needed: false,
-        missing: { go_on: "The versions are written from the purpose alone, and the decision says no written process was there to measure them against." },
+        missing: { go_on: "The versions are written from the purpose alone, and the decision says no written process was there to measure them against.", leaves: [
+          { write: 0, is: { deliverables: ["Test value: one price sheet everyone can use"] } },
+          { write: 1, is: { options: reach(false, true), note: "No process in use was there to measure against. Judged by the goal test-win-more-quotes." } },
+        ] },
         good: { ...quoting, outputs: ["Test value: a price sent to the customer"], steps: [{ id: "test-price", do: "Test value: work out the price", by: "founder" }] },
-        poor: { when: "it is retired", like: { status: "retired" }, then: { go_on: "Retired work is left out of every version, since nobody does it now." } },
+        poor: { when: "it is retired", like: { status: "retired" }, then: { go_on: "Retired work is left out of every version, since nobody does it now.", leaves: [
+          { write: 0, is: { deliverables: ["Test value: one price sheet everyone can use"] } },
+          { write: 1, is: { options: reach(false, true), note: "No process in use was there to measure against. Judged by the goal test-win-more-quotes." } },
+        ] } },
         changed: { mark: "The scope is marked when a step it names is gone or a new step falls inside it." },
         taken_back: { mark: "The scope is marked when the process taken back is one it says the change covers." },
       },
       {
         record: Goal, for: "what the versions are judged by: the one that serves the goal with the least disturbance", needed: false,
-        missing: { go_on: "The versions are judged by the purpose of the change, and the decision says no goal was there to judge by." },
+        missing: { go_on: "The versions are judged by the purpose of the change, and the decision says no goal was there to judge by.", leaves: [{ write: 1, is: { options: reach(true, false), note: "Measured against the steps of Test quoting. No goal was there to judge by." } }] },
         good: { id: "test-win-more-quotes", statement: "Test value: win half of the quotes we send", kind: "function", status: "active" },
-        poor: { when: "the goal was dropped", like: { status: "dropped" }, then: { go_on: "It is not used to judge the versions, and the person choosing is told that the goal behind the change is gone." } },
+        poor: { when: "the goal was dropped", like: { status: "dropped" }, then: { go_on: "It is not used to judge the versions, and the person choosing is told that the goal behind the change is gone.", leaves: [{ write: 1, is: { options: reach(true, false), note: "Measured against the steps of Test quoting. The goal test-win-more-quotes was dropped, so it was not used." } }] } },
         changed: { mark: "The scope is marked, since a different version may now serve the goal better." },
         taken_back: { mark: "The reasons that cite the goal are marked. The person decides whether the scope stands without them." },
+      },
+    ],
+    tries: [
+      {
+        when: "the process has another name, and the change serves another goal", reads: { process: { id: "test-repair-quotes", name: "Test repair quotes" }, goal: { id: "test-half-of-all-quotes" } },
+        leaves: [{ write: 1, is: { note: "Measured against the steps of Test repair quotes. Judged by the goal test-half-of-all-quotes." } }],
       },
     ],
     left: [
@@ -324,22 +462,22 @@ export const writes: Specifications = {
     leaves: "A figure with a date says how the work goes today, the project says what is wrong with it, and the written steps are the ones people really follow.",
     writes: [
       {
-        record: Process, act: "modify", one: "the process the change touches. Steps are filled in where it has none. Where it has steps a person approved, they stay, and any difference from what is really done is put to the owner",
-        only_when: "the process has no steps yet, or people do not do what is written",
-        fields: { steps: { asked: "Think of the last time this was done. What happened first, what came next, and who did each part?" } },
-        example: { steps: today },
+        record: Process, act: "modify", one: "the process the change touches. The steps become the ones a person says are really followed",
+        only_when: "a person says how the work is really done, and it is not what is written", due: { in_order: true, by: "person" },
+        fields: { steps: { asked: "Think of the last time this was done. What happened first, what came next, and who did each part? Say no if it went as it is written." } },
+        example: { steps: [...today, ...written.slice(1)] },
         closes: [1],
       },
       {
         record: Project, act: "modify", one: "the one project that carries the change. What the sponsor said was wrong stays, and the figures and what people say are added to it",
-        fields: { problem: { written: ["project.problem", "process.measures", "project-stakeholder-register.feedback"], saying: "what is wrong with the way it is done now, where and since when, with the figure that shows it and what people say about it" } },
+        fields: { problem: { written: ["project.problem", "process.measures", "project-stakeholder-register.feedback"], saying: "what is wrong with the way it is done now, with the figure that shows it and what people say about it, or that nobody was heard yet" } },
         example: {
           problem: `${slow}. Over the 12 quotes up to December 31 it took 4 days, and the maker says customers ring them at the bench to ask where their price is.`,
         },
         closes: [2],
       },
       {
-        record: MetricReading, act: "create", one: "one reading for each period there are figures for, so that the readings make a line and not a single point",
+        record: MetricReading, act: "create", one: "one reading for the period the process has figures for. The next period adds its own, so that the readings make a line",
         fields: {
           id: { set: "the measure, the process and the last day of the period" }, metric: { set: "days-from-start-to-finish" }, as_of: { copied: "process.measures.as_of" },
           value: { copied: "process.measures.cycle_time_days" }, count: { copied: "process.measures.runs" }, entity: { copied: "process.id" },
@@ -350,29 +488,27 @@ export const writes: Specifications = {
       },
       {
         record: Metric, act: "create", one: "the measure those readings belong to, written once for all processes. It closes no content by itself, but a reading has to name its measure",
-        only_when: "no process was measured this way before, so the measure does not exist yet",
+        only_when: "there is no measure called days-from-start-to-finish yet", due: { in_order: true, by: "rule" },
         fields: {
           id: { set: "days-from-start-to-finish" }, name: { set: "Days from start to finish" }, information_need: { set: "How long does this work take from the moment it is asked for?" },
           kind: { set: "derived" }, entity: { set: "process" }, attribute: { set: "days from what starts it to done" }, unit: { set: "days" },
           measurement_function: { set: "the middle value of the days each run in the period took" },
         },
-        example: {
-          id: "days-from-start-to-finish", name: "Days from start to finish", information_need: "How long does this work take from the moment it is asked for?", kind: "derived",
-          entity: "process", attribute: "days from what starts it to done", unit: "days", measurement_function: "the middle value of the days each run in the period took",
-        },
+        example: daysMeasure,
         closes: [],
       },
       asks({
         from: "13.4.1.6", wants: OrgUnit, closes: [5], drawn: ["process.owner", "process.steps"], basis: ["process/test-quoting"],
-        only_when: "somebody who does this work has no seat written down",
+        only_when: "a person says that somebody who does this work has no seat written down", due: { in_order: true, by: "person" },
+        asked: "Does anybody who does this work have no seat written down? Say who does which part, and who each of them answers to.",
         saying: "who does this work today, in which seat, and who each of them answers to, where that is not written down yet",
         about: "Test value: the maker looks at the job, the founder works out every price, and the office lead sends it out. The maker and the office lead answer to the founder. Please write these two seats down.",
       }),
       asks({
         from: "13.4.1.6", wants: Policy, closes: [6], drawn: ["process.steps", "process.governed_by"], basis: ["process/test-quoting"],
-        only_when: "people keep to a rule that is written nowhere",
+        only_when: "the process names no rule that it is governed by", due: { in_order: true, by: "rule" },
         saying: "each rule that makes people work this way today, above all the ones everybody follows and nobody has written down",
-        about: "Test value: everyone here waits for the founder to agree to every price. It is a rule in practice and is written nowhere. Please write it down as it stands, so the change can keep it or drop it on purpose.",
+        about: "Test value: the founder works out every price, and everyone else waits for it. It is a rule in practice and is written nowhere. Please write it down as it stands, so the change can keep it or drop it on purpose.",
       }),
     ],
     reads: [
@@ -387,19 +523,41 @@ export const writes: Specifications = {
       {
         record: Process, for: "the work as it was last written down, and how long its runs took", needed: true,
         missing: { ask: "Which piece of work does this change touch, what starts it, and who owns it?" },
-        good: { ...quoting, measures: { runs: 12, cycle_time_days: 4, as_of: "2025-12-31" } },
+        good: { ...quoting, steps: written, measures: { runs: 12, cycle_time_days: 4, as_of: "2025-12-31" } },
         poor: { when: "no run of it was ever counted", like: { measures: { runs: 0 } }, then: { ask: "Think of the last three times. On what day did each start, and on what day was it done?" } },
         changed: { mark: "The description of what is wrong is marked if the work changes before the change starts, because it may already be better." },
         taken_back: { mark: "The readings taken from it are marked, and what is wrong is asked about again." },
       },
       {
         record: ProjectStakeholderRegister, for: "what the people who do the work, or wait for it, have said about it", needed: false,
-        missing: { go_on: "What is wrong is written from the figures alone, and it says nobody was heard yet." },
+        missing: { go_on: "What is wrong is written from the figures alone, and it says nobody was heard yet.", leaves: [{ write: 1, is: { problem: `${slow}. Over the 12 quotes up to December 31 it took 4 days. Nobody who does the work or waits for it was heard yet.` } }] },
         good: { ...maker, feedback: [{ on: "2025-12-15", said: "Test value: customers ring me at the bench to ask where their price is" }] },
-        poor: { when: "nobody on it has said anything", like: { feedback: [] }, then: { go_on: "The same as when nobody is on it. Silence is not written down as being content." } },
+        poor: { when: "nobody on it has said anything", like: { feedback: [] }, then: { go_on: "The same as when nobody is on it. Silence is not written down as being content.", leaves: [{ write: 1, is: { problem: `${slow}. Over the 12 quotes up to December 31 it took 4 days. Nobody who does the work or waits for it was heard yet.` } }] } },
         changed: { propose_again: "Something new that was said is added to what is wrong, with its day. Earlier words stay." },
         taken_back: { mark: "What is wrong is marked where it rests on words the person has withdrawn." },
       },
+      {
+        record: Metric, for: "the measures the business has, to see whether the one of how long work takes is among them", needed: false,
+        missing: { go_on: "The measure of how long work takes is written, as it is whenever it is not there yet.", leaves: [] },
+        good: otherMeasure,
+        poor: { when: "the measure of how long work takes is there and was retired", like: { id: "days-from-start-to-finish", status: "retired" }, then: { ask: "The measure of how long work takes was retired. Is it used again, or what takes its place?" } },
+        changed: { mark: "The readings are marked, because they were taken under the old wording and are not compared with new ones." },
+        taken_back: { mark: "Every reading of it is marked, since what it measured no longer stands." },
+      },
+    ],
+    tries: [
+      {
+        when: "the change touches another process, with other figures",
+        reads: { process: { id: "test-repair-quotes", name: "Test repair quotes", measures: { runs: 30, cycle_time_days: 6, as_of: "2025-11-30" } } },
+        leaves: [
+          { write: 1, is: { problem: `${slow}. Over the 30 quotes up to November 30 it took 6 days, and the maker says customers ring them at the bench to ask where their price is.` } },
+          { write: 2, is: { id: "days-from-start-to-finish-test-repair-quotes-2025-11-30", as_of: "2025-11-30", value: 6, count: 30, entity: "test-repair-quotes" } },
+          { write: 4, is: { basis: ["process/test-repair-quotes"] } },
+          { write: 5, is: { basis: ["process/test-repair-quotes"] } },
+        ],
+      },
+      { when: "the process names the rule it is governed by", reads: { process: { governed_by: ["test-founder-gives-every-price"] } }, leaves: [{ write: 5, not_written: true }] },
+      { when: "work was measured this way before", reads: { metric: daysMeasure }, leaves: [{ write: 3, not_written: true }] },
     ],
     left: [{ contents: [4], why: "The causes, each with its evidence, wait for a process study, a record type that does not exist yet." }],
   },
@@ -424,30 +582,32 @@ export const writes: Specifications = {
       },
       asks({
         from: "13.4.1.7", wants: OrgUnit, closes: [3], drawn: ["process.steps", "process.owner"], basis: ["process/test-quoting"],
-        only_when: "a seat is added, dropped or answers to someone else",
+        only_when: "a person says that a seat is added, dropped or answers to someone else", due: { in_order: true, by: "person" },
+        asked: "Once the change is in, is a seat added or dropped, or does one answer for something else or to someone else? Say which.",
         saying: "each seat that is added, dropped or answers to someone else in the new way of working",
         about: "Test value: no new seat. The office lead now answers for every price under 500 dollars, where the founder did before.",
       }),
       asks({
         from: "13.4.1.7", wants: Skill, closes: [4], drawn: ["process.steps", "project.deliverables"], basis: ["process/test-quoting", "project/test-change"],
-        only_when: "a role has to do something it does not do now",
+        only_when: "the project lists something it will produce, which people then have to be able to use", due: { in_order: true, by: "rule" },
         saying: "what each role has to be able to do in the new way of working that it does not do now",
         about: "Test value: the maker has to be able to read a price from the shared sheet and tell when a job does not fit it.",
       }),
       asks({
         from: "13.4.1.7", wants: Policy, closes: [5], drawn: ["process.governed_by", "process.steps"], basis: ["process/test-quoting"],
-        only_when: "a rule would stop the new way of working",
-        saying: "which rules would stop the new way of working, and what each should say instead",
+        only_when: "the process names a rule that it is governed by", due: { in_order: true, by: "rule" },
+        saying: "each rule the work is governed by, and what it should say so that it does not stop the new way of working, or that it can stay as it is",
         about: "Test value: the rule that the founder agrees to every price should say every price over 500 dollars.",
       }),
       asks({
         from: "13.4.1.7", wants: Values, closes: [6], drawn: ["project.purpose", "process.steps"], basis: ["project/test-change"],
-        only_when: "the new way asks for a habit that no value of the business names yet",
+        only_when: "a person says that the new way asks for a habit that no value of the business names yet", due: { in_order: true, by: "person" },
+        asked: "What will people have to do differently every day that none of our values names yet, and which value does it belong under?",
         saying: "what people will do differently every day, and which value the business already holds it belongs under",
         about: "Test value: whoever takes the call gives the price, without passing it on. Please add it as a behaviour under the value of keeping our word.",
       }),
       asks({
-        from: "13.4.1.7", wants: Goal, closes: [8], drawn: ["goal.statement", "project.purpose", "project.ends"], basis: ["goal/test-win-more-quotes", "project/test-change"],
+        from: "13.4.1.7", wants: Goal, closes: [8], drawn: ["goal.statement", "goal.status", "project.purpose", "project.ends"], basis: ["goal/test-win-more-quotes", "project/test-change"],
         saying: "what will be true when the change has arrived, by what day, and the figure that shows it",
         about: "Test value: by March 31, nine quotes in ten leave on the day they were asked for. It serves the goal to win half of the quotes we send.",
       }),
@@ -464,18 +624,51 @@ export const writes: Specifications = {
       {
         record: Process, for: "the way the work is done today, which the new way starts from", needed: true,
         missing: { wait: "It opens once 13.4.1.6 has written down how the work is done today." },
-        good: { ...quoting, outputs: ["Test value: a price sent to the customer"], steps: today },
+        good: { ...quoting, outputs: ["Test value: a price sent to the customer"], steps: today, governed_by: ["test-founder-agrees-to-every-price"] },
         poor: { when: "it has no steps", like: { steps: [] }, then: { wait: "Nobody could see what would be different. It opens once 13.4.1.6 has filled the steps in." } },
         changed: { propose_again: "The draft is written again from the work as it now is, because part of the change may already have happened by itself." },
         taken_back: { mark: "The draft is marked, since what it says it replaces was never in use." },
       },
       {
         record: Goal, for: "the end the new way of working has to bring closer", needed: false,
-        missing: { go_on: "The aim is written from the purpose of the change, and the request says it serves no goal yet." },
+        missing: { go_on: "The aim is written from the purpose of the change, and the request says it serves no goal yet.", leaves: [{ write: 5, is: { about: "Test value: by March 31, nine quotes in ten leave on the day they were asked for. It serves no goal yet.", basis: ["project/test-change"] } }] },
         good: { id: "test-win-more-quotes", statement: "Test value: win half of the quotes we send", kind: "function", status: "active" },
-        poor: { when: "nobody has taken the goal on yet", like: { status: "proposed" }, then: { go_on: "The request says the goal is only proposed, so that the aim is not agreed before the goal it serves." } },
+        poor: { when: "nobody has taken the goal on yet", like: { status: "proposed" }, then: { go_on: "The request says the goal is only proposed, so that the aim is not agreed before the goal it serves.", leaves: [{ write: 5, is: { about: "Test value: by March 31, nine quotes in ten leave on the day they were asked for. It serves the goal to win half of the quotes we send, which is only proposed, so please agree that goal first." } }] } },
         changed: { mark: "The request for a dated aim is marked, since its figure was set to serve the old goal. The draft steps are not touched." },
         taken_back: { mark: "The request for a dated aim is marked, and the sponsor is shown that the change has lost its goal." },
+      },
+    ],
+    tries: [
+      {
+        when: "another change replaces another process",
+        reads: {
+          project: { id: "test-next-change" },
+          process: { id: "test-repair-quotes", name: "Test repair quotes", purpose: "Test value: give a customer the price of a repair", trigger: "A customer brings something in", outputs: ["Test value: a repair price sent to the customer"] },
+        },
+        leaves: [
+          {
+            write: 0, is: {
+              id: "test-repair-quotes-next", name: "Test repair quotes", purpose: "Test value: give a customer the price of a repair", trigger: "A customer brings something in",
+              outputs: ["Test value: a repair price sent to the customer"], replaces: "test-repair-quotes",
+            },
+          },
+          { write: 1, is: { basis: ["process/test-repair-quotes"] } },
+          { write: 2, is: { basis: ["process/test-repair-quotes", "project/test-next-change"] } },
+          { write: 3, is: { basis: ["process/test-repair-quotes"] } },
+          { write: 4, is: { basis: ["project/test-next-change"] } },
+          { write: 5, is: { basis: ["goal/test-win-more-quotes", "project/test-next-change"] } },
+        ],
+      },
+      {
+        when: "the change produces nothing new to use, and no rule governs the work", reads: { project: { deliverables: [] }, process: { governed_by: [] } },
+        leaves: [
+          {
+            write: 0, is: {
+              steps: [{ id: "test-price-at-once", do: "Test value: work out the price while the customer is there", by: "whoever took the call" }, { id: "test-send", do: "Test value: send it the same day", by: "whoever took the call" }],
+            },
+          },
+          { write: 2, not_written: true }, { write: 3, not_written: true },
+        ],
       },
     ],
     left: [{ contents: [1, 7], why: "The picture in a few sentences, and the money, people and tools to get there, wait for a change plan, a record type that does not exist yet." }],
@@ -484,19 +677,21 @@ export const writes: Specifications = {
     leaves: "The function that keeps the risks has been asked for each thing the change could harm, how likely and how costly it is, and what will be done about it. Where nobody has said what a serious loss is, or what cannot stop, that is asked for too.",
     writes: [
       asks({
-        from: "13.4.1.8", wants: Risk, closes: [3, 4, 5, 6], drawn: ["project.name", "project.deliverables", "process.outputs", "process.critical_to_quality", "risk.title"], basis: ["project/test-change", "process/test-quoting"],
-        saying: "each thing that could go wrong for the business while this change is made: what would cause it, how likely it is, what it would cost, what to do about it, who does it and when it is looked at again. A risk already on the list is named and not asked for twice",
-        about: "Test value: for one month some prices come from the old way and some from the sheet, so a customer may get two different prices. Perhaps one quote in twenty, at about 200 dollars each. The office lead checks every quote for the first two weeks, and we look again on January 31.",
+        from: "13.4.1.8", wants: Risk, closes: [3, 4, 5, 6], drawn: ["project.name", "project.deliverables", "process.outputs", "process.critical_to_quality", "risk.title", "risk.cause", "risk.status"], basis: ["project/test-change", "process/test-quoting", "risk/test-late-orders"],
+        saying: "each thing that could go wrong for the business while this change is made: what would cause it, how likely it is, what it would cost, what to do about it, who does it and when it is looked at again. A risk already on the list is named and not asked for twice, and a closed one is named with when the change could bring it back",
+        about: `${twoPrices} That an order goes out late is on the list already.`,
       }),
       asks({
-        from: "13.4.1.8", wants: Policy, closes: [1], drawn: ["risk.impact"], basis: ["risk/test-late-orders"],
-        only_when: "no rule says yet what a small and a serious loss are",
+        from: "13.4.1.8", wants: Policy, closes: [1], drawn: ["project.name", "risk.impact"], basis: ["project/test-change", "risk/test-late-orders"],
+        only_when: "a person says what a small and a serious loss are, and no rule says it yet", due: { in_order: true, by: "person" },
+        asked: "What loss is small for this business, what loss is serious, and which kind matters most? Say no if a rule says it already.",
         saying: "the figures at which a loss is small, middling or serious for this business, and which kind of loss matters most, so that the risks of a change can be compared with the others",
         about: "Test value: under 500 dollars is small and over 5,000 dollars is serious. Losing a regular customer counts as serious whatever the sum.",
       }),
       asks({
         from: "13.4.1.8", wants: ContinuityPlan, closes: [2], drawn: ["process.name", "process.outputs", "process.critical_to_quality"], basis: ["process/test-quoting"],
-        only_when: "the change touches work that cannot stop and has no plan for keeping going",
+        only_when: "a person says that the work the change touches cannot stop, and has no plan for keeping going", due: { in_order: true, by: "person" },
+        asked: "How long could the business do without this work, and what does it need to keep going? Say no if it can stop, or if a plan for it is written.",
         saying: "the work this change touches that cannot stop, what it needs to keep going, and how long the business could do without it",
         about: "Test value: giving prices cannot stop for more than one day. It needs the price sheet and one person who can read it.",
       }),
@@ -520,15 +715,28 @@ export const writes: Specifications = {
       },
       {
         record: Risk, for: "the risks already on the list, so that none is asked for twice and one the change makes worse is seen", needed: false,
-        missing: { go_on: "Every risk asked for is new, and the request says there was no list to compare with." },
+        missing: { go_on: "Every risk asked for is new, and the request says there was no list to compare with.", leaves: [
+          { write: 0, is: { about: `${twoPrices} There was no list of risks to compare with.`, basis: ["project/test-change", "process/test-quoting"] } },
+          { write: 1, is: { basis: ["project/test-change"] } },
+        ] },
         good: {
           id: "test-late-orders", title: "Test value: an order goes out late", cause: "Test value: the maker is called away", consequence: "Test value: the customer asks for money back", category: "operational",
           owner: "test-maker", likelihood: { low: 0.1, high: 0.3 }, impact: { low: 100, high: 600, currency: "USD", estimate: { basis: "Test value: two late orders last year", by: "test-founder" } },
           treatment: "reduce", status: "open", review_date: "2026-06-30",
         },
-        poor: { when: "it is closed", like: { status: "closed" }, then: { go_on: "The change is checked against it all the same, and the request says when it could bring the risk back." } },
+        poor: { when: "it is closed", like: { status: "closed" }, then: { go_on: "The change is checked against it all the same, and the request says when it could bring the risk back.", leaves: [{ write: 0, is: { about: `${twoPrices} That an order goes out late is closed on the list. It could come back if the maker is called away to learn the sheet.` } }] } },
         changed: { mark: "A request is marked when the risk it was compared with has been rated again." },
         taken_back: { propose_again: "If the change could still cause it, it is asked for as a risk of its own." },
+      },
+    ],
+    tries: [
+      {
+        when: "another change touches another process", reads: { project: { id: "test-next-change" }, process: { id: "test-repair-quotes" } },
+        leaves: [
+          { write: 0, is: { basis: ["project/test-next-change", "process/test-repair-quotes", "risk/test-late-orders"] } },
+          { write: 1, is: { basis: ["project/test-next-change", "risk/test-late-orders"] } },
+          { write: 2, is: { basis: ["process/test-repair-quotes"] } },
+        ],
       },
     ],
     left: [{ contents: [7], why: "What is left after treatment, and who accepted it, needs a field the risk record does not have yet." }],
@@ -536,37 +744,13 @@ export const writes: Specifications = {
   "13.4.1.9": {
     leaves: "Dated scores say how people work together today and how they would like to, and where words and deeds part, the owner of the values is asked about it.",
     writes: [
-      {
-        record: MetricReading, act: "create", one: "one reading for each habit, for now and for as people would like it, and for each group. A group of fewer than three is scored with the rest of the business, so that no score can be traced to a person",
-        fields: {
-          id: { set: "the measure, the group and the day" }, metric: { set: "the habit scored, as it is now or as it is wanted" }, as_of: { set: "the day the scores were given" },
-          value: { asked: "From 1, never, to 5, always: how true is this of us today, and how true would you like it to be? Each person answers alone, and the average is kept." },
-          count: { computed: ["people.people"], by: "how many of the people who work here gave a score" },
-          entity: { written: ["people.people", "team-plan.roles"], saying: "the group the score is for, or the whole business" },
-          source: { set: "the scores people gave that day" },
-        },
-        example: { id: "problems-are-raised-early-now-whole-business-2026-01-02", metric: "problems-are-raised-early-now", as_of: "2026-01-02", value: 2.3, count: 3, entity: "the whole business", source: "the scores people gave that day" },
-        closes: [2, 3],
-      },
-      {
-        record: Metric, act: "create", one: "two measures for each habit asked about, one for now and one for as people would like it. They close no content by themselves, but a reading has to name its measure",
-        only_when: "the habit was never scored before, so its two measures do not exist yet",
-        fields: {
-          id: { set: "the habit, with now or wanted" }, name: { written: ["values.values"], saying: "the habit in a few words, and whether it is as it is or as wanted" },
-          information_need: { written: ["values.values"], saying: "the question a score answers about how people work together" },
-          kind: { set: "base" }, attribute: { set: "how often people see it done, or how often they would like to" }, unit: { set: "points from 1 to 5" }, frequency: { set: "yearly" },
-        },
-        example: {
-          id: "problems-are-raised-early-now", name: "Problems are raised early, as it is now", information_need: "Do people here say so when something is going wrong?", kind: "base",
-          attribute: "how often people see it done, or how often they would like to", unit: "points from 1 to 5", frequency: "yearly",
-        },
-        closes: [],
-      },
+      // Now and wanted are two readings of two measures. The first of each stands for both where a content is closed.
+      habitScore("now", 2, [2, 3]), habitScore("wanted", 5, []), habitMeasure("now"), habitMeasure("wanted"),
       asks({
         from: "13.4.1.9", wants: Values, closes: [4], drawn: ["values.values", "people.people"], basis: ["values/values", "people/people"],
-        only_when: "what people see done is not what the business says it holds to, or nothing is written to compare with",
+        only_when: "the score people give for now is lower than the one they would like", due: { in_order: true, by: "rule" },
         saying: "where what the business says it holds to is not what people see done, with both side by side, so that the words or the deeds can be put right. With nothing written, the habits people named as already true",
-        about: "Test value: we say we are open, and people score raising problems early at 2 out of 5 today and want 5. Please say what being open asks of each of us on an ordinary day.",
+        about: "Test value: we say we are open, and people score raising a problem the day it is seen at 2 out of 5 today and want 5. Please say what being open asks of each of us on an ordinary day.",
       }),
     ],
     reads: [
@@ -580,19 +764,40 @@ export const writes: Specifications = {
       },
       {
         record: TeamPlan, for: "which groups there are, since two groups can see the same place differently", needed: false,
-        missing: { go_on: "Everyone is scored as one group, and the reading says so." },
+        missing: { go_on: "Everyone is scored as one group, and the reading says so.", leaves: [] },
         good: { venture: "test-business", roles: [{ id: "test-maker", name: "Test maker", occupant: "person", needed_by: "discovery", status: "filled" }] },
-        poor: { when: "every role on it is held by a digital worker", like: { roles: [{ id: "test-maker", name: "Test maker", occupant: "agent", needed_by: "discovery", status: "filled" }] }, then: { go_on: "Digital workers are not asked about habits, so they make no group. The people are scored as one." } },
+        poor: { when: "every role on it is held by a digital worker", like: { roles: [{ id: "test-maker", name: "Test maker", occupant: "agent", needed_by: "discovery", status: "filled" }] }, then: { go_on: "Digital workers are not asked about habits, so they make no group. The people are scored as one.", leaves: [] } },
         changed: { go_on: "Scores already given stay with the group they were given for. New groups count from the next scoring." },
         taken_back: { mark: "Scores split by its groups are marked. The score for the whole business stands." },
       },
       {
         record: Values, for: "what the business says it holds to, which people are asked whether they see", needed: false,
-        missing: { go_on: "People are asked about ordinary habits, such as raising a problem early, and the request says no values were written to compare with." },
-        good: { values: [{ name: "Test value: open", meaning: "Test value: we say what is going wrong", behaviours: ["Test value: raises a problem the day it is seen"] }] },
-        poor: { when: "a value says nothing about what people do", like: { values: [{ name: "Test value: open", meaning: "Test value: we say what is going wrong" }] }, then: { go_on: "People are asked what it looks like to them, and the request passes their words on." } },
+        missing: { go_on: "People are asked about ordinary habits, such as raising a problem early, and the request says no values were written to compare with.", leaves: [
+          { write: 0, is: { id: "problems-are-raised-early-now-whole-business-2026-01-02", metric: "problems-are-raised-early-now" } },
+          { write: 1, is: { id: "problems-are-raised-early-wanted-whole-business-2026-01-02", metric: "problems-are-raised-early-wanted" } },
+          { write: 2, is: { id: "problems-are-raised-early-now", name: "Problems are raised early, as it is now", information_need: "Do people here say so when something is going wrong?" } },
+          { write: 3, is: { id: "problems-are-raised-early-wanted", name: "Problems are raised early, as wanted", information_need: "Would people here like to hear it when something is going wrong?" } },
+          { write: 4, is: { about: "Test value: no values were written to compare with. The three people here score raising a problem early at 2 out of 5 today and want 5. Please say whether it is something we hold to.", basis: ["people/people"] } },
+        ] },
+        good: { values: [{ name: "Test open", meaning: "Test value: we say what is going wrong", behaviours: ["Test value: raises a problem the day it is seen"] }] },
+        poor: { when: "a value says nothing about what people do", like: { values: [{ name: "Test open", meaning: "Test value: we say what is going wrong" }] }, then: { go_on: "People are asked how true the value itself is, and the request says that nothing tells them what it looks like.", leaves: [{ write: 4, is: { about: "Test value: we say we are open, and nothing says what that looks like on an ordinary day. People score it at 2 out of 5 today and want 5. Please say what being open asks of each of us." } }] } },
         changed: { propose_again: "A reworded value is asked about afresh at the next scoring. Scores for the old wording are not compared with the new." },
         taken_back: { mark: "The request is marked, since it holds the business to words it has withdrawn. The scores still say how things are." },
+      },
+      {
+        record: Metric, for: "whether the habit was scored before, so that its two measures are written once", needed: false,
+        missing: { go_on: "The two measures are written first, because a reading has to name one.", leaves: [{ write: 2, is: {} }, { write: 3, is: {} }] },
+        good: { ...habit("now"), status: "active" }, also: [{ ...habit("wanted"), status: "active" }],
+        poor: { when: "the measure was retired", like: { status: "retired" }, then: { ask: "The measure of this habit was retired. Is it used again, or what takes its place?" } },
+        changed: { mark: "The scores are marked, because they were given under the old wording and are not compared with new ones." },
+        taken_back: { mark: "Every reading of it is marked, since what it measured no longer stands." },
+      },
+    ],
+    tries: [
+      {
+        when: "a fourth person works here, and people see done what they would like to see",
+        reads: { people: { people: [...three.people, { id: "test-driver", name: "Test driver", role: "driver", hours_per_week: 20 }] } },
+        leaves: [{ write: 0, is: { count: 4, value: 5 } }, { write: 1, is: { count: 4 } }, { write: 4, not_written: true }],
       },
     ],
     left: [
@@ -614,8 +819,8 @@ export const writes: Specifications = {
       },
       asks({
         from: "13.4.1.11", wants: Risk, closes: [5], drawn: ["project-stakeholder-register.name", "project-stakeholder-register.interest", "process.steps"], basis: ["project-stakeholder-register/test-call-takers", "process/test-quoting-next"],
-        only_when: "the change could hurt a group in a way that is not on the list of risks",
-        saying: "what could go wrong for each group because its work changes, such as more hours, less say or a mistake it is blamed for, and what would cause it",
+        only_when: "a group on the register does a step of the new way of working", due: { in_order: true, by: "rule" },
+        saying: "what could go wrong for each group that does a step of the new way, because its work changes, such as more hours, less say or a mistake it is blamed for, and what would cause it",
         about: "Test value: the two who take calls may give a wrong price and be blamed for it, because neither has worked out a price before.",
       }),
     ],
@@ -631,10 +836,25 @@ export const writes: Specifications = {
       {
         record: Process, for: "what each group does today and will do instead, step by step", needed: true,
         missing: { wait: "It opens once 13.4.1.7 has drafted the new way of working, because the difference between the two is the effect." },
-        good: { ...quoting, id: "test-quoting-next", status: "draft", steps: [{ id: "test-price-from-sheet", do: "Test value: read the price from the shared sheet", by: "whoever took the call" }], change_note: "Test value: nobody waits for one person to work out the price" },
+        good: { ...quoting, id: "test-quoting-next", status: "draft", steps: [{ id: "test-price-from-sheet", do: "Test value: read the price from the shared sheet", by: "test-call-takers" }], change_note: "Test value: nobody waits for one person to work out the price" },
         poor: { when: "it lists no steps", like: { steps: [] }, then: { ask: "What will this group do differently on an ordinary day once the change is in?" } },
         changed: { propose_again: "What the groups who do the changed step will need is written again. A step moved from one group to another touches both." },
         taken_back: { mark: "What each group was said to need is marked, since the new way of working it came from is withdrawn." },
+      },
+    ],
+    tries: [
+      {
+        when: "another group does another process", reads: { "project-stakeholder-register": { id: "test-counter-staff", name: "Test counter staff" }, process: { id: "test-repair-quotes-next", steps: [{ id: "test-price-from-sheet", do: "Test value: read the price from the shared sheet", by: "test-counter-staff" }] } },
+        leaves: [{
+          write: 1, is: {
+            about: "Test value: the two at the counter may give a wrong price and be blamed for it, because neither has worked out a price before.",
+            basis: ["project-stakeholder-register/test-counter-staff", "process/test-repair-quotes-next"],
+          },
+        }],
+      },
+      {
+        when: "the group does none of the new steps", reads: { process: { steps: [{ id: "test-price-from-sheet", do: "Test value: read the price from the shared sheet", by: "test-office" }] } },
+        leaves: [{ write: 0, is: { needs: "Test value: to know that the office lead reads the price from the sheet, and how to reach them" } }, { write: 1, not_written: true }],
       },
     ],
     left: [{ contents: [1, 3, 4], why: "Now beside then for each group, how big the effect is, and the systems and equipment touched wait for a change plan, a record type that does not exist yet." }],
@@ -644,8 +864,8 @@ export const writes: Specifications = {
     writes: [
       {
         record: Project, act: "modify", one: "the one project that carries the change",
-        only_when: "the sponsor it names has not said yes, or somebody else takes it on",
-        fields: { sponsor: { asked: "If this change fails, who answers for it? One person, who knows it and has said yes." } },
+        only_when: "a person names somebody other than the sponsor the project has", due: { in_order: true, by: "person" },
+        fields: { sponsor: { asked: "If this change fails, who answers for it? One person, who knows it and has said yes. Say no if it is still the sponsor the project names." } },
         example: { sponsor: "test-founder" },
         closes: [2],
       },
@@ -662,17 +882,17 @@ export const writes: Specifications = {
         closes: [4],
       },
       asks({
-        from: "13.4.1.12", wants: DecisionRights, closes: [5], drawn: ["project.sponsor", "project.manager", "people.people", "decision-rights.classes"], basis: ["project/test-change", "people/people"],
-        only_when: "it is not written down what the sponsor or the one who leads the change may decide",
+        from: "13.4.1.12", wants: DecisionRights, closes: [5], drawn: ["project.sponsor", "project.manager", "people.people", "decision-rights.classes"], basis: ["project/test-change", "people/people", "decision-rights/decision-rights"],
+        only_when: "the decision rights name no kind of decision for the role of the sponsor, or none for the role of the one who leads the change", due: { in_order: true, by: "rule" },
         saying: "what the sponsor alone decides about a change, such as stopping it or spending more, and what the one who leads it decides without asking. A right already written down is not asked for again",
-        about: "Test value: the sponsor decides to stop a change or to spend more on it. The one who leads it decides the order of the work and tells the sponsor.",
+        about: "Test value: the sponsor decides to spend more on a change. The one who leads it decides the order of the work and tells the sponsor. Who may stop a change is written down already.",
       }),
     ],
     reads: [
       {
         record: Project, for: "the pieces of work somebody has to answer for", needed: true,
         missing: { wait: "It opens once the change is a project. Nobody can answer for a change that is only talked about." },
-        good: { ...change, sponsor: "test-office", manager: "test-office", deliverables: ["Test value: one price sheet everyone can use"], milestones: [{ id: "test-draft-sheet", name: "Test value: a price sheet to try on five quotes", due: "2026-01-16" }] },
+        good: { ...change, sponsor: "test-office", manager: "test-office", deliverables: ["Test value: one price sheet everyone can use"], milestones: [{ id: "test-draft-sheet", name: "Test value: drafting the price sheet", due: "2026-01-16" }, { id: "test-try-sheet", name: "Test value: trying it out", due: "2026-01-30" }] },
         poor: { when: "it lists no work", like: { deliverables: [] }, then: { wait: "A yes to work nobody has listed is not worth much. It opens once 13.4.1.5 has said what will be produced." } },
         changed: { propose_again: "Work added to the change is put to the sponsor, who says whether they answer for that too." },
         taken_back: { mark: "The request for decision rights is marked, and the sponsor is told that nothing is asked of them any more." },
@@ -695,11 +915,22 @@ export const writes: Specifications = {
       },
       {
         record: DecisionRights, for: "who may already decide what, so that a change does not hand the same decision to two people", needed: false,
-        missing: { go_on: "The request asks for the sponsor's and the leader's rights in full, and says none were written down." },
+        missing: { go_on: "The request asks for the sponsor's and the leader's rights in full, and says none were written down.", leaves: [{ write: 2, is: { about: "Test value: the sponsor decides to stop a change or to spend more on it. The one who leads it decides the order of the work and tells the sponsor. None of this is written down yet.", basis: ["project/test-change", "people/people"] } }] },
         good: { register: "decision-rights", classes: [{ id: "test-stop-a-change", description: "Test value: stop a change", owner: "founder", level: "decide" }] },
-        poor: { when: "it lists no kind of decision", like: { classes: [] }, then: { go_on: "The same as when there is none." } },
+        poor: { when: "it lists no kind of decision", like: { classes: [] }, then: { go_on: "The same as when there is none.", leaves: [{ write: 2, is: { about: "Test value: the sponsor decides to stop a change or to spend more on it. The one who leads it decides the order of the work and tells the sponsor. None of this is written down yet.", basis: ["project/test-change", "people/people"] } }] } },
         changed: { mark: "The request is marked when the new rights already say who decides about a change." },
         taken_back: { propose_again: "What the sponsor and the leader may decide is asked for again, since the rights it relied on are gone." },
+      },
+    ],
+    tries: [
+      {
+        when: "the rights of both roles are written down",
+        reads: { "decision-rights": { classes: [{ id: "test-stop-a-change", description: "Test value: stop a change or spend more on it", owner: "founder", level: "decide" }, { id: "test-order-of-work", description: "Test value: the order of the work", owner: "office-lead", level: "decide-inform" }] } },
+        leaves: [{ write: 2, not_written: true }],
+      },
+      {
+        when: "it is another change", reads: { project: { id: "test-next-change" }, "project-stakeholder-register": { project: "test-next-change" } },
+        leaves: [{ write: 2, is: { basis: ["project/test-next-change", "people/people", "decision-rights/decision-rights"] } }],
       },
     ],
     left: [
@@ -726,10 +957,10 @@ export const writes: Specifications = {
         closes: [2],
       },
       asks({
-        from: "13.4.1.13", wants: Risk, closes: [3], drawn: ["project.name", "project.dependencies", "risk.title"], basis: ["project/test-change"],
-        only_when: "an event that is not on the list of risks could stop the change",
-        saying: "each event that could stop the change: something outside the business, other work that needs the same people at the same time, or a part that is harder than it looks, with how likely each is",
-        about: "Test value: the busy season starts on February 1. If the sheet is not in use by then, nobody will have time to learn it. Perhaps one chance in three.",
+        from: "13.4.1.13", wants: Risk, closes: [3], drawn: ["project.name", "project.status", "project.dependencies", "risk.title", "risk.status"], basis: ["project/test-change", "risk/test-busy-season"],
+        only_when: "the project waits on other work that is not closed", due: { in_order: true, by: "rule" },
+        saying: "each event that could stop the change: something outside the business, other work that needs the same people at the same time, or a part that is harder than it looks, with how likely each is. An open risk already on the list is named and not asked for twice, and for a change on hold it says that what stopped it is not known yet",
+        about: `${phones} That orders double in February is on the list already.`,
       }),
     ],
     reads: [
@@ -745,21 +976,28 @@ export const writes: Specifications = {
         record: Project, for: "the other work the change leans on and could clash with", needed: true,
         missing: { wait: "It opens once the change is a project, because a barrier always stands in the way of something." },
         good: { ...change, dependencies: [{ on: "test-new-phones", side: "waits-on", needs: "Test value: calls that reach whoever is free" }] },
-        poor: { when: "it is on hold", like: { status: "on-hold" }, then: { go_on: "A change on hold is often stopped by the very barrier this looks for, so the first question is what stopped it." } },
+        poor: { when: "it is on hold", like: { status: "on-hold" }, then: { go_on: "A change on hold is often stopped by the very barrier this looks for, so the request says that what stopped it is not known yet.", leaves: [{ write: 1, is: { about: `${phones} The change is on hold, and it is not known yet whether this is what stopped it. That orders double in February is on the list already.` } }] } },
         changed: { propose_again: "A new date or new work it leans on is checked for clashes. What people fear is asked about again only when what they lose changes." },
         taken_back: { mark: "The risk asked for is marked. What people said they feared is kept, because it will matter to the next change." },
       },
       {
         record: Risk, for: "the risks already on the list, so that a barrier known there is not asked for twice", needed: false,
-        missing: { go_on: "Each event is asked for as new, and the request says no list was there to compare with." },
+        missing: { go_on: "Each event is asked for as new, and the request says no list was there to compare with.", leaves: [{ write: 1, is: { about: `${phones} No list of risks was there to compare with.`, basis: ["project/test-change"] } }] },
         good: {
           id: "test-busy-season", title: "Test value: orders double in February", cause: "Test value: the season", consequence: "Test value: no time for anything else", category: "operational",
           owner: "test-founder", likelihood: { low: 0.5, high: 0.8 }, impact: { low: 500, high: 2000, currency: "USD", estimate: { basis: "Test value: last February", by: "test-founder" } },
           treatment: "accept", status: "open", review_date: "2026-03-31",
         },
-        poor: { when: "it is closed", like: { status: "closed" }, then: { go_on: "It does not stand in the way now and is left out, unless a person says it has come back." } },
+        poor: { when: "it is closed", like: { status: "closed" }, then: { go_on: "It does not stand in the way now and is left out of the request.", leaves: [{ write: 1, is: { about: phones, basis: ["project/test-change"] } }] } },
         changed: { mark: "The request is marked when the event it names has become much more or less likely." },
         taken_back: { propose_again: "If the event could still stop this change, it is asked for in the change's own name." },
+      },
+    ],
+    tries: [
+      { when: "the change waits on no other work", reads: { project: { dependencies: [] } }, leaves: [{ write: 1, not_written: true }] },
+      {
+        when: "it is another change", reads: { project: { id: "test-next-change" }, "project-stakeholder-register": { project: "test-next-change" } },
+        leaves: [{ write: 1, is: { basis: ["project/test-next-change", "risk/test-busy-season"] } }],
       },
     ],
     left: [{ contents: [1, 4, 5, 6], why: "The barriers themselves, which to move first, what is done about each and when they are looked at again wait for a change plan, a record type that does not exist yet." }],
@@ -778,7 +1016,7 @@ export const writes: Specifications = {
       },
       {
         record: Project, act: "modify", one: "the one project that carries the change",
-        only_when: "the change waits on other work, or other work waits on it",
+        only_when: "a person names other work that the change waits on, or that waits on the change", due: { in_order: true, by: "person" },
         fields: { dependencies: { asked: "What other work has to be ready before this change can succeed, and what is waiting for this one?" } },
         example: {
           dependencies: [
@@ -790,7 +1028,8 @@ export const writes: Specifications = {
       },
       asks({
         from: "13.4.1.14", wants: DecisionRights, closes: [6], drawn: ["project.deliverables", "project-stakeholder-register.name", "project-stakeholder-register.role"], basis: ["project/test-change", "project-stakeholder-register/test-office-in-quoting"],
-        only_when: "people would still wait for a yes that the new way could spare them",
+        only_when: "a person says which choices no longer need a yes", due: { in_order: true, by: "person" },
+        asked: "Which everyday choices may the people who work the new way make without asking, and where does that stop?",
         saying: "the everyday choices that pass to the people who work in the new way, so that they no longer wait for a yes, and where that stops",
         about: "Test value: whoever takes the call may give any price on the sheet up to 500 dollars, and ten percent off it, without asking. Anything else goes to the founder.",
       }),
@@ -811,6 +1050,13 @@ export const writes: Specifications = {
         poor: { when: "it was cancelled", like: { status: "cancelled" }, then: { wait: "No one is asked for help with work that will not happen. It opens for the next change." } },
         changed: { propose_again: "When what it produces changes, what it leans on is asked again, and the other work is told if it is no longer needed." },
         taken_back: { mark: "The request to hand over choices is marked, so that nobody is given a say in work that is not coming. Work that waited for this change is told." },
+      },
+    ],
+    tries: [
+      {
+        when: "somebody else backs another change",
+        reads: { "project-stakeholder-register": { id: "test-maker-in-quoting", name: "Test maker", project: "test-next-change", role: "Test value: looks at the job" }, project: { id: "test-next-change" } },
+        leaves: [{ write: 2, is: { basis: ["project/test-next-change", "project-stakeholder-register/test-maker-in-quoting"] } }],
       },
     ],
     left: [

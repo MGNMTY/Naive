@@ -14,12 +14,12 @@ export const writes: Specifications = {
     writes: [
       asks({
         from: "13.1.4.1", wants: TrainingPlan, closes: [1, 2, 4, 6, 7],
-        drawn: ["process.name", "process.steps", "process.owner", "skill.name", "skill.held_by", "skill.needed_by", "metric-reading.value"], basis: ["process/test-onboarding", "skill/test-checking-an-order"],
+        drawn: ["process.name", "process.steps", "process.owner", "skill.name", "skill.held_by", "skill.needed_by", "metric-reading.value"], basis: ["process/test-onboarding", "skill/test-checking-an-order", "metric-reading/test-orders-redone-2026-01-01"],
         saying: "which steps of which process someone cannot do yet, who they are, the level they need, a way to teach it with its dates, hours and cost, and the figure on that process to read before and after",
         about: "Test value: the helper cannot yet check an order alone, a step of test onboarding, and level 2 is needed. Teach it on the job from January 5 to 16, three hours in all, at no cost. 20 in 100 orders are redone today, so read that figure again afterwards.",
       }),
       asks({
-        from: "13.1.4.1", wants: TrainingRecord, closes: [8], only_when: "someone has done the training", drawn: ["process.name", "skill.id", "skill.needed_by"], basis: ["process/test-onboarding", "skill/test-checking-an-order"],
+        from: "13.1.4.1", wants: TrainingRecord, closes: [8], only_when: "a person says that someone has done the training", due: { in_order: true, by: "person" }, drawn: ["process.name", "skill.id", "skill.needed_by"], basis: ["process/test-onboarding", "skill/test-checking-an-order"],
         saying: "one line for each person taught: the day, whether they finished, and whether they can now do the step alone",
         asked: "Who has done the training, on what day did they finish, and can they do the step alone now?",
         about: "Test value: the helper finished on January 16 and has checked three orders alone since.",
@@ -53,11 +53,20 @@ export const writes: Specifications = {
       },
       {
         record: MetricReading, for: "how the process runs today, to compare with after the training", needed: false,
-        missing: { go_on: "The request says there is no figure yet, and asks for the step to be watched once before and once after." },
+        missing: { go_on: "The request says there is no figure yet, and asks for the step to be watched once before and once after.", leaves: [{ write: 0, is: { about: "Test value: the helper cannot yet check an order alone, a step of test onboarding, and level 2 is needed. Teach it on the job from January 5 to 16, three hours in all, at no cost. There is no figure on this step yet, so watch it once before and once after.", basis: ["process/test-onboarding", "skill/test-checking-an-order"] } }] },
         good: { id: "test-orders-redone-2026-01-01", metric: "test-orders-redone", as_of: "2026-01-01", value: 20, count: 25 },
-        poor: { when: "it rests on a single run", like: { count: 1 }, then: { go_on: "One run shows nothing, so the figure is left out and the request says so." } },
+        poor: { when: "it rests on a single run", like: { count: 1 }, then: { go_on: "One run shows nothing, so the figure is left out, the request says so, and it does not rest on that reading.", leaves: [{ write: 0, is: { about: "Test value: the helper cannot yet check an order alone, a step of test onboarding, and level 2 is needed. Teach it on the job from January 5 to 16, three hours in all, at no cost. No figure is given, because nothing but a single run has been counted.", basis: ["process/test-onboarding", "skill/test-checking-an-order"] } }] } },
         changed: { go_on: "Later readings are what the training is judged by. The request keeps the one from before it, so there is something to compare with." },
         taken_back: { mark: "The request is marked to have another figure from before the training put in its place." },
+      },
+    ],
+    tries: [
+      {
+        when: "another process, another skill and another figure", reads: { process: { id: "test-packing" }, skill: { id: "test-reading-a-label" }, "metric-reading": { id: "test-orders-redone-2025-12-15", as_of: "2025-12-15" } },
+        leaves: [
+          { write: 0, is: { basis: ["process/test-packing", "skill/test-reading-a-label", "metric-reading/test-orders-redone-2025-12-15"] } },
+          { write: 1, is: { basis: ["process/test-packing", "skill/test-reading-a-label"] } },
+        ],
       },
     ],
     left: [{ contents: [3, 5], why: "A training plan has no field yet for the process it teaches, nor for who in the business gives the training. The words of the request name the process." }],

@@ -31,8 +31,8 @@ export const writes: Specifications = {
         },
         example: {
           id: "which-projects-we-pay-for", question: "Which kinds of project do we pay for, and which do we turn away?",
-          options: ["Most on winning clients, a little on upkeep, no new products this year", "Half on a new product and half on upkeep, no push for new clients"],
-          answer: "Most on winning clients, a little on upkeep, no new products this year",
+          options: ["Seven tenths of the money on winning clients, three tenths on upkeep, no new products this year", "Half the money on a new product and half on upkeep, no push for new clients", "All the money on the first ten clients, and upkeep waits"],
+          answer: "Seven tenths of the money on winning clients, three tenths on upkeep, no new products this year",
           reasons: [{ claim: "Test value: three more clients pay for everything else", kind: "for" }, { claim: "Test value: the new product waits a year, and someone else may build it first", kind: "against" }],
           decided_by: "test-founder", decided_at: "2026-01-02", status: "decided",
         },
@@ -56,19 +56,19 @@ export const writes: Specifications = {
         closes: [7],
       },
       asks({
-        from: "13.2.1.1", wants: Goal, closes: [1], only_when: "the goals of the business do not say yet what its projects are for", drawn: ["goal.id", "goal.statement", "strategic-initiative.serves"], basis: ["goal/test-goal"],
+        from: "13.2.1.1", wants: Goal, closes: [1], only_when: "no active goal names a larger goal it sits under, so none says yet what the projects are for", due: { in_order: true, by: "rule" }, drawn: ["goal.id", "goal.statement", "strategic-initiative.serves"], basis: ["goal/test-goal", "strategic-initiative/test-first-ten-clients"],
         saying: "what all the projects together are for, as a goal that sits under the goal of the business it serves",
         about: "Test value: a goal under test goal. By the end of the year the projects have brought three new clients and lost none.",
       }),
       asks({
-        from: "13.2.1.1", wants: Policy, closes: [2, 3, 6], drawn: ["goal.statement", "budget.lines", "people.people"], basis: ["goal/test-goal", "budget/test-2026", "people/test-business"],
+        from: "13.2.1.1", wants: Policy, closes: [2, 3, 6], drawn: ["goal.statement", "budget.lines", "people.people"], basis: ["goal/test-goal", "budget/test-2026", "people/people"],
         saying: "what counts as a project and what is daily work, the share of the money each kind of project may take, and the hours a month that projects may take from the people there are",
         about: "Test value: anything over five days of work or 1,000 USD is a project. Seven tenths of the money goes to winning clients and three tenths to upkeep. Projects take 40 hours a month at most.",
       }),
       asks({
-        from: "13.2.1.1", wants: Budget, closes: [5], only_when: "the budget has no line for projects, or the choice needs another sum", drawn: ["budget.lines", "budget.currency", "strategic-initiative.budget"], basis: ["budget/test-2026"],
+        from: "13.2.1.1", wants: Budget, closes: [5], only_when: "no budget that runs today has a line in the category projects", due: { in_order: true, by: "rule" }, drawn: ["budget.lines", "budget.currency", "strategic-initiative.budget"], basis: ["budget/test-2026", "strategic-initiative/test-first-ten-clients"],
         saying: "one line a month for projects, how much it is and what that figure rests on",
-        about: "Test value: a line for projects of 1,000 USD a month from February, taken from what is left after pay and rent.",
+        about: "Test value: a line for projects of 1,000 USD a month from February to July, which is the 6,000 USD set aside for the first ten clients.",
       }),
     ],
     reads: [
@@ -82,30 +82,79 @@ export const writes: Specifications = {
       },
       {
         record: StrategicInitiative, for: "the big moves already chosen, which projects carry out", needed: false,
-        missing: { go_on: "The options are made from the goal alone." },
+        missing: {
+          go_on: "The options are made from the goal and the budget alone, and the line of money is asked for with no sum in it.",
+          leaves: [
+            { write: 0, is: { options: ["Seven tenths of the money on winning clients, three tenths on upkeep, no new products this year", "Half the money on a new product and half on upkeep, no push for new clients"] } }, { write: 2, is: { basis: ["goal/test-goal"] } },
+            { write: 4, is: { about: "Test value: a line for projects from February, taken from what is left after the bills. How much a month can it be?", basis: ["budget/test-2026"] } },
+          ],
+        },
         good: { id: "test-first-ten-clients", name: "Test value: first ten clients", serves: ["test-goal"], status: "active", budget: { amount: 6000, currency: "USD" } },
-        poor: { when: "it was dropped", like: { status: "dropped" }, then: { go_on: "It is left out of the options, so no money is set aside for it." } },
+        poor: { when: "it was dropped", like: { status: "dropped" }, then: {
+          go_on: "It is left out of the options and of both requests, so no money is set aside for it.",
+          leaves: [
+            { write: 0, is: { options: ["Seven tenths of the money on winning clients, three tenths on upkeep, no new products this year", "Half the money on a new product and half on upkeep, no push for new clients"] } }, { write: 2, is: { basis: ["goal/test-goal"] } },
+            { write: 4, is: { about: "Test value: a line for projects from February, taken from what is left after the bills. How much a month can it be?", basis: ["budget/test-2026"] } },
+          ],
+        } },
         changed: { mark: "A bigger or smaller move marks the choice when the money no longer covers it." },
         taken_back: { mark: "The choice is marked, since the money kept for this move is free again." },
       },
       {
         record: Budget, for: "how much money is left once the bills are paid", needed: false,
-        missing: { go_on: "The options share out hours and not money, and the request asks for a first line for projects." },
+        missing: {
+          go_on: "The options share out hours and not money, and the request asks for a first line for projects. The limits are asked for in days and hours alone.",
+          leaves: [
+            { write: 0, is: { options: ["Seven tenths of the hours on winning clients, three tenths on upkeep, no new products this year", "Half the hours on a new product and half on upkeep, no push for new clients", "All the hours on the first ten clients, and upkeep waits"], answer: "Seven tenths of the hours on winning clients, three tenths on upkeep, no new products this year" } },
+            { write: 3, is: { about: "Test value: anything over five days of work is a project. Seven tenths of the hours go to winning clients and three tenths to upkeep. Projects take 40 hours a month at most.", basis: ["goal/test-goal", "people/people"] } },
+            { write: 4, is: { about: "Test value: there is no budget yet. A first line for projects of 1,000 USD a month from February to July, which is the 6,000 USD set aside for the first ten clients.", basis: ["strategic-initiative/test-first-ten-clients"] } },
+          ],
+        },
         good: {
           id: "test-2026", title: "Test 2026", currency: "USD", scenario: "base", start: "2026-01", end: "2026-12", opening_cash: { amount: 20000, as_of: "2026-01-01", source: "money/_summary" },
           lines: [{ category: "software", period: "2026-01", kind: "spend", amount: 200, source: "assumption: test value" }],
         },
-        poor: { when: "it is over", like: { start: "2025-01", end: "2025-12" }, then: { go_on: "Last year's figures are shown as last year's, and the request asks for this year's line." } },
+        poor: { when: "it is over", like: {
+            id: "test-2025", title: "Test 2025", start: "2025-01", end: "2025-12", opening_cash: { amount: 9000, as_of: "2025-01-01", source: "money/_summary" },
+            lines: [{ category: "software", period: "2025-01", kind: "spend", amount: 150, source: "assumption: test value" }],
+          }, then: {
+            go_on: "Last year's figures are shown as last year's, and the request asks for this year's line.",
+            leaves: [
+              { write: 0, is: { options: ["Seven tenths of the money on winning clients, three tenths on upkeep, no new products this year", "Half the money on a new product and half on upkeep, no push for new clients", "All the money on the first ten clients, and upkeep waits. Last year's budget kept 150 USD a month for software, and there is none for this year"] } },
+              { write: 3, is: { about: "Test value: anything over five days of work or 1,000 USD is a project. Seven tenths of the money goes to winning clients and three tenths to upkeep. Projects take 40 hours a month at most. The sums rest on last year's budget.", basis: ["goal/test-goal", "budget/test-2025", "people/people"] } },
+              { write: 4, is: { about: "Test value: the last budget ended in December 2025. A line in this year's for projects of 1,000 USD a month from February to July, which is the 6,000 USD set aside for the first ten clients.", basis: ["budget/test-2025", "strategic-initiative/test-first-ten-clients"] } },
+            ],
+          } },
         changed: { mark: "Less money marks the choice only when what is left no longer covers the projects under way." },
         taken_back: { mark: "The amounts named in the choice are marked, and no new project starts on them." },
       },
       {
         record: People, for: "how many hours a week there are to give", needed: false,
-        missing: { go_on: "The request for the limits asks how many hours a month can be spared, and gives no figure." },
+        missing: {
+          go_on: "The request for the limits asks how many hours a month can be spared, and gives no figure.",
+          leaves: [{ write: 3, is: { about: "Test value: anything over five days of work or 1,000 USD is a project. Seven tenths of the money goes to winning clients and three tenths to upkeep. How many hours a month can projects take at most?", basis: ["goal/test-goal", "budget/test-2026"] } }],
+        },
         good: { venture: "test-business", mode: "team", people: [{ id: "test-founder", name: "Test Founder", role: "founder", hours_per_week: 40 }] },
-        poor: { when: "nobody's hours are known", like: { people: [{ id: "test-founder", name: "Test Founder", role: "founder" }] }, then: { go_on: "The same as when there is no such record: the hours are asked for." } },
+        poor: { when: "nobody's hours are known", like: { people: [{ id: "test-founder", name: "Test Founder", role: "founder" }] }, then: {
+          go_on: "The same as when there is no such record: the hours are asked for.",
+          leaves: [{ write: 3, is: { about: "Test value: anything over five days of work or 1,000 USD is a project. Seven tenths of the money goes to winning clients and three tenths to upkeep. How many hours a month can projects take at most?", basis: ["goal/test-goal", "budget/test-2026"] } }],
+        } },
         changed: { mark: "Someone who joins or leaves marks the limit on hours, not the choice of projects." },
         taken_back: { mark: "The limit on hours is marked until someone says who can give what." },
+      },
+    ],
+    tries: [
+      {
+        when: "a goal for the projects is there already", reads: { goal: { id: "test-projects-goal", kind: "function", parent: "test-goal" } },
+        leaves: [{ write: 1, is: { goal: "test-projects-goal" } }, { write: 2, not_written: true }, { write: 3, is: { basis: ["goal/test-projects-goal", "budget/test-2026", "people/people"] } }],
+      },
+      {
+        when: "the budget has a line for projects already, and the big move and the budget have other names",
+        reads: { budget: { id: "test-plan-2026", lines: [{ category: "projects", period: "2026-02", kind: "spend", amount: 1000, source: "assumption: test value" }] }, "strategic-initiative": { id: "test-ten-clients-by-summer" } },
+        leaves: [
+          { write: 2, is: { basis: ["goal/test-goal", "strategic-initiative/test-ten-clients-by-summer"] } },
+          { write: 3, is: { basis: ["goal/test-goal", "budget/test-plan-2026", "people/people"] } }, { write: 4, not_written: true },
+        ],
       },
     ],
     left: [{ contents: [4], why: "A policy has no field yet for a test with a scale and a weight, so how projects are scored against each other cannot be kept. The answer to the decision says in words what comes first." }],
@@ -129,13 +178,13 @@ export const writes: Specifications = {
           id: "how-projects-start-and-stop", question: "Who says yes to a project, and what brings it back for another look?",
           options: ["The founder says yes to every project", "Each of us may start one up to 500 USD, and the three of us agree on anything larger"],
           answer: "Each of us may start one up to 500 USD, and the three of us agree on anything larger", reasons: [{ claim: "Test value: small things waited weeks for one person", kind: "for" }],
-          decided_by: "test-founder", decided_at: "2026-01-03", status: "decided",
+          decided_by: "test-founder", decided_at: "2026-01-02", status: "decided",
         },
         closes: [],
       },
       {
         record: Metric, act: "create", one: "the one measure that says whether the projects under way are in good order",
-        only_when: "more than one project runs at a time. With a single one, its own review in 13.2.3.5 shows the same",
+        only_when: "a person wants it, and does not refuse it because only one project runs at a time. The review of that one project in 13.2.3.5 then shows the same", due: { in_order: true, by: "person" },
         fields: {
           id: { set: "projects-within-limits" }, name: { set: "Projects within their limits" },
           information_need: { set: "Which projects are later or dearer than we agreed to put up with?" },
@@ -178,12 +227,12 @@ export const writes: Specifications = {
         about: "Test value: the rules cover every project over five days of work or 1,000 USD. One comes back when it will cost a fifth more, finish two weeks late or make something other than what was agreed.",
       }),
       asks({
-        from: "13.2.1.2", wants: DecisionRights, closes: [2], only_when: "someone other than the founder may decide on a project", drawn: ["decision-record.answer", "people.people"], basis: ["decision-record/which-projects-we-pay-for", "people/test-business"],
+        from: "13.2.1.2", wants: DecisionRights, closes: [2], only_when: "the people on record are more than one, so someone beside the founder may decide", due: { in_order: true, by: "rule" }, drawn: ["decision-record.answer", "budget.lines", "people.people"], basis: ["decision-record/which-projects-we-pay-for", "budget/test-2026", "people/people"],
         saying: "who may start, change, pause and stop a project, up to what sum, and what only the founder may decide",
         about: "Test value: whoever runs a project may start and change it up to 500 USD. Pausing or stopping one is agreed by all three. Borrowing for one is for the founder alone.",
       }),
       asks({
-        from: "13.2.1.2", wants: OrgUnit, closes: [3], only_when: "more than one person decides on projects together", drawn: ["people.people"], basis: ["people/test-business"],
+        from: "13.2.1.2", wants: OrgUnit, closes: [3], only_when: "the people on record are more than one, so they can decide on projects together", due: { in_order: true, by: "rule" }, drawn: ["decision-record.answer", "people.people"], basis: ["decision-record/which-projects-we-pay-for", "people/people"],
         saying: "the people who decide on projects together, and which of them leads",
         about: "Test value: the three of us decide on projects together, and the founder leads.",
       }),
@@ -199,25 +248,61 @@ export const writes: Specifications = {
       },
       {
         record: Budget, for: "how large the sums are, so that the limits are neither too tight nor too loose", needed: false,
-        missing: { go_on: "The limits are asked for in days and as a share of each project's own cost, not as sums." },
+        missing: {
+          go_on: "The limits are asked for in days and as a share of each project's own cost, not as sums.",
+          leaves: [
+            { write: 0, is: { options: ["The founder says yes to every project", "Each of us may start one up to five days of work, and the three of us agree on anything longer"], answer: "Each of us may start one up to five days of work, and the three of us agree on anything longer" } },
+            { write: 3, is: { about: "Test value: the rules cover every project over five days of work. One comes back when it will cost a fifth more, finish two weeks late or make something other than what was agreed.", basis: ["decision-record/which-projects-we-pay-for"] } },
+            { write: 4, is: { about: "Test value: whoever runs a project may start and change it up to five days of work. Pausing or stopping one is agreed by all three. Borrowing for one is for the founder alone.", basis: ["decision-record/which-projects-we-pay-for", "people/people"] } },
+          ],
+        },
         good: {
           id: "test-2026", title: "Test 2026", currency: "USD", scenario: "base", start: "2026-01", end: "2026-12", opening_cash: { amount: 20000, as_of: "2026-01-01", source: "money/_summary" },
           lines: [{ category: "projects", period: "2026-02", kind: "spend", amount: 1000, source: "assumption: test value" }],
         },
         poor: {
           when: "it has no line for projects", like: { lines: [{ category: "rent", period: "2026-02", kind: "spend", amount: 900, source: "assumption: test value" }] },
-          then: { go_on: "The same as when there is none. 13.2.1.1 has already asked for the line." },
+          then: {
+          go_on: "The same as when there is none. 13.2.1.1 has already asked for the line.",
+          leaves: [
+            { write: 0, is: { options: ["The founder says yes to every project", "Each of us may start one up to five days of work, and the three of us agree on anything longer"], answer: "Each of us may start one up to five days of work, and the three of us agree on anything longer" } },
+            { write: 3, is: { about: "Test value: the rules cover every project over five days of work. One comes back when it will cost a fifth more, finish two weeks late or make something other than what was agreed.", basis: ["decision-record/which-projects-we-pay-for"] } },
+            { write: 4, is: { about: "Test value: whoever runs a project may start and change it up to five days of work. Pausing or stopping one is agreed by all three. Borrowing for one is for the founder alone.", basis: ["decision-record/which-projects-we-pay-for", "people/people"] } },
+          ],
+          },
         },
         changed: { mark: "The sum a person may spend alone is marked when it is now more than a month of project money." },
         taken_back: { mark: "The sums in the rules are marked, and the limits in days still hold." },
       },
       {
         record: People, for: "who there is to decide", needed: false,
-        missing: { go_on: "The founder decides alone, and the options say so." },
+        missing: {
+          go_on: "The founder decides alone, and the options say so. Nobody is asked to share the deciding.",
+          leaves: [
+            { write: 0, is: { options: ["The founder says yes to each project on the day it is proposed", "The founder says yes once a month, to all proposals side by side"], answer: "The founder says yes once a month, to all proposals side by side", reasons: [{ claim: "Test value: things were started in a hurry and dropped again", kind: "for" }] } },
+            { write: 4, not_written: true }, { write: 5, not_written: true },
+          ],
+        },
         good: { venture: "test-business", mode: "team", people: [{ id: "test-founder", name: "Test Founder", role: "founder" }, { id: "test-operations", name: "Test Operations", role: "operations" }, { id: "test-helper", name: "Test Helper", role: "helper" }] },
-        poor: { when: "one person does everything", like: { mode: "solo", people: [{ id: "test-founder", name: "Test Founder", role: "founder" }] }, then: { go_on: "No group is asked for beyond the founder. The review stays, as a fixed hour to look at every project." } },
+        poor: { when: "one person does everything", like: { mode: "solo", people: [{ id: "test-founder", name: "Test Founder", role: "founder" }] }, then: {
+          go_on: "The founder decides alone, so neither a group nor a right to decide is asked for. The review stays, as a fixed hour to look at every project.",
+          leaves: [
+            { write: 0, is: { options: ["The founder says yes to each project on the day it is proposed", "The founder says yes once a month, to all proposals side by side"], answer: "The founder says yes once a month, to all proposals side by side", reasons: [{ claim: "Test value: things were started in a hurry and dropped again", kind: "for" }] } },
+            { write: 4, not_written: true }, { write: 5, not_written: true },
+          ],
+        } },
         changed: { mark: "When someone who decides leaves, the right to decide is marked so that no project waits for a person who is gone." },
         taken_back: { mark: "The group is marked, and the founder decides until it is known who sits on it." },
+      },
+    ],
+    tries: [
+      {
+        when: "the choice of projects and the budget have other names", reads: { "decision-record": { id: "test-what-we-spend-on" }, budget: { id: "test-plan-2026" } },
+        leaves: [
+          { write: 3, is: { basis: ["decision-record/test-what-we-spend-on", "budget/test-plan-2026"] } },
+          { write: 4, is: { basis: ["decision-record/test-what-we-spend-on", "budget/test-plan-2026", "people/people"] } },
+          { write: 5, is: { basis: ["decision-record/test-what-we-spend-on", "people/people"] } },
+        ],
       },
     ],
     left: [{ contents: [4], why: "A policy has no field yet for a test with a scale and a weight, so the tests a project must pass and the way projects are ranked cannot be kept as such." }],

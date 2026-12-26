@@ -37,6 +37,11 @@ export type Write = {
   readonly one: string;
   /** Said when the record is not due every time. The activity is then met without one too. */
   readonly only_when?: string;
+  /**
+   * Whether it is due when everything the activity reads is in order, and who settles that: a rule over what it reads,
+   * or a person's no. Said for each record with an `only_when`, and for no other.
+   */
+  readonly due?: { readonly in_order: boolean; readonly by: "rule" | "person" };
   /** The top-level fields the activity fills, each with where it comes from. */
   readonly fields: Fields;
   /** A record made: the whole of it. A record changed: only the fields that change, laid over the one it reads. Test values, never a real business's. */
@@ -45,7 +50,21 @@ export type Write = {
   readonly closes: readonly number[];
 };
 
-/** What the activity does about an input that is not as it should be. */
+/**
+ * How one record differs from what is left when everything is in order: not written at all, or written with other values.
+ * `write` counts the activity's writes from 0. A record nobody lists is the same as in order.
+ */
+export type Left =
+  | { readonly write: number; readonly not_written: true }
+  /** `is` is laid over the example, and `without` names the fields that are not there. */
+  | { readonly write: number; readonly is: Values; readonly without?: readonly string[] };
+
+/** It goes on. `leaves` says what differs from a run with everything in order, as records and not as words. */
+export type GoOn = { readonly go_on: string; readonly leaves: readonly Left[] };
+/** What the activity does about an input that is not there, or not good enough, when it runs. */
+export type AtRun = GoOn | { readonly wait: string } | { readonly ask: string };
+
+/** What the activity does about an input that changes, or is taken back, once it is done. */
 export type Answer =
   /** The activity does not open until it is there. */
   | { readonly wait: string }
@@ -65,14 +84,19 @@ export type Read = {
   readonly for: string;
   /** Whether the activity can open without it. An input that is not needed says `go_on` when it is missing. */
   readonly needed: boolean;
-  readonly missing: Answer;
+  readonly missing: AtRun;
   /** One whole record that is good enough, as test values, with no field the activity does not need. */
   readonly good: Values;
+  /** More good records of the type, for an activity that counts or compares them. They are there in every run on good inputs. */
+  readonly also?: readonly Values[];
   /** `when` says what is not good enough, and `like` the fields of one such record, laid over a good one. */
-  readonly poor: { readonly when: string; readonly like: Values; readonly then: Answer };
+  readonly poor: { readonly when: string; readonly like: Values; readonly then: AtRun };
   readonly changed: Answer;
   readonly taken_back: Answer;
 };
+
+/** One run on other inputs. `reads` names what differs, by record type: fields laid over the good record, or null for none. */
+export type Try = { readonly when: string; readonly reads: Readonly<Record<string, Values | null>>; readonly leaves: readonly Left[] };
 
 /** What one silent activity is to do. */
 export type Specification = {
@@ -80,6 +104,12 @@ export type Specification = {
   readonly leaves: string;
   readonly writes: readonly [Write, ...Write[]];
   readonly reads: readonly Read[];
+  /**
+   * Further runs, each with inputs that are all good and say something else. Together with the answers above they show
+   * every record that is not due each time both written and not written, and every copied or computed field with a second
+   * value, so that an activity that always writes the example is found out.
+   */
+  readonly tries: readonly Try[];
   /** The contents of its row this specification does not close, and why. */
   readonly left: readonly { readonly contents: readonly number[]; readonly why: string }[];
 };
@@ -96,10 +126,11 @@ export type Unspecified = { readonly activity: string; readonly why: string };
 export const asks = (r: {
   readonly from: string; readonly wants: RecordHandle; readonly saying: string; readonly drawn: readonly string[];
   readonly asked?: string; readonly about: string; readonly basis: readonly string[]; readonly closes: readonly number[];
-  readonly one?: string; readonly only_when?: string;
+  readonly one?: string; readonly only_when?: string; readonly due?: NonNullable<Write["due"]>;
 }): Write => ({
   record: Request, act: "create", one: r.one ?? `one request for a ${r.wants.id}`,
   ...(r.only_when === undefined ? {} : { only_when: r.only_when }),
+  ...(r.due === undefined ? {} : { due: r.due }),
   fields: {
     id: { set: "the record type asked for, the element that asks, and what it is about when it asks for more than one" },
     wants: { set: r.wants.id },

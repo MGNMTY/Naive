@@ -15,7 +15,7 @@ export const writes: Specifications = {
     writes: [
       {
         record: DecisionRecord, act: "create", one: "one open decision",
-        only_when: "the choice is not already waiting as an open decision",
+        only_when: "a person says that the choice is not already waiting as an open decision", due: { in_order: true, by: "person" },
         fields: {
           id: { set: "the choice in a few words" },
           question: { asked: "What will you decide or do once you have the answer? Put it as a question." },
@@ -38,14 +38,14 @@ export const writes: Specifications = {
           informs: { set: "the id of the open decision, whether written beside it or already waiting" },
         },
         example: {
-          id: "why-do-clients-leave", status: "proposed", name: "Test value: why clients leave", purpose: "Test value: to keep more clients past the first month", problem: "Test value: why do some clients not book again after the first month?",
+          id: "why-do-clients-leave", status: "proposed", name: "Test value: why clients leave", purpose: "Test value: to have nine in ten clients book again, and to make the second month worth paying for", problem: "Test value: why do some clients not book again after the first month?",
           sponsor: "test-founder", deliverables: ["Test value: one page with a table"], serves: ["test-keep-clients"], informs: ["offer-a-second-month-price"],
         },
         closes: [3, 6],
       },
       {
         record: ProjectStakeholderRegister, act: "create", one: "one entry for each person who asks or will use the answer, apart from the sponsor. One person who does both has one entry",
-        only_when: "somebody other than the sponsor asks or will use the answer",
+        only_when: "a person names somebody other than the sponsor who asks or will use the answer", due: { in_order: true, by: "person" },
         fields: {
           id: { set: "the person and the project" },
           name: { asked: "Who is asking, and who else will use the answer?" },
@@ -64,27 +64,33 @@ export const writes: Specifications = {
     reads: [
       {
         record: Goal, for: "the aim the question belongs to", needed: false,
-        missing: { go_on: "The project is proposed serving no aim, and the result says so. A person can weigh that when they accept it or turn it down." },
+        missing: { go_on: "The project is proposed serving no aim, and the result says so. A person can weigh that when they accept it or turn it down.", leaves: [{ write: 1, is: { purpose: "Test value: to make the second month worth paying for" }, without: ["serves"] }] },
         good: { id: "test-keep-clients", statement: "Test value: nine in ten clients book again", kind: "venture", status: "active" },
-        poor: { when: "the aim was dropped", like: { status: "dropped" }, then: { go_on: "A dropped aim is not named. The project is proposed as if there were none." } },
+        poor: { when: "the aim was dropped", like: { status: "dropped" }, then: { go_on: "A dropped aim is not named. The project is proposed as if there were none.", leaves: [{ write: 1, is: { purpose: "Test value: to make the second month worth paying for" }, without: ["serves"] }] } },
         changed: { mark: "The proposed project is marked, so its sponsor can say whether the question still matters under the new aim." },
         taken_back: { mark: "The proposed project is marked as serving an aim that no longer stands. The question itself is kept." },
       },
       {
         record: StrategicInitiative, for: "work already under way that the answer would help, and what it changes", needed: false,
-        missing: { go_on: "The purpose is written from the aim alone, and the result says no initiative was read." },
+        missing: { go_on: "The purpose is written from the aim alone, and the result says no initiative was read.", leaves: [{ write: 1, is: { purpose: "Test value: to have nine in ten clients book again" } }] },
         good: { id: "test-second-month", name: "Test second month", why: "Test value: makes the second month worth paying for", serves: ["test-keep-clients"], status: "active" },
-        poor: { when: "the initiative was dropped", like: { status: "dropped" }, then: { go_on: "It is not used to give the question weight." } },
+        poor: { when: "the initiative was dropped", like: { status: "dropped" }, then: { go_on: "It is not used to give the question weight.", leaves: [{ write: 1, is: { purpose: "Test value: to have nine in ten clients book again" } }] } },
         changed: { go_on: "The question came from a person and not from the initiative, so what they asked still stands." },
         taken_back: { mark: "The project's purpose is marked when it was written from this initiative." },
       },
       {
         record: Bet, for: "whether the business already holds a claim that answers the question", needed: false,
-        missing: { go_on: "The question is taken as new, and the result says no claim was found to compare it with." },
+        missing: { go_on: "The question is taken as new, and the result says no claim was found to compare it with.", leaves: [] },
         good: { id: "test-price-drives-leaving", kind: "empirical", statement: "Test value: most clients who leave do so because of the price", status: "proposed" },
-        poor: { when: "the claim was withdrawn", like: { status: "withdrawn" }, then: { go_on: "A withdrawn claim answers nothing, so the question is still open." } },
+        poor: { when: "the claim was withdrawn", like: { status: "withdrawn" }, then: { go_on: "A withdrawn claim answers nothing, so the question is still open.", leaves: [] } },
         changed: { go_on: "The claim only helped to see whether the question was new. The next stage reads it afresh." },
         taken_back: { go_on: "The question stands on its own, and no longer has a claim that might answer it." },
+      },
+    ],
+    tries: [
+      {
+        when: "the aim is another one", reads: { goal: { id: "test-full-weeks", statement: "Test value: every week is fully booked" }, "strategic-initiative": { serves: ["test-full-weeks"] } },
+        leaves: [{ write: 1, is: { purpose: "Test value: to have every week fully booked, and to make the second month worth paying for", serves: ["test-full-weeks"] } }],
       },
     ],
     left: [

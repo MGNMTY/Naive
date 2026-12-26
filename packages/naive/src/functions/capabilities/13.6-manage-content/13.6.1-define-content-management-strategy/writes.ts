@@ -58,26 +58,26 @@ export const writes: Specifications = {
       },
       {
         record: Project, act: "create", one: "one project for each aim that needs work of its own",
-        only_when: "the aim needs work that is not part of what people already do",
+        only_when: "a person says that the aim needs work that is not part of what people already do", due: { in_order: true, by: "person" },
         fields: {
           id: { set: "content and the aim in a few words" },
           name: { written: ["goal.statement", "knowledge-article.title"], saying: "the work in a few words" },
           purpose: { written: ["goal.statement"], saying: "what the business gets from the work, and the goal it helps" },
-          sponsor: { asked: "Who answers for this work paying off?" },
+          sponsor: { asked: "Does this aim need work that nobody does today? If it does, who answers for that work paying off?" },
           deliverables: { written: ["knowledge-article.title", "knowledge-article.status"], saying: "what will be written, put right or taken down" },
           starts: { asked: "When does this work start?" }, ends: { asked: "By what day should it be done?" },
           decision: { set: "content-strategy" }, status: { set: "proposed" },
         },
         example: {
           id: "content-answers-clients-ask-for", name: "Test value: the ten answers clients ask for most", purpose: "Test value: clients wait less, which helps keep them", sponsor: "test-founder",
-          deliverables: ["Ten answers written and checked", "Three old answers taken down"], starts: "2026-01-12", ends: "2026-03-31", decision: "content-strategy", status: "proposed",
+          deliverables: ["Nine answers written and checked", "The answer on resetting a password read again and put right"], starts: "2026-01-12", ends: "2026-03-31", decision: "content-strategy", status: "proposed",
         },
         closes: [4],
       },
       asks({
-        from: "13.6.1.1", wants: Goal, closes: [1, 2, 3, 5, 6], drawn: ["goal.statement", "knowledge-article.title", "metric-reading.value"], basis: ["goal/test-keep-clients", "metric-reading/test-questions-answered-from-content-2025-12-31"],
+        from: "13.6.1.1", wants: Goal, closes: [1, 2, 3, 5, 6], drawn: ["goal.statement", "knowledge-article.title", "metric-reading.value"], basis: ["goal/test-keep-clients", "knowledge-article/test-reset-a-password", "metric-reading/test-questions-answered-from-content-2025-12-31"],
         saying: "each aim for the content as what will be true once it is met, the trouble it answers, the larger goal it serves, the figure that shows it, who answers for it and by when",
-        about: "Test value: clients find the ten most asked answers alone. Today they write to us. It serves keeping our clients. Half as many such questions by March 31, and test operations answers for it.",
+        about: "Test value: clients find the ten most asked answers alone. Today one of them is written, the one on resetting a password. It serves keeping our clients. Of the questions asked, 30 percent were settled from our content by the end of December, and 60 percent are to be by March 31, and test operations answers for it.",
       }),
     ],
     reads: [
@@ -91,25 +91,38 @@ export const writes: Specifications = {
       },
       {
         record: KnowledgeArticle, for: "what is written today and what state it is in", needed: false,
-        missing: { go_on: "The aims start from what has to be written first, and the decision says that there is no content yet." },
+        missing: { go_on: "The aims start from what has to be written first, and the request for them says that there is no content yet.", leaves: [
+          { write: 1, is: { deliverables: ["Ten answers written and checked"] } },
+          { write: 2, is: { about: "Test value: clients find the ten most asked answers alone. There is no content yet, so all ten have to be written first. It serves keeping our clients. Of the questions asked, 30 percent were settled from our content by the end of December, and 60 percent are to be by March 31, and test operations answers for it.", basis: ["goal/test-keep-clients", "metric-reading/test-questions-answered-from-content-2025-12-31"] } },
+        ] },
         good: { id: "test-reset-a-password", title: "How do I reset a password?", issue: "Test value", resolution: "Send the reset link", status: "approved" },
-        poor: { when: "all of it is retired", like: { status: "retired" }, then: { go_on: "It is treated as having no content, and the old titles show what was once needed." } },
+        poor: { when: "all of it is retired", like: { status: "retired" }, then: { go_on: "It is treated as having no content, and the old titles show what was once needed.", leaves: [
+          { write: 1, is: { deliverables: ["Ten answers written and checked, first the one on resetting a password, which was needed once"] } },
+          { write: 2, is: { about: "Test value: clients find the ten most asked answers alone. No content is in use. An old piece shows that resetting a password was asked about once. It serves keeping our clients. Of the questions asked, 30 percent were settled from our content by the end of December, and 60 percent are to be by March 31, and test operations answers for it." } },
+        ] } },
         changed: { go_on: "The strategy is about the whole of the content. One rewritten article does not move it." },
         taken_back: { go_on: "The aims stand. A missing article may be one more thing the project has to write." },
       },
       {
         record: MetricReading, for: "how much the content is used today, which 13.6.1.8 counts", needed: false,
-        missing: { go_on: "The person says what is wrong with the content, and the aim is asked for with no starting figure." },
+        missing: { go_on: "The person says what is wrong with the content, and the aim is asked for with no starting figure.", leaves: [{ write: 2, is: { about: "Test value: clients find the ten most asked answers alone. Today one of them is written, the one on resetting a password. It serves keeping our clients. There is no starting figure yet, so the first one has to be read before March 31, and test operations answers for it.", basis: ["goal/test-keep-clients", "knowledge-article/test-reset-a-password"] } }] },
         good: { id: "test-questions-answered-from-content-2025-12-31", metric: "test-questions-answered-from-content", as_of: "2025-12-31", value: 30, count: 20 },
-        poor: { when: "it rests on one question", like: { count: 1 }, then: { go_on: "It is not used as proof of a problem, and the person's own account is." } },
+        poor: { when: "it rests on one question", like: { count: 1 }, then: { go_on: "It is not used as proof of a problem, and the person's own account is.", leaves: [{ write: 2, is: { about: "Test value: clients find the ten most asked answers alone. Today one of them is written, the one on resetting a password. It serves keeping our clients. There is no starting figure yet, so the first one has to be read before March 31, and test operations answers for it.", basis: ["goal/test-keep-clients", "knowledge-article/test-reset-a-password"] } }] } },
         changed: { propose_again: "When use falls or a gap shows, the person is asked whether the content is still for the same thing." },
         taken_back: { mark: "The aim that starts from this figure is marked for a new starting point." },
+      },
+    ],
+    tries: [
+      {
+        when: "the goal, the article and the reading are other ones",
+        reads: { goal: { id: "test-clients-return" }, "knowledge-article": { id: "test-new-password" }, "metric-reading": { id: "test-settled-by-an-article-2025-12-31", metric: "test-settled-by-an-article" } },
+        leaves: [{ write: 2, is: { basis: ["goal/test-clients-return", "knowledge-article/test-new-password", "metric-reading/test-settled-by-an-article-2025-12-31"] } }],
       },
     ],
     left: [],
   },
   "13.6.1.2": {
-    leaves: "One decision says who looks after the content and how strictly, and the rules that follow are asked for. Those two are always due. A body to oversee it, a say, a place to ask and a check are asked for only where somebody besides the founder needs them.",
+    leaves: "One decision says who looks after the content and how strictly, and the rules that follow are asked for. Those two are always due. A body to oversee it, a say, a place to ask and a check are asked for only where the records show that one is needed.",
     writes: [
       {
         record: DecisionRecord, act: "create", one: "one decision on how content is looked after. It holds none of the contents itself: the rules it leads to name it as what settled them",
@@ -132,33 +145,33 @@ export const writes: Specifications = {
         closes: [],
       },
       asks({
-        from: "13.6.1.2", wants: Policy, closes: [1, 5, 8], drawn: ["knowledge-article.audience", "publication-policy.guidelines", "publications.entries"], basis: ["knowledge-article/test-reset-a-password", "publications/test-publications"],
+        from: "13.6.1.2", wants: Policy, closes: [1, 5, 8], drawn: ["knowledge-article.audience", "publications.entries", "publication-policy.guidelines", "team-plan.roles"], basis: ["knowledge-article/test-reset-a-password", "publications/publications", "publication-policy/publication-policy", "team-plan/team-plan"],
         saying: "what the rules on content are for and whom they bind, what a writer and a keeper of content must do, the decision that settled them and the day they are read again",
-        about: "Test value: rules on content for everyone who writes for the business. Every piece has an owner, and a second person reads what customers see. Read again next January.",
+        about: "Test value: rules on content for everyone who writes for the business. Every piece has an owner, and a second person reads what customers see. The test wording rules that bind already stay as they are. Read again next January.",
       }),
       asks({
-        from: "13.6.1.2", wants: OrgUnit, closes: [2], drawn: ["team-plan.roles"], basis: ["team-plan/test-plan"],
-        only_when: "more than one person is to oversee the content",
+        from: "13.6.1.2", wants: OrgUnit, closes: [2], drawn: ["knowledge-article.owner", "team-plan.roles"], basis: ["knowledge-article/test-reset-a-password", "team-plan/team-plan"],
+        only_when: "the team plan has a filled seat that a person other than the founder holds", due: { in_order: true, by: "rule" },
         saying: "who oversees the content as a whole, one person or a small group, and who sits on it",
         about: "Test value: two people oversee the content. The founder heads it and test operations sits on it.",
       }),
       asks({
-        from: "13.6.1.2", wants: DecisionRights, closes: [4], drawn: ["knowledge-article.owner", "publication-policy.channels"], basis: ["publication-policy/test-publication-policy"],
-        only_when: "it is not on record who decides what is published or comes down",
+        from: "13.6.1.2", wants: DecisionRights, closes: [4], drawn: ["knowledge-article.owner", "publications.entries"], basis: ["knowledge-article/test-reset-a-password", "publications/publications"],
+        only_when: "there is no publication policy, so nothing on record says who approves what goes out", due: { in_order: false, by: "rule" },
         saying: "who decides what is written, what is published, where it is kept and when it comes down",
         about: "Test value: the owner of a piece decides when it changes or comes down. The founder decides what goes on the website.",
       }),
       asks({
-        from: "13.6.1.2", wants: Service, closes: [6], drawn: ["team-plan.roles"], basis: ["team-plan/test-plan"],
-        only_when: "people other than the founder write or keep content",
+        from: "13.6.1.2", wants: Service, closes: [6], drawn: ["knowledge-article.owner", "team-plan.roles"], basis: ["knowledge-article/test-reset-a-password", "team-plan/team-plan"],
+        only_when: "the team plan has a filled seat that a person other than the founder holds", due: { in_order: true, by: "rule" },
         saying: "whom somebody asks when they are stuck with a piece of content, and who hears of it when that does not settle it",
         about: "Test value: ask test operations in the team chat. If it is not settled in a day, the founder decides.",
       }),
       asks({
         from: "13.6.1.2", wants: Control, closes: [7], drawn: ["knowledge-article.owner", "knowledge-article.review_due"], basis: ["knowledge-article/test-reset-a-password"],
-        only_when: "there is more content than its keepers can hold in their heads",
+        only_when: "an article in use has no owner or no day to be read again", due: { in_order: true, by: "rule" },
         saying: "what is looked at to see that the rules are kept, who looks, how often and what they leave as proof",
-        about: "Test value: every three months somebody who did not write them reads five pieces, and notes which had no owner or were out of date.",
+        about: "Test value: every three months the founder looks through the pieces and notes which have no owner or no day to be read again. The one on resetting a password has no such day now.",
       }),
     ],
     reads: [
@@ -172,36 +185,73 @@ export const writes: Specifications = {
       },
       {
         record: Publications, for: "what has gone out in public and through which channel", needed: false,
-        missing: { go_on: "The rules are asked for as if all content stays inside, and the decision says nothing has been published." },
+        missing: { go_on: "The rules are asked for as if all content stays inside, and the decision says nothing has been published.", leaves: [
+          { write: 0, is: {
+            options: ["Nothing is published yet, so each writer looks after their own", "Nothing is published yet, and one person approves everything all the same"],
+            answer: "Nothing is published yet, so each writer looks after their own", reasons: [{ claim: "Test value: only our own staff read it", kind: "for" }],
+          } },
+          { write: 1, is: { about: "Test value: rules on content for everyone who writes for the business, all of it read inside only. Every piece has an owner, who keeps it right. The test wording rules that bind already stay as they are. Read again next January.", basis: ["knowledge-article/test-reset-a-password", "publication-policy/publication-policy", "team-plan/team-plan"] } },
+        ] },
         good: { entries: [{ channel: "test-site", artifact: "test-help-page", kind: "site" }] },
-        poor: { when: "nothing has been published yet", like: { entries: [] }, then: { go_on: "The same as when there is no list." } },
+        poor: { when: "nothing has been published yet", like: { entries: [] }, then: { go_on: "The same as when there is no list.", leaves: [
+          { write: 0, is: {
+            options: ["Nothing is published yet, so each writer looks after their own", "Nothing is published yet, and one person approves everything all the same"],
+            answer: "Nothing is published yet, so each writer looks after their own", reasons: [{ claim: "Test value: only our own staff read it", kind: "for" }],
+          } },
+          { write: 1, is: { about: "Test value: rules on content for everyone who writes for the business, all of it read inside only. Every piece has an owner, who keeps it right. The test wording rules that bind already stay as they are. Read again next January.", basis: ["knowledge-article/test-reset-a-password", "publication-policy/publication-policy", "team-plan/team-plan"] } },
+        ] } },
         changed: { mark: "The decision is marked when something goes out on a channel it never considered." },
         taken_back: { go_on: "A page taken down needs no other way of looking after the rest." },
       },
       {
         record: PublicationPolicy, for: "the rules on publishing that already bind, so that none is made twice", needed: false,
-        missing: { go_on: "The request for rules says that nothing covers publishing yet." },
+        missing: { go_on: "The request for rules says that nothing covers publishing yet.", leaves: [
+          { write: 1, is: { about: "Test value: rules on content for everyone who writes for the business. Every piece has an owner, and a second person reads what customers see. Nothing on record covers publishing yet. Read again next January.", basis: ["knowledge-article/test-reset-a-password", "publications/publications", "team-plan/team-plan"] } },
+          { write: 3, is: {} },
+        ] },
         good: {
           venture: "test-business", guidelines: [{ id: "test-wording", title: "Test wording rules", kind: "editorial" }],
           channels: [{ id: "test-site", name: "Test site", kind: "website", destination: "the test site", rules: [{ content: "help pages", approvers: ["founder"] }], checks: [{ id: "read", check: "A second person reads it", kind: "review" }], preview: "Open the draft page" }],
         },
-        poor: { when: "it names no guideline", like: { guidelines: [] }, then: { go_on: "Its approvers are kept as they are, and the wording rules are asked for as new ones." } },
+        poor: { when: "it names no guideline", like: { guidelines: [] }, then: { go_on: "Its approvers are kept as they are, and the wording rules are asked for as new ones.", leaves: [{ write: 1, is: { about: "Test value: rules on content for everyone who writes for the business. Every piece has an owner, and a second person reads what customers see. Those who approve what goes out stay as they are, and rules on wording are wanted as new ones. Read again next January." } }] } },
         changed: { mark: "The rules asked for are marked where the two now say different things." },
         taken_back: { propose_again: "The way content is looked after is put to the person again, since nothing now says who may publish." },
       },
       {
         record: TeamPlan, for: "the people who could oversee, review or help", needed: false,
-        missing: { go_on: "The founder oversees the content and is the one to ask, and each request says so." },
+        missing: { go_on: "The founder oversees the content and is the one to ask, and the request for rules says so. No body to oversee it and no place to ask is asked for.", leaves: [
+          { write: 0, is: {
+            options: ["The founder approves everything", "The founder approves only what customers will see"], answer: "The founder approves everything", reasons: [{ claim: "Test value: nobody else can read it today", kind: "for" }],
+          } },
+          { write: 1, is: { about: "Test value: rules on content for everyone who writes for the business. Every piece has an owner, and the founder reads what customers see. The test wording rules that bind already stay as they are. Read again next January.", basis: ["knowledge-article/test-reset-a-password", "publications/publications", "publication-policy/publication-policy"] } },
+          { write: 2, not_written: true }, { write: 4, not_written: true },
+        ] },
         good: { venture: "test-business", roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "discovery", status: "filled" }] },
-        poor: { when: "the only other seat is empty", like: { roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "scale", status: "planned" }] }, then: { go_on: "A second reader cannot be promised, so the choice of one is offered only from the day the seat is filled." } },
+        poor: { when: "the only other seat is empty", like: { roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "scale", status: "planned" }] }, then: { go_on: "A second reader cannot be promised, so the choice of one is offered only from the day the seat is filled.", leaves: [
+          { write: 0, is: {
+            options: ["The founder approves everything", "The founder approves everything until the seat of test operations is filled, and a second person reads what customers will see from that day"], answer: "The founder approves everything", reasons: [{ claim: "Test value: nobody else can read it today", kind: "for" }],
+          } },
+          { write: 1, is: { about: "Test value: rules on content for everyone who writes for the business. Every piece has an owner, and the founder reads what customers see until the seat of test operations is filled. The test wording rules that bind already stay as they are. Read again next January." } },
+          { write: 2, not_written: true }, { write: 4, not_written: true },
+        ] } },
         changed: { mark: "When a role that oversees or helps is dropped, the request that names it is marked." },
         taken_back: { mark: "The requests that name a role are marked, and the founder stands in." },
+      },
+    ],
+    tries: [
+      { when: "the article has a day to be read again", reads: { "knowledge-article": { review_due: "2026-06-30" } }, leaves: [{ write: 5, not_written: true }] },
+      {
+        when: "the article is another one, and there is no publication policy", reads: { "knowledge-article": { id: "test-new-password" }, "publication-policy": null },
+        leaves: [
+          { write: 1, is: { about: "Test value: rules on content for everyone who writes for the business. Every piece has an owner, and a second person reads what customers see. Nothing on record covers publishing yet. Read again next January.", basis: ["knowledge-article/test-new-password", "publications/publications", "team-plan/team-plan"] } },
+          { write: 2, is: { basis: ["knowledge-article/test-new-password", "team-plan/team-plan"] } }, { write: 3, is: { basis: ["knowledge-article/test-new-password", "publications/publications"] } }, { write: 4, is: { basis: ["knowledge-article/test-new-password", "team-plan/team-plan"] } }, { write: 5, is: { basis: ["knowledge-article/test-new-password"] } },
+        ],
       },
     ],
     left: [{ contents: [3], why: "What each role does with content waits for a job-description." }],
   },
   "13.6.1.3": {
-    leaves: "One decision says how much is spent on content and on what, and when money is agreed, the project says what the business gets for it and the budget lines are asked for.",
+    leaves: "One decision says how much is spent on content and on what, and when money is agreed, the project says what the business gets for it. The budget lines are asked for while the project has no amount set, and the risks while its work has not started.",
     writes: [
       {
         record: DecisionRecord, act: "create", one: "one decision on the money for content, for each year",
@@ -218,7 +268,7 @@ export const writes: Specifications = {
         example: {
           id: "money-for-content-2026", question: "How much do we spend on our content this year, and on what?",
           candidates: [
-            { id: "nothing-more", label: "Spend nothing more", why: "Test value: the shared folder is enough, but nobody has time to write", proposed_by: { kind: "agent" } },
+            { id: "nothing-more", label: "Spend nothing more", why: "Test value: the shared folder costs 12 USD a month as now, but nobody has time to write", proposed_by: { kind: "agent" } },
             { id: "writer-two-days", label: "Pay a writer for two days in January, 600 USD in all", why: "Test value: preferred, because the ten answers get written and nothing is owed afterwards", proposed_by: { kind: "agent" } },
           ],
           answer: "writer-two-days", reasons: [{ claim: "Test value: it is paid once", kind: "for" }, { claim: "Test value: the writer has to learn our work first", kind: "against" }],
@@ -228,7 +278,7 @@ export const writes: Specifications = {
       },
       {
         record: Project, act: "modify", one: "the content project of 13.6.1.1, which gains what the business gets for the money",
-        only_when: "the answer spends money",
+        only_when: "a person approves money and says what they expect to get for it", due: { in_order: true, by: "person" },
         fields: { benefits: { asked: "What do you expect to get for this money, and which figure would show it?" } },
         example: {
           benefits: [{ what: "Fewer questions we have already answered", metric: "test-questions-answered-from-content", target: 60, for: "business", due: "2026-06-30" }],
@@ -237,13 +287,13 @@ export const writes: Specifications = {
       },
       asks({
         from: "13.6.1.3", wants: Budget, closes: [1, 3], drawn: ["project.purpose", "project.deliverables", "spend-register.purpose", "spend-register.amount"], basis: ["project/content-answers-clients-ask-for", "spend-register/test-folder-plan"],
-        only_when: "a way in the running costs more than is paid today",
+        only_when: "the project has no amount of money set for it yet", due: { in_order: true, by: "rule" },
         saying: "what the money is for and the trouble it ends, and what each part costs and in which month: people, tools, storage and training, with what is paid already",
         about: "Test value: clients wait because nobody has time to write the ten answers they ask for most. A writer, 600 USD in January. The shared folder, 12 USD a month, as now. Nothing for training.",
       }),
       asks({
         from: "13.6.1.3", wants: Risk, closes: [7], drawn: ["decision-record.answer", "project.purpose"], basis: ["decision-record/content-strategy", "project/content-answers-clients-ask-for"],
-        only_when: "paying, or not paying, could do harm that somebody has to watch",
+        only_when: "the work of the project has not started, so that paying for it can still be weighed", due: { in_order: true, by: "rule" },
         saying: "what could go wrong if the money is spent, and what could go wrong if it is not",
         about: "Test value: if we pay, the answers may be wrong because the writer does not know our work. If we do not, clients go on waiting for the founder.",
       }),
@@ -267,11 +317,34 @@ export const writes: Specifications = {
       },
       {
         record: SpendRegister, for: "what is already paid for tools and storage that hold content", needed: false,
-        missing: { go_on: "Spending nothing more is shown with its cost not known, and the budget request asks for it." },
+        missing: { go_on: "Spending nothing more is shown with its cost not known, and the budget request asks for it.", leaves: [
+          { write: 0, is: { candidates: [
+            { id: "nothing-more", label: "Spend nothing more", why: "Test value: what we pay today is not on record, and nobody has time to write", proposed_by: { kind: "agent" } },
+            { id: "writer-two-days", label: "Pay a writer for two days in January, 600 USD in all", why: "Test value: preferred, because the ten answers get written and nothing is owed afterwards", proposed_by: { kind: "agent" } },
+          ] } },
+          { write: 2, is: { about: "Test value: clients wait because nobody has time to write the ten answers they ask for most. A writer, 600 USD in January. What is paid now for tools and storage is not on record, so please find it out. Nothing for training.", basis: ["project/content-answers-clients-ask-for"] } },
+        ] },
         good: { id: "test-folder-plan", vendor: "Test vendor", purpose: "Shared folder", amount: 12, currency: "USD", cadence: "monthly", account: "test-account", function: "capabilities", status: "active" },
-        poor: { when: "it is about to be cancelled", like: { status: "cancel-requested" }, then: { go_on: "It is shown as a cost that ends, and is not carried into the year." } },
+        poor: { when: "it is about to be cancelled", like: { status: "cancel-requested" }, then: { go_on: "It is shown as a cost that ends, and is not carried into the year.", leaves: [
+          { write: 0, is: { candidates: [
+            { id: "nothing-more", label: "Spend nothing more", why: "Test value: the 12 USD a month for the shared folder is about to end, but nobody has time to write", proposed_by: { kind: "agent" } },
+            { id: "writer-two-days", label: "Pay a writer for two days in January, 600 USD in all", why: "Test value: preferred, because the ten answers get written and nothing is owed afterwards", proposed_by: { kind: "agent" } },
+          ] } },
+          { write: 2, is: { about: "Test value: clients wait because nobody has time to write the ten answers they ask for most. A writer, 600 USD in January. The shared folder is being cancelled, so its 12 USD a month is not carried into the year. Nothing for training." } },
+        ] } },
         changed: { mark: "A higher price marks the decision when it takes the total above what was approved." },
         taken_back: { mark: "The budget request that counted the line is marked to be added up again." },
+      },
+    ],
+    tries: [
+      { when: "the project has an amount set for it", reads: { project: { budget: { value: 600, currency: "USD" } } }, leaves: [{ write: 2, not_written: true }] },
+      { when: "the work has started", reads: { project: { status: "active" } }, leaves: [{ write: 3, not_written: true }] },
+      {
+        when: "the project and the spending are other ones", reads: { project: { id: "content-test-first-answers" }, "spend-register": { id: "test-storage-plan" } },
+        leaves: [
+          { write: 2, is: { basis: ["project/content-test-first-answers", "spend-register/test-storage-plan"] } },
+          { write: 3, is: { basis: ["decision-record/content-strategy", "project/content-test-first-answers"] } },
+        ],
       },
     ],
     left: [
@@ -297,7 +370,7 @@ export const writes: Specifications = {
           steps: [
             { id: "need", do: "Look for a piece that already answers it before writing a new one", by: "whoever needs it" },
             { id: "write", do: "Write it", by: "the writer" },
-            { id: "sign-off", do: "Read it, check the facts and let it go out or send it back", by: "someone who did not write it", control_point: true },
+            { id: "sign-off", do: "Read it, check the facts, and let the founder approve it for the test site or send it back", by: "someone who did not write it", control_point: true },
             { id: "list", do: "Add the words people would search for, and list it with the others", by: "the writer" },
             { id: "read-again", do: "Read it on its day, then keep it, change it or take it down", by: "its owner" },
           ],
@@ -307,7 +380,7 @@ export const writes: Specifications = {
       },
       {
         record: KnowledgeArticle, act: "modify", one: "each article that has no owner or no day to be read again",
-        only_when: "an article has no owner or no day to be read again",
+        only_when: "an article in use has no owner or no day to be read again", due: { in_order: true, by: "rule" },
         fields: {
           owner: { asked: "Who keeps this piece right?" },
           review_due: { asked: "By what day must it be read again?" },
@@ -332,15 +405,15 @@ export const writes: Specifications = {
       },
       asks({
         from: "13.6.1.4", wants: Policy, closes: [3, 7], drawn: ["decision-record.answer", "knowledge-article.reuse_count"], basis: ["decision-record/content-strategy", "knowledge-article/test-reset-a-password"],
-        only_when: "there is more to write or mend than can be done at once, or old content is piling up",
+        only_when: "an article in use has never been used by anybody", due: { in_order: true, by: "rule" },
         saying: "the rule for which content is dealt with first, and the rule for when it comes down and whether it is kept in store or deleted",
-        about: "Test value: what clients ask for most is written and mended first. A piece nobody has used for a year comes down and is kept in store for two years.",
+        about: "Test value: what clients ask for most is written and mended first. A piece nobody has used for a year comes down and is kept in store for two years. The one on resetting a password has not been used yet.",
       }),
       asks({
-        from: "13.6.1.4", wants: PublicationPolicy, closes: [4], drawn: ["publication-policy.channels", "knowledge-article.audience"], basis: ["publication-policy/test-publication-policy"],
-        only_when: "content goes out on a channel where nobody reads it first",
+        from: "13.6.1.4", wants: PublicationPolicy, closes: [4], drawn: ["knowledge-article.audience", "publication-policy.channels"], basis: ["knowledge-article/test-reset-a-password", "publication-policy/publication-policy"],
+        only_when: "there is no publication policy, or a channel in it has no check that a person makes by reading", due: { in_order: false, by: "rule" },
         saying: "what is checked on each channel before a piece goes out: the facts, the law, the wording and whether a real reader can use it",
-        about: "Test value: on the help pages somebody follows the steps before they go out. Prices and promises are read by the founder.",
+        about: "Test value: on the test site a program checks that every link opens, and nobody reads the help pages. Customers read them, so somebody has to follow the steps first, and the founder reads prices and promises.",
       }),
     ],
     reads: [
@@ -355,28 +428,45 @@ export const writes: Specifications = {
       {
         record: KnowledgeArticle, for: "the content the procedure will be used on, and what it lacks today", needed: true,
         missing: { wait: "A procedure is not worked out for content that does not exist. It opens with the first article." },
-        good: { id: "test-reset-a-password", title: "How do I reset a password?", issue: "Test value: a client could not sign in", resolution: "Send the reset link", status: "approved", reuse_count: 6 },
+        good: { id: "test-reset-a-password", title: "How do I reset a password?", issue: "Test value: a client could not sign in", resolution: "Send the reset link", status: "approved", audience: "customer", reuse_count: 0 },
         poor: { when: "everything has been replaced by something newer", like: { status: "superseded" }, then: { wait: "It opens on what is in use, not on what was replaced." } },
         changed: { go_on: "A new wording goes through the procedure like any other. The procedure itself does not move." },
         taken_back: { go_on: "The article leaves the count. Its owner has nothing more to read again." },
       },
       {
         record: PublicationPolicy, for: "the channels content goes out on, and the checks already made there", needed: false,
-        missing: { go_on: "The sign-off is one person reading it, and the request asks for checks from the start." },
+        missing: { go_on: "The sign-off is one person reading it, and the request asks for checks from the start.", leaves: [
+          { write: 0, is: { steps: [
+            { id: "need", do: "Look for a piece that already answers it before writing a new one", by: "whoever needs it" },
+            { id: "write", do: "Write it", by: "the writer" },
+            { id: "sign-off", do: "Read it, then let it go out or send it back", by: "one person who did not write it", control_point: true },
+            { id: "list", do: "Add the words people would search for, and list it with the others", by: "the writer" },
+            { id: "read-again", do: "Read it on its day, then keep it, change it or take it down", by: "its owner" },
+          ] } },
+          { write: 4, is: { about: "Test value: no channel has any check on record. Customers read what we write, so from the start somebody follows the steps before a piece goes out, and the founder reads prices and promises.", basis: ["knowledge-article/test-reset-a-password"] } },
+        ] },
         good: { venture: "test-business", channels: [{ id: "test-site", name: "Test site", kind: "website", destination: "the test site", rules: [{ content: "help pages", approvers: ["founder"] }], checks: [{ id: "read", check: "A second person reads the facts", kind: "review" }], preview: "Open the draft page" }] },
         poor: {
           when: "a channel is checked by a program only and nobody reads the piece",
           like: { channels: [{ id: "test-site", name: "Test site", kind: "website", destination: "the test site", rules: [{ content: "help pages", approvers: ["founder"] }], checks: [{ id: "links", check: "Every link opens", kind: "conformance" }], preview: "Open the draft page" }] },
-          then: { go_on: "The sign-off step is kept for that channel, and the request asks for a check by a reader." },
+          then: { go_on: "The sign-off step is kept for that channel, and the request asks for a check by a reader.", leaves: [{ write: 4, is: {} }] },
         },
         changed: { mark: "The sign-off step is marked when a channel or its checks changed, so that nothing is checked twice or not at all." },
         taken_back: { mark: "The sign-off step is marked, because it is now the only check before content goes out." },
       },
     ],
+    tries: [
+      { when: "the article has an owner and a day to be read again", reads: { "knowledge-article": { owner: "test-operations", review_due: "2026-06-30" } }, leaves: [{ write: 1, not_written: true }] },
+      { when: "the article has been used", reads: { "knowledge-article": { reuse_count: 6 } }, leaves: [{ write: 3, not_written: true }] },
+      {
+        when: "the article is another one", reads: { "knowledge-article": { id: "test-new-password" } },
+        leaves: [{ write: 3, is: { basis: ["decision-record/content-strategy", "knowledge-article/test-new-password"] } }],
+      },
+    ],
     left: [],
   },
   "13.6.1.5": {
-    leaves: "One decision says where the content will live. That alone is always due. When the choice changes something, who is affected is on record, and the needs, systems, duties, cost and date it raises are asked for.",
+    leaves: "One decision says where the content will live. That alone is always due. While no connected system keeps the articles, who is affected is on record, and the needs, cost and date of a tool are asked for. Systems it must work with and duties are asked for when the records show any.",
     writes: [
       {
         record: DecisionRecord, act: "create", one: "one decision on the tool that holds the content",
@@ -393,17 +483,17 @@ export const writes: Specifications = {
         example: {
           id: "where-content-lives", question: "Which tool holds our content, and where does it run?",
           candidates: [
-            { id: "keep", label: "Keep the shared folder", why: "Test value: it runs at the vendor, no model reads it, and everything can be downloaded", proposed_by: { kind: "agent" } },
+            { id: "keep", label: "Keep the shared folder", why: "Test value: the test shared folder costs 12 USD a month, no model reads it, and everything can be downloaded", proposed_by: { kind: "agent" } },
             { id: "help-tool", label: "A help page tool with its answering model switched off, 20 USD a month", why: "Test value: it runs at its vendor, clients can search it at night, and every page can be downloaded", proposed_by: { kind: "agent" } },
           ],
-          answer: "help-tool", reasons: [{ claim: "Test value: clients cannot search the folder, and with the model off nothing reads the pieces that quote them", kind: "for" }],
+          answer: "help-tool", reasons: [{ claim: "Test value: clients can search it at night, and with the model off nothing but people reads what we write", kind: "for" }],
           decided_by: "test-founder", decided_at: "2026-01-02T09:00:00Z", status: "decided",
         },
         closes: [5],
       },
       {
         record: ProjectStakeholderRegister, act: "create", one: "one entry for each group that uses the content tool or feels a change to it",
-        only_when: "the tool chosen is not the one in use, so that people have to work another way",
+        only_when: "there is an article, which shows who reads the content, and no connected system is on record as the place where the articles are kept", due: { in_order: true, by: "rule" },
         fields: {
           id: { set: "the group and the words content tool" },
           name: { written: ["knowledge-article.audience", "knowledge-article.owner"], saying: "the group, as the business calls it" },
@@ -411,38 +501,38 @@ export const writes: Specifications = {
           needs: { asked: "What must this group be able to do with it from the first day?" },
           status: { set: "proposed" },
         },
-        example: { id: "test-clients-content-tool", name: "Test clients", interest: "Test value: they lose the links they saved", needs: "Test value: old links still open", status: "proposed" },
+        example: { id: "test-clients-content-tool", name: "Test clients", interest: "Test value: they no longer wait for us to write back", needs: "Test value: one search finds the answer", status: "proposed" },
         closes: [8],
       },
       asks({
         from: "13.6.1.5", wants: Requirement, closes: [2], drawn: ["decision-record.answer", "knowledge-article.audience", "knowledge-article.review_due"], basis: ["decision-record/content-strategy", "knowledge-article/test-reset-a-password"],
-        only_when: "the tool in use does not do something people need",
+        only_when: "no connected system is on record as the place where the articles are kept", due: { in_order: true, by: "rule" },
         saying: "each thing the tool must do, and the test that will show that it does",
         about: "Test value: a client finds the right answer in one search. Test it with ten real questions, and nine must be found.",
       }),
       asks({
         from: "13.6.1.5", wants: ConfigurationItem, closes: [3], drawn: ["connection.title", "connection.authoritative_for", "connection.status"], basis: ["connection/test-shared-folder"],
-        only_when: "the tool has to work with a system that is not on the list yet",
+        only_when: "an outside system is on record", due: { in_order: true, by: "rule" },
         saying: "the systems the content tool has to work with, and what passes between them",
-        about: "Test value: it must open files from the test shared folder and be linked from the help inbox.",
+        about: "Test value: the content tool must open files from the test shared folder, which is connected.",
       }),
       asks({
         from: "13.6.1.5", wants: Obligation, closes: [4], drawn: ["knowledge-article.audience", "connection.access"], basis: ["knowledge-article/test-reset-a-password", "connection/test-shared-folder"],
-        only_when: "the content holds details of people or secrets of others, and no duty on record covers them",
-        saying: "what kinds of information the content holds and who can reach it, so that the duties on security and privacy can be named",
-        about: "Test value: some answers quote a client by name, and clients will be able to search. Which duties follow from that?",
+        only_when: "an article is for customers or for the public", due: { in_order: true, by: "rule" },
+        saying: "who the content is for and who can reach it, so that the duties on security and privacy can be named",
+        about: "Test value: our articles are for customers, and the test shared folder names nobody who may read or change what is in it. Which duties on security and privacy follow from that?",
       }),
       asks({
-        from: "13.6.1.5", wants: Budget, closes: [6], drawn: ["spend-register.vendor", "spend-register.amount", "spend-register.cadence"], basis: ["spend-register/test-folder-plan"],
-        only_when: "the choice costs more than is paid today",
+        from: "13.6.1.5", wants: Budget, closes: [6], drawn: ["decision-record.answer", "spend-register.vendor", "spend-register.amount", "spend-register.cadence"], basis: ["decision-record/content-strategy", "spend-register/test-folder-plan"],
+        only_when: "no connected system is on record as the place where the articles are kept", due: { in_order: true, by: "rule" },
         saying: "what the tool costs to buy and to run, month by month, beside what is paid today",
-        about: "Test value: 20 USD a month for the help page tool from February, beside the 12 USD paid now for the test shared folder. Nothing to pay at the start.",
+        about: "Test value: 20 USD a month from February for a help page tool, so that clients find answers by themselves, beside the 12 USD a month paid to the test vendor now. Nothing to pay at the start.",
       }),
       asks({
-        from: "13.6.1.5", wants: ServiceRequest, closes: [7], drawn: ["decision-record.answer", "decision-record.due"], basis: ["decision-record/content-strategy"],
-        only_when: "something has to be set up or changed by a certain day",
+        from: "13.6.1.5", wants: ServiceRequest, closes: [7], drawn: ["decision-record.answer", "decision-record.due", "knowledge-article.title", "knowledge-article.status"], basis: ["decision-record/content-strategy", "knowledge-article/test-reset-a-password"],
+        only_when: "no connected system is on record as the place where the articles are kept", due: { in_order: true, by: "rule" },
         saying: "that the tool is wanted, by which day, and what waits until it is there",
-        about: "Test value: set up the help page tool with the ten answers clients ask for most, by February 15. Until then clients go on writing to us.",
+        about: "Test value: set up the help page tool by February 15, with the answer on resetting a password moved into it. Until then clients go on writing to us.",
       }),
     ],
     reads: [
@@ -456,63 +546,122 @@ export const writes: Specifications = {
       },
       {
         record: KnowledgeArticle, for: "who keeps and who reads the content, and what is in it", needed: false,
-        missing: { go_on: "The needs are worked out for content still to be written, and the requests say so." },
+        missing: { go_on: "The needs are worked out for content still to be written, and the requests say so. Nobody can be named yet as its reader, so no group is entered and no duty is asked about.", leaves: [
+          { write: 1, not_written: true },
+          { write: 2, is: { about: "Test value: a client finds the right answer in one search. Test it with ten real questions, and nine must be found. The content is still to be written.", basis: ["decision-record/content-strategy"] } },
+          { write: 4, not_written: true },
+          { write: 6, is: { about: "Test value: set up the help page tool by February 15. The content for it is still to be written. Until then clients go on writing to us.", basis: ["decision-record/content-strategy"] } },
+        ] },
         good: { id: "test-reset-a-password", title: "How do I reset a password?", issue: "Test value", resolution: "Send the reset link", status: "approved", owner: "test-founder", audience: "customer" },
-        poor: { when: "it is still being written", like: { status: "draft" }, then: { go_on: "It shows who will read it, and is not counted as content that has to be moved." } },
+        poor: { when: "it is still being written", like: { status: "draft" }, then: { go_on: "It shows who will read it, and is not counted as content that has to be moved.", leaves: [{ write: 6, is: { about: "Test value: set up the help page tool by February 15. No article has to be moved into it, because none is finished. Until then clients go on writing to us.", basis: ["decision-record/content-strategy"] } }] } },
         changed: { mark: "The question about duties is marked when a piece is opened to a wider audience." },
         taken_back: { go_on: "The tool is for all of the content. One piece fewer leaves every need as it was." },
       },
       {
         record: Connection, for: "the outside systems in use, what they hold and how to get out of them", needed: false,
-        missing: { go_on: "The tool is taken to stand alone, and the request says that no system was found to join it to." },
+        missing: { go_on: "The tool is taken to stand alone. No system is asked for, and the choice says that none was found.", leaves: [
+          { write: 0, is: { candidates: [
+            { id: "keep", label: "Go on with no tool on record", why: "Test value: we pay 12 USD a month, and no system is on record, so nobody can say how to get the content out", proposed_by: { kind: "agent" } },
+            { id: "help-tool", label: "A help page tool with its answering model switched off, 20 USD a month", why: "Test value: it runs at its vendor, clients can search it at night, and every page can be downloaded", proposed_by: { kind: "agent" } },
+          ] } },
+          { write: 3, not_written: true },
+          { write: 4, is: { about: "Test value: our articles are for customers, and no system on record says who can reach them. Which duties on security and privacy follow from that?", basis: ["knowledge-article/test-reset-a-password"] } },
+        ] },
         good: {
           id: "test-shared-folder", title: "Test shared folder", cluster: "test-files", status: "connected", authoritative_for: [], sync: { direction: "tool-to-repo" }, access: { reads: [], writes: [] }, events: [],
           external_id: { field: "id", provenance: true, last_synced: null }, actions: [], idempotency: { key: "test", retries: { max: 1 }, reconciliation: { cadence: "daily", compares: "test" } },
           exit: { deletion: "test", export: "Everything can be downloaded", disconnect: "test" }, failure: { stale: [], blocks: [], degrades: [] },
         },
-        poor: { when: "it was named and never connected", like: { status: "declared" }, then: { go_on: "It is listed as a system still to be joined up, and not as one that works." } },
+        poor: { when: "it was named and never connected", like: { status: "declared" }, then: { go_on: "It is listed as a system still to be joined up, and not as one that works.", leaves: [
+          { write: 0, is: { candidates: [
+            { id: "keep", label: "Keep the shared folder", why: "Test value: the test shared folder costs 12 USD a month and was never connected, though everything in it can be downloaded", proposed_by: { kind: "agent" } },
+            { id: "help-tool", label: "A help page tool with its answering model switched off, 20 USD a month", why: "Test value: it runs at its vendor, clients can search it at night, and every page can be downloaded", proposed_by: { kind: "agent" } },
+          ] } },
+          { write: 3, is: { about: "Test value: the content tool must open files from the test shared folder, which was named and still has to be connected." } },
+        ] } },
         changed: { mark: "The decision is marked when the way to get the content out again changed." },
         taken_back: { mark: "The request that names the system is marked, since the tool no longer has to work with it." },
       },
       {
         record: SpendRegister, for: "what the tools in use cost today", needed: false,
-        missing: { go_on: "Keeping what there is is shown with no price, and the budget request asks for it." },
+        missing: { go_on: "Keeping what there is is shown with no price, and the budget request asks for it.", leaves: [
+          { write: 0, is: { candidates: [
+            { id: "keep", label: "Keep the shared folder", why: "Test value: what the test shared folder costs is not on record, no model reads it, and everything can be downloaded", proposed_by: { kind: "agent" } },
+            { id: "help-tool", label: "A help page tool with its answering model switched off, 20 USD a month", why: "Test value: it runs at its vendor, clients can search it at night, and every page can be downloaded", proposed_by: { kind: "agent" } },
+          ] } },
+          { write: 5, is: { about: "Test value: 20 USD a month from February for a help page tool, so that clients find answers by themselves. What is paid today is not on record, so please find it out. Nothing to pay at the start.", basis: ["decision-record/content-strategy"] } },
+        ] },
         good: { id: "test-folder-plan", vendor: "Test vendor", purpose: "Shared folder", amount: 12, currency: "USD", cadence: "monthly", account: "test-account", function: "capabilities", status: "active" },
-        poor: { when: "the charge depends on use and one figure says little", like: { cadence: "usage" }, then: { go_on: "The figure is shown as the last charge, and the budget request asks for a likely range." } },
+        poor: { when: "the charge depends on use and one figure says little", like: { cadence: "usage" }, then: { go_on: "The figure is shown as the last charge, and the budget request asks for a likely range.", leaves: [
+          { write: 0, is: { candidates: [
+            { id: "keep", label: "Keep the shared folder", why: "Test value: the last charge for the test shared folder was 12 USD and it depends on use, no model reads it, and everything can be downloaded", proposed_by: { kind: "agent" } },
+            { id: "help-tool", label: "A help page tool with its answering model switched off, 20 USD a month", why: "Test value: it runs at its vendor, clients can search it at night, and every page can be downloaded", proposed_by: { kind: "agent" } },
+          ] } },
+          { write: 5, is: { about: "Test value: 20 USD a month from February for a help page tool, so that clients find answers by themselves. The test vendor charges by use, 12 USD the last time, so please give a likely range for a year. Nothing to pay at the start." } },
+        ] } },
         changed: { mark: "The budget request is marked. The choice is not, unless price was the reason for it." },
         taken_back: { mark: "The cost quoted in the choice is marked as no longer known." },
+      },
+    ],
+    tries: [
+      {
+        when: "a connected system already keeps the articles", reads: { connection: { authoritative_for: [{ record: "knowledge-article", attribute: "*" }] } },
+        leaves: [
+          { write: 0, is: { answer: "keep", reasons: [{ claim: "Test value: our articles are in it already", kind: "for" }] } },
+          { write: 1, not_written: true }, { write: 2, not_written: true },
+          { write: 5, not_written: true }, { write: 6, not_written: true },
+        ],
+      },
+      {
+        when: "the article is for staff only", reads: { "knowledge-article": { audience: "internal" } },
+        leaves: [
+          { write: 1, is: { id: "test-staff-content-tool", name: "Test staff", interest: "Test value: they ask each other less often" } },
+          { write: 2, is: { about: "Test value: somebody on the staff finds the right answer in one search. Test it with ten real questions, and nine must be found." } },
+          { write: 4, not_written: true },
+        ],
+      },
+      {
+        when: "the article, the system and the spending are other ones",
+        reads: { "knowledge-article": { id: "test-new-password" }, connection: { id: "test-second-folder" }, "spend-register": { id: "test-storage-plan" } },
+        leaves: [
+          { write: 2, is: { basis: ["decision-record/content-strategy", "knowledge-article/test-new-password"] } },
+          { write: 3, is: { basis: ["connection/test-second-folder"] } },
+          { write: 4, is: { basis: ["knowledge-article/test-new-password", "connection/test-second-folder"] } },
+          { write: 5, is: { basis: ["decision-record/content-strategy", "spend-register/test-storage-plan"] } },
+          { write: 6, is: { basis: ["decision-record/content-strategy", "knowledge-article/test-new-password"] } },
+        ],
       },
     ],
     left: [{ contents: [1], why: "What the business needs, and who is asking, waits for an it-customer-need." }],
   },
   "13.6.1.6": {
-    leaves: "Each group that has to work by the content rules is on record with what it must know, and where somebody cannot do their part yet, the function that trains people is asked to teach it, to check that it worked and to keep who passed.",
+    leaves: "Each group that has to work by the content rules is on record with what it must know, and where a step falls to people and not to an agent, the function that trains people is asked to teach it, to check that it worked and to keep who passed.",
     writes: [
       {
         record: ProjectStakeholderRegister, act: "create", one: "one entry for each group whose work the content rules change",
         fields: {
           id: { set: "the group and the words content rules" },
-          name: { written: ["process.steps", "team-plan.roles"], saying: "the group, by the part it has in the procedure" },
+          name: { written: ["process.steps", "process.owner", "team-plan.roles"], saying: "the group, by the part it has in the procedure" },
           interest: { asked: "What gets easier or harder for this group under the new rules?" },
           needs: { written: ["process.steps", "decision-record.answer"], saying: "what the group must know and be able to do before the rules bind it" },
           influence: { asked: "How much can this group help it or stop it: low, medium or high?" },
           attitude: { asked: "Where does this group stand today: for it, against it or neither?" },
           status: { set: "proposed" },
         },
-        example: { id: "test-writers-content-rules", name: "Test writers", interest: "Test value: one more step before a piece goes out", needs: "Test value: how to sign off a piece somebody else wrote", influence: "high", attitude: "sceptic", status: "proposed" },
+        example: { id: "test-operations-content-rules", name: "Test operations, who sign off", interest: "Test value: one more step before a piece goes out", needs: "Test value: how to read a piece somebody else wrote and check its facts, so that clients can rely on it", influence: "high", attitude: "sceptic", status: "proposed" },
         closes: [2],
       },
       asks({
-        from: "13.6.1.6", wants: TrainingPlan, closes: [3, 4, 6, 8], drawn: ["process.steps", "process.owner", "team-plan.roles", "decision-record.answer"], basis: ["process/look-after-content", "team-plan/test-plan"],
-        only_when: "somebody cannot do a step of the procedure that falls to them",
+        from: "13.6.1.6", wants: TrainingPlan, closes: [3, 4, 6, 8], drawn: ["decision-record.answer", "process.steps", "process.owner", "team-plan.roles"], basis: ["decision-record/content-strategy", "process/look-after-content", "team-plan/team-plan"],
+        only_when: "a step of the procedure falls to a role that the team plan does not show as held by an agent", due: { in_order: true, by: "rule" },
         saying: "the skill each group lacks and how good it must be, how and when it is taught and on which real piece, who answers for the plan, the money and hours it may take, and the figure read before and after",
-        about: "Test value: two writers learn to sign off a piece, one hour in January, on an answer that is due. The founder answers for it, no money. Before and after, count the pieces sent back.",
+        about: "Test value: test operations learn to sign off a piece, one hour in January, on an answer clients are waiting for. The founder answers for it, no money. Before and after, count the pieces sent back.",
       }),
       asks({
-        from: "13.6.1.6", wants: TrainingRecord, closes: [7], drawn: ["process.steps", "team-plan.roles"], basis: ["process/look-after-content", "team-plan/test-plan"],
-        only_when: "such training is asked for",
+        from: "13.6.1.6", wants: TrainingRecord, closes: [7], drawn: ["process.steps", "team-plan.roles"], basis: ["process/look-after-content", "team-plan/team-plan"],
+        only_when: "a step of the procedure falls to a role that the team plan does not show as held by an agent", due: { in_order: true, by: "rule" },
         saying: "that one record is kept for each person taught, with the day, what they practised on and whether they can now do it alone",
-        about: "Test value: after the hour in January, note for each writer the piece they signed off and whether it had to be done again.",
+        about: "Test value: after the hour in January, note for each of test operations the piece they signed off and whether it had to be done again.",
       }),
     ],
     reads: [
@@ -534,11 +683,30 @@ export const writes: Specifications = {
       },
       {
         record: TeamPlan, for: "the people and agents who write, check and keep content", needed: false,
-        missing: { go_on: "The groups are taken from the steps alone, and the founder is counted in each of them." },
+        missing: { go_on: "The groups are taken from the steps alone, and the founder is counted in each of them.", leaves: [
+          { write: 0, is: { id: "those-who-sign-off-content-rules", name: "Those who sign off, the founder among them" } },
+          { write: 1, is: { about: "Test value: those who sign off, the founder among them, learn to sign off a piece, one hour in January, on an answer clients are waiting for. The founder answers for it, no money. Before and after, count the pieces sent back.", basis: ["decision-record/content-strategy", "process/look-after-content"] } },
+          { write: 2, is: { about: "Test value: after the hour in January, note for each one who signs off, the founder too, the piece they signed off and whether it had to be done again.", basis: ["process/look-after-content"] } },
+        ] },
         good: { venture: "test-business", roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "discovery", status: "filled" }] },
-        poor: { when: "an agent does the step", like: { roles: [{ id: "test-operations", name: "Test operations", occupant: "agent", needed_by: "discovery", status: "filled" }] }, then: { go_on: "An agent is given the procedure and is not trained, so only the people beside it are entered." } },
+        poor: { when: "an agent does the step", like: { roles: [{ id: "test-operations", name: "Test operations", occupant: "agent", needed_by: "discovery", status: "filled" }] }, then: { go_on: "An agent is given the procedure and is not trained, so only the people beside it are entered.", leaves: [
+          { write: 0, is: {
+            id: "test-founder-content-rules", name: "Test founder, who answers for the procedure", interest: "Test value: fewer pieces to read", needs: "Test value: what the agent checks before it signs a piece off, so that clients can rely on it", attitude: "supporter",
+          } },
+          { write: 1, not_written: true }, { write: 2, not_written: true },
+        ] } },
         changed: { propose_again: "Somebody new in a role that handles content is offered the same lesson." },
         taken_back: { mark: "The groups that came from it are marked, and those taken from the steps stand." },
+      },
+    ],
+    tries: [
+      {
+        when: "an agent has a step too, and the other still falls to a person",
+        reads: {
+          process: { steps: [{ id: "sign-off", do: "Read it and check the facts", by: "test-operations", control_point: true }, { id: "list", do: "List it with the others", by: "test-listing" }] },
+          "team-plan": { roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "discovery", status: "filled" }, { id: "test-listing", name: "Test listing", occupant: "agent", needed_by: "discovery", status: "filled" }] },
+        },
+        leaves: [],
       },
     ],
     left: [
@@ -550,46 +718,47 @@ export const writes: Specifications = {
     leaves: "One reading says how often written content settled a question, two articles that say the same thing are down to the one to keep, and each piece to write, correct or take down next is asked for with the questions that show why.",
     writes: [
       {
-        record: MetricReading, act: "create", one: "one reading for each period looked at",
+        record: MetricReading, act: "create", one: "one reading for each month, taken in the month after it",
         fields: {
-          id: { set: "the measure and the last day of the period" },
+          id: { set: "the measure and the last day of the month before this one" },
           metric: { copied: "metric.id" },
-          period_start: { set: "the first day of the period" }, as_of: { set: "the last day of the period" },
-          value: { computed: ["support-case.opened", "support-case.status", "knowledge-article.cases"], by: "cases opened in the period that are settled and named by an article, as a percentage of all cases opened in it" },
+          period_start: { set: "the first day of the month before this one" }, as_of: { set: "the last day of the month before this one" },
+          value: { computed: ["support-case.opened", "support-case.status", "knowledge-article.cases"], by: "cases opened in the period that are settled and named by an article in use, as a percentage of all cases opened in it" },
           count: { computed: ["support-case.opened"], by: "how many cases were opened in the period" },
-          components: { computed: ["knowledge-article.reuse_count", "knowledge-article.cases", "support-case.status"], by: "the settled cases an article names, and how often the articles have been used in all" },
+          components: { computed: ["knowledge-article.reuse_count", "knowledge-article.cases", "support-case.status"], by: "the settled cases of the period that an article in use names, each counted once, and the reuse counts of the articles in use added up" },
           source: { set: "the support cases and the articles that name them" },
         },
         example: {
-          id: "test-questions-answered-from-content-2026-01-31", metric: "test-questions-answered-from-content", period_start: "2026-01-01", as_of: "2026-01-31", value: 30, count: 20,
-          components: [{ name: "settled cases an article names", value: 6 }, { name: "times the articles were used in all", value: 41 }],
+          id: "test-questions-answered-from-content-2025-12-31", metric: "test-questions-answered-from-content", period_start: "2025-12-01", as_of: "2025-12-31", value: 50, count: 2,
+          components: [{ name: "settled cases an article names", value: 1 }, { name: "times the articles were used in all", value: 8 }],
           source: "the support cases and the articles that name them",
         },
         closes: [4],
       },
       {
         record: KnowledgeArticle, act: "modify", one: "the article that is kept of two that say the same thing. It names the other, which is then put forward to be taken out of use",
-        only_when: "two articles say the same thing",
+        only_when: "two articles in use name the same case as one they settled", due: { in_order: true, by: "rule" },
         fields: { supersedes: { asked: "These two articles say the same thing. Which one do you keep, and which does it replace?" } },
-        example: { supersedes: "test-forgotten-password" },
+        example: { supersedes: "test-sign-in-again" },
         closes: [3],
       },
       asks({
         from: "13.6.1.8", wants: KnowledgeArticle, closes: [7],
-        only_when: "a question has no article, or an article is wrong, out of date or never used",
+        only_when: "a case of the period with a known reason is named by no article in use, or an article in use has never been used or is past its day to be read again", due: { in_order: true, by: "rule" },
         one: "one request for each article to write, correct or take down. The words are not written here, although this function keeps articles: they come from whoever knows the answer, by the steps of 13.6.1.4",
         drawn: ["support-case.summary", "support-case.reason", "knowledge-article.title", "knowledge-article.issue", "knowledge-article.cases", "knowledge-article.review_due", "publications.entries"],
-        basis: ["knowledge-article/test-reset-a-password", "support-case/test-case-12"],
-        saying: "what this activity found, as one piece to write, correct or take down, and the questions that show why",
-        about: "Test value: correct the article on resetting a password. A client asked in January how to sign in on a new phone, and it does not say.",
+        basis: ["support-case/test-case-12", "knowledge-article/test-reset-a-password", "knowledge-article/test-sign-in-again", "publications/publications"],
+        saying: "what this activity found in the cases no article names, the articles in use and the pages that are out, as one piece to write, correct or take down, and the questions that show why",
+        about: "Test value: correct the article on resetting a password. A client asked in December how to sign in on a new phone, and neither article on signing in says it. The page that is out in public is up to date.",
       }),
     ],
     reads: [
       {
         record: SupportCase, for: "what people asked, how often, and whether it was settled", needed: true,
         missing: { wait: "Nobody has asked anything yet, so there is nothing to count. It opens at the first question." },
-        good: { id: "test-case-12", opened: "2026-01-14T10:00:00Z", channel: "email", kind: "question", summary: "Test value: a client could not sign in on a new phone", reason: "sign-in", status: "resolved" },
-        poor: { when: "nobody has said what it was about", like: { reason: "unknown" }, then: { go_on: "It is counted in the total, and left out when the most common questions are named." } },
+        good: { id: "test-case-12", opened: "2025-12-14T10:00:00Z", channel: "email", kind: "question", summary: "Test value: a client could not sign in on a new phone", reason: "sign-in", status: "resolved" },
+        also: [{ id: "test-case-9", opened: "2025-12-05T10:00:00Z", channel: "email", kind: "question", summary: "Test value: a client forgot the password", reason: "sign-in", status: "resolved" }],
+        poor: { when: "nobody has said what it was about", like: { reason: "unknown" }, then: { go_on: "It is counted in the total. No article is asked for on its account, since nobody knows what to write.", leaves: [{ write: 0, is: { value: 0, count: 1, components: [{ name: "settled cases an article names", value: 0 }, { name: "times the articles were used in all", value: 8 }] } }, { write: 2, not_written: true }] } },
         changed: { propose_again: "The next period counts it as it then stands. The reading already taken says what was true when it was taken." },
         taken_back: { mark: "The reading is marked, and so is a request for an article that rested on this question alone." },
       },
@@ -603,19 +772,44 @@ export const writes: Specifications = {
       },
       {
         record: KnowledgeArticle, for: "which questions have an answer, which say the same thing, and which are out of date", needed: false,
-        missing: { go_on: "Every question counts as unanswered, the reading is nought, and the most common ones are asked for first." },
+        missing: { go_on: "Every question counts as unanswered, the reading is nought, and the most common ones are asked for first.", leaves: [
+          { write: 0, is: { value: 0, components: [{ name: "settled cases an article names", value: 0 }, { name: "times the articles were used in all", value: 0 }] } }, { write: 1, not_written: true },
+          { write: 2, is: { about: "Test value: write an article on signing in. In December one client could not sign in on a new phone and another forgot the password, and nothing is written on either. The page that is out in public is up to date.", basis: ["support-case/test-case-12", "support-case/test-case-9", "publications/publications"] } },
+        ] },
         good: { id: "test-reset-a-password", title: "How do I reset a password?", issue: "Test value: a client could not sign in", resolution: "Send the reset link", status: "approved", cases: ["test-case-9"], reuse_count: 6, review_due: "2026-06-30" },
-        poor: { when: "it names no question it ever settled", like: { cases: [], reuse_count: 0 }, then: { go_on: "It counts for nothing in the reading, and is put forward to be corrected or taken down." } },
+        also: [{ id: "test-sign-in-again", title: "I forgot my password", issue: "Test value: a client could not sign in", resolution: "Send the reset link", status: "approved", cases: ["test-case-9"], reuse_count: 2, review_due: "2026-06-30" }],
+        poor: { when: "it names no question it ever settled", like: { cases: [], reuse_count: 0 }, then: { go_on: "It counts for nothing in the reading, and is put forward to be corrected or taken down.", leaves: [
+          { write: 0, is: { value: 0, components: [{ name: "settled cases an article names", value: 0 }, { name: "times the articles were used in all", value: 0 }] } }, { write: 1, not_written: true },
+          { write: 2, is: { about: "Test value: correct the article on resetting a password, or take it down. Nobody has used it, though in December one client could not sign in on a new phone and another forgot the password. The page that is out in public is up to date.", basis: ["support-case/test-case-12", "support-case/test-case-9", "knowledge-article/test-reset-a-password", "publications/publications"] } },
+        ] } },
         changed: { propose_again: "The next period looks at it afresh. A request to correct it is put forward for withdrawal once it has been corrected." },
         taken_back: { mark: "If it was the one kept of two, the other is put before the person again, since it may have to come back." },
       },
       {
         record: Publications, for: "which pieces are out in public, so that a wrong one there comes first", needed: false,
-        missing: { go_on: "All content is taken to be read inside only, and the requests are put in order by questions alone." },
+        missing: { go_on: "All content is taken to be read inside only, and the requests are put in order by questions alone.", leaves: [{ write: 2, is: { about: "Test value: correct the article on resetting a password. A client asked in December how to sign in on a new phone, and neither article on signing in says it.", basis: ["support-case/test-case-12", "knowledge-article/test-reset-a-password", "knowledge-article/test-sign-in-again"] } }] },
         good: { entries: [{ channel: "test-site", artifact: "test-help-page", kind: "site", stale: false }] },
-        poor: { when: "a page still shows an older version", like: { entries: [{ channel: "test-site", artifact: "test-help-page", kind: "site", stale: true }] }, then: { go_on: "It is named in a request as a page that readers cannot trust today." } },
+        poor: { when: "a page still shows an older version", like: { entries: [{ channel: "test-site", artifact: "test-help-page", kind: "site", stale: true }] }, then: { go_on: "It is named in a request as a page that readers cannot trust today.", leaves: [{ write: 2, is: { about: "Test value: correct the article on resetting a password. A client asked in December how to sign in on a new phone, and neither article on signing in says it. The test help page shows an older version, so readers cannot trust it today, and it comes first." } }] } },
         changed: { go_on: "What was asked for still has to be done. Only the order of the next requests can move." },
         taken_back: { mark: "A request to correct that page is marked, because there is no page left to correct." },
+      },
+    ],
+    tries: [
+      {
+        when: "the case, the measure and the article are other ones",
+        reads: { "support-case": { id: "test-case-11" }, metric: { id: "test-settled-by-an-article", name: "Test settled by an article" }, "knowledge-article": { id: "test-new-password" } },
+        leaves: [
+          { write: 0, is: { id: "test-settled-by-an-article-2025-12-31", metric: "test-settled-by-an-article" } },
+          { write: 2, is: { basis: ["support-case/test-case-11", "knowledge-article/test-new-password", "knowledge-article/test-sign-in-again", "publications/publications"] } },
+        ],
+      },
+      {
+        when: "the case nobody answered came in the month before", reads: { "support-case": { opened: "2025-11-14T10:00:00Z" } },
+        leaves: [{ write: 0, is: { value: 100, count: 1 } }, { write: 2, not_written: true }],
+      },
+      {
+        when: "each article settled a case of its own", reads: { "knowledge-article": { cases: ["test-case-12"] } },
+        leaves: [{ write: 0, is: { value: 100, components: [{ name: "settled cases an article names", value: 2 }, { name: "times the articles were used in all", value: 8 }] } }, { write: 1, not_written: true }, { write: 2, not_written: true }],
       },
     ],
     left: [

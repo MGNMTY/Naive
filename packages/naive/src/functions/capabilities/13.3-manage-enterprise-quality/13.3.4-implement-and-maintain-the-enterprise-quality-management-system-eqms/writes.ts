@@ -44,7 +44,7 @@ export const writes: Specifications = {
         },
         example: {
           id: "how-we-reach-good-quality", question: "How will we make sure our work is good?",
-          options: ["Whoever does the work checks it before it leaves", "A second person checks every piece", "Check one in ten and fix what customers report"],
+          options: ["Whoever does the work checks it before it leaves", "A second person checks each packed order before the parcel is closed", "Check one in ten and fix what customers report"],
           answer: "Whoever does the work checks it before it leaves",
           reasons: [
             { claim: "Test value: with three people nobody is free to check all day", kind: "for" },
@@ -56,7 +56,7 @@ export const writes: Specifications = {
       },
       {
         record: Process, act: "create", one: "the one process that keeps quality up",
-        only_when: "no process does this yet. One that is there already is kept, and 13.3.4.4 writes any change to its steps",
+        only_when: "no process on record is called keep-quality-up. One that is there already is kept, and 13.3.4.4 writes any change to its steps", due: { in_order: true, by: "rule" },
         fields: {
           id: { set: "keep-quality-up" }, name: { set: "Keep quality up" },
           purpose: { written: ["goal.statement"], saying: "what the business gets from looking after quality" },
@@ -77,19 +77,20 @@ export const writes: Specifications = {
         closes: [6],
       },
       asks({
-        from: "13.3.4.1", wants: Policy, closes: [1], drawn: ["goal.statement", "values.values", "values.will_not"], basis: ["goal/test-right-first-time"],
+        from: "13.3.4.1", wants: Policy, closes: [1], drawn: ["goal.statement", "values.values", "values.will_not"], basis: ["goal/test-right-first-time", "values/values"],
         saying: "what good work means in this business, and the promise made about it to customers",
-        about: "Test value: good work is what the customer asked for, right the first time. When it is not, we put it right at our own cost.",
+        about: "Test value: good work is an order that is right. We would rather be late than wrong, and we never send out work we know is wrong.",
       }),
       asks({
-        from: "13.3.4.1", wants: DecisionRights, closes: [5], only_when: "more than one person does the work", drawn: ["goal.owner", "values.will_not"], basis: ["goal/test-right-first-time"],
+        from: "13.3.4.1", wants: DecisionRights, closes: [5], only_when: "the owner of the goal, the owners of the processes in use and the people who do their steps are more than one person", due: { in_order: true, by: "rule" }, drawn: ["goal.owner", "process.owner", "process.steps"], basis: ["goal/test-right-first-time", "process/test-packing"],
         saying: "who may stop work that is not good enough, who may let it go out anyway, and who may change the standard",
         asked: "Who may stop work that is not good enough? Who may let it go out anyway? Who may change the standard?",
         about: "Test value: anyone may stop work that looks wrong. Only the founder may let it go out as it is.",
       }),
       asks({
-        from: "13.3.4.1", wants: Skill, closes: [7], only_when: "the way chosen needs something that somebody cannot do yet", drawn: ["goal.statement", "goal.measures"], basis: ["goal/test-right-first-time"],
+        from: "13.3.4.1", wants: Skill, closes: [7], only_when: "a person names something the chosen way needs that somebody cannot do yet", due: { in_order: true, by: "person" }, drawn: ["goal.statement", "goal.measures"], basis: ["goal/test-right-first-time"],
         saying: "what each person must be able to do for the chosen way to work, in which role and how well",
+        asked: "What must somebody be able to do for the way you chose, who cannot do it yet? Say no when nobody lacks anything.",
         about: "Test value: the packer must be able to check an order against its label without help.",
       }),
     ],
@@ -104,19 +105,60 @@ export const writes: Specifications = {
       },
       {
         record: Values, for: "what the business will not do, so that no way of saving effort breaks it", needed: false,
-        missing: { go_on: "The options are written from the goal, and say that no values were read." },
+        missing: {
+          go_on: "The options are written from the goal, and the promise says that no values were read.",
+          leaves: [
+            { write: 0, is: { options: ["Whoever does the work checks it before it leaves", "A second person checks each packed order before the parcel is closed", "Check one in ten and fix what customers report", "Send everything out unchecked and put right what comes back. No values were read, so nothing rules this out"] } },
+            { write: 2, is: { about: "Test value: good work is an order that is right. No values were read, so this promise rests on the goal alone.", basis: ["goal/test-right-first-time"] } },
+          ],
+        },
         good: { values: [{ name: "Test care", meaning: "Test value: we would rather be late than wrong" }], will_not: ["Send out work we know is wrong"] },
-        poor: { when: "nothing is named that the business will not do", like: { will_not: [] }, then: { go_on: "The values are used as they are, and no option is ruled out by them." } },
+        poor: { when: "nothing is named that the business will not do", like: { will_not: [] }, then: {
+          go_on: "The values are used as they are, and no option is ruled out by them.",
+          leaves: [
+            { write: 0, is: { options: ["Whoever does the work checks it before it leaves", "A second person checks each packed order before the parcel is closed", "Check one in ten and fix what customers report", "Send everything out unchecked and put right what comes back"] } },
+            { write: 2, is: { about: "Test value: good work is an order that is right. We would rather be late than wrong." } },
+          ],
+        } },
         changed: { mark: "The decision is marked when the way chosen would now break a value." },
         taken_back: { go_on: "The way chosen still serves the goal. Nothing rested on the value alone." },
       },
       {
         record: Process, for: "how the work is done today, and whether a process already looks after quality", needed: false,
-        missing: { go_on: "The options are written from the goal, and the process that keeps quality up may be the first one written down." },
+        missing: {
+          go_on: "The options are written from the goal, and the process that keeps quality up may be the first one written down. Nobody beside the owner of the goal is known to do the work, so no rights are asked for.",
+          leaves: [
+            { write: 0, is: { options: ["Whoever does the work checks it before it leaves", "A second person checks every piece", "Check one in ten and fix what customers report"] } },
+            { write: 3, not_written: true },
+          ],
+        },
         good: { id: "test-packing", name: "Test packing", purpose: "Test value", trigger: "An order is paid", owner: "test-packer", status: "active", steps: [{ id: "pack", do: "Pack the order and close the parcel", by: "test-packer" }] },
-        poor: { when: "it is retired", like: { status: "retired" }, then: { go_on: "Nobody works that way any more, so it shapes no option and does not count as looking after quality." } },
+        poor: { when: "it is retired", like: { status: "retired" }, then: {
+          go_on: "Nobody works that way any more, so it shapes no option and names nobody who does the work.",
+          leaves: [
+            { write: 0, is: { options: ["Whoever does the work checks it before it leaves", "A second person checks every piece", "Check one in ten and fix what customers report"] } },
+            { write: 3, not_written: true },
+          ],
+        } },
         changed: { mark: "The decision is marked when the work is now done in a way the check chosen does not fit, such as by a supplier." },
         taken_back: { go_on: "The way chosen is for all the work, and one process fewer does not change it." },
+      },
+    ],
+    tries: [
+      {
+        when: "the goal has another name", reads: { goal: { id: "test-come-back" } },
+        leaves: [
+          { write: 2, is: { basis: ["goal/test-come-back", "values/values"] } }, { write: 3, is: { basis: ["goal/test-come-back", "process/test-packing"] } },
+          { write: 4, is: { basis: ["goal/test-come-back"] } },
+        ],
+      },
+      {
+        when: "a process keeps quality up already",
+        reads: { process: { id: "keep-quality-up", name: "Test keeping quality up", trigger: "The first Monday of the month", steps: [{ id: "read-figures", do: "Read the quality figures", by: "test-packer" }] } },
+        leaves: [
+          { write: 0, is: { options: ["Whoever does the work checks it before it leaves", "A second person checks every piece", "Check one in ten and read the result with the quality figures each month"] } },
+          { write: 1, not_written: true }, { write: 3, is: { basis: ["goal/test-right-first-time", "process/keep-quality-up"] } },
+        ],
       },
     ],
     left: [{ contents: [2, 3, 4], why: "They wait for quality-plan, which holds the way chosen, what it covers and the standards. Until then the decision says which way was chosen and what could stop it." }],
@@ -126,12 +168,12 @@ export const writes: Specifications = {
     writes: [
       {
         record: Process, act: "create", one: "one for each part the business needs and does not have, such as checking that rules are kept. 13.3.1.2 writes how trouble is looked for and 13.3.1.5 how mistakes are put right, so neither is written here again",
-        only_when: "a part is needed that none of the processes on record covers",
+        only_when: "a person names a part that is needed and that none of the processes on record covers", due: { in_order: true, by: "person" },
         fields: {
           id: { set: "the part, in a few words" },
           name: { asked: "Beside looking for trouble early and putting mistakes right, what else do you need to do about quality, such as checking that the rules are kept?" },
           purpose: { written: ["goal.statement"], saying: "what this part does for the goal" },
-          functions: { computed: ["process.functions"], by: "each function whose daily work this part has to reach, taken from the processes the business has" },
+          functions: { computed: ["process.functions"], by: "every function that a process in use runs through, each once, in the order the processes name them" },
           trigger: { asked: "What should set it off in a normal week?" },
           owner: { asked: "Who runs it?" },
           status: { set: "draft" },
@@ -143,14 +185,14 @@ export const writes: Specifications = {
         closes: [2],
       },
       asks({
-        from: "13.3.4.2", wants: Goal, closes: [3, 4], drawn: ["goal.statement", "goal.measures", "metric-reading.value"], basis: ["goal/test-right-first-time"],
+        from: "13.3.4.2", wants: Goal, closes: [3, 4], drawn: ["goal.statement", "goal.measures", "metric-reading.value"], basis: ["goal/test-right-first-time", "metric-reading/test-late-parcels-2025-12-31"],
         saying: "each quality goal, with the figure it is measured by, the figure to reach, the day and the one who answers for it",
         asked: "What should be better about your work, how good is it today, how good must it get and by what day? Who answers for it?",
         about: "Test value: 98 in 100 orders are right the first time by June 30. The founder answers for it. It is 95 in 100 today.",
       }),
       {
         record: Project, act: "create", one: "one project for getting the parts into use and reaching the goals",
-        only_when: "reaching the goals takes more than can be done within daily work",
+        only_when: "a person says that reaching the goals takes more than can be done within daily work", due: { in_order: true, by: "person" },
         fields: {
           id: { set: "the piece of work, in a few words" },
           name: { set: "Get quality work going" },
@@ -171,9 +213,9 @@ export const writes: Specifications = {
       },
       {
         record: Metric, act: "create", one: "one measure for each quality goal",
-        only_when: "no measure reads this goal yet",
+        only_when: "no reading on record, counted or forecast, is of this measure of the goal, so nobody has defined it yet", due: { in_order: true, by: "rule" },
         fields: {
-          id: { set: "what is measured, in a few words" }, name: { written: ["goal.measures"], saying: "what is measured, in a few words" },
+          id: { copied: "goal.measures[].id" }, name: { written: ["goal.measures"], saying: "what is measured, in a few words" },
           information_need: { written: ["goal.statement"], saying: "the question a reading answers" },
           kind: { set: "derived" }, attribute: { written: ["goal.measures"], saying: "the one thing about the work that is counted" }, unit: { copied: "goal.measures[].unit" },
           measurement_function: { asked: "What do you count, and out of how many?" },
@@ -189,9 +231,9 @@ export const writes: Specifications = {
       },
       {
         record: MetricReading, act: "create", one: "the first reading of each measure, before anything is changed",
-        only_when: "the measure has no reading yet",
+        only_when: "no counted reading on record is of this measure. A forecast is not counted", due: { in_order: true, by: "rule" },
         fields: {
-          id: { set: "the measure and the day" }, metric: { set: "the measure written above" }, as_of: { set: "the last day of the last full month" },
+          id: { set: "the measure and the day" }, metric: { copied: "goal.measures[].id" }, as_of: { set: "the last day of the last full month" },
           value: { asked: "What was this figure last month? Count it from what you have, and do not guess." },
           count: { asked: "How many did you count?" }, source: { asked: "Where did you count it from?" },
           note: { set: "The first figure, taken before anything was changed" },
@@ -204,7 +246,7 @@ export const writes: Specifications = {
       {
         record: Goal, for: "the larger goal the quality goals must serve", needed: true,
         missing: { wait: "A target for quality would serve nothing. It opens once the business has a goal." },
-        good: { id: "test-right-first-time", statement: "Test value: customers come back because the order was right", kind: "venture", status: "active", measures: [{ id: "right", statement: "orders right the first time", target: 98, unit: "percent" }] },
+        good: { id: "test-right-first-time", statement: "Test value: customers come back because the order was right", kind: "venture", status: "active", measures: [{ id: "orders-right-first-time", statement: "orders right the first time", target: 98, unit: "percent" }] },
         poor: { when: "the goal is only proposed", like: { status: "proposed" }, then: { wait: "It opens once a person has said the goal stands, since money and days are planned on it." } },
         changed: { propose_again: "The quality goals and the project's days are worked out again from the new goal, and a person agrees them." },
         taken_back: { mark: "The project is marked so that a person can say whether it still has a reason." },
@@ -219,11 +261,43 @@ export const writes: Specifications = {
       },
       {
         record: MetricReading, for: "figures about the work that are there already, so the goals start from what is known and nothing is counted a second time", needed: false,
-        missing: { go_on: "No figure is known, so the first one is counted for every quality goal before its target is agreed." },
+        missing: {
+          go_on: "No figure is known, so the first one is counted for every quality goal before its target is agreed. The request rests on no figure.",
+          leaves: [{ write: 1, is: { basis: ["goal/test-right-first-time"] } }],
+        },
         good: { id: "test-late-parcels-2025-12-31", metric: "test-late-parcels", as_of: "2025-12-31", value: 8, count: 40, scenario: "actual" },
-        poor: { when: "it is a forecast and not a count", like: { scenario: "forecast" }, then: { go_on: "It does not count as a first figure, so one is taken from what really happened." } },
+        poor: { when: "it is a forecast and not a count", like: { id: "orders-right-first-time-2026-01-31", metric: "orders-right-first-time", as_of: "2026-01-31", value: 97, scenario: "forecast" }, then: {
+            go_on: "It does not count as a first figure, so one is taken from what really happened, and the request does not rest on it. The measure it is a forecast of is there already and is not written again.",
+            leaves: [{ write: 1, is: { basis: ["goal/test-right-first-time"] } }, { write: 3, not_written: true }],
+          } },
         changed: { go_on: "The first figure stays the first. A newer one shows how far things have come since." },
         taken_back: { mark: "A goal that started from this figure is marked, because its target may now be too easy or out of reach." },
+      },
+    ],
+    tries: [
+      {
+        when: "the goal is about another thing, and the work runs through another function",
+        reads: {
+          goal: { id: "test-on-the-day", statement: "Test value: customers come back because the order came on the day", measures: [{ id: "orders-on-the-day", statement: "orders that arrive on the day", target: 98, unit: "orders in 100" }] },
+          process: { functions: ["service-delivery"] },
+        },
+        leaves: [
+          { write: 0, is: { functions: ["service-delivery"] } },
+          { write: 1, is: { about: "Test value: 98 in 100 orders arrive on the day by June 30. The founder answers for it. It is 95 in 100 today.", basis: ["goal/test-on-the-day", "metric-reading/test-late-parcels-2025-12-31"] } },
+          { write: 2, is: { purpose: "Test value: orders arrive on the day", serves: ["test-on-the-day"] } },
+          {
+            write: 3,
+            is: {
+              id: "orders-on-the-day", name: "Orders on the day", information_need: "Do customers get the order on the day we said?", attribute: "orders that arrive on the day", unit: "orders in 100",
+              measurement_function: "orders that arrived on the day, over all orders sent in the month", decision_criteria: "Below 95 we stop and look at every late order of the month", goal: "test-on-the-day",
+            },
+          },
+          { write: 4, is: { id: "orders-on-the-day-2025-12-31", metric: "orders-on-the-day" } },
+        ],
+      },
+      {
+        when: "the measure of the goal has been counted already", reads: { "metric-reading": { id: "test-right-in-november", metric: "orders-right-first-time", as_of: "2025-11-30", value: 95 } },
+        leaves: [{ write: 1, is: { basis: ["goal/test-right-first-time", "metric-reading/test-right-in-november"] } }, { write: 3, not_written: true }, { write: 4, not_written: true }],
       },
     ],
     left: [{ contents: [1], why: "It waits for quality-plan, which holds what is covered and what is left out with the reason. Until then the functions named on each process show where it reaches." }],
@@ -232,11 +306,11 @@ export const writes: Specifications = {
     leaves: "Every process that quality depends on says why, what it takes in and hands on and who does each step, and has one measure. A failure that no one has on record yet is asked of risk and compliance, with what stops it.",
     writes: [
       {
-        record: Process, act: "modify", one: "each process where a mistake would reach a customer. The others are left as they are",
+        record: Process, act: "modify", one: "each active process whose outputs no other process takes in, so that a mistake in it reaches a customer. The others are left as they are",
         fields: {
           critical_to_quality: { asked: "What would a customer notice if this went wrong?" },
           requirements: { written: ["process.inputs", "process.outputs", "process.suppliers", "process.customers"], saying: "each thing taken in or handed on, the other party, and what it must meet in terms somebody could check" },
-          links: { computed: ["process.inputs", "process.outputs"], by: "where the output of one process is the input of another, each names the other" },
+          links: { computed: ["process.inputs", "process.outputs"], by: "for each input that another process names, word for word, among its outputs: that process, from, and the input" },
           owner: { asked: "Who is the one person who answers for this process?" },
           steps: { asked: "Who does each step?" },
         },
@@ -244,14 +318,14 @@ export const writes: Specifications = {
           critical_to_quality: "Test value: the parcel comes late or not at all",
           requirements: [{ what: "The packed parcel", side: "input", party: "test-packer", must_meet: "The label matches the order" }, { what: "The delivered parcel", side: "output", party: "The customer", must_meet: "It arrives on the day promised" }],
           links: [{ process: "test-packing", side: "from", passes: "The packed parcel" }],
-          owner: "test-founder",
+          owner: "test-packer",
           steps: [{ id: "hand-over", do: "Hand the parcel to the carrier", by: "test-packer" }],
         },
         closes: [1, 2, 3],
       },
       {
         record: Metric, act: "create", one: "one measure for each of these processes",
-        only_when: "the process has no measure yet",
+        only_when: "the process holds no figures about its own runs yet", due: { in_order: true, by: "rule" },
         fields: {
           id: { set: "the process and what is measured" }, name: { written: ["process.name", "process.outputs"], saying: "what is measured, in a few words" },
           information_need: { written: ["process.purpose"], saying: "the question that shows whether the process does what it is for" },
@@ -262,18 +336,18 @@ export const writes: Specifications = {
         },
         example: {
           id: "test-delivery-on-the-day", name: "Test delivered on the day promised", information_need: "Do parcels arrive when we said they would?", kind: "derived", entity: "test-delivery", attribute: "arrived on the day promised", unit: "percent",
-          measurement_function: "parcels that arrived on the day promised, over all parcels sent", target: { value: 95, direction: "up" }, bands: { warning: 92, breach: 85 }, owner: "test-founder",
+          measurement_function: "parcels that arrived on the day promised, over all parcels sent", target: { value: 95, direction: "up" }, bands: { warning: 92, breach: 85 }, owner: "test-packer",
         },
         closes: [6],
       },
       asks({
-        from: "13.3.4.3", wants: Risk, closes: [4], only_when: "the process can fail in a way that no risk on record covers", drawn: ["process.steps", "postmortem.contributing_causes"], basis: ["process/test-delivery", "postmortem/test-lost-parcel"],
+        from: "13.3.4.3", wants: Risk, closes: [4], only_when: "a person names a way the process can fail that no risk on record covers", due: { in_order: true, by: "person" }, drawn: ["process.steps", "postmortem.contributing_causes"], basis: ["process/test-delivery", "postmortem/test-lost-parcel"],
         saying: "each way the process can fail, why, how often that is likely and what one failure would cost",
         asked: "How could this process go wrong? What would cause it, how often might it happen in a year, and what would it cost you?",
         about: "Test value: the carrier loses a parcel and nobody can show it was handed over, as in December, when no receipt was asked for. Perhaps twice a year, at 50 to 200 dollars each.",
       }),
       asks({
-        from: "13.3.4.3", wants: Control, closes: [5], only_when: "a failure that matters has nothing on record that stops or catches it", drawn: ["process.steps", "postmortem.actions"], basis: ["process/test-delivery", "postmortem/test-lost-parcel"],
+        from: "13.3.4.3", wants: Control, closes: [5], only_when: "a person names what stops or catches a failure, and it is not on record", due: { in_order: true, by: "person" }, drawn: ["process.steps", "postmortem.actions"], basis: ["process/test-delivery", "postmortem/test-lost-parcel"],
         saying: "what stops or catches each failure, who does it, how often and what shows that it was done",
         asked: "What do you do today to stop or catch each of these? Who does it, how often, and what shows that it was done?",
         about: "Test value: since the parcel lost in December, the packer asks for a receipt for every parcel and keeps it with the order.",
@@ -287,17 +361,51 @@ export const writes: Specifications = {
           id: "test-delivery", name: "Test delivery", purpose: "Test value: the customer has the parcel on the day we promised", trigger: "A parcel is packed", owner: "test-packer", status: "active",
           suppliers: ["test-packer"], inputs: ["The packed parcel"], outputs: ["The delivered parcel"], customers: ["The customer"], steps: [{ id: "hand-over", do: "Hand the parcel to the carrier" }], ends_when: "The customer has the parcel",
         },
+        also: [{ id: "test-packing", name: "Test packing", purpose: "Test value", trigger: "An order is paid", owner: "test-packer", status: "active", inputs: ["The paid order"], outputs: ["The packed parcel", "The delivery note"] }],
         poor: { when: "it is not said what comes out of the process", like: { outputs: [] }, then: { ask: "What does this process hand over when it is done, and to whom?" } },
         changed: { propose_again: "When what goes in or comes out has changed, the requirements and the links are written again for that process alone." },
         taken_back: { mark: "The measure is marked, since the process it reads is no longer one. Any process linked to it is marked too." },
       },
       {
         record: Postmortem, for: "what has gone wrong before, which shows better than a guess what can fail", needed: false,
-        missing: { go_on: "The failures are what the people who do the work can think of, and the request says none has been looked into yet." },
+        missing: {
+          go_on: "The failures are what the people who do the work can think of, and the requests rest on the process alone, since nothing that went wrong has been looked into yet.",
+          leaves: [
+            { write: 2, is: { about: "Test value: the carrier loses a parcel and nobody can show it was handed over. Perhaps twice a year, at 50 to 200 dollars each.", basis: ["process/test-delivery"] } },
+            { write: 3, is: { about: "Test value: the packer counts the parcels before the carrier takes them, and writes the number down each day.", basis: ["process/test-delivery"] } },
+          ],
+        },
         good: { id: "test-lost-parcel", title: "Test lost parcel", date: "2025-12-01", trigger: "customer-visible-failure", summary: "Test value", contributing_causes: ["No receipt was asked for"], actions: [{ action: "Ask for a receipt", kind: "preventive", owner: "test-packer", due: null, status: "done" }], status: "reviewed" },
-        poor: { when: "it is a draft nobody has read", like: { status: "draft" }, then: { go_on: "It is used, and the request says its causes have not been looked at by a person." } },
+        poor: { when: "it is a draft nobody has read", like: { status: "draft" }, then: { go_on: "It is used as it is, and both requests name it. What it says did happen, and its own status shows that nobody has read it through yet.", leaves: [] } },
         changed: { mark: "A new cause marks the request for risks when no failure named there covers it." },
         taken_back: { go_on: "A failure that did not happen could still happen. The risk is left for its owner to judge." },
+      },
+    ],
+    tries: [
+      {
+        when: "the process and the account have other names, and somebody else owns the process",
+        reads: { process: { id: "test-parcel-round", owner: "test-driver" }, postmortem: { id: "test-parcel-gone" } },
+        leaves: [
+          { write: 0, is: { owner: "test-driver" } }, { write: 1, is: { id: "test-parcel-round-on-the-day", entity: "test-parcel-round", owner: "test-driver" } },
+          { write: 2, is: { basis: ["process/test-parcel-round", "postmortem/test-parcel-gone"] } }, { write: 3, is: { basis: ["process/test-parcel-round", "postmortem/test-parcel-gone"] } },
+        ],
+      },
+      {
+        when: "the process takes in two things from another one, and has figures already",
+        reads: { process: { inputs: ["The packed parcel", "The delivery note"], measures: { runs: 40, first_pass_yield: 0.9 } } },
+        leaves: [
+          {
+            write: 0,
+            is: {
+              requirements: [
+                { what: "The packed parcel", side: "input", party: "test-packer", must_meet: "The label matches the order" }, { what: "The delivery note", side: "input", party: "test-packer", must_meet: "It names every thing in the parcel" },
+                { what: "The delivered parcel", side: "output", party: "The customer", must_meet: "It arrives on the day promised" },
+              ],
+              links: [{ process: "test-packing", side: "from", passes: "The packed parcel" }, { process: "test-packing", side: "from", passes: "The delivery note" }],
+            },
+          },
+          { write: 1, not_written: true },
+        ],
       },
     ],
     left: [],
@@ -306,10 +414,10 @@ export const writes: Specifications = {
     leaves: "Each area of work has a written procedure that names the rules it follows, one process keeps documents current and one measure shows whether procedures are followed. Rules or roles that are missing are asked for.",
     writes: [
       {
-        record: Process, act: "modify", one: "each active process whose steps or rules are not written down",
+        record: Process, act: "modify", one: "each active process that does not hold both its steps and the rules it follows",
         fields: {
           steps: { asked: "Tell me how this is done, in order. Who does each step, and where does somebody check before going on?" },
-          governed_by: { computed: ["policy.id", "policy.scope", "obligation.id", "obligation.title"], by: "each rule set or duty whose scope takes in this work" },
+          governed_by: { computed: ["policy.id", "policy.status", "obligation.id", "obligation.status"], by: "the place of every policy that is approved, then of every duty that applies to the business" },
         },
         example: {
           steps: [{ id: "check-address", do: "Read the address back against the order", by: "test-packer", control_point: true }, { id: "close-it", do: "Close the parcel and put it on the shelf for the carrier", by: "test-packer" }],
@@ -319,7 +427,7 @@ export const writes: Specifications = {
       },
       {
         record: Process, act: "create", one: "the one process by which a document is agreed, changed and kept",
-        only_when: "it is not written down yet. It serves every document, so it is written once",
+        only_when: "no process on record is called keep-documents-current. It serves every document, so it is written once", due: { in_order: true, by: "rule" },
         fields: {
           id: { set: "keep-documents-current" }, name: { set: "Keep documents current" },
           purpose: { set: "Everyone works from the wording that holds today, and an older one can still be found" },
@@ -338,7 +446,7 @@ export const writes: Specifications = {
       },
       {
         record: Metric, act: "create", one: "the one measure of whether the written way is the way work is done",
-        only_when: "it is the first time a procedure is written. The same measure serves the ones after it",
+        only_when: "no process on record holds its steps yet, so this is the first procedure. The same measure serves the ones after it", due: { in_order: true, by: "rule" },
         fields: {
           id: { set: "procedures-followed" }, name: { set: "Procedures followed" },
           information_need: { set: "Is the work done the way we wrote it down?" },
@@ -353,12 +461,13 @@ export const writes: Specifications = {
         closes: [7],
       },
       asks({
-        from: "13.3.4.4", wants: Policy, closes: [1, 2], only_when: "there is no policy on quality yet, or a procedure needs a rule that the policy asked for in 13.3.4.1 leaves out", drawn: ["policy.purpose", "policy.rules", "obligation.title", "process.name"], basis: ["policy/test-quality", "process/test-packing"],
+        from: "13.3.4.4", wants: Policy, closes: [1, 2], only_when: "a person names a rule the work needs that no policy on record holds", due: { in_order: true, by: "person" }, drawn: ["policy.purpose", "policy.rules", "obligation.title", "process.name"], basis: ["policy/test-quality", "obligation/test-delivery-notice", "process/test-packing"],
         saying: "the rules everyone keeps to that are not in the policy yet, whom and what they bind and what they leave out, and that it needs a person's yes and the day it starts",
+        asked: "Which rules must everyone keep to that no policy says yet? Whom do they bind, what do they leave out, and from what day? Say no when nothing is missing.",
         about: "Test value: the policy says we put mistakes right at our own cost. Two rules are missing: nothing leaves without its check, and a mistake is told the same day. They bind everyone who touches an order and leave out samples. The founder says yes before February 1.",
       }),
       asks({
-        from: "13.3.4.4", wants: OrgUnit, closes: [3], only_when: "more than one person looks after quality", drawn: ["process.owner"], basis: ["process/test-packing"],
+        from: "13.3.4.4", wants: OrgUnit, closes: [3], only_when: "the processes, policies and duties on record have more than one owner between them", due: { in_order: true, by: "rule" }, drawn: ["process.owner", "policy.owner", "obligation.owner"], basis: ["process/test-packing", "policy/test-quality", "obligation/test-delivery-notice"],
         saying: "who holds each quality role, where one person may hold several",
         asked: "Who looks after the documents, who reads the figures and who checks the work? One person may do all three.",
         about: "Test value: the founder looks after the documents and the figures. The packer does the packing check.",
@@ -375,19 +484,63 @@ export const writes: Specifications = {
       },
       {
         record: Policy, for: "the promise on quality that 13.3.4.1 asked for, and any other rules that bind the work", needed: false,
-        missing: { go_on: "The procedures name the duties alone, and the request asks for the whole policy and not only its rules." },
+        missing: {
+          go_on: "The procedures name the duties alone, and the person is asked for the whole policy, since none holds any rule.",
+          leaves: [
+            { write: 0, is: { governed_by: ["legal/obligations/test-delivery-notice"] } },
+            { write: 3, is: { about: "Test value: there is no policy yet. It says that mistakes are put right at our own cost, nothing leaves without its check, and a mistake is told the same day. It binds everyone who touches an order and leaves out samples. The founder says yes before February 1.", basis: ["obligation/test-delivery-notice", "process/test-packing"] } },
+            { write: 4, is: { basis: ["process/test-packing", "obligation/test-delivery-notice"] } },
+          ],
+        },
         good: { id: "test-quality", status: "approved", title: "Test quality", topic: "other", purpose: "Test value: work is right the first time", scope: "Everyone who touches an order", owner: "test-founder", rules: [{ id: "put-right", text: "We put our mistakes right at our own cost" }], effective_from: "2026-01-01", review_date: "2027-01-01" },
-        poor: { when: "it is a draft nobody has approved", like: { status: "draft" }, then: { go_on: "No procedure names it yet, because a draft binds nobody." } },
+        poor: { when: "it is a draft nobody has approved", like: { status: "draft" }, then: {
+          go_on: "No procedure names it yet, because a draft binds nobody. The requests still read what it says and who owns it.",
+          leaves: [{ write: 0, is: { governed_by: ["legal/obligations/test-delivery-notice"] } }],
+        } },
         changed: { mark: "Each procedure that names it is marked, so its owner can see whether a step now breaks a rule." },
         taken_back: { mark: "Each procedure that names it is marked, since it points at a rule that no longer holds." },
       },
       {
         record: Obligation, for: "the duties set from outside that a procedure has to meet", needed: false,
-        missing: { go_on: "The procedures name the business's own rules, and the result says no outside duty was on record." },
+        missing: {
+          go_on: "The procedures name the business's own rules, and the result says no outside duty was on record.",
+          leaves: [
+            { write: 0, is: { governed_by: ["legal/policies/test-quality"] } }, { write: 3, is: { basis: ["policy/test-quality", "process/test-packing"] } },
+            { write: 4, is: { basis: ["process/test-packing", "policy/test-quality"] } },
+          ],
+        },
         good: { id: "test-delivery-notice", title: "Test notice of delivery times", kind: "notice", authority: "Test authority", basis: "Test rule 1", recurrence: "annual", due_date: "2026-06-30", prep_days: 5, owner: "test-founder", status: "upcoming" },
-        poor: { when: "the duty does not apply to this business", like: { status: "not-applicable" }, then: { go_on: "It is left out of every procedure." } },
+        poor: { when: "the duty does not apply to this business", like: { status: "not-applicable" }, then: {
+          go_on: "It is left out of every procedure and of both requests.",
+          leaves: [
+            { write: 0, is: { governed_by: ["legal/policies/test-quality"] } }, { write: 3, is: { basis: ["policy/test-quality", "process/test-packing"] } },
+            { write: 4, is: { basis: ["process/test-packing", "policy/test-quality"] } },
+          ],
+        } },
         changed: { mark: "The procedures that carry it out are marked at once, because the duty holds whether or not they are rewritten." },
         taken_back: { mark: "The procedures are marked, since a step may be there for a duty that was never owed." },
+      },
+    ],
+    tries: [
+      {
+        when: "the process, the policy and the duty have other names", reads: { process: { id: "test-wrapping" }, policy: { id: "test-good-work" }, obligation: { id: "test-notice-of-days" } },
+        leaves: [
+          { write: 0, is: { governed_by: ["legal/policies/test-good-work", "legal/obligations/test-notice-of-days"] } },
+          { write: 3, is: { basis: ["policy/test-good-work", "obligation/test-notice-of-days", "process/test-wrapping"] } },
+          { write: 4, is: { basis: ["process/test-wrapping", "policy/test-good-work", "obligation/test-notice-of-days"] } },
+        ],
+      },
+      {
+        when: "the way documents are kept is on record already, and one person owns everything",
+        reads: { process: { id: "keep-documents-current", name: "Test keeping documents current", trigger: "Someone wants to change a document", owner: "test-founder" } },
+        leaves: [
+          { write: 0, is: { steps: [{ id: "read-change", do: "Read the change and say yes or no", by: "test-founder", control_point: true }, { id: "put-away", do: "Put the old wording away with its day", by: "test-founder" }] } },
+          { write: 1, not_written: true }, { write: 3, is: { basis: ["policy/test-quality", "obligation/test-delivery-notice", "process/keep-documents-current"] } }, { write: 4, not_written: true },
+        ],
+      },
+      {
+        when: "the steps are written already, and only the rules they follow are not", reads: { process: { steps: [{ id: "close-it", do: "Close the parcel", by: "test-packer" }] } },
+        leaves: [{ write: 2, not_written: true }],
       },
     ],
     left: [{ contents: [6], why: "It waits for process-baseline, which holds the lowest and the highest reading that still count as normal. A measure's bands warn in one direction only." }],
@@ -397,14 +550,14 @@ export const writes: Specifications = {
     writes: [
       {
         record: MetricReading, act: "create", one: "one for each quality measure that is due",
-        only_when: "a measure that is due has no reading for the period yet",
+        only_when: "no reading on record of the measure is for the last day of the last full month", due: { in_order: true, by: "rule" },
         fields: {
-          id: { set: "the measure and the day" }, metric: { copied: "metric.id" }, as_of: { set: "the last day of the period under review" },
+          id: { set: "the measure and the day" }, metric: { copied: "metric.id" }, as_of: { set: "the last day of the last full month" },
           value: { asked: "What was this figure for the period, counted the way the measure says?" },
           count: { asked: "How many did you count?" }, source: { asked: "Where did you count it from?" },
           definition_version: { copied: "metric.defined_on" },
         },
-        example: { id: "test-right-first-time-2025-12-31", metric: "test-right-first-time", as_of: "2025-12-31", value: 96, count: 120, source: "Test value: the orders of the last three months", definition_version: "2025-10-01" },
+        example: { id: "test-right-first-time-2025-12-31", metric: "test-right-first-time", as_of: "2025-12-31", value: 96, count: 120, source: "Test value: the orders of December", definition_version: "2025-10-01" },
         closes: [3],
       },
       {
@@ -413,7 +566,7 @@ export const writes: Specifications = {
           id: { set: "the review and its day" },
           question: { set: "Does the way we look after quality work well enough, and what do we change?" },
           options: {
-            written: ["metric-reading.value", "metric.target.value", "goal.statement", "audit.conclusion", "corrective-action.status", "benchmark-comparison.our_position", "postmortem.lessons"],
+            written: ["metric-reading.value", "metric-reading.count", "metric.target.value", "goal.statement", "audit.conclusion", "corrective-action.status", "corrective-action.steps", "benchmark-comparison.our_position", "postmortem.contributing_causes", "postmortem.lessons"],
             saying: "keep it as it is, or each change the facts point to, with the facts beside it",
           },
           answer: { asked: "Is it good enough? What will you change, if anything?" },
@@ -424,7 +577,7 @@ export const writes: Specifications = {
         },
         example: {
           id: "quality-review-2026-01-02", question: "Does the way we look after quality work well enough, and what do we change?",
-          options: ["Keep it as it is: 96 in 100 orders were right", "Change how addresses are read: three of the five mistakes began there"],
+          options: ["Keep it as it is: 96 in 100 orders were right, up from 95. The goal is 98 by June 30, and we stand above the middle of our kind", "Ask for proof at every hand-over, as the lost parcel taught us", "Do the check on busy days too, where the audit found it is not done", "See whether a receipt is asked for every time, which nobody has looked at"],
           answer: "Good enough but for addresses. We change how they are read.", reasons: [{ claim: "Test value: the same mistake came back after we thought it was fixed", kind: "for" }],
           decided_by: "test-founder", decided_at: "2026-01-02", status: "decided",
         },
@@ -432,7 +585,7 @@ export const writes: Specifications = {
       },
       {
         record: Project, act: "create", one: "one for each improvement agreed in the review",
-        only_when: "the answer is to change something, and the change is too big for daily work",
+        only_when: "a person says there is something to change, and that it is too big for daily work", due: { in_order: true, by: "person" },
         fields: {
           id: { set: "the improvement, in a few words" }, name: { asked: "What will you call this piece of work?" },
           purpose: { asked: "What will be better once it is done?" },
@@ -443,18 +596,18 @@ export const writes: Specifications = {
         closes: [8],
       },
       asks({
-        from: "13.3.4.5", wants: Meeting, closes: [1], only_when: "the review is held with someone else. A founder alone needs no sitting, and the decision holds the day", drawn: ["metric.name", "goal.statement"], basis: ["metric/test-right-first-time"],
+        from: "13.3.4.5", wants: Meeting, closes: [1], only_when: "a person says the review is held with someone else. A founder alone needs no sitting, and the decision holds the day", due: { in_order: true, by: "person" }, drawn: ["metric.name", "goal.statement"], basis: ["metric/test-right-first-time", "goal/test-quality-goal"],
         saying: "a sitting on how quality stands, who takes part, on what day, and the facts to read first",
         asked: "On what day will you go through this, and who should be there?",
         about: "Test value: the founder and the packer sit down on January 2 for an hour, with the figures and the complaints of the last three months.",
       }),
       asks({
-        from: "13.3.4.5", wants: CorrectiveAction, closes: [5], only_when: "a fix is late, or is said to be done and nobody has looked whether it worked", drawn: ["corrective-action.title", "corrective-action.status", "corrective-action.steps"], basis: ["corrective-action/test-receipts"],
+        from: "13.3.4.5", wants: CorrectiveAction, closes: [5], only_when: "a step of a fix is past its day and not done, or every step is done and there is no day on which somebody checked that it worked", due: { in_order: true, by: "rule" }, drawn: ["corrective-action.title", "corrective-action.status", "corrective-action.steps"], basis: ["corrective-action/test-receipts"],
         saying: "for each fix that is said to be done, that somebody who did not do it looks whether it worked, and for each that is late, a new day",
-        about: "Test value: the packer has asked for receipts since December 12, and nobody has looked whether it is done every time. Somebody other than the packer looks at ten orders by January 10.",
+        about: "Test value: the packer has asked for a receipt every time since December 12, and nobody has looked whether that worked. Who looks, other than the packer, and by what day?",
       }),
       asks({
-        from: "13.3.4.5", wants: Risk, closes: [6], only_when: "something is about to change that could make the work worse", drawn: ["postmortem.contributing_causes", "postmortem.lessons"], basis: ["postmortem/test-lost-parcel"],
+        from: "13.3.4.5", wants: Risk, closes: [6], only_when: "a person names something about to change that could make the work worse", due: { in_order: true, by: "person" }, drawn: ["postmortem.contributing_causes", "postmortem.lessons"], basis: ["postmortem/test-lost-parcel"],
         saying: "each change that is coming and could make the work worse, why, and what it could lead to",
         asked: "What is about to change that could make your work worse, such as new people, a new supplier or a busy season? What could it lead to?",
         about: "Test value: a new packer starts in March and has never used the check, so mistakes may go up for a month.",
@@ -473,49 +626,103 @@ export const writes: Specifications = {
         record: MetricReading, for: "the readings already taken, so the review sees which way each figure went", needed: true,
         missing: { wait: "One figure alone does not show whether things got better. It opens once the first figure from 13.3.4.2 is there to set it beside." },
         good: { id: "test-right-first-time-2025-11-30", metric: "test-right-first-time", as_of: "2025-11-30", value: 95, count: 40, scenario: "actual" },
-        poor: { when: "it rests on a handful of cases", like: { count: 2 }, then: { go_on: "It is shown with its count, and the options say it proves little." } },
+        poor: { when: "it rests on a handful of cases", like: { count: 2 }, then: {
+          go_on: "It is shown with its count, and the options say it proves little.",
+          leaves: [{ write: 1, is: { options: ["Keep it as it is: 96 in 100 orders were right, up from 95 the month before. That was from 2 orders and proves little. The goal is 98 by June 30, and we stand above the middle of our kind", "Ask for proof at every hand-over, as the lost parcel taught us", "Do the check on busy days too, where the audit found it is not done", "See whether a receipt is asked for every time, which nobody has looked at"] } }],
+        } },
         changed: { go_on: "A reading is never edited. One added later belongs to the next review." },
         taken_back: { mark: "The decision is marked if the figure would have pointed the other way." },
       },
       {
         record: Goal, for: "what looking after quality was meant to reach, and by when", needed: false,
-        missing: { go_on: "The review holds the figures against each measure's own target, and says no quality goal was read." },
+        missing: {
+          go_on: "The review holds the figures against each measure's own target, and says no quality goal was read. A sitting is asked for on the measure alone.",
+          leaves: [{ write: 1, is: { options: ["Keep it as it is: 96 in 100 orders were right, up from 95. No quality goal was read. The measure itself aims at 98, and we stand above the middle of our kind", "Ask for proof at every hand-over, as the lost parcel taught us", "Do the check on busy days too, where the audit found it is not done", "See whether a receipt is asked for every time, which nobody has looked at"] } }, { write: 3, is: { basis: ["metric/test-right-first-time"] } }],
+        },
         good: { id: "test-quality-goal", statement: "Test value: 98 in 100 orders right by June 30", kind: "function", status: "active", due: "2026-06-30" },
-        poor: { when: "the goal was dropped", like: { status: "dropped" }, then: { go_on: "It is not held against anybody. The review uses each measure's own target and says why." } },
+        poor: { when: "the goal was dropped", like: { status: "dropped" }, then: {
+          go_on: "It is not held against anybody. The review uses each measure's own target and says why. A sitting is asked for on the measure alone.",
+          leaves: [{ write: 1, is: { options: ["Keep it as it is: 96 in 100 orders were right, up from 95. The quality goal was dropped. The measure itself aims at 98, and we stand above the middle of our kind", "Ask for proof at every hand-over, as the lost parcel taught us", "Do the check on busy days too, where the audit found it is not done", "See whether a receipt is asked for every time, which nobody has looked at"] } }, { write: 3, is: { basis: ["metric/test-right-first-time"] } }],
+        } },
         changed: { mark: "Good enough for the old goal may not be for the new one, so the decision is marked." },
         taken_back: { go_on: "The figures and what was agreed on them still stand. The next review has one thing fewer to be held against." },
       },
       {
         record: Postmortem, for: "what went wrong since the last review and what was learned", needed: false,
-        missing: { go_on: "The options say nothing was looked into in the period, which is not the same as nothing going wrong." },
+        missing: {
+          go_on: "The options say nothing was looked into in the period, which is not the same as nothing going wrong. A change that is coming is asked about all the same, and the request rests on no record.",
+          leaves: [{ write: 1, is: { options: ["Keep it as it is: 96 in 100 orders were right, up from 95. The goal is 98 by June 30, and we stand above the middle of our kind", "Look into the next thing that goes wrong. Nothing was looked into this time, which does not mean nothing went wrong", "Do the check on busy days too, where the audit found it is not done", "See whether a receipt is asked for every time, which nobody has looked at"] } }, { write: 5, is: { basis: [] } }],
+        },
         good: { id: "test-lost-parcel", title: "Test lost parcel", date: "2025-12-01", trigger: "customer-visible-failure", summary: "Test value", contributing_causes: ["No receipt was asked for"], actions: [], lessons: ["Ask for proof at every hand-over"], status: "reviewed" },
-        poor: { when: "nothing was learned from it", like: { lessons: [] }, then: { go_on: "The review reads its causes and says no lesson was drawn." } },
+        poor: { when: "nothing was learned from it", like: { lessons: [] }, then: {
+          go_on: "The review reads its causes and says no lesson was drawn.",
+          leaves: [{ write: 1, is: { options: ["Keep it as it is: 96 in 100 orders were right, up from 95. The goal is 98 by June 30, and we stand above the middle of our kind", "Find out what the lost parcel teaches. No receipt was asked for, and no lesson was drawn", "Do the check on busy days too, where the audit found it is not done", "See whether a receipt is asked for every time, which nobody has looked at"] } }],
+        } },
         changed: { go_on: "A fuller account is read at the next review. The improvement already agreed goes on." },
         taken_back: { mark: "Each project that was started because of it is marked." },
       },
       {
         record: Audit, for: "what a check of the rules found since the last review", needed: false,
-        missing: { go_on: "Small businesses often have none. The options say nobody has checked from the outside." },
+        missing: {
+          go_on: "Small businesses often have none. The options say nobody has checked from the outside.",
+          leaves: [{ write: 1, is: { options: ["Keep it as it is: 96 in 100 orders were right, up from 95. The goal is 98 by June 30, and we stand above the middle of our kind", "Ask for proof at every hand-over, as the lost parcel taught us", "Have somebody check whether the rules are kept, as nobody has checked from the outside", "See whether a receipt is asked for every time, which nobody has looked at"] } }],
+        },
         good: { id: "test-audit", title: "Test audit", kind: "internal", objective: "Test value", scope: "Test value: packing", status: "completed", conclusion: "Test value: the check is done, but not on busy days" },
-        poor: { when: "the audit was called off", like: { status: "cancelled" }, then: { go_on: "It is left out, and the review says so." } },
+        poor: { when: "the audit was called off", like: { status: "cancelled" }, then: {
+          go_on: "It is left out, and the review says so.",
+          leaves: [{ write: 1, is: { options: ["Keep it as it is: 96 in 100 orders were right, up from 95. The goal is 98 by June 30, and we stand above the middle of our kind", "Ask for proof at every hand-over, as the lost parcel taught us", "Hold the audit that was called off, as nothing was found out by it", "See whether a receipt is asked for every time, which nobody has looked at"] } }],
+        } },
         changed: { mark: "A conclusion that has turned from good to bad marks the decision." },
         taken_back: { mark: "The decision is marked if it trusted that audit instead of looking for itself." },
       },
       {
         record: CorrectiveAction, for: "which fixes are open, late or not yet proved to work", needed: false,
-        missing: { go_on: "No request is made, and the options say that no fix is on record." },
+        missing: {
+          go_on: "No request is made, and the options say that no fix is on record.",
+          leaves: [{ write: 1, is: { options: ["Keep it as it is: 96 in 100 orders were right, up from 95. The goal is 98 by June 30, and we stand above the middle of our kind", "Ask for proof at every hand-over, as the lost parcel taught us", "Do the check on busy days too, where the audit found it is not done", "Agree on a fix, as none is on record"] } }, { write: 4, not_written: true }],
+        },
         good: { id: "test-receipts", title: "Test receipts", owner: "test-packer", status: "active", steps: [{ id: "ask", step: "Ask for a receipt every time", owner: "test-packer", due: "2025-12-15", done: "2025-12-12" }] },
-        poor: { when: "nobody has started on it", like: { status: "proposed" }, then: { go_on: "It is shown as not started, which is itself something for the review to settle." } },
+        poor: { when: "nobody has started on it", like: { status: "proposed", steps: [{ id: "ask", step: "Ask for a receipt every time", owner: "test-packer", due: "2026-02-01" }] }, then: {
+          go_on: "It is shown as not started, which is itself something for the review to settle. It is not late yet and there is nothing to check, so no request is made.",
+          leaves: [{ write: 1, is: { options: ["Keep it as it is: 96 in 100 orders were right, up from 95. The goal is 98 by June 30, and we stand above the middle of our kind", "Ask for proof at every hand-over, as the lost parcel taught us", "Do the check on busy days too, where the audit found it is not done", "Start on the receipts, which are due by February 1 and not begun"] } }, { write: 4, not_written: true }],
+        } },
         changed: { go_on: "Its own record says how it stands. The review does not have to be held again." },
         taken_back: { go_on: "It is no longer followed, and the improvements agreed do not depend on it." },
       },
       {
         record: BenchmarkComparison, for: "how the business stands beside others of its kind", needed: false,
-        missing: { go_on: "The review looks only at the business itself and says nobody was compared." },
+        missing: {
+          go_on: "The review looks only at the business itself and says nobody was compared.",
+          leaves: [{ write: 1, is: { options: ["Keep it as it is: 96 in 100 orders were right, up from 95. The goal is 98 by June 30, and we were compared with nobody", "Ask for proof at every hand-over, as the lost parcel taught us", "Do the check on busy days too, where the audit found it is not done", "See whether a receipt is asked for every time, which nobody has looked at"] } }],
+        },
         good: { id: "test-right-first-time-peers", metric: "test-right-first-time", as_of: "2025-12-01", our_value: 95, median: 93, our_position: "above-median", comparable: true },
-        poor: { when: "the two figures are not measured the same way", like: { comparable: false }, then: { go_on: "It is left out, because it would mislead." } },
+        poor: { when: "the two figures are not measured the same way", like: { comparable: false }, then: {
+          go_on: "It is left out, because it would mislead.",
+          leaves: [{ write: 1, is: { options: ["Keep it as it is: 96 in 100 orders were right, up from 95. The goal is 98 by June 30", "Ask for proof at every hand-over, as the lost parcel taught us", "Do the check on busy days too, where the audit found it is not done", "See whether a receipt is asked for every time, which nobody has looked at"] } }],
+        } },
         changed: { go_on: "A comparison is dated and never edited. A new one is read at the next review." },
         taken_back: { mark: "The decision is marked only if being ahead of others was a reason to change nothing." },
+      },
+    ],
+    tries: [
+      {
+        when: "every input has another name, and the measure another day it was defined on",
+        reads: {
+          metric: { id: "test-right-at-once", defined_on: "2025-11-01" }, "metric-reading": { id: "test-right-at-once-2025-11-30", metric: "test-right-at-once" }, goal: { id: "test-fewer-mistakes" },
+          postmortem: { id: "test-parcel-gone" }, "corrective-action": { id: "test-ask-for-proof" }, "benchmark-comparison": { id: "test-right-at-once-peers", metric: "test-right-at-once" },
+        },
+        leaves: [
+          { write: 0, is: { id: "test-right-at-once-2025-12-31", metric: "test-right-at-once", definition_version: "2025-11-01" } }, { write: 3, is: { basis: ["metric/test-right-at-once", "goal/test-fewer-mistakes"] } },
+          { write: 4, is: { basis: ["corrective-action/test-ask-for-proof"] } }, { write: 5, is: { basis: ["postmortem/test-parcel-gone"] } },
+        ],
+      },
+      {
+        when: "the figure for the month was counted already", reads: { "metric-reading": { id: "test-december-count", as_of: "2025-12-31", value: 96, count: 120 } },
+        leaves: [{ write: 0, not_written: true }, { write: 1, is: { options: ["Keep it as it is: 96 in 100 orders were right. The goal is 98 by June 30, and we stand above the middle of our kind", "Ask for proof at every hand-over, as the lost parcel taught us", "Do the check on busy days too, where the audit found it is not done", "See whether a receipt is asked for every time, which nobody has looked at"] } }],
+      },
+      {
+        when: "somebody has checked that the fix worked", reads: { "corrective-action": { verified_on: "2025-12-20" } },
+        leaves: [{ write: 1, is: { options: ["Keep it as it is: 96 in 100 orders were right, up from 95. The goal is 98 by June 30, and we stand above the middle of our kind", "Ask for proof at every hand-over, as the lost parcel taught us", "Do the check on busy days too, where the audit found it is not done", "Keep asking for receipts, which are asked for every time since December 12"] } }, { write: 4, not_written: true }],
       },
     ],
     left: [
@@ -541,12 +748,12 @@ export const writes: Specifications = {
       },
       {
         record: KnowledgeArticle, act: "create", one: "one for each method that worked and could work elsewhere",
-        only_when: "a method worked and could be used in other work",
+        only_when: "an account of something put right is closed, says what went well, and has every fix in it done", due: { in_order: true, by: "rule" },
         fields: {
           id: { set: "the method, in a few words" }, title: { written: ["postmortem.lessons", "postmortem.went_well"], saying: "the method, as somebody would look for it" },
           issue: { written: ["postmortem.summary", "postmortem.contributing_causes"], saying: "what kept going wrong before" },
           environment: { asked: "In which other work could this be used, and where would it not fit?" },
-          resolution: { written: ["postmortem.actions", "postmortem.went_well"], saying: "what to do, in order, so that somebody who was not there can do it" },
+          resolution: { written: ["postmortem.actions", "postmortem.lessons", "postmortem.went_well"], saying: "what to do, in order, so that somebody who was not there can do it" },
           audience: { set: "internal" }, status: { set: "draft" },
         },
         example: {
@@ -556,24 +763,25 @@ export const writes: Specifications = {
         closes: [7],
       },
       asks({
-        from: "13.3.4.6", wants: Goal, closes: [2], only_when: "no goal says yet how people here are to look after quality", drawn: ["project.purpose", "metric-reading.value"], basis: ["project/test-read-addresses-back"],
+        from: "13.3.4.6", wants: Goal, closes: [2], only_when: "a person says how people here are to look after quality, and no goal says it yet", due: { in_order: true, by: "person" }, drawn: ["project.purpose", "metric-reading.value"], basis: ["project/test-read-addresses-back", "metric-reading/test-right-first-time-2025-12-31"],
         saying: "how people here will look after quality once it is a habit, and by what day",
         asked: "How should people here treat a mistake a year from now, without you in the room? By what day should that be true?",
         about: "Test value: by the end of the year anyone here finds and fixes a mistake without being told to. Today that waits for the founder.",
       }),
       asks({
-        from: "13.3.4.6", wants: OrgUnit, closes: [3], only_when: "someone other than the founder leads the work of getting better", drawn: ["project.sponsor", "project.manager"], basis: ["project/test-read-addresses-back"],
+        from: "13.3.4.6", wants: OrgUnit, closes: [3], only_when: "the improvement is managed by somebody other than the one who answers for it", due: { in_order: true, by: "rule" }, drawn: ["project.sponsor", "project.manager"], basis: ["project/test-read-addresses-back"],
         saying: "who leads getting better at this work, who helps, and that the lead may come straight to the one in charge",
         asked: "Who leads the work of getting better, and who helps? May they come straight to you when something is wrong?",
         about: "Test value: the packer leads, the founder helps for an hour a week, and the packer may stop work and say why.",
       }),
       asks({
-        from: "13.3.4.6", wants: TrainingPlan, closes: [4], only_when: "an improvement needs something that somebody cannot do yet", drawn: ["project.purpose", "project.deliverables", "postmortem.contributing_causes"], basis: ["project/test-read-addresses-back", "postmortem/test-lost-parcel"],
+        from: "13.3.4.6", wants: TrainingPlan, closes: [4], only_when: "a person names something the improvement needs that somebody cannot do yet", due: { in_order: true, by: "person" }, drawn: ["project.purpose", "project.deliverables", "postmortem.contributing_causes"], basis: ["project/test-read-addresses-back", "postmortem/test-lost-parcel"],
         saying: "what each person cannot do yet that the improvements need, and the real work they will learn it on",
+        asked: "What does this improvement need that somebody cannot do yet, and on what real work will they learn it? Say no when nobody lacks anything.",
         about: "Test value: the new packer learns the check on ten real orders next to someone who knows it.",
       }),
       asks({
-        from: "13.3.4.6", wants: Partner, closes: [8], only_when: "someone outside helps with quality, or help from outside is wanted", drawn: ["project.purpose"], basis: ["project/test-read-addresses-back"],
+        from: "13.3.4.6", wants: Partner, closes: [8], only_when: "a person names somebody outside who helps with quality, or help from outside that is wanted", due: { in_order: true, by: "person" }, drawn: ["project.purpose"], basis: ["project/test-read-addresses-back"],
         saying: "each outside body that helps with quality, or should, and what it is for",
         asked: "Who outside the business helps you do good work, and with what? If nobody does, is there help you want?",
         about: "Test value: the carrier's help desk, for finding parcels that did not arrive. Nobody else is needed now.",
@@ -590,23 +798,42 @@ export const writes: Specifications = {
       },
       {
         record: Postmortem, for: "what worked when something was put right, and what people did not know how to do", needed: false,
-        missing: { go_on: "A person is asked for one method that worked, and the article says it comes from memory." },
+        missing: {
+          go_on: "No article is written, since there is no account of a method that worked. The request for learning rests on the improvement alone.",
+          leaves: [{ write: 1, not_written: true }, { write: 4, is: { basis: ["project/test-read-addresses-back"] } }],
+        },
         good: {
           id: "test-lost-parcel", title: "Test lost parcel", date: "2025-12-01", trigger: "customer-visible-failure", summary: "Test value: a parcel went to the wrong door", contributing_causes: ["The address was copied by hand"],
           actions: [{ action: "Read the address back", kind: "preventive", owner: "test-packer", due: null, status: "done" }], lessons: ["Two people see what one misses"], went_well: ["The customer was called the same day"], status: "closed",
         },
-        poor: { when: "its fixes are not done yet, so nobody knows that they work", like: { status: "draft" }, then: { go_on: "No article is drawn from it. A person is asked for a method that has been tried." } },
+        poor: { when: "its fixes are not done yet, so nobody knows that they work", like: { status: "draft", actions: [{ action: "Read the address back", kind: "preventive", owner: "test-packer", due: null, status: "open" }] }, then: {
+            go_on: "No article is drawn from it until its fixes are done. Its causes still show what people did not know how to do, so the request for learning names it.",
+            leaves: [{ write: 1, not_written: true }],
+          } },
         changed: { mark: "The article is marked when the fix it describes turned out not to hold." },
         taken_back: { mark: "The article is marked, because its story is gone. The method may still be sound, and a person says." },
       },
       {
         record: MetricReading, for: "how good the work is today, so that the aim is neither out of reach nor already met", needed: false,
-        missing: { go_on: "The aim is put in words, and the request says there is no figure behind it." },
+        missing: {
+          go_on: "The aim is put in words, and the request rests on no figure.",
+          leaves: [{ write: 2, is: { basis: ["project/test-read-addresses-back"] } }],
+        },
         good: { id: "test-right-first-time-2025-12-31", metric: "test-right-first-time", as_of: "2025-12-31", value: 96, count: 120 },
-        poor: { when: "too few were counted to say", like: { count: 3 }, then: { go_on: "The figure is given with its count, as a sign and not as proof." } },
+        poor: { when: "too few were counted to say", like: { count: 3 }, then: { go_on: "The request still names it. It is a sign and not proof, and its own count shows how little it rests on.", leaves: [] } },
         changed: { go_on: "The aim is about how people work. A new figure does not move it." },
         taken_back: { go_on: "The aim stands without it, since it describes what people do and not a number." },
       },
+    ],
+    tries: [
+      {
+        when: "every input has another name", reads: { project: { id: "test-check-labels" }, postmortem: { id: "test-parcel-gone" }, "metric-reading": { id: "test-december-count" } },
+        leaves: [
+          { write: 0, is: { id: "test-packers-check-labels", project: "test-check-labels" } }, { write: 2, is: { basis: ["project/test-check-labels", "metric-reading/test-december-count"] } },
+          { write: 3, is: { basis: ["project/test-check-labels"] } }, { write: 4, is: { basis: ["project/test-check-labels", "postmortem/test-parcel-gone"] } }, { write: 5, is: { basis: ["project/test-check-labels"] } },
+        ],
+      },
+      { when: "the founder leads the improvement alone", reads: { project: { manager: "test-founder" } }, leaves: [{ write: 3, not_written: true }] },
     ],
     left: [
       { contents: [1], why: "It waits for maturity-scale, which would say what each step looks like. A level read with no agreed scale could not be read again." },

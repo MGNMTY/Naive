@@ -10,7 +10,7 @@
 //   DROPPED   a field of a draft that is not stored, and why
 //   READERS   a record that can harm the person who raised it: who may read what, and what the store cannot keep apart yet
 //
-// new-types-test.ts holds this page to the register and the record schemas, and fails for each type until it is agreed and built.
+// new-types-test.ts holds this page to the register and the record schemas; new-types-acceptance-test.ts fails for each type until it is agreed and built.
 
 export type Fact = { readonly fact: string; readonly near: { readonly type: string; readonly lacks: string } };
 

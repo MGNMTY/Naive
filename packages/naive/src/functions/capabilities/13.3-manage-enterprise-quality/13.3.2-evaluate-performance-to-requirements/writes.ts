@@ -20,7 +20,7 @@ export const writes: Specifications = {
         fields: {
           id: { set: "the measure and the day of the test" }, metric: { copied: "metric.id" }, as_of: { set: "the day of the test" },
           value: { asked: "What did the test measure, in the unit of the measure?" }, unit: { copied: "metric.unit" },
-          count: { asked: "How many did you test?" }, source: { set: "the test itself" },
+          count: { asked: "How many did you test?" }, source: { computed: ["process.status"], by: "the test itself. With no process on record, the words of the finished product alone are added, and with a draft, the words while its steps are not settled" },
           note: { asked: "What did you do differently from the way the test is written, and could that change the result?" },
         },
         example: {
@@ -36,7 +36,7 @@ export const writes: Specifications = {
         about: "Test value: twenty parcels opened on January 2 by the packer's colleague, using the packing check. At least 98 in 100 must be right. One failed. The batch is packed again.",
       }),
       asks({
-        from: "13.3.2.1", wants: AuditFinding, closes: [7], only_when: "at least one of those tested failed", drawn: ["metric.name", "metric.target.value"], basis: ["metric/test-parcels-packed-right"],
+        from: "13.3.2.1", wants: AuditFinding, closes: [7], only_when: "a person says that at least one of those tested failed", due: { in_order: true, by: "person" }, drawn: ["metric.name", "metric.target.value"], basis: ["metric/test-parcels-packed-right"],
         saying: "each defect the test found, what it should have met and how serious it is",
         asked: "What was wrong with each one that failed, what should it have met, and how serious is it?",
         about: "Test value: one parcel had the wrong label. Every label must match its order. It is minor, because the parcel was still in the building.",
@@ -56,19 +56,32 @@ export const writes: Specifications = {
       },
       {
         record: Process, for: "the steps of the work under test, when the measure is about a process and not a product", needed: false,
-        missing: { go_on: "Only the finished product is tested, and the note on the reading says how it was made was not looked at." },
+        missing: { go_on: "Only the finished product is tested, and the source of the reading says so.", leaves: [{ write: 0, is: { source: "the test itself, of the finished product alone" } }] },
         good: { id: "test-packing", name: "Test packing", purpose: "Test value", trigger: "An order is paid", owner: "test-packer", status: "active", steps: [{ id: "check-label", do: "Check the label against the order", control_point: true }] },
-        poor: { when: "the process is still a draft", like: { status: "draft" }, then: { go_on: "The work is tested the way it is done today, and the note says its steps are not settled." } },
+        poor: { when: "the process is still a draft", like: { status: "draft" }, then: { go_on: "The work is tested the way it is done today, and the source of the reading says its steps are not settled.", leaves: [{ write: 0, is: { source: "the test itself, while its steps are not settled" } }] } },
         changed: { mark: "When a step the test looked at has changed, the result is marked as one of the old way of working." },
         taken_back: { go_on: "The result still says what came out on the day it was tested." },
       },
       {
         record: MetricReading, for: "what the last test of the same trait measured, so that a result far from it is looked at twice before anyone acts on it", needed: false,
-        missing: { go_on: "This is the first test of the trait. Its result is taken as it is, and the next one is held beside it." },
+        missing: { go_on: "This is the first test of the trait. Its result is taken as it is, and the next one is held beside it.", leaves: [] },
         good: { id: "test-parcels-packed-right-2025-12-02", metric: "test-parcels-packed-right", as_of: "2025-12-02", value: 100, unit: "percent", count: 30 },
-        poor: { when: "only a few were tested that time", like: { count: 3 }, then: { go_on: "It is not used to doubt the new result, because so few show very little." } },
+        poor: { when: "only a few were tested that time", like: { count: 3 }, then: { go_on: "It is not used to doubt the new result, because so few show very little.", leaves: [] } },
         changed: { go_on: "The new test stands on what it measured itself." },
         taken_back: { go_on: "The new result does not rest on it. There is only nothing left to set beside it." },
+      },
+    ],
+    tries: [
+      {
+        when: "another trait is tested, in another unit",
+        reads: {
+          metric: { id: "test-labels-right", unit: "parcels in 100" },
+          "metric-reading": { id: "test-labels-right-2025-12-02", metric: "test-labels-right", unit: "parcels in 100" },
+        },
+        leaves: [
+          { write: 0, is: { id: "test-labels-right-2026-01-02", metric: "test-labels-right", unit: "parcels in 100" } },
+          { write: 1, is: { basis: ["metric/test-labels-right"] } }, { write: 2, is: { basis: ["metric/test-labels-right"] } },
+        ],
       },
     ],
     left: [
@@ -82,7 +95,7 @@ export const writes: Specifications = {
       {
         record: DecisionRecord, act: "create", one: "one decision for each round of tests",
         fields: {
-          id: { set: "what follows the tests, and the day of the last one" },
+          id: { computed: ["inspection.inspected_at"], by: "the words what-follows-the-tests, then the day of the last check" },
           question: { set: "These tests are done. What happens next?" },
           options: {
             written: ["inspection.verdict", "inspection.sample_size", "inspection.defects", "metric-reading.value", "metric.target.value", "metric.min_count", "audit-finding.condition", "audit-finding.grade", "bug.title", "support-case.summary"],
@@ -96,7 +109,7 @@ export const writes: Specifications = {
         },
         example: {
           id: "what-follows-the-tests-2026-01-02", question: "These tests are done. What happens next?",
-          options: ["Go on as we are, since 19 of 20 were right", "Print labels from the order and test 30 more", "Stop sending until every parcel is checked"],
+          options: ["Go on as we are, since 19 of 20 were right", "Print labels from the order and test 30 more", "Fix the label that prints blank, then test 30 more", "Stop sending until every parcel is checked, since a client was sent another order"],
           answer: "Print labels from the order and test 30 more",
           reasons: [
             { claim: "Test value: the one that failed had a label copied by hand", kind: "for" },
@@ -111,7 +124,7 @@ export const writes: Specifications = {
       {
         record: Inspection, for: "how many were tested, how many failed and the verdict on each check", needed: true,
         missing: { wait: "There is no round to judge. It opens once a check asked for by 13.3.2.1 is on record." },
-        good: { id: "test-packing-check-2026-01-02", kind: "final", inspected_at: "2026-01-02", sample_size: 20, defects: 1, verdict: "rework" },
+        good: { id: "test-packing-check-2026-01-02", kind: "final", inspected_at: "2026-01-02T08:00:00Z", sample_size: 20, defects: 1, verdict: "rework" },
         poor: { when: "nothing was tested", like: { sample_size: 0, defects: 0 }, then: { wait: "No defect among none says nothing. It opens once at least one has been tested." } },
         changed: { mark: "When a count or a verdict is put right, the decision is marked, because it was taken on the wrong one." },
         taken_back: { mark: "The decision is marked. If it was the only check in the round, the round has to be tested again." },
@@ -134,27 +147,38 @@ export const writes: Specifications = {
       },
       {
         record: AuditFinding, for: "each defect, how serious it is and whether it is still open", needed: false,
-        missing: { go_on: "The options are written from the counts alone, and say that no defect was described." },
+        missing: { go_on: "The options say that no defect was described, and none of them rests on what was wrong.", leaves: [
+          { write: 0, is: { options: ["Go on as we are, since 19 of 20 were right, and nobody described the one that failed", "Test 30 more", "Fix the label that prints blank, then test 30 more", "Stop sending until every parcel is checked, since a client was sent another order"], answer: "Test 30 more", reasons: [{ claim: "Test value: 20 are too few to be sure", kind: "for" }, { claim: "Test value: testing 30 more takes one person a morning", kind: "against" }] } },
+        ] },
         good: { id: "test-wrong-label", title: "Test wrong label", condition: "Test value: the label named another order", grade: "minor-nonconformity", status: "open" },
-        poor: { when: "the finding was withdrawn", like: { status: "withdrawn" }, then: { go_on: "It is left out, since the defect turned out not to be one." } },
+        poor: { when: "the finding was withdrawn", like: { status: "withdrawn" }, then: { go_on: "It is left out, since the defect turned out not to be one.", leaves: [
+          { write: 0, is: { options: ["Go on as we are, since 19 of 20 were right", "Test 30 more", "Fix the label that prints blank, then test 30 more", "Stop sending until every parcel is checked, since a client was sent another order"], answer: "Test 30 more", reasons: [{ claim: "Test value: 20 are too few to be sure", kind: "for" }, { claim: "Test value: testing 30 more takes one person a morning", kind: "against" }] } },
+        ] } },
         changed: { mark: "A defect found to be more serious than first thought marks the decision. One that was closed does not." },
         taken_back: { mark: "The decision is marked if the defect was one of its reasons." },
       },
       {
         record: Bug, for: "open faults in a software product that the tests did not catch", needed: false,
-        missing: { go_on: "Most rounds have none, and a business with no software never does. The options say none was read." },
+        missing: { go_on: "Most rounds have none, and a business with no software never does. The options say none was read.", leaves: [{ write: 0, is: { options: ["Go on as we are, since 19 of 20 were right, and no open fault was read", "Print labels from the order and test 30 more", "Stop sending until every parcel is checked, since a client was sent another order"] } }] },
         good: { id: "test-label-font", title: "Test label prints blank", severity: "P1", status: "open", found_in: "test-1.0" },
-        poor: { when: "the fault is already fixed", like: { status: "fixed" }, then: { go_on: "It no longer bears on what to do next, and is left out." } },
+        poor: { when: "the fault is already fixed", like: { status: "fixed" }, then: { go_on: "It no longer bears on what to do next, and is left out.", leaves: [{ write: 0, is: { options: ["Go on as we are, since 19 of 20 were right", "Print labels from the order and test 30 more", "Stop sending until every parcel is checked, since a client was sent another order"] } }] } },
         changed: { go_on: "The fault has its own record and its own fix. The decision on this round does not wait for it." },
         taken_back: { go_on: "The decision stands on the tests. A fault that was never one only takes away a remark." },
       },
       {
         record: SupportCase, for: "what customers met after a test had passed, which shows what the tests miss", needed: false,
-        missing: { go_on: "The options say no customer has reported a problem, which is not proof that there was none." },
+        missing: { go_on: "The options say no customer has reported a problem, which is not proof that there was none.", leaves: [{ write: 0, is: { options: ["Go on as we are, since 19 of 20 were right", "Print labels from the order and test 30 more", "Fix the label that prints blank, then test 30 more", "Stop sending until every parcel is checked, though no customer has reported a problem"] } }] },
         good: { id: "test-wrong-parcel", opened: "2026-01-02", channel: "email", kind: "complaint", summary: "Test value: the parcel held someone else's order", status: "open" },
-        poor: { when: "it is a question and not a problem", like: { kind: "question" }, then: { go_on: "It says nothing about quality and is left out." } },
+        poor: { when: "it is a question and not a problem", like: { kind: "question" }, then: { go_on: "It says nothing about quality and is left out.", leaves: [{ write: 0, is: { options: ["Go on as we are, since 19 of 20 were right", "Print labels from the order and test 30 more", "Fix the label that prints blank, then test 30 more", "Stop sending until every parcel is checked"] } }] } },
         changed: { mark: "When the cause turns out to be the work tested here, the decision is marked." },
         taken_back: { go_on: "One contact fewer does not change what the tests measured." },
+      },
+    ],
+    tries: [
+      {
+        when: "the last check was on another day",
+        reads: { inspection: { id: "test-packing-check-2025-12-30", inspected_at: "2025-12-30T08:00:00Z" }, "metric-reading": { id: "test-parcels-packed-right-2025-12-30", as_of: "2025-12-30" } },
+        leaves: [{ write: 0, is: { id: "what-follows-the-tests-2025-12-30" } }],
       },
     ],
     left: [

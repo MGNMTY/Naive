@@ -2,7 +2,8 @@
 // written the way record-types.json writes one. shapes: the one lifecycle main does not have. writers: the activities
 // that write each type. closes: the contents of document-contents.json each type settles, held by the activity that
 // writes it and named by one that only reads it. adds: optional fields for the types this function has today. reuse:
-// contents a type on main holds as it stands. asks: a field another function's type would need. worked_out: contents
+// contents a type on main holds as it stands. asks: a field another function's type would need,
+// with the values it lacks when the field is there. worked_out: contents
 // code reads from other records, so nothing stores them. elsewhere: contents that wait for a type another draft owns.
 // waits: contents nothing can produce yet. ./new-types.ts says why each type is a record. When a person agrees them
 // they move to record-types.json and this file goes.
@@ -23,7 +24,7 @@ export type Proposal = {
   readonly writers: Readonly<Record<string, readonly string[]>>;
   readonly adds: readonly Adds[];
   readonly reuse: readonly (Place & { readonly type: string; readonly field: string })[];
-  readonly asks: readonly (Place & { readonly type: string; readonly owner: string; readonly field: string; readonly why: string })[];
+  readonly asks: readonly (Place & { readonly type: string; readonly owner: string; readonly field: string; readonly why: string; readonly values?: readonly string[] })[];
   readonly worked_out: readonly (Place & { readonly from: string })[]; readonly waits: readonly (Place & { readonly why: string })[];
   readonly elsewhere: readonly (Place & { readonly type: string; readonly owner: string; readonly lacks?: string })[];
 };
@@ -1573,7 +1574,8 @@ export const proposal: Proposal = {
    "type": "service-request",
    "owner": "it",
    "field": "kind",
-   "why": "Its values are for what IT provides, with equipment among them. It needs hazard, training, leave and cover, and its description has to take in help that is not from IT."
+   "why": "Its values are for what IT provides, with equipment among them. It needs hazard, training, leave and cover, and its description has to take in help that is not from IT.",
+   "values": ["hazard", "training", "leave", "cover"]
   },
   {
    "activity": "13.9.3.6",
