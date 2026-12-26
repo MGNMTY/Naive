@@ -557,7 +557,7 @@
       "packages/naive/src/engine/kinds/box.ts",
       "packages/naive/src/engine/kinds/box-test.ts",
       "packages/naive/src/engine/kinds/index.ts",
-      "packages/kernel/src/machine/machine.ts"
+      "packages/statechart/src/machine.ts"
     ],
     "non_goals": [
       "the box's Durable Object and the cleanup singleton's Cron Trigger (D13 sections 1 and 4)",

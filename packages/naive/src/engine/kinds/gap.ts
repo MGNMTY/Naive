@@ -1,5 +1,5 @@
 // The gap kind (EE-269, EE-300): the lifecycle of a gap between one part of a target architecture and its baseline,
-// on the one machine every node kind runs (packages/kernel/src/machine/machine.ts). This file is the table and
+// on the one machine every node kind runs (packages/statechart/src/machine.ts). This file is the table and
 // nothing else: the baseline rules are in packages/naive/src/engine/gap-state.ts and the reading of a venture is
 // packages/naive/src/engine/gap.ts.
 //
@@ -26,8 +26,8 @@
 
 import type {
   Actor, EventOf, EventSpec, FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, RefuseRule, StepCtx,
-} from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
+} from "../../../../statechart/src/machine.ts";
+import { describe, nodeId, producer, step } from "../../../../statechart/src/machine.ts";
 import { CHANGE_THE_TARGET, CHANGE_THE_THING, hasReason, type GapDecision, type Reading } from "../gap-state.ts";
 import { decision } from "./decision.ts";
 import type {} from "../../platform/graph/naive-words.ts";

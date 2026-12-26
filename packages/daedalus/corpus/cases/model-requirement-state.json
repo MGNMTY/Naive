@@ -1,0 +1,97 @@
+[
+  {
+    "id": "model-requirement-state-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "requirement-state",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/requirement-state",
+      "design.cfg"
+    ],
+    "about": "requirement-state/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-requirement-state-trust-latest",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "requirement-state",
+      "cfg": "trust-latest.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/requirement-state",
+      "trust-latest.cfg"
+    ],
+    "about": "requirement-state/trust-latest.cfg leaves a guard out, and PassingIsTrue breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks PassingIsTrue"
+  },
+  {
+    "id": "model-requirement-state-key-by-commit",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "requirement-state",
+      "cfg": "key-by-commit.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/requirement-state",
+      "key-by-commit.cfg"
+    ],
+    "about": "requirement-state/key-by-commit.cfg leaves a guard out, and PassingIsTrue breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks PassingIsTrue"
+  },
+  {
+    "id": "model-requirement-state-record-anyway",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "requirement-state",
+      "cfg": "record-anyway.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/requirement-state",
+      "record-anyway.cfg"
+    ],
+    "about": "requirement-state/record-anyway.cfg leaves a guard out, and PassingIsTrue breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks PassingIsTrue"
+  },
+  {
+    "id": "model-requirement-state-empty-passes",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "requirement-state",
+      "cfg": "empty-passes.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/requirement-state",
+      "empty-passes.cfg"
+    ],
+    "about": "requirement-state/empty-passes.cfg leaves a guard out, and PassingIsTrue breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks PassingIsTrue"
+  },
+  {
+    "id": "model-requirement-state-stand-in-passes",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "requirement-state",
+      "cfg": "stand-in-passes.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/requirement-state",
+      "stand-in-passes.cfg"
+    ],
+    "about": "requirement-state/stand-in-passes.cfg leaves a guard out, and PassingIsTrue breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks PassingIsTrue"
+  }
+]
