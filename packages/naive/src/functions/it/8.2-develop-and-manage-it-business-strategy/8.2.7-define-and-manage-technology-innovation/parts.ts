@@ -11,10 +11,10 @@ import { PreRegistration } from "../../../../records/types/pre-registration.reco
 import { Project } from "../../../../records/types/project.record.ts";
 import { ResearchSynthesis } from "../../../../records/types/research-synthesis.record.ts";
 import type { How } from "../../as-specified.ts";
-import { E8_2_7_1, E8_2_7_6, E8_2_7_7 } from "../../handles.ts";
+import { E8_2_7_1, E8_2_7_5, E8_2_7_6, E8_2_7_7 } from "../../handles.ts";
 import { specOf } from "../../spec-of.ts";
 import type { Writing } from "../../writing.ts";
-import { about, all, answerOf, budgetsNow, has, standing, wordsAt } from "../picks.ts";
+import { about, all, answerOf, budgetsNow, has, linesOf, ofIt, restingOn, standing, state, wordsAt } from "../picks.ts";
 import { writing } from "./what-it-writes.ts";
 
 export const rulesForTrials: readonly [Writing, How] = [specOf(writing, E8_2_7_1), {
@@ -23,6 +23,30 @@ export const rulesForTrials: readonly [Writing, How] = [specOf(writing, E8_2_7_1
     [Policy.id]: {
       prompt: "Ask for the rules an idea for a new technology has to pass before anybody spends time or money trying it. Say which goals a trial may serve and what a trial may never touch. Where the business has drawn no lines yet, say so and rule out real customer data until it has.",
       items: (read) => [{ about: "choosing-technology-to-try", from: [[Goal, standing(read(Goal))], [Constraints, read(Constraints)]] }],
+    },
+  },
+}];
+
+/** Whether every measure of a trial has been counted, each with a line to hold it against. */
+const counted = (p: Rec): boolean => { const results = new Set(linesOf(p, "results").filter((r) => has(r, "observed") && has(r, "verdict")).flatMap((r) => wordsAt(r, "measure"))); return linesOf(p, "measures").every((m) => has(m, "threshold.value") && wordsAt(m, "id").some((id) => results.has(id))); };
+
+export const verdicts: readonly [Writing, How] = [specOf(writing, E8_2_7_5), {
+  title: "Evaluate IT research project outcomes",
+  parts: {
+    [PreRegistration.id]: {
+      prompt: "Every measure of this trial has been counted. A person judges the whole of it. Change nothing, and leave the verdict out.",
+      // The state and the verdict come with the person's yes, so until then both stay as they are.
+      items: (read) => standing(read(PreRegistration)).filter(counted).map((p) => ({ about: p.id, settled: { status: state(p), verdict: p.value["verdict"] }, from: [[PreRegistration, [p]]] })),
+      question: "How did this trial come out over all its measures together: passed, failed, mixed or no answer? Does the work go on, change course or stop, and what tipped it, above all if that is not what was promised before the trial? Put your name and today's date to it.",
+      yes: (p, f, by) => ({ status: "judged", verdict: { ...(typeof p.value["verdict"] === "object" ? p.value["verdict"] : {}), at: new Date(f.today).toISOString(), by } }),
+    },
+    [ResearchSynthesis.id]: {
+      prompt: "A trial was judged. Write down what the business now knows, whether the technology passed or not, the bad side effects and the real cost among it. Hold a finding with low confidence where only a few cases were tried. Where nobody kept count of the cost, or it is not clear which project the trial belonged to, say so.",
+      items: (read) => standing(read(PreRegistration)).filter(counted).map((p) => ({ about: `lessons-of-${p.id}`, from: [[PreRegistration, [p]], [Project, about(ofIt(read(Project)), "decision", wordsAt(p, "decision")[0] ?? "")]] })),
+      // The lessons can't be kept without a conclusion, and nothing on them would show that a person drew it.
+      first: true,
+      refuse: (_, item) => restingOn(item, PreRegistration).some((p) => has(p, "verdict.outcome")) ? null : "nobody has judged this trial yet, and its lessons follow the verdict",
+      question: "What does the business take from this trial that other work can use?",
     },
   },
 }];

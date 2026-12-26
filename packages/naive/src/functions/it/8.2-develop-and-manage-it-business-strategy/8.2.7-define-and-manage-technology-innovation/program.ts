@@ -5,10 +5,12 @@ import { e8_2_7 } from "./element.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
-import { investments, rulesForTrials, takeItUp } from "./parts.ts";
+import { investments, rulesForTrials, takeItUp, verdicts } from "./parts.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
+import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
+import { ResearchSynthesis } from "../../../../records/types/research-synthesis.record.ts";
 
 export const program = process(e8_2_7, {
   title: "Define and manage technology innovation",
@@ -32,16 +34,12 @@ export const program = process(e8_2_7, {
       exit: unchecked,
       tasks: {},
     }),
-    "8.2.7.5": activity({
-      title: "Evaluate IT research project outcomes",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.2.7.5": asSpecified(...verdicts),
     "8.2.7.6": asSpecified(...takeItUp),
     "8.2.7.7": asSpecified(...investments),
   },
+  behind: true,
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Project, Request],
+  writes: [DecisionRecord, Project, Request, PreRegistration, ResearchSynthesis],
 });

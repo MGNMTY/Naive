@@ -11,7 +11,7 @@ import { PreRegistration } from "../../../../records/types/pre-registration.reco
 import { Project } from "../../../../records/types/project.record.ts";
 import { ResearchSynthesis } from "../../../../records/types/research-synthesis.record.ts";
 import type { Item, Read } from "../../as-specified.ts";
-import { investments, takeItUp } from "./parts.ts";
+import { investments, takeItUp, verdicts } from "./parts.ts";
 
 type Placed = readonly (readonly [RecordHandle, readonly Rec[]])[];
 const facts = (all: Placed): Facts => ({ today: "2026-03-02", records: new Map(all.map(([t, rs]) => [placeOf(t), rs])), met: new Set(), verdicts: new Map() });
@@ -39,4 +39,12 @@ test("a project is planned for each yes to a technology, and for no other decisi
   ];
   const items = investments[1].parts[Project.id]!.items(readOf(all), facts(all));
   assert.deepEqual(items.map((i) => [i.about, linksTo(i, DecisionRecord), linksTo(i, Budget)]), [["bring-in-scan", ["scan"], ["now"]]]);
+});
+
+test("a trial is judged once every measure is counted, and its lessons wait for the verdict", () => {
+  const trial = (id: string, results: readonly string[], more: Rec["value"] = {}): Rec => rec(id, { status: "registered", measures: ["a", "b"].map((m) => ({ id: m, threshold: { value: 1 } })), results: results.map((measure) => ({ measure, observed: 1, verdict: "pass" })), ...more });
+  const all: Placed = [[PreRegistration, [trial("whole", ["a", "b"]), trial("half", ["a"]), trial("judged", ["a", "b"], { verdict: { outcome: "pass" } }), trial("pulled", ["a", "b"], { status: "withdrawn" })]]];
+  assert.deepEqual(verdicts[1].parts[PreRegistration.id]!.items(readOf(all), facts(all)).map((i) => i.about), ["whole", "judged"]);
+  const part = verdicts[1].parts[ResearchSynthesis.id]!, lessons = part.items(readOf(all), facts(all));
+  assert.deepEqual(lessons.map((i) => [i.about, part.refuse!({}, i) === null]), [["lessons-of-whole", false], ["lessons-of-judged", true]]);
 });
