@@ -7,7 +7,7 @@
   "decisions": [
     "EE-125"
   ],
-  "no_design": "a fix: the filesystem connector already renames a finished file into place for the router (packages/naive/src/store/connectors/filesystem.ts), and the writer that code outside the router uses emptied the record and then wrote it",
+  "no_design": "a fix: the filesystem connector already renames a finished file into place for the router (packages/naive/src/store/connectors/filesystem.ts), and the writer that code outside the router uses emptied the record and then wrote it. The code was written on 2026-12-26 before Torian agreed it, and he agreed it the same day before it was marked ready",
   "spec": {
     "version": 1,
     "kinds": [],
