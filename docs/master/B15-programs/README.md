@@ -309,7 +309,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view: an e
 | 6 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules), smaller rules (the idempotency key) |
 | 7 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules) rule 6 |
 | 8 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules) rule 7 |
-| 9 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules), smaller rules (a send holds until a person approves it or a limit allows it) |
+| 9 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules), smaller rules (a send holds until a person or a limit allows it) |
 | 10 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules), smaller rules (one run per process and subject) |
 | 11 | answered | [run-lifecycle.md](run-lifecycle.md#84-the-other-rules) rule 8 and [run-lifecycle.md](run-lifecycle.md#87-one-retire-act-for-everything-that-ends), model [Retire](models/retire/Retire.tla) |
 | 12 | answered | [What it is](#what-it-is) rule 4 (one performer by rule), and the operator layer ([B14](../B14-operators/README.md)) |

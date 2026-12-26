@@ -271,7 +271,6 @@ Settled decisions encoded in this view:
 - **Torian 2026-12-15 02:44Z:** Model-generated task/step plans are checked as data against the parent contract before execution; person-only acts stay person-only.
 - **Torian 2026-12-15 04:18Z:** Venture holds records and timeline only; router and decision queue belong to the Naive platform.
 - **EE-391 (Torian 2026-12-17 09:17Z):** Versioned timeline events and pure `v -> v + 1` upcasters; never rewrite timeline lines; record migrations append new lines.
-- **Torian 2026-12-20:** `venture` is reclassified from party to box in the Naive ontology: the company is the party and the venture is the box, with the migration note in [The levels at a glance](#the-levels-at-a-glance).
 - **Torian 2026-12-20:** Strategy (APQC 1.0) is the first level 1 function contract to author and person-confirm, because it sits at the root of the Phase 2 roadmap dependency graph.
 - **Torian 2026-12-20 (EE-391 snapshots):** Signed snapshots that retire old timeline upcasters are cut on explicit release pin moves first; periodic snapshots every N events are added later only if replay latency warrants it.
 
@@ -294,7 +293,7 @@ The 12 questions are in [the master design gap table](../README.md#gap-table).
 | 9 | answered | Level 6 `communicate` row (person approval or standing approval); [B15](../B15-programs/README.md) 8.4 smaller rules (send holds until person approves); [B4](../B4-output-types-and-derivation/README.md) rule 2 (what leaves is snapshotted). |
 | 10 | answered | [B15](../B15-programs/README.md) 8.4 smaller rules (one run per process and subject); [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) rule 1 (concurrent layers from wiring); [B7](../B7-ownership-and-master-records/README.md) section 3 (per-section base check). |
 | 11 | answered | [Waits and endings](#waits-and-endings-r1-r3) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla). |
-| 12 | answered | Level 1 and 2 tests (one accountable owner role), level 5 (one performer role), level 6 (`decide` is person only); [B15](../B15-programs/README.md) section 1 rule 4; operator layer resolves role to person at decide time ([B14](../B14-operators/README.md)). |
+| 12 | answered | Level 1 and 2 tests (one accountable owner role), level 5 (one performer role), level 6 (a person decides, until limits exist); [B15](../B15-programs/README.md) section 1 rule 4; operator layer resolves role to person at decide time ([B14](../B14-operators/README.md)). |
 
 ## 13. Open work
 
