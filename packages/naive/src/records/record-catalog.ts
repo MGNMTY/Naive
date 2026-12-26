@@ -145,7 +145,7 @@ export function schemaOf(e: CatalogEntry, shapes: Shapes): SchemaFragment {
 
 export const CATALOG_PATH = (fn: string): string => `packages/naive/src/functions/${fn}/record-types.json`;
 
-/** The references of catalog record types that a check resolves on a business's own records, each with that check. */
+/** The references of catalog record types that another check resolves, each with that check. nameCheck (record-references.ts) names check-record-references.ts on the rest it can resolve. */
 const RESOLVED: Readonly<Record<string, string>> = {
   "org-unit.markets[]": "packages/naive/src/checks/check-ventures.ts",
 };
