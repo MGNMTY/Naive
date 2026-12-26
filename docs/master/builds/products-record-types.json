@@ -1,0 +1,91 @@
+{
+  "id": "products-record-types",
+  "realizes": [
+    "C2.2"
+  ],
+  "five_step": "2026-12-26-record-types-strategy-and-products",
+  "decisions": [
+    "EE-184"
+  ],
+  "no_design": "A specification and failing tests only, written before any type is added so that the owner agrees it first. What it must do is the register packages/naive/src/functions/products/document-contents.json and the rule for what a record is; packages/naive/src/functions/products/record-types-needed.md holds the vetting of the December 23 drafts and the reasons. It adds no kind, no lifecycle and no program, so it has no design module.",
+  "open_choices": [
+    {
+      "choice": "How the claim codes are kept",
+      "options": [
+        "warranty-claim-code, a reference record, one for each code",
+        "one reference record holding the whole list",
+        "the December 23 draft: a claim_codes list inside a warranty policy"
+      ],
+      "recommended": "the first: a claim names a code a check can resolve, and a code changes without a new version of the promise",
+      "changes": "the frozen test"
+    },
+    {
+      "choice": "Where the warranty's terms live, which 11 contents in 4 activities ask for",
+      "options": [
+        "policy of Risk and Compliance with a warranty topic and three more fields, the register's answer today",
+        "the drafted warranty-policy, owned by Products, without its claim_codes"
+      ],
+      "recommended": "the second, told to the Risk and Compliance thread first",
+      "changes": "a type added to this specification"
+    },
+    {
+      "choice": "own-technology",
+      "options": [
+        "reuse product-capability, bet, strategic-initiative and ip-asset, as the register says",
+        "the drafted master record"
+      ],
+      "recommended": "the first for now: no content of the register asks for a readiness level yet",
+      "changes": "nothing in this build"
+    },
+    {
+      "choice": "What each of the 31 silent activities writes",
+      "options": [
+        "specified under part A of the phase 4 brief"
+      ],
+      "recommended": "not settled here: 215 of their 216 contents already have a holder that exists",
+      "changes": "nothing in this build"
+    }
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "packages/naive/src/functions/products/document-contents.json",
+        "case": "warranty-claim-code: the data model has it, owned by Products, with the class reference: one code a warranty claim is sorted by, a list claims are read against, one record for each code",
+        "test": "packages/naive/src/checks/needed-record-types-products-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/products/document-contents.json",
+        "case": "warranty-claim-code: its schema defines code, kind, means, cover, repair_minutes",
+        "test": "packages/naive/src/checks/needed-record-types-products-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/products/document-contents.json",
+        "case": "warranty-claim-code: activity 2.3.4.2 Create and manage warranty rules/claim codes for products writes it, and an owed name of the same spelling does not count as a write",
+        "test": "packages/naive/src/checks/needed-record-types-products-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/products/document-contents.json",
+        "case": "warranty-claim-code: one content of 2.3.4.2 becomes held by its fields: the coverage list, and the fault, repair and trouble codes with the repair time allowed for each (code, kind, means, cover, repair_minutes)",
+        "test": "packages/naive/src/checks/needed-record-types-products-test.ts"
+      },
+      {
+        "source": "EE-184",
+        "case": "each of the four rules fails on a made-up type and a copy of one register row, and all four hold once the type, its schema, its writer and the register's content are there",
+        "test": "packages/naive/src/checks/needed-record-types-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/needed-record-types-products-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/checks/needed-record-types-products-test.ts",
+      "packages/naive/src/checks/needed-record-types.ts",
+      "packages/naive/src/checks/needed-record-types-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
