@@ -13,7 +13,7 @@ export const RESOURCES = ["Set it aside", "Not now"] as const;
 
 export const askForWhatARepairNeeds: WhatItWrites = {
   element: E11_3_3,
-  does: "Opens one decision on whether to set aside the money and people a repair needs. Once a person says yes, it asks for the budget line and the hours.",
+  does: "Opens one decision on whether to set aside the money and people a repair needs. Once a person says yes, it asks for the budget line and the hours. It gives the cash in whole money, because the summary holds cents.",
   writes: [writing(DecisionRecord, "id", "question", "status", "decides", "options", "due", "note"), writing(Request, "id", "wants", "about", "from", "basis", "raised", "status")],
   reads: [CorrectiveAction, MoneySummary, DecisionRecord, Request],
   inputs: {

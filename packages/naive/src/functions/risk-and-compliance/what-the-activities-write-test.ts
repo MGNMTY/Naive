@@ -1,17 +1,28 @@
 // What the eleven activities of this function that write no record today have to write. Their specification is in the
-// `what-it-writes.ts` of each one's folder, and every case marked "has to" fails today, because nothing of it is built:
-// the cases are the specification, and wait for a person to agree it. The rest pass, and show that the specification can
-// be built: each names only fields its record has, and each record the cases expect is one its schema accepts.
-// Every value here is a test value.
+// `what-it-writes.ts` of each one's folder. Every case here fails today, because nothing of it is built: each body throws
+// that it is not built. The checks that pass before anything is built are in what-the-activities-write-spec-test.ts.
+//
+// Real: the rules of each activity, the schemas, the program runner and the call for one record. Stood in for: the door,
+// which here refuses what the schema refuses and keeps the rest as a file. No model and no person is asked by any of
+// the eleven, so a stand-in for one that is asked fails the case. Every value is a test value.
 //   node packages/naive/src/functions/risk-and-compliance/what-the-activities-write-test.ts
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Effect } from "effect";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { Effect, ManagedRuntime } from "effect";
+import { layerMemory } from "effect/workflow/WorkflowEngine";
+import { ModelFake } from "../../core/effect/model.ts";
+import { useRouter } from "../../core/effect/router-port.ts";
+import { schemaOf } from "../../engine/generators/generate.ts";
 import { placeOf } from "../../engine/program/acts.ts";
+import { call, creatorsOf } from "../../engine/program/call.ts";
 import type { Facts, Rec } from "../../engine/program/program.ts";
-import { schemaOf, validate } from "../../engine/generators/generate.ts";
+import { programLayer } from "../../engine/program/run.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
+import { validateValue } from "../../records/validate.ts";
 import { AuditFinding } from "../../records/types/audit-finding.record.ts";
 import { Board } from "../../records/types/board.record.ts";
 import { Control } from "../../records/types/control.record.ts";
@@ -26,7 +37,9 @@ import { Policy } from "../../records/types/policy.record.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { Risk } from "../../records/types/risk.record.ts";
 import { elements } from "./elements.ts";
+import { programs } from "./programs.ts";
 import type { Outcome, WhatItWrites } from "./what-an-activity-writes.ts";
+import { ALL, asked, board, cash, control, decision, duty, metric, policy, reading, repair, risk, tested, TODAY, type Held, type Row } from "./what-the-activities-write-values.ts";
 import { tellTheRiskPolicy } from "./11.1-manage-enterprise-risk/11.1.1-establish-the-enterprise-risk-framework-and-policies/11.1.1.4-coordinate-the-sharing-of-risk-knowledge-across-the-organization/what-it-writes.ts";
 import { putRiskBeforeTheBoard } from "./11.1-manage-enterprise-risk/11.1.1-establish-the-enterprise-risk-framework-and-policies/11.1.1.5-prepare-and-report-enterprise-risk-to-executive-management-and-board/what-it-writes.ts";
 import { findLateTreatments } from "./11.1-manage-enterprise-risk/11.1.2-oversee-and-coordinate-enterprise-risk-management-activities/11.1.2.4-verify-business-unit-and-functional-risk-mitigation-plans-are-implemented/what-it-writes.ts";
@@ -39,59 +52,173 @@ import { readTheComplianceScorecard, DUTIES_MET, CONTROLS_WORKING } from "./11.2
 import { askForWhatARepairNeeds, RESOURCES } from "./11.3-manage-remediation-efforts/11.3.3-identify-dedicate-resources/what-it-writes.ts";
 import { shareTheLesson } from "./11.4-manage-business-resiliency/11.4.5-share-knowledge-of-specific-risks-across-other-parts-of-the-organization/what-it-writes.ts";
 
-const ALL: readonly WhatItWrites[] = [tellTheRiskPolicy, putRiskBeforeTheBoard, findLateTreatments, findMissedReviews, askEachFunctionForItsRisks, findRisksOutsideTheProcess, findReportsThatNeverCame, askWhenASignTurns, readTheComplianceScorecard, askForWhatARepairNeeds, shareTheLesson];
+process.env["NAIVE_NOW"] = `${TODAY}T09:00:00Z`;
 
-const TODAY = "2027-05-20";
-type Row = Readonly<Record<string, unknown>>;
-type Held = readonly (readonly [RecordHandle, readonly Row[]])[];
+const wrongIn = (type: RecordHandle, value: unknown): string => validateValue(type.schema, value).stdout + validateValue(type.schema, value).stderr;
+const fits = (type: RecordHandle, value: unknown): boolean => validateValue(type.schema, value).status === 0;
 const factsOf = (held: Held, today = TODAY): Facts => ({
   today, met: new Set(), verdicts: new Map(),
   records: new Map(held.map(([type, rows]) => [placeOf(type), rows.map((value): Rec => ({ id: String(value["id"] ?? type.id), value }))])),
 });
 const run = (a: WhatItWrites, held: Held, today = TODAY): Promise<Outcome> => Effect.runPromise(a.work(factsOf(held, today)));
+/** The records a business holds once these are written beside them, each type once. */
+const beside = (held: Held, more: Held): Held => {
+  const by = new Map<string, readonly [RecordHandle, readonly Row[]]>();
+  for (const [t, rows] of [...held, ...more]) by.set(t.id, [t, [...(by.get(t.id)?.[1] ?? []), ...rows]]);
+  return [...by.values()];
+};
+/** The type a written record is of: the one whose schema it fits, using only the fields the activity says it fills. */
+const typeOf = (a: WhatItWrites, r: Rec): RecordHandle => {
+  const said = a.writes.find((w) => fits(w.record, r.value) && Object.keys(r.value).every((k) => w.fields.includes(k)));
+  assert.ok(said, `${r.id} is a record the activity says it writes, whole and with no other field: ${JSON.stringify(r.value)}`);
+  return said.record;
+};
+/** Every other state a person may have moved a written record to, with its words changed by hand. */
+const answered = (type: RecordHandle, value: Row): readonly Row[] => {
+  const states = (schemaOf(type.id).properties["status"]?.enum ?? []) as readonly unknown[];
+  const words = Object.fromEntries(["about", "title", "condition", "note"].filter((k) => k in value).map((k) => [k, "Changed by a person"]));
+  return (states.length ? states : [undefined]).map((status) => ({ ...value, ...words, ...(status === undefined ? {} : { status }) }));
+};
 
-/** Runs the activity, and holds every record it leaves to its schema, to the types and fields it says it fills, and to being written once. */
+/**
+ * Runs the activity, and holds what it leaves to what is true of every run: each record it starts from is a real one, each
+ * it writes fits its schema and has an id of its own, it says what it found and why it waits, and it never writes a record
+ * a second time, whatever a person has made of the first since.
+ */
 const does = async (a: WhatItWrites, held: Held, today = TODAY): Promise<Outcome> => {
+  for (const [type, rows] of held) for (const row of rows) assert.ok(fits(type, row), `the case starts from a real ${type.id}: ${wrongIn(type, row)}`);
   const out = await run(a, held, today);
+  assert.ok(out.why.length > 5, "it says what it found");
+  for (const w of out.waits) assert.ok(w.why.length > 15, `it says why it waits on ${w.type}`);
+  assert.equal(new Set(out.records.map((r) => r.id)).size, out.records.length, "each record has an id of its own");
   for (const r of out.records) {
-    const said = a.writes.find((w) => validate(w.record.id, r.value).ok && Object.keys(r.value).every((k) => w.fields.includes(k)));
-    assert.ok(said, `${r.id} is a record the activity says it writes, whole and with no other field: ${JSON.stringify(r.value)}`);
     assert.equal(r.value["id"], r.id);
+    for (const k of ["about", "title", "condition", "question", "note"]) if (k in r.value) assert.ok(String(r.value[k]).split(" ").length > 3, `${k} of ${r.id} is a sentence a person can read`);
   }
-  const typeOf = (r: Rec): RecordHandle => a.writes.find((w) => validate(w.record.id, r.value).ok)!.record;
-  const after: Held = [...held.map(([t, rows]) => [t, [...rows, ...out.records.filter((r) => typeOf(r).id === t.id).map((r) => r.value)]] as const),
-    ...a.writes.filter((w) => !held.some(([t]) => t.id === w.record.id)).map((w) => [w.record, out.records.filter((r) => typeOf(r).id === w.record.id).map((r) => r.value)] as const)];
-  assert.deepEqual((await run(a, after, today)).records, [], "a second run on the same records writes nothing more");
+  const wrote: Held = out.records.map((r) => [typeOf(a, r), [r.value]] as const);
+  assert.deepEqual((await run(a, beside(held, wrote), today)).records, [], "a second run on the same records writes nothing more");
+  for (const [type, [value]] of wrote) for (const now of answered(type, value!)) {
+    const again = (await run(a, beside(held, [...wrote.filter(([, [v]]) => v !== value), [type, [now]]]), today)).records;
+    const over = again.filter((r) => r.id === now["id"] || typeOf(a, r).id === type.id);
+    assert.deepEqual(over, [], `a run after a person moved ${String(now["id"])} to ${String(now["status"])} leaves it alone and writes no other`);
+  }
   return out;
+};
+
+/** Words that each stand by themselves in a text: "8" is in "8 hours" and not in "18 hours" or "-8 hours". */
+class Says { readonly words: readonly string[]; constructor(words: readonly string[]) { this.words = words; } }
+const says = (...words: readonly string[]): Says => new Says(words);
+const holds = (text: string, word: string): boolean => new RegExp(`(?<![\\w.-])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\w)`).test(text);
+const wrongWith = (value: Row, shape: Row): readonly string[] => [
+  ...Object.keys(value).filter((k) => !(k in shape)).map((k) => `${k} is not asked for`),
+  ...Object.entries(shape).flatMap(([k, want]) => want instanceof Says
+    ? want.words.filter((w) => !holds(String(value[k] ?? ""), w)).map((w) => `${k} does not say ${w}: ${String(value[k])}`)
+    : JSON.stringify(value[k]) === JSON.stringify(want) ? [] : [`${k} is ${JSON.stringify(value[k])}, not ${JSON.stringify(want)}`]),
+];
+/** Holds the records to the shapes, one record for each shape and none beside them, every field named. The id is the builder's to choose. */
+const leaves = (o: Outcome, shapes: readonly Row[]): void => {
+  const left = [...o.records];
+  for (const shape of shapes) {
+    const at = left.findIndex((r) => !wrongWith(r.value, { id: r.id, ...shape }).length);
+    assert.ok(at >= 0, `no record is ${JSON.stringify(shape)}. ${left.map((r) => `${r.id}: ${wrongWith(r.value, { id: r.id, ...shape }).join(", ")}`).join("; ") || "None is left"}`);
+    left.splice(at, 1);
+  }
+  assert.deepEqual(left.map((r) => r.id), [], "it writes no other record");
 };
 const ids = (o: Outcome): readonly string[] => o.records.map((r) => r.id).toSorted();
 const waitsOn = (o: Outcome): readonly string[] => o.waits.map((w) => w.type).toSorted();
 const only = (o: Outcome): Row => { assert.equal(o.records.length, 1, JSON.stringify(o)); return o.records[0]!.value; };
 
-const policy = (over: Row = {}): Row => ({ id: "risk-policy", title: "Test risk policy", topic: "risk", purpose: "Test", scope: "Everybody who works here.", owner: "test-founder", rules: [{ id: "r1", text: "Write every risk down." }], effective_from: "2027-04-01", review_date: "2028-04-01", status: "approved", ...over });
-const risk = (id: string, over: Row = {}): Row => ({ id, title: `Test ${id}`, cause: "Test cause", consequence: "Test consequence", category: "operational", owner: "test-founder", likelihood: { low: 0.1, high: 0.2, basis: "test", by: "test-founder" }, impact: { low: 100, high: 200, currency: "USD", source: "finance/spend/test" }, treatment: "reduce", status: "open", review_date: "2027-09-01", ...over });
-const repair = (over: Row = {}): Row => ({ id: "repair", title: "Test repair", owner: "test-founder", status: "active", risk: "a", root_cause: "Nobody checked the copy.", steps: [{ id: "s1", step: "Test step", due: "2027-06-10", hours: 6 }, { id: "s2", step: "Second step", due: "2027-06-01", hours: 2 }], ...over });
-const metric = (id: string, over: Row = {}): Row => ({ id, name: `Test ${id}`, information_need: "Test", kind: "indicator", attribute: "test", unit: "percent", status: "active", defined_on: "2027-01-01", target: { value: 10, direction: "down" }, bands: { breach: 50 }, ...over });
-const reading = (id: string, of: string, as_of: string, value: number, over: Row = {}): Row => ({ id, metric: of, as_of, value, ...over });
-const asked = (over: Row = {}): Row => ({ id: "review-risks-it-2027-q1", wants: "risk", about: "Test", from: "11.1.2.7", basis: ["risk/a"], raised: "2027-01-10", status: "requested", ...over });
-const board: Row = { updated: "2027-01-01", boards: [{ id: "test-board", kind: "formal", seats: [] }] };
-
-test("the specification names only fields its records have, and each activity is one this function has", () => {
-  assert.equal(new Set(ALL.map((a) => a.element)).size, 11);
-  for (const a of ALL) {
-    assert.ok(elements.some((e) => e.id === a.element), a.element);
-    for (const w of a.writes) assert.deepEqual(w.fields.filter((k) => !(k in schemaOf(w.record.id).properties)), [], `${a.element} ${w.record.id}`);
-    for (const [k, says] of Object.entries(a.inputs)) assert.ok(says.length > 20, `${a.element} says what it does when an input is ${k}`);
-  }
-});
-test("every record the cases start from is one its schema accepts", () => {
-  for (const [type, value] of [["policy", policy()], ["risk", risk("a")], ["corrective-action", repair()], ["metric", metric("m")], ["metric-reading", reading("m-1", "m", "2027-05-01", 1)], ["request", asked()], ["board", board]] as const) assert.deepEqual(validate(type, value).errors, [], type);
-});
 
 for (const a of ALL) test(`${a.element} has to name what it writes in its element`, () => {
   const e = elements.find((x) => x.id === a.element);
   const out = JSON.stringify(e?.outputs);
   for (const w of a.writes) assert.ok(out.includes(`"id":"${w.record.id}"`), `${a.element} names ${w.record.id}`);
+});
+
+/** One business for each activity that makes it write, and every field of every record it has to leave. */
+const late = { treatment_due: "2027-05-19", status: "treating" };
+const watched = risk("a", { indicators: ["m"] });
+const done = repair({ status: "completed" });
+const finding = (over: Row): Row => ({ status: "open", title: says(), grade: "minor-nonconformity", ...over });
+const ask = (from: string, wants: string, basis: readonly string[], ...about: readonly string[]): Row => ({ wants, about: says(...about), from, basis, raised: TODAY, status: "requested" });
+const WHOLE: readonly { readonly a: WhatItWrites; readonly given: Held; readonly left: readonly Row[] }[] = [
+  { a: tellTheRiskPolicy, given: [[Policy, [policy(), policy({ id: "pay", topic: "treasury" })]]],
+    left: [ask("11.1.1.4", "training-record", ["policy/risk-policy"], "Test risk policy", "Everybody who works here", "2027-04-01")] },
+  { a: putRiskBeforeTheBoard, given: [[Board, [board]], [Risk, [risk("small"), risk("rare", { likelihood: { low: 0.001, high: 0.002, basis: "test", by: "test-founder" }, impact: { low: 8000, high: 10000, currency: "USD", source: "finance/spend/test" } }), risk("new", { emerging: true, impact: { low: 9e6, high: 9e6, currency: "USD", source: "finance/spend/test" } }), risk("large", { impact: { low: 5000, high: 9000, currency: "USD", source: "finance/spend/test" } }), risk("gone", { status: "closed" })]]],
+    left: [ask("11.1.1.5", "board-meeting", ["risk/large", "risk/small", "risk/rare", "risk/new"], "4", "1")] },
+  { a: findLateTreatments, given: [[Risk, [risk("a", late), risk("b", { ...late, treatment_due: "2027-03-01", status: "open", owner: "test-other" }), risk("c", { ...late, treatment_due: TODAY }), risk("d", { status: "treating" }), risk("e", { status: "treating" }), risk("f")]]],
+    left: [finding({ title: says("Test a"), criterion: "risk/a", condition: says("2027-05-19"), risk: "a", owner: "test-founder" }), finding({ title: says("Test b"), criterion: "risk/b", condition: says("2027-03-01"), risk: "b", owner: "test-other" }),
+      ...["d", "e"].map((id) => finding({ title: says(`Test ${id}`), criterion: `risk/${id}`, condition: says("no day"), grade: "observation", risk: id, owner: "test-founder" }))] },
+  { a: findMissedReviews, given: [[Risk, [risk("a", { review_date: "2027-05-19" }), risk("b", { review_date: "2027-02-01", owner: "test-other" }), risk("c", { review_date: TODAY })]]],
+    left: [finding({ title: says("Test a"), criterion: "risk/a", condition: says("2027-05-19"), risk: "a", owner: "test-founder" }), finding({ title: says("Test b"), criterion: "risk/b", condition: says("2027-02-01"), risk: "b", owner: "test-other" })] },
+  { a: askEachFunctionForItsRisks, given: [[Risk, [risk("a", { functions: ["it", "finance"] }), risk("b", { functions: ["it"] }), risk("whole"), risk("gone", { functions: ["assets"], status: "closed" })]]],
+    left: [ask("11.1.2.7", "risk", ["risk/a", "risk/b"], "2", "it"), ask("11.1.2.7", "risk", ["risk/a"], "1", "finance")] },
+  { a: findRisksOutsideTheProcess, given: [[Policy, [policy()]], [Risk, [risk("a", { likelihood: { low: 0.1, high: 0.2, by: "test-founder" } }), risk("b", { owner: "test-other", likelihood: { low: 0.1, high: 0.2, basis: "test" } }), risk("c")]], [DecisionRecord, [decision("x", "open", "risk")]]],
+    left: [finding({ title: says("Test a"), criterion: "policy/risk-policy", condition: says("rests on"), risk: "a", owner: "test-founder" }), finding({ title: says("Test b"), criterion: "policy/risk-policy", condition: says("who judged"), risk: "b", owner: "test-other" }), finding({ criterion: "policy/risk-policy", condition: says("Question x?") })] },
+  { a: findReportsThatNeverCame, given: [[Request, [asked(), asked({ id: "review-risks-finance-2026-q4", raised: "2026-12-01" }), asked({ id: "now", raised: "2027-04-01" }), asked({ id: "undated-1", raised: undefined }), asked({ id: "undated-2", raised: undefined })]]],
+    left: [finding({ criterion: "request/review-risks-it-2027-q1", condition: says("2027-01-10") }), finding({ criterion: "request/review-risks-finance-2026-q4", condition: says("2026-12-01") }), ...["undated-1", "undated-2"].map((id) => finding({ criterion: `request/${id}`, condition: says(), grade: "observation" }))] },
+  { a: askWhenASignTurns, given: [[Risk, [watched, risk("b", { indicators: ["m", "n"] })]], [Metric, [metric("m"), metric("n", { bands: { breach: 7 }, target: { value: 9, direction: "up" } })]], [MetricReading, [reading("m-1", "m", "2027-05-01", 60), reading("n-1", "n", "2027-05-02", 3)]]],
+    left: [ask("11.1.3.5", "risk", ["risk/a", "metric-reading/m-1"], "Test a", "Test m", "60", "2027-05-01", "50"), ask("11.1.3.5", "risk", ["risk/b", "metric-reading/m-1"], "Test b", "Test m", "60", "2027-05-01", "50"), ask("11.1.3.5", "risk", ["risk/b", "metric-reading/n-1"], "Test b", "Test n", "3", "2027-05-02", "7")] },
+  { a: readTheComplianceScorecard, given: [[Metric, [metric(DUTIES_MET), metric(CONTROLS_WORKING, { defined_on: "2027-02-01" })]], [Obligation, [duty("met", { status: "met" }), duty("late"), duty("missed", { status: "missed" })]], [Control, [control("a"), control("never"), control("nor-this")]], [ControlTest, [tested("a1", "a", "2027-05-02", "effective")]]],
+    left: [{ metric: DUTIES_MET, as_of: TODAY, period_start: "2027-04-01", value: 33.3, unit: "percent", count: 3, definition_version: "2027-01-01", note: says("2") }, { metric: CONTROLS_WORKING, as_of: TODAY, period_start: "2027-04-01", value: 100, unit: "percent", count: 1, definition_version: "2027-02-01", note: says("2") }] },
+  { a: askForWhatARepairNeeds, given: [[CorrectiveAction, [repair({ steps: [...(repair()["steps"] as readonly Row[]), { id: "s3", step: "Test step nobody has weighed" }] }), repair({ id: "plan", title: "Test plan", status: "proposed" }), repair({ id: "agreed", title: "Test agreed" }), repair({ id: "agreed-2", title: "Test second" })]], [MoneySummary, [cash]]],
+    left: [["Test repair"], ["Test plan"], ["Test agreed"], ["Test second"]].map(([title]) => ({ question: says(title!, "8", "2027-06-01"), status: "open", decides: { record: "corrective-action" }, options: [...RESOURCES], due: "2027-06-01T00:00:00Z", note: says("42", "USD", "2027-05-01") })) },
+  { a: shareTheLesson, given: [[CorrectiveAction, [done, repair({ id: "second", title: "Test second", status: "completed", risk: "b", root_cause: "The key was shared." })]], [Risk, [risk("a", { functions: ["it", "finance"], status: "closed" }), risk("b")]]],
+    left: [ask("11.4.5", "training-record", ["corrective-action/repair", "risk/a"], "it", "finance", "Test repair", "Nobody checked the copy"), ask("11.4.5", "training-record", ["corrective-action/second", "risk/b"], "every function", "Test second", "The key was shared")] },
+];
+for (const { a, given, left } of WHOLE) test(`${a.element} has to fill every field of each record, and write no other`, async () => leaves(await does(a, given), left));
+
+test("11.3.3 has to fill every field of what it asks for after a yes, for each repair by itself", async () => {
+  const plans = [repair(), repair({ id: "second", title: "Test second" })];
+  const put = (await does(askForWhatARepairNeeds, [[CorrectiveAction, plans]])).records.map((r) => r.value);
+  const o = await does(askForWhatARepairNeeds, [[CorrectiveAction, plans], [DecisionRecord, put.map((q) => ({ ...q, status: "decided", answer: RESOURCES[0] }))]]);
+  leaves(o, plans.flatMap((c) => {
+    const basis = [`corrective-action/${String(c["id"])}`, `decision-record/${String(put.find((q) => holds(String(q["question"]), String(c["title"])))?.["id"])}`], title = String(c["title"]);
+    return [ask("11.3.3", "budget", basis, title), ask("11.3.3", "people", basis, title, "8", "2027-06-01")];
+  }));
+});
+
+/** Runs the program's own tasks for one activity on a business in a folder, through the real runner, and returns what reached the door. */
+const throughTheProgram = async (a: WhatItWrites, given: Held, wanted: readonly (readonly [RecordHandle, string])[]): Promise<{ readonly tasks: number; readonly wrote: readonly Rec[]; readonly needs: readonly string[]; readonly refused: readonly string[] }> => {
+  const dir = mkdtempSync(join(tmpdir(), "naive-writes-")), wrote: Rec[] = [], needs = new Set<string>(), refused: string[] = [];
+  const put = (rel: string, v: unknown): void => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), JSON.stringify(v)); };
+  const fileOf = (type: RecordHandle, id: string): string => type.paths[0]!.replace("instance/**/", "").replace("*", id);
+  put("venture.json", { id: "test", name: "Test" });
+  for (const [type, rows] of given) for (const row of rows) put(fileOf(type, String(row["id"])), row);
+  useRouter((x) => Effect.sync(() => {
+    const id = x.route.split("/").at(-1) ?? "";
+    // The runner's own request for a record type a task cannot do without, and not a record of the activity's.
+    if (x.route.startsWith("operations/requests/wants-")) { needs.add(id.slice("wants-".length)); put(`${x.route}.json`, x.input); return { ok: true }; }
+    const type = a.writes.map((w) => w.record).find((w) => fits(w, x.input) && fileOf(w, id).startsWith(x.route.replace(/\/[^/]*$/, "")));
+    if (!type) { refused.push(x.route); return { ok: false, error: `${x.route} takes no such record` }; }
+    wrote.push({ id, value: x.input as Row }); put(fileOf(type, id), x.input);
+    return { ok: true };
+  }));
+  let tasks = 0;
+  try {
+    for (const type of a.writes.map((w) => w.record)) for (const c of creatorsOf(programs, type).filter((x) => x.task.startsWith(`${a.element}.`))) {
+      tasks++;
+      const rt = ManagedRuntime.make(programLayer(c.program, dir, { model: ModelFake(() => { throw new Error("no model is asked"); }) }, layerMemory));
+      try { for (const [of, id] of wanted) if (of.id === type.id) await rt.runPromise(Effect.result(call(programs, dir, { record: type, about: id, by: a.element, task: c.task }))); }
+      finally { await rt.dispose(); }
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+  return { tasks, wrote, needs: [...needs].toSorted(), refused };
+};
+for (const { a, given } of WHOLE) test(`${a.element} has to do it in its own program, and write there what its rules say`, async () => {
+  const rules = (await run(a, given)).records, wanted = rules.map((r) => [typeOf(a, r), r.id] as const);
+  const did = await throughTheProgram(a, given, wanted);
+  assert.ok(did.tasks > 0, `a task of ${a.element} creates what it writes`);
+  // A call keeps only the record it was made for, so a record more would be seen only in a whole run: each task is asked for all it makes.
+  const tasks = a.writes.flatMap((w) => creatorsOf(programs, w.record)).flatMap((c) => Object.values(c.program.activities).flatMap((x) => Object.entries(x.tasks))
+    .filter(([id]) => id === c.task && id.startsWith(`${a.element}.`)).map(([, x]) => x));
+  const makes = tasks.flatMap((x) => { assert.ok(x.kind === "compute", "code settles it, and no model or person is asked"); return x.compute(factsOf(given)); });
+  assert.deepEqual(makes.map((x) => x.id).toSorted(), rules.map((x) => x.id).toSorted(), "its tasks make what the rules say, and no record more");
+  assert.deepEqual([did.refused, did.needs], [[], []], "the door takes every record, and nothing it needs is said to be missing");
+  assert.deepEqual(did.wrote.toSorted((x, y) => x.id.localeCompare(y.id)), rules.toSorted((x, y) => x.id.localeCompare(y.id)), "what reached the door is what the rules say");
+  const bare = await throughTheProgram(a, [], wanted);
+  assert.deepEqual([bare.wrote, bare.needs], [[], [...new Set(waitsOn(await run(a, [])))]], "with no record at all it writes nothing, and asks for what the rules wait on");
 });
 
 test("11.1.1.4 has to ask for the approved risk policy to be told, and once for each policy", async () => {
@@ -129,7 +256,6 @@ test("11.1.1.5 has to ask nothing with no board or no live risk, and wait when t
   assert.deepEqual(await does(putRiskBeforeTheBoard, [[Board, [board]]]).then((o) => [ids(o), waitsOn(o)]), [[], ["risk"]]);
 });
 
-const late = { treatment_due: "2027-05-19", status: "treating" };
 test("11.1.2.4 has to find a treatment past its day with nothing in place", async () => {
   const r = only(await does(findLateTreatments, [[Risk, [risk("a", late), risk("b", { ...late, treatment_due: TODAY })]]]));
   assert.deepEqual([r["risk"], r["status"], r["owner"], r["grade"], r["criterion"]], ["a", "open", "test-founder", "minor-nonconformity", "risk/a"]);
@@ -180,9 +306,8 @@ test("11.1.2.8 has to find a risk that does not say what its chance rests on or 
   assert.deepEqual([r["risk"], r["criterion"]], ["a", "policy/risk-policy"]);
 });
 test("11.1.2.8 has to find a risk kept as an open decision, and not one that was withdrawn or settles something else", async () => {
-  const d = (id: string, status: string, record: string): Row => ({ id, question: "Test question?", status, decides: { record } });
-  const o = await does(findRisksOutsideTheProcess, [[Policy, [policy()]], [DecisionRecord, [d("x", "open", "risk"), d("y", "withdrawn", "risk"), d("z", "open", "policy")]]]);
-  assert.match(String(only(o)["condition"]), /Test question/);
+  const o = await does(findRisksOutsideTheProcess, [[Policy, [policy()]], [DecisionRecord, [decision("x", "open", "risk"), decision("w", "open", "risk"), decision("y", "withdrawn", "risk"), decision("v", "decided", "risk"), decision("z", "open", "policy")]]]);
+  leaves(o, ["x", "w"].map((id) => ({ status: "open", title: says(), criterion: "policy/risk-policy", condition: says(`Question ${id}?`), grade: "minor-nonconformity" })));
 });
 test("11.1.2.8 has to wait when no approved policy on risk says what the process is", async () => {
   const o = await does(findRisksOutsideTheProcess, [[Policy, [policy({ status: "draft" })]], [Risk, [risk("a", { likelihood: { low: 0.1, high: 0.2 } })]]]);
@@ -199,7 +324,6 @@ test("11.1.2.9 has to say so when a request has no day, and wait when no functio
   assert.deepEqual(waitsOn(await does(findReportsThatNeverCame, [])), ["request"]);
 });
 
-const watched = risk("a", { indicators: ["m"] });
 test("11.1.3.5 has to ask for a risk to be assessed again when its latest reading reaches the breach level", async () => {
   const at = async (value: number, direction = "down"): Promise<number> => (await does(askWhenASignTurns, [[Risk, [watched]], [Metric, [metric("m", { target: { value: 1, direction } })]], [MetricReading, [reading("m-1", "m", "2027-05-01", value)]]])).records.length;
   assert.deepEqual([await at(50), await at(49), await at(50, "up"), await at(51, "up")], [1, 0, 1, 0]);
@@ -218,17 +342,43 @@ test("11.1.3.5 has to name what a sign lacks and still read the other signs", as
   const { bands: _bands, ...levelless } = metric("levelless");
   const o = await does(askWhenASignTurns, [[Risk, [risk("a", { indicators: ["none", "unread", "levelless", "retired", "m"] })]], [Metric, [metric("unread"), levelless, metric("retired", { status: "retired" }), metric("m")]], [MetricReading, [reading("m-1", "m", "2027-05-01", 60), reading("r-1", "retired", "2027-05-01", 60)]]]);
   assert.deepEqual([o.records.length, waitsOn(o)], [1, ["metric", "metric", "metric-reading"]]);
+  for (const id of ["none", "unread", "levelless"]) assert.ok(o.waits.some((w) => holds(w.why, id)), `it says what ${id} lacks`);
+  const { target: _target, ...aimless } = metric("m");
+  for (const m of [metric("m", { target: { value: 10, direction: "hold" } }), aimless]) {
+    const none = await does(askWhenASignTurns, [[Risk, [watched]], [Metric, [m]], [MetricReading, [reading("m-1", "m", "2027-05-01", 60)]]]);
+    assert.deepEqual([ids(none), waitsOn(none)], [[], ["metric"]], "a breach has a direction or it is not one");
+  }
   assert.deepEqual(ids(await does(askWhenASignTurns, [[Risk, [{ ...watched, status: "closed" }]], [Metric, [metric("m")]], [MetricReading, [reading("m-1", "m", "2027-05-01", 60)]]])), []);
 });
 
-const duty = (id: string, over: Row = {}): Row => ({ id, title: id, kind: "report", authority: "Test authority", basis: "Test rule", recurrence: "annual", due_date: "2027-05-01", prep_days: 1, owner: "test-founder", status: "upcoming", ...over });
-const control = (id: string, over: Row = {}): Row => ({ id, name: id, objective: "Test", kind: "preventive", owner: "test-founder", status: "active", ...over });
-const tested = (id: string, of: string, tested_on: string, result: string): Row => ({ id, control: of, tested_on, result });
 const both: Held = [[Metric, [metric(DUTIES_MET), metric(CONTROLS_WORKING)]]];
 test("11.2.2.7 has to read the share of duties met this quarter, and leave out what no longer applies or is not due", async () => {
   const o = await does(readTheComplianceScorecard, [...both, [Obligation, [duty("met", { status: "met" }), duty("rolled-on", { due_date: "2028-05-01", last_met: "2027-04-20" }), duty("late"), duty("missed", { status: "missed" }), duty("off", { status: "not-applicable" }), duty("later", { due_date: "2027-06-30" }), duty("before", { status: "met", due_date: "2027-03-31" })]]]);
   const r = only(o);
   assert.deepEqual([r["metric"], r["value"], r["count"], r["unit"], r["as_of"], r["period_start"], r["definition_version"]], [DUTIES_MET, 50, 4, "percent", TODAY, "2027-04-01", "2027-01-01"]);
+});
+test("11.2.2.7 has to count from the first day of the quarter to today, and call nothing late before its day is over", async () => {
+  const share = async (...duties: readonly Row[]): Promise<readonly unknown[]> => {
+    const o = await does(readTheComplianceScorecard, [...both, [Obligation, duties]]);
+    return o.records.length ? [only(o)["value"], only(o)["count"]] : [];
+  };
+  const met = duty("met", { status: "met" });
+  assert.deepEqual(await share(met, duty("d", { due_date: "2027-04-01" })), [50, 2], "late since the first day of the quarter");
+  assert.deepEqual(await share(met, duty("d", { due_date: "2027-03-31" })), [100, 1], "the last quarter's");
+  assert.deepEqual(await share(met, duty("d", { due_date: TODAY })), [100, 1], "due today is not late");
+  assert.deepEqual(await share(met, duty("d", { due_date: "2027-03-31", status: "missed" })), [100, 1], "missed in the last quarter");
+  assert.deepEqual(await share(met, duty("d", { due_date: TODAY, status: "missed" })), [50, 2], "missed today");
+  assert.deepEqual(await share(duty("d", { due_date: TODAY, status: "met" }), duty("late")), [50, 2], "met today");
+  assert.deepEqual(await share(duty("d", { due_date: "2028-05-01", last_met: "2027-04-01" })), [100, 1], "met on the first day");
+  assert.deepEqual(await share(duty("d", { due_date: "2028-05-01", last_met: TODAY })), [100, 1], "met today, and rolled on");
+  assert.deepEqual(await share(duty("d", { status: "not-applicable", last_met: "2027-05-01" })), [], "no longer owed, though it was met");
+});
+test("11.2.2.7 has to read again the next day, and leave out a definition day nobody gave", async () => {
+  const { defined_on: _day, ...undated } = metric(DUTIES_MET);
+  const held: Held = [[Metric, [undated]], [Obligation, [duty("met", { status: "met" })]]];
+  const o = await does(readTheComplianceScorecard, held);
+  assert.ok(!("definition_version" in only(o)));
+  assert.equal((await does(readTheComplianceScorecard, [...held, [MetricReading, o.records.map((r) => r.value)]], "2027-05-21")).records.length, 1);
 });
 test("11.2.2.7 has to go by each active control's latest test, and say how many were never tested", async () => {
   const o = await does(readTheComplianceScorecard, [...both, [Control, [control("a"), control("b"), control("c"), control("never"), control("old", { status: "retired" })]],
@@ -243,12 +393,11 @@ test("11.2.2.7 has to make up no figure: none with nothing to count, and none fo
   assert.deepEqual([only(o)["metric"], waitsOn(o)], [DUTIES_MET, ["metric"]]);
 });
 
-const cash: Held = [[MoneySummary, [{ source: "test", as_of: "2027-05-01", cash: { amount: 4200, currency: "USD" } }]]];
 test("11.3.3 has to put one open question that says what the repair needs and what cash there is", async () => {
-  const r = only(await does(askForWhatARepairNeeds, [[CorrectiveAction, [repair()]], ...cash]));
+  const r = only(await does(askForWhatARepairNeeds, [[CorrectiveAction, [repair()]], [MoneySummary, [cash]]]));
   assert.deepEqual([r["status"], r["options"], String(r["due"]).slice(0, 10)], ["open", [...RESOURCES], "2027-06-01"]);
   assert.match(String(r["question"]), /\b8 hours/);
-  assert.match(String(r["note"]), /4200/);
+  assert.ok(holds(String(r["note"]), "42") && !String(r["note"]).includes("4200"), `a money summary holds cents, so the cash is 42 dollars: ${String(r["note"])}`);
   assert.match(String(only(await does(askForWhatARepairNeeds, [[CorrectiveAction, [repair()]]]))["note"]), /not known/);
 });
 test("11.3.3 has to ask for the money and the hours only after a person's yes", async () => {
@@ -261,12 +410,11 @@ test("11.3.3 has to ask for the money and the hours only after a person's yes", 
 });
 test("11.3.3 has to wait on a plan that says no hours or no day", async () => {
   for (const step of [{ id: "s1", step: "Test step", due: "2027-06-01" }, { id: "s1", step: "Test step", hours: 3 }]) {
-    const o = await does(askForWhatARepairNeeds, [[CorrectiveAction, [repair({ steps: [step] })]], ...cash]);
+    const o = await does(askForWhatARepairNeeds, [[CorrectiveAction, [repair({ steps: [step] })]], [MoneySummary, [cash]]]);
     assert.deepEqual([ids(o), waitsOn(o)], [[], ["corrective-action"]]);
   }
 });
 
-const done = repair({ status: "completed" });
 test("11.4.5 has to ask for every function the risk touches to be told what a finished repair taught", async () => {
   const r = only(await does(shareTheLesson, [[CorrectiveAction, [done]], [Risk, [risk("a", { functions: ["it", "finance"], status: "closed" })]]]));
   assert.deepEqual([r["wants"], r["basis"]], ["training-record", ["corrective-action/repair", "risk/a"]]);
