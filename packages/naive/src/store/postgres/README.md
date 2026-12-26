@@ -4,7 +4,7 @@ Up: [store](../README.md)
 
 ## What this is
 
-A business's records on Postgres, for the hosted Naive platform (EE-546). Every business is in one database, and the tables decide who is asking and what they may see and change, so a mistake in our own code cannot show one business to another. Naive's processes run on it through [`postgres-keeper.ts`](../../engine/program/README.md).
+A business's records on Postgres, for the hosted Naive platform. Each business has a database of its own, and the tables decide who is asking and what they may see and change, so a mistake in our own code cannot show one business to another. Naive's processes run on it through [`postgres-keeper.ts`](../../engine/program/README.md).
 
 ## Where things are
 
@@ -12,7 +12,7 @@ A business's records on Postgres, for the hosted Naive platform (EE-546). Every 
 |---|---|
 | [`tables.sql`](./tables.sql) | The tables and their rules: each version of each record, the drafts that wait for a person, the open runs and what they wait on. The code signs in as `naive_app`, which owns nothing and reaches a record only through `sign_in`, `change`, `decide` and `withdraw`. |
 | [`tables.ts`](./tables.ts) | `makeTables` makes them, and `found` puts a new business in with its people, their rights and their keys. |
-| [`records.ts`](./records.ts) | `Records`: reading, changing and deciding as one signed-in person or as the assistant that speaks for them. A value is checked against its record type's schema, and one that names another business is refused. |
+| [`records.ts`](./records.ts) | `Records`: reading, changing and deciding as one signed-in person or as the assistant that speaks for them. `only` and `tally` answer a question from the record type's own table, and refuse by name a field that is kept whole in `rest`. A value is checked against its record type's schema, and one that names another business is refused. |
 | [`jobs.ts`](./jobs.ts) | The engine that remembers which steps of a run are finished, Effect's own, in a schema that the records' role cannot read. |
 | [`erase.sql`](./erase.sql) | Proposed, and loaded only by its test: takes a person's words out of every record, draft and document. |
 | [`rights-test.ts`](./rights-test.ts) | Attacks the rules with plain SQL and with many connections at once. |

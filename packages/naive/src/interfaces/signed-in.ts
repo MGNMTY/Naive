@@ -18,7 +18,7 @@ import { RecordsLive, type Session } from "../store/postgres/records.ts";
 export const isOnPostgres = (env: Readonly<Record<string, string | undefined>> = process.env): boolean => Boolean(env["NAIVE_DATABASE_URL"]);
 
 const database = PgClient.layerConfig(Config.all({ url: Config.Redacted("NAIVE_DATABASE_URL"), maxConnections: Config.succeed(6) }));
-let open: { readonly runtime: ManagedRuntime.ManagedRuntime<Layer.Success<typeof RecordsLive> | Layer.Success<typeof database>, Layer.Error<typeof database>>; readonly dir: string } | undefined;
+let open: { readonly runtime: ManagedRuntime.ManagedRuntime<Layer.Success<typeof RecordsLive> | Layer.Success<typeof database>, Layer.Error<typeof database> | Layer.Error<typeof RecordsLive>>; readonly dir: string } | undefined;
 /** The connections are opened once a process, because a question that is put goes on being watched after the call that put it. The folder is empty: nothing of the business is read from it or written in it. */
 const opened = () => open ??= { runtime: ManagedRuntime.make(RecordsLive.pipe(Layer.provideMerge(database))), dir: mkdtempSync(join(tmpdir(), "naive-no-business-here-")) };
 

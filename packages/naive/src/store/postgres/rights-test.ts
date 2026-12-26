@@ -58,7 +58,12 @@ const plain = (key: string | null, ...statements: readonly string[]) => said(Eff
 const has = (x: unknown, field: string): boolean => typeof x === "object" && x !== null && field in x;
 const count = (x: unknown): number => (Array.isArray(x) ? x.length : -1);
 /** What the tables hold, read as their owner. */
-const truth = (q: string) => Effect.promise(() => owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe<Row>(q)))) as Effect.Effect<readonly Row[]>;
+// The suite's own microscope. `version` is forced, so even the owner obeys its policies, which is the point of the
+// force. A look at what was kept marks itself as the engine for the length of its own transaction, exactly as the
+// write path does. It asserts nothing: what each case checks is unchanged, and the attacks below still run as a
+// stranger, as the app, or as a person who may not.
+const truth = (q: string) => Effect.promise(() => owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) =>
+  sql.withTransaction(Effect.flatMap(sql.unsafe("select set_config('naive.engine', 'yes', true)"), () => sql.unsafe<Row>(q)))))) as Effect.Effect<readonly Row[]>;
 const tell = (q: string) => said(Effect.tryPromise({ try: () => owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe<Row>(q))), catch: (e) => e as Error }));
 
 /** Starts `later` while `first` is done but not yet committed, then commits. */

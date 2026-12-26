@@ -8,6 +8,9 @@ import * as SqlClient from "effect/sql/SqlClient";
 import { SqlError } from "effect/sql/SqlError";
 import { Refused, SchemaInvalid } from "../../core/effect/errors.ts";
 import { readDataModel } from "../../records/index.ts";
+import * as Statement from "effect/sql/Statement";
+import { shapeOfRecords } from "./shape/all-tables.ts";
+import type { Table } from "./shape/table-from-schema.ts";
 import { asksForVenture, type Json, registryOf, Validator } from "../../records/validate.ts";
 
 export type Value = Readonly<Record<string, unknown>>;
@@ -23,6 +26,8 @@ export type Draft = { readonly draft: string; readonly type: string; readonly id
 /** What became of a change: saved as a version, the same as what a person already approved, or waiting for a person as a draft. */
 export type Change = { readonly saved: Read } | { readonly unchanged: Read } | { readonly waits: string; readonly type: string; readonly id: string; /** False when nobody has to approve it and it only waits for the drafts it was written from. */ readonly asks: boolean };
 type Failure = Refused | SchemaInvalid | SqlError;
+/** What a column of a record's own table can be matched against. */
+export type Is = string | number | boolean | null;
 
 export type RecordsShape = {
   readonly connect: (token: string) => Effect.Effect<Session, Failure>;
@@ -33,6 +38,10 @@ export type RecordsShape = {
   /** The records of a type as they stand. One that was taken back is not among them. */
   readonly list: (who: Session, type: string) => Effect.Effect<readonly Kept[], Failure>;
   readonly history: (who: Session, type: string, id: string) => Effect.Effect<readonly Omit<Kept, "shaken">[], Failure>;
+  /** The records of a type whose own columns all match, answered by that type's table rather than by reading every record. A field with no column of its own is refused by name, so no question is answered by searching through JSON. */
+  readonly only: (who: Session, type: string, match: Readonly<Record<string, Is>>) => Effect.Effect<readonly Kept[], Failure>;
+  /** How many records of a type stand under each value of one of its columns, counted in the database. */
+  readonly tally: (who: Session, type: string, by: string, match?: Readonly<Record<string, Is>>) => Effect.Effect<readonly { readonly is: Is; readonly n: number }[], Failure>;
   /** Saves a change, or keeps it as a draft when a person has to approve it. `reads: "as before"` is for code that tidies a record without reading anything new. */
   readonly change: (who: Session, to: { readonly type: string; readonly id: string; readonly base: number; readonly value: Value; readonly reads: readonly Read[] | "as before"; readonly task?: string; /** Drafts it was written from, so it waits for them. */ readonly builtOn?: readonly Omit<Read, "n">[] }) => Effect.Effect<Change, Failure>;
   readonly waiting: (who: Session) => Effect.Effect<readonly (Draft & { readonly yours: boolean })[], Failure>;
@@ -57,6 +66,15 @@ export const canon = (v: unknown): string => Array.isArray(v) ? `[${v.map(canon)
 
 export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
+  // The serving connection is never the tables' owner. An owner may turn a policy off or alter the tables, and no
+  // policy inside Postgres can stop it, so what keeps the records safe is which role serves requests. This refuses to
+  // start on the wrong one rather than serve quietly past every rule.
+  const mine = yield* sql<{ readonly owner: string; readonly me: string }>`
+    select tableowner as owner, current_user as me from pg_tables where tablename = 'version'`;
+  const row = mine[0];
+  if (row && row.owner === row.me) {
+    return yield* new Refused({ rule: "serving-as-the-owner", message: `this connection is ${row.me}, which owns the tables, so every policy on them would be skipped`, hint: "Serve with the app's own role (naive_app). The owner's password belongs to the migration path alone." });
+  }
   const reg = registryOf(), validator = new Validator(reg);
   const schemas = new Map(readDataModel().records.flatMap((r) => r.schema ? [[r.id, r.schema.replace(/^.*\//, "")] as const] : []));
   const json = (v: unknown) => sql`${JSON.stringify(v)}::text::jsonb`;
@@ -87,6 +105,54 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
   }));
   const history: RecordsShape["history"] = (who, type, id) => as(who, sql<Omit<Kept, "shaken">>`select ${columns} from version where type = ${type} and id = ${id} order by n`);
 
+  // Reading a question's answer out of the record's own table, rather than every record of the type and then filtering
+  // in TypeScript. The table holds only the newest version of each record, so the answer is checked against `version`
+  // for a record taken back before it is returned.
+  const shapes = new Map(shapeOfRecords().tables.map((t) => [t.type, t] as const));
+  const ownTable = (type: string) => {
+    const t = shapes.get(type);
+    return t ? Effect.succeed(t) : refuse("no-table", `${type} has no table of its own, so it can only be read whole`);
+  };
+  const columnOf = (t: Table, field: string) => {
+    const c = t.columns.find((x) => x.field === field);
+    return c ? Effect.succeed(c) : refuse("kept-whole", `${t.type} keeps ${field} whole inside rest, with no column of its own, so the database cannot be asked about it`);
+  };
+  const mayRead = Effect.fnUntraced(function* (who: Session, type: string) {
+    if (!(yield* sql<{ ok: boolean }>`select i_can('read', ${type}) as ok`)[0]?.ok) return yield* refuse("no-right", `${who.person} may not read ${type} records`);
+  });
+  const matching = Effect.fnUntraced(function* (t: Table, match: Readonly<Record<string, Is>>, of = "") {
+    const parts: Statement.Fragment[] = [];
+    for (const [field, is] of Object.entries(match)) {
+      const c = yield* columnOf(t, field);
+      parts.push(is === null ? sql`${sql.literal(of + c.name)} is null` : sql`${sql.literal(of + c.name)} = ${is}`);
+    }
+    return sql.and(parts.length ? parts : ["true"]);
+  });
+
+  const only: RecordsShape["only"] = (who, type, match) => as(who, Effect.gen(function* () {
+    yield* mayRead(who, type);
+    const t = yield* ownTable(type);
+    // One statement, not two. Finding the ids first and reading them after would let a change in between
+    // return a record that no longer matches the question.
+    const where = yield* matching(t, match, "t.");
+    const rows = yield* sql<Omit<Kept, "shaken">>`select * from (
+      select distinct on (v.id) v.type, v.id, v.n, v.value, v.person, v.via, v.approved, v.alone, v.at::text as at
+      from version v join ${sql.literal(t.name)} t on t.business = v.business and t.id = v.id
+      where v.type = ${type} and ${where} order by v.id, v.n desc) v where not gone(type, id, n)`;
+    return yield* Effect.forEach(rows, (r) => shakenOf(r.type, r.id).pipe(Effect.map((shaken) => ({ ...r, shaken }))));
+  }));
+
+  const tally: RecordsShape["tally"] = (who, type, by, match = {}) => as(who, Effect.gen(function* () {
+    yield* mayRead(who, type);
+    const t = yield* ownTable(type);
+    const c = yield* columnOf(t, by);
+    const where = yield* matching(t, match);
+    const rows = yield* sql<{ is: Is; n: number }>`
+      select ${sql.literal(c.name)} as is, count(*)::int as n from ${sql.literal(t.name)}
+      where ${where} and not gone(${type}, id, n::int) group by 1 order by 2 desc, 1`;
+    return rows.map((r) => ({ is: r.is, n: Number(r.n) }));
+  }));
+
   const change: RecordsShape["change"] = (who, to) => as(who, valid(who.business, to.type, to.value).pipe(
     Effect.flatMap((value) => sql<{ did: Change }>`select change(${to.type}, ${to.id}, ${to.base}, ${written(value)}, ${to.reads === "as before" ? null : json(to.reads)}, ${to.task ?? null}, ${to.builtOn?.length ? json(to.builtOn) : null}) as did`),
     Effect.map((rows) => rows[0]!.did)));
@@ -112,5 +178,5 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
   }));
   const connect: RecordsShape["connect"] = (token) => sql.withTransaction(signIn(Redacted.make(token)));
   const called: RecordsShape["called"] = (who) => as(who, sql<{ name: string }>`select name from business where id = ${who.business}`.pipe(Effect.map((rows) => rows[0]?.name ?? who.business)));
-  return { connect, called, as, list, history, change, waiting, decide, withdraw, file };
+  return { connect, called, as, list, history, only, tally, change, waiting, decide, withdraw, file };
 }));
