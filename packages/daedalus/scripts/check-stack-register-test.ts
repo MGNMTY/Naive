@@ -144,3 +144,18 @@ test("a register that does not have the entry shape cannot be checked", async ()
   assert.equal(Exit.isFailure(exit), true);
   if (Exit.isFailure(exit)) assert.match(String(exit.cause), /CannotRun/);
 });
+
+test("every place that names a Postgres version is held to the register's: the database tests, and each one CI starts or installs", async () => {
+  const at = (tests: string, image: string, shard: string, verifier: string): Change => (f) => {
+    f.register.entries.push(entry("postgres", "runtime", "18"));
+    f.files["/r/packages/naive/src/store/postgres/postgres-for-tests.ts"] = `export const POSTGRES_VERSION = "${tests}";\n`;
+    f.files["/r/.github/workflows/test.yml"] = `      # not postgresql-9\n          sudo apt-get install -y postgresql-${shard}\n        image: postgres:${image}\n          MENTURA_EVAL_DATABASE_URL: postgres://mentura@localhost:5432/x\n`;
+    f.files["/r/.github/workflows/verifier-agent.yml"] = `          sudo apt-get install -y postgresql-${verifier}\n`;
+  };
+  assert.deepEqual((await result(at("18", "18", "18", "18"))).problems, []);
+  for (const change of [at("16", "18", "18", "18"), at("18", "16", "18", "18"), at("18", "18", "16", "18"), at("18", "18", "18", "16")]) {
+    const r = await result(change);
+    assert.equal(r.problems.length, 1, r.problems.join("; "));
+    assert.match(r.problems[0]!, /^version postgres 16 in /);
+  }
+});
