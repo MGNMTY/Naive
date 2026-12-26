@@ -17,18 +17,17 @@ export const internationalFundsActivities: readonly SilentActivity[] = [
     writes: [{
       record: DecisionRecord,
       asserts: "The business chose to protect this much of its money in this currency, or to carry the risk, for these reasons.",
+      answer: ["policy.limits[].amount.value", "policy.rules[].text", "a person, where the policy does not settle it"],
       fields: [
         { field: "id", from: ["exchange-rate.base_currency", "the day the position was worked out"], by: "worked out by code" },
         { field: "question", from: ["exchange-rate.base_currency", "invoice.due_date"], by: "worked out by code" },
-        { field: "status", from: ["the rule that a decision is open until it is answered"], by: "worked out by code" },
-        { field: "options", from: ["policy.rules[].text", "policy.limits[].amount.value"], by: "worked out by code" },
-        { field: "reasons[].claim", from: ["invoice.payable_amount.value", "exchange-rate.rate", "policy.limits[].amount.value", "financial-instrument.contract_rate.rate"], by: "answered by a model" },
+        { field: "status", from: ["open, until a person answers it"], by: "worked out by code" },
+        { field: "options", from: ["invoice.payable_amount.value", "exchange-rate.rate", "policy.limits[].amount.value"], by: "worked out by code" },
+        { field: "reasons[].claim", from: ["invoice.payable_amount.value", "exchange-rate.rate", "policy.limits[].amount.value", "policy.rules[].text", "financial-instrument.contract_rate.rate", "forecast.lines[].amount.value"], by: "answered by a model" },
         { field: "reasons[].kind", from: ["policy.limits[].amount.value", "invoice.payable_amount.value"], by: "worked out by code" },
         { field: "reasons[].citations[].ref", from: ["the routes of the records the figures were read from"], by: "worked out by code" },
-        { field: "answer", from: ["policy.limits[].amount.value", "policy.rules[].text", "a person, where the policy does not settle it"], by: "worked out by code" },
-        { field: "decided_by", from: ["the person who answered, left empty where the policy settled it"], by: "answered by a person" },
-        { field: "decided_at", from: ["the moment the answer was given"], by: "worked out by code" },
         { field: "due", from: ["invoice.due_date"], by: "worked out by code" },
+        { field: "provenance.drafted_by.kind", from: ["who worded the question, which is an agent"], by: "worked out by code" },
       ],
     }],
     reads: [
@@ -42,8 +41,8 @@ export const internationalFundsActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(3, "stop", "Ask for totals by currency and due date, without names."),
         },
         notGoodEnough: askMaker(3, "go on without it", "Ask for the currency or the due date. Leave the bill out and say how large it is."),
-        changed: startAgain("Work the position out again. A decision already made stands, and a large move opens a new one."),
-        takenBack: startAgain("Take the cancelled bill out. If cover was bought for it, ask a person whether to keep the cover."),
+        changed: startAgain("Work the position out again and bring an open question up to date. A decision already made stands, and the figures show how much is open now."),
+        takenBack: startAgain("Take the cancelled bill out. The figures go below nought when more is covered than is still open."),
       },
       {
         record: Payment, fields: ["invoice", "status", "direction", "amount.value", "amount.currency"],
@@ -59,7 +58,7 @@ export const internationalFundsActivities: readonly SilentActivity[] = [
         takenBack: startAgain("The payment came back, so count its bill as open again."),
       },
       {
-        record: LedgerAccount, fields: ["id", "currency", "money_account"],
+        record: LedgerAccount, fields: ["id", "status", "currency", "money_account"],
         missing: {
           nobodyLooked: askMaker(3, "stop", "Ask which bank accounts are held in which currency."),
           beingMade: goOn("Use the accounts already set up, and name the one that is not."),
@@ -72,7 +71,7 @@ export const internationalFundsActivities: readonly SilentActivity[] = [
         takenBack: startAgain("Leave out the closed account and add the cash up again."),
       },
       {
-        record: JournalEntry, fields: ["entry_date", "lines[].account", "lines[].debit.value", "lines[].credit.value"],
+        record: JournalEntry, fields: ["status", "entry_date", "lines[].account", "lines[].debit.value", "lines[].credit.value"],
         missing: {
           nobodyLooked: useInstead("a person", "Ask for the balance the bank shows in each currency today."),
           beingMade: goOn("Use the balance posted so far, and give its date."),
@@ -93,9 +92,9 @@ export const internationalFundsActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("The forecast is in the business's own currency only, so leave it out."),
           mayNotBeSeen: goOn("Decide on bills and cash alone, and say so."),
         },
-        notGoodEnough: goOn("Leave out amounts with no currency. Money that is only hoped for is never covered in full."),
+        notGoodEnough: goOn("Leave out a line with no amount of money. Money that is only hoped for is never covered in full."),
         changed: startAgain("Work the expected part out again. Cover already agreed stays until a person or the policy changes it."),
-        takenBack: startAgain("Take the expected amounts out, and ask a person about any cover bought for them."),
+        takenBack: startAgain("Take the expected amounts out, and say that expected sales are not counted."),
       },
       {
         record: ExchangeRate, fields: ["base_currency", "quote_currency", "rate", "rate_date", "kind", "source"],
@@ -107,8 +106,8 @@ export const internationalFundsActivities: readonly SilentActivity[] = [
           mayNotBeSeen: useInstead("a person", "Ask for the bank's rate for this pair."),
         },
         notGoodEnough: askMaker(1, "stop", "Ask for a rate with a date and a source."),
-        changed: startAgain("Work the position out again when the rate passes the line in the policy, and not on every small move."),
-        takenBack: startAgain("Work the position out again at the right rate. If a decision rested on the wrong one, put it to a person."),
+        changed: startAgain("Work the position out again and bring an open question up to date. A decision already made stands, whatever the rate does next."),
+        takenBack: askMaker(1, "stop", "Ask for the right rate. No cover is chosen on a rate that was withdrawn."),
       },
       {
         record: FinancialInstrument,
@@ -125,7 +124,7 @@ export const internationalFundsActivities: readonly SilentActivity[] = [
         takenBack: startAgain("The cover ended early, so count that money as open and decide again."),
       },
       {
-        record: Policy, fields: ["topic", "status", "limits[].name", "limits[].amount.value", "limits[].amount.currency", "rules[].text"],
+        record: Policy, fields: ["topic", "status", "limits[].name", "limits[].amount.value", "limits[].amount.currency", "limits[].text", "rules[].text"],
         missing: {
           nobodyLooked: useInstead("a person", "Nothing says how much risk the business will carry, so a person decides."),
           beingMade: useInstead("a person", "The policy is not agreed yet, so a person decides this one."),
@@ -140,9 +139,9 @@ export const internationalFundsActivities: readonly SilentActivity[] = [
     ],
     worksOut: [
       { what: "What is due to come in and go out in each currency, and when", from: ["invoice.payable_amount.value", "invoice.due_date", "payment.amount.value", "forecast.lines[].amount.value"] },
-      { what: "The cash held in each currency", from: ["journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value", "ledger-account.currency"] },
-      { what: "The position left open after cover, in the business's own currency", from: ["invoice.payable_amount.value", "exchange-rate.rate", "financial-instrument.principal.value"] },
-      { what: "What a bad move in the rate would cost", from: ["exchange-rate.rate", "the size of move the policy says to test"] },
+      { what: "The cash held in each currency", from: ["journal-entry.status", "journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value", "ledger-account.currency", "ledger-account.status"] },
+      { what: "The position left open after cover, in the business's own currency", from: ["invoice.payable_amount.value", "payment.amount.value", "journal-entry.lines[].debit.value", "exchange-rate.rate", "financial-instrument.principal.value"] },
+      { what: "What a bad move in the rate would cost", from: ["exchange-rate.rate", "policy.limits[].text"] },
     ],
     waitsFor: [],
   },

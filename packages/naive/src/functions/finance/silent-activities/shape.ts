@@ -55,6 +55,11 @@ export interface Writes {
   /** What fact the business asserts by writing it, in one sentence. */
   readonly asserts: string;
   readonly fields: readonly Fills[];
+  /**
+   * For a question the activity opens: what the answer rests on. The activity never fills it. Today only a person settles
+   * a decision, and Naive answers inside the business's own limits once those limits exist (EE-542).
+   */
+  readonly answer?: readonly string[];
   /** Why the activity writes this although neither its element nor Finance's design page names it. A person has to agree each of these on its own. */
   readonly beyondTheDesign?: string;
 }

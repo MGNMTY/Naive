@@ -9,7 +9,6 @@ import { JournalEntry } from "../../../records/types/journal-entry.record.ts";
 import { Obligation } from "../../../records/types/obligation.record.ts";
 import { Ownership } from "../../../records/types/ownership.record.ts";
 import { Payment } from "../../../records/types/payment.record.ts";
-import { Policy } from "../../../records/types/policy.record.ts";
 import { Product } from "../../../records/types/product.record.ts";
 import { TaxRegistration } from "../../../records/types/tax-registration.record.ts";
 import { E9_9_1_1, E9_9_1_2, E9_9_2_1, E9_9_2_2, E9_9_2_3, E9_9_2_6, E9_9_2_7 } from "../handles.ts";
@@ -22,8 +21,7 @@ const weighed: readonly Fills[] = [
   { field: "candidates[].proposed_by.id", from: ["who put the option forward"], by: "worked out by code" },
   { field: "reasons[].kind", from: ["whether the reason speaks for, against or gives the background"], by: "answered by a model" },
   { field: "reasons[].citations[].ref", from: ["the records each reason was read from"], by: "worked out by code" },
-  { field: "status", from: ["whether the question has been answered"], by: "worked out by code" },
-  { field: "decided_at", from: ["the day the answer was given"], by: "worked out by code" },
+  { field: "status", from: ["open, until a person answers it"], by: "worked out by code" },
 ];
 
 export const taxActivities: readonly SilentActivity[] = [
@@ -33,6 +31,7 @@ export const taxActivities: readonly SilentActivity[] = [
       {
         record: DecisionRecord,
         asserts: "The business chose this way of dealing with tax in every place that taxes it, and turned these others down.",
+        answer: ["the founder, because a stand on tax law commits the whole business"],
         fields: [
           { field: "id", from: ["the year the strategy starts"], by: "worked out by code" },
           { field: "question", from: ["tax-registration.jurisdiction", "tax-registration.tax_scheme"], by: "worked out by code" },
@@ -40,31 +39,16 @@ export const taxActivities: readonly SilentActivity[] = [
           { field: "candidates[].why", from: ["ownership.unit", "product.market", "tax-registration.nexus[].detail"], by: "answered by a model" },
           { field: "reasons[].claim", from: ["obligation.basis", "tax-registration.rate_percent", "tax-registration.nexus[].detail"], by: "answered by a model" },
           ...weighed,
-          { field: "answer", from: ["the founder, because a stand on tax law commits the whole business"], by: "answered by a person" },
         ],
       },
       {
-        record: Policy,
-        beyondTheDesign: "The design keeps only the choice. Later tax choices need the limits it sets, and nothing else writes them.",
-        asserts: "These are the rules the business now binds itself to on tax, and this is how much tax risk it accepts.",
-        fields: [
-          { field: "id", from: ["the year the strategy starts"], by: "worked out by code" },
-          { field: "title", from: ["the subject it governs, which is tax"], by: "worked out by code" },
-          { field: "topic", from: ["keeping to the law, the nearest subject on the list"], by: "worked out by code" },
-          { field: "purpose", from: ["the approach the founder chose"], by: "answered by a model" },
-          { field: "scope", from: ["tax-registration.jurisdiction", "tax-registration.tax_scheme"], by: "worked out by code" },
-          { field: "owner", from: ["obligation.owner", "the founder where nobody is named"], by: "worked out by code" },
-          { field: "rules[].id", from: ["the rule's place in the list"], by: "worked out by code" },
-          { field: "rules[].text", from: ["the approach the founder chose, put as rules somebody could break"], by: "answered by a model" },
-          { field: "rules[].basis", from: ["obligation.basis"], by: "copied" },
-          { field: "limits[].id", from: ["the limit's place in the list"], by: "worked out by code" },
-          { field: "limits[].name", from: ["the tax risk the limit is for"], by: "worked out by code" },
-          { field: "limits[].text", from: ["the founder, who says how much tax risk is too much"], by: "answered by a person" },
-          { field: "effective_from", from: ["the day the founder agreed it"], by: "worked out by code" },
-          { field: "review_date", from: ["one year after it takes effect"], by: "worked out by code" },
-          { field: "decision", from: ["the decision it was settled with"], by: "worked out by code" },
-          { field: "status", from: ["it starts as a draft, and only a person approves it"], by: "answered by a person" },
-        ],
+        ...asksFor(
+          "policy",
+          "The business asks for the rules that follow from the strategy to be written down once the founder has answered: what it will and will not do to lower its tax, how much tax risk it accepts, and who answers for tax.",
+          { from: ["the number of the strategy decision", "tax-registration.jurisdiction", "tax-registration.tax_scheme", "obligation.owner"], by: "worked out by code" },
+          ["obligation.id", "tax-registration.id"],
+        ),
+        beyondTheDesign: "The design keeps only the choice. Later tax choices need the limits it sets, and nothing else asks Risk and compliance, which owns every policy, to write them.",
       },
     ],
     reads: [
@@ -78,8 +62,8 @@ export const taxActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(5, "ask a person", "Ask for the places and taxes. The numbers it files under are not needed."),
         },
         notGoodEnough: askMaker(10, "go on without it", "Ask what ties the business to the place, and name it as an open point in the strategy."),
-        changed: startAgain("A new place or tie is a new question. The strategy in force stays until the new one is agreed."),
-        takenBack: goOn("Leave the place out at the next review. Returns still owed there stay owed."),
+        changed: startAgain("Bring the question and the request up to date while they are open. A strategy already agreed stands, and a request still open names the new place."),
+        takenBack: goOn("Leave the place out of the question. Returns still owed there stay owed."),
       },
       {
         record: Obligation, fields: ["id", "kind", "authority", "basis", "recurrence", "due_date", "owner", "status"],
@@ -90,9 +74,9 @@ export const taxActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("The duty is not about tax, so leave it out."),
           mayNotBeSeen: askMaker(5, "ask a person", "Ask for the tax duties alone."),
         },
-        notGoodEnough: askMaker(10, "go on without it", "Ask for the law behind a duty that names none, and do not rest a rule on it until then."),
-        changed: startAgain("Check whether the strategy still fits the changed law."),
-        takenBack: goOn("Mark the rule that rested on it for the next review."),
+        notGoodEnough: askMaker(10, "go on without it", "Ask for the duty to be looked at again where its date has passed and nobody has said whether it was met."),
+        changed: startAgain("Put the changed law into a question still open. A strategy already agreed stands until its next review."),
+        takenBack: goOn("Rest no reason on it, and leave it out of the request."),
       },
       {
         record: Product, fields: ["id", "name", "status", "offering", "market"],
@@ -104,8 +88,8 @@ export const taxActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(5, "go on without it", "Ask only for the kind of product and the places it is sold."),
         },
         notGoodEnough: askMaker(5, "go on without it", "Ask where it is sold, and plan for the places known."),
-        changed: startAgain("Selling in a new place is a new question for the strategy."),
-        takenBack: goOn("Leave it out at the next review."),
+        changed: startAgain("Put the new market into a question still open. A strategy already agreed stands until its next review."),
+        takenBack: goOn("Leave it out of the options."),
       },
       {
         record: Ownership, fields: ["unit", "holders[].kind"],
@@ -117,8 +101,8 @@ export const taxActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(5, "ask a person", "Ask only for the legal form. Who owns how much is not needed."),
         },
         notGoodEnough: useInstead("a person", "Ask the founder for the legal form where the record does not make it clear."),
-        changed: startAgain("A new legal form is a new question. The strategy in force stays until then."),
-        takenBack: startAgain("Ask the founder which legal form stands, and look at the strategy again."),
+        changed: startAgain("Put the new legal form into a question still open. A strategy already agreed stands until its next review."),
+        takenBack: useInstead("a person", "Ask the founder which legal form stands, and start the strategy from the answer."),
       },
     ],
     worksOut: [{ what: "Every place that taxes the business, for which tax, and what ties the business to it", from: ["tax-registration.jurisdiction", "tax-registration.tax_scheme", "tax-registration.nexus[].detail"] }],
@@ -128,16 +112,16 @@ export const taxActivities: readonly SilentActivity[] = [
     activity: E9_9_1_2,
     writes: [{
       record: DecisionRecord,
-      asserts: "For this year the business will take these lawful steps across all its taxes, and expects each to save this much.",
+      asserts: "For this year the business can take these lawful steps across all its taxes, expects each to save this much, and asks which to take.",
+      answer: ["the steps inside the tax strategy's limits, or a person where the law or those limits ask for one"],
       fields: [
         { field: "id", from: ["the year the plan covers"], by: "worked out by code" },
         { field: "question", from: ["the year the plan covers", "forecast.scenario"], by: "worked out by code" },
-        { field: "candidates[].label", from: ["decision-record.answer", "the steps the law allows in each place"], by: "answered by a model" },
+        { field: "candidates[].label", from: ["decision-record.answer", "forecast.lines[].measure", "the steps the law allows in each place"], by: "answered by a model" },
         { field: "candidates[].why", from: ["forecast.lines[].amount.value", "tax-registration.rate_percent", "decision-record.answer"], by: "answered by a model" },
-        { field: "reasons[].claim", from: ["forecast.assumptions", "tax-registration.rate_percent", "decision-record.answer"], by: "answered by a model" },
+        { field: "reasons[].claim", from: ["forecast.assumptions", "tax-registration.rate_percent", "decision-record.question", "decision-record.answer"], by: "answered by a model" },
         ...weighed,
-        { field: "answer", from: ["the steps inside the tax strategy's limits, or a person where the law or those limits ask for one"], by: "worked out by code" },
-        { field: "outcomes[].id", from: ["the name of each step chosen"], by: "worked out by code" },
+        { field: "outcomes[].id", from: ["the name of each step put forward"], by: "worked out by code" },
         { field: "outcomes[].projected", from: ["forecast.lines[].amount.value", "tax-registration.rate_percent"], by: "worked out by code" },
         { field: "outcomes[].by", from: ["the end of the year the plan covers"], by: "worked out by code" },
         { field: "outcomes[].measure", from: ["the tax the year would have cost without the step"], by: "worked out by code" },
@@ -146,7 +130,7 @@ export const taxActivities: readonly SilentActivity[] = [
     }],
     reads: [
       {
-        record: DecisionRecord, fields: ["id", "question", "status", "answer", "outcomes[].projected"],
+        record: DecisionRecord, fields: ["id", "question", "status", "answer"],
         missing: {
           nobodyLooked: askMaker(10, "ask a person", "Ask for the tax strategy first, because the plan has to stay inside it."),
           beingMade: wait(14, "ask a person", "Gather the figures now and choose when the strategy is agreed."),
@@ -155,7 +139,7 @@ export const taxActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(5, "ask a person", "Ask for the answer and its limits alone."),
         },
         notGoodEnough: askMaker(5, "ask a person", "Ask how far the strategy lets the business go where it does not say."),
-        changed: startAgain("Weigh the steps again under the new strategy. The plan in force stays until then. The plan's own decision never starts this again."),
+        changed: startAgain("Weigh the steps of an open plan again under the new strategy. A plan already agreed stands. The plan's own decision never starts this again."),
         takenBack: useInstead("a person", "Ask the founder whether the steps already taken still stand."),
       },
       {
@@ -167,9 +151,9 @@ export const taxActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("The forecast is for one project, so use the one for the whole business."),
           mayNotBeSeen: askMaker(5, "ask a person", "Ask for the expected taxable profit in each quarter."),
         },
-        notGoodEnough: askMaker(5, "go on without it", "Give savings as a range where the forecast has only a low and a high case."),
-        changed: startAgain("Work the expected tax out again, and propose a new plan only where a step no longer pays."),
-        takenBack: startAgain("Mark every saving as unsupported until a new forecast is there."),
+        notGoodEnough: askMaker(5, "go on without it", "Ask for the amounts where a line has none. After that, plan the dates and give no saving."),
+        changed: startAgain("Work the expected tax out again and bring an open plan up to date. A plan already agreed stands."),
+        takenBack: askMaker(10, "ask a person", "Ask for the forecast that replaces it, because no saving can be worked out without one. A plan already agreed stands."),
       },
       {
         record: TaxRegistration, fields: ["id", "tax_scheme", "jurisdiction", "rate_percent", "filing_frequency", "next_due", "status"],
@@ -181,8 +165,8 @@ export const taxActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(5, "ask a person", "Ask for the tax, the place and the rate."),
         },
         notGoodEnough: askMaker(5, "go on without it", "Ask for a missing rate, and give no saving for that tax until it comes."),
-        changed: startAgain("Work the expected tax out again at the new rate."),
-        takenBack: startAgain("Drop the steps for that place, as a new version beside the plan."),
+        changed: startAgain("Work the expected tax out again at the new rate and bring an open plan up to date. A plan already agreed stands."),
+        takenBack: stop("The tax is no longer owed there, so plan no step for it. A plan already agreed stands."),
       },
       {
         record: Obligation, fields: ["id", "kind", "authority", "due_date", "recurrence", "owner", "status"],
@@ -193,14 +177,14 @@ export const taxActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("The duty is not about tax, so leave it out."),
           mayNotBeSeen: askMaker(5, "ask a person", "Ask for the tax dates and who pays."),
         },
-        notGoodEnough: askMaker(5, "ask a person", "Ask who pays where nobody is named."),
+        notGoodEnough: askMaker(5, "ask a person", "Ask for the duty to be looked at again where its date has passed and nobody has said whether it was met."),
         changed: goOn("Move the date in the plan and check that the cash is there by then."),
         takenBack: goOn("Take the instalment out of the plan."),
       },
     ],
     worksOut: [
-      { what: "The tax expected for each tax and place, before and after the steps", from: ["forecast.lines[].amount.value", "tax-registration.rate_percent", "the losses and credits left over on last year's return, from whoever filed it"] },
-      { what: "When each instalment is due, and how much it should be", from: ["obligation.due_date", "obligation.recurrence", "forecast.lines[].amount.value"] },
+      { what: "The tax expected for each tax and place, before and after the steps", from: ["forecast.lines[].amount.value", "tax-registration.rate_percent"] },
+      { what: "When each instalment is due, and how much it should be", from: ["obligation.due_date", "obligation.recurrence", "tax-registration.next_due", "tax-registration.filing_frequency", "forecast.lines[].amount.value", "tax-registration.rate_percent"] },
     ],
     waitsFor: [],
   },
@@ -209,19 +193,16 @@ export const taxActivities: readonly SilentActivity[] = [
     writes: [
       {
         record: DecisionRecord,
-        asserts: "On this one tax question the business came to this conclusion, on these facts and for these reasons.",
+        asserts: "On this one tax question the business has these options, on these facts and for these reasons, and asks which to take.",
+        answer: ["the option inside the tax strategy's limits, or a person where the law is unclear or those limits ask for one"],
         fields: [
           { field: "id", from: ["the tax question being settled"], by: "worked out by code" },
           { field: "question", from: ["tax-registration.scheme_name", "journal-entry.memo", "the choice that came up in the business"], by: "answered by a model" },
           { field: "candidates[].label", from: ["the treatments the law allows"], by: "answered by a model" },
           { field: "candidates[].why", from: ["journal-entry.lines", "tax-registration.rate_percent", "obligation.basis"], by: "answered by a model" },
-          { field: "reasons[].claim", from: ["journal-entry.explanation", "obligation.basis", "decision-record.answer", "the laws and rulings that bear on it"], by: "answered by a model" },
+          { field: "reasons[].claim", from: ["journal-entry.explanation", "obligation.basis", "decision-record.question", "decision-record.answer", "the laws and rulings that bear on it"], by: "answered by a model" },
           ...weighed,
-          { field: "answer", from: ["the option inside the tax strategy's limits, or a person where the law is unclear or those limits ask for one"], by: "worked out by code" },
           { field: "due", from: ["obligation.due_date"], by: "worked out by code" },
-          { field: "outcomes[].id", from: ["the option chosen"], by: "worked out by code" },
-          { field: "outcomes[].projected", from: ["journal-entry.lines", "tax-registration.rate_percent"], by: "worked out by code" },
-          { field: "outcomes[].measure", from: ["the tax on the return beside what the other options would have cost"], by: "worked out by code" },
         ],
       },
     ],
@@ -236,8 +217,8 @@ export const taxActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(5, "ask a person", "Ask for the totals and what they were for."),
         },
         notGoodEnough: askMaker(5, "ask a person", "Ask what the entry was for where it does not say."),
-        changed: startAgain("Look at the conclusion again on the new facts. It stays in force until a new version is agreed."),
-        takenBack: startAgain("Check whether the conclusion still has facts to stand on."),
+        changed: startAgain("Bring an open question up to date with the new facts. A conclusion already reached stands."),
+        takenBack: startAgain("Without the entry there is nothing to decide, so ask nothing about it. A conclusion already reached stands."),
       },
       {
         record: TaxRegistration, fields: ["id", "tax_scheme", "scheme_name", "jurisdiction", "rate_percent", "status"],
@@ -261,9 +242,9 @@ export const taxActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("The choice needs nothing filed."),
           mayNotBeSeen: askMaker(3, "ask a person", "Ask for the date and the law it rests on."),
         },
-        notGoodEnough: askMaker(5, "ask a person", "Ask for the law behind the duty where none is named."),
+        notGoodEnough: askMaker(5, "ask a person", "Ask for the duty to be looked at again where its date has passed and nobody has said whether it was met."),
         changed: startAgain("Move the day the answer is due, or look again if the law itself changed."),
-        takenBack: goOn("Answer without the deadline."),
+        takenBack: goOn("Ask without a deadline, and rest no reason on it."),
       },
       {
         record: DecisionRecord, fields: ["id", "question", "status", "answer"],
@@ -275,7 +256,7 @@ export const taxActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(5, "ask a person", "Ask how much tax risk the business accepts."),
         },
         notGoodEnough: useInstead("a person", "Where the strategy can be read two ways, the founder says which is meant."),
-        changed: startAgain("Check open questions against the new strategy. This activity's own answers never start it again."),
+        changed: startAgain("Weigh open questions again under the new strategy. This activity's own questions never start it again."),
         takenBack: useInstead("a person", "Ask the founder whether conclusions reached under it still stand."),
       },
     ],
@@ -286,8 +267,8 @@ export const taxActivities: readonly SilentActivity[] = [
     activity: E9_9_2_2,
     writes: [asksFor(
       "filing",
-      "The business asks for this period's tax return at home to be signed and filed.",
-      { from: ["tax-registration.scheme_name", "obligation.authority", "obligation.due_date", "invoice.tax_total.value"], by: "worked out by code" },
+      "The business asks for this period's tax return at home, showing this much tax, to be signed and filed.",
+      { from: ["tax-registration.scheme_name", "obligation.authority", "obligation.due_date", "tax-registration.next_due", "journal-entry.period", "invoice.tax_total.value", "journal-entry.lines"], by: "worked out by code" },
       ["obligation.id", "tax-registration.id"],
     )],
     reads: [
@@ -302,10 +283,10 @@ export const taxActivities: readonly SilentActivity[] = [
         },
         notGoodEnough: askMaker(3, "ask a person", "Ask how often the return is due where it does not say."),
         changed: startAgain("Use the new details on the draft. Returns already filed stay as they are."),
-        takenBack: goOn("Prepare the last return up to the day the registration ended."),
+        takenBack: goOn("Prepare the last return up to the day the registration ended, and say in the request that it is the last."),
       },
       {
-        record: JournalEntry, fields: ["status", "entry_date", "period", "lines", "source", "adjustment_kind"],
+        record: JournalEntry, fields: ["id", "status", "entry_date", "period", "lines", "source", "adjustment_kind"],
         missing: {
           nobodyLooked: askMaker(5, "stop", "Ask for the books of the period, because a return without them would be wrong."),
           beingMade: wait(10, "ask a person", "Wait for the period to be closed, and ask a person about more time before the deadline gets close."),
@@ -314,11 +295,11 @@ export const taxActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(5, "stop", "Ask for the totals of each account."),
         },
         notGoodEnough: askMaker(5, "stop", "Ask what an entry was for where the tax on it depends on the answer."),
-        changed: startAgain("Correct the draft. A return already filed is never touched, and a corrected return waits beside it."),
-        takenBack: startAgain("Take the entry out of the draft, or prepare a corrected return beside the one filed."),
+        changed: startAgain("Bring an open request up to date. One already approved is never touched, and where the tax is now different a request for a corrected return is raised beside it."),
+        takenBack: startAgain("Take the entry out of the return, or ask for a corrected return beside the one approved."),
       },
       {
-        record: Invoice, fields: ["direction", "status", "issue_date", "supply_date", "lines", "tax_total.value", "kind", "original_invoice"],
+        record: Invoice, fields: ["id", "direction", "status", "issue_date", "supply_date", "lines", "tax_total.value", "kind", "original_invoice"],
         missing: {
           nobodyLooked: askMaker(5, "stop", "Ask for the bills of the period where the return is a tax on sales."),
           beingMade: wait(5, "ask a person", "Wait for the period's last bills to be sent or recorded."),
@@ -327,8 +308,8 @@ export const taxActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(5, "stop", "Ask for the totals at each tax rate."),
         },
         notGoodEnough: askMaker(5, "go on without it", "Claim no tax back on a bill that does not show it properly."),
-        changed: startAgain("Correct the draft, or report the change in the way the authority asks where the return was filed."),
-        takenBack: startAgain("Take the bill out of the draft, or prepare a corrected return beside the one filed."),
+        changed: startAgain("Bring an open request up to date. One already approved is never touched, and where the tax is now different a request for a corrected return is raised beside it."),
+        takenBack: startAgain("Take the bill out of the return, or ask for a corrected return beside the one approved."),
       },
       {
         record: Payment, fields: ["status", "amount.value", "value_date", "tax_period.tax_registration", "tax_period.period_start", "tax_period.period_end", "returned.on"],
@@ -352,8 +333,8 @@ export const taxActivities: readonly SilentActivity[] = [
           doesNotApply: stop("The authority has excused the business from this return."),
           mayNotBeSeen: askMaker(3, "ask a person", "Ask for the date and who signs."),
         },
-        notGoodEnough: askMaker(3, "ask a person", "Ask who signs where nobody is named."),
-        changed: goOn("Move the date on the draft and tell the person who signs."),
+        notGoodEnough: askMaker(3, "ask a person", "Ask for the duty to be looked at again where its date has passed and nobody has said whether it was met."),
+        changed: goOn("Move the date on an open request. One already approved stands, because whoever files it also keeps the date."),
         takenBack: stop("Void the draft. A return already filed stays."),
       },
     ],
@@ -364,13 +345,13 @@ export const taxActivities: readonly SilentActivity[] = [
     activity: E9_9_2_3,
     writes: [{ ...asksFor(
       "filing",
-      "The business asks for this period's tax return abroad to be signed and filed.",
-      { from: ["tax-registration.scheme_name", "tax-registration.jurisdiction", "obligation.authority", "obligation.due_date"], by: "worked out by code" },
+      "The business asks for this period's tax return abroad, showing this much tax, to be signed and filed.",
+      { from: ["tax-registration.scheme_name", "tax-registration.jurisdiction", "obligation.authority", "obligation.due_date", "tax-registration.next_due", "journal-entry.period", "invoice.lines", "tax-registration.rate_percent"], by: "worked out by code" },
       ["obligation.id", "tax-registration.id"],
     ), beyondTheDesign: "The design page has this activity draw up the foreign return and names nobody who files it, while the return at home is sent on to be filed." }],
     reads: [
       {
-        record: TaxRegistration, fields: ["id", "tax_scheme", "scheme_name", "jurisdiction", "company_id", "filing_frequency", "rate_percent", "status"],
+        record: TaxRegistration, fields: ["id", "tax_scheme", "scheme_name", "jurisdiction", "company_id", "filing_frequency", "next_due", "rate_percent", "status", "nexus[].kind"],
         missing: {
           nobodyLooked: askMaker(10, "ask a person", "Ask whether the business has staff, stock or sales abroad that bring a tax there."),
           beingMade: wait(10, "ask a person", "Prepare the figures. The number goes on when the authority sends it."),
@@ -380,7 +361,7 @@ export const taxActivities: readonly SilentActivity[] = [
         },
         notGoodEnough: askMaker(5, "ask a person", "Ask somebody who knows that country's rules where the record does not settle them."),
         changed: startAgain("Use the new details on the draft. Returns already filed stay as they are."),
-        takenBack: goOn("Prepare the last return up to the day the registration ended."),
+        takenBack: goOn("Prepare the last return up to the day the registration ended, and say in the request that it is the last."),
       },
       {
         record: JournalEntry, fields: ["status", "entry_date", "period", "lines", "exchange_rate", "source", "source_record"],
@@ -392,8 +373,8 @@ export const taxActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(5, "stop", "Ask for the totals for that country."),
         },
         notGoodEnough: askMaker(5, "stop", "Ask which country taxed it, and in which currency, where the entry does not say."),
-        changed: startAgain("Correct the draft. A return already filed is never touched, and a corrected return waits beside it."),
-        takenBack: startAgain("Take the entry out of the draft, or prepare a corrected return beside the one filed."),
+        changed: startAgain("Work out again what was held back there and how much of it can be used at home."),
+        takenBack: startAgain("Count the tax in that entry as not held back."),
       },
       {
         record: Invoice, fields: ["direction", "status", "customer", "issue_date", "currency", "lines", "tax_total.value"],
@@ -405,8 +386,8 @@ export const taxActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(5, "stop", "Ask for the sales and tax totals for that country."),
         },
         notGoodEnough: askMaker(5, "stop", "Ask where the customer is, because the tax follows the place."),
-        changed: startAgain("Correct the draft, or prepare a corrected return beside the one filed."),
-        takenBack: startAgain("Take the bill out of the draft, or prepare a corrected return beside the one filed."),
+        changed: startAgain("Bring an open request up to date. One already approved is never touched, and where the tax is now different a request for a corrected return is raised beside it."),
+        takenBack: startAgain("Take the bill out of the return, or ask for a corrected return beside the one approved."),
       },
       {
         record: ExchangeRate, fields: ["base_currency", "quote_currency", "rate", "rate_date", "kind", "source"],
@@ -418,24 +399,24 @@ export const taxActivities: readonly SilentActivity[] = [
           mayNotBeSeen: useInstead("a person", "Ask for the published rate, which is open to everyone."),
         },
         notGoodEnough: askMaker(3, "stop", "Ask for the right kind of rate where the authority wants an average and this is one day's."),
-        changed: startAgain("Convert the draft again. A return already filed keeps the rate it was filed with."),
-        takenBack: startAgain("Convert the draft again with the rate that replaced it."),
+        changed: startAgain("Convert the amounts again. A return already filed keeps the rate it was filed with."),
+        takenBack: askMaker(3, "stop", "Ask for the rate that replaced it, because nothing can be converted without one."),
       },
       {
         record: Obligation, fields: ["id", "authority", "due_date", "owner", "status"],
         missing: {
-          nobodyLooked: useInstead(TaxRegistration, "Work the date out from how often returns are due there, and have a person check it."),
+          nobodyLooked: useInstead(TaxRegistration, "Take the next date from the registration there, and ask for the duty to be listed."),
           beingMade: goOn("Prepare the return and confirm the date before it is signed."),
           lookedAndNone: useInstead("a person", "Ask somebody who knows that country's rules whether a return is due."),
           doesNotApply: stop("That country asks for no return from the business."),
           mayNotBeSeen: askMaker(3, "ask a person", "Ask for the date and who signs."),
         },
-        notGoodEnough: askMaker(3, "ask a person", "Ask who signs where nobody is named."),
-        changed: goOn("Move the date on the draft and tell the person who signs."),
+        notGoodEnough: askMaker(3, "ask a person", "Ask for the duty to be looked at again where its date has passed and nobody has said whether it was met."),
+        changed: goOn("Move the date on an open request. One already approved stands, because whoever files it also keeps the date."),
         takenBack: stop("Void the draft. A return already filed stays."),
       },
     ],
-    worksOut: [{ what: "Tax paid or held back in each country, and how much of it can be set against tax at home", from: ["journal-entry.lines", "exchange-rate.rate", "the limit the home country puts on such a credit"] }],
+    worksOut: [{ what: "Tax held back in each country, and how much of it can be set against tax at home, which is never more than the tax at home on the same income", from: ["journal-entry.lines", "exchange-rate.rate", "invoice.lines", "tax-registration.rate_percent"] }],
     waitsFor: [],
   },
   {
@@ -452,7 +433,7 @@ export const taxActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("The duty is not about tax, so leave it out."),
           mayNotBeSeen: askMaker(5, "ask a person", "Ask for the tax duties and their dates alone."),
         },
-        notGoodEnough: askMaker(5, "go on without it", "Ask for the date or owner that is missing, and check the other duties."),
+        notGoodEnough: askMaker(5, "go on without it", "Ask for the proof where a duty says it was met and names none, and check the other duties."),
         changed: startAgain("Check that duty again by its new date."),
         takenBack: goOn("Leave the duty out and work the list out again."),
       },
@@ -480,7 +461,7 @@ export const taxActivities: readonly SilentActivity[] = [
         },
         notGoodEnough: askMaker(10, "go on without it", "Ask what ties the business to the place where it does not say."),
         changed: startAgain("Check the returns due under the new details."),
-        takenBack: goOn("Check that a last return was filed for it."),
+        takenBack: goOn("Check that a last return was filed for it, and name the place where the business still has a tie there."),
       },
       {
         record: JournalEntry, fields: ["status", "period", "lines", "source"],
@@ -491,7 +472,7 @@ export const taxActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("The entry carries no tax."),
           mayNotBeSeen: askMaker(5, "go on without it", "Ask for the balance of each tax account."),
         },
-        notGoodEnough: goOn("Report the difference with the books as unexplained and not as an error in the return."),
+        notGoodEnough: goOn("Give the difference with the books all the same. It is a question to look into and not an error in the return."),
         changed: startAgain("Compare the return with the books again."),
         takenBack: startAgain("Compare the return with the books again without that entry."),
       },
@@ -510,8 +491,8 @@ export const taxActivities: readonly SilentActivity[] = [
       },
     ],
     worksOut: [
-      { what: "Each return due, with what was on time, late or still open", from: ["obligation.due_date", "filing.due", "filing.filed_on"] },
-      { what: "Places where the business has a tie and no registration in force", from: ["tax-registration.nexus[].detail", "tax-registration.status"] },
+      { what: "Each return due, with what was on time, late or still open", from: ["obligation.due_date", "filing.obligation", "filing.filed_on", "tax-registration.next_due"] },
+      { what: "Places where the business has a tie and no registration in force", from: ["tax-registration.jurisdiction", "tax-registration.nexus[].detail", "tax-registration.status"] },
       { what: "The difference between each return and the books", from: ["filing.amount.value", "journal-entry.lines", "payment.amount.value"] },
     ],
     waitsFor: [],
@@ -519,17 +500,19 @@ export const taxActivities: readonly SilentActivity[] = [
   {
     activity: E9_9_2_7,
     writes: [{
-      record: AuthorityNotice,
-      beyondTheDesign: "The design has the founder answer the authority, and the notice is where the answer and its date are kept.",
-      asserts: "The business answered this letter from a tax authority, on this day and in these words; only these fields of the letter change.",
-      fields: [
-        { field: "filing", from: ["filing.id"], by: "copied" },
-        { field: "obligation", from: ["filing.obligation"], by: "copied" },
-        { field: "response", from: ["filing.form", "journal-entry.lines", "authority-notice.subject", "the person who signs the answer"], by: "answered by a person" },
-        { field: "responded_on", from: ["the day the person sent the answer"], by: "answered by a person" },
-        { field: "responded_by", from: ["the person who sent the answer"], by: "answered by a person" },
-        { field: "status", from: ["the person who takes the letter on and later closes it"], by: "answered by a person" },
-      ],
+      ...asksFor(
+        "authority-notice",
+        "The business asks for this letter from a tax authority to be answered in these words by this day, and for the letter to say what was sent, by whom and when.",
+        {
+          from: [
+            "authority-notice.authority", "authority-notice.reference", "authority-notice.subject", "authority-notice.respond_by",
+            "filing.form", "filing.amount.value", "journal-entry.lines", "journal-entry.explanation",
+          ],
+          by: "answered by a model",
+        },
+        ["authority-notice.id", "filing.id", "journal-entry.id"],
+      ),
+      beyondTheDesign: "The design has the founder answer the authority. Risk and compliance owns the letter, so it is asked to have the answer sent and to keep on the letter what was sent.",
     }],
     reads: [
       {
@@ -541,8 +524,8 @@ export const taxActivities: readonly SilentActivity[] = [
           doesNotApply: stop("The letter is not about tax, so it is answered elsewhere."),
           mayNotBeSeen: askMaker(1, "ask a person", "Ask the person who holds the letter to answer it, and for its due date."),
         },
-        notGoodEnough: askMaker(2, "ask a person", "Where the letter is unclear or may be a fake, have a person ring the authority on its published number."),
-        changed: startAgain("A second letter or a new date starts a new answer. What this activity writes on the letter does not."),
+        notGoodEnough: askMaker(2, "ask a person", "Where the letter gives no day to answer by, or may be a fake, have a person ring the authority on its published number."),
+        changed: startAgain("Put the new date or question into an answer still waiting. One already approved stands. A second letter gets an answer of its own."),
         takenBack: stop("The authority dropped the question. Keep the letter and what was sent."),
       },
       {
@@ -555,8 +538,8 @@ export const taxActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(3, "ask a person", "Ask whoever filed the return to answer."),
         },
         notGoodEnough: askMaker(3, "ask a person", "Ask whoever filed it for the lines behind the total."),
-        changed: startAgain("Draft the answer again from the return as corrected. An answer already sent stays, and a further letter corrects it."),
-        takenBack: startAgain("Tell the person who signs that the return was withdrawn, before anything is sent."),
+        changed: startAgain("Draft an answer still waiting again from the return as corrected. One already approved stays, and a further answer beside it gives the new amount."),
+        takenBack: startAgain("Say in the answer that the return was withdrawn."),
       },
       {
         record: JournalEntry, fields: ["id", "status", "entry_date", "period", "lines", "source", "source_record", "evidence", "explanation"],
@@ -568,8 +551,8 @@ export const taxActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(3, "ask a person", "Ask for the entries the letter asks about and no others."),
         },
         notGoodEnough: askMaker(5, "ask a person", "Ask for the bill or receipt behind an entry that has none, and send nothing that cannot be shown."),
-        changed: startAgain("Check the draft against the books again. An answer already sent stays, and a further letter corrects it."),
-        takenBack: startAgain("Take the entry out of the draft, and tell the person who signs why."),
+        changed: startAgain("Check an answer still waiting against the books again. One already approved stays."),
+        takenBack: startAgain("Take the entry out of the answer, and say that the books hold nothing for it."),
       },
     ],
     worksOut: [{ what: "Days left to answer", from: ["authority-notice.respond_by"] }],

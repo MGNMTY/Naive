@@ -9,6 +9,10 @@ import type { Register } from "./check-document-contents.ts";
 import { problemsIn } from "./silent-activities.ts";
 import { SILENT_ACTIVITIES } from "../functions/finance/silent-activities/index.ts";
 import type { SilentActivity, Writes } from "../functions/finance/silent-activities/shape.ts";
+import { exampleFaults } from "./silent-activity-examples.ts";
+import { EXAMPLES } from "../functions/finance/silent-activities/examples/index.ts";
+import { example as credit } from "../functions/finance/silent-activities/examples/9.2.1.2.ts";
+import type { Example } from "../functions/finance/silent-activities/example.ts";
 import { isOwed } from "../records/record-type.ts";
 import { valueOf } from "../functions/metamodel/element.ts";
 import { elements } from "../functions/finance/elements.ts";
@@ -57,4 +61,21 @@ test("a record that neither the element nor the design page names says why the a
       .map((w) => `${a.activity} ${w.record.id}`);
   });
   assert.deepEqual(unexplained, []);
+});
+
+test("every activity has a worked example, and each tries every state of every input on valid records", () => {
+  assert.deepEqual(Object.keys(EXAMPLES).toSorted(), SILENT_ACTIVITIES.map((a) => String(a.activity)).toSorted());
+  assert.deepEqual(SILENT_ACTIVITIES.flatMap((a) => { const e = EXAMPLES[a.activity]; return e ? exampleFaults(a, e).map((f) => `${a.activity}: ${f}`) : []; }), []);
+});
+const creditActivity = SILENT_ACTIVITIES.find((a) => a.activity === "9.2.1.2");
+for (const [says, broken, found] of [
+  ["leaves out a state", { missing: credit.missing.slice(1) }, /never tries opportunity missing/],
+  ["tries a state no record can be in", { notGoodEnough: [{ ...credit.notGoodEnough[0], set: { value: { amount: "a lot" } } }, ...credit.notGoodEnough.slice(1)] }, /set for a state is not valid/],
+  ["never says a figure's value", { then: { ...credit.then, says: {} } }, /does not say what "How far the sale/],
+  ["never shows an answered question left alone", { answered: [] }, /never shows what a change does once a person has answered it/],
+  ["leaves a record the activity does not write", { then: { ...credit.then, leaves: [...credit.then.leaves, ...credit.business.slice(0, 1).map((r) => ({ ...r, value: { ...r.value, note: "test" } }))] } }, /leaves a opportunity, which it does not write/],
+  ["shows no field filled that the activity writes", { then: { ...credit.then, leaves: [] } }, /its first run leaves none/],
+] as const) test(`an example that ${says} is refused`, () => {
+  assert.ok(creditActivity);
+  assert.match(exampleFaults(creditActivity, { ...credit, ...broken } as Example).join("\n"), found);
 });

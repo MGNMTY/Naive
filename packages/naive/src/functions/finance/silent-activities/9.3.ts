@@ -5,7 +5,6 @@ import { Budget } from "../../../records/types/budget.record.ts";
 import { Connection } from "../../../records/types/connection.record.ts";
 import { Constraints } from "../../../records/types/constraints.record.ts";
 import { Contract } from "../../../records/types/contract.record.ts";
-import { AuditFinding } from "../../../records/types/audit-finding.record.ts";
 import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
 import { FinancialStatement } from "../../../records/types/financial-statement.record.ts";
 import { FixedAsset } from "../../../records/types/fixed-asset.record.ts";
@@ -31,12 +30,12 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
     writes: [asksFor(
       "service-level",
       "The business asks for a written promise of how fast and how well an outside provider does its finance work.",
-      { from: ["connection.title", "connection.failure.blocks", "contract.title", "contract.terms[].text", "the founder's answer on how late the work may be"], by: "answered by a model" },
+      { from: ["connection.title", "connection.failure.blocks", "contract.title", "contract.terms[].text"], by: "answered by a model" },
       ["connection.id", "contract.id"],
     )],
     reads: [
       {
-        record: Connection, fields: ["id", "title", "status", "authoritative_for[].record", "failure.blocks"],
+        record: Connection, fields: ["id", "title", "system", "status", "failure.blocks"],
         missing: {
           nobodyLooked: useInstead("a person", "Ask the founder which outside tools or people do the bookkeeping, billing and banking."),
           beingMade: goOn("Ask for the promise by the provider's name now. How the tool connects does not change what is promised."),
@@ -46,10 +45,10 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
         },
         notGoodEnough: askMaker(5, "go on without it", "Ask what stops when the tool is down. Without an answer, the request says this is not known."),
         changed: startAgain("A new tool or a new use of it needs its own promise. An open request is replaced by one that names the change."),
-        takenBack: stop("The provider is no longer used, so withdraw the request if it is still open. A promise already agreed ends with its contract."),
+        takenBack: stop("The provider is no longer used, so ask for no promise, and withdraw the request if it is still open. A promise already agreed ends with its contract."),
       },
       {
-        record: Contract, fields: ["id", "title", "counterparty", "status", "terms[].text", "terms[].on"],
+        record: Contract, fields: ["id", "title", "counterparty", "status", "terms[].text", "terms[].on", "terms[].measured_by"],
         missing: {
           nobodyLooked: useInstead("a person", "Ask the founder whether anything is signed with the provider."),
           beingMade: goOn("This is the best moment to ask, because the promise can still go into the contract."),
@@ -62,7 +61,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
         takenBack: stop("The agreement fell through, so withdraw the request."),
       },
     ],
-    worksOut: [{ what: "Which finance providers have no written promise yet", from: ["connection.id", "contract.id"] }],
+    worksOut: [{ what: "Which finance providers have no written promise yet", from: ["connection.id", "connection.system", "contract.counterparty", "contract.terms[].on", "contract.terms[].measured_by"] }],
     waitsFor: [],
   },
   {
@@ -70,12 +69,12 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
     writes: [asksFor(
       "delegation",
       "The business asks for each role to be given a stated right to approve spending, up to a stated amount.",
-      { from: ["policy.limits[].name", "policy.limits[].amount.value", "decision-rights.classes[].id", "decision-rights.classes[].owner", "constraints.must_not[].statement"], by: "worked out by code" },
+      { from: ["policy.limits[].id", "policy.limits[].name", "policy.limits[].amount.value", "decision-rights.classes[].id", "decision-rights.classes[].owner", "constraints.must_not[].statement"], by: "worked out by code" },
       ["policy.id"],
     )],
     reads: [
       {
-        record: Policy, fields: ["id", "status", "topic", "rules[].text", "limits[].name", "limits[].amount.value", "review_date"],
+        record: Policy, fields: ["id", "status", "topic", "limits[].id", "limits[].name", "limits[].amount.value"],
         missing: {
           nobodyLooked: useInstead("a person", "Ask the founder for the most anyone else may approve. Until they answer, the founder approves everything."),
           beingMade: wait(14, "ask a person", "The limits come from the policy. The founder approves everything meanwhile."),
@@ -114,7 +113,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
         takenBack: goOn("One line fewer never makes a limit wrong. The founder may raise the limit later."),
       },
     ],
-    worksOut: [{ what: "Kinds of approval that have no limit, or no role above the limit", from: ["policy.limits[].name", "decision-rights.classes[].id", "decision-rights.classes[].owner"] }],
+    worksOut: [{ what: "Kinds of approval that have no limit, or no role above the limit", from: ["policy.limits[].id", "decision-rights.classes[].id", "decision-rights.classes[].owner"] }],
     waitsFor: [],
   },
   {
@@ -122,7 +121,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
     writes: [asksFor(
       "connection",
       "The business asks for a finance tool to be connected or changed, so that each kind of money record has one official source.",
-      { from: ["policy.rules[].text", "connection.authoritative_for[].record", "connection.failure.stale", "ledger-account.code"], by: "answered by a model" },
+      { from: ["policy.rules[].text", "connection.authoritative_for[].record", "connection.status", "connection.failure.stale", "ledger-account.code"], by: "answered by a model" },
       ["policy.id", "connection.id"],
     )],
     reads: [
@@ -135,7 +134,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("The policy is about another subject and asks nothing of the tools."),
           mayNotBeSeen: askMaker(3, "go on without it", "Ask what the rules need the tools to do."),
         },
-        notGoodEnough: askMaker(5, "go on without it", "Ask what the unclear rule needs a tool to do, and leave that need out until it is answered."),
+        notGoodEnough: askMaker(5, "go on without it", "Rules nobody has agreed yet may still change what a tool has to do, so ask when they will be. After five days leave them out and say so."),
         changed: startAgain("Check whether today's tools still meet the rules, and ask only for what is now missing."),
         takenBack: stop("Withdraw an open request that rested on that rule. A tool already connected stays."),
       },
@@ -213,12 +212,12 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
     writes: [asksFor(
       "fixed-asset",
       "The business asks for the asset register to be corrected where it differs from the order, the bill or the lease.",
-      { from: ["fixed-asset.id", "fixed-asset.cost", "fixed-asset.ownership", "invoice.lines[].description", "invoice.lines[].line_amount.value", "purchase-order.lines[].item", "lease.kind"], by: "worked out by code" },
+      { from: ["fixed-asset.id", "fixed-asset.cost", "fixed-asset.ownership", "invoice.lines[].description", "fixed-asset.name", "fixed-asset.useful_life_months", "fixed-asset.status", "invoice.lines[].line_amount.value", "purchase-order.status", "purchase-order.lines[].item", "purchase-order.lines[].quantity", "purchase-order.lines[].unit_price", "lease.kind", "lease.status", "lease.end"], by: "worked out by code" },
       ["fixed-asset.id", "invoice.id", "purchase-order.id", "lease.id"],
     )],
     reads: [
       {
-        record: FixedAsset, fields: ["id", "name", "category", "acquired", "cost", "currency", "ownership", "lease", "spend", "useful_life_months", "status"],
+        record: FixedAsset, fields: ["id", "name", "category", "acquired", "cost", "currency", "ownership", "lease", "spend", "useful_life_months", "status", "disposal.method"],
         missing: {
           nobodyLooked: goOn("Nobody has started a register, so ask for an entry for each asset the bills and leases show."),
           beingMade: wait(7, "go on without it", "The entry is being written. After a week ask for it by the bill it came from."),
@@ -252,12 +251,12 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("The asset was leased, given or borrowed, so there was no order."),
           mayNotBeSeen: goOn("The bill shows the item and its cost, so the order is not needed."),
         },
-        notGoodEnough: goOn("Use the bill where the order does not say how many or at what price."),
+        notGoodEnough: goOn("Use the bill where no line of the order names the asset."),
         changed: startAgain("Compare how many were ordered with how many are on the register."),
         takenBack: startAgain("If the order was cancelled, ask for any asset entered from it to be checked."),
       },
       {
-        record: Lease, fields: ["id", "kind", "status", "start", "end"],
+        record: Lease, fields: ["id", "kind", "status", "end", "document"],
         missing: {
           nobodyLooked: askMaker(5, "go on without it", "Ask whether any equipment or vehicle is leased, and leave such assets unchecked meanwhile."),
           beingMade: wait(7, "go on without it", "A lease not yet signed brings no asset in."),
@@ -265,44 +264,36 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("The asset is owned, so no lease is needed."),
           mayNotBeSeen: askMaker(3, "go on without it", "Ask for what is leased and until when, without the rent."),
         },
-        notGoodEnough: askMaker(5, "go on without it", "Ask which asset the lease covers, and say in the request that this is open."),
+        notGoodEnough: askMaker(5, "go on without it", "Ask for the signed lease where nobody holds it, because without it nobody can say which asset it covers."),
         changed: startAgain("A new end date or a purchase at the end changes how the asset is held, so compare again."),
         takenBack: startAgain("The lease has ended, so ask whether the asset went back or was bought."),
       },
     ],
-    worksOut: [{ what: "Assets billed or leased but not on the register, and entries nothing proves", from: ["fixed-asset.spend", "fixed-asset.lease", "invoice.spend", "lease.id"] }],
+    worksOut: [{ what: "Assets billed or leased but not on the register, and entries nothing proves", from: ["fixed-asset.id", "fixed-asset.spend", "fixed-asset.lease", "invoice.id", "invoice.spend", "invoice.status", "lease.id", "lease.status"] }],
     waitsFor: ["asset-book-record"],
   },
   {
     activity: E9_3_3_8,
     writes: [
-      {
-        record: AuditFinding,
-        beyondTheDesign: "The design only asks for the count. An asset that cannot be found is a finding somebody has to answer.",
-        asserts: "An asset on the register was not found, or one that was found is not on the register.",
-        fields: [
-          { field: "id", from: ["a new name made from the asset and the day of the count"], by: "worked out by code" },
-          { field: "status", from: ["the first state of every finding, which is open"], by: "worked out by code" },
-          { field: "title", from: ["fixed-asset.name", "what the person who counted saw"], by: "worked out by code" },
-          { field: "criterion", from: ["the rule in the asset policy that every asset is on the register and can be found"], by: "worked out by code" },
-          { field: "condition", from: ["fixed-asset.id", "fixed-asset.location", "what the person who counted saw"], by: "worked out by code" },
-          { field: "cause", from: ["the person who holds the asset or runs the place it was kept"], by: "answered by a person" },
-          { field: "effect", from: ["fixed-asset.cost", "fixed-asset.holds_data"], by: "worked out by code" },
-          { field: "grade", from: ["fixed-asset.holds_data", "the rule that a lost device holding data is a major finding and the rest are minor"], by: "worked out by code" },
-          { field: "owner", from: ["fixed-asset.custodian"], by: "copied" },
-          { field: "due", from: ["two weeks after the count, unless the asset policy says otherwise"], by: "worked out by code" },
-        ],
-      },
       asksFor(
         "fixed-asset",
-        "The business asks for the register to be put right where the count found an asset moved, lost, sold or not listed.",
-        { from: ["fixed-asset.id", "fixed-asset.location", "fixed-asset.custodian", "what the person who counted saw"], by: "worked out by code" },
+        "The business asks for a count of its assets, and for the register to be put right where one has moved, is gone or is not listed.",
+        { from: ["fixed-asset.id", "fixed-asset.name", "fixed-asset.serial", "fixed-asset.location", "fixed-asset.custodian", "fixed-asset.status"], by: "worked out by code" },
         ["fixed-asset.id"],
       ),
+      {
+        ...asksFor(
+          "audit-finding",
+          "The business asks for a finding on an asset that its register says is lost.",
+          { from: ["fixed-asset.id", "fixed-asset.name", "fixed-asset.cost", "fixed-asset.currency", "fixed-asset.holds_data", "fixed-asset.disposal.method", "fixed-asset.disposal.date"], by: "worked out by code" },
+          ["fixed-asset.id"],
+        ),
+        beyondTheDesign: "The design only asks for the count. An asset that cannot be found is a finding somebody has to answer.",
+      },
     ],
     reads: [
       {
-        record: FixedAsset, fields: ["id", "name", "serial", "location", "custodian", "cost", "holds_data", "status"],
+        record: FixedAsset, fields: ["id", "name", "serial", "location", "custodian", "cost", "currency", "holds_data", "status", "disposal.method", "disposal.date"],
         missing: {
           nobodyLooked: goOn("There is no register to count against, so list what is there and ask for each asset to be entered."),
           beingMade: wait(7, "go on without it", "Count after a week with the entries that are there. Anything else found is reported as not listed."),
@@ -311,11 +302,11 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
           mayNotBeSeen: askMaker(3, "go on without it", "Count by tag and place. Who holds an asset at home can stay hidden, and that person confirms it themselves."),
         },
         notGoodEnough: askMaker(5, "go on without it", "Ask where an asset with no place is kept. Do not call it missing until somebody has looked."),
-        changed: startAgain("Check only the asset that changed against what was seen. The rest of the count stands."),
-        takenBack: goOn("Drop the asset from the count. A finding that it was missing stays, and is closed with the proof of how it left."),
+        changed: startAgain("Tell whoever counts about the new place while the request is open. A count already agreed goes on, and its counter reads the register."),
+        takenBack: goOn("Drop the asset from the count. Where the register says it was lost, ask for a finding."),
       },
     ],
-    worksOut: [{ what: "How many assets were seen, how many were not, and what those cost", from: ["fixed-asset.id", "fixed-asset.cost", "what the person who counted saw"] }],
+    worksOut: [{ what: "How many assets the count should find, how many are lost, and what the lost ones cost", from: ["fixed-asset.id", "fixed-asset.status", "fixed-asset.disposal.method", "fixed-asset.cost"] }],
     waitsFor: ["asset-check"],
   },
   {
@@ -337,7 +328,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
         takenBack: startAgain("Make the schedule again without the asset. A filed schedule stays, and the tax preparer is told."),
       },
       {
-        record: JournalEntry, fields: ["status", "period", "adjustment_kind", "lines[].account", "lines[].debit.value"],
+        record: JournalEntry, fields: ["status", "period", "source", "adjustment_kind", "lines[].account", "lines[].debit.value"],
         missing: {
           nobodyLooked: goOn("Prepare the tax figures, and leave the comparison with the books blank."),
           beingMade: wait(7, "go on without it", "The year's depreciation is being booked. It is only compared and does not change the tax figures."),
@@ -345,14 +336,14 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("The business writes off its small assets at once, so there is no depreciation to compare."),
           mayNotBeSeen: askMaker(3, "go on without it", "Ask for the year's depreciation as one total."),
         },
-        notGoodEnough: goOn("The entries do not say which asset they are for, so compare the totals and say that no single asset was compared."),
+        notGoodEnough: goOn("An adjustment that does not say it is depreciation may be part of the year's total, so leave the comparison blank and name the entry."),
         changed: startAgain("Work out the comparison again. The tax figures themselves do not move."),
         takenBack: startAgain("Work out the comparison again without the reversed entry."),
       },
     ],
     worksOut: [
-      { what: "The assets added and the assets that left in the year", from: ["fixed-asset.acquired", "fixed-asset.disposal.date"] },
-      { what: "The year's depreciation in the books, to set beside the tax deduction", from: ["journal-entry.adjustment_kind", "journal-entry.lines[].debit.value"] },
+      { what: "The assets added in the year with their cost, and the assets that left with what they fetched", from: ["fixed-asset.acquired", "fixed-asset.cost", "fixed-asset.ownership", "fixed-asset.disposal.date", "fixed-asset.disposal.proceeds"] },
+      { what: "The year's depreciation in the books, to set beside the tax deduction", from: ["journal-entry.period", "journal-entry.source", "journal-entry.adjustment_kind", "journal-entry.lines[].debit.value"] },
     ],
     waitsFor: ["asset-book-record"],
   },
@@ -375,6 +366,19 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
         takenBack: startAgain("Work the month out again. A report already sent stays, with the new one beside it."),
       },
       {
+        record: LedgerAccount, fields: ["id", "name", "account_type", "status"],
+        missing: {
+          nobodyLooked: askMaker(3, "stop", "Without the accounts, nobody can tell which entries are income and which are spending."),
+          beingMade: wait(5, "go on without it", "Show amounts on accounts not yet agreed under a heading of their own."),
+          lookedAndNone: stop("There are no accounts, so there is nothing to report."),
+          doesNotApply: goOn("Leave out accounts that are neither income nor spending, such as the bank."),
+          mayNotBeSeen: askMaker(3, "go on without it", "Show the hidden account's total with no name."),
+        },
+        notGoodEnough: askMaker(3, "go on without it", "Ask whether an account that is only proposed will stand. After three days show its amounts under a heading of their own."),
+        changed: startAgain("Draw the report again with the new name or kind. A report already sent stays as it was."),
+        takenBack: goOn("A retired account still shows for the months in which it was used."),
+      },
+      {
         record: Budget, fields: ["scenario", "lines[].category", "lines[].period", "lines[].kind", "lines[].amount", "lines[].account", "lines[].owner"],
         missing: {
           nobodyLooked: goOn("Compare with the month before, and say that the unit has no budget."),
@@ -388,7 +392,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
         takenBack: goOn("Show the results without a gap until a budget stands again. Plans already agreed go on unless their owner stops them."),
       },
       {
-        record: FinancialStatement, fields: ["kind", "entity", "view", "status", "figures[].line", "figures[].amount.value", "figures[].explanation"],
+        record: FinancialStatement, fields: ["kind", "entity", "view", "status", "figures[].line", "figures[].amount.value", "figures[].prior_amount.value", "figures[].explanation"],
         missing: {
           nobodyLooked: goOn("Report income and spending from the books, and leave out what the unit owns and owes."),
           beingMade: wait(5, "go on without it", "The reasons for the gaps come with the statement. After five days ask the head of the unit for them."),
@@ -401,7 +405,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
         takenBack: startAgain("Take the withdrawn figures out of the next version, and tell those who read the last one."),
       },
       {
-        record: Forecast, fields: ["kind", "scenario", "status", "lines[].period", "lines[].account", "lines[].amount.value"],
+        record: Forecast, fields: ["kind", "scenario", "status", "updated", "lines[].period", "lines[].account", "lines[].amount.value"],
         missing: {
           nobodyLooked: goOn("Leave out the expected full year, and say that nobody has made a forecast."),
           beingMade: goOn("Show the last approved forecast with its date, or leave the column out."),
@@ -415,9 +419,11 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
       },
     ],
     worksOut: [
-      { what: "The unit's income and spending, for the month and the year so far", from: ["journal-entry.period", "journal-entry.lines[].org_unit", "journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value"] },
-      { what: "The gap to the budget, in money and percent, and whether it is large enough to need an answer", from: ["budget.lines[].amount", "journal-entry.lines[].account", "the size of gap the budget policy says must be explained"] },
-      { what: "Profit by product and by customer", from: ["journal-entry.lines[].product", "journal-entry.lines[].customer", "journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value"] },
+      { what: "The unit's income and spending, for the month and the year so far", from: ["ledger-account.account_type", "journal-entry.period", "journal-entry.lines[].org_unit", "journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value"] },
+      { what: "The gap to the budget, in money and percent", from: ["budget.lines[].amount", "budget.lines[].account", "journal-entry.lines[].account", "journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value"] },
+      { what: "Profit by product and by customer", from: ["ledger-account.account_type", "journal-entry.lines[].product", "journal-entry.lines[].customer", "journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value"] },
+      { what: "What the full year is now expected to come to", from: ["forecast.updated", "forecast.lines[].period", "forecast.lines[].account", "forecast.lines[].amount.value"] },
+      { what: "What the unit owns and owes at the month end", from: ["financial-statement.kind", "financial-statement.entity", "financial-statement.figures[].line", "financial-statement.figures[].amount.value"] },
     ],
     waitsFor: ["variance-explanation"],
   },
@@ -440,7 +446,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
         takenBack: startAgain("Work the costs out again without the entry. A report already sent stays, with the new one beside it."),
       },
       {
-        record: LedgerAccount, fields: ["id", "name", "account_type", "entity", "cost_driver", "cost_behaviour"],
+        record: LedgerAccount, fields: ["id", "name", "account_type", "status", "entity", "cost_driver", "cost_behaviour"],
         missing: {
           nobodyLooked: askMaker(3, "stop", "Without the accounts, nobody can tell which entries are costs."),
           beingMade: wait(5, "go on without it", "Show costs on accounts not yet agreed under a heading of their own."),
@@ -466,7 +472,20 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
         takenBack: goOn("Show costs beside last year until a budget stands again."),
       },
       {
-        record: Forecast, fields: ["kind", "status", "lines[].period", "lines[].account", "lines[].amount.value"],
+        record: Policy, fields: ["status", "topic", "limits[].amount.value"],
+        missing: {
+          nobodyLooked: goOn("Show every gap, and say that nobody has set how large one must be before it is explained."),
+          beingMade: goOn("Show every gap and call none large until the size is agreed."),
+          lookedAndNone: goOn("The business sets no size, so show every gap and call none large."),
+          doesNotApply: goOn("The policy is about another subject, so show every gap and call none large."),
+          mayNotBeSeen: askMaker(3, "go on without it", "Ask only for the size of gap that must be explained."),
+        },
+        notGoodEnough: goOn("A policy with no amount sets no size, so show every gap and call none large."),
+        changed: startAgain("Judge the gaps again by the new size. A report already sent stays as it was."),
+        takenBack: goOn("Show every gap and call none large until a new size is agreed."),
+      },
+      {
+        record: Forecast, fields: ["kind", "status", "updated", "lines[].period", "lines[].account", "lines[].amount.value"],
         missing: {
           nobodyLooked: goOn("Leave out what costs should come to by the end, and say that nobody has made a cost forecast."),
           beingMade: goOn("Show the last approved forecast with its date, or leave the column out."),
@@ -493,9 +512,11 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
       },
     ],
     worksOut: [
-      { what: "Each cost by unit and for the group, without dealings between its own companies", from: ["journal-entry.lines[].org_unit", "journal-entry.adjustment_kind", "journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value"] },
-      { what: "The gap to the budget, and whether it is large enough to need an answer", from: ["budget.lines[].amount", "journal-entry.lines[].debit.value", "the size of gap the budget policy says must be explained"] },
-      { what: "How each shared cost is spread over the units", from: ["ledger-account.cost_driver", "journal-entry.lines[].debit.value"] },
+      { what: "Each cost by unit and for the group, without dealings between its own companies", from: ["ledger-account.account_type", "journal-entry.lines[].org_unit", "journal-entry.adjustment_kind", "journal-entry.counterparty_entity", "journal-entry.lines[].debit.value", "journal-entry.lines[].credit.value"] },
+      { what: "The gap to the budget, and whether it is large enough to need an answer", from: ["budget.lines[].amount", "budget.lines[].account", "journal-entry.lines[].debit.value", "policy.limits[].amount.value"] },
+      { what: "How each shared cost is spread over the units", from: ["ledger-account.cost_driver", "journal-entry.lines[].org_unit", "journal-entry.lines[].debit.value"] },
+      { what: "What each cost is now expected to come to by the end", from: ["forecast.kind", "forecast.updated", "forecast.lines[].account", "forecast.lines[].amount.value"] },
+      { what: "The large gaps nobody has explained yet", from: ["budget.lines[].amount", "journal-entry.lines[].debit.value", "policy.limits[].amount.value", "financial-statement.figures[].account", "financial-statement.figures[].explanation"] },
     ],
     waitsFor: ["variance-explanation"],
   },
@@ -504,7 +525,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
     writes: [asksFor(
       "board-meeting",
       "The business asks for the board to look at these figures, and to approve them where they need its approval.",
-      { from: ["financial-statement.kind", "financial-statement.period_end", "financial-statement.entity"], by: "worked out by code" },
+      { from: ["financial-statement.kind", "financial-statement.period_end", "financial-statement.entity", "board.boards[].reserved_matters", "board.boards[].seats[].person", "board.boards[].seats[].id", "board-meeting.held_on"], by: "worked out by code" },
       ["financial-statement.id"],
     )],
     reads: [
@@ -522,7 +543,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
         takenBack: stop("Take the motion off a meeting that has not been held, and tell the board which pack no longer counts."),
       },
       {
-        record: Board, fields: ["boards[].id", "boards[].kind", "boards[].seats[].person", "boards[].reserved_matters"],
+        record: Board, fields: ["boards[].id", "boards[].kind", "boards[].seats[].id", "boards[].seats[].person", "boards[].reserved_matters"],
         missing: {
           nobodyLooked: useInstead("a person", "Ask the founder whether the business has a board that must approve its accounts."),
           beingMade: wait(14, "ask a person", "A board is being formed. If the accounts are due sooner, the founder says who approves them."),
@@ -548,7 +569,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
         takenBack: askMaker(5, "ask a person", "The meeting was cancelled, so ask which one takes its place and carry the motion over."),
       },
       {
-        record: JournalEntry, fields: ["period", "source", "adjustment_kind", "memo", "explanation", "lines[].debit.value"],
+        record: JournalEntry, fields: ["id", "status", "period", "source", "adjustment_kind", "memo", "explanation", "lines[].debit.value"],
         missing: {
           nobodyLooked: askMaker(5, "go on without it", "Say in the pack that the adjustments at the period end were not reviewed."),
           beingMade: wait(5, "ask a person", "A large adjustment still to come would change the statements, so the founder decides whether to send them."),
@@ -563,7 +584,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
     ],
     worksOut: [
       { what: "How far each main figure moved from last year", from: ["financial-statement.figures[].amount.value", "financial-statement.figures[].prior_amount.value"] },
-      { what: "The largest adjustments at the period end", from: ["journal-entry.source", "journal-entry.lines[].debit.value"] },
+      { what: "The largest adjustments at the period end", from: ["journal-entry.id", "journal-entry.source", "journal-entry.lines[].debit.value"] },
     ],
     waitsFor: [],
   },
@@ -573,13 +594,13 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
       asksFor(
         "filing",
         "The business asks for its quarterly or annual report to be signed and filed with the authority that requires it.",
-        { from: ["obligation.title", "obligation.authority", "obligation.due_date", "financial-statement.period_end"], by: "worked out by code" },
+        { from: ["obligation.title", "obligation.authority", "obligation.due_date", "financial-statement.period_end", "risk.title"], by: "worked out by code" },
         ["obligation.id", "financial-statement.id"],
       ),
       asksFor(
         "stakeholder-update",
         "The business asks for its report for the period to be approved and sent to the people who own shares in it.",
-        { from: ["financial-statement.period_start", "financial-statement.period_end", "ownership.classes[].name", "ownership.holders[].kind"], by: "worked out by code" },
+        { from: ["financial-statement.period_start", "financial-statement.period_end", "ownership.classes[].name", "ownership.holders[].kind", "ownership.grants[].holder"], by: "worked out by code" },
         ["financial-statement.id"],
       ),
     ],
@@ -606,12 +627,12 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("The duty does not bind a business of this size or kind, so only the owners get a report."),
           mayNotBeSeen: askMaker(3, "ask a person", "Ask which authority, which form and what date."),
         },
-        notGoodEnough: askMaker(3, "ask a person", "Ask for the date or authority it lacks. The earliest likely date counts until then."),
+        notGoodEnough: askMaker(3, "ask a person", "Ask for the next date where the one it carries has passed. The earliest likely date counts until then."),
         changed: startAgain("Raise the request again with the new date or form, and withdraw the open one."),
         takenBack: goOn("Withdraw the request to file. The report for the owners goes on."),
       },
       {
-        record: Ownership, fields: ["updated", "classes[].name", "classes[].rights", "holders[].name", "holders[].kind", "grants[].class", "grants[].amount"],
+        record: Ownership, fields: ["classes[].id", "classes[].name", "holders[].id", "holders[].kind", "grants[].holder", "grants[].class", "grants[].amount"],
         missing: {
           nobodyLooked: askMaker(5, "go on without it", "File without waiting if the form does not ask who owns the business. Hold the owners' copy until somebody says who they are."),
           beingMade: wait(7, "go on without it", "A share issue is being written up. After a week use the last agreed list with its date."),
@@ -619,12 +640,12 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("The business has no shares, so list its members or partners where the form asks for them."),
           mayNotBeSeen: askMaker(3, "go on without it", "Ask for the classes and totals. Names go in only where the law asks for them."),
         },
-        notGoodEnough: askMaker(5, "ask a person", "The holdings must add up to the shares issued before they are printed."),
+        notGoodEnough: askMaker(5, "ask a person", "Every holding must name a class and a holder that are on the list, or the report may go to the wrong people."),
         changed: startAgain("Use the holdings at the end of the period, and mention a later change as something that happened since."),
         takenBack: startAgain("Correct the list in a new version, and tell anyone who was sent the wrong one."),
       },
       {
-        record: Risk, fields: ["title", "cause", "consequence", "category", "status"],
+        record: Risk, fields: ["title", "category", "status", "review_date"],
         missing: {
           nobodyLooked: askMaker(7, "ask a person", "Ask the founder for the main risks where the form requires them."),
           beingMade: wait(5, "go on without it", "After five days use the risks already agreed."),
@@ -632,7 +653,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
           doesNotApply: goOn("A small business's form does not ask for risks, so leave them out."),
           mayNotBeSeen: askMaker(5, "go on without it", "Ask which risks may be told to people outside."),
         },
-        notGoodEnough: askMaker(5, "go on without it", "Leave out a risk with no stated effect, and list it for the founder."),
+        notGoodEnough: askMaker(5, "go on without it", "Ask the founder to look again at a risk whose review day has passed. After five days leave it out and say so."),
         changed: startAgain("Update a report that has not gone out. One that has gone out waits for the next period unless the law asks for notice."),
         takenBack: goOn("Leave a closed risk out of the next version."),
       },
@@ -658,7 +679,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
           doesNotApply: stop("The duty does not bind this business, so no return is made."),
           mayNotBeSeen: askMaker(3, "ask a person", "Ask which regulator, which form and what date."),
         },
-        notGoodEnough: askMaker(3, "ask a person", "Ask for the law or the date it lacks. The earliest likely date counts until then."),
+        notGoodEnough: askMaker(3, "ask a person", "Ask for the next date where the one it carries has passed. The earliest likely date counts until then."),
         changed: startAgain("Shape the return to the new form or date, and replace the open request."),
         takenBack: stop("Withdraw the open request. A return already filed stays on file."),
       },
@@ -689,7 +710,7 @@ export const generalAccountingActivities: readonly SilentActivity[] = [
         takenBack: askMaker(5, "ask a person", "The registration has ended, so ask whether a last return is due."),
       },
     ],
-    worksOut: [{ what: "The amount for each line of the form, and which are estimates", from: ["financial-statement.figures[].taxonomy_element", "financial-statement.figures[].amount.value", "financial-statement.disclosures[].topic"] }],
+    worksOut: [{ what: "The amount for each line of the form, and which are estimates", from: ["financial-statement.figures[].line", "financial-statement.figures[].taxonomy_element", "financial-statement.figures[].amount.value", "financial-statement.disclosures[].topic", "financial-statement.disclosures[].text"] }],
     waitsFor: ["group-company"],
   },
 ];
