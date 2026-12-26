@@ -7,8 +7,9 @@ import { NodeFs } from "../../../core/effect/fs.ts";
 import { Records, RecordsLive } from "../records.ts";
 import { startPostgres } from "../postgres-for-tests.ts";
 import { found, makeRecordTables, makeTables } from "../tables.ts";
-import { tableFor } from "./table-from-schema.ts";
+import { addedColumns, refillStatements, tableFor } from "./table-from-schema.ts";
 import { readFileSync } from "node:fs";
+import { readSchema } from "../../../records/index.ts";
 
 type Row = Record<string, unknown>;
 const DB = `naive_fills_${process.pid}`, OWNER = "naive_fills_owner", B = "magnanimity";
@@ -27,8 +28,8 @@ await owner.runPromise(makeRecordTables);
 await owner.runPromise(found({ business: { id: B, name: "Magnanimity" }, people: [{ id: `${B}-ada`, name: "Test founder", role: "owner", key: "test-key-ada" }], rights: { owner: { "*": ["read", "write", "approve"] } }, gated: [] }));
 
 // makeTables has already made every record type's table and its copy; this one is the competitor's.
-const schema = JSON.parse(readFileSync(new URL("../../../records/competitor.schema.json", import.meta.url), "utf8"));
-const table = tableFor("competitor", schema);
+const schema = readSchema("competitor");
+const table = tableFor("competitor", schema as never);
 
 const app = ManagedRuntime.make(RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: Redacted.make(pg.url("naive_app", DB)) }))));
 const write = (id: string, base: number, value: Record<string, unknown>) => app.runPromise(Effect.gen(function* () {
@@ -128,6 +129,25 @@ const cases: readonly (readonly [string, () => Promise<boolean>, string])[] = [
     const rows = await asOwner(`select stance from ${table.name} where id = 'gone'`);
     return typeof rows[0]?.stance === "string" && !String(rows[0]?.stance).includes("Zyxwv") && String(rows[0]?.stance).includes("[erased]");
   }, "the copy fires on an erased version as well, so the row loses the name with it"],
+  ["every row can be made again from the history alone", async () => {
+    const before = await asOwner(`select id, n, name, basis, does, rest from ${table.name} order by id`);
+    for (const statement of refillStatements(table)) await owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) =>
+      sql.withTransaction(Effect.flatMap(sql.unsafe("select set_config('naive.engine', 'yes', true)"), () => sql.unsafe(statement)))));
+    const after = await asOwner(`select id, n, name, basis, does, rest from ${table.name} order by id`);
+    const same = (rs: readonly Row[]): string => JSON.stringify(rs, (_k, v: unknown) => typeof v === "bigint" ? Number(v) : v);
+    return same(after) === same(before) && after.length > 1;
+  }, "thrown away and rebuilt, the table says exactly what it said"],
+  ["a business that already holds records gains a new field's column without losing a row", async () => {
+    await asOwner(`alter table ${table.name} drop column stance`);
+    const has = (await asOwner(`select column_name from information_schema.columns where table_name = '${table.name}'`)).map((r) => String(r.column_name));
+    const added = addedColumns(table, has);
+    for (const statement of added) await asOwner(statement);
+    const rows = await asOwner(`select count(*)::int as n, count(stance)::int as said from ${table.name}`);
+    for (const statement of refillStatements(table)) await owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) =>
+      sql.withTransaction(Effect.flatMap(sql.unsafe("select set_config('naive.engine', 'yes', true)"), () => sql.unsafe(statement)))));
+    const back = await asOwner(`select count(stance)::int as said from ${table.name}`);
+    return added.length === 1 && Number(rows[0]?.n) > 1 && Number(rows[0]?.said) === 0 && Number(back[0]?.said) > 0;
+  }, "the column is added empty, the rows stay, and the history fills it again"],
   ["nothing but the copy may write the table", async () => {
     const out = await app.runPromise(Effect.exit(Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe(`insert into ${table.name} (business, id, n, name) values ('${B}', 'z', 1, 'Made up')`))));
     return out._tag === "Failure";

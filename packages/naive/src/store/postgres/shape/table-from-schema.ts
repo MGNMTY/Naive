@@ -112,12 +112,13 @@ export const tableSql = (t: Table, dated = false): string => {
 export const needsExtensions: readonly string[] = ["btree_gist"];
 
 /** How a field of the record's value is read back out of it, for the copy that fills the table. */
-export const readsField = (c: Column): string => {
-  const at = `to_jsonb(new.value) -> ${quote(c.field)}`;
+export const readsField = (c: Column, from = "new.value"): string => {
+  const value = `to_jsonb(${from})`;
+  const at = `${value} -> ${quote(c.field)}`;
   // An empty list is an empty list. `array_agg` over no rows gives null, which would make a record that says "it does
   // nothing" look like a record that never said. A field the record leaves out is still null.
-  if (c.type === "text[]") return `case when to_jsonb(new.value) ? ${quote(c.field)} then coalesce((select array_agg(x) from jsonb_array_elements_text(${at}) x), '{}'::text[]) end`;
-  const out = `to_jsonb(new.value) ->> ${quote(c.field)}`;
+  if (c.type === "text[]") return `case when ${value} ? ${quote(c.field)} then coalesce((select array_agg(x) from jsonb_array_elements_text(${at}) x), '{}'::text[]) end`;
+  const out = `${value} ->> ${quote(c.field)}`;
   return c.type === "text" ? out : `(${out})::${c.type}`;
 };
 
@@ -131,7 +132,7 @@ const quote = (s: string): string => `'${s.replace(/'/g, "''")}'`;
 export const copyStatements = (t: Table): readonly string[] => {
   const names = t.columns.map((c) => c.name);
   const values = t.columns.map((c) => readsField(c));
-  const rest = t.inRest.length === 0 ? "'{}'::jsonb" : `coalesce((select jsonb_object_agg(k, v) from jsonb_each(to_jsonb(new.value)) as e(k, v) where k in (${t.inRest.map(quote).join(", ")})), '{}'::jsonb)`;
+  const rest = restOf(t, "new.value");
   return [
     [
     `create or replace function copy_${t.name}() returns trigger language plpgsql security definer set search_path = public, pg_temp as $copy$`,
@@ -147,6 +148,38 @@ export const copyStatements = (t: Table): readonly string[] => {
     `drop trigger if exists fill_${t.name} on version;`,
     `create trigger fill_${t.name} after insert or update on version for each row when (new.type = ${quote(t.type)}) execute function copy_${t.name}();`,
   ];
+};
+
+const restOf = (t: Table, from: string): string => t.inRest.length === 0 ? "'{}'::jsonb"
+  : `coalesce((select jsonb_object_agg(k, v) from jsonb_each(to_jsonb(${from})) as e(k, v) where k in (${t.inRest.map(quote).join(", ")})), '{}'::jsonb)`;
+
+/**
+ * Makes every row of the table again from the history alone. The table is only ever a copy, so it must be possible to
+ * throw it away and get it back; this is what says so. It marks itself as the engine, because `version` is forced.
+ */
+export const refillStatements = (t: Table): readonly string[] => {
+  const names = t.columns.map((c) => c.name);
+  const values = t.columns.map((c) => readsField(c, "v.value"));
+  return [
+    "select set_config('naive.engine', 'yes', true)",
+    `delete from ${t.name}`,
+    `insert into ${t.name} (business, id, n, known, ${names.join(", ")}, rest)
+     select v.business, v.id, v.n, now(), ${values.join(", ")}, ${restOf(t, "v.value")}
+     from version v
+     join (select business, id, max(n) as n from version where type = ${quote(t.type)} group by 1, 2) newest
+       on newest.business = v.business and newest.id = v.id and newest.n = v.n
+     where v.type = ${quote(t.type)}`,
+  ];
+};
+
+/**
+ * What a table of a business that already holds records is missing, when its record type has gained a field. A column is
+ * only ever added, never dropped or changed, so no record loses anything; what a dropped field leaves behind stays in
+ * its column until the record is written again.
+ */
+export const addedColumns = (t: Table, has: readonly string[]): readonly string[] => {
+  const there = new Set(has);
+  return t.columns.filter((c) => !there.has(c.name)).map((c) => `alter table ${t.name} add column ${c.name} ${c.type}`);
 };
 
 /** The same, as one piece of text to read or to put in a migration file. */
