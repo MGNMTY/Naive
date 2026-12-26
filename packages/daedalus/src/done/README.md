@@ -19,6 +19,7 @@ One command that says whether each of the eleven items agreed on 2026-12-25 is r
 | [`done-test.ts`](./done-test.ts), [`unrun-test.ts`](./unrun-test.ts) | Each finished item is accepted and each fake refused |
 | [`every-layer.ts`](./every-layer.ts) | Refuses a design of the whole Naive platform that leaves out a layer of the shape, or has one no connection reaches |
 | [`rows-test.ts`](./rows-test.ts) | Holds the rows that read the design check to what that check really prints |
+| [`report-test.ts`](./report-test.ts) | Holds what the report says of the repository's own checks: none is called failing where it has nothing to judge |
 
 ## Run and test
 
@@ -26,7 +27,7 @@ One command that says whether each of the eleven items agreed on 2026-12-25 is r
 - `node packages/daedalus/src/done/cli.ts --item 6`: one item, with every run.
 - `node packages/daedalus/src/done/cli.ts --check`: what `node test.ts` and CI hold. It fails when a finished item breaks and when a new test or check is run by nothing.
 - `node packages/daedalus/src/done/cli.ts --fix`: takes what is finished off `open.json`. It never adds a line.
-- `node test.ts` runs the three tests.
+- `node test.ts` runs the four tests.
 
 ## How it connects
 
