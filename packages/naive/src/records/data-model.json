@@ -7709,12 +7709,12 @@
         {
           "field": "initiative",
           "to": "strategic-initiative",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
           "field": "metric",
           "to": "metric",
-          "checked_by": null
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
         }
       ],
       "note": "One reading of one initiative against its baseline, with the explanation a person gave: the initiative, the metric it was read on and the day. It is appended once and never edited, so a later reading is a later record. The gap itself is the target less the reading, worked out on read and never kept here.",

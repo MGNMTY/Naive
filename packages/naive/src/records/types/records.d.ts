@@ -10999,6 +10999,8 @@ export type RecordTypeCatalog = {
     refs?: {
       field: string;
       to: string;
+      /** The check that resolves this reference on a business's own records (EE-483); left out while none does */
+      checked_by?: string;
     }[];
     decision_class?: string;
     writer?: "function" | "person";

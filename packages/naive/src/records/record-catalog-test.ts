@@ -35,6 +35,8 @@ t("a type listed twice is refused", problems([entry, entry]).some((p) => p.inclu
 t("an unknown shape is refused", problems([{ ...entry, lifecycle: "nope" }]).some((p) => p.includes("no lifecycle shape")));
 t("a folder another function owns is refused", problems([{ ...entry, folder: "finance/widgets" }]).some((p) => p.includes("belongs to")));
 t("a ref to no record type is refused", problems([{ ...entry, refs: [{ field: "x", to: "ghost" }] }]).some((p) => p.includes("ghost")));
+t("a ref names the check that resolves it, and one no check resolves says null", JSON.stringify(dataModelEntryOf({ ...entry, refs: [{ field: "name", to: "customer", checked_by: "packages/naive/src/checks/check-ventures.ts" }, { field: "name", to: "customer" }] }, "customer-service", "operations").refs)
+  === JSON.stringify([{ field: "name", to: "customer", checked_by: "packages/naive/src/checks/check-ventures.ts" }, { field: "name", to: "customer", checked_by: null }]));
 t("a required field that is no property is refused", problems([{ ...entry, required: ["missing"] }]).some((p) => p.includes("required missing")));
 t("a common field in the catalog is refused", problems([{ ...entry, properties: { status: {} } }]).some((p) => p.includes("status is a field")));
 t("a fact that is not transactional is refused", problems([{ ...entry, lifecycle: null, data: "master" }]).some((p) => p.includes("dated fact")));
