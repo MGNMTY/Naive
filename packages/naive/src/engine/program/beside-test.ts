@@ -1,0 +1,195 @@
+// What a rerun does with a record its steps made before (./beside.ts, docs/master/B15-programs/run-again.md, EE-597), on the
+// real runner, the real door and a folder. The person is played by the test, and no model is asked. The same on a real
+// Postgres: ../../interfaces/tests/beside-on-postgres-test.ts. The rules are those of models/beside/Beside.tla.
+//   node packages/naive/src/engine/program/beside-test.ts
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join } from "node:path";
+import { Effect, ManagedRuntime } from "effect";
+import { theRouter } from "../../core/effect/router-port.ts";
+import { ventureFile } from "../../core/venture-paths.ts";
+import { Project } from "../../records/types/project.record.ts";
+import { Supplier } from "../../records/types/supplier.record.ts";
+import { create, modify } from "./acts.ts";
+import { leaving } from "./ask-first.ts";
+import { boxes, PROJECTS, REQUESTS, settingUp, SUPPLIERS } from "./beside-for-tests.ts";
+import { activity, every, has, process as program, task, type Program } from "./program.ts";
+import { programLayer, runProgram, type RunTrace, type Said } from "./run.ts";
+
+// The router is reached by path, as held-test.ts reaches it, so engine does not import router.
+await import(join(new URL("../../", import.meta.url).pathname, "router/router.ts"));
+
+type Value = Readonly<Record<string, unknown>>;
+const PLAN = `${PROJECTS}/boxes`, PAY = `${REQUESTS}/pay-boxes`;
+const notes = (t: RunTrace): string => t.lines.map((l) => `${l.activity} ${l.note}`).join("\n");
+
+const business = (p: Program = settingUp) => {
+  const dir = mkdtempSync(join(tmpdir(), "naive-beside-")), at = (rel: string) => ventureFile(dir, `${rel}.json`);
+  const put = (rel: string, v: unknown): void => { mkdirSync(dirname(at(rel)), { recursive: true }); writeFileSync(at(rel), JSON.stringify(v)); };
+  const get = (rel: string): Value => JSON.parse(readFileSync(at(rel), "utf8")) as Value;
+  put("venture", { id: "acme", name: "Acme", parent: null, phase: "beachhead", owner: "self", status: "active", layers: { purpose: true, knowledge: true, operations: true, finance: true } });
+  put(`${SUPPLIERS}/sup-1`, boxes);
+  // Each call is a program of its own that starts and ends, as each command a founder gives is.
+  const run = async (opts: Parameters<typeof runProgram>[2] = {}): Promise<RunTrace> => {
+    const rt = ManagedRuntime.make(programLayer(p, dir, {}));
+    try { return await rt.runPromise(runProgram(p, dir, opts)); } finally { await rt.dispose(); }
+  };
+  const says = (t: RunTrace, answer: Said["answer"]) => run({ answer: { run: t.run!, wait: String(t.waitsOn), answer, by: "ana" } });
+  /** Says no to its question, and ends it when it asks whether to try again. */
+  const end = async (t: RunTrace): Promise<RunTrace> => {
+    const no = await says(t, "reject");
+    return no.outcome === "waiting" ? run({ answer: { run: no.run!, wait: String(no.waitsOn), answer: "end" } }) : no;
+  };
+  const met = (t: RunTrace) => [...new Set(t.lines.filter((l) => l.state === "met").map((l) => l.activity))];
+  const rerun = (old: RunTrace, step = Object.keys(p.activities)[0]!) => run({ rerun: { from: old.run!, step, by: "ana", met: met(old) } });
+  /** A person writes a record through the door themselves. */
+  const writes = async (rel: string, input: Value): Promise<void> => {
+    const rt = ManagedRuntime.make(programLayer(p, dir, {}));
+    try { const a = await rt.runPromise(theRouter()!({ venture: `./${basename(dir)}`, workspace: dirname(dir), route: rel, action: "write", input, actor: "person", actor_id: "ana", via: "cli" } as never) as Effect.Effect<{ ok: boolean; error?: string }>); assert.ok(a.ok, a.error); } finally { await rt.dispose(); }
+  };
+  const drafts = (): readonly string[] => (existsSync(ventureFile(dir, "_drafts")) ? readdirSync(ventureFile(dir, "_drafts")).filter((f) => f.endsWith(".draft")) : []);
+  const draft = (): Value => JSON.parse(readFileSync(ventureFile(dir, `_drafts/${drafts().find((f) => f.includes("boxes") && !f.includes("pay"))}`), "utf8")) as Value;
+  return { dir, put, get, run, says, end, rerun, writes, drafts, draft };
+};
+/** A business whose project a person approved, and the run that did it. */
+const approved = async () => {
+  const b = business(), asked = await b.run();
+  assert.equal(asked.outcome, "waiting", notes(asked));
+  const old = await b.says(asked, "confirm");
+  assert.equal(old.outcome, "done", notes(old));
+  assert.equal(b.get(PLAN)["status"], "active");
+  return { ...b, old };
+};
+
+test("a record nobody approved is replaced at once, and the old version stays in the log (ReplacedAtOnce)", async () => {
+  const b = business(), old = await b.end(await b.run());
+  b.put(`${SUPPLIERS}/sup-1`, { ...boxes, name: "TEST Other boxes" });
+  const next = await b.rerun(old);
+  assert.equal(b.get(PLAN)["purpose"], "TEST ONLY for TEST Other boxes", notes(next));
+  assert.equal(next.outcome, "waiting", "and it is put to the person as before");
+  assert.deepEqual(b.drafts(), []);
+});
+
+test("an approved record stays in force while its new version waits, and a yes puts the new one in its place (InForceUntilYes)", async () => {
+  const b = await approved();
+  b.put(`${SUPPLIERS}/sup-1`, { ...boxes, name: "TEST Other boxes" });
+  const was = b.get(PLAN), next = await b.rerun(b.old);
+  assert.equal(next.outcome, "waiting", notes(next));
+  assert.deepEqual(b.get(PLAN), was, "what they approved stands, word for word");
+  assert.deepEqual(b.draft(), { ...was, purpose: "TEST ONLY for TEST Other boxes" }, "the new version differs only in what the step now works out differently");
+  const done = await b.says(next, "confirm");
+  assert.equal(done.outcome, "done", notes(done));
+  assert.deepEqual(b.get(PLAN), { ...was, purpose: "TEST ONLY for TEST Other boxes" });
+  assert.equal(b.get(PAY)["about"], "TEST ONLY for TEST Other boxes");
+  assert.deepEqual(b.drafts(), []);
+});
+
+test("a no leaves the approved record as it was, the run still finishes, and nobody is asked twice (InForceUntilYes, Ends)", async () => {
+  const b = await approved();
+  b.put(`${SUPPLIERS}/sup-1`, { ...boxes, name: "TEST Other boxes" });
+  const was = b.get(PLAN), done = await b.says(await b.rerun(b.old), "reject");
+  assert.equal(done.outcome, "done", notes(done));
+  assert.deepEqual(b.get(PLAN), was);
+  assert.equal(b.get(PAY)["about"], "TEST ONLY for TEST Boxes", "what follows is worked out from the version in force");
+  assert.deepEqual(b.drafts(), []);
+});
+
+test("work that comes out as before writes nothing and asks nobody (AsksOnlyForNews)", async () => {
+  const b = await approved(), was = b.get(PLAN), next = await b.rerun(b.old);
+  assert.equal(next.outcome, "done", notes(next));
+  assert.deepEqual(b.get(PLAN), was);
+  assert.deepEqual(b.drafts(), []);
+});
+
+test("what a person put into the record since is kept, unless the step now works that field out differently (KeepsTheirWords)", async () => {
+  const b = await approved();
+  await b.writes(PLAN, { ...b.get(PLAN), portfolio: "TEST home", manager: "cleo" });
+  b.put(`${SUPPLIERS}/sup-1`, { ...boxes, name: "TEST Other boxes" });
+  await b.rerun(b.old);
+  assert.equal(b.get(PLAN)["purpose"], "TEST ONLY for TEST Boxes", "a person wrote it last, so the new version waits");
+  assert.deepEqual([b.draft()["purpose"], b.draft()["portfolio"], b.draft()["manager"], b.draft()["status"]], ["TEST ONLY for TEST Other boxes", "TEST home", "cleo", "active"]);
+});
+
+test("their words are kept by a second rerun too, though the version before was the run's own", async () => {
+  const b = await approved();
+  await b.writes(PLAN, { ...b.get(PLAN), manager: "cleo" });
+  b.put(`${SUPPLIERS}/sup-1`, { ...boxes, name: "TEST Second boxes" });
+  const second = await b.says(await b.rerun(b.old), "confirm");
+  assert.equal(second.outcome, "done", notes(second));
+  b.put(`${SUPPLIERS}/sup-1`, { ...boxes, name: "TEST Third boxes" });
+  await b.rerun(second);
+  assert.deepEqual([b.draft()["purpose"], b.draft()["manager"]], ["TEST ONLY for TEST Third boxes", "cleo"]);
+});
+
+test("a person's own version waits to be replaced though nobody approved the first one", async () => {
+  const b = business(), old = await b.end(await b.run());
+  await b.writes(PLAN, { ...b.get(PLAN), portfolio: "TEST home" });
+  b.put(`${SUPPLIERS}/sup-1`, { ...boxes, name: "TEST Other boxes" });
+  await b.rerun(old);
+  assert.equal(b.get(PLAN)["purpose"], "TEST ONLY for TEST Boxes");
+  assert.equal(b.draft()["purpose"], "TEST ONLY for TEST Other boxes");
+});
+
+test("a record changed outside the door is taken for a person's", async () => {
+  const b = business(), old = await b.end(await b.run());
+  b.put(PLAN, { ...b.get(PLAN), portfolio: "TEST home" });
+  b.put(`${SUPPLIERS}/sup-1`, { ...boxes, name: "TEST Other boxes" });
+  await b.rerun(old);
+  assert.equal(b.get(PLAN)["purpose"], "TEST ONLY for TEST Boxes");
+  assert.equal(b.draft()["portfolio"], "TEST home");
+});
+
+test("a record the step did not make stands, whoever made it (OnlyItsOwn)", async () => {
+  const b = business(), theirs = { id: "boxes", name: "TEST crates", purpose: "TEST by hand", sponsor: "ben", status: "proposed" };
+  await b.writes(PLAN, theirs);
+  const old = await b.end(await b.run());
+  await b.rerun(old);
+  assert.deepEqual(b.get(PLAN), theirs);
+  assert.deepEqual(b.drafts(), []);
+});
+
+test("an ordinary run still leaves a record that is there as it stands", async () => {
+  const b = await approved(), was = b.get(PLAN);
+  b.put(`${SUPPLIERS}/sup-1`, { ...boxes, name: "TEST Other boxes" });
+  const next = await b.run();
+  assert.equal(next.outcome, "done", notes(next));
+  assert.deepEqual(b.get(PLAN), was);
+  assert.deepEqual(b.drafts(), []);
+});
+
+test("a change to an approved record waits too, not only a record made again", async () => {
+  const says = "4.2.8.1", p = program({ id: "4.2.8", level: 3 }, { maxTries: 1, activities: {
+    [says]: activity({ title: "Grade the supplier", entry: has(SUPPLIERS), exit: every(SUPPLIERS, "is there", () => null), tasks: {
+      [`${says}.N1`]: task.code.compute({ title: "Say what it supplies", act: modify(Supplier, ["note"]), reads: [Supplier], compute: (f) => (f.records.get(SUPPLIERS) ?? []).map((r) => ({ id: r.id, value: { ...r.value, note: `${(r.value["supplies"] as readonly string[]).length} kinds` } })) }),
+    } }),
+  } });
+  const b = business(p), old = await b.run();
+  assert.equal(b.get(`${SUPPLIERS}/sup-1`)["note"], "1 kinds", "an ordinary run changes it live");
+  await b.writes(`${SUPPLIERS}/sup-1`, { ...b.get(`${SUPPLIERS}/sup-1`), supplies: ["boxes", "tape"], note: "TEST good people" });
+  await b.rerun(old);
+  assert.equal(b.get(`${SUPPLIERS}/sup-1`)["note"], "TEST good people");
+  assert.equal(b.drafts().length, 1);
+});
+
+test("a record a person completed is made again with what they filled in", async () => {
+  const set = "13.2.4.1", nameNow = (f: { readonly records: ReadonlyMap<string, readonly { readonly value: Value }[]> }): string => `TEST ONLY: ${String(f.records.get(SUPPLIERS)?.[0]?.value["name"])}`;
+  const p = program({ id: "13.2.4", level: 3 }, { maxTries: 1, activities: {
+    [set]: activity({ title: "Set up a project", entry: has(SUPPLIERS), exit: every(PROJECTS, "is there", () => null), tasks: {
+      [`${set}.N1`]: leaving(task.code.compute({ title: "Name it", act: create(Project), reads: [Supplier], compute: (f) => [{ id: "boxes", value: { id: "boxes", name: "TEST boxes", purpose: nameNow(f) } }] }), ["sponsor"]),
+      [`${set}.N2`]: task.person({ title: "Say who pays", act: create(Project), fill: ["sponsor"], reads: [Project], asks: { id: "sponsor", text: "Who pays for it?" }, confirm: {} }),
+    } }),
+  } });
+  const b = business(p), asked = await b.run();
+  const old = await b.run({ answer: { run: asked.run!, wait: String(asked.waitsOn), answer: "confirm", fill: { sponsor: "ana" }, by: "ana" } });
+  assert.equal(old.outcome, "done", notes(old));
+  b.put(`${SUPPLIERS}/sup-1`, { ...boxes, name: "TEST Other boxes" });
+  const next = await b.rerun(old);
+  assert.equal(b.get(`${PROJECTS}/boxes`)["purpose"], "TEST ONLY: TEST Boxes", notes(next));
+  const [held] = b.drafts();
+  assert.ok(held, notes(next));
+  const v = JSON.parse(readFileSync(ventureFile(b.dir, `_drafts/${held}`), "utf8")) as Value;
+  assert.deepEqual([v["purpose"], v["sponsor"]], ["TEST ONLY: TEST Other boxes", "ana"]);
+});

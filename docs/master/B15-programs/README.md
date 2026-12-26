@@ -244,6 +244,7 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 - models/subject-question: `sq-design.cfg` holds.
 - models/split-intake: `si-design.cfg` and `si-chart.cfg` hold.
 - models/one-task-call: `otc-design.cfg` holds.
+- models/beside: `bs-design.cfg` holds.
 - models/rerun: `rr-design.cfg` holds.
 - models/web-search: `ws-design.cfg` holds.
 - models/held-chain: `hc-design.cfg` and `hc-keeps.cfg` hold.

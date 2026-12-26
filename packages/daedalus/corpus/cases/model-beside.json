@@ -1,0 +1,113 @@
+[
+  {
+    "id": "model-beside-bs-anybodys",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "beside",
+      "cfg": "bs-anybodys.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/beside",
+      "bs-anybodys.cfg"
+    ],
+    "about": "beside/bs-anybodys.cfg breaks OnlyItsOwn, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks OnlyItsOwn"
+  },
+  {
+    "id": "model-beside-bs-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "beside",
+      "cfg": "bs-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/beside",
+      "bs-design.cfg"
+    ],
+    "about": "beside/bs-design.cfg holds, as the table on its page says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-beside-bs-forgets",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "beside",
+      "cfg": "bs-forgets.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/beside",
+      "bs-forgets.cfg"
+    ],
+    "about": "beside/bs-forgets.cfg breaks KeepsTheirWords, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks KeepsTheirWords"
+  },
+  {
+    "id": "model-beside-bs-nags",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "beside",
+      "cfg": "bs-nags.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/beside",
+      "bs-nags.cfg"
+    ],
+    "about": "beside/bs-nags.cfg breaks AsksOnlyForNews, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks AsksOnlyForNews"
+  },
+  {
+    "id": "model-beside-bs-overwrites",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "beside",
+      "cfg": "bs-overwrites.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/beside",
+      "bs-overwrites.cfg"
+    ],
+    "about": "beside/bs-overwrites.cfg breaks InForceUntilYes, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks InForceUntilYes"
+  },
+  {
+    "id": "model-beside-bs-stuck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "beside",
+      "cfg": "bs-stuck.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/beside",
+      "bs-stuck.cfg"
+    ],
+    "about": "beside/bs-stuck.cfg breaks Ends, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks Ends"
+  },
+  {
+    "id": "model-beside-bs-twice",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "beside",
+      "cfg": "bs-twice.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/beside",
+      "bs-twice.cfg"
+    ],
+    "about": "beside/bs-twice.cfg breaks OneWaits, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks OneWaits"
+  }
+]
