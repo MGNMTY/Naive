@@ -245,12 +245,6 @@ export const fixedAssetActivities: readonly SilentActivity[] = [
           { field: "outcomes[].evidence", from: ["journal-entry.id", "metric-reading.id"], by: "copied" },
         ],
       },
-      { ...asksFor(
-        "postmortem",
-        "The business asks for a review of why a project missed what it promised, so the next one can do better.",
-        { from: ["project.name", "decision-record.outcomes[].projected", "how far the result fell short"], by: "worked out by code" },
-        ["project.id", "decision-record.id"],
-      ), beyondTheDesign: "The design only works out the return. A project that fell short should teach the next one." },
     ],
     reads: [
       {
