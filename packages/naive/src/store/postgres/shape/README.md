@@ -61,3 +61,13 @@ What the row loses, the file still holds until the table is vacuumed, as it does
 that erase.sql names, `vacuum (full, analyze) version` and the same for draft, answer and document, has to name every
 record table the words were found in as well. That list belongs where a business's database is set up, which is why
 `makeRecordTables` is a step of its own and not part of `makeTables`.
+
+## A table that already holds records, and getting one back
+
+The table is only ever a copy, so it must be possible to throw it away and get it back. `refillStatements` makes every
+row again from the history alone, and `fills-test.ts` checks that a rebuilt table says exactly what it said before.
+
+When a record type gains a field, `addedColumns` says which columns a business's table is missing. A column is only ever
+added, never dropped or changed, so no record loses anything; the rows stay, the new column starts empty, and a refill
+fills it from the versions. That case is in `fills-test.ts` too: the column is dropped, added back, counted empty, and
+filled again.
