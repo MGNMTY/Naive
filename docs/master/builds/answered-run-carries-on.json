@@ -1,0 +1,55 @@
+{
+  "id": "answered-run-carries-on",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-227"
+  ],
+  "no_design": "It makes the runner keep a rule its model already states (NeverWaitsOnAnAnsweredPerson, EE-227), and touches no layer of the platform.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "workflow-run",
+        "model": "docs/master/B15-programs/models/workflow-run",
+        "design_cfg": "WorkflowWaitDurable.cfg",
+        "bug_cfgs": [
+          "WorkflowWaitNoAnswerFirst.cfg",
+          "WorkflowWaitOldReply.cfg",
+          "WorkflowWaitSkip.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/workflow/Workflow.ts",
+      "tools/repos/effect/packages/effect/src/cluster/ClusterWorkflowEngine.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "on the sqlite engine, a waiting run started again before anybody answered says it waits on the same question",
+        "test": "packages/naive/src/engine/workflow-answered-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "on the sqlite engine, a run whose person answered is carried on by the next process, and no step runs twice",
+        "test": "packages/naive/src/engine/workflow-answered-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "an answer that lands between the run asking and the runner looking is handed to the run, on both engines",
+        "test": "packages/naive/src/engine/workflow-answered-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/workflow-answered-test.ts"
+    ],
+    "skeleton": "c727aed952103aa0d258032ac52da2910a429524",
+    "frozen": [
+      "packages/naive/src/engine/workflow-answered-test.ts"
+    ],
+    "agreed_by": "EE-227"
+  }
+}
