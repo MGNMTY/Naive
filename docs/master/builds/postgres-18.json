@@ -1,0 +1,50 @@
+{
+  "id": "postgres-18",
+  "realizes": [
+    "D13"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546"
+  ],
+  "no_design": "It pins one version and touches no layer of the product: its two acceptance tests say what it must do. A first version (pull request 1751) was written before any record; this one starts again from the spec, its two tests came from that version, and a builder who has not seen that code writes it.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/sql/SqlClient.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-546",
+        "case": "a machine has several versions, a newer one among them: the tests run on 18",
+        "test": "packages/naive/src/store/postgres/postgres-version-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a machine has only another version, or none: refused, with what it has, what it needs and where the install steps are",
+        "test": "packages/naive/src/store/postgres/postgres-version-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "the server at NAIVE_OWNER_URL is another version: refused before a test touches it",
+        "test": "packages/naive/src/store/postgres/postgres-version-test.ts"
+      },
+      {
+        "source": "EE-355",
+        "case": "the version the tests accept and the image CI starts drift apart: the register check fails and names the place",
+        "test": "packages/daedalus/scripts/check-stack-register-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/store/postgres/postgres-version-test.ts",
+      "packages/daedalus/scripts/check-stack-register-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/store/postgres/postgres-version-test.ts",
+      "packages/daedalus/scripts/check-stack-register-test.ts"
+    ],
+    "agreed_by": ""
+  }
+}

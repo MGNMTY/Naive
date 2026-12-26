@@ -8,6 +8,16 @@ import { PgClient } from "@effect/sql-pg";
 import { Effect, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 
+/** The one major version the tests run on: what Neon gives a new project. */
+export const POSTGRES_VERSION = "18";
+
+/**
+ * Refuses, with the tagged `Refused` error, a Postgres whose major version is not POSTGRES_VERSION. `found` is what the
+ * server or `initdb` says it is ("16.16", "18.7 (Ubuntu ...)"), undefined when there is none; `where` names the machine
+ * or the server. Skeleton: refuses nothing yet.
+ */
+export const mustBeOurs = (_found: string | undefined, _where: string): void => {};
+
 export type TestServer = {
   /** The address of one database, signed in as one role. */
   readonly url: (_role: string, _database: string) => string;
@@ -18,9 +28,9 @@ export type TestServer = {
 };
 
 const freePort = (): Promise<number> => new Promise((done) => { const s = createServer().listen(0, "127.0.0.1", () => { const { port } = s.address() as { port: number }; s.close(() => { done(port); }); }); });
-/** Where Postgres's own programs are: the newest version that is installed. */
-const bin = (): string => {
-  const root = "/usr/lib/postgresql", newest = existsSync(root) ? readdirSync(root).toSorted((a, b) => Number(b) - Number(a))[0] : undefined;
+/** Where Postgres's own programs are, under `root` or else on the path. Skeleton: the newest version that is installed. */
+export const programs = (root = "/usr/lib/postgresql"): string => {
+  const newest = existsSync(root) ? readdirSync(root).toSorted((a, b) => Number(b) - Number(a))[0] : undefined;
   return newest ? join(root, newest, "bin") : "";
 };
 
@@ -34,7 +44,7 @@ export const startPostgres = async (): Promise<TestServer> => {
     const root = process.getuid?.() === 0, user = root ? { uid: id("-u"), gid: id("-g") } : {};
     if (root) chownSync(folder, user.uid!, user.gid!);
     const run = (name: string, args: readonly string[]): void => {
-      const r = spawnSync(join(bin(), name), args, { ...user, cwd: folder, encoding: "utf8", stdio: ["ignore", "ignore", "pipe"] });
+      const r = spawnSync(join(programs(), name), args, { ...user, cwd: folder, encoding: "utf8", stdio: ["ignore", "ignore", "pipe"] });
       if (r.status !== 0) throw new Error(`${name}: ${r.error?.message ?? r.stderr}`);
     };
     run("initdb", ["-D", data, "-U", "owner", "--auth=trust", "-E", "UTF8", "--locale=C"]);
