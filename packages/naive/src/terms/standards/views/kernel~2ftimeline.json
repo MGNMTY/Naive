@@ -1,9 +1,0 @@
-{
-  "view": "kernel/timeline",
-  "standards": [
-    "iso-iec-25010",
-    "iso-iec-ieee-15288",
-    "iso-iec-ieee-42010",
-    "rfc-9162"
-  ]
-}

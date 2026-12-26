@@ -6,7 +6,7 @@ import type { MoneySummary as Record } from "./records.d.ts";
 export const MoneySummary = recordType<Record>()({
   id: "money-summary",
   function: "finance",
-  data: "derived",
+  data: "master",
   route: null,
   paths: ["instance/**/money/_summary.json"],
   schema: "money-summary.schema.json",

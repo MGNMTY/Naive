@@ -6,8 +6,8 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Cause, Duration, Effect, Exit, Layer, Schema } from "effect";
-import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { NodeFs } from "../../../kernel/src/ports/fs.ts";
+import { CannotRun } from "../../../effect-base/src/errors.ts";
+import { NodeFs } from "../../../effect-base/src/fs.ts";
 import { DEFAULT_STAGE_BUDGETS, validateStageBudgets, type StageBudgetConfig } from "./config.ts";
 import {
   computeBundleHash,

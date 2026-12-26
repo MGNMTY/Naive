@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect } from "effect";
-import { MemoryFs } from "../../../kernel/src/ports/fs.ts";
+import { MemoryFs } from "../../../effect-base/src/fs.ts";
 import { checkEnforcers, ENFORCERS, type Enforcer } from "./check-decisions.ts";
 
 const OWNERS = "# Debt\n\n## The owners\n\n| Owner | What it is |\n|---|---|\n| `F-master` | The master design |\n";
