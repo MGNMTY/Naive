@@ -121,12 +121,12 @@ Each kind below is generated from its record schema's transitions block, so its 
 Every contract gives each event one sender by the same rule:
 
 - A program writes a draft (`cancel-draft`, `create`, `submit`) after a model step whose output passed the schema check. The sender is code.
-- Every other act the code opens to `anyone` (`complete`, `file`, `fulfil`, `hear`, `pause`, `reopen`, `resolve`, `start`, `wait`) is a person's.
+- Every other act (`complete`, `file`, `fulfil`, `hear`, `pause`, `reopen`, `resolve`, `start`, `wait`) is a person's.
 - An event the schema gives to a person stays a person's.
 
-The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+The schemas now open none of these events to `anyone`. An agent's attempt is held as a draft for a person, and Naive fires none of a person's events itself, because the limits it may act within are not built (EE-542).
 
-The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is what the code did before.
 
 | Model | Design config | Bug config |
 |---|---|---|
@@ -234,7 +234,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Model and config | What it allows | Result (TLC) |
 |---|---|---|
 | [SupportCase](models/support-case/SupportCase.tla), SupportCase-design.cfg | only a person files, starts and closes a case; code drafts | holds |
-| SupportCase-anyone.cfg | the code today: an agent may fire those events | breaks AgentNeverMoves |
+| SupportCase-anyone.cfg | the code before: an agent could fire those events | breaks AgentNeverMoves |
 | [Case](../D2-element-and-record-type-modules-in-effect/models/record-types/Case.tla), Case-design.cfg | the same rule for recalls | holds |
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), Request-design.cfg | the same rule for return authorisations | holds |
 | [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla), Program-design.cfg | the same rule for surveys | holds |

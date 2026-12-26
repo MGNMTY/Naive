@@ -1,0 +1,49 @@
+{
+  "id": "person-moves-four-kinds",
+  "realizes": [
+    "B12"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-348",
+    "EE-585"
+  ],
+  "no_design": "The contracts and models of the four kinds already state who fires each event. This makes the record schemas say the same.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-585",
+        "case": "PersonOnly: if anyone but a person makes a move the contract of a goal, risk, bug or support case gives a person, then the record does not move",
+        "test": "packages/naive/src/engine/kinds/bug-test.ts"
+      },
+      {
+        "source": "EE-585",
+        "case": "AgentNeverMoves: if a model writes any move of one of the four, under its own name or a person's, then the record does not move",
+        "test": "packages/naive/src/engine/kinds/support-case-test.ts"
+      },
+      {
+        "source": "EE-585",
+        "case": "If an agent files, starts or fixes a bug through the router, then its write is held as a draft and the bug stays as it was",
+        "test": "packages/naive/src/interfaces/tests/record-door-test.ts"
+      },
+      {
+        "source": "EE-585",
+        "case": "If Naive's own triage labels a support case nobody has taken on, then the labels are written, and nothing else on it changes",
+        "test": "packages/naive/src/interfaces/tests/record-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/bug-test.ts",
+      "packages/naive/src/engine/kinds/goal-test.ts",
+      "packages/naive/src/engine/kinds/risk-test.ts",
+      "packages/naive/src/engine/kinds/support-case-test.ts",
+      "packages/naive/src/interfaces/tests/record-door-test.ts"
+    ],
+    "skeleton": "TBD",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}

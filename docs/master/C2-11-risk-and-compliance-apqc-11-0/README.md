@@ -119,7 +119,7 @@ Each Risk and compliance node kind has a build contract in [kinds/](kinds/), one
 | [exercise](kinds/exercise.json) | run | 11.4.3 | 11.4 |
 | [disclosure](kinds/disclosure.json) | its own | the disclose program | the venture |
 
-Every contract declares a person as the sender of each act and code as the sender of each draft and each event the evidence or the runner reports. In the code today, the drafts and some acts are open to anyone. That gap counts under gate contract-2, and one later build narrows it for every kind.
+Every contract declares a person as the sender of each act and code as the sender of each draft and each event the evidence or the runner reports. The code holds an agent's attempt at each of them as a draft for a person, but for one: anyone still drafts a disclosure. That gap counts under gate contract-2.
 
 Disclosure sits here because a disclosure to a regulator or an investor is a compliance act. Its writer is the disclose program, and no element declares that write yet.
 
@@ -140,7 +140,7 @@ Trigger: a person sees that a supplier could fail. Where: the hosted working cop
 2. A person starts its treatment. Node risk: open to treating.
 3. A person resolves it once the treatment is in place. Node risk: treating to closed.
 4. A person reopens it when the supplier fails again. Node risk: closed to open.
-5. Failure: Risk-anyone.cfg breaks AgentNeverMoves. It is the code today, where every risk event is open to anyone, so an agent files a risk itself. Risk-design.cfg holds, because every act is a person's and an agent's attempt is held.
+5. Failure: Risk-anyone.cfg breaks AgentNeverMoves. It is the code before, where every risk event was open to anyone, so an agent filed a risk itself. Risk-design.cfg holds, because every act is a person's and an agent's attempt is held.
 6. End: the risk is closed, or open again with a new treatment. A risk nobody treats stays open, because dropping one is not a move.
 
 ### Scenario 2: the business sends an audit pack to an authority (11.2.2)
@@ -225,7 +225,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Model and config | What it allows | Result (TLC) |
 |---|---|---|
 | [Risk](../D2-element-and-record-type-modules-in-effect/models/record-types/Risk.tla), Risk-design.cfg | only a person files, treats, closes or reopens a risk | holds |
-| Risk-anyone.cfg | the code today: an agent may fire those events | breaks AgentNeverMoves |
+| Risk-anyone.cfg | the code before: an agent could fire those events | breaks AgentNeverMoves |
 | [Disclosure](models/disclosure/Disclosure.tla), Design.cfg | only a person approves; logged before delivered; sent once; bytes sent are the bytes approved; nothing withheld leaks | holds |
 | AgentApproves.cfg, DeliverFirst.cfg, NoHashCheck.cfg, NoFilter.cfg | each leaves out one rule | each breaks its rule |
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | only a person approves, supersedes or retires a policy | holds |

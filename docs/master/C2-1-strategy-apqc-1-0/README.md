@@ -151,12 +151,12 @@ Each kind below is generated from its record schema's transitions block; its mac
 Every contract gives each event one sender by the same rule:
 
 - A program writes a draft (`create`, `revise`, `submit`) after a model step whose output passed the schema check. The sender is code.
-- Every other act the code opens to `anyone` (`complete`, `pause`, `propose`) is a person's.
+- Every other act (`complete`, `pause`, `propose`) is a person's.
 - An event the schema gives to a person stays a person's.
 
-The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+The schemas now open none of these events to `anyone`. An agent's attempt is held as a draft for a person, and Naive fires none of a person's events itself, because the limits it may act within are not built (EE-542).
 
-The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is what the code did before.
 
 | Model | Design config | Bug config |
 |---|---|---|
@@ -340,7 +340,6 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 - Resolve person choices P1 to P6 (section 11) with Torian.
 - Add schemas for `stakeholder-profile`, `customer-experience-strategy` (N1), `long-term-strategy` (N2), and retire route `strategy/mission` into `business-strategy.json`.
-- Narrow `by: anyone` across Strategy kind schemas (EE-348) so code enforces `Goal-design.cfg`, `Document-design.cfg`, and `Program-design.cfg`.
 - Port the review C Strategy derivation checker into the repository and implement Gap rows 5 and 11 escalation and mid-flight initiative stop paths.
 
 ## Folded out of this view

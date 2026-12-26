@@ -5,7 +5,7 @@
 \* shared lifecycle models in record-types/ check (Acts.tla there), written out here.
 \* who: person, system (code), draft (an `anyone` event that writes a draft), act (an `anyone` event that commits or
 \* records something). Narrowed TRUE is the design: a program writes drafts (code, after a model step its check
-\* passed) or a person does, and every other act is a person's. Narrowed FALSE is the code today: `by: anyone` lets an
+\* passed) or a person does, and every other act is a person's. Narrowed FALSE is the code before: `by: anyone` let an
 \* agent fire those events itself.
 EXTENDS Naturals, Sequences
 CONSTANT Narrowed
