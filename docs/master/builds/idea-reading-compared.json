@@ -1,0 +1,54 @@
+{
+  "id": "idea-reading-compared",
+  "realizes": [
+    "B5"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-279",
+    "EE-300"
+  ],
+  "no_design": "a fix: the rule and its model are on main (docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot/IdeaSlot.tla, PersonSayStands), and the view names what the code lacked, that a profile does not change between its read and its write",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/engine/idea.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "IdeaSlot.tla PersonSayStands",
+        "case": "a reading that was under way when the person set or confirmed the slot is refused, and the person's value and confirmation stand",
+        "test": "packages/naive/src/engine/idea-race-test.ts"
+      },
+      {
+        "source": "EE-279",
+        "case": "a reading of one slot does not cost the person their set on another, nor the reverse, with a profile there and on the first write",
+        "test": "packages/naive/src/engine/idea-race-test.ts"
+      },
+      {
+        "source": "EE-279",
+        "case": "a person's set, confirm and clear that lost the race still do what the person asked",
+        "test": "packages/naive/src/engine/idea-race-test.ts"
+      },
+      {
+        "source": "EE-279",
+        "case": "listen leaves a slot the person set meanwhile and still writes the other slots",
+        "test": "packages/naive/src/engine/idea-race-test.ts"
+      },
+      {
+        "source": "EE-300",
+        "case": "six commands at once on six slots all land, each with one provenance line, and none reads a half-written profile",
+        "test": "packages/naive/src/engine/idea-race-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/idea-race-test.ts"
+    ],
+    "skeleton": "set by the next commit",
+    "frozen": [
+      "packages/naive/src/engine/idea-race-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
