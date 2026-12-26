@@ -1,0 +1,15 @@
+{
+  "view": "D13.10",
+  "uses": [
+    {
+      "member": "B8:request",
+      "why": "Structure: the question a window shows is an open request of the business."
+    },
+    {
+      "member": "A4#R1",
+      "why": "Function: how Naive and a harness talk."
+    }
+  ],
+  "off_graph": [],
+  "requests": []
+}

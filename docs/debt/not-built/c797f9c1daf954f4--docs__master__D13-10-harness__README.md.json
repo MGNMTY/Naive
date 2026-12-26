@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-10-harness/README.md",
+  "anchor": "c797f9c1daf954f4",
+  "owner": "F-master",
+  "text": "| 7 | open | not built: a check of a tool's input against its declared shape before the tool runs: [the harness layer itself](requirements.md#the-harness-layer-itself) |"
+}

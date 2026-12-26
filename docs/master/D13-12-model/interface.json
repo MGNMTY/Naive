@@ -1,0 +1,11 @@
+{
+  "view": "D13.12",
+  "uses": [
+    {
+      "member": "B11:target-part",
+      "why": "Effects: the limit a business sets on what it spends."
+    }
+  ],
+  "off_graph": [],
+  "requests": []
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-13-web-search/README.md",
+  "anchor": "715f84d7464123a5",
+  "owner": "F-master",
+  "text": "| Implemented | in part. Of 36 requirements, 0 held, 19 held only against a stand-in, 12 failed and 5 had no test. This was counted on 2026-12-26 on a local checkout that also held the open pull requests, so main alone holds fewer. The rest is not built |"
+}

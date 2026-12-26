@@ -1,0 +1,15 @@
+{
+  "view": "D13.2",
+  "uses": [
+    {
+      "member": "B15:workflow-run",
+      "why": "Behavior: the run whose steps follow the chart."
+    },
+    {
+      "member": "C2.1:goal",
+      "why": "Purpose: the processes of Discovery whose order is drawn."
+    }
+  ],
+  "off_graph": [],
+  "requests": []
+}

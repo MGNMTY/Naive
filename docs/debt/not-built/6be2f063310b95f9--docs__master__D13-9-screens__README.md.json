@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-9-screens/README.md",
+  "anchor": "6be2f063310b95f9",
+  "owner": "F-master",
+  "text": "| Implemented | in part. Of 38 requirements, 17 held, 0 held only against a stand-in, 11 failed and 10 had no test. This was counted on 2026-12-26 on a local checkout that also held the open pull requests, so main alone holds fewer. The rest is not built |"
+}

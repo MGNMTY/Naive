@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-8-identity/README.md",
+  "anchor": "a70eb9e1f2ee6452",
+  "owner": "F-master",
+  "text": "| 8 | open | not built: a limit on how often somebody may try to sign in, and a count of refused keys: [the identity layer itself](requirements.md#the-identity-layer-itself) |"
+}

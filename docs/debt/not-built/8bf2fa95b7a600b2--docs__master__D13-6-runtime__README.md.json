@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-6-runtime/README.md",
+  "anchor": "8bf2fa95b7a600b2",
+  "owner": "F-master",
+  "text": "| 8 | open | not built: a limit on what one run may cost, and slower calls when a tool says too many. A hundred runs start within ten seconds: [runtime to outside tools](requirements.md#runtime-to-outside-tools) |"
+}

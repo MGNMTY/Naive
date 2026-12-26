@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-11-outside-tools/README.md",
+  "anchor": "70f647f6be2060af",
+  "owner": "F-master",
+  "text": "| Implemented | in part. Of 62 requirements, 0 held, 49 held only against a stand-in, 3 failed and 10 had no test. This was counted on 2026-12-26 on a local checkout that also held the open pull requests, so main alone holds fewer. The rest is not built |"
+}

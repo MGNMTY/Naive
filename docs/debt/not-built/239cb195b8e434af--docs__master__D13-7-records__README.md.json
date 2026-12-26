@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-7-records/README.md",
+  "anchor": "239cb195b8e434af",
+  "owner": "F-master",
+  "text": "| 8 | open | not built: a quick answer over many records. A question over 5,000 contacts takes about 3 seconds and a full list about 13. Asking for the right once in each statement made the first ten times faster: [the records layer itself](requirements.md#the-records-layer-itself) |"
+}
