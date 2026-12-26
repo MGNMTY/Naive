@@ -21,10 +21,12 @@ import { Filing } from "../../../../records/types/filing.record.ts";
 import { Lease } from "../../../../records/types/lease.record.ts";
 import { LegalMatter } from "../../../../records/types/legal-matter.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { ObligationAssessment } from "../../../../records/types/obligation-assessment.record.ts";
 import { Ownership } from "../../../../records/types/ownership.record.ts";
 import { Permit } from "../../../../records/types/permit.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { RuleWatch } from "../../../../records/types/rule-watch.record.ts";
 import { TaxRegistration } from "../../../../records/types/tax-registration.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
@@ -37,7 +39,7 @@ const AuthorityNoticeArrived = owed("authority-notice-arrived", "trigger", "an e
 // APQC PCF 8.0, element 16463, name: "Manage regulatory compliance"
 // APQC PCF 8.0, element 16463, definition: "Obeying laws, guidelines, strategies, and stipulations related to the business."
 // Ours, printed from the slots below, name: "Manage the obligations on work the law regulates"
-// Ours, printed from the slots below, definition: "Manage the obligations on work the law regulates, so that the business does what it must about work the law regulates, and can show that it did. What must or must not be done is stated by the obligation record. Where it comes from is stated by the obligation record. Who must do it is stated by the obligation record. By when is stated by the obligation record and obligations due, which activity 11.2.2.6 computes. That it was kept is shown by the obligation record, the filing record and the control test record. What follows when it is not kept is stated by the obligation record and the authority notice record. It starts when the intake of a new business is finished, the weekly compliance check is due, a new lease is added, a new equity grant is added, a new permit is added, a new tax registration is added or a notice from an authority arrives. It reads the ownership, lease, permit, tax registration, legal matter, policy, control, constraint register, publication policy and relationship records. It is held to the publication policy and decision rights records. The risk and compliance agent performs it. It writes the obligation, control, policy, control test, audit finding, filing and authority notice records. It raises a request to tighten connection, a request to pay fee, a regulator relationship request and a request to reflect an obligation in a policy. It computes compliance position, obligations due and compliance scorecard. It compiles compliance calendar document."
+// Ours, printed from the slots below, definition: "Manage the obligations on work the law regulates, so that the business does what it must about work the law regulates, and can show that it did. What must or must not be done is stated by the obligation record. Where it comes from is stated by the obligation record. Who must do it is stated by the obligation record. By when is stated by the obligation record and obligations due, which activity 11.2.2.6 computes. That it was kept is shown by the obligation record, the filing record and the control test record. What follows when it is not kept is stated by the obligation record and the authority notice record. It starts when the intake of a new business is finished, the weekly compliance check is due, a new lease is added, a new equity grant is added, a new permit is added, a new tax registration is added or a notice from an authority arrives. It reads the ownership, lease, permit, tax registration, legal matter, policy, control, constraint register, publication policy and relationship records. It is held to the publication policy and decision rights records. The risk and compliance agent performs it. It writes the obligation, obligation assessment, rule watch, control, policy, control test, audit finding, filing and authority notice records. It raises a request to tighten connection, a request to pay fee, a regulator relationship request and a request to reflect an obligation in a policy. It computes compliance position, obligations due and compliance scorecard. It compiles compliance calendar document."
 export const e11_2_2: Element = {
   id: "11.2.2", level: 3, parent: E11_2,
   pcf_id: 16463,
@@ -52,6 +54,8 @@ export const e11_2_2: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: Obligation, type: "stored", place: "inside" },
+    { record: ObligationAssessment, type: "stored", place: "inside" },
+    { record: RuleWatch, type: "stored", place: "inside" },
     { record: Control, type: "stored", place: "inside" },
     { record: Policy, type: "stored", place: "inside" },
     { record: ControlTest, type: "stored", place: "inside" },

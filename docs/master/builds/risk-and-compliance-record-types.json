@@ -1,0 +1,32 @@
+{
+  "id": "risk-and-compliance-record-types",
+  "realizes": [
+    "C2.11"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [],
+  "no_design": "It adds six record types and four fields as data the catalog generators read. The shape of each is the code this record freezes, and nothing in it runs for a business yet.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      "insurance-review",
+      "obligation-assessment",
+      "rule-watch",
+      "damage-study"
+    ],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-test.ts",
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-spec-test.ts"
+    ],
+    "skeleton": "a246b23e4a02d2ca015846a57d2748581504d9c1",
+    "frozen": [
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for.ts",
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-values.ts",
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-test.ts",
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-spec-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}

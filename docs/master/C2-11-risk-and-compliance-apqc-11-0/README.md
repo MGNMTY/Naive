@@ -114,6 +114,10 @@ Each Risk and compliance node kind has a build contract in [kinds/](kinds/), one
 | [audit](kinds/audit.json) | program | 11.2.2 | 11.2 |
 | [audit-finding](kinds/audit-finding.json) | case | 11.2.2 | 11.2 |
 | [corrective-action](kinds/corrective-action.json) | program | 11.3.1 and 11.3.5 | 11.3 |
+| [insurance-review](kinds/insurance-review.json) | document | 11.1.3 | 11.1 |
+| [obligation-assessment](kinds/obligation-assessment.json) | document | 11.2.2 | 11.2 |
+| [rule-watch](kinds/rule-watch.json) | register | 11.2.2 | 11.2 |
+| [damage-study](kinds/damage-study.json) | case | 11.3.5 | 11.3 |
 | [legal-hold](kinds/legal-hold.json) | program | 11.3.4 | 11.3 |
 | [continuity-plan](kinds/continuity-plan.json) | document | 11.4.1, 11.4.2 and 11.4.4 | 11.4 |
 | [exercise](kinds/exercise.json) | run | 11.4.3 | 11.4 |

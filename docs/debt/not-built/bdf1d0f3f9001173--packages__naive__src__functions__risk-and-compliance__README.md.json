@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/risk-and-compliance/README.md",
+  "anchor": "bdf1d0f3f9001173",
+  "owner": "F-record-types",
+  "text": "| [record-types-asked-for.ts](./record-types-asked-for.ts) | The six record types this function asks for, so its documents can hold what no record held: what each asserts, its fields, who writes it, and which drafts were refused, left to another function or put to a person. [record-types-asked-for-test.ts](./record-types-asked-for-test.ts) holds the types to it, whole schema and all, with [record-types-asked-for-values.ts](./record-types-asked-for-values.ts), and [record-types-asked-for-spec-test.ts](./record-types-asked-for-spec-test.ts) holds it to itself. The types are in [record-types.json](./record-types.json). Two parts wait for another function's type and are not built: a drill of an emergency plan, and who may declare a crisis. |"
+}
