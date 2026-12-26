@@ -57,7 +57,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/new-version-waits-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "dd29c3941c97bd280b3291be7a3519241d4ddc8b",
     "frozen": [
       "packages/naive/src/interfaces/tests/new-version-waits-test.ts"
     ],
