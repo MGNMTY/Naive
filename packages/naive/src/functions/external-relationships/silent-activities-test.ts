@@ -104,30 +104,30 @@ const CALLS: Readonly<Record<string, (_f: Facts) => readonly Called[]>> = {
   "12.2.3.3": (f) => all(f, DECISIONS).filter((d) => d.value["status"] === "decided" && d.value["answer"] === "join").flatMap((d) => all(f, PARTNERS).filter((p) => d.id === `join-${p.id}` && p.value["status"] !== "retired").flatMap((p): readonly Called[] => {
     const fee = p.value["fee"] as Sum | undefined, party = str(p.value["party"]);
     return [
-      { id: `contract-${d.id}`, wants: "contract", about: `Draw up the membership agreement with ${party}`, basis: [`${DECISIONS}/${d.id}`] },
-      ...(fee ? [{ id: `payment-${d.id}`, wants: "payment", about: `Pay ${fee.value} ${fee.currency} to ${party} for the membership`, basis: [`${DECISIONS}/${d.id}`, `${PARTNERS}/${p.id}`] }] : []),
+      { id: `wants-contract-${p.id}`, wants: "contract", about: `Draw up the membership agreement with ${party}`, basis: [`${DECISIONS}/${d.id}`] },
+      ...(fee ? [{ id: `wants-payment-${p.id}`, wants: "payment", about: `Pay ${fee.value} ${fee.currency} to ${party} for the membership`, basis: [`${DECISIONS}/${d.id}`, `${PARTNERS}/${p.id}`] }] : []),
     ];
   })),
   "12.4.1": (f) => {
     const rules = all(f, "strategy/values").flatMap((v) => v.value["values"] as readonly { readonly behaviours?: readonly string[] }[]).flatMap((v) => v.behaviours ?? []);
     const inForce = all(f, "legal/policies").some((p) => p.value["topic"] === "ethics" && p.value["status"] === "approved");
-    return rules.length && !inForce ? [{ id: "policy-ethics", wants: "policy", about: `Adopt an ethics policy whose rules are: ${rules.join("; ")}`, basis: ["strategy/values"] }] : [];
+    return rules.length && !inForce ? [{ id: "wants-policy-ethics", wants: "policy", about: `Adopt an ethics policy whose rules are: ${rules.join("; ")}`, basis: ["strategy/values"] }] : [];
   },
   "12.4.2": (f) => all(f, "governance/delegation").flatMap((d) => d.value["grants"] as readonly Readonly<Record<string, string | null>>[]).filter((g) => typeof g["expires"] === "string" && g["expires"] < f.today)
-    .map((g) => ({ id: `delegation-${g["id"]}`, wants: "delegation", about: `Renew or remove the grant from ${g["from"]} to ${g["to"]}, which ran out on ${g["expires"]}`, basis: ["governance/delegation"] })),
+    .map((g) => ({ id: `wants-delegation-${g["id"]}`, wants: "delegation", about: `Renew or remove the grant from ${g["from"]} to ${g["to"]}, which ran out on ${g["expires"]}`, basis: ["governance/delegation"] })),
   "12.4.3": (f) => all(f, RISKS).filter((r) => r.value["status"] !== "closed" && ["legal", "regulatory"].includes(str(r.value["category"])) && ["reduce", "avoid"].includes(str(r.value["treatment"])))
-    .map((r) => ({ id: `control-${r.id}`, wants: "control", about: `Set up a check that prevents: ${str(r.value["cause"])}`, basis: [`${RISKS}/${r.id}`] })),
+    .map((r) => ({ id: `wants-control-${r.id}`, wants: "control", about: `Set up a check that prevents: ${str(r.value["cause"])}`, basis: [`${RISKS}/${r.id}`] })),
   "12.4.4.1": (f) => all(f, OBLIGATIONS).filter((d) => d.value["status"] === "missed")
-    .map((d) => ({ id: `corrective-action-${d.id}`, wants: "corrective-action", about: `Put right ${str(d.value["title"])}, owed to ${str(d.value["authority"])} and missed on ${str(d.value["due_date"])}`, basis: [`${OBLIGATIONS}/${d.id}`] })),
+    .map((d) => ({ id: `wants-corrective-action-${d.id}`, wants: "corrective-action", about: `Put right ${str(d.value["title"])}, owed to ${str(d.value["authority"])} and missed on ${str(d.value["due_date"])}`, basis: [`${OBLIGATIONS}/${d.id}`] })),
   "12.4.6.1": (f) => all(f, IP).filter((a) => a.value["status"] === "active" && within(f, a.value["renewal_due"]))
-    .map((a) => ({ id: `ip-asset-${a.id}`, wants: "ip-asset", about: `Renew ${str(a.value["title"])} before ${str(a.value["renewal_due"])}`, basis: [`${IP}/${a.id}`] })),
+    .map((a) => ({ id: `wants-ip-asset-${a.id}`, wants: "ip-asset", about: `Renew ${str(a.value["title"])} before ${str(a.value["renewal_due"])}`, basis: [`${IP}/${a.id}`] })),
   "12.4.6.2": (f) => all(f, IP).filter((a) => a.value["status"] === "active" && !(a.value["restrictions"] as readonly unknown[] | undefined)?.length)
-    .map((a) => ({ id: `policy-use-of-${a.id}`, wants: "policy", about: `Say who may use ${str(a.value["title"])}, for what, and what is forbidden`, basis: [`${IP}/${a.id}`] })),
+    .map((a) => ({ id: `wants-policy-${a.id}`, wants: "policy", about: `Say who may use ${str(a.value["title"])}, for what, and what is forbidden`, basis: [`${IP}/${a.id}`] })),
   "12.4.6.3": (f) => all(f, CONTRACTS).filter((c) => c.value["contract_type"] === "licence" && c.value["status"] === "issued" && within(f, c.value["ends"]))
-    .map((c) => ({ id: `contract-after-${c.id}`, wants: "contract", about: `Renew ${str(c.value["title"])} or let it end on ${str(c.value["ends"])}`, basis: [`${CONTRACTS}/${c.id}`] })),
+    .map((c) => ({ id: `wants-contract-${c.id}`, wants: "contract", about: `Renew ${str(c.value["title"])} or let it end on ${str(c.value["ends"])}`, basis: [`${CONTRACTS}/${c.id}`] })),
   "12.4.6.4": (f) => all(f, CONTRACTS).flatMap((c) => {
     const o = c.value["option"] as { readonly exercise_by?: string; readonly exercised_on?: string } | undefined;
-    return c.value["contract_type"] === "option" && c.value["status"] === "issued" && !o?.exercised_on && within(f, o?.exercise_by) ? [{ id: `contract-from-${c.id}`, wants: "contract", about: `Take up ${str(c.value["title"])} or let it lapse, by ${o!.exercise_by}`, basis: [`${CONTRACTS}/${c.id}`] }] : [];
+    return c.value["contract_type"] === "option" && c.value["status"] === "issued" && !o?.exercised_on && within(f, o?.exercise_by) ? [{ id: `wants-contract-${c.id}`, wants: "contract", about: `Take up ${str(c.value["title"])} or let it lapse, by ${o!.exercise_by}`, basis: [`${CONTRACTS}/${c.id}`] }] : [];
   }),
   "12.4.7": (f) => all(f, MATTERS).filter((m) => ["dispute", "litigation"].includes(str(m.value["matter_type"])) && ["open", "in-progress"].includes(str(m.value["status"])) && m.value["exposure"]).map((m) => {
     const cost = m.value["exposure"] as Sum;

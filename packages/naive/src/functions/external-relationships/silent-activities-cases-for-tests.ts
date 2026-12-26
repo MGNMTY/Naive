@@ -83,26 +83,26 @@ const whoLeads = (authority: string, ids: readonly string[], reason: Reason = { 
   decision("who-leads-duty-1", `Who leads the dealings with ${authority}?`, ids, DUTY, reason);
 const join = (...reasons: readonly Reason[]): Files => decision("join-group-1", "Join test-group?", ["join", "do not join"], GROUP, ...reasons);
 const purpose = (claim: string): Reason => ({ kind: "for", claim }), costs = (claim: string): Reason => ({ kind: "against", claim });
-const agreement = request("12.2.3.3", "contract", "contract-join-group-1", "Draw up the membership agreement with test-group", JOINED);
-const pay = (sum: string): Files => request("12.2.3.3", "payment", "payment-join-group-1", `Pay ${sum} to test-group for the membership`, JOINED, GROUP);
-const noMembership = { ...doNothing("12.2.3.3", "contract", "contract-join-group-1", JOINED), ...doNothing("12.2.3.3", "payment", "payment-join-group-1", JOINED, GROUP) };
-const adopt = (...rules: readonly string[]): Files => request("12.4.1", "policy", "policy-ethics", `Adopt an ethics policy whose rules are: ${rules.join("; ")}`, VALUES);
-const noPolicy = doNothing("12.4.1", "policy", "policy-ethics", VALUES);
-const renewGrant = (id: string, to: string): Files => request("12.4.2", "delegation", `delegation-${id}`, `Renew or remove the grant from founder to ${to}, which ran out on ${past}`, DELEGATION);
-const noGrant = doNothing("12.4.2", "delegation", "delegation-grant-1", DELEGATION);
-const prevent = (cause: string): Files => request("12.4.3", "control", "control-risk-1", `Set up a check that prevents: ${cause}`, RISK);
-const noControl = doNothing("12.4.3", "control", "control-risk-1", RISK);
+const agreement = request("12.2.3.3", "contract", "wants-contract-group-1", "Draw up the membership agreement with test-group", JOINED);
+const pay = (sum: string): Files => request("12.2.3.3", "payment", "wants-payment-group-1", `Pay ${sum} to test-group for the membership`, JOINED, GROUP);
+const noMembership = { ...doNothing("12.2.3.3", "contract", "wants-contract-group-1", JOINED), ...doNothing("12.2.3.3", "payment", "wants-payment-group-1", JOINED, GROUP) };
+const adopt = (...rules: readonly string[]): Files => request("12.4.1", "policy", "wants-policy-ethics", `Adopt an ethics policy whose rules are: ${rules.join("; ")}`, VALUES);
+const noPolicy = doNothing("12.4.1", "policy", "wants-policy-ethics", VALUES);
+const renewGrant = (id: string, to: string): Files => request("12.4.2", "delegation", `wants-delegation-${id}`, `Renew or remove the grant from founder to ${to}, which ran out on ${past}`, DELEGATION);
+const noGrant = doNothing("12.4.2", "delegation", "wants-delegation-grant-1", DELEGATION);
+const prevent = (cause: string): Files => request("12.4.3", "control", "wants-control-risk-1", `Set up a check that prevents: ${cause}`, RISK);
+const noControl = doNothing("12.4.3", "control", "wants-control-risk-1", RISK);
 const missed = { ...duty, status: "missed", due_date: past };
-const putRight = (title: string): Files => request("12.4.4.1", "corrective-action", "corrective-action-duty-1", `Put right ${title}, owed to Test Authority and missed on ${past}`, DUTY);
-const nothingToPutRight = doNothing("12.4.4.1", "corrective-action", "corrective-action-duty-1", DUTY);
-const renewRight = (day: string): Files => request("12.4.6.1", "ip-asset", "ip-asset-mark-1", `Renew Test mark before ${day}`, MARK);
-const noRenewal = doNothing("12.4.6.1", "ip-asset", "ip-asset-mark-1", MARK);
-const rules = (title: string): Files => request("12.4.6.2", "policy", "policy-use-of-mark-1", `Say who may use ${title}, for what, and what is forbidden`, MARK);
-const noRules = doNothing("12.4.6.2", "policy", "policy-use-of-mark-1", MARK);
-const renewLicence = (day: string): Files => request("12.4.6.3", "contract", "contract-after-licence-1", `Renew Test licence or let it end on ${day}`, LICENCE);
-const noLicence = doNothing("12.4.6.3", "contract", "contract-after-licence-1", LICENCE);
-const takeUp = (day: string): Files => request("12.4.6.4", "contract", "contract-from-option-1", `Take up Test option or let it lapse, by ${day}`, OPTION);
-const noOption = doNothing("12.4.6.4", "contract", "contract-from-option-1", OPTION);
+const putRight = (title: string): Files => request("12.4.4.1", "corrective-action", "wants-corrective-action-duty-1", `Put right ${title}, owed to Test Authority and missed on ${past}`, DUTY);
+const nothingToPutRight = doNothing("12.4.4.1", "corrective-action", "wants-corrective-action-duty-1", DUTY);
+const renewRight = (day: string): Files => request("12.4.6.1", "ip-asset", "wants-ip-asset-mark-1", `Renew Test mark before ${day}`, MARK);
+const noRenewal = doNothing("12.4.6.1", "ip-asset", "wants-ip-asset-mark-1", MARK);
+const rules = (title: string): Files => request("12.4.6.2", "policy", "wants-policy-mark-1", `Say who may use ${title}, for what, and what is forbidden`, MARK);
+const noRules = doNothing("12.4.6.2", "policy", "wants-policy-mark-1", MARK);
+const renewLicence = (day: string): Files => request("12.4.6.3", "contract", "wants-contract-licence-1", `Renew Test licence or let it end on ${day}`, LICENCE);
+const noLicence = doNothing("12.4.6.3", "contract", "wants-contract-licence-1", LICENCE);
+const takeUp = (day: string): Files => request("12.4.6.4", "contract", "wants-contract-option-1", `Take up Test option or let it lapse, by ${day}`, OPTION);
+const noOption = doNothing("12.4.6.4", "contract", "wants-contract-option-1", OPTION);
 const resolve = (reason: Reason): Files => decision("resolve-matter-1", "How is Test dispute resolved?", ["settle", "defend", "do nothing"], MATTER, reason);
 const couldCost = (sum: string): Reason => ({ kind: "context", claim: `It could cost ${sum}` });
 
@@ -172,7 +172,7 @@ export const CASES: Readonly<Record<string, Case>> = {
       poor("policy", "it is still a draft", { [at.ethics]: { ...ethics, status: "draft" } }, adopt("Says when a test fails", "Runs a test twice")),
       poor("policy", "the one in force is on something else", { [at.ethics]: { ...ethics, topic: "other" } }, adopt("Says when a test fails", "Runs a test twice")),
       changed("policy", "one is approved", { [at.ethics]: ethics }, noPolicy),
-      { ...takenBack("policy", "the one in force is retired", { [at.ethics]: { ...ethics, status: "retired" } }, request("12.4.1", "policy", "policy-ethics", "Adopt an ethics policy whose rules are: Says when a test fails; Runs a test twice", VALUES)), startsWith: { [at.ethics]: ethics } },
+      { ...takenBack("policy", "the one in force is retired", { [at.ethics]: { ...ethics, status: "retired" } }, request("12.4.1", "policy", "wants-policy-ethics", "Adopt an ethics policy whose rules are: Says when a test fails; Runs a test twice", VALUES)), startsWith: { [at.ethics]: ethics } },
     ],
   }),
   "12.4.2": of({
