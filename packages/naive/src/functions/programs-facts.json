@@ -2840,8 +2840,7 @@
       ],
       "writes": [
         "decisions/[id]",
-        "marketing/message/[id]",
-        "sales/opportunities/[id]"
+        "marketing/message/[id]"
       ],
       "asks_model": [
         "intake",
@@ -3959,8 +3958,7 @@
       "activities": [],
       "writes": [
         "customers/[id]",
-        "decisions/[id]",
-        "sales/opportunities/[id]"
+        "decisions/[id]"
       ],
       "asks_model": [
         "intake",
@@ -4011,8 +4009,7 @@
       "activities": [],
       "writes": [
         "customers/[id]",
-        "decisions/[id]",
-        "sales/opportunities/[id]"
+        "decisions/[id]"
       ],
       "asks_model": [
         "intake",
