@@ -4997,6 +4997,11 @@
           "field": "peer_group.industry",
           "to": "naics",
           "checked_by": null
+        },
+        {
+          "field": "better_practices[].source",
+          "to": "reference",
+          "checked_by": null
         }
       ],
       "note": "One comparison of one of the business's metrics with a peer figure, from public sources only: what the business reads, what the peer group reads, which peer group it is, and whether the two are comparable at all. It is appended once and dated, and a figure that is not comparable is marked so rather than adjusted into agreement."
@@ -5052,6 +5057,21 @@
         {
           "field": "decision",
           "to": "decision-record",
+          "checked_by": null
+        },
+        {
+          "field": "touches.systems[]",
+          "to": "configuration-item",
+          "checked_by": null
+        },
+        {
+          "field": "touches.connections[]",
+          "to": "connection",
+          "checked_by": null
+        },
+        {
+          "field": "roles[].person",
+          "to": "people",
           "checked_by": null
         }
       ],
@@ -7636,6 +7656,432 @@
         }
       ],
       "note": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them."
+    },
+    {
+      "id": "analysis-result",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/analysis-result.schema.json",
+      "generator": "packages/naive/src/engine/generators/analysis-result.ts",
+      "route": "capabilities/analysis-results",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/analysis-results/*.json",
+        "packages/naive/src/records/examples/**/capabilities/analysis-results/*.json"
+      ],
+      "refs": [
+        {
+          "field": "data[]",
+          "to": "data-set",
+          "checked_by": null
+        },
+        {
+          "field": "plan",
+          "to": "pre-registration",
+          "checked_by": null
+        },
+        {
+          "field": "figures[].reading",
+          "to": "metric-reading",
+          "checked_by": null
+        }
+      ],
+      "note": "What one analysis found on one day: the question, the data and the plan it followed, the method and whether it suited the data, the figures with their range, and the unusual values. It is never edited, and a second run is a second result. A figure that a metric defines stays on its metric reading, and is named here.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "content-group",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/content-group.schema.json",
+      "generator": "packages/naive/src/engine/generators/content-group.ts",
+      "route": "capabilities/content-groups",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/content-groups/*.json",
+        "packages/naive/src/records/examples/**/capabilities/content-groups/*.json"
+      ],
+      "refs": [
+        {
+          "field": "broader",
+          "to": "content-group",
+          "checked_by": null
+        },
+        {
+          "field": "related[]",
+          "to": "content-group",
+          "checked_by": null
+        }
+      ],
+      "note": "One group the business sorts its content into: its one agreed name, what belongs in it, the other words people use for it, and where it sits among the other groups. The group with no wider group stands for the whole set, and says what the set is for.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "content-review",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/content-review.schema.json",
+      "generator": "packages/naive/src/engine/generators/content-review.ts",
+      "route": "capabilities/content-reviews",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/content-reviews/*.json",
+        "packages/naive/src/records/examples/**/capabilities/content-reviews/*.json"
+      ],
+      "refs": [
+        {
+          "field": "article",
+          "to": "knowledge-article",
+          "checked_by": null
+        }
+      ],
+      "note": "One dated reading of one article by one reader or program: what was checked and against what, what should be put right, and the advice to use it, change it, merge it or retire it. It is never edited, and a second look is a second review. A person who says no to an article leaves one, with the reason in their own words.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "data-set",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/data-set.schema.json",
+      "generator": "packages/naive/src/engine/generators/data-set.ts",
+      "route": "capabilities/data-sets",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/data-sets/*.json",
+        "packages/naive/src/records/examples/**/capabilities/data-sets/*.json"
+      ],
+      "refs": [
+        {
+          "field": "made_from[].set",
+          "to": "data-set",
+          "checked_by": null
+        }
+      ],
+      "note": "One set of data gathered or prepared to answer a question: what it covers, how it was gathered, the sets it was made from, each step taken on it, how large it is and where the file is. It never holds the data itself, nor anything about one person.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "ehs-event",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/ehs-event.schema.json",
+      "generator": "packages/naive/src/engine/generators/ehs-event.ts",
+      "route": "capabilities/ehs-events",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/ehs-events/*.json",
+        "packages/naive/src/records/examples/**/capabilities/ehs-events/*.json"
+      ],
+      "refs": [
+        {
+          "field": "people[].person",
+          "to": "people",
+          "checked_by": null
+        },
+        {
+          "field": "substance",
+          "to": "hazardous-substance",
+          "checked_by": null
+        },
+        {
+          "field": "report.obligation",
+          "to": "obligation",
+          "checked_by": null
+        },
+        {
+          "field": "postmortem",
+          "to": "postmortem",
+          "checked_by": null
+        }
+      ],
+      "note": "One injury, illness, spill, near miss or unsafe condition at work: what happened, when and where, how many people were harmed and how badly, and whether the law wants it written in a log or told to an authority. People are given by id, and nothing medical is kept.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "emergency-plan",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/emergency-plan.schema.json",
+      "generator": "packages/naive/src/engine/generators/emergency-plan.ts",
+      "route": "capabilities/emergency-plans",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/emergency-plans/*.json",
+        "packages/naive/src/records/examples/**/capabilities/emergency-plans/*.json"
+      ],
+      "refs": [
+        {
+          "field": "emergencies[].risk",
+          "to": "risk",
+          "checked_by": null
+        },
+        {
+          "field": "equipment[].asset",
+          "to": "fixed-asset",
+          "checked_by": null
+        }
+      ],
+      "note": "What people do at one place when a fire, a spill, a storm or an injury puts them in danger: who takes charge, the steps from the alarm to going back in, the way out, the meeting place and the help to call. There is one for each place.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "environmental-aspect",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/environmental-aspect.schema.json",
+      "generator": "packages/naive/src/engine/generators/environmental-aspect.ts",
+      "route": "capabilities/environmental-aspects",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/environmental-aspects/*.json",
+        "packages/naive/src/records/examples/**/capabilities/environmental-aspects/*.json"
+      ],
+      "refs": [],
+      "note": "One activity, product, place or supplier of the business that touches the environment: what it does to air, water, land and the rest, how it scores against each criterion, whether that makes it significant, and who answers for it.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "organizational-change",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/organizational-change.schema.json",
+      "generator": "packages/naive/src/engine/generators/organizational-change.ts",
+      "route": "capabilities/changes",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/changes/*.json",
+        "packages/naive/src/records/examples/**/capabilities/changes/*.json"
+      ],
+      "refs": [
+        {
+          "field": "project",
+          "to": "project",
+          "checked_by": null
+        },
+        {
+          "field": "roles[].role",
+          "to": "role",
+          "checked_by": null
+        },
+        {
+          "field": "roles[].becomes",
+          "to": "role",
+          "checked_by": null
+        },
+        {
+          "field": "champions[].person",
+          "to": "people",
+          "checked_by": null
+        },
+        {
+          "field": "champions[].covers[]",
+          "to": "project-stakeholder-register",
+          "checked_by": null
+        },
+        {
+          "field": "champions[].leads",
+          "to": "people",
+          "checked_by": null
+        },
+        {
+          "field": "champions[].stand_in",
+          "to": "people",
+          "checked_by": null
+        },
+        {
+          "field": "forces[].steps[]",
+          "to": "project-step",
+          "checked_by": null
+        }
+      ],
+      "note": "One change to how people work: how the work goes today and how it will go, what the change alters and leaves alone, which roles move, who speaks for it, and what helps it or holds it back. The project it points at holds its purpose, people in charge, dates and money, each group's stakeholder entry holds what the change does to that group, and the project's steps hold the work. It is completed when people work the new way, which can be long after the project ends.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "performance-assessment",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/performance-assessment.schema.json",
+      "generator": "packages/naive/src/engine/generators/performance-assessment.ts",
+      "route": "capabilities/performance-assessments",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/performance-assessments/*.json",
+        "packages/naive/src/records/examples/**/capabilities/performance-assessments/*.json"
+      ],
+      "refs": [
+        {
+          "field": "readings[]",
+          "to": "metric-reading",
+          "checked_by": null
+        }
+      ],
+      "note": "One person's dated judgement of how well one thing did: a process, a project, a program, an area of work, a measure or a fix. It says what it was held against, what explains the result, what follows from it and what to keep, change or stop. It points at the readings it rests on and holds no figure of its own. A later judgement is a new record.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "process-improvement",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/process-improvement.schema.json",
+      "generator": "packages/naive/src/engine/generators/process-improvement.ts",
+      "route": "capabilities/process-improvements",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/process-improvements/*.json",
+        "packages/naive/src/records/examples/**/capabilities/process-improvements/*.json"
+      ],
+      "refs": [
+        {
+          "field": "process",
+          "to": "process",
+          "checked_by": null
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": null
+        },
+        {
+          "field": "project",
+          "to": "project",
+          "checked_by": null
+        },
+        {
+          "field": "metric",
+          "to": "metric",
+          "checked_by": null
+        }
+      ],
+      "note": "One improvement of one process, from the first sight of the chance to the proof: what is not good enough, what is done differently, each small trial of it, the metric that shows whether it worked, and why it was kept or put back. A project carries the work when it is too big for daily work.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "project-step",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/project-step.schema.json",
+      "generator": "packages/naive/src/engine/generators/project-step.ts",
+      "route": "capabilities/project-steps",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/project-steps/*.json",
+        "packages/naive/src/records/examples/**/capabilities/project-steps/*.json"
+      ],
+      "refs": [
+        {
+          "field": "project",
+          "to": "project",
+          "checked_by": null
+        },
+        {
+          "field": "skill",
+          "to": "skill",
+          "checked_by": null
+        },
+        {
+          "field": "after[]",
+          "to": "project-step",
+          "checked_by": null
+        }
+      ],
+      "note": "One piece of work of one project: what is done, who does it, when it is due, which steps come first and what it needs. The project holds the purpose, the money and the few dates that say where it stands. The plan of a project is drawn from its steps.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "quality-characteristic",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/quality-characteristic.schema.json",
+      "generator": "packages/naive/src/engine/generators/quality-characteristic.ts",
+      "route": "capabilities/quality-characteristics",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/quality-characteristics/*.json",
+        "packages/naive/src/records/examples/**/capabilities/quality-characteristics/*.json"
+      ],
+      "refs": [
+        {
+          "field": "requirement",
+          "to": "requirement",
+          "checked_by": null
+        },
+        {
+          "field": "metric",
+          "to": "metric",
+          "checked_by": null
+        },
+        {
+          "field": "controls[]",
+          "to": "control",
+          "checked_by": null
+        }
+      ],
+      "note": "One trait of one product or process that must stay within limits: the need it answers, the lowest and highest value that is still good, the metric that shows it, the sample that is checked and the controls that keep it there. The figure aimed at is the target of that metric.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "sustainability-topic",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/sustainability-topic.schema.json",
+      "generator": "packages/naive/src/engine/generators/sustainability-topic.ts",
+      "route": "capabilities/sustainability-topics",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/sustainability-topics/*.json",
+        "packages/naive/src/records/examples/**/capabilities/sustainability-topics/*.json"
+      ],
+      "refs": [
+        {
+          "field": "obligations[]",
+          "to": "obligation",
+          "checked_by": null
+        },
+        {
+          "field": "policies[]",
+          "to": "policy",
+          "checked_by": null
+        },
+        {
+          "field": "processes[]",
+          "to": "process",
+          "checked_by": null
+        },
+        {
+          "field": "projects[]",
+          "to": "project",
+          "checked_by": null
+        }
+      ],
+      "note": "One subject on which the business answers for what it does to people or the environment, such as energy, waste, noise or pay at its suppliers: whether it is material and why, and the duties, policies, practices and projects that fall under it.",
+      "source_role": "of-record"
     }
   ],
   "ignore": [

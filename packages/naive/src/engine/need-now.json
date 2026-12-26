@@ -2624,6 +2624,136 @@
         "platform": 0.6
       },
       "why": "Agents follow a stale instruction over the code, so each instruction file is kept as a record the steward checks and only a person retires"
+    },
+    "analysis-result": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.2,
+        "beachhead": 0.3,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "A figure with no method, range or check behind it cannot be told from a lucky one"
+    },
+    "content-group": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.2,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "Content is found again only when everyone sorts it into the same groups"
+    },
+    "content-review": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.3,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "A person can only stand behind content when what was checked, and against what, is on record"
+    },
+    "data-set": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.2,
+        "beachhead": 0.3,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "Nobody can trust or repeat an answer without knowing which data it came from and what was done to it"
+    },
+    "ehs-event": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.4,
+        "scale": 0.7,
+        "platform": 0.7
+      },
+      "why": "The law can give hours, not weeks, to report a serious injury, and a near miss nobody wrote down can be the next injury"
+    },
+    "emergency-plan": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.4,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "In an emergency nobody has time to work out who is in charge, which way is out or whether everyone got there"
+    },
+    "environmental-aspect": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.6
+      },
+      "why": "A business can lower its harm to the environment only once it knows which few of the things it does cause most of it"
+    },
+    "organizational-change": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.3,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "A project can end on time while people go on working the old way, so the change itself is on record until the new way holds"
+    },
+    "performance-assessment": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.3,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "A figure says that something fell, and only a judgement with its cause on record says what to do about it"
+    },
+    "process-improvement": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.2,
+        "beachhead": 0.5,
+        "scale": 0.8,
+        "platform": 0.9
+      },
+      "why": "A change that nobody checks may have made the work worse, so each one names what it was meant to better and what showed that it did"
+    },
+    "project-step": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.3,
+        "beachhead": 0.5,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "Once more than one person works on a project, each needs to see what is theirs, by when, and what they are waiting for"
+    },
+    "quality-characteristic": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.5,
+        "scale": 0.7,
+        "platform": 0.8
+      },
+      "why": "Good enough has to be written down before the work is checked, or every check is somebody's opinion on the day"
+    },
+    "sustainability-topic": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.4,
+        "platform": 0.6
+      },
+      "why": "A business cannot manage or report on every subject, so it must be able to show which it chose and why"
     }
   }
 }

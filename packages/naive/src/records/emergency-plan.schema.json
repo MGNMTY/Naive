@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "emergency-plan.schema.json",
+  "title": "Emergency plan",
+  "description": "What people do at one place when a fire, a spill, a storm or an injury puts them in danger: who takes charge, the steps from the alarm to going back in, the way out, the meeting place and the help to call. There is one for each place. At <business>/capabilities/emergency-plans/<id>.json (29 CFR 1910.38 emergency action plans; ISO 45001:2018 8.2 emergency preparedness and response).",
+  "type": "object",
+  "required": [
+    "id",
+    "place",
+    "emergencies",
+    "in_charge",
+    "steps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "place": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The one place it holds for, by the short name the business uses for it"
+    },
+    "emergencies": {
+      "type": "array",
+      "description": "The emergencies it covers",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for it, unique in this plan"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What could happen, such as a fire"
+          },
+          "risk": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The risk it was judged under, by id. How likely and how bad stand there"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "in_charge": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person, by id, or the role that takes charge"
+    },
+    "stands_in": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person, by id, or the role that takes charge when the first is away"
+    },
+    "areas": {
+      "type": "array",
+      "description": "Who takes charge of each part of the place, when it has parts",
+      "items": {
+        "type": "object",
+        "required": [
+          "area",
+          "in_charge"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The part of the place, such as a floor or a room"
+          },
+          "in_charge": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person, by id, or the role that takes charge there"
+          },
+          "stands_in": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who takes charge there when the first is away"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "description": "What is done, in order",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "part",
+          "do"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the step, unique in this plan. A drill names it"
+          },
+          "part": {
+            "enum": [
+              "report",
+              "raise-alarm",
+              "leave",
+              "shelter",
+              "shut-down",
+              "count-people",
+              "go-back-in",
+              "other"
+            ],
+            "description": "Which part of the response it belongs to"
+          },
+          "do": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is done, and how people who cannot see, hear or move easily are reached"
+          },
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person, by id, or the role that does it. Left out when everybody does"
+          },
+          "emergency": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The emergency the step is for, by its short name here. Left out when it is for all of them"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "ways_out": {
+      "type": "array",
+      "description": "Each way out",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "One way out, from the room to the open air"
+      }
+    },
+    "meeting_place": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Where everybody meets once they are out"
+    },
+    "outside_help": {
+      "type": "array",
+      "description": "Who outside is called",
+      "items": {
+        "type": "object",
+        "required": [
+          "who",
+          "number"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who is called, such as fire, police, ambulance or the gas company"
+          },
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The number to call"
+          }
+        }
+      }
+    },
+    "equipment": {
+      "type": "array",
+      "description": "What must be at hand",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "where"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The equipment, such as an extinguisher or a first aid kit"
+          },
+          "where": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where it is kept"
+          },
+          "asset": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The item on the asset register, by id, when it is there. Its inspections say when it was last checked"
+          }
+        }
+      }
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person, by id, or the role that keeps the plan true"
+    },
+    "review_due": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it is next read against the place as it then is"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Emergency plan follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}
