@@ -31,6 +31,8 @@ export type AskedFor = {
   readonly holds: readonly (Content & { readonly fields: readonly string[] })[];
   /** Contents of another activity's document, which reads this record and does not write it. */
   readonly lends: readonly Content[];
+  /** What another function's register needs of it, so its fields serve both. */
+  readonly for_others?: string;
   /** What the draft of 2026-12-23 stored and this does not, because it is worked out or already held elsewhere. */
   readonly computed: Readonly<Record<string, string>>;
   /** What the writer does about an input that is missing, not good enough, changed or taken back. */
@@ -240,6 +242,60 @@ export const ASKED_FOR: readonly AskedFor[] = [
       taken_back: "A subject the business no longer touches is retired, never deleted.",
     },
   },
+  {
+    type: "legal-opinion",
+    fact: "On this day, on these facts and these laws, this lawyer or adviser answered this legal question so.",
+    class: "transactional",
+    why_class: "It is one answer, given on one day and never edited. A later answer is a new record that replaces it.",
+    writer: "11.3.4", lifecycle: null, folder: "legal/legal-opinions",
+    standard: "ABA Model Rule 2.1; Federal Rule of Evidence 502; APQC PCF 8.0 elements 11204 and 11051",
+    required: ["question", "facts", "laws", "answer", "sureness", "given_by", "given_on", "privileged"],
+    fields: {
+      "question": ["text", "The legal question, in a sentence"],
+      "asked_by": [{ id: "people" }, "Who asked"],
+      "matter": [{ id: "legal-matter" }, "The legal matter it was asked under"],
+      "facts": ["texts", "The facts it rests on, one in each line. If one is wrong the answer may not hold"],
+      "place": ["text", "The country or state whose law applies, as an ISO 3166 code such as US or US-TX. The draft left this out"],
+      "laws[].law": ["text", "A law that bears on it, cited to its section"],
+      "laws[].asks": ["text", "What it asks for here"],
+      "laws[].obligation": [{ id: "obligation" }, "The duty, when it is in the register"],
+      "liable[].who": ["text", "Who may have to answer for it: the business, or a firm by name"],
+      "liable[].party": [{ id: "party" }, "The party, when it is somebody outside"],
+      "liable[].ground": ["text", "Why they may be liable"],
+      "liable[].defense": ["text", "What could be said in answer to that ground"],
+      "owed[].kind": [{ one_of: ["clean-up", "compensation", "fine", "costs", "other"] }, "What it would be owed for"],
+      "owed[].what": ["text", "What it covers"],
+      "owed[].least": ["money", "The least it may come to"],
+      "owed[].most": ["money", "The most it may come to"],
+      "choices[].choice": ["text", "One thing the business could do"],
+      "choices[].risks": ["text", "What it risks"],
+      "choices[].advised": ["yes-no", "True for the choice that is advised"],
+      "answer": ["text", "The answer in plain words, and why"],
+      "against": ["text", "The best argument against the answer. The draft left this out"],
+      "sureness": [{ one_of: ["settled", "likely", "open"] }, "How sure the answer is"],
+      "given_by": ["text", "Who gave it: a party id, or a person or firm by name"],
+      "licensed_lawyer": ["yes-no", "True when a lawyer licensed to practice there gave it"],
+      "given_on": ["day", "The day it was given"],
+      "privileged": ["yes-no", "True when it stays between lawyer and client, so it goes into nothing public"],
+      "supersedes": [{ id: "legal-opinion" }, "The earlier answer to the same question"],
+    },
+    holds: [
+      { activity: "11.3.4", at: 2, fields: ["liable[].who", "liable[].ground", "liable[].defense"] },
+      { activity: "11.3.4", at: 3, fields: ["owed[].kind", "owed[].least", "owed[].most"] },
+    ],
+    lends: [],
+    for_others: "External Relationships' legal memorandum (12.4.8) needs who asked, the question, the facts, the laws, the place, the answer, how sure it is and the best argument against it, and writes this record too.",
+    computed: {
+      own_rules: "whether the business's own rules meet the law is an obligation assessment",
+      "to_decide.decision": "the decision record names the opinion it rested on",
+    },
+    inputs: {
+      missing: "With no lawyer, a reading by somebody else is written with `licensed_lawyer` false, and nothing that needs a lawyer goes ahead on it.",
+      poor: "An answer that cites no law, or states no facts, is not an opinion; the question goes back.",
+      changed: "A fact that turns out wrong, or a law that changes, asks the question again. The new answer names this one in `supersedes`.",
+      taken_back: "An opinion its author withdraws stays as it was given, and the decisions that rested on it are looked at again.",
+    },
+  },
 ];
 
 /** A draft that is not asked for here, and why. */
@@ -261,11 +317,9 @@ export const REFUSED: readonly NotAsked[] = [
 
 /** Drafts another function's draft owns. That function decides them, and this register waits. */
 export const OWNED_ELSEWHERE: readonly (NotAsked & { readonly owner: string })[] = [
-  { type: "advice-given", owner: "external-relationships", why: "The question put to an expert, what they stand to gain, what they said and what was done with it.",
+  { type: "advice-given", owner: "external-relationships", why: "The question put to an expert, what they stand to gain, what they said and what was done with it. Specified with their types; 11.3.2 of this function writes it too.",
     contents: [1, 2, 3, 4, 5, 6].map((at) => ({ activity: "11.3.2", at })) },
-  { type: "legal-opinion", owner: "external-relationships", why: "Who may be liable, on what ground, and the least and most of each kind of sum. It has to say how it differs from advice-given, because counsel's answer is advice.",
-    contents: [{ activity: "11.3.4", at: 2 }, { activity: "11.3.4", at: 3 }] },
-  { type: "legal-brief", owner: "external-relationships", why: "The days in a legal matter that cannot be missed. A brief is a document, so the days may belong on the legal matter.",
+  { type: "legal-brief", owner: "external-relationships", why: "The days in a legal matter that cannot be missed. External Relationships puts it to a person: a record of its own, or fields of the legal matter. Both keep the days.",
     contents: [{ activity: "11.3.4", at: 4 }] },
   { type: "cost-estimate", owner: "assets", why: "What each piece of a repair costs, the range, and what the figure rests on.",
     contents: [0, 3, 4].map((at) => ({ activity: "11.3.3", at })) },
