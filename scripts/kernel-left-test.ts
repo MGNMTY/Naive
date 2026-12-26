@@ -30,6 +30,12 @@ test("the kernel's package and the seven views that describe what left are gone"
   assert.deepEqual(LEFT.filter((view) => existsSync(join(root, "docs/master/kernel", view))), []);
 });
 
+test("the kernel's code that only its own tests used is gone, with its three models (EE-581)", () => {
+  const code = ["archive", "durable-design-test", "messages", "messages-test", "kernel-goal", "kernel-goal-test"].map((f) => `packages/naive/src/platform/graph/${f}.ts`);
+  const models = ["archive", "causal-order", "closing-receiver"].flatMap((m) => [`docs/master/kernel/models/${m}`, `packages/daedalus/corpus/cases/model-${m}.json`]);
+  assert.deepEqual([...code, ...models].filter((path) => existsSync(join(root, path))), []);
+});
+
 test("no source file imports the kernel's package", () => {
   assert.deepEqual(importersOf("packages/kernel", [...sources("packages"), ...sources("scripts")]), []);
 });

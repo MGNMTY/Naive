@@ -1,0 +1,38 @@
+{
+  "id": "kernel-leftovers",
+  "realizes": [
+    "kernel/the-machine",
+    "kernel/edges-and-propagation"
+  ],
+  "five_step": "2026-12-26-kernel-leftovers",
+  "decisions": [
+    "EE-539",
+    "EE-581"
+  ],
+  "no_design": "It deletes code only its own tests used, and adds no behavior. The kernel's own repository holds a copy of every file (naive-kernel, branch naive-main, 81d0581b).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-581",
+        "case": "KL-1: if one of the six files or the three models with their corpus cases comes back, then the test fails and names it",
+        "test": "scripts/kernel-left-test.ts"
+      },
+      {
+        "source": "EE-581",
+        "case": "KL-2: if the kernel's package or one of its views comes back, then the test still fails",
+        "test": "scripts/kernel-left-test.ts"
+      }
+    ],
+    "acceptance": [
+      "scripts/kernel-left-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "scripts/kernel-left-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}
