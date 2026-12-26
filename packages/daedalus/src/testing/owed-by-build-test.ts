@@ -146,18 +146,6 @@ interface Build { readonly build: string; readonly tests: string; readonly skele
 const body = (signature: string, put: string): Swap => ({ find: `${signature} {\n  throw notBuilt();`, put: `${signature} {\n  ${put}` });
 const BUILDS: readonly Build[] = [
   {
-    build: "run-again-on-change",
-    tests: "packages/naive/src/functions/metamodel/record-changed-test.ts",
-    skeleton: "packages/naive/src/functions/metamodel/record-changed.ts",
-    wrong: [
-      {
-        what: "owedOnChange tells every reading to run again and overwrite",
-        swaps: [body("export function owedOnChange(change: RecordChange, readings: readonly Reading[]): readonly Owed[]", 'return readings.map((r) => ({ _tag: "RunAgain" as const, element: r.element, record: change.record, version: change.version, key: `${r.element}:${change.record}:${change.version}`, approved: "overwrite" as const }));')],
-        fails: "silence: an input that states nothing is raised at the next gate, never passed over",
-      },
-    ],
-  },
-  {
     build: "section-filter",
     tests: "packages/naive/src/engine/document-selection-test.ts",
     skeleton: "packages/naive/src/engine/document-selection.ts",

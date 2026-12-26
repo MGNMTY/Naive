@@ -2,6 +2,7 @@
 // ../../engine/action-effects.ts for the shipped programs over an empty store, where no record exists and no program has
 // run, and the two controls of ../../engine/action-controls.ts over the programs as written: the most runs the action
 // starts in any store against the cap, and the started programs that write one record type with no order between them.
+// For a write it also says what each element that reads the record type is owed (./changed-inputs.ts, EE-582).
 //
 //   naive sets-off <function>/<process> | --write <record type> [--json]
 
@@ -13,8 +14,10 @@ import { controlLines, controlsOf, readFanOut } from "../../engine/action-contro
 import { documentSections, lines, personPrograms, setsOff, type Action, type World } from "../../engine/action-effects.ts";
 import { catalog } from "../../engine/documents.ts";
 import { buildGraph, shippedInput } from "../../engine/element-graph.ts";
+import { pcfElements } from "../../functions/metamodel/pcf-elements.ts";
 import { allPrograms } from "../../functions/programs.ts";
 import { routes } from "../../records/routes/routes.ts";
+import { changedInputs, changedLines } from "./changed-inputs.ts";
 
 const USAGE = "usage: naive sets-off <function>/<process> | --write <record type> [--json]";
 
@@ -29,6 +32,7 @@ const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(func
   // A program module is named by its process alone, so the function in front is dropped.
   const table = routes(), written = asWritten(allPrograms, (place) => typeOfPlace(table, place));
   const controls = controlsOf(written, yield* readFanOut(), action.kind === "start" ? { kind: "start", program: action.program.slice(action.program.indexOf("/") + 1) } : action);
-  console.log(json ? JSON.stringify({ ...answer, fan_out: controls.fan_out, unordered: controls.unordered }, null, 2) : [...lines(answer), ...controlLines(controls)].join("\n"));
+  const inputs = action.kind === "write" ? changedInputs(pcfElements, action.record) : null;
+  console.log(json ? JSON.stringify({ ...answer, fan_out: controls.fan_out, unordered: controls.unordered, ...(inputs ? { inputs } : {}) }, null, 2) : [...lines(answer), ...controlLines(controls), ...(inputs ? changedLines(inputs) : [])].join("\n"));
 });
 await runMain(program);

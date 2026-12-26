@@ -26,9 +26,6 @@ import { availableParallelism } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { branchCanaryRuns, kitRun, type KitRun } from "./packages/daedalus/src/testing/kit.ts";
-// An open build's frozen acceptance tests (D11) hold their step only while every failing test failed by the skeleton's
-// own thrown error `not built (<build>)` and by nothing else. A failed assertion or a crash is red, and all passing is green.
-import { owedByBuildTap } from "./packages/daedalus/src/testing/owed-by-build.ts";
 
 const root = new URL(".", import.meta.url).pathname;
 
@@ -67,7 +64,8 @@ export const steps: Step[] = [
   ["every element declaration as nodes on the machine: each slot's tag read back through the slot kind's table, a level 1 slot a proof claims reads declared, and all 2,018 elements and their slots get a state (B1, D2)", "node", ["packages/naive/src/functions/metamodel/element-nodes-test.ts"]],
   ["the level limits (B1): the table equals the levels view's two tables, a compute, compile or judge step by an engine the table does not allow fails, and a level's limits print from the table", "node", ["packages/naive/src/functions/metamodel/level-limits-test.ts"]],
   ["the explicit element metamodel: a full element decodes, holes are counted, and each output-type rule (one type per step, grant down, union up) has a passing and a failing case", "node", ["packages/naive/src/functions/metamodel/element-test.ts"]],
-  ["what an element does when a record it read gets a new version: the frozen acceptance tests of the open build run-again-on-change, each failing as not built until the build fills record-changed.ts (EE-543)", "node", ["--test", "--test-reporter=tap", "packages/naive/src/functions/metamodel/record-changed-test.ts"], owedByBuildTap("run-again-on-change")],
+  ["what an element does when a record it read gets a new version: the frozen acceptance tests of run-again-on-change, one answer for every reading, one run for one change, an approved record waited beside, an element's own write left alone and a raised item open until a person answers it (EE-582)", "node", ["--test", "packages/naive/src/functions/metamodel/record-changed-test.ts"]],
+  ["the record-changed model walked with the real functions: every reachable state keeps the model's five rules, with a version named by a number and by a hash, and each of the model's five mistakes breaks its own rule (EE-582)", "node", ["--test", "packages/naive/src/functions/metamodel/record-changed-walk-test.ts"]],
   ["program facts from handles: a record type a program writes or requires becomes its route from the route table, a required process becomes its program key, and a view of a route never stands for the type (EE-483)", "node", ["packages/naive/src/engine/program/facts-test.ts"]],
   ["a computation: its function is typed against the record types it reads and runs on their values, its sources are listed in order, and one that reads nothing or says nothing has a problem (the output types view)", "node", ["packages/naive/src/records/computation-test.ts"]],
   ["the slots a rule works out (EE-483): each rule on a small tree and over every element, a group's contract computed and never copied, a computation of another function found by code, and one owed name saying one thing everywhere", "node", ["packages/naive/src/functions/metamodel/derivations-test.ts"]],
@@ -368,6 +366,7 @@ export const steps: Step[] = [
   ["teams: Team Topologies' four topologies and three interaction modes, seats that are known roles (several of one role allowed), a seat's worker of that role, people the venture names, a record type or route owned by one team, interactions between two teams that exist in one mode, and the relay example's platform and stream-aligned teams (EE-276); vacant seats, a worker and its seat naming one team, and a memory naming its own worker (EE-277)", "node", ["packages/naive/src/engine/agents/teams-test.ts"]],
   ["element effects: state, level and effects from a venture's provenance, run log, schedules and freshness, and naive effects (EE-190)", "node", ["packages/naive/src/engine/element-effects-test.ts"]],
   ["what one action sets off: the programs it starts by cause, counts, the person break, loops, races, records written and documents moved (EE-484)", "node", ["packages/naive/src/engine/action-effects-test.ts"]],
+  ["what the elements that read a record type say about a new version of it, as naive sets-off --write prints it: the stated answer or the default, the counts, and the real elements (EE-582)", "node", ["--test", "packages/naive/src/interfaces/tests/changed-inputs-test.ts"]],
   ["whom a missing record asks: the one program that writes it, and nobody when several do or none does (EE-484 AE-11, RequestOwner.tla)", "node", ["packages/naive/src/engine/request-owner-test.ts"]],
   ["what is due: each workflow trigger kind against the run log and the provenance log, cadence arithmetic, the route match, and naive due with record (EE-182)", "node", ["packages/naive/src/engine/due-test.ts"]],
   ["a time box write is refused unless it ends after it starts, an agent never writes one, and a closed one names who closed it (EE-186, EE-264)", "node", ["packages/naive/src/interfaces/tests/time-box-write-test.ts"]],
