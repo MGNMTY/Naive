@@ -787,6 +787,14 @@
       "packages/naive/src/checks/needed-record-types-test.ts",
       "packages/naive/src/checks/needed-record-types-shared-spec-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/checks/needed-record-types-shared-spec-test.ts",
+        "at": "4f44b459df005c4970d93f10481566f3c8b1e70e",
+        "what": "The two cases that said no specified type is in the data model now say that every specified type is, and that of the types coming from elsewhere job-requisition alone is still to come.",
+        "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf"
+      }
+    ]
   }
 }
