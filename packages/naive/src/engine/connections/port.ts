@@ -123,7 +123,7 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
   });
   /** Writes down that the service refuses this sign-in, whenever a call shows it. */
   const noticing = (who: Session, connection: string) => <A, E>(work: Effect.Effect<A, E>): Effect.Effect<A, E | NaiveError> =>
-    Effect.tapError(work, (e) => e instanceof SignInRefused ? ask(who, sql`select connect_seen(${connection}, false) as it`) : Effect.void);
+    Effect.tapError(work, (e) => e instanceof SignInRefused ? ask(who, sql`select connect_failed(${connection}, ${e.message}) as it`) : Effect.void);
 
   const askToSignIn = Effect.fn("naive.connection.ask")(function* (who: Session, service: Service) {
     const a = yield* ask<{ connection: string; ref: string; outside: string | null; status: ConnectionStatus }>(who, sql`select connect_ask(${service.id}, ${JSON.stringify(service.terms)}::text::json) as it`);

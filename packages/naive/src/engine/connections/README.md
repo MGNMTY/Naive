@@ -28,6 +28,8 @@ Its tests run on a real Postgres against a stand-in for Nango and Gmail. On 2026
 
 Nango sends nothing when a person says no at Google, so a no looks like `waiting` until the link runs out. After `expired`, ask again: the connection stays the same and the link is new.
 
+When the service later refuses the sign-in, the connection becomes `failing` and `failed_why` on its row in `account` says why. Nothing leaves over it until the person signs in again, which clears the reason.
+
 ## Sending one mail
 
 `draftMail` puts the draft in the founder's own mailbox. `seeMail` reads it back with a hash of everything the founder sees, and `permitMail` keeps their yes to that hash. `sendMail` reads the draft once more and refuses with `changed-since` when it differs. The caller also gives the one address the mail was planned for, and a draft that goes anywhere else, or to anyone more, is refused with `another-address`, even after a yes. The record of a call keeps ids and hashes, and never an address or a word of the mail.
