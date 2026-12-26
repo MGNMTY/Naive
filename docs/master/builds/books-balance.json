@@ -62,7 +62,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/journal-entry-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "7756cca813b21d794d578b2c4e3663872a6ae92a",
     "frozen": [
       "packages/naive/src/engine/kinds/journal-entry-test.ts"
     ],

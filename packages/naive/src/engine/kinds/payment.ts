@@ -3,38 +3,30 @@
 // payment's schema says who approves one and which status follows which. How much its bill still owes sits in other
 // records, so a reader fetches them before the door is asked.
 //
-//   readBill(dir, before, after, file)              the bill and the other payments against it, when the write needs them
-//   overpays(before, after, facts)                  why the write would take the bill past what it owes, or null. Pure
-//   paymentAdmission(door, before, after, actor, facts)   the table's answer, then the guard's
+//   readBill(dir, before, after, file)   the bill and the other payments against it, when the write needs them
+//   overpays(before, after, facts)       why the write would take the bill past what it owes, or null. Pure
 //
 // What counts is approved plus paid. Counting only what is paid lets two approved payments settle one bill twice
 // (InvoicePaymentNaive.tla). A refund and a reclaim are money coming back, so they neither count nor give room.
 
 import { basename } from "node:path";
 import { Effect } from "effect";
-import type { Actor } from "../../../../statechart/src/machine.ts";
 import type { IoError, ParseError } from "../../core/effect/errors.ts";
 import { readJson, VentureFs } from "../../core/effect/fs.ts";
+import { exact, moneyOf, said, type Money } from "../../core/money.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
-import type { Admission } from "../../platform/graph/admit.ts";
-import type { RecordDoor } from "./record-kind.ts";
 
 /** Held by every payment write from the read of the bill until it has written, so of two approvals at once one passes. */
 export const PAYMENTS_LOCK = ".naive/payments.lock";
 const PAYMENTS = "finance/payments", INVOICES = "finance/invoices";
 
 type Fields = Readonly<Record<string, unknown>>;
-interface Money { readonly value: number; readonly currency: string }
 /** What an approved or paid payment takes of one bill. */
 interface Share { readonly invoice: string; readonly status: "approved" | "fulfilled"; readonly amount: Money }
 /** What the guard is measured against: the bill the payment names, null when there is none, and the other payments that take a share of it. */
 export interface BillFacts { readonly name: string; readonly bill: Fields | null; readonly others: readonly (Share & { readonly id: string })[] }
 
 const fieldsOf = (x: unknown): Fields | null => (x !== null && typeof x === "object" && !Array.isArray(x) ? x as Fields : null);
-const moneyOf = (x: unknown): Money | null => {
-  const m = fieldsOf(x);
-  return m && typeof m["value"] === "number" && typeof m["currency"] === "string" ? { value: m["value"], currency: m["currency"] } : null;
-};
 
 /** The share a payment takes, or null when it names no bill, gives money back, or is neither approved nor paid. */
 function shareOf(record: unknown): Share | null {
@@ -69,13 +61,6 @@ export const readBill = Effect.fnUntraced(function* (dir: string, before: unknow
   return { name: basename(file, ".json"), bill: /^[a-z0-9-]+$/.test(invoice) ? fieldsOf(yield* stored(dir, `${INVOICES}/${invoice}.json`)) : null, others };
 });
 
-const PLACES = 6;
-/** An amount as a whole number of millionths, so 0.1 and 0.2 make 0.3. */
-const exact = (value: number): bigint => (Math.abs(value) < 1e21 ? BigInt(value.toFixed(PLACES).replace(".", "")) : BigInt(value) * 10n ** BigInt(PLACES));
-const said = (units: bigint, currency: string): string => {
-  const digits = units.toString().padStart(PLACES + 1, "0");
-  return `${`${digits.slice(0, -PLACES)}.${digits.slice(-PLACES)}`.replace(/\.?0+$/, "")} ${currency}`;
-};
 const saidMoney = (m: Money): string => said(exact(m.value), m.currency);
 
 /** Why a write would take its bill past what it owes, or null. A payment of a bill the business holds no record of is not judged. Pure. */
@@ -103,12 +88,4 @@ export function overpays(before: unknown, after: unknown, facts: BillFacts | nul
   return `${facts.name} would pay more than ${noun} owes, so nothing was saved. It is for ${saidMoney(owes)}. `
     + `Already approved or paid: ${by || "nothing"}. Left to pay: ${said(left, owes.currency)}, and ${facts.name} is for ${saidMoney(share.amount)}`
     + (waiting.length ? `. If ${waiting.join(" or ")} will not go out, cancel it first` : "");
-}
-
-/** What the door says about one payment write: the table first, then the guard, so an agent's approval that does not fit is refused and never waits as a draft. */
-export function paymentAdmission(door: RecordDoor, before: unknown, after: unknown, actor: Actor, facts: unknown): Admission {
-  const table = door(before, after, actor);
-  if (table.then === "refuse") return table;
-  const why = overpays(before, after, facts as BillFacts | null);
-  return why === null ? table : { then: "refuse", rule: "guard", why, run: null };
 }

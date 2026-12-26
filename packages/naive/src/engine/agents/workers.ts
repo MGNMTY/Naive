@@ -75,14 +75,15 @@ import type { Actor, Phase, WorkerEvent } from "../kinds/worker.ts";
 import { targetAdmission } from "../kinds/target-part.ts";
 import { connectionAdmission } from "../kinds/connection.ts";
 import { roleAdmission } from "../kinds/role.ts";
-import { PAYMENTS_LOCK, paymentAdmission, readBill } from "../kinds/payment.ts";
+import { outOfBalance } from "../kinds/journal-entry.ts";
+import { overpays, PAYMENTS_LOCK, readBill, type BillFacts } from "../kinds/payment.ts";
 import { permissionAdmission } from "../kinds/permission.ts";
 import { reachCheck, readToolFacts, roleOf, toolCapFrom, toolingAsks, type ToolFacts } from "../permissions.ts";
 import { admit, actorOf, registerBlockDecoder, registerDecoder, registerLeaveDraft, registerProposedStage, registerReader } from "../../platform/graph/admit.ts";
 import type { Actor as GraphActor, Admission } from "../../platform/graph/admit.ts";
 import { nodeId } from "../../../../statechart/src/machine.ts";
 import { BLOCKS } from "../kinds/blocks.ts";
-import { atProposed, recordDoors } from "../kinds/record-kind.ts";
+import { atProposed, guarded, recordDoors, type Guard } from "../kinds/record-kind.ts";
 import { draftStates, leaveDraftProblem } from "../record-draft.ts";
 import type { Instant } from "../../../../statechart/src/machine.ts";
 import type { Cell, Level, RuleDefect } from "../anatomy/cells.ts";
@@ -924,6 +925,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 /** The default sponsor of a worker an agent spawns: the venture's founder. */
 export const defaultSponsor = (dir: string): string => founderName(dir);
 
+/** The rules a generated kind's table cannot say, each asked after the table. */
+const GUARDS: ReadonlyMap<string, Guard> = new Map<string, Guard>([
+  ["payment", (before, after, facts) => overpays(before, after, facts as BillFacts | null)],
+  ["journal-entry", outOfBalance],
+]);
+
 /**
  * Registers with the door the decoders of the worker, the target part, the connection, the role and the permission
  * configuration. The router already imports this module, so a
@@ -953,14 +960,12 @@ export function loadAuthority(): void {
   registerLeaveDraft((record, schema, before, after) => leaveDraftProblem(schema, drafts.get(record), before, after));
   // Every record type whose schema carries a transitions block (EE-305), from the one generated list, so giving a
   // record type a lifecycle adds no line here and the router never names one of them.
-  const doors = recordDoors(BLOCKS);
-  for (const [record, door] of doors) registerBlockDecoder(record, (before, after, actor) => door(before, after, actor));
-  // A payment's table says who approves one; how much a bill still owes is read from the bill and its other payments.
-  const payments = doors.get("payment");
-  if (payments) {
-    registerReader("payment", readBill, PAYMENTS_LOCK);
-    registerBlockDecoder("payment", (before, after, actor, where) => paymentAdmission(payments, before, after, actor, where.facts));
+  for (const [record, door] of recordDoors(BLOCKS)) {
+    const rule = GUARDS.get(record), judged = rule ? guarded(door, rule) : door;
+    registerBlockDecoder(record, (before, after, actor, where) => judged(before, after, actor, where.facts));
   }
+  // How much a bill still owes is read from the bill and its other payments.
+  registerReader("payment", readBill, PAYMENTS_LOCK);
   // Which of a record type's states are proposed, for the one write past a decision class (EE-531).
   registerProposedStage((record, body) => { const own = BLOCKS.filter((b) => b.record === record); return own.length > 0 && own.every((b) => atProposed(b, body)); });
   registerDecoder("permission", (before, after, actor, where) => permissionAdmission(before, after, actor, reachCheck(before, after, {

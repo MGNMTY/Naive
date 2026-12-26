@@ -121,7 +121,7 @@ Every contract declares a person as the sender of each act and code as the sende
 What the contracts declare and the code does not do yet:
 
 - The sync from each rail is declared as an operation that calls outside, through the one connection port. The sync is not built (owner F-master).
-- The tests each contract names as fixtures are not built (owner F-master). The payment is the exception: both of its fixtures are built.
+- The tests each contract names as fixtures are not built (owner F-master). The payment and the journal entry are the exceptions: their fixtures are built.
 
 The Owner column follows the re-derivation: a record type with writers in more than one process group is owned at 9.0. `payment` keeps one record type with writers in 9.2, 9.5, 9.6, 9.7, 9.10 and 9.11; it is not split by direction.
 
