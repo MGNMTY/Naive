@@ -1,0 +1,72 @@
+{
+  "id": "rule-tests-workers",
+  "realizes": [
+    "D4",
+    "D11",
+    "D12"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-348",
+    "EE-558"
+  ],
+  "no_design": "Tests of rules the kind contracts already state. No code under test changes, so there is nothing to design.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-348",
+        "case": "roadmap-item Truthful: the shown state is the computed state",
+        "test": "packages/daedalus/scripts/roadmap-state-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "roadmap-item Truthful: the shown state is the computed state",
+        "test": "packages/naive/src/engine/kinds/roadmap-item-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "worker OnlyAPersonActivates: only a person activates",
+        "test": "packages/naive/src/engine/kinds/worker-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "worker EndedStaysEnded: ended stays ended",
+        "test": "packages/naive/src/engine/kinds/worker-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "worker OnlyAPersonActivates: only a person activates",
+        "test": "packages/naive/src/interfaces/tests/workers-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "worker EndedStaysEnded: ended stays ended",
+        "test": "packages/naive/src/interfaces/tests/workers-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "worker NoWriteWithoutReach: no write without reach",
+        "test": "packages/naive/src/interfaces/tests/workers-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "worker NoLostMove: no move is lost",
+        "test": "packages/naive/src/interfaces/tests/workers-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-test.ts",
+      "packages/daedalus/scripts/roadmap-state-test.ts",
+      "packages/naive/src/engine/kinds/build-test.ts",
+      "packages/naive/src/engine/kinds/roadmap-item-test.ts",
+      "packages/naive/src/engine/kinds/worker-test.ts",
+      "packages/naive/src/interfaces/tests/workers-test.ts"
+    ],
+    "skeleton": "62e5d55d8503516975e530c4453c8c1c25243119",
+    "frozen": [],
+    "agreed_by": "not agreed yet"
+  }
+}
