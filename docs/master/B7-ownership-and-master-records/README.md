@@ -183,6 +183,7 @@ The four runtime views moved word for word to [runtime-scenarios.md](runtime-sce
 - [7.2 The competitor list moves up to Strategy](runtime-scenarios.md#72-the-competitor-list-moves-up-to-strategy) (bug paths: `om-nomigration.cfg`, `om-partial.cfg`)
 - [7.3 The telos route opens for intake](runtime-scenarios.md#73-the-telos-route-opens-for-intake) (bug path: `PrereqLockOnlyProcess.cfg`)
 - [7.4 The bank balance disagrees with the books](runtime-scenarios.md#74-the-bank-balance-disagrees-with-the-books)
+- [7.5 The founder renames a competitor the day after recording it](runtime-scenarios.md#75-the-founder-renames-a-competitor-the-day-after-recording-it) (bug paths: `DatedMasterRecordOverwrite.cfg`, `DatedMasterRecordTwoOpen.cfg`, `DatedMasterRecordGap.cfg`)
 - [A founder with a folder tries to record a payment](storage-needs.md#7-runtime-view-a-founder-with-a-folder-tries-to-record-a-payment), designed and not built here (bug paths: `sn-nowrite.cfg`, `sn-nopin.cfg`, `sn-mutable.cfg`)
 - [An idea becomes a policy in force](record-draft.md#runtime-view-an-idea-becomes-a-policy-in-force) (bug paths: `rd-noguard.cfg`, `rd-early.cfg`, `rd-silent.cfg`, `rd-replay.cfg`, `rd-anyread.cfg`, `rd-agent.cfg`)
 
