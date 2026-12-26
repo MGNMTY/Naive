@@ -10,6 +10,7 @@ import { owed } from "../../../../records/record-type.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { Goal } from "../../../../records/types/goal.record.ts";
 import { Meeting } from "../../../../records/types/meeting.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
@@ -66,6 +67,8 @@ export const e3_5_3: Element = {
     { record: Obligation, place: "inside" },
     { record: MoneySummary, place: "inside" },
     { record: Profitability, place: "inside" },
+    { record: Goal, place: "inside" },
+    { record: DecisionRights, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: DecisionRights, source: BUSINESS },

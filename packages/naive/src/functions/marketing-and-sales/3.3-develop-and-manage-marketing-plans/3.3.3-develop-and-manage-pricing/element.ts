@@ -11,9 +11,12 @@ import { Campaign } from "../../../../records/types/campaign.record.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { PriceList } from "../../../../records/types/price-list.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
 import { ValidationPricing } from "../../../../records/types/validation-pricing.record.ts";
@@ -39,6 +42,8 @@ export const e3_3_3: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: PriceList, type: "stored", place: "inside" },
+    { record: Interaction, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
     { record: PricingPerformance, type: "computed", place: "inside", by: PricingPerformanceComputation },
     { record: CompetitivePricingReview, type: "computed", place: "inside", by: CompetitivePricingReviewComputation },
     { record: PriceChangeNoticeDocument, type: "compiled", place: "inside" },
@@ -54,6 +59,7 @@ export const e3_3_3: Element = {
     { record: Campaign, place: "inside" },
     { record: SalesForecast, place: "inside" },
     { record: MoneySummary, place: "inside" },
+    { record: SalesOrder, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: DecisionRecord, source: E3 },

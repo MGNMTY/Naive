@@ -9,6 +9,7 @@ import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 
 // APQC PCF 8.0, element 10131, name: "Establish overall sales budgets"
@@ -28,6 +29,7 @@ export const e3_4_3: Element = {
     approved_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
+    { record: Request, type: "stored", place: "inside" },
     { record: SalesBudgetProposal, type: "computed", place: "inside", by: SalesBudgetProposalComputation },
     { record: SalesBudgetLineRequest, type: "stored", place: "inside" },
   ], VIEW_DRAFT),

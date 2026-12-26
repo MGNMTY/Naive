@@ -7,6 +7,9 @@ import { ProgramTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { CustomerAccount, CustomerMeasures, LoyaltyPerformance, LoyaltyPerformanceComputation, MarketingAndSalesAgent, RecordObligationRequest } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { Campaign } from "../../../../records/types/campaign.record.ts";
+import { Channel } from "../../../../records/types/channel.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { LoyaltyProgram } from "../../../../records/types/loyalty-program.record.ts";
@@ -15,6 +18,7 @@ import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
+import { SurveyResponse } from "../../../../records/types/survey-response.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const RepeatCustomersCrossedLine = owed("repeat-customers-crossed-line", "trigger", "an event with no module yet", "repeat customers cross a line the founder set");
@@ -41,6 +45,8 @@ export const e3_2_7: Element = {
     { record: LoyaltyProgram, type: "stored", place: "inside" },
     { record: CustomerAccount, type: "stored", place: "inside" },
     { record: Interaction, type: "stored", place: "inside" },
+    { record: Campaign, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
     { record: LoyaltyPerformance, type: "computed", place: "inside", by: LoyaltyPerformanceComputation },
     { record: RecordObligationRequest, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
@@ -53,6 +59,8 @@ export const e3_2_7: Element = {
     { record: Obligation, place: "inside" },
     { record: CustomerMeasures, place: "inside" },
     { record: MoneySummary, place: "inside" },
+    { record: Channel, place: "inside" },
+    { record: SurveyResponse, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: PublicationPolicy, source: BUSINESS },

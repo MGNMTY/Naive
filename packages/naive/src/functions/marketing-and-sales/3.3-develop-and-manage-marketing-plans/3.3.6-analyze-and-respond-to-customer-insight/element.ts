@@ -14,10 +14,12 @@ import { E1_2_8 } from "../../../strategy/handles.ts";
 import { E4_1_2 } from "../../../supply-chain/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { CustomerJourney } from "../../../../records/types/customer-journey.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { MarketingSitemap } from "../../../../records/types/marketing-sitemap.record.ts";
 import { PriceList } from "../../../../records/types/price-list.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { SitePresence } from "../../../../records/types/site-presence.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
@@ -42,6 +44,8 @@ export const e3_3_6: Element = {
     answer: proposed([{ record: Interaction }, { request: FixOrFeatureRequest, raised_by: E3_3_6_5 }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
     { record: CustomerInsight, type: "computed", place: "inside", by: CustomerInsightComputation },
     { record: Interaction, type: "stored", place: "inside" },
     { record: PriceList, type: "stored", place: "inside" },

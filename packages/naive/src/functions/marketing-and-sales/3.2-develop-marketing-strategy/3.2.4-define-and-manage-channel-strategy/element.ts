@@ -16,6 +16,7 @@ import { Goal } from "../../../../records/types/goal.record.ts";
 import { MarketingMessage } from "../../../../records/types/marketing-message.record.ts";
 import { MarketingSitemap } from "../../../../records/types/marketing-sitemap.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
 
 const ChannelPerformanceCrossedLine = owed("channel-performance-crossed-line", "trigger", "an event with no module yet", "a channel's performance crosses a line");
@@ -41,6 +42,7 @@ export const e3_2_4: Element = {
     { record: Channel, type: "stored", place: "inside" },
     { record: CustomerJourney, type: "stored", place: "inside" },
     { record: MarketingSitemap, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
     { record: ExecutionRoadmapDocument, type: "compiled", place: "inside" },
     { record: ChannelCapabilityRequest, type: "stored", place: "inside" },
   ], VIEW_DRAFT),

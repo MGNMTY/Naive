@@ -9,6 +9,7 @@ import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { Campaign } from "../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../records/types/channel.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { MarketingPlan } from "../../../../records/types/marketing-plan.record.ts";
@@ -34,6 +35,7 @@ export const e3_3_2: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: MarketingPlan, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
     { record: MarketingCosts, type: "computed", place: "inside", by: MarketingCostsComputation },
     { record: MarketingRoi, type: "computed", place: "inside", by: MarketingRoiComputation },
     { record: MarketingBudgetLineRequest, type: "stored", place: "inside" },

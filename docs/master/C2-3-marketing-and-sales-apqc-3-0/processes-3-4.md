@@ -57,8 +57,8 @@ Definition: Finds, selects and agrees terms with sales partners and alliances, s
 | Trigger | a partner channel is selected, or a major customer is named |
 | End state | every selected partner has an accepted relationship and a signed agreement, and every major customer an account plan |
 | Primary output | partner-agreement |
-| Outputs | partner-agreement (Stored); relationship (Stored); customer-account (Stored); campaign (Stored); decision: alliance program (Decision); trade calendar (Compiled) |
-| Inputs | channel (function); segment (function); relationship (venture); product (boundary); competitor (boundary); obligation (boundary); risk (boundary); budget (boundary) |
+| Outputs | partner-agreement (Stored); relationship (Stored); customer-account (Stored); campaign (Stored); decision-record (Stored); meeting (Stored); interaction (Stored); decision: alliance program (Decision); trade calendar (Compiled) |
+| Inputs | channel (function); segment (function); relationship (venture); product (boundary); competitor (boundary); obligation (boundary); risk (boundary); budget (boundary); partner (boundary); customer (function); sales-order (function); contract (boundary) |
 | Controls | publication policy (venture, person-only): what each side may say; decision class legal-or-terms |
 | Mechanisms | marketing and sales agent (generate, judge); founder (decide, person store, contact) |
 | Measures | selected partners with a signed agreement; major customers with an account plan |
@@ -84,7 +84,7 @@ Definition: Computes what the sales effort will bring in and cost, and asks Fina
 | Trigger | the forecast is computed, or Finance opens a budget period |
 | End state | a computed sales budget proposal and a request to Finance |
 | Primary output | sales-budget-proposal |
-| Outputs | sales-budget-proposal (Computed); request: sales budget line (Request) |
+| Outputs | request (Stored); sales-budget-proposal (Computed); request: sales budget line (Request) |
 | Inputs | sales-order (function); product (boundary); budget (boundary); sales-forecast (computed); market-share (computed); money-summary (computed) |
 | Controls | decision class spend-money |
 | Mechanisms | code (store, compute, compile); marketing and sales agent (generate, judge); founder (decide, person store, contact) |
@@ -104,7 +104,7 @@ APQC names no activities under this process; it is performed as one element.
 | Trigger | Strategy's goals change, or the forecast is computed |
 | End state | sales goals requested of Strategy, and the sales measures decided |
 | Primary output | request: sales goals |
-| Outputs | request: sales goals (Request); decision: sales measures (Decision) |
+| Outputs | decision-record (Stored); request (Stored); request: sales goals (Request); decision: sales measures (Decision) |
 | Inputs | goal (boundary); product (boundary); opportunity (function); sales-forecast (computed) |
 | Controls | decision rights (venture) |
 | Mechanisms | marketing and sales agent (generate, judge); founder (decide, person store, contact) |
@@ -124,7 +124,7 @@ APQC names no activities under this process; it is performed as one element.
 | Trigger | a segment becomes primary, or the customer measures stop explaining results |
 | End state | a decision on the customer management measures and their lines |
 | Primary output | decision: customer management measures |
-| Outputs | decision: customer management measures (Decision) |
+| Outputs | decision-record (Stored); decision: customer management measures (Decision) |
 | Inputs | segment (function); stakeholder-profile (boundary); support-case (boundary); product-market-fit (computed) |
 | Controls | decision rights (venture) |
 | Mechanisms | marketing and sales agent (generate, judge); founder (decide, person store, contact) |

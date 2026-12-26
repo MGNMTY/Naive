@@ -90,8 +90,8 @@ Definition: Answers a buyer's request for a price: understands what they need, s
 | Trigger | a request for a proposal or quote arrives, or a qualified opportunity asks for a price |
 | End state | a quote issued and answered (accepted, declined or expired), with the outcome on the opportunity |
 | Primary output | quote |
-| Outputs | quote (Stored); opportunity (Stored); customer-contract (Stored); proposal (Compiled); decision: issue quote (Decision); request: offer, requirement or staffing (Request) |
-| Inputs | opportunity (own); price-list (function); product (boundary); product-capability (boundary); service-offer (boundary); competitor (boundary); team-plan (boundary); risk (boundary); obligation (boundary); money-summary (computed); profitability (computed) |
+| Outputs | quote (Stored); opportunity (Stored); customer-contract (Stored); decision-record (Stored); meeting (Stored); request (Stored); proposal (Compiled); request: offer, requirement or staffing (Request) |
+| Inputs | opportunity (own); price-list (function); product (boundary); product-capability (boundary); service-offer (boundary); competitor (boundary); team-plan (boundary); risk (boundary); obligation (boundary); goal (boundary); decision-rights (boundary); money-summary (computed); profitability (computed) |
 | Controls | decision classes legal-or-terms and public-commitment; the quote's validity timer moves it to expired |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | days from request to quote; share of quotes won |

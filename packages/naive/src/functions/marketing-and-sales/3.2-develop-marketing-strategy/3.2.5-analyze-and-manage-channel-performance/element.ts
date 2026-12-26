@@ -10,9 +10,12 @@ import { E1_3_7 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Campaign } from "../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../records/types/channel.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { MarketingSitemap } from "../../../../records/types/marketing-sitemap.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { SitePresence } from "../../../../records/types/site-presence.record.ts";
@@ -36,6 +39,7 @@ export const e3_2_5: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: Channel, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
     { record: ChannelPerformance, type: "computed", place: "inside", by: ChannelPerformanceComputation },
     { record: SitePresence, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
@@ -48,6 +52,8 @@ export const e3_2_5: Element = {
     { record: MarketingSitemap, place: "inside" },
     { record: Goal, place: "inside" },
     { record: MoneySummary, place: "inside" },
+    { record: Metric, place: "inside" },
+    { record: MetricReading, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, VIEW_DRAFT),

@@ -38,6 +38,7 @@ export const e3_2_6: Element = {
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
+    { record: Campaign, type: "stored", place: "inside" },
     { record: CommunicationStrategyDocument, type: "compiled", place: "inside" },
     { record: CommunicationCalendarDocument, type: "compiled", place: "inside" },
     { record: Channel, type: "stored", place: "inside" },

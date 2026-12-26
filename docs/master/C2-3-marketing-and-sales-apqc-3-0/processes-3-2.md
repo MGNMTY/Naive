@@ -73,7 +73,7 @@ Definition: Decides how the business prices: the analysis, the rules for prices 
 | Trigger | validation pricing is accepted, a product or offer is added, or costs move past a line |
 | End state | a pricing strategy decision taken by the founder |
 | Primary output | decision: pricing strategy |
-| Outputs | pricing-analysis (Computed); decision-record (Stored); decision: pricing strategy (Decision) |
+| Outputs | pricing-analysis (Computed); decision-record (Stored) |
 | Inputs | validation-pricing (boundary); product (boundary); service-offer (boundary); competitor (boundary); segment (function); business-model (boundary); price-list (function); value-proposition (boundary); goal (boundary); money-summary (computed) |
 | Controls | decision rights (venture); decision class strategy-or-constitution |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |

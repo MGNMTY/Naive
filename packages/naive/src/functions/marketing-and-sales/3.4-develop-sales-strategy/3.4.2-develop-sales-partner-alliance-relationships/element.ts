@@ -10,13 +10,18 @@ import { Budget } from "../../../../records/types/budget.record.ts";
 import { Campaign } from "../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../records/types/channel.record.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
+import { Customer } from "../../../../records/types/customer.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
+import { Meeting } from "../../../../records/types/meeting.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Partner } from "../../../../records/types/partner.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
+import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
@@ -45,6 +50,9 @@ export const e3_4_2: Element = {
     { record: CustomerAccount, type: "stored", place: "inside" },
     { record: Campaign, type: "stored", place: "inside" },
     { record: AllianceProgramDecision, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Meeting, type: "stored", place: "inside" },
+    { record: Interaction, type: "stored", place: "inside" },
     { record: TradeCalendarDocument, type: "compiled", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","compiled"], VIEW_DRAFT),
@@ -57,6 +65,10 @@ export const e3_4_2: Element = {
     { record: Obligation, place: "inside" },
     { record: Risk, place: "inside" },
     { record: Budget, place: "inside" },
+    { record: Partner, place: "inside" },
+    { record: Customer, place: "inside" },
+    { record: SalesOrder, place: "inside" },
+    { record: Contract, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: PublicationPolicy, source: BUSINESS },

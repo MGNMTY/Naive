@@ -7,6 +7,7 @@ import { DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "..
 import { BrandPerformance, BrandPerformanceComputation, MarketingAndSalesAgent, StakeholderProfile, TypefaceAndImageLicencesControl, ValuesChanged } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { MarketingBrand } from "../../../../records/types/marketing-brand.record.ts";
@@ -43,6 +44,7 @@ export const e3_2_2: Element = {
     { record: MarketingBrand, type: "stored", place: "inside" },
     { record: MarketingDesignSystem, type: "stored", place: "inside" },
     { record: Interaction, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
     { record: BrandPerformance, type: "computed", place: "inside", by: BrandPerformanceComputation },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
@@ -54,6 +56,8 @@ export const e3_2_2: Element = {
     { record: Segment, place: "inside" },
     { record: Competitor, place: "inside" },
     { record: MarketingMessage, place: "inside" },
+    { record: Interaction, place: "inside" },
+    { record: MarketingDesignSystem, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: PublicationPolicy, source: BUSINESS },

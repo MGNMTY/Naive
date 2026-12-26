@@ -18,6 +18,7 @@ import { Product } from "../../../../records/types/product.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
 import { ValidationPricing } from "../../../../records/types/validation-pricing.record.ts";
+import { ValueProposition } from "../../../../records/types/value-proposition.record.ts";
 
 const ValidationPricingAccepted = owed("validation-pricing-accepted", "trigger", "an event with no module yet", "validation pricing is accepted");
 const OfferAdded = owed("offer-added", "trigger", "an event with no module yet", "an offer is added");
@@ -53,6 +54,9 @@ export const e3_2_3: Element = {
     { record: Segment, place: "inside" },
     { record: BusinessModel, place: "inside" },
     { record: MoneySummary, place: "inside" },
+    { record: Goal, place: "inside" },
+    { record: PriceList, place: "inside" },
+    { record: ValueProposition, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, VIEW_DRAFT),

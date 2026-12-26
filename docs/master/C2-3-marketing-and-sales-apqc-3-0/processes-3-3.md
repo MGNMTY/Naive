@@ -44,7 +44,7 @@ Definition: Works out what the plan's marketing will cost and return, and asks F
 | Trigger | the plan's objectives are approved, or Finance opens a budget period |
 | End state | the plan carries a budget request and Finance holds a request for it |
 | Primary output | marketing-plan |
-| Outputs | marketing-plan (Stored); marketing-costs (Computed); marketing-roi (Computed); request: marketing budget line (Request) |
+| Outputs | marketing-plan (Stored); decision-record (Stored); marketing-costs (Computed); marketing-roi (Computed); request: marketing budget line (Request) |
 | Inputs | marketing-plan (own); goal (boundary); budget (boundary); channel (function); campaign (function); money-summary (computed) |
 | Controls | decision class spend-money; decision rights (venture) |
 | Mechanisms | code (store, compute, compile); marketing and sales agent (generate, judge); founder (decide, person store, contact) |
@@ -77,8 +77,8 @@ Definition: Sets the prices the business charges within the pricing strategy, pu
 | Trigger | the pricing strategy decision is taken, or pricing performance crosses a line |
 | End state | a price list approved by the founder and in effect |
 | Primary output | price-list |
-| Outputs | price-list (Stored); pricing-performance (Computed); competitive pricing review (Computed); price change notice (Compiled); request: regulatory approval (Request) |
-| Inputs | product (boundary); service-offer (boundary); validation-pricing (boundary); competitor (boundary); segment (function); campaign (function); sales-forecast (computed); money-summary (computed) |
+| Outputs | price-list (Stored); interaction (Stored); request (Stored); pricing-performance (Computed); competitive pricing review (Computed); price change notice (Compiled); request: regulatory approval (Request) |
+| Inputs | product (boundary); service-offer (boundary); validation-pricing (boundary); competitor (boundary); segment (function); campaign (function); sales-order (function); sales-forecast (computed); money-summary (computed) |
 | Controls | the pricing strategy decision (3.2.3.4); decision class strategy-or-constitution |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | quotes priced off the list; margin by line |
@@ -158,7 +158,7 @@ Definition: Reads what customers say and do (feedback, social posts, site visits
 | Trigger | feedback, a post or a period's site data arrives |
 | End state | every piece of feedback answered or routed by a request |
 | Primary output | customer-insight |
-| Outputs | customer-insight (Computed); interaction (Stored); price-list (Stored); request: fix or feature (Request) |
+| Outputs | decision-record (Stored); request (Stored); customer-insight (Computed); interaction (Stored); price-list (Stored); request: fix or feature (Request) |
 | Inputs | interaction (function); sales-order (function); customer-journey (function); marketing-sitemap (function); price-list (own); support-case (boundary); validation-feedback (boundary); site-presence (computed) |
 | Controls | publication policy (venture, person-only): replies are public; consent (C5) |
 | Mechanisms | code (store, compute, compile); marketing and sales agent (generate, judge); founder (decide, person store, contact) |
@@ -183,8 +183,8 @@ Definition: Decides how the product is packaged and presented to buyers, tests i
 | Trigger | a product is added, or a test or feedback says the packaging fails |
 | End state | a packaging decision taken and Products asked to carry it out |
 | Primary output | decision: packaging strategy |
-| Outputs | decision: packaging strategy (Decision); request: packaging on product (Request) |
-| Inputs | product (boundary); service-offer (boundary); validation-pricing (boundary); support-case (boundary); segment (function); marketing-brand (function) |
+| Outputs | decision-record (Stored); request (Stored); decision: packaging strategy (Decision); request: packaging on product (Request) |
+| Inputs | product (boundary); service-offer (boundary); validation-pricing (boundary); support-case (boundary); segment (function); marketing-brand (function); price-list (function); pre-registration (boundary) |
 | Controls | decision class public-commitment |
 | Mechanisms | marketing and sales agent (generate, judge); founder (decide, person store, contact) |
 | Measures | days from decision to the product carrying it |
