@@ -275,7 +275,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | A person reads the code before it is in force; a wrong one is retired and another is proposed ([Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla)) |
 | 8 | answered | A draft is made inside a run, under the run's budget ([B15](../B15-programs/README.md#84-the-other-rules)) |
 | 9 | not applicable | the record stays in the box, and nothing sends it out |
-| 10 | answered | Two acts on one record are ordered by the timeline, and the second is refused; two edits of one draft are a version conflict ([the contract](kinds/warranty-claim-code.json), time) |
+| 10 | open | not built (owner F-master): what happens to a second record that carries a warranty claim code already held; one record for each code is agreed |
 | 11 | answered | Retired is absorbing, and the retired record stays readable, so a claim that names the code can still be read ([Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla)) |
 | 12 | answered | Code or a person proposes it, only a person puts it in force or retires it from force, and an agent's own act is held ([Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla)) |
 
