@@ -28,7 +28,7 @@ export const supportRoles: readonly [Writing, How] = [specOf(writing, E8_7_5_2),
   parts: {
     [TeamPlan.id]: {
       prompt: "Work out which kinds of help with IT nobody on the team takes care of yet, from the services and the requests that came in. Ask for a role for that work, or for more hands in a role that has too few. Do not ask again for a role that is filled and covers the work.",
-      items: (read) => { const services = read(Service).filter(inUse); return services.length ? [{ about: "it-support-roles", from: [[Service, services], [ServiceRequest, read(ServiceRequest).filter(asked)], [TeamPlan, read(TeamPlan)]] }] : []; },
+      items: (read) => { const services = read(Service).filter(inUse), requests = read(ServiceRequest).filter(asked); return services.length || requests.length ? [{ about: "it-support-roles", from: [[Service, services], [ServiceRequest, requests], [TeamPlan, read(TeamPlan)]] }] : []; },
     },
     [Skill.id]: {
       prompt: "People asked for this kind of help. Name the one thing a support role must be able to do to give it, and say that it is wanted only if the list of skills does not tie it to that role yet. Do not list several skills.",

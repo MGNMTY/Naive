@@ -35,11 +35,13 @@ export const digitalStrategy: readonly [Writing, How] = [specOf(writing, E8_2_1_
       yes: () => ({ status: "decided" }),
     },
     [StrategicInitiative.id]: {
-      prompt: "Plan the change of one kind of work to a new way of doing it, by software or by agents. Say which work it is and what it moves to, and which goals it helps. Do not plan a move from an old system to a new one.",
+      prompt: "Plan the change of one kind of work to a new way of doing it, by software or by agents. Say which work it is and what it moves to, and which goals it helps. Do not plan a move from an old system to a new one. Where the work itself was taken back, let the name say so.",
       items: (read, f) => {
-        const d = decisionIn(f, DecisionRecord, strategyNow(f)), work = standing(read(Process)), goals = standing(read(Goal));
+        const d = decisionIn(f, DecisionRecord, strategyNow(f)), goals = standing(read(Goal));
         // Until the founder has answered there is no area to plan.
         if (d !== undefined && answerOf(d) === undefined) return [];
+        // Work that was taken back is planned no more, and a plan for it that stands has to say so.
+        const work = read(Process).filter((p) => standing([p]).length > 0 || all(f, StrategicInitiative).some((i) => i.id === `digital-${p.id}`));
         return read(Process).length ? chosen(d, work).map((p) => ({ about: `digital-${p.id}`, from: [[Process, [p]], [Goal, goals]] })) : [{ about: "digital-first-area", from: [[Goal, goals]] }];
       },
       question: "Who answers for this change, what will be true at the end of each stage, and by what day?",

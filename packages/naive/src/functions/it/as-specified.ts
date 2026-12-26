@@ -8,8 +8,8 @@
 //   - what only a person can say is left out until they say it, and asked for;
 //   - a record that is there and whole is left alone, so running again writes nothing.
 //
-// Not built: a record that rests on an older version of an input is not written again, because the runner does not yet show
-// a program which of its records those are. `behind` is the one place that will read it.
+// A program that holds one of these says `behind: true`, so it is told which of its records rest on an older input. The
+// specification says for each input whether that opens the work again.
 import { Refused } from "../../core/effect/errors.ts";
 import { valuesAt } from "../../core/field-path.ts";
 import { create, modify, placeOf, type TypedHandle } from "../../engine/program/acts.ts";
@@ -66,8 +66,17 @@ const good = (i: InputRule, r: Rec): boolean => i.enough.fields.every((p) => fil
 /** The id of the request for a record another function writes: what is wanted, and what it is about (never who asks). */
 export const requestId = (wants: RecordHandle, about: string): string => `wants-${wants.id}-${about}`;
 
-/** The records that rest on an older version of an input that opens the work again. Not built: the runner does not show it, so there are none. */
-const behind = (_: { readonly f: Facts; readonly place: string; readonly id: string; readonly opens: ReadonlySet<string> }): boolean => false;
+/** The states that say a record was taken back, across the types IT reads. */
+const TAKEN_BACK: ReadonlySet<string> = new Set(["retired", "withdrawn", "cancelled", "dropped", "superseded", "deleted", "revoked", "void", "disposed", "suspended", "not-applicable"]);
+/** The types of the inputs a record of this activity rests on that have changed since, or are gone, where the specification says that this opens the work again. */
+const movedUnder = (s: Writing, f: Facts, place: string, id: string): readonly string[] => (f.behind ?? []).flatMap((b) => {
+  const i = b.element === s.activity && b.place === place && b.id === id ? s.inputs.find((x) => placeOf(x.record) === b.record) : undefined;
+  // The runner names the versions and not who made the newer one. An input this activity changes itself opens nothing, or its
+  // own work would call for itself again. Not built: opening the work when somebody else changed that input.
+  if (i === undefined || s.writes.some((x) => x.act === "modify" && x.record.id === i.record.id)) return [];
+  const stands = of(f, i.record).find((r) => r.id === b.input);
+  return (b.now === null || TAKEN_BACK.has(String(stands?.value["status"])) ? i.takenBack : i.changed).does === "open again" ? [i.record.id] : [];
+});
 
 type Settles = "person" | "clock" | "reference" | "model";
 /** Who settles a field, from where its value comes from. */
@@ -198,7 +207,8 @@ const settled = (s: Writing, w: Write, part: Part, item: Item, d: Rec, f: Facts,
   if ("status" in w.fields) {
     const { status, ...rest } = v, stood = was?.value["status"] as Json | undefined;
     if (!was) v = { ...rest, status: firstOf(w.record, "status")! };
-    else if (settles(w.fields["status"]!.from) === "person") v = stood === undefined ? rest : { ...rest, status: stood };
+    // One this activity made keeps the state it has reached: working it out again moves nothing on.
+    else if (w.act === "create" || settles(w.fields["status"]!.from) === "person") v = stood === undefined ? rest : { ...rest, status: stood };
     else v = status === undefined ? rest : { ...rest, status };
   }
   return { ...d, value: { ...v, ...(item.settled as Record<string, Json> | undefined) } };
@@ -230,12 +240,14 @@ const promptOf = (s: Writing, w: Write, part: Part): { readonly id: string; read
 /** The activity a specification and its own folder's words make. */
 export const asSpecified = (s: Writing, how: How): Activity => {
   const changes = new Map(s.writes.flatMap((w) => w.act === "modify" ? [[w.record.id, w] as const] : []));
+  /** Whether this activity has done its part on an input, so it no longer says what called for the work. */
+  const movedOn = (i: InputRule, x: Rec): boolean => { const w = changes.get(i.record.id); return w !== undefined && Object.keys(w.fields).every((p) => filled(x.value, p)); };
   /** The records to work from: those that call for the work, and those this activity has moved on itself, which are whole by then. */
   const read = (f: Facts): Read => (r) => {
-    const i = s.inputs.find((x) => x.record.id === r.id), w = changes.get(r.id);
+    const i = s.inputs.find((x) => x.record.id === r.id);
     if (!i) return [];
     const enough = (x: Rec): boolean => i.weak.does === "go on" || i.enough.fields.every((p) => filled(x.value, p));
-    return of(f, r).filter((x) => (enough(x) && called(i, x)) || (w !== undefined && Object.keys(w.fields).every((p) => filled(x.value, p))));
+    return of(f, r).filter((x) => (enough(x) && called(i, x)) || movedOn(i, x));
   };
   const partOf = (w: Write): Part => {
     const part = how.parts[w.record.id];
@@ -246,7 +258,6 @@ export const asSpecified = (s: Writing, how: How): Activity => {
   const itemsOf = (w: Write, f: Facts): readonly Item[] => partOf(w).items(read(f), f);
   const kept = (w: Write): RecordHandle => w.act === "ask" ? Request : w.record;
   const standing = (w: Write, item: Item, f: Facts): Rec | undefined => of(f, kept(w)).find((r) => r.id === idFor(w, item)) ?? (onlyIdOf(placeOf(kept(w))) !== null ? of(f, kept(w))[0] : undefined);
-  const opens = new Set(s.inputs.flatMap((i) => i.changed.does === "open again" || i.takenBack.does === "open again" ? [i.record.id] : []));
   /** The fields a record still lacks that code and the model owe, and the ones a person owes. */
   const lacksOf = (w: Write, item: Item, r: Rec, by: "worker" | "person"): readonly string[] => w.act === "ask" ? [] : Object.entries(w.fields).filter(([p, x]) => {
     const who = settles(x.from), theirs = who === "person" || (who === "clock" && followsYes(w, p));
@@ -259,7 +270,7 @@ export const asSpecified = (s: Writing, how: How): Activity => {
     const left = lacksOf(w, item, r, by), own = w.act === "ask" ? undefined : by === "worker" ? partOf(w).written : partOf(w).said;
     return left.length || !own || own(r, item) ? left : [by === "worker" ? "word yet of what this work adds" : "word yet from a person"];
   };
-  const due = (w: Write, item: Item, f: Facts): boolean => { const r = standing(w, item, f); return r === undefined || behind({ f, place: placeOf(kept(w)), id: r.id, opens }) || leftOf(w, item, r, "worker").length > 0; };
+  const due = (w: Write, item: Item, f: Facts): boolean => { const r = standing(w, item, f); return r === undefined || movedUnder(s, f, placeOf(kept(w)), r.id).length > 0 || leftOf(w, item, r, "worker").length > 0; };
 
   const tasks: Record<string, Task> = {}, add = (t: Task): void => { tasks[`${s.activity}.N${Object.keys(tasks).length + 1}`] = t; };
   for (const w of s.writes) {
@@ -289,6 +300,8 @@ export const asSpecified = (s: Writing, how: How): Activity => {
       const sets = [...new Set([...fill, ...theirs.filter(isSigner).map(top), ...signed.map(top), ...("status" in w.fields || part.yes ? ["status"] : [])])] as [string, ...string[]];
       // The states in which it still waits for them: the first one, and the one that called for the work.
       const waits = new Set<unknown>([firstOf(w.record, "status"), ...(w.act === "modify" ? [s.inputs.find((i) => i.record.id === w.record.id)?.calls?.["status"]] : [])]);
+      // What only they can say is asked again when what it rests on has changed.
+      const again = (r: Rec, f: Facts): boolean => movedUnder(s, f, placeOf(w.record), r.id).some((type) => theirs.some((p) => p !== "status" && w.fields[p]!.from.some((x) => x.startsWith(`${type}.`))));
       add(task.person({
         title: `Ask a person about the ${w.record.id}`, act: modify(record, sets), reads: [w.record], mayRead: others, fill,
         asks: { id: `it/${s.activity}/${w.record.id}`, text: part.question ?? `Only you can say this about the ${w.record.id}: ${theirs.map((p) => w.fields[p]!.says).join(". ")}.` },
@@ -302,7 +315,7 @@ export const asSpecified = (s: Writing, how: How): Activity => {
           }, by$) as Record<string, Json>;
           return { ...Object.fromEntries([...theirs.filter(isSigner), ...signed].map((p) => [top(p), all[top(p)]])), ...part.yes?.(r, f, by) };
         },
-        only: (r, f) => { const item = itemAt(r.id, f); return item !== undefined && (leftOf(w, item, r, "person").length > 0 || (signs && waits.has(r.value["status"]))); },
+        only: (r, f) => { const item = itemAt(r.id, f); return item !== undefined && (again(r, f) || leftOf(w, item, r, "person").length > 0 || (signs && waits.has(r.value["status"]))); },
       }));
     }
     if (w.later) {
@@ -311,7 +324,7 @@ export const asSpecified = (s: Writing, how: How): Activity => {
     }
   }
 
-  const begins = (i: InputRule, f: Facts): boolean => { const rs = of(f, i.record); return rs.length === 0 ? i.missing.does === "go on" : i.weak.does === "go on" || rs.some((r) => good(i, r)); };
+  const begins = (i: InputRule, f: Facts): boolean => { const rs = of(f, i.record); return rs.length === 0 ? i.missing.does === "go on" : i.weak.does === "go on" || rs.some((r) => good(i, r) || movedOn(i, r)); };
   const laterLeft = (w: Write, r: Rec): readonly string[] => Object.keys(w.fields).filter((p) => w.later?.includes(top(p)) && !filled(r.value, p));
   /** What is still missing of one write, and whether the whole record is. */
   const whole = (w: Write, f: Facts): { readonly why: string; readonly absent: boolean } | null => {
