@@ -29,8 +29,8 @@ export const e11_2_2_2: Element = {
     shown: proposed([{ record: Obligation }, { record: Filing }], TEMPLATE_DRAFT),
     broken: proposed({ record: Obligation }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ObligationAssessment, type: "stored", place: "inside" }, { record: Obligation, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: ObligationAssessment, type: "stored", place: "inside" }, { record: Obligation, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: Ownership, place: "inside" },
     { record: TaxRegistration, place: "inside" },

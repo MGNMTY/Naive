@@ -26,8 +26,8 @@ export const e11_1_3_3: Element = {
     progress: proposed({ computed: RiskTreatmentStatusComputation, from: E11_1_2_4 }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: InsuranceReview, type: "stored", place: "inside" }, { record: Risk, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: InsuranceReview, type: "stored", place: "inside" }, { record: Risk, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([{ record: Risk, place: "inside" }], CONTRACT_CHOICE),
   controls: proposed([
     { ref: RiskToleranceDecision, source: E11_1_3 },

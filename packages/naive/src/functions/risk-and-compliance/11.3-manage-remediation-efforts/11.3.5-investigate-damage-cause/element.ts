@@ -37,8 +37,8 @@ export const e11_3_5: Element = {
     reached: proposed([{ record: CorrectiveAction }, { record: Postmortem }], TEMPLATE_DRAFT),
     stale_when: proposed({ none: "no record says when a cause that was found no longer holds" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: DamageStudy, type: "stored", place: "inside" }, { record: CorrectiveAction, type: "stored", place: "inside" }], VIEW_DRAFT),
-  output_types: proposed(["stored"], VIEW_DRAFT),
+  outputs: [{ record: DamageStudy, type: "stored", place: "inside" }, { record: CorrectiveAction, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: Incident, place: "inside" },
     { record: Postmortem, place: "inside" },
