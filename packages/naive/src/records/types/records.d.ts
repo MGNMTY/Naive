@@ -5456,6 +5456,52 @@ export type Inspection = {
    * @format date
    */
   next_due?: string;
+  /** The shipment id whose goods were inspected, for an incoming check */
+  shipment?: string;
+  /** One line per characteristic checked or calibration point read, so a result is held for each test and faults can be counted by kind. A yes-or-no check carries units_failed and no value */
+  readings?: {
+    /** What was checked, in the words of the quality standard, such as seam strength, or the point calibrated */
+    characteristic: string;
+    /** What was read, when it was measured */
+    value?: number;
+    /** A case-sensitive UCUM code, as evidence.results[].measured[].unit uses: N, kg, Cel, mm */
+    unit?: string;
+    /** The range it had to fall in, in the same unit, both ends included. Set only where no quality standard holds it, such as for a calibration point */
+    limit?: {
+      min?: number;
+      max?: number;
+    };
+    /** For a calibration, what the reference showed at this point */
+    expected?: number;
+    /** For a calibration, whether it was read before or after adjustment (ISO/IEC 17025:2017 clause 7.8.4.1 asks for both when an item is adjusted) */
+    stage?: "as-found" | "as-left";
+    /** How many units of the sample failed on this characteristic. One unit may fail on several, so these need not add up to defects */
+    units_failed?: number;
+    /** How serious a failure on it is, by the three classes of defect MIL-STD-105E names */
+    severity?: "critical" | "major" | "minor";
+  }[];
+  /** The fixed asset ids of the equipment the test was made with. asset is the thing calibrated; this is what did the measuring */
+  equipment?: string[];
+  /** For a calibration, the reference the instrument was compared with. Its uncertainty must be smaller than the tolerance of the instrument */
+  reference_standard?: {
+    /** What it is, with its serial or identification number */
+    name: string;
+    /** The certificate that ties the reference to a national standard */
+    certificate?: string;
+    /** The expanded uncertainty on that certificate */
+    uncertainty?: number;
+    /** The UCUM code the uncertainty is in */
+    unit?: string;
+  };
+  /**
+   * When testing began; inspected_at is when it was finished
+   * @format date-time
+   */
+  started_at?: string;
+  /** Any step skipped or done differently from the procedure, and why. Absent means the procedure was followed as written */
+  deviation?: string;
+  /** The person who approved the verdict and so released the lot, or allowed it with a concession. It may not be the agent, and inspected_by stays the tester */
+  approved_by?: string;
   /**
    * When it last changed
    * @format date
@@ -5620,6 +5666,19 @@ export type InventoryItem = {
   locations?: {
     place: string;
     quantity?: number;
+    /** How stock is kept up at this place (UBL 2.3 Item Management Profile) */
+    replenishment?: {
+      /** The stock at this place that sets off a replenishment; the item's own reorder_point covers all places together */
+      reorder_point?: number;
+      /** The stock a replenishment fills this place back up to */
+      target?: number;
+      /** The multiple it may be ordered in */
+      order_multiple?: number;
+      /** Days between regular replenishment orders */
+      order_interval_days?: number;
+      /** The party id that keeps these figures and places the order, when a partner does */
+      kept_by?: string;
+    };
   }[];
   /** The free stock at which more is ordered */
   reorder_point?: number;
@@ -5634,6 +5693,33 @@ export type InventoryItem = {
    * @format date
    */
   counted_on?: string;
+  /** The packing levels the item moves in, from the single unit up to the pallet, each with how many units it holds, its size and its gross weight (GS1 trade item hierarchy) */
+  packaging?: {
+    /** The packing level (GS1 trade item unit descriptor) */
+    level: "each" | "inner-pack" | "case" | "pallet";
+    /** How many of the item's own unit one pack of this level holds */
+    units: number;
+    /** The GS1 Global Trade Item Number of this level, when it has its own */
+    gtin?: string;
+    /** Outside length in millimetres */
+    length_mm?: number;
+    /** Outside width in millimetres */
+    width_mm?: number;
+    /** Outside height in millimetres */
+    height_mm?: number;
+    /** Weight in kilograms with all packing, the pallet included at pallet level */
+    gross_weight_kg?: number;
+    /** How many of this level may be stacked, the bottom one included */
+    stack_limit?: number;
+  }[];
+  /** What running out would do: vital stops the work, essential slows it or costs money, desirable can wait */
+  criticality?: "vital" | "essential" | "desirable";
+  /** The other approved supplier ids it can be bought from if the first fails, best first */
+  alternate_suppliers?: string[];
+  /** Whether units of it are traced by lot number (GS1 AI 10), by serial number (GS1 AI 21) or not at all */
+  traced_by?: "none" | "lot" | "serial";
+  /** How many days may pass between two counts of it, so a count falls due from counted_on */
+  count_every_days?: number;
   /**
    * When it last changed
    * @format date
@@ -6752,6 +6838,47 @@ export type Lot = {
   /** Where the number is marked, on the unit and on the carton */
   marking?: string;
   note?: string;
+  /** What was issued to make this lot and how much of it, so the balance of every material lot can be computed (ISA-95 material actual, use consumed). It names the same lots as consumed_lots, with the quantity of each */
+  consumption?: ({
+    /** The lot id the material came from */
+    lot?: string;
+    /** The inventory item id, only when the material is not kept by lot */
+    item?: string;
+    /** How much was used, in the item's unit */
+    quantity: number;
+    /**
+     * When it was taken from stock
+     * @format date-time
+     */
+    issued_at?: string;
+    /** The person who took it */
+    issued_by?: string;
+  } & ({
+    /** The lot id the material came from */
+    lot: string;
+  } | {
+    /** The inventory item id, only when the material is not kept by lot */
+    item: string;
+  }))[];
+  /** Where, how and when this lot may be used, when that is narrower than its item allows */
+  use?: {
+    /** What it may go into or be sold as, such as spare parts only */
+    purpose?: string;
+    /** The line, warehouse or market it is reserved for */
+    place?: string;
+    /** How it must be used, such as which lots it must not be mixed with */
+    conditions?: string;
+    /**
+     * The first day it may be used, such as after curing or a hold
+     * @format date
+     */
+    not_before?: string;
+    /**
+     * The last day it may be used, when that is earlier than expires_on
+     * @format date
+     */
+    not_after?: string;
+  };
   /**
    * When it last changed
    * @format date
@@ -9749,8 +9876,8 @@ export type ProcurementPlan = {
   id: string;
   /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
   status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
-  /** A category of spend, the materials a period needs, or how stock is held and moved */
-  kind: "category" | "materials" | "distribution";
+  /** A category of spend, the materials a period needs, how stock is held and moved, or what is to be bought and how */
+  kind: "category" | "materials" | "distribution" | "sourcing";
   name: string;
   /** What it covers, in a sentence: the category, the parts or the destinations */
   scope?: string;
@@ -9768,9 +9895,9 @@ export type ProcurementPlan = {
     currency: string;
   };
   /** What is needed and when, item by item */
-  demand?: {
+  demand?: ({
     /** The inventory item id */
-    item: string;
+    item?: string;
     quantity: number;
     /**
      * @format date
@@ -9778,7 +9905,43 @@ export type ProcurementPlan = {
     by?: string;
     /** Where it is needed, for a distribution plan */
     place?: string;
-  }[];
+    /** Whether a supplier may treat the quantity as firm or only as a planning figure */
+    firmness?: "firm" | "planning";
+    /** What the quantity rests on, so a calculated figure can be told from one a person changed */
+    basis?: {
+      /** The records it was worked out from, as type/id, such as forecast/2027-q1 */
+      sources?: string[];
+      /** How much a person added to or took from the calculated figure, in the item's unit */
+      adjustment?: number;
+      /** Why the figure was changed, in a sentence */
+      reason?: string;
+    };
+    /** What is needed, in words, for a service or an item that has no inventory item yet */
+    description?: string;
+    /** The unit the quantity is counted in, such as each, kg, hour or month */
+    unit?: string;
+    /** The expected price of one unit, before any quote is received */
+    estimated_price?: {
+      value: number;
+      currency: string;
+    };
+    /** What the good or service must do or be, one requirement per line, in the same words for every supplier */
+    requirements?: {
+      id: string;
+      /** What it does, how well it does it, or what it physically is, the three specification types public buyers use */
+      kind?: "functional" | "performance" | "technical";
+      /** The requirement, in words a supplier can price from */
+      text: string;
+      /** True when an offer that does not meet it is refused */
+      mandatory?: boolean;
+    }[];
+  } & ({
+    /** The inventory item id */
+    item: string;
+  } | {
+    /** What is needed, in words, for a service or an item that has no inventory item yet */
+    description: string;
+  }))[];
   /** The supplier ids in scope */
   suppliers?: string[];
   /** How the business will buy or move it, in a sentence: single source, dual source, consolidate at origin, hold at a partner */
@@ -9795,6 +9958,243 @@ export type ProcurementPlan = {
    * @format date
    */
   review_due?: string;
+  /** The standing routes goods move on under a distribution plan, out to customers and back again, each between two places */
+  lanes?: {
+    id: string;
+    /** Which way the goods go: out to customers, in from suppliers, between our own places, or back from customers */
+    flow: "outbound" | "inbound" | "transfer" | "return";
+    /** Where the lane starts */
+    from_place: string;
+    /** Where the lane ends */
+    to_place: string;
+    /** How goods travel on it (UN/CEFACT Recommendation 19 codes 1 to 5, 6 and 8) */
+    mode?: "maritime" | "rail" | "road" | "air" | "mail" | "multimodal" | "inland-waterway";
+    /** The supplier id of the carrier that runs it; absent when the business moves the goods itself */
+    carrier?: string;
+    /** Days from leaving to arriving, as agreed or as the carrier publishes it */
+    transit_days?: number;
+    /** How often it runs */
+    frequency?: "daily" | "weekly" | "fortnightly" | "monthly" | "quarterly" | "on-demand";
+    /** The lane id used when this one closes */
+    fallback?: string;
+  }[];
+  /** How suppliers are chosen for this plan: the route to market and what offers are judged on */
+  selection?: {
+    /** Open to anyone, by invitation to suppliers who qualify, or direct to a chosen supplier (open, selective and limited tendering, WTO Agreement on Government Procurement, Article I) */
+    method?: "open" | "selective" | "limited";
+    /** Why this route, needed most when it is limited */
+    why?: string;
+    /** What each offer is judged on */
+    criteria?: {
+      id: string;
+      /** What is judged, such as quality, delivery or whole cost */
+      criterion: string;
+      /** Its share of the score; the weights of the scored criteria add to 100 */
+      weight_percent?: number;
+      /** True when a supplier that fails it is not scored at all */
+      mandatory?: boolean;
+    }[];
+  };
+  /** Whether a materials plan is the plain need or has been cut to what suppliers, money and space allow; absent on a category or distribution plan */
+  stage?: "unconstrained" | "constrained";
+  /** The records the plan was worked out from, as type/id: the forecast, the bills of materials and, for a constrained plan, the unconstrained plan it came from */
+  basis?: string[];
+  /** What each supplier said it will deliver against the plan, one entry per item and date */
+  commitments?: {
+    /** The supplier id that made the commitment */
+    supplier: string;
+    /** The inventory item id */
+    item: string;
+    /** How many it will deliver, in the item's unit */
+    quantity: number;
+    /**
+     * The date it will deliver by
+     * @format date
+     */
+    by?: string;
+    /**
+     * When the supplier said so
+     * @format date
+     */
+    confirmed_on?: string;
+    /** The record it rests on, as type/id, such as an interaction or a purchase order */
+    source?: string;
+  }[];
+  /** The runs a distribution plan sends: what leaves, when, on what, the stops in order and what is loaded for each. A shipment that carries one out names it */
+  dispatches?: {
+    /** The run's id inside this plan */
+    id: string;
+    /** The supplier id of the carrier, when a partner moves it */
+    carrier?: string;
+    /** The fixed asset id of the vehicle, or the carrier's own reference for the vehicle or container */
+    vehicle?: string;
+    /** The person who drives it, by people record id, when the business moves it itself */
+    driver?: string;
+    /** Where it is loaded */
+    from_place: string;
+    /**
+     * When it is planned to leave
+     * @format date-time
+     */
+    departs_at?: string;
+    /** How far the whole run goes, as read from a map or measured */
+    distance?: {
+      value: number;
+      unit: "km" | "mi";
+    };
+    /** The stops in the order they are visited */
+    stops: {
+      /** Where the stop is, spelled as in demand[].place */
+      place: string;
+      /** The party id of whoever receives the goods there */
+      party?: string;
+      /**
+       * When it is planned or agreed to arrive
+       * @format date-time
+       */
+      arrive_at?: string;
+      /** The reference of the unloading slot the receiver gave */
+      appointment?: string;
+    }[];
+    /** What is put on it, line by line */
+    load?: {
+      /** The inventory item id */
+      item: string;
+      quantity: number;
+      /** The stop it comes off at, as in stops[].place */
+      place?: string;
+      /** Where on the vehicle it sits, such as load area 1 or nearest the door */
+      position?: string;
+    }[];
+  }[];
+  /** Why the business is buying this, in a sentence: the need it meets and what happens without it */
+  why?: string;
+  /** The goal ids this plan serves */
+  serves?: string[];
+  /** The budget id the plan spends against */
+  budget?: string;
+  /** The people who work on this plan beside the owner, on either side */
+  team?: {
+    /** The person or role, by people record id, role id or, for a supplier, party id */
+    who: string;
+    /** What they do on it, such as judges offers, approves the spend or speaks for the supplier */
+    does: string;
+    /** The supplier id, when the person speaks for a supplier */
+    supplier?: string;
+  }[];
+  /** What is to be done to carry the plan out, by us or by a supplier, in order */
+  steps?: {
+    id: string;
+    /** What is to be done */
+    step: string;
+    /** Which side does it, as contract.terms[].on */
+    on?: "us" | "them";
+    /** The supplier id, when a supplier does it or it is agreed with one */
+    supplier?: string;
+    /** The person or role who answers for it */
+    owner?: string;
+    /**
+     * When it is to be done
+     * @format date
+     */
+    due?: string;
+    /**
+     * When it was done
+     * @format date
+     */
+    done?: string;
+  }[];
+  /** The savings and other gains the plan has found, each on its own */
+  opportunities?: {
+    id: string;
+    /** What would change and why it is better */
+    what: string;
+    /** The supplier id it concerns, when it is one supplier */
+    supplier?: string;
+    /** What it is worth in a year */
+    value?: {
+      value: number;
+      currency: string;
+    };
+    /** How that figure was reached */
+    basis?: string;
+    /** What it costs to make the change */
+    cost?: {
+      value: number;
+      currency: string;
+    };
+    /** How hard it is to do */
+    effort?: "low" | "medium" | "high";
+    /** How the gain is measured and split, when a supplier shares it */
+    shared?: string;
+    /** What was decided; absent while nobody has decided */
+    decision?: "proceed" | "investigate" | "reject";
+    /** Why it was decided so */
+    reason?: string;
+    /** The person or role who carries it */
+    owner?: string;
+    /**
+     * When it should be in place
+     * @format date
+     */
+    due?: string;
+  }[];
+  /** Where the category sits, on a plan of kind category, and what that rests on */
+  position?: {
+    /** The Kraljic quadrant of the category: profit impact against supply risk (Kraljic, HBR 1983), the values of supplier.risk_class */
+    quadrant: "routine" | "leverage" | "bottleneck" | "strategic";
+    /** What was scored to place it */
+    factors?: {
+      /** What was judged, such as operational criticality, regulatory risk or impact on customers */
+      factor: string;
+      level: "low" | "medium" | "high";
+      /** What the level rests on */
+      why?: string;
+    }[];
+    /**
+     * When it was judged
+     * @format date
+     */
+    as_of?: string;
+  };
+  /** Each change in buying terms asked of a supplier, and what was agreed */
+  term_changes?: {
+    /** The supplier id asked */
+    supplier: string;
+    /** The inventory item id, when the term is for one item */
+    item?: string;
+    /** Which term is to change */
+    term: "minimum-order-quantity" | "lead-time" | "delivery-split" | "price" | "payment-terms" | "other";
+    /** The term as it stands */
+    current?: string;
+    /** The term asked for */
+    asked: string;
+    /** The term agreed; absent until the supplier answers */
+    agreed?: string;
+    /**
+     * The date it was agreed
+     * @format date
+     */
+    agreed_on?: string;
+  }[];
+  /** What logistics has to achieve so that the promises made to customers hold, one entry per requirement, for a distribution plan */
+  requirements?: {
+    id: string;
+    /** What logistics has to achieve, in a sentence */
+    requirement: string;
+    /** The promise it answers, as service-level/<id>/<target id> */
+    promise: string;
+    /** The least figure that still keeps the promise */
+    minimum?: number;
+    /** The figure wanted */
+    target?: number;
+    /** The unit both figures are in, such as percent, hours or days */
+    unit?: string;
+    /** The destinations or the segment it holds for, when it is not the whole plan */
+    applies_to?: string;
+    /** Who has to meet it, as supplier/<id> or contract/<id>, or the role that does when it is done inside */
+    met_by?: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -9956,6 +10356,87 @@ export type ProductionOrder = {
   /** The supplier id that made it, when someone else did */
   contract_manufacturer?: string;
   note?: string;
+  /**
+   * The date the units must be ready, which the order is late against
+   * @format date
+   */
+  needed_by?: string;
+  /**
+   * The date the units are planned to be ready; finished_at is when they really were
+   * @format date
+   */
+  scheduled_finish?: string;
+  /** The records the order was raised from, as type/id: the forecast, the sales orders it serves and the materials plan. A sales order's promised date stays on the sales order */
+  basis?: string[];
+  /** Each change made to the order after it was first planned, oldest first */
+  changes?: {
+    /**
+     * The date it was changed
+     * @format date
+     */
+    on: string;
+    /** What was done: brought forward, put back, made larger, made smaller or cancelled */
+    action: "expedite" | "defer" | "increase" | "decrease" | "cancel";
+    /** Why, in a sentence */
+    reason: string;
+  }[];
+  /** Where it is made: the fixed asset id of the line or machine, or the workplace id when it is made at a bench. Left out when contract_manufacturer makes it (ISA-95 HierarchyScope and EquipmentRequirement) */
+  line?: string;
+  /** The operations of this order in the order they run: planned when it is scheduled, actual as it is made (ISA-95 segment requirement and segment response) */
+  operations?: {
+    id: string;
+    /** The process step id it carries out, or the work in plain words when no process holds it, such as a rework step */
+    step: string;
+    /** The fixed asset id of the machine or station it runs on, when that differs from line */
+    asset?: string;
+    /** The person who does it, by people record id */
+    person?: string;
+    /** Minutes allowed for setting up before the first unit, inside the planned times */
+    setup_minutes?: number;
+    /**
+     * When it is planned to start, setup included
+     * @format date-time
+     */
+    planned_start?: string;
+    /**
+     * When it is planned to finish
+     * @format date-time
+     */
+    planned_end?: string;
+    /**
+     * When it really started
+     * @format date-time
+     */
+    started_at?: string;
+    /**
+     * When it really finished
+     * @format date-time
+     */
+    finished_at?: string;
+  }[];
+  /** A hold at release, units short, or a permitted departure from the bill or the process, each with its reason (WHO good manufacturing practices, batch processing records). A machine fault or a stop is not one of these */
+  deviations?: {
+    id: string;
+    /** hold: not released yet; shortfall: fewer units than asked; departure: made differently from the bill or the process */
+    kind: "hold" | "shortfall" | "departure";
+    /** Why, in plain words */
+    reason: string;
+    /**
+     * When it was found or allowed
+     * @format date-time
+     */
+    on?: string;
+    /** Units not made because of it */
+    units?: number;
+    /** The person who allowed it, for a departure */
+    approved_by?: string;
+  }[];
+  /** The ledger account id its costs settle to */
+  cost_account?: string;
+  /** The lot id whose defective units this order makes good or makes again. The lot names the order that first made it */
+  rework_of?: string;
+  /** How many of the units counted in scrapped were set aside to be made good, not thrown away, so first pass yield is still produced over produced plus scrapped */
+  reworked?: number;
   /**
    * When it last changed
    * @format date
@@ -10526,6 +11007,8 @@ export type PurchaseOrder = {
     unit?: string;
     /** Price per unit in the order's currency */
     unit_price: number;
+    /** The category of spend the line belongs to, by one name used across orders and category plans; a UNSPSC code when the business uses that scheme */
+    category?: string;
   }[];
   /** ISO 4217 code, such as USD */
   currency: string;
@@ -10551,6 +11034,50 @@ export type PurchaseOrder = {
   /** The id of the decision record in which a person approved the spend */
   decision?: string;
   note?: string;
+  /** The contract id the order was placed under, absent when there is none */
+  contract?: string;
+  /** The site or place the goods must reach, when it is not the named place of the Incoterms rule */
+  deliver_to?: string;
+  /** The quote id this order accepts */
+  quote?: string;
+  /**
+   * The first delivery date the supplier confirmed. It is written once and never moved; delivery_date holds the date promised now
+   * @format date
+   */
+  first_promised_on?: string;
+  /** Each problem found on this order, from when it was found until it is settled */
+  exceptions?: {
+    id: string;
+    /** What sort of problem it is. The delivery kinds follow the discrepancy code groups of US Standard Form 364; late, price and unavailable are added for problems that form does not cover */
+    kind: "late" | "short" | "over" | "damaged" | "wrong-item" | "defective" | "documents" | "packing" | "misdirected" | "price" | "unavailable" | "other";
+    /** The line item concerned, spelled as in lines[].item; absent when it concerns the whole order */
+    item?: string;
+    /** How many units are affected */
+    quantity?: number;
+    /**
+     * The date it was found
+     * @format date
+     */
+    found_on: string;
+    /** What was found and the reason known so far, in a sentence */
+    description: string;
+    /** What was asked for or agreed to put it right */
+    action?: "wait" | "expedite" | "reschedule" | "accept" | "replace" | "credit" | "return" | "substitute" | "cancel";
+    /** What the action costs beyond the order, such as faster freight */
+    extra_cost?: {
+      value: number;
+      currency: string;
+    };
+    /** The person who agreed the action and any extra cost */
+    agreed_by?: string;
+    /**
+     * The date it was settled; absent while it is open
+     * @format date
+     */
+    settled_on?: string;
+    /** How it ended, in a sentence */
+    settlement?: string;
+  }[];
 };
 
 /** The questions one judge site asks, kept as data beside the code that asks them so they can be tuned without code (EE-253): <site>.questions.json. It names the site, the module that asks (none for a file that workflow steps name), the detector whose line the answers are held to, the line in force, whether the state may leave the machine and what is kept out of it, the placeholders the code fills, and the questions in the judge protocol (judge-question.schema.json). A question's words may hold {name} placeholders, each listed in fills; the code fills them before it asks (packages/naive/src/core/judge-questions.ts). packages/naive/src/checks/check-judges.ts checks every file. */
@@ -11057,6 +11584,50 @@ export type Requisition = {
   /** The purchase order id raised to fulfil it */
   purchase_order?: string;
   note?: string;
+  /** The category of the named budget it spends against, spelled as in that budget's lines */
+  budget_category?: string;
+  /** Where the goods or service are needed: a site or place name */
+  deliver_to?: string;
+  /** The check of the request before anyone is asked to approve the spend */
+  review?: {
+    /** Who reviewed it, by people record id or role */
+    reviewed_by: string;
+    /**
+     * The date it was reviewed
+     * @format date
+     */
+    reviewed_on: string;
+    /** ready goes to a person for approval; returned goes back to the requester */
+    outcome: "ready" | "returned";
+    /** Each check or pre-approval the request needs, and how it came out */
+    checks?: {
+      /** What was checked, such as a complete description or an approval from IT */
+      check: string;
+      /** Whether the request meets it */
+      result: "met" | "not-met" | "not-needed";
+      /** What is missing, when it is not met */
+      note?: string;
+    }[];
+  };
+  /** Questions people inside the business asked about this request, and the answers given */
+  inquiries?: {
+    /** Who asked, by people record id or role */
+    asked_by: string;
+    /**
+     * The date it was asked
+     * @format date
+     */
+    asked_on: string;
+    /** What they asked, in a sentence */
+    question: string;
+    /** What they were told */
+    answer?: string;
+    /**
+     * The date they were told
+     * @format date
+     */
+    answered_on?: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -11811,13 +12382,39 @@ export type Shipment = {
   id: string;
   /** Where it stands in the run lifecycle; it starts planned and moves only along that lifecycle's rows */
   status?: "planned" | "approved" | "running" | "completed" | "failed" | "cancelled";
-  direction: "inbound" | "outbound";
+  /** Which way it moves: in from a supplier or a customer, out to a customer, or a transfer between two places the business holds stock in */
+  direction: "inbound" | "outbound" | "transfer";
   lines: {
     /** The inventory item id, or what is being moved when it has no item record */
     item: string;
     quantity: number;
     /** The lot id the units came from */
     lot?: string;
+    /** How many units were counted on arrival, inbound. quantity is what the sender despatched */
+    received?: number;
+    /** How many of the received units were refused or unusable, inbound */
+    rejected?: number;
+    /** Why those units were refused, in a sentence (UBL 2.3 Receipt Advice RejectReason) */
+    reject_reason?: string;
+    /** What the units of a returned line become and why. A line whose units go different ways is split into one line for each */
+    disposition?: {
+      /** What the units become */
+      outcome: "restock" | "repair" | "salvage" | "return-to-supplier" | "donate" | "recycle" | "scrap";
+      /** Why, given the product, its condition and whether a like item is at hand */
+      reason?: string;
+      /** What the repair or the disposal is expected to cost */
+      cost?: {
+        value: number;
+        currency: string;
+      };
+      /** The person who decided */
+      decided_by?: string;
+      /**
+       * The day it was decided
+       * @format date
+       */
+      decided_on?: string;
+    };
   }[];
   /** The purchase order id it arrives against, inbound */
   purchase_order?: string;
@@ -11847,6 +12444,110 @@ export type Shipment = {
   freight_cost?: {
     value: number;
     currency: string;
+  };
+  /** The plan this shipment carries out */
+  planned_in?: {
+    /** The distribution plan, by procurement plan id */
+    plan: string;
+    /** The run inside that plan, by dispatches[].id */
+    dispatch?: string;
+  };
+  /** Why it arrived late, short, damaged or not at all, in a sentence */
+  outcome_reason?: string;
+  /** The numbered seals put on the doors, in the order they were fixed, one more after each drop */
+  seals?: {
+    /** The number on the seal */
+    number: string;
+    /** Where it was fixed */
+    place?: string;
+  }[];
+  /** The sales order id it fulfils, outbound */
+  sales_order?: string;
+  /** The return authorisation id it answers, when the goods are coming back from a customer */
+  return_authorisation?: string;
+  /** When it is now expected and the dock kept for it (UBL 2.3 EstimatedDeliveryPeriod). It moves as news arrives; promised_on does not */
+  expected_arrival?: {
+    /**
+     * The start of the window it is expected in
+     * @format date-time
+     */
+    starts: string;
+    /**
+     * The end of that window
+     * @format date-time
+     */
+    ends?: string;
+    /** The dock, door or bay booked for unloading, where the place has more than one */
+    dock?: string;
+  };
+  /** How it is packed, one line per kind and size of package (UBL 2.3 TransportHandlingUnit) */
+  packages?: {
+    /** What sort of package it is, such as carton, pallet or crate */
+    kind: string;
+    /** How many packages of this kind and size */
+    count: number;
+    /** Gross weight of one package, in kilograms */
+    weight_kg?: number;
+    /** Length of one package, in centimetres */
+    length_cm?: number;
+    /** Width of one package, in centimetres */
+    width_cm?: number;
+    /** Height of one package, in centimetres */
+    height_cm?: number;
+    /** What is marked on the outside to tell the packages apart, such as the GS1 serial shipping container code */
+    marks?: string;
+  }[];
+  /** What happened to it, step by step, oldest first (GS1 EPCIS 2.0 event: when, where and which business step). despatched_on and arrived_on stay the two dates it is scored on */
+  events?: {
+    /** The step, from the GS1 Core Business Vocabulary 2.0 business steps; holding covers a wait at customs */
+    business_step: "picking" | "packing" | "loading" | "departing" | "transporting" | "holding" | "arriving" | "unloading" | "receiving" | "other";
+    /**
+     * When it happened
+     * @format date-time
+     */
+    at: string;
+    /** Where it happened */
+    place?: string;
+    /** The person or carrier who did it or reported it */
+    by?: string;
+    /** What was seen, in a sentence */
+    note?: string;
+  }[];
+  /** The transport service booked for it */
+  service?: {
+    /** How it travels (UN/CEFACT Recommendation 19 codes 1 to 5, 6 and 8) */
+    mode?: "maritime" | "rail" | "road" | "air" | "mail" | "multimodal" | "inland-waterway";
+    /** The speed or product booked, in the carrier's own name for it, such as ground or two day */
+    level?: string;
+  };
+  /** The received quote id whose price the carrier was booked at; freight_cost is what was billed */
+  freight_quote?: string;
+  /** What this customer needs at the door, as confirmed with them. No phone number and no full address: those stay in the system of record */
+  delivery_requirements?: {
+    /** The hours in which it can be received */
+    window?: {
+      /**
+       * @format date-time
+       */
+      from: string;
+      /**
+       * @format date-time
+       */
+      to: string;
+    };
+    /** How to get to the door, such as the entrance to use or a lift that is too small. Never a gate or door code */
+    access?: string;
+    /** How far the service goes */
+    handover?: "to-the-door" | "inside" | "room-of-choice" | "installed" | "safe-place";
+    /** Who else may take it, by role and not by name, such as a neighbour or the front desk */
+    alternate_recipient?: string;
+    /** Whether it may only be left against a signature */
+    signature_required?: boolean;
+    /**
+     * When the customer confirmed these requirements
+     * @format date
+     */
+    confirmed_on?: string;
   };
   /**
    * When it last changed
@@ -12513,6 +13214,8 @@ export type StockCount = {
   /** The person or partner who counted */
   counted_by?: string;
   note?: string;
+  /** Why quantity and expected differ, once somebody has looked, such as an issue not recorded, units in the wrong place, damage or theft */
+  difference_reason?: string;
   /**
    * When it last changed
    * @format date
@@ -12635,6 +13338,51 @@ export type Supplier = {
   /** Minimum order quantity in its quoted unit */
   moq?: number;
   note?: string;
+  /** What a carrier can move, for a supplier of kind logistics; the routes it runs stay on the distribution plan */
+  carriage?: {
+    /** The kinds of transport it offers (UN/CEFACT Recommendation 19 codes 1 to 5, 6 and 8) */
+    modes?: ("maritime" | "rail" | "road" | "air" | "mail" | "multimodal" | "inland-waterway")[];
+    /** The countries it serves, as ISO 3166-1 alpha-2 codes */
+    areas?: string[];
+    /** The heaviest single load it takes, in kilograms */
+    max_load_kg?: number;
+    /** The largest single load it takes, in cubic metres */
+    max_volume_m3?: number;
+    /** Whether it can keep goods at a set temperature on the way */
+    temperature_controlled?: boolean;
+    /** The UN dangerous goods classes or divisions it will not carry, such as 1 or 4.3 */
+    refuses?: string[];
+  };
+  /** Each time the supplier was scored or decided on, oldest first (ISO 9001:2015 clause 8.4.1). What a check of its papers, owners and proof found is not repeated here */
+  evaluations?: {
+    id: string;
+    /** Which of the four judgments of ISO 9001:2015 clause 8.4.1 it was */
+    stage: "evaluation" | "selection" | "monitoring" | "re-evaluation";
+    /**
+     * When it was made
+     * @format date
+     */
+    on: string;
+    /** The person who made it, by people record id or role */
+    by?: string;
+    /** The procurement plan id whose criteria were used, when it was a choice between suppliers */
+    plan?: string;
+    /** What was judged, one line per criterion or check */
+    results?: {
+      /** The criterion, such as quality, delivery or cost */
+      criterion: string;
+      /** The score the judge gave, 0 to 10, when it was scored */
+      score?: number;
+      /** What was found, good or bad */
+      finding?: string;
+      /** Where the proof sits, as a record route or an artifact id */
+      evidence?: string;
+    }[];
+    /** What the judge concluded */
+    outcome?: "accepted" | "conditional" | "refused";
+    /** Why, in a sentence, always given for conditional or refused */
+    reason?: string;
+  }[];
 };
 
 /** One customer contact and its handling, at support/cases/<id>.json (route support/cases/[id]): a question, a problem, a request or a complaint, tagged with a contact reason, from first reply to resolution. It follows APQC PCF 6.2.2 and 6.2.3 (manage problems, requests and inquiries; manage complaints) and ISO 10002:2018 for complaints. The customer service function owns it, and only the customer service agent (role customer-service-agent) or a person writes it. It holds no transcript and no contact details: the customer is a customer record id, and the conversation stays in the helpdesk, named by its external id. */

@@ -86,6 +86,37 @@
           "quantity": {
             "type": "number",
             "minimum": 0
+          },
+          "replenishment": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "How stock is kept up at this place (UBL 2.3 Item Management Profile)",
+            "properties": {
+              "reorder_point": {
+                "type": "number",
+                "minimum": 0,
+                "description": "The stock at this place that sets off a replenishment; the item's own reorder_point covers all places together"
+              },
+              "target": {
+                "type": "number",
+                "minimum": 0,
+                "description": "The stock a replenishment fills this place back up to"
+              },
+              "order_multiple": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "The multiple it may be ordered in"
+              },
+              "order_interval_days": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Days between regular replenishment orders"
+              },
+              "kept_by": {
+                "type": "string",
+                "description": "The party id that keeps these figures and places the order, when a partner does"
+              }
+            }
           }
         }
       }
@@ -111,6 +142,95 @@
       "type": "string",
       "format": "date",
       "description": "When a count last confirmed on_hand"
+    },
+    "packaging": {
+      "type": "array",
+      "description": "The packing levels the item moves in, from the single unit up to the pallet, each with how many units it holds, its size and its gross weight (GS1 trade item hierarchy)",
+      "items": {
+        "type": "object",
+        "required": [
+          "level",
+          "units"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "enum": [
+              "each",
+              "inner-pack",
+              "case",
+              "pallet"
+            ],
+            "description": "The packing level (GS1 trade item unit descriptor)"
+          },
+          "units": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "How many of the item's own unit one pack of this level holds"
+          },
+          "gtin": {
+            "type": "string",
+            "description": "The GS1 Global Trade Item Number of this level, when it has its own",
+            "pattern": "^([0-9]{8}|[0-9]{12,14})$"
+          },
+          "length_mm": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Outside length in millimetres"
+          },
+          "width_mm": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Outside width in millimetres"
+          },
+          "height_mm": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Outside height in millimetres"
+          },
+          "gross_weight_kg": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Weight in kilograms with all packing, the pallet included at pallet level"
+          },
+          "stack_limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many of this level may be stacked, the bottom one included"
+          }
+        }
+      }
+    },
+    "criticality": {
+      "type": "string",
+      "enum": [
+        "vital",
+        "essential",
+        "desirable"
+      ],
+      "description": "What running out would do: vital stops the work, essential slows it or costs money, desirable can wait"
+    },
+    "alternate_suppliers": {
+      "type": "array",
+      "description": "The other approved supplier ids it can be bought from if the first fails, best first",
+      "items": {
+        "type": "string",
+        "description": "A supplier id",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      }
+    },
+    "traced_by": {
+      "enum": [
+        "none",
+        "lot",
+        "serial"
+      ],
+      "description": "Whether units of it are traced by lot number (GS1 AI 10), by serial number (GS1 AI 21) or not at all"
+    },
+    "count_every_days": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many days may pass between two counts of it, so a count falls due from counted_on"
     },
     "updated": {
       "type": "string",
