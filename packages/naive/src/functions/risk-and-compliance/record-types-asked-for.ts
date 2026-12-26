@@ -33,6 +33,8 @@ export type AskedFor = {
   readonly lends: readonly Content[];
   /** What another function that writes it too needs of it. A type two functions write belongs to the business, not to either (it goes in the shared catalog). */
   readonly for_others?: string;
+  /** What another function that only reads it needs of it. */
+  readonly for_reading?: string;
   /** What the draft of 2026-12-23 stored and this does not, because it is worked out or already held elsewhere. */
   readonly computed: Readonly<Record<string, string>>;
   /** What the writer does about an input that is missing, not good enough, changed or taken back. */
@@ -185,8 +187,11 @@ export const ASKED_FOR: readonly AskedFor[] = [
       "assessed_on": ["day", "The day it was judged"],
       "assessed_by": ["text", "Who judged it: a people record id, or the adviser by name. The draft left this out"],
       "asks": ["text", "What the rule asks of the business, in a sentence"],
-      "reach.holds": [{ one_of: ["yes", "in-part", "no", "not-settled"] }, "Whether it holds the business"],
+      "reach.holds": [{ one_of: ["yes", "in-part", "no", "not-yet", "not-settled"] }, "Whether it holds the business. `not-yet` is a rule still to come, or one the business will meet when it grows"],
       "reach.why": ["text", "Why: where the business sells, what it makes, whom it employs or what it signed"],
+      "reach.from": ["text", "The day or the event from which a rule that reads `not-yet` will hold, such as 2027-08-01 or the first hire"],
+      "largest_penalty.sum": ["money", "The most the rule itself lets anyone charge for one breach, when it names a sum"],
+      "largest_penalty.otherwise": ["text", "What else the rule allows, such as an order to stop"],
       "held_in.obligation": [{ id: "obligation" }, "The duty, once it is in the register. A rule that does not hold the business has none"],
       "held_in.permit": [{ id: "permit" }, "The permit whose conditions set it"],
       "held_in.contract": [{ id: "contract" }, "The contract that sets it"],
@@ -201,9 +206,10 @@ export const ASKED_FOR: readonly AskedFor[] = [
       { activity: "11.2.2.2", at: 3, fields: ["reach.holds", "reach.why"] },
     ],
     lends: [{ activity: "11.2.2.3", at: 2 }, { activity: "11.2.2.4", at: 1 }, { activity: "11.2.2.5", at: 4 }],
+    for_reading: "IT reads the largest penalty in 8.3.3.1, and judges rules still to come in 8.2.7.2.",
     computed: {
       "met.extent": "how far a rule is met is read from the tests of the controls that serve the obligation",
-      "breach.risk": "the risk names the obligation it would break",
+      "breach.risk": "the risk names the obligation it would break, with how likely that is and what it would cost",
       next_step: "the corrective action holds the step, its owner and its date",
     },
     inputs: {
@@ -367,6 +373,11 @@ export const CHANGES = {
     type: "policy", asked_by: "capabilities",
     change: "Add `quality` to the topics",
     why: "The policy on how quality work is done can only be filed under `other` today, where nobody finds it by topic.",
+  },
+  what_an_audit_could_not_see: {
+    type: "audit", asked_by: "it",
+    change: "Add `limitations`: what was taken for granted, what could not be looked at, and how sure the assessors are",
+    why: "A reader cannot tell how far to trust a finding without it. With it, IT needs no record type of its own for a threat assessment.",
   },
   how_long_proof_is_kept: {
     type: "control", asked_by: "risk-and-compliance",

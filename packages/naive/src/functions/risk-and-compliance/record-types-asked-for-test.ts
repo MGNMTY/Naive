@@ -145,3 +145,7 @@ test(`policy has to take the topic quality: ${CHANGES.a_policy_on_quality.change
 test(`control has to say how long its proof is kept: ${CHANGES.how_long_proof_is_kept.change}`, () => {
   for (const f of ["evidence_kept_for.years", "evidence_kept_for.rule"]) assert.ok(schemaHasPath(schemaOf("control"), parseFieldPath(f)!), `control defines ${f}`);
 });
+
+test(`audit has to say what it could not see: ${CHANGES.what_an_audit_could_not_see.change}`, () => {
+  assert.ok(schemaHasPath(schemaOf("audit"), parseFieldPath("limitations")!), "audit defines limitations");
+});
