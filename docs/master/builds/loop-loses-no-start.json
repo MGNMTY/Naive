@@ -55,7 +55,7 @@
     "acceptance": [
       "packages/naive/src/engine/loop-outcome-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "342f31a33f5c492ac94edd4453447bea1a72a454",
     "frozen": [
       "packages/naive/src/engine/loop-outcome-test.ts"
     ],

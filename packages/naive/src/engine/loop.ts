@@ -81,7 +81,7 @@ import type { CoveringBox, DueEntry } from "./due.ts";
 import { closeEnded } from "./program/open-runs.ts";
 import { waitingLine } from "./program/questions.ts";
 import { workerRefusal } from "./tool-lock.ts";
-import { EMPTY, beginStart, dueIn, endStart, noteTick, readJournal, recoverStarts } from "./loop-journal.ts";
+import { EMPTY, beginStart, dueIn, endStart, linesFor, noteTick, readJournal, recoverStarts, waitFor } from "./loop-journal.ts";
 import type { Recovered } from "./loop-journal.ts";
 import { CONFIG, writeConfigEffect } from "./naive-config.ts";
 import { functionsOfEffect } from "./research-programs.ts";
@@ -123,7 +123,7 @@ export interface LoopResult extends LoopStep { readonly did: "started-done" | "s
 /** Starts one due workflow and returns its exit code. */
 /**
  * Starts one due workflow and returns its exit code. A starter whose `records` is true records the run itself (the
- * observed runner does), so the loop records only a start that did not run (exit 3); any other starter's run is
+ * program runner does), so the loop records only a start that did not run (exit 3) or that left no line; any other starter's run is
  * recorded by the loop, done on exit 0 and failed otherwise.
  */
 export type Starter = ((dir: string, step: LoopStep) => number) & { records?: boolean };
@@ -404,7 +404,9 @@ export const tick = Effect.fnUntraced(function* (dir: string, now: string, opts:
         const occurrence = e ? askId(e) : s.workflow;
         // The journal holds this start until the loop knows its outcome, so a tick that stops here leaves it behind
         // for the next tick to settle instead of starting it again (packages/naive/src/engine/loop-journal.ts).
-        yield* beginStart(dir, { workflow: s.workflow, ...(s.subject === null ? {} : { subject: s.subject }), occurrence, at: now, role: s.role });
+        const entry = { workflow: s.workflow, ...(s.subject === null ? {} : { subject: s.subject }), occurrence, at: now, role: s.role };
+        const lines = yield* linesFor(dir, entry);
+        yield* beginStart(dir, entry);
         let attempts = 0;
         // A start the harness refused ran nothing, so asking again runs the workflow at most once. Any other exit is
         // the run's own outcome and is never asked again.
@@ -416,15 +418,18 @@ export const tick = Effect.fnUntraced(function* (dir: string, now: string, opts:
         });
         const code = yield* attempt.pipe(Effect.retry(schedule), Effect.orElseSucceed(() => DID_NOT_START));
         // The run is recorded when it ends, so the agent's own writes do not make a record-state trigger due again. The
-        // program runner records its own run; a start that did not run is recorded here as failed. A run already under
-        // way (exit 5: it waits on a person, or another process holds its claim) recorded nothing and is still open, so
-        // nothing is recorded for it and its occurrence stays started. A caller's own starter may answer 4 for a run
-        // that waits, which is read the same way.
-        const elsewhere = code === ELSEWHERE;
-        if ((!start.records && code !== 4 && !elsewhere) || code === DID_NOT_START) yield* recordRun(dir, { workflow: s.workflow, ...of, at: clock(), outcome: code === 0 ? "done" : "failed", by: s.role });
+        // program runner records its own run, and its exit does not prove that it did: a run that stopped part way
+        // wrote no line. So the loop looks in the run log, and a start with no line there is recorded here as failed
+        // (docs/master/B15-programs/models/loop/LoopTrustsExit.cfg). A run already under way (exit 5, or an open run
+        // that waits on a person) has nothing to record yet and its occurrence stays started. A caller's own starter
+        // may answer 4 for a run that waits, which is read the same way.
+        const ownLine = start.records === true && code !== DID_NOT_START && (yield* linesFor(dir, entry)) > lines;
+        const elsewhere = code === ELSEWHERE || (start.records === true && !ownLine && (yield* waitFor(dir, entry)) !== null);
+        const lost = start.records === true && !ownLine && !elsewhere;
+        if (lost || code === DID_NOT_START || (!start.records && code !== 4 && !elsewhere)) yield* recordRun(dir, { workflow: s.workflow, ...of, at: clock(), outcome: code === 0 && !lost ? "done" : "failed", by: s.role });
         yield* endStart(dir, occurrence);
-        const end = code === 0 || code === 4 || elsewhere ? at : yield* occurrenceMove(s, at, "run-failed", payload, "evidence");
-        out.push({ ...s, attempts, did: code === 4 ? "started-waiting" : elsewhere ? "started-elsewhere" : end === "failed" ? "started-failed" : "started-done" });
+        const end = !lost && (code === 0 || code === 4 || elsewhere) ? at : yield* occurrenceMove(s, at, "run-failed", payload, "evidence");
+        out.push({ ...s, attempts, did: end === "failed" ? "started-failed" : code === 4 ? "started-waiting" : elsewhere ? "started-elsewhere" : "started-done" });
       } else out.push({ ...s, did: "nothing" });
     }
     return out;
