@@ -5,7 +5,9 @@ import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ApproveBuildDecision, AssetsAgent, CapitalPlan, ConstructionProgressComputation } from "../../../../shared/owed.ts";
 import { ConstructionPlan } from "../../../../../records/types/construction-plan.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Lease } from "../../../../../records/types/lease.record.ts";
+import { MaintenancePlan } from "../../../../../records/types/maintenance-plan.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 
@@ -27,13 +29,17 @@ export const e10_2_2_1: Element = {
     progress: proposed({ computed: ConstructionProgressComputation, from: E10_2_4_1 }, TEMPLATE_DRAFT),
     settled_by: proposed({ decision: ApproveBuildDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ConstructionPlan, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: ConstructionPlan, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CapitalPlan, place: "inside" },
     { record: Lease, place: "inside" },
     { record: Supplier, place: "inside" },
     { record: Risk, place: "inside" },
+    { record: MaintenancePlan, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),

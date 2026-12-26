@@ -5,7 +5,10 @@ import { DecisionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CapitalPlan, CapitalProjectDecision, FinancingDecision, Founder, SecureFinancingRequest } from "../../../../shared/owed.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { MaintenancePlan } from "../../../../../records/types/maintenance-plan.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 19212, name: "Secure construction financing"
 // APQC PCF 8.0, element 19212, definition: "Acquiring the loans needed to construct necessary assets."
@@ -27,11 +30,14 @@ export const e10_2_1_3: Element = {
     { record: CapitalPlan, type: "stored", place: "inside" },
     { record: FinancingDecision, type: "stored", place: "inside" },
     { record: SecureFinancingRequest, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CapitalPlan, place: "inside" },
     { record: Budget, place: "inside" },
+    { record: MaintenancePlan, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([
     { ref: DecisionRights, source: E10_2_1 },
