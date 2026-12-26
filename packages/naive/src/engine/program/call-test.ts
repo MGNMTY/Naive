@@ -183,6 +183,23 @@ test("a task that reads back only its own is handed no record another process na
   } finally { await rt.dispose(); await b.rt.dispose(); }
 });
 
+test("a task a model writes with, that reads back only its own, works out what to ask and shows the model from no record another process named", async () => {
+  const seen: Record<string, readonly string[]> = {}, prompts: string[] = [];
+  const cases = (f: Facts) => (f.records.get("support/cases") ?? []).map((r) => r.id);
+  const b = business({ "support/cases/c3.json": { ...case3, summary: "Not for this process" }, "support/cases/k1.json": { ...case3, id: "k1" } });
+  const words = (id: string, mayRead: readonly (RecordHandle | OwnRecords)[], each: boolean) => ({ [id]: task.worker.generate({ title: "Word", act: create(Opportunity), reads: [], mayRead, fills: ["value"], prompt: { id, text: id },
+    ...(each ? { each: (f: Facts) => { seen[id] = cases(f); return []; } } : {}) }) });
+  const looker = process({ id: "3.5.4", level: 3 }, { maxTries: 1, activities: { "3.5.4.1": activity({ title: "Word", entry: has("support/cases"), exit: every("support/cases", "is there", () => null), tasks: {
+    ...words("3.5.4.1.N1", [own(SupportCase, ["k"])], true), ...words("3.5.4.1.N2", [SupportCase], true), ...words("3.5.4.1.N3", [own(SupportCase, ["k"])], false),
+  } }) } });
+  const rt = ManagedRuntime.make(programLayer(looker, b.dir, { model: ModelFake((a) => { prompts.push(JSON.stringify(a)); return { text: "[]", calls: [], usage: null, model: "stand-in" }; }) }, layerMemory));
+  try {
+    await rt.runPromise(runProgram(looker, b.dir));
+    assert.deepEqual(seen, { "3.5.4.1.N1": ["k1"], "3.5.4.1.N2": ["c3", "k1"] });
+    assert.ok(prompts.length > 0 && prompts.every((p) => p.includes("k1") && !p.includes("Not for this process")), "the model is shown its own process's records and no other");
+  } finally { await rt.dispose(); await b.rt.dispose(); }
+});
+
 /** The same opportunity made by a second process, which works on what a person wants pitched. */
 const second = process({ id: "3.5.2", level: 3 }, {
   maxTries: 1,

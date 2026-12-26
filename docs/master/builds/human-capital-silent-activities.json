@@ -13,7 +13,7 @@
     "acceptance": [
       "packages/naive/src/functions/human-capital/silent-activities-acceptance-test.ts"
     ],
-    "skeleton": "bd1c99b748f7a480d7c3af4e7430be8ba163500e",
+    "skeleton": "b4f77234ed4ebfb8c73b076b38fdeb5e9d9ed26f",
     "frozen": [
       "packages/naive/src/functions/human-capital/silent-activities.ts",
       "packages/naive/src/functions/human-capital/silent-activities-test.ts",

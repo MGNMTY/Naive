@@ -59,7 +59,7 @@ export const program = process(e7_3_4, {
       },
     }),
     "7.3.4.7": asksTheFounder(E7_3_4_7, {
-      title: "Monitor and evaluate learning programs", id: "people-training-review", question: "Which training should go on, change or stop?",
+      title: "Monitor and evaluate learning programs", id: "people-learning-review", question: "Which training should go on, change or stop?",
       from: [needs(TrainingPlan, planInForce), needs(TrainingRecord, trainingFinished)],
       told: "Draft the choices for the training the business gives. Hold the trainings somebody finished against the training plans in force: which need of a plan each one answers, and what its result or evidence shows. Each option names one or more trainings or plans by their titles, says whether they go on, change or stop, and says what in the records speaks for it. Where a training has no result or evidence, say that nothing shows yet whether it helped. Give a cost or hours only where the records hold them. Name no person, and give nobody's score.",
     }),
