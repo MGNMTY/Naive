@@ -1,5 +1,9 @@
 // What 3.2.3.2 "Establish guidelines for applying pricing and discounting" is to write. It is specified and not built:
 // the element names a pricing decision that has no module, so today nobody is asked which rules every price must follow.
+//
+// The pricing strategy is ONE decision, `pricing-strategy`, that three activities draw up in turn. This one makes it, put
+// off, with the sets of rules to choose from (`candidates`). 3.2.3.3 adds the price each set aims for (`outcomes`). 3.2.3.4
+// adds leaving prices as they are (`options`) and the case for and against (`reasons`), and only then opens it (`status`).
 import { create } from "../../../../../engine/program/acts.ts";
 import { BusinessModel } from "../../../../../records/types/business-model.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
@@ -10,47 +14,57 @@ import { E3_2_3_2 } from "../../../handles.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
 const model: BusinessModel = { venture: "test-business", revenue_streams: [{ name: "Test bread", pricing_model: "one-time" }, { name: "Test classes", pricing_model: "one-time" }] };
-const cafes: Segment = { id: "test-cafes", name: "Test cafes", definition: "A cafe that buys bread every day", profile: { price_sensitivity: "high" } };
+const cafes: Segment = { id: "test-cafes", name: "Test cafes", definition: "A cafe that buys bread every day", status: "active", profile: { price_sensitivity: "high" } };
 const tested: ValidationPricing = { venture: "test-business", product: "test-bread", model: "one-time", buyer: "The owner of a test cafe", points: [{ name: "Loaf", amount: 5, cost: 3, currency: "USD" }], evidence: [] };
 const by = { kind: "agent" as const, id: "marketing-and-sales" };
-const cover = { id: "cover-the-cost", label: "Every price covers its full cost. Bread is priced from its cost, classes from what rivals ask. No discount goes over 10 percent.", why: "A loaf leaves little room, so a deeper discount would soon cost more than it brings", proposed_by: by, evidence: ["test-bread", "test-cafes"] };
-const loose = { ...cover, id: "win-cafes-first", label: "A first order may be sold at cost. Every later price covers its full cost. No other discount goes over 10 percent.", why: "Cafes weigh price heavily, and a first order lets them try the bread" };
-const plain = { ...cover, id: "one-low-limit", label: "Every price covers its full cost, and no discount is given until costs are known.", why: "With no cost on record, nobody can tell which discount loses money", evidence: ["test-cafes"] };
-const rules: DecisionRecord = { id: "pricing-rules", question: "Which rules must every price and every discount follow?", status: "open", candidates: [cover, loose], reasons: [{ claim: "Test cafes change what they buy when the price moves", kind: "context", citations: [{ ref: "test-cafes", locator: "profile.price_sensitivity" }] }] };
-const noSegment: DecisionRecord = { ...rules, candidates: [{ ...cover, evidence: ["test-bread"] }], reasons: undefined };
-const noModel: DecisionRecord = { ...rules, candidates: [{ ...cover, label: "Every price covers its full cost. No discount goes over 10 percent." }, loose] };
-const noCost: DecisionRecord = { ...rules, candidates: [plain] };
-const calm: DecisionRecord = { ...rules, candidates: [cover], reasons: [{ claim: "Test cafes buy the same when the price moves a little", kind: "context", citations: [{ ref: "test-cafes", locator: "profile.price_sensitivity" }] }] };
+const KINDS = " Test bread is priced from its cost, and Test classes from what buyers will pay.";
+const cover = { id: "cover-the-cost", label: `Every price covers its full cost and keeps a margin of at least 20 percent.${KINDS} No discount goes over 10 percent.`, why: "A loaf costs 3 USD and was tested at 5, so there is room for a small discount and not for a deep one", proposed_by: by, evidence: ["validation-pricing"] };
+const loose = { id: "win-first-orders", label: `A first order may be sold at cost. Every later price keeps a margin of at least 20 percent.${KINDS} No other discount goes over 10 percent.`, why: "Test cafes weigh price heavily, and a first order at cost lets them try the bread", proposed_by: by, evidence: ["test-cafes", "validation-pricing"] };
+const plain = { ...cover, label: `Every price covers its full cost and keeps a margin of at least 20 percent.${KINDS} No discount is given until costs are known.`, why: "No cost is on record, so nobody can tell which discount would lose money", evidence: ["business-model"] };
+const tight = { ...cover, label: `Every price covers its full cost and keeps a margin of at least 20 percent.${KINDS} No discount is given.`, why: "A loaf costs 4 USD and was tested at 5, so any discount would break the margin" };
+const tightLoose = { ...loose, label: loose.label.replace("No other discount goes over 10 percent.", "No other discount is given.") };
+const strategy: DecisionRecord = { id: "pricing-strategy", question: "Which pricing strategy does the business follow?", decides: { record: "price-list" }, status: "deferred", candidates: [cover, loose] };
+const kindless = <C extends { readonly label: string }>(c: C): C => ({ ...c, label: c.label.replace(KINDS, "") });
+const noModel: DecisionRecord = { ...strategy, candidates: [cover, loose].map(kindless) };
+const oneKind: DecisionRecord = { ...strategy, candidates: [cover, loose].map((c) => ({ ...c, label: c.label.replace(KINDS, " Test bread is priced from its cost.") })) };
+const coverOnly: DecisionRecord = { ...strategy, candidates: [cover] };
+const noCost: DecisionRecord = { ...strategy, candidates: [plain] };
+const dearer: DecisionRecord = { ...strategy, candidates: [tight, tightLoose] };
+const answer = { status: "decided" as const, answer: "cover-the-cost", decided_by: "Test founder", decided_at: "2026-03-10T09:00:00Z" };
 
 export const specification: Specification = {
   activity: E3_2_3_2,
-  says: "Naive opens one decision that asks which rules every price and every discount must follow, with two or three sets of rules to choose from, and a person chooses; the prices themselves are asked about one by one in another decision.",
+  says: "Naive draws up one decision on the pricing strategy, with one or more sets of rules that every price and every discount would follow; it stays put off until the target prices are added and 3.2.3.4 opens it, and a person then answers it once.",
   inputs: [
     input(BusinessModel, ["revenue_streams"], {
       missing: { answer: "go-on", says: "A rule on cost and on the deepest discount holds however the business charges, so the sets are drafted without a rule for each kind of offering." },
       notGoodEnough: { answer: "go-on", when: "it lists no way the business is paid", says: "The rules are drafted for all prices alike." },
-      changed: { answer: "start-again", says: "A new way of being paid can need its own rule, so an open question is drawn up again. Rules a person has chosen stand, and a new question waits beside them." },
+      changed: { answer: "start-again", says: "A new way of being paid can need its own rule, so an unanswered decision is drawn up again. An answer stands, and the new wording waits on the same record for a person." },
       takenBack: { answer: "go-on", says: "It is treated as missing." },
     }),
     input(Segment, ["name", "profile", "status"], {
       missing: { answer: "go-on", says: "The business can hold to its costs before it has split its buyers into groups. No looser set is offered, because nothing says who would need one." },
       notGoodEnough: { answer: "go-on", when: "it does not say how much price matters to the group", says: "The rules are drafted from costs, as if no group were known." },
-      changed: { answer: "start-again", says: "How much price matters to a group decides whether a looser set is worth offering, so an open question is drawn up again. Rules a person has chosen stand, and a new question waits beside them." },
+      changed: { answer: "start-again", says: "How much price matters to a group decides whether a looser set is worth offering, so an unanswered decision is drawn up again. An answer stands, and the new wording waits on the same record for a person." },
       takenBack: { answer: "go-on", says: "A group the business no longer pursues is left out." },
     }),
-    input(ValidationPricing, ["product", "points"], {
-      missing: { answer: "go-on", says: "The question is still worth asking, and the one set offered holds back every discount until a cost is known." },
+    input(ValidationPricing, ["points"], {
+      missing: { answer: "go-on", says: "Rules can be chosen before costs are known. The one set offered holds back every discount until they are, because first orders at cost need a cost." },
       notGoodEnough: { answer: "go-on", when: "a price point has no cost", says: "It is treated as missing, because a limit on discounts rests on the cost." },
-      changed: { answer: "start-again", says: "A new cost moves how deep a discount may go, so an open question is drawn up again. Rules a person has chosen stand, and a new question waits beside them." },
+      changed: { answer: "start-again", says: "A new cost moves how deep a discount may go, so an unanswered decision is drawn up again. An answer stands, and the new wording waits on the same record for a person." },
       takenBack: { answer: "go-on", says: "It is treated as missing." },
     }),
   ],
   notYet: [{ input: PricingAnalysis, meanwhile: "It reads the tested prices and their costs itself, which is what the analysis is worked out from." }],
-  writes: [writes(create(DecisionRecord, "id", { ids: ["pricing-rules"] }), DecisionRecord, {
-    question: { by: "code", from: [], says: "Always the same question. There is one set of pricing rules for the business." },
-    status: { by: "code", from: [], says: "Open. Only a person answers it." },
-    candidates: { by: "worker", from: ["business-model.revenue_streams[].pricing_model", "segment.profile.price_sensitivity", "validation-pricing.points[].amount", "validation-pricing.points[].cost"], says: "Each a full set of rules: what every price must cover, how each kind of offering is priced, and the deepest discount. Code refuses a set whose deepest discount goes below a known cost and does not say so." },
-    reasons: { by: "worker", from: ["segment.profile.price_sensitivity"], says: "What is known of the buyers that bears on the choice, naming the record." },
+  writes: [writes(create(DecisionRecord, "id", { ids: ["pricing-strategy"] }), DecisionRecord, {
+    id: { by: "code", from: [], says: "Always pricing-strategy. The business has one, and a later change waits on the same record." },
+    question: { by: "code", from: [], says: "Always the same question, asked once for the rules and the target prices together." },
+    decides: { by: "code", from: [], says: "The price list, which 3.3.3 writes once the strategy is chosen." },
+    status: { by: "code", from: [], says: "Deferred, which means put off, so that nobody is asked before the target prices are in. 3.2.3.4 opens it and owns the status from then on. One change only is made here: a decision that is open when its rules are drawn up again is put off in the same write, because its targets no longer fit." },
+    candidates: { by: "worker", from: ["business-model.revenue_streams[].name", "segment.profile.price_sensitivity", "validation-pricing.points[].amount", "validation-pricing.points[].cost"], says: "Each a full set of rules: what every price must cover, the lowest margin, how each kind of offering is priced, by its name, and the deepest discount, with why and the cost it rests on. A looser set for first orders is offered only when price matters much to a group and a cost is known. Code refuses a set whose own discount would break its own margin at a tested price." },
+  }, {
+    fields: ["candidates", "status"], until: "a person has answered it",
+    after: { field: "proposed", says: "The answer stays in force. The rules that would now be offered wait beside it on the same record until a person takes them up or not." },
   })],
   closes: [
     "The principles every price must follow, such as covering its full cost",
@@ -59,14 +73,33 @@ export const specification: Specification = {
   ],
   example: {
     business: [rec(BusinessModel, model), rec(Segment, cafes), rec(ValidationPricing, tested)],
-    leaves: [rec(DecisionRecord, rules)],
+    leaves: [rec(DecisionRecord, strategy)],
     missing: [
       { input: BusinessModel, set: null, leaves: [rec(DecisionRecord, noModel)] },
-      { input: Segment, set: null, leaves: [rec(DecisionRecord, noSegment)] },
+      { input: Segment, set: null, leaves: [rec(DecisionRecord, coverOnly)] },
       { input: ValidationPricing, set: null, leaves: [rec(DecisionRecord, noCost)] },
     ],
-    notGoodEnough: [{ input: ValidationPricing, set: { points: [{ name: "Loaf", amount: 5, currency: "USD" }] }, leaves: [rec(DecisionRecord, noCost)] }],
-    changed: [{ input: Segment, set: { profile: { price_sensitivity: "low" } }, leaves: [rec(DecisionRecord, calm)] }],
-    takenBack: [{ input: Segment, set: { status: "retired" }, leaves: [rec(DecisionRecord, noSegment)] }],
+    notGoodEnough: [
+      { input: BusinessModel, set: { revenue_streams: [] }, leaves: [rec(DecisionRecord, noModel)] },
+      { input: Segment, set: { profile: { price_sensitivity: "unknown" } }, leaves: [rec(DecisionRecord, coverOnly)] },
+      { input: ValidationPricing, set: { points: [{ name: "Loaf", amount: 5, currency: "USD" }] }, leaves: [rec(DecisionRecord, noCost)] },
+    ],
+    changed: [
+      { input: BusinessModel, set: { revenue_streams: [{ name: "Test bread", pricing_model: "one-time" }] }, leaves: [rec(DecisionRecord, oneKind)] },
+      { input: Segment, set: { profile: { price_sensitivity: "low" } }, leaves: [rec(DecisionRecord, coverOnly)] },
+      { input: ValidationPricing, set: { points: [{ name: "Loaf", amount: 5, cost: 4, currency: "USD" }] }, leaves: [rec(DecisionRecord, dearer)] },
+    ],
+    takenBack: [
+      { input: BusinessModel, set: null, leaves: [rec(DecisionRecord, noModel)] },
+      { input: Segment, set: { status: "retired" }, leaves: [rec(DecisionRecord, coverOnly)] },
+      { input: ValidationPricing, set: null, leaves: [rec(DecisionRecord, noCost)] },
+    ],
+    answered: [{
+      record: DecisionRecord, set: answer,
+      then: {
+        input: ValidationPricing, set: { points: [{ name: "Loaf", amount: 5, cost: 4, currency: "USD" }] }, now: "2026-04-01T09:00:00Z",
+        leaves: [rec(DecisionRecord, { ...strategy, ...answer, proposed: { answer: tight.label, drafted_by: by } })],
+      },
+    }],
   },
 };

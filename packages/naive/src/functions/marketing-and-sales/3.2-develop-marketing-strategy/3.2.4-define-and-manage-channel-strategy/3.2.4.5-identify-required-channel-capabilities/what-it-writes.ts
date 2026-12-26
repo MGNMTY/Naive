@@ -15,36 +15,44 @@ const tool: Connection = {
   note: "Sends 500 emails a day. The next test plan sends 2000 a day and takes 2 days to start.",
 };
 const capacity: Channel["capacity"] = { unit: "emails", per: "day", maximum: 500, limited_by: "The daily limit of the test mail tool", expandable_to: 2000, lead_time_days: 2, how: "Move to the next test plan", evidence: "test-mail-tool" };
-const ask: Request = { id: "channel-tool-test-email", wants: "connection", about: "A mail tool for Test email list that sends 2000 emails a day. The one it has stops at 500.", from: "3.2.4.5", basis: ["channel/test-email", "connection/test-mail-tool"], status: "requested" };
+const about = (needs: number, has: number): string => `A mail tool for Test email list that sends ${needs} emails a day. The one it has stops at ${has}, and its next plan at 2000.`;
+const ask: Request = { id: "channel-tool-test-email-2026-03-02", wants: "connection", about: about(2000, 500), from: "3.2.4.5", basis: ["channel/test-email", "connection/test-mail-tool"], raised: "2026-03-02", status: "requested" };
 const first: Request = { ...ask, about: "A mail tool for Test email list that sends 2000 emails a day. It has none.", basis: ["channel/test-email"] };
+const bigger = { objectives: [{ id: "launch-day", statement: "Reach 3000 test buyers in one day" }] };
+const more: Channel = { ...email, ...bigger, capacity };
 
 export const specification: Specification = {
   activity: E3_2_4_5,
   says: "Naive notes on each channel the most it can carry today and what holds it there, and where the channel needs more than its tool can do, it sends a request for one that can; how far short it falls is worked out and stored nowhere.",
   inputs: [
-    input(Channel, ["name", "medium", "connection", "objectives", "intermediaries", "capacity", "status"], {
+    input(Channel, ["id", "name", "medium", "connection", "objectives", "capacity", "status"], {
       missing: { answer: "wait", days: 30, says: "There is nothing to size until a channel is chosen, so it waits for the first one and says so after 30 days." },
       notGoodEnough: { answer: "ask-its-maker", days: 7, when: "it does not say what the channel must achieve", says: "What a channel needs to carry follows from what it is for, so whoever sets the channel's aims is asked." },
-      changed: { answer: "start-again", says: "A new aim or another tool changes what is needed, so both are drawn up again. A request a person has approved or refused stays, and a new one waits beside it." },
+      changed: { answer: "start-again", says: "A new aim or another tool changes what is needed, so both are drawn up again. A request a person has approved or refused stays, and a new one is sent beside it only when the channel now has to do more." },
       takenBack: { answer: "stop", says: "A retired channel needs no more room and no tool." },
     }),
     input(Connection, ["note", "status"], {
       missing: { answer: "go-on", says: "A channel with no tool is the plainest case of a missing one, so the request is sent. The most it can carry is left empty, because nothing says it." },
       notGoodEnough: { answer: "ask-its-maker", days: 7, when: "the tool is failing or does not say how much it can carry", says: "A guessed limit would send a request for the wrong thing, so whoever runs the tool is asked." },
-      changed: { answer: "start-again", says: "A new limit replaces the old one on the channel and in a request nobody has answered. A request a person has answered stays, and a new one waits beside it." },
+      changed: { answer: "start-again", says: "A new limit replaces the old one on the channel and in a request nobody has answered. A request a person has answered stays, because what the channel has to do is still the same." },
       takenBack: { answer: "go-on", says: "A tool that was cut off is treated as missing: the channel now has none, so one is asked for." },
     }),
   ],
   writes: [
     writes(modify(Channel, ["capacity"]), Channel, {
-      capacity: { by: "worker", from: ["channel.medium", "channel.intermediaries[].does", "connection.note"], says: "The most the channel can put through, what holds it there, and how far and how soon it could grow, with the record that says so. Code refuses a figure that no record holds, and one a person typed stays." },
+      capacity: { by: "worker", from: ["channel.medium", "connection.note"], says: "The most the channel can put through, what holds it there, and how far and how soon it could grow, with the record that says so. Code refuses a figure that no record holds, and one a person typed stays." },
     }),
     writes(create(Request, "id", { ids: ["channel-tool-"] }), Request, {
+      id: { by: "code", from: ["channel.id"], says: "channel-tool, the channel's id and the day it was raised. While one for the channel is unanswered it is the one brought up to date, whatever the day." },
       wants: { by: "code", from: [], says: "Always a connection, which is the tool that runs a channel." },
       about: { by: "worker", from: ["channel.name", "channel.objectives[].statement", "connection.note"], says: "What the tool must be able to do and what the present one does. Sent only when the channel needs more than it has." },
       from: { by: "code", from: [], says: "This activity." },
-      basis: { by: "code", from: ["channel.connection"], says: "The channel, and the tool it has." },
+      basis: { by: "code", from: ["channel.id", "channel.connection"], says: "The channel, and the tool it has." },
+      raised: { by: "code", from: [], says: "The day it was first raised. Drawing it up again does not move it." },
       status: { by: "code", from: [], says: "Requested. Only a person approves or refuses it." },
+    }, {
+      fields: ["about", "basis"], until: "a person has approved or refused it",
+      after: { beside: "A new request with the day it is raised in its id, sent only when the channel has to do more than the answered one asked for." },
     }),
   ],
   closes: [
@@ -58,14 +66,24 @@ export const specification: Specification = {
       { input: Channel, set: null },
       { input: Connection, set: null, leaves: [rec(Channel, email), rec(Request, first)] },
     ],
-    notGoodEnough: [{ input: Connection, set: { status: "failing", note: undefined } }],
-    changed: [{
-      input: Connection, set: { note: "Sends 800 emails a day. The next test plan sends 2000 a day and takes 2 days to start." },
-      leaves: [rec(Channel, { ...email, capacity: { ...capacity, maximum: 800 } }), rec(Request, { ...ask, about: "A mail tool for Test email list that sends 2000 emails a day. The one it has stops at 800." })],
-    }],
+    notGoodEnough: [
+      { input: Channel, set: { objectives: undefined } },
+      { input: Connection, set: { status: "failing", note: undefined } },
+    ],
+    changed: [
+      { input: Channel, set: bigger, leaves: [rec(Channel, more), rec(Request, { ...ask, about: about(3000, 500) })] },
+      {
+        input: Connection, set: { note: "Sends 800 emails a day. The next test plan sends 2000 a day and takes 2 days to start." },
+        leaves: [rec(Channel, { ...email, capacity: { ...capacity, maximum: 800 } }), rec(Request, { ...ask, about: about(2000, 800) })],
+      },
+    ],
     takenBack: [
       { input: Channel, set: { status: "retired" } },
       { input: Connection, set: { status: "revoked" }, leaves: [rec(Channel, email), rec(Request, first)] },
     ],
+    answered: [{
+      record: Request, set: { status: "approved" },
+      then: { input: Channel, set: bigger, now: "2026-04-01T09:00:00Z", leaves: [rec(Channel, more), rec(Request, { ...ask, id: "channel-tool-test-email-2026-04-01", raised: "2026-04-01", about: about(3000, 500) })] },
+    }],
   },
 };

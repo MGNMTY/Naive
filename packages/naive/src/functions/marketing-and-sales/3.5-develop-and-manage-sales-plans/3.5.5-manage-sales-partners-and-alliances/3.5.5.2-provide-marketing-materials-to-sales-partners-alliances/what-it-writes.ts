@@ -13,18 +13,21 @@ import { input, rec, writes, type Specification } from "../../../what-an-activit
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 const reseller: Partner = { id: "test-reseller", status: "active", party: "test-reseller-company", kind: "reseller", purpose: "Sells the test workshop to shops we do not reach" };
+const photo = { path: "public/test-photo.jpg", source: "A test photographer", license: "all-rights-reserved", decorative: true };
 const files: PublicAssets = { version: "1", assets: [
   { path: "public/test-brochure-1.pdf", source: "Made by the test business", license: "owned", decorative: true },
   { path: "public/test-private-name.pdf", source: "Made by the test business", license: "owned", decorative: true },
+  photo,
 ] };
 const terms: PublishTerms = { marks: [{ name: "test-private-name", private: true, why: "This test customer has not agreed to be named" }] };
 
-const sent: Interaction = { id: "partner-materials-test-reseller-2026-05-04", happened_at: "2026-05-04T09:00:00Z", kind: "email", direction: "outbound", about: "Pieces for Test Reseller to use in its own marketing", party: "test-reseller-company", by: "founder", materials: ["public/test-brochure-1.pdf"] };
+const sent: Interaction = { id: "partner-materials-test-reseller-2026-05-04", happened_at: "2026-05-04T09:00:00Z", kind: "email", direction: "outbound", about: "Pieces that help it sell the test workshop to shops", party: "test-reseller-company", by: "test-founder", materials: ["public/test-brochure-1.pdf"] };
+const stands = [rec(Interaction, sent)];
 const again: Interaction = { ...sent, id: "partner-materials-test-reseller-2026-06-01", happened_at: "2026-06-01T09:00:00Z", materials: ["public/test-brochure-2.pdf"] };
 
 export const specification: Specification = {
   activity: E3_5_5_2,
-  says: "Each time a person agrees to send a sales partner pieces for its own marketing, one dated interaction keeps which pieces went to whom and when; the pieces themselves stay where they are.",
+  says: "Each time a person sends a sales partner pieces for its own marketing, one dated interaction keeps which pieces went to whom, when and by whom; that person has read each piece through for private names first, and the pieces themselves stay where they are.",
   inputs: [
     input(Partner, ["party", "status", "purpose"], {
       missing: { answer: "stop", says: "With no partner there is nobody to send anything to. The first partner starts it." },
@@ -34,31 +37,31 @@ export const specification: Specification = {
     }),
     input(PublicAssets, ["assets"], {
       missing: { answer: "wait", days: 14, says: "There is no piece to send yet, so it waits for the first one and asks for it after 14 days." },
-      notGoodEnough: { answer: "ask-its-maker", days: 7, when: "the licence of the pieces does not let others use them", says: "Passing on a piece we may not share is a breach, so whoever added it is asked for one the partner may use." },
+      notGoodEnough: { answer: "ask-its-maker", days: 7, when: "no piece has a licence that lets others use it", says: "Passing on a piece we may not share is a breach. Such a piece is left out, and when no other is left, whoever added them is asked for one the partner may use." },
       changed: { answer: "start-again", says: "A new version of a piece is sent as a new interaction. The one before it stays as it was written." },
       takenBack: { answer: "wait", days: 14, says: "A piece that was taken down is not sent, so it waits for another." },
     }),
     input(PublishTerms, ["marks"], {
-      missing: { answer: "go-on", says: "No list means no name was marked as private, and a person still sees every send before it goes." },
-      notGoodEnough: { answer: "go-on", when: "a name on the list does not say whether it is private", says: "It is treated as private, so a piece that carries it is held back." },
+      missing: { answer: "ask-its-maker", days: 7, says: "Without the list nobody can check a piece for private names, so nothing is sent and whoever keeps the list is asked for it. A list with no names on it is an answer, and no list is not." },
+      notGoodEnough: { answer: "go-on", when: "a name on the list does not say whether it is private", says: "It is treated as private, so a piece that carries it is not sent." },
       changed: { answer: "go-on", says: "What was sent stays as it was written. A name that is private from now on keeps its pieces out of the next send." },
-      takenBack: { answer: "go-on", says: "A name that is no longer private holds nothing back." },
+      takenBack: { answer: "ask-its-maker", days: 7, says: "With the list gone nothing can be checked, so nothing is sent until whoever keeps it gives a new one." },
     }),
   ],
   notYet: [
-    { input: MarketingContent, meanwhile: "The pieces are the files the business already publishes, so nothing unapproved can be sent." },
-    { input: PartnerAgreement, meanwhile: "The person who agrees to the send answers for what the agreement allows." },
+    { input: MarketingContent, meanwhile: "The pieces are the files in the register of what the business publishes. The register does not say who read them, so the person who sends them reads each one first." },
+    { input: PartnerAgreement, meanwhile: "The person who sends the pieces answers for what the agreement allows." },
     { input: Relationship, meanwhile: "Who the partner is and whether it is active is read from the partner record." },
   ],
   writes: [writes(create(Interaction, "id", { ids: ["partner-materials-"] }), Interaction, {
     id: { by: "code", from: [], says: "It starts with partner-materials, then the partner and the day, so one send is kept once." },
-    happened_at: { by: "code", from: [], says: "The day and time it was sent. Nothing is written before that." },
-    kind: { by: "code", from: [], says: "How it was sent, such as by email." },
+    happened_at: { by: "code", from: [], says: "The time the note is opened for the send. Whoever sent the pieces puts another time there if they went at another. A note that names no sender and no pieces counts as nothing sent." },
+    kind: { by: "code", from: [], says: "An email. Whoever sent the pieces changes that if they went another way." },
     direction: { by: "code", from: [], says: "Outbound, because the business sends it." },
     about: { by: "worker", from: ["partner.purpose"], says: "What the pieces are for, in one line." },
     party: { by: "code", from: ["partner.party"], says: "The partner's company, by reference and with no contact details." },
-    by: { by: "code", from: [], says: "The person who agreed to the send." },
-    materials: { by: "worker", from: ["partner.purpose", "public-assets.assets[].path", "public-assets.assets[].license", "publish-terms.marks[].name", "publish-terms.marks[].private"], says: "The pieces that fit what the partner does for us. Code refuses one we may not share and one that carries a private name." },
+    by: { by: "person", from: [], says: "The person who read the pieces through and sent them. Only they know that they did." },
+    materials: { by: "person", from: ["public-assets.assets[].path", "public-assets.assets[].license", "publish-terms.marks[].name", "publish-terms.marks[].private"], says: "The pieces that went, picked by the person who sends them. The question shows only pieces we may share and the names that must stay private, and asks the person to look for those names inside each piece. Code refuses a piece we may not share and one whose file name or source has a private name in it." },
   })],
   stillNeeds: [
     { type: "marketing-content.partner_use", says: "The ready made pieces with their form, how to use each one and what the partner may change in it." },
@@ -66,18 +69,20 @@ export const specification: Specification = {
   ],
   closes: ["Which pieces each partner was sent and when"],
   example: {
+    now: "2026-05-04T09:00:00Z",
     business: [rec(Partner, reseller), rec(PublicAssets, files), rec(PublishTerms, terms)],
-    leaves: [rec(Interaction, sent)],
-    missing: [
-      { input: Partner, set: null },
-      { input: PublicAssets, set: null },
-      { input: PublishTerms, set: null, leaves: [rec(Interaction, { ...sent, materials: ["public/test-brochure-1.pdf", "public/test-private-name.pdf"] })] },
-    ],
+    leaves: stands,
+    missing: [{ input: Partner, set: null }, { input: PublicAssets, set: null }, { input: PublishTerms, set: null }],
     notGoodEnough: [
       { input: Partner, set: { status: "proposed" } },
-      { input: PublicAssets, set: { assets: [{ path: "public/test-photo.jpg", source: "A test photographer", license: "all-rights-reserved", decorative: true }] } },
+      { input: PublicAssets, set: { assets: [photo] } },
+      { input: PublishTerms, set: { marks: [{ name: "test-private-name" }] }, leaves: stands },
     ],
-    changed: [{ input: PublicAssets, set: { assets: [{ path: "public/test-brochure-2.pdf", source: "Made by the test business", license: "owned", decorative: true }] }, leaves: [rec(Interaction, sent), rec(Interaction, again)] }],
-    takenBack: [{ input: Partner, set: { status: "retired" } }],
+    changed: [
+      { input: Partner, set: { purpose: "Sells the test workshop to test schools" }, leaves: stands },
+      { input: PublicAssets, set: { assets: [{ path: "public/test-brochure-2.pdf", source: "Made by the test business", license: "owned", decorative: true }] }, now: "2026-06-01T09:00:00Z", leaves: [rec(Interaction, sent), rec(Interaction, again)] },
+      { input: PublishTerms, set: { marks: [...terms.marks, { name: "test-other-name", private: true }] }, leaves: stands },
+    ],
+    takenBack: [{ input: Partner, set: { status: "retired" } }, { input: PublicAssets, set: { assets: [] } }, { input: PublishTerms, set: null }],
   },
 };

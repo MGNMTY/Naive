@@ -7,24 +7,29 @@ import { CustomerAccount, CustomerMeasures } from "../../../../shared/owed.ts";
 import { E3_5_2_1 } from "../../../handles.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
-const bakery: SalesOrder = { id: "test-order-1", status: "issued", customer: "test-bakery", issue_date: "2026-04-02", lines: [{ id: "test-line-1", description: "Test workshop, booked for each season", quantity: 4 }] };
-const cafe: SalesOrder = { id: "test-order-2", status: "issued", customer: "test-cafe", issue_date: "2026-04-20", lines: [{ id: "test-line-1", description: "Test workbook", quantity: 1 }] };
+const seasons = { id: "test-line-1", description: "Test workshop, booked for each season", quantity: 4 };
+const bakery: SalesOrder = { id: "test-order-1", status: "issued", customer: "test-bakery", issue_date: "2026-02-02", lines: [seasons] };
+const cafe: SalesOrder = { id: "test-order-2", status: "issued", customer: "test-cafe", issue_date: "2026-02-20", lines: [{ id: "test-line-1", description: "Test workbook", quantity: 1 }] };
+const shopSale: SalesOrder = { id: "test-shop-sale-1", status: "settled", issue_date: "2026-02-21", lines: [{ id: "test-line-1", description: "Test pencil", quantity: 1 }] };
 
 const agent = { kind: "agent" as const, id: "marketing-and-sales-agent" };
-const one = { id: "test-bakery-only", label: "Test Bakery gets the closest care", why: "It has booked for the whole year, and losing it would be felt at once.", proposed_by: agent };
-const both = { id: "test-bakery-and-test-cafe", label: "Test Bakery and Test Cafe get the closest care", why: "There are few customers yet, so both can be looked after closely.", proposed_by: agent };
-const committed = { claim: "Test Bakery has booked for each season, and Test Cafe has tried one thing", kind: "context" as const, citations: [{ ref: "test-order-1", locator: "lines" }, { ref: "test-order-2", locator: "lines" }] };
-const settled = { claim: "Test Bakery and Test Cafe have both had what they ordered and paid for it", kind: "context" as const, citations: [{ ref: "test-order-1", locator: "status" }, { ref: "test-order-2", locator: "status" }] };
-const asked: DecisionRecord = { id: "key-customers-test", question: "Which customers get the closest care?", status: "open", candidates: [one, both], reasons: [committed] };
+const one = { id: "test-bakery-only", label: "Test Bakery gets the closest care", why: "It has booked for each season, so losing it would be felt at once.", proposed_by: agent };
+const both = { id: "test-bakery-and-test-cafe", label: "Test Bakery and Test Cafe get the closest care", why: "Test Cafe has only tried one thing, and close care may bring it back.", proposed_by: agent };
+const bothSeasons = { ...both, why: "Both have booked for each season, so losing either would be felt." };
+const orders = [{ ref: "test-order-1", locator: "lines" }, { ref: "test-order-2", locator: "lines" }];
+const committed = { claim: "Test Bakery has booked for each season, and Test Cafe has ordered one workbook", kind: "context" as const, citations: orders };
+const committedBoth = { claim: "Test Bakery and Test Cafe have both booked for each season", kind: "context" as const, citations: orders };
+const asked: DecisionRecord = { id: "key-customers-2026", question: "Which customers get the closest care this year?", status: "open", candidates: [one, both], reasons: [committed] };
+const decided = { status: "decided" as const, answer: "test-bakery-only", decided_by: "Test Founder", decided_at: "2026-03-02T09:00:00Z" };
 
 export const specification: Specification = {
   activity: E3_5_2_1,
-  says: "Naive drafts which customers should get the closest care, with a one line reason for each option, and keeps it as one open decision that a person answers; what each customer has bought stays worked out from the orders.",
+  says: "Once a year Naive drafts which customers should get the closest care, with a one line reason for each option, and keeps it as one open decision that a person answers; what each customer has bought stays worked out from the orders.",
   inputs: [
-    input(SalesOrder, ["customer", "status", "issue_date", "lines"], {
-      missing: { answer: "stop", says: "Nobody has bought anything yet, so there is nobody to choose. The first accepted order starts it." },
-      notGoodEnough: { answer: "ask-its-maker", days: 7, when: "the order does not name its customer", says: "An order nobody is named on speaks for no customer, so whoever took it is asked who it was." },
-      changed: { answer: "start-again", says: "New or finished orders can change who matters most, so the options and reasons of an open question are drafted again. A choice a person already made stays, and a new version waits beside it." },
+    input(SalesOrder, ["customer", "status", "lines"], {
+      missing: { answer: "stop", says: "Nobody has bought anything yet, so there is nobody to choose. The first orders start it." },
+      notGoodEnough: { answer: "stop", when: "no order names its customer, or all that do name the same one", says: "There is no choice to make between customers nobody wrote down, or with only one. An order with no customer, as most shop sales are, is left out, and the others are used." },
+      changed: { answer: "start-again", says: "New or changed orders can change who matters most, so the options and reasons of an open question are drafted again. A choice a person already made stays, and a new proposal waits beside it." },
       takenBack: { answer: "stop", says: "A void order counts for nobody, and with no other order there is nobody to choose." },
     }),
   ],
@@ -33,20 +38,24 @@ export const specification: Specification = {
     { input: CustomerMeasures, meanwhile: "The options rest on the orders themselves, and no measure is quoted." },
   ],
   writes: [writes(create(DecisionRecord, "id", { ids: ["key-customers"] }), DecisionRecord, {
-    id: { by: "code", from: [], says: "It starts with key-customers, so an open question is found again and not asked twice." },
-    question: { by: "code", from: [], says: "The same question each time: which customers get the closest care." },
+    id: { by: "code", from: [], says: "It starts with key-customers, then the year, so it is asked once a year and an open question is found again." },
+    question: { by: "code", from: [], says: "The same question each time: which customers get the closest care this year." },
     status: { by: "code", from: [], says: "It starts open, and only a person moves it on." },
-    candidates: { by: "worker", from: ["sales-order.customer", "sales-order.lines[].description", "sales-order.issue_date"], says: "Two or three choices, each naming its customers and the reason in one line. Code refuses a customer no order names." },
-    reasons: { by: "worker", from: ["sales-order.customer", "sales-order.lines[].quantity", "sales-order.status"], says: "What the orders show about each customer, with the orders it rests on and no worked out total." },
-  })],
-  stillNeeds: [{ type: "customer-account", says: "The level each customer was given and the reason, its score on each criterion, who looks after it, when the choice is looked at again and what would end it, once a person has answered." }],
+    candidates: { by: "worker", from: ["sales-order.customer", "sales-order.lines[].description"], says: "Two or three choices, each naming its customers and the reason in one line. Code refuses a customer no order names." },
+    reasons: { by: "worker", from: ["sales-order.customer", "sales-order.lines[].description"], says: "What the orders show about each customer, with the orders it rests on and no worked out total." },
+  }, { fields: ["candidates", "reasons"], until: "a person has answered it", after: { field: "proposed", says: "An answer a person gave stays as it is. The new wording waits beside it on the same decision, until a person takes it or leaves it." } })],
+  stillNeeds: [
+    { type: "customer-account", says: "Once a person has answered: the level of care each customer was given and the reason, who in the leadership stands behind it, the day the choice is looked at again and what would end it." },
+    { type: "ranking", says: "The score of each customer on each criterion, with what it rests on. Capabilities owns that type, so this activity would ask for it and read it." },
+  ],
   closes: [],
   example: {
-    business: [rec(SalesOrder, bakery), rec(SalesOrder, cafe)],
+    business: [rec(SalesOrder, bakery), rec(SalesOrder, cafe), rec(SalesOrder, shopSale)],
     leaves: [rec(DecisionRecord, asked)],
     missing: [{ input: SalesOrder, set: null }],
-    notGoodEnough: [{ input: SalesOrder, set: { customer: undefined } }],
-    changed: [{ input: SalesOrder, set: { status: "settled" }, leaves: [rec(DecisionRecord, { ...asked, reasons: [committed, settled] })] }],
+    notGoodEnough: [{ input: SalesOrder, set: { customer: undefined } }, { input: SalesOrder, set: { customer: "test-bakery" } }],
+    changed: [{ input: SalesOrder, set: { lines: [seasons] }, leaves: [rec(DecisionRecord, { ...asked, candidates: [one, bothSeasons], reasons: [committedBoth] })] }],
     takenBack: [{ input: SalesOrder, set: { status: "void" } }],
+    answered: [{ record: DecisionRecord, set: decided, then: { input: SalesOrder, set: { lines: [seasons] }, leaves: [rec(DecisionRecord, { ...asked, ...decided, proposed: { answer: "test-bakery-and-test-cafe", drafted_by: agent } })] } }],
   },
 };
