@@ -312,6 +312,68 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 11 | open | not built (owner F-master): a build or a decommissioning stopped part way, and what state the register and the permits are left in |
 | 12 | answered | a person signs and decides; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
+The answers that are the same for every record type are in the shared gap table of [the master design](../README.md). Each of the ten new kinds owes one answer of its own, and Torian has not agreed any of them yet.
+
+### Gap table for the `asset-booking` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): what happens when two bookings set aside one machine or one place for hours that overlap. The field `clashes` can hold who gave way, and nothing fills it |
+
+### Gap table for the `construction-plan` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): when two plans are for one build, such as the same place and the same line of the maintenance plan, and which of them counts |
+
+### Gap table for the `cost-estimate` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): when two estimates are of one work. Its field `second_estimate` holds one made by somebody else, and nothing says which of two approved ones the budget is held to |
+
+### Gap table for the `maintenance-procedure` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): two procedures in force for one job on one kind of equipment, where neither names the other in `replaces` |
+
+### Gap table for the `part-disposition` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): one part that is entered twice, under its marking and again without it, and which record keeps the list of who held it |
+
+### Gap table for the `safe-work-permit` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): a second permit for one job while the first is in force, or two jobs at one place in the same hours. The field `beside` can name the other permit, and nothing fills it |
+
+### Gap table for the `site-closure` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): a second closure opened for a place that is already being left |
+
+### Gap table for the `take-back-route` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): one scheme entered twice, once by its name and once by whoever runs it, and which of the two keeps the terms |
+
+### Gap table for the `waste-stream` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): one kind of waste entered twice because two activities make it, so that its limits are counted in two places |
+
+### Gap table for the `workplace-layout` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): two approved layouts of one place, where neither names the other in `replaces`, and which one the ways out and the most people are read from |
+
 ## Open work
 
 - Not built; owner F-master: a record of the business's position on property. Its needs are requirements and its choice a decision today, and no field holds the day the position is looked at again.
