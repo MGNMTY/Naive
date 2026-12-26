@@ -1,5 +1,6 @@
 // The typed triggers and the static trigger cycle check (B15 run lifecycle 8.3, model TriggerCycle.tla and its three
 // configs). Build spec typed-triggers, written before the bodies.
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { elementId } from "../core/element-id.ts";
@@ -12,6 +13,15 @@ import { Budget } from "../records/types/budget.record.ts";
 import { Forecast } from "../records/types/forecast.record.ts";
 import { Goal } from "../records/types/goal.record.ts";
 import { Handoff } from "../records/types/handoff.record.ts";
+import { Connection } from "../records/types/connection.record.ts";
+import { FixedAsset } from "../records/types/fixed-asset.record.ts";
+import { Lease } from "../records/types/lease.record.ts";
+import { Request } from "../records/types/request.record.ts";
+import { ServiceEngagement } from "../records/types/service-engagement.record.ts";
+import { ServiceOffer } from "../records/types/service-offer.record.ts";
+import { ServiceRun } from "../records/types/service-run.record.ts";
+import { ServiceSystem } from "../records/types/service-system.record.ts";
+import { Supplier } from "../records/types/supplier.record.ts";
 import { SupportCase } from "../records/types/support-case.record.ts";
 import { triggerCycles, typeOfPlace } from "./check-programs.ts";
 
@@ -64,14 +74,28 @@ test("a task's write named by place counts through typeOf, the same as a carried
   const b = prog("9.1.2", [listens(Bet)], [Goal]);
   assert.deepEqual(triggerCycles([a, b], (place) => typeOfPlace(table, place)), [["9.1.1", "9.1.2"]]);
 });
-test("every shipped record-state trigger names its record type by the type's own handle, the first three among them", async () => {
+test("the shipped record-state triggers, each listed here, name their record types by handle", () => {
   const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [[p.id, t.type, t.state] as const] : []));
-  const named = new Set(found.map(([id, type, state]) => `${id} ${type.id} ${state}`));
-  for (const first of ["1.3.2 bet registered", "13.3.3 handoff failed", "6.2.2 support-case created"]) assert.ok(named.has(first), first);
-  for (const [, type] of found.filter(([id]) => ["1.3.2", "13.3.3", "6.2.2"].includes(id))) assert.equal(type, [Bet, Handoff, SupportCase].find((h) => h.id === type.id));
-  for (const [id, type] of found) {
-    const module: Readonly<Record<string, unknown>> = await import(`../records/types/${type.id}.record.ts`);
-    assert.ok(Object.values(module).includes(type), `${id} names ${type.id} by something that is not its handle`);
+  assert.deepEqual(found.map(([id, type, state]) => [id, type.id, state]).toSorted(), [
+    ["1.3.2", "bet", "registered"],
+    ["13.3.3", "handoff", "failed"],
+    ["5.3.1", "connection", "connected"], ["5.3.1", "fixed-asset", "created"], ["5.3.1", "lease", "active"], ["5.3.1", "request", "rejected"], ["5.3.1", "service-offer", undefined], ["5.3.1", "service-offer", "offered"], ["5.3.1", "supplier", "approved"],
+    ["5.3.2", "connection", "connected"], ["5.3.2", "connection", "failing"], ["5.3.2", "service-system", "planned"],
+    ["5.3.3", "decision-record", undefined],
+    ["5.3.4", "service-run", "missed"],
+    ["5.4.3", "service-engagement", undefined], ["5.4.3", "service-engagement", "closed"],
+    ["6.2.2", "support-case", "created"],
+  ]);
+  for (const [, type, state] of found) if (state !== undefined) assert.equal(type, [Bet, Connection, FixedAsset, Handoff, Lease, Request, ServiceEngagement, ServiceOffer, ServiceRun, ServiceSystem, Supplier, SupportCase].find((h) => h.id === type.id));
+});
+test("every shipped record-state trigger names its record type by handle, and each field it waits for is one the schema has", async () => {
+  const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [{ id: p.id, type: t.type, state: t.state, fields: t.fields }] : []));
+  for (const { id, type, state, fields } of found) {
+    const module: Record<string, unknown> = await import(`../records/types/${type.id}.record.ts`);
+    assert.ok(Object.values(module).includes(type), `${id} waits for ${type.id} by its handle`);
+    const schema: { readonly properties: Record<string, unknown> } = JSON.parse(readFileSync(new URL(`../records/${type.id}.schema.json`, import.meta.url), "utf8"));
+    assert.ok(state !== undefined || fields?.length, `${id} says which state or field of ${type.id} it waits for`);
+    for (const field of fields ?? []) assert.ok(field in schema.properties, `${id} waits for ${type.id}.${field}`);
   }
 });
 test("the shipped programs have no trigger cycle", () => {
