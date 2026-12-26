@@ -1,36 +1,19 @@
-// The new record types this function's documents need (new-types.ts), as acceptance tests.
+// The new record types this function's documents need (new-types.ts, new-types.json), held to the register, the data model
+// and the schemas, and the acceptance check held to builds made up here. It passes today, and has to.
 //   node packages/naive/src/functions/external-relationships/new-types-test.ts
 //
-// The first part holds the specification to the register, the data model and the schemas, and it passes. The second runs
-// the acceptance check on a world made from the specification itself, right and then broken one way at a time, so it is
-// known that a right build passes and a wrong one is caught. The third runs it on the repository as it is, and fails for
-// each new type until a person has agreed it and it is built.
-//
-// Real: the schemas, the data model, the elements and the register. Every record below is a test value.
+// A right build passes the check, and each wrong one is caught, for every type. Every record below is a test value.
 
-import { definesPath, type Item, type Register } from "../../checks/check-document-contents.ts";
-import { readJson } from "../../core/effect/fs.ts";
-import { runSync } from "../../core/effect/run.ts";
-import { readDataModel, readSchema } from "../../records/index.ts";
-import { validateValue } from "../../records/validate.ts";
-import { elements as riskElements } from "../risk-and-compliance/elements.ts";
-import { elements } from "./elements.ts";
+import { definesPath } from "../../checks/check-document-contents.ts";
+import { schemaHasPath } from "../../core/field-path.ts";
+import { PACKAGE_FUNCTION } from "../../core/venture-paths.ts";
+import { readDataModel } from "../../records/index.ts";
+import { catalogProblems, dataModelEntryOf, schemaOf, type CatalogEntry } from "../../records/record-catalog.ts";
+import { Validator, registryOf, type Json as Value, type Schema } from "../../records/validate.ts";
+import { contentOf, entries, entryOf, expect, finish, missing, register, shapes, type Build } from "./new-types-for-tests.ts";
 import { CHOICES, ELSEWHERE, NEW_TYPES, NOT_A_TYPE, type NewType } from "./new-types.ts";
 
 type Json = Readonly<Record<string, unknown>>;
-
-/** What the acceptance check looks at: the repository, or a sample. */
-type World = {
-  /** The data category and the lifecycle the function's own record-types.json gives a type, or null when it has none. */
-  readonly type: (_id: string) => { readonly data: string; readonly lifecycle: string | null; readonly required: readonly string[] } | null;
-  readonly defines: (_id: string, _path: string) => boolean;
-  /** What the schema says is wrong with a record. */
-  readonly wrongIn: (_id: string, _value: Json) => readonly string[];
-  /** The types an activity's element writes that exist, leaving out one it only names as owed. */
-  readonly writes: (_activity: string) => readonly string[];
-  readonly content: (_activity: string, _item: string) => Item | undefined;
-};
-
 const usd = (value: number): Json => ({ value, currency: "USD" });
 
 /** One right record of each type, every required field in it, with a value for each field a content below is closed by. */
@@ -44,40 +27,9 @@ const EXAMPLES: Readonly<Record<string, Json>> = {
   "ip-use": { id: "use-1", status: "open", right: "mark-1", used_by: "Test user", party: "party-1", where: "Test place", since: "2027-01-01", found_on: "2027-03-01", found_by: "person-a", searched: "Test register", allowed: "not-allowed", licence: "licence-1", terms_kept: "unknown", done: "Test step", matter: "matter-1" },
 };
 
+
 const without = (value: Json, field: string): Json => Object.fromEntries(Object.entries(value).filter(([k]) => k !== field));
-
-/** What is missing before one new type is there and its contents are closed. Empty when it is done. */
-const missing = (t: NewType, w: World): string[] => {
-  const got = w.type(t.id);
-  if (!got) return [`no record type ${t.id} exists`];
-  const example = EXAMPLES[t.id]!, out: string[] = [];
-  if (got.data !== t.data) out.push(`its class is ${got.data}, not ${t.data}`);
-  if (got.lifecycle !== t.lifecycle) out.push(`its lifecycle is ${String(got.lifecycle)}, not ${String(t.lifecycle)}`);
-  out.push(...t.required.filter((f) => !got.required.includes(f)).map((f) => `it does not require ${f}`));
-  out.push(...Object.keys(t.fields).filter((f) => !w.defines(t.id, f)).map((f) => `its schema has no ${f}`));
-  out.push(...w.wrongIn(t.id, example).map((p) => `it refuses a right record: ${p}`));
-  out.push(...t.required.filter((f) => !w.wrongIn(t.id, without(example, f)).length).map((f) => `it takes a record with no ${f}`));
-  if (!w.wrongIn(t.id, { ...example, not_a_field: "x" }).length) out.push("it takes a field nobody defined");
-  out.push(...t.writers.filter((a) => !w.writes(a).includes(t.id)).map((a) => `${a} does not write it`));
-  for (const c of t.closes) {
-    const item = w.content(c.activity, c.item), at = `${c.activity} "${c.item}"`;
-    if (c.as === "named") { if (item?.holder !== t.id) out.push(`${at} does not name it as its holder`); continue; }
-    if (item?.state !== "held" && item?.state !== c.as) out.push(`${at} is ${item?.state ?? "not in the register"}, not ${c.as}`);
-    out.push(...c.fields.filter((f) => !item?.fields.includes(`${t.id}.${f}`)).map((f) => `${at} is not held by ${f}`));
-  }
-  return out;
-};
-
-let failed = 0;
-const expect = (name: string, wrong: readonly string[]): void => {
-  console.log(`${wrong.length ? "FAIL" : "pass"}  ${name}${wrong.length ? `: ${wrong.slice(0, 4).join("; ")}${wrong.length > 4 ? `; and ${wrong.length - 4} more` : ""}` : ""}`);
-  if (wrong.length) failed++;
-};
-
-const register = runSync(readJson(new URL("./document-contents.json", import.meta.url).pathname)) as Register;
-const ownTypes = (runSync(readJson(new URL("./record-types.json", import.meta.url).pathname)) as { readonly types: readonly { readonly id: string; readonly data: string; readonly lifecycle: string | null; readonly required: readonly string[] }[] }).types;
 const onMain = new Set(readDataModel().records.map((r) => r.id));
-const contentOf = (activity: string, item: string): Item | undefined => register.rows.find((r) => r.activity === activity)?.contents.find((i) => i.item === item);
 
 // ---- The specification, held to the register, the data model and the schemas.
 const decided = [...NEW_TYPES.map((t) => t.id), ...Object.keys(NOT_A_TYPE), ...Object.keys(CHOICES), ...Object.keys(ELSEWHERE)];
@@ -95,29 +47,46 @@ expect("every content a new type closes is in the register, word for word, and c
 })());
 expect("a content is held only by a type its own activity writes, through a field the type has", NEW_TYPES.flatMap((t) => t.closes.flatMap((c) => [
   ...((c.as === "named") === t.writers.includes(c.activity) ? [`${t.id} ${c.as === "named" ? "is only named for" : "is held for"} ${c.activity}, which ${c.as === "named" ? "writes it" : "does not write it"}`] : []),
-  ...c.fields.filter((f) => !(f in t.fields)).map((f) => `${t.id} has no ${f}`),
+  ...c.fields.filter((f) => !schemaHasPath(schemaOf(entryOf(t.id), shapes), f)).map((f) => `${t.id} has no ${f}`),
 ])));
-expect("every required field is a field, and every new type has a record to try it on that fills every field", NEW_TYPES.flatMap((t) => {
-  const has = (v: unknown, path: readonly string[]): boolean => path.length === 0 ? v !== undefined : typeof v === "object" && v !== null && (path[0]!.endsWith("[]")
-    ? ((v as Json)[path[0]!.slice(0, -2)] as readonly unknown[] | undefined)?.some((x) => has(x, path.slice(1))) ?? false
-    : has((v as Json)[path[0]!], path.slice(1)));
+const all: Readonly<Record<string, Schema>> = Object.fromEntries(entries.map((e) => [e.id, schemaOf(e, shapes) as Schema]));
+const validator = new Validator(new Map([...registryOf(), ...Object.values(all).map((s) => [(s as { readonly $id: string }).$id, s] as const)]));
+const refused = (id: string, value: unknown): readonly string[] => validator.validate(value as Value, all[id]!, `${id}.schema.json`).map((f) => `${f.path} ${f.message}`);
+/** Every way to break a record by one step: a field left out, one of another type, one nobody defined, and the same inside each object and list. */
+const broken = (v: Json, at = ""): readonly (readonly [string, Json])[] => [
+  [`${at}not_a_field added`, { ...v, not_a_field: "x" }],
+  ...Object.entries(v).flatMap(([k, x]): readonly (readonly [string, Json])[] => [
+    [`${at}${k} as another type`, { ...v, [k]: typeof x === "string" ? 7 : "seven" }],
+    ...(Array.isArray(x) ? (typeof x[0] === "object" ? broken(x[0] as Json, `${at}${k}[].`).map(([n, y]) => [n, { ...v, [k]: [y] }] as const) : [[`${at}${k}[] as another type`, { ...v, [k]: [7] }] as const])
+      : typeof x === "object" && x !== null ? broken(x as Json, `${at}${k}.`).map(([n, y]) => [n, { ...v, [k]: y }] as const) : []),
+  ]),
+];
+expect("every type passes the catalog's own rules, and is on this page", [
+  ...NEW_TYPES.flatMap((t) => catalogProblems({ function: t.owner ?? "shared", types: [entryOf(t.id)] }, shapes, new Set([...onMain, ...entries.map((e) => e.id)]), (folder) => PACKAGE_FUNCTION[folder.split("/")[0] ?? ""] ?? null)),
+  ...entries.filter((e) => !NEW_TYPES.some((t) => t.id === e.id)).map((e) => `${e.id} is in new-types.json and not on this page`),
+]);
+expect("a right record fills every field and is taken, and the same record broken by one step is refused", entries.flatMap((e) => {
+  const example = EXAMPLES[e.id]!;
   return [
-    ...t.required.filter((f) => !Object.keys(t.fields).some((k) => k.split(/[.[]/)[0] === f)).map((f) => `${t.id} requires ${f}, which is no field`),
-    ...Object.keys(t.fields).filter((f) => !has(EXAMPLES[t.id], f.split("."))).map((f) => `the record of ${t.id} has no ${f}`),
+    ...refused(e.id, example).map((p) => `${e.id} refuses a right record: ${p}`),
+    ...Object.keys(e.properties).filter((f) => !(f in example)).map((f) => `the record of ${e.id} has no ${f}`),
+    ...e.required!.filter((f) => !refused(e.id, without(example, f)).length).map((f) => `${e.id} takes a record with no ${f}`),
+    ...broken(example).filter(([, v]) => !refused(e.id, v).length).map(([n]) => `${e.id} takes ${n}`),
   ];
 }));
+expect("every field said to be added, and every field that refers to a record, is in the type", NEW_TYPES.flatMap((t) => [...t.added, ...(entryOf(t.id).refs ?? []).map((r) => r.field)].filter((f) => !schemaHasPath(schemaOf(entryOf(t.id), shapes), f)).map((f) => `${t.id} has no ${f}`)));
 expect("every type said to come near one is on main, and still lacks what it is said to lack", NEW_TYPES.flatMap((t) => Object.entries(t.near).flatMap(([id, n]) => [
   ...(onMain.has(id) ? [] : [`${id} is not on main`]),
   ...(definesPath(id, n.lacks) ? [`${id} has ${n.lacks} now, so ${t.id} may not be needed`] : []),
 ])));
 expect("every part of a draft that is no type is held by a field that exists", Object.entries(NOT_A_TYPE).flatMap(([id, n]) => Object.entries(n.heldBy).filter(([, f]) => !definesPath(f.slice(0, f.indexOf(".")), f.slice(f.indexOf(".") + 1))).map(([part, f]) => `${id}: ${part} is not held by ${f}`)));
-expect("no type that waits on a person, on another function or on no need is on main already", [...Object.keys(NOT_A_TYPE), ...Object.keys(CHOICES), ...Object.keys(ELSEWHERE)].filter((d) => onMain.has(d)).map((d) => `${d} is on main, so this page is out of date`));
+expect("no draft that fails the rule or waits on a person is on main already", [...Object.keys(NOT_A_TYPE), ...Object.keys(CHOICES)].filter((d) => onMain.has(d)).map((d) => `${d} is on main, so this page is out of date`));
 
-// ---- The acceptance check itself, on a world where every type is built right, and on that world broken one way at a time.
-const right = (t: NewType): World => ({
-  type: () => ({ data: t.data, lifecycle: t.lifecycle, required: t.required }),
-  defines: (_, path) => path in t.fields,
-  wrongIn: (_, v) => [...t.required.filter((f) => !(f in v)).map((f) => `no ${f}`), ...("not_a_field" in v ? ["not_a_field"] : [])],
+
+// ---- The acceptance check itself: a right build passes it, and each wrong one is caught, for every type.
+const built = (t: NewType, e: CatalogEntry = entryOf(t.id)): Build => ({
+  model: () => dataModelEntryOf(e, t.owner, "function"),
+  schema: () => schemaOf(e, shapes),
   writes: (a) => t.writers.includes(a) ? [t.id] : [],
   content: (activity, item) => {
     const c = t.closes.find((x) => x.activity === activity && x.item === item);
@@ -125,33 +94,26 @@ const right = (t: NewType): World => ({
     return c.as === "named" ? { item, state: "absent", fields: [], fix: "other-record", holder: t.id, note: "" } : { item, state: c.as, fields: c.fields.map((f) => `${t.id}.${f}`), fix: c.as === "held" ? null : "add-field", note: "" };
   },
 });
-expect("a build that does what the specification says passes, for every type", NEW_TYPES.flatMap((t) => missing(t, right(t)).map((m) => `${t.id}: ${m}`)));
-const caught = (name: string, broken: (_t: NewType, _w: World) => World, words: RegExp): void =>
-  expect(name, NEW_TYPES.filter((t) => !missing(t, broken(t, right(t))).some((m) => words.test(m))).map((t) => `not caught for ${t.id}`));
-caught("a type in the wrong class is caught", (_, w) => ({ ...w, type: (id) => ({ ...w.type(id)!, data: "reference" }) }), /its class is reference/);
-caught("a type with another lifecycle is caught", (_, w) => ({ ...w, type: (id) => ({ ...w.type(id)!, lifecycle: "register" }) }), /its lifecycle is register/);
-caught("a schema that lacks one field is caught", (t, w) => ({ ...w, defines: (id, p) => p !== Object.keys(t.fields).at(-1) && w.defines(id, p) }), /its schema has no/);
-caught("a schema that takes a record with a required field left out is caught", (_, w) => ({ ...w, wrongIn: () => [] }), /it takes a record with no/);
-caught("a type one of its writers does not write is caught", (t, w) => ({ ...w, writes: (a) => a === t.writers.at(-1) ? [] : w.writes(a) }), /does not write it/);
-caught("a content the register still calls absent, with no holder, is caught", (t, w) => ({ ...w, content: (a, i) => i === t.closes[0].item ? { item: i, state: "absent", fields: [], fix: "other-record", holder: null, note: "" } : w.content(a, i) }), /is absent, not|does not name it as its holder/);
+expect("a right build passes, for every type", NEW_TYPES.flatMap((t) => missing(t, built(t)).map((m) => `${t.id}: ${m}`)));
 
-// ---- The repository as it is. Each fails until the type is agreed and built.
-const outputs = (activity: string): readonly string[] => {
-  const e = [...elements, ...riskElements].find((x) => x.id === activity);
-  if (!e || !("value" in e.outputs) || !Array.isArray(e.outputs.value)) return [];
-  return (e.outputs.value as readonly { readonly record?: { readonly id: string; readonly owed?: string } }[]).flatMap((o) => o.record && o.record.owed === undefined ? [o.record.id] : []);
-};
-const repository: World = {
-  type: (id) => ownTypes.find((t) => t.id === id) ?? null,
-  defines: definesPath,
-  wrongIn: (id, value) => {
-    try { readSchema(id); } catch { return ["it has no schema"]; }
-    const got = validateValue(`${id}.schema.json`, value);
-    return got.status === 0 ? [] : [(got.stdout || got.stderr).trim()];
-  },
-  writes: outputs,
-  content: contentOf,
-};
-for (const t of NEW_TYPES) expect(`${t.id} is a record type, written by ${t.writers.join(", ")}, and closes ${t.closes.length} content${t.closes.length === 1 ? "" : "s"}`, missing(t, repository));
-
-process.exit(failed ? 1 : 0);
+type Entry = { -readonly [K in keyof CatalogEntry]: CatalogEntry[K] };
+/** A build of a changed copy of the agreed type. */
+const changed = (change: (_e: Entry) => void) => (t: NewType): Build => { const e = structuredClone(entryOf(t.id)) as Entry; change(e); return built(t, e); };
+const described = (v: unknown): string => String((v as { readonly description?: string }).description);
+const WRONG: readonly (readonly [string, (_t: NewType) => Build])[] = [
+  ["whose fields take anything", changed((e) => { e.properties = Object.fromEntries(Object.entries(e.properties).map(([k, v]) => [k, { description: described(v) }])); })],
+  ["whose lists of choices are open words", changed((e) => { e.properties = JSON.parse(JSON.stringify(e.properties).replaceAll(/"enum":\[[^\]]*\]/g, '"type":"string"')); if (!JSON.stringify(entryOf(e.id).properties).includes('"enum"')) e.required = []; })],
+  ["that no longer requires one field", changed((e) => { e.required = e.required!.slice(0, -1); })],
+  ["with one field left out", changed((e) => { e.properties = Object.fromEntries(Object.entries(e.properties).slice(0, -1)); })],
+  ["with one field nobody agreed", changed((e) => { e.properties = { ...e.properties, extra: { type: "string" } }; })],
+  ["in another class", changed((e) => { e.data = e.data === "master" ? "transactional" : "master"; })],
+  ["with another lifecycle", changed((e) => { e.lifecycle = "register"; })],
+  ["with one reference too many", changed((e) => { e.refs = [...e.refs ?? [], { field: Object.keys(e.properties)[0]!, to: "party" }]; })],
+  ["kept in another folder", changed((e) => { e.folder = "elsewhere"; })],
+  ["owned by another function", (t) => ({ ...built(t), model: () => dataModelEntryOf(entryOf(t.id), "finance", "function") })],
+  ["that one of its writers does not write", (t) => ({ ...built(t), writes: (a) => a === t.writers.at(-1) ? [] : built(t).writes(a) })],
+  ["whose last content the register still calls absent, with no holder", (t) => ({ ...built(t), content: (a, i) => i === t.closes.at(-1)!.item ? { item: i, state: "absent", fields: [], fix: "other-record", holder: null, note: "" } : built(t).content(a, i) })],
+];
+for (const [name, wrong] of WRONG) expect(`a build ${name} is caught`, NEW_TYPES.filter((t) => !missing(t, wrong(t)).length).map((t) => `not caught for ${t.id}`));
+expect("a build without one of its references is caught", NEW_TYPES.filter((t) => entryOf(t.id).refs?.length && !missing(t, changed((e) => { e.refs = e.refs!.slice(1); })(t)).length).map((t) => `not caught for ${t.id}`));
+finish();

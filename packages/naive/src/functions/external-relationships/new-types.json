@@ -1,0 +1,1092 @@
+{
+  "note": "The seven record types new-types.ts proposes, each written as its line in record-types.json will be. Nothing reads this file but the tests of the proposal. The field named relationship gets its reference once that record type exists. Not agreed yet.",
+  "types": [
+    {
+      "id": "relationship-assessment",
+      "title": "Relationship assessment",
+      "description": "One judgement, on one day, of the business's tie with one outside body: how much the body can help or harm the business, how good the tie is and what shows it, where it is weak, and what it would take to better it. A later judgement is a new record. Who holds the tie is on the relationship.",
+      "folder": "relationships/assessments",
+      "data": "transactional",
+      "lifecycle": null,
+      "standard": "AA1000 Stakeholder Engagement Standard 2015, map stakeholders",
+      "required": [
+        "relationship",
+        "assessed_on",
+        "assessed_by",
+        "influence",
+        "standing",
+        "shown_by"
+      ],
+      "properties": {
+        "relationship": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The relationship id: one party in one role"
+        },
+        "assessed_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was judged"
+        },
+        "assessed_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The person id of whoever judged it, because a judgement nobody owns is no fact"
+        },
+        "influence": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "description": "How much the body can help or harm the business"
+        },
+        "can_help": {
+          "type": "string",
+          "description": "How it can help"
+        },
+        "can_harm": {
+          "type": "string",
+          "description": "How it can harm"
+        },
+        "standing": {
+          "enum": [
+            "none",
+            "weak",
+            "sound",
+            "strong"
+          ],
+          "description": "How good the tie is"
+        },
+        "shown_by": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The routes of the meetings, interactions or other records that show it, or that no record does"
+        },
+        "meets_purpose": {
+          "enum": [
+            "yes",
+            "partly",
+            "no"
+          ],
+          "description": "Whether the relationship does what it is for"
+        },
+        "works": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What is good about it"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Where the tie is weak or missing"
+        },
+        "signs": {
+          "type": "array",
+          "description": "Each sign the engagement program set, and whether it was seen",
+          "items": {
+            "type": "object",
+            "required": [
+              "sign",
+              "seen"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "sign": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The sign, as the program words it"
+              },
+              "seen": {
+                "type": "boolean",
+                "description": "Whether it was seen"
+              }
+            }
+          }
+        },
+        "takes": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "description": "What it would take to better it",
+          "properties": {
+            "people": {
+              "type": "string",
+              "description": "Who it would take"
+            },
+            "hours": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The working time it would take"
+            },
+            "cost": {
+              "type": "object",
+              "required": [
+                "value",
+                "currency"
+              ],
+              "additionalProperties": false,
+              "description": "The money it would take",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                }
+              }
+            }
+          }
+        }
+      },
+      "refs": [],
+      "source_role": "of-record",
+      "need_now": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "A business has time for a few outside bodies, and it can only choose which once it has judged what each could do and how it stands with them"
+    },
+    {
+      "id": "engagement-program",
+      "title": "Engagement program",
+      "description": "The plan for one relationship: what the business wants from it, what will show that it works, which contacts are made and in what order, and how long to wait between them. The engagement itself is a workflow run that reads this plan, and each contact held is a meeting, so nothing here says how far it has come.",
+      "folder": "relationships/engagement-programs",
+      "data": "transactional",
+      "lifecycle": "document",
+      "standard": "AA1000 Stakeholder Engagement Standard 2015, plan and prepare",
+      "required": [
+        "relationship",
+        "purpose",
+        "signs"
+      ],
+      "properties": {
+        "relationship": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The relationship id: one party in one role; one plan serves one relationship"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the business wants from the engagement, set before any contact"
+        },
+        "signs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What will show that it works, set before it starts"
+        },
+        "opening": {
+          "type": "object",
+          "required": [
+            "by"
+          ],
+          "additionalProperties": false,
+          "description": "Who makes the first contact, and through whom",
+          "properties": {
+            "by": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person id of whoever makes the first contact"
+            },
+            "through": {
+              "type": "string",
+              "description": "The party id of whoever introduces them, where someone does"
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "description": "The contacts planned, in order",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "means",
+              "purpose",
+              "by"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "A short name for the contact, unique in the plan"
+              },
+              "means": {
+                "enum": [
+                  "meeting",
+                  "call",
+                  "letter",
+                  "email",
+                  "paper",
+                  "event",
+                  "teaching",
+                  "trade-group"
+                ],
+                "description": "How they are reached"
+              },
+              "purpose": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What this contact is for"
+              },
+              "by": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The person id of whoever makes it"
+              },
+              "planned_for": {
+                "type": "string",
+                "format": "date",
+                "description": "The day it is planned for, where one is set"
+              },
+              "prepare": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "What must be read or prepared first"
+              },
+              "answer": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What the other side gives back"
+              },
+              "answer_by": {
+                "type": "string",
+                "format": "date",
+                "description": "The day their answer is due"
+              }
+            }
+          }
+        },
+        "spacing": {
+          "type": "object",
+          "required": [
+            "wait",
+            "set_by"
+          ],
+          "additionalProperties": false,
+          "description": "How long to wait before the next contact",
+          "properties": {
+            "wait": {
+              "type": "string",
+              "pattern": "^P([0-9]+[YMWD])+$",
+              "description": "The least time between two contacts, as an ISO 8601 duration such as P30D"
+            },
+            "set_by": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person id of whoever set it, because only a person does"
+            }
+          }
+        },
+        "most_contacts": {
+          "type": "object",
+          "required": [
+            "count",
+            "set_by"
+          ],
+          "additionalProperties": false,
+          "description": "The most contacts to make; with none set, only a refusal or a person ends it",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "set_by": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person id of whoever set the limit"
+            }
+          }
+        }
+      },
+      "refs": [
+        {
+          "field": "opening.through",
+          "to": "party"
+        }
+      ],
+      "source_role": "of-record",
+      "need_now": {
+        "discovery": 0,
+        "validation": 0.3,
+        "beachhead": 0.5,
+        "scale": 0.7,
+        "platform": 0.7
+      },
+      "why": "Investors, lenders and agencies answer to steady contact with a reason behind it, and a founder who plans none writes only when something is wrong"
+    },
+    {
+      "id": "advice-given",
+      "title": "Advice given",
+      "description": "One piece of advice the business asked for: the question, who was asked and what they know of it, what they were told, what they stand to gain, what they said, and what was done with it. It is open when the question is put, resolved when the advice is in writing and closed when a person has said what came of it.",
+      "folder": "business/advice-given",
+      "data": "transactional",
+      "lifecycle": "case",
+      "standard": "ISO 37000:2021 stakeholder engagement",
+      "required": [
+        "question",
+        "advisor",
+        "stake"
+      ],
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The question put to them"
+        },
+        "relationship": {
+          "type": "string",
+          "description": "The relationship id: one party in one role, where the question bears on one"
+        },
+        "advisor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The person id, or the party id of someone outside"
+        },
+        "knows": {
+          "type": "string",
+          "description": "What they know of the matter"
+        },
+        "told": {
+          "type": "string",
+          "description": "What they were told"
+        },
+        "keep_private": {
+          "type": "string",
+          "description": "What they were asked to keep to themselves"
+        },
+        "stake": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What they stand to gain from the answer, or that they stand to gain nothing"
+        },
+        "said": {
+          "type": "string",
+          "description": "What they advised, in writing"
+        },
+        "differs": {
+          "type": "array",
+          "description": "Where another advisor said something else",
+          "items": {
+            "type": "object",
+            "required": [
+              "advice",
+              "how"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "advice": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The id of the other advice"
+              },
+              "how": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Where the two differ"
+              }
+            }
+          }
+        },
+        "heard_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they gave it"
+        },
+        "heard_in": {
+          "type": "string",
+          "description": "The route of the meeting or interaction it was given in"
+        },
+        "ask_again_on": {
+          "type": "string",
+          "format": "date",
+          "description": "When they are asked again"
+        },
+        "done": {
+          "type": "string",
+          "description": "What was done with the advice, and why where it was not followed"
+        }
+      },
+      "refs": [
+        {
+          "field": "differs[].advice",
+          "to": "advice-given"
+        }
+      ],
+      "source_role": "of-record",
+      "need_now": {
+        "discovery": 0.2,
+        "validation": 0.3,
+        "beachhead": 0.4,
+        "scale": 0.5,
+        "platform": 0.5
+      },
+      "why": "A founder asks many people for advice, and without the question, the stake and the outcome beside each answer the loudest advisor wins"
+    },
+    {
+      "id": "interest-declaration",
+      "title": "Interest declaration",
+      "description": "One interest that someone who decides or acts for the business said they have in a matter: who they are, the matter, what they or someone close to them stands to gain, the day they said so, and what was done about it. A person closes it, which is the agreement to what was done.",
+      "folder": "relationships/interests",
+      "data": "transactional",
+      "lifecycle": "case",
+      "standard": "ISO 37009:2025 conflict of interest; ABA Model Rule 1.7",
+      "required": [
+        "person",
+        "capacity",
+        "matter",
+        "interest",
+        "whose",
+        "declared_on"
+      ],
+      "properties": {
+        "person": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The person id, or the party id of someone outside"
+        },
+        "capacity": {
+          "enum": [
+            "director",
+            "manager",
+            "outside-counsel",
+            "other"
+          ],
+          "description": "In what capacity they decide or act for the business"
+        },
+        "matter": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The route of the matter it bears on, such as a legal matter, a board meeting or a decision"
+        },
+        "interest": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What they, someone close to them or another client stands to gain or lose"
+        },
+        "whose": {
+          "enum": [
+            "their-own",
+            "someone-close",
+            "another-client"
+          ],
+          "description": "Whose interest it is"
+        },
+        "declared_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they said so"
+        },
+        "handled_by": {
+          "enum": [
+            "nothing-needed",
+            "left-the-room",
+            "did-not-vote",
+            "gave-up-the-work",
+            "gave-up-the-interest",
+            "consent-in-writing"
+          ],
+          "description": "What was done about it"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why that was enough"
+        },
+        "answered_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The person id of whoever said it was enough, who is never the one who declared it"
+        }
+      },
+      "refs": [],
+      "source_role": "of-record",
+      "need_now": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.2,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "A decision taken by someone who gains from it can be undone in court, and a note made on the day is the only proof that they stepped back"
+    },
+    {
+      "id": "matter-budget",
+      "title": "Matter budget",
+      "description": "One version of the plan and budget an outside lawyer sent for one legal matter: how they mean to handle it, what each stage will cost and by when, and the rates and assumptions behind the figures. A person approves the version the work goes ahead on, and a newer version replaces it.",
+      "folder": "relationships/matter-budgets",
+      "data": "transactional",
+      "lifecycle": "document",
+      "standard": "LEDES budget format; UTBMS task codes; ABA Model Rule 1.5",
+      "required": [
+        "matter",
+        "from",
+        "version",
+        "stages"
+      ],
+      "properties": {
+        "matter": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The legal matter id"
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The party id of the lawyer or firm that sent it"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Its number among the budgets sent for this matter"
+        },
+        "sent_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was sent"
+        },
+        "plan": {
+          "type": "string",
+          "description": "How they mean to handle the matter"
+        },
+        "expected_result": {
+          "type": "string",
+          "description": "The result they expect"
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "description": "What each stage will cost; the total is the sum of the fees and the expenses",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "cost"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The stage of the work"
+              },
+              "task_code": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]{3}$",
+                "description": "The UTBMS code its hours are billed under, such as L110"
+              },
+              "cost": {
+                "type": "object",
+                "required": [
+                  "value",
+                  "currency"
+                ],
+                "additionalProperties": false,
+                "description": "What its fees will come to",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                }
+              },
+              "by": {
+                "type": "string",
+                "format": "date",
+                "description": "When it will be done"
+              },
+              "hours": {
+                "type": "number",
+                "minimum": 0,
+                "description": "The hours expected"
+              },
+              "expenses": {
+                "type": "array",
+                "description": "What it will cost beside the fees",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "what",
+                    "amount"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "what": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Travel, an expert, an investigator or another cost"
+                    },
+                    "amount": {
+                      "type": "object",
+                      "required": [
+                        "value",
+                        "currency"
+                      ],
+                      "additionalProperties": false,
+                      "description": "What it will come to",
+                      "properties": {
+                        "value": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "rates": {
+          "type": "array",
+          "description": "The hourly rates behind the figures",
+          "items": {
+            "type": "object",
+            "required": [
+              "who",
+              "rate"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "who": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The lawyer, or their level, the rate is for"
+              },
+              "rate": {
+                "type": "object",
+                "required": [
+                  "value",
+                  "currency"
+                ],
+                "additionalProperties": false,
+                "description": "What an hour costs",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The guesses the figures rest on"
+        },
+        "finance_found": {
+          "type": "string",
+          "description": "What Finance found when it read it"
+        },
+        "serves": {
+          "type": "array",
+          "description": "Which functions the work serves, and whether each stands behind the cost",
+          "items": {
+            "type": "object",
+            "required": [
+              "function",
+              "backs"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "function": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The function id"
+              },
+              "backs": {
+                "type": "boolean",
+                "description": "Whether it stands behind the cost"
+              }
+            }
+          }
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What the business asked them about it before saying yes or no"
+        },
+        "change_rule": {
+          "type": "string",
+          "description": "How a later change is told and agreed"
+        },
+        "document": {
+          "type": "string",
+          "description": "The artifact id of the budget as it was sent"
+        }
+      },
+      "refs": [
+        {
+          "field": "matter",
+          "to": "legal-matter"
+        },
+        {
+          "field": "from",
+          "to": "party"
+        },
+        {
+          "field": "document",
+          "to": "artifact"
+        }
+      ],
+      "decision_class": "spend-money",
+      "source_role": "of-record",
+      "need_now": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "A legal bill can only be checked against what was agreed before the work began"
+    },
+    {
+      "id": "counsel-work",
+      "title": "Counsel work",
+      "description": "One piece of work asked of an outside lawyer or expert on one legal matter, such as advice, a filing or a report on how the case stands: what was asked for and by when, what it says of the case, what the business must choose, and what the check of it found. It is resolved when the work is handed over and closed when a person confirms that it answers what was asked.",
+      "folder": "relationships/counsel-work",
+      "data": "transactional",
+      "lifecycle": "case",
+      "still_open": {
+        "in-progress": [
+          "due"
+        ]
+      },
+      "standard": "ISO 9001:2015 clause 8.4 on what outside parties provide; UTBMS task codes",
+      "required": [
+        "matter",
+        "from",
+        "kind",
+        "asked"
+      ],
+      "properties": {
+        "matter": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The legal matter id"
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The party id of the lawyer or expert"
+        },
+        "kind": {
+          "enum": [
+            "advice",
+            "filing",
+            "paper",
+            "status-report",
+            "expert-report",
+            "other"
+          ],
+          "description": "What kind of work it is"
+        },
+        "asked": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What was asked for"
+        },
+        "asked_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was asked for"
+        },
+        "due": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it is wanted"
+        },
+        "received_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was handed over"
+        },
+        "stands": {
+          "type": "string",
+          "description": "Where the case stands, as it says"
+        },
+        "next": {
+          "type": "string",
+          "description": "What comes next"
+        },
+        "choices": {
+          "type": "array",
+          "description": "What the business must choose",
+          "items": {
+            "type": "object",
+            "required": [
+              "choice",
+              "by"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "choice": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What must be chosen"
+              },
+              "by": {
+                "type": "string",
+                "format": "date",
+                "description": "The day it must be chosen by"
+              }
+            }
+          }
+        },
+        "likely_end": {
+          "type": "string",
+          "description": "How they think it will end"
+        },
+        "could_cost": {
+          "type": "object",
+          "required": [
+            "value",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "description": "What that end could cost",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        "unbilled": {
+          "type": "object",
+          "required": [
+            "value",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "description": "Work done and not yet billed on the day it reports",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        "next_cost": {
+          "type": "object",
+          "required": [
+            "value",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "description": "What the next period is expected to cost",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        "check_found": {
+          "type": "string",
+          "description": "Whether it answers what was asked, and what is missing"
+        },
+        "document": {
+          "type": "string",
+          "description": "The artifact id of the work itself"
+        },
+        "readers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The person ids of those who may read it, so that it stays confidential"
+        }
+      },
+      "refs": [
+        {
+          "field": "matter",
+          "to": "legal-matter"
+        },
+        {
+          "field": "from",
+          "to": "party"
+        },
+        {
+          "field": "document",
+          "to": "artifact"
+        }
+      ],
+      "source_role": "of-record",
+      "need_now": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "Papers from counsel carry the dates and choices a case is lost on, and they lose their protection once the wrong person reads them"
+    },
+    {
+      "id": "ip-use",
+      "title": "Use of intellectual property",
+      "description": "One use by someone outside of a thing the business owns, such as a brand, a text, a design or an invention, as it was found: which right, who uses it, where and since when, who found it, whether a licence allows it and whether its terms are kept, and what was done about it. A person closes it.",
+      "folder": "relationships/ip-uses",
+      "data": "transactional",
+      "lifecycle": "case",
+      "standard": "ISO 56005:2020 intellectual property management",
+      "required": [
+        "right",
+        "used_by",
+        "where",
+        "found_on",
+        "allowed"
+      ],
+      "properties": {
+        "right": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the intellectual property asset"
+        },
+        "used_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who uses it, by the name they use it under"
+        },
+        "party": {
+          "type": "string",
+          "description": "The party id, once the business holds a party record for them"
+        },
+        "where": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where it was seen: a link, a shop, a product or a registry entry"
+        },
+        "since": {
+          "type": "string",
+          "format": "date",
+          "description": "Since when, as far as is known"
+        },
+        "found_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was found"
+        },
+        "found_by": {
+          "type": "string",
+          "description": "The person or program that found it"
+        },
+        "searched": {
+          "type": "string",
+          "description": "Where they looked"
+        },
+        "allowed": {
+          "enum": [
+            "unknown",
+            "licensed",
+            "allowed-by-law",
+            "not-allowed"
+          ],
+          "description": "Whether they may use it"
+        },
+        "licence": {
+          "type": "string",
+          "description": "The contract id that allows it, where one does"
+        },
+        "terms_kept": {
+          "enum": [
+            "unknown",
+            "kept",
+            "broken"
+          ],
+          "description": "Whether they keep to the licence's terms"
+        },
+        "done": {
+          "type": "string",
+          "description": "What was done about it"
+        },
+        "matter": {
+          "type": "string",
+          "description": "The legal matter id, where it became one"
+        }
+      },
+      "refs": [
+        {
+          "field": "right",
+          "to": "ip-asset"
+        },
+        {
+          "field": "party",
+          "to": "party"
+        },
+        {
+          "field": "licence",
+          "to": "contract"
+        },
+        {
+          "field": "matter",
+          "to": "legal-matter"
+        }
+      ],
+      "source_role": "of-record",
+      "need_now": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "A right nobody watches is worth less each year, and a trademark left undefended can be lost"
+    }
+  ]
+}

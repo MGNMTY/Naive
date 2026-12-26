@@ -8,10 +8,13 @@
     "kinds": [],
     "effect": [],
     "edge_cases": [],
-    "acceptance": ["packages/naive/src/functions/external-relationships/new-types-test.ts"],
-    "skeleton": "be56c23244b927409f3c097a406959299afc2d71",
+    "acceptance": ["packages/naive/src/functions/external-relationships/new-types-acceptance-test.ts"],
+    "skeleton": "e4d5893969f13666d9ed1959ace423d05f94140e",
     "frozen": [
+      "packages/naive/src/functions/external-relationships/new-types-acceptance-test.ts",
+      "packages/naive/src/functions/external-relationships/new-types-for-tests.ts",
       "packages/naive/src/functions/external-relationships/new-types-test.ts",
+      "packages/naive/src/functions/external-relationships/new-types.json",
       "packages/naive/src/functions/external-relationships/new-types.ts"
     ],
     "agreed_by": "not agreed yet"

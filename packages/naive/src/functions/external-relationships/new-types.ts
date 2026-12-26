@@ -3,13 +3,14 @@
 // here to one rule: a record is a fact the business asserts, never a document, a section of one, a grouping of other
 // records or a number worked out from them.
 //
-//   NEW_TYPES     passes the rule, and no type on main holds it: its class, its fields, who writes it and what it closes
+//   NEW_TYPES     passes the rule, and no type on main holds it: who writes it, what it closes and what it is made from
 //   NOT_A_TYPE    fails the rule, and which records already hold it
 //   CHOICES       two answers both work, so a person picks; nothing here picks
 //   ELSEWHERE     another function's draft, or a shared one, that our documents wait for; we do not add it
 //
-// new-types-test.ts holds this page to the register, the schemas and the data model, and fails for each new type until
-// its schema, its class and its writer are there and the contents it closes are held.
+// new-types.json holds each new type in full: its class, its lifecycle, its references, and the shape and meaning of every
+// field, written as its line in record-types.json will be. new-types-test.ts holds both files to the register, the
+// schemas and the data model, and passes. new-types-acceptance-test.ts fails until each type is built as it stands here.
 
 /** One content of a document in document-contents.json that the type closes. */
 export type Closes = {
@@ -26,12 +27,10 @@ export type NewType = {
   readonly id: string;
   /** Why it is a fact and not a document or a computation. */
   readonly fact: string;
-  readonly data: "master" | "transactional" | "reference";
-  /** The shape of its status, as record-types.json names it; null for a record that is written once and never moves. */
-  readonly lifecycle: "document" | "case" | null;
-  readonly required: readonly string[];
-  /** Every field path and what it holds. One marked "added" was not in the draft, and a content below needs it. */
-  readonly fields: Readonly<Record<string, string>>;
+  /** Fields that were not in the draft of December 23, and that a content below or the rule needs. */
+  readonly added: readonly string[];
+  /** The function that owns it; null for the venture, when two functions write it. */
+  readonly owner: "external-relationships" | null;
   readonly writers: readonly [string, ...string[]];
   /** What its writer does when what it is made from is missing, not good enough, changed or taken back. */
   readonly inputs: { readonly missing: string; readonly poor: string; readonly changed: string; readonly takenBack: string };
@@ -44,27 +43,8 @@ export const NEW_TYPES: readonly NewType[] = [
   {
     id: "relationship-assessment",
     fact: "what a named person judged on one day, with the records that show it; a later judgement is a new record, and the review of a relationship is worked out from them",
-    data: "transactional", lifecycle: null,
-    required: ["relationship", "assessed_on", "assessed_by", "influence", "standing", "shown_by"],
-    fields: {
-      relationship: "the relationship it is about",
-      assessed_on: "the day it was judged",
-      assessed_by: "added: the person who judged it, because a judgement nobody owns is not a fact",
-      influence: "low, medium or high: how much the body can help or harm the business",
-      can_help: "how it can help",
-      can_harm: "how it can harm",
-      standing: "none, weak, sound or strong: how good the tie is",
-      "shown_by[]": "the records that show it, or that none does",
-      meets_purpose: "added: yes, partly or no: whether the relationship does what it is for",
-      "works[]": "added: what is good about it",
-      "gaps[]": "where it is weak or missing",
-      "signs[].sign": "added: one sign the engagement program set",
-      "signs[].seen": "added: whether it was seen",
-      "takes.people": "who it would take to better it",
-      "takes.hours": "the working time that would take",
-      "takes.cost.value": "the money that would take",
-      "takes.cost.currency": "its currency",
-    },
+    added: ["assessed_by", "meets_purpose", "works[]", "signs[].sign", "signs[].seen"],
+    owner: "external-relationships",
     writers: ["12.2.1.1"],
     inputs: {
       missing: "with no relationship on record there is nothing to judge, so nothing is written",
@@ -85,27 +65,8 @@ export const NEW_TYPES: readonly NewType[] = [
   {
     id: "engagement-program",
     fact: "what the business decided it wants from one relationship, what will show it, and the contacts it planned; how far it has come is read from the meetings held and is never stored here",
-    data: "transactional", lifecycle: "document",
-    required: ["relationship", "purpose", "signs"],
-    fields: {
-      relationship: "the relationship it is for; one plan serves one",
-      purpose: "what the business wants from it, set before any contact",
-      "signs[]": "what will show that it works, set before it starts",
-      "opening.by": "the person who makes the first contact",
-      "opening.through": "the party who introduces them",
-      "steps[].id": "a short name for one contact",
-      "steps[].means": "meeting, call, letter, email, paper, event, teaching or trade-group",
-      "steps[].purpose": "what this contact is for",
-      "steps[].by": "the person who makes it",
-      "steps[].planned_for": "the day it is planned for",
-      "steps[].prepare[]": "what must be read or sent first",
-      "steps[].answer": "added: what the other side gives back",
-      "steps[].answer_by": "added: the day their answer is due",
-      "spacing.wait": "the least time between two contacts",
-      "spacing.set_by": "the person who set it",
-      "most_contacts.count": "the most contacts to make",
-      "most_contacts.set_by": "the person who set it",
-    },
+    added: ["steps[].answer", "steps[].answer_by"],
+    owner: "external-relationships",
     writers: ["12.1.1", "12.1.3", "12.2.2.4", "12.5.1"],
     inputs: {
       missing: "with no relationship on record nothing is planned",
@@ -129,24 +90,8 @@ export const NEW_TYPES: readonly NewType[] = [
   {
     id: "advice-given",
     fact: "that somebody was asked one question, what they said, what they stood to gain, and what was done with it",
-    data: "transactional", lifecycle: "case",
-    required: ["question", "advisor", "stake"],
-    fields: {
-      question: "the question put to them",
-      relationship: "the relationship it bears on, where it bears on one",
-      advisor: "the person, or the party outside",
-      knows: "what they know of the matter, and what qualifies them",
-      told: "what they were told",
-      keep_private: "what they were asked to keep to themselves",
-      stake: "what they stand to gain from the answer, or that they stand to gain nothing",
-      said: "what they advised, in writing",
-      "differs[].advice": "another advice that says something else",
-      "differs[].how": "how it differs",
-      heard_on: "the day they gave it",
-      heard_in: "the meeting or interaction it was given in",
-      ask_again_on: "when they are asked again",
-      done: "what was done with it, and why where it was not followed",
-    },
+    added: [],
+    owner: null,
     // 11.3.2, where Risk and compliance asks an expert, writes it too, so its owner is the venture and not this function.
     writers: ["12.2.1.4", "12.2.1.5", "11.3.2"],
     inputs: {
@@ -173,19 +118,8 @@ export const NEW_TYPES: readonly NewType[] = [
   {
     id: "interest-declaration",
     fact: "that one person said, on one day, that they or someone close stands to gain from a matter, and what was done about it",
-    data: "transactional", lifecycle: "case",
-    required: ["person", "capacity", "matter", "interest", "whose", "declared_on"],
-    fields: {
-      person: "the person, or the party outside",
-      capacity: "director, manager, outside-counsel or other: in what capacity they act for the business",
-      matter: "the record it bears on, such as a legal matter, a contract or a decision",
-      interest: "what they stand to gain or lose, and how they are connected to the other side",
-      whose: "their-own, someone-close or another-client",
-      declared_on: "the day they said so",
-      handled_by: "nothing-needed, left-the-room, did-not-vote, gave-up-the-work, gave-up-the-interest or consent-in-writing",
-      reason: "why that was enough",
-      answered_by: "added: the person who said it was enough, who is never the one who declared it",
-    },
+    added: ["answered_by"],
+    owner: "external-relationships",
     writers: ["12.4.5.2"],
     inputs: {
       missing: "a lawyer who has said nothing about conflicts is asked, and is not engaged until they answer",
@@ -206,35 +140,8 @@ export const NEW_TYPES: readonly NewType[] = [
   {
     id: "matter-budget",
     fact: "what one firm said on one day its work on one matter would cost, stage by stage, and whether a person agreed; the total is the sum of the stages and is never stored",
-    data: "transactional", lifecycle: "document",
-    required: ["matter", "from", "version", "stages"],
-    fields: {
-      matter: "the legal matter",
-      from: "the firm that sent it",
-      version: "its number among those sent for this matter",
-      sent_on: "the day it was sent",
-      plan: "how they mean to handle the matter",
-      expected_result: "the result they expect",
-      "stages[].name": "one stage of the work",
-      "stages[].task_code": "the UTBMS code its hours are billed under",
-      "stages[].hours": "added: the hours expected",
-      "stages[].cost.value": "what the stage's fees will come to",
-      "stages[].cost.currency": "their currency",
-      "stages[].expenses[].what": "added: travel, an expert, an investigator or another cost beside the fees",
-      "stages[].expenses[].amount.value": "added: what it will come to",
-      "stages[].expenses[].amount.currency": "added: its currency",
-      "stages[].by": "when it will be done",
-      "rates[].who": "the lawyer, or their level",
-      "rates[].rate.value": "what an hour costs",
-      "rates[].rate.currency": "its currency",
-      "assumptions[]": "the guesses the figures rest on",
-      finance_found: "what Finance found when it read it",
-      "serves[].function": "a function the work serves",
-      "serves[].backs": "whether it stands behind the cost",
-      "questions[]": "what the business asked before it answered",
-      change_rule: "how a later change is told and agreed",
-      document: "the budget as it was sent",
-    },
+    added: ["stages[].hours", "stages[].expenses"],
+    owner: "external-relationships",
     writers: ["12.4.5.3"],
     inputs: {
       missing: "a firm that has sent none is asked for one, and no work is agreed to",
@@ -257,31 +164,8 @@ export const NEW_TYPES: readonly NewType[] = [
   {
     id: "counsel-work",
     fact: "that one piece of work was asked of a lawyer on one matter, what came back and when, and what it said",
-    data: "transactional", lifecycle: "case",
-    required: ["matter", "from", "kind", "asked"],
-    fields: {
-      matter: "the legal matter",
-      from: "the lawyer or expert",
-      kind: "advice, filing, paper, status-report, expert-report or other",
-      asked: "what was asked for",
-      asked_on: "the day it was asked for",
-      due: "the day it is wanted",
-      received_on: "the day it was handed over",
-      stands: "where the case stands, as it says",
-      next: "what comes next",
-      "choices[].choice": "what the business must choose",
-      "choices[].by": "the day it must be chosen",
-      likely_end: "how they think it will end, and how strong each side's case is",
-      "could_cost.value": "what that end could cost",
-      "could_cost.currency": "its currency",
-      "unbilled.value": "added: work done and not yet billed, on the day it reports",
-      "unbilled.currency": "added: its currency",
-      "next_cost.value": "added: what the next period is expected to cost",
-      "next_cost.currency": "added: its currency",
-      check_found: "whether it answers what was asked, and what is missing",
-      document: "the work itself",
-      "readers[]": "the people who may read it",
-    },
+    added: ["unbilled", "next_cost"],
+    owner: "external-relationships",
     writers: ["12.4.5.4"],
     inputs: {
       missing: "work not in by its day is asked after, and the record stays open",
@@ -305,23 +189,8 @@ export const NEW_TYPES: readonly NewType[] = [
   {
     id: "ip-use",
     fact: "that one right of the business was seen in use by somebody on one day, whether they may, and what was done",
-    data: "transactional", lifecycle: "case",
-    required: ["right", "used_by", "where", "found_on", "allowed"],
-    fields: {
-      right: "the intellectual property asset",
-      used_by: "who uses it, by the name they use it under",
-      party: "the party, once the business holds a record of them",
-      where: "where it was seen",
-      since: "since when, as far as is known",
-      found_on: "the day it was found",
-      found_by: "who found it",
-      searched: "where they looked",
-      allowed: "unknown, licensed, allowed-by-law or not-allowed",
-      licence: "the contract that allows it",
-      terms_kept: "unknown, kept or broken",
-      done: "what was done about it",
-      matter: "the legal matter it became",
-    },
+    added: [],
+    owner: "external-relationships",
     writers: ["12.4.6.1"],
     inputs: {
       missing: "with no right on record nothing is looked for",
