@@ -42,7 +42,7 @@ test("money owed goes below nought, cover for it brings it back, and a rate is r
 test("a deal at a worse rate speaks against cover, whichever way the money goes", () => {
   const kind = (contract: number): string | undefined => {
     const f = factsOf(TODAY, ...business, forward({ contract_rate: { base_currency: "GBP", quote_currency: "USD", rate: contract } }), treasury(1000));
-    return reasonsWithKinds(f, { id: "cover-usd-2026-03-02", question: "", reasons: [{ claim: "The deal", kind: "context", citations: [{ ref: "finance/instruments/buy-dollars.json" }] }] })?.[0]?.kind;
+    return reasonsWithKinds(f, { id: "cover-usd-2026-03-02", status: "open", question: "", reasons: [{ claim: "The deal", kind: "context", citations: [{ ref: "finance/instruments/buy-dollars.json" }] }] })?.[0]?.kind;
   };
   assert.equal(kind(1.2), "against", "1.20 dollars for a pound buys fewer than the 1.25 of today");
   assert.equal(kind(1.3), "for");

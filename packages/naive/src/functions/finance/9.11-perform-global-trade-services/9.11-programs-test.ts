@@ -68,7 +68,7 @@ test("the newest answer is the one asked onto the product, and a request answere
 
 test("only customs codes are offered, two or more, and no reason names another", () => {
   const f = factsOf(TODAY, item("chair-red", "Red chair"), chair, wood, sent("a", "Berlin, Germany", ["chair-red"]), rec(AuthorityNotice, { id: "ruling", status: "closed", authority: "Customs", received_on: "2026-01-01", reference: "R-1", kind: "ruling", subject: "A chair of wood goes under 940169" }));
-  const [q] = codeQuestions(f), fault = (options: string[], claim = "It folds"): string | null | undefined => q?.refuse?.({ id: q.id, question: "", options, reasons: [{ claim, kind: "for" }] });
+  const [q] = codeQuestions(f), fault = (options: string[], claim = "It folds"): string | null | undefined => q?.refuse?.({ id: q.id, status: "open", question: "", options, reasons: [{ claim, kind: "for" }] });
   assert.equal(fault(["940171", "9401.79.00"]), null);
   assert.equal(fault(["940171", "940179"], "Customs put a chair of wood under 940169"), null, "a ruling may be named");
   assert.match(fault(["940171"]) ?? "", /two or more different/);
