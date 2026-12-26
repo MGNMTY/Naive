@@ -5,6 +5,7 @@
 
 import { placeOf } from "../../../../engine/program/acts.ts";
 import type { Facts, Rec } from "../../../../engine/program/program.ts";
+import { requestIdFor, type About } from "../../../../engine/program/request-id.ts";
 import type { RecordHandle } from "../../../../records/record-type.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { LegalMatter } from "../../../../records/types/legal-matter.record.ts";
@@ -23,11 +24,14 @@ const after = (id: string, base: string): number | null => id === base ? 1 : id.
  */
 export const seriesOf = <T extends Named>(records: readonly T[], base: string, names: (_r: T) => boolean): readonly T[] =>
   records.flatMap((r) => { const n = after(r.id, base); return n !== null && names(r) ? [{ n, r }] : []; }).toSorted((a, b) => a.n - b.n).map((x) => x.r);
-/** The first id of a series that no record has. */
-export const freeId = (records: readonly Named[], base: string): string => {
+const numbered = (base: string, n: number): string => n === 1 ? base : `${base}-${n}`;
+/** The first number of a series that no record has. */
+const freeNumber = (records: readonly Named[], nth: (_n: number) => string): number => {
   const taken = new Set(records.map((r) => r.id));
-  for (let n = 1; ; n++) { const id = n === 1 ? base : `${base}-${n}`; if (!taken.has(id)) return id; }
+  for (let n = 1; ; n++) if (!taken.has(nth(n))) return n;
 };
+/** The first id of a series that no record has. */
+export const freeId = (records: readonly Named[], base: string): string => numbered(base, freeNumber(records, (n) => numbered(base, n)));
 const alike = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 /** One thing this process needs from a record type's owner. `on` is what it is for beside the matter. */
@@ -39,7 +43,9 @@ export type Ask = {
   readonly once?: true;
 };
 const requests = (f: Facts): readonly RequestRecord[] => (f.records.get(placeOf(Request)) ?? []).map((r) => r.value as RequestRecord);
-const baseOf = (a: Ask): string => `wants-${a.wants.id}-${a.on[1].startsWith(a.matter.id) || a.once ? a.on[1] : `${a.matter.id}-${a.on[1]}`}`;
+/** What an ask is about, the nth time it is made. One firm may be asked about in two matters, so the matter's id stands before the firm's. */
+const subjectOf = ({ on: [type, on], matter, once }: Ask, n = 1): About => ({ type, id: numbered(on.startsWith(matter.id) || once ? on : `${matter.id}-${on}`, n) });
+const baseOf = (a: Ask): string => requestIdFor(a.wants, subjectOf(a));
 const basisOf = (a: Ask): readonly string[] => [...new Set([basisRef(LegalMatter, a.matter.id), basisRef(...a.on)])];
 /** The last request made for an ask, or null when nobody asked yet. */
 export const askedFor = (f: Facts, a: Ask): RequestRecord | null => seriesOf(requests(f), baseOf(a), (r) => r.wants === a.wants.id && basisOf(a).every((b) => r.basis?.includes(b))).at(-1) ?? null;
@@ -52,7 +58,7 @@ export const toRaise = (f: Facts, asks: readonly Ask[]): readonly Rec[] => asks.
   // Somebody closed a request that said to do nothing, and now the thing is needed again.
   const spent = last !== null && !waits(last) && last.about.startsWith(DROPPED);
   if (last && !spent && (a.once || waits(last) || a.figure === undefined || last.about.includes(a.figure))) return [];
-  const id = freeId(requests(f), baseOf(a));
+  const n = freeNumber(requests(f), (at) => requestIdFor(a.wants, subjectOf(a, at))), id = requestIdFor(a.wants, subjectOf(a, n));
   return [{ id, value: { id, wants: a.wants.id, about: a.about, from: a.from, basis: [...basisOf(a)], raised: f.today, status: "requested" } satisfies RequestRecord }];
 });
 /**

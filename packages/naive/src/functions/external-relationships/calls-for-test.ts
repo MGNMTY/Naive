@@ -39,7 +39,12 @@ const option = (id: string): Files => licence(id, { contract_type: "option", opt
 const matter = (id: string, more: Json = {}): Files => ({ [`${MATTERS}/${id}.json`]: { id, name: "Test dispute", matter_type: "dispute", status: "open", exposure: { value: 9000, currency: "USD" }, ...more } });
 /** A request for a contract, raised on the first day unless `more` says otherwise. */
 const asked = (id: string, from: string, about: string, more: Json = {}): Files =>
-  ({ [requestAt(`wants-contract-${id}`)]: { id: `wants-contract-${id}`, wants: "contract", about, from, basis: [`${CONTRACTS}/${id}`], raised: "2027-03-01", status: "requested", ...more } });
+  ({ [requestAt(`wants-contract--contract--${id}`)]: { id: `wants-contract--contract--${id}`, wants: "contract", about, from, basis: [`${CONTRACTS}/${id}`], raised: "2027-03-01", status: "requested", ...more } });
+/** The same for one that falls due again, whose name ends with its day. */
+const dueAgain = (id: string, from: string, about: string, day: string, more: Json = {}): Files =>
+  ({ [requestAt(`wants-contract--${day}--contract--${id}`)]: { ...asked(id, from, about, more)[requestAt(`wants-contract--contract--${id}`)]!, id: `wants-contract--${day}--contract--${id}` } });
+const renew = (id: string, about: string = RENEW, more: Json = {}): Files => dueAgain(id, "12.4.6.3", about, "2027-03-20", more);
+const takeUp = (id: string, about: string = TAKE_UP, more: Json = {}): Files => dueAgain(id, "12.4.6.4", about, "2027-03-15", more);
 const RENEW = "Renew Test licence or let it end on 2027-03-20", TAKE_UP = "Take up Test licence or let it lapse, by 2027-03-15";
 const nothing = (id: string): string => `Do nothing: ${CONTRACTS}/${id} no longer calls for this`;
 const question = (id: string, claim = "It could cost 9000 USD"): Files => ({ [decisionAt(`resolve-${id}`)]: {
@@ -49,13 +54,13 @@ const question = (id: string, claim = "It could cost 9000 USD"): Files => ({ [de
 /** Two activities of one process that may both want a contract for one subject: one for a contract whose title says one, the other for one that says two. */
 const wantsContract = (activity: string, word: string) => asksFor({
   activity, title: word, opens: `a contract says ${word}`, reads: [Contract],
-  calls: (f) => live(f, Contract).filter(({ value }) => value.title.includes(word)).map(({ id, ref }) => ({ wants: Contract, subject: id, about: `Do ${word}`, basis: [ref] })),
+  calls: (f) => live(f, Contract).filter(({ value }) => value.title.includes(word)).map(({ id, ref }) => ({ wants: Contract, subject: { type: Contract, id }, about: `Do ${word}`, basis: [ref] })),
 });
 const twoAsk = processOf(elementOf("12.4.6"), { title: "Two that ask", activities: { "12.4.6.3": wantsContract("12.4.6.3", "one"), "12.4.6.4": wantsContract("12.4.6.4", "two") } });
 /** One that cannot do without a right, and asks nobody for a contract. No process makes either. */
 const needsRight = processOf(elementOf("12.4.6"), { title: "One that needs a right", activities: { "12.4.6.3": asksFor({
   activity: "12.4.6.3", title: "Needs a right", opens: "there is a right and a contract", reads: [IpAsset, Contract], needs: [IpAsset],
-  calls: (f) => live(f, IpAsset).length ? live(f, Contract).map(({ id, ref }) => ({ wants: Contract, subject: id, about: "Do it", basis: [ref] })) : [],
+  calls: (f) => live(f, IpAsset).length ? live(f, Contract).map(({ id, ref }) => ({ wants: Contract, subject: { type: Contract, id }, about: "Do it", basis: [ref] })) : [],
 }) } });
 
 let failed = 0;
@@ -115,38 +120,39 @@ await holds("once the first no longer wants it the request passes to the second,
   { put: licence("a", { title: "neither" }), after: asked("a", "12.4.6.3", nothing("a")) },
 ]);
 await holds("a licence that was an option after all is asked about as an option", protect, [
-  { put: licence("a"), after: asked("a", "12.4.6.3", RENEW) },
-  { put: option("a"), after: asked("a", "12.4.6.4", TAKE_UP) },
-  { after: asked("a", "12.4.6.4", TAKE_UP) },
-  { put: licence("a"), after: asked("a", "12.4.6.3", RENEW) },
+  { put: licence("a"), after: renew("a") },
+  { put: option("a"), after: { ...renew("a", nothing("a")), ...takeUp("a", TAKE_UP, { raised: "2027-03-02" }) } },
+  { after: { ...renew("a", nothing("a")), ...takeUp("a", TAKE_UP, { raised: "2027-03-02" }) } },
+  { put: licence("a"), after: { ...renew("a"), ...takeUp("a", nothing("a"), { raised: "2027-03-02" }) } },
 ]);
 
 // ---- A request a person has answered, and one that lapsed.
 for (const status of ["approved", "rejected", "withdrawn"]) {
-  const said = asked("a", "12.4.6.3", RENEW, { status });
-  await holds(`a request that is ${status} stands word for word when the contract changes, ends or becomes an option`, protect, [
-    { put: licence("a"), after: asked("a", "12.4.6.3", RENEW) },
-    { put: { ...said, ...licence("a", { ends: "2027-03-10" }) }, after: said },
-    { put: licence("a", { status: "void" }), after: said },
-    { put: option("a"), after: said },
+  const said = renew("a", RENEW, { status }), sooner = (about: string): Files => dueAgain("a", "12.4.6.3", about, "2027-03-10", { raised: "2027-03-03" });
+  await holds(`a request that is ${status} stands word for word when the contract changes, ends or becomes an option, and a day that moved is asked about by itself`, protect, [
+    { put: licence("a"), after: renew("a") },
+    { put: { ...said, ...licence("a", { title: "Second licence" }) }, after: said },
+    { put: licence("a", { ends: "2027-03-10" }), after: { ...said, ...sooner("Renew Test licence or let it end on 2027-03-10") } },
+    { put: licence("a", { status: "void" }), after: { ...said, ...sooner(nothing("a")) } },
+    { put: option("a"), after: { ...said, ...sooner(nothing("a")), ...takeUp("a", TAKE_UP, { raised: "2027-03-05" }) } },
   ]);
 }
 await holds("a request that lapsed and is called for again is worded again, on the day it was first raised", protect, [
-  { put: licence("a"), after: asked("a", "12.4.6.3", RENEW) },
-  { put: licence("a", { status: "void" }), after: asked("a", "12.4.6.3", nothing("a")) },
-  { after: asked("a", "12.4.6.3", nothing("a")) },
-  { put: licence("a", { ends: "2027-03-25" }), after: asked("a", "12.4.6.3", "Renew Test licence or let it end on 2027-03-25") },
+  { put: licence("a"), after: renew("a") },
+  { put: licence("a", { status: "void" }), after: renew("a", nothing("a")) },
+  { after: renew("a", nothing("a")) },
+  { put: licence("a", { title: "Second licence" }), after: renew("a", "Renew Second licence or let it end on 2027-03-20") },
 ]);
 await holds("a request whose contract is gone, the last one there, says so", protect, [
-  { put: licence("a"), after: asked("a", "12.4.6.3", RENEW) },
-  { put: { [`${CONTRACTS}/a.json`]: null }, after: asked("a", "12.4.6.3", nothing("a")) },
+  { put: licence("a"), after: renew("a") },
+  { put: { [`${CONTRACTS}/a.json`]: null }, after: renew("a", nothing("a")) },
 ]);
 
 // ---- Ids with odd but allowed characters. The last is the name of the folder its records are in.
 const odd = ["-", "-a", "a--b", "7", "contracts"], each = (one: (_id: string) => Files): Files => Object.assign({}, ...odd.map(one));
 await holds("a contract with an odd id gets its own request, which cites it, and is worded again under it", protect, [
-  { put: each(licence), after: each((id) => asked(id, "12.4.6.3", RENEW)) },
-  { put: each((id) => licence(id, { status: "void" })), after: each((id) => asked(id, "12.4.6.3", nothing(id))) },
+  { put: each(licence), after: each((id) => renew(id)) },
+  { put: each((id) => licence(id, { status: "void" })), after: each((id) => renew(id, nothing(id))) },
 ]);
 await holds("so does a dispute", resolve, [
   { put: { ...matter("-"), ...matter("matters") }, after: { ...question("-"), ...question("matters") } },
@@ -154,16 +160,16 @@ await holds("so does a dispute", resolve, [
 ]);
 
 // ---- What somebody else raised under a name of ours.
-const others = asked("a", "12.2.3.3", "Draw up the membership agreement with a", { basis: ["decisions/join-a"], raised: "2027-02-01" });
+const others = dueAgain("a", "12.2.3.3", "Draw up the membership agreement with a", "2027-03-20", { basis: ["decisions/join-a"], raised: "2027-02-01" });
 await holds("a request another process raised under the same id is left as it stands, and none is raised beside it", protect, [
   { put: { ...licence("a"), ...others }, after: others },
   { put: licence("a", { status: "void" }), after: others },
 ]);
-const lapsedThere = asked("a", "12.2.3.3", "Do nothing: decisions/join-a no longer calls for this", { basis: ["decisions/join-a"], raised: "2027-02-01" });
+const lapsedThere = dueAgain("a", "12.2.3.3", "Do nothing: decisions/join-a no longer calls for this", "2027-03-20", { basis: ["decisions/join-a"], raised: "2027-02-01" });
 await holds("so is one it no longer calls for, because a run changes only what its own process raised", protect, [{ put: { ...licence("a"), ...lapsedThere }, after: lapsedThere }]);
 const lacking = { [requestAt("wants-ip-asset")]: { id: "wants-ip-asset", wants: "ip-asset", about: "ip-asset is missing", from: "12.4.6.1", basis: ["12.4.6.1@run-1"], raised: "2027-02-01", status: "requested" } };
 await holds("the runner's own request, for a record type that is not there at all, is never told to do nothing", protect, [
-  { put: { ...licence("a"), ...lacking }, after: { ...lacking, ...asked("a", "12.4.6.3", RENEW) } },
+  { put: { ...licence("a"), ...lacking }, after: { ...lacking, ...renew("a") } },
 ]);
 const own = (id: string, ref: string): Files => ({ [decisionAt(id)]: { id, question: "Which one?", options: ["this", "that"], reasons: [{ kind: "for", claim: "Test claim", citations: [{ ref }] }], status: "open" } });
 const theirs = { ...own("resolve-pricing", "strategy/pricing"), ...own("resolve-fees", `${MATTERS}/m`), ...own("resolve-", `${MATTERS}/m`) };
@@ -176,6 +182,18 @@ for (const status of ["decided", "deferred", "withdrawn"]) {
   await holds(`a question that is ${status} stands word for word when the matter changes and closes`, resolve, [
     { put: { ...matter("m", { exposure: { value: 5, currency: "USD" } }), ...said }, after: said },
     { put: matter("m", { status: "closed" }), after: said },
+  ]);
+}
+
+// ---- What falls due again. The first renewal was answered, and the licence now ends a year later.
+const renewal = (day: string, over: Json = {}): Files => dueAgain("a", "12.4.6.3", `Renew Test licence or let it end on ${day}`, day, over);
+for (const status of ["approved", "rejected", "withdrawn"]) {
+  const first = renewal("2027-03-31", { status });
+  await holds(`a licence whose first renewal was ${status} is asked about again when its next end comes near, and once`, protect, [
+    { put: licence("a", { ends: "2027-03-31" }), after: renewal("2027-03-31") },
+    { put: first, after: first },
+    { put: licence("a", { ends: "2027-05-15" }), after: { ...first, ...renewal("2027-05-15", { raised: "2027-03-03" }) } },
+    { after: { ...first, ...renewal("2027-05-15", { raised: "2027-03-03" }) } },
   ]);
 }
 

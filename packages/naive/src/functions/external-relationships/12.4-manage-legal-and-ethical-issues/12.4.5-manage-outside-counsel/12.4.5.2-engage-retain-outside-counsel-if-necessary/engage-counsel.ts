@@ -8,6 +8,7 @@
 
 import { create, modify, modifyRaised, placeOf } from "../../../../../engine/program/acts.ts";
 import { task, type Check, type Facts } from "../../../../../engine/program/program.ts";
+import { wantIn } from "../../../../../engine/program/request-id.ts";
 import { AuthorityNotice } from "../../../../../records/types/authority-notice.record.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";
@@ -145,7 +146,7 @@ export const engaged: Check = {
     const ms = needing(f), late = [...unput(f, choices(f)), ...owed(f, "12.4.5.2", matters(f), [...toFind(f), ...agreements(f)])];
     if (late.length) return { ok: false, why: `${named(late)} ${late.length === 1 ? "is" : "are"} not asked as the records stand` };
     const left = matters(f).flatMap((m) => [
-      ...overtaken(f, "12.4.5.2", m, [...toFind(f), ...agreements(f)]).filter((id) => id.startsWith(`wants-${Contract.id}-`) && !(chosen(f, m).is === "party" && id.includes((chosen(f, m) as { readonly party: string }).party))).map((id) => `${id} was approved for a firm that no longer acts, so tell its owner to stop`),
+      ...overtaken(f, "12.4.5.2", m, [...toFind(f), ...agreements(f)]).filter((id) => wantIn(id)?.wants === Contract.id && !(chosen(f, m).is === "party" && id.includes((chosen(f, m) as { readonly party: string }).party))).map((id) => `${id} was approved for a firm that no longer acts, so tell its owner to stop`),
       ...idle(f, "engage-counsel-for-", fileOf(LegalMatter, m.id), choices(f)).map((id) => `${id} is not needed any more, so withdraw it`),
     ]);
     const lowers = ms.flatMap((m) => {

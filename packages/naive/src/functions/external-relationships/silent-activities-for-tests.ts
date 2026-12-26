@@ -115,8 +115,9 @@ export const problemsOf = async (all: readonly Program[], s: Specified, until?: 
       ];
       return [
         [`after a first run, ${when}`, [first, { put: t.put, today: LATER }], { ...now, ...c.leaves, ...t.leaves }],
-        // A record a person has answered is theirs. It stands word for word, and nothing new is drawn up beside it.
-        [`after a person answered, ${when}`, [first, { put: { ...said, ...t.put }, today: LATER }], { ...now, ...said }],
+        // A record a person has answered is theirs. It stands word for word, and nothing new is drawn up beside it, except
+        // what the first run had no name for: a day that moved is a request of its own (EE-600).
+        [`after a person answered, ${when}`, [first, { put: { ...said, ...t.put }, today: LATER }], { ...now, ...Object.fromEntries(Object.entries(t.leaves).filter(([f]) => !(f in c.leaves))), ...said }],
       ];
     }),
   ];

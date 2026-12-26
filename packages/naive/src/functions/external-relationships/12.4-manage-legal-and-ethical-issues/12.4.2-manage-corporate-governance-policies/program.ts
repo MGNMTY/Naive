@@ -16,7 +16,7 @@ export const program = process(e12_4_2, {
       // The last day a grant names is a day it still holds. One with no last day never runs out.
       calls: (f) => live(f, Delegation).flatMap(({ ref, value }) => value.grants.filter((g) => !!g.expires && g.expires < f.today).map((g) => ({
         // The register lets a grant go without an id, or have any words for one. A request's id is small letters, digits and hyphens.
-        wants: Delegation, subject: slug(g.id ?? `${g.from}-to-${g.to}`), about: `Renew or remove the grant from ${g.from} to ${g.to}, which ran out on ${g.expires}`, basis: [ref],
+        wants: Delegation, subject: { type: Delegation, id: slug(g.id ?? `${g.from}-to-${g.to}`) }, due: g.expires, about: `Renew or remove the grant from ${g.from} to ${g.to}, which ran out on ${g.expires}`, basis: [ref],
       }))),
     }),
   },

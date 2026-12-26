@@ -21,28 +21,28 @@ export const program = process(e12_4_6, {
       activity: "12.4.6.1", title: "Manage copyrights, patents, and trademarks",
       opens: `a right in force falls due for renewal within ${AHEAD_DAYS} days`, reads: [IpAsset],
       calls: (f) => live(f, IpAsset).filter(({ value }) => value.status === "active" && within(f, value.renewal_due, AHEAD_DAYS)).map(({ id, ref, value }) => ({
-        wants: IpAsset, subject: id, about: `Renew ${value.title} before ${value.renewal_due}`, basis: [ref],
+        wants: IpAsset, subject: { type: IpAsset, id }, due: value.renewal_due, about: `Renew ${value.title} before ${value.renewal_due}`, basis: [ref],
       })),
     }),
     "12.4.6.2": asksFor({
       activity: "12.4.6.2", title: "Maintain intellectual property rights and restrictions",
       opens: "a right in force states no limits on its use", reads: [IpAsset],
       calls: (f) => live(f, IpAsset).filter(({ value }) => value.status === "active" && !value.restrictions?.length).map(({ id, ref, value }) => ({
-        wants: Policy, subject: id, about: `Say who may use ${value.title}, for what, and what is forbidden`, basis: [ref],
+        wants: Policy, subject: { type: IpAsset, id }, about: `Say who may use ${value.title}, for what, and what is forbidden`, basis: [ref],
       })),
     }),
     "12.4.6.3": asksFor({
       activity: "12.4.6.3", title: "Administer licensing terms",
       opens: `a licence in force ends within ${AHEAD_DAYS} days`, reads: [Contract],
       calls: (f) => live(f, Contract).filter(({ value }) => value.contract_type === "licence" && value.status === "issued" && within(f, value.ends, AHEAD_DAYS)).map(({ id, ref, value }) => ({
-        wants: Contract, subject: id, about: `Renew ${value.title} or let it end on ${value.ends}`, basis: [ref],
+        wants: Contract, subject: { type: Contract, id }, due: value.ends, about: `Renew ${value.title} or let it end on ${value.ends}`, basis: [ref],
       })),
     }),
     "12.4.6.4": asksFor({
       activity: "12.4.6.4", title: "Administer options",
       opens: `an option not yet taken up can be taken up for ${AHEAD_DAYS} days or less`, reads: [Contract],
       calls: (f) => live(f, Contract).filter(({ value }) => value.contract_type === "option" && value.status === "issued" && !value.option?.exercised_on && within(f, value.option?.exercise_by, AHEAD_DAYS)).map(({ id, ref, value }) => ({
-        wants: Contract, subject: id, about: `Take up ${value.title} or let it lapse, by ${value.option?.exercise_by}`, basis: [ref],
+        wants: Contract, subject: { type: Contract, id }, due: value.option?.exercise_by, about: `Take up ${value.title} or let it lapse, by ${value.option?.exercise_by}`, basis: [ref],
       })),
     }),
   },

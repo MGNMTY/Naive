@@ -23,13 +23,13 @@ const grant = (over: Readonly<Record<string, unknown>>) => ({ from: "founder", t
 const register = (...grants: readonly unknown[]) => ({ register: "delegation", root: "founder", grants });
 
 test("a grant with no id is asked about by who gave it to whom", () => {
-  assert.deepEqual(drawnUp(governance, Delegation, "delegation", register(grant({}))), ["wants-delegation-founder-to-test-role"]);
+  assert.deepEqual(drawnUp(governance, Delegation, "delegation", register(grant({}))), ["wants-delegation--2027-02-01--delegation--founder-to-test-role"]);
 });
 test("a grant whose id is a person's own words gets a request the door takes", () => {
-  assert.deepEqual(drawnUp(governance, Delegation, "delegation", register(grant({ id: "Grant A" }), grant({ id: "grant-2" }))), ["wants-delegation-grant-a", "wants-delegation-grant-2"]);
+  assert.deepEqual(drawnUp(governance, Delegation, "delegation", register(grant({ id: "Grant A" }), grant({ id: "grant-2" }))), ["wants-delegation--2027-02-01--delegation--grant-a", "wants-delegation--2027-02-01--delegation--grant-2"]);
 });
 test("a legal risk that is being treated still asks for its check, and one that is closed does not", () => {
   const risk = { id: "risk-1", category: "legal", treatment: "reduce", cause: "Test cause" };
-  assert.deepEqual(drawnUp(preventive, Risk, "risk-1", { ...risk, status: "treating" }), ["wants-control-risk-1"]);
+  assert.deepEqual(drawnUp(preventive, Risk, "risk-1", { ...risk, status: "treating" }), ["wants-control--risk--risk-1"]);
   assert.deepEqual(drawnUp(preventive, Risk, "risk-1", { ...risk, status: "closed" }), []);
 });

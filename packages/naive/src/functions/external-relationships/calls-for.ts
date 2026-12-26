@@ -1,7 +1,7 @@
 // The one shape of an activity whose rule is: a record calls for something, so ask its owner for it, or put a question
 // to a person. Code settles every word. An activity says which records call for what; this file does the rest.
 //
-//   asksFor          one request for each thing called for, named wants-<type>-<subject>
+//   asksFor          one request for each thing called for, named by requestIdFor after what is wanted, what it is about and the day it falls due
 //   putsToAPerson    one open decision for each question called for
 //
 // Both write what is called for and not there yet. When the records change, an open one is worded again; when nothing
@@ -15,6 +15,7 @@ import { statusIn } from "../../engine/kinds/record-kind.ts";
 import { create, modify, modifyRaised, placeOf, type Act, type TypedHandle } from "../../engine/program/acts.ts";
 import { routeOf } from "../../engine/program/records.ts";
 import { activity, task, taskId, type Activity, type Facts, type Rec } from "../../engine/program/program.ts";
+import { requestIdFor, wantIn, type About } from "../../engine/program/request-id.ts";
 import { addDays } from "../../platform/clock.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
@@ -31,8 +32,8 @@ export const live = <T>(f: Facts, type: TypedHandle<T>): readonly Live<T>[] => {
 /** Whether a day is still to come and at most this many days off. */
 export const within = (f: Facts, day: string | null | undefined, days: number): boolean => !!day && day >= f.today && day <= addDays(f.today, days);
 
-/** One thing to ask another record's owner for. `basis` cites what calls for it, the record that decides it first. */
-export type Asked = { readonly wants: RecordHandle; readonly subject: string; readonly about: string; readonly basis: readonly [string, ...string[]] };
+/** One thing to ask another record's owner for. `due` is the day it falls due, for what falls due again: the request's name carries it, so the next time is asked about too (EE-600). `basis` cites what calls for it, the record that decides it first. */
+export type Asked = { readonly wants: RecordHandle; readonly subject: About; readonly due?: string | null | undefined; readonly about: string; readonly basis: readonly [string, ...string[]] };
 /** One question for a person, and the record that raises it. */
 export type Question = {
   /** What the activity's questions are named by, then the id of the record that raises this one. */
@@ -114,13 +115,13 @@ const built = <C>(form: Form<C>, k: Kind<C>): Activity => {
 /** What a request says once the record it was raised from first no longer calls for it. */
 const doNothing = (r: Rec): string | null => { const by = (r.value["basis"] as readonly string[] | undefined)?.[0]; return by === undefined ? null : `Do nothing: ${by} no longer calls for this`; };
 /** Whether a request nobody has answered is one of these. The runner's own, for a record type that is not there at all, is named after the type alone. */
-const waiting = (r: Rec): boolean => r.value["status"] === "requested" && r.id.startsWith(`wants-${String(r.value["wants"])}-`);
+const waiting = (r: Rec): boolean => r.value["status"] === "requested" && (wantIn(r.id)?.about ?? null) !== null;
 
 /** Raises a request for each thing its records call for. */
 export const asksFor = (form: Form<Asked>): Activity => built(form, {
   record: Request, draw: create(Request), word: modifyRaised(Request, ["about", "from", "basis"]),
   drawn: (c, today) => {
-    const id = `wants-${c.wants.id}-${c.subject}`;
+    const id = requestIdFor(c.wants, c.subject, c.due);
     return { id, value: { id, wants: c.wants.id, about: c.about, from: form.activity, basis: c.basis, raised: today, status: "requested" } };
   },
   open: (r) => r.value["from"] === form.activity && waiting(r),

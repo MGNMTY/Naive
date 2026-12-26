@@ -45,9 +45,9 @@ export const program = process(e12_2_3, {
           const decided = yes.get(joinOf(id));
           if (decided === undefined || value.status === "retired") return [];
           return [
-            { wants: Contract, subject: id, about: `Draw up the membership agreement with ${value.party}`, basis: [decided] },
+            { wants: Contract, subject: { type: Partner, id }, about: `Draw up the membership agreement with ${value.party}`, basis: [decided] },
             // A sum is never guessed, so a group that states no fee is not paid.
-            ...(value.fee ? [{ wants: Payment, subject: id, about: `Pay ${value.fee.value} ${value.fee.currency} to ${value.party} for the membership`, basis: [decided, ref] } satisfies Asked] : []),
+            ...(value.fee ? [{ wants: Payment, subject: { type: Partner, id }, about: `Pay ${value.fee.value} ${value.fee.currency} to ${value.party} for the membership`, basis: [decided, ref] } satisfies Asked] : []),
           ];
         });
       },

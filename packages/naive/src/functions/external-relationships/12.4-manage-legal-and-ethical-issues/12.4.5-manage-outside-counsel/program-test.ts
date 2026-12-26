@@ -76,7 +76,7 @@ test("a matter goes from a problem to a paid bill, and each step waits for the p
 
   b.decide("engage-counsel-for-m1", "ruiz");
   assert.match((await b.settle()).open, /no agreement with Firm ruiz is in force; Firm ruiz has not said whom else they act for/);
-  assert.deepEqual(wants(b), ["wants-budget-m1-ruiz", "wants-contract-m1-ruiz"]); assert.equal(b.work().length, 0, "no work before the lawyer may start");
+  assert.deepEqual(wants(b), ["wants-budget--party--m1-ruiz", "wants-contract--party--m1-ruiz"]); assert.equal(b.work().length, 0, "no work before the lawyer may start");
 
   b.add({ ...ready("m1"), ...budget("b1", "m1") });
   assert.deepEqual((await b.settle()).asked, [ACCEPT]);
@@ -89,10 +89,10 @@ test("a matter goes from a problem to a paid bill, and each step waits for the p
   assert.deepEqual(b.decision("choose-for-m1-advise-ruiz")?.candidates?.map((c) => c.id.replace(/(?<=-by-[\d-]{10})-\w{4}$/, "")), ["choice-1-by-2099-01-10", "none-of-these"]);
 
   b.add(bill("i1")); await b.settle();
-  assert.deepEqual(b.decision("pay-i1")?.reasons?.map((r) => r.kind), ["context", "for"]); assert.ok(!wants(b).includes("wants-payment-pay-i1"));
+  assert.deepEqual(b.decision("pay-i1")?.reasons?.map((r) => r.kind), ["context", "for"]); assert.ok(!wants(b).includes("wants-payment--decision-record--pay-i1"));
   b.decide("pay-i1", "pay-1800-usd-to-ruiz"); await b.settle();
-  assert.deepEqual(wants(b), ["wants-budget-m1-ruiz", "wants-contract-m1-ruiz", "wants-obligation-m1-advise-ruiz", "wants-payment-pay-i1"]);
-  assert.match(b.requests().find((r) => r.id === "wants-payment-pay-i1")?.about ?? "", /^Pay Firm ruiz 1,800 USD for bill i1/);
+  assert.deepEqual(wants(b), ["wants-budget--party--m1-ruiz", "wants-contract--party--m1-ruiz", "wants-obligation--counsel-work--m1-advise-ruiz", "wants-payment--decision-record--pay-i1"]);
+  assert.match(b.requests().find((r) => r.id === "wants-payment--decision-record--pay-i1")?.about ?? "", /^Pay Firm ruiz 1,800 USD for bill i1/);
 
   const before = JSON.stringify([b.matters(), b.budgets(), b.work(), b.requests(), b.decisions()]), prompts = b.prompts.length;
   assert.deepEqual((await b.settle()).asked, []); assert.equal(b.prompts.length, prompts);
@@ -142,11 +142,11 @@ test("a no to what was written for a matter leaves the matter as it was, hires n
 test("with no law firm on record one is asked for, and the choice is put to a person once there is one", async () => {
   const b = business(matter("m1"));
   await b.settle();
-  assert.deepEqual(wants(b), ["wants-supplier-m1"]); assert.equal(b.decision("engage-counsel-for-m1"), undefined);
+  assert.deepEqual(wants(b), ["wants-supplier--legal-matter--m1"]); assert.equal(b.decision("engage-counsel-for-m1"), undefined);
   b.add(firm("ruiz")); await b.settle();
   assert.equal(b.decision("engage-counsel-for-m1")?.status, "open");
   b.decide("engage-counsel-for-m1", "no-outside-counsel"); await b.settle();
-  assert.deepEqual([wants(b), b.work().length], [["wants-supplier-m1"], 0]);
+  assert.deepEqual([wants(b), b.work().length], [["wants-supplier--legal-matter--m1"], 0]);
   await b.close();
 });
 
@@ -208,9 +208,9 @@ test("a yes covers only the sum the person read: a changed bill is asked about a
   assert.ok(!wants(b).some((r) => r.startsWith("payment-for")), "a yes to 1,000 pays no 9,000");
   assert.match(b.decision("pay-i1-2")?.question ?? "", /9,000 USD/);
   b.decide("pay-i1-2", "pay-9000-usd-to-ruiz"); await b.settle();
-  assert.match(b.requests().find((r) => r.id === "wants-payment-pay-i1-2")?.about ?? "", /^Pay Firm ruiz 9,000 USD/);
+  assert.match(b.requests().find((r) => r.id === "wants-payment--decision-record--pay-i1-2")?.about ?? "", /^Pay Firm ruiz 9,000 USD/);
   b.add(bill("i1", { payable_amount: usd(200), lines: [{ description: "Advice", line_amount: usd(200) }] })); await b.settle();
-  const old = b.requests().find((r) => r.id === "wants-payment-pay-i1-2");
+  const old = b.requests().find((r) => r.id === "wants-payment--decision-record--pay-i1-2");
   assert.match(old?.about ?? "", /^Do nothing: legal-matter\/m\d no longer calls for this/); assert.ok(!old?.about.includes("USD"));
   assert.equal(b.decision("pay-i1-3")?.status, "open");
   await b.close();
@@ -221,7 +221,7 @@ test("a part payment asks for the rest once, and a bill already paid in full is 
   const b = await engaged({ ...bill("i1"), ...bill("i2", { invoice_number: "other" }), ...pay("p1", "i1", 100), ...pay("p2", "i2", 1800) });
   assert.equal(b.decision("pay-i2"), undefined);
   b.decide("pay-i1", "pay-1800-usd-to-ruiz"); await b.settle();
-  assert.match(b.requests().find((r) => r.id === "wants-payment-pay-i1")?.about ?? "", /^Pay Firm ruiz 1,700 USD/);
+  assert.match(b.requests().find((r) => r.id === "wants-payment--decision-record--pay-i1")?.about ?? "", /^Pay Firm ruiz 1,700 USD/);
   b.add(pay("p3", "i1", 1700)); await b.settle();
   assert.equal(b.requests().filter((r) => r.wants === "payment").length, 1);
   await b.close();
@@ -233,7 +233,7 @@ test("when the business changes lawyer, the new one is asked for the work and th
   const { open } = await b.settle();
   assert.deepEqual(b.work().map((w) => w.id), ["m1-advise-lopez", "m1-advise-ruiz"]);
   assert.match(open, /m1-advise-ruiz is still asked of Firm ruiz, who no longer acts/);
-  assert.ok(wants(b).includes("wants-budget-m1-lopez")); assert.equal(b.decision("pay-i1")?.status, "open");
+  assert.ok(wants(b).includes("wants-budget--party--m1-lopez")); assert.equal(b.decision("pay-i1")?.status, "open");
   await b.close();
 });
 
@@ -251,7 +251,7 @@ test("the other side cannot be chosen as the lawyer, and an agreement that has e
   assert.match((await b.settle()).open, /North Roasters is on the other side/); assert.deepEqual(b.requests(), []);
   b.add({ "relationships/contracts/ruiz-letter.json": { id: "ruiz-letter", title: "Trademark filing", counterparty: "ruiz", contract_type: "service", status: "issued", ends: "2023-12-31" } });
   b.decide("engage-counsel-for-m1", "ruiz"); assert.match((await b.settle()).open, /no agreement with Firm ruiz is in force/);
-  assert.ok(wants(b).includes("wants-contract-m1-ruiz"));
+  assert.ok(wants(b).includes("wants-contract--party--m1-ruiz"));
   await b.close();
 });
 
@@ -265,9 +265,9 @@ test("a day set after the matter was agreed changes the open work, a missed one 
   const says = (by: string) => b.put("relationships/counsel-work/m1-advise-ruiz.json", { ...b.work()[0], status: "in-progress", received_on: "2026-12-22", choices: [{ choice: "Appeal", by }] });
   const yes = { [CHECK]: { fill: { check_found: "Fine", readers: ["ana"] } } };
   says("2099-02-01"); await b.settle(yes);
-  b.put("operations/requests/wants-obligation-m1-advise-ruiz.json", { ...b.requests().find((r) => r.wants === "obligation"), status: "approved" });
+  b.put("operations/requests/wants-obligation--counsel-work--m1-advise-ruiz.json", { ...b.requests().find((r) => r.wants === "obligation"), status: "approved" });
   b.put("relationships/counsel-work/m1-advise-ruiz.json", { ...b.work()[0], choices: [{ choice: "Appeal", by: "2099-01-08" }] }); await b.settle();
-  assert.match(b.requests().find((r) => r.id === "wants-obligation-m1-advise-ruiz-2")?.about ?? "", /must choose in matter m1 by 2099-01-08/);
+  assert.match(b.requests().find((r) => r.id === "wants-obligation--counsel-work--m1-advise-ruiz-2")?.about ?? "", /must choose in matter m1 by 2099-01-08/);
   assert.match(b.decision("choose-for-m1-advise-ruiz")?.question ?? "", /by 2099-01-08/); assert.ok(!JSON.stringify([b.requests(), b.decisions()]).includes("Appeal"), "what a lawyer said stays in the work");
   await b.close();
 });
@@ -294,7 +294,7 @@ test("a number that is not a matter's is not read as one, and a faulty bill is n
 test("a bill or matter whose id looks like a second question is still its own", async () => {
   const b = await engaged({ ...bill("i1", { payable_amount: usd(1000), lines: [{ description: "Advice", line_amount: usd(1000) }] }), ...bill("i1-2", { payable_amount: usd(500), lines: [{ description: "Advice", line_amount: usd(500) }] }) });
   b.decide("pay-i1", "pay-1000-usd-to-ruiz"); b.decide("pay-i1-2", "pay-500-usd-to-ruiz"); await b.settle();
-  assert.deepEqual(Object.fromEntries(b.requests().filter((r) => r.wants === "payment").map((r) => [r.id, r.about.match(/\S+ USD/)?.[0]])), { "wants-payment-pay-i1": "1,000 USD", "wants-payment-pay-i1-2": "500 USD" });
+  assert.deepEqual(Object.fromEntries(b.requests().filter((r) => r.wants === "payment").map((r) => [r.id, r.about.match(/\S+ USD/)?.[0]])), { "wants-payment--decision-record--pay-i1": "1,000 USD", "wants-payment--decision-record--pay-i1-2": "500 USD" });
   b.add(bill("i1", { payable_amount: usd(700), lines: [{ description: "Advice", line_amount: usd(700) }] })); await b.settle();
   assert.match(b.decision("pay-i1-3")?.question ?? "", /700 USD/);
   await b.close();
@@ -306,7 +306,7 @@ test("a bill or matter whose id looks like a second question is still its own", 
 });
 
 test("a yes to one firm pays no other, a bill paid by hand is asked for no more, and a no then a yes pays again", async () => {
-  const b = await engaged({ ...firm("lopez"), ...bill("i1") }), about = () => b.requests().find((r) => r.id === "wants-payment-pay-i1")?.about ?? "";
+  const b = await engaged({ ...firm("lopez"), ...bill("i1") }), about = () => b.requests().find((r) => r.id === "wants-payment--decision-record--pay-i1")?.about ?? "";
   b.decide("pay-i1", "pay-1800-usd-to-ruiz"); await b.settle(); assert.match(about(), /^Pay Firm ruiz 1,800 USD/);
   b.decide("pay-i1", "do-not-pay"); await b.settle(); assert.match(about(), /^Do nothing/);
   b.decide("pay-i1", "pay-1800-usd-to-ruiz"); await b.settle(); assert.match(about(), /^Pay Firm ruiz 1,800 USD/);
@@ -322,7 +322,7 @@ test("a yes to one firm pays no other, a bill paid by hand is asked for no more,
 test("a second matter with the same firm leaves a bill where a person was asked about it", async () => {
   const b = await engaged(); b.add(bill("i1")); await b.settle();
   b.decide("pay-i1", "pay-1800-usd-to-ruiz"); b.add(matter("m2", { counsel: "ruiz" })); await b.settle();
-  assert.ok(wants(b).includes("wants-payment-pay-i1")); assert.equal(b.decision("matter-for-i1"), undefined);
+  assert.ok(wants(b).includes("wants-payment--decision-record--pay-i1")); assert.equal(b.decision("matter-for-i1"), undefined);
   await b.close();
 });
 
@@ -351,9 +351,9 @@ test("a bill from nobody on record is not put to a person, and an approved sum t
   const b = await engaged({ ...bill("i1"), "supply-chain/suppliers/odd.json": { id: "odd", name: "Odd Law", supplies: ["legal services"], status: "approved" }, ...bill("i2", { supplier: "odd" }) });
   b.decide("matter-for-i2", "m1"); b.decide("pay-i1", "pay-1800-usd-to-ruiz");
   assert.match((await b.settle()).open, /i2 is from no supplier with a party on record/); assert.equal(b.decision("pay-i2"), undefined);
-  b.put("operations/requests/wants-payment-pay-i1.json", { ...b.requests().find((r) => r.id === "wants-payment-pay-i1"), status: "approved" });
+  b.put("operations/requests/wants-payment--decision-record--pay-i1.json", { ...b.requests().find((r) => r.id === "wants-payment--decision-record--pay-i1"), status: "approved" });
   b.add({ "finance/payments/p1.json": { id: "p1", invoice: "i1", direction: "outgoing", status: "fulfilled", amount: usd(400) } });
-  assert.match((await b.settle()).open, /wants-payment-pay-i1 was approved for another sum than is left on the bill now, so tell whoever pays it: Pay Firm ruiz 1,400 USD/);
+  assert.match((await b.settle()).open, /wants-payment--decision-record--pay-i1 was approved for another sum than is left on the bill now, so tell whoever pays it: Pay Firm ruiz 1,400 USD/);
   await b.close();
 });
 
@@ -363,7 +363,7 @@ test("a paid bill that is cancelled and sent again, or moved to another matter, 
   b.decide("pay-i3", "pay-1800-usd-to-ruiz"); await b.settle();
   b.add({ "decisions/matter-for-i3.decision.json": { id: "matter-for-i3", question: "Which?", status: "decided", answer: "m2", reasons: [{ claim: "c", kind: "context", citations: [{ ref: "finance/invoices/i3.json" }, { ref: "relationships/matters/m2.json" }] }], provenance: { drafted_by: { kind: "person", id: "ana" }, approved_by: "ana", approved_at: "2026-12-23T00:00:00Z", phase: "beachhead" } } });
   await b.settle();
-  assert.ok(b.decision("pay-i3-2")); assert.match(b.requests().find((r) => r.id === "wants-payment-pay-i3")?.about ?? "", /^Do nothing/);
+  assert.ok(b.decision("pay-i3-2")); assert.match(b.requests().find((r) => r.id === "wants-payment--decision-record--pay-i3")?.about ?? "", /^Do nothing/);
   await b.close();
 });
 
@@ -402,7 +402,7 @@ test("a bill that comes after the matter is closed is still put to a person, and
   b.put("relationships/matters/m1.json", { ...b.matters()[0], status: "closed" }); b.add(bill("i1"));
   assert.deepEqual((await b.settle()).asked, []); assert.equal(b.decision("pay-i1")?.status, "open");
   b.decide("pay-i1", "pay-1800-usd-to-ruiz"); await b.settle();
-  assert.ok(wants(b).includes("wants-payment-pay-i1"));
+  assert.ok(wants(b).includes("wants-payment--decision-record--pay-i1"));
   await b.close();
 });
 
@@ -434,11 +434,11 @@ test("an answered request is asked again when its sum changes, and not when only
   const b = business({ ...matter("m1"), ...firm("ruiz") });
   await b.settle({ [APPROVE]: SETTLED }); b.decide("engage-counsel-for-m1", "ruiz"); await b.settle();
   const yes = (id: string) => b.put(`operations/requests/${id}.json`, { ...b.requests().find((r) => r.id === id), status: "approved" });
-  yes("wants-budget-m1-ruiz"); b.add(budget("b1", "m1", { stages: [{ name: "Advice", cost: usd(1500) }] })); await b.settle({ [ACCEPT]: { answer: "reject", why: "Say what the figures rest on" } });
-  assert.ok(!wants(b).includes("wants-budget-m1-ruiz-2"), "the lawyer's figure is the one already agreed");
+  yes("wants-budget--party--m1-ruiz"); b.add(budget("b1", "m1", { stages: [{ name: "Advice", cost: usd(1500) }] })); await b.settle({ [ACCEPT]: { answer: "reject", why: "Say what the figures rest on" } });
+  assert.ok(!wants(b).includes("wants-budget--party--m1-ruiz-2"), "the lawyer's figure is the one already agreed");
   b.add(budget("b2", "m1", { version: 2, stages: [{ name: "Advice", cost: usd(2600) }] })); await b.settle({ [ACCEPT]: { answer: "reject" } });
-  yes("wants-budget-m1-ruiz-2"); b.add(budget("b3", "m1", { version: 3, stages: [{ name: "Advice", cost: usd(1500) }] })); await b.settle();
-  assert.match(b.requests().find((r) => r.id === "wants-budget-m1-ruiz-3")?.about ?? "", /^Room for 1,500 USD/);
+  yes("wants-budget--party--m1-ruiz-2"); b.add(budget("b3", "m1", { version: 3, stages: [{ name: "Advice", cost: usd(1500) }] })); await b.settle();
+  assert.match(b.requests().find((r) => r.id === "wants-budget--party--m1-ruiz-3")?.about ?? "", /^Room for 1,500 USD/);
   await b.close();
 });
 

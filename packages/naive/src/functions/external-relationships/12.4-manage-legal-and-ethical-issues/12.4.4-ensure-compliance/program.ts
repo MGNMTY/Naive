@@ -14,7 +14,7 @@ export const program = process(e12_4_4, {
       activity: "12.4.4.1", title: "Plan and initiate compliance program",
       opens: "a duty owed to somebody outside was missed", reads: [Obligation],
       calls: (f) => live(f, Obligation).filter(({ value }) => value.status === "missed").map(({ id, ref, value }) => ({
-        wants: CorrectiveAction, subject: id, about: `Put right ${value.title}, owed to ${value.authority} and missed on ${value.due_date}`, basis: [ref],
+        wants: CorrectiveAction, subject: { type: Obligation, id }, due: value.due_date, about: `Put right ${value.title}, owed to ${value.authority} and missed on ${value.due_date}`, basis: [ref],
       })),
     }),
     "12.4.4.2": activity({

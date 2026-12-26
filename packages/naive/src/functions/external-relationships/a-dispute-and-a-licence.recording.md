@@ -1,6 +1,6 @@
 # A founder is asked what a dispute and an ending licence call for, once, and in the founder's own words after that
 
-Who: a test founder with one dispute and one licence. Code at `3210e90ff9`, on 2026-12-26. Every step went as it should.
+Who: a test founder with one dispute and one licence. Code at `1c992b1575`, with changes not committed, on 2026-12-26. Every step went as it should.
 
 ## 1. I start my business
 
@@ -66,7 +66,7 @@ $ sh -c 'printf %s "$1" > input.json; shift; exec "$@"' sh '{"id":"matter-1","na
   "written": "relationships/matters/matter-1.json",
   "draft": false,
   "gate": "legal-or-terms",
-  "provenance": "fa4536fdc6ab0b4e83fc5787dca3d901d0a78aa30cb53bc34f4cf68c23c47635",
+  "provenance": "7b97417cb9c02f0ad77f0a1cd8024796164ebee1c1ec1206a90f41c5e4ab8daf",
   "note": "written",
   "changed": {
     "record": {
@@ -107,7 +107,7 @@ $ sh -c 'printf %s "$1" > input.json; shift; exec "$@"' sh '{"id":"licence-1","t
   "written": "relationships/contracts/licence-1.json",
   "draft": false,
   "gate": "legal-or-terms",
-  "provenance": "46c79f7f451fe6090e7acc9a46fc817addd084f1c72cde0fc12dd8903e97647d",
+  "provenance": "b7240ec9ba530a7ca4e2e1747be480af3e0d4bcbbbd4b94fcebf9c634689e5f3",
   "note": "written",
   "changed": {
     "record": {
@@ -148,7 +148,7 @@ $ sh -c 'printf %s "$1" > input.json; shift; exec "$@"' sh '{"id":"licence-1","t
   "written": "relationships/contracts/licence-1.json",
   "draft": false,
   "gate": "legal-or-terms",
-  "provenance": "c224affd94e62e6223110048d3af6c34aa8d26174d5d3791e1002996393db340",
+  "provenance": "c26824faaa2b3a7483f78299e3dd1c8c8d934992942f102bb073be9efd05641d",
   "note": "written",
   "changed": {
     "record": {
@@ -192,7 +192,7 @@ Layers: work-catalogue, rules. As it should be.
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 12.4.6
 Protect intellectual property (12.4.6) did what it can do for now.
-  Done: "Administer licensing terms": the records call for wants-contract-licence-1, and each is there.
+  Done: "Administer licensing terms": the records call for wants-contract--2027-03-31--contract--licence-1, and each is there.
   It needs this first: a right in force falls due for renewal within 90 days.
   Held back: Manage copyrights, patents, and trademarks.
   It needs this first: a right in force states no limits on its use.
@@ -207,9 +207,9 @@ Protect intellectual property (12.4.6) did what it can do for now.
 Layers: records. As it should be.
 
 ```
-$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts operations/requests/wants-contract-licence-1 read
+$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts operations/requests/wants-contract--2027-03-31--contract--licence-1 read
 {
-  "id": "wants-contract-licence-1",
+  "id": "wants-contract--2027-03-31--contract--licence-1",
   "wants": "contract",
   "about": "Renew Test licence or let it end on 2027-03-31",
   "from": "12.4.6.3",
@@ -232,7 +232,7 @@ $ sh -c 'printf %s "$1" > input.json; shift; exec "$@"' sh '{"id":"resolve-matte
   "written": "decisions/resolve-matter-1.decision.json",
   "draft": false,
   "gate": null,
-  "provenance": "c66bb94d04d9d930601b59522e47557e2427c79a3a8577dbb4288a33ff82a285",
+  "provenance": "112bb7e0fcbc89128d315f3bf400ed718649a109a5c9ba46bfc84254d6552a93",
   "note": "written",
   "changed": {
     "record": {
@@ -267,7 +267,7 @@ $ sh -c 'printf %s "$1" > input.json; shift; exec "$@"' sh '{"id":"matter-1","na
   "written": "relationships/matters/matter-1.json",
   "draft": false,
   "gate": "legal-or-terms",
-  "provenance": "5250ebb2d52c74d7fe6e2ba9287d72f5051b03e2519ff97ce8e44ff228e003fb",
+  "provenance": "bd50921eb0243f5c8aa018b9017c8f06dd05b62d12d271d34fb1ddc3a54e624a",
   "note": "written",
   "changed": {
     "record": {
@@ -345,7 +345,7 @@ $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decide reso
   "decided": "resolve-matter-1",
   "wording": "own",
   "phase": "discovery",
-  "provenance": "f0c98c051d80b985a48a94e8d48dec1e552b0fdfb48507af4e6a46d0b1cb5818",
+  "provenance": "5611cc1e0694e02e3a021dc0185be001c2b100ee3c1937f8da792f28d9affbcd",
   "unlocks": [],
   "reasons": 1,
   "cites": [

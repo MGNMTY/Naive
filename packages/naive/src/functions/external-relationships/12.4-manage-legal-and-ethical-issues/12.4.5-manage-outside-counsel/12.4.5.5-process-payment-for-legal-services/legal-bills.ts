@@ -5,6 +5,7 @@
 
 import { create, modify, modifyRaised, placeOf } from "../../../../../engine/program/acts.ts";
 import { task, type Check, type Facts } from "../../../../../engine/program/program.ts";
+import { wantIn } from "../../../../../engine/program/request-id.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";
 import { CounselWork } from "../../../../../records/types/counsel-work.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
@@ -163,8 +164,10 @@ const openOn = (f: Facts, { m, bill: b }: Row): readonly string[] => {
   }
 };
 
+/** The decision a request to pay carries out, or null for any other request. */
+const paidFor = (id: string): string | null => { const want = wantIn(id); return want?.wants === Payment.id && want.about?.type === DecisionRecord.id ? want.about.id : null; };
 /** Whether an approved request was carried out: its decision's bill is paid in full and still the bill a person said yes to. */
-const settledBy = (f: Facts, id: string): boolean => bills(f).some(({ m, bill }) => leftOn(f, bill).value === 0 && answerOn(f, bill, m) === "pay" && id === `wants-${Payment.id}-${lastAsked(f, payOn(bill, m))?.id}`);
+const settledBy = (f: Facts, id: string): boolean => bills(f).some(({ m, bill }) => leftOn(f, bill).value === 0 && answerOn(f, bill, m) === "pay" && paidFor(id) === (lastAsked(f, payOn(bill, m))?.id ?? null));
 
 /** The activity's exit check: every bill of the matter was put to a person, and each approved one is asked to be paid. */
 export const settled: Check = {

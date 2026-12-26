@@ -15,7 +15,7 @@ export const program = process(e12_4_1, {
       opens: "a value states behaviours, and no approved policy on ethics is in force", reads: [Values], mayRead: [Policy], needs: [Values],
       calls: (f) => live(f, Policy).some(({ value }) => value.topic === "ethics" && value.status === "approved") ? [] : live(f, Values).flatMap(({ ref, value }) => {
         const behaviours = value.values.flatMap((v) => v.behaviours ?? []);
-        return behaviours.length ? [{ wants: Policy, subject: "ethics", about: `Adopt an ethics policy whose rules are: ${behaviours.join("; ")}`, basis: [ref] }] : [];
+        return behaviours.length ? [{ wants: Policy, subject: { type: Policy, id: "ethics" }, about: `Adopt an ethics policy whose rules are: ${behaviours.join("; ")}`, basis: [ref] }] : [];
       }),
     }),
   },
