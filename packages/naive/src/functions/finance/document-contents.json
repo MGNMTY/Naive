@@ -15621,9 +15621,9 @@
      "item": "Its tariff code in each country we trade with",
      "state": "absent",
      "fix": "add-field",
-     "note": "`customs-declaration.goods[].hs_code` holds a code per shipment and `product.offering` can be a service, which has none; purchased parts need one too, so the. inventory-item gains tariff_codes.",
+     "note": "`customs-declaration.goods[].hs_code` holds a code per shipment and `product.offering` can be a service, which has none; Finance's design page asks for it on the product, so product gains tariff_codes. A bought part that is no product of ours keeps its code on the decision.",
      "fields": [],
-     "holder": "inventory-item"
+     "holder": "product"
     },
     {
      "item": "Why that code and not the nearest other one",
