@@ -4,13 +4,14 @@ import { readFileSync } from "node:fs";
 import { splitField, type Register } from "../../checks/check-document-contents.ts";
 import { schemaHasPath } from "../../core/field-path.ts";
 import { readDataModel } from "../../records/index.ts";
-import { catalogProblems } from "../../records/record-catalog.ts";
+import { catalogProblems, type Shapes } from "../../records/record-catalog.ts";
 import { NEW_TYPES } from "./new-record-type-shapes.ts";
-import { FIELD_RECORDS, holderOf, pathOf, RECORDS, SHAPES, specified, startOf, wrongAbout } from "./new-record-types-cases.ts";
+import { FIELD_RECORDS, holderOf, pathOf, RECORDS, specified, startOf, wrongAbout } from "./new-record-types-cases.ts";
 import { CLOSES, FIELDS, HANDED, VERDICTS, WRITERS } from "./new-record-types.ts";
 
 const register = JSON.parse(readFileSync(new URL("./document-contents.json", import.meta.url), "utf8")) as Register;
-const types = NEW_TYPES.types, reg = specified();
+const SHAPES = (JSON.parse(readFileSync(new URL("../../records/lifecycle-shapes.json", import.meta.url), "utf8")) as { shapes: Shapes }).shapes;
+const types = NEW_TYPES.types, reg = specified(SHAPES);
 
 let pass = 0, fail = 0;
 const ok = (holds: boolean, says: string, saw = ""): void => {
@@ -42,7 +43,7 @@ const unjudged = types.filter((t) => !VERDICTS.some((v) => v.draft === t.id && (
 ok(unjudged.length === 0, "every new type has a verdict that makes it one", unjudged.join(", "));
 
 for (const t of types) {
-  const wrong = wrongAbout(reg, t.id, RECORDS[t.id], startOf(t));
+  const wrong = wrongAbout(reg, t.id, RECORDS[t.id], startOf(t, SHAPES));
   ok(wrong.length === 0, `${t.id} takes a good record and refuses ${RECORDS[t.id]?.refuses.map(([says]) => says).join(", and ")}`, wrong.join("; "));
 }
 for (const f of FIELDS) {

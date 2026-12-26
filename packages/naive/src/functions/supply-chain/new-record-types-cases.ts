@@ -1,7 +1,6 @@
 // The records Supply Chain's new types and fields must take, and those they must refuse with the field at fault, and the
 // schemas `new-record-types.ts` specifies. `new-record-types-spec-test.ts` tries them on the specified schemas, and
 // `new-record-types-test.ts` on the built ones. Every record is a test value.
-import { readFileSync } from "node:fs";
 import { schemaOf, type SchemaFragment, type Shapes } from "../../records/record-catalog.ts";
 import { type Json, registryOf, type Schema, Validator } from "../../records/validate.ts";
 import { NEW_TYPES } from "./new-record-type-shapes.ts";
@@ -10,8 +9,6 @@ import { FIELDS } from "./new-record-types.ts";
 type Case = { readonly takes: Record<string, Json>; readonly refuses: readonly (readonly [says: string, change: Record<string, Json>])[] };
 type Field = (typeof FIELDS)[number];
 type SchemaRegistry = ReturnType<typeof registryOf>;
-
-export const SHAPES = (JSON.parse(readFileSync(new URL("../../records/lifecycle-shapes.json", import.meta.url), "utf8")) as { shapes: Shapes }).shapes;
 
 /** One record each new type must take, and what it must refuse with the field at fault. */
 export const RECORDS: Readonly<Record<string, Case>> = {
@@ -52,9 +49,9 @@ const under = (schema: SchemaFragment | undefined, step: string): SchemaFragment
 export const holderOf = (schema: Schema | SchemaFragment | undefined, at: string): SchemaFragment | undefined => at.split(".").filter(Boolean).reduce(under, schema as SchemaFragment | undefined);
 
 /** The schemas as specified: every one that exists, the new types, and the new fields where a schema has none yet. */
-export const specified = (): SchemaRegistry => {
+export const specified = (shapes: Shapes): SchemaRegistry => {
   const reg = registryOf();
-  for (const t of NEW_TYPES.types) reg.set(`${t.id}.schema.json`, schemaOf(t, SHAPES) as Schema);
+  for (const t of NEW_TYPES.types) reg.set(`${t.id}.schema.json`, schemaOf(t, shapes) as Schema);
   for (const f of FIELDS) {
     const s = structuredClone(reg.get(`${f.type}.schema.json`)) as SchemaFragment, holder = holderOf(s, f.at);
     if (holder) holder["properties"] = { ...holder["properties"] as object, [f.name]: f.schema };
@@ -71,4 +68,4 @@ export const wrongAbout = (reg: SchemaRegistry, id: string, c: Case | undefined,
   return [...faults({ ...base, ...c.takes }).map((f) => `refused a good record, ${f}`), ...c.refuses.filter(([, change]) => faults({ ...base, ...c.takes, ...change }).length === 0).map(([says]) => `took ${says}`)];
 };
 /** The fields every new record starts with. */
-export const startOf = (t: (typeof NEW_TYPES.types)[number]): Record<string, Json> => ({ id: "test", ...(t.lifecycle ? { status: SHAPES[t.lifecycle]?.start ?? null } : {}) });
+export const startOf = (t: (typeof NEW_TYPES.types)[number], shapes: Shapes): Record<string, Json> => ({ id: "test", ...(t.lifecycle ? { status: shapes[t.lifecycle]?.start ?? null } : {}) });

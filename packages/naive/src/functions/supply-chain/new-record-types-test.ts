@@ -5,14 +5,15 @@ import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { definesPath, splitField, type Register } from "../../checks/check-document-contents.ts";
 import { readDataModel } from "../../records/index.ts";
-import { dataModelEntryOf, functionLayer, schemaOf } from "../../records/record-catalog.ts";
+import { dataModelEntryOf, functionLayer, schemaOf, type Shapes } from "../../records/record-catalog.ts";
 import { type Json, registryOf, Validator } from "../../records/validate.ts";
 import { elements } from "./elements.ts";
 import { NEW_TYPES } from "./new-record-type-shapes.ts";
-import { FIELD_RECORDS, holderOf, pathOf, RECORDS, SHAPES, startOf, wrongAbout } from "./new-record-types-cases.ts";
+import { FIELD_RECORDS, holderOf, pathOf, RECORDS, startOf, wrongAbout } from "./new-record-types-cases.ts";
 import { AGREED_BY, CLOSES, FIELDS, WRITERS } from "./new-record-types.ts";
 
 const register = JSON.parse(readFileSync(new URL("./document-contents.json", import.meta.url), "utf8")) as Register;
+const SHAPES = (JSON.parse(readFileSync(new URL("../../records/lifecycle-shapes.json", import.meta.url), "utf8")) as { shapes: Shapes }).shapes;
 const model = readDataModel().records, reg = registryOf();
 
 let pass = 0, fail = 0;
@@ -36,7 +37,7 @@ for (const t of NEW_TYPES.types) {
   ok(fields.length === 0, `${t.id} has the fields specified, each with its shape, and no other`, few(fields));
   const facts = entry ? apart(dataModelEntryOf(t, "supply-chain", functionLayer(model, "supply-chain")), entry) : ["it is not in the data model"];
   ok(facts.length === 0, `${t.id} is ${t.data} data of Supply Chain, with the references and the writer specified`, few(facts));
-  const wrong = wrongAbout(reg, t.id, RECORDS[t.id], startOf(t));
+  const wrong = wrongAbout(reg, t.id, RECORDS[t.id], startOf(t, SHAPES));
   ok(wrong.length === 0, `${t.id} as built takes a good record and refuses a bad one`, wrong.join("; "));
 }
 for (const f of FIELDS) {
