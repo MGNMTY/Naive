@@ -106,3 +106,40 @@ test("a record that goes back to the value an element read owes it nothing", () 
   const [got] = owedOnChange({ record: RECORD, version: "f0c1", by: { person: "founder" } }, [{ element: ME, input, read: "f0c1", approved: false }]);
   assert.deepEqual(got, { _tag: "LeftAlone", element: ME, record: RECORD, version: "f0c1", why: "already-read" });
 });
+
+// Beyond the model of one record with rising versions (record-changed/RecordChangedKey.tla): a type holds many
+// records, and a version named by a hash can come back. Each write is a change of its own, by the record written and
+// its place on the timeline.
+const wrote = (id: string, seq: number, version: Version): RecordChange => ({ record: RECORD, version, by: { person: "founder" }, write: { id, seq } });
+const owedFor = (change: RecordChange, changed: Input["changed"]): Owed => owedOnChange(change, [{ element: ME, input: { ...input, changed }, read: "before", approved: false }])[0]!;
+const keyOf = (o: Owed): string => o._tag === "RunAgain" ? o.key : assert.fail(`expected a run, got ${o._tag}`);
+const keep = (o: Owed): GateAnswer => ({ element: o.element, record: o.record, version: o.version, answer: "keep", ...(o.write === undefined ? {} : { write: o.write }) });
+
+test("two records of one type at the same version are two changes: neither is answered by the other's answer or run", () => {
+  for (const version of [2, "f0c1"]) {
+    const one = wrote("list-a", 7, version), two = wrote("list-b", 8, version);
+    const raised = [owedFor(one, "raise-at-gate"), owedFor(two, "raise-at-gate")];
+    assert.deepEqual(unanswered(raised, []), raised, "both are raised");
+    assert.deepEqual(unanswered(raised, [keep(raised[0]!)]), [raised[1]], "the answer about list-a leaves list-b open");
+    assert.notEqual(keyOf(owedFor(one, "run-again")), keyOf(owedFor(two, "run-again")), "a run for list-a is not the run for list-b");
+    assert.equal(keyOf(owedFor(one, "run-again")), keyOf(owedFor(one, "run-again")), "the same change asked twice is still one run");
+  }
+});
+
+test("a record that goes A, B, A raises all three changes, and the return to A is not answered by the first answer", () => {
+  const writes = [wrote("list-a", 7, "aaaa"), wrote("list-a", 8, "bbbb"), wrote("list-a", 9, "aaaa")];
+  const answers: GateAnswer[] = [];
+  for (const [i, w] of writes.entries()) {
+    const item = owedFor(w, "raise-at-gate");
+    assert.equal(item._tag, "RaiseAtGate");
+    assert.deepEqual(unanswered([item], answers), [item], `change ${i + 1} waits for an answer of its own`);
+    answers.push(keep(item));
+    assert.deepEqual(unanswered([item], answers), [], `and its own answer settles it`);
+  }
+  assert.equal(new Set(writes.map((w) => keyOf(owedFor(w, "run-again")))).size, 3, "three changes are three runs");
+});
+
+test("an answer that does not name the write leaves an item that names one open", () => {
+  const item = owedFor(wrote("list-a", 7, 2), "raise-at-gate");
+  assert.deepEqual(unanswered([item], [{ element: ME, record: RECORD, version: 2, answer: "keep" }]), [item]);
+});
