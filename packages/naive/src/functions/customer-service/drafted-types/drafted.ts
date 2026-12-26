@@ -191,7 +191,7 @@ export const drafted: readonly Drafted[] = [
 export const reused = {
   draft: "help-article", type: "knowledge-article",
   fields: { title: "title", issue: "issue", environment: "environment", cause: "cause", resolution: "resolution", audience: "audience", product: "product", owner: "owner", review_due: "review_due", captured_from: "cases" },
-  missing: { sent_back_because: "Why a person said no to an article. Capabilities owns the type and would add it." },
+  missing: { sent_back_because: "Why a person said no to an article. Capabilities specifies it on content-review, one dated reading of one article, because an article can be refused more than once." },
 } as const;
 
 /** Contents a draft was said to hold and none of these closes, with whose they are. */
