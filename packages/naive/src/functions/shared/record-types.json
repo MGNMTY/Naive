@@ -124,6 +124,7 @@
       "data": "transactional",
       "lifecycle": "case",
       "standard": "LEDES 1998B matter fields; UTBMS practice areas",
+      "source_role": "of-record",
       "required": ["name", "matter_type"],
       "properties": {
         "name": { "type": "string", "minLength": 1 },

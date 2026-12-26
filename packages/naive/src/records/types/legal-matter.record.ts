@@ -10,5 +10,6 @@ export const LegalMatter = recordType<Record>()({
   route: "relationships/matters",
   paths: ["instance/**/relationships/matters/*.json"],
   schema: "legal-matter.schema.json",
+  sourceRole: "of-record",
 });
 export type LegalMatter = Record;

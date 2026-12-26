@@ -5291,7 +5291,8 @@
         }
       ],
       "note": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter.",
-      "decision_class": "legal-or-terms"
+      "decision_class": "legal-or-terms",
+      "source_role": "of-record"
     },
     {
       "id": "ip-asset",
