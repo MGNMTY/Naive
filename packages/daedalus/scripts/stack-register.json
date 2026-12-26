@@ -92,6 +92,26 @@
       "decision": null
     },
     {
+      "name": "bpmn-moddle",
+      "kind": "library",
+      "version": "10.4.0",
+      "purpose": "Reads a BPMN file into its parts, for the program that runs a chart (packages/naive/src/engine/order).",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-550"
+    },
+    {
+      "name": "bpmn-engine",
+      "kind": "library",
+      "version": "26.0.6",
+      "purpose": "A BPMN engine other people wrote. Only the tests of packages/naive/src/engine/order use it, to compare what the same chart does.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-550"
+    },
+    {
       "name": "eslint",
       "kind": "tool",
       "version": "^9.39.5",

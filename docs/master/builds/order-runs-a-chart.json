@@ -1,0 +1,58 @@
+{
+  "id": "order-runs-a-chart",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-26-order-and-rules",
+  "decisions": [
+    "EE-550",
+    "EE-543"
+  ],
+  "design": "packages/naive/src/engine/order/order.design.ts",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/workflow/DurableDeferred.ts",
+      "repos/effect/packages/effect/src/workflow/Activity.ts",
+      "repos/effect/packages/effect/src/workflow/DurableClock.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "2026-12-26-order-and-rules",
+        "case": "a chart with a part Naive does not run is refused by the id of that part, before a run begins",
+        "test": "packages/naive/src/engine/order/order-test.ts"
+      },
+      {
+        "source": "2026-12-26-order-and-rules",
+        "case": "ways side by side that do not come together, or go back out, are refused",
+        "test": "packages/naive/src/engine/order/order-test.ts"
+      },
+      {
+        "source": "2026-12-26-order-and-rules",
+        "case": "a task does not begin while an input is missing",
+        "test": "packages/naive/src/engine/order/order-test.ts"
+      },
+      {
+        "source": "2026-12-26-order-and-rules",
+        "case": "a reply and the end of the wait in the same moment take one way",
+        "test": "packages/naive/src/engine/order/order-test.ts"
+      },
+      {
+        "source": "2026-12-26-order-and-rules",
+        "case": "a run keeps the version of the chart it began with, and a release without it says so",
+        "test": "packages/naive/src/engine/order/order-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/order/order-test.ts"
+    ],
+    "skeleton": "4c9a47176905b055bfb99633bec0bd233abc16a6",
+    "frozen": [
+      "packages/naive/src/engine/order/order-test.ts",
+      "packages/naive/src/engine/order/charts-for-tests.ts",
+      "packages/naive/src/engine/order/invite.bpmn"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv83LXUQe23X8HhNgv3272ota"
+  }
+}
