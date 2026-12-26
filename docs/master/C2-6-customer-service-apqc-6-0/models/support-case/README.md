@@ -3,8 +3,8 @@
 A TLA+ model of the `support-case` node kind's lifecycle, written from its registered table. The kind's table extends a shared lifecycle with events of its own, so it has a module of its own. It checks the rules the shared lifecycle models in [record-types](../../../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla) check: a model never moves the record, a state only a person reaches was reached by a person, and a state only code reaches was reached by code. The view that owns the kind is [C2.6 Customer service](../../README.md).
 
 - `Rows` is the kind's transitions block, [the schema's `transitions`](../../../../../packages/naive/src/records/support-case.schema.json#L9-87), which `node packages/naive/importers/record-kinds.ts` turns into the kind in `packages/naive/src/engine/kinds/blocks.ts`.
-- `Fire` and `Allowed` are the door's authority check, [`mayFire`](../../../../../packages/kernel/src/machine/machine.ts#L427-L434).
-- `Hold` is the event's `agent` column: [an actor who may not fire a held event gets a draft](../../../../../packages/kernel/src/machine/machine.ts#L492), and the status does not move.
+- `Fire` and `Allowed` are the door's authority check, [`mayFire`](../../../../../packages/statechart/src/machine.ts#L427-L434).
+- `Hold` is the event's `agent` column: [an actor who may not fire a held event gets a draft](../../../../../packages/statechart/src/machine.ts#L492), and the status does not move.
 
 ## Files
 

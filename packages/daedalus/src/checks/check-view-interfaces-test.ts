@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkViewInterfaces, compareLinks, edgesOf, linksOf, lowerList, ruleFindings, targetOf, unlinkedOf, type Face, type ViewInterface } from "./check-view-interfaces.ts";
-import { runMain } from "../../../kernel/src/ports/run.ts";
+import { runMain } from "../../../effect-base/src/run.ts";
 
 const face = (id: string, text = "", iface: ViewInterface | null = null, kinds: readonly string[] = []): Face => ({
   view: { id, folder: `${id.replace(".", "-")}-x`, file: `docs/master/${id.replace(".", "-")}-x/README.md`, text },

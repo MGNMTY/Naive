@@ -7,8 +7,8 @@
 //   node packages/naive/src/engine/gap-state-test.ts
 
 import { kindProblems } from "../platform/graph/naive-words.ts";
-import { type Actor, type Instant, type NodeState, type StepCtx } from "../../../kernel/src/machine/machine.ts";
-import { step } from "../../../kernel/src/machine/machine.ts";
+import { type Actor, type Instant, type NodeState, type StepCtx } from "../../../statechart/src/machine.ts";
+import { step } from "../../../statechart/src/machine.ts";
 import { CHANGE_THE_TARGET, CHANGE_THE_THING, compare, normalize, readValues, type GapDecision } from "./gap-state.ts";
 import { changeTargetCandidate, decisionOf, gapId, linkedBaseline, personBacked, supporting, valueBaseline, type PartGap } from "./gap.ts";
 import { GAP, gap, gapStateOf, holds, type GapData, type GapEvents, type GapState } from "./kinds/gap.ts";

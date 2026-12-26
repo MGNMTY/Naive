@@ -1,0 +1,70 @@
+{
+  "use": "answer-a-question",
+  "who": "a founder on the first day",
+  "wants": "A founder answers what a process asks",
+  "commit": "8c59dcfc004551d5ab30a0291a5dfcff8dea72c5",
+  "changed": true,
+  "at": "2026-12-25T22:14:20.832Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start my business",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 0,
+      "saw": "Creating a new software startup in <folder>/magnanimity, with Founder as its founder, wearing every hat.\n\n\nSuccess! Created magnanimity at <folder>/magnanimity\nWorkspace: Naive workspace at <folder> (naive-workspace.json), clock in UTC\nGit: initialized, with a first commit\nLegal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.\n\nInside that directory, you can run:\n\n  npm run dev\n    Opens the board at http://127.0.0.1:4331 and checks each record as you save it.\n\n  npm run check\n    Runs every check that applies to the venture.\n\n  npm run build\n    Checks every package and writes a release.\n\nWe suggest that you begin by typing:\n\n  cd magnanimity\n  npm run dev",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I start the first process, and Naive asks me for what it lacks",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 1.1.1",
+      "exit": 5,
+      "saw": "Question 56tm6. Assess the external environment (1.1.1). Asked on 25 December 2026.\n\n  The problem is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify competitors; Identify economic trends.\n\n  What it needs:\n    statement (needed): The problem in the words of the people who have it\n    segment (needed): Who has it, specifically enough to find them\n\n  naive process yes 56tm6 --by <you> --set statement=\"...\" --set segment=\"...\"\n  naive process no 56tm6 --by <you>   if you do not have it yet\n\nQuestion vy7y5. Assess the external environment (1.1.1). Asked on 25 December 2026.\n\n  The customer is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify competitors; Identify economic trends; Identify political and regulatory factors.\n\n  What it needs:\n    who (needed): Who they are, specifically enough to find ten of them\n\n  naive process yes vy7y5 --by <you> --set who=\"...\"\n  naive process no vy7y5 --by <you>   if you do not have it yet\n\nQuestion hx6af. Assess the external environment (1.1.1). Asked on 25 December 2026.\n\n  A customer interview is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify potential product or service alternatives.\n\n  What it needs:\n    person (needed): An anonymised reference (p-07), never a name or contact detail; the key to the real person stays in a _private record\n    icp (needed): The ideal customer profile id (strategy/icp/<id>.json) this person fits\n    consent (needed)\n    transcript (needed): The raw source the transcript lives in\n\n  naive process yes hx6af --by <you> --set person=\"...\" --set icp=\"...\" --set consent=\"...\" --set transcript=\"...\"\n  naive process no hx6af --by <you>   if you do not have it yet",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "Somebody the business does not know tries to answer",
+      "at": [
+        "identity"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes vy7y5 --by 'Test Stranger' --set 'who=TEST customer'",
+      "exit": 2,
+      "saw": "Not answered: only a person answers a process: Test Stranger is nobody this business knows. It knows Founder.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I answer who the customer is",
+      "at": [
+        "harness",
+        "decisions"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes vy7y5 --by Founder --set 'who=TEST customer: ten test people'",
+      "exit": 5,
+      "saw": "Your yes is recorded, Founder.\n\nQuestion 63jzv. Assess the external environment (1.1.1). Asked on 25 December 2026.\n\n  This work asks an AI model, and it cannot be used. Not chosen: no model is configured.\n  Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.\n  Say yes once it is fixed, and the work goes on.\n\n  Waiting for it: Identify political and regulatory factors.\n\n  naive process yes 63jzv --by <you>\n  naive process no 63jzv --by <you>   to leave it for later\n\n2 questions you have seen still wait: 56tm6, hx6af. naive process shows them.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look again: the customer is no longer asked for, and the problem still is",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process",
+      "exit": 0,
+      "saw": "3 questions wait on you.\n\nQuestion 56tm6. Assess the external environment (1.1.1). Asked on 25 December 2026.\n\n  The problem is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify competitors; Identify economic trends.\n\n  What it needs:\n    statement (needed): The problem in the words of the people who have it\n    segment (needed): Who has it, specifically enough to find them\n\n  naive process yes 56tm6 --by <you> --set statement=\"...\" --set segment=\"...\"\n  naive process no 56tm6 --by <you>   if you do not have it yet\n\nQuestion hx6af. Assess the external environment (1.1.1). Asked on 25 December 2026.\n\n  A customer interview is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Identify potential product or service alternatives.\n\n  What it needs:\n    person (needed): An anonymised reference (p-07), never a name or contact detail; the key to the real person stays in a _private record\n    icp (needed): The ideal customer profile id (strategy/icp/<id>.json) this person fits\n    consent (needed)\n    transcript (needed): The raw source the transcript lives in\n\n  naive process yes hx6af --by <you> --set person=\"...\" --set icp=\"...\" --set consent=\"...\" --set transcript=\"...\"\n  naive process no hx6af --by <you>   if you do not have it yet\n\nQuestion 63jzv. Assess the external environment (1.1.1). Asked on 25 December 2026.\n\n  This work asks an AI model, and it cannot be used. Not chosen: no model is configured.\n  Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.\n  Say yes once it is fixed, and the work goes on.\n\n  Waiting for it: Identify political and regulatory factors.\n\n  naive process yes 63jzv --by <you>\n  naive process no 63jzv --by <you>   to leave it for later",
+      "missing": []
+    }
+  ]
+}
