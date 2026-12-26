@@ -60,6 +60,15 @@ const cases: readonly (readonly [string, () => void])[] = [
   ["the copy never goes backwards", () => {
     assert.ok(copySql(tableFor("competitor", schema("competitor") as never)).includes("n <= excluded.n"));
   }],
+  ["a field named after one of ours moves aside, and ours keeps the name", () => {
+    const t = tableFor("odd", { properties: { business: { type: "string" }, when: { type: "string" } } });
+    assert.equal(t.columns.find((c) => c.field === "business")?.name, "business_");
+  }],
+  ["two fields that would ask for one column name do not run together", () => {
+    const t = tableFor("odd", { properties: { for: { type: "string" }, for_: { type: "string" } } });
+    assert.equal(t.columns.length, 1);
+    assert.ok(t.inRest.includes("for_"), "the second is kept whole instead");
+  }],
   ["a schema with nothing in it still makes a table", () => {
     const sql = tableSql(tableFor("empty", {}));
     assert.ok(sql.startsWith("create table if not exists empty ("));

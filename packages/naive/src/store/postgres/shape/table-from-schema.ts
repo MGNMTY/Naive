@@ -36,12 +36,18 @@ type Schema = {
   readonly required?: readonly string[];
 };
 
-/** Postgres folds unquoted names to lower case, and a few field names are its own words. */
-const RESERVED = new Set(["for", "from", "to", "end", "order", "group", "user", "default", "references", "do", "all"]);
+/**
+ * Postgres folds an unquoted name to lower case, and refuses its own reserved words as a column name. A field named
+ * `for`, `case` or `primary` is real (survey-response has `case`, icp has `primary`), so such a name gets a trailing
+ * underscore rather than a quoted column, which would make every query that reads it quote it too. A field that
+ * collides with a column of ours, such as `business`, moves aside the same way: ours decides.
+ */
+const RESERVED = new Set("all analyse analyze and any array as asc asymmetric both case cast check collate column constraint create current_catalog current_date current_role current_time current_timestamp current_user default deferrable desc distinct do else end except false fetch for foreign from grant group having in initially intersect into lateral leading limit localtime localtimestamp not null offset on only or order placing primary references returning select session_user some symmetric system_user table then to trailing true union unique user using variadic when where window with".split(" "));
+const OURS = new Set("business id n known during rest".split(" "));
 
 const columnName = (field: string): string => {
   const plain = field.replace(/[^a-zA-Z0-9_]/g, "_").toLowerCase();
-  return RESERVED.has(plain) ? `${plain}_` : plain;
+  return RESERVED.has(plain) || OURS.has(plain) ? `${plain}_` : plain;
 };
 
 const oneOf = (t: Field["type"]): string | undefined =>
@@ -70,7 +76,11 @@ export const tableFor = (type: string, schema: Schema): Table => {
     if (field === "$schema" || field === "id") continue;
     const kind = columnType(f);
     if (kind === undefined) { inRest.push(field); continue; }
-    columns.push({ field, name: columnName(field), type: kind, required: required.has(field) });
+    const name = columnName(field);
+    // Two fields can only ask for one column name, such as `for` and `for_`. The first keeps it and the second is kept
+    // whole in `rest`, because quietly running them together would lose one of them.
+    if (columns.some((c) => c.name === name)) { inRest.push(field); continue; }
+    columns.push({ field, name, type: kind, required: required.has(field) });
   }
   return { type, name: type.replace(/-/g, "_"), columns, inRest };
 };
