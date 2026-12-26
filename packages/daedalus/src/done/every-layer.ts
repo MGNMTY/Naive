@@ -13,6 +13,24 @@ import { runMain } from "../../../kernel/src/ports/run.ts";
 import { LAYERS, readDesign, type Design } from "../standard/shape.ts";
 
 /** What a design of the whole platform leaves out, one line for each. Pure. */
-export function leftOut(_design: Design): readonly string[] {
-  throw new Error("not written yet");
+export function leftOut(design: Design): readonly string[] {
+  const places = design.groundwork.touches.map((t): string => t.place);
+  const joined = new Set(places.filter((p) => p.includes(" -> ")).flatMap((p) => p.split(" -> ")));
+  return LAYERS.flatMap((l) => (!places.includes(l) ? [`the layer ${l} is left out`] : joined.has(l) ? [] : [`no connection reaches the layer ${l}`]));
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  await runMain(Effect.gen(function* () {
+    const file = process.argv[2];
+    if (file === undefined) return yield* new CannotRun({ message: "usage: node packages/daedalus/src/done/every-layer.ts <file>.design.ts" });
+    const module = yield* Effect.tryPromise({
+      try: (): Promise<Record<string, unknown>> => import(pathToFileURL(resolve(file)).href),
+      catch: (e) => new CannotRun({ message: `${file}: ${String(e)}`, cause: e }),
+    });
+    const design = yield* readDesign(module["design"]).pipe(Effect.mapError((e) => new CannotRun({ message: `${file} does not hold the shape of a design: ${e.message}`, cause: e })));
+    const out = leftOut(design);
+    for (const line of out) console.log(`FAIL  ${line}`);
+    if (out.length === 0) console.log(`pass  all ${LAYERS.length} layers are in it, and a connection reaches each`);
+    process.exitCode = out.length > 0 ? 1 : 0;
+  }));
 }
