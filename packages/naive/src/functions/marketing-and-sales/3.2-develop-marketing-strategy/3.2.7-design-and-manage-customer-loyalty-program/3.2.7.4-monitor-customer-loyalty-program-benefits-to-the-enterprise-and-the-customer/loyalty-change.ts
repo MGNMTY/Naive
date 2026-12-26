@@ -34,7 +34,7 @@ const cites = (r: Reason, ref: string): boolean => (r.citations ?? []).some((c) 
 const wrongWith = (f: Facts, p: LoyaltyProgram) => (w: Words): string | null => {
   const orders = counted(f), latest = orders.at(-1), said = answersOf(f), net = all(f, MoneySummary)[0]?.monthly_net, words = w.candidates.map((c) => `${c.label} ${c.why ?? ""}`).join("\n"), cost = p.cost_per_redemption;
   const known = new Map<string, unknown>([[p.id, p], ...orders.map((o) => [o.id, o] as const), ...said.map((s) => [s.id, s] as const), ...(net ? [[MONEY, { monthly_net: net }] as const] : [])]);
-  if (!w.candidates.some((c) => c.id === LEAVE)) return `one choice is to leave the program as it is, with the id ${LEAVE}`;
+  if (![...w.off, ...w.candidates.map((c) => c.id)].includes(LEAVE)) return `one choice is to leave the program as it is, with the id ${LEAVE}`;
   for (const c of w.candidates) {
     const lost = (c.evidence ?? []).find((e) => !known.has(e)), quoted = said.filter((s) => (c.evidence ?? []).includes(s.id));
     if (lost !== undefined) return `the choice ${c.id} rests on ${lost}, which is no record this may rest on now`;

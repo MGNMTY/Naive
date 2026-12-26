@@ -36,7 +36,7 @@ const mainCauses = (c: Channel, figures: readonly Figure[]) => (c.influences ?? 
   (i.metric === undefined || i.metric === x.metric) && i.happened_on <= x.latest.as_of && (i.until ?? i.happened_on) > (x.before?.as_of ?? `${x.latest.as_of.slice(0, 7)}-00`)));
 
 const wrongWith = (c: Channel, figures: readonly Figure[]) => (w: Words): string | null => {
-  const ids = w.candidates.map((x) => x.id), text = w.reasons.map((r) => r.claim).join("\n"), judged = figures.some((x) => x.short) ? figures.filter((x) => x.short) : figures;
+  const ids = [...w.off, ...w.candidates.map((x) => x.id)], text = w.reasons.map((r) => r.claim).join("\n"), judged = figures.some((x) => x.short) ? figures.filter((x) => x.short) : figures;
   if (CHOICES.some((x) => !ids.includes(x)) || ids.length !== CHOICES.length) return `the choices are ${CHOICES.join(", ")}, and these are ${ids.join(", ")}`;
   const known = new Map<string, unknown>([[c.id, c], ...figures.flatMap((x): readonly (readonly [string, unknown])[] => [...(x.record ? [[x.metric, x.record] as const] : []), ...x.readings.map((r) => [r.id, r] as const)])]);
   const lost = w.candidates.flatMap((x) => x.evidence ?? []).find((e) => !known.has(e));

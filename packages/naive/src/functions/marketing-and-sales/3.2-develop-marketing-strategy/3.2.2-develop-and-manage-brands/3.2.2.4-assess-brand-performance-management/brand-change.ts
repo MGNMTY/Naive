@@ -28,7 +28,7 @@ const ends = (text: string, words: string): boolean => says(text, words) && says
 
 const wrongWith = (b: MarketingDesignSystem, heard: readonly Interaction[]) => (w: Words): string | null => {
   const meant = `meant to be ${aim(b)}`, known = new Map<string, unknown>([[BRAND, b], ...heard.map((m) => [m.id, m] as const)]), cited = citedIn(w), quoted = heard.filter((m) => cited.has(m.id));
-  if (!w.candidates.some((c) => c.id === LEAVE)) return `one choice is to leave the brand as it is, with the id ${LEAVE}`;
+  if (![...w.off, ...w.candidates.map((c) => c.id)].includes(LEAVE)) return `one choice is to leave the brand as it is, with the id ${LEAVE}`;
   if (!says(w.question, meant) || !w.reasons.some((r) => (r.citations ?? []).some((c) => c.ref === BRAND) && ends(r.claim, meant))) return `the question and a reason have to say what the brand is ${meant}`;
   if (!quoted.length || !quoted.some((m) => says(w.question, m.outcome!))) return "the question has to quote a mention it rests on";
   if (!w.candidates.some((c) => b.choices.some((x) => says(`${c.label} ${c.why ?? ""}`, x.choice)))) return "no choice says which of the brand's choices it would change, in the words it is kept in";
