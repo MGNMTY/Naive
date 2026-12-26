@@ -91,7 +91,7 @@ export function whyOf(output: string): string {
 }
 
 /** How one rule came out on this repository. */
-interface Ruled { readonly id: string; readonly state: "pass" | "FAIL" | "not run" | "no change"; readonly why: string }
+export interface Ruled { readonly id: string; readonly state: "pass" | "FAIL" | "not run" | "no change"; readonly why: string }
 
 /** One line for each rule of the registry that judges this repository, run on it now. */
 const runRules = Effect.fnUntraced(function* (root: string) {
@@ -106,6 +106,19 @@ const runRules = Effect.fnUntraced(function* (root: string) {
     Effect.catch((e) => Effect.succeed<Ruled>({ id: r.id, state: "not run", why: e.message.split("\n")[0]!.slice(0, 200) })),
   ), { concurrency: 4 });
 });
+
+/** The rules that ran and did not pass, or could not run. One with nothing to judge is neither. Pure. */
+export const failingOf = (rules: readonly Ruled[]): readonly Ruled[] => rules.filter((r) => r.state !== "pass" && r.state !== "no change");
+
+/** What the report says of the repository's own checks. Pure. */
+export function checksSaid(rules: readonly Ruled[]): string[] {
+  const without = rules.filter((r) => r.state === "no change");
+  return [
+    `Checks on this repository: ${rules.filter((r) => r.state === "pass").length} of ${rules.length} pass`,
+    ...(without.length > 0 ? [`  not run, since they judge a change and there is none here: ${without.map((r) => r.id).join(", ")}`] : []),
+    ...failingOf(rules).map((r) => `  ${r.state}  ${r.id}: ${r.why}`),
+  ];
+}
 
 /** The whole answer in a few lines, to give a person word for word: what waits on somebody comes first. Pure. */
 export function summaryOf(standings: readonly Standing[], failing: readonly string[], idle: readonly Unrun[]): string[] {
@@ -168,14 +181,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       return;
     }
     const rules = yield* runRules(root);
-    const failing = rules.filter((r) => r.state !== "pass" && r.state !== "no change"), without = rules.filter((r) => r.state === "no change");
+    const failing = failingOf(rules);
     const done = standings.filter((s) => s.done).length;
     for (const l of summaryOf(standings, failing.map((r) => r.id), idle)) console.log(l);
     console.log(`\nThe evidence, at ${git.stdout.trim()}\n`);
     for (const s of standings) show(s, false);
-    console.log(`\nChecks on this repository: ${rules.length - failing.length - without.length} of ${rules.length} pass`);
-    if (without.length > 0) console.log(`  not run, since they judge a change and there is none here: ${without.map((r) => r.id).join(", ")}`);
-    for (const r of failing) console.log(`  ${r.state}  ${r.id}: ${r.why}`);
+    console.log("");
+    for (const l of checksSaid(rules)) console.log(l);
     console.log(`\nTests and checks nothing runs: ${idle.length}`);
     for (const u of idle) console.log(`  ${u.why}  ${u.file}`);
     process.exitCode = done === standings.length && failing.length === 0 && idle.length === 0 ? 0 : 1;
