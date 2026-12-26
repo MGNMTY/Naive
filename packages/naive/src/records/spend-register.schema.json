@@ -24,6 +24,8 @@
     "connection": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The connection record it pays for, by id. The connection record type is lead agents build item 7, not built, so the id is not checked yet" },
     "approval": { "type": "string", "minLength": 1, "description": "The id of IT's tool record that approved the tool. IT's record is the system of record for approval in the access matrix; the register cites it and never copies it. IT tool records have no record type yet" },
     "status": { "enum": ["active", "cancel-requested", "cancelled"], "description": "Finance owns it. cancel-requested waits on a cancel-or-downgrade decision" },
-    "note": { "type": "string" }
+    "note": { "type": "string" },
+    "campaign": { "type": "string", "description": "The campaign id this charge pays for, when it pays for one" },
+    "quantity": { "type": "object", "required": ["value", "unit"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "unit": { "type": "string" } }, "description": "How much the charge buys each period, such as 12 seats or 500 hours" }
   }
 }

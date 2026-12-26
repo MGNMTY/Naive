@@ -124,6 +124,19 @@
           "product": {
             "type": "string",
             "description": "The product id the line is for, on a sales or demand forecast"
+          },
+          "life_stage": {
+            "enum": [
+              "development",
+              "launch",
+              "operation",
+              "retirement"
+            ],
+            "description": "The stage of the product's life the amount falls in"
+          },
+          "source": {
+            "type": "string",
+            "description": "What the figure on this line rests on: a record route, or the word estimate with its method"
           }
         }
       }
@@ -135,6 +148,19 @@
     "owner": {
       "type": "string",
       "description": "The person or role who answers for the figures"
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The project id the forecast is for; left out when it covers the whole business"
+    },
+    "statement": {
+      "enum": [
+        "profit-or-loss",
+        "balance-sheet",
+        "cash-flow"
+      ],
+      "description": "The financial statement the lines build, when the forecast is of a whole statement"
     },
     "updated": {
       "type": "string",
