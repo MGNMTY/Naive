@@ -68,7 +68,7 @@
     "acceptance": [
       "packages/daedalus/scripts/design-requirements-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "03acd9d1dcbc05deaac3948ba4e9d585324b13cd",
     "frozen": [
       "packages/daedalus/scripts/design-requirements-test.ts"
     ],
