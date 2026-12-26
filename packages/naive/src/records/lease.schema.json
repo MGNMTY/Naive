@@ -10,6 +10,21 @@
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The lease's id, the file name without .json" },
     "kind": { "enum": ["premises", "coworking", "equipment", "vehicle"] },
     "counterparty": { "type": "string", "minLength": 1, "description": "The landlord, coworking operator or lessor" },
+    "premises": {
+      "type": "array",
+      "description": "Each space the lease lets. The street address stays in the lease document",
+      "items": {
+        "type": "object", "required": ["id", "name"], "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string", "minLength": 1 },
+          "area": { "type": "number", "minimum": 0 },
+          "unit": { "enum": ["sqft", "sqm", "desks"] },
+          "permitted_use": { "type": "string", "description": "What the lease allows it to be used for" },
+          "rights": { "type": "string", "description": "Shared areas and special rights that come with it" }
+        }
+      }
+    },
     "start": { "type": "string", "format": "date" },
     "end": { "type": ["string", "null"], "format": "date", "description": "The last day of the current term, or null for month-to-month" },
     "rent": {
@@ -24,13 +39,74 @@
       }
     },
     "deposit": { "type": "number", "minimum": 0 },
+    "security_terms": { "type": "string", "description": "What the deposit and any guarantee secure, any cap, and when each is released" },
+    "other_charges": {
+      "type": "array",
+      "description": "Each charge the tenant pays beside the rent, in the rent's currency",
+      "items": {
+        "type": "object", "required": ["id", "name"], "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string", "minLength": 1, "description": "Such as service charge, insurance or property tax" },
+          "amount": { "type": "number", "minimum": 0 },
+          "cadence": { "enum": ["one-off", "monthly", "quarterly", "annual"] }
+        }
+      }
+    },
+    "incentives": {
+      "type": "array",
+      "description": "What the landlord gives to win the lease",
+      "items": {
+        "type": "object", "required": ["id", "what"], "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "what": { "type": "string", "minLength": 1, "description": "Such as a rent-free period or a payment toward the fit-out" },
+          "value": { "type": "number", "minimum": 0, "description": "What it is worth, in the rent's currency" },
+          "until": { "type": "string", "format": "date", "description": "The day it ends" }
+        }
+      }
+    },
     "auto_renews": { "type": "boolean", "description": "True when the term renews unless notice is given" },
     "notice_days": { "type": "integer", "minimum": 0, "description": "Days of notice the venture must give to end the lease or not renew it" },
     "break_clause": { "type": "string", "description": "When and how the venture may end early, and at what cost" },
+    "renewal_options": {
+      "type": "array",
+      "description": "Each right to renew that the business must claim. auto_renews covers a term that renews by itself",
+      "items": {
+        "type": "object", "required": ["id", "months"], "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "months": { "type": "integer", "minimum": 1, "description": "How long it adds" },
+          "rent": { "type": "string", "description": "How the rent of the new term is set" },
+          "notice_by": { "type": "string", "format": "date", "description": "The day by which it must be claimed" }
+        }
+      }
+    },
     "personal_guarantee": { "type": "boolean", "description": "True when a founder personally guarantees the rent. Signing one is always a founder decision" },
     "insurance_required": { "type": "string", "description": "Cover the lease requires the venture to hold" },
     "spend": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The spend register line that pays the rent, by id (finance/spend/<id>)" },
     "document": { "type": "string", "description": "Where the signed lease is kept" },
+    "handback": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The place given back at the end",
+      "properties": {
+        "meter_readings": {
+          "type": "array",
+          "description": "The last reading of each utility meter",
+          "items": {
+            "type": "object", "required": ["id", "meter", "reading"], "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+              "meter": { "type": "string", "minLength": 1 },
+              "reading": { "type": "string", "minLength": 1, "description": "The last figure, with its unit" },
+              "read_on": { "type": "string", "format": "date" }
+            }
+          }
+        },
+        "deposit_returned": { "type": "number", "minimum": 0, "description": "How much of the deposit came back, in the rent's currency" }
+      }
+    },
     "status": { "enum": ["proposed", "active", "notice-given", "ended"], "description": "proposed waits on the founder's decision to sign" },
     "note": { "type": "string" }
   }

@@ -43,6 +43,23 @@
       ],
       "description": "remote is the option of taking no space, costed beside the others"
     },
+    "tenure": {
+      "enum": [
+        "stay",
+        "lease",
+        "buy",
+        "build",
+        "none"
+      ],
+      "description": "How the business would hold the place under this option"
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Where the floor plan, map and photographs of the place are kept"
+    },
     "location": {
       "type": "string",
       "description": "The area or building as the public listing names it"
@@ -97,6 +114,10 @@
             "quarterly",
             "annual"
           ]
+        },
+        "escalation": {
+          "type": "string",
+          "description": "How the asking rent rises over the term, such as 3% each year"
         }
       }
     },

@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/assets/README.md",
+  "anchor": "766ac7eab98c6038",
+  "owner": "F-record-types",
+  "text": "| [document-contents.json](./document-contents.json) | The document register: for each of the 64 activities, and each of the 8 processes with no activity under it, the document it must produce, the published source its contents come from, and whether a field holds each content. `node packages/naive/src/checks/check-document-contents.ts` holds it against the record schemas. An item with no holder names in its note the record type it needs, and those types are not built on main. |"
+}

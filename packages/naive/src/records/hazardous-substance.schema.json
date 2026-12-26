@@ -45,6 +45,14 @@
       "type": "string",
       "description": "The proper shipping name a carrier asks for (GHS section 14)"
     },
+    "transport_class": {
+      "type": "string",
+      "description": "The transport class and packing group, such as 3, PG II, which are not the GHS class (section 14)"
+    },
+    "emergency_phone": {
+      "type": "string",
+      "description": "The number answered at all times while it is being shipped"
+    },
     "hazard_classes": {
       "type": "array",
       "items": {
@@ -63,6 +71,14 @@
     "storage": {
       "type": "string",
       "description": "What the sheet requires for storage and incompatible materials (section 7)"
+    },
+    "handling": {
+      "type": "string",
+      "description": "How it is used safely, and what is never done with it (section 7)"
+    },
+    "emergency_steps": {
+      "type": "string",
+      "description": "The first aid, firefighting and spill steps the sheet gives (sections 4 to 6)"
     },
     "protection": {
       "type": "string",
@@ -123,6 +139,13 @@
     "location": {
       "type": "string",
       "description": "Where it is kept"
+    },
+    "used_in": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The places it is used, by the short names the business uses for them, because that is where people are exposed"
     },
     "expires": {
       "type": "string",
