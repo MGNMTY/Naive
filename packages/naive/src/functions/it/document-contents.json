@@ -4,10 +4,10 @@
  "function": "it",
  "baseline": {
   "items": 1826,
-  "held": 160,
-  "partly": 86,
-  "absent": 1580,
-  "noHolder": 312,
+  "held": 220,
+  "partly": 77,
+  "absent": 1529,
+  "noHolder": 229,
   "uncovered": 0
  },
  "rows": [
@@ -20,7 +20,8 @@
    "basis": "sourced",
    "source": "https://gds.blog.gov.uk/2016/01/11/discovering-user-profiles/",
    "writes": [
-    "service"
+    "service",
+    "it-customer-need"
    ],
    "contents": [
     {
@@ -86,11 +87,14 @@
     },
     {
      "item": "What each group says it cannot do today",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted it-customer-need would, in its wants and gets, because service-request asks for one thing IT already provides and requirement is what the business has settled on.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-customer-need.groups, it-customer-need.wants and it-customer-need.gets hold it: Who has the need, one id each: a person, a role, an org unit or a function, so that the people behind it can be counted / What they want to be able to do, said as the result and not as a tool to buy / What they get today, with the figure where there is one. It says so when they get nothing",
+     "fields": [
+      "it-customer-need.groups",
+      "it-customer-need.wants",
+      "it-customer-need.gets"
+     ]
     }
    ]
   },
@@ -170,7 +174,9 @@
    "alternative": "Business requirements document for IT capabilities",
    "basis": "sourced",
    "source": "https://arcgisportal.baltimorepolice.org/gisunit/pdfs/Business_Needs_Statement.pdf",
-   "writes": [],
+   "writes": [
+    "it-customer-need"
+   ],
    "contents": [
     {
      "item": "The business goal each need comes from",
@@ -190,11 +196,13 @@
     },
     {
      "item": "Which functions and roles need it",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted it-customer-need would, in its who, because requirement.constrains lists the functions a requirement binds and not the ones asking for it.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-customer-need.groups and it-customer-need.requirements hold it: Who has the need, one id each: a person, a role, an org unit or a function, so that the people behind it can be counted / The requirements written because of this need, so that each one can be followed back to whoever asked",
+     "fields": [
+      "it-customer-need.groups",
+      "it-customer-need.requirements"
+     ]
     },
     {
      "item": "By when it has to be there",
@@ -206,19 +214,22 @@
     },
     {
      "item": "What happens to the business if the need goes unmet",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted it-customer-need would, in its costs, because requirement.weight is a bare number and risk is about what may happen and not about a need left open.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-customer-need.costs holds it: What it costs the business, and those who have the need, while it goes unmet",
+     "fields": [
+      "it-customer-need.costs"
+     ]
     },
     {
      "item": "Whether a service the business already runs covers the need",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted it-customer-need would, in its service with what people get from it today, because a service record lists no needs that it meets.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-customer-need.service and it-customer-need.gets hold it: The service the business already runs that should cover the need. It is empty when none does / What they get today, with the figure where there is one. It says so when they get nothing",
+     "fields": [
+      "it-customer-need.service",
+      "it-customer-need.gets"
+     ]
     },
     {
      "item": "The money set aside to meet it",
@@ -906,23 +917,28 @@
    "alternative": "IT project request form",
    "basis": "sourced",
    "source": "https://www.uthsc.edu/its/project-management/documents/project-request-form-template.pdf",
-   "writes": [],
+   "writes": [
+    "it-customer-need"
+   ],
    "contents": [
     {
      "item": "The need or problem in the words of whoever raised it",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted it-customer-need would, in its title, because requirement needs one owner and a way to prove it, and request is one element asking another for a record.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-customer-need.title holds it: The need or problem in one line, in the words of whoever raised it",
+     "fields": [
+      "it-customer-need.title"
+     ]
     },
     {
      "item": "Who raised it and which group it touches, so that the people in the group can be counted",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted it-customer-need would, in its who, org_unit and speaks_for, because service-request.requested_by names who asked for something already on offer.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-customer-need.raised_by and it-customer-need.groups hold it: The person or role that raised it, by id. It is empty when nobody asked and the need was seen / Who has the need, one id each: a person, a role, an org unit or a function, so that the people behind it can be counted",
+     "fields": [
+      "it-customer-need.raised_by",
+      "it-customer-need.groups"
+     ]
     },
     {
      "item": "Whether it is a routine request or something new that has to be judged",
@@ -934,11 +950,13 @@
     },
     {
      "item": "What they want from the systems and what they get today",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted it-customer-need would, in its wants and gets, because service-level.targets holds only a level that was already promised.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-customer-need.wants and it-customer-need.gets hold it: What they want to be able to do, said as the result and not as a tool to buy / What they get today, with the figure where there is one. It says so when they get nothing",
+     "fields": [
+      "it-customer-need.wants",
+      "it-customer-need.gets"
+     ]
     },
     {
      "item": "How they get the work done in the meantime",
@@ -958,11 +976,13 @@
     },
     {
      "item": "What it costs the business to leave it as it is, and from when",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted it-customer-need would, in its costs and hurts_by, because risk.consequence is about an event that may happen and this loss is already there.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-customer-need.costs and it-customer-need.costs_from hold it: What it costs the business, and those who have the need, while it goes unmet / The first day it costs them that, which can still be ahead",
+     "fields": [
+      "it-customer-need.costs",
+      "it-customer-need.costs_from"
+     ]
     }
    ]
   },
@@ -974,7 +994,9 @@
    "alternative": "Service gap and remediation register",
    "basis": "sourced",
    "source": "https://watech.wa.gov/sites/default/files/2026-07/Gap%20Analysis%20Report%20Template%20v1.1.docx",
-   "writes": [],
+   "writes": [
+    "it-customer-need"
+   ],
    "contents": [
     {
      "item": "What each service reaches today, measured",
@@ -986,27 +1008,32 @@
     },
     {
      "item": "The level each need calls for",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted it-customer-need would, in its level, because service-level.targets holds a level once it is promised and many needs were never agreed.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-customer-need.level holds it: The level that has to be reached for the need to count as met, such as an answer within one working day",
+     "fields": [
+      "it-customer-need.level"
+     ]
     },
     {
      "item": "Each gap, how wide it is and what causes it",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted it-customer-need would, in its wants, gets and cause, because audit-finding measures against a rule and incident is an interruption.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-customer-need.level, it-customer-need.gets and it-customer-need.cause hold it: The level that has to be reached for the need to count as met, such as an answer within one working day / What they get today, with the figure where there is one. It says so when they get nothing / Why what they get falls short of what they want",
+     "fields": [
+      "it-customer-need.level",
+      "it-customer-need.gets",
+      "it-customer-need.cause"
+     ]
     },
     {
      "item": "What each gap does to the business while it stays open",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted it-customer-need would, in its costs, because risk.consequence says what could follow from an event and an open gap is hurting now.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-customer-need.costs holds it: What it costs the business, and those who have the need, while it goes unmet",
+     "fields": [
+      "it-customer-need.costs"
+     ]
     },
     {
      "item": "Whether to close the gap, live with it or come back to it, and why",
@@ -1330,7 +1357,9 @@
    "alternative": "Evidence file for the business case",
    "basis": "sourced",
    "source": "https://watech.wa.gov/sites/default/files/2026-12/Feasibility%20Study%20Template%20v2.0.docx",
-   "writes": [],
+   "writes": [
+    "system-test"
+   ],
    "contents": [
     {
      "item": "The questions the case cannot be approved without answering, and which decision they are for",
@@ -1358,11 +1387,14 @@
     },
     {
      "item": "Whether a small trial showed the solution works with the systems already in place",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted system-test would, in its must_do and result, because evidence.subject.kind has no option for a tool the business has not bought yet.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "system-test.kind, system-test.configuration_items and system-test.result hold it: Before use, something is tried before anybody relies on it, a tool nobody has bought yet included. In place, it is shown to work where it runs. The way back is the return to the earlier state. After recovery, what came back is checked before people are let in again / The systems and devices that are tried or that it has to work with, and the environment it is tried in / The answer for the whole test. A person may let it pass with a failed check, and both stay to be seen",
+     "fields": [
+      "system-test.kind",
+      "system-test.configuration_items",
+      "system-test.result"
+     ]
     },
     {
      "item": "The prices suppliers have put in writing",
@@ -1474,7 +1506,9 @@
    "alternative": "Interview notes with the people who depend on the service",
    "basis": "sourced",
    "source": "https://wiki.en.it-processmaps.com/index.php/Checklist_Service_Level_Requirements_(SLR)",
-   "writes": [],
+   "writes": [
+    "it-customer-need"
+   ],
    "contents": [
     {
      "item": "The service in question and the people or agents whose work rests on it",
@@ -1526,11 +1560,13 @@
     },
     {
      "item": "Who asked for each requirement",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted it-customer-need would, in its who and speaks_for; requirement.owner is the one person who answers for the requirement, which is not the one who asked",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-customer-need.raised_by and it-customer-need.requirements hold it: The person or role that raised it, by id. It is empty when nobody asked and the need was seen / The requirements written because of this need, so that each one can be followed back to whoever asked",
+     "fields": [
+      "it-customer-need.raised_by",
+      "it-customer-need.requirements"
+     ]
     }
    ]
   },
@@ -3975,10 +4011,10 @@
     {
      "item": "When it may be taken down for upkeep without hurting anybody",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds a standing window: change-request.window is for one change and service.operating_schedule says when the service is up; drafted it-calendar-entry would, as a change window with its starts and repeats on the configuration_items the service runs on.",
+     "fix": "other-record",
+     "note": "it-calendar-entry holds it, in its kind, services, starts, repeats, takes_minutes, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "it-calendar-entry"
     },
     {
      "item": "How fast help must come, by how bad the trouble is",
@@ -3999,10 +4035,10 @@
     {
      "item": "The routines that have to run for it, such as backups and sign-in upkeep",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds a repeating job; drafted it-calendar-entry would, in its runs, starts and repeats, with the configuration_items each one touches; process is work people do by steps.",
+     "fix": "other-record",
+     "note": "it-calendar-entry holds it, in its kind, purpose, services, repeats, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "it-calendar-entry"
     }
    ]
   },
@@ -7634,39 +7670,53 @@
    "alternative": "Crisis arrangement on one page, with a runbook for each service behind it",
    "basis": "sourced",
    "source": "https://www.ready.gov/sites/default/files/2020-03/business-continuity-plan.pdf",
-   "writes": [],
+   "writes": [
+    "crisis-arrangement"
+   ],
    "contents": [
     {
      "item": "Who leads when systems fail, and who steps in when that person cannot be reached",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted crisis-arrangement would, in its leads_crisis and stands_in. continuity-plan.owner keeps one plan current, and decision-rights covers ordinary days.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "crisis-arrangement.leads and crisis-arrangement.stands_in hold it: The person id or role that leads in a crisis / The person ids or roles that lead when the leader cannot be reached, in order. An empty list says that nobody can",
+     "fields": [
+      "crisis-arrangement.leads",
+      "crisis-arrangement.stands_in"
+     ]
     },
     {
      "item": "The signs that set the plan in motion, and who may start it",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted crisis-arrangement would, in its signs and may_start, once for every plan it sets going. continuity-plan.status is only the state of the document.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "crisis-arrangement.signs[].shows, crisis-arrangement.signs[].starts and crisis-arrangement.may_start hold it: One thing that can be seen or counted and shows that a crisis has begun / The continuity plans this sign starts. Left out when it only calls the leader / The person ids or roles that may declare a crisis and start the plans without asking anybody",
+     "fields": [
+      "crisis-arrangement.signs[].shows",
+      "crisis-arrangement.signs[].starts",
+      "crisis-arrangement.may_start"
+     ]
     },
     {
      "item": "How first response, getting systems back and carrying on the business pass from one to the next",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted crisis-arrangement would, in its hands_over: each team, who heads it and what must be true before it hands on. A continuity plan is one activity's runbook, and an incident is one event.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "crisis-arrangement.hands_over[].team, crisis-arrangement.hands_over[].who and crisis-arrangement.hands_over[].until hold it: The part of the work, in the order in which one follows the other / The person id or role that heads it / What must be true before it hands on to the next",
+     "fields": [
+      "crisis-arrangement.hands_over[].team",
+      "crisis-arrangement.hands_over[].who",
+      "crisis-arrangement.hands_over[].until"
+     ]
     },
     {
      "item": "Who is told, in what order, and by which channel when mail and chat are the thing that is down",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted crisis-arrangement would, in its tells, with the usual way and the way used when that is down. support-policy.channels is the everyday way in for customers.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "crisis-arrangement.tells[].who, crisis-arrangement.tells[].within_hours, crisis-arrangement.tells[].how and crisis-arrangement.tells[].when_down hold it: Who is told: a person id, a party id, a role, or a group such as all customers / The most hours after a crisis is declared by which they have been told. The smallest number is told first / The usual way they are told / The way used when mail and chat are the thing that is down",
+     "fields": [
+      "crisis-arrangement.tells[].who",
+      "crisis-arrangement.tells[].within_hours",
+      "crisis-arrangement.tells[].how",
+      "crisis-arrangement.tells[].when_down"
+     ]
     },
     {
      "item": "The steps that bring each system and its data back, with where each key or backup is kept",
@@ -7686,11 +7736,13 @@
     },
     {
      "item": "Where a copy can be read when the business's own systems are down",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted crisis-arrangement would, in its copies: each place outside the business's own systems and who holds that copy. A continuity plan does not say where it can be read.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "crisis-arrangement.copies[].place and crisis-arrangement.copies[].held_by hold it: A place outside the business's own systems where this arrangement, the continuity plans and the contact list can be read / The person id or role that holds that copy",
+     "fields": [
+      "crisis-arrangement.copies[].place",
+      "crisis-arrangement.copies[].held_by"
+     ]
     },
     {
      "item": "When the plan is next practised, and how close to the real thing",
@@ -7947,18 +7999,18 @@
     {
      "item": "Every sign-in account with its one holder, shared and administrator ones too, and whether it is still needed",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted user-account would, in its holder, opens and closed_on. permission is a role's reach, access-grant is for doors, and a configuration item of kind account is a part a system is made of.",
+     "fix": "other-record",
+     "note": "user-account holds it, in its holder.kind, holder.id, shared_with, opens[].system, opens[].reach, reviewed.answer, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "user-account"
     },
     {
      "item": "How each holder proves who they are, such as a passkey, a smart card or only a password",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted user-account would, in its proofs and strength, by kind and never by value. people and permission say nothing of it, and signing-key is for signing acts inside Naive.",
+     "fix": "other-record",
+     "note": "user-account holds it, in its proofs[].kind, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "user-account"
     },
     {
      "item": "What each role and agent may write or call, against what its work needs",
@@ -8162,23 +8214,32 @@
    "alternative": "Alert log with a verdict on each alert",
    "basis": "sourced",
    "source": "https://nutthakorn7.github.io/SOC-SOP/11_Reporting_Templates/Monthly_SOC_Report.en",
-   "writes": [],
+   "writes": [
+    "security-alert"
+   ],
    "contents": [
     {
      "item": "The warnings that came in, by the guard that raised each, and how that differs from an ordinary week",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted security-alert would, in its source, tried and differs. An incident is an interruption that did happen, and a signal is about the world outside the business.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "security-alert.title, security-alert.source, security-alert.control and security-alert.came_at hold it: What the guard saw and in which system, in one line / What sort of guard raised it / The guard itself, when the business lists it among its controls / When it came in",
+     "fields": [
+      "security-alert.title",
+      "security-alert.source",
+      "security-alert.control",
+      "security-alert.came_at"
+     ]
     },
     {
      "item": "Which warnings were real, who judged them and what showed it",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted security-alert would, in its real, real_why and read_by. An incident starts only once something is wrong, so a false alarm leaves no trace there.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "security-alert.real, security-alert.real_why and security-alert.read_by hold it: Whether it was a real threat. Left out until somebody has judged it / What showed that it was real or was not / The person id or worker id of whoever read it and judged it",
+     "fields": [
+      "security-alert.real",
+      "security-alert.real_why",
+      "security-alert.read_by"
+     ]
     },
     {
      "item": "How long an intruder was inside before anyone noticed",
@@ -8563,10 +8624,10 @@
     {
      "item": "The sign-in given to the auditor, what it opens and the day it closes by itself",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted user-account would, in its opens and ends, with the holder kind outside-helper. permission is set for each role, and access-grant opens doors and not systems.",
+     "fix": "other-record",
+     "note": "user-account holds it, in its holder.kind, holder.id, opens[].system, opens[].reach, ends, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "user-account"
     },
     {
      "item": "What the auditor concluded, and where the signed report is kept",
@@ -8670,7 +8731,9 @@
    "alternative": "Ransomware and outage runbook, one per critical service",
    "basis": "sourced",
    "source": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf",
-   "writes": [],
+   "writes": [
+    "crisis-arrangement"
+   ],
    "contents": [
     {
      "item": "How long the service may be down and how much work may be lost",
@@ -8690,19 +8753,26 @@
     },
     {
      "item": "What has to happen before the plan is started",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds the signs that set a plan in motion, since continuity-plan.status is only the state of the document; drafted crisis-arrangement would, in its signs and may_start.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "crisis-arrangement.signs[].shows, crisis-arrangement.signs[].starts and crisis-arrangement.may_start hold it: One thing that can be seen or counted and shows that a crisis has begun / The continuity plans this sign starts. Left out when it only calls the leader / The person ids or roles that may declare a crisis and start the plans without asking anybody",
+     "fields": [
+      "crisis-arrangement.signs[].shows",
+      "crisis-arrangement.signs[].starts",
+      "crisis-arrangement.may_start"
+     ]
     },
     {
      "item": "Who leads, who steps in, and how people are reached when email is down",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model names who leads when systems are down: continuity-plan gives only who acts at each step, and team-plan covers ordinary days; drafted crisis-arrangement would, in its leads_crisis, stands_in and tells.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "crisis-arrangement.leads, crisis-arrangement.stands_in, crisis-arrangement.tells[].who and crisis-arrangement.tells[].when_down hold it: The person id or role that leads in a crisis / The person ids or roles that lead when the leader cannot be reached, in order. An empty list says that nobody can / Who is told: a person id, a party id, a role, or a group such as all customers / The way used when mail and chat are the thing that is down",
+     "fields": [
+      "crisis-arrangement.leads",
+      "crisis-arrangement.stands_in",
+      "crisis-arrangement.tells[].who",
+      "crisis-arrangement.tells[].when_down"
+     ]
     },
     {
      "item": "The recovery steps in order, including a rebuild from a clean copy",
@@ -8775,10 +8845,10 @@
     {
      "item": "Proof that the change was tried before it went live",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds a trial made before a change goes live, since software-release.verification is read once it is out; drafted system-test would, in its must_do and result, for the part the change puts in.",
+     "fix": "other-record",
+     "note": "system-test holds it, in its kind, change, ends, result, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "system-test"
     },
     {
      "item": "The look back after an emergency or a change that failed",
@@ -8955,18 +9025,18 @@
     {
      "item": "The backups and other standing jobs that keep the service up, and how often each runs",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds a repeating job: obligation recurs monthly at the soonest and maintenance-plan is for physical assets; drafted it-calendar-entry would, in its runs and repeats.",
+     "fix": "other-record",
+     "note": "it-calendar-entry holds it, in its name, kind, services, repeats, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "it-calendar-entry"
     },
     {
      "item": "Whether each backup due since the last test ran and came out whole",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds one run of a job: exercise is a run of a continuity plan and trace-span is a step of an agent; drafted job-run would, in its outcome and whole.",
+     "fix": "other-record",
+     "note": "job-run holds it, in its job, due, outcome, whole, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "job-run"
     },
     {
      "item": "Which copy was brought back, how old it was and where it was kept",
@@ -9099,16 +9169,19 @@
    "basis": "sourced",
    "source": "https://www.idealhealthfacility.org.za/App/Document/Download/340",
    "writes": [
-    "permission"
+    "permission",
+    "user-account"
    ],
    "contents": [
     {
      "item": "Each account and the one person, program or outside helper behind it",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model ties an account to its holder: permission governs a role, people lists persons without accounts and signing-key covers signed acts only; drafted user-account would, in its holder and holder_kind.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "user-account.holder.kind and user-account.holder.id hold it: What sort of holder it has, which says where the id leads: a person to the people record, an agent to its worker record, a program to its configuration item and an outside helper to its party record / The id of the one holder, who answers for the account. Never a name",
+     "fields": [
+      "user-account.holder.kind",
+      "user-account.holder.id"
+     ]
     },
     {
      "item": "The job each holder does, which decides what they should reach",
@@ -9129,19 +9202,24 @@
     },
     {
      "item": "The day each account must close, and the day it did close",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model dates an account: grants[].expires on permission ends a class of decision and contract.ends ends an agreement; drafted user-account would, in its ends and closed_on, while the version history keeps the day it was opened.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "user-account.ends and user-account.closed_on hold it: The day it must close, set in advance for an outside helper or somebody who is leaving. It stops working by itself that day / The day it did close, with every way in it still had",
+     "fields": [
+      "user-account.ends",
+      "user-account.closed_on"
+     ]
     },
     {
      "item": "Accounts nobody has used for weeks, and those locked with the reason",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model shows that one sign-in is locked, since connection.status is about the whole system; drafted user-account would, in its locked_on and locked_why, and the last use is read from the directory itself when the list is checked.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "user-account.last_used, user-account.locked.on and user-account.locked.why hold it: The last day anybody signed in with it, as the directory showed when its list was last read / The day it was locked. The whole entry is taken out when it is opened again / Why it was locked",
+     "fields": [
+      "user-account.last_used",
+      "user-account.locked.on",
+      "user-account.locked.why"
+     ]
     },
     {
      "item": "Admin and service accounts, each with a named person answering for it",
@@ -9266,7 +9344,8 @@
    "basis": "sourced",
    "source": "https://www.idmanagement.gov/docs/playbook-dira-dias-template.docx",
    "writes": [
-    "permission"
+    "permission",
+    "user-account"
    ],
    "contents": [
     {
@@ -9297,11 +9376,12 @@
     },
     {
      "item": "The sort of proof each account uses, such as a passkey or a code app",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model says how an account proves its holder: permission has no sign-in field and signing-key holds a public key for signed acts; drafted user-account would, in its proofs, by kind and never by value.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "user-account.proofs[].kind holds it: How the holder proves who they are, one entry for each way, by kind and never by value",
+     "fields": [
+      "user-account.proofs[].kind"
+     ]
     },
     {
      "item": "How each digital worker proves which one it is",
@@ -9337,7 +9417,9 @@
    "alternative": "Access recertification sheet, keep, change or remove",
    "basis": "sourced",
    "source": "https://www.northwestern.edu/controller/financial-operations-it/annual-security-access-recertification/",
-   "writes": [],
+   "writes": [
+    "user-account"
+   ],
    "contents": [
     {
      "item": "Which systems were gone through and which were left for another time",
@@ -9357,11 +9439,15 @@
     },
     {
      "item": "The answer for every account: keep, change or remove",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model keeps one dated answer for each account: audit.findings lists only what was wrong, control-test only counts, and drafted user-account shows only the latest state; a new type access-review would hold keep, change or remove for each account in each round.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "user-account.reviewed.answer, user-account.reviewed.by, user-account.reviewed.on and user-account.reviewed.audit hold it: The last answer to whether the account is still needed as it is / The person id of whoever gave that answer / The day they gave it / The round in which it was asked",
+     "fields": [
+      "user-account.reviewed.answer",
+      "user-account.reviewed.by",
+      "user-account.reviewed.on",
+      "user-account.reviewed.audit"
+     ]
     },
     {
      "item": "People who left or changed job and could still get in",
@@ -9493,15 +9579,22 @@
    "alternative": "Rules of engagement, signed before the test starts",
    "basis": "sourced",
    "source": "https://raw.githubusercontent.com/hmaverickadams/TCM-Security-Sample-Pentest-Report/master/TCMS%20-%20Demo%20Corp%20-%20Findings%20Report%20-%20Example%202.docx",
-   "writes": [],
+   "writes": [
+    "penetration-test"
+   ],
    "contents": [
     {
      "item": "Written leave from the owner of every system attacked, and what was off limits",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds leave to attack: a contract binds one counterparty and an audit checks against criteria, while each host must agree as well; drafted penetration-test would, in its leave and off_limits.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "penetration-test.leave[].system, penetration-test.leave[].given_by, penetration-test.leave[].on, penetration-test.leave[].written_in and penetration-test.off_limits hold it: One system that may be attacked / The person id or party id of whoever owns that system and gave leave, a host or a supplier included / The day they gave it / Where the leave is written: a contract, an artifact or the owner's published terms, as a record route or a web address / The systems, data and kinds of attack that are not allowed, one each. An empty list says that nothing was ruled out",
+     "fields": [
+      "penetration-test.leave[].system",
+      "penetration-test.leave[].given_by",
+      "penetration-test.leave[].on",
+      "penetration-test.leave[].written_in",
+      "penetration-test.off_limits"
+     ]
     },
     {
      "item": "Who attacked, and the agreement they worked under",
@@ -9513,11 +9606,12 @@
     },
     {
      "item": "The kinds of attack that were tried",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model can say which attacks were tried, since control-test.method is a choice of four ways to test a control; drafted penetration-test would, in its methods, one line for each kind.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "penetration-test.methods holds it: The kinds of attack that were tried, one each, in general terms and never as a working exploit",
+     "fields": [
+      "penetration-test.methods"
+     ]
     },
     {
      "item": "Each way in that was found, step by step",
@@ -9529,11 +9623,13 @@
     },
     {
      "item": "How bad each weakness is, so the worst is mended first",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model ranks a weakness by its danger, since audit-finding.grade says only how far something is from a rule; drafted penetration-test would, in the severity of each entry under found.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "penetration-test.found[].finding and penetration-test.found[].severity hold it: One weakness found, which the finding describes / How much harm the tester judges it can do, so the worst is mended first",
+     "fields": [
+      "penetration-test.found[].finding",
+      "penetration-test.found[].severity"
+     ]
     },
     {
      "item": "The mend for each weakness and the day a second try failed to get in",
@@ -9553,11 +9649,12 @@
     },
     {
      "item": "The day the testers' accounts, tools and copies were cleared away",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model dates the clean up: service-request is for people inside the business, and a contract term gives a due day and not the day it was done; drafted penetration-test would, in its cleaned_on and cleaned_by.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "penetration-test.cleaned_on holds it: The day the testers' accounts, tools and copies were all gone",
+     "fields": [
+      "penetration-test.cleaned_on"
+     ]
     }
    ]
   },
@@ -9574,10 +9671,10 @@
     {
      "item": "Which systems take their users from the directory and which keep their own list",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model says which directory a sign-in is kept in, and access and sync on connection say nothing about how users get in; drafted user-account would, in its directory and opens, read together for each system.",
+     "fix": "other-record",
+     "note": "user-account holds it, in its directory, opens[].system, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "user-account"
     },
     {
      "item": "The narrowest rights each joined system was meant to give",
@@ -10000,31 +10097,40 @@
    "alternative": "Outside data source list with a verdict on each",
    "basis": "sourced",
    "source": "https://apps.bea.gov/icsp/fcsm/assets/docs/DataQualityAssessmentTool.pdf",
-   "writes": [],
+   "writes": [
+    "data-source-check"
+   ],
    "contents": [
     {
      "item": "How the source gathers its facts, how far back they go and how often they are renewed",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model describes how a source works: connection is the contract for a system already joined and raw-source is one fetched item; drafted data-source-check would, in its gathers and holds.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "data-source-check.gathers and data-source-check.holds hold it: How the source gathers its facts, such as from public filings or from what its users type in / What it has, how far back its facts go and how often they are renewed",
+     "fields": [
+      "data-source-check.gathers",
+      "data-source-check.holds"
+     ]
     },
     {
      "item": "How many of its facts were compared with another source, and how many were wrong",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model counts errors in outside data before it is let in, since control-test samples the business's own controls; drafted data-source-check would, in its sampled and wrong.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "data-source-check.sampled, data-source-check.wrong and data-source-check.compared_with hold it: How many of its facts were compared / How many of those were wrong / The other source its facts were compared with",
+     "fields": [
+      "data-source-check.sampled",
+      "data-source-check.wrong",
+      "data-source-check.compared_with"
+     ]
     },
     {
      "item": "What shows it is who it claims to be and that nothing was altered",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model covers proof of identity for a source that is not yet joined, since events[].signature on connection works only after joining; drafted data-source-check would, in its proves_itself and unchanged.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "data-source-check.proves_itself and data-source-check.unchanged hold it: What shows that the source is who it claims to be / What shows that nothing was altered on the way",
+     "fields": [
+      "data-source-check.proves_itself",
+      "data-source-check.unchanged"
+     ]
     },
     {
      "item": "What its terms let the business do with the data",
@@ -10036,11 +10142,12 @@
     },
     {
      "item": "Whether people's details come in with it",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model marks personal data in a source before it is joined, since the data model says it only of the business's own entities; drafted data-source-check would, in its personal_data.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "data-source-check.personal_data holds it: Whether details about people come in with it. It is empty when nobody could tell",
+     "fields": [
+      "data-source-check.personal_data"
+     ]
     },
     {
      "item": "What it costs in a year",
@@ -10447,10 +10554,10 @@
     {
      "item": "When each delivery is due",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model says when a delivery is owed, since the reconciliation cadence on connection is how often the two sides are compared; drafted it-calendar-entry would, in its starts and repeats, for the job that fetches or sends the feed.",
+     "fix": "other-record",
+     "note": "it-calendar-entry holds it, in its connection, starts, repeats, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "it-calendar-entry"
     },
     {
      "item": "The file or message layout both sides count on",
@@ -11505,10 +11612,10 @@
     {
      "item": "The sign-ins to the old system that are closed, and the day each was",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted user-account would, in its opens and closed_on, because connection.exit.disconnect cuts the link between systems and permission is a role's reach and not one holder's sign-in.",
+     "fix": "other-record",
+     "note": "user-account holds it, in its opens[].system, opens[].closed_on, closed_on, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "user-account"
     },
     {
      "item": "The steps in order, with who does each, the date and what it waits for",
@@ -11673,7 +11780,8 @@
    "basis": "sourced",
    "source": "https://www.cms.gov/Research-Statistics-Data-and-Systems/CMS-Information-Technology/TLC/Downloads/Interface-Control-Document.docx",
    "writes": [
-    "connection"
+    "connection",
+    "it-calendar-entry"
    ],
    "contents": [
     {
@@ -11734,11 +11842,13 @@
     },
     {
      "item": "How often it must run, so that a late one is noticed",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "connection.idempotency.reconciliation.cadence says how often the two sides are compared and no record type in the model says how often data should pass; drafted it-calendar-entry would, in the repeats of the job that sends or fetches it.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-calendar-entry.connection and it-calendar-entry.repeats hold it: The connection it brings data in or sends it out through, when it is a feed / How often it comes back and until when, as an RFC 5545 recurrence rule such as FREQ=DAILY;BYHOUR=2. Left out when it happens once",
+     "fields": [
+      "it-calendar-entry.connection",
+      "it-calendar-entry.repeats"
+     ]
     },
     {
      "item": "What happens on an error or a repeat",
@@ -12344,7 +12454,8 @@
    "basis": "sourced",
    "source": "https://info.montgomerycollege.edu/_documents/offices/information-technology/standards/production-maintenance-window.pdf",
    "writes": [
-    "policy"
+    "policy",
+    "it-calendar-entry"
    ],
    "contents": [
     {
@@ -12358,13 +12469,16 @@
     },
     {
      "item": "The days and hours when each service may be taken down for a change",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "policy.rules[].text can state the window in a sentence and no record type in the model holds its hours; drafted it-calendar-entry would, as one change window per system, in its starts, repeats and takes_minutes.",
+     "state": "held",
+     "fix": null,
+     "note": "it-calendar-entry.kind, it-calendar-entry.services, it-calendar-entry.starts, it-calendar-entry.repeats and it-calendar-entry.takes_minutes hold it: A job is work a system does by itself, a backup is a job that copies data, and upkeep is care that a person or an agent gives a system. In an open window services may be taken down or changed, and in a closed window nothing is changed. Where the two overlap, the closed one wins / The services it keeps up, or the ones the window is for. Left out when it holds for all of them / The day and hour it first starts / How often it comes back and until when, as an RFC 5545 recurrence rule such as FREQ=DAILY;BYHOUR=2. Left out when it happens once / How long it usually takes, or how long the window lasts",
      "fields": [
-      "policy.rules[].text"
-     ],
-     "holder": null
+      "it-calendar-entry.kind",
+      "it-calendar-entry.services",
+      "it-calendar-entry.starts",
+      "it-calendar-entry.repeats",
+      "it-calendar-entry.takes_minutes"
+     ]
     },
     {
      "item": "How much warning users get before a planned outage",
@@ -12387,13 +12501,16 @@
     },
     {
      "item": "The dates on which nothing is deployed, such as a launch week or the busiest sales days",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "A rule can say that such dates exist and no record type in the model holds a closed stretch by its dates; drafted it-calendar-entry would, as a closed window with its start and length, because shift-schedule says who works when and time-box is for work that is done.",
+     "state": "held",
+     "fix": null,
+     "note": "it-calendar-entry.kind, it-calendar-entry.purpose, it-calendar-entry.starts, it-calendar-entry.repeats and it-calendar-entry.takes_minutes hold it: A job is work a system does by itself, a backup is a job that copies data, and upkeep is care that a person or an agent gives a system. In an open window services may be taken down or changed, and in a closed window nothing is changed. Where the two overlap, the closed one wins / What it is for, or why nothing may change in a closed window, such as a launch week / The day and hour it first starts / How often it comes back and until when, as an RFC 5545 recurrence rule such as FREQ=DAILY;BYHOUR=2. Left out when it happens once / How long it usually takes, or how long the window lasts",
      "fields": [
-      "policy.rules[].text"
-     ],
-     "holder": null
+      "it-calendar-entry.kind",
+      "it-calendar-entry.purpose",
+      "it-calendar-entry.starts",
+      "it-calendar-entry.repeats",
+      "it-calendar-entry.takes_minutes"
+     ]
     },
     {
      "item": "Each one-off leave to break the policy, who gave it and when it ends",
@@ -12534,10 +12651,10 @@
     {
      "item": "When, and how often, each service may take a new release",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds how often a service may take a release, since service.operating_schedule says only when it is up; drafted it-calendar-entry would, in the repeats of the change window for its systems.",
+     "fix": "other-record",
+     "note": "it-calendar-entry holds it, in its kind, services, starts, repeats, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "it-calendar-entry"
     }
    ]
   },
@@ -12804,10 +12921,10 @@
     {
      "item": "Dates to keep clear of, such as a sales peak, a backup run or another change",
      "state": "absent",
-     "fix": "add-field",
-     "note": "Other changes are read from their own windows, but no record type in the model holds a closed date or the hour of a backup; drafted it-calendar-entry would, in its kinds closed window and backup, because time-box and shift-schedule are about people at work.",
+     "fix": "other-record",
+     "note": "it-calendar-entry holds it, in its kind, purpose, starts, repeats, takes_minutes, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "it-calendar-entry"
     }
    ]
   },
@@ -12892,27 +13009,30 @@
    "basis": "sourced",
    "source": "https://www.justice.gov/archive/jmd/irm/lifecycle/appendixc15.htm",
    "writes": [
-    "change-request"
+    "change-request",
+    "system-test"
    ],
    "contents": [
     {
      "item": "The real tasks users will try, and the result that counts as a pass for each",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds a test before it is run, since evidence is the result of a run and requirement.verified_by only points at a check; drafted system-test would, in its work for the tasks and must_do for what must be seen to pass.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "system-test.checks[].task and system-test.checks[].expected hold it: One real task that is tried, or one thing that is looked at / What must be seen for it to pass, written before it is tried",
+     "fields": [
+      "system-test.checks[].task",
+      "system-test.checks[].expected"
+     ]
     },
     {
      "item": "Who tries it, and when, with time left to mend and try again",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "The first rollout group can be the people who try it, but that is a release to them already, and no record type in the model names testers and test days before it; drafted system-test would, in its testers, starts and ends.",
+     "state": "held",
+     "fix": null,
+     "note": "system-test.testers, system-test.starts and system-test.ends hold it: Who tries it, by person id or role and never by name / The first day it is tried / The last day it is tried, early enough to mend what fails and try again",
      "fields": [
-      "change-request.rollout_groups[].who",
-      "change-request.rollout_groups[].starts"
-     ],
-     "holder": null
+      "system-test.testers",
+      "system-test.starts",
+      "system-test.ends"
+     ]
     },
     {
      "item": "Where it is tried, and how close that place is to the live system",
@@ -12924,11 +13044,12 @@
     },
     {
      "item": "What data is used, and how real people's details are kept out of it",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds the data set of a test, since venture-data-model describes what is stored and not a copy made for trying things; drafted system-test would, in its data, which also says how real details are guarded.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "system-test.data holds it: Which data is used, and how real people's details are kept out of it",
+     "fields": [
+      "system-test.data"
+     ]
     },
     {
      "item": "Which faults stop the release and which can wait",
@@ -13093,7 +13214,8 @@
    "basis": "sourced",
    "source": "https://www.va.gov/vdl/documents/Financial_Admin/Integrated_Billing_(IB)/ib_2_0_p778_dibrg.pdf",
    "writes": [
-    "change-request"
+    "change-request",
+    "system-test"
    ],
    "contents": [
     {
@@ -13142,19 +13264,25 @@
     },
     {
      "item": "When the way back was last tried",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "software-release.rollback says whether the way back has been tried and gives no day, and no record type in the model does; drafted release-package would, in back_out_tried_on.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "system-test.kind, system-test.change and system-test.ends hold it: Before use, something is tried before anybody relies on it, a tool nobody has bought yet included. In place, it is shown to work where it runs. The way back is the return to the earlier state. After recovery, what came back is checked before people are let in again / The change that is tried, or whose way back is tried / The last day it is tried, early enough to mend what fails and try again",
+     "fields": [
+      "system-test.kind",
+      "system-test.change",
+      "system-test.ends"
+     ]
     },
     {
      "item": "How to tell that the earlier state is truly back",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model sets a check to pass after a return, since software-release.verification is about the new version once it is out; drafted system-test would, as a test of kind way-back, in its must_do.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "system-test.kind, system-test.checks[].task and system-test.checks[].expected hold it: Before use, something is tried before anybody relies on it, a tool nobody has bought yet included. In place, it is shown to work where it runs. The way back is the return to the earlier state. After recovery, what came back is checked before people are let in again / One real task that is tried, or one thing that is looked at / What must be seen for it to pass, written before it is tried",
+     "fields": [
+      "system-test.kind",
+      "system-test.checks[].task",
+      "system-test.checks[].expected"
+     ]
     }
    ]
   },
@@ -13280,14 +13408,11 @@
     },
     {
      "item": "Whether it goes out in the hours the business allows",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "change-request.window gives the planned hours and no record type in the model holds the allowed ones; drafted it-calendar-entry would, as the change window the planned hours are compared with.",
-     "fields": [
-      "change-request.window.starts",
-      "change-request.window.ends"
-     ],
-     "holder": null
+     "state": "absent",
+     "fix": "other-record",
+     "note": "it-calendar-entry holds it, in its kind, services, starts, repeats, takes_minutes, and another activity writes that record.",
+     "fields": [],
+     "holder": "it-calendar-entry"
     },
     {
      "item": "Proof that it was tested, and that the tests passed",
@@ -13383,7 +13508,8 @@
    "basis": "sourced",
    "source": "https://wiki.en.it-processmaps.com/index.php/Checklist_Release_Plan",
    "writes": [
-    "change-request"
+    "change-request",
+    "system-test"
    ],
    "contents": [
     {
@@ -13441,11 +13567,15 @@
     },
     {
      "item": "The trial of the bundle as a whole before it goes out",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds a trial of the parts together, since software-release.verification comes once it is out and evidence is one run with no link to a release; drafted release-package would, in its trial, with the day, the answer and what was seen.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "system-test.kind, system-test.release, system-test.ends and system-test.result hold it: Before use, something is tried before anybody relies on it, a tool nobody has bought yet included. In place, it is shown to work where it runs. The way back is the return to the earlier state. After recovery, what came back is checked before people are let in again / The release that is tried, as one bundle or once it is in / The last day it is tried, early enough to mend what fails and try again / The answer for the whole test. A person may let it pass with a failed check, and both stay to be seen",
+     "fields": [
+      "system-test.kind",
+      "system-test.release",
+      "system-test.ends",
+      "system-test.result"
+     ]
     },
     {
      "item": "Who runs the bundle from start to finish",
@@ -13465,7 +13595,9 @@
    "alternative": "Shared change calendar",
    "basis": "sourced",
    "source": "https://wiki.en.it-processmaps.com/index.php/Checklist_Forward_Schedule_of_Changes_(FSC)",
-   "writes": [],
+   "writes": [
+    "it-calendar-entry"
+   ],
    "contents": [
     {
      "item": "Every approved change still to come, one line each",
@@ -13509,11 +13641,15 @@
     },
     {
      "item": "Days on which nothing may be deployed",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds a stretch closed to change: policy could state the rule and keeps no dates; drafted it-calendar-entry would, with a closed window as one of its kinds and repeats for one that comes back.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-calendar-entry.kind, it-calendar-entry.starts, it-calendar-entry.repeats and it-calendar-entry.takes_minutes hold it: A job is work a system does by itself, a backup is a job that copies data, and upkeep is care that a person or an agent gives a system. In an open window services may be taken down or changed, and in a closed window nothing is changed. Where the two overlap, the closed one wins / The day and hour it first starts / How often it comes back and until when, as an RFC 5545 recurrence rule such as FREQ=DAILY;BYHOUR=2. Left out when it happens once / How long it usually takes, or how long the window lasts",
+     "fields": [
+      "it-calendar-entry.kind",
+      "it-calendar-entry.starts",
+      "it-calendar-entry.repeats",
+      "it-calendar-entry.takes_minutes"
+     ]
     },
     {
      "item": "Who was told of each date, and told again when it moved",
@@ -13670,7 +13806,8 @@
    "basis": "sourced",
    "source": "https://www.researchgo.ucla.edu/sites/default/files/sites/default/Operational%20Qualification%20Protocol%20Template_SEPT2016.docx",
    "writes": [
-    "software-release"
+    "software-release",
+    "system-test"
    ],
    "contents": [
     {
@@ -13711,13 +13848,15 @@
     },
     {
      "item": "Every check run, with the result expected and the result seen",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "verification is one sentence about after the release, and no record type in the model holds checks on a device or a system, since evidence.subject.kind admits neither; drafted system-test would, in its must_do, each with whether it was seen.",
+     "state": "held",
+     "fix": null,
+     "note": "system-test.configuration_items, system-test.checks[].task, system-test.checks[].expected and system-test.checks[].seen hold it: The systems and devices that are tried or that it has to work with, and the environment it is tried in / One real task that is tried, or one thing that is looked at / What must be seen for it to pass, written before it is tried / What was seen",
      "fields": [
-      "software-release.verification"
-     ],
-     "holder": null
+      "system-test.configuration_items",
+      "system-test.checks[].task",
+      "system-test.checks[].expected",
+      "system-test.checks[].seen"
+     ]
     },
     {
      "item": "Parts that were down or wrong, and what was done to put them right",
@@ -13729,11 +13868,14 @@
     },
     {
      "item": "The overall answer, working or not, with who confirmed it and when",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model gives one answer for a device or a system that was checked; drafted system-test would, as a test of kind working-order, in its result and checked_by, with the day in ends.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "system-test.result, system-test.confirmed_by and system-test.confirmed_on hold it: The answer for the whole test. A person may let it pass with a failed check, and both stay to be seen / The person id of whoever stands behind the answer / The day they gave it",
+     "fields": [
+      "system-test.result",
+      "system-test.confirmed_by",
+      "system-test.confirmed_on"
+     ]
     }
    ]
   },
@@ -13746,18 +13888,21 @@
    "basis": "sourced",
    "source": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Executing_Templates_with_Instructions/Operational_Readiness_Assessment_ORA_Template_with_Instructions.docx",
    "writes": [
-    "software-release"
+    "software-release",
+    "system-test"
    ],
    "contents": [
     {
      "item": "Each service the release touches, and an everyday job tried on it to show people can work",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "The release names the services by id, and no record type in the model holds a trial of a service, since evidence is about a product, a skill or a piece of work; drafted system-test would, as a test of kind availability, in its services, work and must_do.",
+     "state": "held",
+     "fix": null,
+     "note": "system-test.release, system-test.services, system-test.checks[].task and system-test.checks[].outcome hold it: The release that is tried, as one bundle or once it is in / The services that are tried / One real task that is tried, or one thing that is looked at / How it went. It is left out until the test is over, and not run means that it was planned and left undone",
      "fields": [
-      "software-release.services"
-     ],
-     "holder": null
+      "system-test.release",
+      "system-test.services",
+      "system-test.checks[].task",
+      "system-test.checks[].outcome"
+     ]
     },
     {
      "item": "The hours each service has to be usable",
@@ -13898,7 +14043,8 @@
    "basis": "sourced",
    "source": "https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/CT-METS/Library/General/CTDSSDeliverableAcceptanceDocv11.pdf",
    "writes": [
-    "connection"
+    "connection",
+    "system-test"
    ],
    "contents": [
     {
@@ -13911,14 +14057,15 @@
     },
     {
      "item": "Proof that sign-in, data flow and each permitted action really work",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "The last sync date proves that data moved and nothing more, and no record type in the model holds a check on a connection, since evidence.subject.kind has no value for one; drafted system-test would, in its must_do and result.",
+     "state": "held",
+     "fix": null,
+     "note": "system-test.configuration_items, system-test.checks[].task, system-test.checks[].seen and system-test.checks[].outcome hold it: The systems and devices that are tried or that it has to work with, and the environment it is tried in / One real task that is tried, or one thing that is looked at / What was seen / How it went. It is left out until the test is over, and not run means that it was planned and left undone",
      "fields": [
-      "connection.status",
-      "connection.external_id.last_synced"
-     ],
-     "holder": null
+      "system-test.configuration_items",
+      "system-test.checks[].task",
+      "system-test.checks[].seen",
+      "system-test.checks[].outcome"
+     ]
     },
     {
      "item": "Loose ends accepted for now, each with someone to finish it",
@@ -14055,7 +14202,8 @@
    "basis": "sourced",
    "source": "https://www.hud.gov/sites/documents/test_rept.docx",
    "writes": [
-    "software-release"
+    "software-release",
+    "system-test"
    ],
    "contents": [
     {
@@ -14096,11 +14244,14 @@
     },
     {
      "item": "Tests that were planned but not run",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "evidence.results holds only tests that ran, and no record type in the model holds one that was planned and left out; drafted system-test would, in its must_do, where passed stays empty until a test is tried.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "system-test.release, system-test.checks[].task and system-test.checks[].outcome hold it: The release that is tried, as one bundle or once it is in / One real task that is tried, or one thing that is looked at / How it went. It is left out until the test is over, and not run means that it was planned and left undone",
+     "fields": [
+      "system-test.release",
+      "system-test.checks[].task",
+      "system-test.checks[].outcome"
+     ]
     },
     {
      "item": "Defects found in the installed product, how bad each is and which are still open",
@@ -15632,23 +15783,34 @@
    "alternative": "Operations and maintenance plan",
    "basis": "sourced",
    "source": "https://www.cdt.ca.gov/services/preventative-maintenance-schedule",
-   "writes": [],
+   "writes": [
+    "it-calendar-entry"
+   ],
    "contents": [
     {
      "item": "Every repeating job, such as backups, updates, certificate renewals and report runs, with its day, hour and order",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted it-calendar-entry would, in its runs, starts, repeats and after, because maintenance-plan covers physical assets, process has steps with no dates and shift-schedule places people.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-calendar-entry.name, it-calendar-entry.kind, it-calendar-entry.starts, it-calendar-entry.repeats and it-calendar-entry.after hold it: What the entry is called on the calendar / A job is work a system does by itself, a backup is a job that copies data, and upkeep is care that a person or an agent gives a system. In an open window services may be taken down or changed, and in a closed window nothing is changed. Where the two overlap, the closed one wins / The day and hour it first starts / How often it comes back and until when, as an RFC 5545 recurrence rule such as FREQ=DAILY;BYHOUR=2. Left out when it happens once / The entries that must finish before it starts",
+     "fields": [
+      "it-calendar-entry.name",
+      "it-calendar-entry.kind",
+      "it-calendar-entry.starts",
+      "it-calendar-entry.repeats",
+      "it-calendar-entry.after"
+     ]
     },
     {
      "item": "The hours in which systems may be changed, and the days when nothing may change",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted it-calendar-entry would, in its kind, which can be a change window or a closed window, and its starts, because change-request.window belongs to one change and service.operating_schedule says when a service is open.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-calendar-entry.kind, it-calendar-entry.starts, it-calendar-entry.repeats and it-calendar-entry.takes_minutes hold it: A job is work a system does by itself, a backup is a job that copies data, and upkeep is care that a person or an agent gives a system. In an open window services may be taken down or changed, and in a closed window nothing is changed. Where the two overlap, the closed one wins / The day and hour it first starts / How often it comes back and until when, as an RFC 5545 recurrence rule such as FREQ=DAILY;BYHOUR=2. Left out when it happens once / How long it usually takes, or how long the window lasts",
+     "fields": [
+      "it-calendar-entry.kind",
+      "it-calendar-entry.starts",
+      "it-calendar-entry.repeats",
+      "it-calendar-entry.takes_minutes"
+     ]
     },
     {
      "item": "How often backups must run, worked out from how much work the business can afford to lose",
@@ -15677,10 +15839,10 @@
     {
      "item": "How each run ended, and how long it took",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted job-run would, in its outcome, began and ended, because metric-reading holds one figure and cannot say that a run failed or never started.",
+     "fix": "other-record",
+     "note": "job-run holds it, in its outcome, began, ended, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "job-run"
     },
     {
      "item": "How long before planned downtime the people who use a service are told",
@@ -16009,10 +16171,10 @@
     {
      "item": "Which person or agent sits in each seat",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted user-account would, in its holder and opens, because permission works by role, access-grant is for places and keys and configuration-item is the tool itself.",
+     "fix": "other-record",
+     "note": "user-account holds it, in its holder.kind, holder.id, opens[].system, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "user-account"
     },
     {
      "item": "How many will be needed in each coming month, with new hires and new agents counted",
@@ -16328,15 +16490,21 @@
    "alternative": "Business case for more support",
    "basis": "sourced",
    "source": "https://vita.es.virginia.gov/media/vitavirginiagov/supply-chain/docs/Operations-and-Maintenance-Support-Services-SOR-Template.docx",
-   "writes": [],
+   "writes": [
+    "it-customer-need"
+   ],
    "contents": [
     {
      "item": "The help that is missing, who goes without it and what that costs them",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted it-customer-need would, in its who, gets, wants and costs, because requirement binds a build, service-request is one person's ask and request is between elements.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-customer-need.wants, it-customer-need.gets, it-customer-need.groups and it-customer-need.costs hold it: What they want to be able to do, said as the result and not as a tool to buy / What they get today, with the figure where there is one. It says so when they get nothing / Who has the need, one id each: a person, a role, an org unit or a function, so that the people behind it can be counted / What it costs the business, and those who have the need, while it goes unmet",
+     "fields": [
+      "it-customer-need.wants",
+      "it-customer-need.gets",
+      "it-customer-need.groups",
+      "it-customer-need.costs"
+     ]
     },
     {
      "item": "The figures that prove the need, such as waits and requests left open",
@@ -16601,10 +16769,10 @@
     {
      "item": "What each provider's staff can log in to, and the day that access ends",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted user-account would, in its opens and ends, because permission is per role in the business, access-grant is for places and keys and connection.access lists what a tool may read.",
+     "fix": "other-record",
+     "note": "user-account holds it, in its holder.kind, holder.id, opens[].system, ends, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "user-account"
     }
    ]
   },
@@ -16661,10 +16829,10 @@
     {
      "item": "What shows that a failure is big enough to drop everything else and call the founder",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted crisis-arrangement would, in its signs, because a p1 grade on incident means answer first and not that the crisis steps begin.",
+     "fix": "other-record",
+     "note": "crisis-arrangement holds it, in its signs[].shows, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "crisis-arrangement"
     },
     {
      "item": "Who takes each failure",
@@ -16838,31 +17006,35 @@
    "alternative": "Scheduled jobs calendar",
    "basis": "sourced",
    "source": "https://www.hud.gov/sites/documents/omm.pdf",
-   "writes": [],
+   "writes": [
+    "job-run"
+   ],
    "contents": [
     {
      "item": "Each background job, what it is for, and the data it reads and changes",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds a scheduled job: process has steps for people, and configuration-item lists what systems are made of and not what runs on them; drafted it-calendar-entry would, in its runs and configuration_items.",
+     "fix": "other-record",
+     "note": "it-calendar-entry holds it, in its name, purpose, data, configuration_items, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "it-calendar-entry"
     },
     {
      "item": "When each job starts, how often it repeats, how long it takes, and which job must finish first",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds a repeating start time and an order between jobs: shift-schedule is for people and time-box is one stretch of work; drafted it-calendar-entry would, in its starts, repeats, takes_minutes and after.",
+     "fix": "other-record",
+     "note": "it-calendar-entry holds it, in its starts, repeats, takes_minutes, after, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "it-calendar-entry"
     },
     {
      "item": "How each run ended, runs that never started included, and whether what it made is whole",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds one run of a job: trace-span is a step of an agent run and exercise is a run of a continuity plan; drafted job-run would, in its outcome, which includes never started, and its whole.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "job-run.outcome and job-run.whole hold it: How it ended / Whether what it made was opened after the run and is complete and readable. Left out when it made nothing",
+     "fields": [
+      "job-run.outcome",
+      "job-run.whole"
+     ]
     },
     {
      "item": "How to restart a job that stopped halfway without doing its work twice",
@@ -17117,7 +17289,9 @@
    "alternative": "Catalog of the reports IT sends out",
    "basis": "sourced",
    "source": "https://www.hud.gov/sites/documents/omm.pdf",
-   "writes": [],
+   "writes": [
+    "it-calendar-entry"
+   ],
    "contents": [
     {
      "item": "Each report or export, what it shows, and the records it is made from",
@@ -17145,11 +17319,13 @@
     },
     {
      "item": "How often a fresh copy is owed",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model says when the next copy is due, since artifact.built_at only dates the copy that exists; drafted it-calendar-entry would, in its repeats, for the job that makes the report.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-calendar-entry.artifact and it-calendar-entry.repeats hold it: The report or other copy it makes afresh, when it makes one / How often it comes back and until when, as an RFC 5545 recurrence rule such as FREQ=DAILY;BYHOUR=2. Left out when it happens once",
+     "fields": [
+      "it-calendar-entry.artifact",
+      "it-calendar-entry.repeats"
+     ]
     },
     {
      "item": "How and when a copy that went outside the business was sent",
@@ -17185,7 +17361,9 @@
    "alternative": "Security monitoring plan with a monthly check log",
    "basis": "sourced",
    "source": "https://smarciz716.github.io/samples/SteffHarrySE_SSP_A_ISCM_V1_20220901.pdf",
-   "writes": [],
+   "writes": [
+    "security-alert"
+   ],
    "contents": [
     {
      "item": "Which systems, accounts, devices and networks are in scope",
@@ -17205,19 +17383,23 @@
     },
     {
      "item": "The warnings that came in, who read each one, and whether it was real",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds a warning that may prove false: incident is opened for a real event and signal is about the world outside the business; drafted security-alert would, in its came_at, read_by and real.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "security-alert.title, security-alert.came_at, security-alert.read_by and security-alert.real hold it: What the guard saw and in which system, in one line / When it came in / The person id or worker id of whoever read it and judged it / Whether it was a real threat. Left out until somebody has judged it",
+     "fields": [
+      "security-alert.title",
+      "security-alert.came_at",
+      "security-alert.read_by",
+      "security-alert.real"
+     ]
     },
     {
      "item": "Who can still sign in to what, set against who should",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds one holder's sign-in: access-grant is a key or badge for a place, and permission says only what a role should reach; drafted user-account would, in its opens, to be read against permission.",
+     "fix": "other-record",
+     "note": "user-account holds it, in its holder.id, opens[].system, closed_on, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "user-account"
     },
     {
      "item": "Weak spots found, such as a missing update or an open port, each with a date to fix it by",
@@ -17254,32 +17436,39 @@
    "basis": "sourced",
    "source": "https://www.mangoapps.com/templates/inspections/backup-job-validation-and-test-restore-check",
    "writes": [
-    "incident"
+    "incident",
+    "it-calendar-entry"
    ],
    "contents": [
     {
      "item": "Which data and systems are copied, and where the copies are kept, one of them apart from the rest",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model lists the copies kept, since continuity-plan names a backup only inside the needs of a step; drafted it-calendar-entry would, in its configuration_items and copies, which mark the copy that stands apart.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-calendar-entry.configuration_items, it-calendar-entry.data, it-calendar-entry.copies[].place and it-calendar-entry.copies[].apart hold it: The systems, devices and data stores it uses, copies or cares for / Which data it reads or copies, and which data it changes / Where a backup puts a copy. It names the place and never what opens it / Whether that place stands apart from the systems it copies",
+     "fields": [
+      "it-calendar-entry.configuration_items",
+      "it-calendar-entry.data",
+      "it-calendar-entry.copies[].place",
+      "it-calendar-entry.copies[].apart"
+     ]
     },
     {
      "item": "How often a copy is taken and how long it is kept",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model gives the rhythm of a backup, and configuration-item says nothing of copies; drafted it-calendar-entry would, in its repeats, while a limit in the retention policy says how long copies are kept.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "it-calendar-entry.repeats and it-calendar-entry.copies[].kept_days hold it: How often it comes back and until when, as an RFC 5545 recurrence rule such as FREQ=DAILY;BYHOUR=2. Left out when it happens once / How many days a copy is kept there",
+     "fields": [
+      "it-calendar-entry.repeats",
+      "it-calendar-entry.copies[].kept_days"
+     ]
     },
     {
      "item": "Whether the latest copy finished and can be read",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds the result of one backup run: exercise is a planned run of a continuity plan and evidence cannot take a backup as its subject; drafted job-run would, in its outcome, whole and checked_by.",
+     "fix": "other-record",
+     "note": "job-run holds it, in its job, due, outcome, whole, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "job-run"
     },
     {
      "item": "The last trial restore, and whether the restored files opened",
@@ -17411,13 +17600,11 @@
    "contents": [
     {
      "item": "Which components need care, and how often each one does",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "criticality only ranks them, and no record type in the model sets a rhythm for software: maintenance-plan sets intervals for classes of physical asset only; drafted it-calendar-entry would, in its configuration_items and repeats.",
-     "fields": [
-      "configuration-item.criticality"
-     ],
-     "holder": null
+     "state": "absent",
+     "fix": "other-record",
+     "note": "it-calendar-entry holds it, in its kind, configuration_items, repeats, and another activity writes that record.",
+     "fields": [],
+     "holder": "it-calendar-entry"
     },
     {
      "item": "What was done to each component, by whom and when",
@@ -18115,7 +18302,8 @@
    "basis": "sourced",
    "source": "https://it.ucf.edu/wp-content/uploads/sites/7/2020/04/UCF-IT-Service-Request-Fulfillment-Policy-Procedure_04_01_2020.pdf",
    "writes": [
-    "service-request"
+    "service-request",
+    "user-account"
    ],
    "contents": [
     {
@@ -18149,14 +18337,15 @@
     },
     {
      "item": "When access was given or taken away, exactly what changed",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "role and connection say what was asked for, and no record type in the model holds the one sign-in that was opened or closed; drafted user-account would, in its opens and closed_on, and its asked_in names this request.",
+     "state": "held",
+     "fix": null,
+     "note": "user-account.opens[].system, user-account.opens[].reach, user-account.opens[].closed_on and user-account.opens[].asked_in hold it: One system the holder can sign in to with it / How far it goes there: only look, also change things, or also change the settings and other people's access / The day this one way in was taken away while the account lived on. The entry stays / The requests that gave, changed or took away this way in",
      "fields": [
-      "service-request.role",
-      "service-request.connection"
-     ],
-     "holder": null
+      "user-account.opens[].system",
+      "user-account.opens[].reach",
+      "user-account.opens[].closed_on",
+      "user-account.opens[].asked_in"
+     ]
     },
     {
      "item": "The asker's word that it now works, or that it does not",
@@ -18185,7 +18374,8 @@
    "basis": "sourced",
    "source": "https://csrc.nist.gov/files/pubs/sp/800/34/r1/upd1/final/docs/sp800-34-rev1_cp_template_low_impact_system.docx",
    "writes": [
-    "incident"
+    "incident",
+    "system-test"
    ],
    "contents": [
     {
@@ -18230,11 +18420,17 @@
     },
     {
      "item": "The check that data is whole and work can go on, made before people are let back in",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds a check made after a real recovery, since exercise is a planned run and a resolved incident claims it without showing it; drafted system-test would, in its services, result and checked_by.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "system-test.incident, system-test.kind, system-test.checks[].task, system-test.checks[].outcome, system-test.result and system-test.confirmed_on hold it: The incident after which it is checked that everything is back / Before use, something is tried before anybody relies on it, a tool nobody has bought yet included. In place, it is shown to work where it runs. The way back is the return to the earlier state. After recovery, what came back is checked before people are let in again / One real task that is tried, or one thing that is looked at / How it went. It is left out until the test is over, and not run means that it was planned and left undone / The answer for the whole test. A person may let it pass with a failed check, and both stay to be seen / The day they gave it",
+     "fields": [
+      "system-test.incident",
+      "system-test.kind",
+      "system-test.checks[].task",
+      "system-test.checks[].outcome",
+      "system-test.result",
+      "system-test.confirmed_on"
+     ]
     },
     {
      "item": "Hours down and work lost, held against the limits in the plan",
