@@ -4,12 +4,12 @@
   "five_step": "2026-12-23-first-functions",
   "decisions": [],
   "spec": {
-    "version": 1,
+    "version": 2,
     "kinds": [],
     "effect": [],
     "edge_cases": [],
     "acceptance": ["packages/naive/src/functions/capabilities/new-types-acceptance-test.ts"],
-    "skeleton": "e43724a1e0c2f1347c2042968ded30eab3728701",
+    "skeleton": "cb64cbd7b9febc03b11e812921f4bed70ccee325",
     "frozen": [
       "packages/naive/src/functions/capabilities/new-types-acceptance-test.ts",
       "packages/naive/src/functions/capabilities/new-types-check-for-tests.ts",
@@ -17,6 +17,6 @@
       "packages/naive/src/functions/capabilities/new-types.ts",
       "packages/naive/src/functions/capabilities/new-record-types.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA for the types; the answer to cmsg_01TRojivaFzywKqAKrsycdv81PAY2256uv73dBiWteyHWP for the two corrected tests"
   }
 }
