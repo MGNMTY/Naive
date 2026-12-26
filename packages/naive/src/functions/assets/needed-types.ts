@@ -1,7 +1,8 @@
 // The record types drafted for Assets on December 23, and one shared draft that Supply Chain left to Assets, each held to today's rule: a record is a fact the business asserts.
 // A document, a section of one or a figure worked out from other records is not, and gets no type.
 // THIS IS A SPECIFICATION. None of these types is on main, and Torian has not agreed it. needed-types-test.ts holds
-// each one to it, and fails until the types are written. The full field lists are in the drafts and are not repeated.
+// each one to it, and fails until the types are written. needed-types-catalog.ts writes every type out in full, in
+// the form record-types.json takes: each field, what it takes, what is demanded, the references and the lifecycle.
 
 export type Closes = { readonly activity: string; readonly item: string; readonly fields: readonly string[] };
 export type Needed = {
@@ -32,7 +33,7 @@ export type Needed = {
 export const NEEDED: readonly Needed[] = [
   {
     type: "construction-plan", class: "transactional", fact: "what one build must do, what it takes, its pieces of work and what counts as finished",
-    leavesOut: "the designs compared and the one chosen (decision-record), the money (project.budget), the dates that matter to the business (project.milestones) and the risks (risk.related)",
+    leavesOut: "the designs compared and the one chosen (decision-record, which the plan names), the money (project.budget), the dates that matter to the business (project.milestones) and the risks (risk.related)",
     writers: ["10.2.2.1", "10.2.2.2", "10.2.2.4", "10.2.2.5", "10.2.3.1"], required: ["name", "builds", "site"], lifecycle: "program",
     adds: { fields: ["resources[].maker"], why: "the maker of a component has no field in the draft" },
     closes: [
@@ -42,7 +43,7 @@ export const NEEDED: readonly Needed[] = [
       { activity: "10.2.2.2", item: "What must be true for each stage to count as finished", fields: ["milestones[].accepted_when"] },
       { activity: "10.2.2.3", item: "The plans and documents handed in with it", fields: ["permissions[].papers"] },
       { activity: "10.2.2.4", item: "What the owner needs the finished thing to do, line by line", fields: ["needs[].need", "needs[].figure"] },
-      { activity: "10.2.2.4", item: "Each main component chosen, its maker and the reason", fields: ["resources[].what", "resources[].supplier", "resources[].also_looked_at[].why_not"] },
+      { activity: "10.2.2.4", item: "Each main component chosen, its maker and the reason", fields: ["resources[].what", "resources[].maker", "resources[].supplier", "resources[].also_looked_at[].why_not"] },
       { activity: "10.2.2.5", item: "Each piece of work, when it runs, where on the site and who does it", fields: ["tasks[].name", "tasks[].starts", "tasks[].ends", "tasks[].builder", "resources[].uses[].where"] },
       { activity: "10.2.2.5", item: "How many people each piece of work needs a day", fields: ["resources[].kind", "resources[].amount", "resources[].uses[].task"] },
       { activity: "10.2.2.5", item: "What each piece of work costs", fields: ["resources[].cost", "resources[].uses[].task"] },

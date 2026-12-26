@@ -1,7 +1,17 @@
 # The record types Assets needs
 
 A specification. None of these types is on main, and Torian has not agreed it.
-[`needed-types.ts`](./needed-types.ts) is the specification itself, and [`needed-types-test.ts`](./needed-types-test.ts) holds each type to it.
+[`needed-types.ts`](./needed-types.ts) is the specification itself, and [`needed-types-catalog.ts`](./needed-types-catalog.ts) writes every type out in full: each field, what it takes, what a record must have, the references and the lifecycle.
+
+| Test | What it shows | Today |
+|---|---|---|
+| [`needed-types-test.ts`](./needed-types-test.ts) | It compares the whole of each built schema with the specified one, both ways, and then the references, the class, who may write it, the activities, the register and a filled test record. | fails, because none of the types exists |
+| [`needed-types-faults-test.ts`](./needed-types-faults-test.ts) | The test above lets a right build pass and finds each of fifteen wrong ones, such as a type whose fields have the right names and take anything. | passes |
+| [`needed-types-specification-test.ts`](./needed-types-specification-test.ts) | The specification covers what the register found, and every type in it could be built as written. | passes |
+
+Four fields name a record of a type nobody has written yet: `workplace-layout.specification` for `design-specification`, `part-disposition.data_erasure` for `data-erasure`, `maintenance-procedure.maker_document` for `technical-document`, `construction-plan.builders[].supplier_contract` for `supplier-contract`. Each has to become a reference the day that type exists.
+A field that may name a person or an outside party cannot be one reference today, so it is kept as a name and nothing checks that the record is there.
+
 Eighteen types were drafted for Assets on December 23. One shared draft, the workplace layout, is added here because Supply Chain left it to Assets and nobody else specifies it. Finance's asset-book-record is weighed here too, because it describes an asset. Each of the twenty was held to today's rule: a record is a fact the business asserts, and a document, a section or a computed figure is not.
 13 hold up and would close 92 contents of [the register](./document-contents.json). 5 get no type. 2 are for Torian to choose.
 
@@ -28,7 +38,7 @@ erDiagram
 
 | Type | Class | One record says | It leaves out | Written by | Closes |
 |---|---|---|---|---|---|
-| `construction-plan` | transactional | what one build must do, what it takes, its pieces of work and what counts as finished | the designs compared and the one chosen (decision-record), the money (project.budget), the dates that matter to the business (project.milestones) and the risks (risk.related) | 10.2.2.1, 10.2.2.2, 10.2.2.4, 10.2.2.5, 10.2.3.1 | 20 |
+| `construction-plan` | transactional | what one build must do, what it takes, its pieces of work and what counts as finished | the designs compared and the one chosen (decision-record, which the plan names), the money (project.budget), the dates that matter to the business (project.milestones) and the risks (risk.related) | 10.2.2.1, 10.2.2.2, 10.2.2.4, 10.2.2.5, 10.2.3.1 | 20 |
 | `maintenance-procedure` | master | how one upkeep job is done on one kind of equipment, how long it takes and what makes it safe | what a business does again and again across its functions (process) | 10.3.1.7 | 14 |
 | `waste-stream` | master | one kind of waste the business makes, what is in it and how it was judged | the load that was shipped (waste-manifest) and the material before it was waste (hazardous-substance) | 10.4.11.3, 10.4.11.5, 10.4.11.6 | 10 |
 | `asset-condition` | transactional | what one look at one asset found on one day | a pass or fail against a standard (inspection) and the work that follows (work-order) | 10.2.4.3, 10.3.3.1, 10.3.3.3 | 7 |
