@@ -46,7 +46,7 @@ A result that was already approved or sent is never overwritten: the new version
 - `9.1.ts` to `9.11.ts` hold the specifications, one file for each process group.
 - `example.ts` is the shape of a worked example, and `examples/` holds one for each of the 83: a small made up business, what the activity leaves there, and what it does with each input missing, not good enough, changed and taken back.
 - [`silent-activities.ts`](../../../checks/silent-activities.ts) finds what is wrong with a specification: an activity left out, a field no schema defines, a value from a record it does not read, or a wait with no limit.
-- [`silent-activity-examples.ts`](../../../checks/silent-activity-examples.ts) finds what is wrong with an example: a state never tried, a record no schema allows, or a field or figure that no state shows.
+- [`silent-activity-examples-for-tests.ts`](../../../checks/silent-activity-examples-for-tests.ts) finds what is wrong with an example: a state never tried, a record no schema allows, or a field or figure that no state shows.
 - [`silent-activities-test.ts`](../../../checks/silent-activities-test.ts) runs both and breaks their rules. It passes.
 - [`run-one-activity-for-tests.ts`](../../../checks/run-one-activity-for-tests.ts) runs one activity through the real program, router and files, with a stand-in for the model and for the person, and compares the whole business after every run.
 - [`run-one-activity-test.ts`](../../../checks/run-one-activity-test.ts) builds three activities as stand-ins and shows that a right build passes and that each kind of wrong build fails. It passes.

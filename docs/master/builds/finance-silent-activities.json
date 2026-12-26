@@ -49,7 +49,7 @@
       "packages/naive/src/checks/silent-activities-test.ts",
       "packages/naive/src/checks/run-one-activity-test.ts",
       "packages/naive/src/checks/run-one-activity-for-tests.ts",
-      "packages/naive/src/checks/silent-activity-examples.ts",
+      "packages/naive/src/checks/silent-activity-examples-for-tests.ts",
       "packages/naive/src/checks/silent-activities.ts",
       "packages/naive/src/functions/finance/silent-activities/9.1.ts",
       "packages/naive/src/functions/finance/silent-activities/9.10.ts",
