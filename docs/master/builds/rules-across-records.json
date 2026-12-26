@@ -44,7 +44,7 @@
     "acceptance": [
       "packages/naive/src/engine/rules/rules-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "ed62097088c9fa01096914ee04abc2c974dcbee5",
     "frozen": [
       "packages/naive/src/engine/rules/rules-test.ts",
       "packages/naive/src/engine/rules/records-for-tests.ts",
