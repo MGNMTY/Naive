@@ -323,7 +323,7 @@ export const OWNED_ELSEWHERE: readonly (NotAsked & { readonly owner: string })[]
     contents: [{ activity: "11.3.4", at: 4 }] },
   { type: "cost-estimate", owner: "assets", why: "What each piece of a repair costs, the range, and what the figure rests on.",
     contents: [0, 3, 4].map((at) => ({ activity: "11.3.3", at })) },
-  { type: "message-receipt", owner: "human-capital", why: "Who has confirmed a policy. A training record already says that a person completed something on a day, and lacks only a pointer to the policy.",
+  { type: "message-receipt", owner: "human-capital", why: "Not needed for this. Human Capital gives training-record a pointer to the policy the person read (pull request 1769), and completed_on says which text was in force.",
     contents: [{ activity: "11.3.6", at: 5 }] },
 ];
 
