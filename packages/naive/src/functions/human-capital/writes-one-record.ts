@@ -9,7 +9,7 @@
 //
 // One faulty input is never quietly used: a record that is not good enough counts as missing.
 import { activity, task, type Activity, type Check, type Facts, type Guard, type Rec } from "../../engine/program/program.ts";
-import { create, modify, placeOf, type FieldOf, type TypedHandle } from "../../engine/program/acts.ts";
+import { create, modify, own, placeOf, type FieldOf, type TypedHandle } from "../../engine/program/acts.ts";
 import { routeOf } from "../../engine/program/records.ts";
 import { nowIso } from "../../platform/clock.ts";
 
@@ -86,7 +86,7 @@ export const writesOneRecord = <T>(element: string, one: OneRecord<T>): Activity
     if (old) return { ok: false, why: `${old.id} was written from ${old.shaken?.join(" and ") ?? "inputs"} that changed since` };
     return { ok: true, why: `${ownId(f)} is written`, ...(without.length ? { lowers: `without ${without.join(" and ")}` } : {}) };
   } };
-  const reads = waits.map((i) => i.type), mayRead = [...goesOn.map((i) => i.type), one.writes];
+  const reads = waits.map((i) => i.type), mayRead = [...goesOn.map((i) => i.type), own(one.writes, [one.named])];
   const settled = (f: Facts): Value => one.settled(given(f)) as Value;
   /** What stands of the record, with the settled fields that are drawn up again. */
   const renewed = (f: Facts, r: Rec): Value => ({ ...r.value, ...pick(settled(f), [...renews, ...stamps]) });

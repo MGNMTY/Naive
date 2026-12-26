@@ -244,7 +244,7 @@ const worksFrom = (p: Program): readonly string[] => {
     const written = new Set(Object.values(a.tasks).flatMap(writesOfTask));
     return [id, {
       ...a, entry: { ...a.entry, reads: others(a.entry) }, exit: { ...a.exit, reads: others(a.exit).filter((place) => !written.has(place)) },
-      tasks: Object.fromEntries(Object.entries(a.tasks).map(([tid, t]) => [tid, t.kind === "compute" && t.ownOf ? { ...t, reads: t.reads.filter((place) => !t.ownOf?.has(place)) } : t])),
+      tasks: Object.fromEntries(Object.entries(a.tasks).map(([tid, t]) => [tid, (t.kind === "compute" || t.kind === "generate") && t.ownOf ? { ...t, reads: t.reads.filter((place) => !t.ownOf?.has(place)) } : t])),
     }];
   }));
   return placesOf({ ...p, activities }).reads;
