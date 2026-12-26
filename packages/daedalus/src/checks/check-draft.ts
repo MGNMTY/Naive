@@ -24,10 +24,10 @@
 
 import { join, relative, resolve } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { Files } from "../../../kernel/src/ports/fs.ts";
-import { Process } from "../../../kernel/src/ports/process.ts";
-import { describe, runMain } from "../../../kernel/src/ports/run.ts";
+import { CannotRun } from "../../../effect-base/src/errors.ts";
+import { Files } from "../../../effect-base/src/fs.ts";
+import { Process } from "../../../effect-base/src/process.ts";
+import { describe, runMain } from "../../../effect-base/src/run.ts";
 import { checkDesign, designsIn, loadDesign } from "./check-groundwork.ts";
 import { PARTITIONS } from "../manifest.ts";
 import { ASKS } from "../standard/aspects.ts";
