@@ -182,6 +182,8 @@ The first command finds a pass recorded earlier on another commit.
 It runs nothing, because nothing that pass read has changed.
 The stale line names the newest run, which was an earlier break of the same line.
 
+Nobody has to take this recording on trust. `node packages/daedalus/src/done/cli.ts --check`, a step of the required `test` check, breaks the same line on a throwaway copy for every change, and fails unless this command then says `WithinCeiling is failing` ([`items.ts`](../../../packages/daedalus/src/done/items.ts), item 8). `requirement-state-test.ts` walks passing, stale, failing and back on a small repository.
+
 ```text
 8e11000f047c7697a60d28885b51b133d41419df 2026-12-25T23:27:47Z
 $ node packages/daedalus/scripts/roadmap-state.ts --requirements --only WithinCeiling --run
