@@ -11,6 +11,7 @@ import { Bet } from "../records/types/bet.record.ts";
 import { Budget } from "../records/types/budget.record.ts";
 import { Forecast } from "../records/types/forecast.record.ts";
 import { Goal } from "../records/types/goal.record.ts";
+import { DecisionRecord } from "../records/types/decision-record.record.ts";
 import { Handoff } from "../records/types/handoff.record.ts";
 import { SupportCase } from "../records/types/support-case.record.ts";
 import { triggerCycles, typeOfPlace } from "./check-programs.ts";
@@ -64,10 +65,10 @@ test("a task's write named by place counts through typeOf, the same as a carried
   const b = prog("9.1.2", [listens(Bet)], [Goal]);
   assert.deepEqual(triggerCycles([a, b], (place) => typeOfPlace(table, place)), [["9.1.1", "9.1.2"]]);
 });
-test("the three shipped record-state triggers name their record types by handle", () => {
+test("the four shipped record-state triggers name their record types by handle", () => {
   const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [[p.id, t.type, t.state] as const] : []));
-  assert.deepEqual(found.map(([id, type, state]) => [id, type.id, state]).toSorted(), [["1.3.2", "bet", "registered"], ["13.3.3", "handoff", "failed"], ["6.2.2", "support-case", "created"]]);
-  for (const [, type] of found) assert.equal(type, [Bet, Handoff, SupportCase].find((h) => h.id === type.id));
+  assert.deepEqual(found.map(([id, type, state]) => [id, type.id, state]).toSorted(), [["1.3.2", "bet", "registered"], ["11.3.3", "decision-record", undefined], ["13.3.3", "handoff", "failed"], ["6.2.2", "support-case", "created"]]);
+  for (const [, type] of found) assert.equal(type, [Bet, DecisionRecord, Handoff, SupportCase].find((h) => h.id === type.id));
 });
 test("the shipped programs have no trigger cycle", () => {
   const table = routes();
