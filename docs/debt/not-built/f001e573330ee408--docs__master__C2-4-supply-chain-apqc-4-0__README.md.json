@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-4-supply-chain-apqc-4-0/README.md",
+  "anchor": "f001e573330ee408",
+  "owner": "F-master",
+  "text": "6. Failure: the process dies between the order and its timeline line. Node `purchase-order:O`: sent, with no line for it, and the next move goes on from sent. Were the line written first (PurchaseOrder-logfirst.cfg, Supplier-logfirst.cfg), the timeline would say an order went out that the record does not hold. Not built (owner F-master): finding the missing line and writing it."
+}

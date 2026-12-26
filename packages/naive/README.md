@@ -96,7 +96,7 @@ Business time comes from one clock, [`platform/clock.ts`](./src/platform/clock.t
 How much of that stands on main today:
 
 - **113 node kinds are registered** in [`engine/kinds/index.ts`](./src/engine/kinds/index.ts): 26 written by hand (among them the build, the claim, the decision, the worker, the role, the gap, the target part, the document rung, the connection, the extension install, the permission, the phase, the workflow run and the reasoning loop) and 87 generated from the `transitions` blocks of the record schemas by `node packages/naive/importers/record-kinds.ts`.
-- **99 of 183 stateful things are on the graph.** The other 84 are listed in [`checks/graph-coverage.json`](./src/checks/graph-coverage.json) with a reason, 54 of them not built, and the list may only shrink (`node packages/naive/src/checks/check-graph-coverage.ts`).
+- **101 of 183 stateful things are on the graph.** The other 82 are listed in [`checks/graph-coverage.json`](./src/checks/graph-coverage.json) with a reason, 52 of them not built, and the list may only shrink (`node packages/naive/src/checks/check-graph-coverage.ts`).
 - Lean proves the machine for every table ([`packages/naive/lean/Naive/Graph/Machine.lean`](./lean/README.md)), and `node packages/daedalus/scripts/graph-lean.ts` writes each registered table and its cases for `lake build` to check.
 - Propagation over edges and the checkpoint cache are built ([`propagate.ts`](../statechart/src/propagate.ts), [`checkpoints.ts`](./src/platform/graph/checkpoints.ts)). Nothing yet reads a business and emits its edges, so a read is handed them: not built.
 - The element graph keeps its own statechart, [`engine/element-state.ts`](./src/engine/element-state.ts), beside the machine; moving it onto the machine is not built.

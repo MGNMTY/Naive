@@ -66,7 +66,7 @@
       "packages/naive/src/engine/kinds/supply-chain-kinds-test.ts",
       "packages/naive/src/interfaces/tests/supply-chain-door-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "a8c39cb0071a05551c77c76fd843ff6cd895b1f2",
     "frozen": [
       "packages/naive/src/engine/kinds/supply-chain-kinds-test.ts",
       "packages/naive/src/interfaces/tests/supply-chain-door-test.ts"

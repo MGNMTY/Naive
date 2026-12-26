@@ -1,0 +1,211 @@
+{
+  "kind": "purchase-order",
+  "machine": {
+    "from_schema": "purchase-order"
+  },
+  "events": [
+    {
+      "kind": "draft",
+      "payload": "purchase-order",
+      "sender": "code"
+    },
+    {
+      "kind": "approve",
+      "payload": "purchase-order",
+      "sender": "person"
+    },
+    {
+      "kind": "send",
+      "payload": "purchase-order",
+      "sender": "person"
+    },
+    {
+      "kind": "confirm",
+      "payload": "purchase-order",
+      "sender": "person"
+    },
+    {
+      "kind": "receive",
+      "payload": "purchase-order",
+      "sender": "person"
+    },
+    {
+      "kind": "close",
+      "payload": "purchase-order",
+      "sender": "person"
+    },
+    {
+      "kind": "cancel-draft",
+      "payload": "purchase-order",
+      "sender": "code"
+    },
+    {
+      "kind": "cancel",
+      "payload": "purchase-order",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/purchase-order.schema.json: false for an agent on every event"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held"
+    },
+    {
+      "name": "every move has a row from the state that stands, two writers at once included",
+      "tla": "EveryMoveHasARow",
+      "predicate": "compareEffect in packages/naive/src/store/record-write.ts: the bytes the admission judged are the write's base, compared under the record's lock"
+    },
+    {
+      "name": "the timeline never says more than the record",
+      "tla": "LineIsNeverAhead",
+      "predicate": "the commit in packages/naive/src/router/router.ts writes the record, then its provenance line"
+    }
+  ],
+  "operations": [
+    {
+      "name": "draft purchase-order",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    },
+    {
+      "name": "write purchase-order",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record moved while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "purchase-order",
+      "route": "<business>/supply-chain/purchase-orders/<id>.json",
+      "writer": "4.2.4",
+      "owner": "4.2",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/supply-chain-kinds-test.ts",
+      "scenario": "PurchaseOrder-anyone.cfg: an agent fires draft itself, with no program check and no person",
+      "end_state": "absent"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/supply-chain-door-test.ts",
+      "scenario": "PurchaseOrder-norecheck.cfg: a move judged before another person's move is written after it",
+      "end_state": "cancelled"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/supply-chain-door-test.ts",
+      "scenario": "PurchaseOrder-logfirst.cfg: the process dies between the record and its provenance line",
+      "end_state": "sent"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft purchase-order",
+      "prompt": "the questions of packages/naive/src/engine/generators/purchase-order.ts (describe), answered from what the person said",
+      "output": "purchase-order",
+      "check": "draft in packages/naive/src/engine/generators/purchase-order.ts validates the answer against packages/naive/src/records/purchase-order.schema.json; code writes it only when valid",
+      "fixture": "packages/naive/src/engine/kinds/supply-chain-kinds-test.ts"
+    }
+  ],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts judged from one state: the first is written, the second finds the record moved and is refused with VersionConflict, and is made again from a fresh read"
+  },
+  "terms": [
+    "purchase-order",
+    "record type",
+    "node kind",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/purchase-order.schema.json",
+      "packages/naive/src/engine/generators/purchase-order.ts"
+    ],
+    "non_goals": [
+      "sending the order or paying for it: a person does both outside Naive",
+      "guards on a move: that the supplier is approved, and that a closed order is paid and matched (not built)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "total is worked out by the generator before the record is written; the kind computes nothing"
+    }
+  ]
+}
