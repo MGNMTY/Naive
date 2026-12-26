@@ -1,0 +1,4314 @@
+{
+ "version": "0.1.0",
+ "note": "What each of Strategy's activities must produce, and whether a record it writes can hold it. The contents come from published templates and named methods, named per row in source; the state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold).",
+ "function": "strategy",
+ "rows": [
+  {
+   "activity": "1.1.1.1",
+   "pcf": 19945,
+   "name": "Identify competitors",
+   "document": "Competitive analysis",
+   "alternative": "Competitor profile table, one row per rival",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/competitor-analysis-report-template-blank.docx",
+   "writes": [
+    "competitor",
+    "research-synthesis"
+   ],
+   "contents": [
+    {
+     "item": "Which rivals count and why",
+     "state": "held",
+     "fix": null,
+     "note": "competitor.kind tells a rival from an alternative and basis says what the claim that customers weigh it rests on",
+     "fields": [
+      "competitor.basis"
+     ]
+    },
+    {
+     "item": "A profile of each with its product, price and segment",
+     "state": "held",
+     "fix": null,
+     "note": "competitor.for holds the segment and competitor.price.text the published price with the date read",
+     "fields": [
+      "competitor.offering"
+     ]
+    },
+    {
+     "item": "The strategy each rival is running",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "competitor gains strategy, a sentence on the play it is running; next_move.prediction is the next move, not the current strategy",
+     "fields": []
+    },
+    {
+     "item": "Its strengths and weaknesses set against ours",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "does and does_not list features next to our product, not a judgment of strength or weakness against a named capability of ours; competitor gains versus_us",
+     "fields": [
+      "competitor.does"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "1.1.1.2",
+   "pcf": 10021,
+   "name": "Analyze and evaluate competition",
+   "document": "Competitive forces assessment",
+   "alternative": "Battlecard, one rival per card",
+   "basis": "sourced",
+   "source": "https://www.smartsheet.com/sites/default/files/IC-Five-Forces-Model-9233-PDF.pdf",
+   "writes": [
+    "competitor",
+    "industry-anatomy"
+   ],
+   "contents": [
+    {
+     "item": "Each of the five forces with the evidence for it",
+     "state": "held",
+     "fix": null,
+     "note": "supplier_power, buyer_power, threat_of_entrants, threat_of_substitutes and rivalry are enum cells, each with status, value and evidence",
+     "fields": [
+      "industry-anatomy.cells.rivalry"
+     ]
+    },
+    {
+     "item": "Benchmarks of price, process and performance against named rivals",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "price per rival is held; no process or performance measure can be set against a named rival; competitor gains benchmarks (metric, ours, theirs, as of)",
+     "fields": [
+      "competitor.price.text"
+     ]
+    },
+    {
+     "item": "What each force means for the business",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "note is a reader's aside on the cell, not the implication; anatomy-cell gains implication so each force says what it means for this business",
+     "fields": [
+      "industry-anatomy.cells.rivalry.note"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "1.1.1.3",
+   "pcf": 21421,
+   "name": "Identify potential product or service alternatives",
+   "document": "Substitutes and alternatives note",
+   "alternative": "Business case carrying the go or no-go",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/business-case-template-blank.docx",
+   "writes": [
+    "competitor"
+   ],
+   "contents": [
+    {
+     "item": "Every existing product or service that answers the same need, including doing nothing",
+     "state": "held",
+     "fix": null,
+     "note": "kind alternative is defined as what the customer does instead, doing nothing included",
+     "fields": [
+      "competitor.kind"
+     ]
+    },
+    {
+     "item": "What switching would cost the customer",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "competitor gains switching_cost, what the customer gives up or pays to move off the alternative",
+     "fields": []
+    },
+    {
+     "item": "The go or no-go that follows with its reason",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the decision record holds a question, an option and a reason; competitor.stance is the venture's posture toward one rival, not a go or no-go, and this activity writes no decision",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.1.1.4",
+   "pcf": 10022,
+   "name": "Identify economic trends",
+   "document": "Market analysis",
+   "alternative": "Economic outlook memo",
+   "basis": "sourced",
+   "source": "https://science.osti.gov/-/media/sbir/pdf/Application_Resources/2024/DOE-Market-Research-Report-Battery-Storage-121823.pdf",
+   "writes": [
+    "market-analysis",
+    "industry-anatomy"
+   ],
+   "contents": [
+    {
+     "item": "Macroeconomic movements with medium to long-term bearing",
+     "state": "held",
+     "fix": null,
+     "note": "trend plus why_now carries the movement and its bearing",
+     "fields": [
+      "market-analysis.trends[].trend"
+     ]
+    },
+    {
+     "item": "Each with its source and date",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "source names the record it rests on; no date sits on a trend, only market-analysis.updated on the whole record; trends[] gains as_of",
+     "fields": [
+      "market-analysis.trends[].source"
+     ]
+    },
+    {
+     "item": "The immediate value chain",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "nothing names the steps from supplier to buyer or who occupies each; industry-anatomy's supplier_power and buyer_power grade the chain's strength without describing it; market-analysis gains value_chain",
+     "fields": []
+    },
+    {
+     "item": "By geography the rates, taxes, energy prices and employment that move the numbers",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "neither record carries a geography or any indicator series; market-analysis gains indicators (geography, indicator, value, source, as of)",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.1.1.5",
+   "pcf": 10023,
+   "name": "Identify political and regulatory factors",
+   "document": "Regulatory and policy scan",
+   "alternative": "Horizon-scanning sheet, one row per issue",
+   "basis": "standard",
+   "source": "https://www.gov.uk/government/publications/horizon-scanning-template",
+   "writes": [
+    "industry-anatomy",
+    "request"
+   ],
+   "contents": [
+    {
+     "item": "Each present or developing rule by region and authority",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "request.about names the duty and who imposes it in one prose string and request.wants names obligation; the obligation record (title, kind, authority, basis) is the real holder and this activity does not write it; no field holds a region, and industry-anatomy.cells.regulation is one industry-wide grade",
+     "fields": [
+      "request.about"
+     ]
+    },
+    {
+     "item": "What it requires or forbids",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "prose only; obligation.basis and obligation.kind hold it as a field, and the activity only asks for one",
+     "fields": [
+      "request.about"
+     ]
+    },
+    {
+     "item": "How likely and how large its impact",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the risk record holds likelihood and impact; nothing the activity writes does, and request carries neither",
+     "fields": []
+    },
+    {
+     "item": "What is still unknown",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "status unknown marks the one industry-wide regulation cell, not an open question per rule; research-synthesis.open_questions would hold it and this activity does not write it",
+     "fields": [
+      "industry-anatomy.cells.regulation.status"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "1.1.1.6",
+   "pcf": 10027,
+   "name": "Identify environmental factors",
+   "document": "Environmental scan",
+   "alternative": "Double-materiality assessment of environmental topics",
+   "basis": "standard",
+   "source": "https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:L_202302772",
+   "writes": [
+    "industry-anatomy"
+   ],
+   "contents": [
+    {
+     "item": "Each ecological factor, near and long term",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "industry-anatomy's cells are fixed by additionalProperties false to regulation, cost_of_error, capital_intensity, time_to_revenue_days, clockspeed and the five forces; there is no ecological cell at all; industry-anatomy gains environment, a list of factors with a horizon",
+     "fields": []
+    },
+    {
+     "item": "Its source",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "anatomy-cell carries evidence, but with no factor to attach it to nothing holds the source of an ecological claim",
+     "fields": []
+    },
+    {
+     "item": "Whether it bears on the business or the business on it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "double materiality has no representation anywhere in the record; each factor needs a direction (inward, outward, both)",
+     "fields": []
+    },
+    {
+     "item": "Who was consulted",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no field names the stakeholders asked; each factor needs consulted",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.1.1.7",
+   "pcf": 10026,
+   "name": "Identify social and cultural changes",
+   "document": "Social and cultural trends memo",
+   "alternative": "A PESTLE section of the market analysis",
+   "basis": "standard",
+   "source": "https://assets.publishing.service.gov.uk/media/635931b18fa8f557d066c1b1/A_Brief_Guide_to_Futures_Thinking_and_Foresight_-_2022.pdf",
+   "writes": [
+    "market-analysis"
+   ],
+   "contents": [
+    {
+     "item": "Shifts in population make-up and in values",
+     "state": "held",
+     "fix": null,
+     "note": "prose trend holds the shift",
+     "fields": [
+      "market-analysis.trends[].trend"
+     ]
+    },
+    {
+     "item": "Each as a dated trend",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "trends[] has no date field; same missing field as 1.1.1.4",
+     "fields": []
+    },
+    {
+     "item": "With its source and the signal it rests on",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "source names a record; what was actually observed, the signal, is not held; trends[] gains signal",
+     "fields": [
+      "market-analysis.trends[].source"
+     ]
+    },
+    {
+     "item": "What each would change for the offer",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "why_now says why now is the time for the business, not what the shift changes about the offer; trends[] gains implication",
+     "fields": [
+      "market-analysis.trends[].why_now"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "1.1.1.8",
+   "pcf": 10024,
+   "name": "Assess new technologies",
+   "document": "Technology scan",
+   "alternative": "Technology readiness assessment, one per technology",
+   "basis": "standard",
+   "source": "https://www.directives.doe.gov/directives-documents/400-series/0413.3-EGuide-04-admchg1",
+   "writes": [
+    "industry-anatomy"
+   ],
+   "contents": [
+    {
+     "item": "Each technology in use or in prospect",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "industry-anatomy holds only clockspeed, how fast an industry's products change; no per-technology entry exists; industry-anatomy gains technologies",
+     "fields": []
+    },
+    {
+     "item": "Its readiness level with the evidence",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no readiness level anywhere; technologies[] gains readiness as an anatomy-cell so it carries evidence and a date",
+     "fields": []
+    },
+    {
+     "item": "What adoption would cost",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "technologies[] gains adoption_cost",
+     "fields": []
+    },
+    {
+     "item": "The step that must come before it can be relied on",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "technologies[] gains next_step",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.1.1.9",
+   "pcf": 10025,
+   "name": "Analyze demographics",
+   "document": "Market analysis, segment section",
+   "alternative": "Target market and segmentation workbook",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/target-market-analysis-template-blank.xlsx",
+   "writes": [
+    "market-analysis"
+   ],
+   "contents": [
+    {
+     "item": "The relevant populations by size",
+     "state": "held",
+     "fix": null,
+     "note": "a numberCell with value, low and high, and tam, sam and som above it",
+     "fields": [
+      "market-analysis.segments[].size"
+     ]
+    },
+    {
+     "item": "Their distribution and composition",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "segments[] holds name, icp and size only; no geography and no breakdown by make-up; market-analysis gains composition on a segment",
+     "fields": []
+    },
+    {
+     "item": "Each figure with the data set it came from and the date",
+     "state": "held",
+     "fix": null,
+     "note": "numberCell carries evidence with a source and the date it was checked, plus valid_from and valid_to",
+     "fields": [
+      "market-analysis.segments[].size.evidence"
+     ]
+    },
+    {
+     "item": "The characteristics that bear on buying",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "icp is a pointer to the customer profile record that would hold the buying characteristics, and this activity writes no icp record market-analysis.segments[].icp points at an icp profile and holds no characteristic itself.",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.1.1.10",
+   "pcf": 16790,
+   "name": "Evaluate intellectual property",
+   "document": "Intellectual property landscape",
+   "alternative": "Patent landscape report",
+   "basis": "standard",
+   "source": "https://tind.wipo.int/record/28858/files/wipo_pub_946.pdf",
+   "writes": [
+    "industry-anatomy",
+    "request"
+   ],
+   "contents": [
+    {
+     "item": "The question asked",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "research-synthesis.question holds exactly this and the activity does not write it; request.about is what is asked of another function, not the search question",
+     "fields": []
+    },
+    {
+     "item": "The search and its scope",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "research-synthesis.searches[] holds query, where, on and results; nothing the activity writes records a search",
+     "fields": []
+    },
+    {
+     "item": "Who holds what in the field",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "ip-asset holds a right with its holder, classification and numbers and can hold a third party's; the activity does not write it, and industry-anatomy has no field for it",
+     "fields": []
+    },
+    {
+     "item": "Where it is crowded and where it is open",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no density or whitespace field exists in any record the activity writes; industry-anatomy gains ip_crowding per classification",
+     "fields": []
+    },
+    {
+     "item": "What needs counsel",
+     "state": "held",
+     "fix": null,
+     "note": "request.wants risk and about names the right that may be infringed, which is the hand-off to risk and compliance",
+     "fields": [
+      "request.about"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "1.1.2.1",
+   "pcf": 10028,
+   "name": "Conduct qualitative/quantitative research and assessments",
+   "document": "Validation plan",
+   "alternative": "Test card, one per hypothesis",
+   "basis": "sourced",
+   "source": "https://4952096.fs1.hubspotusercontent-na1.net/hubfs/4952096/Assets%20-%20Downloads/the-test-card.pdf",
+   "writes": [
+    "validation-plan",
+    "pre-registration",
+    "validation-interview",
+    "validation-feedback",
+    "validation-pricing",
+    "validation-solution"
+   ],
+   "contents": [
+    {
+     "item": "The hypothesis",
+     "state": "held",
+     "fix": null,
+     "note": "with thesis.falsified_if, and validation-plan.assumptions[].statement beside it",
+     "fields": [
+      "pre-registration.thesis.statement"
+     ]
+    },
+    {
+     "item": "The test",
+     "state": "held",
+     "fix": null,
+     "note": "validation-plan.assumptions[].test holds the short form",
+     "fields": [
+      "pre-registration.method.asked_or_observed"
+     ]
+    },
+    {
+     "item": "Who is asked and how many",
+     "state": "held",
+     "fix": null,
+     "note": "method.how_many and method.recruitment",
+     "fields": [
+      "pre-registration.method.who"
+     ]
+    },
+    {
+     "item": "The metric",
+     "state": "held",
+     "fix": null,
+     "note": "measures[].source says where the value is read from",
+     "fields": [
+      "pre-registration.measures[].statement"
+     ]
+    },
+    {
+     "item": "The threshold that counts as a pass or a fail",
+     "state": "held",
+     "fix": null,
+     "note": "threshold.operator, unit and set_by, and validation-plan.assumptions[].pass",
+     "fields": [
+      "pre-registration.measures[].threshold.value"
+     ]
+    },
+    {
+     "item": "All set down before the test runs",
+     "state": "held",
+     "fix": null,
+     "note": "status registered freezes the registered fields, registered_by names the person, and deviations[] is appended beside them rather than edited in",
+     "fields": [
+      "pre-registration.registered_at"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "1.1.2.2",
+   "pcf": 19946,
+   "name": "Capture customer needs and wants",
+   "document": "Interview findings",
+   "alternative": "Customer discovery workbook with the interview log",
+   "basis": "sourced",
+   "source": "https://customerdiscovery101.launchbox.psu.edu/files/Customer%20Discovery%20101%20Workbook_Final_1-22-2024.pdf",
+   "writes": [
+    "validation-problem",
+    "validation-interview"
+   ],
+   "contents": [
+    {
+     "item": "The questions asked",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "the record points at the raw transcript where the questions sit; no field names them; pre-registration.method.asked_or_observed holds them and is written by 1.1.2.1",
+     "fields": [
+      "validation-interview.transcript.source"
+     ]
+    },
+    {
+     "item": "Who was asked and how they were reached",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "person is an anonymised reference and icp the profile; how they were reached is not held; pre-registration.method.recruitment holds it and is written by 1.1.2.1",
+     "fields": [
+      "validation-interview.person"
+     ]
+    },
+    {
+     "item": "What they said in their own words, with counts",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "the words are held per interview in problems[].note, bottlenecks and validation-problem.statement; no count across interviews exists; research-synthesis.findings[].supported_by holds counts and this activity does not write it",
+     "fields": [
+      "validation-interview.problems[].note"
+     ]
+    },
+    {
+     "item": "Which needs today's offers already meet",
+     "state": "held",
+     "fix": null,
+     "note": "with what_it_doesnt and validation-problem.workarounds",
+     "fields": [
+      "validation-interview.current_solutions[].what_it_does"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "1.1.2.3",
+   "pcf": 19947,
+   "name": "Assess customer needs and wants",
+   "document": "Customer profile",
+   "alternative": "Segmented customer profile, one per segment",
+   "basis": "sourced",
+   "source": "https://www.smartsheet.com/sites/default/files/2023-09/IC-Segmented-Customer-Profile-11795_WORD.docx",
+   "writes": [
+    "research-synthesis",
+    "product-market-fit (no schema)"
+   ],
+   "contents": [
+    {
+     "item": "Each group that gains from the offer",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "population is one sentence on who was studied, not a profile per segment; the icp record is the holder and this activity does not write it",
+     "fields": [
+      "research-synthesis.population"
+     ]
+    },
+    {
+     "item": "Its traits",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "research-synthesis has no field for a segment's traits; icp",
+     "fields": []
+    },
+    {
+     "item": "Its needs in order of weight",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "findings[] has confidence, how strongly a finding is held, which is not the weight of a need, and no ordering; icp must carry ranked needs",
+     "fields": []
+    },
+    {
+     "item": "What triggers a purchase",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "icp",
+     "fields": []
+    },
+    {
+     "item": "Who else decides",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "validation-pricing.buyer names who pays and the buying unit is held nowhere; this activity writes neither",
+     "fields": []
+    },
+    {
+     "item": "Who is not a fit",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no anti-profile field exists; icp",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.1.3.1",
+   "pcf": 10030,
+   "name": "Analyze organizational characteristics",
+   "document": "Organizational profile",
+   "alternative": "A section of the business concept",
+   "basis": "standard",
+   "source": "https://www.nist.gov/document/2023-2024-baldrige-excellence-builder-pdf",
+   "writes": [
+    "constraints"
+   ],
+   "contents": [
+    {
+     "item": "Its offerings",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "constraints holds must_not[] and nothing else; the product record holds offerings and this activity does not write it",
+     "fields": []
+    },
+    {
+     "item": "Its people",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the people record",
+     "fields": []
+    },
+    {
+     "item": "Its assets",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "fixed-asset and ip-asset",
+     "fields": []
+    },
+    {
+     "item": "Its relationships",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "party and relationship",
+     "fields": []
+    },
+    {
+     "item": "Its operating conditions",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "a must_not is a limit the business sets, not the condition it works under; constraints gains operating_conditions, or the profile moves to a record of its own",
+     "fields": [
+      "constraints.must_not[].statement"
+     ]
+    },
+    {
+     "item": "The few attributes that set it apart",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "swot.strengths[], written by 1.1.3.6, is the nearest holder; this activity writes nothing that can hold a distinguishing attribute",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.1.3.2",
+   "pcf": 19948,
+   "name": "Analyze internal operations",
+   "document": "Operations assessment",
+   "alternative": "A section of the capability assessment",
+   "basis": "standard",
+   "source": "https://www.nist.gov/document/2023-2024-baldrige-excellence-builder-pdf",
+   "writes": [
+    "constraints"
+   ],
+   "contents": [
+    {
+     "item": "The key work and support processes",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the process record (capabilities/processes) holds a process with its purpose, owner and steps; the activity writes only constraints",
+     "fields": []
+    },
+    {
+     "item": "How each is measured",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process.measures",
+     "fields": []
+    },
+    {
+     "item": "How well each performs today",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process.measures.cycle_time_days and first_pass_yield",
+     "fields": []
+    },
+    {
+     "item": "Where it fails",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process.measures.rework_rate and swot.weaknesses; constraints.must_not is a prohibition, not a failure",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.1.3.3",
+   "pcf": 10031,
+   "name": "Create baselines for current processes",
+   "document": "Process baseline",
+   "alternative": "Current-state value stream map",
+   "basis": "standard",
+   "source": "https://www.epa.gov/e3/e3-value-stream-mapping-how-guide",
+   "writes": [
+    "constraints"
+   ],
+   "contents": [
+    {
+     "item": "Each process as it runs today",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process.steps[]; constraints cannot hold a procedure",
+     "fields": []
+    },
+    {
+     "item": "Its cycle time",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process.measures.cycle_time_days",
+     "fields": []
+    },
+    {
+     "item": "Its waiting",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no record holds wait time: process.measures has runs, cycle_time_days, rework_rate and first_pass_yield only; process.measures gains wait_time_days",
+     "fields": []
+    },
+    {
+     "item": "Its rework",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process.measures.rework_rate",
+     "fields": []
+    },
+    {
+     "item": "Its output, measured",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process.measures.runs and first_pass_yield",
+     "fields": []
+    },
+    {
+     "item": "Kept so a later change has something to be measured against",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "process.measures.as_of dates one reading and the next reading overwrites it; process needs a frozen baseline kept beside the current measures",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.1.3.4",
+   "pcf": 10032,
+   "name": "Analyze systems and technology",
+   "document": "Systems and technology review",
+   "alternative": "IT investment portfolio assessment",
+   "basis": "standard",
+   "source": "https://www.govinfo.gov/content/pkg/GAOREPORTS-GAO-04-394G/pdf/GAOREPORTS-GAO-04-394G.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Each system with its intended purpose",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the element's outputs slot is a hole: it writes no record at all. connection holds the system and its capability cluster and the activity only reads it",
+     "fields": []
+    },
+    {
+     "item": "The purpose it actually serves",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "connection gains actual_use, what the system is really used for next to the cluster it was taken for",
+     "fields": []
+    },
+    {
+     "item": "Its remaining service life",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "connection gains service_life",
+     "fields": []
+    },
+    {
+     "item": "What it costs to keep",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "connection gains run_cost",
+     "fields": []
+    },
+    {
+     "item": "Whether to keep, fix or drop it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the decision record; nothing holds a disposition today",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.1.3.5",
+   "pcf": 10033,
+   "name": "Analyze financial health",
+   "document": "Financial health review",
+   "alternative": "The financial section of the business concept",
+   "basis": "sourced",
+   "source": "https://www.michiganbusiness.org/contentassets/9e9d0c936ff44225b270b26abec9208f/mi-sbdc-english-fullbook.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Balance sheet, income, cash flow and equity as they stand",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the element's outputs slot is a hole: it writes no record. financial-statement.kind is exactly balance-sheet, profit-or-loss, cash-flow and changes-in-equity, and the activity does not write it",
+     "fields": []
+    },
+    {
+     "item": "Liquidity as it stands",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "money-summary holds cash, monthly flows and runway_months; the activity reads it and writes nothing",
+     "fields": []
+    },
+    {
+     "item": "The date each was read",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "financial-statement.period_end and money-summary.as_of and synced_at",
+     "fields": []
+    },
+    {
+     "item": "What the position allows the business to commit",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no record holds a commitment capacity; money-summary gains committable, the amount the position allows to be committed and what that rests on",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.1.3.6",
+   "pcf": 10034,
+   "name": "Identify core competencies",
+   "document": "Core competency statement",
+   "alternative": "SWOT",
+   "basis": "standard",
+   "source": "https://www.nist.gov/document/2023-2024-baldrige-excellence-builder-pdf",
+   "writes": [
+    "swot"
+   ],
+   "contents": [
+    {
+     "item": "Each competency",
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "swot.strengths[].item"
+     ]
+    },
+    {
+     "item": "The skills, resources or brand behind it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "a strength has item, evidence and action only; evidence is the records that show it, not the resource base; swot.strengths[] gains basis",
+     "fields": []
+    },
+    {
+     "item": "The evidence that it is hard to copy",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "evidence shows the strength is real, not that a rival cannot copy it; swot.strengths[] gains inimitability, the VRIO test the item passes",
+     "fields": [
+      "swot.strengths[].evidence"
+     ]
+    },
+    {
+     "item": "The value proposition it could become",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "action is what the business will do about it; the value-proposition record exists and this activity does not write it",
+     "fields": [
+      "swot.strengths[].action"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "1.1.4.1",
+   "pcf": 19949,
+   "name": "Define the strategic vision",
+   "document": "Vision statement",
+   "alternative": "A section of the strategic plan",
+   "basis": "standard",
+   "source": "https://www.whitehouse.gov/wp-content/uploads/2025/08/s230.pdf",
+   "writes": [
+    "vision"
+   ],
+   "contents": [
+    {
+     "item": "Where the business is going, in one plain statement",
+     "state": "held",
+     "fix": null,
+     "note": "with end_state, what is true in the world when it is reached",
+     "fields": [
+      "vision.statement"
+     ]
+    },
+    {
+     "item": "The goals that define it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "vision has statement, end_state, horizon and updated only; the goal record holds goals and this activity does not write one",
+     "fields": []
+    },
+    {
+     "item": "The activities that reach them",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "nothing in vision holds an activity; the goal record is the nearest holder",
+     "fields": []
+    },
+    {
+     "item": "The date it was set",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "updated is when a person last changed it, so the date it was set is lost on the first edit; vision gains set_on",
+     "fields": [
+      "vision.updated"
+     ]
+    },
+    {
+     "item": "What would change it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "vision gains revisit_if, what would make the business change it; horizon is only the year it should be reached by",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.1.4.2",
+   "pcf": 10035,
+   "name": "Align stakeholders around strategic vision",
+   "document": "Stakeholder alignment map",
+   "alternative": "Situation assessment",
+   "basis": "standard",
+   "source": "https://www.epa.gov/international-cooperation/public-participation-guide-situation-assessments",
+   "writes": [
+    "stakeholder-profile (no schema)",
+    "alignment-map (no schema)"
+   ],
+   "contents": [
+    {
+     "item": "Every stakeholder who bears on the business",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "both outputs are owed placeholders with no schema, so the activity stores nothing; project-stakeholder-register holds name, party, person and role",
+     "fields": []
+    },
+    {
+     "item": "What each wants and fears",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project-stakeholder-register.interest, what they stand to gain or lose in their terms",
+     "fields": []
+    },
+    {
+     "item": "Where each stands on the vision",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project-stakeholder-register.attitude, champion to blocker, read from what they have done",
+     "fields": []
+    },
+    {
+     "item": "The constraints each brings",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project-stakeholder-register.needs and constraints.must_not",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.1.4.3",
+   "pcf": 10036,
+   "name": "Communicate strategic vision to stakeholders",
+   "document": "Vision communication pack",
+   "alternative": "One-page executive summary",
+   "basis": "sourced",
+   "source": "https://www.colorado.edu/nvc/sites/default/files/attached-files/copy_of_nvc_-_executive_summary.pdf",
+   "writes": [
+    "request"
+   ],
+   "contents": [
+    {
+     "item": "The vision in one page a stranger can read alone",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "request holds wants, about, from and status; no record holds the text of a one-pager, and vision.statement, written by 1.1.4.1, is one sentence",
+     "fields": []
+    },
+    {
+     "item": "The version made for each audience and channel",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "stakeholder-update carries an audience from the one audience vocabulary and is the nearest holder, though it is a periodic investor update; the activity writes neither it nor anything per audience",
+     "fields": []
+    },
+    {
+     "item": "When it went out",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "stakeholder-update.sent_on; request.raised is when the ask was raised, not when the pack went out",
+     "fields": []
+    },
+    {
+     "item": "What came back",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "validation-feedback holds a reader's answers; nothing the activity writes can hold a response",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.1.5.1",
+   "pcf": 16793,
+   "name": "Identify restructuring opportunities",
+   "document": "Restructuring opportunity assessment",
+   "alternative": "A section of the business strategy",
+   "basis": "standard",
+   "source": "https://www.govinfo.gov/content/pkg/GAOREPORTS-GAO-03-669/pdf/GAOREPORTS-GAO-03-669.pdf",
+   "writes": [
+    "corporate-transaction"
+   ],
+   "contents": [
+    {
+     "item": "The change of shape open to the business and why now",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "kind, structure and target hold the shape; no field holds why now, and decision only points at where the choice was made; corporate-transaction gains why_now",
+     "fields": [
+      "corporate-transaction.kind"
+     ]
+    },
+    {
+     "item": "What the market says",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "market-analysis holds sizes, segments and trends and this activity does not write it",
+     "fields": []
+    },
+    {
+     "item": "The internal readiness of processes, finances, systems and people",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "diligence is defined as what was asked of the other side's record, so the areas financial, technology, people and operations point outward; corporate-transaction gains readiness for the business's own side",
+     "fields": [
+      "corporate-transaction.diligence[].finding"
+     ]
+    },
+    {
+     "item": "The practices the change would have to follow",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "nothing holds the standards a restructuring must follow; constraints.must_not and obligation are the holders and the activity writes neither",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.1.5.2",
+   "pcf": 16794,
+   "name": "Perform due-diligence",
+   "document": "Due diligence report",
+   "alternative": "A due diligence checklist",
+   "basis": "sourced",
+   "source": "https://www.bdc.ca/en/articles-tools/entrepreneur-toolkit/templates-business-guides/due-diligence-when-buying-business-checklist",
+   "writes": [
+    "corporate-transaction"
+   ],
+   "contents": [
+    {
+     "item": "Every item examined, from corporate papers and financials to tax, contracts, people, intellectual property and litigation",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "the area enum is financial, legal, tax, technology, people, customers, operations and property, so corporate records, contracts, intellectual property and litigation have no value of their own and fall into legal or property",
+     "fields": [
+      "corporate-transaction.diligence[].area"
+     ]
+    },
+    {
+     "item": "What was verified",
+     "state": "held",
+     "fix": null,
+     "note": "with diligence[].cleared",
+     "fields": [
+      "corporate-transaction.diligence[].finding"
+     ]
+    },
+    {
+     "item": "What could not be",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "cleared false says a question is unsettled, not that it could not be answered because records were refused or do not exist; diligence[] gains not_verified with a reason",
+     "fields": [
+      "corporate-transaction.diligence[].cleared"
+     ]
+    },
+    {
+     "item": "The risk each gap leaves",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no field on a diligence line holds a risk, and conditions holds what must be true before close, not exposure; the risk record is the holder and this activity does not write it",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.1.5.3",
+   "pcf": 16795,
+   "name": "Analyze deal options",
+   "document": "Deal options analysis",
+   "alternative": "The background and reasons section of a merger proxy",
+   "basis": "sourced",
+   "source": "https://www.sec.gov/Archives/edgar/data/0000826083/000119312513242115/d505470ddefm14a.htm",
+   "writes": [
+    "restructuring (no schema)",
+    "corporate-transaction",
+    "request"
+   ],
+   "contents": [
+    {
+     "item": "Each option considered, from acquisition and merger to de-merger, divestment and standing alone",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "the enum covers acquisition, merger, divestiture, investment, joint-venture, restructuring and wind-down; standing alone has no value, de-merger is only approximated; and one record is one deal, so the set compared is held only by the restructuring decision, which has no schema",
+     "fields": [
+      "corporate-transaction.kind"
+     ]
+    },
+    {
+     "item": "Its terms",
+     "state": "held",
+     "fix": null,
+     "note": "with structure, payment_form and conditions[]",
+     "fields": [
+      "corporate-transaction.consideration.value"
+     ]
+    },
+    {
+     "item": "What it costs and returns",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "consideration is what is paid or received today; no field holds the expected return; corporate-transaction gains expected_return",
+     "fields": [
+      "corporate-transaction.consideration.value"
+     ]
+    },
+    {
+     "item": "The advice taken",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "nothing holds counsel's or a banker's advice; corporate-transaction gains advice with who gave it, on what and when",
+     "fields": []
+    },
+    {
+     "item": "The recommendation a person signs",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "decision points at where the founder chose and signed is a date; the recommendation itself belongs in the decision record, and the restructuring decision kind this activity records has no schema",
+     "fields": [
+      "corporate-transaction.decision"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "1.2.1.1",
+   "pcf": 10044,
+   "name": "Define current business",
+   "document": "Business definition memo",
+   "alternative": "Company description section of the business plan",
+   "basis": "sourced",
+   "source": "https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+   "writes": [
+    "mission"
+   ],
+   "contents": [
+    {
+     "item": "What the business actually does today",
+     "state": "held",
+     "fix": null,
+     "note": "statement and offers together say what it does",
+     "fields": [
+      "mission.offers"
+     ]
+    },
+    {
+     "item": "The customers it serves",
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "mission.serves"
+     ]
+    },
+    {
+     "item": "The places it serves",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "mission has no geography field at all; add mission.places",
+     "fields": []
+    },
+    {
+     "item": "How it makes money",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "business-model holds revenue streams; 1.4.1.1 writes it, this activity does not",
+     "fields": []
+    },
+    {
+     "item": "The capabilities under the offer rather than the offer itself",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "capability-cluster already exists; this activity should write it, since the whole point of the memo is capability not offer",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.1.2",
+   "pcf": 10045,
+   "name": "Formulate mission",
+   "document": "Mission statement",
+   "alternative": "A section of the business concept",
+   "basis": "standard",
+   "source": "https://www.whitehouse.gov/wp-content/uploads/2025/08/s230.pdf",
+   "writes": [
+    "mission"
+   ],
+   "contents": [
+    {
+     "item": "Why the business exists",
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "mission.purpose"
+     ]
+    },
+    {
+     "item": "Whom it serves",
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "mission.serves"
+     ]
+    },
+    {
+     "item": "The long-term goals and objectives that carry the mission",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal exists and holds statement, kind and measures; this activity writes only mission",
+     "fields": []
+    },
+    {
+     "item": "The period each goal covers",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal.horizon and goal.due hold it; not written here",
+     "fields": []
+    },
+    {
+     "item": "Who agreed the goals",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "mission carries only updated, no approver; add mission.agreed_by",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.1.3",
+   "pcf": 10046,
+   "name": "Communicate mission",
+   "document": "Mission communication pack",
+   "alternative": "Communication strategy, one page per audience",
+   "basis": "sourced",
+   "source": "https://dhr.delaware.gov/policies/documents/workforce-comm-strategy-template.pdf",
+   "writes": [
+    "communicate-mission-request"
+   ],
+   "contents": [
+    {
+     "item": "The objective of the communication",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the output is an owed request kind with no schema; marketing-plan is the nearest existing home",
+     "fields": []
+    },
+    {
+     "item": "The message and any branding",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "marketing-message and marketing-brand already exist",
+     "fields": []
+    },
+    {
+     "item": "The audiences in priority order",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project-stakeholder-register or segment; no field anywhere orders audiences",
+     "fields": []
+    },
+    {
+     "item": "The channel for each audience",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "channel exists; nothing pairs a channel to an audience here",
+     "fields": []
+    },
+    {
+     "item": "The activities with their time and cost",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "nothing holds a communication activity with a date and a cost; a communication-plan record is needed",
+     "fields": []
+    },
+    {
+     "item": "How success will be judged",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric exists; the request kind holds no measure",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.2.1",
+   "pcf": 10047,
+   "name": "Define strategic options",
+   "document": "Strategic options paper",
+   "alternative": "Value proposition canvas per option (Osterwalder)",
+   "basis": "standard",
+   "source": "https://indico.cern.ch/event/940005/sessions/415734/attachments/2334618/3979148/Value-Proposition-Canvas-Template-and-Guide-hd9tp7.pdf",
+   "writes": [
+    "value-proposition"
+   ],
+   "contents": [
+    {
+     "item": "Each option, as one of several set side by side",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "value-proposition is one singular record; no option record type exists anywhere. A strategic-option record is needed",
+     "fields": []
+    },
+    {
+     "item": "The one customer segment the option is set against",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "holds icp ids only, and icp itself has no schema; segment holds the definition",
+     "fields": [
+      "value-proposition.for"
+     ]
+    },
+    {
+     "item": "The customer's jobs, pains and gains",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the whole customer side of the Value Proposition Canvas is missing; segment or a customer-profile record",
+     "fields": []
+    },
+    {
+     "item": "The products, pain relievers and gain creators offered",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "one prose sentence, not the three parts; add value-proposition.offer.products, .pain_relievers, .gain_creators",
+     "fields": [
+      "value-proposition.statement"
+     ]
+    },
+    {
+     "item": "The fit between the two sides, stated",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "add value-proposition.fit; nothing records that the halves were matched",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.2.2",
+   "pcf": 10048,
+   "name": "Assess and analyze impact of each option",
+   "document": "Option impact assessment",
+   "alternative": "Options summary matrix over the long list",
+   "basis": "standard",
+   "source": "https://assets.publishing.service.gov.uk/media/6984ac702df808759a7bd740/The_Green_Book_2026.pdf",
+   "writes": [
+    "swot",
+    "bet"
+   ],
+   "contents": [
+    {
+     "item": "A long list of options",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "neither swot nor bet holds a set of options; a strategic-option record is needed",
+     "fields": []
+    },
+    {
+     "item": "The stated criteria the long list is filtered by",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no screening criteria field exists; belongs on the strategic-option set",
+     "fields": []
+    },
+    {
+     "item": "Each short-listed option costed over its horizon",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bet.claim.threshold is a claim's line, not an appraisal; strategic-option needs cost and horizon",
+     "fields": []
+    },
+    {
+     "item": "Each option weighed against doing nothing",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no do-nothing baseline anywhere; strategic-option",
+     "fields": []
+    },
+    {
+     "item": "The assumptions written down",
+     "state": "held",
+     "fix": null,
+     "note": "this is exactly what a premise bet is for",
+     "fields": [
+      "bet.statement",
+      "bet.kind",
+      "bet.premises"
+     ]
+    },
+    {
+     "item": "The risks",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "a threat with an action, but no likelihood, impact or owner; risk already exists",
+     "fields": [
+      "swot.threats[].item"
+     ]
+    },
+    {
+     "item": "The uncertainties",
+     "state": "held",
+     "fix": null,
+     "note": "probability with data_seen, and the observation that would refute it",
+     "fields": [
+      "bet.confidence[].p",
+      "bet.falsified_by"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "1.2.2.3",
+   "pcf": 21606,
+   "name": "Evaluate B2B options",
+   "document": "Option paper, business to business",
+   "alternative": "Ideal client profile for the option",
+   "basis": "sourced",
+   "source": "https://www.smartsheet.com/sites/default/files/2023-09/IC-B2B-Ideal-Client-Profile-11795_WORD.docx",
+   "writes": [
+    "value-proposition"
+   ],
+   "contents": [
+    {
+     "item": "The firms worth selling to by size, sector and place",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "a pointer to icp ids, and icp has no schema; segment holds definition, market and size",
+     "fields": [
+      "value-proposition.for"
+     ]
+    },
+    {
+     "item": "The roles in the buying group and what each one cares about",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "nothing models a buying group; project-stakeholder-register is the nearest, or a new buying-group record",
+     "fields": []
+    },
+    {
+     "item": "The trigger that starts a purchase",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no buying-trigger field on any record this activity writes",
+     "fields": []
+    },
+    {
+     "item": "Who is not a fit",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "value-proposition has no exclusion; bet.rule.do_not_back is the pattern to copy",
+     "fields": []
+    },
+    {
+     "item": "What serving them would cost",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no cost to serve anywhere; belongs on business-model or strategic-option",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.2.4",
+   "pcf": 21607,
+   "name": "Evaluate B2C options",
+   "document": "Option paper, business to consumer",
+   "alternative": "Segmented customer profile for the option",
+   "basis": "sourced",
+   "source": "https://www.smartsheet.com/sites/default/files/2023-09/IC-Segmented-Customer-Profile-11795_WORD.docx",
+   "writes": [
+    "value-proposition"
+   ],
+   "contents": [
+    {
+     "item": "Each consumer segment with its demographics and behaviour",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "ids only; segment.definition and segment.basis hold it",
+     "fields": [
+      "value-proposition.for"
+     ]
+    },
+    {
+     "item": "The need the segment buys on",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "the promise, not the need; the customer problem record holds the need",
+     "fields": [
+      "value-proposition.statement"
+     ]
+    },
+    {
+     "item": "Where the segment is reached",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "channel exists; value-proposition names none",
+     "fields": []
+    },
+    {
+     "item": "The price the segment will bear",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "price-list and validation-pricing exist; not written here",
+     "fields": []
+    },
+    {
+     "item": "What one more customer would cost to win",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no acquisition cost field on anything this writes",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.2.5",
+   "pcf": 21608,
+   "name": "Evaluate partner/alliance options",
+   "document": "Partner and alliance option paper",
+   "alternative": "Delivery model assessment for the activity",
+   "basis": "standard",
+   "source": "https://assets.publishing.service.gov.uk/media/60a387d5e90e07357422eb45/Delivery_model_assessment_guidance_note_May_2021.pdf",
+   "writes": [
+    "value-proposition"
+   ],
+   "contents": [
+    {
+     "item": "The activity in question",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "prose only; no field names the activity being sourced",
+     "fields": [
+      "value-proposition.statement"
+     ]
+    },
+    {
+     "item": "The in-house, buy-in and mixed options judged side by side",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no make-or-buy comparison anywhere; strategic-option",
+     "fields": []
+    },
+    {
+     "item": "Evidence of capability, cost, risk transfer and control",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "proof points cite records but carry no dimension; the four criteria are unnamed",
+     "fields": [
+      "value-proposition.proof_points[].claim",
+      "value-proposition.proof_points[].source"
+     ]
+    },
+    {
+     "item": "The reason the chosen model wins",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "advantage is about the customer promise, not the sourcing choice",
+     "fields": [
+      "value-proposition.advantage"
+     ]
+    },
+    {
+     "item": "What the choice depends on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bet.premises is the right shape; not written here",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.2.6",
+   "pcf": 21609,
+   "name": "Evaluate IP acquisition options",
+   "document": "Intellectual property acquisition option paper",
+   "alternative": "IP audit of the target assets",
+   "basis": "standard",
+   "source": "https://www.wipo.int/en/web/business/ip-audit",
+   "writes": [
+    "value-proposition"
+   ],
+   "contents": [
+    {
+     "item": "Every asset to be acquired or licensed, listed one by one",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "ip-asset already exists; this activity writes a single value proposition instead",
+     "fields": []
+    },
+    {
+     "item": "Who owns each asset and how that is proved",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "ip-asset",
+     "fields": []
+    },
+    {
+     "item": "What protection it carries and where",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "ip-asset",
+     "fields": []
+    },
+    {
+     "item": "Its remaining life",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "ip-asset",
+     "fields": []
+    },
+    {
+     "item": "Its price",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "ip-asset or strategic-option",
+     "fields": []
+    },
+    {
+     "item": "What it would unlock or block",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no field relates an asset to what it enables",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.2.7",
+   "pcf": 21610,
+   "name": "Evaluate innovation options",
+   "document": "Innovation option paper",
+   "alternative": "Technology readiness assessment per candidate",
+   "basis": "standard",
+   "source": "https://www.nasa.gov/directorates/somd/space-communications-navigation-program/technology-readiness-levels/",
+   "writes": [
+    "value-proposition"
+   ],
+   "contents": [
+    {
+     "item": "Each candidate advance",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no technology or candidate record; strategic-option or a technology record",
+     "fields": []
+    },
+    {
+     "item": "The readiness level it sits at now",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "nothing holds a TRL; add it to the technology record",
+     "fields": []
+    },
+    {
+     "item": "The evidence for that level",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "proof points cite records but are not tied to a readiness level",
+     "fields": [
+      "value-proposition.proof_points[].source"
+     ]
+    },
+    {
+     "item": "What the next level demands in money and time",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no cost or date field",
+     "fields": []
+    },
+    {
+     "item": "What fails if it never arrives",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bet.falsified_by and risk are the right shapes; not written here",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.2.8",
+   "pcf": 21611,
+   "name": "Evaluate sustainability options",
+   "document": "Sustainability option paper",
+   "alternative": "Double materiality assessment",
+   "basis": "standard",
+   "source": "https://www.efrag.org/system/files/sites/webpublishing/Meeting%20Documents/2403220955409424/04-02%20SR%20TEG%20240411%20MAIG%20updated_clean%20without%20FAQ23%2020240411.pdf",
+   "writes": [
+    "value-proposition"
+   ],
+   "contents": [
+    {
+     "item": "The environmental, social and governance topics across the business and its value chain",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no ESG topic record exists at all; a material-topic record is needed",
+     "fields": []
+    },
+    {
+     "item": "Each topic scored for the impact the business has",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no impact score field",
+     "fields": []
+    },
+    {
+     "item": "Each topic scored for the money it stands to gain or lose",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "the second half of double materiality is unheld",
+     "fields": []
+    },
+    {
+     "item": "The stakeholders consulted",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project-stakeholder-register exists; value-proposition names no consultee",
+     "fields": []
+    },
+    {
+     "item": "The thresholds used",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bet.claim.threshold with set_by is the pattern; not written here",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.2.9",
+   "pcf": 19950,
+   "name": "Evaluate global support options",
+   "document": "Global support option paper",
+   "alternative": "Market entry strategy note per market",
+   "basis": "sourced",
+   "source": "https://www.trade.gov/knowledge-product/european-union-market-entry-strategy",
+   "writes": [
+    "value-proposition"
+   ],
+   "contents": [
+    {
+     "item": "Each market with the way in",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "market-study and segment.market exist; value-proposition holds one statement, not a market list",
+     "fields": []
+    },
+    {
+     "item": "The local presence or partner each market needs",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner and org-unit exist; not written here",
+     "fields": []
+    },
+    {
+     "item": "The rules and standards that apply",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "obligation and standard already exist",
+     "fields": []
+    },
+    {
+     "item": "How customers there are reached and paid",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "channel and price-list",
+     "fields": []
+    },
+    {
+     "item": "What support must sit in country",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "org-unit or service-level",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.2.10",
+   "pcf": 19951,
+   "name": "Evaluate shared services options",
+   "document": "Shared services option paper",
+   "alternative": "Joint business case with the service provider",
+   "basis": "standard",
+   "source": "https://ussm.gsa.gov/assets/files/Investment-Planning-Guidance-March%202021.pdf",
+   "writes": [
+    "value-proposition"
+   ],
+   "contents": [
+    {
+     "item": "What would be centralized",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "prose; no field names the function or process being centralized",
+     "fields": [
+      "value-proposition.statement"
+     ]
+    },
+    {
+     "item": "The present cost and service level of doing it in each unit",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "org-unit holds no cost and service-level is not written here",
+     "fields": []
+    },
+    {
+     "item": "The cost and service level of the shared alternative",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "same, for the counterfactual",
+     "fields": []
+    },
+    {
+     "item": "The migration cost",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no one-off cost field anywhere",
+     "fields": []
+    },
+    {
+     "item": "The standards both sides would be held to",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "standard and service-level exist",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.2.11",
+   "pcf": 14197,
+   "name": "Evaluate lean/continuous improvement options",
+   "document": "Continuous improvement option paper",
+   "alternative": "Current state value stream map",
+   "basis": "standard",
+   "source": "https://www.epa.gov/e3/lean-and-clean-value-stream-mapping",
+   "writes": [
+    "value-proposition"
+   ],
+   "contents": [
+    {
+     "item": "The process drawn step by step with its hand-offs",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process already exists; value-proposition cannot hold steps",
+     "fields": []
+    },
+    {
+     "item": "Wait times and rework",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no time or rework field on process-related records this writes",
+     "fields": []
+    },
+    {
+     "item": "The value-adding steps marked off from the rest",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no value-add flag anywhere",
+     "fields": []
+    },
+    {
+     "item": "The present measure",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric and metric-reading exist",
+     "fields": []
+    },
+    {
+     "item": "The future state with the gain it would give",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "strategic-option or goal.measures[].target",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.3.1",
+   "pcf": 16803,
+   "name": "Develop partner/alliance strategy",
+   "document": "Partner and alliance strategy",
+   "alternative": "Alliance charter per alliance",
+   "basis": "standard",
+   "source": "https://assets.publishing.service.gov.uk/media/5a808a4d40f0b623026941a9/alliancing_code_of_practice_18122015.pdf",
+   "writes": [
+    "long-term-strategy"
+   ],
+   "contents": [
+    {
+     "item": "The partners to pursue in order",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "long-term-strategy has no schema; partner exists and holds the parties",
+     "fields": []
+    },
+    {
+     "item": "What each alliance is for",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner",
+     "fields": []
+    },
+    {
+     "item": "The behaviours and governance that bind it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "nothing holds alliance governance",
+     "fields": []
+    },
+    {
+     "item": "How gain and pain are shared",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no gain-share field",
+     "fields": []
+    },
+    {
+     "item": "The measures the alliance is judged by",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric or service-level",
+     "fields": []
+    },
+    {
+     "item": "What is never outsourced",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no do-not-outsource list",
+     "fields": []
+    },
+    {
+     "item": "The exit from the alliance",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "exit.paths is about the business, not an alliance; add a termination field to partner",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.3.2",
+   "pcf": 14189,
+   "name": "Develop sustainability strategy",
+   "document": "Sustainability strategy",
+   "alternative": "A section of the long-term strategy",
+   "basis": "sourced",
+   "source": "https://www.epa.gov/system/files/documents/2024-06/epas-2024-2027-climate-adaptation-plan-508-compliant.pdf",
+   "writes": [
+    "long-term-strategy"
+   ],
+   "contents": [
+    {
+     "item": "The priority commitments drawn from the material topics",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "long-term-strategy has no schema, and no material-topic record exists to draw from",
+     "fields": []
+    },
+    {
+     "item": "The actions under each commitment",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal with measures is the nearest existing shape",
+     "fields": []
+    },
+    {
+     "item": "The measure and the date for each",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal.measures[].target and goal.due",
+     "fields": []
+    },
+    {
+     "item": "The owner who reports each",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal.owner",
+     "fields": []
+    },
+    {
+     "item": "The risks it is meant to answer",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk exists",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.3.3",
+   "pcf": 16805,
+   "name": "Develop merger/demerger/acquisition/exit strategy",
+   "document": "Exit and transaction strategy",
+   "alternative": "A decision memo per route",
+   "basis": "sourced",
+   "source": "https://www.gov.mb.ca/foodbusiness/succession/index.html",
+   "writes": [
+    "exit"
+   ],
+   "contents": [
+    {
+     "item": "The routes open to the business",
+     "state": "held",
+     "fix": null,
+     "note": "the enum carries management-buyout, acquisition, wind-down and the rest",
+     "fields": [
+      "exit.paths[].kind",
+      "exit.paths[].stance"
+     ]
+    },
+    {
+     "item": "What each route needs to be true",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "one free-text note; no precondition list. bet.premises is the shape to copy",
+     "fields": [
+      "exit.paths[].note"
+     ]
+    },
+    {
+     "item": "The independent valuation and its method",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "a number with no method, no valuer and no date; add exit.scenarios[].method and .valued_by",
+     "fields": [
+      "exit.scenarios[].value"
+     ]
+    },
+    {
+     "item": "The tax it would trigger",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "exit.scenarios[].value is proceeds after debts and costs; no tax field, and payouts.ts computes distribution only",
+     "fields": []
+    },
+    {
+     "item": "The time each route takes",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no duration or timetable field on exit",
+     "fields": []
+    },
+    {
+     "item": "What would start a transaction",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no trigger field; the register calls for it and exit has nothing like it",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.3.4",
+   "pcf": 19952,
+   "name": "Develop innovation strategy",
+   "document": "Innovation strategy",
+   "alternative": "Technology roadmap",
+   "basis": "standard",
+   "source": "https://digital.library.unt.edu/ark:/67531/metadc681205/m2/1/high_res_d/471364.pdf",
+   "writes": [
+    "long-term-strategy"
+   ],
+   "contents": [
+    {
+     "item": "The product or market need",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "long-term-strategy has no schema; the customer problem and value-proposition records hold the need",
+     "fields": []
+    },
+    {
+     "item": "The technologies that must arrive for it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no technology record exists; one is needed",
+     "fields": []
+    },
+    {
+     "item": "Their order and the dates they are needed by",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no roadmap sequence for technologies",
+     "fields": []
+    },
+    {
+     "item": "The gaps where nothing exists yet",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "nothing records an absence",
+     "fields": []
+    },
+    {
+     "item": "What each costs",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "",
+     "fields": []
+    },
+    {
+     "item": "The point at which a line is dropped",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bet.falsified_by pairs a kill state with a date; not written here",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.3.5",
+   "pcf": 19950,
+   "name": "Develop global support strategy",
+   "document": "Global support strategy",
+   "alternative": "Global service delivery model",
+   "basis": "sourced",
+   "source": "https://digitallibrary.un.org/record/1483804/files/A_72_801-EN.pdf",
+   "writes": [
+    "long-term-strategy"
+   ],
+   "contents": [
+    {
+     "item": "Which support work is done where, and in which time zones",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "long-term-strategy has no schema; org-unit holds places but no time zone",
+     "fields": []
+    },
+    {
+     "item": "The markets served from each place",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "nothing links a unit to the markets it serves",
+     "fields": []
+    },
+    {
+     "item": "The phases and dates of the move",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal.due or a transition plan record; none written here",
+     "fields": []
+    },
+    {
+     "item": "What stays local and why",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "",
+     "fields": []
+    },
+    {
+     "item": "The cost in each phase",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "",
+     "fields": []
+    },
+    {
+     "item": "The service levels promised",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "service-level already exists",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.3.6",
+   "pcf": 19951,
+   "name": "Develop shared services strategy",
+   "document": "Shared services strategy",
+   "alternative": "A section of the long-term strategy",
+   "basis": "standard",
+   "source": "https://www.whitehouse.gov/wp-content/uploads/2019/04/M-19-16.pdf",
+   "writes": [
+    "long-term-strategy"
+   ],
+   "contents": [
+    {
+     "item": "The functions brought together and who runs each",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "long-term-strategy has no schema; org-unit.head holds who runs a unit",
+     "fields": []
+    },
+    {
+     "item": "The standards every unit must meet",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "standard exists",
+     "fields": []
+    },
+    {
+     "item": "The governance that settles disputes",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no dispute route on any record here; service-level has remedy but not escalation",
+     "fields": []
+    },
+    {
+     "item": "What stays with the unit",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "",
+     "fields": []
+    },
+    {
+     "item": "The service levels between units",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "service-level exists but names an external customer, not a sister unit",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.3.7",
+   "pcf": 14197,
+   "name": "Develop lean/continuous improvement strategy",
+   "document": "Continuous improvement strategy",
+   "alternative": "A section of the long-term strategy",
+   "basis": "standard",
+   "source": "https://www.epa.gov/sustainability/lean-environment-toolkit",
+   "writes": [
+    "long-term-strategy"
+   ],
+   "contents": [
+    {
+     "item": "The processes to be improved, in order",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "long-term-strategy has no schema; process exists but carries no improvement priority",
+     "fields": []
+    },
+    {
+     "item": "The method each improvement uses",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "",
+     "fields": []
+    },
+    {
+     "item": "The events and who runs them",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "meeting exists",
+     "fields": []
+    },
+    {
+     "item": "The measures watched before and after",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric and metric-reading hold readings; nothing pairs a before with an after",
+     "fields": []
+    },
+    {
+     "item": "How a gain is held once it is made",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no control-plan field",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.5.1",
+   "pcf": 10049,
+   "name": "Evaluate breadth and depth of organizational structure",
+   "document": "Organizational structure assessment",
+   "alternative": "Spans and layers analysis",
+   "basis": "sourced",
+   "source": "https://sites.ncleg.gov/ped/wp-content/uploads/sites/11/2022/07/Spans_Report_0326.pdf",
+   "writes": [
+    "organizational-design-decision"
+   ],
+   "contents": [
+    {
+     "item": "Every unit with its head count",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the output is an owed decision kind with no schema; org-unit.posts can be counted but nothing stores a head count",
+     "fields": []
+    },
+    {
+     "item": "The number of layers between the founder and the front line",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "org-unit.reports_to could derive depth; no field holds it and no computation exists",
+     "fields": []
+    },
+    {
+     "item": "The span of control at each supervising position",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "derivable from posts and reports_to, but unheld and uncomputed",
+     "fields": []
+    },
+    {
+     "item": "Where each unit sits against the target range",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no target range for span or depth exists anywhere",
+     "fields": []
+    },
+    {
+     "item": "The units that fall outside the range",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "the finding itself has nowhere to live",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.5.2",
+   "pcf": 10050,
+   "name": "Perform job-specific roles mapping and value-added analyses",
+   "document": "Role and value-added analysis",
+   "alternative": "Job analysis worksheet per role",
+   "basis": "standard",
+   "source": "https://www.opm.gov/policy-data-oversight/assessment-and-selection/job-analysis/job_analysis_handout.pdf",
+   "writes": [
+    "organizational-design-decision"
+   ],
+   "contents": [
+    {
+     "item": "Each role broken into its tasks",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no schema for the decision kind; role exists and is the right home",
+     "fields": []
+    },
+    {
+     "item": "The competencies each task needs",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "capability-cluster and capability-registry exist; nothing ties one to a task",
+     "fields": []
+    },
+    {
+     "item": "The tasks rated for importance and frequency",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no rating fields",
+     "fields": []
+    },
+    {
+     "item": "The work that adds value for a customer, marked off from the work that does not",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no value-add flag on role or process",
+     "fields": []
+    },
+    {
+     "item": "Who rated it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no rater; decision.decisions[].id is the nearest and is not this",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.5.3",
+   "pcf": 10051,
+   "name": "Develop role activity diagrams to assess hand-off activity",
+   "document": "Role activity diagram",
+   "alternative": "Swimlane process diagram",
+   "basis": "standard",
+   "source": "https://www.omg.org/spec/BPMN/2.0/PDF",
+   "writes": [
+    "organizational-design-decision"
+   ],
+   "contents": [
+    {
+     "item": "One lane per role",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no schema; role exists but nothing models a lane",
+     "fields": []
+    },
+    {
+     "item": "The activities in each lane in order",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process holds steps but is not written here and has no lane",
+     "fields": []
+    },
+    {
+     "item": "Every hand-off drawn as a message between lanes",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "nothing holds a hand-off between two roles, so none can be counted",
+     "fields": []
+    },
+    {
+     "item": "The count of points where work leaves one role for another",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "follows from the hand-offs, which do not exist",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.5.4",
+   "pcf": 10052,
+   "name": "Perform organization redesign workshops",
+   "document": "Organization redesign workshop pack",
+   "alternative": "Facilitator guide and workshop record",
+   "basis": "sourced",
+   "source": "https://human-resources.ed.ac.uk/sites/default/files/2025-02/Facilitation%20Skills%20Toolkit.pdf",
+   "writes": [
+    "organizational-design-decision"
+   ],
+   "contents": [
+    {
+     "item": "The purpose and the question the session must settle",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "only as free text in the generic decision log; the organizational-design decision kind has no schema",
+     "fields": [
+      "decision.decisions[].decision"
+     ]
+    },
+    {
+     "item": "Who is in the room and why",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "meeting exists and holds attendance",
+     "fields": []
+    },
+    {
+     "item": "The agenda with the time each part gets",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "meeting",
+     "fields": []
+    },
+    {
+     "item": "The materials the group works on",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "",
+     "fields": []
+    },
+    {
+     "item": "The ground rules",
+     "state": "absent",
+     "fix": "drop",
+     "note": "a facilitation convention, not a fact about the business; it belongs in the activity's prompt, not a record",
+     "fields": []
+    },
+    {
+     "item": "The record of what was agreed and what was left open",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "an agreement can be logged; nothing holds what was left open",
+     "fields": [
+      "decision.decisions[].decision",
+      "decision.decisions[].why"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "1.2.5.5",
+   "pcf": 10053,
+   "name": "Design the relationships between organizational units",
+   "document": "Interunit service agreement",
+   "alternative": "A section of the organization design",
+   "basis": "sourced",
+   "source": "https://www.leg.mn.gov/docs/2021/Mandated/210065.pdf",
+   "writes": [
+    "organizational-design-decision"
+   ],
+   "contents": [
+    {
+     "item": "Each pair of units with the services one gives the other",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no schema; service-level.customer names a customer, not a sister unit. Add an internal counterparty to service-level",
+     "fields": []
+    },
+    {
+     "item": "The roles and responsibilities on both sides",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "role and decision-rights exist; nothing pairs them across two units",
+     "fields": []
+    },
+    {
+     "item": "The performance measures and how they are reported",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "service-level holds this well, and this activity does not write it",
+     "fields": [
+      "service-level.targets[].measures",
+      "service-level.targets[].method"
+     ]
+    },
+    {
+     "item": "The shared resources",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "",
+     "fields": []
+    },
+    {
+     "item": "How a dispute is settled",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "service-level.remedy is a remedy, not an escalation route",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.5.6",
+   "pcf": 10054,
+   "name": "Develop role analysis and activity diagrams for key processes",
+   "document": "Role analysis for key processes",
+   "alternative": "Process and role matrix",
+   "basis": "standard",
+   "source": "https://govinfo.library.unt.edu/npr/library/gao/bprag.pdf",
+   "writes": [
+    "organizational-design-decision"
+   ],
+   "contents": [
+    {
+     "item": "Each key process broken into its activities",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no schema; process exists and is not written here",
+     "fields": []
+    },
+    {
+     "item": "The role that performs each activity",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process or role; nothing holds a RACI",
+     "fields": []
+    },
+    {
+     "item": "The roles consulted or informed",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "the consulted and informed sides of RACI exist nowhere",
+     "fields": []
+    },
+    {
+     "item": "The customer the process serves",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process or service-level.customer",
+     "fields": []
+    },
+    {
+     "item": "The places where no role owns the work",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "the gap finding has nowhere to live",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.5.7",
+   "pcf": 10055,
+   "name": "Assess organizational implication of feasible alternatives",
+   "document": "Organizational options assessment",
+   "alternative": "A decision memo for the chosen structure",
+   "basis": "standard",
+   "source": "https://www.govinfo.gov/content/pkg/GAOREPORTS-GAO-03-293SP/html/GAOREPORTS-GAO-03-293SP.htm",
+   "writes": [
+    "organizational-design-decision"
+   ],
+   "contents": [
+    {
+     "item": "Each workable structure, set side by side",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no schema and no option record; a strategic-option record is needed",
+     "fields": []
+    },
+    {
+     "item": "What each would do to the mission, the work and the people",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "",
+     "fields": []
+    },
+    {
+     "item": "The risks it carries over the long term",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk exists",
+     "fields": []
+    },
+    {
+     "item": "What it costs to reach",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "",
+     "fields": []
+    },
+    {
+     "item": "The one recommended with the reason",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "the generic decision log can hold a recommendation and a reason; the organizational-design kind itself has no schema",
+     "fields": [
+      "decision.decisions[].decision",
+      "decision.decisions[].why"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "1.2.5.8",
+   "pcf": 10056,
+   "name": "Migrate to new organization",
+   "document": "Organization transition plan",
+   "alternative": "A migration checklist",
+   "basis": "sourced",
+   "source": "https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/CT-METS/Library/General/CTDSSTransitionPlanv11.pdf",
+   "writes": [
+    "team-plan-request"
+   ],
+   "contents": [
+    {
+     "item": "The milestones and their dates",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the output is an owed request kind with no schema; the team-plan record type exists and is the right home",
+     "fields": []
+    },
+    {
+     "item": "Who leads each milestone",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "team-plan.roles or goal.owner",
+     "fields": []
+    },
+    {
+     "item": "The roles and reporting lines before and after",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "team-plan holds the after state only; nothing holds a before and after pair",
+     "fields": [
+      "team-plan.roles[].id",
+      "org-unit.reports_to"
+     ]
+    },
+    {
+     "item": "What is communicated to whom and when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "stakeholder-update exists",
+     "fields": []
+    },
+    {
+     "item": "The training needed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "training-plan already exists",
+     "fields": []
+    },
+    {
+     "item": "The risks with their mitigations",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk exists",
+     "fields": []
+    },
+    {
+     "item": "How the move is judged complete",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "exit-criteria or goal.measures; not written here",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.6.1",
+   "pcf": 19953,
+   "name": "Identify organizational objectives",
+   "document": "Organizational objectives",
+   "alternative": "Objectives and key results for the period",
+   "basis": "standard",
+   "source": "https://rework.withgoogle.com/en/guides/set-goals-with-okrs",
+   "writes": [
+    "goal"
+   ],
+   "contents": [
+    {
+     "item": "Three to five objectives for the period in plain words",
+     "state": "held",
+     "fix": null,
+     "note": "one goal record each; cycle marks them as the period's objectives",
+     "fields": [
+      "goal.statement",
+      "goal.cycle.year",
+      "goal.cycle.quarter"
+     ]
+    },
+    {
+     "item": "Three or so key results under each objective",
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "goal.measures[].statement",
+      "goal.measures[].target",
+      "goal.measures[].unit"
+     ]
+    },
+    {
+     "item": "Each key result stated as a measurable outcome rather than an activity",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "nothing distinguishes an outcome from an activity; goal.measures[].kind keeps a framework's own word as written and no check enforces it",
+     "fields": []
+    },
+    {
+     "item": "The owner of each objective",
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "goal.owner"
+     ]
+    },
+    {
+     "item": "The score that counts as success",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "a target per measure, but no scoring rule for the objective as a whole",
+     "fields": [
+      "goal.measures[].target"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "1.2.6.2",
+   "pcf": 19954,
+   "name": "Establish baseline metrics",
+   "document": "Baseline metrics register",
+   "alternative": "A table inside the performance plan",
+   "basis": "standard",
+   "source": "https://www.whitehouse.gov/wp-content/uploads/2025/08/s240.pdf",
+   "writes": [
+    "goal"
+   ],
+   "contents": [
+    {
+     "item": "Each objective with the indicator that tracks it",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "a measure sentence on the goal, not an indicator record; metric exists with information_need and measurement_function and is not written here",
+     "fields": [
+      "goal.measures[].statement"
+     ]
+    },
+    {
+     "item": "How the indicator is calculated",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.measurement_function holds exactly this; goal.measures has no formula",
+     "fields": []
+    },
+    {
+     "item": "From which record it is calculated",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.sources",
+     "fields": []
+    },
+    {
+     "item": "The value it stands at now with the date it was read",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading exists; goal.measures holds a target but no current value",
+     "fields": []
+    },
+    {
+     "item": "The target and the date it is due",
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "goal.measures[].target",
+      "goal.due"
+     ]
+    },
+    {
+     "item": "Who verifies it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "goal.result.by names who settled the goal, not who verifies a reading",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.6.3",
+   "pcf": 19955,
+   "name": "Monitor performance against objective",
+   "document": "Performance review record",
+   "alternative": "A standing review agenda",
+   "basis": "standard",
+   "source": "https://www.whitehouse.gov/wp-content/uploads/2025/08/s260.pdf",
+   "writes": [
+    "objective-performance"
+   ],
+   "contents": [
+    {
+     "item": "Which objectives are reviewed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "objective-performance has no schema; goal ids would be the reference",
+     "fields": []
+    },
+    {
+     "item": "How often and by whom",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "meeting or metric.frequency",
+     "fields": []
+    },
+    {
+     "item": "The data looked at each time",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading",
+     "fields": []
+    },
+    {
+     "item": "The judgement made on each objective",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal.status and goal.result hold a settled verdict, but only once, not per review",
+     "fields": []
+    },
+    {
+     "item": "The actions agreed with their owners and dates",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no action record; goal or a task record",
+     "fields": []
+    },
+    {
+     "item": "What happens when the data cannot say",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "nothing records an inconclusive review; bet.resolution has unresolvable and this has no equivalent",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.7.1",
+   "pcf": 19956,
+   "name": "Analyze business unit strategies",
+   "document": "Business unit strategy review",
+   "alternative": "A section of the organization design",
+   "basis": "standard",
+   "source": "https://www.govinfo.gov/content/pkg/GAOREPORTS-GAO-03-669/html/GAOREPORTS-GAO-03-669.htm",
+   "writes": [
+    "business-unit-strategy-view-document"
+   ],
+   "contents": [
+    {
+     "item": "Each unit's own strategy set against the whole business",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the output is an owed document kind with no schema; org-unit holds the unit and nothing holds its strategy",
+     "fields": []
+    },
+    {
+     "item": "Where its goals pull the same way",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal.parent gives alignment upward; nothing records agreement between units",
+     "fields": []
+    },
+    {
+     "item": "Where its goals conflict",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no conflict field; goal.parent cannot express it",
+     "fields": []
+    },
+    {
+     "item": "The work two units both claim",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no overlap finding anywhere",
+     "fields": []
+    },
+    {
+     "item": "The gaps nobody is covering",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no coverage gap finding anywhere",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.7.2",
+   "pcf": 19957,
+   "name": "Identify core competency for each business unit",
+   "document": "Core competency statement per unit",
+   "alternative": "A competency model for the unit",
+   "basis": "standard",
+   "source": "https://www.opm.gov/chcoc/transmittals/2023/Program%20Evaluation%20Competency%20Model%20Issuance%20Memo%2011-8-23.pdf",
+   "writes": [
+    "business-unit-strategy-view-document"
+   ],
+   "contents": [
+    {
+     "item": "The competencies the unit's work genuinely requires",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no schema; capability-cluster and capability-registry exist and are not written here",
+     "fields": []
+    },
+    {
+     "item": "The ones it holds today and at what depth",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no proficiency or depth field",
+     "fields": []
+    },
+    {
+     "item": "Where that knowledge sits, in people or in records",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "",
+     "fields": []
+    },
+    {
+     "item": "The gap between required and held",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "",
+     "fields": []
+    },
+    {
+     "item": "Which competency it must never lose",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "value-proposition.advantage is the business's core competence, not a unit's",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.7.3",
+   "pcf": 19958,
+   "name": "Refine business unit strategies in support of organizational strategy",
+   "document": "Revised business unit strategy",
+   "alternative": "Priority goals for the unit",
+   "basis": "standard",
+   "source": "https://www.whitehouse.gov/wp-content/uploads/2025/08/s250.pdf",
+   "writes": [
+    "refine-unit-request"
+   ],
+   "contents": [
+    {
+     "item": "The unit's strategy restated as a short list of near-term priority goals",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the output is an owed request kind with no schema; goal is the right record and is not written here",
+     "fields": []
+    },
+    {
+     "item": "The measure for each goal",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal.measures",
+     "fields": []
+    },
+    {
+     "item": "The horizon for each goal",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal.horizon",
+     "fields": []
+    },
+    {
+     "item": "The named owner of each goal",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal.owner",
+     "fields": []
+    },
+    {
+     "item": "The resources moved to them",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no resource allocation field; budget is the nearest",
+     "fields": []
+    },
+    {
+     "item": "The work and resources dropped to pay for it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal.status dropped marks a dropped goal but nothing releases its resources",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.8.1",
+   "pcf": 19960,
+   "name": "Assess customer experience",
+   "document": "Customer experience assessment",
+   "alternative": "A section of the customer profile",
+   "basis": "standard",
+   "source": "https://www.performance.gov/cx/assets/files/a11-280.pdf",
+   "writes": [
+    "customer-experience-strategy"
+   ],
+   "contents": [
+    {
+     "item": "The services customers actually use",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "customer-experience-strategy has no schema; product and service-level exist",
+     "fields": []
+    },
+    {
+     "item": "The feedback collected after each transaction",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "validation-feedback already exists",
+     "fields": []
+    },
+    {
+     "item": "The trust, satisfaction and effort measures",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric; no customer-experience measure is defined anywhere",
+     "fields": []
+    },
+    {
+     "item": "The method and sample behind each measure",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.measurement_function and min_count; validation evidence grades sample",
+     "fields": []
+    },
+    {
+     "item": "The drivers the numbers point to",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "nothing links a measure to a driver",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.8.2",
+   "pcf": 19964,
+   "name": "Design customer experience",
+   "document": "Customer experience design",
+   "alternative": "Journey map per persona",
+   "basis": "sourced",
+   "source": "https://digital.gov/2015/08/12/journey-mapping-the-customer-experience-a-usa-gov-case-study",
+   "writes": [
+    "customer-experience-strategy"
+   ],
+   "contents": [
+    {
+     "item": "The personas the design serves",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no schema; segment and icp are the nearest, and icp itself has no schema",
+     "fields": []
+    },
+    {
+     "item": "Each journey drawn stage by stage from first contact to long-term use",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "customer-journey.stages holds exactly this and this activity does not write it",
+     "fields": []
+    },
+    {
+     "item": "What the customer does, thinks and feels at each touchpoint",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "customer-journey holds the touchpoint and the stage goal but not thinks and feels; it is also not written here",
+     "fields": [
+      "customer-journey.stages[].goal",
+      "customer-journey.stages[].touchpoint"
+     ]
+    },
+    {
+     "item": "The pain points found",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "customer-journey.stages[].pain",
+     "fields": []
+    },
+    {
+     "item": "The moments that matter most",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no priority or moment-of-truth flag on customer-journey.stages",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.8.3",
+   "pcf": 19971,
+   "name": "Design customer experience support structure",
+   "document": "Customer experience support structure",
+   "alternative": "A section of the organization design",
+   "basis": "sourced",
+   "source": "https://www.dhs.gov/cx-sd-guides-kits",
+   "writes": [
+    "customer-experience-strategy"
+   ],
+   "contents": [
+    {
+     "item": "Who owns the experience and who answers customers",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no schema; org-unit.head and role hold ownership",
+     "fields": []
+    },
+    {
+     "item": "The skills each of those roles needs",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "capability-cluster or role",
+     "fields": []
+    },
+    {
+     "item": "The channels the work arrives through",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "channel already exists",
+     "fields": []
+    },
+    {
+     "item": "How feedback reaches the people who can act on it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "nothing holds a feedback route",
+     "fields": []
+    },
+    {
+     "item": "What other functions it touches",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.2.8.4",
+   "pcf": 19974,
+   "name": "Develop customer experience roadmap to develop and implement defined capabilities",
+   "document": "Customer experience roadmap",
+   "alternative": "Customer experience action plan",
+   "basis": "sourced",
+   "source": "https://www.performance.gov/cx/assets/files/2022%20CX%20Action%20Plan%20Template%20for%20Departments.docx",
+   "writes": [
+    "customer-experience-strategy"
+   ],
+   "contents": [
+    {
+     "item": "The one or two areas to be fixed first",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no schema; customer-journey.proposed_fix is the nearest existing field",
+     "fields": []
+    },
+    {
+     "item": "The pain point each area answers",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "customer-journey.stages[].pain",
+     "fields": []
+    },
+    {
+     "item": "The actions with milestones and dates",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal.due; no action or milestone record",
+     "fields": []
+    },
+    {
+     "item": "The owner and the resources each needs",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal.owner for the owner; nothing for resources",
+     "fields": []
+    },
+    {
+     "item": "The measure that says it worked",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric or goal.measures[].target",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.3.1.1",
+   "pcf": 19975,
+   "name": "Identify strategic priorities",
+   "document": "Strategic priorities list",
+   "alternative": "A section of the business strategy",
+   "basis": "standard",
+   "source": "https://www.whitehouse.gov/wp-content/uploads/2025/08/s230.pdf",
+   "writes": [
+    "strategic-initiative"
+   ],
+   "contents": [
+    {
+     "item": "The long-term goals and the objectives under each",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "serves holds goal ids only. The statements and the goal-under-goal hierarchy are goal.statement and goal.parent, which this activity does not write.",
+     "fields": [
+      "strategic-initiative.serves"
+     ]
+    },
+    {
+     "item": "Ranked by what they contribute",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "add strategic-initiative.rank and strategic-initiative.contribution. No record type in the repository has a rank field at all; project.portfolio only says which pool a thing is ranked in.",
+     "fields": []
+    },
+    {
+     "item": "The period they cover",
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "strategic-initiative.starts",
+      "strategic-initiative.ends"
+     ]
+    },
+    {
+     "item": "The actions that will realize them",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "milestones[].name states what is true when reached, not the action taken. The work itself is handoff.brief and handoff.done_criteria.",
+     "fields": [
+      "strategic-initiative.milestones[].name"
+     ]
+    },
+    {
+     "item": "The risks that could stop them",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk holds title, cause, consequence, likelihood, impact and treatment_plan. The activity writes no risk and strategic-initiative has no field pointing at one.",
+     "fields": []
+    },
+    {
+     "item": "What was deliberately dropped",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "status can be dropped but nothing says why or who dropped it. Add strategic-initiative.status_by, status_at and dropped_reason; goal and bet already carry status_by and status_at.",
+     "fields": [
+      "strategic-initiative.status"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "1.3.1.2",
+   "pcf": 19976,
+   "name": "Develop strategic initiatives based on business/customer value",
+   "document": "Initiative charter",
+   "alternative": "A one-page initiative brief",
+   "basis": "sourced",
+   "source": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Initiating_Templates_with_Instructions/Project_Charter_Mini_Template_with_Instructions.docx",
+   "writes": [
+    "strategic-initiative"
+   ],
+   "contents": [
+    {
+     "item": "What the initiative is and why now",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "why holds what it changes. Nothing holds what changed in the world to make now the time. Add strategic-initiative.why_now; validation-problem.why_now is the same field for a problem, not for an initiative.",
+     "fields": [
+      "strategic-initiative.name",
+      "strategic-initiative.why"
+     ]
+    },
+    {
+     "item": "The business value and the customer value claimed for it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project.purpose and project.benefits[].what/metric/target already hold the business value of a piece of work. The customer half has no per-initiative home; value-proposition and icp-profile are one per business.",
+     "fields": []
+    },
+    {
+     "item": "Its sponsor and its owner",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "owner is held, sponsor is not. project.sponsor is exactly this field, defined as the one person accountable for the benefits, distinct from project.manager.",
+     "fields": [
+      "strategic-initiative.owner"
+     ]
+    },
+    {
+     "item": "What is in scope and out of scope",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "add strategic-initiative.scope with in and out. No record type in the repository holds an out-of-scope list; project.deliverables is in-scope only, and icp-profile.not is about customers.",
+     "fields": []
+    },
+    {
+     "item": "Its cost and its benefit value",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "cost is held, benefit value is not. project.benefits[].target against project.benefits[].metric holds the claimed benefit, and project.cost_to_date holds the spend against it.",
+     "fields": [
+      "strategic-initiative.budget.amount"
+     ]
+    },
+    {
+     "item": "Its milestones and risks",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "milestones are held in full. Risks are not; risk is the register and the activity writes none.",
+     "fields": [
+      "strategic-initiative.milestones[]"
+     ]
+    },
+    {
+     "item": "The sponsor's signature that authorizes it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "signed-act holds act.holder, act.at and sig for every write through the router, and project.decision names the decision that started the work. Neither is reachable from strategic-initiative, which has no status_by or status_at, so the record itself cannot say who authorized it.",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.3.1.3",
+   "pcf": 19977,
+   "name": "Review with stakeholders",
+   "document": "Stakeholder review record",
+   "alternative": "Comments on the initiative charter",
+   "basis": "standard",
+   "source": "https://accountability.org/standards/aa1000-stakeholder-engagement-standard",
+   "writes": [
+    "strategic-initiative"
+   ],
+   "contents": [
+    {
+     "item": "Who was engaged and why each one matters",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project-stakeholder-register holds name, role, interest, influence, attitude and engagement. The activity does not write it.",
+     "fields": []
+    },
+    {
+     "item": "What was put to them and how",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "meeting.goal and meeting.agenda[].title hold what was put; project-stakeholder-register.engagement and frequency hold how.",
+     "fields": []
+    },
+    {
+     "item": "What each said",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "meeting.minutes[].by/text holds it verbatim, in order.",
+     "fields": []
+    },
+    {
+     "item": "Which of it is material",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no record grades a comment. meeting.agenda[].result is the nearest and says what came of an item, not whether a comment mattered. Add meeting.minutes[].material.",
+     "fields": []
+    },
+    {
+     "item": "What changed in the initiative as a result",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.candidates[].patch names the file, field and value a review changed, which is the only field-level change trail in the repository. strategic-initiative.updated gives a date only.",
+     "fields": []
+    },
+    {
+     "item": "What the business undertakes to answer for",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "a promise made to a stakeholder in a review has no home. obligation is not it: it requires an imposing authority and a cited legal basis. Add project-stakeholder-register.undertakings.",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.3.2.1",
+   "pcf": 19978,
+   "name": "Determine business value for each strategic priority",
+   "document": "Business value case",
+   "alternative": "A section of the initiative charter",
+   "basis": "standard",
+   "source": "https://www.gov.uk/government/publications/guidance-on-developing-business-cases",
+   "writes": [
+    "strategic-initiative"
+   ],
+   "contents": [
+    {
+     "item": "The case in five parts: strategic, economic, commercial, financial and management",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no record holds any of the five cases. Add strategic-initiative.business_case with strategic, economic, commercial, financial and management.",
+     "fields": []
+    },
+    {
+     "item": "The options compared against doing nothing",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.options and candidates[].label/why/evidence already hold the options on the table, including the one not taken.",
+     "fields": []
+    },
+    {
+     "item": "The value claimed with the method that produced it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "forecast.lines[].amount with forecast.assumptions holds the figure and what it rests on; metric.measurement_function holds how it is recomputed.",
+     "fields": []
+    },
+    {
+     "item": "The assumptions that would make it false",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bet.statement, bet.falsified_by and bet.premises are exactly this shape and the activity writes none.",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.3.2.2",
+   "pcf": 19979,
+   "name": "Determine the customer value for each strategic priority",
+   "document": "Customer value case",
+   "alternative": "Value proposition canvas, one per priority",
+   "basis": "sourced",
+   "source": "https://indico.cern.ch/event/940005/sessions/415734/attachments/2334618/3979148/Value-Proposition-Canvas-Template-and-Guide-hd9tp7.pdf",
+   "writes": [
+    "strategic-initiative"
+   ],
+   "contents": [
+    {
+     "item": "The jobs the customer is trying to do",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "icp-profile.jobs is the jobs-to-be-done list. The activity does not write it.",
+     "fields": []
+    },
+    {
+     "item": "The pains and the gains that come with them",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "pains are already held as icp-profile.core_problem and validation-problem.forms[]. Gains are held nowhere in 296 schemas. Add icp-profile.gains.",
+     "fields": []
+    },
+    {
+     "item": "What in the offer relieves each pain and creates each gain",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "value-proposition.statement and advantage are one paragraph each and pair nothing to anything. Add value-proposition.fit with pain, reliever, gain, creator.",
+     "fields": []
+    },
+    {
+     "item": "What the customer gives up to get it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "price-list.lines[].price and terms hold the money. Nothing holds the switching cost or the effort, which is most of what this item means.",
+     "fields": []
+    },
+    {
+     "item": "The evidence for each claim",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "value-proposition.proof_points[].claim/source is exactly this and the activity does not write it.",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.3.3.1",
+   "pcf": 19980,
+   "name": "Prioritize strategic initiatives",
+   "document": "Prioritization scoring model",
+   "alternative": "A weighted scorecard",
+   "basis": "standard",
+   "source": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/7612/1132618.pdf",
+   "writes": [
+    "strategic-initiative"
+   ],
+   "contents": [
+    {
+     "item": "The criteria and what each means",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "there is no scoring model record type. product-capability.rice is the nearest: it fixes Intercom's four criteria and defines none of them, and it is per capability. Add a prioritization-model record with criteria[].id and criteria[].definition.",
+     "fields": []
+    },
+    {
+     "item": "Their weights and who set them",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "add prioritization-model.criteria[].weight and set_by. requirement.weight is a weight on one requirement, not on a criterion; the rubric records that carry weights are about document language and visibility.",
+     "fields": []
+    },
+    {
+     "item": "The scale and the anchor for each score",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "add prioritization-model.criteria[].scale and anchors. Nothing anywhere defines what a score of 3 means.",
+     "fields": []
+    },
+    {
+     "item": "Every initiative scored against every criterion",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "add strategic-initiative.scores[] with criterion and value, modelled on product-capability.rice, which does this for capabilities and not for initiatives.",
+     "fields": []
+    },
+    {
+     "item": "The ranked result",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "add strategic-initiative.rank. Same missing field as 1.3.1.1 item 2: two activities in this group produce a ranking and no record can hold one.",
+     "fields": []
+    },
+    {
+     "item": "The sensitivity test that shows which change of weight would change the order",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "add prioritization-model.sensitivity. No schema has a sensitivity field. It is a computation over the model and belongs beside it.",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.3.3.2",
+   "pcf": 19981,
+   "name": "Communicate strategic initiatives to business units and stakeholders",
+   "document": "Initiative communication plan",
+   "alternative": "An announcement note",
+   "basis": "sourced",
+   "source": "https://ies.ed.gov/ncee/rel/regions/southwest/publications/pdf/5.2.10-comm-plan-508.pdf",
+   "writes": [
+    "inform-request"
+   ],
+   "contents": [
+    {
+     "item": "What the telling is meant to achieve",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "inform-request has no schema at all: shared/owed.ts declares it owed, 'a request kind with no module yet'. Every item of this document is absent for that reason. Add purpose when the record is built.",
+     "fields": []
+    },
+    {
+     "item": "Each audience inside and outside the business",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audience-catalog.audiences[] covers the reader classes and project-stakeholder-register covers the named outside parties.",
+     "fields": []
+    },
+    {
+     "item": "The message each one gets and what it asks of them",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "marketing-message.text with audience and destination holds the words and the call to action.",
+     "fields": []
+    },
+    {
+     "item": "The channel and the date",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "channel.medium and channel.audience hold the route; campaign.starts and ends hold the dates.",
+     "fields": []
+    },
+    {
+     "item": "Who sends it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "the element itself declares sender as none, 'no record says in whose name the choice is told'. Add inform-request.sender.",
+     "fields": []
+    },
+    {
+     "item": "How the result is measured",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric and metric-reading can hold it. The element declares effect as none, 'nothing measures whether people know which projects were chosen', so no metric is written today.",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.3.4.1",
+   "pcf": 19982,
+   "name": "Identify business value drivers",
+   "document": "Benefits map",
+   "alternative": "A value driver tree in the measures document",
+   "basis": "standard",
+   "source": "https://apm.org.uk/media/5csnk4oe/guideforeffectivebenefitsmanagementinmajorprojects.pdf",
+   "writes": [
+    "strategic-initiative"
+   ],
+   "contents": [
+    {
+     "item": "Each driver, with the problem or opportunity behind it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "no record names a value driver. validation-problem.statement and forms[] hold the problem but nothing attaches one to a driver. Add strategic-initiative.drivers[] with name and problem.",
+     "fields": []
+    },
+    {
+     "item": "The enabler and the business change that act on it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product-capability is the enabler and handoff is the change, but neither links to a driver. Add strategic-initiative.drivers[].enabler and .change.",
+     "fields": []
+    },
+    {
+     "item": "The benefit it produces and the objective it serves",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "serves holds the objective as a goal id. The benefit is not held here; project.benefits[].what/metric/target holds exactly the benefit and the measure that would show it.",
+     "fields": [
+      "strategic-initiative.serves"
+     ]
+    },
+    {
+     "item": "Each driver given an owner",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "owner is one person for the whole initiative. A benefits map gives an owner per driver. Add strategic-initiative.drivers[].owner.",
+     "fields": [
+      "strategic-initiative.owner"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "1.3.4.2",
+   "pcf": 19983,
+   "name": "Establish baselines for business value drivers",
+   "document": "Benefit profile with baseline",
+   "alternative": "A table inside the measures document",
+   "basis": "standard",
+   "source": "https://apm.org.uk/media/5csnk4oe/guideforeffectivebenefitsmanagementinmajorprojects.pdf",
+   "writes": [
+    "strategic-initiative"
+   ],
+   "contents": [
+    {
+     "item": "Each driver with its measure",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.name, attribute, unit and measurement_function hold the measure. The activity writes no metric.",
+     "fields": []
+    },
+    {
+     "item": "The as-is value read at initiation",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value with as_of and period_start is the baseline reading, append-only, which is what a baseline needs.",
+     "fields": []
+    },
+    {
+     "item": "How and when it was read and the circumstances around the reading",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.source, as_of, count, note and inputs[].route/version hold all of it.",
+     "fields": []
+    },
+    {
+     "item": "The target and the date it is due",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.target.value and direction hold the target but metric.target has no date field at all; the due date exists only as goal.due or goal.measures[].target on the goal side.",
+     "fields": []
+    },
+    {
+     "item": "The owner who answers for it",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "that is the initiative's owner, not the measure's. metric.owner is the per-measure owner and the activity does not write it.",
+     "fields": [
+      "strategic-initiative.owner"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "1.3.4.3",
+   "pcf": 19984,
+   "name": "Monitor performance against baselines",
+   "document": "Initiative performance report",
+   "alternative": "A quarterly RAG review record",
+   "basis": "standard",
+   "source": "https://www.whitehouse.gov/wp-content/uploads/2025/08/s250.pdf",
+   "writes": [
+    "initiative-performance"
+   ],
+   "contents": [
+    {
+     "item": "Each initiative with its indicator",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "initiative-performance has no schema at all: shared/owed.ts declares it owed, 'a derived record type with no module yet', and so is its computation. Every item of this document is absent for that reason. metric with kind indicator holds the indicator.",
+     "fields": []
+    },
+    {
+     "item": "Its quarterly milestone",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "strategic-initiative.milestones[] with name, due and status holds it. The activity reads strategic-initiative and does not write it.",
+     "fields": []
+    },
+    {
+     "item": "Its baseline",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "the metric-reading taken at initiation by 1.3.4.2, which that activity also does not write.",
+     "fields": []
+    },
+    {
+     "item": "Its target and its present value",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.target.value and the latest metric-reading.value.",
+     "fields": []
+    },
+    {
+     "item": "The gap explained",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "the element declares gap as computed by InitiativePerformanceComputation, which shared/owed.ts says has no module. Add initiative-performance.gap and .explanation when the record is built.",
+     "fields": []
+    },
+    {
+     "item": "The actions agreed to close it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "handoff.brief and handoff.done_criteria are the unit of agreed work.",
+     "fields": []
+    },
+    {
+     "item": "The decision asked for where it is behind",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.question, options and assigned_to. The element names a KeepChangeOrStopDecision, which shared/owed.ts also declares owed.",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.4.1.1",
+   "pcf": 20946,
+   "name": "Assemble business model information",
+   "document": "Business model canvas",
+   "alternative": "A lean canvas",
+   "basis": "sourced",
+   "source": "https://www.publications.qld.gov.au/dataset/adapt-and-change-your-business/resource/8966b1ad-361c-4f39-bb26-463140063748",
+   "writes": [
+    "business-model"
+   ],
+   "contents": [
+    {
+     "item": "Customer segments block, filled from gathered evidence",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "business-model's own description excludes segments on purpose; icp-profile holds them. The activity reads StakeholderProfile but writes no segment record, so the canvas document cannot be assembled from its outputs alone. It should also write or cite icp-profile.",
+     "fields": []
+    },
+    {
+     "item": "Value propositions block, filled from gathered evidence",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Excluded from business-model by design; value-proposition holds it. ValueProposition is an input, never an output, so the document draws on a record this activity does not write.",
+     "fields": []
+    },
+    {
+     "item": "Channels block",
+     "state": "held",
+     "fix": null,
+     "note": "Array of plain strings.",
+     "fields": [
+      "business-model.channels"
+     ]
+    },
+    {
+     "item": "Customer relationships block",
+     "state": "held",
+     "fix": null,
+     "note": "Array of plain strings; it cannot say which segment each relationship is with, because there is no segment to point at.",
+     "fields": [
+      "business-model.customer_relationships"
+     ]
+    },
+    {
+     "item": "Revenue streams block",
+     "state": "held",
+     "fix": null,
+     "note": "Richest block: name, pricing_model, price, product.",
+     "fields": [
+      "business-model.revenue_streams"
+     ]
+    },
+    {
+     "item": "Key resources block",
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "business-model.key_resources"
+     ]
+    },
+    {
+     "item": "Key activities block",
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "business-model.key_activities"
+     ]
+    },
+    {
+     "item": "Key partnerships block",
+     "state": "held",
+     "fix": null,
+     "note": "",
+     "fields": [
+      "business-model.key_partners"
+     ]
+    },
+    {
+     "item": "Cost structure block",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "cost_structure holds only a budget id and free-text drivers. The cost figures the canvas block shows live in finance/budget/<id>, which this activity does not write.",
+     "fields": [
+      "business-model.cost_structure"
+     ]
+    },
+    {
+     "item": "Each block citing the record it came from",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "Nothing carries a per-block citation. revenue_streams[].product and cost_structure.budget are the only pointers; channels, customer_relationships, key_activities, key_resources and key_partners are bare strings with no source. Add business-model.sources: per block, the record id and field path the entry was taken from.",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.4.1.2",
+   "pcf": 20947,
+   "name": "Secure appropriate approvals",
+   "document": "Licences, permits and authorizations register",
+   "alternative": "An approvals section of the business model",
+   "basis": "standard",
+   "source": "https://www.sba.gov/counseling/launch-your-business/",
+   "writes": [
+    "business-model"
+   ],
+   "contents": [
+    {
+     "item": "Every authorization the business needs to operate lawfully",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "business-model has no authorization field of any kind. permit is the nearest record, but its kind enum is construction and occupancy shaped (building, electrical, fire, sign, occupancy, landlord-consent, insurance-endorsement, other) and names no business or trade licence; tax-registration and filing hold parts of the rest. The activity writes neither.",
+     "fields": []
+    },
+    {
+     "item": "The activity that triggers each authorization",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "Not in business-model and not in permit either: permit.work is 'what it covers, in plain words', not the business activity that makes it necessary. Add permit.triggered_by, naming the activity or element.",
+     "fields": []
+    },
+    {
+     "item": "The issuing agency",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "permit.authority holds it exactly.",
+     "fields": []
+    },
+    {
+     "item": "Its cost",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "permit.fee (value and currency) holds it.",
+     "fields": []
+    },
+    {
+     "item": "Its status",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "permit.status holds it (draft, submitted, approved, rejected, fulfilled, cancelled). business-model has no status field at all, not even for itself.",
+     "fields": []
+    },
+    {
+     "item": "The date it must be renewed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "permit.expires holds it, though it is described as lapse rather than renewal.",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.4.1.3",
+   "pcf": 20948,
+   "name": "Identify integration points with existing models",
+   "document": "Model touchpoint map",
+   "alternative": "A traceability table against the business concept and the business strategy",
+   "basis": "standard",
+   "source": "https://obamawhitehouse.archives.gov/sites/default/files/omb/assets/egov_docs/fea_v2.pdf",
+   "writes": [
+    "business-model"
+   ],
+   "contents": [
+    {
+     "item": "Each point where this model touches an existing model",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "business-model has no reference to any other business model, and there is no model register record (business-models is in the id list but has no schema). Add business-model.touchpoints[].other_model.",
+     "fields": []
+    },
+    {
+     "item": "Which element of each model is involved",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "Add business-model.touchpoints[].our_element and .their_element. where-used is close in spirit but it maps one repeated fact to its copies, not one model's element to another's.",
+     "fields": []
+    },
+    {
+     "item": "What depends on what",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "Add business-model.touchpoints[].direction (what depends on what). Nothing in the schema expresses a dependency between two models.",
+     "fields": []
+    },
+    {
+     "item": "Every contradiction found and how it was settled",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record holds conflicts, options, answer, decided_by and reasons. A settled contradiction is a decision; this activity should write a decision-record, which it does not.",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.4.1.4",
+   "pcf": 20949,
+   "name": "Adopt the business model",
+   "document": "Adoption record",
+   "alternative": "A written resolution attached to the business model",
+   "basis": "sourced",
+   "source": "https://tdcdemocracy.tendringdc.gov.uk/ieDecisionDetails.aspx?ID=14280",
+   "writes": [
+    "business-model"
+   ],
+   "contents": [
+    {
+     "item": "The version adopted and what it replaces",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "business-model has no version and no supersedes field. Its only temporal field is updated. Add business-model.version and business-model.supersedes.",
+     "fields": []
+    },
+    {
+     "item": "Who decided",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.decided_by and .decision_maker hold it. business-model records no actor; updated is described only as 'when a person last changed it', with no who.",
+     "fields": []
+    },
+    {
+     "item": "The date decided and the date it takes effect",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "updated is the date of the last edit, not the date of the decision, and there is no effective date anywhere. decision-record.decided_at covers the first half only. Add decision-record.effective_from.",
+     "fields": [
+      "business-model.updated"
+     ]
+    },
+    {
+     "item": "The reasons",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.reasons ($defs.reason) holds them.",
+     "fields": []
+    },
+    {
+     "item": "The alternative of not adopting",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.options and .candidates can hold the do-nothing option. Nothing in business-model can.",
+     "fields": []
+    },
+    {
+     "item": "What was relied on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.provenance holds the evidence relied on.",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.4.2.1",
+   "pcf": 20951,
+   "name": "Establish business model maintenance parameters",
+   "document": "Model review schedule",
+   "alternative": "A maintenance section of the business model",
+   "basis": "standard",
+   "source": "https://www.whitehouse.gov/wp-content/uploads/2025/08/s260.pdf",
+   "writes": [
+    "business-model"
+   ],
+   "contents": [
+    {
+     "item": "How often the model is reviewed and on what cadence",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "No cadence field. freshness-profiles sets how long a record stays fresh, which is the framework's staleness clock, not a business review cadence. Add business-model.review.cadence.",
+     "fields": []
+    },
+    {
+     "item": "Who must be in the room and who is accountable",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "meeting holds attendees (person or agent), called_by and facilitator, and meeting.workflow can name strategy/1.4.2. business-model has no owner field, so accountability has no home; it needs business-model.review.owner too.",
+     "fields": []
+    },
+    {
+     "item": "The data each review reads",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "Add business-model.review.inputs, a list of record ids. meeting has no field for the data an agenda item reads.",
+     "fields": []
+    },
+    {
+     "item": "What the review must produce",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "meeting.outcome_expected states exactly this. The activity writes no meeting.",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.4.2.2",
+   "pcf": 20952,
+   "name": "Accept business model feedback parameters",
+   "document": "Feedback intake rules",
+   "alternative": "A measurement plan section of the review schedule",
+   "basis": "standard",
+   "source": "https://www.gov.uk/service-manual/measuring-success/measuring-user-satisfaction",
+   "writes": [
+    "business-model"
+   ],
+   "contents": [
+    {
+     "item": "Which signals count as feedback",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "signal-type is a typed, versioned definition of a kind of signal with props and projects, which is the right shape for 'what counts'. business-model holds nothing of the sort.",
+     "fields": []
+    },
+    {
+     "item": "From whom and at what moment each signal is collected",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "validation-feedback.tester and .checkpoint hold the who and the when per instance, but no record states the rule. The nearest definitional home is signal-type.subject plus a new collection field.",
+     "fields": []
+    },
+    {
+     "item": "In what form each signal arrives",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "signal-type.props is a JSON Schema for the signal's shape, which is the form. Nothing the activity writes carries it.",
+     "fields": []
+    },
+    {
+     "item": "How often it is published",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.frequency is the only publication cadence field in reach. A feedback measurement plan with no metric record behind it has nowhere to put this.",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.4.2.3",
+   "pcf": 20953,
+   "name": "Prioritize and manage incoming feedback",
+   "document": "Prioritised feedback list",
+   "alternative": "A feedback register inside the business model",
+   "basis": "standard",
+   "source": "https://www.agilebusiness.org/resource/what-is-moscow-prioritization/",
+   "writes": [
+    "business-model"
+   ],
+   "contents": [
+    {
+     "item": "Each piece of feedback with its source",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "validation-feedback (id, tester, at, capability, checkpoint, answers) is read as an input and never written here. business-model has no feedback array, so the register the register names does not exist as a writable record for this activity.",
+     "fields": []
+    },
+    {
+     "item": "What the feedback would change",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "validation-feedback.routed_to names a route (product/bugs, validation/feedback), not the element or canvas block the feedback would change. Add validation-feedback.would_change, a record or element reference.",
+     "fields": []
+    },
+    {
+     "item": "Its priority as must, should, could or not this time",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "No MoSCoW anywhere. validation-feedback.routing holds model, confidence and fallback, which is how a model routed it, not a human priority. Add validation-feedback.priority with that four-value enum.",
+     "fields": []
+    },
+    {
+     "item": "The effort it carries",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "No effort or size field on validation-feedback or business-model. Add validation-feedback.effort.",
+     "fields": []
+    },
+    {
+     "item": "What was decided",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "routed_to is where it was filed, not what was decided about it. Add validation-feedback.disposition (accepted, deferred, declined) with a reason.",
+     "fields": []
+    }
+   ]
+  },
+  {
+   "activity": "1.4.2.4",
+   "pcf": 20954,
+   "name": "Update existing models",
+   "document": "Business model change record",
+   "alternative": "A version history of the canvas",
+   "basis": "standard",
+   "source": "https://www.nasa.gov/wp-content/uploads/2018/09/nasa_systems_engineering_handbook_0.pdf",
+   "writes": [
+    "business-model"
+   ],
+   "contents": [
+    {
+     "item": "The change proposed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "change-request.title and .description hold it, but change-request is ISO/IEC 20000 shaped and lives at it/changes/<id>, scoped to services and configuration items. business-model has no change or history field; its only mutable trace is updated.",
+     "fields": []
+    },
+    {
+     "item": "The feedback or market shift that prompted it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "change-request.reason, or a citation of validation-feedback or signal. Nothing in business-model can carry a cause.",
+     "fields": []
+    },
+    {
+     "item": "Which blocks and which other models it hits",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The graph timeline records which fields changed, but no field states the blast radius, and nothing names another model (see 1.4.1.3). Add business-model.changes[].blocks and .models, or write decision-impact.",
+     "fields": []
+    },
+    {
+     "item": "Who approved it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.decided_by. Same hole as 1.4.1.4: the record that is supposed to be approved cannot say who approved it.",
+     "fields": []
+    },
+    {
+     "item": "The new version it baselines",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "business-model has no version field, so there is no baseline to move. Add business-model.version (see 1.4.1.4).",
+     "fields": []
+    },
+    {
+     "item": "The check that the change was carried through",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "change-request.outcome is the only verification field in reach. Nothing the activity writes records a check.",
+     "fields": []
+    }
+   ]
+  }
+ ]
+}
