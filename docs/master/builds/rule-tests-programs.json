@@ -49,7 +49,7 @@
       "packages/naive/src/engine/kinds/loop-occurrence-test.ts",
       "packages/naive/src/engine/kinds/workflow-run-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "3be78e34ed391bb58fcb7380df738b62a6cc3d50",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv83LXUQe23X8HhNgv3272ota"
   }

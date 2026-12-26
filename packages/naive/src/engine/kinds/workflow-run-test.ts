@@ -1,12 +1,24 @@
-throw new Error("not written yet: the rules build rule-tests-programs names for this file");
 // Tests the workflow run kind (EE-227, EE-300, workflow-run.ts): the table breaks none of the machine's rules, the
 // four end states absorb, only a person answers or abandons, a run with a person's step unanswered never finishes,
 // the step after a parallel group starts only when every step of the group has settled, a step that calls another
 // workflow starts one child and no child is left running under an ended parent, a rerun from a step is a person's
-// and carries only what still proves, and a run line with its verdicts folds to the state the design names.
+// and carries only what still proves, and a run line with its verdicts folds to the state the design names. Then the
+// same rules on the real runners and the real store: a run whose process is killed in a step and started again, a
+// person's step answered by a person and by nobody else, and a program run that finds its records missing. The agent
+// is a stand-in, a script in the harness's place that writes through the real router.
 //
 //   node packages/naive/src/engine/kinds/workflow-run-test.ts
 
+import { spawn, spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { runPromise, runSync } from "../../core/effect/run.ts";
+import { approve } from "../decisions.ts";
+import { dueFor, readRuns } from "../due.ts";
+import { activity, every, has, process as programFor } from "../program/program.ts";
+import { codeOf, startRun } from "../program/start.ts";
 import type { Actor, EventOf, Instant, NodeState, StepCtx } from "../../../../statechart/src/machine.ts";
 import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { step } from "../../../../statechart/src/machine.ts";
@@ -168,6 +180,140 @@ const stuckEnds = fire(onV1, { kind: "abandon", payload: { reason: "the program 
 expect("pin 4: a person can always end a pinned run: abandon is never refused for its version", stuckEnds.to.s === "abandoned", stuckEnds);
 const reranPinned = fire(state("absent"), { kind: "rerun", payload: { from: "9f1e", step: "q", carried: ["a"], proven: ["a"], version: "v2" } }, PERSON);
 expect("pin 5: a rerun pins the version in its own payload", reranPinned.to.data.version === "v2", reranPinned.to.data);
+
+// ---- The real runner, in processes of its own that are really killed, on both engines it can keep a run on.
+const src = fileURLToPath(new URL("../../", import.meta.url)), CLI = join(src, "engine/workflow-run.ts");
+for (const k of Object.keys(process.env)) if (/^(MENTURA|NAIVE)_/.test(k)) delete process.env[k];
+const ws = mkdtempSync(join(tmpdir(), "workflow-run-kind-"));
+process.env.NAIVE_WORKFLOWS_DIR = join(ws, "workflows");
+const put = (file: string, value: unknown) => { mkdirSync(join(file, ".."), { recursive: true }); writeFileSync(file, typeof value === "string" ? value : JSON.stringify(value)); };
+const work = (id: string) => ({ id, do: `Write down ${id}.`, engine: "generate", writes: ["strategy/pre-registration/[id]"] });
+const flow = (id: string, steps: unknown[]) => put(join(ws, `workflows/strategy/workflows/${id}.json`), { id, function: "strategy", title: id, goal: "Two notes", measures: ["notes"], trigger: { kind: "request" }, steps, done_criteria: ["both are written"] });
+flow("intake", [work("a"), work("b")]);
+// The stand-in agent counts its start, writes one record for its step and says it is done. A step started again after a
+// crash finds the record it wrote and does not write it a second time, which is what its prompt tells it.
+put(join(ws, "agent.ts"), `
+import { appendFileSync, existsSync, writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
+const { NAIVE_STEP: step, NAIVE_RUN: run, NAIVE_STEP_RESULT: result, AGENT_IS: is, AGENT_HANGS: hangs } = process.env;
+const dir = process.cwd(), id = step + "-" + run.slice(0, 8);
+appendFileSync(dir + ".starts", run + " " + step + "\\n");
+if (is === "elsewhere") process.env.MENTURA_SESSION = "another-session";
+if (is !== "idle" && !existsSync(join(dir, "strategy/pre-registration", id + ".json"))) {
+  const { call } = await import(${JSON.stringify(join(src, "router/router.ts"))});
+  const r = await call({ workspace: dirname(dir), venture: basename(dir), route: "strategy/pre-registration/" + id, action: "write", actor: "agent", actor_id: process.env.MENTURA_ACTOR_ID, input: { id, status: "draft", thesis: { statement: "Founders pay for " + step, falsified_if: "Fewer than two of ten pay" } } });
+  if (!r.ok) { console.error(r.error); process.exit(3); }
+}
+if (hangs === step && !existsSync(dir + ".hung")) { writeFileSync(dir + ".hung", ""); await new Promise((ok) => setTimeout(ok, 120000)); }
+writeFileSync(result, JSON.stringify({ status: "done" }));
+`);
+type Kept = { run: string; outcome: string; results?: { step: string; status: string; engine?: { by?: string } }[] };
+const kept = (dir: string): Kept[] => { const f = join(dir, ".naive/workflow-runs.jsonl"); return existsSync(f) ? readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Kept) : []; };
+/** How many times each step's agent was started, over every process of the business: "a a b" is a twice and b once. */
+const starts = (dir: string): string => (existsSync(`${dir}.starts`) ? readFileSync(`${dir}.starts`, "utf8").split("\n").filter(Boolean).map((l) => l.split(" ")[1]).toSorted().join(" ") : "");
+const business = (name: string, engine: "memory" | "sqlite" = "memory"): string => {
+  const dir = join(ws, name);
+  put(join(dir, "venture.json"), { id: name, name: "V", type: "software-startup", parent: null, owner: "self", status: "active", layers: {}, phase: "discovery", departments: ["strategy"] });
+  put(join(dir, "people/people.json"), { venture: name, mode: "solo", updated: "2026-12-07", people: [{ id: "ada", name: "Ada", role: "founder", hats: ["strategy"] }] });
+  if (engine === "sqlite") put(join(dir, "naive.config.json"), { durable: { engine } });
+  return dir;
+};
+const envOf = (extra: Record<string, string>) => ({ ...process.env, NAIVE_AGENT_CMD: `${process.execPath} ${join(ws, "agent.ts")}`, ...extra });
+const go = (dir: string, args: string[], extra: Record<string, string> = {}) => spawnSync(process.execPath, [CLI, dir, ...args, "--json"], { encoding: "utf8", env: envOf(extra) });
+const shown = (p: { status: number | null; signal: string | null; stdout: string; stderr: string }) => ({ status: p.status, signal: p.signal, out: (p.stdout + p.stderr).slice(-500) });
+/** Starts a run, waits until its agent for a step hangs, and kills the runner and the agent together. */
+async function killedInside(dir: string, args: string[], step: string): Promise<void> {
+  const p = spawn(process.execPath, [CLI, dir, ...args], { env: envOf({ AGENT_HANGS: step }), stdio: "ignore", detached: true });
+  const closed = new Promise((ok) => p.on("close", ok));
+  while (!existsSync(`${dir}.hung`)) { if (p.exitCode !== null) throw new Error(`the run ended before ${step} hung`); await new Promise((ok) => setTimeout(ok, 50)); }
+  process.kill(-(p.pid as number), "SIGKILL");
+  await closed;
+}
+
+try {
+  const plain = business("plain");
+  const whole = go(plain, ["strategy/intake"]);
+  expect("HonestRunVerifies: a run whose agent wrote each step's record is verified", whole.status === 0 && kept(plain).length === 1 && kept(plain)[0]?.outcome === "done", shown(whole));
+  const twice = go(plain, ["strategy/intake"]);
+  expect("a run started after that one is a new run, and does every step again", twice.status === 0 && starts(plain) === "a a b b" && new Set(kept(plain).map((l) => l.run)).size === 2, { starts: starts(plain), ...shown(twice) });
+  for (const is of ["idle", "elsewhere"]) {
+    const dir = business(is), r = go(dir, ["strategy/intake"], { AGENT_IS: is });
+    expect(`a run whose agent ${is === "idle" ? "wrote nothing and said it was done" : "wrote its records outside the step's session"} is not verified`, r.status === 1 && kept(dir).length === 1, shown(r));
+  }
+
+  for (const engine of ["memory", "sqlite"] as const) {
+    // Killed once the agent of step b has finished, before the runner kept b's result.
+    const after = business(`after-${engine}`, engine);
+    const died = go(after, ["strategy/intake"], { NAIVE_DURABLE_KILL: `step/b:${join(ws, `after-${engine}.mark`)}` });
+    const open = kept(after).length;
+    const back = go(after, ["strategy/intake"]);
+    expect(`HonestRunVerifies: a run killed after its agent wrote and before the result was kept is verified once it is started again (${engine})`, died.signal === "SIGKILL" && open === 0 && back.status === 0 && kept(after).length === 1, { died: shown(died), back: shown(back) });
+    expect(`NoRerunOfStored: neither step's agent is started again (${engine})`, starts(after) === "a b", starts(after));
+
+    // Killed while the agent of step b is at work, with its record written and its result not.
+    const inside = business(`inside-${engine}`, engine);
+    await killedInside(inside, ["strategy/intake"], "b");
+    // The sqlite engine keeps a's result itself, so it needs no file of the agent's to answer from.
+    if (engine === "sqlite") for (const run of readdirSync(join(inside, ".naive/runs"))) rmSync(join(inside, ".naive/runs", run, "a.json"), { force: true });
+    const again = go(inside, ["strategy/intake"]);
+    expect(`HonestRunVerifies: so is a run killed while its agent was at work, with the record it wrote before the crash (${engine})`, again.status === 0 && kept(inside).length === 1, shown(again));
+    expect(`NoRerunOfStored: the step that had a result is not run again, and the one that had none is (${engine})`, starts(inside) === "a b b", starts(inside));
+  }
+
+  // ---- A person's step between the two.
+  flow("intake", [work("a"), { id: "ask", do: "Say which one.", engine: "person", writes: ["strategy/pre-registration/[id]"] }, work("b")]);
+  type Waits = { run: string; step: string; decision: string };
+  const waitsOf = (p: { stdout: string }): Waits => JSON.parse(p.stdout.slice(p.stdout.indexOf("{"))) as Waits;
+  const questions = (dir: string) => readdirSync(join(dir, "decisions")).filter((f) => f.startsWith("step-")).length;
+  const { call } = (await import(join(src, "router/router.ts"))) as { call: (req: Record<string, unknown>) => Promise<{ ok: boolean; error?: string }> };
+  for (const engine of ["memory", "sqlite"] as const) {
+    const dir = business(`person-${engine}`, engine);
+    const one = go(dir, ["strategy/intake", "--wait"]);
+    expect(`a run that waits stops at the person's step with exit 4 (${engine})`, one.status === 4 && waitsOf(one).step === "ask", shown(one));
+    const { run, decision } = waitsOf(one);
+    if (engine === "memory") {
+      const file = join(dir, `decisions/${decision}.decision.json`), before = readFileSync(file, "utf8");
+      const asAgent = approve(dir, decision, { by: "strategy-agent", answer: "done" });
+      const written = await call({ workspace: ws, venture: `person-${engine}`, route: `decisions/${decision}`, action: "write", actor: "agent", actor_id: "strategy-agent", input: { ...JSON.parse(before) as object, status: "decided", answer: "done" } });
+      expect("PersonSettlesTheirStep: an agent's answer is refused, and its write of the decision as decided leaves the question open", !asAgent.ok && readFileSync(file, "utf8") === before, { asAgent, written });
+      const byAgent = go(dir, ["resume", run], { MENTURA_ACTOR_ID: "strategy-agent" });
+      expect("PersonSettlesTheirStep: an agent cannot carry the waiting run on", byAgent.status === 3 && /only a person's answer moves a waiting run/.test(byAgent.stderr), shown(byAgent));
+      const early = go(dir, ["resume", run]);
+      expect("PersonSettlesTheirStep: nor can anyone before the question is answered", early.status === 3 && /is open\)/.test(early.stderr), shown(early));
+    }
+    // The file an agent's step reports by, written for the person's step.
+    put(join(dir, `.naive/runs/${run}/ask.json`), { status: "done" });
+    const still = go(dir, ["strategy/intake", "--wait"]);
+    expect(`PersonSettlesTheirStep: with no answer from a person nothing after the step runs, and no second question is asked (${engine})`, still.status !== 0 && questions(dir) === 1 && starts(dir) === "a" && kept(dir).length === 0, { starts: starts(dir), ...shown(still) });
+    if (engine === "sqlite") continue;
+    const yes = approve(dir, decision, { by: "Ada", answer: "done" });
+    // The process that takes the answer is killed before it keeps the step's result.
+    const died = go(dir, ["resume", run], { NAIVE_DURABLE_KILL: `step/ask:${join(ws, "person.mark")}` });
+    const back = go(dir, ["resume", run]);
+    expect("on the memory engine a run whose person answered while nothing ran goes on, also after the process that read the answer was killed", yes.ok && died.signal === "SIGKILL" && !/waiting on a person/.test(died.stdout + back.stdout) && questions(dir) === 1 && kept(dir).length === 1, { yes, died: shown(died), back: shown(back) });
+    const settled = kept(dir)[0]?.results?.find((r) => r.step === "ask");
+    expect("PersonSettlesTheirStep: the person's answer settles the step, and the step after it runs", settled?.engine?.by === "person" && settled.status === "done" && starts(dir) === "a b", { settled, starts: starts(dir) });
+  }
+
+  // ---- A program run that finds its records missing. It is a small program of the test's own in the place of finance
+  // 9.1.1, started as a person or the loop starts one, on a copy of the coaching example, where strategy 1.1.1 makes the
+  // record it waits for.
+  const shop = join(ws, "steadfast"), element = { id: "9.1.1", level: 3, apqc: { name: "Perform planning, budgeting and forecasting" } };
+  cpSync(join(src, "records/examples/coaching/ventures/steadfast"), shop, { recursive: true });
+  const NEEDS = "validation/research-syntheses";
+  const reads = programFor(element, { activities: { "9.1.1.1": activity({ title: "Read it", entry: has(NEEDS), exit: every(NEEDS, "is read", () => null), tasks: {} }) } });
+  const runs = () => runSync(readRuns(shop)).map((r) => r.outcome).join(" ");
+  const lane = () => runSync(dueFor(shop, new Date().toISOString())).find((e) => e.workflow === "finance/9.1.1");
+  const short = [await runPromise(startRun(reads, shop)), await runPromise(startRun(reads, shop))];
+  expect("NothingFailed: a run that found its records missing, and the same run again, are on record as incomplete and naming them", runs() === "incomplete incomplete" && short.every((r) => codeOf(r) === 4 && r.kind === "ran" && r.recorded?.waits_for?.join() === NEEDS), { runs: runs(), short });
+  expect("NothingFailed: the business is told that nothing failed, and that the program waits for the record", lane()?.status === "waiting" && lane()?.last_failed === null && /^Nothing failed/.test(lane()?.why ?? ""), lane());
+  const wrote = await call({ workspace: ws, venture: "steadfast", route: `${NEEDS}/plans`, action: "write", actor: "person", actor_id: "ada", input: { id: "plans", question: "Do coaches pay?", findings: [{ id: "one", statement: "Seven of ten coaches pay today" }], conclusion: "Some do" } });
+  expect("once a person writes the record the run is due again", wrote.ok && lane()?.status === "due" && lane()?.last_failed === null, { wrote, lane: lane() });
+  const full = await runPromise(startRun(reads, shop));
+  expect("and it is done", codeOf(full) === 0 && runs() === "incomplete incomplete done", { runs: runs(), full });
+  const empty = await runPromise(startRun(programFor(element, { activities: {} }), shop));
+  expect("a run that waits on work nobody has written is on record as failed, so incomplete is not every ending", codeOf(empty) === 1 && runs().endsWith("done failed"), { runs: runs(), empty });
+} finally { rmSync(ws, { recursive: true, force: true }); }
 
 console.log(failed ? `\n${failed} failed` : "\nworkflow run kind: all passed");
 process.exit(failed ? 1 : 0);
