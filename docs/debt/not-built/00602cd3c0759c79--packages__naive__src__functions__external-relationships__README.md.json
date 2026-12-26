@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/external-relationships/README.md",
+  "anchor": "00602cd3c0759c79",
+  "owner": "F-workflows",
+  "text": "| [silent-activities.ts](./silent-activities.ts) | A proposal nobody has agreed yet: what each activity that writes no record should write, or why that cannot be said. [`silent-activities-test.ts`](./silent-activities-test.ts) runs each one's program, and fails until it is written (not built) |"
+}
