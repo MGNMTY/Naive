@@ -1,0 +1,995 @@
+{
+  "function": "shared",
+  "types": [
+    {
+      "id": "consent",
+      "title": "Consent",
+      "description": "One answer one person gave, on one day, to one use of their details, such as selling emails or being kept in mind for a job: yes or no, for which use, by which means and how they said it. It is never changed. Taking a yes back is a later answer of no, and whether a yes still stands is read from the newest answer.",
+      "folder": "business/consents",
+      "data": "transactional",
+      "lifecycle": null,
+      "standard": "47 CFR 64.1200; 15 U.S.C. 7704; Cal. Civ. Code 1798.140(h); W3C Data Privacy Vocabulary 2.0",
+      "source_role": "of-record",
+      "required": [
+        "party",
+        "purpose",
+        "answer",
+        "answered_on",
+        "source"
+      ],
+      "properties": {
+        "party": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Whose answer it is, by party record id"
+        },
+        "purpose": {
+          "enum": [
+            "selling-messages",
+            "loyalty-program",
+            "feedback",
+            "future-jobs",
+            "service-contact",
+            "data-use",
+            "paperless-documents",
+            "other"
+          ],
+          "description": "The one use it is about, because a yes to one use is no yes to another"
+        },
+        "answer": {
+          "enum": [
+            "yes",
+            "no"
+          ],
+          "description": "What they said: yes or no. A record is never changed, so taking a yes back is a later record whose answer is no, and the newest answer counts"
+        },
+        "means": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "email",
+              "phone-call",
+              "automatic-or-recorded-call",
+              "text-message",
+              "messaging-app",
+              "post",
+              "in-person"
+            ]
+          },
+          "description": "The means the answer covers, such as email or text message"
+        },
+        "answered_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they said so"
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "way"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "way": {
+              "enum": [
+                "web-form",
+                "email",
+                "phone",
+                "text-message",
+                "messaging-app",
+                "paper",
+                "in-person"
+              ],
+              "description": "How they said it"
+            }
+          },
+          "description": "How the answer reached the business"
+        },
+        "told": {
+          "type": "object",
+          "required": [
+            "wording"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "wording": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The words they were shown or read, terms included"
+            }
+          },
+          "description": "What they were told before they answered"
+        },
+        "loyalty_program": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The loyalty program id, when the yes is to joining one"
+        }
+      },
+      "refs": [
+        {
+          "field": "party",
+          "to": "party"
+        },
+        {
+          "field": "loyalty_program",
+          "to": "loyalty-program"
+        }
+      ],
+      "need_now": {
+        "discovery": 0.2,
+        "validation": 0.4,
+        "beachhead": 0.7,
+        "scale": 0.9,
+        "platform": 0.9
+      },
+      "why": "From the first waiting list or selling email, a business may write only to those who may be written to, and has to show who said yes, to what and when, and stop when they say stop"
+    },
+    {
+      "id": "people-program",
+      "title": "People program",
+      "description": "One program the business runs for its people, or for people it hopes to hire: what it is for, whom it reaches, how somebody comes to be in it, what it gives and what that is worth, what it costs, who runs it and what each period showed. A right to leave is no program and stays in the pay plan.",
+      "folder": "business/people-programs",
+      "data": "master",
+      "lifecycle": "program",
+      "standard": "IRS Publication 15-B; APQC PCF 8.0 7.1.2.4, 7.1.2.9, 13.3.4.6 and 13.4.2.6",
+      "source_role": "of-record",
+      "required": [
+        "name",
+        "kind",
+        "purpose"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What people call it"
+        },
+        "kind": {
+          "enum": [
+            "recruiting",
+            "onboarding",
+            "development",
+            "high-performer",
+            "leadership",
+            "succession",
+            "inclusion",
+            "engagement",
+            "services",
+            "change",
+            "knowledge",
+            "other"
+          ],
+          "description": "What sort of program it is"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What it is for: the need it answers and what would be better because of it"
+        },
+        "reaches": {
+          "type": "object",
+          "required": [
+            "whom"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "whom": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Which people it wants to reach, inside or outside the business"
+            }
+          },
+          "description": "Whom it is meant to reach"
+        },
+        "joining": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {
+            "grounds": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What earns a place or an award, or on what evidence people are picked, the same for everyone looked at"
+            },
+            "picked_by": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "description": "Who picks, by role id"
+            }
+          },
+          "description": "How people come to be in it"
+        },
+        "gives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "what"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "recognition",
+                  "task",
+                  "guidance",
+                  "service",
+                  "event",
+                  "introduction",
+                  "information"
+                ],
+                "description": "What sort of thing it is"
+              },
+              "what": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What is given or done, such as a walk round the site, a mentor, a counseling line or a way to find a knowledge base"
+              },
+              "worth": {
+                "type": "object",
+                "required": [
+                  "value",
+                  "currency"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "The amount"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$",
+                    "description": "The currency, by its three letter code"
+                  }
+                },
+                "description": "What one of it is worth"
+              },
+              "when": {
+                "type": "string",
+                "minLength": 1,
+                "description": "How often or when it is given, such as each quarter or after a year"
+              }
+            }
+          },
+          "description": "What people get in it, one line for each thing"
+        },
+        "cost": {
+          "type": "object",
+          "required": [
+            "value",
+            "currency",
+            "per"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The amount"
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "The currency, by its three letter code"
+            },
+            "per": {
+              "enum": [
+                "once",
+                "month",
+                "quarter",
+                "year"
+              ],
+              "description": "The stretch of time the amount is for, or once"
+            }
+          },
+          "description": "What the program costs the business"
+        },
+        "periods": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "found"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "found": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Whether it did good, and what shows that"
+              }
+            }
+          },
+          "description": "What came of it, one line for each period looked at"
+        },
+        "run_by": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "part"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "part": {
+                "enum": [
+                  "owns",
+                  "runs",
+                  "guides",
+                  "backs",
+                  "hears"
+                ],
+                "description": "What they do: answer for it and keep it up to date, run it, guide the people in it, back it as a leader, or hear how it went"
+              },
+              "person": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The person, by people record id"
+              }
+            }
+          },
+          "description": "Who has a part in running it"
+        }
+      },
+      "refs": [
+        {
+          "field": "joining.picked_by",
+          "to": "role"
+        },
+        {
+          "field": "run_by[].person",
+          "to": "people"
+        }
+      ],
+      "need_now": {
+        "discovery": 0,
+        "validation": 0.05,
+        "beachhead": 0.2,
+        "scale": 0.5,
+        "platform": 0.8
+      },
+      "why": "Once the business hires, how people are found, welcomed, picked and thanked has to be the same for everyone and has to be seen to work; before that there is nobody to run a program for"
+    },
+    {
+      "id": "employee-communication",
+      "title": "Employee communication plan",
+      "description": "The plan of what the business tells its own people over one period, or about one project or change: what it should bring about, which groups are spoken to, by which channels, and each message planned, with who says it and on which day. The finished words of a message and the day it went out are another record.",
+      "folder": "business/employee-communications",
+      "data": "master",
+      "lifecycle": "document",
+      "standard": "ISO 9001:2015 clause 7.4; APQC PCF 8.0 7.1.1.7, 7.8.1, 8.1.3.5 and 13.4.2.4",
+      "source_role": "of-record",
+      "required": [
+        "title",
+        "period",
+        "aim"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the plan is called"
+        },
+        "period": {
+          "type": "object",
+          "required": [
+            "starts"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "starts": {
+              "type": "string",
+              "format": "date",
+              "description": "The first day it covers"
+            },
+            "ends": {
+              "type": "string",
+              "format": "date",
+              "description": "The last day it covers"
+            }
+          },
+          "description": "The time it covers"
+        },
+        "aim": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What people should know, feel sure of or do afterwards"
+        },
+        "serves": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {
+            "project": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$",
+              "description": "The project id it tells people about"
+            },
+            "change_request": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$",
+              "description": "The change request id it tells people about"
+            },
+            "services": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "description": "The service ids it tells people about"
+            },
+            "goals": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "description": "The goal ids it tells people about"
+            }
+          },
+          "description": "What the plan is for, when it is for one piece of work and not for the business as a whole"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The group's short id inside this plan"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What the group is called, such as the night shift or new managers"
+              },
+              "units": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "description": "The org unit ids it is made of"
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "description": "The role ids it is made of"
+              }
+            }
+          },
+          "description": "The groups spoken to"
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "way"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The channel's short id inside this plan"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called, such as the Monday stand-up or the staff newsletter"
+              },
+              "way": {
+                "enum": [
+                  "in-person",
+                  "meeting",
+                  "course",
+                  "visit",
+                  "email",
+                  "chat",
+                  "app",
+                  "website",
+                  "paper",
+                  "post",
+                  "notice-board",
+                  "other"
+                ],
+                "description": "How it reaches people"
+              },
+              "read_by": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "description": "The ids of this plan's groups that read or hear it"
+              },
+              "keeper": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "Who runs it, by people record id"
+              }
+            }
+          },
+          "description": "The channels used, and who reads and runs each"
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "groups",
+              "says"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The planned message's short id inside this plan"
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "description": "The ids of this plan's groups it is for"
+              },
+              "says": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What the group is to be told, in short: what changes for it and what stays"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Why it is being done, as this group is to be told it"
+              },
+              "channel": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The id of this plan's channel it goes through"
+              },
+              "speaker": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "Who says it, or in whose name it goes, by people record id"
+              },
+              "writer": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "Who writes the words, by people record id"
+              },
+              "checker": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "Who reads the words before they go, by people record id; words about a union are checked for any threat or promise"
+              },
+              "moment": {
+                "enum": [
+                  "before",
+                  "during",
+                  "after"
+                ],
+                "description": "Where it falls beside the change, launch or course it is about"
+              },
+              "send_on": {
+                "type": "string",
+                "format": "date",
+                "description": "The day the group is to hear it; the days put the groups in order"
+              },
+              "repeats": {
+                "enum": [
+                  "once",
+                  "daily",
+                  "weekly",
+                  "monthly",
+                  "quarterly",
+                  "yearly"
+                ],
+                "description": "How often it is said again"
+              },
+              "help": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Where the group gets help or asks a question"
+              }
+            }
+          },
+          "description": "Each message planned; a point told to two groups in two ways is two rows"
+        },
+        "replaces": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The employee communication plan id this one takes the place of; that one is then superseded"
+        }
+      },
+      "refs": [
+        {
+          "field": "serves.project",
+          "to": "project"
+        },
+        {
+          "field": "serves.change_request",
+          "to": "change-request"
+        },
+        {
+          "field": "serves.services",
+          "to": "service"
+        },
+        {
+          "field": "serves.goals",
+          "to": "goal"
+        },
+        {
+          "field": "groups[].units",
+          "to": "org-unit"
+        },
+        {
+          "field": "groups[].roles",
+          "to": "role"
+        },
+        {
+          "field": "channels[].keeper",
+          "to": "people"
+        },
+        {
+          "field": "messages[].speaker",
+          "to": "people"
+        },
+        {
+          "field": "messages[].writer",
+          "to": "people"
+        },
+        {
+          "field": "messages[].checker",
+          "to": "people"
+        },
+        {
+          "field": "replaces",
+          "to": "employee-communication"
+        }
+      ],
+      "need_now": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.4,
+        "platform": 0.6
+      },
+      "why": "While a few people share a room everyone hears the news; once there are groups that do not meet, someone has to plan who is told what, when and by whom, or some hear it late or not at all"
+    },
+    {
+      "id": "relationship",
+      "title": "Relationship",
+      "description": "One party in one role to the business: a customer, a lender, a candidate, a regulator, a journalist or a partner. The party record names them once; this says what they are to the business, why them, who looks after them, who speaks for them, how they were found and what each side gains. How well it is aligned is worked out from its evidence and stored nowhere.",
+      "folder": "business/relationships",
+      "data": "master",
+      "lifecycle": "relationship",
+      "standard": "The relationships view (one relationship for each party in each role); ISO 44001:2017; ISO 9001:2015 clause 4.2; 29 CFR 1602.14; ISO 30405:2023",
+      "source_role": "of-record",
+      "required": [
+        "party",
+        "role"
+      ],
+      "properties": {
+        "party": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The person or organization it is with, by party record id. Contact details are kept elsewhere"
+        },
+        "role": {
+          "enum": [
+            "cofounder",
+            "employee",
+            "advisor",
+            "customer",
+            "investor",
+            "lender",
+            "board-member",
+            "partner",
+            "supplier",
+            "government-body",
+            "association",
+            "union",
+            "journalist",
+            "community"
+          ],
+          "description": "What they are, or could become, to the business; one party in two roles has two relationships"
+        },
+        "why_them": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why this party and not another"
+        },
+        "owner": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Who in the business looks after it, by people record id"
+        },
+        "owner_since": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the person who looks after it took it on"
+        },
+        "owner_duties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What that person has to do for it, one line for each duty"
+        },
+        "standing_wanted": {
+          "enum": [
+            "weak",
+            "sound",
+            "strong"
+          ],
+          "description": "How strong the relationship needs to be. How it stands now is a dated judgement in a record of its own"
+        },
+        "member": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who holds the membership, the business itself or one named person, when the relationship is with an association"
+        },
+        "review_due": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it is next looked at again"
+        },
+        "government_level": {
+          "enum": [
+            "local",
+            "regional",
+            "national",
+            "international"
+          ],
+          "description": "The level of government the body works at, when it is a government body"
+        },
+        "speaks_for_them": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "person"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "person": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The person, by party record id"
+              },
+              "part": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What they answer for or decide there"
+              },
+              "checked_on": {
+                "type": "string",
+                "format": "date",
+                "description": "The day it was last checked that they still speak for the other side"
+              }
+            }
+          },
+          "description": "Who speaks for the other side"
+        },
+        "reach": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {
+            "medium": {
+              "enum": [
+                "print",
+                "broadcast",
+                "online",
+                "podcast",
+                "newsletter",
+                "social",
+                "other"
+              ],
+              "description": "The kind of outlet"
+            },
+            "area": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The place or subject it covers"
+            },
+            "audience": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Who reads, hears or watches it"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many people that is"
+            },
+            "read_on": {
+              "type": "string",
+              "format": "date",
+              "description": "The day the size was read"
+            }
+          },
+          "description": "Whom a journalist or outlet reaches"
+        },
+        "found": {
+          "type": "object",
+          "required": [
+            "way"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "way": {
+              "enum": [
+                "they-came",
+                "referral",
+                "introduction",
+                "event",
+                "search",
+                "public-list",
+                "agency",
+                "other"
+              ],
+              "description": "How they were found"
+            },
+            "where": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The place, list, event or agency"
+            },
+            "referred_by": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$",
+              "description": "The employee who put them forward, by people record id"
+            },
+            "introduced_by": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$",
+              "description": "The relationship id that made the introduction"
+            }
+          },
+          "description": "Where the business came across them"
+        },
+        "gains": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {
+            "us": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What the business needs or hopes to get"
+            },
+            "them": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What they need or would gain"
+            }
+          },
+          "description": "What each side would get from it"
+        },
+        "keep_until": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the record is deleted, set by the law or rule that says how long it is kept"
+        },
+        "candidate": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {
+            "requisition": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$",
+              "description": "The job requisition id they are considered for"
+            },
+            "applied_on": {
+              "type": "string",
+              "format": "date",
+              "description": "The day they applied"
+            },
+            "skills": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "description": "What they can do, by skill id, so they can be found again"
+            },
+            "wants": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What they would want from a job"
+            },
+            "worked_here_before": {
+              "type": "boolean",
+              "description": "True when they worked for the business before"
+            },
+            "choice": {
+              "enum": [
+                "chosen",
+                "in-reserve",
+                "refused",
+                "withdrew"
+              ],
+              "description": "What was decided on them for this job"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Why, in terms of the job"
+            },
+            "told_on": {
+              "type": "string",
+              "format": "date",
+              "description": "The day they were told"
+            },
+            "ask_again_for": {
+              "type": "string",
+              "minLength": 1,
+              "description": "For which later work they could be asked"
+            }
+          },
+          "description": "For someone who could work for the business: where they stand for a job"
+        }
+      },
+      "refs": [
+        {
+          "field": "party",
+          "to": "party"
+        },
+        {
+          "field": "owner",
+          "to": "people"
+        },
+        {
+          "field": "speaks_for_them[].person",
+          "to": "party"
+        },
+        {
+          "field": "found.referred_by",
+          "to": "people"
+        },
+        {
+          "field": "found.introduced_by",
+          "to": "relationship"
+        },
+        {
+          "field": "candidate.skills",
+          "to": "skill"
+        }
+      ],
+      "need_now": {
+        "discovery": 0.5,
+        "validation": 0.7,
+        "beachhead": 0.8,
+        "scale": 0.8,
+        "platform": 0.8
+      },
+      "why": "From the first person it talks to, a business has to know whom it has and whom it could have in each role, who looks after them and what happens next, or people go quiet and nobody notices"
+    }
+  ]
+}

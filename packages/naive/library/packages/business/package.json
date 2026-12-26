@@ -1,0 +1,30 @@
+{
+  "name": "business",
+  "title": "Business",
+  "kind": "data",
+  "purpose": "The records several functions write, so the business owns them and no one function does (the placement rule, theorem T8). One file per record at business/<type>/<id>.json. Never complete.",
+  "required": [],
+  "optional": [],
+  "refs": [],
+  "gates": [
+    "freshness"
+  ],
+  "layer": "operations",
+  "records": [
+    "consent",
+    "people-program",
+    "employee-communication",
+    "relationship"
+  ],
+  "schemas": [
+    "packages/naive/src/records/consent.schema.json",
+    "packages/naive/src/records/people-program.schema.json",
+    "packages/naive/src/records/employee-communication.schema.json",
+    "packages/naive/src/records/relationship.schema.json"
+  ],
+  "templates": [],
+  "checks": [],
+  "skill": null,
+  "use_model": [],
+  "complete": false
+}

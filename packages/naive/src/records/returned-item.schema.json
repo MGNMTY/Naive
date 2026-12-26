@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "returned-item.schema.json",
+  "title": "Returned item",
+  "description": "One unit of a product that came back, followed as a case from the day it arrived to where it ended up: which product and which serial or lot, what each look at it found, and where it went. A record is one unit, so how many arrived is counted. At <business>/support/returned-items/<id>.json (ISO 9001:2015 clause 8.7; schema.org OfferItemCondition; APQC PCF 8.0 6.2.4.1, 6.2.4.2 and 6.3.2.3).",
+  "type": "object",
+  "required": [
+    "id",
+    "item"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in-progress",
+        "resolved",
+        "closed",
+        "withdrawn"
+      ],
+      "description": "Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows"
+    },
+    "item": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The inventory item id it is one of"
+    },
+    "return": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The return authorisation id it came back under, which names the customer, the order and why it came back"
+    },
+    "serial": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The serial number marked on it, when it has one"
+    },
+    "lot": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The lot id it came from, when it is traced by lot"
+    },
+    "received_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it came in"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "on",
+          "condition"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was looked at"
+          },
+          "by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who looked, by people record id"
+          },
+          "how": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was checked and how"
+          },
+          "condition": {
+            "enum": [
+              "as-new",
+              "used",
+              "repairable",
+              "beyond-repair"
+            ],
+            "description": "The state it was found in"
+          }
+        }
+      },
+      "description": "Each time it was looked at; a second person's look and the look after a repair are lines of their own"
+    },
+    "ended": {
+      "type": "object",
+      "required": [
+        "where",
+        "on"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "where": {
+          "enum": [
+            "stock",
+            "customer",
+            "supplier",
+            "used-for-parts",
+            "recycled",
+            "scrapped"
+          ],
+          "description": "Where it went in the end"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it left the returns shelf"
+        }
+      },
+      "description": "Where it ended up"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Returned item follows the case lifecycle",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open"
+        },
+        "in-progress": {
+          "stage": "open"
+        },
+        "resolved": {
+          "stage": "done"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "withdrawn": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as open"
+        },
+        "start": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} on."
+        },
+        "resolve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} resolved once the work is done."
+        },
+        "reopen": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reopens {id} when the resolution did not hold."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, confirming the resolution."
+        },
+        "withdraw": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person withdraws {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": "in-progress",
+          "on": "resolve",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "on": "reopen",
+          "to": "in-progress"
+        },
+        {
+          "from": "resolved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in-progress",
+          "on": "withdraw",
+          "to": "withdrawn"
+        }
+      ]
+    }
+  ]
+}

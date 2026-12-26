@@ -408,6 +408,114 @@
         "fail": "The runner reports that {id} failed.",
         "cancel": "Only a person cancels {id}."
       }
+    },
+    "relationship": {
+      "start": "proposed",
+      "absorbing": [
+        "dropped",
+        "ended"
+      ],
+      "rows": [
+        {
+          "event": "accept",
+          "from": "proposed",
+          "to": "prospect",
+          "who": "person"
+        },
+        {
+          "event": "drop",
+          "from": "proposed",
+          "to": "dropped",
+          "who": "person"
+        },
+        {
+          "event": "contact",
+          "from": "prospect",
+          "to": "contacted",
+          "who": "person"
+        },
+        {
+          "event": "engage",
+          "from": "contacted",
+          "to": "engaged",
+          "who": "system",
+          "system": "naive:evidence"
+        },
+        {
+          "event": "decline",
+          "from": "contacted",
+          "to": "declined",
+          "who": "system",
+          "system": "naive:evidence"
+        },
+        {
+          "event": "decline",
+          "from": "engaged",
+          "to": "declined",
+          "who": "system",
+          "system": "naive:evidence"
+        },
+        {
+          "event": "lapse",
+          "from": "contacted",
+          "to": "lapsed",
+          "who": "system",
+          "system": "clock"
+        },
+        {
+          "event": "lapse",
+          "from": "engaged",
+          "to": "lapsed",
+          "who": "system",
+          "system": "clock"
+        },
+        {
+          "event": "re-engage",
+          "from": "declined",
+          "to": "contacted",
+          "who": "person"
+        },
+        {
+          "event": "re-engage",
+          "from": "lapsed",
+          "to": "contacted",
+          "who": "person"
+        },
+        {
+          "event": "commit",
+          "from": "engaged",
+          "to": "committed",
+          "who": "person"
+        },
+        {
+          "event": "end",
+          "from": "committed",
+          "to": "ended",
+          "who": "person"
+        }
+      ],
+      "stages": {
+        "proposed": "proposed",
+        "dropped": "gone",
+        "prospect": "open",
+        "contacted": "open",
+        "engaged": "open",
+        "declined": "open",
+        "lapsed": "open",
+        "committed": "done",
+        "ended": "gone"
+      },
+      "why": {
+        "accept": "Only a person takes {id} on as someone to reach.",
+        "drop": "Only a person drops {id}.",
+        "contact": "Only a person reaches out to {id}, because it speaks for the business.",
+        "engage": "{id} is engaged when the evidence records the next step the two sides agreed.",
+        "decline": "{id} is declined when the evidence records that they said no.",
+        "lapse": "{id} lapses when it is quiet past its follow-up time; the clock reports it, and never after a commitment.",
+        "re-engage": "Only a person reaches out to {id} again.",
+        "commit": "Only a person commits the business to {id}.",
+        "end": "Only a person ends {id}."
+      }
     }
   }
 }
