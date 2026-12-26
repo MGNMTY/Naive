@@ -32,7 +32,7 @@
     "acceptance": [
       "packages/naive/src/router/budget-held-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "8edf9ded82ef7dc65f10b24642eb68f2a56faeb6",
     "frozen": [
       "packages/naive/src/router/budget-held-test.ts"
     ],
