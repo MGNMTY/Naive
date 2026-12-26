@@ -321,6 +321,141 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 11 | open | not built (owner F-master): a person who leaves while a review, a case or a training plan is part way |
 | 12 | answered | a person approves, signs and decides; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
+The record types below answer only the questions whose answer is their own.
+The [shared gap table](../README.md#shared-gap-table-for-record-types) answers the rest.
+
+### Gap table for the `assessment-tool` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): two ways in use at once to judge the same skill for the same job, and which one a candidate gets |
+
+### Gap table for the `background-check` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): a second check ordered on one candidate for the same opening while the first still runs |
+
+### Gap table for the `bargaining-round` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): a second round opened with the same body on the same topics before the first one ended |
+
+### Gap table for the `benefit-claim` kind
+
+| # | State | Answer |
+|---|---|---|
+| 5 | open | not built (owner F-master): the provider never says what became of a claim it holds |
+| 7 | open | not built (owner F-master): the provider reports a claim refused or paid by mistake, and who has it corrected |
+| 10 | open | not built (owner F-master): two claims for the same loss of one person under the same benefit |
+
+### Gap table for the `benefit-enrollment` kind
+
+| # | State | Answer |
+|---|---|---|
+| 5 | open | not built (owner F-master): the provider never confirms a choice somebody made |
+| 7 | open | not built (owner F-master): the provider reports a wrong choice, cover or pay deduction, and who has it corrected |
+| 10 | open | not built (owner F-master): two choices of one person on the same benefit for the same days |
+
+### Gap table for the `career-plan` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): two plans in force for one person at once |
+
+### Gap table for the `compensation-plan` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): two plans in force for the same people on the same days, and which one sets their pay |
+
+### Gap table for the `departure` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): a second departure opened for one person who is already leaving, such as a dismissal after a resignation |
+| 11 | open | not built (owner F-master): a person who is leaving withdraws it, or stays past the last day, and what happens to the steps already taken |
+
+### Gap table for the `employee-certificate` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): two certificates that say the same thing about one person, such as one given again before the first ended |
+
+### Gap table for the `employee-journey` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): two descriptions of the same way through the business for the same people |
+
+### Gap table for the `employee-suggestion` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): the same idea sent in twice, by one person or by two, and who gets the answer |
+
+### Gap table for the `employer-promise` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): two promises in force to the same people |
+
+### Gap table for the `employment-contract` kind
+
+| # | State | Answer |
+|---|---|---|
+| 5 | open | not built (owner F-master): the other side never signs a contract that was issued |
+| 10 | open | not built (owner F-master): two contracts in force for one person on the same days |
+
+### Gap table for the `inclusion-plan` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): two plans that take the same aim for the same people over the same days |
+
+### Gap table for the `job-family` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): one job placed in two families |
+
+### Gap table for the `job-requisition` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): a second requisition opened for a seat that already has one open |
+
+### Gap table for the `leave-of-absence` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): a second leave asked for one person on days the first one covers |
+
+### Gap table for the `performance-review` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): two reviews of one person for the same or overlapping days |
+
+### Gap table for the `recruiting-event` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): the same event recorded twice, and which one the people who came belong to |
+
+### Gap table for the `succession-plan` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): two plans in force for one role |
+
+### Gap table for the `work-assignment` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): two assignments of one person to different work on the same days |
+
 ## Open work
 
 - Not built; owner F-master: record schemas for the employee case, the answers of staff to a survey and employee communication, account pointer and status fields on a person entry, and the role labor representative on the relationship kind.
