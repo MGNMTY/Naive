@@ -23,8 +23,11 @@ export const e3_4_2_10: Element = {
     clash: proposed({ none: "no record says what gives way when two promotions collide" }, TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: TradeCalendarDocument, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["compiled"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: TradeCalendarDocument, type: "compiled", place: "inside" },
+    { record: Campaign, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["compiled","stored"], CONTRACT_CHOICE),
   inputs: proposed([{ record: Campaign, place: "inside" }], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),

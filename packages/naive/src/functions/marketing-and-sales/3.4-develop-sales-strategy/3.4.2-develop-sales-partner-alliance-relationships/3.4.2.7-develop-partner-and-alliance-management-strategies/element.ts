@@ -5,8 +5,11 @@ import { StrategyTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { AllianceProgramDecision, Founder, PartnerResultsComputation } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
+import { Partner } from "../../../../../records/types/partner.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
@@ -28,11 +31,16 @@ export const e3_4_2_7: Element = {
     progress: proposed({ computed: PartnerResultsComputation, from: E3_5_5_3 }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: AllianceProgramDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: AllianceProgramDecision, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Relationship, place: "inside" },
     { record: Risk, place: "inside" },
+    { record: Partner, place: "inside" },
+    { record: Contract, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: DecisionRights, source: E3_4_2 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),

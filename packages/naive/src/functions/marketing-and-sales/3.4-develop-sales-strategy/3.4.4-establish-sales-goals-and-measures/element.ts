@@ -6,10 +6,12 @@ import { GoalTemplate, MetricTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { GoalChanged, MarketingAndSalesAgent, PipelineComputation, SalesForecast, SalesForecastComputed } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 
 const SalesGoalsRequest = owed("sales-goals", "request", "a request kind with no module yet", "sales goals");
@@ -45,6 +47,8 @@ export const e3_4_4: Element = {
   outputs: proposed([
     { record: SalesGoalsRequest, type: "stored", place: "inside" },
     { record: SalesMeasuresDecision, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

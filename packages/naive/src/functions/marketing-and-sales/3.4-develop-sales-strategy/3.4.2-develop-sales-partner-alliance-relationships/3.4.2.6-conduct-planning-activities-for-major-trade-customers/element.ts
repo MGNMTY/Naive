@@ -6,7 +6,9 @@ import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } fro
 import { CustomerAccount, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
+import { Customer } from "../../../../../records/types/customer.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { Meeting } from "../../../../../records/types/meeting.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
@@ -29,12 +31,17 @@ export const e3_4_2_6: Element = {
     progress: proposed({ record: SalesOrder }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CustomerAccount, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: CustomerAccount, type: "stored", place: "inside" },
+    { record: Meeting, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CustomerAccount, place: "inside" },
     { record: Relationship, place: "inside" },
     { record: Campaign, place: "inside" },
+    { record: Customer, place: "inside" },
+    { record: SalesOrder, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),

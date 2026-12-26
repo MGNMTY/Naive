@@ -6,6 +6,7 @@ import { MetricTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { CustomerManagementMeasuresDecision, CustomerMeasuresComputation, MarketingAndSalesAgent, SegmentBecamePrimary, StakeholderProfile } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
@@ -31,7 +32,10 @@ export const e3_4_5: Element = {
     target: proposed({ decision: CustomerManagementMeasuresDecision }, TEMPLATE_DRAFT),
     owner: proposed({ none: "the decision does not say who answers for each measure" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CustomerManagementMeasuresDecision, type: "stored", place: "inside" }], VIEW_DRAFT),
+  outputs: proposed([
+    { record: CustomerManagementMeasuresDecision, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Segment, place: "inside" },
