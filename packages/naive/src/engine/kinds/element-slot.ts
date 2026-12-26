@@ -29,8 +29,8 @@
 // Timeline emission for slot transitions lives in `./element-slot-timeline.ts`. Declarations on disk still read back
 // through `functions/metamodel/element-nodes.ts`, which admits each tag's events through this table.
 
-import type { Actor, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId, parseNodeId, producer } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../statechart/src/machine.ts";
+import { describe, nodeId, parseNodeId, producer } from "../../../../statechart/src/machine.ts";
 import type {} from "../../platform/graph/naive-words.ts";
 
 const KIND = "element-slot" as KindId;

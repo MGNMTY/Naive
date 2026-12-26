@@ -1,7 +1,7 @@
 /-
   The kernel's statechart machine over configurations (EE-499). This file models SCXML 1.0's
   Appendix D as executable definitions, and proves its properties for every chart, configuration and event.
-  `packages/kernel/src/machine/macrostep.ts` runs XState, which follows that algorithm on every chart a kind may have
+  `packages/statechart/src/macrostep.ts` runs XState, which follows that algorithm on every chart a kind may have
   (EE-549). `Naive/Generated/StatechartCases.lean` holds its results, and `lake build` checks each one against the
   definitions here.
 

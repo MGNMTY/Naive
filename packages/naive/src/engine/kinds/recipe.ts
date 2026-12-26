@@ -1,5 +1,5 @@
 // The recipe as a node kind (EE-300): one route pattern's recipe on recipes/<pattern>, on the one machine every node
-// kind runs (packages/kernel/src/machine/machine.ts). This file is the table and the fold that admits a
+// kind runs (packages/statechart/src/machine.ts). This file is the table and the fold that admits a
 // recipe's events; the route that writes, accepts and monitors a recipe is packages/naive/src/router/recipes.ts, which
 // asks this table before a write lands, before an accept and before the monitor files a rollback question. The table
 // was checked first as a TLA+ model, docs/master/B15-programs/models/recipe/Recipe.tla.
@@ -30,8 +30,8 @@
 // counted only when that recipe is live at the end; nothing fires `decide-rollback` yet, because the decision door
 // answers the question and a question no longer open is simply not read; and the recipe's events on the timeline.
 
-import type { Actor, EventOf, FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx } from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, EventOf, FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx } from "../../../../statechart/src/machine.ts";
+import { describe, nodeId, producer, step } from "../../../../statechart/src/machine.ts";
 import { decision } from "./decision.ts";
 import type {} from "../../platform/graph/naive-words.ts";
 

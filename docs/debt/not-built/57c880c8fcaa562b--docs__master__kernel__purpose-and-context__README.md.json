@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/purpose-and-context/README.md",
-  "anchor": "57c880c8fcaa562b",
-  "owner": "F-master",
-  "text": "Bound to `packages/naive/src/platform/graph/admit.ts` (the door today) and `packages/kernel/src/machine/machine.ts` (`step`, `replay`). The single IDEF0 box above is not built as one module."
-}
