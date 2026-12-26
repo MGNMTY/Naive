@@ -4,11 +4,12 @@ import { PgClient } from "@effect/sql-pg";
 import { Effect, Layer, ManagedRuntime, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../../core/effect/fs.ts";
-import { Records, RecordsLive } from "../records.ts";
+import { Records, RecordsLive, type Session } from "../records.ts";
 import { startPostgres } from "../postgres-for-tests.ts";
 import { found, makeRecordTables, makeTables } from "../tables.ts";
 import { addedColumns, refillStatements, tableFor } from "./table-from-schema.ts";
 import { readFileSync } from "node:fs";
+import { readSchema } from "../../../records/index.ts";
 
 type Row = Record<string, unknown>;
 const DB = `naive_fills_${process.pid}`, OWNER = "naive_fills_owner", B = "magnanimity";
@@ -27,8 +28,8 @@ await owner.runPromise(makeRecordTables);
 await owner.runPromise(found({ business: { id: B, name: "Magnanimity" }, people: [{ id: `${B}-ada`, name: "Test founder", role: "owner", key: "test-key-ada" }], rights: { owner: { "*": ["read", "write", "approve"] } }, gated: [] }));
 
 // makeTables has already made every record type's table and its copy; this one is the competitor's.
-const schema = JSON.parse(readFileSync(new URL("../../../records/competitor.schema.json", import.meta.url), "utf8"));
-const table = tableFor("competitor", schema);
+const schema = readSchema("competitor");
+const table = tableFor("competitor", schema as never);
 
 const app = ManagedRuntime.make(RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: Redacted.make(pg.url("naive_app", DB)) }))));
 const write = (id: string, base: number, value: Record<string, unknown>) => app.runPromise(Effect.gen(function* () {
@@ -41,6 +42,18 @@ const read = (q: string) => app.runPromise(Effect.gen(function* () {
   const s = yield* r.connect("test-key-ada");
   return yield* r.as(s, sql.unsafe<Row>(q));
 }).pipe(Effect.orDie));
+
+/** Asks the records a question through the door, as the founder. */
+const ask = <A, E>(work: (r: typeof Records.Service, s: Session) => Effect.Effect<A, E>) => app.runPromise(Effect.gen(function* () {
+  const r = yield* Records;
+  const s = yield* r.connect("test-key-ada");
+  return yield* work(r, s);
+}).pipe(Effect.orDie));
+const tried = <A, E>(work: (r: typeof Records.Service, s: Session) => Effect.Effect<A, E>) => app.runPromise(Effect.exit(Effect.gen(function* () {
+  const r = yield* Records;
+  const s = yield* r.connect("test-key-ada");
+  return yield* work(r, s);
+})));
 
 const rival = (name: string, basis: "interview" | "public-source" | "guess", more: Record<string, unknown> = {}) =>
   ({ id: "rival", name, kind: "competitor", basis, offering: "Test offering", does: ["one thing", "another"], price: { text: "$20 a seat a month" }, ...more });
@@ -151,6 +164,28 @@ const cases: readonly (readonly [string, () => Promise<boolean>, string])[] = [
     const out = await app.runPromise(Effect.exit(Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe(`insert into ${table.name} (business, id, n, name) values ('${B}', 'z', 1, 'Made up')`))));
     return out._tag === "Failure";
   }, "naive_app holds select alone"],
+  ["a question is answered by the table's own columns", async () => {
+    await write("asked", 0, { ...rival("Second rival", "guess"), id: "rival-two" });
+    const found = await ask((r, s) => r.only(s, "competitor", { basis: "guess" }));
+    const straight = await asOwner(`select id from ${table.name} where basis = 'guess' order by id`);
+    const mine = found.map((f) => f.id).sort().join(","), theirs = straight.map((r) => String(r["id"])).sort().join(",");
+    return mine === theirs && found.some((f) => f.id === "asked" && (f.value as { name: string }).name === "Second rival");
+  }, "only should filter in the database and still return the whole record"],
+  ["a field kept whole in rest is refused by name, never searched for silently", async () => {
+    const out = await tried((r, s) => r.only(s, "competitor", { price: "anything" }));
+    return out._tag === "Failure" && JSON.stringify(out.cause).includes("kept-whole");
+  }, "price has no column of its own, so the question must be refused"],
+  ["counting by a column is done in the database", async () => {
+    const counts = await ask((r, s) => r.tally(s, "competitor", "basis"));
+    const straight = await asOwner(`select basis, count(*)::int as n from ${table.name} group by 1 order by 1`);
+    const mine = counts.map((c) => `${String(c.is)}=${c.n}`).sort().join(",");
+    const theirs = straight.map((r) => `${String(r["basis"])}=${Number(r["n"])}`).sort().join(",");
+    return counts.length > 1 && mine === theirs;
+  }, "the counts must match what the table itself says"],
+  ["a question about a type with no table of its own is refused, not answered wrongly", async () => {
+    const out = await tried((r, s) => r.only(s, "not-a-type", {}));
+    return out._tag === "Failure";
+  }, "an unknown or tableless type has no columns to ask about"],
 ];
 
 let held = 0;

@@ -1,10 +1,9 @@
 /** The table a record type gets is worked out from its schema, and nothing is dropped. */
 import assert from "node:assert";
-import { readFileSync } from "node:fs";
+import { readSchema } from "../../../records/index.ts";
 import { copySql, needsExtensions, tableFor, tableSql } from "./table-from-schema.ts";
 
-const schema = (name: string): unknown =>
-  JSON.parse(readFileSync(new URL(`../../../records/${name}.schema.json`, import.meta.url), "utf8"));
+const schema = (name: string): unknown => readSchema(name);
 
 const cases: readonly (readonly [string, () => void])[] = [
   ["every field of the schema becomes a column or waits in rest", () => {
@@ -68,6 +67,21 @@ const cases: readonly (readonly [string, () => void])[] = [
     const t = tableFor("odd", { properties: { for: { type: "string" }, for_: { type: "string" } } });
     assert.equal(t.columns.length, 1);
     assert.ok(t.inRest.includes("for_"), "the second is kept whole instead");
+  }],
+  ["a field that names its kind by pointing at another schema still gets a column", () => {
+    const words = { enum: ["customer", "investor"] };
+    const t = tableFor("pointing", { properties: { audience: { $ref: "audience.schema.json" } } }, () => words as never);
+    assert.equal(t.columns.find((c) => c.field === "audience")?.type, "text");
+    assert.equal(t.inRest.length, 0);
+  }],
+  ["a field pointing at a schema that is an object is still kept whole", () => {
+    const t = tableFor("pointing", { properties: { price: { $ref: "price.schema.json" } } }, () => ({ type: "object" }) as never);
+    assert.equal(t.columns.length, 0);
+    assert.ok(t.inRest.includes("price"));
+  }],
+  ["a field pointing at a schema nobody can read is kept whole, never guessed", () => {
+    const t = tableFor("pointing", { properties: { who: { $ref: "gone.schema.json" } } }, () => undefined);
+    assert.ok(t.inRest.includes("who"));
   }],
   ["a schema with nothing in it still makes a table", () => {
     const sql = tableSql(tableFor("empty", {}));
