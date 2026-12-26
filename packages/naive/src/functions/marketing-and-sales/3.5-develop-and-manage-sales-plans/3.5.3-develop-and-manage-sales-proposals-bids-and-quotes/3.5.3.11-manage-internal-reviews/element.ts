@@ -4,7 +4,9 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { IssueQuoteDecision, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { Meeting } from "../../../../../records/types/meeting.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
+import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { Quote } from "../../../../../records/types/quote.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
 
@@ -24,9 +26,10 @@ export const e3_5_3_11: Element = {
     by: proposed({ decision: IssueQuoteDecision }, TEMPLATE_DRAFT),
     next: proposed({ decision: IssueQuoteDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: IssueQuoteDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([{ record: Meeting, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: Opportunity, place: "inside" },
     { record: Quote, place: "inside" },
     { record: Risk, place: "inside" },
     { record: Obligation, place: "inside" },

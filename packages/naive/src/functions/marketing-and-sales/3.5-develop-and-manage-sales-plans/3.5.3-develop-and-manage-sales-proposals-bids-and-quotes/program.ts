@@ -2,12 +2,18 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e3_5_3 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
 import { Customer } from "../../../../records/types/customer.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
+import { whetherToBid } from "./3.5.3.3-review-rfp-rfq-request/whether-to-bid.ts";
+import { againstOurPlans } from "./3.5.3.5-validate-with-strategy-business-plans/against-our-plans.ts";
+import { askForAnOffer } from "./3.5.3.7-develop-solution-and-delivery-approach/ask-for-an-offer.ts";
+import { askForPeople } from "./3.5.3.8-identify-staffing-requirements/ask-for-people.ts";
+import { whetherItPays } from "./3.5.3.10-conduct-profitability-analysis/whether-it-pays.ts";
+import { reviewTheQuote } from "./3.5.3.11-manage-internal-reviews/review-the-quote.ts";
+import { putToWhoeverDecides } from "./3.5.3.12-manage-internal-approvals/put-to-whoever-decides.ts";
 
 export const program = process(e3_5_3, {
   title: "Develop and manage sales proposals, bids, and quotes",
@@ -24,66 +30,31 @@ export const program = process(e3_5_3, {
       exit: unchecked,
       tasks: {},
     }),
-    "3.5.3.3": activity({
-      title: "Review RFP/RFQ request",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "3.5.3.3": whetherToBid,
     "3.5.3.4": activity({
       title: "Perform competitive analysis",
       entry: unwritten,
       exit: unchecked,
       tasks: {},
     }),
-    "3.5.3.5": activity({
-      title: "Validate with strategy/business plans",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "3.5.3.5": againstOurPlans,
     "3.5.3.6": activity({
       title: "Understand customer business and requirements",
       entry: unwritten,
       exit: unchecked,
       tasks: {},
     }),
-    "3.5.3.7": activity({
-      title: "Develop solution and delivery approach",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "3.5.3.8": activity({
-      title: "Identify staffing requirements",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "3.5.3.7": askForAnOffer,
+    "3.5.3.8": askForPeople,
     "3.5.3.9": activity({
       title: "Develop pricing and scheduling estimates",
       entry: unwritten,
       exit: unchecked,
       tasks: {},
     }),
-    "3.5.3.10": activity({
-      title: "Conduct profitability analysis",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "3.5.3.11": activity({
-      title: "Manage internal reviews",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "3.5.3.12": activity({
-      title: "Manage internal approvals",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "3.5.3.10": whetherItPays,
+    "3.5.3.11": reviewTheQuote,
+    "3.5.3.12": putToWhoeverDecides,
     "3.5.3.13": activity({
       title: "Submit/present bid/proposal/quote to customer",
       entry: unwritten,
@@ -105,5 +76,5 @@ export const program = process(e3_5_3, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E3_1_1] },
-  writes: [Customer, DecisionRecord, Handoff, Opportunity],
+  writes: [Customer, Handoff, Opportunity],
 });
