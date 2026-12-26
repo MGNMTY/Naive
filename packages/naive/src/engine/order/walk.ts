@@ -53,7 +53,7 @@ export const inOrder = <R = never>(chart: Chart, steps: Steps<R>, lacks: Lacks<R
     DurableDeferred.raceAll({ name, success: Came, error: TurnedDown, effects: effects as [Effect.Effect<Came, TurnedDown, R | Run>] });
 
   /** Waits until a task lacks nothing. What it lacks is looked up anew each time somebody says to look. */
-  const inputsOf = (id: string, nth: number, facts: Facts, look = 1): Effect.Effect<void, never, R | Run> => Effect.gen(function* () {
+  const inputsOf: (id: string, nth: number, facts: Facts, look?: number) => Effect.Effect<void, never, R | Run> = Effect.fnUntraced(function* (id, nth, facts, look = 1) {
     const asks = lacks[id];
     if (!asks) return;
     const still = yield* Activity.make({ name: `${id}/${nth}/lacks/${look}`, success: Schema.Array(Schema.String), execute: asks(facts) });

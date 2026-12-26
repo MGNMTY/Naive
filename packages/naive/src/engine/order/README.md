@@ -4,7 +4,8 @@ Up: [engine](../README.md)
 
 ## What this is
 
-Runs a BPMN chart: which activity has to follow which inside one process (EE-550). The chart says only that. What an activity needs is in its inputs, and a chart never begins one before they are there. No process on main runs from a chart yet: not built.
+Runs a BPMN chart: which activity has to follow which inside one process (EE-550). The chart says only that. What an activity needs is in its inputs, and a chart never begins one before they are there.
+No process on main runs from a chart yet: not built.
 
 ```mermaid
 flowchart LR
@@ -52,4 +53,5 @@ Every other part is refused by its id, before a run begins. So is a chart with a
 
 - Called by: nothing on main yet.
 - Calls: `bpmn-moddle`, which reads the file, and Effect's own workflow engine.
-- Records: none. A run's journal belongs to the engine it is given. A run that goes on after its program died is not tried on main, which has no journal on Postgres: not built.
+- Records: none. A run's journal belongs to the engine it is given.
+  A run that goes on after its program died is not tried on main, which has no journal on Postgres: not built.
