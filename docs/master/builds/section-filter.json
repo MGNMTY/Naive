@@ -108,6 +108,17 @@
       ],
       "recommended": "as the check reads them today",
       "why": "The audience catalog already says who is cleared as internal, and the board is. Counting one ref past a relationship record is what finds the opportunity and the raise, and the measure is stated as a floor."
+    },
+    {
+      "id": "j",
+      "question": "What does a withheld record leave behind in a copy sent outside?",
+      "options": [
+        "nothing: a record the section does not select is never cited, and the footnote drops a selected record of which every printed field is withheld",
+        "as today: the footnote names the file of every record gathered, and there is one row for each",
+        "the footnote names no file for an outside audience at all"
+      ],
+      "recommended": "nothing: a record the section does not select is never cited, and the footnote drops a selected record of which every printed field is withheld",
+      "why": "Pull request 1856 ran the partner program on main and showed two leaks that hiding fields does not close: the footnote names each sale by its file, and one row for each sale gives away how many there are. Its test packages/naive/src/interfaces/tests/disclose-gathered-test.ts (on the branch of pull request 1814, not on this one) is to be taken as an acceptance test of this build when the spec is cut for agreement. It contradicts an assertion in render-document-test.ts on main that a withheld field keeps its footnote, so that assertion changes with the build."
     }
   ],
   "spec": {
