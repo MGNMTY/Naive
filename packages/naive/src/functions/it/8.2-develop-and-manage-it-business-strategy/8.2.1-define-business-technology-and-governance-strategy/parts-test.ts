@@ -9,7 +9,7 @@ import { Goal } from "../../../../records/types/goal.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { StrategicInitiative } from "../../../../records/types/strategic-initiative.record.ts";
 import type { Item, Read } from "../../as-specified.ts";
-import { digitalStrategy } from "./parts.ts";
+import { alignment, digitalStrategy, stillAligned } from "./parts.ts";
 
 type Placed = readonly (readonly [RecordHandle, readonly Rec[]])[];
 const facts = (all: Placed): Facts => ({ today: "2026-03-02", records: new Map(all.map(([t, rs]) => [placeOf(t), rs])), met: new Set(), verdicts: new Map() });
@@ -37,4 +37,30 @@ test("each area the founder put first gets a plan of its own, and none that was 
   const items = plansAfter("First test bills. Left out: test help");
   assert.deepEqual(items.map((i) => [i.about, linksTo(i, Process)]), [["digital-bills", ["bills"]]]);
   assert.deepEqual(plansAfter(undefined), []);
+});
+
+test("work is tied to the goal it names while both stand, and is whole only once every stage has its proof", () => {
+  const all: Placed = [[Goal, goals], [StrategicInitiative, [rec("shop", { serves: ["want"] }), rec("lost", { serves: ["gone"] }), rec("over", { serves: ["want"], status: "dropped" })]]], part = alignment[1].parts[StrategicInitiative.id]!;
+  const items = part.items(readOf(all), facts(all));
+  assert.deepEqual(items.map((i) => [i.about, linksTo(i, Goal)]), [["shop", ["want"]]]);
+  const stages = (...proofs: readonly object[]): boolean => part.written!(rec("shop", { milestones: proofs }), items[0]!);
+  assert.deepEqual([stages({ evidence_route: "test" }, {}), stages({ evidence_route: "test" }, { evidence_route: "test" })], [false, true]);
+});
+
+test("a question is due for work that missed a stage or lost its goal, and for no other", () => {
+  const work$ = (id: string, status: string, goal: string): Rec => rec(id, { owner: "test", serves: [goal], milestones: [{ status }] });
+  const all: Placed = [[Goal, goals], [StrategicInitiative, [work$("late", "missed", "want"), work$("adrift", "reached", "gone"), work$("fine", "reached", "want")]]];
+  assert.deepEqual(ids(stillAligned[1].parts[DecisionRecord.id]!.items(readOf(all), facts(all))), ["still-worth-doing-late", "still-worth-doing-adrift"]);
+});
+
+test("work changes only after an answer that calls for it, and is left alone once it shows the answer", () => {
+  const part = stillAligned[1].parts[StrategicInitiative.id]!, note = "When this was asked, the work was for: want.";
+  const after = (answer: string | undefined, now: Rec["value"] = {}): readonly [Item | undefined, Rec] => {
+    const work$ = rec("late", { owner: "test", status: "active", serves: ["want"], updated: "2026-03-02", milestones: [{ status: "missed" }], ...now });
+    const all: Placed = [[Goal, goals], [StrategicInitiative, [work$]], [DecisionRecord, [rec("still-worth-doing-late", { note, ...(answer === undefined ? {} : { answer, provenance: { approved_at: "2026-03-02T09:00:00.000Z" } }) })]]];
+    return [part.items(readOf(all), facts(all))[0], work$];
+  };
+  assert.deepEqual([after(undefined)[0], after("leave")[0], after("change the work")[0], after("another goal: more", { serves: ["more"] })[0]], [undefined, undefined, undefined, undefined]);
+  const [turned, asWas] = after("another goal: more"), [ended, stopped] = after("stop", { status: "dropped" });
+  assert.deepEqual([part.said!(asWas, turned!), part.said!(stopped, ended!)], [false, true]);
 });
