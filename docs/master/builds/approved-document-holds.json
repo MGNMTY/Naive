@@ -51,7 +51,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/approved-artifact-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "2640a929ac470cb8c3934235da480b00af669f76",
     "frozen": [
       "packages/naive/src/interfaces/tests/approved-artifact-test.ts"
     ],
