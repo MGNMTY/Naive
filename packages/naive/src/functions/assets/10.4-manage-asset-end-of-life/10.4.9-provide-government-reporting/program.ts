@@ -13,7 +13,7 @@ import { WasteManifest } from "../../../../records/types/waste-manifest.record.t
 
 export const program = process(e10_4_9, {
   title: "Provide government reporting",
-  activities: { "10.4.9": askForEachReturn },
+  activities: { "10.4.9.N1": askForEachReturn },
   triggers: [{ kind: "request" }, changed(Obligation, ["due_date", "basis", "status"]), changed(FixedAsset, ["cost", "status"]), changed(WasteManifest, ["wastes", "received"]), changed(Lease, ["status"])],
   requires: { meetings: [E10_1_1] },
   writes: [DecisionRecord],

@@ -1,6 +1,6 @@
 // What each Assets activity that writes no record today should write, where a record type for it exists already.
-// THIS IS A SPECIFICATION. No element and no program follows it yet, and Torian has not agreed it.
-// silent-activities-test.ts holds each activity to it by running it, and fails for that reason. The records a run must
+// THE AGREED SPECIFICATION (Torian, 2026-12-26). The programs of these processes follow it.
+// silent-activities-test.ts holds each activity to it by running it. The records a run must
 // leave, word for word, are in silent-activities-runs.ts.
 //
 // Three rules hold for every activity here:
@@ -222,14 +222,14 @@ export const SPECIFIED: readonly Specified[] = [
 ];
 
 /** The silent activities this does not specify, and why. */
-export const LEFT: readonly { readonly activity: string; readonly why: "it computes, and rightly stores nothing" | "the record it should write has no type yet"; readonly needs?: string; readonly says: string }[] = [
+export const LEFT: readonly { readonly activity: string; readonly why: "it computes, and rightly stores nothing" | "the type it needs came later"; readonly needs?: string; readonly says: string }[] = [
   { activity: "10.2.1.2", why: "it computes, and rightly stores nothing", says: "How far each project is from its plan is worked out from project records. Why it is off is Finance's drafted variance-explanation." },
   { activity: "10.4.1.1", why: "it computes, and rightly stores nothing", says: "Age and life left are worked out from the asset register each time they are read." },
-  { activity: "10.1.2.1", why: "the record it should write has no type yet", needs: "workplace-layout", says: "No record holds the rooms a business needs." },
-  { activity: "10.2.2.2", why: "the record it should write has no type yet", needs: "construction-plan", says: "No record says what must be true for a stage of a build to count as finished." },
-  { activity: "10.2.2.4", why: "the record it should write has no type yet", needs: "construction-plan", says: "No record holds what a finished thing must do." },
-  { activity: "10.2.2.5", why: "the record it should write has no type yet", needs: "construction-plan", says: "No record holds what each piece of work takes." },
-  { activity: "10.2.3.1", why: "the record it should write has no type yet", needs: "construction-plan", says: "No record holds the pieces of work and their order." },
-  { activity: "10.2.3.2", why: "the record it should write has no type yet", needs: "construction-plan", says: "It can ask Supply Chain for a requisition today, but what to ask for is in the construction plan." },
-  { activity: "10.4.6", why: "the record it should write has no type yet", needs: "part-disposition", says: "No record holds one part taken from one asset." },
+  { activity: "10.1.2.1", why: "the type it needs came later", needs: "workplace-layout", says: "Before that no record held the rooms a business needs." },
+  { activity: "10.2.2.2", why: "the type it needs came later", needs: "construction-plan", says: "Before that no record said what must be true for a stage of a build to count as finished." },
+  { activity: "10.2.2.4", why: "the type it needs came later", needs: "construction-plan", says: "Before that no record held what a finished thing must do." },
+  { activity: "10.2.2.5", why: "the type it needs came later", needs: "construction-plan", says: "Before that no record held what each piece of work takes." },
+  { activity: "10.2.3.1", why: "the type it needs came later", needs: "construction-plan", says: "Before that no record held the pieces of work and their order." },
+  { activity: "10.2.3.2", why: "the type it needs came later", needs: "construction-plan", says: "It can ask Supply Chain for a requisition today, but what to ask for is in the construction plan." },
+  { activity: "10.4.6", why: "the type it needs came later", needs: "part-disposition", says: "Before that no record held one part taken from one asset." },
 ];

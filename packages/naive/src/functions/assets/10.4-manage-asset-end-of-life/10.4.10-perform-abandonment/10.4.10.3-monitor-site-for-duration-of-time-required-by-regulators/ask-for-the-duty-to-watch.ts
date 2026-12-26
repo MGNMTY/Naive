@@ -30,6 +30,7 @@ const wants: Wants = (f) => {
         other_duties_on_record: rules.length ? rules : "No duty is on record that says anything of a place",
       },
       mustSay: [String(p["authority"]), String(p["conditions"]), begins, ...(lease && !lease["handback"] ? [handedBack] : []), ...(rules.length ? rules : ["No duty is on record"])],
+      onlyWhile: [handedBack, "No duty is on record"],
     };
   });
 };

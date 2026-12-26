@@ -85,6 +85,8 @@ const wants: Wants = (f) => {
   return once(missed.map((j) => j.reading)).map((reading) => {
     const mine = missed.filter((j) => j.reading["id"] === reading["id"]), plans = once(mine.map((j) => j.plan));
     const repairs = repairsBehind(f, reading, plans), silent = repairs.filter((w) => failureOf(w) === "").length, contracts = contractsBehind(f, reading), part = text(reading["entity"]);
+    // A target on the same reading that is met now is no longer spoken of.
+    const met = judged(f).filter((j) => !j.missed && j.reading["id"] === reading["id"]).map((j) => `${j.line.measure}:`);
     const mustSay = [
       ...mine.map(gap), ...(part ? [part] : []),
       ...(repairs.length ? repairs.map(failureOf).filter((x) => x !== "") : ["No repair on record explains it"]),
@@ -101,6 +103,7 @@ const wants: Wants = (f) => {
         contracts: contracts.length ? contracts.map((c) => ({ title: c["title"], with: c["counterparty"], promised: promises(c).length ? promises(c) : "no promise" })) : "no service contract is on record, so the miss is the business's own",
       },
       mustSay: [...new Set(mustSay)],
+      onlyWhile: [...met, "No repair on record explains it", "A repair on record does not say what failed", /\d+ repairs on record do not say what failed/, "holds no promise", "The miss is the business's own"],
     };
   });
 };

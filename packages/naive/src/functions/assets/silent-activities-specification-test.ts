@@ -10,13 +10,17 @@ import { validateValue } from "../../records/validate.ts";
 import register from "./document-contents.json" with { type: "json" };
 import { everyRecord } from "./run-silent-activity-for-tests.ts";
 import { RUNS } from "./silent-activities-runs.ts";
+import { NEEDED } from "./needed-types.ts";
 import { LEFT, SPECIFIED } from "./silent-activities.ts";
 
 const has = (type: string, path: string): boolean => schemaHasPath(readSchema(type) as never, parseFieldPath(path) ?? []);
 
-test("each activity the register says writes nothing is specified or left with a reason, once", () => {
-  const silent = register.rows.filter((r) => r.writes.length === 0 && r.activity.split(".").length >= 3).map((r) => r.activity);
-  assert.deepEqual([...SPECIFIED, ...LEFT].map((s) => s.activity).sort(), silent.sort());
+test("each activity the register says writes nothing is specified or left with a reason, and the register names what the specified ones write", () => {
+  const named = [...SPECIFIED, ...LEFT].map((s) => s.activity), writes = (activity: string): readonly string[] => register.rows.find((r) => r.activity === activity)?.writes ?? [];
+  assert.deepEqual([...new Set(named)], named);
+  assert.deepEqual(register.rows.filter((r) => r.writes.length === 0 && !named.includes(r.activity)).map((r) => r.activity), []);
+  assert.deepEqual(SPECIFIED.flatMap((s) => s.writes.filter((w) => !writes(s.activity).includes(w.record.id)).map((w) => `${s.activity} writes a ${w.record.id}`)), []);
+  assert.deepEqual(LEFT.filter((s) => NEEDED.filter((t) => t.writers.includes(s.activity)).map((t) => t.type).sort().join() !== [...writes(s.activity)].sort().join()).map((s) => s.activity), []);
 });
 test("each specified activity says what a run leaves, and what it leaves is what it is said to write", () => {
   assert.deepEqual(RUNS.map((r) => r.activity), SPECIFIED.map((s) => s.activity));

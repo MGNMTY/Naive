@@ -54,6 +54,7 @@ const wants: Wants = (f) => {
         ...(risks.length ? risks.flatMap((r) => [String(r["title"]), text(r, "treatment_plan") ?? NOT_HANDLED, refOf(Risk, r)]) : [NO_RISK]),
         ...(leases.length ? leases.flatMap((l) => [...usesOf(l), refOf(Lease, l)]) : [OWN_PLACE]),
       ],
+      onlyWhile: [UNAPPROVED, NO_RISK, NOT_HANDLED, OWN_PLACE, NO_USE],
     }];
   });
 };

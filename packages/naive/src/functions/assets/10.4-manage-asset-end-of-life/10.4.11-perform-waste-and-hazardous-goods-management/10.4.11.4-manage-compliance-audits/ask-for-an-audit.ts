@@ -20,14 +20,15 @@ const wants: Wants = (f) => {
     shows: {
       rules: rules(f).map((o) => o["basis"]),
       materials: materials(f).map((m) => ({ name: m["name"], kept_in: m["location"] ?? "not on record" })),
-      loads: loads.length ? loads.map((l) => ({ received: l["received"] ?? "nobody has signed for it" })) : "no load was sent",
+      loads: loads.length ? loads.map((l) => ({ received: l["received"] ?? "nobody has signed for it" })) : "No load was sent",
     },
-    mustSay: [...rules(f).flatMap((o) => text(o["basis"])), ...materials(f).flatMap((m) => [...text(m["name"]), ...text(m["location"])]), ...loads.flatMap((l) => text(l["received"]))],
+    mustSay: [...rules(f).flatMap((o) => text(o["basis"])), ...materials(f).flatMap((m) => [...text(m["name"]), ...(typeof m["location"] === "string" ? [m["location"]] : ["a place that is not on record"])]), ...loads.flatMap((l) => text(l["received"])), ...(loads.length ? [] : ["No load was sent"]), ...(loads.some((l) => !l["received"]) ? ["nobody has signed for it"] : [])],
+    onlyWhile: ["No load was sent", "nobody has signed for it", "a place that is not on record"],
   }];
 };
 const ask = asking({
   title: "Ask for an audit of how hazardous materials are kept", reads: [Obligation, HazardousSubstance], mayRead: [WasteManifest], wants, ids: "audit-for-hazardous-materials-",
-  words: "Say in `about` what the audit covers, in plain sentences: each material and the place it is kept, each rule it is held to, and the loads sent away. Where a place or a signature is not on record, say so. Add nothing that is not shown.",
+  words: "Say in `about` what the audit covers, in plain sentences: each material and the place it is kept, each rule it is held to, and the loads sent away. Use each phrase of must_say word for word. Add nothing that is not shown.",
 });
 
 export const askForAnAudit = activity({

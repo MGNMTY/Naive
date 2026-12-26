@@ -38,6 +38,7 @@ const wants: Wants = (f) => needs(f).map((need) => {
     },
     // Whole phrases, so that words which hold a longer number or an older rent never pass for today's.
     mustSay: [`"${String(need["statement"])}"`, ...(today.length ? today.map(paysFor) : ["no present rent to compare with"])],
+    onlyWhile: ["no present rent to compare with", "the space is not described"],
   };
 });
 const ask = asking({

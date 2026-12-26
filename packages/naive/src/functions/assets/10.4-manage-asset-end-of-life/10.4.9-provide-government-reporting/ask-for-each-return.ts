@@ -56,6 +56,7 @@ const wants: Wants = (f) => duties(f).map((duty) => {
       not_on_record: gaps,
     },
     mustSay: [title, authority, p.says, due, ...(items.length ? [...items.map((a) => String(a["name"])), ...worth] : ["No asset is on the register"]), ...(loads.length ? waste : ["No waste was sent"]), ...(leases.length ? leases.map((l) => String(l["counterparty"])) : ["Nothing is leased"]), ...gaps],
+    onlyWhile: ["No asset is on the register", "No waste was sent", "Nothing is leased", "with no place on record", "how much waste was sent is not on record", "nobody has signed for it", "the space is not described", /\d+ of \d+ (items have no place|wastes do not say|leases do not describe)/, /nobody has signed for \d+ of \d+ loads/],
   };
 });
 const ask = asking({
@@ -67,5 +68,5 @@ export const askForEachReturn = activity({
   title: "Provide government reporting",
   entry: entryOf("a duty to report to an authority is on record and still to be met", [Obligation], lacks),
   exit: exitOf("each return an authority wants is asked for, in words that hold today", [Obligation, FixedAsset, WasteManifest, Lease], ask),
-  tasks: tasksOf("10.4.9", ask),
+  tasks: tasksOf("10.4.9.N1", ask),
 });

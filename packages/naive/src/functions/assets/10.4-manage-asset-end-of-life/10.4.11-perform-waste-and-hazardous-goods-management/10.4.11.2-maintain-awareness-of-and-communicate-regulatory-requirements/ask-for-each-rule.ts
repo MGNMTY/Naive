@@ -23,6 +23,7 @@ const wants: Wants = (f) => {
       settled: settledRequest("10.4.11.2", "obligation", f.today, [refOf(HazardousSubstance, m)]),
       shows: { material: m["name"], hazard_classes: classesOf(m), kept, other_rules_on_record: rules.length ? rules : "No rule is on record that says anything of a material" },
       mustSay: [String(m["name"]), ...classesOf(m), ...kept, ...(rules.length ? rules : ["No rule is on record"])],
+      onlyWhile: ["how much is kept is not on record", "No rule is on record"],
     };
   });
 };

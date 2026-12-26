@@ -18,12 +18,13 @@ const wants: Wants = (f) => materials(f).map((m) => {
       material: { ref: refOf(HazardousSubstance, m), name: m["name"], hazard_classes: classes, quantity: much ?? "not on record", must_leave_by: leaves ?? "no day is on record" },
       takers: takers.length ? takers.map((t) => ({ ref: refOf(Supplier, t), name: t["name"], standing: t["status"] === "approved" ? "approved" : "not approved yet" })) : "no taker is on record, so finding one comes first",
     },
-    mustSay: [...classes, ...(much ? [`${much.amount} ${much.unit}`] : []), ...(typeof leaves === "string" ? [leaves] : []), refOf(HazardousSubstance, m), ...takers.flatMap((t) => [String(t["name"]), refOf(Supplier, t), t["status"] === "approved" ? "approved" : "not approved yet"])],
+    mustSay: [...classes, ...(much ? [`${much.amount} ${much.unit}`] : []), ...(typeof leaves === "string" ? [leaves] : []), refOf(HazardousSubstance, m), ...takers.flatMap((t) => [`${String(t["name"])} is ${t["status"] === "approved" ? "approved" : "not approved yet"}`, refOf(Supplier, t)])],
+    onlyWhile: [...(takers.some((t) => t["status"] !== "approved") ? [] : ["not approved yet"]), ...takers.flatMap((t) => [`${String(t["name"])} is approved`, `${String(t["name"])} is not approved yet`])],
   };
 });
 const decide = deciding({
   title: "Put to a person how the material leaves", reads: [HazardousSubstance], mayRead: [Supplier], wants, ids: "way-out-of-",
-  words: "Give one candidate for each way out: back to the supplier, reused, recycled, treated or disposed of. Each says who takes it, and says so where the taker is not approved yet or nobody is known. Give a reason for the amount, the hazard class and the day it must leave, and one for the taker's standing, each citing the record it comes from. Add nothing that is not shown, and choose nothing.",
+  words: "Give one candidate for each way out: back to the supplier, reused, recycled, treated or disposed of. Each says who takes it, and says so where the taker is not approved yet or nobody is known. Give a reason for the amount, the hazard class and the day it must leave, and one for the standing of each taker, each citing the record it comes from. Use each phrase of must_say word for word. Add nothing that is not shown, and choose nothing.",
 });
 
 export const chooseHowItLeaves = activity({

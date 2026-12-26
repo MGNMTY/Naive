@@ -51,6 +51,7 @@ const futures: Wants = (f) => items(f).map((item) => {
       a_new_one: prices.length ? { prices, planned: lines } : { prices: "not known", planned: lines },
     },
     mustSay: [paid, ref, ...said, ...repairs.map((w) => refOf(WorkOrder, w)), end ?? "Its expected life is not on record", ...(prices.length ? prices : ["not known"])],
+    onlyWhile: ["No repair is on record", "What the repair cost is not on record", "How long it stood still is not on record", /(What|in) \d+ of \d+ repairs (cost )?is not on record/, "Its expected life is not on record", "not known"],
   };
 });
 const decide = deciding({
