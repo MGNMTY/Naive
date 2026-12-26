@@ -120,11 +120,11 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
   const mayRead = Effect.fnUntraced(function* (who: Session, type: string) {
     if (!(yield* sql<{ ok: boolean }>`select i_can('read', ${type}) as ok`)[0]?.ok) return yield* refuse("no-right", `${who.person} may not read ${type} records`);
   });
-  const matching = Effect.fnUntraced(function* (t: Table, match: Readonly<Record<string, Is>>) {
+  const matching = Effect.fnUntraced(function* (t: Table, match: Readonly<Record<string, Is>>, of = "") {
     const parts: Statement.Fragment[] = [];
     for (const [field, is] of Object.entries(match)) {
       const c = yield* columnOf(t, field);
-      parts.push(is === null ? sql`${sql.literal(c.name)} is null` : sql`${sql.literal(c.name)} = ${is}`);
+      parts.push(is === null ? sql`${sql.literal(of + c.name)} is null` : sql`${sql.literal(of + c.name)} = ${is}`);
     }
     return sql.and(parts.length ? parts : ["true"]);
   });
@@ -132,10 +132,13 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
   const only: RecordsShape["only"] = (who, type, match) => as(who, Effect.gen(function* () {
     yield* mayRead(who, type);
     const t = yield* ownTable(type);
-    const where = yield* matching(t, match);
-    const found = yield* sql<{ id: string }>`select id from ${sql.literal(t.name)} where ${where}`;
-    if (!found.length) return [];
-    const rows = yield* sql<Omit<Kept, "shaken">>`select * from (select distinct on (id) ${columns} from version where type = ${type} and ${sql.in("id", found.map((r) => r.id))} order by id, n desc) v where not gone(type, id, n)`;
+    // One statement, not two. Finding the ids first and reading them after would let a change in between
+    // return a record that no longer matches the question.
+    const where = yield* matching(t, match, "t.");
+    const rows = yield* sql<Omit<Kept, "shaken">>`select * from (
+      select distinct on (v.id) v.type, v.id, v.n, v.value, v.person, v.via, v.approved, v.alone, v.at::text as at
+      from version v join ${sql.literal(t.name)} t on t.business = v.business and t.id = v.id
+      where v.type = ${type} and ${where} order by v.id, v.n desc) v where not gone(type, id, n)`;
     return yield* Effect.forEach(rows, (r) => shakenOf(r.type, r.id).pipe(Effect.map((shaken) => ({ ...r, shaken }))));
   }));
 

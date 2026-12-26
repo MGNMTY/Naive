@@ -177,10 +177,10 @@ const cases: readonly (readonly [string, () => Promise<boolean>, string])[] = [
   }, "price has no column of its own, so the question must be refused"],
   ["counting by a column is done in the database", async () => {
     const counts = await ask((r, s) => r.tally(s, "competitor", "basis"));
-    const straight = await asOwner(`select basis, count(*)::int as n from ${table.name} group by 1`);
-    const mine = Object.fromEntries(counts.map((c) => [String(c.is), c.n]));
-    const theirs = Object.fromEntries(straight.map((r) => [String(r["basis"]), Number(r["n"])]));
-    return counts.length > 1 && JSON.stringify(mine) === JSON.stringify(theirs);
+    const straight = await asOwner(`select basis, count(*)::int as n from ${table.name} group by 1 order by 1`);
+    const mine = counts.map((c) => `${String(c.is)}=${c.n}`).sort().join(",");
+    const theirs = straight.map((r) => `${String(r["basis"])}=${Number(r["n"])}`).sort().join(",");
+    return counts.length > 1 && mine === theirs;
   }, "the counts must match what the table itself says"],
   ["a question about a type with no table of its own is refused, not answered wrongly", async () => {
     const out = await tried((r, s) => r.only(s, "not-a-type", {}));
