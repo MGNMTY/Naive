@@ -140,7 +140,7 @@ export const ROWS: readonly Row[] = [
       input("service-engagement", ["id", "title", "assignments"], "an assignment with no dates is asked for with its dates shown as not known", { in_place_of: "skill-gap" }),
       optional("supplier", ["id", "supplies", "status"], "the request names no supplier, and Supply Chain finds one", "a supplier that is not approved is left out"),
     ] },
-  { activity: "5.2.2.5", name: "Identify critical resources and supplier capacity", computed: "which people and suppliers the work cannot do without is worked out from the assignments whenever it is read" },
+  { activity: "5.2.2.5", name: "Identify critical resources and supplier capacity", computed: "which people and suppliers the work cannot do without is worked out from the assignments whenever it is read. How much a supplier can take on is read from Supply Chain's supplier-capacity once that type exists" },
   { activity: "5.2.2.6", name: "Monitor and manage resource capacity and availability",
     writes: [ask("shift-schedule", "overbooked-<person id>", "the hours a person is assigned in a week are more than the hours they give", "shifts for <person>, who is assigned <hours> hours a week and gives <hours_per_week>", "people/<person id> and service-engagement/<id> for each engagement they are assigned to")],
     inputs: [
@@ -181,11 +181,11 @@ export const ROWS: readonly Row[] = [
 
   // 5.3 Manage and operate service delivery system
   { activity: "5.3.1", name: "Perform service delivery system planning",
-    writes: [ask("fixed-asset", "equipment-<offer id>", "an offer needs equipment the asset register does not hold", "the equipment <offer name> needs: <what>, <quantity>", "service-offer/<id>")],
+    writes: [ask("fixed-asset", "equipment-<offer id>", "an offer needs equipment the asset register does not hold", "every piece of equipment <offer name> needs and the register does not hold: <what>, <quantity>", "service-offer/<id>")],
     inputs: [
       input("service-offer", ["id", "name", "equipment", "status"], "an offer that names no equipment asks for nothing, and the run says which offer named none"),
       optional("fixed-asset", ["id", "name", "status"], "all the equipment the offer names is asked for", "a disposed asset is left out; equipment is matched by name, so one kept under another name is asked for and the person who answers sees it"),
-    ], waits_too: { for: "service-system", what: "the system itself: its parts, its capacity and whether each part is in place" } },
+    ], waits_too: { for: "service-system", what: "the system itself: its parts, its capacity and whether each part is in place. A program that writes it was drafted on December 23 and replaces this row once the type exists" } },
   { activity: "5.3.2", name: "Perform service delivery system startup", waits_for: "service-system", because: "going live is a choice about one system that was tried, and no record holds a system or its trial" },
   { activity: "5.3.3", name: "Operate service delivery system", waits_for: "service-run", because: "its result is one delivery done on one day for one customer, and no record holds that" },
   { activity: "5.3.4", name: "Assure service delivery system service",
