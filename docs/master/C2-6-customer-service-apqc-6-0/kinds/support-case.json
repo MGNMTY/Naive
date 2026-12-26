@@ -144,7 +144,7 @@
   "derived": [],
   "fixtures": [
     {
-      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "path": "packages/naive/src/engine/kinds/support-case-test.ts",
       "scenario": "SupportCase-anyone.cfg: an agent fires file on a support-case itself, with no program check and no person",
       "end_state": "absent"
     }

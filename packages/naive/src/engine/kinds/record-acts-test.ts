@@ -1,4 +1,3 @@
-throw new Error("not written yet: the rules build rule-tests-records names for this file");
 // The acts of every kind generated from a record schema, ruled on by the door's own function (recordAdmission): a
 // person's act by an agent is held or refused and leaves the record where it was, a person's own act moves it, a
 // system's event moves it only for that system, and nothing leaves an absorbing state. The 15-item kind contracts
@@ -10,10 +9,13 @@ throw new Error("not written yet: the rules build rule-tests-records names for t
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import type { Actor, SystemId } from "../../../../statechart/src/machine.ts";
 import { BLOCKS } from "./blocks.ts";
 import { ABSENT, recordAdmission, SAME, type ResolvedBlock } from "./record-kind.ts";
 import { REGISTERED } from "./index.ts";
+import { type Contract, provesRule } from "./record-rules.ts";
+import "../agents/workers.ts"; // the decoders a business loads
 
 const person: Actor = { kind: "person", id: "ada", verified: true };
 const agent: Actor = { kind: "agent", id: "an-agent", session: null };
@@ -66,3 +68,18 @@ for (const b of BLOCKS) test(b.kind, () => {
     if (to !== from) assert.notEqual(ask(b, from, to, person), "pass", `${b.kind}: ${from} is absorbing and reached ${to}`);
   }
 });
+
+// The rules as each kind's contract states them, for every contract that names this file as its fixture. Above, what may
+// happen is read from the block, so a block opened to an agent would pass; here it is read from the contract.
+const HERE = "packages/naive/src/engine/kinds/record-acts-test.ts";
+const MASTER = new URL("../../../../../docs/master/", import.meta.url);
+type Listed = Contract & { readonly invariants: readonly { readonly tla: string }[]; readonly fixtures: readonly { readonly path: string }[] };
+const contracts = readdirSync(MASTER, { recursive: true, encoding: "utf8" })
+  .filter((f) => /(^|\/)kinds\/[^/]+\.json$/.test(f)).sort()
+  .map((f) => JSON.parse(readFileSync(new URL(f, MASTER), "utf8")) as Listed)
+  .filter((c) => c.fixtures.some((f) => f.path === HERE));
+for (const rule of ["PersonOnly", "AgentNeverMoves", "SystemOnly"] as const) {
+  const asked = contracts.filter((c) => c.invariants.some((i) => i.tla === rule));
+  test(`${rule}: some contract asks this file for it`, () => assert.ok(asked.length > 0));
+  for (const contract of asked) provesRule(rule, contract);
+}

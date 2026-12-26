@@ -60,7 +60,7 @@
       "packages/naive/src/engine/kinds/support-case-test.ts",
       "packages/naive/src/engine/kinds/tax-registration-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "3c0be999b3deb998e51f757b37db26abeab5c167",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv83LXUQe23X8HhNgv3272ota"
   }
