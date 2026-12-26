@@ -21,7 +21,7 @@ Up: [the master design](../README.md)
 | Stakeholder | Primary concern |
 |---|---|
 | Founder (Torian) | Every enterprise decomposes into one clean seven-level hierarchy (0 to 6) with sealed boundaries, person-authored level 1 contracts, append-only timeline history and zero silent drift when schemas or versions move. |
-| Function and process owners | Clear accountability at levels 1 and 2 (record ownership, master documents, authored contracts) and customization freedom at level 5 tasks without breaking parent contracts. |
+| Function and process owners | Clear accountability at levels 1 and 2 (record ownership, sets of documents, authored contracts) and customization freedom at level 5 tasks without breaking parent contracts. |
 | Performers (people, models, code) | Unambiguous level 6 operation-to-engine rules: code computes and compiles, the judge judges, a person decides, and every step is idempotent on retry. |
 | Binding architects | A metamodel independent of the Effect platform whose kinds (`element`, `element-slot`) and versioning rules (R5, EE-391) bind cleanly to [D1](../D1-the-levels-in-effect/README.md) without leaking runtime mechanics into the metamodel. |
 
@@ -57,6 +57,8 @@ B1 defines the seven-level enterprise metamodel (Levels 0 to 6) grounded in [IDE
 | 4 Activity | One key milestone / state a process run passes through (parallel activities are parallel regions); entry guard and exit check, performs nothing itself | APQC, or Naive after membership test ([B5](../B5-needs-amendments-and-the-membership-test/README.md)) | None (writes only) | Refines parent's |
 | 5 Task | Smallest piece handed to one performer with code-checkable done condition; open to per-business customization (13.1.2); implicit single task if activity has none | APQC, or Naive after membership test | None | Refines parent's |
 | 6 Step | One act on one node by one engine; decomposition stops here; idempotent on retry (evidence first) | Naive | None | Refines task's |
+
+A process group has a set of documents, each with its own owner, and a one-page cover that lists them ([EE-566](../../decisions/EE-566.json)). This replaces the "one master document" in its row above. The row itself changes together with the table of level limits in the code, because a test holds the two equal.
 
 APQC names and definitions stay verbatim as reference notes separate from authored definitions.
 

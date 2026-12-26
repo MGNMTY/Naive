@@ -18,14 +18,14 @@ Up: [the master design](../README.md)
 
 ## 2. Stakeholders and concerns
 
-- **Founders and functional owners** want every master and key document compiled from live records without manual copy-paste, want working copies to protect locked passages and prevent silent overwrites, and want public publications gated by signed person decisions and AI-share caps.
+- **Founders and functional owners** want every document of a set and every key document compiled from live records without manual copy-paste, want working copies to protect locked passages and prevent silent overwrites, and want public publications gated by signed person decisions and AI-share caps.
 - **Team members and designers** want to restyle and rearrange working copies freely, propose wording edits back to record owners cleanly, and see drift whenever an underlying record moves.
 - **Naive platform and runtime builders** want clear contracts for document rungs, copy elements, publications, and read-back verification so builds never mark unverified bytes live.
 - **Compliance officers and auditors** want every snapshot leaving the box logged in the disclosure log, every live publication bound to the exact sha256 decided by a person (or two distinct people above the AI-share threshold), and every AI-assisted publication labelled when required.
 
 ## 3. Context
 
-Every document in a business box is a rendered view compiled from records, holding no authoritative state of its own. This view owns the distinction between master documents (one per level 2 process group) and key documents (declared by a function at level 1 or by a view that owns a bound node kind, EE-380), editable working copies inside the box versus frozen snapshots that leave the box ([B4](../B4-output-types-and-derivation/README.md)), the document-rung ladder, marketing copy elements, publication deployment with read-back verification, and AI publication controls (EE-400, EE-401).
+Every document in a business box is a rendered view compiled from records, holding no authoritative state of its own. This view owns the distinction between the set of documents each level 2 process group has ([EE-566](../../decisions/EE-566.json)) and key documents (declared by a function at level 1 or by a view that owns a bound node kind, EE-380), editable working copies inside the box versus frozen snapshots that leave the box ([B4](../B4-output-types-and-derivation/README.md)), the document-rung ladder, marketing copy elements, publication deployment with read-back verification, and AI publication controls (EE-400, EE-401).
 
 This view does not define the six element levels ([B1](../B1-levels-0-to-6/README.md)), how decisions are voted or structured ([B6](../B6-decisions/README.md)), how master records store sections ([B7](../B7-ownership-and-master-records/README.md)), how missing records raise requests ([B8](../B8-inputs-import-fail-request/README.md)), how the door enforces visibility ladders ([B12](../B12-authority-and-threat-model/README.md)), how disclosure lifecycles run ([C2.11](../C2-11-risk-and-compliance-apqc-11-0/README.md)), or how outside design tools bind to working copies ([D8](../D8-outside-design-tools/README.md)). Full sequence diagrams and detailed policy rules live in [runtime-and-controls.md](runtime-and-controls.md).
 
@@ -36,7 +36,7 @@ Provided faces are derived from [document](kinds/document.json) (version 8ded0b9
 | Aspect | Provided | Required |
 |---|---|---|
 | Purpose | the AI share of every publication, shown on every publish card ([runtime-and-controls.md](runtime-and-controls.md), EE-400) | the audience of each document (authority view, prose); the publication policy's AI fields (venture control, off graph) |
-| Function | master documents per process group and key documents, each declared by a function or by the view that owns its bound kind (EE-380) | records from anywhere, compiled; the output types view's Compiled and disclosures (off graph) |
+| Function | a set of documents per process group, and key documents, each declared by a function or by the view that owns its bound kind (EE-380) | records from anywhere, compiled; the output types view's Compiled and disclosures (off graph) |
 | Authority | anyone drafts a rung (an agent's draft is held); a person approves, publishes, requests a publication and rolls back; above a policy's second-approver line two distinct persons decide (EE-400) | the Decisions view's decision: a publication needs a decided public-commitment decision, decided by N distinct persons (request AP1); the authority view's entry classes (EE-387); the visibility ladder and the door's read filter (authority view, off graph) |
 | Behavior | rungs missing, drafted, approved, stale, published; publications unpublished, requested, deploying, live, stale, failed; copy elements missing, held, undecided, decided, withdrawn, live | the Decisions view's decide, withdraw and reopen (a copy element moves on them) |
 | Structure | artifact records, the publications manifest, marketing message records | the ownership view's route; the master record (ownership view prose, off graph) |
@@ -47,7 +47,7 @@ Provided faces are derived from [document](kinds/document.json) (version 8ded0b9
 
 ### 4.1 Two kinds of document, one kind of view
 
-Every document is a rendered view with a layout, template, and loading states. It holds no state of its own; an export to PDF, Word, or slides is a frozen snapshot ([B4](../B4-output-types-and-derivation/README.md) rule 2). A **master document** exists one per process group (level 2), titled by its head noun, with one section per level 3 process, reading its process group's master record ([B7](../B7-ownership-and-master-records/README.md)). A **key document** is declared by a function at level 1 or by the view that owns its bound node kind (EE-380), compiled from records within level 1 boundary rules ([B1](../B1-levels-0-to-6/README.md)) for one or more audiences. A section whose record is missing renders its missing-record blocker chain ([B8](../B8-inputs-import-fail-request/README.md)). Mapping all 57 catalog document kinds to master or key documents remains open.
+Every document is a rendered view with a layout, template, and loading states. It holds no state of its own; an export to PDF, Word, or slides is a frozen snapshot ([B4](../B4-output-types-and-derivation/README.md) rule 2). A process group (level 2) has a **set of documents** ([EE-566](../../decisions/EE-566.json)): an activity (level 4) produces a document of the set, or a named part of one when a part is all it makes. Each document has its own owner, approver, retention and lifecycle, and may read its process group's master record ([B7](../B7-ownership-and-master-records/README.md)). The group's **cover**, one page titled by its head noun, lists the documents and the state of each, and holds none of their contents. A **key document** is declared by a function at level 1 or by the view that owns its bound node kind (EE-380), compiled from records within level 1 boundary rules ([B1](../B1-levels-0-to-6/README.md)) for one or more audiences. A section whose record is missing renders its missing-record blocker chain ([B8](../B8-inputs-import-fail-request/README.md)). Mapping all 57 catalog document kinds to a set or to key documents remains open.
 
 ### 4.2 Working copies, permissions, and edit-ask-update
 
@@ -75,7 +75,7 @@ A rendering presents records and adds no facts; its three kinds are the document
 | Aspect | How it is met (platform-independent) |
 |---|---|
 | Purpose | the publication policy's AI fields, signed by a person; the AI share derived from the timeline's entry classes ([AiShare](models/ai-share/AiShare.tla), [runtime-and-controls.md](runtime-and-controls.md)) |
-| Function | master and key documents rendered from records via [document](kinds/document.json), working copies via [Snapshot](models/snapshot/Snapshot.tla), copy elements via [copy-element](kinds/copy-element.json), and publications via [publication](kinds/publication.json) |
+| Function | the documents of each set and key documents rendered from records via [document](kinds/document.json), working copies via [Snapshot](models/snapshot/Snapshot.tla), copy elements via [copy-element](kinds/copy-element.json), and publications via [publication](kinds/publication.json) |
 | Authority | the door refuses publish and rollback unless a person originates them, enforces per-passage wording and record authority ([Snapshot](models/snapshot/Snapshot.tla)), and checks distinct deciders above the AI-share line ([AiShare](models/ai-share/AiShare.tla)) |
 | Behavior | the move tables in [document](kinds/document.json) (7 moves), [publication](kinds/publication.json) (14 moves), and [copy-element](kinds/copy-element.json) (21 moves) |
 | Structure | artifact owned by the function declaring the document kind (level 1) or by the view owning its bound kind ([document](kinds/document.json)); publications manifest and marketing messages owned by Marketing and sales ([publication](kinds/publication.json), [copy-element](kinds/copy-element.json)) |
@@ -83,7 +83,7 @@ A rendering presents records and adds no facts; its three kinds are the document
 | Effects | a refused publish or deploy failure raises a request ([B8](../B8-inputs-import-fail-request/README.md)); I/O errors retry; deploy read-back verifies served bytes before marking live ([Publish](models/publish/Publish.tla)) |
 | Observation | ordering by the sha256 of each bound record against built_from, target sha256 and earlier manifest versions, copy-element read order, and two AI-share spans per publish check ([publication](kinds/publication.json), [AiShare](models/ai-share/AiShare.tla)) |
 
-Built or not: the router, gate, decisions, delegation, permission configuration and read-back of edits are built. Master and key document views, working copies, per-passage permissions and drift detection are not built.
+Built or not: the router, gate, decisions, delegation, permission configuration and read-back of edits are built. The documents of a set and their cover, key document views, working copies, per-passage permissions and drift detection are not built.
 
 Not built (owner F-master): code as the one sender of a draft, because the code still lets anyone draft; the door admitting an artifact write through the rung, so the ladder is still checked at rest; and a superseded state for a rung that a newer document replaces.
 
@@ -157,7 +157,7 @@ Cross-view rung model: [Document.cfg](../C5-channels-activities-conversations-id
 ## 11. Decisions
 
 - **Working copy versus snapshot (2026-12-15 13:45Z):** editable in-box design copy is a working copy; snapshot means only the frozen copy leaving the box ([B4](../B4-output-types-and-derivation/README.md) rule 2).
-- **Master documents compile master records (2026-12-15):** each master document renders its process group's master record; key documents are Compiled outputs and may be declared by a function or by the view owning a bound node kind (EE-380).
+- **A set of documents, not one master document (2026-12-26, [EE-566](../../decisions/EE-566.json)):** each process group has a set of documents and a one-page cover that lists them. This replaces the one master document per process group of 2026-12-15. Key documents are Compiled outputs and may be declared by a function or by the view owning a bound node kind (EE-380).
 - **AI publication controls (EE-400, EE-401, 2026-12-17):** AI share is computed from timeline entry classes, enforced at request and deploy recheck, with distinct-person approver sets.
 - **Renderings, document kind parts, issuance and exports (2026-12-15 07:07Z to 07:41Z, Torian):** defined in [document-kinds.md](document-kinds.md). The box lives only on the Naive platform, so every export is a snapshot (card, 07:33Z).
 - **Platform-independent separation:** React/Next.js rendering and outside design tools (Google Slides, PPTX, Canva, Gamma, Figma) belong in binding views ([D8](../D8-outside-design-tools/README.md)).
@@ -187,7 +187,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 All tracked unbuilt items belong to owner F-master:
 
-1. **Master/key document views, working copies, and drift detection:** implement compiled views, per-passage permissions, drift detection, and R5 rebinding when a document definition or bound field schema changes (row 1).
+1. **The documents of a set, key document views, working copies, and drift detection:** implement compiled views, per-passage permissions, drift detection, and R5 rebinding when a document definition or bound field schema changes (row 1).
 2. **Door admission for rungs and copy elements:** enforce code-only draft senders, drafter/person senders on copy elements, timeline element events, and superseded rung state.
 3. **Channel publish serialization and hosted deploy hook:** serialize concurrent publishes per channel and wire the hosted deploy host hook.
 4. **AI publication controls and publication policy kind (EE-400, EE-401):** implement AI policy fields as a node kind, AI-share derivation, request guard, deploy recheck, publish card share line, and detector step, plus close outgoing requests AP1 and AP2.
@@ -203,6 +203,7 @@ All tracked unbuilt items belong to owner F-master:
 - Torian's yes 2026-12-15 13:45Z (pstack review renames): the editable design copy is a "working copy". "Snapshot" now means only the frozen copy that leaves the box ([B4](../B4-output-types-and-derivation/README.md) rule 2). The model file keeps its name.
 - pstack review 2026-12-15: the runtime view writes the mission at strategy/business-strategy#mission ("foundation" was retired); the chart gains accept, decline and refile; the open questions were dropped.
 - "React view in the web app (Next.js and shadcn)" now reads "rendered view", with the React and Next.js realization noted as binding, so the metamodel names no web framework.
+- 2026-12-26: the one master document per process group, with a section per process, left this view; a set of documents with a cover replaces it ([EE-566](../../decisions/EE-566.json)).
 - Master document reads now name the process group's master record (section 20, decided 15:15Z to 15:23Z, after section 18). (confirmed by Torian 04:18Z) that a master document is the rendering of its process group's master record.
 - Key documents are marked as compiled outputs (section 22's output types, Compiled), linking [B4](../B4-output-types-and-derivation/README.md).
 - References to sections 14, 16 and 17 now link [C5](../C5-channels-activities-conversations-identity-and-con/README.md), [B8](../B8-inputs-import-fail-request/README.md) and [B1](../B1-levels-0-to-6/README.md); internal section numbers removed; the runtime view's hosted box now names the Naive platform.
