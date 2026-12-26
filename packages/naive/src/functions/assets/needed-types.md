@@ -58,7 +58,7 @@ erDiagram
 ## For Torian to choose
 
 - Where the large things the business plans to buy are kept: in the maintenance plan, which holds them today and lacks only who guarantees a loan and which orders pay for a line, or in a capital plan of their own, and the maintenance plan loses its list.
-- Where the cost of a build or a place is worked out line by line: in Finance's forecast of kind cost, which has lines and assumptions and lacks what each figure rests on and where the money comes from, or in a cost estimate that Assets owns.
+- Where the cost of a build or a place is worked out line by line: in Finance's forecast of kind cost, which has lines and assumptions and lacks what each figure rests on and where the money comes from, or in a cost estimate that Assets owns, which Risk and Compliance also needs for the cost of a repair: its lines, its range and what each figure rests on.
 
 ## Not Assets' to specify
 

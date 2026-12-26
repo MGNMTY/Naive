@@ -210,7 +210,7 @@ export const NO_TYPE: readonly { readonly type: string; readonly why: "it is a d
 /** Real choices, for Torian. Nothing here is chosen. */
 export const TO_CHOOSE: readonly { readonly type: string; readonly choice: string; readonly either: string; readonly or: string }[] = [
   { type: "capital-plan", choice: "Where the large things the business plans to buy are kept", either: "in the maintenance plan, which holds them today and lacks only who guarantees a loan and which orders pay for a line", or: "in a capital plan of their own, and the maintenance plan loses its list" },
-  { type: "cost-estimate", choice: "Where the cost of a build or a place is worked out line by line", either: "in Finance's forecast of kind cost, which has lines and assumptions and lacks what each figure rests on and where the money comes from", or: "in a cost estimate that Assets owns" },
+  { type: "cost-estimate", choice: "Where the cost of a build or a place is worked out line by line", either: "in Finance's forecast of kind cost, which has lines and assumptions and lacks what each figure rests on and where the money comes from", or: "in a cost estimate that Assets owns, which Risk and Compliance also needs for the cost of a repair: its lines, its range and what each figure rests on" },
 ];
 
 /** Types another function's draft owns, or that are shared. Assets needs them and does not specify them. */
