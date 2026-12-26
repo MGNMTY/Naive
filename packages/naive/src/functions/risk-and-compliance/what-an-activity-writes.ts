@@ -1,10 +1,10 @@
-// What an activity of this function writes, stated beside its element before it is built. Each of the eleven activities that
-// write no record today has a `what-it-writes.ts` in its own folder: the record type it writes, the fields it fills, the
+// What an activity of this function writes, stated beside its element. Each of the eleven activities Torian agreed on
+// 2026-12-26 has a `what-it-writes.ts` in its own folder: the record type it writes, the fields it fills, the
 // records it reads, and what it does when one of them is missing, not good enough, changed or taken back.
-// `what-the-activities-write-test.ts` holds every one of them. Not built: every body refuses, and no program calls one.
+// `what-the-activities-write-test.ts` holds every one of them.
 
 import { Effect } from "effect";
-import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
+import type { NaiveError } from "../../core/effect/errors.ts";
 import type { ElementId } from "../../core/element-id.ts";
 import type { FieldOf, TypedHandle } from "../../engine/program/acts.ts";
 import type { Facts, Rec } from "../../engine/program/program.ts";
@@ -37,6 +37,3 @@ export type WhatItWrites = {
   readonly inputs: Inputs;
   readonly work: (_facts: Facts) => Effect.Effect<Outcome, NaiveError>;
 };
-
-/** The refusal every body gives until the specification is agreed and built. */
-export const notBuilt = (element: ElementId): CannotRun => new CannotRun({ message: `what ${element} writes is not built` });

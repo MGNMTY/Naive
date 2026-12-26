@@ -1,6 +1,5 @@
-// What the eleven activities of this function that write no record today have to write. Their specification is in the
-// `what-it-writes.ts` of each one's folder. Every case here fails today, because nothing of it is built: each body throws
-// that it is not built. The checks that pass before anything is built are in what-the-activities-write-spec-test.ts.
+// What eleven activities of this function have to write. Their specification is in the `what-it-writes.ts` of each one's
+// folder, and what-the-activities-write-spec-test.ts holds that specification to itself.
 //
 // Real: the rules of each activity, the schemas, the program runner and the call for one record. Stood in for: the door,
 // which here refuses what the schema refuses and keeps the rest as a file. No model and no person is asked by any of
@@ -236,6 +235,13 @@ test("11.1.1.5 has to ask the board to look at the live risks, the largest expec
     risk("large", { impact: { low: 5000, high: 9000, currency: "USD", source: "finance/spend/test" } }), risk("gone", { status: "closed" })]]]));
   assert.deepEqual([r["wants"], r["basis"]], ["board-meeting", ["risk/large", "risk/small", "risk/new"]]);
 });
+test("11.1.1.5 has to rank each currency by itself, and say that it did", async () => {
+  const worth = (id: string, currency: string, high: number): Row => risk(id, { impact: { low: high, high, currency, source: "finance/spend/test" } });
+  const r = only(await does(putRiskBeforeTheBoard, [[Board, [board]], [Risk, [worth("usd-small", "USD", 10), worth("eur", "EUR", 500), worth("usd-large", "USD", 1000)]]]));
+  assert.deepEqual(r["basis"], ["risk/eur", "risk/usd-large", "risk/usd-small"]);
+  assert.match(String(r["about"]), /EUR and USD/);
+  assert.doesNotMatch(String(only(await does(putRiskBeforeTheBoard, [[Board, [board]], [Risk, [worth("a", "USD", 10)]]]))["about"]), /currency/);
+});
 test("11.1.1.5 has to ask once a quarter, whatever changes in it", async () => {
   const first = await does(putRiskBeforeTheBoard, [[Board, [board]], [Risk, [risk("a")]]]);
   const held = [[Board, [board]], [Risk, [risk("a"), risk("b")]], [Request, first.records.map((r) => r.value)]] as const;
@@ -379,6 +385,12 @@ test("11.2.2.7 has to go by each active control's latest test, and say how many 
   assert.deepEqual([r["metric"], r["value"], r["count"]], [CONTROLS_WORKING, 66.7, 3]);
   assert.match(String(r["note"]), /\b1\b/);
 });
+test("11.2.2.7 has to leave out a test dated after today, and count the worse of two tests on one day", async () => {
+  const share = async (tests: readonly Row[]): Promise<unknown> => only(await does(readTheComplianceScorecard, [[Metric, [metric(CONTROLS_WORKING)]], [Control, [control("c")]], [ControlTest, tests]]))["value"];
+  assert.equal(await share([tested("now", "c", "2027-05-01", "effective"), tested("later", "c", "2027-06-01", "ineffective")]), 100);
+  assert.equal(await share([tested("today", "c", TODAY, "effective")]), 100);
+  assert.equal(await share([tested("one", "c", "2027-05-01", "effective"), tested("two", "c", "2027-05-01", "ineffective")]), 0);
+});
 test("11.2.2.7 has to make up no figure: none with nothing to count, and none for a metric nobody made active", async () => {
   assert.deepEqual(await does(readTheComplianceScorecard, both).then((o) => [ids(o), waitsOn(o)]), [[], []]);
   const o = await does(readTheComplianceScorecard, [[Metric, [metric(DUTIES_MET), metric(CONTROLS_WORKING, { status: "proposed" })]], [Obligation, [duty("met", { status: "met" })]], [Control, [control("a")]], [ControlTest, [tested("a1", "a", "2027-05-02", "effective")]]]);
@@ -405,6 +417,13 @@ test("11.3.3 has to wait on a plan that says no hours or no day", async () => {
     const o = await does(askForWhatARepairNeeds, [[CorrectiveAction, [repair({ steps: [step] })]], [MoneySummary, [cash]]]);
     assert.deepEqual([ids(o), waitsOn(o)], [[], ["corrective-action"]]);
   }
+});
+test("11.3.3 has to ask only for the steps still to do, and nothing when none is left", async () => {
+  const step = (id: string, hours: number, due: string, over: Row = {}): Row => ({ id, step: "Test step", hours, due, ...over }), over = { done: "2027-05-01" };
+  const r = only(await does(askForWhatARepairNeeds, [[CorrectiveAction, [repair({ steps: [step("s1", 5, "2027-05-01", over), step("s2", 3, "2027-06-10")] })]]]));
+  assert.ok(holds(String(r["question"]), "3") && holds(String(r["question"]), "2027-06-10"), String(r["question"]));
+  const none = await does(askForWhatARepairNeeds, [[CorrectiveAction, [repair({ steps: [step("s1", 5, "2027-05-01", over)] })]]]);
+  assert.deepEqual([ids(none), waitsOn(none)], [[], []]);
 });
 
 test("11.4.5 has to ask for every function the risk touches to be told what a finished repair taught", async () => {

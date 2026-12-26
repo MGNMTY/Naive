@@ -1,5 +1,5 @@
-// The specification of what the eleven silent activities write, held to itself. It passes today, before anything is built,
-// and has a step of its own, so a specification that breaks is not hidden among the cases that are red on purpose.
+// The specification of what the eleven activities write, held to itself, with a step of its own, so a specification that
+// breaks is told apart from a rule that breaks it.
 //   node packages/naive/src/functions/risk-and-compliance/what-the-activities-write-spec-test.ts
 
 import { test } from "node:test";

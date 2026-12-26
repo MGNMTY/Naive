@@ -29,11 +29,12 @@ const factsOf = (held: Held): Facts => ({
   today: TODAY, met: new Set(), verdicts: new Map(),
   records: new Map(held.map(([type, rows]) => [placeOf(type), rows.map((value): Rec => ({ id: String(value["id"] ?? type.id), value }))])),
 });
-/** The program that holds the activity, with that activity alone. A level 3 element with no activity of its own is its own activity. */
+/** The program that holds the activity, with that activity alone. A level 3 process with no activity in APQC has one numbered after it, `11.3.3.N1`. */
 const programOf = (a: WhatItWrites): Program => {
-  const p = Object.values(programs).find((x) => a.element in x.activities);
+  const its = (id: string): boolean => id === a.element || id.startsWith(`${a.element}.N`);
+  const p = Object.values(programs).find((x) => Object.keys(x.activities).some(its));
   assert.ok(p, `a program holds ${a.element}`);
-  return { ...p, activities: Object.fromEntries(Object.entries(p.activities).filter(([id]) => id === a.element)) };
+  return { ...p, activities: Object.fromEntries(Object.entries(p.activities).filter(([id]) => its(id))) };
 };
 /** Runs the program once in the folder. */
 const once = async (p: Program, dir: string): Promise<RunTrace> => {
