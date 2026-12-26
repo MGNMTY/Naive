@@ -47,7 +47,7 @@
     "acceptance": [
       "packages/naive/src/engine/order/order-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "4c9a47176905b055bfb99633bec0bd233abc16a6",
     "frozen": [
       "packages/naive/src/engine/order/order-test.ts",
       "packages/naive/src/engine/order/charts-for-tests.ts",
