@@ -27,6 +27,7 @@ import { transition } from "./kinds/decision.ts";
 export { decisionAdmission } from "./kinds/decision.ts";
 import { pathText } from "../platform/merge.ts";
 import { brief, type Candidate, type CandidateBrief, candidateFor, liveCandidates, optionsOf, proposesOf, withdrawnCandidate, writeOf } from "./decision-candidates.ts";
+import { sharedId } from "../records/option-ids.ts";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -531,6 +532,8 @@ export function propose(dir: string, input: ProposeInput | null | undefined, { a
     if (rest.reasons) rest.reasons = stamp(dir, rest.reasons);
     d = { ...before, ...rest, status: "open", provenance: { drafted_by } };
   }
+  const shared = sharedId(d);
+  if (shared) return { ok: false, error: shared.why };
   const bad = validate(d);
   if (bad) return { ok: false, error: `does not match packages/naive/src/records/decision-record.schema.json:\n${bad}` };
   const wrote = writeBack(dir, file, rest.id, d, { route: "governance/decisions", activity: "draft", agent: agentFromEnv("agent", via, { ...(agentId ? { id: agentId } : {}), ...(harness ? { harness } : {}), ...(model ? { model } : {}) }), note: `proposed decision ${d.id}`, base: got?.base ?? null });
@@ -560,6 +563,8 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
   const got = loaded(ventureFile(dir, file));
   const d: DecisionRecord = got.value;
   if (d.status !== "decided") return { ok: false, error: `${id} is not decided; approve it before merging` };
+  const shared = sharedId(d);
+  if (shared && shared.id === d.answer) return { ok: false, error: shared.why };
   // A chosen candidate (EE-211) brings the record it proposes: its whole body, or the fields it patches.
   // One with neither is an option with provenance, so its label merges at applies_to the way an answer does.
   const chosen = candidateFor(d, d.answer);
@@ -898,6 +903,8 @@ export function approve(dir: string, id: string, { by, answer, via = "cli", note
   if (refused) return { ok: false, error: `only a person approves a decision: ${refused}` };
   const got = loaded(ventureFile(dir, file));
   const d: DecisionRecord = got.value;
+  const shared = sharedId(d);
+  if (shared && shared.id === (answer ?? d.proposed?.answer ?? d.answer)) return { ok: false, error: shared.why };
   // An idea a person took off the table is never the answer (EE-211); every live one still is.
   const gone = withdrawnCandidate(d, answer);
   if (gone) return { ok: false, error: `${answer} was withdrawn from ${id}${gone.withdrawn_by ? ` by ${gone.withdrawn_by}` : ""}: choose one of ${optionsOf(d).join(", ") || "none"}, word your own answer, or put it back with mentura option add` };

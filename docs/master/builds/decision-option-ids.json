@@ -1,0 +1,50 @@
+{
+  "id": "decision-option-ids",
+  "realizes": [
+    "B6"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-211"
+  ],
+  "no_design": "a fix: EE-211 makes each candidate's id the option a person answers with and naive option add already refuses an id that is taken, but a proposal and a router write could each put two ideas under one id, and the answer then meant whichever was written first",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/records/option-ids.ts",
+      "packages/naive/src/engine/decisions.ts",
+      "packages/naive/src/router/router.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-211",
+        "case": "a proposal or a router write with two ideas under one id is refused, for a person too",
+        "test": "packages/naive/src/interfaces/tests/decision-option-ids-test.ts"
+      },
+      {
+        "source": "EE-211",
+        "case": "a withdrawn idea keeps its id, so a new idea does not take it, and a person still puts it back",
+        "test": "packages/naive/src/interfaces/tests/decision-option-ids-test.ts"
+      },
+      {
+        "source": "EE-211",
+        "case": "a stored decision that holds two under one id is neither decided nor merged by that id, and still is by another",
+        "test": "packages/naive/src/interfaces/tests/decision-option-ids-test.ts"
+      },
+      {
+        "source": "EE-211",
+        "case": "a write that gives each idea its own id clears it",
+        "test": "packages/naive/src/interfaces/tests/decision-option-ids-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/decision-option-ids-test.ts"
+    ],
+    "skeleton": "d179ec8666bcdc43b042817c229b0da2c088495d",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/decision-option-ids-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
