@@ -125,6 +125,7 @@ export const folderKeeper = (dir: string): KeeperShape => ({
   hold: (record) => Effect.asVoid(lockFile(claimFile(dir, "records", record))),
   text: (source) => VentureFs.pipe(Effect.flatMap((fs) => fs.readText(ventureFile(dir, `raw/sources/${source}/text.md`)))),
   wrote: (places, run) => wroteAt(dir, places, run),
+  rests: () => Effect.fail(new CannotRun({ message: "which records rest on an older input is not built yet" })),
   meant: (said) => Effect.sync(() => personMeant(dir, said)),
   stranger: (person) => Effect.sync(() => notListedPerson(dir, person)),
   lacks: (person, right, record) => Effect.sync(() => lacksRight(dir, person, right, record)),
