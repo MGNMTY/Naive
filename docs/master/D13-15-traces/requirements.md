@@ -17,7 +17,7 @@ These are the 23 requirements of the traces layer and of the connections that ar
 | TRA-5 | function | edges | There is a limit to what waits in memory, and what is left out is counted. | `LIMITS`, `tracesOf` |
 | TRA-6 | function | two at once | Two programs that work on one run at once keep one trace with the spans of both. | `keep_spans` |
 | TRA-7 | function | dies halfway | A program that is killed leaves the steps it finished, and the one it was in, with no end. | `span.ended` |
-| TRA-8 | authority | works | Whoever may read everything in a business may open its traces, the founder's own AI too. Nobody else may, in that business or another. | `see` |
+| TRA-8 | authority | works | The founder of a business may open its traces, and so may the founder's own AI. Nobody else may, in that business or another. | `see` |
 | TRA-9 | authority | each error | Nobody changes, deletes or makes up a line of a trace, a founder included. | `keep_spans`, `span` |
 | TRA-10 | authority | edges | Naive's own staff see how the work ran, in codes, and no word of a business. A founder can let them into one trace, for a day. | `onlyFacts` |
 | TRA-11 | behavior | works | A piece of work is told at once when it ends, and after a second when it goes on for longer. | `tracesOf` |

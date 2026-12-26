@@ -179,7 +179,8 @@ Settled:
 |---|---|
 | SHACL says what must be true of the records, and rudof checks it | [EE-550](../../decisions/EE-550.json) |
 | What a run lacks before it can start is said once, elsewhere | [EE-544](../../decisions/EE-544.json) |
-| Each business has a database of its own, so a check reads one business | Torian, 2026-12-25 22:32Z, message cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC |
+| Each business has a database of its own, so a check reads one business | [EE-559](../../decisions/EE-559.json) |
+| A business can make the rules stricter, never looser | [EE-588](../../decisions/EE-588.json) |
 
 Proposed, and not decided:
 
@@ -187,7 +188,7 @@ Proposed, and not decided:
 |---|---|
 | A rule finds, Postgres guards | A check before a write was shown to let two writes through, so what may never happen is a guard in Postgres. |
 | Whether findings are kept | No. They are worked out when somebody looks. |
-| When a founder means it so | A business may make the rules stricter and can turn none off. A founder can say of one finding that it is all right, with a reason that is kept. |
+| When a founder means it so | A founder can say of one finding that it is all right, with a reason that is kept. |
 
 ## Gap table
 
@@ -214,5 +215,5 @@ The 12 questions of the [gap table](../README.md#gap-table), for the rules layer
 |---|---|
 | Bring the first six rules and the check to main | the build of this layer |
 | Say when a check could not read everything | the build of this layer |
-| Let a founder accept one finding with a reason | the build of this layer, after Torian's answer of the question asked on 2026-12-26 |
+| Let a founder accept one finding with a reason | a decision of Torian's, who was not asked this by itself |
 | Give SHACL a record in the standards catalogue | the terms unit |

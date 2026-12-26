@@ -170,15 +170,16 @@ Settled:
 |---|---|
 | Naive's own mail to its users goes through Cloudflare, and no other mail does | [EE-555](../../decisions/EE-555.json) |
 | One mail when a question was not answered for 15 minutes, with a sentence and a link | [EE-554](../../decisions/EE-554.json) |
-| Sign-ins and memberships are in a small shared database | Torian, 2026-12-25 22:32Z, message cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC |
+| Sign-ins and memberships are in a small shared database | [EE-559](../../decisions/EE-559.json) |
+| The shared database holds each founder's own email address | [EE-591](../../decisions/EE-591.json) |
+| At most three mails a day from Naive to one person | [EE-586](../../decisions/EE-586.json) |
 
 Proposed, and not decided:
 
 | Point | Recommendation |
 |---|---|
-| Whether the shared database holds a founder's own address | Yes, the founder's own and nobody else's. Torian's yes to the shared database did not name an address. |
 | A mail whose end is unclear | Once more after ten minutes, and never a third time. |
-| How many mails a day to one person | Three, over all their businesses. The rest wait on the page. |
+| How the three are counted | Over all their businesses. The rest wait on the page. |
 | Who hears that Cloudflare refuses our mail | Our own staff, with the other alarms of the Naive platform, which nobody has designed yet. |
 
 ## Gap table

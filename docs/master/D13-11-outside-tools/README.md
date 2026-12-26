@@ -213,12 +213,13 @@ Settled:
 | Naive builds no email service of its own for now | [EE-555](../../decisions/EE-555.json) |
 | A broken sign-in is `failing`, and the founder is asked to sign in again | [Reaching an outside tool](../C5-channels-activities-conversations-identity-and-con/reaching-an-outside-tool.md), part 3 |
 | A stand-in is no proof of what a real service does | [EE-552](../../decisions/EE-552.json) |
+| At most 20 interview invitations leave one mailbox in a day | [EE-586](../../decisions/EE-586.json) |
 
 Proposed, and not decided:
 
 | Point | Recommendation |
 |---|---|
-| How many interview invitations leave one mailbox in a day | 20. A founder who writes to more people than that by the day is running a campaign, and that goes through Resend. |
+| What a founder does who writes to more people than that | It is a campaign, and goes through Resend. |
 | What a run may do over a connection | Only the jobs it was given by name when it started, such as drafting and sending. |
 
 ## Gap table
@@ -246,6 +247,6 @@ The 12 questions of the [gap table](../README.md#gap-table), for the outside too
 |---|---|
 | Asking the founder to sign in again when a connection is `failing` | the [screens layer](../D13-9-screens/README.md) |
 | Taking a right away from one's own connection, at once | the build of this layer |
-| A count of the mails of a day | the build of this layer, after Torian's answer of the question asked on 2026-12-26 |
+| A count of the mails of a day | the build of this layer |
 | A trace named in the row of each call | the [traces layer](../D13-15-traces/README.md) |
 | The cases that ran on a stand-in only, on the two test mailboxes | the build of this layer |

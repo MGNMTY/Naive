@@ -179,13 +179,14 @@ Settled:
 | Decisions a rule can make are DMN tables, run by an engine that exists | [EE-550](../../decisions/EE-550.json) |
 | Naive decides within the business's limits, and keeps who or what decided, on which inputs | [EE-542](../../decisions/EE-542.json) |
 | Which mail leaves from where is a table every business starts with and may make stricter | [EE-555](../../decisions/EE-555.json) |
-| A clear no counts at once, whoever read it, and the founder confirms the rest | Torian, 2026-12-25 22:32Z, message cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC |
+| A clear no counts at once, whoever read it, and the founder confirms the rest | [EE-561](../../decisions/EE-561.json) |
+| The tables run on `@smarthorizon-labs/dmn` 0.1.0, Apache 2.0 | [EE-592](../../decisions/EE-592.json) |
 
 Proposed, and not decided:
 
 | Point | Recommendation |
 |---|---|
-| Which engine | `@smarthorizon-labs/dmn` 0.1.0, Apache 2.0, kept behind one file. It is young, from October 2026, with one company behind it, so a test holds its answers against Apache KIE's. KIE itself is the way out, at the price of a Java service. |
+| How the engine can be replaced | It is kept behind one file. It is young, from October 2026, with one company behind it, so a test holds its answers against Apache KIE's. KIE itself is the way out, at the price of a Java service. |
 | What a business may change | Stricter only, for every table, and only by a founder in person. |
 | Every case is asked before a table is used | A table with a hole, two rows for one case or a row nobody reaches stops the build. |
 | What is kept of a decision | One row that is never changed. Its facts are single words, so no guest is named in it. |

@@ -240,13 +240,13 @@ Settled:
 | Point | Settled by |
 |---|---|
 | Records live in Postgres, on Neon | [EE-546](../../decisions/EE-546.json) |
-| Each business has a database of its own, with one small shared one for sign-ins, memberships and where each business is. The business stays on every row as a second lock | Torian, 2026-12-25 22:32Z, message cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC. This replaces the one shared database that EE-546 recommended and left open |
+| Each business has a database of its own, with one small shared one for sign-ins, memberships and where each business is. The business stays on every row as a second lock | [EE-559](../../decisions/EE-559.json). This replaces the one shared database that EE-546 recommended and left open |
 | Real tables with real columns, and the history kept | Torian, 2026-12-25 20:54Z, message cmsg_01TRojivaFzywKqAKrsycdv8CEfzoSWRpMdTCWHFK4hZaL |
 | Names, emails and phone numbers are kept, in one table that no AI reads. When a person asks to be deleted, theirs go and the business's records stay | Torian, 2026-12-25 21:03Z, message cmsg_01TRojivaFzywKqAKrsycdv848bjLVrrUP2n6XKgfcFQs9 |
 | Transcripts are company records and are never deleted. A guest agrees before the call | Torian, 2026-12-25 21:14Z, message cmsg_01TRojivaFzywKqAKrsycdv8Bb6jfaWMbShg2Hnh6Aixwy |
-| An AI reads a guest's reply. A clear no counts at once, and the founder confirms the rest | Torian, 2026-12-25 22:32Z, message cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC |
-| Only the founder's own AI reads transcripts | Torian, 2026-12-25 22:32Z, message cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC |
-| A run acts as itself, with the rights given at its start | Torian, 2026-12-25 22:32Z, message cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC |
+| An AI reads a guest's reply. A clear no counts at once, and the founder confirms the rest | [EE-561](../../decisions/EE-561.json) |
+| Only the founder's own AI reads transcripts | [EE-562](../../decisions/EE-562.json) |
+| A run acts as itself, with the rights given at its start | [EE-560](../../decisions/EE-560.json) |
 
 Proposed, and not decided:
 

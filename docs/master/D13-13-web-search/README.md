@@ -166,7 +166,7 @@ Settled:
 |---|---|
 | Naive searches by itself, on Exa unless the founder chooses another service, 500 times a month | [EE-547](../../decisions/EE-547.json) |
 | Web search has a port of its own | [EE-553](../../decisions/EE-553.json) |
-| Each business has a database of its own, so its count is there | Torian, 2026-12-25 22:32Z, message cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC |
+| Each business has a database of its own, so its count is there | [EE-559](../../decisions/EE-559.json) |
 
 Proposed, and not decided:
 

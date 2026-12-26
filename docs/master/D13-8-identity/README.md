@@ -193,16 +193,18 @@ Settled:
 | Better Auth does the signing in, and we run it ourselves | [EE-363](../../decisions/EE-363.json) |
 | The way back after a lost passkey: a second passkey at setup, one recovery person, and seven days in which the founder can stop it. Nobody at Naive can open a business | [EE-342](../../decisions/EE-342.json) |
 | The page asks for the passkey for each answer. This replaces the part of EE-342 in which one sign-in signed most answers | [EE-554](../../decisions/EE-554.json) |
-| Sign-ins and memberships are in the small shared database | Torian, 2026-12-25 22:32Z, message cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC |
-| A run acts as itself and needs nobody's key | Torian, 2026-12-25 22:32Z, message cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC |
+| Sign-ins and memberships are in the small shared database | [EE-559](../../decisions/EE-559.json) |
+| A run acts as itself and needs nobody's key | [EE-560](../../decisions/EE-560.json) |
+| When somebody leaves, the work they started stops | [EE-590](../../decisions/EE-590.json) |
+| Only a founder with full rights lets people in | [EE-590](../../decisions/EE-590.json) |
 
 Proposed, and not decided:
 
 | Point | Recommendation |
 |---|---|
 | Which database says who belongs to a business | The business's own, because its rights are there and it refuses in the same transaction. The shared one is only the list that finds it. |
-| A run whose starter leaves | It stops before its next step, and another founder is asked whether to start it again as theirs. |
-| Who may let somebody in | A founder who may approve everything, with a touch of their passkey, and the other founders are told. |
+| What follows when somebody's work stops | It stops before its next step, and another founder is asked whether to start it again as theirs. |
+| How somebody is let in | With a touch of the founder's passkey, and the other founders are told. |
 | A key for each harness | One each, so that a lost laptop is shut out alone. |
 
 ## Gap table
@@ -229,7 +231,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for the identity la
 | What | Who has it |
 |---|---|
 | The way back after a lost passkey: today's table refuses a second one | the build of this layer |
-| Letting somebody into a business after it was made, and keeping who decided it | the build of this layer, after Torian's answer of the question asked on 2026-12-26 |
+| Letting somebody into a business after it was made, and keeping who decided it | the build of this layer |
 | Ending old keys when a person leaves | the build of this layer |
 | A page with a person's keys | the [screens layer](../D13-9-screens/README.md) |
 | A limit on how often somebody may try to sign in | [Authority and threat model](../B12-authority-and-threat-model/README.md) |

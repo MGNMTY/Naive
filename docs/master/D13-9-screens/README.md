@@ -199,12 +199,13 @@ Settled:
 | The screens are React, with bpmn.io for charts and tables | [EE-550](../../decisions/EE-550.json) |
 | A person is asked only where the law or the business wants a person | [EE-542](../../decisions/EE-542.json) |
 | A screen shows an object, its state and what may be done with it | [The web app](../D10-the-web-app/README.md) |
+| The screen that shows a founder the invitation before it goes out is built first | Torian, 2026-12-26 15:52Z, message cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA |
 
 Proposed, and not decided:
 
 | Point | Recommendation |
 |---|---|
-| What is built next | The screen that shows the founder the invitation as the guest will get it, before their yes. It is one more kind of question on the page that exists, and without it 1.1.2 stops for a founder. |
+| What that screen is | The invitation as the guest will get it, before the founder's yes. It is one more kind of question on the page that exists, and without it 1.1.2 stops for a founder. |
 | Where the signing page goes once there is a web app | It stays a small page of its own, because it is where a person signs. It loads nothing from anybody, and the web app links to it. |
 | Typed words kept in the browser | Only in that window, and gone with the answer, with signing out or with closing the window. |
 | A person with a real screen reader | Tries it once, before the first founder who is not Torian. |
@@ -232,7 +233,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for the screens lay
 
 | What | Who has it |
 |---|---|
-| The invitation on the screen before the yes | the build of this layer, after Torian's answer of the question asked on 2026-12-26 |
+| The invitation on the screen before the yes | the build of this layer, and it comes first |
 | What a person answered before, and a way to look back | the build of this layer |
 | Where the web app runs | [The web app](../D10-the-web-app/README.md) |
 | Word to Naive when the page breaks in a browser | the [traces layer](../D13-15-traces/README.md) |

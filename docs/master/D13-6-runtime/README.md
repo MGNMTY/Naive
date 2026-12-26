@@ -202,8 +202,8 @@ Settled:
 | Every step is an Effect, and programs run only at an entry point | [EE-542](../../decisions/EE-542.json) |
 | A run that lacks something asks for it by name | [EE-544](../../decisions/EE-544.json) |
 | A run stays on the version it began with | [run lifecycle](../B15-programs/run-lifecycle.md#81-a-run-is-pinned-to-the-program-version-it-started-on) |
-| A run acts as itself, with only the rights its starter gave it at the start | Torian, 2026-12-25 22:32Z, message cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC |
-| Each business has a database of its own, and its journal lives there | Torian, 2026-12-25 22:32Z, message cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC |
+| A run acts as itself, with only the rights its starter gave it at the start | [EE-560](../../decisions/EE-560.json) |
+| Each business has a database of its own, and its journal lives there | [EE-559](../../decisions/EE-559.json) |
 | A refused sign-in in the middle of a run makes the connection `failing`, and the run waits | [Reaching an outside tool](../C5-channels-activities-conversations-identity-and-con/reaching-an-outside-tool.md), part 3 |
 | A guest is reminded once, if the founder said yes to it together with the invitation | [Email for a founder](../C5-channels-activities-conversations-identity-and-con/email-for-a-founder.md#5-how-an-invitation-can-end), part 5 |
 

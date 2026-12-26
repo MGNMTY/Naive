@@ -38,7 +38,7 @@ These are the 62 requirements of the outside tools layer and of the connections 
 | OUT-26 | derivation | edges | An address with more in it than one mailbox, or a subject of two lines, never becomes a draft. | `addressIn`, `draftMail` |
 | OUT-27 | effects | works | One yes, one mail. | `sendMail`, `call_begin` |
 | OUT-28 | effects | each error | A mail that is turned down gives the tool's reason and is not tried again. | `TurnedDown`, `whyNot` |
-| OUT-29 | effects | edges | A business sends no more than a set number of mails a day, well under what Gmail allows, so that the founder's mailbox is never shut. | `sendMail` |
+| OUT-29 | effects | edges | One mailbox sends at most 20 interview invitations a day, well under what Gmail allows, so that the founder's mailbox is never shut. | `sendMail` |
 | OUT-30 | effects | two at once | An answer that arrives while a reminder leaves stops the reminder, or the reminder is known to have left first. | `repliesTo`, `sendMail` |
 | OUT-31 | effects | edges | The draft for a guest who said no, or asked to be deleted, is taken out of the mailbox, unless the mail already left. | `dropMail` |
 | OUT-32 | effects | dies halfway | A mail that never left is found missing, and is then sent once under a key of its own. | `call_begin`, `Looked` |

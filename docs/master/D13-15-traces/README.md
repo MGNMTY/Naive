@@ -60,7 +60,7 @@ What the layer gives, and what it needs from others. The codes are those of [the
 |---|---|---|
 | Purpose | A founder who asks what happened to an invitation opens its run and reads each step, in order, with the reason where one failed. (TRA-1) | None. |
 | Function | Each step, each change and each call to a tool leaves one span, with its beginning, its end and how it ended. (TRA-3) | The end of each step, change and call. |
-| Authority | Whoever may read everything in a business may open its traces, the founder's own AI too. Nobody else may, in that business or another. (TRA-8) | Who is asking, from the [identity layer](../D13-8-identity/README.md). |
+| Authority | The founder of a business may open its traces, and so may the founder's own AI. Nobody else may, in that business or another. (TRA-8) | Who is asking, from the [identity layer](../D13-8-identity/README.md). |
 | Behavior | A piece of work is told at once when it ends, and after a second when it goes on for longer. (TRA-11) | None. |
 | Structure | A span says which run, which step, which record and which version, in codes that lead to the rows. (TRA-16) | The business's own database. |
 | Derivation | The trace of a run is worked out from the run's own code, so that every program that carries it finds the same one. (TRA-18) | The run's own code. |
@@ -194,14 +194,15 @@ Settled:
 | A trace is never a fact: no check, no price and no next step reads one | [Observability](../D9-observability/README.md) |
 | A trace holds codes: ids, kinds, states and counts | [Observability](../D9-observability/README.md) |
 | Traces leave for our staff as OpenTelemetry, to a collector outside | [Observability](../D9-observability/README.md) |
-| Each business has a database of its own | Torian, 2026-12-25 22:32Z, message cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC |
+| Each business has a database of its own | [EE-559](../../decisions/EE-559.json) |
+| A business's traces are shown only to its founder and the founder's own AI | [EE-587](../../decisions/EE-587.json) |
 
 Proposed, and not decided:
 
 | Point | Recommendation |
 |---|---|
 | Where a business's own traces are kept | In its own database. [EE-121](../../decisions/EE-121.json) keeps them in files of the business's folder, and a hosted business has none. |
-| Who may open them | Whoever may read everything in the business, and the founder's own AI. A run may not read its own trace. |
+| Whether a run may read its own trace | No, or it could begin to decide from one. |
 | How long | 30 days, as for the journal, and 90 when something went wrong. |
 | What our staff may see | Codes always. The trace itself only when a founder lets them in, for one day. |
 

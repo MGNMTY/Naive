@@ -188,7 +188,7 @@ Settled:
 
 | Point | Settled by |
 |---|---|
-| An AI reads a guest's reply. A clear no counts at once, and the founder confirms the rest | Torian, 2026-12-25 22:32Z, message cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC |
+| An AI reads a guest's reply. A clear no counts at once, and the founder confirms the rest | [EE-561](../../decisions/EE-561.json) |
 | The model has a port of its own, apart from the tools reached through Nango | [EE-553](../../decisions/EE-553.json) |
 | Code decides, and a model only answers questions | [The map of the repository](../../../AGENTS.md) |
 
