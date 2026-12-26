@@ -202,6 +202,12 @@ Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its l
 1. A parse waiting for a person's confirmation, and an arrow reported for a person to confirm against its default kind, are person waits ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)). The element builds against its last confirmed version meanwhile.
 2. Two amendments to one contract at once: the first to land wins, and the second is rebased on it and checked again before it lands.
 
+### When a record an element read changes (proposed)
+
+Proposed, not agreed: the open choices are in [the build record](../builds/run-again-on-change.json) (`open_choices`). A master record keeps dated versions ([B7 4.8](../B7-ownership-and-master-records/README.md#48-a-master-record-keeps-the-period-each-version-held)), so the store can say an element read version 1 of a record now at version 2. Each input would say what its element does then ([EE-543](../../decisions/EE-543.json)), as `changed`: `raise-at-gate` (a person sees it at the next phase gate, [C1 3.1](../C1-the-venture-and-the-13-functions/README.md#31-revisiting-a-record-at-a-phase-gate); the proposed default), `run-again` (one run for one change, only where a stale fact costs money or breaks a commitment) or `leave` (a snapshot by design, recorded as an answer). Starting the run belongs to the run mechanism ([B15](../B15-programs/README.md)).
+
+Not built (owner F-master): `changed` on an element's input, and the answers it gives. The shape is [record-changed.ts](../../../packages/naive/src/functions/metamodel/record-changed.ts) with failing tests beside it; `check-inputs-on-change` counts 6,276 inputs that state nothing.
+
 ## 6. Relationships
 
 | View | Relationship |
@@ -252,6 +258,8 @@ sequenceDiagram
 
 Person decisions: Human capital's suspension, and later a person accepts or rejects the draft. Failure path: without the door's check (MechanismBinding-nodoorcheck) Ada's write lands after her holding was suspended, the trace of 4 steps in the model's README. End state: the task is done by a held actor, and every admitted act names a holding that was held when it arrived. A second failure, the MechanismBinding-anyholder bug path: if the door admitted a decide act from any holder, the worker W, which holds the role, could settle the budget in 3 steps; the door admits a decide act only from a person holder, so W's decide is held as a draft for Ada or another person holder.
 
+Proposed scenario ([record-changed](models/record-changed/README.md)): element b read version 1 of a record and a person writes version 2. Each mistake is one bug path. b's input states nothing and nothing is recorded (`RecordChangedSilence.cfg`). The ask arrives twice and b runs twice (`RecordChangedTwice.cfg`). b's run replaces a result a person approved (`RecordChangedOverwrite.cfg`). b wrote version 2 itself and is asked to run for it (`RecordChangedSelfStart.cfg`). The phase is left with b's item unanswered (`RecordChangedLostAtGate.cfg`). End state as proposed: b has one recorded answer and at most one run, and an approved result stands with the new one beside it.
+
 ## 8. Models
 
 | Model | What it checks | Result |
@@ -259,6 +267,7 @@ Person decisions: Human capital's suspension, and later a person accepts or reje
 | [version-pin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla) | A contract change never reaches a run part way (Contract versions) | as its README says |
 | [person-wait](../B15-programs/models/person-wait/PersonWait.tla) | A parse waiting for a person has a deadline and a delegate (Waits and endings) | as its README says |
 | [mechanism-binding](models/mechanism-binding/README.md) | A performer is an actor with a held holding at the act, and only a person decides (Mechanism) | design holds (60 distinct states); nodoorcheck breaks in 4 steps and anyholder breaks in 3 steps |
+| [record-changed](models/record-changed/README.md) | Proposed: every reader of a changed record has one answer, one change is one run, an approved result is not replaced | `RecordChanged.cfg` holds (68,160 distinct states); five sabotage configs break, walked in the Runtime view |
 
 ## 9. Quality
 
@@ -315,6 +324,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 - Contract versions in the program hash and the recheck on a record-type change (Contract versions). Not built; owner F-master.
 - The parsed definition, encoded as a schema. Not built; owner F-master.
 - The derived state of a connection requirement (The explicit element). Not built; owner F-master.
+- What an input says when the record it read changes (proposed). Not built; owner F-master.
 
 ## Folded out of this view
 

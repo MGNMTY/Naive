@@ -101,6 +101,17 @@ element has not read the version current now. An element that is up to date has 
 run again for, and the person keeps or skips. This is a rule the build must carry, and it
 is in the build record's edge cases.
 
+## Where the code will hold it
+
+The bodies are empty today, so these lines are the shape and not yet the behaviour. Each
+pin holds the shape to the model until the build fills it.
+
+- The three answers an input may state: [ON_CHANGE](../../../../../packages/naive/src/functions/metamodel/element.ts#L151).
+- An unstated input takes the default, the model's `unstated`: [PROPOSED_DEFAULT](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L17).
+- `NewVersion` records one answer for every element that read the record: [owedOnChange](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L66-L68).
+- `RunAgain` leaves an approved record standing: [PROPOSED_ON_APPROVED](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L25).
+- `NextPhase` waits for every raised item: [unanswered](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L82-L84).
+
 ## What the model leaves out
 
 - Which elements read a record. The model takes that as given; in the business it comes
