@@ -42,7 +42,7 @@ export const REFUSED: readonly Refused[] = [
       { activity: E8_2_3_4, at: 1, goes_to: "decision-record.reasons[] exists today: one claim for each principle, for it when the project keeps to it and against it when not, with the reviewer's remark in the claim and the principle cited in reasons[].citations[].ref." },
       { activity: E8_2_3_4, at: 2, goes_to: "decision-record.candidates[].patch[] exists today: it names the project, the field and the new value, with candidates[].why as the reason. If the person agrees, the project is changed from it." },
       { activity: E8_2_3_4, at: 3, goes_to: "decision-record.candidates[].label says when to start it, such as now, after another project or not at all. candidates[].why gives the reason and candidates[].evidence[] the research behind it. All three exist today." },
-      { activity: E8_2_3_4, at: 5, goes_to: "project gains touches, the ids of the systems and connections it will disturb. Capabilities adds it, since it is true of the project whoever reviews it." },
+      { activity: E8_2_3_4, at: 5, goes_to: "project gains touches.systems[] and touches.connections[], the ids of the systems and connections it will disturb. Capabilities has specified both, since they are true of the project whoever reviews it." },
     ],
   },
   {
@@ -57,7 +57,7 @@ export const REFUSED: readonly Refused[] = [
     type: "implementation-plan",
     why: "The steps of a change are part of the change. A person approves the change request after it is planned and before anything moves, so a plan beside it would ask for a second yes to the same thing. Work that is bigger than one change is a project, whose steps the project plan of Capabilities holds.",
     contents: [
-      { activity: E8_2_4_5, at: 2, goes_to: "project.limits[], a new field for what a project has to live within, such as money, hands and signed agreements. Capabilities owns project and adds it." },
+      { activity: E8_2_4_5, at: 2, goes_to: "project.budget for the money, project.ends for the last day, and two fields that Capabilities adds: project.hours_allowed for the hands, and project.scope.limits[] for the rest, such as a signed agreement it must keep to." },
       { activity: E8_5_2_5, at: 7, goes_to: "change-request.steps[], a new field of IT's own, on the change that takes the service out of use. Each step says what is done, who does it, when it starts, how many hours it takes, which steps it waits for, when it ended and how." },
       { activity: E8_6_2_1, at: 4, goes_to: "change-request.steps[], the same new field. What is done about a danger before the change goes in is a step with somebody to do it." },
       { activity: E8_6_2_2, at: 3, goes_to: "change-request.steps[], the same new field, with when each step starts and which steps it waits for." },
