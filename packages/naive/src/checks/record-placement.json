@@ -103,7 +103,6 @@
     "marketing-message",
     "marketing-plan",
     "marketing-sitemap",
-    "meeting",
     "metric",
     "metric-reading",
     "mission",
@@ -210,5 +209,7 @@
     "worker",
     "worker-memory"
   ],
-  "unproved": []
+  "unproved": [
+    "meeting"
+  ]
 }

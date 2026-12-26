@@ -36,11 +36,11 @@ export const e12_5_1: Element = {
     history: proposed([{ record: Meeting }, { record: Interaction }], TEMPLATE_DRAFT),
     health: proposed({ record: Relationship }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: Relationship, type: "stored", place: "inside" },
     { record: EngagementProgram, type: "stored", place: "inside" },
     { record: Meeting, type: "stored", place: "inside" },
-  ], VIEW_DRAFT),
+  ],
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: StakeholderProfile, place: "inside" },

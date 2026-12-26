@@ -25,10 +25,10 @@ export const e12_2_2_4: Element = {
     agenda: proposed({ record: Meeting }, TEMPLATE_DRAFT),
     outcome: proposed({ record: Meeting }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: Meeting, type: "stored", place: "inside" },
     { record: EngagementProgram, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([{ record: Relationship, place: "inside" }], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
