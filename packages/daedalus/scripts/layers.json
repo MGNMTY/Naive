@@ -106,6 +106,7 @@
     "packages/naive/src/router/raw-source.ts": "A",
     "packages/naive/src/router/reads-as-of.ts": "A",
     "packages/naive/src/router/reads.ts": "A",
+    "packages/naive/src/router/requests.ts": "A",
     "packages/naive/src/router/router.ts": "A",
     "packages/naive/src/router/write-check.ts": "A",
     "packages/naive/src/router/write-effects.ts": "A",

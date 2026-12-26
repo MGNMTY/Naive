@@ -158,6 +158,11 @@
   ],
   "fixtures": [
     {
+      "path": "packages/naive/src/interfaces/tests/request-join-test.ts",
+      "scenario": "ImportRequest.tla: a second element's ask under an id already asked for joins the first (OneRequest)",
+      "end_state": "one request with the first's from and about, and basis names the second element"
+    },
+    {
       "path": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/program-test.ts",
       "scenario": "ObligationRequest.tla: a named obligation with no request leaves 1.1.1.5 unmet (NamedNeverSilent)",
       "end_state": "1.1.1.5 unmet until a request for obligation from 1.1.1.5 exists"
