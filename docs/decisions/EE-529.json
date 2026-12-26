@@ -11,31 +11,20 @@
   "affects": [
     {
       "kind": "path",
-      "target": "packages/kernel/src/runs/run-key.ts",
+      "target": "packages/statechart/src/run-key.ts",
       "root": "repo",
       "expect": "exists"
     },
     {
       "kind": "path",
-      "target": "packages/kernel/src/runs/run-kind.ts",
-      "root": "repo",
-      "expect": "exists"
-    },
-    {
-      "kind": "path",
-      "target": "packages/kernel/src/runs/program.ts",
-      "root": "repo",
-      "expect": "exists"
-    },
-    {
-      "kind": "path",
-      "target": "docs/master/kernel/models/outside-work/OutsideWork.tla",
+      "target": "packages/statechart/src/program.ts",
       "root": "repo",
       "expect": "exists"
     }
   ],
   "enforcer": {
-    "kind": "test",
-    "target": "packages/kernel/src/durable/durable-test.ts"
+    "kind": "needs-judgment",
+    "breaks": "The rule is held by a model or test in the kernel's own repository since EE-539, so nothing in this repository can break it. Code of this repository that moves a release pin or runs a kernel program again breaks this judgment until the check comes back with it.",
+    "owner": "F-master"
   }
 }

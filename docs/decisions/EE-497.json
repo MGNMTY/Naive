@@ -18,18 +18,6 @@
     },
     {
       "kind": "path",
-      "target": "docs/master/kernel/purpose-and-context/README.md",
-      "root": "repo",
-      "expect": "exists"
-    },
-    {
-      "kind": "path",
-      "target": "docs/master/kernel/releases-and-consumers/README.md",
-      "root": "repo",
-      "expect": "exists"
-    },
-    {
-      "kind": "path",
       "target": "docs/master/kernel/proofs-and-conformance/README.md",
       "root": "repo",
       "expect": "exists"

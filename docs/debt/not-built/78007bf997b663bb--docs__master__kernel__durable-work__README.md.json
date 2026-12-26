@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/durable-work/README.md",
-  "anchor": "78007bf997b663bb",
-  "owner": "F-master",
-  "text": "- Move Naive's own workflow runs onto the kernel's durable work (roadmap item `naive-on-kernel`; not built)."
-}
