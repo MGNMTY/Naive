@@ -1,37 +1,46 @@
-// An open build's frozen acceptance tests in the root test list (D11). A skeleton's bodies fail with one error whose
-// message is `not built (<build>)`, and its acceptance tests fail by that thrown error until a builder fills the
-// bodies. `owedByBuild` says whether one run of the tests is that and nothing else:
+// The rule that holds an open build's frozen acceptance tests in the green test list (D11), and the reader of the
+// `node --test` output it judges. Pure: it imports nothing, so the root test runner and a test can both call it.
 //
-//   every test passes                                      holds: the build is done
-//   every failing test failed by the thrown not-built error holds: the behaviour is still owed
-//   any test failed any other way (an assertion, a throw)   red: a body answers, and answers wrongly
-//   the file did not run to its end                          red: a crash is never "not built"
+// An open build ships a skeleton and tests that fail until a builder fills it. Each skeleton body fails with the error
+// `not built (<build>)`. `owedByBuild` says whether one run of those tests is that and nothing else:
 //
-// The words alone are not enough. An assertion that fails is never owed, whatever its message says, so a wrong body
-// cannot stay green by failing an assertion whose message holds the phrase. `readTap` reads the run from the TAP
-// that `node --test` prints, and names an assertion as one. Pure, and it imports nothing.
+//   every test passes                                        holds: the build is done
+//   every failing test failed by the thrown not-built error  holds: the behaviour is still owed
+//   any test failed any other way (an assertion, a throw)    red: a body answers, and answers wrongly
+//   the run crashed                                          red: a crash is never "not built"
 //
-//   node --test packages/daedalus/src/testing/owed-by-build-test.ts
+// The words alone are not enough. A failed assertion is never owed, whatever its message says, so a wrong body cannot
+// stay green by failing an assertion whose message holds the phrase.
+//
+//   node packages/daedalus/src/testing/owed-by-build-test.ts
 
-/** One test that failed: its name, and the message of what it failed with. An assertion's message starts `AssertionError: `. */
-export type Failure = { readonly name: string; readonly message: string };
+/** One test that failed: its name, and what the failure says. A failed assertion's message starts `AssertionError: `. */
+export interface Failure {
+  readonly name: string;
+  readonly message: string;
+}
 
-/** One run of a test file: the tests that failed, and whether the file did not run to its end. */
-export type Run = { readonly failures: readonly Failure[]; readonly crashed: boolean };
+/** What one run of a test file came to: the tests that failed, and whether the run itself broke. */
+export interface TestRun {
+  readonly failures: readonly Failure[];
+  readonly crashed: boolean;
+}
 
-/** The message a skeleton body of a build fails with, and the only failure that is owed. */
-export const notBuilt = (build: string): string => `not built (${build})`;
+/** The message a skeleton body of this build fails with until the build fills it, and the only failure that is owed. */
+export const notBuiltMessage = (build: string): string => `not built (${build})`;
 
 /**
- * Whether a run of an open build's acceptance tests holds: nothing crashed, and every test that failed did so by the
- * thrown not-built error of this build, message for message. No failure at all holds too. Pure.
+ * Whether a run of an open build's acceptance tests holds its step. It holds when the run did not crash and every
+ * failing test failed with exactly the build's not-built message, which only the skeleton's thrown error gives: a
+ * failed assertion carries its error's name in front (`readTap`), so no assertion message can stand in for it. A run
+ * where every test passes holds too, which is the build finished. One failure of any other kind, or a crash, is red.
  */
-export const owedByBuild = (build: string) => (result: { readonly failures: readonly { readonly name: string; readonly message: string }[]; readonly crashed: boolean }): boolean =>
-  !result.crashed && result.failures.every((f) => f.message === notBuilt(build));
+export const owedByBuild = (build: string) => (result: TestRun): boolean =>
+  !result.crashed && result.failures.every((f) => f.message === notBuiltMessage(build));
 
-const unquoted = (v: string): string => (/^'.*'$/s.test(v) ? v.slice(1, -1).replaceAll("''", "'") : v);
+const unquote = (v: string): string => (/^'.*'$/s.test(v) ? v.slice(1, -1).replaceAll("''", "'") : v);
 
-/** The fields of the YAML block under one `not ok` line whose own indent is `indent`. A `|-` value keeps its lines. */
+/** The fields of the detail block under one `not ok` line whose own indent is `indent`. A `|-` value keeps its lines. */
 const fieldsOf = (lines: readonly string[], from: number, indent: string): Readonly<Record<string, string>> => {
   const out: Record<string, string> = {};
   if (lines[from] !== `${indent}  ---`) return out;
@@ -40,7 +49,7 @@ const fieldsOf = (lines: readonly string[], from: number, indent: string): Reado
     const m = key.exec(lines[i] ?? "");
     if (!m) continue;
     const [, name = "", value = ""] = m;
-    if (!/^[|>]/.test(value)) { out[name] = unquoted(value); continue; }
+    if (!/^[|>]/.test(value)) { out[name] = unquote(value.trim()); continue; }
     const block: string[] = [];
     while (i + 1 < lines.length && (lines[i + 1] === "" || (lines[i + 1] ?? "").startsWith(`${indent}    `))) block.push((lines[++i] ?? "").slice(indent.length + 4));
     out[name] = block.join("\n").trim();
@@ -48,43 +57,54 @@ const fieldsOf = (lines: readonly string[], from: number, indent: string): Reado
   return out;
 };
 
-const count = (tap: string, what: string): number | null => {
-  const m = new RegExp(`^# ${what} (\\d+)$`, "m").exec(tap);
-  return m ? Number(m[1]) : null;
+const count = (lines: readonly string[], what: string): number | null => {
+  const at = `# ${what} `;
+  const line = lines.find((l) => l.startsWith(at) && /^\d+$/.test(l.slice(at.length)));
+  return line === undefined ? null : Number(line.slice(at.length));
 };
 
 /**
- * One run of `node --test`, read from its TAP. A failure is every `not ok` line at any depth but a parent that failed
- * only because a test inside it did, which is listed itself. The message is the error's own text, and an assertion's
- * is given the prefix `AssertionError: `, so no assertion can read as a thrown error.
+ * Reads the TAP that `node --test --test-reporter=tap` prints into a TestRun.
  *
- * Crashed is any of: no summary at the end, no test at all (node then lists the file itself as one passing test,
- * named by its path), a cancelled test, a test file whose process ended with
- * an exit code (an import that fails, `process.exit`), an error the runner caught outside every test and printed as
- * `# Error: ` (a throw beside the tests), or a count of failed tests with no failure to show for it. Pure.
+ * A failure is every `not ok` line, at any depth. Its message is the thrown error's message alone when a plain or
+ * tagged error was thrown. When the error has a name of its own, as a failed assertion does (`AssertionError`), the
+ * message is `<name>: <message>`, the way the error prints, and an error with the code `ERR_ASSERTION` gets
+ * `AssertionError: ` in front when it prints no name. So a test that asserts with the words of the not-built message
+ * still does not read as not built.
+ *
+ * The run crashed when any of these is true:
+ * - the output has no closing counts (`# tests`, `# fail`, `# cancelled`), which is output cut short or not TAP;
+ * - it counts no test at all, or lists a passing test named as a script file is (`ok 1 - <path>.ts`), which is how
+ *   node reports a file with no test in it;
+ * - a test was cancelled;
+ * - the failures read differ from the count it states;
+ * - a failure has no error to read, or failed for a reason other than its own code throwing: a timeout, a failed
+ *   hook, or a test or suite that failed because a test inside it did. An open build's acceptance tests are flat;
+ * - a failure carries an exit code, which is a file whose process ended early (an import that fails, `process.exit`);
+ * - a failing test is marked TODO or SKIP, which the counts would pass over;
+ * - the runner says anything outside a test: any `# ` line that is not a test's heading or a closing count. That is
+ *   how it reports an error thrown beside the tests or after they ended, and it is also what a test's own printing
+ *   to standard output becomes, so an open build's acceptance tests print nothing.
  */
-export const readTap = (tap: string): Run => {
-  const lines = tap.split("\n");
+export const readTap = (tap: string): TestRun => {
+  const lines = tap.split(/\r?\n/);
   const failures: Failure[] = [];
-  let exited = false;
-  for (let i = 0; i < lines.length; i++) {
-    const m = /^( *)not ok \d+ - (.*)$/.exec(lines[i] ?? "");
-    if (!m) continue;
+  let odd = false;
+  lines.forEach((line, i) => {
+    const m = /^( *)not ok \d+ - (.*)$/.exec(line);
+    if (!m) return;
     const [, indent = "", name = ""] = m;
-    if (/ # (TODO|SKIP)\b/i.test(name)) continue;
     const f = fieldsOf(lines, i + 1, indent);
-    if ("exitCode" in f) exited = true;
-    if (f["failureType"] === "subtestsFailed") continue;
-    const text = f["error"] ?? "";
-    failures.push({ name, message: f["code"] === "ERR_ASSERTION" || f["name"] === "AssertionError" ? `AssertionError: ${text}` : text });
-  }
-  const tests = count(tap, "tests");
-  const failed = count(tap, "fail");
-  const cancelled = count(tap, "cancelled");
-  const empty = /^ok \d+ - (?:\/|[A-Za-z]:\\).*\.[cm]?[jt]s$/m.test(tap);
-  const crashed = exited || empty || /^# Error: /m.test(tap) || tests === null || failed === null || tests === 0 || (cancelled ?? 0) > 0 || (failed > 0 && failures.length === 0);
-  return { failures, crashed };
+    const error = f["error"];
+    if (error === undefined || f["failureType"] !== "testCodeFailure" || "exitCode" in f || / # (TODO|SKIP)\b/i.test(name)) odd = true;
+    const named = f["name"] ?? (f["code"] === "ERR_ASSERTION" ? "AssertionError" : undefined);
+    failures.push({ name, message: named === undefined ? error ?? "" : `${named}: ${error ?? ""}` });
+  });
+  const said = lines.some((l) => l.startsWith("# ") && !/^# (Subtest: |(tests|suites|pass|fail|cancelled|skipped|todo|duration_ms) [\d.]+$)/.test(l));
+  const empty = lines.some((l) => /^ok \d+ - .*\.[cm]?[jt]s$/.test(l));
+  const tests = count(lines, "tests"), fail = count(lines, "fail"), cancelled = count(lines, "cancelled");
+  return { failures, crashed: odd || said || empty || tests === null || tests === 0 || (cancelled ?? 1) > 0 || fail !== failures.length };
 };
 
-/** The same answer for a step of the root test list, whose check is handed what `node --test` printed. */
-export const owedInTap = (build: string) => (tap: string): boolean => owedByBuild(build)(readTap(tap));
+/** The matcher a step of the root test runner takes: the step's standard output, read as TAP and judged by `owedByBuild`. */
+export const owedByBuildTap = (build: string) => (tap: string): boolean => owedByBuild(build)(readTap(tap));
