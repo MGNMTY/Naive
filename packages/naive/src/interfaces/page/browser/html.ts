@@ -57,6 +57,7 @@ export const PAGE = `<!doctype html>
     <p id="since" class="soft"></p>
     <p id="back" class="note" hidden></p>
     <div id="record" hidden><h2></h2><div id="lines"></div></div>
+    <div id="notes"></div>
     <p id="waits" class="soft" hidden></p>
     <form id="answer" novalidate>
       <div id="fields"></div>
@@ -83,7 +84,7 @@ header { padding-top: 1.75rem; display: flex; justify-content: space-between; al
 main { padding-top: 1.5rem; padding-bottom: 4rem; }
 h1 { font-size: 1.625rem; line-height: 1.25; margin: 0 0 .75rem; overflow-wrap: anywhere; } h1:focus { outline: none; }
 h2 { font-size: 1.125rem; margin: 1.75rem 0 .5rem; overflow-wrap: anywhere; }
-p { margin: 0 0 1rem; } .soft { color: var(--soft); font-size: .9375rem; } #where { margin: 0 0 .375rem; } #lines p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 .75rem; }
+p { margin: 0 0 1rem; } .soft { color: var(--soft); font-size: .9375rem; } #where { margin: 0 0 .375rem; } #record.letter { padding: 1.25rem 1.25rem .5rem; border: 1px solid var(--rule); border-radius: .5rem; margin: 1.25rem 0 1rem; } #record.letter h2 { margin-top: 0; } #lines p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 .75rem; }
 .note, #trouble { padding: .75rem 1rem; border: 1px solid var(--rule); border-radius: .5rem; overflow-wrap: anywhere; } #trouble { color: var(--trouble); border-color: currentColor; }
 a { color: var(--act); overflow-wrap: anywhere; } ul { padding: 0; margin: 0; list-style: none; } li { border-top: 1px solid var(--rule); } li a { display: block; padding: .75rem 0; text-decoration: none; } li span { display: block; color: var(--soft); font-size: .9375rem; }
 label { display: block; margin: 1.5rem 0 .125rem; font-weight: 600; } .means { margin: 0 0 .375rem; }

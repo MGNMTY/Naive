@@ -42,6 +42,8 @@ export type Button = { readonly answer: Word; readonly label: string };
 export type Shown = {
   readonly code: string; readonly business: string; readonly process: string; readonly about: string | null; readonly since: string;
   readonly text: string; readonly name: string | null; readonly lines: readonly string[]; readonly waits: readonly string[];
+  /** `letter` is somebody's own words, shown in a frame, so that nobody takes what Naive says about them, `notes`, for a part of them. */
+  readonly letter: boolean; readonly notes: readonly string[];
   /** Why their last answer was not taken, and the day they put it off. */
   readonly back: string | null; readonly later: string | null;
   readonly fields: readonly Field[]; readonly why: "none" | "may" | "must"; readonly buttons: readonly Button[];

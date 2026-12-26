@@ -116,7 +116,7 @@ export const GMAIL: Service = {
 /** One mail to one person. */
 export type Mail = { readonly to: string; readonly subject: string; readonly words: string };
 /** A draft as it stands in the mailbox, for the person to see, and `covers`, the hash of all of it that they say yes to. */
-export type Seen = { readonly from: string | null; readonly to: string; readonly copies: string | null; readonly subject: string; readonly words: string; readonly files: number; readonly covers: string };
+export type Seen = { readonly from: string | null; readonly to: string; readonly copies: string | null; readonly subject: string; readonly words: string; readonly files: number; /** Gmail holds a page of HTML beside the words, which its reader sees instead. */ readonly formatted: boolean; readonly covers: string };
 
 const ADDRESS = /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[^\s@<>,;:"()[\]\\]+$/;
 const b64 = (s: string): string => Base64.encode(new TextEncoder().encode(s));
@@ -140,7 +140,7 @@ const seenOf = (payload: Part): Seen => {
   const copies = [header("cc"), header("bcc")].filter((x) => x !== null).join(", ") || null;
   const all = [["from", "to", "cc", "bcc", "reply-to", "subject"].map(header), parts.map((p) => [p.mimeType ?? "", p.filename ?? "", p.body?.data ?? "", p.body?.size ?? 0])];
   const words = text === undefined ? "" : Result.match(Base64Url.decodeString(text), { onSuccess: (w) => w, onFailure: () => "" });
-  return { from: header("from"), to: header("to") ?? "", copies, subject: header("subject") ?? "", words, files: parts.filter((p) => p.filename).length, covers: sha(JSON.stringify(all)) };
+  return { from: header("from"), to: header("to") ?? "", copies, subject: header("subject") ?? "", words, files: parts.filter((p) => p.filename).length, formatted: parts.some((p) => p.mimeType === "text/html" && !p.filename), covers: sha(JSON.stringify(all)) };
 };
 
 const draftKey = (name: string) => `${name}/draft`, sendKey = (name: string) => `${name}/send`, dropKey = (name: string) => `${name}/delete-draft`;
@@ -160,6 +160,20 @@ export const seeMail = Effect.fn("seeMail")(function* (who: Session, connection:
   const port = yield* Connections, { draft } = yield* port.made(who, connection, makeDraft, draftKey(name));
   return seenOf((yield* port.read(who, connection, readDraft, draft)).message.payload);
 });
+/** A draft that Naive wrote and nobody sent or deleted. `mail` names it on Naive's own page, and `name` is what its writer called it. */
+export type Waits = { readonly mail: string; readonly name: string; readonly connection: string; readonly at: string };
+/** Every draft of this person that has not left, as far as our own record of the calls says. Gmail is not asked. */
+export const waitingMails = Effect.fn("waitingMails")(function* (who: Session) {
+  const all = yield* (yield* Connections).begun(who, [makeDraft, sendDraft, deleteDraft]), over = new Set(all.filter((c) => c.job !== makeDraft.id).map((c) => c.key));
+  return all.filter((c) => c.job === makeDraft.id && c.state === "done").map((c): Waits => ({ mail: c.call, name: c.key.slice(0, -draftKey("").length), connection: c.connection, at: c.at })).filter(({ name }) => !over.has(sendKey(name)) && !over.has(dropKey(name)));
+});
+/** Whether the person said yes to the draft as it stands, `null` when they said none yet. */
+export const yesStands = Effect.fn("yesStands")(function* (who: Session, connection: string, name: string, covers: string) {
+  return yield* (yield* Connections).agreed(who, connection, sendDraft, { key: sendKey(name), covers });
+});
+/** Why `sendMail` would not send this draft, whatever its person says, in words. Null when it would. Pure. */
+export const cannotLeave = (seen: Seen): string | null =>
+  addressIn(seen.to) === null || seen.copies !== null ? "it does not go to one address and nobody else" : seen.words.trim() === "" ? "there are no words in it that Naive can read" : null;
 /** The person's yes to the draft, as they saw it. */
 export const permitMail = Effect.fn("permitMail")(function* (who: Session, connection: string, name: string, covers: string) {
   yield* (yield* Connections).permit(who, connection, sendDraft, { key: sendKey(name), covers });

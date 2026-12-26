@@ -100,6 +100,7 @@ describe("a founder reads a mail before their yes, on Naive's page", { concurren
     await page.goto(origin); await page.getByRole("link", { name: ASKS }).click(); await heading(page, ASKS);
     const seen = await read(page); await picture(page, "mail");
     for (const part of [OWNER, GUEST, MAIL.subject, ...WORDS.split("\n").filter(Boolean)]) assert.ok(seen.includes(part), `the page shows "${part}"`);
+    assert.doesNotMatch(seen, /edit the draft in Gmail/, "what Naive says about the mail stands outside it"); await page.getByText("edit the draft in Gmail").waitFor();
     assert.equal(await m.send(), "needs-a-yes", "nothing leaves before the yes");
     await press(page, YES); await heading(page, "Your answer is in"); await picture(page, "mail-yes");
     assert.equal(nango.sent.length, 0, "the yes alone sends nothing");
@@ -162,7 +163,7 @@ describe("a founder reads a mail before their yes, on Naive's page", { concurren
     const m = await written(); await opens(m); nango.down = true; await press(page, YES);
     await page.getByRole("alert").filter({ hasText: "Gmail could not be asked just now" }).waitFor();
     assert.equal((await rows(`select 1 from permit where key = '${m.name}/send'`)).length, 0);
-    await page.goto(origin); await page.getByText("A mail waits for you, and Gmail could not be asked").waitFor(); await picture(page, "mail-gmail-away");
+    await page.goto(origin); await page.getByText("A mail waits for you, and Gmail could not be asked").first().waitFor(); await picture(page, "mail-gmail-away");
     nango.down = false; await opens(m); await press(page, YES); await heading(page, "Your answer is in"); assert.equal(await m.send(), "sent");
   });
 
@@ -180,6 +181,6 @@ describe("a founder reads a mail before their yes, on Naive's page", { concurren
     const m = await written(), before = nango.sent.length, two = await context.newPage(); await opens(m); await two.goto(m.url); await heading(two, ASKS);
     const cdp = await context.newCDPSession(two); await cdp.send("WebAuthn.enable");
     await press(page, NO); await heading(page, "Your answer is in"); await press(two, YES);
-    await two.getByRole("alert").waitFor(); assert.notEqual(await m.send(), "sent"); assert.equal(nango.sent.length, before); await two.close();
+    await two.getByRole("alert").filter({ hasText: "was settled already" }).waitFor(); assert.notEqual(await m.send(), "sent"); assert.equal(nango.sent.length, before); await two.close();
   });
 });

@@ -24,6 +24,24 @@ stateDiagram-v2
     taken --> [*]
 ```
 
+A mail that Naive wrote as a draft waits here too, at `/m/<mail>`, in the same list as the questions.
+The page reads it back from Gmail each time and shows from whom, to whom, the subject and every word, in a frame of its own.
+A yes covers all of that mail: when anything in it changes, Naive does not send it and it waits here again.
+A no deletes the draft.
+
+```mermaid
+stateDiagram-v2
+    [*] --> waits: Naive writes the draft
+    waits --> agreed: a yes to exactly this
+    agreed --> waits: it changed in Gmail
+    agreed --> sent: whoever wrote it sends it
+    waits --> deleted: a no
+    waits --> gone: the person sent or deleted it in Gmail
+    sent --> [*]
+    deleted --> [*]
+    gone --> [*]
+```
+
 ## Where things are
 
 | Path | Holds |
@@ -34,7 +52,8 @@ stateDiagram-v2
 | [`view.ts`](./view.ts) | A question in plain words. |
 | [`answers.ts`](./answers.ts) | Look, ask, answer, and what came of an answer. |
 | [`accounts.ts`](./accounts.ts) | `/accounts/gmail`: a person connects their own Gmail, sees which mailbox it is, and disconnects it. |
-| [`signing.ts`](./signing.ts) | A touch of the passkey on one exact statement, for an answer and for an account. |
+| [`mails.ts`](./mails.ts) | `/m/<mail>`: a person reads a mail that waits in their own Gmail as its reader will get it, and says yes or no to exactly that. |
+| [`signing.ts`](./signing.ts) | A touch of the passkey on one exact statement, for an answer, for an account and for a mail. |
 | [`server.ts`](./server.ts), [`serve.ts`](./serve.ts) | The routes, and the command that serves them. |
 | [`first-passkey.ts`](./first-passkey.ts) | Gives a person the link that adds their first passkey. |
 | [`browser/`](./browser) | The one HTML page, its style and its script. |
@@ -50,7 +69,10 @@ stateDiagram-v2
   With `--pictures <folder>` it keeps a picture of each screen.
 - `node packages/naive/src/interfaces/tests/page-gmail-test.ts` connects a Gmail on the page, with [a stand-in for Nango and Google](../../engine/connections/nango-for-tests.ts).
   No real account has signed in here yet.
-- `node test.ts` runs neither, because CI has no Postgres.
+- `node packages/naive/src/interfaces/tests/page-mail-test.ts` reads, agrees to and turns down mails on the page, with the same stand-in.
+  It plays the run that writes a draft and sends it.
+  No real mailbox has been read here yet.
+- `node test.ts` runs none of the three, because CI has no Postgres.
 
 ## How it connects
 
@@ -66,4 +88,8 @@ stateDiagram-v2
 - Telling the founder that somebody else opened the link, and the email after 15 minutes: not built.
 - A limit on how often one browser may ask: not built.
 - A question that asks for an account by itself, so that a harness opens this screen when a step needs a mailbox: not built.
-- Showing a mail and taking the yes to send it: not built.
+- A run that writes the invitation, waits for this yes and then sends it: not built.
+  Until then a yes is written down and nothing sends the mail by itself.
+- Changing the words of a mail on the page: not built, so a person changes the draft in Gmail.
+- Showing the formatting, links, pictures and files of a mail that was edited in Gmail: not built.
+  The page says that they are there.

@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/interfaces/page/README.md",
+  "anchor": "e0f722eaba26db4b",
+  "owner": "F-master",
+  "text": "- A run that writes the invitation, waits for this yes and then sends it: not built."
+}
