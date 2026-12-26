@@ -168,6 +168,8 @@ export const REGISTRY: Registry = {
   "packages/naive/src/checks/check-owed-names-test.ts": plain("breaks each rule of check-owed-names.ts on elements built in the test"),
   "packages/naive/src/checks/check-source-roles.ts": plain("of record or mirrored as data (EE-390): compares each data-model entry's source_role with a list of the types that declare none yet; it matches ids and two fixed values, it decides no term"),
   "packages/naive/src/checks/check-source-roles-test.ts": plain("breaks each rule of check-source-roles.ts on copies of a small data model and its list"),
+  "packages/naive/src/checks/check-record-references.ts": plain("the references a business's records make: reads each value at a field the data model declares and looks it up among the ids of the records held; it compares ids, it decides no term"),
+  "packages/naive/src/checks/check-record-references-test.ts": plain("puts a right and a dangling value in every reference check-record-references.ts resolves, on businesses made in the test"),
   "packages/naive/src/checks/check-programs.ts": plain("the programs (B4, EE-340): one per level 3 process, activity and task ids match the element tree or are numbered parent.N, every hand-written code step attached once or listed as waiting, holes under a shrink-only baseline; it compares ids and counts, it decides no term"),
   "packages/naive/src/checks/check-program-contract-test.ts": plain("breaks each rule of the two-way check between a program and its element on a small copy"),
   "packages/naive/src/checks/check-programs-1-1-test.ts": plain("holds the elements of Strategy 1.1 to their pinned names, definitions and open slots, and its programs to their elements; it compares printed text and ids and reads no term"),
