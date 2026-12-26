@@ -132,7 +132,7 @@ What the contracts declare and the code does not do yet:
 - The tests each contract names as fixtures are not built (owner F-master). The disclosure is the exception: its test covers three of its four bug configs, and the NoFilter case is not built (owner F-master).
 - Policy, risk and corrective-action each have more than one writer process in this function. The contracts name them together. Their split into one writer each is not built (owner F-master).
 
-The re-derivation changes three rows above, none of it in code yet. `policy` and `control` are owned at the venture, because every function writes its own (Decisions); Risk and compliance writes only its own, from 11.1.1, 11.2.1, 11.2.2 and 11.3.6 for policy and 11.1.3, 11.2.1 and 11.2.2 for control. `disclosure` is split by audience role: Risk and compliance's part, the copies 11.2 sends, is owned at 11.2. `legal-matter` has a contract here, written for the External relationships view, and its writer is 11.3.4. Record types the re-derivation binds and no contract holds yet: `obligation`, `control-test`, and the control set, which is compiled (Open work).
+The re-derivation changes three rows above, none of it in code yet. `policy` and `control` are owned at the venture, because every function writes its own (Decisions); Risk and compliance writes only its own, from 11.1.1, 11.2.1, 11.2.2 and 11.3.6 for policy and 11.1.3, 11.2.1 and 11.2.2 for control. `disclosure` is split by audience role: Risk and compliance's part, the copies 11.2 sends, is owned at 11.2. `legal-matter` has a contract here, written for the External relationships view, and is owned at the venture (EE-601): 11.3.4 writes it, and so does External relationships' 12.4.5.1. Record types the re-derivation binds and no contract holds yet: `obligation`, `control-test`, and the control set, which is compiled (Open work).
 
 ## Runtime view
 
@@ -314,6 +314,30 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 10 | open | not built (owner F-master): two remediations opened for one finding, or two holds placed on one source |
 | 11 | open | not built (owner F-master): a legal matter, a remediation or an exercise stopped part way, and what state its holds and corrective actions are left in |
 | 12 | answered | a person sets limits, approves, files, answers and releases; drafts are an agent's and are held ([Black box](#black-box), Authority) |
+
+### Gap table for the `damage-study` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): new evidence is added to the open study, and nothing says what happens when a second study is opened for the same harm from another finding |
+
+### Gap table for the `insurance-review` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | reviews of the business's cover follow one another: the later one names the earlier in `previous`, and the earlier is kept as it was ([the agreed type](../../../packages/naive/src/functions/risk-and-compliance/record-types-asked-for.ts)) |
+
+### Gap table for the `obligation-assessment` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | two judgments of one `rule` are about the same thing: the later one names the earlier in `supersedes`, and both are kept ([the agreed type](../../../packages/naive/src/functions/risk-and-compliance/record-types-asked-for.ts)) |
+
+### Gap table for the `rule-watch` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): one watch is kept for each `subject`, and nothing refuses or joins a second one with the same subject |
 
 ## Open work
 

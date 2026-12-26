@@ -5,10 +5,11 @@ import type { LegalMatter as Record } from "./records.d.ts";
 /** One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter. */
 export const LegalMatter = recordType<Record>()({
   id: "legal-matter",
-  function: "external-relationships",
+  function: null,
   data: "transactional",
   route: "relationships/matters",
   paths: ["instance/**/relationships/matters/*.json"],
   schema: "legal-matter.schema.json",
+  sourceRole: "of-record",
 });
 export type LegalMatter = Record;
