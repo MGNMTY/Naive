@@ -318,6 +318,42 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view and i
 | 11 | answered | only a person cancels or retires, and cancelled, rejected, fulfilled, completed, failed and retired are absorbing ([Build contracts](#build-contracts), AbsorbingStays) |
 | 12 | answered | [Build contracts](#build-contracts): code writes drafts, a person makes every other act; a person switches the function on ([Scenario 2](#scenario-2-a-person-switches-supply-chain-on)) |
 
+### Gap table for the `distribution-limit` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): what happens when two limits in force on one place or route disagree |
+
+### Gap table for the `plant-alarm` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): what happens when a second alarm is set for what one machine already warns of |
+
+### Gap table for the `plant-event` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): what happens when one stop of one machine is written down twice |
+
+### Gap table for the `production-strategy` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): what happens when a second strategy is approved while one is in force |
+
+### Gap table for the `quality-standard` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): what happens when a second standard is approved for one product or item |
+
+### Gap table for the `request-for-quotation` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): what happens when suppliers are asked twice for one requisition |
+
 ## Open work
 
 - Not built; owner F-master: record schemas for the three new types of the needs, the product form field, and the switch's proposal and card.
