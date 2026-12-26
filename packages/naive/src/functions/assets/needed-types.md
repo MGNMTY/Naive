@@ -69,7 +69,7 @@ erDiagram
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | a record keeps the version of the definition it was written under, and a new field is optional, so an older record still reads ([the register's fields](./README.md#where-things-are)) |
-| 2 | open | not built: what a rerun does to a record a person approved is not settled, so no type here says it |
+| 2 | open | not built: what a rerun does to a record a person approved is not settled, so no type here says it. It is one open choice for every process, under "Open: a record that a person already approved" in the page on running again ([pull request 1809](https://github.com/MGNMTY/Naive/pull/1809)) |
 | 3 | not applicable | a record type starts nothing. The activity that writes it is started by [its program](./programs.ts) |
 | 4 | answered | the schema refuses a record without a required field ([the test](./needed-types-test.ts)) |
 | 5 | open | not built: a safe work permit or a booking that nobody answers, and how long the job waits for it |
