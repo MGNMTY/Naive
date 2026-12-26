@@ -553,6 +553,37 @@ def filing : Table := contract
 def financial_instrument : Table := access_grant
 /-- The financial-statement kind's table, as describe in machine.ts gives it. -/
 def financial_statement : Table := advocacy_position
+/-- The fixed-asset kind's table, as describe in machine.ts gives it. -/
+def fixed_asset : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "in-use", stage := .«open», absorbing := false },
+    { name := "in-storage", stage := .«open», absorbing := false },
+    { name := "in-repair", stage := .«open», absorbing := false },
+    { name := "disposed", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "register", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "register-stored", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "store", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "send-for-repair", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "put-to-use", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "dispose", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "register", to := some "in-use", guards := [] },
+    { src := "absent", event := "register-stored", to := some "in-storage", guards := [] },
+    { src := "in-use", event := "store", to := some "in-storage", guards := [] },
+    { src := "in-repair", event := "store", to := some "in-storage", guards := [] },
+    { src := "in-use", event := "send-for-repair", to := some "in-repair", guards := [] },
+    { src := "in-storage", event := "send-for-repair", to := some "in-repair", guards := [] },
+    { src := "in-storage", event := "put-to-use", to := some "in-use", guards := [] },
+    { src := "in-repair", event := "put-to-use", to := some "in-use", guards := [] },
+    { src := "in-use", event := "dispose", to := some "disposed", guards := [] },
+    { src := "in-storage", event := "dispose", to := some "disposed", guards := [] },
+    { src := "in-repair", event := "dispose", to := some "disposed", guards := [] }
+  ]
+}
 /-- The forecast kind's table, as describe in machine.ts gives it. -/
 def forecast : Table := advocacy_position
 /-- The fraud-case kind's table, as describe in machine.ts gives it. -/
@@ -661,6 +692,33 @@ def ip_asset : Table := access_grant
 def journal_entry : Table := contract
 /-- The knowledge-article kind's table, as describe in machine.ts gives it. -/
 def knowledge_article : Table := advocacy_position
+/-- The lease kind's table, as describe in machine.ts gives it. -/
+def lease : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "proposed", stage := .proposed, absorbing := false },
+    { name := "active", stage := .«open», absorbing := false },
+    { name := "notice-given", stage := .«open», absorbing := false },
+    { name := "ended", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "propose", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "sign", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "give-notice", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "withdraw-notice", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "drop-proposed", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "end", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "propose", to := some "proposed", guards := [] },
+    { src := "proposed", event := "sign", to := some "active", guards := [] },
+    { src := "active", event := "give-notice", to := some "notice-given", guards := [] },
+    { src := "notice-given", event := "withdraw-notice", to := some "active", guards := [] },
+    { src := "proposed", event := "drop-proposed", to := some "ended", guards := [] },
+    { src := "active", event := "end", to := some "ended", guards := [] },
+    { src := "notice-given", event := "end", to := some "ended", guards := [] }
+  ]
+}
 /-- The ledger-account kind's table, as describe in machine.ts gives it. -/
 def ledger_account : Table := access_grant
 /-- The legal-hold kind's table, as describe in machine.ts gives it. -/

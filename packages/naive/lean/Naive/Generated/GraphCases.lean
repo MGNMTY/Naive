@@ -2906,6 +2906,133 @@ example : step extension_install "available" "no-such-event" { principal := .sys
 
 /-! ## financial-statement: the rows of advocacy-position, whose 148 cases are its own -/
 
+/-! ## fixed-asset: 124 cases over 5 states and 6 events -/
+
+example : step fixed_asset "absent" "register" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .moved } := by decide
+example : step fixed_asset "absent" "register" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step fixed_asset "absent" "register" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step fixed_asset "absent" "register" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .moved } := by decide
+example : step fixed_asset "absent" "register-stored" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .moved } := by decide
+example : step fixed_asset "absent" "register-stored" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step fixed_asset "absent" "register-stored" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step fixed_asset "absent" "register-stored" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .moved } := by decide
+example : step fixed_asset "absent" "store" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step fixed_asset "absent" "store" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step fixed_asset "absent" "store" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step fixed_asset "absent" "store" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step fixed_asset "absent" "send-for-repair" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step fixed_asset "absent" "send-for-repair" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step fixed_asset "absent" "send-for-repair" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step fixed_asset "absent" "send-for-repair" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step fixed_asset "absent" "put-to-use" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step fixed_asset "absent" "put-to-use" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step fixed_asset "absent" "put-to-use" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step fixed_asset "absent" "put-to-use" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step fixed_asset "absent" "dispose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step fixed_asset "absent" "dispose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step fixed_asset "absent" "dispose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step fixed_asset "absent" "dispose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-use" "register" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-use" "register" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-use" "register" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-use", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-use" "register" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-use" "register-stored" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-use" "register-stored" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-use" "register-stored" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-use", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-use" "register-stored" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-use" "store" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .moved } := by decide
+example : step fixed_asset "in-use" "store" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .held } := by decide
+example : step fixed_asset "in-use" "store" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-use", verdict := .held } := by decide
+example : step fixed_asset "in-use" "store" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .held } := by decide
+example : step fixed_asset "in-use" "send-for-repair" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .moved } := by decide
+example : step fixed_asset "in-use" "send-for-repair" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .held } := by decide
+example : step fixed_asset "in-use" "send-for-repair" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-use", verdict := .held } := by decide
+example : step fixed_asset "in-use" "send-for-repair" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .held } := by decide
+example : step fixed_asset "in-use" "put-to-use" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-use" "put-to-use" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-use" "put-to-use" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-use", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-use" "put-to-use" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-use" "dispose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .moved } := by decide
+example : step fixed_asset "in-use" "dispose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .held } := by decide
+example : step fixed_asset "in-use" "dispose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-use", verdict := .held } := by decide
+example : step fixed_asset "in-use" "dispose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .held } := by decide
+example : step fixed_asset "in-storage" "register" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-storage" "register" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-storage" "register" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-storage" "register" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-storage" "register-stored" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-storage" "register-stored" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-storage" "register-stored" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-storage" "register-stored" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-storage" "store" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-storage" "store" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-storage" "store" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-storage" "store" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-storage" "send-for-repair" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .moved } := by decide
+example : step fixed_asset "in-storage" "send-for-repair" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .held } := by decide
+example : step fixed_asset "in-storage" "send-for-repair" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .held } := by decide
+example : step fixed_asset "in-storage" "send-for-repair" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .held } := by decide
+example : step fixed_asset "in-storage" "put-to-use" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .moved } := by decide
+example : step fixed_asset "in-storage" "put-to-use" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .held } := by decide
+example : step fixed_asset "in-storage" "put-to-use" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .held } := by decide
+example : step fixed_asset "in-storage" "put-to-use" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .held } := by decide
+example : step fixed_asset "in-storage" "dispose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .moved } := by decide
+example : step fixed_asset "in-storage" "dispose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .held } := by decide
+example : step fixed_asset "in-storage" "dispose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .held } := by decide
+example : step fixed_asset "in-storage" "dispose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .held } := by decide
+example : step fixed_asset "in-repair" "register" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-repair" "register" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-repair" "register" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-repair" "register" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-repair" "register-stored" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-repair" "register-stored" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-repair" "register-stored" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-repair" "register-stored" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-repair" "store" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-storage", verdict := .moved } := by decide
+example : step fixed_asset "in-repair" "store" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .held } := by decide
+example : step fixed_asset "in-repair" "store" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .held } := by decide
+example : step fixed_asset "in-repair" "store" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .held } := by decide
+example : step fixed_asset "in-repair" "send-for-repair" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-repair" "send-for-repair" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-repair" "send-for-repair" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-repair" "send-for-repair" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .refused .noRow } := by decide
+example : step fixed_asset "in-repair" "put-to-use" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-use", verdict := .moved } := by decide
+example : step fixed_asset "in-repair" "put-to-use" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .held } := by decide
+example : step fixed_asset "in-repair" "put-to-use" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .held } := by decide
+example : step fixed_asset "in-repair" "put-to-use" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .held } := by decide
+example : step fixed_asset "in-repair" "dispose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .moved } := by decide
+example : step fixed_asset "in-repair" "dispose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .held } := by decide
+example : step fixed_asset "in-repair" "dispose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .held } := by decide
+example : step fixed_asset "in-repair" "dispose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-repair", verdict := .held } := by decide
+example : step fixed_asset "disposed" "register" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "register" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "register" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "register" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "register-stored" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "register-stored" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "register-stored" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "register-stored" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "store" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "store" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "store" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "store" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "send-for-repair" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "send-for-repair" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "send-for-repair" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "send-for-repair" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "put-to-use" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "put-to-use" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "put-to-use" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "put-to-use" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "dispose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "dispose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "dispose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "disposed" "dispose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "disposed", verdict := .refused .noRow } := by decide
+example : step fixed_asset "absent" "no-such-event" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step fixed_asset "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step fixed_asset "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step fixed_asset "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+
 /-! ## forecast: the rows of advocacy-position, whose 148 cases are its own -/
 
 /-! ## fraud-case: the rows of audit-finding, whose 148 cases are its own -/
@@ -3308,6 +3435,133 @@ example : step idea_slot "empty" "no-such-event" { principal := .system, system 
 /-! ## journal-entry: the rows of contract, whose 154 cases are its own -/
 
 /-! ## knowledge-article: the rows of advocacy-position, whose 148 cases are its own -/
+
+/-! ## lease: 124 cases over 5 states and 6 events -/
+
+example : step lease "absent" "propose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
+example : step lease "absent" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step lease "absent" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step lease "absent" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
+example : step lease "absent" "sign" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "sign" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "sign" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "sign" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "give-notice" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "give-notice" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "give-notice" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "give-notice" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "withdraw-notice" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "withdraw-notice" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "withdraw-notice" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "withdraw-notice" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "drop-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "drop-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "drop-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "drop-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "end" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "end" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "end" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "absent" "end" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step lease "proposed" "propose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step lease "proposed" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step lease "proposed" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step lease "proposed" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step lease "proposed" "sign" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .moved } := by decide
+example : step lease "proposed" "sign" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step lease "proposed" "sign" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step lease "proposed" "sign" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step lease "proposed" "give-notice" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step lease "proposed" "give-notice" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step lease "proposed" "give-notice" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step lease "proposed" "give-notice" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step lease "proposed" "withdraw-notice" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step lease "proposed" "withdraw-notice" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step lease "proposed" "withdraw-notice" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step lease "proposed" "withdraw-notice" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step lease "proposed" "drop-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .moved } := by decide
+example : step lease "proposed" "drop-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step lease "proposed" "drop-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step lease "proposed" "drop-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .moved } := by decide
+example : step lease "proposed" "end" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step lease "proposed" "end" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step lease "proposed" "end" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step lease "proposed" "end" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step lease "active" "propose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step lease "active" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step lease "active" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step lease "active" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step lease "active" "sign" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step lease "active" "sign" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step lease "active" "sign" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step lease "active" "sign" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step lease "active" "give-notice" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .moved } := by decide
+example : step lease "active" "give-notice" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
+example : step lease "active" "give-notice" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
+example : step lease "active" "give-notice" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
+example : step lease "active" "withdraw-notice" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step lease "active" "withdraw-notice" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step lease "active" "withdraw-notice" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step lease "active" "withdraw-notice" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step lease "active" "drop-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step lease "active" "drop-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step lease "active" "drop-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step lease "active" "drop-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step lease "active" "end" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .moved } := by decide
+example : step lease "active" "end" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
+example : step lease "active" "end" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
+example : step lease "active" "end" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
+example : step lease "notice-given" "propose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .refused .noRow } := by decide
+example : step lease "notice-given" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .refused .noRow } := by decide
+example : step lease "notice-given" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .refused .noRow } := by decide
+example : step lease "notice-given" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .refused .noRow } := by decide
+example : step lease "notice-given" "sign" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .refused .noRow } := by decide
+example : step lease "notice-given" "sign" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .refused .noRow } := by decide
+example : step lease "notice-given" "sign" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .refused .noRow } := by decide
+example : step lease "notice-given" "sign" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .refused .noRow } := by decide
+example : step lease "notice-given" "give-notice" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .refused .noRow } := by decide
+example : step lease "notice-given" "give-notice" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .refused .noRow } := by decide
+example : step lease "notice-given" "give-notice" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .refused .noRow } := by decide
+example : step lease "notice-given" "give-notice" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .refused .noRow } := by decide
+example : step lease "notice-given" "withdraw-notice" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .moved } := by decide
+example : step lease "notice-given" "withdraw-notice" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .held } := by decide
+example : step lease "notice-given" "withdraw-notice" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .held } := by decide
+example : step lease "notice-given" "withdraw-notice" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .held } := by decide
+example : step lease "notice-given" "drop-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .refused .noRow } := by decide
+example : step lease "notice-given" "drop-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .refused .noRow } := by decide
+example : step lease "notice-given" "drop-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .refused .noRow } := by decide
+example : step lease "notice-given" "drop-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .refused .noRow } := by decide
+example : step lease "notice-given" "end" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .moved } := by decide
+example : step lease "notice-given" "end" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .held } := by decide
+example : step lease "notice-given" "end" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .held } := by decide
+example : step lease "notice-given" "end" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "notice-given", verdict := .held } := by decide
+example : step lease "ended" "propose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "propose" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "propose" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "propose" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "sign" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "sign" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "sign" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "sign" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "give-notice" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "give-notice" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "give-notice" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "give-notice" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "withdraw-notice" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "withdraw-notice" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "withdraw-notice" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "withdraw-notice" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "drop-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "drop-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "drop-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "drop-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "end" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "end" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "end" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "ended" "end" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "ended", verdict := .refused .noRow } := by decide
+example : step lease "absent" "no-such-event" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step lease "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step lease "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step lease "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 
 /-! ## ledger-account: the rows of access-grant, whose 68 cases are its own -/
 
