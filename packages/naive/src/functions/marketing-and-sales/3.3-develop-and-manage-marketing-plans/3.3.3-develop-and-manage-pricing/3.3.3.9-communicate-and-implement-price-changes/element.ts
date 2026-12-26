@@ -6,7 +6,9 @@ import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } fro
 import { Founder, PriceChangeNoticeDocument, PricingPerformanceComputation } from "../../../../shared/owed.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";
+import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 
 // APQC PCF 8.0, element 11497, name: "Communicate and implement price changes"
 // APQC PCF 8.0, element 11497, definition: "Assigning new prices or pricing adjustments to products or services to replace the original base prices. Update the prices in product catalogs and databases, and disseminate the information through all involved distribution and marketing channels."
@@ -24,9 +26,15 @@ export const e3_3_3_9: Element = {
     effect: proposed({ computed: PricingPerformanceComputation, from: E3_3_3_5 }, TEMPLATE_DRAFT),
     approved_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PriceChangeNoticeDocument, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["compiled"], CONTRACT_CHOICE),
-  inputs: proposed([{ record: PriceList, place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: PriceChangeNoticeDocument, type: "compiled", place: "inside" },
+    { record: Interaction, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["compiled", "stored"], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: PriceList, place: "inside" },
+    { record: SalesOrder, place: "inside" },
+  ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),
   trigger: derived(opensOnWhatItReads),
