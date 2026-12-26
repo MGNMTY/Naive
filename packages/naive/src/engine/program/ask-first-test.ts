@@ -1,6 +1,6 @@
 // A new record that lacks what only a person can say (./ask-first.ts, docs/master/B15-programs/asking-before-a-record-exists.md),
 // on the real runner, the real door and a folder. The model is a stand-in, and the person is played by the test.
-// The first case passes today. The others fail until the page is agreed and built.
+// Agreed in EE-582.
 //   node packages/naive/src/engine/program/ask-first-test.ts
 
 import { test } from "node:test";
@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { ManagedRuntime } from "effect";
+import { Effect, ManagedRuntime } from "effect";
 import { ModelFake } from "../../core/effect/model.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
@@ -16,6 +16,7 @@ import { Project } from "../../records/types/project.record.ts";
 import { Supplier } from "../../records/types/supplier.record.ts";
 import { create, modify, placeOf } from "./acts.ts";
 import { leaving } from "./ask-first.ts";
+import { call } from "./call.ts";
 import { activity, every, has, process as program, task, type Program, type Task } from "./program.ts";
 import { programLayer, runProgram, type RunTrace, type Said } from "./run.ts";
 
@@ -45,8 +46,16 @@ const business = (p: Program, text = "") => {
     const rt = ManagedRuntime.make(programLayer(p, dir, { model }));
     try { return await rt.runPromise(runProgram(p, dir, answer ? { answer } : {})); } finally { await rt.dispose(); }
   };
+  const called = async (answer?: Said & { readonly run: string; readonly wait: string; readonly by: string }) => {
+    const rt = ManagedRuntime.make(programLayer(p, dir, { model }));
+    try { return await rt.runPromise(Effect.result(call([p], dir, { record: Project, about: "boxes", by: "13.2.4.1", ...(answer ? { answer } : {}) }))); } finally { await rt.dispose(); }
+  };
+  const tries = async (t: RunTrace): Promise<RunTrace> => {
+    const rt = ManagedRuntime.make(programLayer(p, dir, { model }));
+    try { return await rt.runPromise(runProgram(p, dir, { answer: { run: t.run!, wait: String(t.waitsOn), answer: "retry" } })); } finally { await rt.dispose(); }
+  };
   return {
-    put, asked, run: () => once(),
+    put, asked, run: () => once(), call: called, tries,
     says: (t: RunTrace, said: Said, by = "ana") => once({ ...said, run: t.run!, wait: String(t.waitsOn), by }),
     project: (): Record<string, unknown> | null => { const at = ventureFile(dir, `${PROJECTS}/boxes.json`); return existsSync(at) ? JSON.parse(readFileSync(at, "utf8")) : null; },
     held: () => { const at = ventureFile(dir, "_drafts"); return existsSync(at) ? readdirSync(at) : []; },
@@ -141,4 +150,22 @@ test("the model writes its part once, may not say what is left to a person, and 
   assert.equal((await b.run()).waitsOn, t.waitsOn);
   await b.says(t, yes({ sponsor: "ana" }));
   assert.deepEqual([b.project()?.["purpose"], b.project()?.["sponsor"], b.asked.model], ["TEST ONLY in the model's words", "ana", 1]);
+});
+
+test("the same words are not put to a person again right after their no: they are asked whether to try again (question 3)", async () => {
+  const twice = { ...sponsorLeft, maxTries: 3 }, b = business(twice), t = await b.run(); question(t);
+  const after = await b.says(t, { answer: "reject", why: "not this year" });
+  assert.match(String(after.waitsOn), /^end-or-retry\//);
+  assert.deepEqual([b.project(), b.held()], [null, []]);
+  question(await b.tries(after));
+});
+
+test("a call for the record asks the person for what is left, and the caller gets the whole record", async () => {
+  const b = business(sponsorLeft);
+  const asked = await b.call();
+  assert.equal(asked._tag, "Failure");
+  assert.ok(asked._tag === "Failure" && asked.failure._tag === "WaitsOnPerson" && asked.failure.wait?.startsWith("confirm/"), JSON.stringify(asked));
+  const got = await b.call({ ...yes({ sponsor: "ana" }), run: asked.failure.run!, wait: asked.failure.wait!, by: "ana" });
+  assert.ok(got._tag === "Success", JSON.stringify(got));
+  assert.equal(got.success.value["sponsor"], "ana");
 });

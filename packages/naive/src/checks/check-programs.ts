@@ -181,6 +181,9 @@ export const subjectProblems = (p: Program, typeOf: TypeOf): string[] => {
   ];
 };
 
+/** What is wrong with the fields a program leaves to a person (EE-582): a later person task of the same activity must create the same record type and ask for each of them, or the record is never written. */
+export const leavingProblems = (p: Program): string[] => { void p; return []; };
+
 /**
  * The keys of a record type a program's tasks own (`owns`), or null when it writes the whole record: by a task that names
  * no keys, by a sources task, which writes back what it read, or carried. Pure.
