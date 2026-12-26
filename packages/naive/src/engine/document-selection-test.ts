@@ -2,6 +2,10 @@
 // document-selection.ts, puts `where`, `everyone` and `because` on a section in the catalog's schema, and makes both
 // renders use them, until these pass, and never edits this file. One test per case that met the gap, then the refusals.
 //
+// Until the build, every body in document-selection.ts fails with `not built (section-filter)`, and that thrown error
+// is the only failure the step in the root test.ts takes as owed (packages/daedalus/src/testing/owed-by-build.ts). No
+// assertion here carries those words: a failing assertion says what was wrong and nothing else, so a wrong build is red.
+//
 // The owner has not chosen the shape of a condition, whether the privacy rule refuses or warns, who supplies the
 // subject, or what an empty result shows. These tests hold the proposal as written. A different choice is an
 // amendment to the build's spec, and these tests are cut again.
@@ -26,9 +30,6 @@ import {
   type Condition, type Model, type Related, type SelectingKind, type SelectingSection, type Selection, type Subject, type SubjectOf,
 } from "./document-selection.ts";
 
-/** Every failure starts with this, so a run can tell "the behaviour is absent" from a test that broke for another reason. */
-const NOT_BUILT = "not built (section-filter)";
-
 // The real data model and the real tables: a condition is held to the columns a record type really has.
 const records = readDataModel().records as readonly TypeRefs[];
 const tables = new Map(shapeOfRecords().tables.map((t) => [t.type, t.columns.map((c) => c.field)] as const));
@@ -49,12 +50,12 @@ const DOCUMENT = "artifacts/client-service-agreement-reading-copy-for-customer.j
 const named = (party: string): SubjectOf => subjectOf({ path: DOCUMENT, readers: [`parties/${party}.json`] });
 const subjectFor = (party: string): Subject => {
   const got = named(party);
-  assert.equal(got._tag, "Subject", `${NOT_BUILT}: the subject is the one party the document's own record names, and got ${JSON.stringify(got)}`);
+  assert.equal(got._tag, "Subject", `the subject is the one party the document's own record names, and got ${JSON.stringify(got)}`);
   return (got as Extract<SubjectOf, { _tag: "Subject" }>).subject;
 };
 const selection = (s: SelectingSection, type: string, what: string): Selection => {
   const got = selectionOf(s, type, model);
-  assert.notEqual(got, null, `${NOT_BUILT}: ${what}, and the section reads every ${type} as it does today`);
+  assert.notEqual(got, null, `${what}, and the section reads every ${type} as it does today`);
   return got as Selection;
 };
 const sorted = (asks: readonly Readonly<Record<string, Is>>[]): string[] => asks.map((a) => JSON.stringify(Object.entries(a).sort())).sort();
@@ -68,24 +69,24 @@ const engagementB = { id: "test-engagement-b", client: "test-client-b-customer",
 
 test("(a) privacy: a document for a customer may not gather every client's engagements", () => {
   assert.deepEqual(rules(kind("client-service-agreement", ["customer", "counsel"], [unbound])), ["engagement: unbound-outside-section"],
-    `${NOT_BUILT}: a kind written for a customer gathers every service-engagement, a record type about a party, with no subject, and nothing refuses it`);
+    `a kind written for a customer gathers every service-engagement, a record type about a party, with no subject, and nothing refuses it`);
   assert.deepEqual(rules(kind("client-service-agreement", ["customer", "counsel"], [bound])), [],
-    `${NOT_BUILT}: the same section bound to the document's subject passes`);
+    `the same section bound to the document's subject passes`);
   assert.deepEqual(rules(kind("delivery-sop", ["team"], [unbound])), [],
-    `${NOT_BUILT}: a document for the team alone may gather every engagement, because nobody outside reads it`);
+    `a document for the team alone may gather every engagement, because nobody outside reads it`);
 });
 
 test("(a) privacy: a document for Test Client A reads Test Client A's engagements and no other client's", () => {
   const s = selection(bound, "service-engagement", "a section bound to the subject selects by it");
   assert.deepEqual(s, { type: "service-engagement", fixed: [], bound: [{ field: "client", reach: { _tag: "Through", type: "customer", party: "party" } }] },
-    `${NOT_BUILT}: client points at a customer record, which names its party in its party field`);
+    `client points at a customer record, which names its party in its party field`);
   const a = subjectFor("test-client-a");
   assert.deepEqual(relatedAsks(s, a), [{ type: "customer", match: { party: "test-client-a" } }],
-    `${NOT_BUILT}: the customer records that name the subject are asked for first`);
+    `the customer records that name the subject are asked for first`);
   const related: Related = { customer: ["test-client-a-customer"] };
-  assert.deepEqual(asksOf(s, a, related), [{ client: "test-client-a-customer" }], `${NOT_BUILT}: the store is asked for the engagements of the subject's customer record only`);
-  assert.equal(keeps(s, a, related, engagementA), true, `${NOT_BUILT}: Test Client A's engagement is in Test Client A's document`);
-  assert.equal(keeps(s, a, related, engagementB), false, `${NOT_BUILT}: Test Client B's engagement is not in Test Client A's document`);
+  assert.deepEqual(asksOf(s, a, related), [{ client: "test-client-a-customer" }], `the store is asked for the engagements of the subject's customer record only`);
+  assert.equal(keeps(s, a, related, engagementA), true, `Test Client A's engagement is in Test Client A's document`);
+  assert.equal(keeps(s, a, related, engagementB), false, `Test Client B's engagement is not in Test Client A's document`);
 });
 
 test("(a) privacy, a real render: the partner program for one test partner does not show what another test partner referred", () => {
@@ -118,7 +119,7 @@ test("(a) privacy, a real render: the partner program for one test partner does 
       return;
     }
     assert.ok(copy.includes("Test Partner A (a test party)"), `the copy does not say it is for Test Partner A: ${copy.slice(0, 300)}`);
-    assert.ok(!copy.includes("Test Client B"), `${NOT_BUILT}: the partner program of Magnanimity, written for Test Partner A (a test party), shows the opportunity that Test Partner B referred`);
+    assert.ok(!copy.includes("Test Client B"), `the partner program of Magnanimity, written for Test Partner A (a test party), shows the opportunity that Test Partner B referred`);
   });
 });
 
@@ -129,20 +130,20 @@ const referralPartners: readonly Condition[] = [{ field: "kind", in: ["partner",
 test("(b) external relationships: a section reads only the active referral partners", () => {
   const s = selection(section("who", PARTNERS, { where: referralPartners }), "partner", "a section may pick a record type's entries by a list of values");
   assert.deepEqual(s, { type: "partner", fixed: [{ field: "kind", among: ["partner", "reseller"] }, { field: "status", among: ["active"] }], bound: [] },
-    `${NOT_BUILT}: a fixed value is a list of one, and a list of values is kept in the order written`);
+    `a fixed value is a list of one, and a list of values is kept in the order written`);
   assert.deepEqual(sorted(asksOf(s, null, {})), sorted([{ kind: "partner", status: "active" }, { kind: "reseller", status: "active" }]),
-    `${NOT_BUILT}: one question for the store per listed value`);
-  assert.equal(keeps(s, null, {}, { id: "test-partner-a", kind: "reseller", status: "active" }), true, `${NOT_BUILT}: an active reseller is a referral partner`);
-  assert.equal(keeps(s, null, {}, { id: "test-regulator", kind: "government-body", status: "active" }), false, `${NOT_BUILT}: a regulator is not shown in the partner program`);
-  assert.equal(keeps(s, null, {}, { id: "test-partner-old", kind: "partner", status: "retired" }), false, `${NOT_BUILT}: a retired partner is not shown`);
+    `one question for the store per listed value`);
+  assert.equal(keeps(s, null, {}, { id: "test-partner-a", kind: "reseller", status: "active" }), true, `an active reseller is a referral partner`);
+  assert.equal(keeps(s, null, {}, { id: "test-regulator", kind: "government-body", status: "active" }), false, `a regulator is not shown in the partner program`);
+  assert.equal(keeps(s, null, {}, { id: "test-partner-old", kind: "partner", status: "retired" }), false, `a retired partner is not shown`);
 });
 
 test("(b) external relationships: naming other partners to a partner must be stated, with a reason", () => {
   const program = (more: { everyone?: true; because?: string }) => kind("partner-program", ["partner", "founder"], [section("who", PARTNERS, { where: referralPartners, ...more })]);
   assert.deepEqual(rules(program({})), ["who: unbound-outside-section"],
-    `${NOT_BUILT}: picking the referral partners does not bind the section to one party, so a partner would still read who the other partners are`);
-  assert.deepEqual(rules(program({ everyone: true })), ["who: everyone-without-a-reason"], `${NOT_BUILT}: everyone needs a reason a person wrote`);
-  assert.deepEqual(rules(program({ everyone: true, because: "The business names its referral partners in public." })), [], `${NOT_BUILT}: everyone with a reason passes`);
+    `picking the referral partners does not bind the section to one party, so a partner would still read who the other partners are`);
+  assert.deepEqual(rules(program({ everyone: true })), ["who: everyone-without-a-reason"], `everyone needs a reason a person wrote`);
+  assert.deepEqual(rules(program({ everyone: true, because: "The business names its referral partners in public." })), [], `everyone with a reason passes`);
 });
 
 // (c) Customer Service: only the approved, customer-facing knowledge articles.
@@ -150,64 +151,64 @@ test("(c) customer service: the FAQ reads only the approved knowledge articles m
   const faq = section("questions", "capabilities/knowledge-articles/*.json", { where: [{ field: "status", is: "approved" }, { field: "audience", in: ["customer", "public"] }] });
   const s = selection(faq, "knowledge-article", "a section may pick the approved articles meant for customers");
   assert.deepEqual(sorted(asksOf(s, null, {})), sorted([{ status: "approved", audience: "customer" }, { status: "approved", audience: "public" }]),
-    `${NOT_BUILT}: one question per audience, each for approved articles only`);
-  assert.equal(keeps(s, null, {}, { id: "test-article-1", status: "approved", audience: "customer" }), true, `${NOT_BUILT}: an approved article for customers is shown`);
-  assert.equal(keeps(s, null, {}, { id: "test-article-2", status: "draft", audience: "customer" }), false, `${NOT_BUILT}: a draft is not shown`);
-  assert.equal(keeps(s, null, {}, { id: "test-article-3", status: "approved", audience: "internal" }), false, `${NOT_BUILT}: an internal article is not shown`);
-  assert.deepEqual(rules(kind("faq", ["customer", "public"], [faq])), [], `${NOT_BUILT}: a knowledge article is not about a party, so the FAQ needs no subject`);
+    `one question per audience, each for approved articles only`);
+  assert.equal(keeps(s, null, {}, { id: "test-article-1", status: "approved", audience: "customer" }), true, `an approved article for customers is shown`);
+  assert.equal(keeps(s, null, {}, { id: "test-article-2", status: "draft", audience: "customer" }), false, `a draft is not shown`);
+  assert.equal(keeps(s, null, {}, { id: "test-article-3", status: "approved", audience: "internal" }), false, `an internal article is not shown`);
+  assert.deepEqual(rules(kind("faq", ["customer", "public"], [faq])), [], `a knowledge article is not about a party, so the FAQ needs no subject`);
 });
 
 // (d) Human Capital: policies picked by topic.
 test("(d) human capital: the handbook reads the approved policies of one topic", () => {
   const leave = section("leave", "legal/policies/*.json", { where: [{ field: "topic", is: "labour" }, { field: "status", is: "approved" }] });
   const s = selection(leave, "policy", "a section may pick policies by topic");
-  assert.deepEqual(asksOf(s, null, {}), [{ topic: "labour", status: "approved" }], `${NOT_BUILT}: one question, for the approved labour policies`);
-  assert.equal(keeps(s, null, {}, { id: "test-policy-leave", topic: "labour", status: "approved" }), true, `${NOT_BUILT}: an approved labour policy is shown`);
-  assert.equal(keeps(s, null, {}, { id: "test-policy-pricing", topic: "pricing", status: "approved" }), false, `${NOT_BUILT}: a pricing policy is not shown under leave`);
-  assert.deepEqual(rules(kind("employee-handbook", ["team"], [leave])), [], `${NOT_BUILT}: a handbook for the team passes`);
+  assert.deepEqual(asksOf(s, null, {}), [{ topic: "labour", status: "approved" }], `one question, for the approved labour policies`);
+  assert.equal(keeps(s, null, {}, { id: "test-policy-leave", topic: "labour", status: "approved" }), true, `an approved labour policy is shown`);
+  assert.equal(keeps(s, null, {}, { id: "test-policy-pricing", topic: "pricing", status: "approved" }), false, `a pricing policy is not shown under leave`);
+  assert.deepEqual(rules(kind("employee-handbook", ["team"], [leave])), [], `a handbook for the team passes`);
 });
 
 // The refusals.
 test("refusal: a render with no subject is refused and never falls back to every record", () => {
   const agreement = kind("client-service-agreement", ["customer", "counsel"], [bound]);
   const none: SubjectOf = { _tag: "NoSubject", why: "no-reader" };
-  assert.equal(refusalFor(agreement, none, [])?.rule, "no-subject", `${NOT_BUILT}: a kind with a section bound to the subject is rendered with no subject, and nothing refuses it`);
+  assert.equal(refusalFor(agreement, none, [])?.rule, "no-subject", `a kind with a section bound to the subject is rendered with no subject, and nothing refuses it`);
   const s = selection(bound, "service-engagement", "a section bound to the subject selects by it");
-  assert.deepEqual(asksOf(s, null, {}), [], `${NOT_BUILT}: with no subject the store is asked nothing`);
-  assert.equal(keeps(s, null, {}, engagementA), false, `${NOT_BUILT}: with no subject no record is kept, not every record`);
+  assert.deepEqual(asksOf(s, null, {}), [], `with no subject the store is asked nothing`);
+  assert.equal(keeps(s, null, {}, engagementA), false, `with no subject no record is kept, not every record`);
   assert.equal(refusalFor(kind("faq", ["customer", "public"], [section("offers", "service-delivery/offers/*.json")]), none, []), null,
-    `${NOT_BUILT}: a kind with no bound section needs no subject`);
+    `a kind with no bound section needs no subject`);
 });
 
 test("refusal: the subject comes from the document's own record, and from nowhere else", () => {
   const a = named("test-client-a");
   assert.deepEqual(a._tag === "Subject" ? { party: a.subject.party, document: a.subject.document } : a, { party: "test-client-a", document: DOCUMENT },
-    `${NOT_BUILT}: the one party the document's record lists as its reader is its subject`);
-  assert.deepEqual(subjectOf(null), { _tag: "NoSubject", why: "no-document-record" }, `${NOT_BUILT}: no record, no subject`);
-  assert.deepEqual(subjectOf({ path: DOCUMENT }), { _tag: "NoSubject", why: "no-reader" }, `${NOT_BUILT}: a record that names nobody gives no subject`);
+    `the one party the document's record lists as its reader is its subject`);
+  assert.deepEqual(subjectOf(null), { _tag: "NoSubject", why: "no-document-record" }, `no record, no subject`);
+  assert.deepEqual(subjectOf({ path: DOCUMENT }), { _tag: "NoSubject", why: "no-reader" }, `a record that names nobody gives no subject`);
   assert.deepEqual(subjectOf({ path: DOCUMENT, readers: ["parties/test-client-a.json", "parties/test-client-b.json"] }), { _tag: "NoSubject", why: "several-readers" },
-    `${NOT_BUILT}: a document for two parties has no one subject`);
+    `a document for two parties has no one subject`);
   assert.deepEqual(subjectOf({ path: DOCUMENT, readers: ["../customers/test-client-a.json"] }), { _tag: "NoSubject", why: "not-a-party" },
-    `${NOT_BUILT}: a reader that is not a party record is no subject`);
+    `a reader that is not a party record is no subject`);
 });
 
 test("refusal: a catalog with a broken section is refused before any record is read", () => {
   const broken = kind("client-service-agreement", ["customer"], [unbound]);
   const found = findingsFor([broken], model, OUTSIDE, about);
-  assert.equal(found.length, 1, `${NOT_BUILT}: the unbound section is found`);
+  assert.equal(found.length, 1, `the unbound section is found`);
   assert.equal(refusalFor(broken, named("test-client-a"), found)?.rule, "unbound-outside-section",
-    `${NOT_BUILT}: a kind with an unbound outside section is refused even when a subject is given: the privacy rule is a refusal, not a warning`);
+    `a kind with an unbound outside section is refused even when a subject is given: the privacy rule is a refusal, not a warning`);
 });
 
 test("refusal: a condition the database cannot answer is refused by name", () => {
   const one = (id: string, from: string, where: readonly Condition[]) => rules(kind("test-document", ["team"], [section(id, from, { where })]));
-  assert.deepEqual(one("fee", PARTNERS, [{ field: "fee", is: "x" }]), ["fee: kept-whole"], `${NOT_BUILT}: a partner's fee is kept whole in rest, with no column of its own`);
-  assert.deepEqual(one("nowhere", PARTNERS, [{ field: "no_such_field", is: "x" }]), ["nowhere: kept-whole"], `${NOT_BUILT}: a field the record type does not have is no column`);
-  assert.deepEqual(one("impacts", "decisions/*.impact.json", [{ field: "decision", is: "x" }]), ["impacts: no-table"], `${NOT_BUILT}: a record type with no table of its own cannot be asked`);
-  assert.deepEqual(one("topic", "legal/policies/*.json", [{ field: "topic", subject: true }]), ["topic: subject-field-not-a-party"], `${NOT_BUILT}: a policy's topic points at no party`);
-  assert.deepEqual(one("none", PARTNERS, [{ field: "kind", in: [] }]), ["none: empty-list"], `${NOT_BUILT}: a list with no value would read nothing`);
+  assert.deepEqual(one("fee", PARTNERS, [{ field: "fee", is: "x" }]), ["fee: kept-whole"], `a partner's fee is kept whole in rest, with no column of its own`);
+  assert.deepEqual(one("nowhere", PARTNERS, [{ field: "no_such_field", is: "x" }]), ["nowhere: kept-whole"], `a field the record type does not have is no column`);
+  assert.deepEqual(one("impacts", "decisions/*.impact.json", [{ field: "decision", is: "x" }]), ["impacts: no-table"], `a record type with no table of its own cannot be asked`);
+  assert.deepEqual(one("topic", "legal/policies/*.json", [{ field: "topic", subject: true }]), ["topic: subject-field-not-a-party"], `a policy's topic points at no party`);
+  assert.deepEqual(one("none", PARTNERS, [{ field: "kind", in: [] }]), ["none: empty-list"], `a list with no value would read nothing`);
   assert.deepEqual(rules(kind("test-document", ["customer"], [section("both", ENGAGEMENTS, { where: [{ field: "client", subject: true }], everyone: true, because: "A test." })])),
-    ["both: bound-and-everyone"], `${NOT_BUILT}: a section is bound to one party or open to everyone, not both`);
+    ["both: bound-and-everyone"], `a section is bound to one party or open to everyone, not both`);
 });
 
 test("refusal: the database selects, and every record of a type is never read to be filtered after", () => {
@@ -232,15 +233,15 @@ test("refusal: the database selects, and every record of a type is never read to
   const a = named("test-client-a");
   const subject = a._tag === "Subject" ? a.subject : null;
   return Effect.runPromise(selected(who, s, subject).pipe(Effect.provide(Layer.succeed(Records, standIn)))).then((got) => {
-    assert.deepEqual(got.map((r) => r.id), [engagementA.id], `${NOT_BUILT}: the store returns Test Client A's engagement and no other`);
+    assert.deepEqual(got.map((r) => r.id), [engagementA.id], `the store returns Test Client A's engagement and no other`);
     assert.deepEqual(asked, ['customer {"party":"test-client-a"}', 'service-engagement {"client":"test-client-a-customer"}'],
-      `${NOT_BUILT}: the customer records naming the subject are asked for first, then the engagements of those`);
-    assert.equal(listed, 0, `${NOT_BUILT}: a selecting section never reads a whole record type`);
+      `the customer records naming the subject are asked for first, then the engagements of those`);
+    assert.equal(listed, 0, `a selecting section never reads a whole record type`);
   });
 });
 
 test("an empty result says so in one line and owes nobody anything", () => {
   const picked = (optional: boolean) => section("leave", "legal/policies/*.json", { where: [{ field: "topic", is: "labour" }], optional });
-  assert.deepEqual(whenEmpty(picked(false)), { _tag: "Says", line: NONE_LINE }, `${NOT_BUILT}: a section that selected and found nothing says none is on record, and is not listed as still to prepare`);
-  assert.deepEqual(whenEmpty(picked(true)), { _tag: "Omitted" }, `${NOT_BUILT}: an optional section that found nothing is left out, as today`);
+  assert.deepEqual(whenEmpty(picked(false)), { _tag: "Says", line: NONE_LINE }, `a section that selected and found nothing says none is on record, and is not listed as still to prepare`);
+  assert.deepEqual(whenEmpty(picked(true)), { _tag: "Omitted" }, `an optional section that found nothing is left out, as today`);
 });
