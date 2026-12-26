@@ -1,0 +1,61 @@
+/** The table a record type gets is worked out from its schema, and nothing is dropped. */
+import assert from "node:assert";
+import { readFileSync } from "node:fs";
+import { needsExtensions, tableFor, tableSql } from "./table-from-schema.ts";
+
+const schema = (name: string): unknown =>
+  JSON.parse(readFileSync(new URL(`../../../records/${name}.schema.json`, import.meta.url), "utf8"));
+
+const cases: readonly (readonly [string, () => void])[] = [
+  ["every field of the schema becomes a column or waits in rest", () => {
+    const s = schema("competitor") as { properties: Record<string, unknown> };
+    const t = tableFor("competitor", s as never);
+    const named = new Set([...t.columns.map((c) => c.field), ...t.inRest, "$schema", "id"]);
+    for (const field of Object.keys(s.properties)) assert.ok(named.has(field), `${field} is nowhere`);
+  }],
+  ["a field named after one of Postgres's own words is still a column", () => {
+    const t = tableFor("competitor", schema("competitor") as never);
+    const f = t.columns.find((c) => c.field === "for");
+    assert.equal(f?.name, "for_");
+  }],
+  ["an object or a mixed array waits in rest rather than being lost", () => {
+    const t = tableFor("competitor", schema("competitor") as never);
+    assert.ok(t.inRest.includes("price"), "price is an object");
+    assert.ok(t.inRest.includes("sources"), "sources is an array of objects");
+  }],
+  ["a list of plain words becomes a real array column, so SQL can search it", () => {
+    const t = tableFor("competitor", schema("competitor") as never);
+    assert.equal(t.columns.find((c) => c.field === "does")?.type, "text[]");
+  }],
+  ["a required field is not null, an optional one is", () => {
+    const t = tableFor("competitor", schema("competitor") as never);
+    assert.equal(t.columns.find((c) => c.field === "name")?.required, true);
+    assert.equal(t.columns.find((c) => c.field === "domain")?.required, false);
+  }],
+  ["the table carries the business, the version and both clocks", () => {
+    const sql = tableSql(tableFor("competitor", schema("competitor") as never));
+    for (const part of ["business text not null", "n bigint not null", "known tstzrange", "during daterange"]) {
+      assert.ok(sql.includes(part), `${part} is missing`);
+    }
+  }],
+  ["two rows for one record can never cover the same day", () => {
+    const sql = tableSql(tableFor("competitor", schema("competitor") as never));
+    assert.ok(sql.includes("primary key (business, id, during without overlaps)"));
+    assert.ok(needsExtensions.includes("btree_gist"), "that key needs btree_gist");
+  }],
+  ["a hyphen in a record type is not a hyphen in a table name", () => {
+    assert.equal(tableFor("competitor-signals", { properties: {} }).name, "competitor_signals");
+  }],
+  ["a schema with nothing in it still makes a table", () => {
+    const sql = tableSql(tableFor("empty", {}));
+    assert.ok(sql.startsWith("create table if not exists empty ("));
+  }],
+];
+
+let held = 0;
+for (const [says, run] of cases) {
+  try { run(); held += 1; console.log(`pass  ${says}`); }
+  catch (e) { console.log(`FAIL  ${says}\n      ${(e as Error).message}`); }
+}
+console.log(`${held} of ${cases.length} hold`);
+if (held !== cases.length) process.exitCode = 1;
