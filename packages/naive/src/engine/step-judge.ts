@@ -51,7 +51,7 @@ import { describe } from "../core/effect/run.ts";
 import type { NaiveError } from "../core/effect/errors.ts";
 import { CHOICE_OPTIONS, noulCall, type ChoiceAnswer, type JudgeAnswer, type JudgeQuestion, type NoulAnswer } from "../core/judge-protocol.ts";
 import { loadQuestions, question, type QuestionFile } from "../core/judge-questions.ts";
-import { judgeEffect, JudgeWithheld } from "./caching.ts";
+import { judgeEffect, withheldWhy } from "./caching.ts";
 import { decisions } from "./decisions.ts";
 import { criterionFor } from "./detectors.ts";
 import type { DueWorkflow } from "./workflow-files.ts";
@@ -112,12 +112,6 @@ export function takerOf(step: Step, flow: DueWorkflow | null, self = false): str
   if (self || step.writes?.length || step.raises?.length) return step.id;
   const i = steps.findIndex((s) => s.id === step.id);
   return i >= 0 && i + 1 < steps.length ? steps[i + 1].id : null;
-}
-
-/** Why the judge was not asked or failed, in words a result carries. Pure. */
-export function withheldWhy(e: unknown): string {
-  if (e instanceof JudgeWithheld) return e.reason === "no-judge" ? "there is no judge (NAIVE_JUDGE_CMD on a laptop, the host's judge hook when hosted)" : "no person has let a judgment's state leave the machine (judge.send with judge.set_by in naive.config.json)";
-  return `the judge failed: ${e instanceof Error ? e.message : String(e)}`;
 }
 
 /** The feed-decisions call from the answers and the line in force. Pure. */
