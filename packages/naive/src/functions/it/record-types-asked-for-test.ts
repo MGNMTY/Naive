@@ -11,6 +11,7 @@ import { isFieldPath, parseFieldPath, schemaHasPath } from "../../core/field-pat
 import { readDataModel, readSchema } from "../../records/index.ts";
 import type { SchemaFragment, Shapes } from "../../records/record-catalog.ts";
 import { registryOf, Validator, type Json, type Schema } from "../../records/validate.ts";
+import { valueOf } from "../metamodel/element.ts";
 import { pcfElements } from "../metamodel/pcf-elements.ts";
 import { ASKED_FOR, CHOICES, MOVED, OWNED_ELSEWHERE, REFUSED } from "./record-types-asked-for/index.ts";
 import { refsOf, schemaFor, unlike } from "./record-types-asked-for/schema-of.ts";
@@ -65,7 +66,7 @@ type Written = { readonly entry: Entry; readonly schema: SchemaFragment; readonl
 const written = (t: AskedFor): Written | null => {
   const entry = types.get(t.type);
   if (!entry?.schema) return null;
-  const names = (e: (typeof pcfElements)[number]): boolean => ("value" in e.outputs ? e.outputs.value ?? [] : []).some((o) => "record" in o && (o.record as { readonly id: string }).id === t.type && !("owed" in o.record));
+  const names = (e: (typeof pcfElements)[number]): boolean => (valueOf(e.outputs) ?? []).some((o) => "record" in o && (o.record as { readonly id: string }).id === t.type && !("owed" in o.record));
   return { entry, schema: readSchema(entry.schema.replace(/^.*\//, "")) as unknown as SchemaFragment, writers: pcfElements.filter(names).map((e) => e.id), rows: register.rows };
 };
 

@@ -6,7 +6,6 @@ import { activity, process, unchecked, unwritten } from "../../../../engine/prog
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
 import { usageRounds } from "./parts.ts";
-import { Connection } from "../../../../records/types/connection.record.ts";
 
 export const program = process(e8_4_4, {
   title: "Manage business information",
@@ -34,5 +33,5 @@ export const program = process(e8_4_4, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [Connection],
+  // 8.4.4.2 is to change connections and asks a person first, so Connection is written here once that task is.
 });
