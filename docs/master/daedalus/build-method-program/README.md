@@ -152,7 +152,7 @@ The program is defined with `Workflow.make` and its steps with `Activity.make` a
 
 ### Authority
 
-Person agreement at `agree` is checked with the same form validator preflight already uses (`wellFormedAgreement`), rejecting any id that is neither an EE decision id nor a person message id; verifier independence compares the verifier actor id against the recorded builder actor id in code. Binding: [`wellFormedAgreement` in `packages/daedalus/scripts/preflight.ts`](../../../../packages/daedalus/scripts/preflight.ts#L205-L207).
+Person agreement at `agree` is checked with the same form validator preflight already uses (`wellFormedAgreement`), rejecting any id that is neither an EE decision id nor a person message id; verifier independence compares the verifier actor id against the recorded builder actor id in code. Binding: [`wellFormedAgreement` in `packages/daedalus/scripts/preflight.ts`](../../../../packages/daedalus/scripts/preflight.ts#L198-L200).
 
 ### Behavior
 
