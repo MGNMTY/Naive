@@ -1,0 +1,2588 @@
+{
+ "note": "A proposal, not agreed yet, and read by no generator: the record types Finance's documents need, each written the way record-types.json writes one, and the one lifecycle main does not have. closes lists, for each type, the contents of document-contents.json that it settles, and writers the activities that write it. fields lists the contents that one more field on a record type of main settles. choices lists the contents that wait for a person to pick. worked_out lists the contents code works out, so nothing stores them. new-types.ts says why. When a person agrees the types they move to record-types.json and this file goes.",
+ "shapes": {
+  "mirror": {
+   "start": "pending",
+   "absorbing": [
+    "ended"
+   ],
+   "rows": [
+    {
+     "event": "accept",
+     "from": "pending",
+     "to": "accepted",
+     "who": "system",
+     "system": "sync"
+    },
+    {
+     "event": "refuse",
+     "from": "pending",
+     "to": "refused",
+     "who": "system",
+     "system": "sync"
+    },
+    {
+     "event": "appeal",
+     "from": "refused",
+     "to": "pending",
+     "who": "system",
+     "system": "sync"
+    },
+    {
+     "event": "end",
+     "from": "accepted",
+     "to": "ended",
+     "who": "system",
+     "system": "sync"
+    },
+    {
+     "event": "end",
+     "from": "refused",
+     "to": "ended",
+     "who": "system",
+     "system": "sync"
+    },
+    {
+     "event": "end",
+     "from": "pending",
+     "to": "ended",
+     "who": "system",
+     "system": "sync"
+    }
+   ],
+   "stages": {
+    "pending": "open",
+    "accepted": "done",
+    "refused": "gone",
+    "ended": "gone"
+   },
+   "why": {
+    "create": "Only a report from the outside system of record writes {id} into the business: a person or Naive's code asks for a change with a request.",
+    "accept": "The connection reports that the outside system of record accepted {id}.",
+    "refuse": "The connection reports that the outside system of record refused {id}.",
+    "appeal": "The connection reports that a refused {id} is being looked at again.",
+    "end": "The connection reports that {id} is over in the outside system of record."
+   }
+  }
+ },
+ "types": [
+  {
+   "id": "credit-review",
+   "title": "Credit review",
+   "description": "One look at the credit of one customer, bank or other party: each outside report read, what changed and which change could be fraud, and the limit and terms advised. A person decides the limit, and the next look has a date. What they owe and how they paid is worked out from the bills and payments.",
+   "folder": "finance/credit-reviews",
+   "data": "transactional",
+   "lifecycle": "document",
+   "standard": "12 CFR 1002.9 (Regulation B) notices of action taken; ISO 31000:2018 risk monitoring and review; 15 U.S.C. 1681i disputed report accuracy",
+   "required": [
+    "party",
+    "reviewed_on",
+    "next_review"
+   ],
+   "properties": {
+    "party": {
+     "type": "string",
+     "description": "The party id whose credit is judged"
+    },
+    "role": {
+     "enum": [
+      "customer",
+      "bank",
+      "hedge-counterparty",
+      "supplier",
+      "other"
+     ],
+     "description": "What they are to the business"
+    },
+    "period_start": {
+     "type": "string",
+     "format": "date",
+     "description": "The first day of the time looked at"
+    },
+    "period_end": {
+     "type": "string",
+     "format": "date",
+     "description": "The last day of the time looked at"
+    },
+    "reviewed_on": {
+     "type": "string",
+     "format": "date",
+     "description": "The day it was done"
+    },
+    "reviewed_by": {
+     "type": "string",
+     "description": "The people id of whoever did it"
+    },
+    "reports": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "source",
+       "as_of"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "source": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Who made it"
+       },
+       "as_of": {
+        "type": "string",
+        "format": "date",
+        "description": "The day it states"
+       },
+       "says": {
+        "type": "string",
+        "description": "What it says about what they can pay"
+       },
+       "accurate": {
+        "type": "boolean",
+        "description": "Whether it was found right"
+       },
+       "mistake": {
+        "type": "string",
+        "description": "What was wrong in it, and how that was corrected"
+       }
+      }
+     },
+     "description": "Each outside report or own accounts read"
+    },
+    "changes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "change"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "change": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What changed"
+       },
+       "could_be_fraud": {
+        "type": "boolean",
+        "description": "Whether it could be fraud"
+       },
+       "fraud_case": {
+        "type": "string",
+        "description": "The fraud case id opened for it"
+       }
+      }
+     },
+     "description": "What changed since the last look"
+    },
+    "standing": {
+     "enum": [
+      "sound",
+      "slipping",
+      "unsound"
+     ],
+     "description": "How they stand"
+    },
+    "advised_limit": {
+     "type": "object",
+     "required": [
+      "value",
+      "currency"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "type": "number",
+       "minimum": 0
+      },
+      "currency": {
+       "type": "string",
+       "pattern": "^[A-Z]{3}$"
+      }
+     },
+     "description": "The limit advised"
+    },
+    "advised_terms": {
+     "type": "string",
+     "description": "The terms advised"
+    },
+    "advised_step": {
+     "enum": [
+      "keep",
+      "raise-limit",
+      "lower-limit",
+      "ask-for-security",
+      "stop-dealing"
+     ],
+     "description": "What should be done"
+    },
+    "why": {
+     "type": "string",
+     "description": "The reason for the step advised"
+    },
+    "decision": {
+     "type": "string",
+     "description": "The decision id that set the limit"
+    },
+    "told_on": {
+     "type": "string",
+     "format": "date",
+     "description": "The day a party whose credit was cut was told"
+    },
+    "told_why": {
+     "type": "string",
+     "description": "The reason they were given"
+    },
+    "next_review": {
+     "type": "string",
+     "format": "date",
+     "description": "The day of the next look, at most a year on"
+    },
+    "customer": {
+     "type": "string",
+     "description": "The customer id, when they are a customer"
+    }
+   },
+   "source_role": "of-record",
+   "refs": [
+    {
+     "field": "party",
+     "to": "party"
+    },
+    {
+     "field": "reviewed_by",
+     "to": "people"
+    },
+    {
+     "field": "changes[].fraud_case",
+     "to": "fraud-case"
+    },
+    {
+     "field": "decision",
+     "to": "decision-record"
+    }
+   ],
+   "need_now": {
+    "discovery": 0,
+    "validation": 0,
+    "beachhead": 0.2,
+    "scale": 0.5,
+    "platform": 0.6
+   },
+   "why": "A customer or a bank that was sound last year may not be now, and the limit does not lower itself"
+  },
+  {
+   "id": "payment-application",
+   "title": "Payment application",
+   "description": "How one sum that came in was laid against bills: who sent it and for what, each bill it settles and how much, why it is short or over, and what is done with money that fits no bill. It is appended once. Laying the money out again is a second record that names the first.",
+   "folder": "finance/payment-applications",
+   "data": "transactional",
+   "lifecycle": null,
+   "standard": "ISO 20022 camt.054 and remittance advice (remt.001); 12 Del. C. 1133 unclaimed property; COSO Internal Control 2013",
+   "required": [
+    "payment",
+    "applied_on"
+   ],
+   "properties": {
+    "payment": {
+     "type": "string",
+     "description": "The payment id of the money that came in"
+    },
+    "payer": {
+     "type": "string",
+     "description": "The party id of whoever sent it"
+    },
+    "said_for": {
+     "type": "string",
+     "description": "What the sender said it was for"
+    },
+    "announced": {
+     "type": "object",
+     "required": [
+      "value",
+      "currency"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "type": "number",
+       "minimum": 0
+      },
+      "currency": {
+       "type": "string",
+       "pattern": "^[A-Z]{3}$"
+      }
+     },
+     "description": "The sum the sender announced"
+    },
+    "applied": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "invoice",
+       "amount"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "invoice": {
+        "type": "string",
+        "description": "The invoice id"
+       },
+       "amount": {
+        "type": "object",
+        "required": [
+         "value",
+         "currency"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "value": {
+          "type": "number",
+          "minimum": 0
+         },
+         "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+         }
+        },
+        "description": "How much of the money goes to it"
+       }
+      }
+     },
+     "description": "Each bill it settles"
+    },
+    "order_rule": {
+     "type": "string",
+     "description": "In what order bills are settled when the money does not cover them all"
+    },
+    "difference": {
+     "type": "object",
+     "required": [
+      "why"
+     ],
+     "additionalProperties": false,
+     "description": "Why the sum that came is short or over; by how much is worked out from the payment and the bills",
+     "properties": {
+      "why": {
+       "type": "string",
+       "minLength": 1,
+       "description": "Why, as far as is known"
+      }
+     }
+    },
+    "abroad": {
+     "type": "object",
+     "additionalProperties": false,
+     "description": "For money from another country",
+     "properties": {
+      "moved_by": {
+       "type": "string",
+       "description": "The party id of the bank or agent that moved it"
+      },
+      "exchange_rate": {
+       "type": "string",
+       "description": "The exchange rate id used"
+      },
+      "kept_back": {
+       "type": "object",
+       "required": [
+        "value",
+        "currency"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "value": {
+         "type": "number",
+         "minimum": 0
+        },
+        "currency": {
+         "type": "string",
+         "pattern": "^[A-Z]{3}$"
+        }
+       },
+       "description": "The fees they kept back"
+      }
+     }
+    },
+    "unplaced": {
+     "type": "object",
+     "required": [
+      "done"
+     ],
+     "additionalProperties": false,
+     "description": "What is done with money that fits no bill; how much there is, is worked out",
+     "properties": {
+      "done": {
+       "enum": [
+        "held",
+        "returned",
+        "credited-to-customer",
+        "reported-as-unclaimed"
+       ],
+       "description": "What is done with it"
+      },
+      "held_until": {
+       "type": "string",
+       "format": "date",
+       "description": "The day until which it is held"
+      }
+     }
+    },
+    "applied_on": {
+     "type": "string",
+     "format": "date",
+     "description": "The day it was laid out"
+    },
+    "applied_by": {
+     "type": "string",
+     "description": "The people id of whoever did it"
+    },
+    "replaces": {
+     "type": "string",
+     "description": "The payment application id this one replaces, when the money was laid out again"
+    }
+   },
+   "source_role": "of-record",
+   "refs": [
+    {
+     "field": "payment",
+     "to": "payment"
+    },
+    {
+     "field": "payer",
+     "to": "party"
+    },
+    {
+     "field": "applied[].invoice",
+     "to": "invoice"
+    },
+    {
+     "field": "abroad.moved_by",
+     "to": "party"
+    },
+    {
+     "field": "abroad.exchange_rate",
+     "to": "exchange-rate"
+    },
+    {
+     "field": "applied_by",
+     "to": "people"
+    },
+    {
+     "field": "replaces",
+     "to": "payment-application"
+    }
+   ],
+   "need_now": {
+    "discovery": 0,
+    "validation": 0.1,
+    "beachhead": 0.5,
+    "scale": 0.7,
+    "platform": 0.7
+   },
+   "why": "One payment for three invoices, a little short, is where the list of who owes what starts to go wrong"
+  },
+  {
+   "id": "account-reconciliation",
+   "title": "Account reconciliation",
+   "description": "One comparison of one ledger account with what stands outside it, such as a bank statement, a count, the asset register or a sister company's books, on one day. It holds both balances, each difference with its cause and what was corrected, who did it and who else checked it. The balance itself is still read from the journal.",
+   "folder": "finance/reconciliations",
+   "data": "transactional",
+   "lifecycle": "document",
+   "standard": "26 CFR 1.6001-1 books of account; COSO Internal Control 2013 (reconciliations and segregation of duties)",
+   "required": [
+    "ledger_account",
+    "as_of",
+    "against",
+    "book_balance",
+    "outside_balance",
+    "prepared_by"
+   ],
+   "properties": {
+    "ledger_account": {
+     "type": "string",
+     "description": "The ledger account id compared"
+    },
+    "entity": {
+     "type": "string",
+     "description": "The company whose books it belongs to, when the business keeps more than one set"
+    },
+    "as_of": {
+     "type": "string",
+     "format": "date",
+     "description": "The day both balances are read for"
+    },
+    "against": {
+     "enum": [
+      "bank-statement",
+      "count",
+      "asset-register",
+      "subledger",
+      "group-company"
+     ],
+     "description": "What the account is compared with"
+    },
+    "money_account": {
+     "type": "string",
+     "description": "The money account id, when it is compared with a bank or card statement"
+    },
+    "group_company": {
+     "type": "string",
+     "description": "The group company id whose books are compared, when both sides are in the group"
+    },
+    "book_balance": {
+     "type": "object",
+     "required": [
+      "value",
+      "currency"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string",
+       "pattern": "^[A-Z]{3}$"
+      }
+     },
+     "description": "What the ledger says on that day"
+    },
+    "outside_balance": {
+     "type": "object",
+     "required": [
+      "value",
+      "currency"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string",
+       "pattern": "^[A-Z]{3}$"
+      }
+     },
+     "description": "What the bank, count, register or other company says on that day"
+    },
+    "differences": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "description",
+       "amount",
+       "cause"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What the item is"
+       },
+       "amount": {
+        "type": "object",
+        "required": [
+         "value",
+         "currency"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "value": {
+          "type": "number"
+         },
+         "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+         }
+        },
+        "description": "How far apart the item puts the two, positive when the books are higher"
+       },
+       "cause": {
+        "enum": [
+         "timing",
+         "missing-entry",
+         "wrong-account",
+         "wrong-amount",
+         "rate",
+         "dispute",
+         "loss",
+         "theft",
+         "unknown"
+        ],
+        "description": "Why it differs"
+       },
+       "cause_note": {
+        "type": "string",
+        "description": "The cause in plain words"
+       },
+       "corrected_in": {
+        "enum": [
+         "books",
+         "outside-record",
+         "neither"
+        ],
+        "description": "Which record was put right"
+       },
+       "journal_entry": {
+        "type": "string",
+        "description": "The journal entry id that corrected the books"
+       },
+       "resolved_on": {
+        "type": "string",
+        "format": "date",
+        "description": "The day it was put right"
+       }
+      }
+     },
+     "description": "Each item that makes the two differ; none when they agree"
+    },
+    "prepared_by": {
+     "type": "string",
+     "description": "The people id of whoever did it"
+    },
+    "reviewed_by": {
+     "type": "string",
+     "description": "The people id of whoever else looked it over, who neither prepared it nor moved the money"
+    },
+    "reviewed_on": {
+     "type": "string",
+     "format": "date",
+     "description": "The day it was looked over"
+    },
+    "next_due": {
+     "type": "string",
+     "format": "date",
+     "description": "When the account is compared again"
+    }
+   },
+   "source_role": "of-record",
+   "refs": [
+    {
+     "field": "ledger_account",
+     "to": "ledger-account"
+    },
+    {
+     "field": "money_account",
+     "to": "money-account"
+    },
+    {
+     "field": "group_company",
+     "to": "group-company"
+    },
+    {
+     "field": "differences[].journal_entry",
+     "to": "journal-entry"
+    },
+    {
+     "field": "prepared_by",
+     "to": "people"
+    },
+    {
+     "field": "reviewed_by",
+     "to": "people"
+    }
+   ],
+   "need_now": {
+    "discovery": 0,
+    "validation": 0.1,
+    "beachhead": 0.6,
+    "scale": 0.8,
+    "platform": 0.8
+   },
+   "why": "Books that are never held against the bank drift from it, and the first sign is a payment that fails"
+  },
+  {
+   "id": "payee-account-check",
+   "title": "Payee account check",
+   "description": "One check of the bank account a payee asks to be paid on, when it is new or was changed: who asked and how, which contact already known was called back, what they answered and whether money may go there. It is appended once and never edited, and it never holds the account number.",
+   "folder": "finance/payee-account-checks",
+   "data": "transactional",
+   "lifecycle": null,
+   "standard": "FBI guidance on business email compromise (verify a change by a known contact); COSO Internal Control 2013",
+   "required": [
+    "payee_kind",
+    "reason",
+    "asked_on",
+    "asked_by_means",
+    "checked_by",
+    "checked_on",
+    "result"
+   ],
+   "properties": {
+    "payee_kind": {
+     "enum": [
+      "supplier",
+      "person",
+      "customer",
+      "other"
+     ],
+     "description": "Who is to be paid"
+    },
+    "party": {
+     "type": "string",
+     "description": "The party id of the payee, when it is an organization or an outside person"
+    },
+    "person": {
+     "type": "string",
+     "description": "The people id of the payee, when it is one of the business's own"
+    },
+    "reason": {
+     "enum": [
+      "new",
+      "changed",
+      "returned-payment"
+     ],
+     "description": "Why it is checked"
+    },
+    "asked_on": {
+     "type": "string",
+     "format": "date",
+     "description": "The day the payee, or someone in their name, asked"
+    },
+    "asked_by": {
+     "type": "string",
+     "description": "Who asked, as they named themselves"
+    },
+    "asked_by_means": {
+     "enum": [
+      "email",
+      "phone",
+      "letter",
+      "portal",
+      "in-person"
+     ],
+     "description": "How they asked"
+    },
+    "called_back": {
+     "type": "string",
+     "description": "Which contact already known was called back, by role and not by number"
+    },
+    "known_from": {
+     "type": "string",
+     "description": "Where that contact was known from, which is not the message that asked"
+    },
+    "answered": {
+     "type": "string",
+     "description": "What they answered"
+    },
+    "ending": {
+     "type": "string",
+     "pattern": "^[0-9A-Z]{4}$",
+     "description": "The last four characters of the account, to tell it apart"
+    },
+    "account_kept_in": {
+     "type": "string",
+     "description": "The system that holds the full account, such as the bank or the payroll tool"
+    },
+    "checked_by": {
+     "type": "string",
+     "description": "The people id of whoever checked"
+    },
+    "checked_on": {
+     "type": "string",
+     "format": "date",
+     "description": "The day it was checked"
+    },
+    "result": {
+     "enum": [
+      "may-pay",
+      "do-not-pay",
+      "fraud-suspected"
+     ],
+     "description": "Whether money may be sent there"
+    },
+    "fraud_case": {
+     "type": "string",
+     "description": "The fraud case id opened, when fraud is suspected"
+    }
+   },
+   "source_role": "of-record",
+   "refs": [
+    {
+     "field": "party",
+     "to": "party"
+    },
+    {
+     "field": "person",
+     "to": "people"
+    },
+    {
+     "field": "checked_by",
+     "to": "people"
+    },
+    {
+     "field": "fraud_case",
+     "to": "fraud-case"
+    }
+   ],
+   "need_now": {
+    "discovery": 0,
+    "validation": 0.1,
+    "beachhead": 0.5,
+    "scale": 0.7,
+    "platform": 0.8
+   },
+   "why": "The most common way a small business loses a large sum is one email that changes a supplier's bank account"
+  },
+  {
+   "id": "variance-explanation",
+   "title": "Variance explanation",
+   "description": "Why one figure is off the budget, the forecast or a planned cost: which figure and period, what caused it in the words of whoever answers for it, and whether the work or the plan changes because of it. How far off it is, is worked out from the records it compares.",
+   "folder": "finance/variance-explanations",
+   "data": "transactional",
+   "lifecycle": "document",
+   "standard": "COSO Internal Control 2013 (performance reviews); GAO Cost Estimating and Assessment Guide (GAO-20-195G) variance analysis",
+   "required": [
+    "figure",
+    "against",
+    "period",
+    "cause"
+   ],
+   "properties": {
+    "figure": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Which figure differs"
+    },
+    "ledger_account": {
+     "type": "string",
+     "description": "The ledger account id the figure sits on"
+    },
+    "against": {
+     "enum": [
+      "budget",
+      "forecast",
+      "planned-cost"
+     ],
+     "description": "What it is compared with"
+    },
+    "forecast": {
+     "type": "string",
+     "description": "The forecast id, when it is compared with one"
+    },
+    "period": {
+     "type": "string",
+     "pattern": "^[0-9]{4}(-[0-9]{2})?$",
+     "description": "The period, as a year or a year and month"
+    },
+    "cause_kind": {
+     "enum": [
+      "price",
+      "amount-used",
+      "volume",
+      "timing",
+      "mistake",
+      "one-off",
+      "plan-was-wrong"
+     ],
+     "description": "What kind of cause it is"
+    },
+    "cause": {
+     "type": "string",
+     "minLength": 1,
+     "description": "What caused it, in the words of whoever answers for it"
+    },
+    "explained_by": {
+     "type": "string",
+     "description": "The people id of whoever answers for it"
+    },
+    "explained_on": {
+     "type": "string",
+     "format": "date",
+     "description": "The day it was explained"
+    },
+    "answer": {
+     "enum": [
+      "nothing",
+      "the-work",
+      "the-plan"
+     ],
+     "description": "What changes because of it"
+    },
+    "action": {
+     "type": "string",
+     "description": "What is done"
+    },
+    "action_by": {
+     "type": "string",
+     "description": "The people id of whoever does it"
+    },
+    "action_due": {
+     "type": "string",
+     "format": "date",
+     "description": "The day it is done by"
+    },
+    "decision": {
+     "type": "string",
+     "description": "The decision id, when the plan is changed"
+    }
+   },
+   "source_role": "of-record",
+   "refs": [
+    {
+     "field": "ledger_account",
+     "to": "ledger-account"
+    },
+    {
+     "field": "forecast",
+     "to": "forecast"
+    },
+    {
+     "field": "explained_by",
+     "to": "people"
+    },
+    {
+     "field": "action_by",
+     "to": "people"
+    },
+    {
+     "field": "decision",
+     "to": "decision-record"
+    }
+   ],
+   "need_now": {
+    "discovery": 0,
+    "validation": 0.1,
+    "beachhead": 0.4,
+    "scale": 0.6,
+    "platform": 0.7
+   },
+   "why": "A budget that is missed without a reason teaches nothing, and the next one is missed the same way"
+  },
+  {
+   "id": "pay-deduction",
+   "title": "Pay deduction",
+   "description": "One sum held back from one person's pay, run after run, as the payroll system holds it: how much, what allows it, the first and last pay it counts for, and to whom the money goes. The payroll system is the system of record, so only its connection's report changes this record, and a change is asked for with a request. What was actually held back in a run is on the pay run.",
+   "folder": "finance/pay-deductions",
+   "data": "master",
+   "lifecycle": "mirror",
+   "standard": "26 U.S.C. 3402 income tax withholding; IRS Publication 15; 29 CFR 516.2 records of deductions from wages",
+   "required": [
+    "person",
+    "kind",
+    "allowed_by",
+    "starts_on",
+    "source",
+    "fetched_at",
+    "origin_grade"
+   ],
+   "properties": {
+    "person": {
+     "type": "string",
+     "description": "The people id whose pay it is"
+    },
+    "kind": {
+     "enum": [
+      "income-tax",
+      "social-tax",
+      "court-order",
+      "benefit",
+      "retirement",
+      "loan-repayment",
+      "union-dues",
+      "other"
+     ],
+     "description": "What it is for"
+    },
+    "amount": {
+     "type": "object",
+     "required": [
+      "value",
+      "currency"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "type": "number",
+       "minimum": 0
+      },
+      "currency": {
+       "type": "string",
+       "pattern": "^[A-Z]{3}$"
+      }
+     },
+     "description": "The sum held back each pay, when it is a fixed sum"
+    },
+    "percent": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100,
+     "description": "The share held back, when it is a share"
+    },
+    "of": {
+     "enum": [
+      "gross",
+      "taxable",
+      "disposable"
+     ],
+     "description": "What the share is taken of"
+    },
+    "allowed_by": {
+     "enum": [
+      "tax-law",
+      "tax-certificate",
+      "court-order",
+      "signed-consent"
+     ],
+     "description": "What allows it"
+    },
+    "withholding_statement": {
+     "type": "string",
+     "description": "The withholding statement id, when a tax certificate allows it"
+    },
+    "permission": {
+     "type": "string",
+     "description": "The path or artifact id of the court order or signed consent"
+    },
+    "starts_on": {
+     "type": "string",
+     "format": "date",
+     "description": "The first pay date it counts for"
+    },
+    "ends_on": {
+     "type": "string",
+     "format": "date",
+     "description": "The last pay date it counts for"
+    },
+    "changes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "from_pay_date",
+       "change"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "from_pay_date": {
+        "type": "string",
+        "format": "date",
+        "description": "The first pay date the change counts for"
+       },
+       "change": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What changed"
+       },
+       "why": {
+        "type": "string",
+        "description": "Why it changed"
+       }
+      }
+     },
+     "description": "Each change to it, oldest first"
+    },
+    "passed_to": {
+     "type": "string",
+     "description": "The party id the money goes to"
+    },
+    "passed_by": {
+     "type": "string",
+     "description": "The day it must reach them, such as three business days after pay"
+    },
+    "source": {
+     "type": "string",
+     "description": "The connection to the payroll system, which is authoritative for it",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "source_id": {
+     "type": "string",
+     "description": "The payroll system's own number for this deduction",
+     "minLength": 1
+    },
+    "fetched_at": {
+     "type": "string",
+     "format": "date-time",
+     "description": "When this version was read from the payroll system"
+    },
+    "origin_grade": {
+     "enum": [
+      "original",
+      "stated",
+      "relayed"
+     ],
+     "description": "How the facts reached the box: read by the platform from the source itself, stated by a person who signed for them, or relayed by a tool, which is a claim and not yet a fact"
+    }
+   },
+   "source_role": "mirrored",
+   "refs": [
+    {
+     "field": "person",
+     "to": "people"
+    },
+    {
+     "field": "withholding_statement",
+     "to": "withholding-statement"
+    },
+    {
+     "field": "passed_to",
+     "to": "party"
+    },
+    {
+     "field": "source",
+     "to": "connection"
+    }
+   ],
+   "decision_class": "legal-or-terms",
+   "need_now": {
+    "discovery": 0,
+    "validation": 0,
+    "beachhead": 0.4,
+    "scale": 0.6,
+    "platform": 0.7
+   },
+   "why": "Nothing may be taken from a person's pay without something that allows it, and the business must show what that was"
+  },
+  {
+   "id": "withholding-statement",
+   "title": "Withholding statement",
+   "description": "What one employee stated, over their signature, about the tax to be held back from their pay, as the payroll system holds it: which tax, what they stated, the pay it counts from and the statement it replaced. The payroll system is the system of record, so only its connection's report changes this record. The signed form itself is a document, kept where signed_copy says.",
+   "folder": "finance/withholding-statements",
+   "data": "transactional",
+   "lifecycle": "mirror",
+   "standard": "26 U.S.C. 3402(f) withholding certificates; IRS Form W-4; IRS Publication 15",
+   "required": [
+    "person",
+    "tax",
+    "form",
+    "source",
+    "fetched_at",
+    "origin_grade"
+   ],
+   "properties": {
+    "person": {
+     "type": "string",
+     "description": "The people id of whoever filled it in"
+    },
+    "tax": {
+     "enum": [
+      "federal-income",
+      "state-income",
+      "local-income",
+      "foreign"
+     ],
+     "description": "Which tax it is for"
+    },
+    "form": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Which form, such as W-4"
+    },
+    "form_year": {
+     "type": "string",
+     "pattern": "^[0-9]{4}$",
+     "description": "The year printed on the form"
+    },
+    "place": {
+     "type": "string",
+     "description": "The state and town the form gives, which decide state and local tax"
+    },
+    "stated": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "line"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "line": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The line of the form"
+       },
+       "text": {
+        "type": "string",
+        "description": "What they wrote or ticked"
+       },
+       "amount": {
+        "type": "object",
+        "required": [
+         "value",
+         "currency"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "value": {
+          "type": "number",
+          "minimum": 0
+         },
+         "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+         }
+        },
+        "description": "The sum they wrote, on a line that asks for one"
+       }
+      }
+     },
+     "description": "What they stated, line by line"
+    },
+    "change_reason": {
+     "enum": [
+      "new-hire",
+      "marriage",
+      "child",
+      "second-job",
+      "move",
+      "pay-change",
+      "other"
+     ],
+     "description": "What changed for them"
+    },
+    "signed_on": {
+     "type": "string",
+     "format": "date",
+     "description": "The day they signed it"
+    },
+    "received_on": {
+     "type": "string",
+     "format": "date",
+     "description": "The day the business received it"
+    },
+    "counts_from": {
+     "type": "string",
+     "format": "date",
+     "description": "The first pay date it counts for"
+    },
+    "first_pay_run": {
+     "type": "string",
+     "description": "The pay run id it first counted in"
+    },
+    "replaces": {
+     "type": "string",
+     "description": "The withholding statement id it replaced"
+    },
+    "signed_copy": {
+     "type": "string",
+     "description": "Where the signed form is kept"
+    },
+    "source": {
+     "type": "string",
+     "description": "The connection to the payroll system, which is authoritative for it",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "source_id": {
+     "type": "string",
+     "description": "The payroll system's own number for this form; never a tax number of the person",
+     "minLength": 1
+    },
+    "fetched_at": {
+     "type": "string",
+     "format": "date-time",
+     "description": "When this version was read from the payroll system"
+    },
+    "origin_grade": {
+     "enum": [
+      "original",
+      "stated",
+      "relayed"
+     ],
+     "description": "How the facts reached the box: read by the platform from the source itself, stated by a person who signed for them, or relayed by a tool, which is a claim and not yet a fact"
+    }
+   },
+   "source_role": "mirrored",
+   "refs": [
+    {
+     "field": "person",
+     "to": "people"
+    },
+    {
+     "field": "first_pay_run",
+     "to": "pay-run"
+    },
+    {
+     "field": "replaces",
+     "to": "withholding-statement"
+    },
+    {
+     "field": "source",
+     "to": "connection"
+    }
+   ],
+   "need_now": {
+    "discovery": 0,
+    "validation": 0,
+    "beachhead": 0.4,
+    "scale": 0.6,
+    "platform": 0.7
+   },
+   "why": "The first person on payroll must hand one in before the first pay, and the business must show which one a pay run followed"
+  },
+  {
+   "id": "group-company",
+   "title": "Group company",
+   "description": "One company that counts in the accounts of the whole group: from which day and why, the share others own, and how its books are lined up with the group's. It names the party that is the company and repeats none of its details.",
+   "folder": "finance/group-companies",
+   "data": "master",
+   "lifecycle": "register",
+   "standard": "ASC 810 consolidation (controlling financial interest, noncontrolling interests); ISO 17442 legal entity identifier",
+   "required": [
+    "party",
+    "from",
+    "included_because"
+   ],
+   "properties": {
+    "party": {
+     "type": "string",
+     "description": "The party id of the company"
+    },
+    "lei": {
+     "type": "string",
+     "pattern": "^[A-Z0-9]{20}$",
+     "description": "Its legal entity identifier, when it has one"
+    },
+    "from": {
+     "type": "string",
+     "format": "date",
+     "description": "The day it first counts"
+    },
+    "to": {
+     "type": "string",
+     "format": "date",
+     "description": "The last day it counts, once it has left"
+    },
+    "included_because": {
+     "enum": [
+      "majority-of-votes",
+      "control-by-contract",
+      "primary-beneficiary",
+      "parent"
+     ],
+     "description": "Why it counts"
+    },
+    "votes_percent": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100,
+     "description": "The share of the votes the group holds"
+    },
+    "others_own_percent": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100,
+     "description": "The share that owners outside the group hold"
+    },
+    "currency": {
+     "type": "string",
+     "pattern": "^[A-Z]{3}$",
+     "description": "The currency of its books"
+    },
+    "year_end": {
+     "type": "string",
+     "pattern": "^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+     "description": "The month and day its year ends, as MM-DD"
+    },
+    "lined_up": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "what",
+       "how"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "what": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What differs, such as an account, a rule or a year end"
+       },
+       "how": {
+        "type": "string",
+        "minLength": 1,
+        "description": "How it is brought in line"
+       },
+       "ledger_account": {
+        "type": "string",
+        "description": "The group's ledger account id it goes to"
+       }
+      }
+     },
+     "description": "Each place its accounts are lined up with the group's"
+    },
+    "management_view": {
+     "type": "string",
+     "description": "Where the view for managers treats it otherwise than the view the law asks for, and why"
+    }
+   },
+   "source_role": "of-record",
+   "refs": [
+    {
+     "field": "party",
+     "to": "party"
+    },
+    {
+     "field": "lined_up[].ledger_account",
+     "to": "ledger-account"
+    }
+   ],
+   "need_now": {
+    "discovery": 0,
+    "validation": 0,
+    "beachhead": 0.1,
+    "scale": 0.3,
+    "platform": 0.6
+   },
+   "why": "The second legal entity makes one set of accounts out of two, and somebody has to say which count and from when"
+  },
+  {
+   "id": "hedge-designation",
+   "title": "Hedge designation",
+   "description": "One hedge as the books name it: the trade, the item and the risk it covers, the day it was marked and how it is judged, with each later test. It is marked on the day the hedge is made, because a hedge named afterwards does not count as one.",
+   "folder": "finance/hedge-designations",
+   "data": "transactional",
+   "lifecycle": "register",
+   "standard": "ASC 815 derivatives and hedging (formal designation and documentation at inception, effectiveness); 26 CFR 1.1221-2 hedge identification",
+   "required": [
+    "instrument",
+    "covers",
+    "risk",
+    "designated_on",
+    "judged_by"
+   ],
+   "properties": {
+    "instrument": {
+     "type": "string",
+     "description": "The financial instrument id of the hedge trade"
+    },
+    "covers": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The item covered, such as a loan, a sale or a purchase"
+    },
+    "covered_record": {
+     "type": "object",
+     "additionalProperties": false,
+     "maxProperties": 1,
+     "description": "The record of the item covered, when there is one",
+     "properties": {
+      "instrument": {
+       "type": "string",
+       "description": "The financial instrument id"
+      },
+      "invoice": {
+       "type": "string",
+       "description": "The invoice id"
+      },
+      "purchase_order": {
+       "type": "string",
+       "description": "The purchase order id"
+      },
+      "forecast": {
+       "type": "string",
+       "description": "The forecast id"
+      }
+     }
+    },
+    "risk": {
+     "enum": [
+      "interest-rate",
+      "currency",
+      "commodity-price",
+      "credit"
+     ],
+     "description": "The risk covered"
+    },
+    "kind": {
+     "enum": [
+      "fair-value",
+      "cash-flow",
+      "net-investment",
+      "not-designated"
+     ],
+     "description": "How the books treat it"
+    },
+    "amount": {
+     "type": "object",
+     "required": [
+      "value",
+      "currency"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "type": "number",
+       "minimum": 0
+      },
+      "currency": {
+       "type": "string",
+       "pattern": "^[A-Z]{3}$"
+      }
+     },
+     "description": "How much of the item is covered"
+    },
+    "designated_on": {
+     "type": "string",
+     "format": "date",
+     "description": "The day it was marked as a hedge"
+    },
+    "meant_to": {
+     "type": "string",
+     "description": "What it is meant to do"
+    },
+    "judged_by": {
+     "type": "string",
+     "minLength": 1,
+     "description": "How it is judged whether it works, and how often"
+    },
+    "tests": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "on"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "on": {
+        "type": "string",
+        "format": "date",
+        "description": "The day of the test"
+       },
+       "worth": {
+        "type": "object",
+        "required": [
+         "value",
+         "currency"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "value": {
+          "type": "number"
+         },
+         "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+         }
+        },
+        "description": "What the hedge was worth"
+       },
+       "offset_percent": {
+        "type": "number",
+        "description": "How much of the move in price it offset"
+       },
+       "works": {
+        "type": "boolean",
+        "description": "Whether it still works"
+       },
+       "found": {
+        "enum": [
+         "keep",
+         "change",
+         "close"
+        ],
+        "description": "What to do with it"
+       }
+      }
+     },
+     "description": "Each later test, oldest first"
+    },
+    "changes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "on",
+       "change"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "on": {
+        "type": "string",
+        "format": "date",
+        "description": "The day of the change"
+       },
+       "change": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What was changed, and what it covers now"
+       },
+       "why": {
+        "type": "string",
+        "description": "Why it was changed"
+       }
+      }
+     },
+     "description": "Each change to it, oldest first"
+    },
+    "ended": {
+     "type": "object",
+     "required": [
+      "on",
+      "why"
+     ],
+     "additionalProperties": false,
+     "description": "How it ended",
+     "properties": {
+      "on": {
+       "type": "string",
+       "format": "date",
+       "description": "The day it ended"
+      },
+      "why": {
+       "enum": [
+        "risk-gone",
+        "no-longer-works",
+        "replaced",
+        "matured",
+        "closed-early"
+       ],
+       "description": "Why it ended"
+      },
+      "left_over": {
+       "type": "string",
+       "description": "What happened to any gain or loss that was left"
+      },
+      "replaced_by": {
+       "type": "string",
+       "description": "The hedge designation id that took its place"
+      },
+      "journal_entry": {
+       "type": "string",
+       "description": "The journal entry id that booked the end"
+      }
+     }
+    }
+   },
+   "source_role": "of-record",
+   "refs": [
+    {
+     "field": "instrument",
+     "to": "financial-instrument"
+    },
+    {
+     "field": "covered_record.instrument",
+     "to": "financial-instrument"
+    },
+    {
+     "field": "covered_record.invoice",
+     "to": "invoice"
+    },
+    {
+     "field": "covered_record.purchase_order",
+     "to": "purchase-order"
+    },
+    {
+     "field": "covered_record.forecast",
+     "to": "forecast"
+    },
+    {
+     "field": "ended.replaced_by",
+     "to": "hedge-designation"
+    },
+    {
+     "field": "ended.journal_entry",
+     "to": "journal-entry"
+    }
+   ],
+   "decision_class": "legal-or-terms",
+   "need_now": {
+    "discovery": 0,
+    "validation": 0,
+    "beachhead": 0,
+    "scale": 0.2,
+    "platform": 0.4
+   },
+   "why": "A hedge that is not written down on the day it is made is counted as a bet, in the books and in tax"
+  },
+  {
+   "id": "market-rate",
+   "title": "Market rate",
+   "description": "One price of money on one day for one length of time, such as a three month interest rate or the price today of changing dollars into euros in six months, as its published source gave it. The source, such as a central bank or a market data service, is the authority on it, so only its connection's report writes this record. It is appended once and never edited. When the source corrects a figure, a second record names the first. A plain exchange rate for a conversion is an exchange rate record.",
+   "folder": "finance/market-rates",
+   "data": "transactional",
+   "lifecycle": null,
+   "standard": "ISO 4217 currency codes; Federal Reserve H.15 selected interest rates; DAMA-DMBOK2 reference data quality",
+   "required": [
+    "kind",
+    "currency",
+    "rate_date",
+    "tenor",
+    "figure",
+    "unit",
+    "source",
+    "fetched_at",
+    "origin_grade"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "interest-rate",
+      "forward-exchange",
+      "swap-rate",
+      "volatility"
+     ],
+     "description": "What is priced"
+    },
+    "name": {
+     "type": "string",
+     "description": "What the source calls it, such as SOFR or the ten year Treasury"
+    },
+    "currency": {
+     "type": "string",
+     "pattern": "^[A-Z]{3}$",
+     "description": "The currency it is for"
+    },
+    "quote_currency": {
+     "type": "string",
+     "pattern": "^[A-Z]{3}$",
+     "description": "The second currency, for a price between two"
+    },
+    "rate_date": {
+     "type": "string",
+     "format": "date",
+     "description": "The day it was given for"
+    },
+    "tenor": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The length of time it covers, as an ISO 8601 duration such as P3M"
+    },
+    "figure": {
+     "type": "number",
+     "description": "The figure as given"
+    },
+    "unit": {
+     "enum": [
+      "percent-a-year",
+      "basis-points",
+      "quote-units-per-base-unit",
+      "percent"
+     ],
+     "description": "What the figure is counted in"
+    },
+    "checked_with": {
+     "type": "string",
+     "description": "The second source it was checked with"
+    },
+    "checked_figure": {
+     "type": "number",
+     "description": "What the second source gave"
+    },
+    "corrects": {
+     "type": "string",
+     "description": "The market rate id this one replaces, when it puts a wrong figure right"
+    },
+    "source": {
+     "type": "string",
+     "description": "The connection to the published source that gave the figure, such as a central bank's or a market data service's",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "fetched_at": {
+     "type": "string",
+     "format": "date-time",
+     "description": "When it was read from the published source"
+    },
+    "origin_grade": {
+     "enum": [
+      "original",
+      "stated",
+      "relayed"
+     ],
+     "description": "How the facts reached the box: read by the platform from the source itself, stated by a person who signed for them, or relayed by a tool, which is a claim and not yet a fact"
+    }
+   },
+   "source_role": "mirrored",
+   "refs": [
+    {
+     "field": "corrects",
+     "to": "market-rate"
+    },
+    {
+     "field": "source",
+     "to": "connection"
+    }
+   ],
+   "need_now": {
+    "discovery": 0,
+    "validation": 0,
+    "beachhead": 0,
+    "scale": 0.3,
+    "platform": 0.4
+   },
+   "why": "What a loan costs or a hedge is worth can only be shown again if the rate it was judged on that day was kept"
+  },
+  {
+   "id": "origin-certificate",
+   "title": "Origin certificate",
+   "description": "One certification that goods come from the country they are said to come from, so that a lower tariff can be claimed: the goods, the trade agreement, the rule of origin they meet, who signed it and the shipments or months it covers. The papers that prove it are named and kept.",
+   "folder": "finance/origin-certificates",
+   "data": "transactional",
+   "lifecycle": "document",
+   "standard": "19 CFR 182.12 USMCA certification of origin; WCO Harmonized System 2022",
+   "required": [
+    "goods",
+    "agreement",
+    "certifier"
+   ],
+   "properties": {
+    "goods": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "description",
+       "hs_code",
+       "origin_country",
+       "rule_met"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What the goods are"
+       },
+       "hs_code": {
+        "type": "string",
+        "pattern": "^[0-9]{6,10}$",
+        "description": "Their tariff classification under HS 2022, to six digits or more"
+       },
+       "origin_country": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$",
+        "description": "The ISO 3166-1 country they come from"
+       },
+       "rule_met": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The rule of origin they meet, and how"
+       },
+       "product": {
+        "type": "string",
+        "description": "The product id, when it is one of the business's own"
+       }
+      }
+     },
+     "description": "The goods it covers"
+    },
+    "agreement": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The trade agreement or program it serves"
+    },
+    "certifier": {
+     "type": "string",
+     "description": "The party id of whoever certifies"
+    },
+    "certifier_role": {
+     "enum": [
+      "producer",
+      "exporter",
+      "importer"
+     ],
+     "description": "What the certifier is"
+    },
+    "producer": {
+     "type": "string",
+     "description": "The party id of whoever made the goods"
+    },
+    "signed_by": {
+     "type": "string",
+     "description": "The name and title of whoever signed it"
+    },
+    "signed_on": {
+     "type": "string",
+     "format": "date",
+     "description": "The day it was signed"
+    },
+    "covers": {
+     "type": "object",
+     "additionalProperties": false,
+     "minProperties": 1,
+     "description": "What it covers: named shipments, or a span of at most a year",
+     "properties": {
+      "shipments": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "description": "The shipment ids it covers"
+      },
+      "from": {
+       "type": "string",
+       "format": "date",
+       "description": "The first day of the span"
+      },
+      "to": {
+       "type": "string",
+       "format": "date",
+       "description": "The last day of the span"
+      }
+     }
+    },
+    "declarations": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The customs declaration ids that claim it"
+    },
+    "proof": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The path or artifact id of each of the maker's papers that prove it"
+    },
+    "keep_until": {
+     "type": "string",
+     "format": "date",
+     "description": "The day until which the papers are kept"
+    }
+   },
+   "source_role": "of-record",
+   "refs": [
+    {
+     "field": "goods[].product",
+     "to": "product"
+    },
+    {
+     "field": "certifier",
+     "to": "party"
+    },
+    {
+     "field": "producer",
+     "to": "party"
+    },
+    {
+     "field": "covers.shipments[]",
+     "to": "shipment"
+    },
+    {
+     "field": "declarations[]",
+     "to": "customs-declaration"
+    }
+   ],
+   "decision_class": "legal-or-terms",
+   "need_now": {
+    "discovery": 0,
+    "validation": 0,
+    "beachhead": 0.1,
+    "scale": 0.2,
+    "platform": 0.3
+   },
+   "why": "A lower tariff claimed without a signed certificate is paid back later with a penalty"
+  }
+ ],
+ "writers": {
+  "credit-review": [
+   "9.2.1.3",
+   "9.2.1.5",
+   "9.7.4.2"
+  ],
+  "payment-application": [
+   "9.2.3.3",
+   "9.7.3.4"
+  ],
+  "account-reconciliation": [
+   "9.3.2.5",
+   "9.3.2.6",
+   "9.6.3.4",
+   "9.7.2.1"
+  ],
+  "payee-account-check": [
+   "9.7.2.3"
+  ],
+  "variance-explanation": [
+   "9.1.2.5",
+   "9.1.3.5",
+   "9.3.4.3",
+   "9.3.4.4",
+   "9.4.2.3"
+  ],
+  "pay-deduction": [
+   "9.5.2.3"
+  ],
+  "withholding-statement": [
+   "9.5.2.4"
+  ],
+  "group-company": [
+   "9.3.4.8"
+  ],
+  "hedge-designation": [
+   "9.7.5.5",
+   "9.7.5.6"
+  ],
+  "market-rate": [
+   "9.7.4.8"
+  ],
+  "origin-certificate": [
+   "9.11.8"
+  ]
+ },
+ "closes": {
+  "credit-review": [
+   {
+    "activity": "9.2.1.2",
+    "item": "What other suppliers, the bank or a credit agency say about them",
+    "field": "reports",
+    "as": "named"
+   },
+   {
+    "activity": "9.2.1.3",
+    "item": "The score, the scale it is on and how it is worked out",
+    "field": "reports",
+    "as": "held"
+   },
+   {
+    "activity": "9.2.1.3",
+    "item": "Who supplied the report, its date, and the date of the facts in it",
+    "field": "reports",
+    "as": "held"
+   },
+   {
+    "activity": "9.2.1.3",
+    "item": "How they have paid other suppliers",
+    "field": "reports",
+    "as": "held"
+   },
+   {
+    "activity": "9.2.1.3",
+    "item": "Court claims, liens and judgments against them",
+    "field": "reports",
+    "as": "held"
+   },
+   {
+    "activity": "9.2.1.3",
+    "item": "Their finances over the last two years",
+    "field": "reports",
+    "as": "held"
+   },
+   {
+    "activity": "9.2.1.3",
+    "item": "The most credit the findings support, and why",
+    "field": "advised_limit",
+    "as": "held"
+   },
+   {
+    "activity": "9.2.1.4",
+    "item": "The existing customers whose credit is due to be looked at again",
+    "field": "next_review",
+    "as": "named"
+   },
+   {
+    "activity": "9.2.1.5",
+    "item": "When they are next to be looked at",
+    "field": "next_review",
+    "as": "held"
+   },
+   {
+    "activity": "9.2.4.7",
+    "item": "What is known of the customer's ability to pay",
+    "field": "reports",
+    "as": "named"
+   },
+   {
+    "activity": "9.7.2.7",
+    "item": "How sound the bank is, by its published credit rating",
+    "field": "reports",
+    "as": "named"
+   },
+   {
+    "activity": "9.7.4.2",
+    "item": "How strong it is financially, by outside rating",
+    "field": "reports",
+    "as": "held"
+   },
+   {
+    "activity": "9.7.4.4",
+    "item": "Each issuer's credit rating and its date",
+    "field": "reports",
+    "as": "named"
+   },
+   {
+    "activity": "9.7.4.5",
+    "item": "Who is on the other side and how well rated they are",
+    "field": "reports",
+    "as": "named"
+   },
+   {
+    "activity": "9.7.5.4",
+    "item": "Their credit rating or report, with its date",
+    "field": "reports",
+    "as": "named"
+   },
+   {
+    "activity": "9.7.5.5",
+    "item": "Who is on the other side and whether they are still sound",
+    "field": "reports",
+    "as": "named"
+   }
+  ],
+  "payment-application": [
+   {
+    "activity": "9.2.3.3",
+    "item": "Each invoice it pays, and how much goes to each",
+    "field": "applied",
+    "as": "held"
+   },
+   {
+    "activity": "9.2.3.3",
+    "item": "What the customer took off, and why",
+    "field": "difference",
+    "as": "held"
+   },
+   {
+    "activity": "9.2.3.3",
+    "item": "Money that fits no invoice yet",
+    "field": "unplaced",
+    "as": "held"
+   },
+   {
+    "activity": "9.7.3.4",
+    "item": "Which of the subsidiary's bills the money settles",
+    "field": "applied",
+    "as": "held"
+   }
+  ],
+  "account-reconciliation": [
+   {
+    "activity": "9.3.2.5",
+    "item": "Any difference between the two sides, and its cause",
+    "field": "differences",
+    "as": "held"
+   },
+   {
+    "activity": "9.3.2.5",
+    "item": "Who agreed the balance on each side, and when",
+    "field": "reviewed_by",
+    "as": "held"
+   },
+   {
+    "activity": "9.3.2.6",
+    "item": "The outside figure it is checked against, and where it was read",
+    "field": "outside_balance",
+    "as": "held"
+   },
+   {
+    "activity": "9.3.2.6",
+    "item": "Each item that explains the gap, with its amount and cause",
+    "field": "differences",
+    "as": "held"
+   },
+   {
+    "activity": "9.3.2.6",
+    "item": "When each open item should clear, and what became of last period's",
+    "field": "differences[].resolved_on",
+    "as": "held"
+   },
+   {
+    "activity": "9.3.2.6",
+    "item": "Who prepared it, and who else reviewed it",
+    "field": "reviewed_by",
+    "as": "held"
+   },
+   {
+    "activity": "9.6.3.4",
+    "item": "The statement month",
+    "field": "as_of",
+    "as": "held"
+   },
+   {
+    "activity": "9.6.3.4",
+    "item": "That the purchases add up to the bank's total",
+    "field": "outside_balance",
+    "as": "held"
+   },
+   {
+    "activity": "9.7.2.1",
+    "item": "Who prepared it, who checked it, and whether the two balances agreed",
+    "field": "reviewed_by",
+    "as": "held"
+   }
+  ],
+  "payee-account-check": [
+   {
+    "activity": "9.7.2.3",
+    "item": "How the payee's bank details were confirmed before release, and by whom",
+    "field": "called_back",
+    "as": "held"
+   }
+  ],
+  "variance-explanation": [
+   {
+    "activity": "9.1.2.5",
+    "item": "The reason for each large difference, and whether it will last or only fell in another month",
+    "field": "cause",
+    "as": "held"
+   }
+  ],
+  "pay-deduction": [
+   {
+    "activity": "9.5.2.3",
+    "item": "The amount or share to take each time, and any ceiling",
+    "field": "amount",
+    "as": "held"
+   },
+   {
+    "activity": "9.5.2.3",
+    "item": "When it starts, how often it is taken and when it stops",
+    "field": "starts_on",
+    "as": "held"
+   },
+   {
+    "activity": "9.5.2.3",
+    "item": "The signed consent or court order that allows it",
+    "field": "allowed_by",
+    "as": "held"
+   },
+   {
+    "activity": "9.5.2.3",
+    "item": "Who the money is passed on to",
+    "field": "passed_to",
+    "as": "held"
+   }
+  ],
+  "withholding-statement": [
+   {
+    "activity": "9.5.2.4",
+    "item": "The filing status the person claims",
+    "field": "stated",
+    "as": "held"
+   },
+   {
+    "activity": "9.5.2.4",
+    "item": "The credits, other income, deductions and extra tax they ask for",
+    "field": "stated",
+    "as": "held"
+   },
+   {
+    "activity": "9.5.2.4",
+    "item": "Any claim to be exempt and the date it runs out",
+    "field": "stated",
+    "as": "held"
+   },
+   {
+    "activity": "9.5.2.4",
+    "item": "The day the signed form came in and the first payday it applies to",
+    "field": "received_on",
+    "as": "held"
+   }
+  ],
+  "group-company": [
+   {
+    "activity": "9.3.4.2",
+    "item": "Which companies are in the group, the share owned, and any left out",
+    "field": "included_because",
+    "as": "named"
+   },
+   {
+    "activity": "9.3.4.7",
+    "item": "Which companies are inside the figures, and which are left out",
+    "field": "included_because",
+    "as": "named"
+   },
+   {
+    "activity": "9.3.4.8",
+    "item": "The share owned of each company and how it is brought in",
+    "field": "included_because",
+    "as": "held"
+   }
+  ],
+  "hedge-designation": [
+   {
+    "activity": "9.7.5.2",
+    "item": "How much is already hedged",
+    "field": "covers",
+    "as": "named"
+   },
+   {
+    "activity": "9.7.5.5",
+    "item": "What each hedge protects, and how much of it",
+    "field": "covers",
+    "as": "held"
+   },
+   {
+    "activity": "9.7.5.6",
+    "item": "When each hedge was named as one for the books, and of which kind",
+    "field": "designated_on",
+    "as": "held"
+   },
+   {
+    "activity": "9.7.5.6",
+    "item": "What it protects and the risk it offsets",
+    "field": "covers",
+    "as": "held"
+   },
+   {
+    "activity": "9.7.5.6",
+    "item": "How we show that it works, and the result of each test",
+    "field": "tests",
+    "as": "held"
+   }
+  ],
+  "market-rate": [
+   {
+    "activity": "9.7.4.8",
+    "item": "The moving rate set for each period",
+    "field": "figure",
+    "as": "held"
+   },
+   {
+    "activity": "9.7.5.2",
+    "item": "The market rates used, with their date and source",
+    "field": "figure",
+    "as": "named"
+   }
+  ],
+  "origin-certificate": [
+   {
+    "activity": "9.11.8",
+    "item": "The exporter, the importer and the producer",
+    "field": "producer",
+    "as": "held"
+   },
+   {
+    "activity": "9.11.8",
+    "item": "Who certifies the origin, in what role, and the date signed",
+    "field": "certifier",
+    "as": "held"
+   },
+   {
+    "activity": "9.11.8",
+    "item": "The rule that makes the goods qualify",
+    "field": "goods[].rule_met",
+    "as": "held"
+   },
+   {
+    "activity": "9.11.8",
+    "item": "The dates it covers, when it is for more than one shipment",
+    "field": "covers",
+    "as": "held"
+   }
+  ]
+ },
+ "fields": [
+  {
+   "activity": "9.1.4.1",
+   "item": "What counts the driver, and in which unit",
+   "type": "metric",
+   "field": "unit"
+  },
+  {
+   "activity": "9.1.4.1",
+   "item": "What shows that this driver really moves the cost",
+   "type": "ledger-account",
+   "field": "cost_driver_evidence"
+  },
+  {
+   "activity": "9.1.4.3",
+   "item": "Whether each cost may be cut, with the reason",
+   "type": "spend-register",
+   "field": "kept_because"
+  },
+  {
+   "activity": "9.1.4.4",
+   "item": "Why an under-used one is kept",
+   "type": "spend-register",
+   "field": "kept_because"
+  },
+  {
+   "activity": "9.2.3.2",
+   "item": "The day it was received, and the day the bank counted it",
+   "type": "payment",
+   "field": "received_on"
+  },
+  {
+   "activity": "9.2.3.2",
+   "item": "The deposit it was banked in, so the total matches one line on the bank statement",
+   "type": "payment",
+   "field": "bank_batch"
+  },
+  {
+   "activity": "9.2.4.2",
+   "item": "The last contact on each bill, who was spoken to and what they promised",
+   "type": "interaction",
+   "field": "invoices"
+  },
+  {
+   "activity": "9.2.4.3",
+   "item": "Each letter and call on the debt, with its date and the customer's reply",
+   "type": "interaction",
+   "field": "invoices"
+  },
+  {
+   "activity": "9.2.4.5",
+   "item": "Proof that every collection step was tried first",
+   "type": "interaction",
+   "field": "invoices"
+  },
+  {
+   "activity": "9.2.4.7",
+   "item": "Every demand made, offer exchanged and reply received, with dates",
+   "type": "interaction",
+   "field": "invoices"
+  },
+  {
+   "activity": "9.3.3.3",
+   "item": "Which asset came in or went out",
+   "type": "journal-entry",
+   "field": "lines[].fixed_asset"
+  },
+  {
+   "activity": "9.3.3.4",
+   "item": "Which asset is changed",
+   "type": "journal-entry",
+   "field": "lines[].fixed_asset"
+  },
+  {
+   "activity": "9.6.1.8",
+   "item": "Which run it went out in, so the run can be totalled",
+   "type": "payment",
+   "field": "bank_batch"
+  },
+  {
+   "activity": "9.9.2.4",
+   "item": "The tax rate already in law for the year it reverses",
+   "type": "tax-registration",
+   "field": "rate_changes"
+  }
+ ],
+ "choices": {
+  "asset-book-record": [
+   {
+    "activity": "9.3.3.2",
+    "item": "The date it was first put to use"
+   },
+   {
+    "activity": "9.3.3.2",
+    "item": "How long it should last, and how its cost is spread over that time"
+   },
+   {
+    "activity": "9.3.3.2",
+    "item": "What it should fetch at the end of its life"
+   },
+   {
+    "activity": "9.3.3.4",
+    "item": "Whether it is an improvement, a new valuation, a move or a correction"
+   },
+   {
+    "activity": "9.3.3.4",
+    "item": "What a new value rests on, who gave it and when"
+   },
+   {
+    "activity": "9.3.3.6",
+    "item": "Each asset and the date it was put to use"
+   },
+   {
+    "activity": "9.3.3.6",
+    "item": "What it should fetch at the end"
+   },
+   {
+    "activity": "9.3.3.6",
+    "item": "The method used, and the rule for a part month"
+   },
+   {
+    "activity": "9.3.3.7",
+    "item": "Additions, disposals and adjustments in the period, each shown apart"
+   },
+   {
+    "activity": "9.3.3.9",
+    "item": "Each asset with the tax class it falls in and the share of its use that is business"
+   },
+   {
+    "activity": "9.3.3.9",
+    "item": "The month it was first put to use"
+   },
+   {
+    "activity": "9.3.3.9",
+    "item": "The tax life, method and first-year rule"
+   },
+   {
+    "activity": "9.3.3.9",
+    "item": "Any part of the cost deducted in full in the first year"
+   },
+   {
+    "activity": "9.4.2.4",
+    "item": "The date it was first ready for use"
+   },
+   {
+    "activity": "9.9.2.4",
+    "item": "What the same asset stands at for tax"
+   }
+  ],
+  "card-holding": [
+   {
+    "activity": "9.6.3.2",
+    "item": "Who would carry the card"
+   },
+   {
+    "activity": "9.6.3.2",
+    "item": "The limit asked for on one purchase"
+   },
+   {
+    "activity": "9.6.3.3",
+    "item": "Who the card is for"
+   },
+   {
+    "activity": "9.6.3.3",
+    "item": "The limit on one purchase"
+   },
+   {
+    "activity": "9.6.3.3",
+    "item": "When it was ordered, when it arrived and when it was switched on"
+   },
+   {
+    "activity": "9.6.3.5",
+    "item": "Whose card it is"
+   },
+   {
+    "activity": "9.6.3.5",
+    "item": "The limit on one purchase, if that changes"
+   },
+   {
+    "activity": "9.6.3.5",
+    "item": "Whether it is temporary, and when it ends"
+   },
+   {
+    "activity": "9.6.3.6",
+    "item": "Whose card it is"
+   },
+   {
+    "activity": "9.6.3.6",
+    "item": "When it was asked for and when the bank stopped the card"
+   },
+   {
+    "activity": "9.6.3.6",
+    "item": "Why it was cancelled, such as lost, stolen or the person left"
+   },
+   {
+    "activity": "9.6.3.6",
+    "item": "What became of the card itself"
+   }
+  ]
+ },
+ "worked_out": [
+  {
+   "activity": "9.1.4.2",
+   "item": "The cost of one unit of the driver"
+  },
+  {
+   "activity": "9.3.3.2",
+   "item": "Depreciation to date and the value left on the books"
+  },
+  {
+   "activity": "9.3.3.4",
+   "item": "Its book value before and after"
+  },
+  {
+   "activity": "9.3.3.6",
+   "item": "The charge for the period, asset by asset"
+  },
+  {
+   "activity": "9.3.3.6",
+   "item": "Depreciation to date and the value left, asset by asset"
+  },
+  {
+   "activity": "9.3.3.9",
+   "item": "Depreciation in the books for the same assets, to compare"
+  }
+ ]
+}

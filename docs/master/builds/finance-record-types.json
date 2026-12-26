@@ -1,0 +1,25 @@
+{
+  "id": "finance-record-types",
+  "realizes": [
+    "C2.9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [
+      "packages/naive/src/functions/finance/new-types-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/functions/finance/new-types-test.ts",
+      "packages/naive/src/functions/finance/new-types.ts",
+      "packages/naive/src/functions/finance/new-record-types.json"
+    ],
+    "agreed_by": "not agreed yet"
+  },
+  "no_design": "A specification and its failing tests for a person to read. No record type, element or program changes, so there is nothing built to design."
+}
