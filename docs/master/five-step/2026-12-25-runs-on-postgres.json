@@ -87,6 +87,26 @@
       "paths": "docs/master/**",
       "verdict": "keep",
       "why": "The rules on running on Neon, on talking with a harness and on reaching an outside tool name their tests as they are built."
+    },
+    {
+      "paths": "packages/naive/importers/person-moves.ts",
+      "verdict": "add",
+      "why": "Writes the list of moves only a person may make, from the same rules that guard a business kept in files, so the tables read one list and nobody types a second one by hand."
+    },
+    {
+      "paths": "packages/naive/src/engine/decisions.ts",
+      "verdict": "keep",
+      "why": "Signing a decision. It now also signs one that is kept on Postgres, by the same rule as in a folder."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/connection.ts",
+      "verdict": "keep",
+      "why": "Names the fields of a connection that are anybody's to change, so the list for the tables reads them and does not repeat them."
+    },
+    {
+      "paths": "packages/naive/src/engine/reasons.ts",
+      "verdict": "keep",
+      "why": "Reads the records a decision rests on. It now also reads them where they are kept on Postgres."
     }
   ]
 }
