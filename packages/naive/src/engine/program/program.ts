@@ -565,6 +565,7 @@ export type ProgramDef = {
   /**
    * What the process asks of a record type it does not read whole, made with `asking`: only the records whose fields hold
    * these values are read, so every guard, check and task of it sees those alone. On Postgres the type's own table answers.
+   * One question a type, because a run reads each type once; what an activity narrows further, its own rule does.
    */
   readonly asks?: readonly Asking[];
   /** The most model calls one run may make (run lifecycle, seam 7). Unset is no limit yet. */
