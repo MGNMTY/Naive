@@ -1,0 +1,59 @@
+{
+  "id": "reads-back-its-own",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-599",
+    "EE-490"
+  ],
+  "no_design": "EE-599 is the decision, and what-an-action-sets-off.md, part 4 rule 1, says it in the view. This record came after the code: the code was written on 2026-12-26 before Torian's answers of 17:40Z and 18:08Z, was taken out in the skeleton commit, and was put back after this record, as he allowed at 17:59Z (cmsg_01TRojivaFzywKqAKrsycdv81hcc8SZ8yQQTGtVdTSXvYE).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a task code writes with is handed only what its own process wrote of a type it reads back, and all of one it also reads in full",
+        "test": "packages/naive/src/engine/program/call-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a task a model writes with is shown only what its own process wrote",
+        "test": "packages/naive/src/engine/program/call-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a request of another process, or one that names nobody, is not a process's own",
+        "test": "packages/naive/src/engine/program/call-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a program that reads back only its own is not made stale by another writer of the type, and one that reads all of it is",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "an entry guard and an exit check are held to their own process's records too, and one that names another process counts in full",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a name that is the start of another process's name is refused, whichever is the longer",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/call-test.ts",
+      "packages/naive/src/checks/check-programs-fan-out-test.ts"
+    ],
+    "skeleton": "6ebbfe6f745158fa48e415fc8fe093360bef744d",
+    "frozen": [
+      "packages/naive/src/engine/program/call-test.ts",
+      "packages/naive/src/checks/check-programs-fan-out-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8KNKDhauMMj29N1agywFW8G"
+  }
+}
