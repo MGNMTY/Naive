@@ -1,14 +1,16 @@
-import { E9_8_1, E9_8_1_1 } from "../../../handles.ts";
+import { E9_8_1 } from "../../../handles.ts";
 import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "../../../../metamodel/derivations.ts";
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { OrganizationStructure } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { BoardRequest, Founder } from "../../../../shared/owed.ts";
+import { Founder } from "../../../../shared/owed.ts";
 import { BoardMeeting } from "../../../../../records/types/board-meeting.record.ts";
 import { Board } from "../../../../../records/types/board.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
+import { OrgUnit } from "../../../../../records/types/org-unit.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 10914, name: "Establish board of directors and audit committee"
 // APQC PCF 8.0, element 10914, definition: "Establishing board of directors and auditing committee in order to assign roles and responsibilities for internal controls."
@@ -19,18 +21,20 @@ export const e9_8_1_1: Element = {
   pcf_id: 10914,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("propose", TEMPLATE_DRAFT) },
   object: proposed(objectOf(OrganizationStructure, { of: Board, words: "the board and the group that oversees audits" }, {
-    units: proposed([{ request: BoardRequest, raised_by: E9_8_1_1 }, { record: Board }], TEMPLATE_DRAFT),
+    units: proposed([{ record: Request }, { record: Board }, { record: OrgUnit }], TEMPLATE_DRAFT),
     lines: proposed({ none: "the board record says who fills each seat but not who answers to whom" }, TEMPLATE_DRAFT),
     roles: proposed({ record: Board }, TEMPLATE_DRAFT),
     together: proposed({ record: BoardMeeting }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: BoardRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([{ record: Request, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Board, place: "inside" },
+    { record: OrgUnit, place: "inside" },
     { record: People, place: "inside" },
     { record: Obligation, place: "inside" },
+    { record: Request, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: DecisionRights, source: E9_8_1 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),

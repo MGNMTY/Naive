@@ -1,17 +1,16 @@
-import { E9_8_2_1, E9_8_3 } from "../../../handles.ts";
+import { E9_8_3 } from "../../../handles.ts";
 import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../../../../metamodel/derivations.ts";
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ReportTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ControlEffectiveness, ControlEffectivenessComputation, ControlsReportDocument, DeliverReportRequest, FinanceAgent } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
-import { Artifact } from "../../../../../records/types/artifact.record.ts";
+import { FinanceAgent } from "../../../../shared/owed.ts";
+import { AuditFinding } from "../../../../../records/types/audit-finding.record.ts";
 import { Audit } from "../../../../../records/types/audit.record.ts";
 import { ControlTest } from "../../../../../records/types/control-test.record.ts";
-import { Control } from "../../../../../records/types/control.record.ts";
+import { CorrectiveAction } from "../../../../../records/types/corrective-action.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10923, name: "Report to external auditors"
 // APQC PCF 8.0, element 10923, definition: "Reporting to external auditors. This process requires the organization to report to external auditors about the regulations for any critical data that the organization is holding."
@@ -22,24 +21,22 @@ export const e9_8_3_1: Element = {
   pcf_id: 10923,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.73, ["stable"]), content: proposed("send", TEMPLATE_DRAFT) },
   object: proposed(objectOf(ReportTemplate, { of: Audit, words: "control over the books as outside auditors must test it" }, {
-    readers: proposed([{ record: Artifact }, { record: Relationship }], TEMPLATE_DRAFT),
+    readers: proposed({ record: Audit }, TEMPLATE_DRAFT),
     decides: proposed({ record: Audit }, TEMPLATE_DRAFT),
-    period: proposed({ record: ControlsReportDocument }, TEMPLATE_DRAFT),
-    content: proposed({ record: ControlsReportDocument }, TEMPLATE_DRAFT),
-    source: proposed([{ record: Control }, { record: ControlTest }, { computed: ControlEffectivenessComputation, from: E9_8_2_1 }], TEMPLATE_DRAFT),
+    period: proposed({ record: Audit }, TEMPLATE_DRAFT),
+    content: proposed({ record: Request }, TEMPLATE_DRAFT),
+    source: proposed([{ record: Audit }, { record: ControlTest }, { record: AuditFinding }, { record: CorrectiveAction }], TEMPLATE_DRAFT),
     due: proposed({ none: "no record says when the auditors need it" }, TEMPLATE_DRAFT),
     signed_by: proposed({ record: PublicationPolicy }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
-    { record: ControlsReportDocument, type: "compiled", place: "inside" },
-    { record: DeliverReportRequest, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["compiled","stored"], CONTRACT_CHOICE),
+  outputs: proposed([{ record: Request, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: Control, place: "inside" },
+    { record: Audit, place: "inside" },
     { record: ControlTest, place: "inside" },
-    { record: ControlEffectiveness, place: "inside" },
-    { record: Relationship, place: "inside" },
+    { record: AuditFinding, place: "inside" },
+    { record: CorrectiveAction, place: "inside" },
+    { record: Request, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: PublicationPolicy, source: E9_8_3 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),

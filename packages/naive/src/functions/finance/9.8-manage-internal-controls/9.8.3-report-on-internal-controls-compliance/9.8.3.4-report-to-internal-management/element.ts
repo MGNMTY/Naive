@@ -1,10 +1,11 @@
-import { E9_8_2_1, E9_8_3 } from "../../../handles.ts";
+import { E9_8_3 } from "../../../handles.ts";
 import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../../../../metamodel/derivations.ts";
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ReportTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ControlEffectiveness, ControlEffectivenessComputation, ControlsReportDocument, FinanceAgent } from "../../../../shared/owed.ts";
+import { ControlsReportDocument, FinanceAgent } from "../../../../shared/owed.ts";
 import { Artifact } from "../../../../../records/types/artifact.record.ts";
+import { AuditFinding } from "../../../../../records/types/audit-finding.record.ts";
 import { Board } from "../../../../../records/types/board.record.ts";
 import { ControlTest } from "../../../../../records/types/control-test.record.ts";
 import { Control } from "../../../../../records/types/control.record.ts";
@@ -23,7 +24,7 @@ export const e9_8_3_4: Element = {
     decides: proposed({ record: CorrectiveAction }, TEMPLATE_DRAFT),
     period: proposed({ record: ControlsReportDocument }, TEMPLATE_DRAFT),
     content: proposed({ record: ControlsReportDocument }, TEMPLATE_DRAFT),
-    source: proposed([{ record: Control }, { record: ControlTest }, { computed: ControlEffectivenessComputation, from: E9_8_2_1 }], TEMPLATE_DRAFT),
+    source: proposed([{ record: Control }, { record: ControlTest }, { record: AuditFinding }], TEMPLATE_DRAFT),
     due: proposed({ none: "no record sets when managers need it" }, TEMPLATE_DRAFT),
     signed_by: proposed({ record: Artifact }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
@@ -32,7 +33,8 @@ export const e9_8_3_4: Element = {
   inputs: proposed([
     { record: Control, place: "inside" },
     { record: ControlTest, place: "inside" },
-    { record: ControlEffectiveness, place: "inside" },
+    { record: AuditFinding, place: "inside" },
+    { record: CorrectiveAction, place: "inside" },
     { record: Board, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),

@@ -19,7 +19,7 @@ const business = [
 ];
 const parts = { policy: "policy/test-risk-policy", risks: ["risk/test-bad-debt", "risk/test-fire"], unit: "org-unit/test-workshop" };
 const request = (about: string, basis: readonly string[] = [parts.policy, ...parts.risks, parts.unit]): Rec =>
-  rec(Request, { id: "policy-2026-03-02", wants: "policy", about, from: "9.8.1.5", basis: [...basis], raised: "2026-03-02", status: "requested" });
+  rec(Request, { id: "wants-policy-test-risk-policy-limits", wants: "policy", about, from: "9.8.1.5", basis: [...basis], raised: "2026-03-02", status: "requested" });
 const first = request("Give Test workshop a limit of 12000 USD a year for operational risk, inside the 20000 USD for the whole business. The rest stays for financial risk.");
 const whole = (why: string): Rec => request(`Keep the one limit of 20000 USD for the whole business. ${why}`, [parts.policy, ...parts.risks]);
 const figures = (kinds: Readonly<Record<string, number>>, left: number) => ({ [KINDS]: kinds, [LEFT]: { USD: left } });

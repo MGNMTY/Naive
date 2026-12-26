@@ -8,7 +8,7 @@ import { Governance } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E2_1_4 } from "../../../products/handles.ts";
 import { E5_3_3, E5_3_4, E5_4_2, E5_4_3 } from "../../../service-delivery/handles.ts";
-import { BoardRequest, ControlEffectivenessComputation, DecisionRightsChanged, FinanceAgent, IntakeFinished, ProcessRisksRequest, RiskToleranceDecision, VenturePhaseMoved } from "../../../shared/owed.ts";
+import { ControlEffectivenessComputation, DecisionRightsChanged, FinanceAgent, IntakeFinished, RiskToleranceDecision, VenturePhaseMoved } from "../../../shared/owed.ts";
 import { E1_3_5 } from "../../../strategy/handles.ts";
 import { E4_2_3, E4_2_4, E4_3_2, E4_3_4, E4_4_3 } from "../../../supply-chain/handles.ts";
 import { Board } from "../../../../records/types/board.record.ts";
@@ -16,10 +16,13 @@ import { Control } from "../../../../records/types/control.record.ts";
 import { CorrectiveAction } from "../../../../records/types/corrective-action.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../records/types/delegation.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { OrgUnit } from "../../../../records/types/org-unit.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { Values } from "../../../../records/types/values.record.ts";
 
@@ -42,8 +45,7 @@ export const e9_8_1: Element = {
   outputs: proposed([
     { record: Control, type: "stored", place: "inside" },
     { record: Policy, type: "stored", place: "inside" },
-    { record: BoardRequest, type: "stored", place: "inside" },
-    { record: ProcessRisksRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -53,6 +55,11 @@ export const e9_8_1: Element = {
     { record: Values, place: "inside" },
     { record: People, place: "inside" },
     { record: Obligation, place: "inside" },
+    { record: OrgUnit, place: "inside" },
+    { record: Control, place: "inside" },
+    { record: Metric, place: "inside" },
+    { record: Policy, place: "inside" },
+    { record: Request, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: DecisionRights, source: BUSINESS },

@@ -12,8 +12,8 @@ const business = [
   rec(Control, { id: "test-daily-copy", status: "active", name: "Test daily copy", objective: "Get every booking back after a failure", kind: "corrective", owner: "test-founder", component: "control-activity" }),
   rec(Service, { id: "test-booking", status: "active", name: "Test booking", description: "Lets customers book a test bench", kind: "customer-facing", users: "the customers who book test benches", supplier: "test-hosting-firm", connections: ["test-hosting"] }),
 ];
-const request = (o: { readonly name?: string; readonly conclusion?: string; readonly end?: string; readonly covers?: string; readonly day?: string }): Rec => rec(Request, {
-  id: `disclosure-${o.day ?? "2026-03-02"}`, wants: "disclosure", from: "9.8.3.3", basis: ["audit/test-service-audit", "service/test-booking"], raised: o.day ?? "2026-03-02", status: "requested",
+const request = (o: { readonly name?: string; readonly conclusion?: string; readonly end?: string; readonly covers?: string; readonly beside?: string }): Rec => rec(Request, {
+  id: `wants-disclosure-test-booking-test-service-audit${o.beside ?? ""}`, wants: "disclosure", from: "9.8.3.3", basis: ["audit/test-service-audit", "service/test-booking"], raised: o.beside ? "2026-03-09" : "2026-03-02", status: "requested",
   about: `Send the report on the controls over ${o.name ?? "Test booking"} for the period to ${o.end ?? "2025-12-31"} to the customers who book test benches. It gives this conclusion: ${o.conclusion ?? good}. ${o.covers ?? "It describes these controls: Test daily copy."}`,
 });
 const days = (n: number) => ({ [AGE]: { "test-service-audit": n } });
@@ -41,7 +41,7 @@ export const example: Example = {
   ],
   answered: [
     // Customers would go on relying on a conclusion that is no longer true, so the new report is asked for as well.
-    { record: Request, set: { status: "approved" }, input: Audit, change: { conclusion: bad }, now: "2026-03-09T09:00:00Z", leaves: [request({ conclusion: bad, day: "2026-03-09" })] },
+    { record: Request, set: { status: "approved" }, input: Audit, change: { conclusion: bad }, now: "2026-03-09T09:00:00Z", leaves: [request({ conclusion: bad, beside: "-new-conclusion" })] },
     // A new name harms nobody, so the report that was sent stands.
     { record: Request, set: { status: "approved" }, input: Service, change: { name: "Test bench booking" }, now: "2026-03-09T09:00:00Z", leaves: [] },
   ],

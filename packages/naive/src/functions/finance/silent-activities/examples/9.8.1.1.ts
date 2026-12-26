@@ -27,7 +27,7 @@ const business = [
   rec(Obligation, { id: "test-committee-duty", title: duty, kind: "other", authority: "Test Lender", basis: "Clause 7 of the test loan agreement", recurrence: "once", due_date: "2026-06-30", prep_days: 30, owner: "test-founder", status: "upcoming" }),
 ];
 const request = (wants: string, about: string, basis = ["board/test-board", "obligation/test-committee-duty"]): Rec =>
-  rec(Request, { id: `${wants}-2026-03-02`, wants, about, from: "9.8.1.1", basis, raised: "2026-03-02", status: "requested" });
+  rec(Request, { id: `wants-${wants}-${wants === "board" ? "test-board" : "audit-committee"}`, wants, about, from: "9.8.1.1", basis, raised: "2026-03-02", status: "requested" });
 const seat = request("board", "Fill the empty independent seat, test-seat-4, with somebody who is free of the daily work.");
 const committee = (who: string, what = duty): Rec => request("org-unit", `Set up an audit committee, because the test lender asks for this: ${what}. It reads the accounts and meets the auditor. ${who}`);
 const named = committee("Test Adviser is independent, can read accounts and could chair it.");

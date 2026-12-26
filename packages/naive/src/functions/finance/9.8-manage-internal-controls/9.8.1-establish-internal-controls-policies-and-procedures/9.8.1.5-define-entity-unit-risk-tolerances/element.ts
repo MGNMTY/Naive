@@ -1,12 +1,14 @@
-import { E9_8_1, E9_8_1_5 } from "../../../handles.ts";
+import { E9_8_1 } from "../../../handles.ts";
 import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../../../../metamodel/derivations.ts";
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PolicyTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { FinanceAgent, ProcessRisksRequest, RiskToleranceDecision } from "../../../../shared/owed.ts";
+import { FinanceAgent } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { OrgUnit } from "../../../../../records/types/org-unit.record.ts";
 import { PolicyException } from "../../../../../records/types/policy-exception.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
 
 // APQC PCF 8.0, element 11251, name: "Define entity/unit risk tolerances"
@@ -18,17 +20,22 @@ export const e9_8_1_5: Element = {
   pcf_id: 11251,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.63), content: proposed("propose", TEMPLATE_DRAFT) },
   object: proposed(objectOf(PolicyTemplate, { of: Risk, words: "how much risk each part of the business may take" }, {
-    rules: proposed([{ request: ProcessRisksRequest, raised_by: E9_8_1_5 }, { record: Policy }], TEMPLATE_DRAFT),
+    rules: proposed([{ record: Request }, { record: Policy }], TEMPLATE_DRAFT),
     binds: proposed({ record: Policy }, TEMPLATE_DRAFT),
-    limits: proposed({ decision: RiskToleranceDecision }, TEMPLATE_DRAFT),
+    limits: proposed({ record: Policy }, TEMPLATE_DRAFT),
     exceptions: proposed({ record: PolicyException }, TEMPLATE_DRAFT),
     breach: proposed({ record: Risk }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     review: proposed({ record: Policy }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ProcessRisksRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([{ record: Request, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
-  inputs: proposed([{ record: Risk, place: "inside" }], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: Policy, place: "inside" },
+    { record: Risk, place: "inside" },
+    { record: OrgUnit, place: "inside" },
+    { record: Request, place: "inside" },
+  ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
   trigger: derived(opensOnWhatItReads),

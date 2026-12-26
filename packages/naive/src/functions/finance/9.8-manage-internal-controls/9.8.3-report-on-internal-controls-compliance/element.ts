@@ -8,16 +8,20 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { ReportTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_1_2, E11_2_2 } from "../../../risk-and-compliance/handles.ts";
-import { ControlEffectiveness, ControlEffectivenessComputation, ControlsReportDocument, DeliverReportRequest, FinanceAgent, PeriodEnded } from "../../../shared/owed.ts";
+import { ControlEffectiveness, ControlEffectivenessComputation, ControlsReportDocument, FinanceAgent, PeriodEnded } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Artifact } from "../../../../records/types/artifact.record.ts";
+import { AuditFinding } from "../../../../records/types/audit-finding.record.ts";
+import { Audit } from "../../../../records/types/audit.record.ts";
 import { Board } from "../../../../records/types/board.record.ts";
 import { ControlTest } from "../../../../records/types/control-test.record.ts";
 import { Control } from "../../../../records/types/control.record.ts";
+import { CorrectiveAction } from "../../../../records/types/corrective-action.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { Service } from "../../../../records/types/service.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const AuditorAskedForControlsReport = owed("auditor-asked-for-controls-report", "trigger", "a request with no module yet", "an auditor asks for a report on the controls");
 const RegulatorAskedForControlsReport = owed("regulator-asked-for-controls-report", "trigger", "a request with no module yet", "a regulator asks for a report on the controls");
 
@@ -40,15 +44,19 @@ export const e9_8_3: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: ControlsReportDocument, type: "compiled", place: "inside" },
-    { record: DeliverReportRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["compiled","stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Control, place: "inside" },
     { record: ControlTest, place: "inside" },
-    { record: ControlEffectiveness, place: "inside" },
     { record: Board, place: "inside" },
-    { record: Relationship, place: "inside" },
+    { record: Audit, place: "inside" },
+    { record: AuditFinding, place: "inside" },
+    { record: CorrectiveAction, place: "inside" },
+    { record: Obligation, place: "inside" },
+    { record: Service, place: "inside" },
+    { record: Request, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: PublicationPolicy, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, VIEW_DRAFT),

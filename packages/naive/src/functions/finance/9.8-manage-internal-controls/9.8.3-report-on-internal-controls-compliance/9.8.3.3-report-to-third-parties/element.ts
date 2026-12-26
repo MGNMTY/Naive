@@ -1,15 +1,15 @@
-import { E9_8_2_1, E9_8_3 } from "../../../handles.ts";
+import { E9_8_3 } from "../../../handles.ts";
 import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../../../../metamodel/derivations.ts";
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ReportTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ControlEffectiveness, ControlEffectivenessComputation, ControlsReportDocument, FinanceAgent } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
-import { Artifact } from "../../../../../records/types/artifact.record.ts";
+import { FinanceAgent } from "../../../../shared/owed.ts";
+import { Audit } from "../../../../../records/types/audit.record.ts";
 import { Control } from "../../../../../records/types/control.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
+import { Service } from "../../../../../records/types/service.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10925, name: "Report to third parties"
 // APQC PCF 8.0, element 10925, definition: "Reporting to suppliers, customers, and partners that are doing business with the company about IT regulations and pertinent data."
@@ -19,21 +19,22 @@ export const e9_8_3_3: Element = {
   id: "9.8.3.3", level: 4, parent: E9_8_3,
   pcf_id: 10925,
   verb: { generic: proposed("create", TEMPLATE_DRAFT), content: proposed("send", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(ReportTemplate, { of: Relationship, words: "control over the books as suppliers, customers and partners rely on it" }, {
-    readers: proposed([{ record: Artifact }, { record: Relationship }], TEMPLATE_DRAFT),
+  object: proposed(objectOf(ReportTemplate, { of: Service, words: "control over the books as suppliers, customers and partners rely on it" }, {
+    readers: proposed({ record: Service }, TEMPLATE_DRAFT),
     decides: proposed({ none: "no record says what a supplier, a customer or a partner decides with it" }, TEMPLATE_DRAFT),
-    period: proposed({ record: ControlsReportDocument }, TEMPLATE_DRAFT),
-    content: proposed({ record: ControlsReportDocument }, TEMPLATE_DRAFT),
-    source: proposed([{ record: Control }, { computed: ControlEffectivenessComputation, from: E9_8_2_1 }], TEMPLATE_DRAFT),
+    period: proposed({ record: Audit }, TEMPLATE_DRAFT),
+    content: proposed({ record: Request }, TEMPLATE_DRAFT),
+    source: proposed([{ record: Audit }, { record: Control }], TEMPLATE_DRAFT),
     due: proposed({ none: "no record sets when they need it" }, TEMPLATE_DRAFT),
     signed_by: proposed({ record: PublicationPolicy }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ControlsReportDocument, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["compiled"], CONTRACT_CHOICE),
+  outputs: proposed([{ record: Request, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: Audit, place: "inside" },
     { record: Control, place: "inside" },
-    { record: ControlEffectiveness, place: "inside" },
-    { record: Relationship, place: "inside" },
+    { record: Service, place: "inside" },
+    { record: Request, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: PublicationPolicy, source: E9_8_3 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),
