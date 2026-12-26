@@ -42,7 +42,7 @@
       "packages/naive/src/checks/check-document-contents-test.ts",
       "packages/naive/src/checks/check-document-contents.ts"
     ],
-    "skeleton": "",
+    "skeleton": "921f8a6ca3cd839bd4243aa86c689d7c35825625",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
   }
