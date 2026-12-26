@@ -1,0 +1,43 @@
+{
+  "id": "second-record",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-484"
+  ],
+  "no_design": "It corrects which act an existing check reads for a record that a person's yes also writes. No record, step or lifecycle is added, so there is nothing to walk or play. The code was first written on 2026-12-26 before Torian agreed it, taken out, and put back after the yes of 18:43Z, as Torian allowed at 17:59Z for code written before that day's answers (cmsg_01TRojivaFzywKqAKrsycdv81hcc8SZ8yQQTGtVdTSXvYE).",
+  "spec": {
+    "version": 2,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Graph.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "the names of the second record keep it apart from another program's, and a name inside the other's does not",
+        "test": "packages/naive/src/checks/check-programs-second-record-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a yes that creates the first record and changes the second is not counted as a program that only creates the second",
+        "test": "packages/naive/src/checks/check-programs-second-record-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "each act on the second record counts, with the fields it changes, so a shared field is refused and a different one is not",
+        "test": "packages/naive/src/checks/check-programs-second-record-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-programs-second-record-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/checks/check-programs-second-record-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn"
+  }
+}
