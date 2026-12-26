@@ -4,6 +4,7 @@
     "D14"
   ],
   "five_step": "2026-12-25-before-design",
+  "no_design": "It builds the check that reads a design and the runner beside it, and its frozen tests came before the shape every design is written in.",
   "decisions": [
     "EE-557",
     "EE-412"
