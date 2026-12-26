@@ -1,0 +1,200 @@
+{
+  "id": "section-filter",
+  "realizes": [
+    "B9"
+  ],
+  "five_step": "2026-12-26-section-filter",
+  "decisions": [
+    "EE-218",
+    "EE-282",
+    "EE-303"
+  ],
+  "no_design": "A specification with the owner's choices still open: the measure, the shape, the model and the failing tests are in the repository, and no design module is written until Torian has picked among the open choices below, because each choice changes what the module's finish line is.",
+  "open_choices": [
+    {
+      "id": "a",
+      "question": "What is the shape of a condition?",
+      "options": [
+        "a list on the section, each one field of the record's own columns compared with a fixed value, a list of values or the document's subject; all must hold",
+        "the same, with any-of groups and not-equal as well",
+        "a named selection kept once per record type, which a section points at",
+        "a free expression over the record's JSON"
+      ],
+      "recommended": "a list on the section: a fixed value, a list of values or the subject, all must hold",
+      "why": "It is the least that answers all four cases, each condition is one equality the store's only already answers, and a field kept whole in rest is refused as today. Any-of groups and not-equal are not needed by any of the four cases. A named selection gives what a section reads a second owner. A free expression would be answered by searching JSON, which the store refuses on purpose."
+    },
+    {
+      "id": "b",
+      "question": "Is the privacy rule a refusal or a warning?",
+      "options": [
+        "a refusal: the catalog check fails and the render refuses",
+        "a warning on the render, which still writes the copy",
+        "a refusal for new sections and a warning for the three in today's baseline"
+      ],
+      "recommended": "a refusal, with today's three sections held in a baseline that may only shrink",
+      "why": "A copy sent outside the business cannot be taken back, and SubjectNoBinding.cfg shows a warning is the same machine as no rule. The baseline keeps today's catalog green until each of the three is bound, stated or removed."
+    },
+    {
+      "id": "c",
+      "question": "Who supplies the subject?",
+      "options": [
+        "the document's own record: a person of the business names the one party it is for, and the render reads it from there",
+        "the caller of the render, as an argument",
+        "the reader's own sign-in: the party the session speaks for"
+      ],
+      "recommended": "the document's own record",
+      "why": "SubjectFromRequest.cfg breaks when the request decides. The artifact record already lists the parties a copy is for (readers), so this adds no new place. The reader's sign-in is right for a portal where a party reads its own page, which nothing builds yet, and it can be added as a second maker of a Subject without changing a section."
+    },
+    {
+      "id": "d",
+      "question": "What is a subject: a party, or any record?",
+      "options": [
+        "a party: a bound field holds the party's id, or the id of a relationship record (customer, account, supplier, investor, partner) that names the party",
+        "one record of a type the kind declares, matched exactly",
+        "a party, reached through any chain of refs"
+      ],
+      "recommended": "a party, direct or through one relationship record",
+      "why": "One document for one client reads engagements, which point at a customer record, and contracts, which point at the party. A typed record matched exactly could bind only one of the two. A chain of any length makes the question a join the store does not answer, and no case needs it."
+    },
+    {
+      "id": "e",
+      "question": "What does a selected section show when nothing matched?",
+      "options": [
+        "one line that none is on record, and it is not listed under still to prepare; an optional section is left out",
+        "the same as a missing record today: still to prepare",
+        "the section is always left out"
+      ],
+      "recommended": "one line that none is on record; an optional section is left out",
+      "why": "Still to prepare tells the reader the business owes something, which is false when a client simply has no engagement. Leaving a section out without a word cannot be told from a section the catalog does not have."
+    },
+    {
+      "id": "f",
+      "question": "How is a list of values asked of the store?",
+      "options": [
+        "one only question per value, all in one transaction, with a limit on the number of questions for one section",
+        "extend only so that a column can match any of a list",
+        "read the whole type and filter in TypeScript"
+      ],
+      "recommended": "one question per value in one transaction, with a limit",
+      "why": "It needs no change to the store. Filtering in TypeScript is what the store's only was written to end. Extending only is a small change and may be the better end state, but it belongs to the thread that owns the store. The limit itself is not chosen: 16 is proposed."
+    },
+    {
+      "id": "g",
+      "question": "Do the four cases need anything the shape lacks?",
+      "options": [
+        "no change to the shape; three things outside it are owed",
+        "widen the shape now to cover them"
+      ],
+      "recommended": "no change to the shape",
+      "why": "Privacy (Service Delivery) fits: service-engagement.client is a column that points at a customer record. Customer Service fits: knowledge-article.status and audience are columns. Human Capital fits: policy.topic and status are columns. External Relationships fits for picking: partner.kind, partner.status and contract.contract_type are columns. Three things are owed outside the shape. First, the partner program names partners to a partner, so the owner must write everyone with a reason for that section or bind it. Second, the referrals section cannot be bound, because an opportunity has no field naming the partner who referred it; it needs that field, or it leaves the document. Third, a section that reads the subject's own record would match on id, which is not one of a table's columns today."
+    },
+    {
+      "id": "h",
+      "question": "What becomes of the three sections in today's baseline?",
+      "options": [
+        "each is decided on its own by the function that owns the document",
+        "all three are removed from their documents until they can be bound"
+      ],
+      "recommended": "each on its own",
+      "why": "They differ. The privacy policy's recipients are suppliers the business must name by law, so everyone with a reason fits. The business plan's funding request shows every raise with its target investors to any investor or partner, which wants a subject or a narrower field list. The partner program's referrals need a field the record does not have."
+    },
+    {
+      "id": "i",
+      "question": "Who counts as outside, and what counts as about a party?",
+      "options": [
+        "outside is every audience whose clearance is not internal; about a party is party or people, a record type pointing at one, or pointing at a relationship record",
+        "the board is outside too",
+        "only record types that point at a party directly"
+      ],
+      "recommended": "as the check reads them today",
+      "why": "The audience catalog already says who is cleared as internal, and the board is. Counting one ref past a relationship record is what finds the opportunity and the raise, and the measure is stated as a floor."
+    }
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "document",
+        "model": "docs/master/B9-documents-and-snapshots/models/subject",
+        "design_cfg": "Subject.cfg",
+        "bug_cfgs": [
+          "SubjectNoBinding.cfg",
+          "SubjectFallsBack.cfg",
+          "SubjectFromRequest.cfg",
+          "SubjectTwoStatements.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "SubjectNoBinding.cfg",
+        "case": "(a) privacy: a kind written for someone outside that gathers a record type about a party with no subject and no everyone is found as unbound-outside-section, the same section bound to the subject passes, and a kind for the team alone passes",
+        "test": "packages/naive/src/engine/document-selection-test.ts"
+      },
+      {
+        "source": "Subject.cfg",
+        "case": "(a) privacy: a section bound to the subject through a customer record asks first for the customer records naming the party, then for the engagements of those, and keeps Test Client A's engagement and not Test Client B's",
+        "test": "packages/naive/src/engine/document-selection-test.ts"
+      },
+      {
+        "source": "check-document-exposure",
+        "case": "(a) privacy, a real render: the partner program of the business Magnanimity rendered for one test partner is refused, or does not show the opportunity another test partner referred",
+        "test": "packages/naive/src/engine/document-selection-test.ts"
+      },
+      {
+        "source": "pull request 1833",
+        "case": "(b) external relationships: a list of values is one question per value, an active reseller is kept and a regulator and a retired partner are not; naming partners to a partner needs everyone with a reason",
+        "test": "packages/naive/src/engine/document-selection-test.ts"
+      },
+      {
+        "source": "pull request 1760",
+        "case": "(c) customer service: only knowledge articles that are approved and meant for customers or the public are kept, and the FAQ needs no subject",
+        "test": "packages/naive/src/engine/document-selection-test.ts"
+      },
+      {
+        "source": "pull request 1840",
+        "case": "(d) human capital: only the approved policies of one topic are kept, with one question for the store",
+        "test": "packages/naive/src/engine/document-selection-test.ts"
+      },
+      {
+        "source": "SubjectFallsBack.cfg",
+        "case": "a render of a kind with a bound section and no subject is refused with no-subject, the store is asked nothing and no record is kept; a kind with no bound section needs no subject",
+        "test": "packages/naive/src/engine/document-selection-test.ts"
+      },
+      {
+        "source": "SubjectFromRequest.cfg",
+        "case": "the subject is the one party the document's own record lists as its reader; no record, no reader, several readers or a reader that is not a party record give no subject",
+        "test": "packages/naive/src/engine/document-selection-test.ts"
+      },
+      {
+        "source": "SubjectNoBinding.cfg",
+        "case": "a kind with a finding is refused before any record is read, even when a subject is given",
+        "test": "packages/naive/src/engine/document-selection-test.ts"
+      },
+      {
+        "source": "packages/naive/src/store/postgres/records.ts",
+        "case": "a condition on a field kept whole in rest, on a field the type does not have, on a type with no table, a subject on a field that points at no party, an empty list, and a section both bound and open to everyone are each found by name",
+        "test": "packages/naive/src/engine/document-selection-test.ts"
+      },
+      {
+        "source": "SubjectTwoStatements.cfg",
+        "case": "the store is asked with only and never list: the related records first, then the records, inside one transaction",
+        "test": "packages/naive/src/engine/document-selection-test.ts"
+      },
+      {
+        "source": "open choice e",
+        "case": "a selected section that finds nothing says one line that none is on record, and an optional one is left out",
+        "test": "packages/naive/src/engine/document-selection-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/document-selection-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/document-selection-test.ts"
+    ],
+    "agreed_by": ""
+  }
+}
