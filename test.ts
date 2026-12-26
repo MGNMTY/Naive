@@ -581,6 +581,7 @@ export const steps: Step[] = [
   ["publications: examples", "node", ["packages/naive/src/engine/check-publications.ts", "packages/naive/src/records/examples/workspace"]],
   ["decision versions: propose, approve, merge, rollback", "node", ["packages/naive/src/engine/decision-versions-test.ts"]],
   ["decision candidates: several ideas on one undecided record, one command to withdraw a question or an idea, the chosen idea written, a person's reopen (EE-211)", "node", ["packages/naive/src/interfaces/tests/decision-candidates-test.ts"]],
+  ["an agent proposes a target by its parts and never as a whole: refused at propose, mentura option add and the router's write of a decision, while a person's whole target, a part and the unattributed watch go on (EE-266, EE-211)", "node", ["--test", "packages/naive/src/interfaces/tests/target-proposed-by-part-test.ts"]],
   ["decision index: open-decision impact, phase weight and requirements, updates equal to a rebuild, rank history", "node", ["packages/naive/src/interfaces/tests/decision-index-test.ts"]],
   ["decision drafts: every held draft gets a decision that accepts it, several drafts of one strategy collection each their own, none waiting on its statement", "node", ["packages/naive/src/engine/decision-drafts-test.ts"]],
   ["decision queue: owning function, per-function index, cross-function score by phase weight and bound measures, themes, the queue in the index (EE-127)", "node", ["packages/naive/src/engine/decision-queue-test.ts"]],

@@ -55,7 +55,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/target-proposed-by-part-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "dfb578366276b957c292998971f2afe634c6cd11",
     "frozen": [
       "packages/naive/src/interfaces/tests/target-proposed-by-part-test.ts"
     ],
