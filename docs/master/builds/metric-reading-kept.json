@@ -1,0 +1,51 @@
+{
+  "id": "metric-reading-kept",
+  "realizes": [
+    "B17"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-542"
+  ],
+  "no_design": "A repair of one write to what the design on main already says: code computes a reading and it is appended through the door.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-542",
+        "case": "MR-1: if Naive's own code computes a reading, then the real router keeps it with its figure, count and inputs",
+        "test": "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
+      },
+      {
+        "source": "EE-542",
+        "case": "MR-2: if the business holds readings for a person, then the held reading is not reported as kept",
+        "test": "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MR-3: if a source changed since the day's first reading, then the next reading is added beside the first and the first is unchanged",
+        "test": "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MR-4: if nothing changed since the day's last reading, then computing again adds no reading",
+        "test": "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MR-5: if a metric has two readings of one day, then its state rests on the one computed from the sources as they are now, in whatever order the two are read",
+        "test": "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
+    ],
+    "skeleton": "206d6190aa96eb97235b03f8d3fd251cca3203f5",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/metric-reading-door-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}

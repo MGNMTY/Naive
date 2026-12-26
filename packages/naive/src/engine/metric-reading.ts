@@ -7,12 +7,10 @@
 // Failure: a source that is not there fails with SourceMissing and writes nothing. A door that refuses the write fails
 // with Refused and changes no state (the reading is held or refused at the door, T7). Two computes at once both go
 // through the door, which serializes them; readings append in order (gap 10).
-//
-// Not built: this is the skeleton of build spec b17-metric-state; every body below is the builder's.
 
 import { Data, Effect, Predicate } from "effect";
 import { createHash } from "node:crypto";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { CannotRun, NotFound, ParseError, Refused } from "../core/effect/errors.ts";
 import type { IoError, NaiveError } from "../core/effect/errors.ts";
 import { VentureFs, type VentureFsShape } from "../core/effect/fs.ts";
@@ -71,9 +69,9 @@ type DoorCall = (args: RouterArgs) => Effect.Effect<RouterAnswer, NaiveError>;
 
 /**
  * Reads `capabilities/metrics/<metric>.json` and each of its `sources` in `dir`, computes the figure, and writes one
- * `capabilities/metric-readings/<metric>-<as_of>` record through the door (actor code, via program) with `as_of` from
+ * `capabilities/metric-readings/<metric>-<as_of>-<hash of the definition and the inputs>` record through the door (actor agent, as the program of Capabilities 13.0, which owns readings) with `as_of` from
  * the clock, `definition_version` set to the metric's defined_on and `inputs` set to each source's route and version.
- * Answers the id of the reading written.
+ * Answers the id of the reading, which is written once: the same inputs on the same day answer the one already there.
  */
 export const computeReading = Effect.fn("metric/computeReading")(function* (
   dir: string, metric: string, figure: Figure,
@@ -108,15 +106,20 @@ export const computeReading = Effect.fn("metric/computeReading")(function* (
   }
   const figureOut = figure(files.map(({ route, record, version }) => ({ route, record, version })));
   const asOf = localDate(now(), zoneOf(dir));
-  const id = `${metric}-${asOf}`;
-  const reading = { metric, as_of: asOf, value: figureOut.value, count: figureOut.count, definition_version: definedOn, inputs };
+  // The id names what the reading was computed from, so a later reading of the same day stands beside the first and
+  // the same sources give the same reading again, which is already kept and is never written over.
+  const id = `${metric}-${asOf}-${versionOf(Buffer.from(JSON.stringify([definedOn, inputs]))).slice(0, 12)}`;
+  if (yield* fs.exists(ventureFile(dir, `capabilities/metric-readings/${id}.json`))) return id;
+  const reading = { id, metric, as_of: asOf, value: figureOut.value, count: figureOut.count, definition_version: definedOn, inputs };
   const door = theRouter() as DoorCall | null;
   if (!door) return yield* new CannotRun({ message: NO_ROUTER });
-  const args: RouterArgs = { venture: dir, route: `capabilities/metric-readings/${id}`, action: "write", input: reading, actor: "code", via: "program" };
+  const args: RouterArgs = { venture: `./${basename(dir)}`, workspace: dirname(dir), route: `capabilities/metric-readings/${id}`, action: "write", input: reading, actor: "agent", actor_id: "program:13.0", via: "program" };
   const answer: RouterAnswer = yield* door(args).pipe(
     // The door's failure is a refusal seen from here, whatever tag it carries at the router (T7: Refused, no state change).
     Effect.catch((error: NaiveError) => Effect.fail(new Refused({ rule: "door", message: `${error._tag}: ${error.message}` }))),
   );
   if (!answer.ok) return yield* new Refused({ rule: "door", message: answer.error ?? "the door refused the reading" });
+  // A held write is answered ok, with the draft it left. The reading is not there to read, so no id is given.
+  if (field(answer.result, "draft") === true) return yield* new Refused({ rule: "door", message: `the reading ${id} is held for a person, so it is not kept yet` });
   return id;
 });
