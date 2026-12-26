@@ -15,6 +15,10 @@
 // worktree at the skeleton and at the head, and the frozen paths the builder edited. A build with no spec
 // passes them only when main's no-spec-builds.json lists it, and that list may only shrink.
 //
+// A build main does not hold yet also names the design it is built from, or says why it has none (EE-564). Whether that
+// design leaves a question blank is the design grid's to say (src/checks/check-design-grid.ts), and a reason is taken as
+// it is written.
+//
 // What it does not prove: that a five-step line's verdict is right, or that a build realizes the views it names.
 // A person checks those when the design pull request lands.
 
@@ -99,6 +103,9 @@ export const BuildRecord = Schema.Struct({
   five_step: Schema.String,
   decisions: Schema.Array(Schema.String),
   plan: Schema.optional(Schema.Literal(true)),
+  /** The design it is built from, a `*.design.ts` module, or why it has none. A new build says one of the two (EE-564). */
+  design: Schema.optional(Schema.String),
+  no_design: Schema.optional(Schema.String.check(Schema.isPattern(/\S/))),
   spec: Schema.optional(BuildSpec),
 });
 export type BuildRecord = typeof BuildRecord.Type;
@@ -236,6 +243,12 @@ export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<
   return out;
 }
 
+/** One `spec/<id>/design` for each new build that is not a plan: done when it names a design that is there, or says why it has none (EE-564). Pure. */
+export function designNodes(builds: readonly BuildRecord[], fresh: ReadonlySet<string>, there: ReadonlySet<string>): Effective[] {
+  return builds.filter((b) => b.plan !== true && fresh.has(b.id)).map((b) =>
+    node(`spec/${b.id}/design`, b.design === undefined ? b.no_design !== undefined : b.no_design === undefined && b.design.endsWith(".design.ts") && there.has(b.design)));
+}
+
 /**
  * The paths a spec was cut against, pure: each kind's model folder and the kind's contract, `docs/master/<view>/kinds/<kind>.json`,
  * found among `files`, the base's tracked paths. A change to any of them on main after the skeleton makes the frozen
@@ -263,7 +276,7 @@ export function noSpecAdded(base: readonly string[], head: readonly string[]): s
  * The state of the builds in one change, pure. A merge group can carry several pull requests, so the builds are read
  * as one: every view and decision any of them names, and every code path covered by a line of any of their entries.
  */
-export function readiness(changed: readonly string[], builds: readonly BuildRecord[], main: Main, evidence: ReadonlyMap<string, SpecEvidence> = new Map(), shrunk: ReadonlySet<string> = new Set()): Readiness {
+export function readiness(changed: readonly string[], builds: readonly BuildRecord[], main: Main, evidence: ReadonlyMap<string, SpecEvidence> = new Map(), shrunk: ReadonlySet<string> = new Set(), designs: readonly Effective[] = []): Readiness {
   const kind = kindOf(changed);
   const ids = builds.map((b) => b.id);
   if (kind !== "build") return { kind, builds: ids, state: "exempt", gate: null, failing: [] };
@@ -280,7 +293,7 @@ export function readiness(changed: readonly string[], builds: readonly BuildReco
   // pinned beside a new model) or shrink shrink-only lists adds none, so gates 4 to 6 do not read it; gates 1 to 3
   // still do.
   const writesCode = changed.some((f) => !isDocsPath(f) && !generated(f) && !shrunk.has(f));
-  requires.push(...specNodes(builds, evidence, writesCode ? main.noSpec : new Set(ids)));
+  requires.push(...specNodes(builds, evidence, writesCode ? main.noSpec : new Set(ids)), ...(writesCode ? designs : []));
   const edges: Partial<Record<EdgeKind, Effective[]>> = { requires, contains, "naive:cites": cites };
   const r = buildState((e) => edges[e] ?? []);
   return { kind, builds: ids, state: r.s, gate: r.data.gate, failing: r.data.failing };
@@ -494,13 +507,16 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   const changed = lines(yield* git(root, ["diff", "--name-only", `${base}...${head}`]));
   // The change's builds, by id and not by path: a record whose file only moved between the two build folders
   // (EE-361) reads the same at the base, so it is the build it already was, not one this change makes.
-  const builds: BuildRecord[] = [];
+  const builds: BuildRecord[] = [], fresh = new Set<string>(), there = new Set<string>();
   for (const id of new Set(changed.map(buildIdOf).filter((id) => id !== undefined))) {
     const now = yield* recordAt(root, head, id);
     if (now === undefined) continue;
     const before = yield* recordAt(root, base, id);
     if (before?.text === now.text) continue;
-    builds.push(yield* decode(BuildRecord, now.path, now.text));
+    const record = yield* decode(BuildRecord, now.path, now.text);
+    builds.push(record);
+    if (before === undefined) fresh.add(id);
+    if (record.design !== undefined && (yield* show(root, head, record.design).pipe(Effect.option))._tag === "Some") there.add(record.design);
   }
   const folders = lines(yield* git(root, ["ls-tree", "--name-only", base, "docs/master/"])).map((p) => p.slice("docs/master/".length));
   const views = new Map<string, boolean>();
@@ -548,7 +564,9 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   if (builds.length === 0 && isShrinkWork(changed, shrunk, BASELINES, yield* confinedFixes(root, base, head, changed), (f) => isDocsPath(f) || generated(f), globRegExp)) {
     return { kind: "shrink-work", builds: [], state: "exempt", gate: null, failing: [] } satisfies Readiness;
   }
-  return readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, shrunk);
+  // A build on the no-spec list is older than designs too.
+  const asked = new Set([...fresh].filter((id) => !noSpec.has(id)));
+  return readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, shrunk, designNodes(builds, asked, there));
 });
 
 /** What the check prints. */
@@ -556,10 +574,12 @@ export function report(r: Readiness): string[] {
   if (r.state === "exempt") return [`pass  ${r.kind}: not a build, exempt (EE-339)`];
   const who = r.builds.length ? `build ${r.builds.join(", ")}` : "a change to code with no build record";
   if (r.state === "ready") return [`pass  ${who}: ready`];
+  const unnamed = r.failing.some((f) => f.startsWith("spec/") && f.endsWith("/design"))
+    ? [`  A new build's record says one of two things (EE-564): "design", the path of its *.design.ts module, or "no_design", why it has none.`] : [];
   const fix = r.state === "decided" || r.state === "modeled" || r.state === "encoded"
     ? `  Fix the build's spec evidence (D11, "Build specs: gates 4 to 6"), or list a build that predates specs in ${NO_SPEC} on main.`
     : `  Fix on main first (a view, a line in ${FIVE_STEP}/, or a decision), or add <id>.json to this change, in whichever of ${BUILD_DIRS.join(" and ")} its views name.`;
-  return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), fix];
+  return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), ...unnamed, fix];
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
