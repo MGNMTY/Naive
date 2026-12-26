@@ -3,8 +3,9 @@
 Up: [functions](../README.md)
 
 Torian agreed this page on 2026-12-26, with the recommended option on each of its open choices.
-`returned-item`, `consent`, `people-program`, `relationship` and `employee-communication` are built: [Customer Service's catalog](../customer-service/record-types.json) holds the first and [the venture's catalog](./record-types.json) the other four.
-RANKING_LINE
+All six types are built: [Customer Service's catalog](../customer-service/record-types.json) holds `returned-item` and [the venture's catalog](./record-types.json) the other five.
+`prioritization-model` has the three fields asked of it, and Strategy's catalog still owns it.
+`service-run` waits on Service Delivery's pull request 1775.
 `relationship.candidate.requisition` takes an id and names no record type in the data model until Human Capital's `job-requisition` is there (pull request 1840).
 The table of a `consent` record is named `consent_answer`, so that the guest's `consent` table of pull request 1723 keeps its name.
 The specification it was built from is the build record [`shared-record-types`](../../../../../docs/master/builds/shared-record-types.json), the frozen specification [`needed-record-types-shared.ts`](../../checks/needed-record-types-shared.ts) and its acceptance test [`needed-record-types-shared-test.ts`](../../checks/needed-record-types-shared-test.ts).
