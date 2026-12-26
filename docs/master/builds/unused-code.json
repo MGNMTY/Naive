@@ -1,0 +1,46 @@
+{
+  "id": "unused-code",
+  "realizes": [
+    "A4"
+  ],
+  "five_step": "2026-12-26-unused-code",
+  "decisions": [
+    "EE-581"
+  ],
+  "no_design": "It deletes files nothing uses and the lines that name them, and adds no behavior. The one path the demo alone tested, a write locked until a person decides, is now an ordinary test.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-581",
+        "case": "UC-1: if one of the unused files comes back, then the test fails and names it",
+        "test": "packages/daedalus/src/unused-code-test.ts"
+      },
+      {
+        "source": "EE-581",
+        "case": "UC-2: if the page naive dev serves goes with the demo beside it, then the test fails",
+        "test": "packages/daedalus/src/unused-code-test.ts"
+      },
+      {
+        "source": "EE-581",
+        "case": "UC-3: if nothing tests that an agent's write stays locked until a person decides, then the test fails",
+        "test": "packages/daedalus/src/unused-code-test.ts"
+      },
+      {
+        "source": "EE-581",
+        "case": "UC-4: if a README names a file that left, then the test fails and names the README",
+        "test": "packages/daedalus/src/unused-code-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/unused-code-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/unused-code-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}
