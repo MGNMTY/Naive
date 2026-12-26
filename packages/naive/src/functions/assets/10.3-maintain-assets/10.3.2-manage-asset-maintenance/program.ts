@@ -6,7 +6,6 @@ import { askForAFix } from "./10.3.2.7-monitor-maintenance-performance-against-t
 import { activity, changed, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E10_1_1 } from "../../handles.ts";
 import { Contract } from "../../../../records/types/contract.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { MaintenancePlan } from "../../../../records/types/maintenance-plan.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
@@ -56,5 +55,5 @@ export const program = process(e10_3_2, {
   },
   triggers: [{ kind: "request" }, changed(MaintenancePlan, ["targets"]), changed(Metric, ["target"]), changed(MetricReading, ["value"]), changed(WorkOrder, ["failure"]), changed(Contract, ["terms"])],
   requires: { meetings: [E10_1_1] },
-  writes: [FixedAsset, DecisionRecord],
+  writes: [FixedAsset],
 });

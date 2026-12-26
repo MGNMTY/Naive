@@ -6,7 +6,6 @@ import { askWhatAPlaceMustDo } from "./10.1.1.1-confirm-alignment-of-property-re
 import { askForAMarketStudy } from "./10.1.1.2-appraise-the-external-environment/ask-for-a-market-study.ts";
 import { activity, changed, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Lease } from "../../../../records/types/lease.record.ts";
 import { Requirement } from "../../../../records/types/requirement.record.ts";
@@ -26,5 +25,5 @@ export const program = process(e10_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }, changed(Goal, ["statement", "due", "status"]), changed(StrategicInitiative, ["starts", "ends", "status"]), changed(TeamPlan, ["roles"]), changed(Requirement, ["statement", "status"]), changed(Lease, ["end", "rent", "status"])],
-  writes: [Lease, FixedAsset, DecisionRecord],
+  writes: [DecisionRecord],
 });

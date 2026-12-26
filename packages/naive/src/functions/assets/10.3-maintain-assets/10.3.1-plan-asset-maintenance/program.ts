@@ -6,7 +6,6 @@ import { sayWhatTheForecastAssumes } from "./10.3.1.2-analyze-assets-and-predict
 import { specifyMaintenancePoliciesRule } from "./10.3.1.3-specify-maintenance-policies/needs-servicing.ts";
 import { activity, asWhen, changed, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E10_1_1 } from "../../handles.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { MaintenancePlan } from "../../../../records/types/maintenance-plan.record.ts";
 import { WorkOrder } from "../../../../records/types/work-order.record.ts";
@@ -55,5 +54,4 @@ export const program = process(e10_3_1, {
   },
   triggers: [{ kind: "request" }, changed(MaintenancePlan, ["approach", "period"]), changed(FixedAsset, ["useful_life_months", "acquired", "status"]), changed(WorkOrder, ["failure", "performed"])],
   requires: { meetings: [E10_1_1] },
-  writes: [FixedAsset, DecisionRecord],
 });

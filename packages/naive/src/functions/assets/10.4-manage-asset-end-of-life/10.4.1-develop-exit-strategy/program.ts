@@ -5,6 +5,7 @@ import { e10_4_1 } from "./element.ts";
 import { askWhatHappensToIt } from "./10.4.1.2-perform-cost-vs-benefit-analysis-for-replacement/ask-what-happens-to-it.ts";
 import { activity, changed, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E10_1_1 } from "../../handles.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { MaintenancePlan } from "../../../../records/types/maintenance-plan.record.ts";
 import { WorkOrder } from "../../../../records/types/work-order.record.ts";
@@ -20,6 +21,6 @@ export const program = process(e10_4_1, {
     }),
     "10.4.1.2": askWhatHappensToIt,
   },
-  triggers: [{ kind: "request" }, changed(FixedAsset, ["useful_life_months", "status"]), changed(WorkOrder, ["cost", "performed"]), changed(MaintenancePlan, ["capital_lines"])],
+  triggers: [{ kind: "request" }, changed(FixedAsset, ["useful_life_months", "status"]), changed(WorkOrder, ["cost", "performed"]), changed(MaintenancePlan, ["capital_lines"]), changed(DecisionRecord, ["answer"])],
   requires: { meetings: [E10_1_1] },
 });

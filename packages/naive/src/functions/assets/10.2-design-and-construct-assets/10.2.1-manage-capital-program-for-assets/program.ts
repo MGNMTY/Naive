@@ -7,6 +7,7 @@ import { chooseHowItIsPaidFor } from "./10.2.1.3-secure-construction-financing/c
 import { activity, changed, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E10_1_1 } from "../../handles.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { MaintenancePlan } from "../../../../records/types/maintenance-plan.record.ts";
@@ -23,6 +24,6 @@ export const program = process(e10_2_1, {
     }),
     "10.2.1.3": chooseHowItIsPaidFor,
   },
-  triggers: [{ kind: "request" }, changed(MaintenancePlan, ["period", "capital_lines"]), changed(Goal, ["statement", "status"]), changed(Budget, ["opening_cash", "lines", "end"]), changed(FixedAsset, ["useful_life_months", "status"])],
+  triggers: [{ kind: "request" }, changed(MaintenancePlan, ["period", "capital_lines"]), changed(Goal, ["statement", "status"]), changed(Budget, ["opening_cash", "lines", "end"]), changed(FixedAsset, ["useful_life_months", "status"]), changed(DecisionRecord, ["answer"])],
   requires: { meetings: [E10_1_1] },
 });

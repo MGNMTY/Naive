@@ -6,6 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { placeOf } from "../../engine/program/acts.ts";
 import type { Facts, Rec, Task } from "../../engine/program/program.ts";
+import { allPrograms } from "../programs.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import { Goal } from "../../records/types/goal.record.ts";
 import { Request } from "../../records/types/request.record.ts";
@@ -58,4 +59,10 @@ test("a decision is finished only when a person has answered it, and then it sta
   assert.equal(answerTo(facts([], [answered]), id), "recycled");
   assert.equal(p.finished(facts([], [answered])), true);
   assert.deepEqual(briefs(p, facts([], [answered])), [[], []]);
+});
+test("a process that asks for something because of a person's answer starts again when they answer", () => {
+  for (const id of ["10.2.1", "10.4.1"]) {
+    const program = allPrograms.find((p) => p.id === id);
+    assert.ok(program?.triggers?.some((t) => t.kind === "record-state" && t.type.id === DecisionRecord.id && t.fields?.includes("answer")), id);
+  }
 });

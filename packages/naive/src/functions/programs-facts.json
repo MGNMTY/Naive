@@ -12545,8 +12545,6 @@
         }
       ],
       "writes": [
-        "assets/leases/[id]",
-        "assets/register/[id]",
         "decisions/[id]",
         "operations/requests"
       ],
@@ -12738,6 +12736,13 @@
           "fields": [
             "useful_life_months",
             "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
           ]
         }
       ],
@@ -13075,9 +13080,7 @@
         }
       ],
       "writes": [
-        "assets/plans",
-        "assets/register/[id]",
-        "decisions/[id]"
+        "assets/plans"
       ],
       "needs": [
         "assets/plans",
@@ -13184,7 +13187,6 @@
       ],
       "writes": [
         "assets/register/[id]",
-        "decisions/[id]",
         "operations/requests"
       ],
       "needs": [
@@ -13284,6 +13286,13 @@
           "type": "assets/plans",
           "fields": [
             "capital_lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
           ]
         }
       ],
@@ -13562,7 +13571,6 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
         "operations/requests"
       ],
       "needs": [
