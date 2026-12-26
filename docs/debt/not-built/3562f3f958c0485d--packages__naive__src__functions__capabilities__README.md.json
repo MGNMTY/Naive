@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/capabilities/README.md",
+  "anchor": "3562f3f958c0485d",
+  "owner": "F-master",
+  "text": "| [writes.ts](./writes.ts) | What each activity that writes no record today should write, from which fields, and what it does when an input is missing, not good enough, changed or taken back; one `writes.ts` beside each process's program, in the shape of [specified.ts](./specified.ts). No person has agreed it, and the activities themselves are not built. [writes-test.ts](./writes-test.ts) holds it to the schemas and to the register, and [writes-acceptance-test.ts](./writes-acceptance-test.ts) fails until the activities are written |"
+}

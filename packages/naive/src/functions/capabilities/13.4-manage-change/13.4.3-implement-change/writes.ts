@@ -1,0 +1,417 @@
+// What the silent activities of 13.4.3 "Implement change" are to write.
+// A specification for a person to agree (../../specified.ts). No element or program reads it yet.
+
+import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
+import { Connection } from "../../../../records/types/connection.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
+import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
+import { Policy } from "../../../../records/types/policy.record.ts";
+import { Postmortem } from "../../../../records/types/postmortem.record.ts";
+import { Process } from "../../../../records/types/process.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
+import { ProjectStakeholderRegister } from "../../../../records/types/project-stakeholder-register.record.ts";
+import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
+import { asks, type Specifications, type Unspecified } from "../../specified.ts";
+
+export const writes: Specifications = {
+  "13.4.3.1": {
+    leaves: "Each person the change cannot do without has said what they will do for it and on which day they said so, and somebody keeps talking to them.",
+    writes: [
+      {
+        record: ProjectStakeholderRegister, act: "modify", one: "one entry for each person or group whose backing the change needs, not for everyone it touches",
+        fields: {
+          role: { asked: "What does the change need this person for: to say yes, to use it, or to bring others along?" },
+          attitude: { asked: "Where do they stand today, judged by what they have done and not by what you hope?" },
+          sensitivities: { asked: "What worries them about it, in their own words?" },
+          attitude_needed: { computed: ["project-stakeholder-register.influence"], by: "a supporter when they can do much to help or stop it, and neutral is enough for the rest" },
+          channel: { asked: "How do you usually reach them?" },
+          owner: { asked: "Who do they trust, and will that person do the talking?" },
+          frequency: { computed: ["project-stakeholder-register.influence", "project.ends"], by: "every week for those who can do much to help or stop it, and at each date the change reaches for the rest" },
+          agreed: { asked: "What have they said they will do, in a talk with them, and on what day?" },
+        },
+        example: {
+          role: "The people who have to use the new page",
+          attitude: "sceptic",
+          sensitivities: ["Test value: they fear being blamed when the page shows a wrong time"],
+          attitude_needed: "supporter",
+          channel: "the Friday meeting",
+          owner: "test-operations",
+          frequency: "weekly",
+          agreed: [{ what: "Book every new client on the page from February 1", on: "2026-01-02" }],
+        },
+        closes: [2, 3, 4, 6, 7],
+      },
+    ],
+    reads: [
+      {
+        record: Project, for: "what people are asked to back, why it is needed and when it ends", needed: true,
+        missing: { wait: "Nobody can promise to back something that is not written down. It opens once the change has a project." },
+        good: { id: "test-new-booking", name: "Test new booking", purpose: "Test value: clients book without calling", sponsor: "test-founder", status: "active", problem: "Test value: one call in five is missed", ends: "2026-04-30" },
+        poor: { when: "the change is on hold", like: { status: "on-hold" }, then: { wait: "A promise asked for now would be stale when work starts again. It opens when the change is taken up." } },
+        changed: { mark: "Each promise is marked when the change grows or its reason is different, because people said yes to something else." },
+        taken_back: { mark: "Every promise is marked as no longer owed, and each person who gave one is told." },
+      },
+      {
+        record: ProjectStakeholderRegister, for: "who the change touches and how far each can help or stop it", needed: true,
+        missing: { wait: "It opens once 13.4.1.1 has listed who the change touches." },
+        good: { id: "test-front-desk", name: "Test front desk", interest: "Test value: fewer calls", influence: "high", project: "test-new-booking" },
+        poor: { when: "nobody on the list can do much to help or stop it", like: { influence: "low" }, then: { ask: "Whose no would end this change? They are not on the list yet." } },
+        changed: { propose_again: "Somebody who gains more say is talked to again. What they agreed before stays as they said it, with its date." },
+        taken_back: { mark: "What that person agreed to is marked, so that somebody else is asked to do it." },
+      },
+    ],
+    left: [{ contents: [1, 5], why: "They wait for a change plan, a type that is drafted. No type holds what follows if nothing is done, or the case for the change put to each group." }],
+  },
+  "13.4.3.2": {
+    leaves: "The draft of the new way of working is finished, so that people could work by it, one measure says how well it must do, and any change to a system is asked for.",
+    writes: [
+      {
+        record: Process, act: "modify", one: "each draft 13.4.1.7 made, finished here and still a draft. No second one is made, and the old way stays in use until people have moved over",
+        fields: {
+          name: { written: ["process.name", "project.name"], saying: "the work in a few words, so that staff can tell it from the old one" },
+          purpose: { written: ["process.purpose", "project.purpose"], saying: "what it must achieve and for whom" },
+          customers: { computed: ["process.replaces", "process.customers"], by: "the customers of the process it replaces" },
+          trigger: { written: ["process.trigger", "project.deliverables"], saying: "what starts it now" },
+          inputs: { written: ["process.inputs", "process.steps"], saying: "what it takes in, without anything the new steps no longer use" },
+          steps: { written: ["process.steps", "project.problem", "project.deliverables", "connection.title"], saying: "the drafted steps worked back from the result, each with who does it and the system it relies on, a check where a mistake would reach the customer, and no step kept only because it was there" },
+          governed_by: { computed: ["process.replaces", "process.governed_by"], by: "every rule the process it replaces must follow" },
+        },
+        example: {
+          name: "Test booking clients online", purpose: "Test value: every client has a time without having to call", customers: ["Clients"],
+          trigger: "A client opens the booking page", inputs: ["The free times"],
+          steps: [{ id: "choose", do: "Choose a free time on the page", by: "the client", uses: ["test-booking-page"] }, { id: "check", do: "Look over tomorrow's times for clashes", by: "test-assistant", uses: ["test-booking-page"], control_point: true }],
+          governed_by: ["legal/policies/test-client-details"],
+        },
+        closes: [1, 3, 4, 5, 6],
+      },
+      {
+        record: Metric, act: "create", one: "the one measure that says whether the new process does its job. How many people use it is another question, and 13.4.2.7 measures that",
+        fields: {
+          id: { computed: ["process.id"], by: "the new process, then what is counted" },
+          name: { written: ["process.name", "project.problem"], saying: "what is counted, in a few words" },
+          information_need: { written: ["project.problem", "process.purpose"], saying: "whether the new way does better on what was wrong" },
+          kind: { set: "indicator" },
+          entity: { computed: ["process.id"], by: "the id of the new process" },
+          attribute: { asked: "What one thing would show that the new way works better?" },
+          unit: { asked: "Is that a number, days, a percentage or money?" },
+          target: { asked: "What figure is good enough, and is more or less better?" },
+          frequency: { asked: "How often would you act on it?" },
+          owner: { asked: "Who reads it and answers for it?" },
+        },
+        example: {
+          id: "test-booking-clients-next-missed", name: "Test missed bookings", information_need: "Test value: do fewer clients give up before they have a time?", kind: "indicator", entity: "test-booking-clients-next",
+          attribute: "clients who tried to book and did not get a time", unit: "clients", target: { value: 2, direction: "down" }, frequency: "monthly", owner: "test-operations",
+        },
+        closes: [8],
+      },
+      asks({
+        from: "13.4.3.2", wants: ChangeRequest, closes: [7], drawn: ["process.steps", "project.deliverables", "project.starts", "connection.title"], basis: ["process/test-booking-clients-next", "project/test-new-booking", "connection/test-booking-page"],
+        only_when: "a step relies on a system that has to be changed first",
+        saying: "what has to change in which system, who gets it first, what would make you stop, and how to go back to the old way",
+        about: "Test value: turn on client booking on the test booking page. The founder tries it first, then five clients, then all. If two clients get the same time, turn it off and take calls again.",
+      }),
+    ],
+    reads: [
+      {
+        record: Process, for: "the first draft of the new way, and the process it replaces, whose customers and rules it takes over", needed: true,
+        missing: { wait: "There is no draft to finish. It opens once 13.4.1.7 has made one from the way the work is done today." },
+        good: { id: "test-booking-clients-next", name: "Test booking clients", purpose: "Test value: every client has a time", owner: "test-operations", trigger: "A client calls", outputs: ["A booked time"], steps: [{ id: "choose", do: "Choose a free time on the page", by: "the client" }], status: "draft", replaces: "test-booking-clients", change_note: "Test value: clients choose their own time and nobody has to answer the phone" },
+        poor: { when: "the draft has no steps", like: { steps: [] }, then: { wait: "There is nothing to check or to tie to a system. It opens once 13.4.1.7 has written the first steps." } },
+        changed: { mark: "The draft is marked when the way in use today gains a rule or serves somebody new, because the new way must do so too. A step a person changed in the draft is kept." },
+        taken_back: { mark: "The measure and the system request are marked, because the way of working they were made for is not coming." },
+      },
+      {
+        record: Project, for: "what the change must produce, what was wrong before, and whether it was agreed", needed: true,
+        missing: { wait: "It opens once there is a change, because work is not redesigned without a reason." },
+        good: { id: "test-new-booking", name: "Test new booking", purpose: "Test value: clients book without calling", sponsor: "test-founder", status: "active", problem: "Test value: one call in five is missed", starts: "2026-02-01", deliverables: ["A booking page staff and clients use"] },
+        poor: { when: "nobody has agreed to it yet", like: { status: "proposed" }, then: { wait: "Work that people rely on is not redesigned before the change is agreed." } },
+        changed: { propose_again: "A new result means new steps. The draft is changed again and put to its owner, and the way in use today goes on." },
+        taken_back: { mark: "The new process is marked not to be used, and whoever has the system request is told to stop." },
+      },
+      {
+        record: Connection, for: "the outside systems in use today that a step may rely on", needed: false,
+        missing: { go_on: "The steps name each system in plain words, and the result says that none was found on record." },
+        good: { id: "test-booking-page", title: "Test booking page", cluster: "scheduling", status: "connected", authoritative_for: [], sync: { direction: "tool-to-repo" }, access: { reads: [], writes: [] }, events: [], external_id: { field: "id", last_synced: null, provenance: true }, actions: [], idempotency: { key: "id", retries: { max: 1 }, reconciliation: { cadence: "daily", compares: "Test value" } }, exit: { deletion: "Test value", export: "Test value", disconnect: "Test value" }, failure: { stale: [], blocks: [], degrades: [] } },
+        poor: { when: "it is failing", like: { status: "failing" }, then: { go_on: "The step that relies on it says what to do by hand, and the system request asks for it to be mended first." } },
+        changed: { mark: "The steps that use it are marked when it stops doing what they count on." },
+        taken_back: { mark: "The steps that use it are marked, because they cannot be done as written." },
+      },
+    ],
+    left: [{ contents: [2], why: "13.4.1.7 wrote on the draft which process it replaces. This activity reads it there and does not change it." }],
+  },
+  "13.4.3.3": {
+    leaves: "It is decided which jobs move or end and why, and when any does, the dates, the legal notice, a fair way to choose and the training are seen to before anyone's job changes.",
+    writes: [
+      {
+        record: DecisionRecord, act: "create", one: "one decision on the jobs a change moves or ends. It speaks of jobs, not of what is said to each person",
+        fields: {
+          id: { computed: ["project.id"], by: "the change, then the words jobs-that-change" },
+          question: { set: "Which jobs move or end because of this change, and why?" },
+          options: { written: ["project.deliverables", "project.problem", "people.people[].role", "team-plan.roles"], saying: "ways to do the new work, with keeping everyone in a changed job always among them" },
+          answer: { asked: "Which way do you choose, and have you spoken to a lawyer if any job ends?" },
+          reasons: { asked: "Why is this needed, and what else did you consider before ending a job?" },
+          decided_by: { asked: "Who decides this?" },
+          decided_at: { set: "the day the person answered" },
+          status: { set: "decided" },
+        },
+        example: {
+          id: "test-new-booking-jobs-that-change", question: "Which jobs move or end because of this change, and why?",
+          options: ["The assistant's job moves from the phone to looking after the page", "The assistant's job stays, with fewer hours", "The assistant's job ends"],
+          answer: "The assistant's job moves from the phone to looking after the page", reasons: [{ claim: "Test value: the page needs someone every day, and the assistant knows the clients", kind: "for" }],
+          decided_by: "test-founder", decided_at: "2026-01-02", status: "decided",
+        },
+        closes: [1],
+      },
+      {
+        record: Project, act: "modify", one: "the project that is the change, with the dates people's jobs hang on",
+        only_when: "the answer moves or ends a job",
+        fields: {
+          milestones: { asked: "On which day is everyone told, when do talks end, and when does each new job start or old one stop?" },
+        },
+        example: {
+          milestones: [{ id: "people-told", name: "Each person hears it in a talk of their own", due: "2026-01-12" }, { id: "talks-end", name: "Everyone has asked their questions and had an answer", due: "2026-01-26" }, { id: "new-jobs-start", name: "The changed job starts", due: "2026-02-16" }],
+        },
+        closes: [7],
+      },
+      asks({
+        from: "13.4.3.3", wants: Obligation, closes: [6], drawn: ["people.people[].role", "project.starts"], basis: ["people/people", "project/test-new-booking"],
+        only_when: "the answer moves or ends a job",
+        saying: "which duties to consult people, give notice or pay them the law and their contracts set here, and the last day for each, to be answered before anyone is told",
+        about: "Test value: one job changes and none ends. Must the assistant agree to the new duties in writing, and how long before February 16?",
+      }),
+      asks({
+        from: "13.4.3.3", wants: Policy, closes: [3], drawn: ["people.people[].role", "team-plan.roles"], basis: ["people/people", "team-plan/test-plan"],
+        only_when: "more than one person could be chosen, for a new job or to leave",
+        saying: "the rules for choosing who takes a new job, written before any name is considered and the same for everyone",
+        about: "Test value: the person whose work moves is offered the new job first. If two want it, what counts is what they can do, not how long they have been here.",
+      }),
+      asks({
+        from: "13.4.3.3", wants: TrainingPlan, closes: [4], drawn: ["people.people[].skills", "people.people[].role", "team-plan.roles"], basis: ["people/people", "team-plan/test-plan"],
+        only_when: "somebody moves to a job they cannot do yet",
+        saying: "what each person who moves must learn for the new job, by the day it starts, with somebody to ask in the first weeks",
+        about: "Test value: the assistant learns to set and block times on the page by February 16, and sits with operations for the first two weeks.",
+      }),
+    ],
+    reads: [
+      {
+        record: People, for: "who works here, in which role, and what each can do", needed: true,
+        missing: { wait: "It opens once the people of the business are listed, because no job may be moved without knowing whose it is." },
+        good: { venture: "test-business", mode: "team", people: [{ id: "test-assistant", name: "Test assistant", role: "assistant", skills: ["Test value: talking to clients"] }] },
+        poor: { when: "it says one person runs the whole business", like: { mode: "solo" }, then: { ask: "Does anyone else do work for you whose job this would change, paid or not?" } },
+        changed: { mark: "The decision is marked when somebody joins, leaves or changes role. It may now fall on a person it was not made for." },
+        taken_back: { mark: "The decision is marked and nobody is told anything until a person has checked who works here." },
+      },
+      {
+        record: Project, for: "what the change produces, why it is needed and when it starts", needed: true,
+        missing: { wait: "Jobs are not moved without a change that calls for it. It opens once there is one." },
+        good: { id: "test-new-booking", name: "Test new booking", purpose: "Test value: clients book without calling", sponsor: "test-founder", status: "active", problem: "Test value: one call in five is missed", starts: "2026-02-01", deliverables: ["A booking page staff and clients use"] },
+        poor: { when: "the change is on hold", like: { status: "on-hold" }, then: { wait: "Nobody is told that their job may change while the change itself is in doubt." } },
+        changed: { mark: "The decision is marked. A later start only moves the dates, but a smaller change may mean no job has to end." },
+        taken_back: { mark: "The decision is marked at once, and a person speaks to everyone who was told." },
+      },
+      {
+        record: TeamPlan, for: "the roles there will be, so that a person whose job ends can be offered one", needed: false,
+        missing: { go_on: "The choices use the roles people hold today, and the decision says that no team plan was read." },
+        good: { venture: "test-business", roles: [{ id: "test-booking-lead", name: "Test booking lead", occupant: "person", needed_by: "discovery", status: "open" }] },
+        poor: { when: "no role in it is for a person", like: { roles: [{ id: "test-booking-lead", name: "Test booking lead", occupant: "agent", needed_by: "discovery", status: "open" }] }, then: { ask: "Could a person do any part of this role before a job ends because of it?" } },
+        changed: { mark: "The decision is marked when a role opens that somebody who is leaving could take." },
+        taken_back: { mark: "The decision is marked when it moves somebody to a role that is no longer planned." },
+      },
+    ],
+    left: [{ contents: [2, 5, 8], why: "They wait for a job transition and a departure, two types that are drafted. No type holds which job a person moves to, a leaver's last day, terms and help, or what each person asked and was told." }],
+  },
+  "13.4.3.4": {
+    leaves: "There is a dated figure for how many people in each group work the new way, anything they said has an answer, and any date the change has reached is filled in.",
+    writes: [
+      {
+        record: MetricReading, act: "create", one: "one reading for each group each time the measure is due",
+        fields: {
+          id: { computed: ["metric.id", "project-stakeholder-register.id"], by: "the measure, the group and the day" },
+          metric: { copied: "metric.id" },
+          as_of: { set: "the day people were counted" },
+          entity: { copied: "project-stakeholder-register.id" },
+          value: { asked: "How many people in this group did the work the new way this week, seen and not guessed?" },
+          count: { copied: "project-stakeholder-register.headcount" },
+          source: { asked: "How do you know: did you watch, look at the work, or ask them?" },
+        },
+        example: { id: "test-people-on-the-new-way-test-front-desk-2026-01-02", metric: "test-people-on-the-new-way", as_of: "2026-01-02", entity: "test-front-desk", value: 1, count: 2, source: "Test value: looked at who booked each client this week" },
+        closes: [3],
+      },
+      {
+        record: ProjectStakeholderRegister, act: "modify", one: "one entry for each group that said something since the last look",
+        only_when: "a group has said something since the last look",
+        fields: {
+          feedback: { asked: "What have they said about it, on what day, and what did you do about it?" },
+        },
+        example: {
+          feedback: [{ on: "2026-01-02", said: "Test value: the page is slow in the morning", answer: "Asked for it to be looked at, and calls are taken until then" }],
+        },
+        closes: [5],
+      },
+      {
+        record: Project, act: "modify", one: "the project that is the change",
+        only_when: "the change has reached one of its dates",
+        fields: {
+          milestones: { asked: "Which of these dates has the change reached, and on what day?" },
+        },
+        example: {
+          milestones: [{ id: "page-tried", name: "Five clients have booked on the page", due: "2025-12-31", met: "2026-01-02" }, { id: "phone-closes", name: "The phone line for bookings closes", due: "2026-04-30" }],
+        },
+        closes: [6],
+      },
+    ],
+    reads: [
+      {
+        record: Metric, for: "what counts as working the new way, how often it is read and who answers for it, which 13.4.2.7 set", needed: true,
+        missing: { wait: "Without an agreed measure each look would count something else. It opens once 13.4.2.7 has set one." },
+        good: { id: "test-people-on-the-new-way", name: "Test people on the new way", information_need: "Test value: do people book clients on the page?", kind: "base", attribute: "people who did the work the new way", unit: "people", frequency: "weekly", owner: "test-operations", status: "active" },
+        poor: { when: "nobody has agreed to it yet", like: { status: "proposed" }, then: { ask: "Is this the right thing to count before we start counting?" } },
+        changed: { go_on: "Readings taken before stay as they were. The next one counts the new thing, and the two are not set side by side." },
+        taken_back: { mark: "Its readings are marked, so nobody judges the change on them." },
+      },
+      {
+        record: ProjectStakeholderRegister, for: "each group the change touches and how many people are in it", needed: true,
+        missing: { wait: "It opens once 13.4.1.10 has said which groups there are to look at." },
+        good: { id: "test-front-desk", name: "Test front desk", interest: "Test value: fewer calls", headcount: 2, project: "test-new-booking", status: "active" },
+        poor: { when: "the group has broken up", like: { status: "retired" }, then: { go_on: "Nobody is counted there. Its people are counted in the group they joined." } },
+        changed: { go_on: "The next reading counts the group as it then is. The earlier ones say how many there were at the time." },
+        taken_back: { mark: "The readings of that group are marked, so they do not lower or raise the total." },
+      },
+      {
+        record: Project, for: "the dates the change set itself", needed: true,
+        missing: { wait: "It opens once there is a change under way to look at." },
+        good: { id: "test-new-booking", name: "Test new booking", purpose: "Test value: clients book without calling", sponsor: "test-founder", status: "active", milestones: [{ id: "page-tried", name: "Five clients have booked on the page", due: "2025-12-31" }, { id: "phone-closes", name: "The phone line for bookings closes", due: "2026-04-30" }] },
+        poor: { when: "it has no dates to be on time for", like: { milestones: [] }, then: { ask: "What should be done by when, so that you can tell early if it slips?" } },
+        changed: { go_on: "The next look uses the new dates. A date that was moved after it was missed is still told as missed." },
+        taken_back: { mark: "The readings are marked, and no more are taken for a change that was called off." },
+      },
+      {
+        record: MetricReading, for: "the last count of each group, so that one that stands still or slips back is asked why first", needed: false,
+        missing: { go_on: "This is the first look, and every group is asked in the same way." },
+        good: { id: "test-people-on-the-new-way-test-front-desk-2025-12-26", metric: "test-people-on-the-new-way", as_of: "2025-12-26", entity: "test-front-desk", value: 0, count: 2, scenario: "actual" },
+        poor: { when: "it is a forecast and nobody was counted", like: { scenario: "forecast" }, then: { go_on: "It is left out. A group is not said to have slipped from a number that was only hoped for." } },
+        changed: { go_on: "The new count is taken from what people do and not from the last one, so a corrected count changes nothing here." },
+        taken_back: { go_on: "The reading before it takes its place when the next look is compared. The new count stands by itself." },
+      },
+    ],
+    left: [
+      { contents: [1, 2], why: "The measure this activity reads already holds them, and 13.4.2.7 writes it. A second one here could say something else about the same thing." },
+      { contents: [4], why: "It waits for a readiness check, a type that is drafted. A count says who works the new way, not whether they understand it, want it or are able to." },
+      { contents: [7], why: "It waits for a change plan, a type that is drafted. No type holds what is put right while a change runs, by whom and when." },
+    ],
+  },
+  "13.4.3.5": {
+    leaves: "The change has an ending on record: the day, the full cost, the result against the aim, what is still open, the first look back, and who is to hear it.",
+    writes: [
+      {
+        record: Project, act: "modify", one: "the project that is the change, filled in when it ends",
+        fields: {
+          closed_on: { asked: "On which day did the change really end?" },
+          cost_to_date: { asked: "What did it cost in all, counting what is still to be paid?" },
+          issues: { asked: "What is still not right, who will deal with it and by when?" },
+        },
+        example: {
+          closed_on: "2026-01-02",
+          cost_to_date: { value: 2150, currency: "USD" },
+          issues: [{ id: "slow-mornings", what: "Test value: the page is slow in the morning", urgency: "medium", owner: "test-operations", due: "2026-01-31" }],
+        },
+        closes: [1, 2, 6],
+      },
+      {
+        record: MetricReading, act: "create", one: "one closing reading for each aim that has a measure, over all groups together",
+        fields: {
+          id: { computed: ["metric-reading.metric"], by: "the measure, the word result and the day" },
+          metric: { copied: "metric-reading.metric" },
+          as_of: { computed: ["metric-reading.as_of"], by: "the last day every group was counted" },
+          value: { computed: ["metric-reading.value"], by: "the last reading of each group, added up when people were counted, or worked out again from the counts when it is a share" },
+          count: { computed: ["metric-reading.count"], by: "how many people or cases those last readings rest on" },
+          source: { set: "the readings taken while the change ran" },
+          note: { written: ["project.benefits", "metric-reading.value"], saying: "what was aimed for and by when, and whether this falls short" },
+        },
+        example: { id: "test-people-on-the-new-way-result-2026-01-02", metric: "test-people-on-the-new-way", as_of: "2026-01-02", value: 1, count: 2, source: "the readings taken while the change ran", note: "Test value: the aim was 2 people by the end of December. One still takes bookings on paper." },
+        closes: [3],
+      },
+      {
+        record: Process, act: "modify", one: "each process the change replaced, once the new one names it and has an owner",
+        only_when: "everyone has stopped working the old way",
+        fields: {
+          status: { asked: "Has everyone stopped working the old way, so that it can be retired?" },
+        },
+        example: { status: "retired" },
+        closes: [5],
+      },
+      {
+        record: Postmortem, act: "create", one: "one look back at the change, whether it went well or badly. 13.4.4.2 adds what the others say and makes no second",
+        fields: {
+          id: { computed: ["project.id"], by: "the change, then the words looking-back" },
+          title: { written: ["project.name"], saying: "that this looks back on the change" },
+          date: { set: "the day the change ended" },
+          trigger: { set: "requested" },
+          project: { copied: "project.id" },
+          summary: { written: ["project.purpose", "project.benefits", "metric-reading.value"], saying: "what was wanted, what came of it and what did not" },
+          contributing_causes: { asked: "What about the way we work helped or slowed this change? No names." },
+          actions: { asked: "What will we do because of that, who does it and by when?" },
+          lessons: { asked: "What would you tell someone about to make the next change?" },
+          status: { set: "draft" },
+        },
+        example: {
+          id: "test-new-booking-looking-back", title: "Looking back on test new booking", date: "2026-01-02", trigger: "requested", project: "test-new-booking",
+          summary: "Test value: one of two people books clients on the page. The other still uses paper.", contributing_causes: ["People were shown the page a month before they could use it"],
+          actions: [{ action: "Sit with the person who uses paper for one morning", kind: "corrective", owner: "test-operations", due: "2026-01-16", status: "open" }],
+          lessons: ["Show people the new way in the same week they start using it"], status: "draft",
+        },
+        closes: [7],
+      },
+      {
+        record: ProjectStakeholderRegister, act: "modify", one: "one entry for each person or group that was touched, promised something or spoke for the change",
+        only_when: "the entry does not say yet how they hear of the findings",
+        fields: {
+          involvement: { computed: ["project-stakeholder-register.engagement"], by: "a stage named after the change is added for each: those who were asked or worked on it talk the findings over, and the rest are told" },
+        },
+        example: { involvement: [{ stage: "After the change", level: "consult" }] },
+        closes: [8],
+      },
+    ],
+    reads: [
+      {
+        record: Project, for: "what was wanted, what it might cost and when it ran", needed: true,
+        missing: { wait: "There is no change to report on. It opens once there is one that has run." },
+        good: { id: "test-new-booking", name: "Test new booking", purpose: "Test value: clients book without calling", sponsor: "test-founder", status: "active", starts: "2025-10-01", budget: { value: 2000, currency: "USD" }, benefits: [{ what: "Test value: everyone books clients on the page", metric: "test-people-on-the-new-way", target: 2, due: "2025-12-31" }] },
+        poor: { when: "the change was stopped before the end", like: { status: "cancelled" }, then: { go_on: "The findings say that it was stopped, why, and what was spent. A change that failed teaches as much as one that worked." } },
+        changed: { mark: "The look back is marked when a bill or a problem turns up after the end, since its figures were final when people read them." },
+        taken_back: { mark: "The closing reading and the look back are marked, because they tell of a change that is no longer on record." },
+      },
+      {
+        record: MetricReading, for: "the readings 13.4.3.4 took of each group while the change ran", needed: true,
+        missing: { wait: "Without a reading the result would be an opinion. It opens once 13.4.3.4 has taken one." },
+        good: { id: "test-people-on-the-new-way-test-front-desk-2026-01-02", metric: "test-people-on-the-new-way", as_of: "2026-01-02", entity: "test-front-desk", value: 1, count: 2, scenario: "actual" },
+        poor: { when: "it is a forecast and nobody was counted", like: { scenario: "forecast" }, then: { wait: "What was hoped for is not a result. It opens once people have been counted." } },
+        changed: { propose_again: "A corrected count gives a new closing reading beside the first, and those who heard the first are told." },
+        taken_back: { mark: "The closing reading is marked, because part of what it adds up is gone." },
+      },
+      {
+        record: Process, for: "each old way of working and whether anyone still follows it", needed: true,
+        missing: { wait: "It opens once 13.4.1.6 has written down the old way, or nobody can say that it has stopped." },
+        good: { id: "test-booking-clients", name: "Test booking clients", purpose: "Test value: every client has a time", owner: "test-operations", trigger: "A client calls", status: "active" },
+        poor: { when: "it was never in use", like: { status: "draft" }, then: { ask: "Which way of working did people really follow before this change?" } },
+        changed: { mark: "The look back is marked when the old way is taken up again, because the change did not hold." },
+        taken_back: { go_on: "An old way that was dropped from the records has no need to be retired. The findings still say it stopped." },
+      },
+      {
+        record: ProjectStakeholderRegister, for: "who was touched by the change and how closely each took part", needed: true,
+        missing: { wait: "It opens once 13.4.1.1 has said who the change touched, because findings nobody hears change nothing." },
+        good: { id: "test-front-desk", name: "Test front desk", interest: "Test value: fewer calls", engagement: "involve", project: "test-new-booking" },
+        poor: { when: "everyone on the list belongs to another change", like: { project: "test-other-change" }, then: { ask: "Who gave time to this change or had to work differently because of it?" } },
+        changed: { go_on: "Someone added later is told then. Nothing in the findings has to change for it." },
+        taken_back: { go_on: "One reader fewer does not change what was found." },
+      },
+    ],
+    left: [{ contents: [4], why: "It waits for a field that says what a change did to the systems it touched. A change to a system holds only one word for how it went." }],
+  },
+};
+
+export const unspecified: readonly Unspecified[] = [];

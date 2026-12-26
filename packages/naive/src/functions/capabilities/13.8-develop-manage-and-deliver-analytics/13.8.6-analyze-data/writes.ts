@@ -1,0 +1,88 @@
+// What the silent activities of 13.8.6 "Analyze data" are to write.
+// A specification for a person to agree (../../specified.ts). No element or program reads it yet.
+
+import { Bet } from "../../../../records/types/bet.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
+import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
+import { asks, type Specifications, type Unspecified } from "../../specified.ts";
+
+export const writes: Specifications = {
+  "13.8.6": {
+    leaves: "One reading holds the figure the study found, and Strategy is asked to set it against the line fixed beforehand and to say what it means for the claim. The spread, the range and the odd cases have no record yet.",
+    writes: [
+      {
+        record: MetricReading, act: "create", one: "one reading for each measure the study worked out. Where the same measure was forecast, the two are compared whenever they are shown",
+        fields: {
+          id: { set: "the measure and the last day the data covers" }, metric: { copied: "metric.id" },
+          as_of: { set: "the last day the data covers" },
+          value: { computed: ["metric.measurement_function", "metric.sources"], by: "the measure's own rule, run over the prepared data" },
+          count: { computed: ["metric.sources"], by: "how many cases the figure rests on, after those the plan leaves out" },
+          scenario: { set: "actual" },
+          source: { computed: ["metric.sources"], by: "the one source of the measure that the data was read from" },
+          note: { written: ["metric.limitations", "pre-registration.exclusions", "metric-reading.value"], saying: "what the figure cannot tell, who was left out of it, and how far it is from what was expected when somebody wrote that down" },
+        },
+        example: {
+          id: "left-over-price-2026-01-02", metric: "left-over-price", as_of: "2026-01-02", value: 62, count: 34, scenario: "actual", source: "test-leaving-form",
+          note: "Test value: it cannot tell what clients who gave no answer thought. Two clients who moved away were left out. We had expected 50.",
+        },
+        closes: [7],
+      },
+      asks({
+        from: "13.8.6", wants: PreRegistration, closes: [1, 2], drawn: ["pre-registration.thesis", "pre-registration.measures", "pre-registration.method"], basis: ["pre-registration/test-price-plan", "bet/test-price-drives-leaving"],
+        saying: "the figure found for each measure beside the line fixed for it, and every step done differently from the plan, with why and which figure it touches. The plan itself is not reworded",
+        about: "Test value: the line was half and the figure is 62 percent, so it passes. We stopped at 34 clients and not at 30, because four answers came on the same day.",
+      }),
+      asks({
+        from: "13.8.6", wants: Bet, closes: [8], drawn: ["bet.statement", "bet.falsified_by", "pre-registration.measures"], basis: ["bet/test-price-drives-leaving", "pre-registration/test-price-plan"],
+        saying: "whether the figure tells for or against each claim, in plain words. The verdict is left to a person",
+        about: "Test value: this tells for the claim. 62 in 100 clients who left named the price first. It does not show that a lower price would have kept them.",
+      }),
+    ],
+    reads: [
+      {
+        record: Bet, for: "the claim under test and what would show it wrong", needed: true,
+        missing: { wait: "With no claim, any pattern in the data looks like an answer. It opens once 13.8.3 has asked for one and it stands." },
+        good: { id: "test-price-drives-leaving", kind: "empirical", statement: "Test value: most clients who leave do so because of the price", falsified_by: "Test value: fewer than half name the price", status: "proposed" },
+        poor: { when: "the claim was withdrawn", like: { status: "withdrawn" }, then: { ask: "This claim was withdrawn. Which claim should the data be held against now?" } },
+        changed: { mark: "The figure still stands. What it was said to mean is marked, because it was said of the old wording." },
+        taken_back: { mark: "The figure is kept as a fact, and marked as telling for or against nothing." },
+      },
+      {
+        record: PreRegistration, for: "the line, the way of working it out and who is left out, all fixed before the result was seen", needed: true,
+        missing: { wait: "A line drawn after the result is seen proves nothing. It opens once the plan is there." },
+        good: {
+          id: "test-price-plan", status: "registered", registered_at: "2026-01-01T09:00:00Z", registered_by: "test-founder",
+          thesis: { statement: "Test value: most clients who leave do so because of the price", falsified_if: "Test value: fewer than half name the price" },
+          method: { who: "Test value: clients who left last year", how_many: 30, recruitment: "Test value: all of them are asked", asked_or_observed: "Test value: why did you leave?", analysis: "Test value: the share who named the price first" },
+          measures: [{ id: "named-price-first", statement: "Test value: clients who left and named the price first", threshold: { operator: ">=", value: 50, unit: "percent", set_by: "test-founder" }, judged_by: "2026-01-23", source: "test-leaving-form" }],
+          exclusions: [{ statement: "Test value: clients who moved away", why: "Test value: no price would have kept them" }],
+          on_pass: { action: "persevere", what: "Test value: try a lower price for the second month" }, on_fail: { action: "stop", what: "Test value: leave the price as it is" },
+          assumptions: [{ id: "clients-say-why", statement: "Test value: clients say the true reason", criticality: "high", uncertainty: "medium" }],
+        },
+        poor: { when: "nobody has fixed the plan yet", like: { status: "draft" }, then: { wait: "A draft can still be bent to fit the result. It opens once a person has fixed it." } },
+        changed: { propose_again: "A fixed plan changes only by a new version, so the data is analyzed again under that one. The first result stays on file." },
+        taken_back: { mark: "The reading is marked as found without a plan, so nobody takes it for a test that was passed." },
+      },
+      {
+        record: Metric, for: "how the figure is worked out, from which data and what it cannot show", needed: true,
+        missing: { ask: "What exactly is counted here, and out of how many?" },
+        good: { id: "left-over-price", name: "Left over price", information_need: "Test value: why do clients leave?", kind: "derived", attribute: "named the price first", unit: "percent", status: "active", measurement_function: "Test value: clients who named the price first, over all who left and gave a reason", sources: ["test-leaving-form"], limitations: ["Test value: silent clients are not counted"] },
+        poor: { when: "the measure is retired", like: { status: "retired" }, then: { ask: "This measure is no longer used. Which one takes its place?" } },
+        changed: { propose_again: "The figure is worked out again under the new rule, as a new reading. The two are not compared." },
+        taken_back: { mark: "Its readings are marked, since nothing says any longer what they count." },
+      },
+      {
+        record: MetricReading, for: "what was expected of the same measure before the data was looked at", needed: false,
+        missing: { go_on: "The figure stands on its own, and the result says that nobody had written down what they expected." },
+        good: { id: "left-over-price-forecast-2026-01-02", metric: "left-over-price", as_of: "2026-01-02", value: 50, unit: "percent", scenario: "forecast" },
+        poor: { when: "it is an older figure that was found, and not one that was expected", like: { scenario: "actual" }, then: { go_on: "It is shown as the figure before this one, and not as what was expected." } },
+        changed: { go_on: "A reading is never edited. An expectation written after the result is not one, so it is not used." },
+        taken_back: { mark: "The note is marked where it names what was expected. The figure found stands." },
+      },
+    ],
+    left: [{ contents: [3, 4, 5, 6], why: "They wait for analysis-result, which would hold the shape of the data, the method and its assumptions, the range of uncertainty and the unusual values." }],
+  },
+};
+
+export const unspecified: readonly Unspecified[] = [];
