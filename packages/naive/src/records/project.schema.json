@@ -126,6 +126,10 @@
         "currency": {
           "type": "string",
           "pattern": "^[A-Z]{3}$"
+        },
+        "source": {
+          "type": "string",
+          "description": "The budget record the money is drawn from, as finance/budget/<id>"
         }
       }
     },
@@ -168,6 +172,18 @@
           },
           "target": {
             "type": "number"
+          },
+          "for": {
+            "enum": [
+              "business",
+              "customer"
+            ],
+            "description": "Who gains it"
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "description": "The date it should show"
           }
         }
       }
@@ -175,6 +191,230 @@
     "decision": {
       "type": "string",
       "description": "The decision id a person took to start it"
+    },
+    "problem": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What is wrong today or what the chance is, where and since when, in figures where there are any, and why it cannot wait"
+    },
+    "serves": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The goal and policy ids it is for"
+    },
+    "informs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The decision ids its result is written for"
+    },
+    "method": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The way of working chosen, its stages, the checks between them and what is left out"
+    },
+    "dependencies": {
+      "type": "array",
+      "description": "Each other piece of work or outside event it waits on, or that waits on it",
+      "items": {
+        "type": "object",
+        "required": [
+          "on",
+          "side",
+          "needs"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The project or initiative id, or the outside event"
+          },
+          "side": {
+            "enum": [
+              "waits-on",
+              "holds-up"
+            ],
+            "description": "waits-on: this project needs the other. holds-up: the other needs this project"
+          },
+          "needs": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What one needs from the other"
+          },
+          "effect": {
+            "type": "string",
+            "description": "What happens to either side if it slips"
+          },
+          "severity": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "description": "How serious that is"
+          },
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "description": "How sure the estimate is"
+          },
+          "action": {
+            "type": "string",
+            "description": "What will be done about it"
+          },
+          "link_owner": {
+            "type": "string",
+            "description": "Who answers for the link"
+          },
+          "action_owner": {
+            "type": "string",
+            "description": "Who carries out the action"
+          },
+          "raised": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was raised"
+          },
+          "closed": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it stopped mattering"
+          }
+        }
+      }
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Its rank among the projects of its portfolio, 1 first"
+    },
+    "working_agreement": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How often the team meets, where it talks and who keeps it moving"
+    },
+    "hours_allowed": {
+      "type": "number",
+      "minimum": 0,
+      "description": "The working hours that may be spent on it"
+    },
+    "acceptance": {
+      "type": "array",
+      "description": "What must be true for the result to be accepted",
+      "items": {
+        "type": "object",
+        "required": [
+          "test",
+          "accepted_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "test": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The test the result must pass"
+          },
+          "accepted_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who accepts it"
+          },
+          "accepted_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they accepted it. Left out until they have"
+          }
+        }
+      }
+    },
+    "forecast_cost": {
+      "type": "object",
+      "required": [
+        "value",
+        "currency"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "description": "What the work is now expected to cost by its end"
+    },
+    "issues": {
+      "type": "array",
+      "description": "Each problem that has come up on the work",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "what",
+          "owner"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The problem"
+          },
+          "urgency": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "description": "How soon it hurts the work"
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who is dealing with it"
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "description": "When it should be settled"
+          },
+          "settled_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was settled"
+          },
+          "outcome": {
+            "type": "string",
+            "description": "How it was settled"
+          }
+        }
+      }
+    },
+    "closed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the work really ended"
+    },
+    "handed_to": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Who runs the result once the work ends, which is seldom the manager"
     },
     "updated": {
       "type": "string",

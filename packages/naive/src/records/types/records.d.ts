@@ -777,6 +777,10 @@ export type BenchmarkComparison = {
   source?: string;
   /** What the gap would be worth in hours or money a month, and what closing it would take */
   note?: string;
+  /** The peers by name, where the source names them, and how they were picked */
+  peer_selection?: string;
+  /** What differs in definition, period, size or data quality */
+  comparability_note?: string;
   /**
    * When it last changed
    * @format date
@@ -6026,6 +6030,38 @@ export type KnowledgeArticle = {
   review_due?: string;
   /** How many times it has been used to answer someone, which is what says whether keeping it pays */
   reuse_count?: number;
+  /** Its place in the business's own list of subjects */
+  category?: string;
+  /** What only staff may see, whatever the audience */
+  internal_notes?: string;
+  /** The articles it overlaps */
+  related?: {
+    /** The other article's id */
+    article: string;
+    /** What this article does with it */
+    relation: "reuses" | "updates" | "adds-to";
+  }[];
+  /** The person or role whose knowledge it rests on */
+  expert?: string;
+  /**
+   * The day it must be ready
+   * @format date
+   */
+  needed_by?: string;
+  /** The article this one replaces */
+  supersedes?: string;
+  /** How long it must be kept */
+  retain_until?: {
+    /** The policy or obligation that sets how long it is kept */
+    rule: string;
+    /**
+     * The earliest day it may be destroyed, once it is known
+     * @format date
+     */
+    on?: string;
+  };
+  /** Where the kept copy sits and in what format */
+  archive_location?: string;
   /**
    * When it last changed
    * @format date
@@ -7482,6 +7518,21 @@ export type MetricReading = {
     version: string;
   }[];
   /**
+   * The day the data was gathered
+   * @format date
+   */
+  collected_on?: string;
+  /** Each raw figure the value was worked out from */
+  components?: {
+    /** What the figure is */
+    name: string;
+    value: number;
+    /** The unit it is in */
+    unit?: string;
+  }[];
+  /** Who checked the reading, and never the person who took it */
+  verified_by?: string;
+  /**
    * When it last changed
    * @format date
    */
@@ -7535,6 +7586,57 @@ export type Metric = {
     warning?: number;
     breach?: number;
   };
+  /** Which view of the business it takes (Kaplan and Norton's balanced scorecard) */
+  perspective?: "financial" | "customer" | "internal-process" | "learning-and-growth";
+  /** Whether it reads what was done, what was made, whether it was used or what it changed */
+  result_level?: "activity" | "output" | "use" | "outcome";
+  /** What is counted in and what is left out, such as which sites, sources and activities */
+  boundary?: string;
+  /** The parts every reading must be split into, such as by site or by kind of customer */
+  breakdowns?: string[];
+  /** How the first figures are gathered, by whom and with which tool */
+  collection_method?: string;
+  /** How exact a reading must be and how much error it may carry */
+  precision?: string;
+  /** What it cannot show and what it takes for granted, every time it is read */
+  limitations?: string[];
+  /** How a reading is checked and by whom, and what is done when a figure is wrong or missing */
+  verification?: string;
+  /** The published standard it follows, and where it departs from it */
+  standard_reference?: string;
+  /** The starting point */
+  baseline?: {
+    /** The metric reading later ones are compared with */
+    reading: string;
+    /** Why that reading was chosen */
+    why?: string;
+  };
+  /** Why the target is set where it is */
+  target_basis?: string;
+  /** What happens when a reading crosses a band or a limit */
+  response?: {
+    /** What is done first */
+    do: string;
+    /** Which role decides and does it */
+    by: string;
+  };
+  /** What moves the figure, each a metric id where it is measured and plain words where it is not */
+  drivers?: string[];
+  /** How fast the figure can move and how soon the business could act on it */
+  frequency_basis?: string;
+  /** How often readings are put in front of the reviewer, which may be less often than it is read */
+  report_frequency?: "per-run" | "daily" | "weekly" | "monthly" | "quarterly" | "yearly";
+  /** The person or role who reads each result and decides what to do */
+  reviewer?: string;
+  /**
+   * The day the definition was last read against the goals it serves
+   * @format date
+   */
+  last_reviewed?: string;
+  /** What was changed in the definition or why it was withdrawn */
+  change_note?: string;
+  /** The metric this one replaces */
+  supersedes?: string;
   /**
    * When it last changed
    * @format date
@@ -9427,6 +9529,10 @@ export type Postmortem = {
     status: "open" | "done" | "dropped";
     /** The handoff that carries it, by id */
     handoff?: string;
+    /** The contributing cause this action removes, in the same words */
+    answers_cause?: string;
+    /** Its rank among the actions, 1 first */
+    priority?: number;
   }[];
   /** What another process or function can reuse */
   lessons?: string[];
@@ -9434,6 +9540,36 @@ export type Postmortem = {
   status: "draft" | "reviewed" | "closed";
   reviewed_by?: string;
   note?: string;
+  /** The project or change it looks back on, when it is about one */
+  project?: string;
+  /** Which other items, orders or customers may carry the same fault, and how many */
+  extent?: string;
+  /** Who took part in the analysis or was asked, by people record id or role */
+  participants?: string[];
+  /** How the causes were reached */
+  analysis?: {
+    /** How the causes were found, such as five whys or a fault tree */
+    method: string;
+    /** The records, documents and interviews the causes rest on */
+    evidence?: string[];
+  };
+  /** What worked and should be done again */
+  went_well?: string[];
+  /**
+   * The day a person reviewed it
+   * @format date
+   */
+  reviewed_on?: string;
+  /** Its closing, once every action is done or dropped */
+  closed?: {
+    /**
+     * The day it was closed
+     * @format date
+     */
+    on: string;
+    /** Who closed it */
+    by: string;
+  };
 };
 
 /** A plan for one test, fixed before the test runs, at <venture>/strategy/pre-registration/<id>.json (route strategy/pre-registration/[id], EE-220). It is the first durable object of the strategy function: the mission, the vision and the other strategy documents are written after a pre-registration is registered, so the standard of proof is set before the evidence arrives. The practice is preregistration in science (Nosek et al., The preregistration revolution, PNAS 2018), discovery-driven planning's assumption checklist and milestones (McGrath and MacMillan, HBR 1995) and the Test Card's metric and success criterion (Bland and Osterwalder, Testing Business Ideas, 2019). Once a person registers it, the thesis, assumptions, method, measures, thresholds, judged-by dates, exclusions and the actions on a pass and a fail never change: a deviation is appended to deviations, and a real change is a new pre-registration that supersedes this one with a reason, so every deviation stays visible. packages/naive/src/engine/pre-registration.ts holds that rule, the router applies it to every write and packages/naive/src/checks/check-pre-registration.ts checks the registered fields against the version in the blob store. Naive ships no threshold: each one is the venture's own, proposed as a decision a person settles. */
@@ -9719,6 +9855,31 @@ export type Process = {
     by?: string;
     /** True when the step checks or approves before work goes on (APQC 13.1.3.3) */
     control_point?: boolean;
+    /** True when the customer would pay for the step; false for checking, moving, waiting and redoing */
+    adds_value?: boolean;
+    /** The roles asked before the step is done */
+    consulted?: string[];
+    /** The roles told once it is done */
+    informed?: string[];
+    /** The forms, tools, materials and systems it needs, a system by its configuration item id */
+    uses?: string[];
+    /** Where it is done when that matters, such as a station, a room or a page */
+    place?: string;
+    /** What could cause harm or spoil the result, read before the step */
+    caution?: string;
+    /** What must be true before work goes on */
+    passes_when?: string;
+    /** What is done with the work when it does not pass, and who may let it go on */
+    on_fail?: string;
+    /** What it passes to the next role */
+    hands_on?: string;
+    /** Where the path splits: each condition and the step it leads to. Left out when the next step in the list follows */
+    next?: {
+      /** The condition */
+      when: string;
+      /** The step it leads to */
+      step: string;
+    }[];
   }[];
   measures?: {
     /** Runs counted in the window */
@@ -9740,6 +9901,89 @@ export type Process = {
    */
   last_reviewed?: string | null;
   note?: string;
+  /** The hierarchy id of the APQC element it carries out, such as 13.1.3, which is its place under its parent */
+  element?: string;
+  /** The goal it serves, as a goal id or <goal>/<measure> */
+  goal?: string;
+  /** What must be true for a run to be finished */
+  ends_when?: string;
+  /** Work a reader might expect here that belongs elsewhere */
+  excludes?: string[];
+  /** Each input and each output with the other party and what it must meet, in terms that can be measured */
+  requirements?: {
+    /** The input or the output */
+    what: string;
+    /** Whether it comes in or goes out */
+    side: "input" | "output";
+    /** Who supplies the input or receives the output */
+    party?: string;
+    /** What the receiving side needs it to be */
+    must_meet?: string;
+  }[];
+  /** How it connects to other processes */
+  links?: {
+    /** The other process's id */
+    process: string;
+    /** from: the other process feeds this one. to: this one feeds it */
+    side: "from" | "to";
+    /** What goes between them */
+    passes: string;
+  }[];
+  /** The role or person who acts for the owner when the owner is away */
+  deputy?: string;
+  /** Who was asked about it before it was settled */
+  consulted?: {
+    /** The role or person asked */
+    who: string;
+    /**
+     * The day they were asked
+     * @format date
+     */
+    on: string;
+    /** Whether they agree with the part they are given */
+    agreed?: boolean;
+  }[];
+  /** The policies and obligations whose rules it must follow, as record routes such as legal/policies/<id> */
+  governed_by?: string[];
+  /** What a customer would notice if it went wrong. Left out when quality does not rest on it */
+  critical_to_quality?: string;
+  /** What was assumed and what is not answered yet */
+  open_questions?: {
+    /** The assumption or the question */
+    question: string;
+    /** Who can settle it */
+    ask?: string;
+  }[];
+  /** What a run leaves behind as proof that it ran */
+  records_kept?: {
+    /** The record, form or log */
+    record: string;
+    /** Where it is kept */
+    where: string;
+  }[];
+  /** Which wording of the procedure this is */
+  version?: string;
+  /** What differs from the version before */
+  change_note?: string;
+  /** The person who approved this version */
+  approved_by?: string;
+  /**
+   * The day this version was approved
+   * @format date
+   */
+  approved_on?: string;
+  /**
+   * The day this version must be followed
+   * @format date
+   */
+  effective_from?: string;
+  /**
+   * The day it must be read again
+   * @format date
+   */
+  review_due?: string;
+  /** The id of the process this one takes over from */
+  replaces?: string;
 };
 
 /** One plan for a category of spend, for the materials a period needs, or for where stock is held and how it moves: what it covers, what it costs a year, the suppliers in scope, the approach and what it is meant to save. At <business>/supply-chain/procurement-plans/<id>.json (CIPS category management; sales and operations planning). */
@@ -9994,6 +10238,52 @@ export type ProjectStakeholderRegister = {
   frequency?: string;
   /** The person or role who holds the relationship */
   owner?: string;
+  /** How many people the entry stands for */
+  headcount?: number;
+  /** What they already know about it */
+  knows?: string;
+  /** Where they have to stand for the change to hold */
+  attitude_needed?: "champion" | "supporter" | "neutral";
+  /** How closely they take part at each stage */
+  involvement?: {
+    /** The stage of the work */
+    stage: string;
+    /** The level wanted then */
+    level: "inform" | "consult" | "involve" | "collaborate";
+  }[];
+  /** How they are reached, such as a team meeting, a call or a message. Never an address or a number */
+  channel?: string;
+  /** What could confuse or upset them, and what follows if they are told badly */
+  sensitivities?: string[];
+  /** How far money, dates and scope may each move before they object */
+  tolerance?: string;
+  /** What they have said about the work */
+  feedback?: {
+    /**
+     * The day they said it
+     * @format date
+     */
+    on: string;
+    /** What they said */
+    said: string;
+    /** What was done about it */
+    answer?: string;
+  }[];
+  /** What they have agreed to do or back */
+  agreed?: {
+    /** What they agreed to */
+    what: string;
+    /**
+     * The day they agreed
+     * @format date
+     */
+    on: string;
+    /**
+     * The day it was done
+     * @format date
+     */
+    kept_on?: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -10046,6 +10336,8 @@ export type Project = {
   budget?: {
     value: number;
     currency: string;
+    /** The budget record the money is drawn from, as finance/budget/<id> */
+    source?: string;
   };
   cost_to_date?: {
     value: number;
@@ -10057,9 +10349,107 @@ export type Project = {
     /** The metric id that would show it */
     metric?: string;
     target?: number;
+    /** Who gains it */
+    for?: "business" | "customer";
+    /**
+     * The date it should show
+     * @format date
+     */
+    due?: string;
   }[];
   /** The decision id a person took to start it */
   decision?: string;
+  /** What is wrong today or what the chance is, where and since when, in figures where there are any, and why it cannot wait */
+  problem?: string;
+  /** The goal and policy ids it is for */
+  serves?: string[];
+  /** The decision ids its result is written for */
+  informs?: string[];
+  /** The way of working chosen, its stages, the checks between them and what is left out */
+  method?: string;
+  /** Each other piece of work or outside event it waits on, or that waits on it */
+  dependencies?: {
+    /** The project or initiative id, or the outside event */
+    on: string;
+    /** waits-on: this project needs the other. holds-up: the other needs this project */
+    side: "waits-on" | "holds-up";
+    /** What one needs from the other */
+    needs: string;
+    /** What happens to either side if it slips */
+    effect?: string;
+    /** How serious that is */
+    severity?: "low" | "medium" | "high";
+    /** How sure the estimate is */
+    confidence?: "low" | "medium" | "high";
+    /** What will be done about it */
+    action?: string;
+    /** Who answers for the link */
+    link_owner?: string;
+    /** Who carries out the action */
+    action_owner?: string;
+    /**
+     * The day it was raised
+     * @format date
+     */
+    raised?: string;
+    /**
+     * The day it stopped mattering
+     * @format date
+     */
+    closed?: string;
+  }[];
+  /** Its rank among the projects of its portfolio, 1 first */
+  priority?: number;
+  /** How often the team meets, where it talks and who keeps it moving */
+  working_agreement?: string;
+  /** The working hours that may be spent on it */
+  hours_allowed?: number;
+  /** What must be true for the result to be accepted */
+  acceptance?: {
+    /** The test the result must pass */
+    test: string;
+    /** Who accepts it */
+    accepted_by: string;
+    /**
+     * The day they accepted it. Left out until they have
+     * @format date
+     */
+    accepted_on?: string;
+  }[];
+  /** What the work is now expected to cost by its end */
+  forecast_cost?: {
+    value: number;
+    currency: string;
+  };
+  /** Each problem that has come up on the work */
+  issues?: {
+    id: string;
+    /** The problem */
+    what: string;
+    /** How soon it hurts the work */
+    urgency?: "low" | "medium" | "high";
+    /** Who is dealing with it */
+    owner: string;
+    /**
+     * When it should be settled
+     * @format date
+     */
+    due?: string;
+    /**
+     * The day it was settled
+     * @format date
+     */
+    settled_on?: string;
+    /** How it was settled */
+    outcome?: string;
+  }[];
+  /**
+   * The day the work really ended
+   * @format date
+   */
+  closed_on?: string;
+  /** Who runs the result once the work ends, which is seldom the manager */
+  handed_to?: string;
   /**
    * When it last changed
    * @format date

@@ -139,6 +139,154 @@
         }
       }
     },
+    "perspective": {
+      "enum": [
+        "financial",
+        "customer",
+        "internal-process",
+        "learning-and-growth"
+      ],
+      "description": "Which view of the business it takes (Kaplan and Norton's balanced scorecard)"
+    },
+    "result_level": {
+      "enum": [
+        "activity",
+        "output",
+        "use",
+        "outcome"
+      ],
+      "description": "Whether it reads what was done, what was made, whether it was used or what it changed"
+    },
+    "boundary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What is counted in and what is left out, such as which sites, sources and activities"
+    },
+    "breakdowns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The parts every reading must be split into, such as by site or by kind of customer"
+    },
+    "collection_method": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How the first figures are gathered, by whom and with which tool"
+    },
+    "precision": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How exact a reading must be and how much error it may carry"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What it cannot show and what it takes for granted, every time it is read"
+    },
+    "verification": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How a reading is checked and by whom, and what is done when a figure is wrong or missing"
+    },
+    "standard_reference": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The published standard it follows, and where it departs from it"
+    },
+    "baseline": {
+      "type": "object",
+      "required": [
+        "reading"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "reading": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The metric reading later ones are compared with"
+        },
+        "why": {
+          "type": "string",
+          "description": "Why that reading was chosen"
+        }
+      },
+      "description": "The starting point"
+    },
+    "target_basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the target is set where it is"
+    },
+    "response": {
+      "type": "object",
+      "required": [
+        "do",
+        "by"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "do": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What is done first"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Which role decides and does it"
+        }
+      },
+      "description": "What happens when a reading crosses a band or a limit"
+    },
+    "drivers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What moves the figure, each a metric id where it is measured and plain words where it is not"
+    },
+    "frequency_basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How fast the figure can move and how soon the business could act on it"
+    },
+    "report_frequency": {
+      "enum": [
+        "per-run",
+        "daily",
+        "weekly",
+        "monthly",
+        "quarterly",
+        "yearly"
+      ],
+      "description": "How often readings are put in front of the reviewer, which may be less often than it is read"
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person or role who reads each result and decides what to do"
+    },
+    "last_reviewed": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the definition was last read against the goals it serves"
+    },
+    "change_note": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What was changed in the definition or why it was withdrawn"
+    },
+    "supersedes": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The metric this one replaces"
+    },
     "updated": {
       "type": "string",
       "format": "date",

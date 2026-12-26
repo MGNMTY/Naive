@@ -20,7 +20,7 @@ A view that owns a node kind may declare a document kind bound to it, as the Dec
 
 A section whose record is missing renders its RecordMissing chain ([B8](../B8-inputs-import-fail-request/README.md)): what is blocked, who owns it, what it would take. Master and key documents are views beside the web app's other views, such as a CRM board, a table and a calendar.
 
-Each of the 57 document kinds in today's catalog maps to a master or key document. Nobody has written that mapping yet.
+Each of the 66 document kinds in today's catalog maps to a master or key document. Nobody has written that mapping yet.
 
 ## Working copies
 

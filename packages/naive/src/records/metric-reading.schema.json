@@ -94,6 +94,42 @@
         }
       }
     },
+    "collected_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the data was gathered"
+    },
+    "components": {
+      "type": "array",
+      "description": "Each raw figure the value was worked out from",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the figure is"
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "description": "The unit it is in"
+          }
+        }
+      }
+    },
+    "verified_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Who checked the reading, and never the person who took it"
+    },
     "updated": {
       "type": "string",
       "format": "date",
