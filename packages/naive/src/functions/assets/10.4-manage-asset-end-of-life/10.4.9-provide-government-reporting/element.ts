@@ -12,6 +12,7 @@ import { Lease } from "../../../../records/types/lease.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { PartDisposition } from "../../../../records/types/part-disposition.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { WasteManifest } from "../../../../records/types/waste-manifest.record.ts";
 
 const FileReturnRequest = owed("file-return", "request", "a request kind with no module yet", "file return");
@@ -38,6 +39,7 @@ export const e10_4_9: Element = {
   outputs: proposed([
     { record: AssetReturnDocument, type: "compiled", place: "inside" },
     { record: FileReturnRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["compiled","stored"], VIEW_DRAFT),
   inputs: proposed([

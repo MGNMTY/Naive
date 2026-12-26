@@ -6,6 +6,7 @@ import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../m
 import { AssetsAgent, DispositionDue, DispositionDueComputation, DispositionRouteDecision } from "../../../../shared/owed.ts";
 import { HazardousSubstance } from "../../../../../records/types/hazardous-substance.record.ts";
 import { WasteStream } from "../../../../../records/types/waste-stream.record.ts";
+import { WorkOrder } from "../../../../../records/types/work-order.record.ts";
 
 // APQC PCF 8.0, element 12184, name: "Recognize need to disposition hazardous materials/waste"
 // APQC PCF 8.0, element 12184, definition: "Identifying and establishing approaches to dispose of hazardous materials/waste."
@@ -26,9 +27,13 @@ export const e10_4_11_5: Element = {
   outputs: proposed([
     { record: DispositionDue, type: "computed", place: "inside", by: DispositionDueComputation },
     { record: WasteStream, type: "stored", place: "inside" },
+    { record: WorkOrder, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored","computed"], CONTRACT_CHOICE),
-  inputs: proposed([{ record: HazardousSubstance, place: "inside" }], CONTRACT_CHOICE),
+  inputs: proposed([
+    { record: HazardousSubstance, place: "inside" },
+    { record: WorkOrder, place: "inside" },
+  ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
   trigger: derived(opensOnWhatItReads),

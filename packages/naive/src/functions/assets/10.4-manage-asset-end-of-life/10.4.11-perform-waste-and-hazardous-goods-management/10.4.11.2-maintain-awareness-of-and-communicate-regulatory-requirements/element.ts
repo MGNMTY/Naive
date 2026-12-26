@@ -6,6 +6,7 @@ import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../m
 import { AssetsAgent, HazardousWasteAndTransportRulesControl, RegisterObligationRequest } from "../../../../shared/owed.ts";
 import { HazardousSubstance } from "../../../../../records/types/hazardous-substance.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 12181, name: "Maintain awareness of and communicate regulatory requirements"
 // APQC PCF 8.0, element 12181, definition: "Understanding and communicating hazardous material regulatory requirements."
@@ -23,7 +24,10 @@ export const e10_4_11_2: Element = {
     shown: proposed({ record: Obligation }, TEMPLATE_DRAFT),
     broken: proposed({ record: Obligation }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: RegisterObligationRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: RegisterObligationRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: HazardousSubstance, place: "inside" },

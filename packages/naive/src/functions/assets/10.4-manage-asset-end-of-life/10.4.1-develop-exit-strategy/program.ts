@@ -2,9 +2,12 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e10_4_1 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { askWhatHappensToIt } from "./10.4.1.2-perform-cost-vs-benefit-analysis-for-replacement/ask-what-happens-to-it.ts";
+import { activity, changed, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E10_1_1 } from "../../handles.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
+import { MaintenancePlan } from "../../../../records/types/maintenance-plan.record.ts";
+import { WorkOrder } from "../../../../records/types/work-order.record.ts";
 
 export const program = process(e10_4_1, {
   title: "Develop exit strategy",
@@ -15,14 +18,8 @@ export const program = process(e10_4_1, {
       exit: unchecked,
       tasks: {},
     }),
-    "10.4.1.2": activity({
-      title: "Perform cost vs. benefit analysis for replacement",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "10.4.1.2": askWhatHappensToIt,
   },
-  triggers: [{ kind: "request" }],
+  triggers: [{ kind: "request" }, changed(FixedAsset, ["useful_life_months", "status"]), changed(WorkOrder, ["cost", "performed"]), changed(MaintenancePlan, ["capital_lines"])],
   requires: { meetings: [E10_1_1] },
-  writes: [DecisionRecord],
 });

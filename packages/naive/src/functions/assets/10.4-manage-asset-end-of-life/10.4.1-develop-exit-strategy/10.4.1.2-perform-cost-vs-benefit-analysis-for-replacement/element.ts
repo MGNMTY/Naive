@@ -4,8 +4,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { AssetDispositionDecision, AssetsAgent, CapitalPlan, EndOfLifeWatchlist, EndOfLifeWatchlistComputation, ReplacementRequest } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
+import { MaintenancePlan } from "../../../../../records/types/maintenance-plan.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 import { WorkOrder } from "../../../../../records/types/work-order.record.ts";
 
 // APQC PCF 8.0, element 21577, name: "Perform cost vs. benefit analysis for replacement"
@@ -27,6 +30,8 @@ export const e10_4_1_2: Element = {
   outputs: proposed([
     { record: AssetDispositionDecision, type: "stored", place: "inside" },
     { record: ReplacementRequest, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
@@ -34,6 +39,7 @@ export const e10_4_1_2: Element = {
     { record: FixedAsset, place: "inside" },
     { record: WorkOrder, place: "inside" },
     { record: CapitalPlan, place: "inside" },
+    { record: MaintenancePlan, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: DecisionRights, source: E10_4_1 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),
