@@ -1,0 +1,44 @@
+{
+  "id": "strategy-document-fields",
+  "realizes": [
+    "B2"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-483",
+    "EE-283"
+  ],
+  "no_design": "It adds no part of its own: four optional fields on three record types that exist, so two strategy documents can draw on them.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B2",
+        "case": "each new field takes a value of its shape and refuses one of the wrong shape",
+        "test": "packages/naive/src/records/strategy-document-fields-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a record written before the field existed still meets its schema",
+        "test": "packages/naive/src/records/strategy-document-fields-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a unit that serves a segment the business does not hold is refused by name, and one that serves a segment it holds passes",
+        "test": "packages/naive/src/records/strategy-document-fields-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/records/strategy-document-fields-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/records/strategy-document-fields-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XDbpos5UANVDjz7hobYQcV"
+  }
+}
