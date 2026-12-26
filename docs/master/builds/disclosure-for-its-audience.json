@@ -40,7 +40,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/disclose-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "81993a04763c53933d64345e6ef80e79c0dcc534",
     "frozen": [
       "packages/naive/src/interfaces/tests/disclose-test.ts"
     ],
