@@ -21,7 +21,7 @@ const NOTHING = new Refused({ rule: "nothing", message: "This link does not lead
 /** The agreement with the business's name in its words. */
 const shown = (kept: unknown): Effect.Effect<Agreement> => Schema.decodeUnknownEffect(Agreement)(kept).pipe(Effect.orDie, Effect.map((a) => {
   const named = (s: string): string => s.replaceAll("{business}", a.business), w = a.says;
-  return { ...a, says: { title: named(w.title), opens: named(w.opens), agree: named(w.agree), free: named(w.free), policy: named(w.policy) } };
+  return { ...a, says: { title: named(w.title), opens: named(w.opens), agree: named(w.agree), free: named(w.free), policy: { title: named(w.policy.title), parts: w.policy.parts.map((p) => ({ title: named(p.title), text: named(p.text) })) } } };
 }));
 
 export const GuestsLive = Layer.effect(Guests, Effect.gen(function* () {

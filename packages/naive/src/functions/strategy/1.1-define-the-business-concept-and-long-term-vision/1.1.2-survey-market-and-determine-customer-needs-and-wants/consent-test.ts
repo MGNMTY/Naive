@@ -61,10 +61,11 @@ describe("what a guest agreed to before a talk", { concurrency: 1 }, () => {
     const setUp = [change("contact", "p-0", 0, { customer_type: "test", found_through: "introduced" }), change("outreach", "o-0", 0, { contact: "p-0", channel: "email", direction: "out", purpose: "invite", status: "waiting-for-yes" })];
     good(await as("founder", setUp));
     assert.equal(await as("founder", [["select consent_link('o-0')"]]), "words-not-agreed");
-    const agree = ["select agree_wording(id, $1) from consent_wording", "https://example.com/privacy"] as const;
+    const agree = ["select agree_wording(id) from consent_wording"] as const;
     assert.equal(await as("their-ai", [agree]), "person-only");
     assert.equal(await as("investor", [agree]), "no-right");
-    for (const none of [null, "", "http://example.com/privacy", "javascript:alert(1)"]) assert.equal(await as("founder", [[agree[0], none]]), "no-policy", `a privacy policy at ${String(none)}`);
+    for (const policy of [undefined, "https://example.com/privacy", { title: "TEST", parts: [] }, { title: "TEST", parts: [{ title: "TEST", text: " " }] }])
+      await assert.rejects(owner.query("insert into consent_wording (id, says) select encode(sha256(convert_to(w::text, 'UTF8')), 'hex'), w from (select $1::text::jsonb) x(w)", [JSON.stringify({ title: "TEST", policy })]), /has_a_policy/, `words with the policy ${JSON.stringify(policy)}`);
     good(await as("founder", [agree])); good(await as("founder", [["select consent_link('o-0')"]]));
   });
 

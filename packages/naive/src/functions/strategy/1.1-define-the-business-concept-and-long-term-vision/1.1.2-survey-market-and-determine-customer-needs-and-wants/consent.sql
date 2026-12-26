@@ -6,13 +6,15 @@
 --
 -- An answer is never changed. The newest one counts, and a no in it ends what an earlier one agreed to.
 
--- The exact words a guest reads. The id is worked out from them, so an answer always leads back to what was read.
-create table consent_wording (id text primary key check (id = encode(sha256(convert_to(says::text, 'UTF8')), 'hex')), says jsonb not null);
--- A person's yes to asking their guests with these words, and where the business's privacy policy is, which the page links to.
+-- The exact words a guest reads, the privacy policy among them. The id is worked out from all of them, so an answer always
+-- leads back to what was read, and a policy that changes is another wording.
+create table consent_wording (id text primary key check (id = encode(sha256(convert_to(says::text, 'UTF8')), 'hex')), says jsonb not null,
+  constraint has_a_policy check (coalesce(jsonb_path_exists(says, '$.policy.parts[*].text ? (@ like_regex "[^[:space:]]")'), false)));
+-- A person's yes to asking their guests with these words. The policy in them is then what the business promises.
 -- No link is made for a business before one.
 create table wording_agreed (
   business text not null references business, wording text not null references consent_wording, person text not null references person,
-  policy text not null check (policy ~ '^https://[^[:space:]]+$'), at timestamptz not null default clock_timestamp(), primary key (business, wording)
+  at timestamptz not null default clock_timestamp(), primary key (business, wording)
 );
 -- A link in an invitation. Only the hash of its secret is kept. It does not run out, because a guest may always say no.
 create table consent_link (
@@ -72,14 +74,13 @@ $$;
 create trigger of_its_guest before insert or update on interview for each row execute function of_its_guest();
 
 -- A person says that their business asks its guests with these words.
-create function agree_wording(wid text, policy_at text) returns void language plpgsql security definer set search_path = public, pg_temp as $$
+create function agree_wording(wid text) returns void language plpgsql security definer set search_path = public, pg_temp as $$
   begin
     perform hold_still();
     if through() is not null then perform refuse('person-only', format('only a person agrees the words a guest reads, and this connection is %s''s', through())); end if;
     if not i_can('approve', 'interview') then perform refuse('no-right', format('%s may not agree the words a guest reads', me())); end if;
-    insert into wording_agreed (business, wording, person, policy) values (here(), wid, me(), policy_at) on conflict (business, wording) do update set policy = excluded.policy, person = excluded.person, at = excluded.at;
+    insert into wording_agreed (business, wording, person) values (here(), wid, me()) on conflict (business, wording) do update set person = excluded.person, at = excluded.at;
   exception when foreign_key_violation then perform refuse('no-record', 'there is no such wording');
-    when check_violation or not_null_violation then perform refuse('no-policy', 'the address of the privacy policy must begin with https://');
   end
 $$;
 -- The secret of a link for one invitation, for the program that writes the mail. An AI asks for the mail and never sees this,
@@ -97,9 +98,9 @@ create function consent_link(oid text) returns text language plpgsql security de
 $$;
 -- What a guest sees: the words, whose talk it is, and their own answer. Nothing for a secret nobody made.
 create function consent_look(secret text) returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
-  select jsonb_build_object('business', b.name, 'wording', w.id, 'says', w.says, 'policy', p.policy, 'starts', i.starts_at, 'began', coalesce(i.starts_at <= clock_timestamp(), false),
+  select jsonb_build_object('business', b.name, 'wording', w.id, 'says', w.says, 'starts', i.starts_at, 'began', coalesce(i.starts_at <= clock_timestamp(), false),
     'answer', (select jsonb_build_object('agreed', c.agreed, 'at', c.at) from consent c where c.business = l.business and c.outreach = l.outreach order by c.n desc limit 1))
-  from consent_link l join business b on b.id = l.business join consent_wording w on w.id = l.wording join wording_agreed p on p.business = l.business and p.wording = l.wording
+  from consent_link l join business b on b.id = l.business join consent_wording w on w.id = l.wording
     left join interview i on i.business = l.business and i.came_from = l.outreach and i.status not in ('missed', 'cancelled')
   where l.token_sha256 = encode(sha256(convert_to(secret, 'UTF8')), 'hex')
 $$;
@@ -130,7 +131,7 @@ create policy reads on recording for select to naive_app using (business = here(
 create policy adds on recording for insert to naive_app with check (business = here() and i_can('write', 'recording'));
 grant select on consent_wording, wording_agreed, consent, recording to naive_app;
 grant insert (business, interview, place) on recording to naive_app;
-revoke all on function consent_since(text, text), must_have_agreed(text, text, text, timestamptz), only_if_agreed(), of_its_guest(), agree_wording(text, text), consent_link(text), consent_look(text), consent_answer(text, boolean) from public;
-grant execute on function consent_since(text, text), agree_wording(text, text), consent_link(text) to naive_app;
+revoke all on function consent_since(text, text), must_have_agreed(text, text, text, timestamptz), only_if_agreed(), of_its_guest(), agree_wording(text), consent_link(text), consent_look(text), consent_answer(text, boolean) from public;
+grant execute on function consent_since(text, text), agree_wording(text), consent_link(text) to naive_app;
 -- The page's server alone answers for a guest, and only for one whose secret it was given.
 grant execute on function consent_look(text), consent_answer(text, boolean) to naive_page;

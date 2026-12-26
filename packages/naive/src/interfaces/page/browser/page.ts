@@ -152,12 +152,12 @@ const signIn = Effect.gen(function* () {
 });
 /** The box is always drawn empty, also for a guest who ticked it before. Once the talk began it cannot be ticked. */
 const drawAgreement = (a: Agreement, asks: boolean): void => {
-  const { says, answer: last } = a, box = at<HTMLInputElement>("agree-box"), policy = at<HTMLAnchorElement>("agree-policy");
+  const { says, answer: last } = a, box = at<HTMLInputElement>("agree-box");
   at("agree-title").textContent = says.title; at("agree-opens").textContent = says.opens;
   put("agree-when", a.starts === null ? null : a.began ? "The talk has begun, so you can no longer agree to it." : `The talk is on ${when(a.starts)}.`);
   put("agree-now", last === null ? null : `Your answer from ${when(last.at)}: ${last.agreed ? "I agree. The talk is recorded, and the recording and transcript are kept." : "I don't agree. Nothing is recorded."}`);
   at("agree-says").textContent = says.agree; at("agree-free").textContent = says.free; box.checked = false; box.disabled = a.began;
-  policy.textContent = says.policy; policy.href = a.policy;
+  at("agree-policy").textContent = says.policy.title; at("agree-parts").replaceChildren(...says.policy.parts.flatMap((p) => [made("h2", p.title), made("p", p.text)]));
   at("agree-form").hidden = !asks; at("agree-change").hidden = asks || (a.began && !last?.agreed);
   show("agree");
 };
