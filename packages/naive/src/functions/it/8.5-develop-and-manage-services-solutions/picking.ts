@@ -1,12 +1,15 @@
 // What the activities of 8.5 ask of an input record when they pick their work: whether it still counts, and whether a link
 // it carries leads to the thing the work is about. A link that is not filled in says nothing, so it rules nothing out.
 import { valuesAt } from "../../../core/field-path.ts";
-import type { Rec } from "../../../engine/program/program.ts";
+import { placeOf } from "../../../engine/program/acts.ts";
+import type { Facts, Rec } from "../../../engine/program/program.ts";
+import type { RecordHandle } from "../../../records/record-type.ts";
+import type { Item } from "../as-specified.ts";
 
 /** The words and numbers a record holds at a path, those of a list one by one, without the empty ones. */
 export const at = (r: Rec, path: string): readonly string[] => valuesAt(r.value, path).flat().filter((v) => v !== null && v !== undefined && v !== "").map(String);
 
-const OVER: readonly string[] = ["retired", "deleted", "cancelled", "completed"];
+const OVER: readonly string[] = ["retired", "deleted", "superseded", "cancelled", "withdrawn", "rejected", "completed", "dropped", "met", "missed", "revoked"];
 /** Whether a record still counts: its state does not say that it is over. */
 export const counts = (r: Rec): boolean => !at(r, "status").some((s) => OVER.includes(s));
 
@@ -22,5 +25,17 @@ export const planOfMoney = (budgets: readonly Rec[], today: string): readonly Re
   const plan = begun.find((b) => first(b, "end") >= month) ?? begun[0];
   return plan === undefined ? [] : [plan];
 };
+/**
+ * The records an activity made under ids that begin so, for things that are no longer there. No input calls for them any
+ * more, so each is worked on once again to say so, and what becomes of it is for its owner.
+ */
+export const leftBehind = (f: Facts, type: RecordHandle, begins: string, called: readonly Item[]): readonly Rec[] =>
+  (f.records.get(placeOf(type)) ?? []).filter((r) => r.id.startsWith(begins) && counts(r) && !called.some((i) => i.about === r.id));
 /** The day so many days after another. */
 export const daysOn = (today: string, days: number): string => new Date(Date.parse(today.slice(0, 10)) + days * 86_400_000).toISOString().slice(0, 10);
+
+export const LIMIT = "limit-";
+/** The id of a need that says what a solution has to live within, made from what sets the limit. */
+export const limitId = (from: string): string => `${LIMIT}${from}`;
+/** Whether a need says what a solution has to live within, and not what it is for. */
+export const isLimit = (r: Rec): boolean => r.id.startsWith(LIMIT);
