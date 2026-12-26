@@ -3791,6 +3791,36 @@
           "as": "list"
         },
         {
+          "id": "channel-roles",
+          "title": "The part each channel plays",
+          "from": "marketing/plans/*.json",
+          "as": "table",
+          "items": "channels",
+          "columns": [
+            {
+              "title": "Plan",
+              "field": "^period"
+            },
+            {
+              "title": "Status",
+              "field": "^status"
+            },
+            {
+              "title": "Channel",
+              "field": "channel"
+            },
+            {
+              "title": "Role",
+              "field": "role"
+            },
+            {
+              "title": "What it is there to do",
+              "field": "job"
+            }
+          ],
+          "optional": true
+        },
+        {
           "id": "campaigns",
           "title": "Campaigns",
           "from": "operations/time-boxes/*.json",
@@ -3824,9 +3854,75 @@
           "optional": true
         },
         {
+          "id": "campaign-offers",
+          "title": "What each campaign offers",
+          "from": "marketing/campaigns/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Campaign",
+              "field": "name"
+            },
+            {
+              "title": "Kind",
+              "field": "kind"
+            },
+            {
+              "title": "Offer",
+              "field": "offer"
+            },
+            {
+              "title": "Starts",
+              "field": "starts"
+            },
+            {
+              "title": "Ends",
+              "field": "ends"
+            },
+            {
+              "title": "Most it may cost",
+              "field": "budget.value"
+            },
+            {
+              "title": "Currency",
+              "field": "budget.currency"
+            },
+            {
+              "title": "Status",
+              "field": "status"
+            }
+          ],
+          "optional": true
+        },
+        {
           "id": "budget",
           "title": "Marketing budget",
-          "hole": "The marketing budget by channel and month, which no record type holds apart from the whole budget; a marketing budget record, or budget lines tagged by channel, would hold it."
+          "hole": "The marketing budget by channel and month, which no record type holds; the marketing plan holds only the one sum it asks for, and a line of the finance budget has a category and a month but no channel."
+        },
+        {
+          "id": "budget-request",
+          "title": "What the plan asks finance for",
+          "from": "marketing/plans/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Plan",
+              "field": "period"
+            },
+            {
+              "title": "Status",
+              "field": "status"
+            },
+            {
+              "title": "Amount",
+              "field": "budget_request.value"
+            },
+            {
+              "title": "Currency",
+              "field": "budget_request.currency"
+            }
+          ],
+          "optional": true
         },
         {
           "id": "measures",
@@ -3856,6 +3952,31 @@
           "id": "controls",
           "title": "How the plan is reviewed",
           "write": "How often the plan is checked against the measures, who checks it and who may change it."
+        },
+        {
+          "id": "plan-reviews",
+          "title": "What each plan says about its review",
+          "from": "marketing/plans/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Plan",
+              "field": "period"
+            },
+            {
+              "title": "Status",
+              "field": "status"
+            },
+            {
+              "title": "Who answers for it",
+              "field": "owner"
+            },
+            {
+              "title": "How it is checked",
+              "field": "controls"
+            }
+          ],
+          "optional": true
         }
       ]
     },
@@ -3938,6 +4059,14 @@
           "title": "What the brand stands for",
           "from": "marketing/design-system.json",
           "field": "ethos.statement"
+        },
+        {
+          "id": "associations",
+          "title": "What the brand should be known for",
+          "from": "marketing/brand.json",
+          "field": "associations[].statement",
+          "as": "list",
+          "optional": true
         },
         {
           "id": "traits",
@@ -4375,7 +4504,7 @@
         {
           "id": "terms",
           "title": "Taxes, discounts and payment",
-          "hole": "Taxes, discounts and the ways a buyer can pay, which no record type holds; a price list record would hold them."
+          "hole": "Taxes, discounts and the ways a buyer can pay, which no record type holds in full; a price list holds discounts and payment terms, and nothing holds the tax on an offer or the ways to pay."
         }
       ]
     },
@@ -4542,6 +4671,14 @@
           "title": "Positioning",
           "from": "venture.json",
           "field": "core.promise"
+        },
+        {
+          "id": "difference",
+          "title": "What sets us apart",
+          "from": "marketing/message/*.json",
+          "field": "positioning.difference",
+          "as": "list",
+          "optional": true
         },
         {
           "id": "promised-to",
