@@ -16,6 +16,7 @@ import * as SqlMessageStorage from "effect/cluster/SqlMessageStorage";
 import * as SqlRunnerStorage from "effect/cluster/SqlRunnerStorage";
 import * as Digest from "effect/crypto/Digest";
 import * as SqlClient from "effect/sql/SqlClient";
+import { runLocks } from "./run-lock.ts";
 
 const inJobs = { startupOptions: "-c search_path=jobs" } as const;
 
@@ -36,14 +37,20 @@ export const makeJobTables = (owner: Redacted.Redacted) => Effect.gen(function* 
 /** Two connections: one the engine keeps for its locks, one for everything else. */
 export const JobsDatabase = PgClient.layerConfig(Config.all({ url: Config.Redacted("NAIVE_JOBS_URL"), startupOptions: Config.succeed(inJobs.startupOptions), maxConnections: Config.succeed(3) }));
 
-/** How the copies share the jobs. `address` names a copy; every copy uses the same one unless a test says otherwise. */
-export const engine = (o: { readonly address?: string; readonly lockExpires?: Duration.Input } = {}) => ClusterWorkflowEngine.layer.pipe(
+/**
+ * The engine for one run. It takes that run's lock and no other (./run-lock.ts), so commands on different runs work side
+ * by side. The run has a group of its own, named by its id, which its workflow must name too (`runGroup`).
+ */
+export const engine = (run: string, o: { readonly lockExpires?: Duration.Input } = {}) => ClusterWorkflowEngine.layer.pipe(
   Layer.provideMerge(Sharding.layer),
   Layer.provideMerge(Runners.layerNoop),
   Layer.provideMerge(SqlMessageStorage.layerStorage({})),
-  Layer.provide([SqlRunnerStorage.layerStorage({}), RunnerHealth.layerNoop]),
+  Layer.provide([runLocks, RunnerHealth.layerNoop]),
   Layer.provide(ShardingConfig.layer({
-    runnerAddress: Option.some(RunnerAddress.make(o.address ?? "naive", 1)),
+    runnerAddress: Option.some(RunnerAddress.make("naive", 1)),
+    availableShardGroups: [run],
+    assignedShardGroups: [run],
+    shardsPerGroup: 1,
     entityMessagePollInterval: "1 second",
     // Neon stops a copy five seconds after it asks it to end.
     entityTerminationTimeout: "3 seconds",
