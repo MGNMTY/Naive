@@ -14,24 +14,24 @@ export const writes: Specifications = {
       {
         record: MetricReading, act: "create", one: "one reading for each measure the study worked out. Where the same measure was forecast, the two are compared whenever they are shown",
         fields: {
-          id: { set: "the measure and the last day the data covers" }, metric: { copied: "metric.id" },
-          as_of: { set: "the last day the data covers" },
-          value: { computed: ["metric.measurement_function", "metric.sources"], by: "the measure's own rule, run over the prepared data" },
-          count: { computed: ["metric.sources"], by: "how many cases the figure rests on, after those the plan leaves out" },
+          id: { set: "the measure and the day of the analysis" }, metric: { copied: "metric.id" },
+          as_of: { set: "the day of the analysis" },
+          value: { asked: "What figure does the measure's own rule give, run over the prepared data?" },
+          count: { asked: "How many cases does it rest on, after those the plan leaves out?" },
           scenario: { set: "actual" },
-          source: { computed: ["metric.sources"], by: "the one source of the measure that the data was read from" },
+          source: { computed: ["metric.sources"], by: "the sources the measure names, with a comma between them" },
           note: { written: ["metric.limitations", "pre-registration.exclusions", "metric-reading.value"], saying: "what the figure cannot tell, who was left out of it, and how far it is from what was expected when somebody wrote that down" },
         },
         example: {
           id: "left-over-price-2026-01-02", metric: "left-over-price", as_of: "2026-01-02", value: 62, count: 34, scenario: "actual", source: "test-leaving-form",
-          note: "Test value: it cannot tell what clients who gave no answer thought. Two clients who moved away were left out. We had expected 50.",
+          note: "Test value: it cannot tell what clients who gave no answer thought. Clients who moved away were left out. We had expected 50.",
         },
         closes: [7],
       },
       asks({
-        from: "13.8.6", wants: PreRegistration, closes: [1, 2], drawn: ["pre-registration.thesis", "pre-registration.measures", "pre-registration.method"], basis: ["pre-registration/test-price-plan", "bet/test-price-drives-leaving"],
-        saying: "the figure found for each measure beside the line fixed for it, and every step done differently from the plan, with why and which figure it touches. The plan itself is not reworded",
-        about: "Test value: the line was half and the figure is 62 percent, so it passes. We stopped at 34 clients and not at 30, because four answers came on the same day.",
+        from: "13.8.6", wants: PreRegistration, closes: [1, 2], drawn: ["pre-registration.thesis", "pre-registration.measures", "pre-registration.method"], basis: ["pre-registration/test-price-plan"],
+        saying: "the figure found for each measure beside the line fixed for it, and where the number of cases is not the one planned, which figure that touches. Why it is so is left to a person. The plan itself is not reworded",
+        about: "Test value: the line was half and the figure is 62 percent, so it passes. The plan said 30 clients and the figure rests on 34. Why four more were counted is not on record.",
       }),
       asks({
         from: "13.8.6", wants: Bet, closes: [8], drawn: ["bet.statement", "bet.falsified_by", "pre-registration.measures"], basis: ["bet/test-price-drives-leaving", "pre-registration/test-price-plan"],
@@ -74,14 +74,27 @@ export const writes: Specifications = {
       },
       {
         record: MetricReading, for: "what was expected of the same measure before the data was looked at", needed: false,
-        missing: { go_on: "The figure stands on its own, and the result says that nobody had written down what they expected.", leaves: [] },
+        missing: { go_on: "The figure stands on its own, and the note says that nobody had written down what they expected.", leaves: [{ write: 0, is: { note: "Test value: it cannot tell what clients who gave no answer thought. Clients who moved away were left out. Nobody had written down what they expected." } }] },
         good: { id: "left-over-price-forecast-2026-01-02", metric: "left-over-price", as_of: "2026-01-02", value: 50, unit: "percent", scenario: "forecast" },
-        poor: { when: "it is an older figure that was found, and not one that was expected", like: { scenario: "actual" }, then: { go_on: "It is shown as the figure before this one, and not as what was expected.", leaves: [] } },
+        poor: { when: "it is an older figure that was found, and not one that was expected", like: { scenario: "actual", as_of: "2025-07-02" }, then: { go_on: "It is named as the figure before this one, and not as what was expected.", leaves: [{ write: 0, is: { note: "Test value: it cannot tell what clients who gave no answer thought. Clients who moved away were left out. The figure before this one was 50, on July 2." } }] } },
         changed: { go_on: "A reading is never edited. An expectation written after the result is not one, so it is not used." },
         taken_back: { mark: "The note is marked where it names what was expected. The figure found stands." },
       },
     ],
-    tries: [],
+    tries: [
+      {
+        when: "another measure, plan and claim are read, and the data comes from two places",
+        reads: {
+          bet: { id: "test-price-comes-first" }, "pre-registration": { id: "test-second-price-plan" }, metric: { id: "test-price-named-first", sources: ["test-leaving-form", "test-exit-calls"] },
+          "metric-reading": { id: "test-price-named-first-forecast-2026-01-02", metric: "test-price-named-first" },
+        },
+        leaves: [
+          { write: 0, is: { id: "test-price-named-first-2026-01-02", metric: "test-price-named-first", source: "test-leaving-form, test-exit-calls" } },
+          { write: 1, is: { basis: ["pre-registration/test-second-price-plan"] } },
+          { write: 2, is: { basis: ["bet/test-price-comes-first", "pre-registration/test-second-price-plan"] } },
+        ],
+      },
+    ],
     left: [{ contents: [3, 4, 5, 6], why: "They wait for analysis-result, which would hold the shape of the data, the method and its assumptions, the range of uncertainty and the unusual values." }],
   },
 };

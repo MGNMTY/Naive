@@ -1,5 +1,5 @@
 // A program made from a specification alone, for the tests of the tests (./writes-test.ts). No business ever runs it: it
-// looks up what to write instead of working it out. It shows that a right build passes every run of ./writes-run.ts, and
+// looks up what to write instead of working it out. It shows that a right build passes every run of ./writes-run-for-tests.ts, and
 // with one fault put in, that a wrong build does not.
 
 import { Request } from "../../records/types/request.record.ts";
@@ -10,7 +10,7 @@ import { readSchema } from "../../records/index.ts";
 import { validateValue } from "../../records/validate.ts";
 import { elements } from "./elements.ts";
 import type { Specification, Write } from "./specified.ts";
-import { casesOf, idOf, same, type Case } from "./writes-run.ts";
+import { casesOf, idOf, same, type Case } from "./writes-run-for-tests.ts";
 import { schemaOf } from "./writes-held.ts";
 
 type Values = Readonly<Record<string, unknown>>;
@@ -29,6 +29,7 @@ export const askedFirst = (w: Write): readonly string[] => (w.act === "create" ?
 const other = (v: unknown): readonly unknown[] => {
   if (typeof v === "string") return /^\d{4}-\d\d-\d\d$/.test(v) ? ["2000-01-01"] : [`${v} (not said yet)`, `${v}-not-said-yet`];
   if (typeof v === "number") return [v + 1, v / 2];
+  if (Array.isArray(v) && !v.length) return [["Not said yet"], ["not-said-yet"]];
   if (Array.isArray(v)) return v.flatMap((x, i) => other(x).map((o) => v.with(i, o)));
   return v !== null && typeof v === "object" ? Object.entries(v).flatMap(([k, x]) => other(x).map((o) => ({ ...v, [k]: o }))) : [];
 };
@@ -52,7 +53,7 @@ export const standIn = (id: string, s: Specification, fault?: Fault): Program =>
   const leaves = (f: Facts, n: number): Values | null => {
     const c = caseIn(f), w = s.writes[n], first = cases[0]?.leaves[n] ?? null;
     if (!c || !w || fault === "writes nothing") return null;
-    if (fault === "always writes the example") return first && c.leaves[n] ? { ...(w.act === "modify" ? c.inputs.get(w.record.id) : {}), ...pick(first, Object.keys(w.fields)) } : c.leaves[n] ?? null;
+    if (fault === "always writes the example") return c.leaves[n] ? { ...(w.act === "modify" ? c.inputs.get(w.record.id) : {}), ...pick(first ?? w.example, Object.keys(w.fields)) } : null;
     if (fault === "writes what is not due" || (fault === "goes on from anything" && c.holds)) return c.leaves[n] ?? { ...(w.act === "modify" ? c.inputs.get(w.record.id) : {}), ...w.example };
     return c.leaves[n] ?? null;
   };

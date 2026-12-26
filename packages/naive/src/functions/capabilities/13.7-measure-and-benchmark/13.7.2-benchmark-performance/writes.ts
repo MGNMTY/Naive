@@ -64,7 +64,7 @@ export const writes: Specifications = {
       },
       {
         record: Metric, act: "modify", one: "each measure chosen for comparing, made exact. Three are plenty for a small business. What it counts stays the same: to count something else is a new measure",
-        only_when: "a measure chosen does not yet say so exactly what it counts that a reader could set another figure beside it",
+        only_when: "the measure does not yet say how it is worked out, which records it comes from, or what it leaves out", due: { in_order: true, by: "rule" },
         fields: {
           measurement_function: { written: ["metric.attribute", "metric.information_need", "metric.unit"], saying: "what is counted over what, so exactly that a reader could tell whether a source counts the same" },
           sources: { asked: "Which of your own records does this figure come from?" },
@@ -78,13 +78,14 @@ export const writes: Specifications = {
         closes: [3],
       },
       asks({
-        from: "13.7.2.2", wants: Partner, only_when: "the business belongs to a group that shares figures, or would join one", closes: [5], drawn: ["industry-anatomy.name", "metric.name"], basis: ["industry-anatomy/test-industry"],
+        from: "13.7.2.2", wants: Partner, only_when: "a person says that the business belongs to a group that shares figures, or would join one", due: { in_order: true, by: "person" },
+        closes: [5], drawn: ["industry-anatomy.name", "metric.name"], basis: ["industry-anatomy/test-industry", "metric/test-delivered-on-the-day"],
         saying: "each group the business belongs to or could join to see such figures, what it is for, who keeps the contact, and what the business would have to share in return",
         about: "Test value: a test trade group of delivery firms. It shares yearly figures with members, and members give theirs without a name. The founder keeps the contact.",
         asked: "Do you belong to a group whose members share their figures, or would you join one? What would you be willing to show them?",
       }),
       asks({
-        from: "13.7.2.2", wants: TrainingPlan, only_when: "whoever will compare has not done it before", closes: [7], drawn: ["metric.name", "metric.measurement_function"], basis: ["metric/test-delivered-on-the-day"],
+        from: "13.7.2.2", wants: TrainingPlan, only_when: "a person says that whoever will compare has not done it before", due: { in_order: true, by: "person" }, closes: [7], drawn: ["metric.name", "metric.measurement_function"], basis: ["metric/test-delivered-on-the-day"],
         saying: "who will do the comparing, what they cannot do yet and how they learn it",
         about: "Test value: the founder does it. The first comparison is done together with somebody who has done one before.",
         asked: "Has the person who will compare done this before? If not, who can show them on the first real one?",
@@ -101,14 +102,30 @@ export const writes: Specifications = {
       },
       {
         record: IndustryAnatomy, for: "what kind of business this is, so that it is compared with its own kind", needed: false,
-        missing: { go_on: "The options are written for small firms of any kind, and say that no industry was named.", leaves: [] },
+        missing: { go_on: "The options are written for small firms of any kind, and say that no industry was named.", leaves: [
+          { write: 0, is: {
+            options: ["The yearly survey of small firms by a test trade group, of any kind since no industry was named", "The figures a test statistics office gives by size of firm, for firms of any kind since no industry was named"],
+            answer: "The figures a test statistics office gives by size of firm, for firms of any kind since no industry was named",
+          } },
+          { write: 3, is: { basis: ["metric/test-delivered-on-the-day"] } },
+        ] },
         good: { venture: "test-business", id: "test-industry", name: "Test parcel delivery", cells: { regulation: { status: "known", value: "light" } } },
         poor: { when: "nothing about the industry has been filled in", like: { cells: {} }, then: { go_on: "Its name is enough to look for sources with.", leaves: [] } },
         changed: { propose_again: "Another industry has other sources, so the options are written again and the person chooses again." },
         taken_back: { mark: "The decision is marked, since the source may be about a kind of business this is not." },
       },
     ],
-    tries: [],
+    tries: [
+      {
+        when: "another measure of another industry is compared", reads: { metric: { id: "test-answered-in-a-day" }, "industry-anatomy": { id: "test-other-industry" } },
+        leaves: [{ write: 3, is: { basis: ["industry-anatomy/test-other-industry", "metric/test-answered-in-a-day"] } }, { write: 4, is: { basis: ["metric/test-answered-in-a-day"] } }],
+      },
+      {
+        when: "the measure says all of it already", reads: { metric: { sources: ["supply-chain/deliveries"], boundary: "Parcels the customer collects are left out" } },
+        leaves: [{ write: 2, not_written: true }],
+      },
+      { when: "the measure says where it comes from and not what it leaves out", reads: { metric: { sources: ["supply-chain/deliveries"] } }, leaves: [] },
+    ],
     left: [],
   },
   "13.7.2.5": {
@@ -127,7 +144,7 @@ export const writes: Specifications = {
           status: { set: "decided" },
         },
         example: {
-          id: "test-delivered-on-the-day-2026-01-02", question: "85 in 100 of our parcels arrive on the day. Half the firms like us reach 93. Do we do something about it?",
+          id: "test-delivered-on-the-day-2025-12-31", question: "85 in 100 of our parcels arrive on the day. Half the firms like us reach 93. Do we do something about it?",
           options: ["Leave it: it costs about four unhappy customers a month", "Change the hour we hand over to the carrier", "Change the carrier"],
           answer: "Change the hour we hand over to the carrier",
           reasons: [
@@ -140,24 +157,24 @@ export const writes: Specifications = {
       },
       {
         record: Project, act: "create", one: "one for each gap the decision says to close",
-        only_when: "the answer is to close the gap",
+        only_when: "a person answers that the gap is to be closed", due: { in_order: true, by: "person" },
         fields: {
           id: { set: "the change, in a few words" }, name: { asked: "What will you call this change?" },
           purpose: { asked: "What will be better for your customers, or for you?" },
           problem: { written: ["benchmark-comparison.our_value", "benchmark-comparison.median", "benchmark-comparison.as_of", "benchmark-comparison.note"], saying: "how far behind the business is, since when, and what that costs" },
           sponsor: { asked: "Who is the one person who answers for whether it pays off?" },
           benefits: { asked: "What figure would show you that it worked, and by when?" },
-          serves: { copied: "goal.id" }, decision: { set: "the decision above" }, status: { set: "proposed" },
+          serves: { copied: "goal.id" }, decision: { set: "the id of the decision above" }, status: { set: "proposed" },
         },
         example: {
           id: "hand-over-by-noon", name: "Hand over to the carrier by noon", purpose: "Test value: parcels arrive on the day we said", problem: "Test value: 85 in 100 arrive on the day, against 93 for firms like us in December. It costs about four customers a month.", sponsor: "test-founder",
-          benefits: [{ what: "Parcels arrive on the day promised", metric: "test-delivered-on-the-day", target: 93, for: "customer", due: "2026-04-30" }], serves: ["test-come-back"], decision: "test-delivered-on-the-day-2026-01-02", status: "proposed",
+          benefits: [{ what: "Parcels arrive on the day promised", metric: "test-delivered-on-the-day", target: 93, for: "customer", due: "2026-04-30" }], serves: ["test-come-back"], decision: "test-delivered-on-the-day-2025-12-31", status: "proposed",
         },
         closes: [6, 8],
       },
       {
         record: ProjectStakeholderRegister, act: "create", one: "one for each person or group whose day would change",
-        only_when: "the answer is to close the gap, and that changes the day of somebody other than the sponsor",
+        only_when: "a process on record says who does the work or receives it, and a person says that closing the gap changes their day", due: { in_order: true, by: "person" },
         fields: {
           id: { set: "the person or group, and the change" }, name: { written: ["process.owner", "process.customers", "process.steps"], saying: "who does this work or receives it" },
           project: { set: "the project above" }, interest: { asked: "What gets better for them, and what gets harder?" }, needs: { asked: "What do they have to know or be able to do before it starts?" },
@@ -180,22 +197,49 @@ export const writes: Specifications = {
       },
       {
         record: Goal, for: "whether catching up serves anything the business is trying to reach", needed: false,
-        missing: { go_on: "The project is proposed without a goal, and the options say that catching up may not matter.", leaves: [] },
+        missing: { go_on: "The project is proposed without a goal, and the options say that catching up may not matter.", leaves: [
+          { write: 0, is: { options: ["Leave it: it costs about four unhappy customers a month, and no goal says that catching up matters", "Change the hour we hand over to the carrier", "Change the carrier"] } },
+          { write: 1, is: {}, without: ["serves"] },
+        ] },
         good: { id: "test-come-back", statement: "Test value: 4 in 10 customers order again", kind: "venture", status: "active" },
-        poor: { when: "the goal was dropped", like: { status: "dropped" }, then: { go_on: "The options say nobody is after this any more, which speaks for leaving the gap as it is.", leaves: [] } },
+        poor: { when: "the goal was dropped", like: { status: "dropped" }, then: { go_on: "The options say nobody is after this any more, which speaks for leaving the gap as it is, and the project names no goal.", leaves: [
+          { write: 0, is: { options: ["Leave it: it costs about four unhappy customers a month, and the goal it would serve was dropped", "Change the hour we hand over to the carrier", "Change the carrier"] } },
+          { write: 1, is: {}, without: ["serves"] },
+        ] } },
         changed: { mark: "The project is marked when it no longer serves what the business is after." },
         taken_back: { mark: "The project is marked. Its sponsor says whether it is still worth doing for its own sake." },
       },
       {
         record: Process, for: "how the work goes today and whose day a change would touch", needed: false,
-        missing: { go_on: "The person is asked who does this work, and the options say it is not written down.", leaves: [] },
+        missing: { go_on: "The options say how the work goes is not written down. Nobody is listed as affected, because no record says who does it.", leaves: [
+          { write: 0, is: { options: ["Leave it: it costs about four unhappy customers a month", "Change the hour we hand over to the carrier, though how the work goes is not written down", "Change the carrier"], answer: "Change the hour we hand over to the carrier, though how the work goes is not written down" } },
+          { write: 2, not_written: true },
+        ] },
         good: { id: "test-delivery", name: "Test delivery", purpose: "Test value", trigger: "A parcel is packed", owner: "test-packer", status: "active", customers: ["The customer"], steps: [{ id: "hand-over", do: "Hand the parcel to the carrier", by: "test-packer" }] },
-        poor: { when: "nobody has written how it is done", like: { steps: [] }, then: { go_on: "The ways to catch up are kept general, and finding out how it is done today is the first of them.", leaves: [] } },
+        poor: { when: "nobody has written how it is done", like: { steps: [] }, then: { go_on: "The ways to catch up are kept general, and finding out how it is done today is the first of them.", leaves: [
+          { write: 0, is: { options: ["Leave it: it costs about four unhappy customers a month", "Find out how a parcel is handed over today, and then change what makes it late", "Change the carrier"], answer: "Find out how a parcel is handed over today, and then change what makes it late" } },
+          { write: 1, is: { id: "find-what-makes-parcels-late", name: "Find what makes parcels late" } },
+          { write: 2, is: {
+            id: "test-packers-find-what-makes-parcels-late", project: "find-what-makes-parcels-late", interest: "Test value: fewer angry calls, but somebody watches how they work", needs: "What will be written down about their work, and what for",
+          } },
+        ] } },
         changed: { mark: "If the work was changed since the figure was taken, the gap may have closed by itself, so the decision is marked." },
         taken_back: { mark: "The people listed are marked, since they may not be the ones who do this work." },
       },
     ],
-    tries: [],
+    tries: [
+      {
+        when: "another measure on another day is behind, and another goal is served",
+        reads: { "benchmark-comparison": { id: "test-on-time-2025-11-30", metric: "test-on-time", as_of: "2025-11-30" }, goal: { id: "test-keep-customers" } },
+        leaves: [
+          { write: 0, is: { id: "test-on-time-2025-11-30" } },
+          { write: 1, is: {
+            problem: "Test value: 85 in 100 arrive on the day, against 93 for firms like us in November. It costs about four customers a month.",
+            benefits: [{ what: "Parcels arrive on the day promised", metric: "test-on-time", target: 93, for: "customer", due: "2026-04-30" }], serves: ["test-keep-customers"], decision: "test-on-time-2025-11-30",
+          } },
+        ],
+      },
+    ],
     left: [
       { contents: [1, 4], why: "They wait for change-plan, which holds how things are today, how they will be and what stays the same. Until then the project's problem says why, and leaving it alone is an option with its cost." },
       { contents: [2, 3], why: "They stand already and are read here. The comparison is written by 13.7.2.3 and never edited, the goal belongs to strategy, and the project names the goal it serves." },

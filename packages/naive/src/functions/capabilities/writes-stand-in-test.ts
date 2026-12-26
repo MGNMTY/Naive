@@ -1,18 +1,21 @@
 // Proves that ./writes-acceptance-test.ts can be passed, and that a wrong build fails it. For each specified activity a
-// program is made from its specification (./writes-stand-in.ts) and really run: the right one passes every run, and each
+// program is made from its specification (./writes-stand-in-for-tests.ts) and really run: the right one passes every run, and each
 // one with a fault put in is found.
-//   node packages/naive/src/functions/capabilities/writes-stand-in-test.ts [<element id>...]
+//   node packages/naive/src/functions/capabilities/writes-stand-in-test.ts [--all | <element id>...]
+//
+// All 116 take about ten minutes of one processor, so with nothing named it takes the first activity of each process, and
+// says so. Name an activity when its specification changes.
 //
 // Two things the runner cannot do yet are counted here and never passed over: ask a person for a field that a new record
 // cannot be without, before there is such a record, and take back a new record that is live once a person says no to it.
 
 import { filesOf } from "../../engine/program/acts.ts";
 import type { Specification } from "./specified.ts";
-import { casesOf, idOf, problemsOf } from "./writes-run.ts";
-import { askedFirst, FAULTS, type Fault, standIn } from "./writes-stand-in.ts";
+import { casesOf, idOf, problemsOf } from "./writes-run-for-tests.ts";
+import { askedFirst, FAULTS, type Fault, standIn } from "./writes-stand-in-for-tests.ts";
 import { writes } from "./writes.ts";
 
-/** What today's runner makes even a right build do, in the words of ./writes-run.ts. */
+/** What today's runner makes even a right build do, in the words of ./writes-run-for-tests.ts. */
 const beyondTheRunner = (s: Specification): ReadonlySet<string> => new Set([
   ...s.writes.flatMap((w) => askedFirst(w).map((f) => `when nobody answers: ${f} of ${w.record.id} ${idOf(s, w)} was filled in, and only a person can say it`)),
   ...casesOf(s).flatMap((c) => {
@@ -34,10 +37,12 @@ const canShow = (s: Specification, f: Fault): boolean => {
   }
 };
 
-const only = process.argv.slice(2);
+const named = process.argv.slice(2), all = Object.keys(writes);
+const processOf = (id: string): string => id.split(".").slice(0, 3).join(".");
+const only = named.includes("--all") ? all : named.length ? named : all.filter((id, at) => all.findIndex((o) => processOf(o) === processOf(id)) === at);
 let pass = 0, fail = 0, waiting = 0;
 for (const [id, s] of Object.entries(writes)) {
-  if (only.length && !only.includes(id)) continue;
+  if (!only.includes(id)) continue;
   const known = beyondTheRunner(s), wrong = await problemsOf(id, s, () => standIn(id, s)), left = wrong.filter((w) => !known.has(w));
   if (left.length < wrong.length) waiting++;
   const through: string[] = [];
@@ -48,5 +53,5 @@ for (const [id, s] of Object.entries(writes)) {
   for (const l of left) console.log(`  a right build is refused: ${l}`);
   for (const f of through) console.log(`  a build that ${f} is let through`);
 }
-console.log(`${pass} passed, ${fail} failed. ${waiting} of them ask a person for something the runner cannot ask for yet`);
+console.log(`${only.length} of ${all.length} tried: ${pass} passed, ${fail} failed. ${waiting} of them ask a person for something the runner cannot ask for yet`);
 process.exit(fail ? 1 : 0);

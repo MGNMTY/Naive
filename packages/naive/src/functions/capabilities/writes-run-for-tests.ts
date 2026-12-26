@@ -57,7 +57,9 @@ export const same = (a: unknown, b: unknown): boolean => {
 const bare = (v: unknown): unknown => JSON.parse(JSON.stringify(v ?? null, (_k, x: unknown) => (isValues(x) && ("ref" in x || "route" in x) ? without(x, ["version"]) : x)));
 /** Whether a kept field says what is wanted. The door itself writes who signed a record. */
 const holds = (got: unknown, want: unknown, field: string): boolean =>
-  field === "provenance" && isValues(got) && isValues(want) ? got["approved_by"] === want["approved_by"] : got !== undefined && same(bare(got), bare(want));
+  field === "provenance" && isValues(got) && isValues(want) ? got["approved_by"] === want["approved_by"] && got["authority"] === want["authority"]
+    // What a request rests on is a set: nothing says in which order it is named.
+    : field === "basis" && Array.isArray(got) && Array.isArray(want) ? same(got.toSorted(), want.toSorted()) : got !== undefined && same(bare(got), bare(want));
 const without = (v: Values, fields: readonly string[]): Values => Object.fromEntries(Object.entries(v).filter(([k]) => !fields.includes(k)));
 /** The id of the record a write leaves: its own, or the one of the record it changes. A type kept as one record has none. */
 export const idOf = (s: Specification, w: Write, value: Values | null = null): string => {
@@ -166,7 +168,7 @@ const run = async (p: Program, activity: string, s: Specification, c: Case): Pro
       const q = asking(trace);
       if (!q) {
         // Nothing is asked, and what the gate holds waits for a yes: the person accepts it, and the run goes on.
-        if (c.person !== "answers" || !accept()) break;
+        if (!accept()) break;
         trace = await go(trace.waitsOn?.startsWith("end-or-retry/") ? { run: trace.run, wait: trace.waitsOn, answer: "retry" } : undefined);
         continue;
       }

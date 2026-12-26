@@ -11,16 +11,24 @@ import { Requirement } from "../../../../records/types/requirement.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
 import { asks, type Specifications, type Unspecified } from "../../specified.ts";
 
+// Test values that more than one run says.
+const namesItsOwner = "Every answer a customer can read names one owner and the day it is read again. It is a must, the test founder answers for it, it holds from the first customers on, and the content check shows whether it is met.";
+const namingRules = "Test value: a policy on naming files. It binds every file the business shares. The date comes first, then the subject, in small letters with no signs and at most 60 characters. A draft ends in the word draft. It starts on January 5 and is read again in a year.";
+const madeUp = { options: ["Date first, then subject: 2026-01-02 test file", "Subject first, then version: test file v2"], note: "Shown on made-up files, because no article is in use. The brand writes the name as Test Business." };
+const noArticle = [
+  { write: 0, is: madeUp }, { write: 1, is: { basis: ["marketing-brand/brand"] } }, { write: 2, not_written: true }, { write: 3, is: { basis: ["glossary/glossary"] } },
+] as const;
+
 export const writes: Specifications = {
   "13.6.2.1": {
     leaves: "Each thing the business's content must live up to is asked for as one sentence that can be tested, with who answers for it, when it must hold and how it is checked.",
     writes: [
       asks({
         from: "13.6.2.1", wants: Requirement, closes: [1, 4, 6, 7],
-        drawn: ["knowledge-article.audience", "knowledge-article.owner", "knowledge-article.review_due", "obligation.title", "obligation.basis"],
+        drawn: ["knowledge-article.audience", "knowledge-article.owner", "knowledge-article.review_due", "obligation.title", "obligation.basis", "obligation.status"],
         basis: ["knowledge-article/test-how-to-return-an-order", "obligation/test-keep-tax-records"],
-        saying: "one thing content must live up to, in a sentence that can be tested, whether it is a must or a should, who answers for it, the phase by which it must hold, and the check that shows it is met",
-        about: "Test value: every answer a customer can read names one owner and the day it is read again. It is a must. The test founder answers for it, it holds from the first customers on, and the content check in 13.6.4.5 shows whether it is met.",
+        saying: "each thing content must live up to, from the needs of the work and from each law or contract that applies, or that none was looked at. Each is a sentence that can be tested, with whether it is a must or a should, who answers for it, the phase by which it must hold, and the check that shows it is met",
+        about: `Test value: two demands. ${namesItsOwner} Every page that shows a tax record is kept for as long as section 1 of the Test tax act says. It is a must, the test founder answers for it, it holds from the first customers on, and a person checks it once a year.`,
       }),
     ],
     reads: [
@@ -37,17 +45,22 @@ export const writes: Specifications = {
       },
       {
         record: Obligation, for: "the laws and contracts that say something about what the business keeps or publishes", needed: false,
-        missing: { go_on: "Only the needs of the work are asked for, and the result says no law or contract was looked at.", leaves: [] },
+        missing: { go_on: "Only the needs of the work are asked for, and the request says no law or contract was looked at.", leaves: [{ write: 0, is: { about: `Test value: one demand. ${namesItsOwner} No law or contract was looked at.`, basis: ["knowledge-article/test-how-to-return-an-order"] } }] },
         good: {
           id: "test-keep-tax-records", title: "Test value: keep tax records", kind: "tax", authority: "Test tax office", basis: "Test tax act, section 1", recurrence: "annual",
           due_date: "2026-12-31", prep_days: 5, owner: "test-founder", status: "upcoming",
         },
-        poor: { when: "it does not apply to the business", like: { status: "not-applicable" }, then: { go_on: "Nothing is demanded of content because of it.", leaves: [] } },
+        poor: { when: "it does not apply to the business", like: { status: "not-applicable" }, then: { go_on: "Nothing is demanded of content because of it.", leaves: [{ write: 0, is: { about: `Test value: one demand. ${namesItsOwner}`, basis: ["knowledge-article/test-how-to-return-an-order"] } }] } },
         changed: { propose_again: "A demand that comes from this law is worded again to match it, for a person to look at beside the old one." },
         taken_back: { mark: "The demand that came from it is marked, because it may no longer be a must." },
       },
     ],
-    tries: [],
+    tries: [
+      {
+        when: "it is another article and another law", reads: { "knowledge-article": { id: "test-how-to-pay", title: "Test value: how do I pay?" }, obligation: { id: "test-keep-sales-records" } },
+        leaves: [{ write: 0, is: { basis: ["knowledge-article/test-how-to-pay", "obligation/test-keep-sales-records"] } }],
+      },
+    ],
     left: [{ contents: [2, 3, 5], why: "A requirement has no field yet for the sort of need it is, the kinds of content it covers, or the law or need it comes from." }],
   },
   "13.6.2.3": {
@@ -58,39 +71,45 @@ export const writes: Specifications = {
         fields: {
           id: { set: "how-files-are-named" },
           question: { set: "How do we name our files?" },
-          options: { written: ["knowledge-article.title", "knowledge-article.category", "glossary.terms", "marketing-brand.name"], saying: "two or three ways to name a file, each shown on the title of something the business already has" },
+          options: { written: ["knowledge-article.title", "knowledge-article.category", "glossary.terms", "marketing-brand.name"], saying: "two or three ways to name a file, each shown on the title of something the business already has, or on a made-up file when it has none in use" },
           answer: { asked: "Which of these would you find a file by a year from now?" },
           reasons: { asked: "What goes wrong today when someone looks for a file?" },
           decided_by: { asked: "Who settled this?" },
           decided_at: { set: "the day the person answered" },
           status: { set: "decided" },
+          note: {
+            computed: ["knowledge-article.id", "knowledge-article.status", "marketing-brand.name"],
+            by: "two sentences. First 'Shown on the title of' and the id of the article, or 'Shown on made-up files, because no article is in use.' Then 'The brand writes the name as' and the name, or 'The brand does not give the name yet.', or 'No brand was read.'",
+          },
         },
         example: {
           id: "how-files-are-named", question: "How do we name our files?",
-          options: ["Date first, then subject: 2026-01-02 return label", "Subject first, then version: return label v2"],
-          answer: "Date first, then subject: 2026-01-02 return label",
+          options: ["Date first, then subject: 2026-01-02 return an order", "Subject first, then version: return an order v2"],
+          answer: "Date first, then subject",
           reasons: [{ claim: "Test value: two people kept copies called final and nobody knew which was newer", kind: "for" }],
           decided_by: "test-founder", decided_at: "2026-01-02", status: "decided",
+          note: "Shown on the title of test-how-to-return-an-order. The brand writes the name as Test Business.",
         },
         closes: [],
       },
       asks({
         from: "13.6.2.3", wants: Policy, closes: [1, 2, 3, 4, 8],
-        drawn: ["knowledge-article.title", "knowledge-article.status", "marketing-brand.name"], basis: ["knowledge-article/test-how-to-return-an-order"],
-        saying: "the way of naming the founder chose, as rules: which files it binds, the parts of a name in order, the characters and length allowed, how a draft and a version are marked, and the days it starts and is read again",
-        about: "Test value: a policy on naming files. It binds every file the business shares. The date comes first, then the subject, in small letters with no signs and at most 60 characters. A draft ends in the word draft. It starts on January 5 and is read again in a year.",
+        drawn: ["knowledge-article.title", "knowledge-article.status", "marketing-brand.name"], basis: ["knowledge-article/test-how-to-return-an-order", "marketing-brand/brand"],
+        saying: "the way of naming the founder chose, as rules: which files it binds, the parts of a name in order, the characters and length allowed, how a draft and a version are marked, how the business's own name is written in a file that leaves it, when the brand gives that name, and the days it starts and is read again",
+        about: `${namingRules} In a file that leaves the business its name is written Test Business.`,
       }),
       asks({
         from: "13.6.2.3", wants: VentureDataModel, closes: [5],
-        only_when: "a name alone does not find a file, so that files need tags",
-        drawn: ["glossary.terms", "knowledge-article.category", "knowledge-article.audience"], basis: ["glossary/test-content-words"],
+        only_when: "an article in use has a category, which the name of a file would not show", due: { in_order: true, by: "rule" },
+        drawn: ["glossary.terms", "knowledge-article.category", "knowledge-article.audience"], basis: ["glossary/glossary", "knowledge-article/test-how-to-return-an-order"],
         saying: "the tags every file must carry, and the values each may take, using only words the business has agreed",
-        about: "Test value: every file carries a subject, which is returns, billing or delivery, and a reader, which is staff or customer.",
+        about: "Test value: every file carries a subject and a reader. The only subject agreed so far is return, and the only reader is customer.",
       }),
       asks({
         from: "13.6.2.3", wants: Glossary, closes: [6],
-        only_when: "people shorten words in file names",
-        drawn: ["glossary.terms", "knowledge-article.title"], basis: ["glossary/test-content-words", "knowledge-article/test-how-to-return-an-order"],
+        only_when: "a person says that people shorten words in file names", due: { in_order: true, by: "person" },
+        asked: "Which short forms do people use in file names, and what does each stand for?",
+        drawn: ["glossary.terms", "knowledge-article.title"], basis: ["glossary/glossary", "knowledge-article/test-how-to-return-an-order"],
         saying: "each short form allowed in a file name, with the agreed word it stands for",
         about: "Test value: inv may stand for invoice in a file name. No other short form is in use.",
       }),
@@ -106,25 +125,55 @@ export const writes: Specifications = {
       },
       {
         record: KnowledgeArticle, for: "real titles to try each way of naming on", needed: false,
-        missing: { go_on: "The ways of naming are shown on made-up files, and the result says so.", leaves: [] },
+        missing: { go_on: "The ways of naming are shown on made-up files, and the decision says so. No tags are asked for, since nothing is sorted by a category yet.", leaves: noArticle },
         good: {
           id: "test-how-to-return-an-order", title: "Test value: how do I return an order?", issue: "A customer wants to send something back", resolution: "Print the label and hand it in",
           status: "approved", audience: "customer", category: "returns",
         },
-        poor: { when: "it is retired", like: { status: "retired" }, then: { go_on: "It is left out of the samples, because nobody looks for it any more.", leaves: [] } },
+        poor: { when: "it is retired", like: { status: "retired" }, then: { go_on: "It is left out of the samples, because nobody looks for it any more, and the rest is as when there is none.", leaves: noArticle } },
         changed: { go_on: "It was only a sample to choose by. The rule does not rest on what one article says." },
         taken_back: { go_on: "The rule stands without that sample." },
       },
       {
         record: MarketingBrand, for: "how the business writes its own name, for files that leave the business", needed: false,
-        missing: { go_on: "The rules say nothing about the business's name in a file, and the result says no brand was read.", leaves: [] },
+        missing: { go_on: "The rules say nothing about the business's name in a file, and the decision says no brand was read.", leaves: [
+          { write: 0, is: { note: "Shown on the title of test-how-to-return-an-order. No brand was read." } },
+          { write: 1, is: { about: namingRules, basis: ["knowledge-article/test-how-to-return-an-order"] } },
+        ] },
         good: { version: "1", venture: "test-business", name: "Test Business" },
-        poor: { when: "it does not give the name as the business writes it", like: { name: "" }, then: { go_on: "The rules leave the name out of file names until it is settled.", leaves: [] } },
+        poor: { when: "it does not give the name as the business writes it", like: { name: "" }, then: { go_on: "The rules leave the name out of file names until it is settled.", leaves: [
+          { write: 0, is: { note: "Shown on the title of test-how-to-return-an-order. The brand does not give the name yet." } },
+          { write: 1, is: { about: namingRules, basis: ["knowledge-article/test-how-to-return-an-order"] } },
+        ] } },
         changed: { propose_again: "Only a change of the name matters. The rule on the name is then worded again, and files already sent keep theirs." },
         taken_back: { mark: "The rule on the name is marked. The rest of the rules do not rest on it." },
       },
     ],
-    tries: [],
+    tries: [
+      {
+        when: "the article and the agreed words are about something else",
+        reads: {
+          "knowledge-article": { id: "test-how-to-pay", title: "Test value: how do I pay?", category: "payment" },
+          glossary: { package: "test-file-words", terms: [{ term: "payment", meaning: "Test value: money a customer sends" }] },
+        },
+        leaves: [
+          {
+            write: 0, is: {
+              options: ["Date first, then subject: 2026-01-02 how to pay", "Subject first, then version: how to pay v2"],
+              note: "Shown on the title of test-how-to-pay. The brand writes the name as Test Business.",
+            },
+          },
+          { write: 1, is: { basis: ["knowledge-article/test-how-to-pay", "marketing-brand/brand"] } },
+          {
+            write: 2, is: {
+              about: "Test value: every file carries a subject and a reader. The only subject agreed so far is payment, and the only reader is customer.",
+              basis: ["glossary/glossary", "knowledge-article/test-how-to-pay"],
+            },
+          },
+          { write: 3, is: { basis: ["glossary/glossary", "knowledge-article/test-how-to-pay"] } },
+        ],
+      },
+    ],
     left: [{ contents: [7], why: "A policy rule has no field yet for one name that follows it and one that breaks it." }],
   },
 };

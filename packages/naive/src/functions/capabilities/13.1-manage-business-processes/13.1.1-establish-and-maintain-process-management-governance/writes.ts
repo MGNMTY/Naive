@@ -34,7 +34,7 @@ export const writes: Specifications = {
         example: {
           id: "how-processes-are-governed", question: "How are our processes governed?",
           options: ["Each owner governs their own processes", "One person approves every process and every change to one"],
-          answer: "Each owner governs their own processes", reasons: [{ claim: "Test value: there are four processes and each has an owner who does the work", kind: "for" }],
+          answer: "Each owner governs their own processes", reasons: [{ claim: "Test value: each process has an owner who does the work", kind: "for" }],
           decided_by: "test-founder", decided_at: "2026-01-02", status: "decided",
         },
         closes: [2],
@@ -61,17 +61,18 @@ export const writes: Specifications = {
         about: "Test value: a policy on processes. It covers every active process, each written with an owner, steps and an end, and puts first the work that customers wait on.",
       }),
       asks({
-        from: "13.1.1.1", wants: TeamPlan, closes: [3], only_when: "the team plan does not say yet who leads this work", drawn: ["team-plan.roles", "process.owner"], basis: ["team-plan/test-plan"],
+        from: "13.1.1.1", wants: TeamPlan, closes: [3], only_when: "no filled role on the team plan has process-management among its tasks", due: { in_order: true, by: "rule" }, drawn: ["team-plan.roles", "process.owner"], basis: ["team-plan/team-plan", "process/test-onboarding"],
         saying: "the role that leads process management, and the roles that take part",
         about: "Test value: the operations role leads process management, and every process owner takes part.",
       }),
       asks({
-        from: "13.1.1.1", wants: DecisionRights, closes: [4], only_when: "someone other than the founder may approve a process or a change to one", drawn: ["process.owner"], basis: ["process/test-onboarding"],
+        from: "13.1.1.1", wants: DecisionRights, closes: [4], only_when: "a person says that somebody beside the founder may approve a process or a change to one", due: { in_order: true, by: "person" },
+        asked: "Who, beside the founder, may approve the framework, a new process or a change to one?", drawn: ["process.owner"], basis: ["process/test-onboarding"],
         saying: "who approves the framework, a new process and a change to one",
         about: "Test value: the founder approves a new process, and its owner approves a change to it.",
       }),
       asks({
-        from: "13.1.1.1", wants: Goal, closes: [8], only_when: "the processes are not looked after well enough today and a person wants that to change", drawn: ["process.status", "process.last_reviewed"], basis: ["process/test-onboarding"],
+        from: "13.1.1.1", wants: Goal, closes: [8], only_when: "an active process was last reviewed more than a year ago, or never", due: { in_order: true, by: "rule" }, drawn: ["process.status", "process.last_reviewed"], basis: ["process/test-onboarding"],
         saying: "how well looked after the processes are meant to become, as a figure and a date",
         about: "Test value: every active process has an owner and has been read again within the year, by June 30.",
       }),
@@ -80,21 +81,35 @@ export const writes: Specifications = {
       {
         record: Process, for: "which processes there are to govern, and who owns each", needed: true,
         missing: { wait: "With no process there is nothing to govern. It opens once the first one is written." },
-        good: { id: "test-onboarding", name: "Test onboarding", purpose: "Test value", trigger: "A client signs", owner: "test-founder", status: "active" },
+        good: { id: "test-onboarding", name: "Test onboarding", purpose: "Test value", trigger: "A client signs", owner: "test-founder", status: "active", last_reviewed: "2024-11-20" },
         poor: { when: "every process is retired", like: { status: "retired" }, then: { wait: "It opens once one process is active." } },
         changed: { mark: "A process added or dropped marks the decision to be looked at again. A reworded step does not." },
         taken_back: { mark: "The decision is marked when the process taken back was the only one it covered." },
       },
       {
         record: TeamPlan, for: "the roles that can lead or take part", needed: false,
-        missing: { go_on: "The founder is named as the lead, and the result says no team plan was read.", leaves: [] },
+        missing: { go_on: "The founder is named as the lead, and the result says no team plan was read.", leaves: [{ write: 3, is: { about: "Test value: nobody has a role yet, so the founder leads process management, and every process owner takes part.", basis: ["process/test-onboarding"] } }] },
         good: { venture: "test-business", roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "discovery", status: "filled" }] },
-        poor: { when: "no role on it is filled", like: { roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "discovery", status: "planned" }] }, then: { go_on: "The same as when there is none.", leaves: [] } },
+        poor: { when: "no role on it is filled", like: { roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "discovery", status: "planned" }] }, then: { go_on: "The same as when there is none.", leaves: [{ write: 3, is: { about: "Test value: nobody has a role yet, so the founder leads process management, and every process owner takes part.", basis: ["process/test-onboarding"] } }] } },
         changed: { mark: "A role added or dropped marks the decision when the role leads process management." },
         taken_back: { mark: "The decision is marked, and the founder leads until a new plan stands." },
       },
     ],
-    tries: [],
+    tries: [
+      {
+        when: "it is another process", reads: { process: { id: "test-packing" } },
+        leaves: [
+          { write: 2, is: { basis: ["process/test-packing"] } }, { write: 3, is: { basis: ["team-plan/team-plan", "process/test-packing"] } },
+          { write: 4, is: { basis: ["process/test-packing"] } }, { write: 5, is: { basis: ["process/test-packing"] } },
+        ],
+      },
+      {
+        when: "a filled role already has process management among its tasks",
+        reads: { "team-plan": { roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "discovery", status: "filled", tasks: [{ capability: "process-management" }] }] } },
+        leaves: [{ write: 3, not_written: true }],
+      },
+      { when: "the process was reviewed within the year", reads: { process: { last_reviewed: "2025-11-20" } }, leaves: [{ write: 5, not_written: true }] },
+    ],
     left: [],
   },
   "13.1.1.4": {

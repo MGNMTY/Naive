@@ -17,17 +17,20 @@ export const writes: Specifications = {
     writes: [
       {
         record: Metric, act: "modify", one: "the measure the change was meant to move, one for each improved process",
-        only_when: "the process is watched for the first time, or the figure to act on changes",
+        only_when: "the measure has no starting point yet", due: { in_order: true, by: "rule" },
         fields: {
           entity: { copied: "process.id" },
-          baseline: { computed: ["metric-reading.id", "metric-reading.as_of", "project.ends"], by: "the last reading taken before the change was in place, or the first one taken now when there is none, and why it is the one to compare with" },
+          baseline: {
+            computed: ["metric-reading.id", "metric-reading.as_of", "metric-reading.count", "project.ends"],
+            by: "the last reading taken before the day the change ended, and why: the last reading before the change, over so many runs. With no such reading, the one taken now, and why: nothing was read before the change",
+          },
           bands: { asked: "At what figure should somebody look closer, and at what figure must somebody act?" },
           decision_criteria: { asked: "What would you do differently if it reached that figure?" },
           response: { asked: "Who acts when it does, and what do they do first?" },
         },
         example: {
           entity: "test-onboarding",
-          baseline: { reading: "test-onboarding-days-2025-10-31", why: "Test value: the last reading before the new steps were used, over 5 clients" },
+          baseline: { reading: "test-onboarding-days-2025-10-31", why: "The last reading before the change, over 5 runs" },
           bands: { warning: 6, breach: 8 },
           decision_criteria: "Test value: above 8 days we take on no new client until those waiting have started",
           response: { do: "Test value: look at the last three clients and find the step that waited", by: "test-operations" },
@@ -38,7 +41,7 @@ export const writes: Specifications = {
         record: MetricReading, act: "create", one: "one reading of each improved process, each time it is watched",
         fields: {
           id: { set: "the measure and the day" }, metric: { copied: "metric.id" }, as_of: { set: "the day of the reading" },
-          value: { computed: ["process.measures", "metric.measurement_function"], by: "the measure's own rule, over the runs finished since the change was in place" },
+          value: { computed: ["process.measures", "metric.unit"], by: "the figure the process records about its own runs: the days one run takes when the unit is days, and the share that passed on the first try, as a percentage, when it is percent" },
           count: { computed: ["process.measures.runs"], by: "how many runs the figure rests on" },
           source: { set: "the process records" },
           inputs: { computed: ["process.id"], by: "each process read, with the version read" },
@@ -51,7 +54,7 @@ export const writes: Specifications = {
       },
       asks({
         from: "13.4.4.1", wants: Goal, closes: [3], drawn: ["project.benefits", "metric.name", "metric.unit"], basis: ["project/test-faster-onboarding", "metric/test-onboarding-days"],
-        only_when: "no goal says yet which figure the process is to hold, and by when",
+        only_when: "the measure has no target yet", due: { in_order: true, by: "rule" },
         saying: "the figure the improved process is to reach and hold, and the day it should be there",
         about: "Test value: onboarding a client takes 4 days or fewer by March 31, and stays there.",
       }),
@@ -62,7 +65,7 @@ export const writes: Specifications = {
         missing: { wait: "With no change made there is no improvement to watch. It opens once a change has been put in place." },
         good: {
           id: "test-faster-onboarding", name: "Test faster onboarding", purpose: "Test value", sponsor: "test-founder", status: "completed", ends: "2025-11-30",
-          benefits: [{ what: "Clients start sooner", metric: "test-onboarding-days", target: 4 }],
+          benefits: [{ what: "Clients start sooner", metric: "test-onboarding-days", target: 4, due: "2026-03-31" }],
         },
         poor: { when: "what it promised names no measure", like: { benefits: [{ what: "Clients start sooner" }] }, then: { ask: "What figure should this change have moved, and to what?" } },
         changed: { go_on: "A new promise only changes the figure the next reading is set beside. Readings already taken say what was true that day." },
@@ -92,14 +95,45 @@ export const writes: Specifications = {
       },
       {
         record: MetricReading, for: "the last figure before the change, and those taken since", needed: false,
-        missing: { go_on: "The reading taken now becomes the starting point, and why says that nothing was read before the change.", leaves: [] },
+        missing: { go_on: "The reading taken now becomes the starting point, and why says that nothing was read before the change.", leaves: [{ write: 0, is: { baseline: { reading: "test-onboarding-days-2026-01-02", why: "Nothing was read before the change" } } }] },
         good: { id: "test-onboarding-days-2025-10-31", metric: "test-onboarding-days", as_of: "2025-10-31", value: 9, count: 5 },
-        poor: { when: "it rests on a single run", like: { count: 1 }, then: { go_on: "It is still the starting point, and why says it rests on one run.", leaves: [] } },
+        poor: { when: "it rests on a single run", like: { count: 1 }, then: { go_on: "It is still the starting point, and why says it rests on one run.", leaves: [{ write: 0, is: { baseline: { reading: "test-onboarding-days-2025-10-31", why: "The last reading before the change, over 1 run" } } }] } },
         changed: { propose_again: "When the old figure is corrected, the starting point is worked out again." },
         taken_back: { propose_again: "The reading before it is proposed as the starting point." },
       },
     ],
-    tries: [],
+    tries: [
+      {
+        when: "another process with another measure and other runs",
+        reads: {
+          project: { id: "test-faster-packing", benefits: [{ what: "Clients start sooner", metric: "test-packing-days", target: 4, due: "2026-03-31" }] },
+          process: { id: "test-packing", measures: { runs: 8, cycle_time_days: 6, rework_rate: 0, first_pass_yield: 1, as_of: "2026-01-02" } },
+          metric: { id: "test-packing-days" }, "metric-reading": { id: "test-packing-days-2025-10-31", metric: "test-packing-days" },
+        },
+        leaves: [
+          { write: 0, is: { entity: "test-packing", baseline: { reading: "test-packing-days-2025-10-31", why: "The last reading before the change, over 5 runs" } } },
+          { write: 1, is: { id: "test-packing-days-2026-01-02", metric: "test-packing-days", value: 6, count: 8, inputs: [{ route: "capabilities/processes/test-packing", version: "2" }] } },
+          { write: 2, is: { basis: ["project/test-faster-packing", "metric/test-packing-days"] } },
+        ],
+      },
+      {
+        when: "the only reading there is was taken after the change ended", reads: { "metric-reading": { id: "test-onboarding-days-2025-12-15", as_of: "2025-12-15" } },
+        leaves: [{ write: 0, is: { baseline: { reading: "test-onboarding-days-2026-01-02", why: "Nothing was read before the change" } } }],
+      },
+      {
+        when: "the measure is a percentage and has its starting point and its target",
+        reads: {
+          project: { benefits: [{ what: "Clients start right the first time", metric: "test-started-right", target: 95 }] },
+          process: { measures: { runs: 6, cycle_time_days: 5, rework_rate: 0.5, first_pass_yield: 0.5, as_of: "2026-01-02" } },
+          metric: {
+            id: "test-started-right", name: "Clients started right the first time", attribute: "runs that passed on the first try", unit: "percent", measurement_function: "runs that passed on the first try, over all runs",
+            entity: "test-onboarding", baseline: { reading: "test-started-right-2025-10-31", why: "The last reading before the change, over 5 runs" }, target: { value: 95, direction: "up" },
+          },
+          "metric-reading": { id: "test-started-right-2025-10-31", metric: "test-started-right", value: 40 },
+        },
+        leaves: [{ write: 0, not_written: true }, { write: 1, is: { id: "test-started-right-2026-01-02", metric: "test-started-right", value: 50 } }, { write: 2, not_written: true }],
+      },
+    ],
     left: [{ contents: [6], why: "It is worked out whenever it is shown, by setting the latest reading beside the figure the change promised. Nothing stores it." }],
   },
   "13.4.4.2": {
@@ -130,7 +164,7 @@ export const writes: Specifications = {
       },
       {
         record: KnowledgeArticle, act: "create", one: "one article for each practice from the change that others could repeat",
-        only_when: "a practice from the change is worth repeating elsewhere",
+        only_when: "a person says that a practice from the change is worth repeating elsewhere", due: { in_order: true, by: "person" },
         fields: {
           id: { set: "the practice in a few words" },
           title: { written: ["project.name", "project.method"], saying: "the practice, in the words somebody would search for" },
@@ -165,9 +199,9 @@ export const writes: Specifications = {
       },
       {
         record: MetricReading, for: "whether the change held, which 13.4.4.1 reads", needed: false,
-        missing: { go_on: "The look back says no figure was taken, and rests on what people say.", leaves: [] },
+        missing: { go_on: "The look back says no figure was taken, and rests on what people say.", leaves: [{ write: 0, is: { impact: "Test value: clients waited nine days before and were to wait four. No figure was taken since, so this rests on what people say" } }] },
         good: { id: "test-onboarding-days-2026-01-02", metric: "test-onboarding-days", as_of: "2026-01-02", value: 5, count: 6 },
-        poor: { when: "it rests on a single run", like: { count: 1 }, then: { go_on: "The figure is given with the words that it is one run and proves little.", leaves: [] } },
+        poor: { when: "it rests on a single run", like: { count: 1 }, then: { go_on: "The figure is given with the words that it is one run and proves little.", leaves: [{ write: 0, is: { impact: "Test value: one client started 4 days sooner than the 9 days it took before. It is one run and proves little" } }] } },
         changed: { mark: "A corrected figure marks the look back, because its impact quotes the old one." },
         taken_back: { mark: "The impact is marked, because the figure behind it is gone." },
       },
@@ -193,9 +227,9 @@ export const writes: Specifications = {
     writes: [
       {
         record: Process, act: "create", one: "one draft that would take over from the process that slipped, which stands until a person approves the draft",
-        only_when: "a step has to change, and it is not enough to go back to the steps as written",
+        only_when: "a look back that a person has reviewed names what let it slip", due: { in_order: true, by: "rule" },
         fields: {
-          id: { computed: ["process.id"], by: "the id of the process it would replace, with the next number after it" },
+          id: { computed: ["process.id"], by: "the id of the process it would replace with 2 after it, or with the next number when it already ends in one" },
           name: { copied: "process.name" }, purpose: { copied: "process.purpose" }, owner: { copied: "process.owner" }, trigger: { copied: "process.trigger" },
           steps: { written: ["process.steps", "postmortem.contributing_causes"], saying: "the same steps, with only the one that let it slip changed" },
           replaces: { copied: "process.id" },
@@ -211,16 +245,16 @@ export const writes: Specifications = {
       },
       asks({
         from: "13.4.4.3", wants: CorrectiveAction, closes: [3, 4, 7], drawn: ["metric-reading.value", "metric.name", "metric.response", "postmortem.contributing_causes", "process.owner"],
-        basis: ["metric-reading/test-onboarding-days-2026-03-31", "process/test-onboarding"],
+        basis: ["metric-reading/test-onboarding-days-2025-12-31", "metric/test-onboarding-days", "postmortem/test-faster-onboarding-looking-back", "process/test-onboarding"],
         saying: "why it slipped as a condition and not a person, who answers for the plan, each step with its owner and day, and who looks again later to see that it worked",
-        about: "Test value: onboarding is back to 9 days because the old form is still open. The founder answers for it. Operations closes the form by April 7. Somebody other than operations checks on May 5 that it takes 4 days again.",
+        about: "Test value: onboarding is back to 9 days because the old form is still open. The founder answers for it. Operations closes the form by January 9. Somebody other than operations checks on February 5 that it takes 4 days again.",
       }),
     ],
     reads: [
       {
         record: MetricReading, for: "the figure that shows the improvement slipping", needed: true,
         missing: { wait: "It opens when 13.4.4.1 reads a figure past the point where somebody must act." },
-        good: { id: "test-onboarding-days-2026-03-31", metric: "test-onboarding-days", as_of: "2026-03-31", value: 9, count: 6 },
+        good: { id: "test-onboarding-days-2025-12-31", metric: "test-onboarding-days", as_of: "2025-12-31", value: 9, count: 6 },
         poor: { when: "it rests on a single run", like: { count: 1 }, then: { wait: "One slow run is not a slide. It opens once more runs show the same." } },
         changed: { propose_again: "When a corrected figure is back within bounds, the draft is proposed for withdrawal. When it is worse, the draft is written again." },
         taken_back: { mark: "The draft and the request are marked, because nothing now shows that it slipped." },
@@ -249,17 +283,41 @@ export const writes: Specifications = {
       },
       {
         record: Postmortem, for: "why it slipped, when somebody has already looked back on the change", needed: false,
-        missing: { go_on: "The request says the cause is not yet known, and finding it becomes the first step of the plan.", leaves: [] },
+        missing: { go_on: "The request says the cause is not yet known, and finding it becomes the first step of the plan. No step is changed before then.", leaves: [
+          { write: 0, not_written: true },
+          { write: 1, is: {
+            about: "Test value: onboarding is back to 9 days and the cause is not yet known. The founder answers for it. Operations first finds the step that waited, by January 9. Somebody other than operations checks on February 5 that it takes 4 days again.",
+            basis: ["metric-reading/test-onboarding-days-2025-12-31", "metric/test-onboarding-days", "process/test-onboarding"],
+          } },
+        ] },
         good: {
           id: "test-faster-onboarding-looking-back", title: "Looking back on test faster onboarding", date: "2025-11-30", trigger: "requested", project: "test-faster-onboarding", summary: "Test value",
           contributing_causes: ["The old form stayed open beside the new one"], actions: [], status: "reviewed",
         },
-        poor: { when: "no person has read it yet", like: { status: "draft" }, then: { go_on: "Its cause is given as likely and not as settled.", leaves: [] } },
+        poor: { when: "no person has read it yet", like: { status: "draft" }, then: { go_on: "Its cause is given as likely and not as settled, and no step is changed until a person has read it.", leaves: [
+          { write: 0, not_written: true },
+          { write: 1, is: { about: "Test value: onboarding is back to 9 days, likely because the old form is still open, which nobody has confirmed. The founder answers for it. Operations checks that first, and closes the form by January 9. Somebody other than operations checks on February 5 that it takes 4 days again." } },
+        ] } },
         changed: { propose_again: "When the cause turns out to be another, a different step is changed." },
         taken_back: { mark: "The draft is marked, because the reason for the changed step is gone." },
       },
     ],
-    tries: [],
+    tries: [
+      {
+        when: "another process, which was replaced once before",
+        reads: {
+          process: { id: "test-welcome-2", name: "Test welcome", purpose: "Test value: a client feels at home", owner: "test-partner", trigger: "A client pays" },
+          metric: { id: "test-welcome-days" }, "metric-reading": { id: "test-welcome-days-2025-12-31", metric: "test-welcome-days" }, postmortem: { id: "test-faster-welcome-looking-back" },
+        },
+        leaves: [
+          { write: 0, is: { id: "test-welcome-3", name: "Test welcome", purpose: "Test value: a client feels at home", owner: "test-partner", trigger: "A client pays", replaces: "test-welcome-2" } },
+          { write: 1, is: {
+            about: "Test value: onboarding is back to 9 days because the old form is still open. The partner answers for it. Operations closes the form by January 9. Somebody other than operations checks on February 5 that it takes 4 days again.",
+            basis: ["metric-reading/test-welcome-days-2025-12-31", "metric/test-welcome-days", "postmortem/test-faster-welcome-looking-back", "process/test-welcome-2"],
+          } },
+        ],
+      },
+    ],
     left: [{ contents: [1, 2, 6], why: "They wait for the drafted type process-improvement. Until it stands, the change note and the request say in words what slipped and by how much." }],
   },
 };

@@ -23,7 +23,7 @@ export const writes: Specifications = {
           reasons: { asked: "What can it answer, and what can it not? If you send it back, what must change?" },
           decided_by: { asked: "Who made this decision?" },
           decided_at: { set: "the day the person answered" },
-          provenance: { computed: ["decision-rights.classes"], by: "who worded it, who approved it, when, and the right under which that person may decide" },
+          provenance: { computed: ["decision-rights.classes"], by: "who worded it, who approved it, when, and the class of decision that lets that person accept a model. With no such class, no right is named" },
           status: { set: "decided" },
         },
         example: {
@@ -31,13 +31,13 @@ export const writes: Specifications = {
           decides: { record: "venture-data-model", path: "it/data-models/test-bookings-model.json" },
           options: ["Accept the model", "Send it back"], answer: "Send it back",
           reasons: [{ claim: "Test value: it holds one reason for each client, and some gave two", kind: "against", citations: [{ ref: "it/data-models/test-bookings-model.json", version: "0000000000000000000000000000000000000000000000000000000000000000" }] }],
-          decided_by: "test-founder", decided_at: "2026-01-02T10:00:00Z",
-          provenance: { drafted_by: { kind: "agent", id: "capabilities-agent" }, approved_by: "test-founder", approved_at: "2026-01-02T10:00:00Z", authority: "test-model-accepted" }, status: "decided",
+          decided_by: "test-founder", decided_at: "2026-01-02",
+          provenance: { drafted_by: { kind: "agent", id: "capabilities-agent" }, approved_by: "test-founder", approved_at: "2026-01-02T09:00:00Z", authority: "test-model-accepted" }, status: "decided",
         },
         closes: [1, 4, 6, 7],
       },
       asks({
-        from: "13.8.8", wants: Meeting, only_when: "more than one person has to look at the model", closes: [2], drawn: ["project.sponsor", "project.manager", "venture-data-model.steward"], basis: ["project/why-do-clients-leave", "venture-data-model/test-bookings-model"],
+        from: "13.8.8", wants: Meeting, only_when: "the sponsor of the project, its manager and the steward of the model are not all the same person", due: { in_order: true, by: "rule" }, closes: [2], drawn: ["project.sponsor", "project.manager", "venture-data-model.steward"], basis: ["project/why-do-clients-leave", "venture-data-model/test-bookings-model"],
         saying: "who should look at the model together, and what they must settle. Whoever asked the question is there, and ten minutes is enough for a small model",
         about: "Test value: the founder, who asked, and the operations lead, who built it, read the model through and settle whether it can answer the question.",
       }),
@@ -61,14 +61,28 @@ export const writes: Specifications = {
       },
       {
         record: DecisionRights, for: "who may accept a model, and by what right", needed: false,
-        missing: { go_on: "The founder decides, and the result says no written right was found.", leaves: [] },
+        missing: { go_on: "The founder decides, and the decision names no written right.", leaves: [{ write: 0, is: { provenance: { drafted_by: { kind: "agent", id: "capabilities-agent" }, approved_by: "test-founder", approved_at: "2026-01-02T09:00:00Z" } } }] },
         good: { register: "decision-rights", classes: [{ id: "test-model-accepted", owner: "founder", level: "decide" }] },
-        poor: { when: "no right on it covers a model", like: { classes: [{ id: "test-spending", owner: "founder", level: "decide" }] }, then: { go_on: "The founder decides, as when there is none.", leaves: [] } },
+        poor: { when: "no right on it covers a model", like: { classes: [{ id: "test-spending", owner: "founder", level: "decide" }] }, then: { go_on: "The founder decides, as when there is none.", leaves: [{ write: 0, is: { provenance: { drafted_by: { kind: "agent", id: "capabilities-agent" }, approved_by: "test-founder", approved_at: "2026-01-02T09:00:00Z" } } }] } },
         changed: { go_on: "The person had the right on the day they decided. The new rights hold from the next review." },
         taken_back: { mark: "The decision is marked when the person who made it had no other right to." },
       },
     ],
-    tries: [],
+    tries: [
+      {
+        when: "another model is held against another question, under another right",
+        reads: { "venture-data-model": { id: "test-visits-model" }, project: { id: "test-why-they-come-back" }, "decision-rights": { classes: [{ id: "test-model-sign-off", owner: "founder", level: "decide" }] } },
+        leaves: [
+          { write: 0, is: {
+            id: "test-visits-model-accepted", decides: { record: "venture-data-model", path: "it/data-models/test-visits-model.json" },
+            reasons: [{ claim: "Test value: it holds one reason for each client, and some gave two", kind: "against", citations: [{ ref: "it/data-models/test-visits-model.json", version: "0000000000000000000000000000000000000000000000000000000000000000" }] }],
+            provenance: { drafted_by: { kind: "agent", id: "capabilities-agent" }, approved_by: "test-founder", approved_at: "2026-01-02T09:00:00Z", authority: "test-model-sign-off" },
+          } },
+          { write: 1, is: { basis: ["project/test-why-they-come-back", "venture-data-model/test-visits-model"] } },
+        ],
+      },
+      { when: "one person asked the question, runs the project and keeps the model", reads: { project: { manager: "test-founder" }, "venture-data-model": { steward: "test-founder" } }, leaves: [{ write: 1, not_written: true }] },
+    ],
     left: [
       { contents: [3], why: "Evidence holds each point checked and whether it passed, and has no field to say the check was of a model." },
       { contents: [5], why: "A change request has no field for the person who asked for the change. 13.8.9 asks for the change itself." },

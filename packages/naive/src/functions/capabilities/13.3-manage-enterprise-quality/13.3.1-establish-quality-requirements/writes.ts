@@ -17,6 +17,12 @@ import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
 import { asks, type Specifications, type Unspecified } from "../../specified.ts";
 
+/** The results of a check as one reading keeps them: the first look at each thing, then each time it was looked at again. */
+const looks = (first: readonly number[], same: readonly number[], other: readonly number[]): readonly { readonly name: string; readonly value: number }[] =>
+  ([["first look", first], ["same person again", same], ["another person", other]] as const).flatMap(([who, values]) => values.map((value, at) => ({ name: `thing ${at + 1}, ${who}`, value })));
+/** Thirty results between two and four days, enough for a firm figure. */
+const THIRTY = Array.from({ length: 30 }, (_, at) => 2 + (at % 3));
+
 export const writes: Specifications = {
   "13.3.1.1": {
     leaves: "Each thing customers care about most can be measured, and where no requirement says it yet, or nobody has ranked it or answers for it, the function that owns requirements is asked to put that right.",
@@ -41,9 +47,10 @@ export const writes: Specifications = {
         closes: [4],
       },
       asks({
-        from: "13.3.1.1", wants: Requirement, closes: [6, 7], only_when: "no requirement says this yet, or the one that does has no rank or no owner", drawn: ["support-case.summary", "requirement.statement", "product.name", "obligation.title"], basis: ["support-case/test-case-1", "product/test-repair"],
-        saying: "what the product must do for the customer, how much it matters from 1 to 3 beside the others, and the one person who answers for it",
-        about: "Test value: a repaired item is back within five days. It matters most, so 3, because customers complain about it. Whoever runs the workshop answers for it.",
+        from: "13.3.1.1", wants: Requirement, closes: [6, 7], only_when: "there is no requirement for the product, or the one there is has no weight or no owner", due: { in_order: true, by: "rule" },
+        drawn: ["support-case.summary", "requirement.statement", "requirement.weight", "requirement.owner", "product.name", "obligation.title"], basis: ["support-case/test-case-1", "requirement/test-back-in-five-days", "product/test-repair", "obligation/test-safety-report"],
+        saying: "what the product must do for the customer, how much it matters from 1 to 3 beside the others, whether a legal duty touches it, and that one person has to answer for it",
+        about: "Test value: the requirement that a repaired item is back within five days has no rank and no owner. It matters most, so 3, because a customer complained about it. The safety report the law asks for does not touch it. Say who answers for it.",
       }),
     ],
     reads: [
@@ -65,33 +72,57 @@ export const writes: Specifications = {
       },
       {
         record: Requirement, for: "what has been promised or required of the product already", needed: false,
-        missing: { go_on: "The need is taken from what customers said, and the request is for a first requirement.", leaves: [] },
+        missing: { go_on: "The need is taken from what customers said, and the request is for a first requirement.", leaves: [{ write: 1, is: {
+          about: "Test value: nothing says yet what a repair must do for the customer. A first requirement is needed: the item is back by the day the customer needs it. It matters most, so 3, because a customer complained about it. The safety report the law asks for does not touch it. Say who answers for it.",
+          basis: ["support-case/test-case-1", "product/test-repair", "obligation/test-safety-report"],
+        } }] },
         good: { id: "test-back-in-five-days", statement: "Test value: a repaired item is back within five days", derives_from: ["test-goal"], status: "active" },
-        poor: { when: "it is so vague that nobody could say whether it is met", like: { statement: "Test value: returns should be quick" }, then: { go_on: "What customers said decides what is counted, and the request asks for the requirement to be put in those terms.", leaves: [] } },
+        poor: { when: "it is so vague that nobody could say whether it is met", like: { statement: "Test value: returns should be quick" }, then: { go_on: "What customers said decides what is counted, and the request asks for the requirement to be put in those terms.", leaves: [{ write: 1, is: {
+          about: "Test value: the requirement says only that returns should be quick, so nobody can say whether it is met. Put it as the item being back by the day the customer needs it. It matters most, so 3, because a customer complained about it. The safety report the law asks for does not touch it. Say who answers for it.",
+        } }] } },
         changed: { propose_again: "A requirement worded differently may need another measure, so one is proposed beside the one in use." },
         taken_back: { mark: "Its measure is marked, because no one asks for it any more." },
       },
       {
         record: Obligation, for: "what the law or a contract asks of the product, whether customers mention it or not", needed: false,
-        missing: { go_on: "Only what customers say is used, and the request says no legal duty was looked at.", leaves: [] },
+        missing: { go_on: "Only what customers say is used, and the request says no legal duty was looked at.", leaves: [{ write: 1, is: {
+          about: "Test value: the requirement that a repaired item is back within five days has no rank and no owner. It matters most, so 3, because a customer complained about it. No legal duty was looked at. Say who answers for it.",
+          basis: ["support-case/test-case-1", "requirement/test-back-in-five-days", "product/test-repair"],
+        } }] },
         good: { id: "test-safety-report", title: "Test value: safety report", kind: "report", authority: "Test authority", basis: "Test value", recurrence: "annual", due_date: "2026-06-30", prep_days: 14, owner: "test-founder", status: "upcoming" },
-        poor: { when: "it does not apply to the business", like: { status: "not-applicable" }, then: { go_on: "It is left out.", leaves: [] } },
+        poor: { when: "it does not apply to the business", like: { status: "not-applicable" }, then: { go_on: "It is left out, and the request does not name it.", leaves: [{ write: 1, is: {
+          about: "Test value: the requirement that a repaired item is back within five days has no rank and no owner. It matters most, so 3, because a customer complained about it. Say who answers for it.",
+          basis: ["support-case/test-case-1", "requirement/test-back-in-five-days", "product/test-repair"],
+        } }] } },
         changed: { propose_again: "A stricter duty leads to a new request, ranked 3, because it is not for us to weigh." },
         taken_back: { mark: "A requirement that rested only on this duty is marked, and its owner may drop it." },
       },
     ],
-    tries: [],
+    tries: [
+      {
+        when: "another product and other records say the same", reads: { "support-case": { id: "test-case-2" }, product: { id: "test-rental" }, requirement: { id: "test-back-in-time" }, obligation: { id: "test-yearly-report" } },
+        leaves: [
+          { write: 0, is: { id: "test-rental-days-to-return", entity: "test-rental" } },
+          { write: 1, is: { basis: ["support-case/test-case-2", "requirement/test-back-in-time", "product/test-rental", "obligation/test-yearly-report"] } },
+        ],
+      },
+      { when: "the requirement has its weight and its owner", reads: { requirement: { weight: 3, owner: "Test Person" } }, leaves: [{ write: 1, not_written: true }] },
+      {
+        when: "the requirement has its weight and nobody answers for it", reads: { requirement: { weight: 3 } },
+        leaves: [{ write: 1, is: { about: "Test value: the requirement that a repaired item is back within five days is ranked 3 and has no owner. A customer complained about it. The safety report the law asks for does not touch it. Say who answers for it." } }],
+      },
+    ],
     left: [
       { contents: [1], why: "What the customer said stands in the support case, which the function that answers customers writes. This activity reads it and does not put it in other words of its own." },
       { contents: [2, 3, 5], why: "They wait for a quality plan (quality-plan), which does not exist yet: the need each requirement comes from, the product or process that must meet it, and the lowest and highest figure a customer accepts." },
     ],
   },
   "13.3.1.2": {
-    leaves: "Each failure is asked of the function that keeps risks, with what prevents it when it is not accepted, and a measure says whether it still happens. The first time, how failures are looked for is written down too.",
+    leaves: "Each failure is asked of the function that keeps risks. When the requirement it could break weighs 3, what prevents it is asked for too, and a measure says whether it still happens. The first time, how failures are looked for is written down too.",
     writes: [
       {
         record: Process, act: "create", one: "the one way of looking for failures before they happen",
-        only_when: "it is the first time. After that the way already written is used again",
+        only_when: "no process called find-what-could-go-wrong is on record yet. After that the way already written is used again", due: { in_order: true, by: "rule" },
         fields: {
           id: { set: "find-what-could-go-wrong" }, name: { set: "Find what could go wrong" }, purpose: { set: "Stop a failure before a customer meets it" },
           trigger: { set: "Something we sell or do is new or changed, or the same complaint comes twice" },
@@ -113,7 +144,7 @@ export const writes: Specifications = {
       },
       {
         record: Metric, act: "create", one: "one measure for each failure worth preventing: how often it still happens",
-        only_when: "a failure is prevented and not accepted, and nothing counts it yet",
+        only_when: "the requirement that could be missed weighs 3, so the failure is prevented and not accepted", due: { in_order: true, by: "rule" },
         fields: {
           id: { set: "how often, and the failure" },
           name: { written: ["requirement.statement"], saying: "the failure, counted" },
@@ -126,20 +157,21 @@ export const writes: Specifications = {
           status: { set: "proposed" },
         },
         example: {
-          id: "how-often-test-item-lost", name: "Test value: items mislaid", information_need: "Do we still mislay items now that each one gets a label?", kind: "base", entity: "test-back-in-five-days",
-          attribute: "an item that could not be found on the day it was due", unit: "count", owner: "test-operations", status: "proposed",
+          id: "how-often-test-item-late", name: "Test value: items back late", information_need: "Do items still come back late now that something is done to prevent it?", kind: "base", entity: "test-back-in-five-days",
+          attribute: "an item handed back more than five days after it came in", unit: "count", owner: "test-operations", status: "proposed",
         },
         closes: [7],
       },
       asks({
-        from: "13.3.1.2", wants: Risk, closes: [1, 2, 3, 4], drawn: ["requirement.id", "requirement.statement", "requirement.weight", "support-case.root_cause", "support-case.summary", "bug.title"], basis: ["requirement/test-back-in-five-days", "support-case/test-case-1"],
-        saying: "which requirement could be missed, what would go wrong and why, how likely and how costly that is, and whether it is prevented or accepted and for what reason",
-        about: "Test value: an item is not back within five days because it was mislaid. It may happen once or twice a year and cost up to 300 USD each time. Prevent it, since being back in time matters most to customers.",
+        from: "13.3.1.2", wants: Risk, closes: [1, 2, 3, 4], drawn: ["requirement.id", "requirement.statement", "requirement.weight", "support-case.root_cause", "support-case.summary", "bug.title"], basis: ["requirement/test-back-in-five-days", "support-case/test-case-1", "bug/test-reminder-not-sent"],
+        saying: "which requirement could be missed, what would go wrong and why, how likely and how costly that is as far as the records show, and whether it is prevented, because the requirement weighs 3, or accepted, because it weighs less",
+        about: "Test value: an item is not back within five days because it was mislaid, since items on the shelf carry no name. One customer has met this, and a reminder that was not sent made it worse. What it costs is not known yet. Prevent it, since the requirement weighs 3.",
       }),
       asks({
-        from: "13.3.1.2", wants: Control, closes: [5], only_when: "a failure is to be prevented and not accepted", drawn: ["requirement.statement", "requirement.owner", "support-case.root_cause"], basis: ["requirement/test-back-in-five-days"],
+        from: "13.3.1.2", wants: Control, closes: [5], only_when: "the requirement that could be missed weighs 3, so the failure is prevented and not accepted", due: { in_order: true, by: "rule" },
+        drawn: ["requirement.statement", "requirement.owner", "support-case.root_cause"], basis: ["requirement/test-back-in-five-days", "support-case/test-case-1"],
         saying: "what is done to stop the failure before it happens, who does it, how often, and which risk it is for",
-        about: "Test value: whoever takes an item in puts a label with the name and the day on it, every time.",
+        about: "Test value: each item gets a label with the name and the day on it when it comes in, every time, so that it can be back within five days. Test Person sees to it.",
       }),
     ],
     reads: [
@@ -153,30 +185,68 @@ export const writes: Specifications = {
       },
       {
         record: SupportCase, for: "failures customers have met already, and why they happened", needed: false,
-        missing: { go_on: "The people who do the work say what nearly went wrong. The request marks how likely each failure is as a guess.", leaves: [] },
+        missing: { go_on: "What could go wrong is worked out from the requirement alone. The request marks how likely each failure is as a guess, and what is asked for catches the failure without knowing its cause.", leaves: [
+          { write: 2, is: { about: "Test value: an item is not back within five days. No case shows why, and how likely it is is a guess. A reminder that was not sent may be part of it. What it costs is not known yet. Prevent it, since the requirement weighs 3.", basis: ["requirement/test-back-in-five-days", "bug/test-reminder-not-sent"] } },
+          { write: 3, is: { about: "Test value: look every morning for each item due that day, so that one that will be late is noticed while there is time. Test Person sees to it.", basis: ["requirement/test-back-in-five-days"] } },
+        ] },
         good: { id: "test-case-1", opened: "2025-12-10T09:00:00Z", channel: "email", kind: "complaint", summary: "Item was ready but nobody could find it", status: "resolved", root_cause: "Items on the shelf carry no name" },
-        poor: { when: "nobody has said why it happened", like: { root_cause: "" }, then: { go_on: "It counts toward how often the failure happens, and its cause is worked out in the walk through the work.", leaves: [] } },
+        poor: { when: "nobody has said why it happened", like: { root_cause: "" }, then: { go_on: "It counts toward how often the failure happens. The request says that its cause is not known, and what is asked for catches the failure without knowing it.", leaves: [
+          { write: 2, is: { about: "Test value: an item is not back within five days because nobody could find it, and nobody has said why. One customer has met this, and a reminder that was not sent made it worse. What it costs is not known yet. Prevent it, since the requirement weighs 3." } },
+          { write: 3, is: { about: "Test value: look every morning for each item due that day, so that one that will be late is noticed while there is time. Test Person sees to it.", basis: ["requirement/test-back-in-five-days"] } },
+        ] } },
         changed: { propose_again: "A cause found later leads to a new request if what was agreed does not prevent it." },
         taken_back: { mark: "How likely the failure was said to be is marked, as it rested on this case." },
       },
       {
         record: Bug, for: "faults found in software the business makes", needed: false,
-        missing: { go_on: "A business that makes no software has none, and nothing is said about it.", leaves: [] },
+        missing: { go_on: "A business that makes no software has none, and nothing is said about it.", leaves: [{ write: 2, is: {
+          about: "Test value: an item is not back within five days because it was mislaid, since items on the shelf carry no name. One customer has met this. What it costs is not known yet. Prevent it, since the requirement weighs 3.", basis: ["requirement/test-back-in-five-days", "support-case/test-case-1"],
+        } }] },
         good: { id: "test-reminder-not-sent", title: "Test value: the reminder was not sent", severity: "P1", status: "fixed", found_in: "test-1.0" },
-        poor: { when: "it was a double of another", like: { status: "duplicate" }, then: { go_on: "Only the first one counts, so the failure does not look more frequent than it is.", leaves: [] } },
+        poor: { when: "it was a double of another", like: { status: "duplicate" }, then: { go_on: "Only the first one counts, so the failure does not look more frequent than it is. The request leaves the double out.", leaves: [{ write: 2, is: {
+          about: "Test value: an item is not back within five days because it was mislaid, since items on the shelf carry no name. One customer has met this. What it costs is not known yet. Prevent it, since the requirement weighs 3.", basis: ["requirement/test-back-in-five-days", "support-case/test-case-1"],
+        } }] } },
         changed: { go_on: "A fix cures this one fault. What prevents the next of its kind stays in place." },
         taken_back: { mark: "The risk is marked if this fault was the only sign of it." },
       },
+      {
+        record: Process, for: "whether the way of looking for failures is written down already", needed: false,
+        missing: { go_on: "With no process at all, the way is not there either, so it is written down.", leaves: [] },
+        good: {
+          id: "test-repairing", name: "Test repairing", purpose: "Test value", trigger: "An item is handed in", owner: "test-operations", status: "active",
+        },
+        poor: { when: "it is no longer in use", like: { status: "retired" }, then: { go_on: "It is another process and not the way of looking for failures, so nothing changes.", leaves: [] } },
+        changed: { go_on: "The next failure is looked for in the new way. The risks asked for already stay as they are." },
+        taken_back: { propose_again: "The way is written again as a draft the next time failures are looked for." },
+      },
     ],
-    tries: [],
+    tries: [
+      {
+        when: "the same things stand under other names", reads: { requirement: { id: "test-back-in-time" }, "support-case": { id: "test-case-2" }, bug: { id: "test-message-not-sent" } },
+        leaves: [
+          { write: 1, is: { entity: "test-back-in-time" } },
+          { write: 2, is: { basis: ["requirement/test-back-in-time", "support-case/test-case-2", "bug/test-message-not-sent"] } },
+          { write: 3, is: { basis: ["requirement/test-back-in-time", "support-case/test-case-2"] } },
+        ],
+      },
+      { when: "the way of looking for failures is written already", reads: { process: { id: "find-what-could-go-wrong", name: "Find what could go wrong" } }, leaves: [{ write: 0, not_written: true }] },
+      {
+        when: "the requirement matters less", reads: { requirement: { weight: 2 } },
+        leaves: [
+          { write: 1, not_written: true },
+          { write: 2, is: { about: "Test value: an item is not back within five days because it was mislaid, since items on the shelf carry no name. One customer has met this, and a reminder that was not sent made it worse. What it costs is not known yet. Accept it for now, since the requirement weighs only 2." } },
+          { write: 3, not_written: true },
+        ],
+      },
+    ],
     left: [{ contents: [6], why: "It waits for a quality plan (quality-plan), which does not exist yet: the day each preventive activity must be in place. A control says only whether it is active." }],
   },
   "13.3.1.4": {
-    leaves: "One figure says how often a quality check gives the same answer twice, and a second one how much room the results leave where there is a limit. The study behind them is asked for, and a repair when the check cannot be relied on.",
+    leaves: "One figure says how often a quality check gives the same answer twice, and a second one how much room the results leave where there is a target. The study behind them is asked for, and a repair when a repeat gives another answer.",
     writes: [
       {
         record: Metric, act: "create", one: "the first of two measures, which are about the check and not about the product. A figure has to name what it measures, so this record comes first and holds no part of the study by itself",
-        only_when: "it is the first check ever studied. Later studies use the same measure",
+        only_when: "no measure called same-answer-twice is on record yet. Later studies use the same one", due: { in_order: true, by: "rule" },
         fields: {
           id: { set: "same-answer-twice" }, name: { set: "Same answer twice" }, information_need: { set: "If we check the same thing again, do we get the same answer?" },
           kind: { set: "derived" }, attribute: { set: "repeat checks that agree with the first" }, unit: { set: "percent" },
@@ -191,7 +261,7 @@ export const writes: Specifications = {
       },
       {
         record: Metric, act: "create", one: "the second of the two: how near the usual results come to the limit. It holds no part of the study by itself either",
-        only_when: "it is the first study of a check whose results are figures with a limit",
+        only_when: "no measure called room-before-the-limit is on record yet, and the measure studied has a target and results that are not all the same", due: { in_order: true, by: "rule" },
         fields: {
           id: { set: "room-before-the-limit" }, name: { set: "Room before the limit" }, information_need: { set: "Do our usual results stay clear of the limit, or only just make it?" },
           kind: { set: "derived" }, attribute: { set: "distance from the average result to the limit, against the usual spread" }, unit: { set: "ratio" },
@@ -204,45 +274,46 @@ export const writes: Specifications = {
         closes: [],
       },
       {
-        record: MetricReading, act: "create", one: "one figure for each check studied: how often it agrees with itself, and with the true value where that is known",
+        record: MetricReading, act: "create", one: "one figure for each check studied: how often it agrees with itself. A check is studied when it is a measure the readings are of",
         fields: {
           id: { set: "same answer twice, the check and the day" }, metric: { set: "same-answer-twice" }, entity: { copied: "metric.id" }, as_of: { set: "the day of the study" },
-          value: { computed: ["metric-reading.value"], by: "repeat checks that gave the same answer as the first, as a percentage of all repeat checks" },
-          count: { computed: ["metric-reading.count"], by: "how many things were checked twice" },
-          components: { computed: ["metric-reading.value"], by: "how many agreed when the same person checked again, when another person did, and with the true value where it is known" },
+          value: { computed: ["metric-reading.components"], by: "repeat looks that gave the same result as the first look at that thing, as a percentage of all repeat looks, to two decimals" },
+          count: { computed: ["metric-reading.components"], by: "how many things were looked at more than once" },
+          components: { computed: ["metric-reading.components"], by: "how many repeats gave the same result as the first look: those by the same person, then those by another person" },
           source: { set: "the repeated checks" },
         },
         example: {
-          id: "same-answer-twice-test-repair-days-to-return-2026-01-02", metric: "same-answer-twice", entity: "test-repair-days-to-return", as_of: "2026-01-02", value: 80, count: 10, source: "the repeated checks",
+          id: "same-answer-twice-test-repair-days-to-return-2026-01-02", metric: "same-answer-twice", entity: "test-repair-days-to-return", as_of: "2026-01-02", value: 80, count: 5, source: "the repeated checks",
           components: [{ name: "Agreed when the same person checked again", value: 5 }, { name: "Agreed when another person checked", value: 3 }],
         },
         closes: [3],
       },
       {
         record: MetricReading, act: "create", one: "one figure for each check studied: how much room its results leave",
-        only_when: "the results are figures and the measure has a limit to hold them against. A plain yes or no has no room to work out",
+        only_when: "the measure studied has a target and its results are not all the same. A plain yes or no has no room to work out", due: { in_order: true, by: "rule" },
         fields: {
           id: { set: "room before the limit, the check and the day" }, metric: { set: "room-before-the-limit" }, entity: { copied: "metric.id" }, as_of: { set: "the day of the study" },
-          value: { computed: ["metric-reading.value", "metric.target"], by: "the distance from the average of the results to the limit, over three standard deviations of those results" },
-          count: { computed: ["metric-reading.count"], by: "how many results it rests on" },
-          note: { computed: ["metric-reading.count"], by: "a line that says the figure is a first sign only, whenever it rests on fewer than thirty results" },
+          value: { computed: ["metric-reading.components", "metric.target"], by: "the distance from the average of the first looks to the target, on the wanted side of it, over three sample standard deviations of the first looks, to two decimals. It is below zero when the average is on the wrong side" },
+          count: { computed: ["metric-reading.components"], by: "how many first looks it rests on" },
+          note: { computed: ["metric-reading.components"], by: "a line that says the figure is a first sign only and names how many results it rests on, when they are fewer than thirty. With thirty or more there is no note" },
           source: { set: "the readings of the measure" },
         },
         example: {
-          id: "room-before-the-limit-test-repair-days-to-return-2026-01-02", metric: "room-before-the-limit", entity: "test-repair-days-to-return", as_of: "2026-01-02", value: 0.7, count: 12, source: "the readings of the measure",
-          note: "A first sign only: it rests on 12 results, and thirty are needed for a firm one.",
+          id: "room-before-the-limit-test-repair-days-to-return-2026-01-02", metric: "room-before-the-limit", entity: "test-repair-days-to-return", as_of: "2026-01-02", value: 0.67, count: 5, source: "the readings of the measure",
+          note: "A first sign only: it rests on 5 results, and thirty are needed for a firm one.",
         },
         closes: [5],
       },
       asks({
-        from: "13.3.1.4", wants: Inspection, closes: [2, 4, 6], drawn: ["metric.name", "metric.collection_method", "metric-reading.count", "requirement.statement"], basis: ["metric/test-repair-days-to-return", "metric-reading/test-repair-days-to-return-2025-12"],
-        saying: "how the check was tried out: who checked, how many things and how many times, whether any tool was compared with a known standard and when that is due again, and the verdict with the name of whoever gave it",
-        about: "Test value: two people read the hand-in and return dates of ten items, twice each. No tool is used, so nothing needs calibrating. Say whether this check can be relied on.",
+        from: "13.3.1.4", wants: Inspection, closes: [2, 4, 6], drawn: ["metric.name", "metric.collection_method", "metric-reading.components", "requirement.statement", "requirement.weight", "obligation.title"], basis: ["metric/test-repair-days-to-return", "metric-reading/test-repair-days-to-return-2025-12", "requirement/test-back-in-five-days", "obligation/test-safety-report"],
+        saying: "how the check was tried out: who checked, how many things and how many times, whether any tool was compared with a known standard and when that is due again, which requirement or duty rests on it, and that a named person has to give the verdict",
+        about: "Test value: five return dates were read from the label, then once more by the same person and once by another. No tool is used, so nothing needs calibrating. The promise that a repaired item is back within five days rests on it. The safety report does not say how it must be made. Say whether this check can be relied on, and who says so.",
       }),
       asks({
-        from: "13.3.1.4", wants: CorrectiveAction, closes: [7], only_when: "the check cannot be relied on as it is made today", drawn: ["metric.name", "metric.owner", "metric-reading.value", "metric-reading.note"], basis: ["metric/test-repair-days-to-return"],
+        from: "13.3.1.4", wants: CorrectiveAction, closes: [7], only_when: "a repeat look gave another result than the first look at the same thing", due: { in_order: true, by: "rule" },
+        drawn: ["metric.name", "metric.owner", "metric-reading.components", "metric-reading.note"], basis: ["metric/test-repair-days-to-return", "metric-reading/test-repair-days-to-return-2025-12"],
         saying: "why the check gives different answers, and what is changed about it, by whom and by when, before anyone relies on it again",
-        about: "Test value: people disagree on the return day because some write the day it was ready. Write only the day the customer has it, from January 12. Whoever hands it over does this.",
+        about: "Test value: two of ten repeats gave another number of days, because some people read the day it was ready. Read only the day the customer had it. Test operations sees to it before anyone relies on the figure again.",
       }),
     ],
     reads: [
@@ -253,6 +324,10 @@ export const writes: Specifications = {
           id: "test-repair-days-to-return", name: "Test value: days until it is back", information_need: "Test value", kind: "indicator", attribute: "days from hand-in to return", unit: "days", target: { value: 5, direction: "down" },
           collection_method: "Read from the label", owner: "test-operations", status: "active",
         },
+        also: [
+          { id: "test-label-is-there", name: "Test value: label is there", information_need: "Test value", kind: "base", attribute: "items with a label, one for yes and zero for no", unit: "count", collection_method: "Look at the shelf", owner: "test-operations", status: "active" },
+          { id: "test-hours-of-charge", name: "Test value: hours a battery lasts", information_need: "Test value", kind: "indicator", attribute: "hours until it is empty", unit: "hours", target: { value: 2, direction: "up" }, collection_method: "Timed by hand", owner: "test-operations", status: "active" },
+        ],
         poor: { when: "it is no longer used", like: { status: "retired" }, then: { wait: "There is no need to trust a check nobody makes." } },
         changed: { propose_again: "A new way of counting has to be tried out afresh. A new limit only means working out the room again from the same results." },
         taken_back: { mark: "Both figures are marked, since the check they are about no longer stands." },
@@ -260,29 +335,98 @@ export const writes: Specifications = {
       {
         record: MetricReading, for: "the results of the check so far, with the ones done twice", needed: true,
         missing: { ask: "Please check the same ten things twice, by two people if there are two. What did each check say?" },
-        good: { id: "test-repair-days-to-return-2025-12", metric: "test-repair-days-to-return", as_of: "2025-12-31", value: 4, count: 12, note: "Test value: ten of them were checked twice" },
-        poor: { when: "it rests on one or two results", like: { count: 2 }, then: { ask: "Two results cannot show whether the check is steady. Can you check a few more things, each of them twice?" } },
+        good: {
+          id: "test-repair-days-to-return-2025-12", metric: "test-repair-days-to-return", as_of: "2025-12-31", value: 3, count: 5, components: looks([2, 2, 3, 4, 4], [2, 2, 3, 4, 4], [2, 2, 3, 5, 5]),
+          note: "Test value: some read the day it was ready, and others the day the customer had it",
+        },
+        poor: { when: "it rests on one or two results", like: { value: 2, count: 2, components: looks([2, 2], [2, 2], [2, 2]) }, then: { ask: "Two results cannot show whether the check is steady. Can you check a few more things, each of them twice?" } },
         changed: { propose_again: "The two figures are worked out again when new results come in. The older ones stay as what was true on their day." },
         taken_back: { mark: "The verdict is marked, because the results it was given on were wrong." },
       },
       {
         record: Requirement, for: "how much depends on the check being right", needed: false,
-        missing: { go_on: "The limit is taken from the measure itself, and the request says that no requirement stands behind it.", leaves: [] },
+        missing: { go_on: "The limit is taken from the measure itself, and the request says that no requirement stands behind it.", leaves: [{ write: 4, is: {
+          about: "Test value: five return dates were read from the label, then once more by the same person and once by another. No tool is used, so nothing needs calibrating. No requirement stands behind it. The safety report does not say how it must be made. Say whether this check can be relied on, and who says so.", basis: ["metric/test-repair-days-to-return", "metric-reading/test-repair-days-to-return-2025-12", "obligation/test-safety-report"],
+        } }] },
         good: { id: "test-back-in-five-days", statement: "Test value: a repaired item is back within five days", derives_from: ["test-goal"], status: "active", weight: 3 },
-        poor: { when: "it matters least of all", like: { weight: 1 }, then: { go_on: "The study is kept to a single repeat, since little is lost if the check is a bit off.", leaves: [] } },
+        poor: { when: "it matters least of all", like: { weight: 1 }, then: { go_on: "The request says that a single repeat is enough next time, since little is lost if the check is a bit off.", leaves: [{ write: 4, is: {
+          about: "Test value: five return dates were read from the label, then once more by the same person and once by another. No tool is used, so nothing needs calibrating. The promise that a repaired item is back within five days rests on it. It matters least of all, so a single repeat is enough next time. The safety report does not say how it must be made. Say whether this check can be relied on, and who says so.",
+        } }] } },
         changed: { mark: "A tighter requirement marks the verdict: a check good enough for ten days may be too coarse for two." },
         taken_back: { go_on: "What was learned about the check stays true, and the measure's own limit is used." },
       },
       {
         record: Obligation, for: "whether the law or a contract says how the check must be made or proved", needed: false,
-        missing: { go_on: "The business sets its own bar, and the request says so.", leaves: [] },
+        missing: { go_on: "The business sets its own bar, and the request says so.", leaves: [{ write: 4, is: {
+          about: "Test value: five return dates were read from the label, then once more by the same person and once by another. No tool is used, so nothing needs calibrating. The promise that a repaired item is back within five days rests on it. No duty is on record, so the business sets its own bar. Say whether this check can be relied on, and who says so.", basis: ["metric/test-repair-days-to-return", "metric-reading/test-repair-days-to-return-2025-12", "requirement/test-back-in-five-days"],
+        } }] },
         good: { id: "test-safety-report", title: "Test value: safety report", kind: "report", authority: "Test authority", basis: "Test value", recurrence: "annual", due_date: "2026-06-30", prep_days: 14, owner: "test-founder", status: "upcoming" },
-        poor: { when: "it does not apply to the business", like: { status: "not-applicable" }, then: { go_on: "It sets no bar here.", leaves: [] } },
+        poor: { when: "it does not apply to the business", like: { status: "not-applicable" }, then: { go_on: "It sets no bar here, and the request does not name it.", leaves: [{ write: 4, is: {
+          about: "Test value: five return dates were read from the label, then once more by the same person and once by another. No tool is used, so nothing needs calibrating. The promise that a repaired item is back within five days rests on it. Say whether this check can be relied on, and who says so.", basis: ["metric/test-repair-days-to-return", "metric-reading/test-repair-days-to-return-2025-12", "requirement/test-back-in-five-days"],
+        } }] } },
         changed: { mark: "The verdict is marked if the authority now wants the check proved in another way." },
         taken_back: { go_on: "The check was proved to a higher bar than is now needed, and that does no harm." },
       },
     ],
-    tries: [],
+    tries: [
+      {
+        when: "the check studied is a yes or no with no target", reads: { "metric-reading": { id: "test-label-is-there-2025-12", metric: "test-label-is-there", value: 0.75, count: 4, components: looks([1, 1, 1, 0], [1, 1, 1, 0], [1, 1, 0, 1]), note: "Test value: some counted a label with no name on it" } },
+        leaves: [
+          { write: 1, not_written: true },
+          { write: 2, is: { id: "same-answer-twice-test-label-is-there-2026-01-02", entity: "test-label-is-there", value: 75, count: 4, components: [{ name: "Agreed when the same person checked again", value: 4 }, { name: "Agreed when another person checked", value: 2 }] } },
+          { write: 3, not_written: true },
+          { write: 4, is: {
+            about: "Test value: four items on the shelf were looked at for a label, then once more by the same person and once by another. No tool is used, so nothing needs calibrating. The promise that a repaired item is back within five days rests on it. The safety report does not say how it must be made. Say whether this check can be relied on, and who says so.",
+            basis: ["metric/test-label-is-there", "metric-reading/test-label-is-there-2025-12", "requirement/test-back-in-five-days", "obligation/test-safety-report"],
+          } },
+          { write: 5, is: {
+            about: "Test value: two of eight repeats gave another answer, because some people counted a label with no name on it. Count only a label with a name. Test operations sees to it before anyone relies on the figure again.",
+            basis: ["metric/test-label-is-there", "metric-reading/test-label-is-there-2025-12"],
+          } },
+        ],
+      },
+      {
+        when: "another check is studied, and the first of the two measures is there already",
+        reads: {
+          metric: { id: "same-answer-twice", name: "Same answer twice", kind: "derived", attribute: "repeat checks that agree with the first", unit: "percent", target: { value: 90, direction: "up" }, collection_method: "From the repeated checks" },
+          "metric-reading": { id: "test-hours-of-charge-2025-12", metric: "test-hours-of-charge", value: 4, count: 3, components: looks([3, 4, 5], [3, 4, 5], [3, 4, 4]), note: "Test value: one person stopped the clock too soon" },
+        },
+        leaves: [
+          { write: 0, not_written: true },
+          { write: 2, is: { id: "same-answer-twice-test-hours-of-charge-2026-01-02", entity: "test-hours-of-charge", value: 83.33, count: 3, components: [{ name: "Agreed when the same person checked again", value: 3 }, { name: "Agreed when another person checked", value: 2 }] } },
+          { write: 3, is: { id: "room-before-the-limit-test-hours-of-charge-2026-01-02", entity: "test-hours-of-charge", count: 3, note: "A first sign only: it rests on 3 results, and thirty are needed for a firm one." } },
+          { write: 4, is: {
+            about: "Test value: three batteries were timed by hand, then once more by the same person and once by another. Whether the clock was compared with a known standard is not on record. The promise that a repaired item is back within five days rests on it. The safety report does not say how it must be made. Say whether this check can be relied on, and who says so.",
+            basis: ["metric/test-hours-of-charge", "metric-reading/test-hours-of-charge-2025-12", "requirement/test-back-in-five-days", "obligation/test-safety-report"],
+          } },
+          { write: 5, is: {
+            about: "Test value: one of six repeats gave another number of hours, because one person stopped the clock too soon. Stop it only when the battery is empty. Test operations sees to it before anyone relies on the figure again.",
+            basis: ["metric/test-hours-of-charge", "metric-reading/test-hours-of-charge-2025-12"],
+          } },
+        ],
+      },
+      {
+        when: "another check gives the same answer every time on thirty things, and the second of the two measures is there already",
+        reads: {
+          metric: { id: "room-before-the-limit", name: "Room before the limit", kind: "derived", attribute: "distance from the average result to the limit, against the usual spread", unit: "ratio", target: { value: 1, direction: "up" }, collection_method: "From the readings" },
+          "metric-reading": { id: "test-hours-of-charge-2025-12", metric: "test-hours-of-charge", value: 3, count: 30, components: looks(THIRTY, THIRTY, THIRTY), note: "Test value: nothing was odd" },
+        },
+        leaves: [
+          { write: 1, not_written: true },
+          { write: 2, is: { id: "same-answer-twice-test-hours-of-charge-2026-01-02", entity: "test-hours-of-charge", value: 100, count: 30, components: [{ name: "Agreed when the same person checked again", value: 30 }, { name: "Agreed when another person checked", value: 30 }] } },
+          { write: 3, is: { id: "room-before-the-limit-test-hours-of-charge-2026-01-02", entity: "test-hours-of-charge", value: 0.4, count: 30 }, without: ["note"] },
+          { write: 4, is: {
+            about: "Test value: thirty batteries were timed by hand, then once more by the same person and once by another. Whether the clock was compared with a known standard is not on record. The promise that a repaired item is back within five days rests on it. The safety report does not say how it must be made. Say whether this check can be relied on, and who says so.",
+            basis: ["metric/test-hours-of-charge", "metric-reading/test-hours-of-charge-2025-12", "requirement/test-back-in-five-days", "obligation/test-safety-report"],
+          } },
+          { write: 5, not_written: true },
+        ],
+      },
+      {
+        when: "every first look gave the same result", reads: { "metric-reading": { value: 3, components: looks([3, 3, 3, 3, 3], [3, 3, 3, 3, 3], [3, 3, 3, 4, 4]) } },
+        leaves: [{ write: 1, not_written: true }, { write: 3, not_written: true }],
+      },
+    ],
     left: [{ contents: [1], why: "It waits for a quality plan (quality-plan), which does not exist yet: what is checked, and with which tool or method. Both figures name the measure they are about until then." }],
   },
   "13.3.1.5": {
@@ -291,9 +435,9 @@ export const writes: Specifications = {
       {
         record: DecisionRecord, act: "create", one: "one approval for each product, and one more whenever the plan is changed",
         fields: {
-          id: { set: "how we keep quality in, and the product" },
+          id: { set: "how we keep quality in, and the product the measure is for" },
           question: { set: "Do we work to this from now on?" },
-          options: { written: ["metric.name", "requirement.statement", "risk.title", "risk.treatment_plan"], saying: "the whole of it in a few lines, which are what is measured, what is prevented and what happens when work is not good enough, and beside it changing it first" },
+          options: { written: ["metric.name", "requirement.statement", "requirement.weight", "risk.title", "risk.treatment_plan"], saying: "the whole of it in a few lines, which are what is measured and for which requirement, what is prevented and that the customer is told the same day when work is not good enough, and beside it changing it first" },
           answer: { asked: "Do you agree to work this way, or what should change first?" },
           reasons: { asked: "What makes this enough, and what are you leaving out on purpose?" },
           decided_by: { asked: "Who made this decision?" },
@@ -302,10 +446,10 @@ export const writes: Specifications = {
         },
         example: {
           id: "how-we-keep-quality-in-test-repair", question: "Do we work to this from now on?",
-          options: ["Yes: count the days until each item is back, label every item on arrival, and call the customer the same day when one will be late", "Change it first"],
-          answer: "Yes: count the days until each item is back, label every item on arrival, and call the customer the same day when one will be late",
+          options: ["Yes: count the days until each item is back, label every item on arrival, and tell the customer the same day when one will be late", "Change it first"],
+          answer: "Yes: count the days until each item is back, label every item on arrival, and tell the customer the same day when one will be late",
           reasons: [{ claim: "Test value: late returns are the only thing customers left over", kind: "for" }, { claim: "Test value: how the invoice looks is left out until someone complains", kind: "context" }],
-          decided_by: "test-founder", decided_at: "2026-01-09", status: "decided",
+          decided_by: "test-founder", decided_at: "2026-01-02", status: "decided",
         },
         closes: [8],
       },
@@ -322,7 +466,7 @@ export const writes: Specifications = {
       },
       {
         record: Process, act: "create", one: "the one way of dealing with work that is not good enough, for every product",
-        only_when: "it is the first plan. Later plans point to the way already written",
+        only_when: "no process called when-work-is-not-good-enough is on record yet. Later plans point to the way already written", due: { in_order: true, by: "rule" },
         fields: {
           id: { set: "when-work-is-not-good-enough" }, name: { set: "When work is not good enough" }, purpose: { set: "Keep it from the customer or put it right with them, and stop it from happening again" },
           trigger: { set: "Someone sees work that does not meet what was promised, before or after the customer has it" },
@@ -343,49 +487,88 @@ export const writes: Specifications = {
         closes: [7],
       },
       asks({
-        from: "13.3.1.5", wants: TeamPlan, closes: [3], only_when: "a check, or the work that prevents a failure, belongs to no role yet", drawn: ["metric.name", "metric.owner", "requirement.owner", "team-plan.roles"], basis: ["metric/test-repair-days-to-return"],
+        from: "13.3.1.5", wants: TeamPlan, closes: [3], only_when: "the measure has no owner, or its owner is not a filled role on the team plan", due: { in_order: true, by: "rule" },
+        drawn: ["metric.name", "metric.owner", "requirement.owner", "risk.treatment_plan", "team-plan.roles"], basis: ["metric/test-repair-days-to-return", "requirement/test-back-in-five-days", "risk/test-item-mislaid", "team-plan/team-plan"],
         saying: "which role makes each check, which role does the preventing, and who looks at the results",
-        about: "Test value: whoever takes items in labels them, the operations role counts the days every Friday, and the founder looks at the count.",
+        about: "Test value: nobody makes this check yet. The test operations role counts the days and labels every item on arrival. Test Person, who answers for the five days, looks at the count.",
       }),
     ],
     reads: [
       {
         record: Metric, for: "what is measured about the product, from 13.3.1.1", needed: true,
         missing: { wait: "A plan that measures nothing cannot be kept to. It opens once 13.3.1.1 has said what matters most to customers." },
-        good: { id: "test-repair-days-to-return", name: "Test value: days until it is back", information_need: "Test value", kind: "indicator", attribute: "days from hand-in to return", unit: "days", status: "proposed" },
+        good: { id: "test-repair-days-to-return", name: "Test value: days until it is back", information_need: "Test value", kind: "indicator", entity: "test-repair", attribute: "days from hand-in to return", unit: "days", status: "proposed" },
         poor: { when: "it is no longer used", like: { status: "retired" }, then: { ask: "This is no longer measured. How will you know now that customers get what they were promised?" } },
         changed: { mark: "When what is counted changes, the agreed plan is marked, because its target was set for the old count." },
         taken_back: { mark: "The agreed plan is marked, since part of it can no longer be seen to be kept." },
       },
       {
         record: Requirement, for: "what the product must do, so nothing that matters is left out of the plan", needed: false,
-        missing: { go_on: "The plan covers what is measured and nothing else, and the options say no requirement was read.", leaves: [] },
+        missing: { go_on: "The plan covers what is measured and nothing else, and the options say no requirement was read.", leaves: [
+          { write: 0, is: { options: ["Yes: count the days until each item is back, label every item on arrival, and tell the customer the same day when one will be late. No requirement was read", "Change it first"], answer: "Yes: count the days until each item is back, label every item on arrival, and tell the customer the same day when one will be late. No requirement was read" } },
+          { write: 3, is: { about: "Test value: nobody makes this check yet. The test operations role counts the days and labels every item on arrival. Nobody is named yet to look at the count.", basis: ["metric/test-repair-days-to-return", "risk/test-item-mislaid", "team-plan/team-plan"] } },
+        ] },
         good: { id: "test-back-in-five-days", statement: "Test value: a repaired item is back within five days", derives_from: ["test-goal"], status: "active", weight: 3, owner: "Test Person" },
-        poor: { when: "it matters least of all", like: { weight: 1 }, then: { go_on: "The plan leaves it out and says so, because a short plan is one that gets kept.", leaves: [] } },
+        poor: { when: "it matters least of all", like: { weight: 1 }, then: { go_on: "The plan leaves it out and says so, because a short plan is one that gets kept.", leaves: [
+          { write: 0, is: { options: ["Yes: count the days until each item is back, label every item on arrival, and tell the customer the same day when one will be late. The five days are left out as a promise, since they matter least", "Change it first"], answer: "Yes: count the days until each item is back, label every item on arrival, and tell the customer the same day when one will be late. The five days are left out as a promise, since they matter least" } },
+          { write: 3, is: { about: "Test value: nobody makes this check yet. The test operations role counts the days and labels every item on arrival. Nobody is named yet to look at the count.", basis: ["metric/test-repair-days-to-return", "risk/test-item-mislaid", "team-plan/team-plan"] } },
+        ] } },
         changed: { propose_again: "A new or stricter one that weighs 3 is put to the person as a change to the plan. A lighter one waits until the plan is next opened." },
         taken_back: { mark: "The part of the plan that served it is marked, as work that can perhaps stop." },
       },
       {
         record: Risk, for: "what could go wrong and what is done to prevent it, asked for in 13.3.1.2", needed: false,
-        missing: { go_on: "The plan then only checks and prevents nothing, and the person is told so before they agree.", leaves: [] },
+        missing: { go_on: "The plan then only checks and prevents nothing, and the person is told so before they agree.", leaves: [
+          { write: 0, is: { options: ["Yes: count the days until each item is back, and tell the customer the same day when one will be late. Nothing is done yet to prevent it", "Change it first"], answer: "Yes: count the days until each item is back, and tell the customer the same day when one will be late. Nothing is done yet to prevent it" } },
+          { write: 3, is: { about: "Test value: nobody makes this check yet. The test operations role counts the days. Test Person, who answers for the five days, looks at the count.", basis: ["metric/test-repair-days-to-return", "requirement/test-back-in-five-days", "team-plan/team-plan"] } },
+        ] },
         good: {
           id: "test-item-mislaid", title: "Test value: an item is mislaid", cause: "Items carry no name", consequence: "The customer waits", category: "operational", owner: "test-operations",
           likelihood: { low: 0.1, high: 0.4 }, impact: { low: 50, high: 300, currency: "USD", estimate: { basis: "Test value", by: "test-founder" } }, treatment: "reduce", treatment_plan: "Label every item", status: "treating", review_date: "2026-06-30",
         },
-        poor: { when: "it is closed", like: { status: "closed" }, then: { go_on: "It is left out of what the person is asked to agree to.", leaves: [] } },
+        poor: { when: "it is closed", like: { status: "closed" }, then: { go_on: "It is left out of what the person is asked to agree to, and of the request.", leaves: [
+          { write: 0, is: { options: ["Yes: count the days until each item is back, and tell the customer the same day when one will be late", "Change it first"], answer: "Yes: count the days until each item is back, and tell the customer the same day when one will be late" } },
+          { write: 3, is: { about: "Test value: nobody makes this check yet. The test operations role counts the days. Test Person, who answers for the five days, looks at the count.", basis: ["metric/test-repair-days-to-return", "requirement/test-back-in-five-days", "team-plan/team-plan"] } },
+        ] } },
         changed: { mark: "A risk that is now more likely marks the plan. One that is less likely waits for the next time." },
         taken_back: { go_on: "What prevents it does no harm for now. Its owner says whether to stop doing it." },
       },
       {
         record: TeamPlan, for: "which roles there are to give the checks to", needed: false,
-        missing: { go_on: "The founder does every check, and the request asks for someone to share them with.", leaves: [] },
+        missing: { go_on: "The founder does every check, and the request asks for someone to share them with.", leaves: [{ write: 3, is: {
+          about: "Test value: nobody makes this check yet, and there is no team plan. The founder counts the days and labels every item on arrival until somebody shares the work. Test Person, who answers for the five days, looks at the count.", basis: ["metric/test-repair-days-to-return", "requirement/test-back-in-five-days", "risk/test-item-mislaid"],
+        } }] },
         good: { venture: "test-business", roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "discovery", status: "filled" }] },
-        poor: { when: "no role on it is filled", like: { roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "discovery", status: "planned" }] }, then: { go_on: "Nobody can take a check yet, so the founder does them until a role is filled.", leaves: [] } },
+        poor: { when: "no role on it is filled", like: { roles: [{ id: "test-operations", name: "Test operations", occupant: "person", needed_by: "discovery", status: "planned" }] }, then: { go_on: "Nobody can take a check yet, so the founder does them until a role is filled.", leaves: [{ write: 3, is: {
+          about: "Test value: nobody makes this check yet, and no role on the team plan is filled. The founder counts the days and labels every item on arrival until the test operations role is filled. Test Person, who answers for the five days, looks at the count.",
+        } }] } },
         changed: { propose_again: "When a role that makes a check goes, another one is asked for, so that no check quietly stops." },
         taken_back: { mark: "Who does what is marked, and the founder does the checks until a plan stands." },
       },
+      {
+        record: Process, for: "whether the way of dealing with work that is not good enough is written down already", needed: false,
+        missing: { go_on: "With no process at all, the way is not there either, so it is written down.", leaves: [] },
+        good: { id: "test-repairing", name: "Test repairing", purpose: "Test value", trigger: "An item is handed in", owner: "test-operations", status: "active" },
+        poor: { when: "it is no longer in use", like: { status: "retired" }, then: { go_on: "It is another process and not the way of dealing with such work, so nothing changes.", leaves: [] } },
+        changed: { go_on: "The agreed plan points to the way by its name, so it holds as the way then stands." },
+        taken_back: { propose_again: "The way is written again as a draft when the plan is next opened." },
+      },
     ],
-    tries: [],
+    tries: [
+      {
+        when: "the same things stand under other names, for another product", reads: { metric: { id: "test-rental-days-to-return", entity: "test-rental" }, requirement: { id: "test-back-in-time" }, risk: { id: "test-item-lost" } },
+        leaves: [
+          { write: 0, is: { id: "how-we-keep-quality-in-test-rental" } },
+          { write: 3, is: { basis: ["metric/test-rental-days-to-return", "requirement/test-back-in-time", "risk/test-item-lost", "team-plan/team-plan"] } },
+        ],
+      },
+      { when: "a filled role owns the measure", reads: { metric: { owner: "test-operations" } }, leaves: [{ write: 3, not_written: true }] },
+      {
+        when: "the owner of the measure is no role on the team plan", reads: { metric: { owner: "test-front-desk" } },
+        leaves: [{ write: 3, is: { about: "Test value: the test front desk has this check and is no role on the team plan. The test operations role counts the days and labels every item on arrival. Test Person, who answers for the five days, looks at the count." } }],
+      },
+      { when: "the way of dealing with such work is written already", reads: { process: { id: "when-work-is-not-good-enough", name: "When work is not good enough" } }, leaves: [{ write: 2, not_written: true }] },
+    ],
     left: [
       { contents: [1, 2], why: "They wait for a quality plan (quality-plan), which does not exist yet: what the plan covers and from when, and the traits the work must meet. The options of the decision name them in a few lines." },
       { contents: [5], why: "An audit has no field yet for the day it is planned to take place, so the reviews ahead cannot be kept." },

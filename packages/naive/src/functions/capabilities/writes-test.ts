@@ -11,11 +11,12 @@ import type { Item } from "../../checks/check-document-contents.ts";
 import { definesPath, splitField } from "../../checks/check-document-contents.ts";
 import { functionAgent } from "../../engine/agents/function-spec.ts";
 import { placeOf } from "../../engine/program/acts.ts";
+import { onlyIdOf } from "../../engine/program/records.ts";
 import { validateValue } from "../../records/validate.ts";
 import type { Answer, From, Specification } from "./specified.ts";
 import { unspecified, writes } from "./writes.ts";
 import { built, heldTo, schemaOf, whole, type Written } from "./writes-held.ts";
-import { casesOf, same, type Case } from "./writes-run.ts";
+import { casesOf, same, type Case } from "./writes-run-for-tests.ts";
 
 const only = process.argv.slice(2);
 let pass = 0, fail = 0;
@@ -104,7 +105,7 @@ const runsWrong = (s: Specification): readonly string[] => {
         if (type === "request" && f === "basis" && Array.isArray(v[f])) for (const b of v[f] as readonly string[]) {
           const [t = "", id = ""] = b.split(/\/(.*)/s), there = [c.inputs.get(t), ...c.also.get(t) ?? []].filter((x) => x !== null && x !== undefined);
           if (!kinds.has(t)) out.push(`"${c.when}": ${name} rests on ${b}, and the activity reads no ${t}`);
-          else if (!there.some((x) => x["id"] === undefined || x["id"] === id)) out.push(`"${c.when}": ${name} rests on ${b}, which is not there`);
+          else if (!there.some((x) => (x["id"] ?? onlyIdOf(placeOf(s.reads.find((r) => r.record.id === t)!.record)) ?? t) === id)) out.push(`"${c.when}": ${name} rests on ${b}, which is not there`);
         }
       }
     }
