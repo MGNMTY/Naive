@@ -13,7 +13,7 @@
     "acceptance": [
       "packages/naive/src/functions/finance/new-types-acceptance-test.ts"
     ],
-    "skeleton": "bef58910792d1ed9810ae6fc06c85e373e79dfa5",
+    "skeleton": "ca610b2da6373e043b19bcabf0abf9258513d19e",
     "frozen": [
       "packages/naive/src/functions/finance/new-types-acceptance-test.ts",
       "packages/naive/src/functions/finance/new-types-test.ts",
