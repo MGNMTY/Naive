@@ -40,6 +40,18 @@
     }
   },
   {
+    "id": "daedalus:design-grid",
+    "file": "packages/daedalus/src/checks/check-design-grid.ts",
+    "about": "A design answers all five questions in all eight aspects of every place it touches, and every part and proof it names is in the code (EE-556).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-design-grid.ts"
+      ]
+    }
+  },
+  {
     "id": "daedalus:tlc",
     "file": "packages/daedalus/scripts/tla.ts",
     "about": "TLC on one config of one model in a view's models folder, read as the rule it broke.",
