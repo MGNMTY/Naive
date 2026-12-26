@@ -3802,6 +3802,10 @@
               "field": "^period"
             },
             {
+              "title": "Status",
+              "field": "^status"
+            },
+            {
               "title": "Channel",
               "field": "channel"
             },
@@ -3906,6 +3910,10 @@
               "field": "period"
             },
             {
+              "title": "Status",
+              "field": "status"
+            },
+            {
               "title": "Amount",
               "field": "budget_request.value"
             },
@@ -3943,14 +3951,32 @@
         {
           "id": "controls",
           "title": "How the plan is reviewed",
-          "from": "marketing/plans/*.json",
-          "field": "controls"
+          "write": "How often the plan is checked against the measures, who checks it and who may change it."
         },
         {
-          "id": "plan-owner",
-          "title": "Who answers for the plan",
+          "id": "plan-reviews",
+          "title": "What each plan says about its review",
           "from": "marketing/plans/*.json",
-          "field": "owner"
+          "as": "table",
+          "columns": [
+            {
+              "title": "Plan",
+              "field": "period"
+            },
+            {
+              "title": "Status",
+              "field": "status"
+            },
+            {
+              "title": "Who answers for it",
+              "field": "owner"
+            },
+            {
+              "title": "How it is checked",
+              "field": "controls"
+            }
+          ],
+          "optional": true
         }
       ]
     },
@@ -4038,18 +4064,8 @@
           "id": "associations",
           "title": "What the brand should be known for",
           "from": "marketing/brand.json",
-          "as": "table",
-          "items": "associations",
-          "columns": [
-            {
-              "title": "What a customer should think of",
-              "field": "statement"
-            },
-            {
-              "title": "Matches or differs from rivals",
-              "field": "kind"
-            }
-          ],
+          "field": "associations[].statement",
+          "as": "list",
           "optional": true
         },
         {
