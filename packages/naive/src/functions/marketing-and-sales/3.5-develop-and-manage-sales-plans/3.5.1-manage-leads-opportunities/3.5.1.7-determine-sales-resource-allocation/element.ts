@@ -4,8 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { DecisionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { Founder, Pipeline, PipelineComputation, SalesResourceAllocationDecision } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
+import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
 import { Segment } from "../../../../../records/types/segment.record.ts";
 
@@ -25,12 +27,17 @@ export const e3_5_1_7: Element = {
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     consequences: proposed({ decision: SalesResourceAllocationDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: SalesResourceAllocationDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: SalesResourceAllocationDecision, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Pipeline, place: "inside" },
     { record: Segment, place: "inside" },
     { record: Goal, place: "inside" },
+    { record: People, place: "inside" },
+    { record: Opportunity, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),

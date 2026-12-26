@@ -8,10 +8,13 @@ import { RelationshipTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { MarketingAndSalesAgent, MarketingContent, PartnerAgreement, PartnerResults, PartnerResultsComputation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { Partner } from "../../../../records/types/partner.record.ts";
 import { Party } from "../../../../records/types/party.record.ts";
+import { PublicAssets } from "../../../../records/types/public-assets.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { PublishTerms } from "../../../../records/types/publish-terms.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
@@ -40,6 +43,7 @@ export const e3_5_5: Element = {
     { record: Relationship, type: "stored", place: "inside" },
     { record: Interaction, type: "stored", place: "inside" },
     { record: PartnerResults, type: "computed", place: "inside", by: PartnerResultsComputation },
+    { record: DecisionRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -49,6 +53,9 @@ export const e3_5_5: Element = {
     { record: PublishTerms, place: "inside" },
     { record: Opportunity, place: "inside" },
     { record: SalesOrder, place: "inside" },
+    { record: Partner, place: "inside" },
+    { record: Contract, place: "inside" },
+    { record: PublicAssets, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: PublicationPolicy, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, VIEW_DRAFT),

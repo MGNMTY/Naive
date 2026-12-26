@@ -4,7 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { ProcessTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { Availability, AvailabilityComputation, FulfilOrderRequest, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { InventoryItem } from "../../../../../records/types/inventory-item.record.ts";
+import { Process } from "../../../../../records/types/process.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
@@ -26,13 +29,19 @@ export const e3_5_4_4: Element = {
     watched: proposed({ record: ServiceEngagement }, TEMPLATE_DRAFT),
     owner: proposed({ request: FulfilOrderRequest, raised_by: E3_5_4_4 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: FulfilOrderRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: SalesOrder, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: FulfilOrderRequest, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: SalesOrder, place: "inside" },
     { record: Product, place: "inside" },
     { record: ServiceOffer, place: "inside" },
     { record: Availability, place: "inside" },
+    { record: InventoryItem, place: "inside" },
+    { record: Process, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),

@@ -28,8 +28,8 @@ Definition: Finds potential customers, turns their interest into qualified oppor
 | Trigger | a lead arrives (inbound, campaign or referral), or the daily or weekly pipeline review |
 | End state | every lead answered or a reply drafted within the line, every open opportunity has a dated next step, every closed one its reason |
 | Primary output | opportunity |
-| Outputs | opportunity (Stored); relationship (Stored); interaction (Stored); pipeline (Computed); decision: sales resource allocation (Decision) |
-| Inputs | stakeholder-profile (boundary); segment (function); campaign (function); channel (function); relationship (venture); product (boundary); competitor (boundary); goal (boundary) |
+| Outputs | opportunity (Stored); relationship (Stored); interaction (Stored); pipeline (Computed); decision: sales resource allocation (Decision); decision-record (Stored) |
+| Inputs | stakeholder-profile (boundary); segment (function); campaign (function); channel (function); relationship (venture); product (boundary); competitor (boundary); goal (boundary); people (boundary) |
 | Controls | publication policy (venture, person-only); contacting a party is a person's act (C3); no contact details in any record (C3) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | inbound leads answered within an hour; open opportunities with no next step (should be 0) |
@@ -54,7 +54,7 @@ Definition: Keeps each customer's relationship and account: which customers are 
 | Trigger | an opportunity is won, an order is accepted, or a key account plan's review falls due |
 | End state | each customer has one relationship (role customer) and one customer account, and every key account a current plan |
 | Primary output | customer-account |
-| Outputs | customer-account (Stored); relationship (Stored) |
+| Outputs | customer-account (Stored); relationship (Stored); decision-record (Stored); interaction (Stored) |
 | Inputs | opportunity (own); sales-order (own); relationship (venture); support-case (boundary); service-engagement (boundary); customer-measures (computed) |
 | Controls | decision class irreversible-data-change (a merge); commit and end are a person's acts (C3) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
@@ -118,8 +118,8 @@ Definition: Accepts and validates orders, keeps the account details they need, a
 | Trigger | a customer accepts a quote, or places an order directly |
 | End state | the order accepted and fulfilment requested; Finance's 9.2.2 imports the order to invoice it |
 | Primary output | sales-order |
-| Outputs | sales-order (Stored); customer-account (Stored); relationship (Stored); interaction (Stored); availability (Computed); request: fulfil order (Request) |
-| Inputs | quote (own); opportunity (own); customer-contract (own); customer-account (function); product (boundary); service-offer (boundary); service-engagement (boundary); obligation (boundary) |
+| Outputs | sales-order (Stored); customer-account (Stored); relationship (Stored); interaction (Stored); availability (Computed); request: fulfil order (Request); request (Stored) |
+| Inputs | quote (own); opportunity (own); customer-contract (own); customer-account (function); product (boundary); service-offer (boundary); service-engagement (boundary); obligation (boundary); inventory-item (boundary); process (boundary) |
 | Controls | decision class legal-or-terms; only a person accepts an order or commits a relationship (C3) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | days from acceptance to fulfilment request; orders amended after acceptance |
@@ -143,8 +143,8 @@ Definition: Keeps sales partners able to sell: trains and supports them, shares 
 | Trigger | a partner agreement is signed, or a partner's review falls due |
 | End state | every active partner has current master data and computed results |
 | Primary output | relationship |
-| Outputs | relationship (Stored); interaction (Stored); partner-results (Computed) |
-| Inputs | partner-agreement (function); relationship (venture); marketing-content (function); publish-terms (function); opportunity (own); sales-order (own) |
+| Outputs | relationship (Stored); interaction (Stored); partner-results (Computed); decision-record (Stored) |
+| Inputs | partner-agreement (function); relationship (venture); marketing-content (function); publish-terms (function); opportunity (own); sales-order (own); partner (boundary); contract (boundary); public-assets (function) |
 | Controls | publication policy (venture, person-only): the agreement's publicity terms |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | partners reviewed on time |

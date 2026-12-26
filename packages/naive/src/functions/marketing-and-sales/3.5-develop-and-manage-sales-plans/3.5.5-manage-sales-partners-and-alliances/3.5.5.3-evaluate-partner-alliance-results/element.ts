@@ -4,7 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { PerformanceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { MarketingAndSalesAgent, PartnerAgreement, PartnerResults, PartnerResultsComputation } from "../../../../shared/owed.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
+import { Partner } from "../../../../../records/types/partner.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 
 // APQC PCF 8.0, element 10214, name: "Evaluate partner/alliance results"
@@ -22,12 +25,17 @@ export const e3_5_5_3: Element = {
     causes: proposed({ none: "no record says why a partner sells more or less than agreed" }, TEMPLATE_DRAFT),
     answer: proposed({ none: "no record says what is done when a partner falls short" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PartnerResults, type: "computed", place: "inside", by: PartnerResultsComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: PartnerResults, type: "computed", place: "inside", by: PartnerResultsComputation },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored", "computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: PartnerAgreement, place: "inside" },
     { record: Opportunity, place: "inside" },
     { record: SalesOrder, place: "inside" },
+    { record: Partner, place: "inside" },
+    { record: Contract, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
