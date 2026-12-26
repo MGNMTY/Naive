@@ -8,6 +8,7 @@ import { DecisionRights } from "../../../../../records/types/decision-rights.rec
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { Payment } from "../../../../../records/types/payment.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 
 // APQC PCF 8.0, element 10877, name: "Respond to AP inquiries"
@@ -26,9 +27,13 @@ export const e9_6_1_9: Element = {
     due: proposed({ none: "no record sets how soon a supplier is answered" }, TEMPLATE_DRAFT),
     answer: proposed([{ computed: PayablesComputation, from: E9_6_1_7 }, { record: Payment }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Payables, type: "computed", place: "inside", by: PayablesComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: Request, type: "stored", place: "inside" },
+    { record: Payables, type: "computed", place: "inside", by: PayablesComputation },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored", "computed"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: Interaction, place: "inside" },
     { record: Invoice, place: "inside" },
     { record: Payment, place: "inside" },
     { record: Supplier, place: "inside" },

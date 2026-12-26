@@ -5,6 +5,9 @@ import { RequestTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { EInvoicingRequest, FinanceAgent } from "../../../../shared/owed.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
+import { Invoice } from "../../../../../records/types/invoice.record.ts";
+import { Payment } from "../../../../../records/types/payment.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 
 // APQC PCF 8.0, element 10870, name: "Maintain/Manage electronic commerce"
@@ -23,11 +26,13 @@ export const e9_6_1_2: Element = {
     due: proposed({ none: "a request has no field for when an answer is needed" }, TEMPLATE_DRAFT),
     answer: proposed([{ request: EInvoicingRequest, raised_by: E9_6_1_2 }, { record: Connection }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: EInvoicingRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([{ record: Request, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Supplier, place: "inside" },
     { record: Connection, place: "inside" },
+    { record: Invoice, place: "inside" },
+    { record: Payment, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, CONTRACT_CHOICE),

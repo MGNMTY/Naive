@@ -10,7 +10,7 @@ const OWED = "What is still owed on the bill after the payments made";
 const usd = (value: number) => ({ value, currency: "USD" });
 const QUESTION = "When will you pay bill TT-19?";
 const told = (answer: string, name = "Test Timber", question = QUESTION): Rec => rec(Request, {
-  id: "interaction-test-question", wants: "interaction", about: `${name} asked: ${question} It was told: ${answer}`, from: "9.6.1.9", basis: ["interaction/test-question", "invoice/test-bill"], raised: "2026-03-02", status: "requested",
+  id: "wants-interaction-test-question", wants: "interaction", about: `${name} asked: ${question} It was told: ${answer}`, from: "9.6.1.9", basis: ["interaction/test-question", "invoice/test-bill"], raised: "2026-03-02", status: "requested",
 });
 const then = (request: Rec, owed: number | null = 600): Result => ({ leaves: [request], says: { [OWED]: owed === null ? null : { "test-bill": owed } } });
 const PAID = "400 USD left on 2026-02-20 under TEST-E2E-7", first = then(told(`${PAID}, and the rest is due on 2026-03-15.`));

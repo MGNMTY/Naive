@@ -4,6 +4,7 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { RequestTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CardPolicyControl, CardRequestDecision, Founder } from "../../../../shared/owed.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../../records/types/delegation.record.ts";
 import { FinancialInstrument } from "../../../../../records/types/financial-instrument.record.ts";
@@ -27,11 +28,13 @@ export const e9_6_3_2: Element = {
     due: proposed({ none: "no record sets how soon a card request is answered" }, TEMPLATE_DRAFT),
     answer: proposed({ decision: CardRequestDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CardRequestDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([{ record: DecisionRecord, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: People, place: "inside" },
+    { record: Policy, place: "inside" },
     { record: SpendRegister, place: "inside" },
+    { record: FinancialInstrument, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([
     { ref: CardPolicyControl, source: E9_6_3 },

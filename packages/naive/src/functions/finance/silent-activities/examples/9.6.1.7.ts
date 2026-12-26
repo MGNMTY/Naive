@@ -20,7 +20,7 @@ const bill = (stands: Stands, chairs = 10): Rec => rec(Invoice, {
   id: "test-bill", direction: "received", supplier: "test-chairs", order: "test-order", invoice_number: "TC-77", issue_date: "2026-02-16", due_date: "2026-02-28", currency: "USD", ...billed(chairs), ...stands,
 });
 const told = (detail: string, { name = "Test Chairs Company", number = "TC-77", since = "" } = {}): Rec => rec(Request, {
-  id: "interaction-test-bill-2026-03-02", wants: "interaction", about: `${name} was told on 2026-03-02 that its bill ${number} is held up. ${detail}${since}`, from: "9.6.1.7", basis: ["invoice/test-bill", "supplier/test-chairs"], raised: "2026-03-02", status: "requested",
+  id: "wants-interaction-test-bill-short-or-damaged-test-chairs", wants: "interaction", about: `${name} was told on 2026-03-02 that its bill ${number} is held up. ${detail}${since}`, from: "9.6.1.7", basis: ["invoice/test-bill", "supplier/test-chairs"], raised: "2026-03-02", status: "requested",
 });
 const says = (ordered: number, arrived: number, late: string[], charged = 10) => ({ [DIFFERENCE]: { "test-bill": { "Test chairs": { ordered, arrived, billed: charged } } }, [LATE]: late });
 const held = (detail: string, ordered: number, arrived: number): Result => ({ leaves: [bill(disputed(detail)), told(detail)], says: says(ordered, arrived, ["test-bill"]) });

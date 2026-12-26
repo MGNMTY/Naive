@@ -16,6 +16,7 @@ import { People } from "../../../../records/types/people.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 const CardRequested = owed("card-requested", "trigger", "a request with no module yet", "a person asks for a card");
 const CardStatementClosed = owed("card-statement-closed", "trigger", "a schedule with no module yet", "a card statement closes");
@@ -42,7 +43,7 @@ export const e9_6_3: Element = {
     { record: MoneyAccount, type: "stored", place: "inside" },
     { record: ExpenseClaim, type: "stored", place: "inside" },
     { record: Policy, type: "stored", place: "inside" },
-    { record: CardRequestDecision, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -50,6 +51,8 @@ export const e9_6_3: Element = {
     { record: Connection, place: "inside" },
     { record: SpendRegister, place: "inside" },
     { record: MoneyAccount, place: "inside" },
+    { record: FinancialInstrument, place: "inside" },
+    { record: Policy, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: CardPolicyControl, source: E9 },

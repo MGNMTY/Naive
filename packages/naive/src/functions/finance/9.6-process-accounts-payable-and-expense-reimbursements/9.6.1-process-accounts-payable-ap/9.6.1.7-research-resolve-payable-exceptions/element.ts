@@ -8,6 +8,8 @@ import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { Payment } from "../../../../../records/types/payment.record.ts";
 import { Process } from "../../../../../records/types/process.record.ts";
 import { PurchaseOrder } from "../../../../../records/types/purchase-order.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
+import { Shipment } from "../../../../../records/types/shipment.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 
 // APQC PCF 8.0, element 10875, name: "Research/Resolve payable exceptions"
@@ -21,17 +23,22 @@ export const e9_6_1_7: Element = {
   object: proposed(objectOf(IssueTemplate, { of: Invoice, words: "paying a supplier's bill" }, {
     what: proposed([{ computed: PayablesComputation, from: E9_6_1_7 }, { record: Invoice }], TEMPLATE_DRAFT),
     harmed: proposed({ record: Invoice }, TEMPLATE_DRAFT),
-    cause: proposed({ none: "a bill can be marked disputed but nothing on it says why" }, TEMPLATE_DRAFT),
+    cause: proposed({ record: Invoice }, TEMPLATE_DRAFT),
     fix: proposed({ record: Payment }, TEMPLATE_DRAFT),
     owner: proposed({ record: Process }, TEMPLATE_DRAFT),
     closed_when: proposed({ computed: PayablesComputation, from: E9_6_1_7 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Payables, type: "computed", place: "inside", by: PayablesComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: Invoice, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: Payables, type: "computed", place: "inside", by: PayablesComputation },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored", "computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Invoice, place: "inside" },
-    { record: Payment, place: "inside" },
     { record: PurchaseOrder, place: "inside" },
+    { record: Shipment, place: "inside" },
+    { record: Payment, place: "inside" },
     { record: Supplier, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),

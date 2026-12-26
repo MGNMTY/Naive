@@ -6,7 +6,7 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { TransactionTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { EInvoicingRequest, FinanceAgent, Payables, PayablesComputation } from "../../../shared/owed.ts";
+import { FinanceAgent, Payables, PayablesComputation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
@@ -19,6 +19,9 @@ import { PurchaseOrder } from "../../../../records/types/purchase-order.record.t
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 import { TaxRegistration } from "../../../../records/types/tax-registration.record.ts";
+import { Interaction } from "../../../../records/types/interaction.record.ts";
+import { Shipment } from "../../../../records/types/shipment.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 const BillArrived = owed("bill-arrived", "trigger", "an event with no module yet", "a bill arrives");
 const BillDue = owed("bill-due", "trigger", "a schedule with no module yet", "a bill falls due");
@@ -44,7 +47,7 @@ export const e9_6_1: Element = {
     { record: Invoice, type: "stored", place: "inside" },
     { record: JournalEntry, type: "stored", place: "inside" },
     { record: Payables, type: "computed", place: "inside", by: PayablesComputation },
-    { record: EInvoicingRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -55,6 +58,9 @@ export const e9_6_1: Element = {
     { record: SpendRegister, place: "inside" },
     { record: TaxRegistration, place: "inside" },
     { record: Connection, place: "inside" },
+    { record: Payment, place: "inside" },
+    { record: Shipment, place: "inside" },
+    { record: Interaction, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: DecisionRights, source: BUSINESS },
