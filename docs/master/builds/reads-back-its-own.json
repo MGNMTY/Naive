@@ -49,7 +49,7 @@
       "packages/naive/src/engine/program/call-test.ts",
       "packages/naive/src/checks/check-programs-fan-out-test.ts"
     ],
-    "skeleton": "f23e5e016f3e988e1586378d60d78a0da61b0efc",
+    "skeleton": "6ebbfe6f745158fa48e415fc8fe093360bef744d",
     "frozen": [
       "packages/naive/src/engine/program/call-test.ts",
       "packages/naive/src/checks/check-programs-fan-out-test.ts"
