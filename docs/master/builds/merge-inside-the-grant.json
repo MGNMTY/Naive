@@ -1,0 +1,36 @@
+{
+  "id": "merge-inside-the-grant",
+  "realizes": [
+    "B6"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-211"
+  ],
+  "no_design": "a fix: a delegation grant's scope already binds a role's merge (delegation.schema.json, mayMerge), and the merge compared it with the decision's applies_to and not with the files a chosen candidate names",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-211",
+        "case": "a role whose grant covers one folder is refused a candidate that writes a record in another, as a whole record, as a field, or as one of several",
+        "test": "packages/naive/src/interfaces/tests/grant-scope-merge-test.ts"
+      },
+      {
+        "source": "EE-211",
+        "case": "the same role merges a candidate inside its scope, and a founder merges one outside it",
+        "test": "packages/naive/src/interfaces/tests/grant-scope-merge-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/grant-scope-merge-test.ts"
+    ],
+    "skeleton": "e2eca6ca9e749148221e1dfab3f4dbd04dca6038",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/grant-scope-merge-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}

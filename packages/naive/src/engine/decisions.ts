@@ -574,7 +574,8 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
   const targets = whole ? [{ file: whole.file, field: pathText([]) }] : patch ? patch.map((t) => ({ file: t.file, field: t.field })) : d.applies_to ?? [];
   const outside = targets.find((t) => !inside(t?.file));
   if (outside) return { ok: false, error: `${id} applies_to ${outside?.file} is not a path inside the venture` };
-  const may = mayMerge(dir, d, { by, role, today });
+  // The files this merge writes, whichever of the answer or the candidate names them, are what a grant's scope is held to.
+  const may = mayMerge(dir, { ...d, applies_to: targets }, { by, role, today });
   if (!may.ok) return { ok: false, error: may.error };
   by = by ?? role;
   const actor = role ? agentFromEnv("agent", via, { id: role }) : agentFromEnv("person", via, { id: by });
