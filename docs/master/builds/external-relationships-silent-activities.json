@@ -1,0 +1,20 @@
+{
+  "id": "external-relationships-silent-activities",
+  "realizes": ["C2.12"],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": ["packages/naive/src/functions/external-relationships/silent-activities-acceptance-test.ts"],
+    "skeleton": "6d3c478de82d472546806a9c0670a692c38a7abc",
+    "frozen": [
+      "packages/naive/src/functions/external-relationships/silent-activities-acceptance-test.ts",
+      "packages/naive/src/functions/external-relationships/silent-activities-cases-for-tests.ts",
+      "packages/naive/src/functions/external-relationships/silent-activities-for-tests.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}

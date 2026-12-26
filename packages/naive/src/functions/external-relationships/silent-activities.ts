@@ -1,5 +1,5 @@
-// What each activity of this function that writes no record should write: a proposal, not agreed yet, and no program
-// reads it. The register (document-contents.json) counts 28 of them. An activity is in one of two lists:
+// What each activity of this function that writes no record should write, as agreed on 2026-12-26. No program reads
+// it. The register (document-contents.json) counts 28 of them. An activity is in one of two lists:
 //
 //   SPECIFIED   the record type exists on main today, so what the activity writes can be said now: the type, the
 //               fields and where each comes from, and what the activity does about each input that is missing, not good
@@ -7,8 +7,8 @@
 //   LEFT        why it cannot be said yet
 //
 // silent-activities-test.ts holds both to the register and the schemas, and passes. silent-activities-acceptance-test.ts
-// runs each specified activity's own program and fails until it is written. No element changes here: what an activity
-// writes is agreed by a person.
+// runs each specified activity's own program and fails until it is written. What an
+// activity writes is agreed by a person.
 //
 // A field is written here word for word. What stands between braces is read from the record named there.
 //
@@ -76,8 +76,9 @@ export const GROUND_GONE = "The ground for this question is gone: {citation} no 
 const ASK_AGAIN = "the open decision is worded again from the record as it stands now";
 const PERSON_WITHDRAWS = "the open decision says its ground is gone, and a person withdraws it";
 
-const request = (wants: string, id: string, about: string, basis: string): SilentWrite =>
-  ({ record: Request, id, wants, fields: { id, wants, about, from: "the activity's own number", basis, raised: "the day it was first raised, which rewording leaves alone", status: "requested" } });
+/** A request is named after the record it wants and what it is about, never after the activity that asks, so two that ask for one thing share one request. */
+const request = (wants: string, subject: string, about: string, basis: string): SilentWrite =>
+  ({ record: Request, id: `wants-${wants}-${subject}`, wants, fields: { id: `wants-${wants}-${subject}`, wants, about, from: "the activity's own number", basis, raised: "the day it was first raised, which rewording leaves alone", status: "requested" } });
 
 export const SPECIFIED: readonly Specified[] = [
   {
@@ -115,8 +116,8 @@ export const SPECIFIED: readonly Specified[] = [
     activity: "12.2.3.3",
     when: "a person has answered join to the decision join-{partner.id}, and the group is not retired",
     writes: [
-      request("contract", "contract-{decision-record.id}", "Draw up the membership agreement with {partner.party}", "the decision"),
-      request("payment", "payment-{decision-record.id}", "Pay {partner.fee.value} {partner.fee.currency} to {partner.party} for the membership", "the decision, then the partner record that states the fee"),
+      request("contract", "{partner.id}", "Draw up the membership agreement with {partner.party}", "the decision"),
+      request("payment", "{partner.id}", "Pay {partner.fee.value} {partner.fee.currency} to {partner.party} for the membership", "the decision, then the partner record that states the fee"),
     ],
     inputs: [
       { record: DecisionRecord, required: true, reads: ["id", "status", "answer"],
@@ -131,7 +132,7 @@ export const SPECIFIED: readonly Specified[] = [
   {
     activity: "12.4.1",
     when: "a value states behaviours, and no approved policy on ethics is in force",
-    writes: [request("policy", "policy-ethics", "Adopt an ethics policy whose rules are: {every values.values[].behaviours, joined by a semicolon and a space}", "the values")],
+    writes: [request("policy", "ethics", "Adopt an ethics policy whose rules are: {every values.values[].behaviours, joined by a semicolon and a space}", "the values")],
     inputs: [
       { record: Values, required: true, reads: ["values[].name", "values[].behaviours"],
         missing: "the values are asked for: a code of ethics rests on nothing without them", poor: "a value with no behaviours gives no rule a person could keep or break, so nothing is asked for",
@@ -144,7 +145,7 @@ export const SPECIFIED: readonly Specified[] = [
   {
     activity: "12.4.2",
     when: "a grant of authority has run past its last day and is still on the register",
-    writes: [request("delegation", "delegation-{delegation.grants[].id}", "Renew or remove the grant from {delegation.grants[].from} to {delegation.grants[].to}, which ran out on {delegation.grants[].expires}", "the delegation register")],
+    writes: [request("delegation", "{delegation.grants[].id}", "Renew or remove the grant from {delegation.grants[].from} to {delegation.grants[].to}, which ran out on {delegation.grants[].expires}", "the delegation register")],
     inputs: [
       { record: Delegation, required: true, reads: ["grants[].id", "grants[].from", "grants[].to", "grants[].expires"],
         missing: "the register is asked for: nobody can say who may act for whom", poor: "a grant with no last day never runs out, so it is passed over",
@@ -154,7 +155,7 @@ export const SPECIFIED: readonly Specified[] = [
   {
     activity: "12.4.3",
     when: "an open legal or regulatory risk is to be reduced or avoided",
-    writes: [request("control", "control-{risk.id}", "Set up a check that prevents: {risk.cause}", "the risk")],
+    writes: [request("control", "{risk.id}", "Set up a check that prevents: {risk.cause}", "the risk")],
     inputs: [
       { record: Risk, required: true, reads: ["id", "category", "cause", "treatment", "status"],
         missing: "nothing opens: no area of law is known to be at risk", poor: "one that is closed, accepted or insured asks for no program",
@@ -164,7 +165,7 @@ export const SPECIFIED: readonly Specified[] = [
   {
     activity: "12.4.4.1",
     when: "a duty owed to somebody outside was missed",
-    writes: [request("corrective-action", "corrective-action-{obligation.id}", "Put right {obligation.title}, owed to {obligation.authority} and missed on {obligation.due_date}", "the obligation")],
+    writes: [request("corrective-action", "{obligation.id}", "Put right {obligation.title}, owed to {obligation.authority} and missed on {obligation.due_date}", "the obligation")],
     inputs: [
       { record: Obligation, required: true, reads: ["id", "title", "authority", "due_date", "status"],
         missing: "nothing opens: no duty is on record", poor: "one with no answer yet is not a breach, so nothing is asked for until somebody says it was missed",
@@ -174,7 +175,7 @@ export const SPECIFIED: readonly Specified[] = [
   {
     activity: "12.4.6.1",
     when: `a right in force falls due for renewal within ${AHEAD_DAYS} days`,
-    writes: [request("ip-asset", "ip-asset-{ip-asset.id}", "Renew {ip-asset.title} before {ip-asset.renewal_due}", "the asset")],
+    writes: [request("ip-asset", "{ip-asset.id}", "Renew {ip-asset.title} before {ip-asset.renewal_due}", "the asset")],
     inputs: [
       { record: IpAsset, required: true, reads: ["id", "title", "status", "renewal_due"],
         missing: "nothing opens: the business holds no right on record", poor: "one with no renewal date is passed over, and the register shows the date as missing",
@@ -184,7 +185,7 @@ export const SPECIFIED: readonly Specified[] = [
   {
     activity: "12.4.6.2",
     when: "a right in force states no limits on its use",
-    writes: [request("policy", "policy-use-of-{ip-asset.id}", "Say who may use {ip-asset.title}, for what, and what is forbidden", "the asset")],
+    writes: [request("policy", "{ip-asset.id}", "Say who may use {ip-asset.title}, for what, and what is forbidden", "the asset")],
     inputs: [
       { record: IpAsset, required: true, reads: ["id", "title", "status", "restrictions"],
         missing: "nothing opens: the business holds no right on record", poor: "one that is only proposed or is retired needs no rule",
@@ -194,7 +195,7 @@ export const SPECIFIED: readonly Specified[] = [
   {
     activity: "12.4.6.3",
     when: `a licence in force ends within ${AHEAD_DAYS} days`,
-    writes: [request("contract", "contract-after-{contract.id}", "Renew {contract.title} or let it end on {contract.ends}", "the licence")],
+    writes: [request("contract", "{contract.id}", "Renew {contract.title} or let it end on {contract.ends}", "the licence")],
     inputs: [
       { record: Contract, required: true, reads: ["id", "title", "contract_type", "status", "ends"],
         missing: "nothing opens: nothing is licensed", poor: "one with no end date never falls due, so it is passed over",
@@ -205,7 +206,7 @@ export const SPECIFIED: readonly Specified[] = [
   {
     activity: "12.4.6.4",
     when: `an option not yet taken up can be taken up for ${AHEAD_DAYS} days or less`,
-    writes: [request("contract", "contract-from-{contract.id}", "Take up {contract.title} or let it lapse, by {contract.option.exercise_by}", "the option")],
+    writes: [request("contract", "{contract.id}", "Take up {contract.title} or let it lapse, by {contract.option.exercise_by}", "the option")],
     inputs: [
       { record: Contract, required: true, reads: ["id", "title", "contract_type", "status", "option"],
         missing: "nothing opens: no option is held", poor: "one that states no last day is passed over, and the register shows the day as missing",
@@ -229,14 +230,14 @@ export const SPECIFIED: readonly Specified[] = [
 ];
 
 const ON_RELATIONSHIP = "it writes the venture's relationship record and nothing else, and that type is drafted and not on main; partner folds into it, so partner is not written in its place";
-const WRITTEN = "its program was written on December 23 with its tests and a running example, and waits on the types it writes and on Torian's word on the example; it is not specified a second time here";
+const WRITTEN = "its program was written on December 23 with its tests and a running example, and is brought onto the agreed types in a pull request of its own; it is not specified a second time here";
 const COMPUTED = "its output is worked out from other records each time it is read, so it stores nothing by design";
 
 export const LEFT: readonly Left[] = [
-  { activity: "12.2.1.1", waits: "relationship", why: `${ON_RELATIONSHIP}. The judgement itself is the drafted relationship-assessment` },
+  { activity: "12.2.1.1", waits: "relationship", why: `${ON_RELATIONSHIP}. The judgement itself is relationship-assessment` },
   { activity: "12.2.1.3", waits: "computed", why: COMPUTED },
-  { activity: "12.2.1.4", waits: "new-type", why: "what an advisor inside the business says is the drafted advice-given; an interaction is only ever with somebody outside" },
-  { activity: "12.2.1.5", waits: "new-type", why: "what an outside advisor says is the drafted advice-given; an interaction holds that they spoke, and not the question, their stake or what was done with the answer" },
+  { activity: "12.2.1.4", waits: "new-type", why: "what an advisor inside the business says is advice-given; an interaction is only ever with somebody outside" },
+  { activity: "12.2.1.5", waits: "new-type", why: "what an outside advisor says is advice-given; an interaction holds that they spoke, and not the question, their stake or what was done with the answer" },
   { activity: "12.2.2.1", waits: "relationship", why: ON_RELATIONSHIP },
   { activity: "12.2.2.3", waits: "relationship", why: ON_RELATIONSHIP },
   { activity: "12.2.3.2", waits: "computed", why: COMPUTED },
@@ -248,7 +249,7 @@ export const LEFT: readonly Left[] = [
   { activity: "12.4.5.5", waits: "written", why: WRITTEN },
   { activity: "12.4.5.6", waits: "computed", why: COMPUTED },
   { activity: "12.4.8", waits: "new-type", why: "no record on main holds a legal question somebody asked, so nothing can open it; the answer is the drafted legal-opinion" },
-  { activity: "12.4.9", waits: "new-type", why: "it writes the drafted stakeholder-agreement, and whether that is a type of its own or today's contract is a choice for a person" },
+  { activity: "12.4.9", waits: "relationship", why: "it opens when a relationship reaches the point of an agreement, and that type is not on main; what it writes is a contract, the one type for every outside party" },
 ];
 
 /**
