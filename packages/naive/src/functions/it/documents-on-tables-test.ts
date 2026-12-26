@@ -1,5 +1,5 @@
 // The records IT's documents are drawn from, written through the door on a real Postgres and read back.
-//   node packages/naive/src/functions/it/documents-on-tables-test.ts
+//   node packages/naive/src/functions/it/documents-on-tables-test.ts            add --show to print the two documents
 //
 // check-document-contents.ts proves that every field the register (document-contents.json) names is defined. This
 // proves the next step for the eight record types that gained fields for it: a record carrying each named field is
@@ -12,6 +12,7 @@ import { Effect, Layer, ManagedRuntime, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { type Register, splitField } from "../../checks/check-document-contents.ts";
 import { NodeFs } from "../../core/effect/fs.ts";
+import { documentFrom } from "../../engine/document-records.ts";
 import { startPostgres } from "../../store/postgres/postgres-for-tests.ts";
 import { Records, RecordsLive, type Value } from "../../store/postgres/records.ts";
 import { isDated, shapeOfRecords } from "../../store/postgres/shape/all-tables.ts";
@@ -163,6 +164,21 @@ const answers: readonly (readonly [string, string, readonly Row[]])[] = [
 for (const [asks, text, want] of answers) {
   const out = await app.runPromise(Effect.result(query(text)));
   say(out._tag === "Success" && isDeepStrictEqual(out.success.map((r) => ({ ...r })), want), `the tables answer: ${asks}`, JSON.stringify(out._tag === "Success" ? out.success : out.failure).slice(0, 300));
+}
+
+// The two documents drawn from these records, each naming words that only a field added for it can put on the page.
+const pages: readonly (readonly [string, readonly string[]])[] = [
+  ["systems-inventory", ["Identity tenant", "test-region", "2027-03-31", "2027-02-28", "Within one working day", "Anybody with a signed agreement", "Customers signing in to the product"]],
+  ["data-and-access-policy", ["OAuth 2.0, TLS 1.3", "name and email", "To send the receipt", "Somebody who has paid", "confidential", "aal2", "AES-256 at rest", "contractor-1", "2027-02-04"]],
+];
+for (const [kind, words] of pages) {
+  const out = await app.runPromise(Effect.result(Effect.gen(function* () {
+    const r = yield* Records;
+    return yield* documentFrom(yield* r.connect(KEY), kind, { at: "2026-12-26T12:00:00Z", business: "Magnanimity" });
+  })));
+  const lost = out._tag === "Success" ? words.filter((w) => !out.success.markdown.includes(w)) : words;
+  say(out._tag === "Success" && lost.length === 0, `${kind} is made from the tables and shows all ${words.length} of the values looked for`, out._tag === "Success" ? `not on the page: ${lost.join(", ")}` : JSON.stringify(out.failure).slice(0, 300));
+  if (process.argv.includes("--show") && out._tag === "Success") console.log(out.success.markdown);
 }
 
 await app.dispose();
