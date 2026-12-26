@@ -95,7 +95,7 @@ export const specification: Specification = {
     status: { by: "code", from: [], says: "Moved from deferred, where 3.5.3.10 leaves it, to open once the reasons are there. A question that has its reasons and is deferred was put off by a person, so it stays as it is. Only a person answers it." },
   })],
   stillNeeds: [
-    { type: "customer-contract", says: "The terms the business is bound to once the customer accepts." },
+    { type: "contract.allowed_by", says: "The approval that let the business be bound, on the contract with the customer. External Relationships writes that contract, with the terms the business is bound to once the customer accepts." },
     { type: "service-solution", says: "The people and time the bid promises, and who agreed to that and when (takes.agreed[].by, takes.agreed[].on)." },
     { type: "interest-declaration", says: "Any personal interest someone on the bid has in the customer or a supplier." },
   ],
