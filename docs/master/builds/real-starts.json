@@ -44,7 +44,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-programs-real-starts-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "682febaa86ba6d575b362850d33e257da994af8d",
     "frozen": [
       "packages/naive/src/checks/check-programs-real-starts-test.ts"
     ],

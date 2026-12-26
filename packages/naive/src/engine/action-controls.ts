@@ -5,12 +5,15 @@
 // `causeEdges` of ./action-effects.ts, and rule 1, the loop check, walks the same ones (`startEdges`, `follows`).
 //
 //   fanOut(programs)(action)            the programs the action may start with no person in between, in any store
+//   newRuns(programs)(action)           the ones of them it starts a new run of, which is what the cap counts (EE-607)
 //   unorderedWriters(programs, started) the pairs of started programs that write one record type with no order between
 //   controlProblems(programs, setting)  every action over the cap and every unordered pair, as the lines the check fails with
 //   controlsOf(programs, setting, a)    both answers for one action, and `controlLines` as lines a person reads
 //
-// Whether a record exists and which programs have run is the store's, so a read counts as an edge both ways and the
-// number is the most any store gives; `setsOff` says what one store gives. A program counts once: one run per process
+// Whether a record exists and which programs have run is the store's, so for `fanOut` a read counts as an edge both ways.
+// A program that only reads what was written gets no new run from it: a run of it that waits for the record goes on
+// (./due.ts). So the cap does not count it, while the unordered writers check does, because two waiting runs that go on
+// may write one record. `setsOff` says what one store gives. A program counts once: one run per process
 // and subject (B15 8.4). How many subjects a write is about is not in the programs, so it is not counted.
 
 import { fileURLToPath } from "node:url";
@@ -18,7 +21,7 @@ import { Effect, Graph, Schema } from "effect";
 import { CannotRun, type NaiveError } from "../core/effect/errors.ts";
 import { readJson } from "../core/effect/fs.ts";
 import { describe } from "../core/effect/run.ts";
-import { causeEdges, overlap, startedBy, titleOf, type Action, type CauseEdge, type ProgramRecords } from "./action-effects.ts";
+import { causeEdges, overlap, startedBy, titleOf, type Action, type Cause, type CauseEdge, type ProgramRecords } from "./action-effects.ts";
 
 /** One program as the controls read it: its record types, and what stops, orders or keeps apart its runs. */
 export interface ProgramAsWritten extends ProgramRecords {
@@ -98,23 +101,25 @@ export const everyAction = (programs: AsWritten): Action[] => [
   ...[...new Set([...programs.values()].flatMap((p) => [...p.writes, ...p.reads, ...p.listens]))].sort(byString).map((record): Action => ({ kind: "write", record })),
 ];
 
-/** The programs an action may start with no person in between, its own included, sorted. Pure. */
-export const fanOut = (programs: AsWritten): ((_action: Action) => readonly string[]) => {
+/** The programs reached from an action down every chain of edges of these causes, its own included, sorted. Pure. */
+const reachedBy = (causes: ReadonlySet<Cause>) => (programs: AsWritten): ((_action: Action) => readonly string[]) => {
   // A chain is a walk over the edges, because what may follow an edge depends on the edge (`follows`), not only on where it arrives.
-  const edges = startEdges(programs);
+  const edges = startEdges(programs).filter((e) => causes.has(e.cause));
   const leaving = new Map<string, number[]>();
   for (const [i, e] of edges.entries()) leaving.set(e.from, [...(leaving.get(e.from) ?? []), i]);
   const reached = reacher(new Map(edges.map((e, i) => [String(i), (leaving.get(e.to) ?? []).filter((j) => follows(e, edges[j]!)).map(String)])));
   return (action) => {
     const first = action.kind === "start" ? [action.program].filter((p) => programs.has(p))
-      : startedBy(programs, action.record).flatMap((s) => (programs.get(s.program)!.clocked ? [] : [s.program]));
+      : startedBy(programs, action.record).flatMap((s) => (!causes.has(s.cause) || programs.get(s.program)!.clocked ? [] : [s.program]));
     const from = first.flatMap((p) => leaving.get(p) ?? []).map(String);
     return [...new Set([...first, ...reached(from).map((i) => edges[Number(i)]!.to)])].sort(byString);
   };
 };
 
-/** The ones it starts a new run of. Pure. */
-export const newRuns = (programs: AsWritten): ((_action: Action) => readonly string[]) => fanOut(programs);
+/** The programs an action may start with no person in between, its own included, sorted: a new run, or a waiting one that goes on because a record it reads was written. Pure. */
+export const fanOut = reachedBy(new Set<Cause>(["record-state", "request", "stale"]));
+/** The ones it starts a new run of: each that listens for what was written, and the one writer a missing record is asked of. The cap counts these (EE-607). Pure. */
+export const newRuns = reachedBy(new Set<Cause>(["record-state", "request"]));
 
 /**
  * Whether two programs never write one key of one record: both only make new records of the type, or each says which keys
@@ -162,14 +167,14 @@ const isExcepted = (setting: FanOutSetting, action: Action): boolean => setting.
 
 /** Every rule, as the lines the check fails with. An unordered pair is named once, with the first action that starts both. Pure. */
 export const controlProblems = (programs: AsWritten, setting: FanOutSetting): string[] => {
-  const startedByAction = fanOut(programs), actions = everyAction(programs);
+  const reached = fanOut(programs), counted = newRuns(programs), actions = everyAction(programs);
   const seen = new Set<string>();
   const problems = actions.flatMap((action) => {
-    const started = startedByAction(action), over = started.length > setting.cap, excepted = isExcepted(setting, action);
+    const started = counted(action), over = started.length > setting.cap, excepted = isExcepted(setting, action);
     return [
       ...(over && !excepted ? [`${titleOf(action)} starts ${started.length} runs with no person in between, more than the cap of ${setting.cap} in ${FAN_OUT}: ${started.join(", ")} (B15 AE-2)`] : []),
       ...(!over && excepted ? [`${titleOf(action)} is no longer over the cap of ${setting.cap}, so take it off the exceptions in ${FAN_OUT} (B15 AE-2)`] : []),
-      ...unorderedWriters(programs, started).flatMap(({ record, writers: [a, b] }) => {
+      ...unorderedWriters(programs, reached(action)).flatMap(({ record, writers: [a, b] }) => {
         const key = `${record} ${a} ${b}`;
         if (seen.has(key)) return [];
         seen.add(key);
@@ -182,8 +187,8 @@ export const controlProblems = (programs: AsWritten, setting: FanOutSetting): st
 
 /** Both controls for one action. Pure. */
 export const controlsOf = (programs: AsWritten, setting: FanOutSetting, action: Action): Controls => {
-  const started = fanOut(programs)(action);
-  return { action, fan_out: { runs: started.length, programs: started, cap: setting.cap, excepted: isExcepted(setting, action) }, unordered: unorderedWriters(programs, started) };
+  const started = newRuns(programs)(action);
+  return { action, fan_out: { runs: started.length, programs: started, cap: setting.cap, excepted: isExcepted(setting, action) }, unordered: unorderedWriters(programs, fanOut(programs)(action)) };
 };
 
 /** The two controls as lines a person reads. Pure. */
