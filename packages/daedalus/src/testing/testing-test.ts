@@ -39,6 +39,7 @@ test("TLC's output reads as the rule it broke", () => {
   assert.deepEqual(readTlc(12, "Error: Invariant Safe is violated.\nError: The behavior up to this point is:"), { verdict: "fail", text: "breaks Safe" });
   assert.deepEqual(readTlc(11, "Error: Deadlock reached."), { verdict: "fail", text: "breaks deadlock" });
   assert.deepEqual(readTlc(13, "Error: Temporal properties were violated.\nError: Property Live is violated."), { verdict: "fail", text: "breaks Live" });
+  assert.deepEqual(readTlc(13, "Error: Action property PastKept is violated.\nError: The behavior up to this point is:"), { verdict: "fail", text: "breaks PastKept" });
   assert.equal(readTlc(255, "Error: parse error").verdict, "cannot-run");
 });
 
