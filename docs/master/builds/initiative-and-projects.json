@@ -35,7 +35,7 @@
     "acceptance": [
       "packages/naive/src/records/initiative-and-projects-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "beedf5c87a1ea0144e1771e3004cfdd9836c654e",
     "frozen": [
       "packages/naive/src/records/initiative-and-projects-test.ts"
     ],

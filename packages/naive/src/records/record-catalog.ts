@@ -148,6 +148,7 @@ export const CATALOG_PATH = (fn: string): string => `packages/naive/src/function
 /** The references of catalog record types that a check resolves on a business's own records, each with that check. */
 const RESOLVED: Readonly<Record<string, string>> = {
   "org-unit.markets[]": "packages/naive/src/checks/check-ventures.ts",
+  "project.initiative": "packages/naive/src/checks/check-ventures.ts",
 };
 
 /** The record type's data-model entry. */
