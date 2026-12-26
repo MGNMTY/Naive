@@ -6,7 +6,9 @@ import { JournalEntry } from "../../../../../records/types/journal-entry.record.
 import { LedgerAccount } from "../../../../../records/types/ledger-account.record.ts";
 import { MoneyAccount } from "../../../../../records/types/money-account.record.ts";
 import { Payment } from "../../../../../records/types/payment.record.ts";
-import { kept, leftOut, monthStart, ready, say, split, sum, todayOf, type Kept, type Money } from "../../treasury-records.ts";
+import { monthStart, ready, split } from "../../treasury-records.ts";
+import { leftOut, say, sum, type Money } from "../../../figures-and-words.ts";
+import { kept, todayOf, type Kept } from "../../../records-of-a-run.ts";
 
 type Account = Kept<MoneyAccount>;
 /** The month a statement covers is the last whole one. */

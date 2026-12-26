@@ -4,7 +4,7 @@ import type { Facts } from "../../../../engine/program/program.ts";
 import { PayRun } from "../../../../records/types/pay-run.record.ts";
 import { TaxRegistration } from "../../../../records/types/tax-registration.record.ts";
 import { rounded, total } from "../../figures-and-words.ts";
-import { readerOf } from "../../records-of-a-run.ts";
+import { addDays, readerOf } from "../../records-of-a-run.ts";
 
 export type Item = NonNullable<PayRun["lines"][number]["items"]>[number];
 
@@ -36,9 +36,8 @@ export const monthsInto = (day: string): number => {
   const [y = 0, m = 1, d = 1] = day.split("-").map(Number);
   return m - 1 + (d - 1) / new Date(Date.UTC(y, m, 0)).getUTCDate();
 };
-export const dayAfter = (day: string, by = 1): string => new Date(Date.parse(`${day.slice(0, 10)}T00:00:00Z`) + by * 86_400_000).toISOString().slice(0, 10);
 /** The months between two days, the last one counted whole. A day in the next year counts past 12. */
-const monthsBetween = (first: string, last: string): number => { const end = dayAfter(last); return monthsInto(end) + 12 * (Number(end.slice(0, 4)) - Number(first.slice(0, 4))) - monthsInto(first); };
+const monthsBetween = (first: string, last: string): number => { const end = addDays(last, 1); return monthsInto(end) + 12 * (Number(end.slice(0, 4)) - Number(first.slice(0, 4))) - monthsInto(first); };
 
 /**
  * What each person will have earned by the end of a year: what the runs paid them, and the same each month until the year
@@ -48,7 +47,7 @@ export const yearlyPay = (runs: readonly PayRun[], year: number): ReadonlyMap<st
   const newest = runs.map((r) => r.period_end).toSorted().at(-1) ?? "", people = [...new Set(runs.flatMap((r) => r.lines.map((l) => l.person)))];
   return new Map(people.map((person) => {
     const own = runs.filter((r) => r.lines.some((l) => l.person === person)), first = own.map((r) => r.period_start).toSorted()[0] ?? newest, last = own.map((r) => r.period_end).toSorted().at(-1) ?? newest;
-    const paid = total(own.flatMap((r) => r.lines.filter((l) => l.person === person)), (l) => l.gross.value), months = Math.max(monthsBetween(first, last), 1 / 31), monthly = last < dayAfter(newest, -31) ? 0 : paid / months;
+    const paid = total(own.flatMap((r) => r.lines.filter((l) => l.person === person)), (l) => l.gross.value), months = Math.max(monthsBetween(first, last), 1 / 31), monthly = last < addDays(newest, -31) ? 0 : paid / months;
     return [person, rounded(inYear(last, year) ? paid + monthly * Math.max(0, 12 - monthsBetween(`${year}-01-01`, last)) : monthly * 12)];
   }));
 };

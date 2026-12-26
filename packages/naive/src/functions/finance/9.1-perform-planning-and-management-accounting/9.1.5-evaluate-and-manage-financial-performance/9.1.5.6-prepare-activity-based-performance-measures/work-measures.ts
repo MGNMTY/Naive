@@ -5,8 +5,11 @@ import { Metric } from "../../../../../records/types/metric.record.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 import { PayRun } from "../../../../../records/types/pay-run.record.ts";
 import { Timesheet } from "../../../../../records/types/timesheet.record.ts";
-import { countOfAll, countsIn, hourOfWork, hoursWorked, isActual, lastMonth, lastPayroll, monthOf } from "../../books.ts";
-import { byName, distinct, figuresOf, known, listed, needs, per, recordsOf, sum, tidy, type Worked } from "../../figures.ts";
+import { countOfAll, countsIn, hourOfWork, hoursWorked, isActual, lastPayroll, monthOf } from "../../books.ts";
+import { lastMonth } from "../../../the-books.ts";
+import { byName, distinct, figuresOf, known, needs, per, tidy, type Worked } from "../../figures.ts";
+import { listed, sum } from "../../../figures-and-words.ts";
+import { valuesOf } from "../../../records-of-a-run.ts";
 
 /** Hours whose entry does not say what work they were for. */
 const UNSORTED = "not sorted";
@@ -25,15 +28,15 @@ const towards = (target: NonNullable<Metric["target"]>, value: number): number =
 const compare = (f: Facts, m: Metric, month: string) => {
   const now = readIn(f, m, month);
   if (!now) return null;
-  const past = distinct(recordsOf(f, MetricReading).filter((r) => r.metric === m.id && isActual(r)).map((r) => monthOf(r.as_of))).filter((x) => x < month).at(-1), then = past === undefined ? null : readIn(f, m, past);
+  const past = distinct(valuesOf(f, MetricReading).filter((r) => r.metric === m.id && isActual(r)).map((r) => monthOf(r.as_of))).filter((x) => x < month).at(-1), then = past === undefined ? null : readIn(f, m, past);
   const enough = (r: Read): boolean => m.min_count === undefined || (r.count ?? 0) >= m.min_count, target = m.target ? towards(m.target, now.value) : null;
   return { value: now.value, target, met: target === null ? null : target >= 0, earlier: then && enough(now) && enough(then) && now.version === then.version ? now.value - then.value : null };
 };
 
 const work = (f: Facts): Worked => {
-  const month = lastMonth(f), sheets = recordsOf(f, Timesheet), worked = hoursWorked(sheets, month).map((e) => ({ hours: e.hours, kind: e.task ?? UNSORTED })), hour = hourOfWork(lastPayroll(recordsOf(f, PayRun)));
+  const month = lastMonth(f.today), sheets = valuesOf(f, Timesheet), worked = hoursWorked(sheets, month).map((e) => ({ hours: e.hours, kind: e.task ?? UNSORTED })), hour = hourOfWork(lastPayroll(valuesOf(f, PayRun)));
   const kinds = distinct(sheets.flatMap((t) => t.entries.map((e) => e.task))), hours = byName(distinct(worked.map((e) => e.kind)), (kind) => sum(worked.filter((e) => e.kind === kind).map((e) => e.hours)));
-  const metrics = recordsOf(f, Metric).flatMap((m) => m.status === "active" && m.entity !== undefined && kinds.includes(m.entity) ? [{ m, kind: m.entity, spent: hours[m.entity] ?? 0 }] : []), counted = metrics.filter(({ m, spent }) => m.kind === "base" && spent > 0);
+  const metrics = valuesOf(f, Metric).flatMap((m) => m.status === "active" && m.entity !== undefined && kinds.includes(m.entity) ? [{ m, kind: m.entity, spent: hours[m.entity] ?? 0 }] : []), counted = metrics.filter(({ m, spent }) => m.kind === "base" && spent > 0);
   const pieces = known(Object.fromEntries(counted.map(({ m, kind, spent }) => {
     const done = readIn(f, m, month)?.value, name = counted.filter((x) => x.kind === kind).length > 1 ? `${kind}, ${m.id}` : kind;
     return [name, done === undefined ? null : { cost: hour && per(spent * hour.cost, done), per_hour: per(done, spent) }];

@@ -9,7 +9,8 @@ import { activity, asWhen, process, unchecked, unwritten } from "../../../../eng
 import { E9_1_1 } from "../../handles.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";
-import { askedAndSaid, asksInCode, opensToAsk, saysFigures } from "../../figures-and-requests.ts";
+import { askedAndSaid, asksInCode, opensToAsk } from "../../asks-for-records.ts";
+import { saysFigures } from "../../figures-and-words.ts";
 import { correctionsWanted, registerGaps } from "./9.3.3.2-maintain-fixed-asset-master-data-files/register-gaps.ts";
 import { countAndFindings, countFigures } from "./9.3.3.8-track-fixed-assets-including-physical-inventory/yearly-count.ts";
 import { besideTheSchedule, registerForTax, taxSchedule } from "./9.3.3.9-provide-fixed-asset-data-to-support-tax-statutory-and-regulatory-reporting/tax-schedule.ts";

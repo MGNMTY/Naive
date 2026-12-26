@@ -1,15 +1,10 @@
 // Amounts of money for the rules of 9.2. Two currencies are never added up: a figure is worked out in one currency at a
 // time, and a business that bills in more than one gets each figure once for each. Pure.
 
-/** An amount as every Finance record holds it. */
-export interface Money { readonly value: number; readonly currency: string }
+import { sum, type Money } from "../figures-and-words.ts";
 
-/** Adds up without the crumbs that adding cents in binary leaves behind. */
-export const total = (amounts: readonly number[]): number => Math.round(amounts.reduce((a, b) => a + b, 0) * 10_000) / 10_000;
 /** The amounts in one currency, added up. */
-export const sumIn = (currency: string, amounts: readonly (Money | undefined)[]): number => total(amounts.flatMap((m) => m?.currency === currency ? [m.value] : []));
-/** An amount in words, such as 1500 USD. */
-export const inWords = (value: number, currency: string): string => `${value} ${currency}`;
+export const sumIn = (currency: string, amounts: readonly (Money | undefined)[]): number => sum(amounts.flatMap((m) => m?.currency === currency ? [m.value] : []));
 
 /** A figure in the one currency there is, or by currency when there are more. */
 export const inEach = <T>(currencies: readonly string[], figure: (_currency: string) => T): T | Readonly<Record<string, T>> => {

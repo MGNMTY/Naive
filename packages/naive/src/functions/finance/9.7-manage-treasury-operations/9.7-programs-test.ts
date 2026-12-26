@@ -4,8 +4,8 @@
 //   node packages/naive/src/functions/finance/9.7-manage-treasury-operations/9.7-programs-test.ts
 import { test } from "node:test";
 import { deepEqual, equal, match, ok } from "node:assert/strict";
-import { placeOf } from "../../../engine/program/acts.ts";
-import type { Facts } from "../../../engine/program/program.ts";
+import type { Facts, GenerateTask } from "../../../engine/program/program.ts";
+import { Connection } from "../../../records/types/connection.record.ts";
 import { Contract } from "../../../records/types/contract.record.ts";
 import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 import { ExchangeRate } from "../../../records/types/exchange-rate.record.ts";
@@ -22,13 +22,15 @@ import { Payment } from "../../../records/types/payment.record.ts";
 import { Quote } from "../../../records/types/quote.record.ts";
 import { Raise } from "../../../records/types/raise.record.ts";
 import { Request } from "../../../records/types/request.record.ts";
-import { validateValue } from "../../../records/validate.ts";
+import { draft, redraft } from "../asks-for-records.ts";
+import { ask, askAgain, type Inquiry } from "../open-questions.ts";
+import { asks, factsOf, raisedBy } from "../records-for-tests.ts";
 import { type Rec, rec } from "../silent-activities/example.ts";
-import * as links from "./9.7.1-manage-treasury-policies-and-procedures/9.7.1.8-define-treasury-security-requirements/bank-link-rules.ts";
-import * as timing from "./9.7.2-manage-cash/9.7.2.5-manage-cash-flows/cash-timing.ts";
-import * as fees from "./9.7.2-manage-cash/9.7.2.8-analyze-negotiate-resolve-and-confirm-bank-fees/bank-fees.ts";
+import { linkExit, linksWanted } from "./9.7.1-manage-treasury-policies-and-procedures/9.7.1.8-define-treasury-security-requirements/bank-link-rules.ts";
+import { timingExit, timingQuestion } from "./9.7.2-manage-cash/9.7.2.5-manage-cash-flows/cash-timing.ts";
+import { feesExit, feesQuestions, markBills, talksWanted } from "./9.7.2-manage-cash/9.7.2.8-analyze-negotiate-resolve-and-confirm-bank-fees/bank-fees.ts";
 import { statementExit } from "./9.7.3-manage-in-house-bank-accounts/9.7.3.7-provide-account-statements-for-in-house-bank-accounts/in-house-statement.ts";
-import * as firms from "./9.7.4-manage-debt-and-investment/9.7.4.2-manage-financial-intermediary-relationships/firms.ts";
+import { firmQuestions, recordsWanted } from "./9.7.4-manage-debt-and-investment/9.7.4.2-manage-financial-intermediary-relationships/firms.ts";
 import { liquidityExit } from "./9.7.4-manage-debt-and-investment/9.7.4.3-manage-liquidity/liquidity.ts";
 import { exposureEntry, exposureExit } from "./9.7.4-manage-debt-and-investment/9.7.4.4-manage-issuer-exposure/issuer-exposure.ts";
 import { interestEntry, interestExit } from "./9.7.5-monitor-and-execute-risk-and-hedging-transactions/9.7.5.2-manage-interest-rate-risk/interest-rate-risk.ts";
@@ -36,18 +38,12 @@ import { currencyExit } from "./9.7.5-monitor-and-execute-risk-and-hedging-trans
 import { creditExit } from "./9.7.5-monitor-and-execute-risk-and-hedging-transactions/9.7.5.4-manage-exposure-risk/credit-exposure.ts";
 import { periodOf, weekOf } from "./treasury-records.ts";
 
-/** A business as an activity reads it. Each record has to be one its schema takes, or the test would prove nothing. */
-const facts = (...all: readonly Rec[]): Facts => {
-  const records = new Map<string, { id: string; value: Record<string, unknown> }[]>();
-  for (const r of all) {
-    const checked = validateValue(r.record.schema, r.value);
-    equal(checked.status, 0, `${r.record.id} ${r.id}: ${checked.stdout}${checked.stderr}`);
-    records.set(placeOf(r.record), [...records.get(placeOf(r.record)) ?? [], { id: r.id, value: { ...r.value } }]);
-  }
-  return { today: "2026-06-15", records, met: new Set(), verdicts: new Map() };
-};
+const facts = (...all: readonly Rec[]): Facts => factsOf("2026-06-15", ...all);
+const PROMPT = { id: "test", text: "Write it." };
 const says = (f: { readonly why: string }, what: string): unknown => { const line = f.why.split("\n").find((l) => l.startsWith(`${what}: `)); return line === undefined ? undefined : JSON.parse(line.slice(what.length + 2)); };
 const money = (value: number, currency = "USD") => ({ value, currency });
+/** The questions a model would be asked to word now, by id, and the ones it would be asked to word again. */
+const put = (a: Inquiry, f: Facts) => { const to = (t: GenerateTask) => t.each?.(f) ?? []; return { asked: to(ask(a, "ask", PROMPT)), again: to(askAgain(a, "ask again", PROMPT)) }; };
 
 const bank = (id: string, party: string): Rec => rec(MoneyAccount, { id, name: `${id} account`, party });
 const cash = (amount: number, currency = "USD"): Rec => { const r = rec(MoneySummary, { source: "records", as_of: "2026-06-15T06:00:00Z", cash: { amount, currency }, note: "Balance" }); return { ...r, id: "_summary" }; };
@@ -61,29 +57,45 @@ test("a period is read as its first and last day, and a week crosses the year wh
 
 test("9.7.1.8 asks once for each account whose bank is known, and names the one it left out", () => {
   const accounts = [bank("main", "first-bank"), bank("savings", "second-bank"), rec(MoneyAccount, { id: "till", name: "Till" }), cash(0)];
-  const asked = links.toAsk(facts(...accounts));
+  const words = (f: Facts) => [draft, redraft].map((t) => t(linksWanted, Connection, "ask", PROMPT).each?.(f) ?? []), [asked = []] = words(facts(...accounts));
   deepEqual(asked.map((b) => b.about), ["wants-connection-main", "wants-connection-savings"]);
   const raised = asked.map((b, n) => rec(Request, { id: b.about ?? "", wants: "connection", from: "9.7.1.8", raised: "2026-06-15", status: "requested", basis: [["main"], ["savings"]][n] ?? [], about: `${["main", "savings"][n]} account: two people see every payment` }));
   const again = facts(...accounts, ...raised);
-  deepEqual([links.toAsk(again), links.toReword(again), links.linkExit(again).ok], [[], [], true]);
-  match(links.linkExit(again).why, /nothing says which bank holds it: Till/);
+  deepEqual([words(again), linkExit.check(again).ok], [[[], []], true]);
+  match(linkExit.check(again).why, /nothing says which bank holds it: Till/);
 });
 
 const duty = rec(Obligation, { id: "sales-tax", title: "Sales tax", kind: "tax", authority: "Tax office", basis: "Tax rule", recurrence: "monthly", due_date: "2026-06-30", prep_days: 5, owner: "founder", status: "upcoming" });
 test("9.7.2.5 with no forecast goes by the bills, never counts euros as dollars, and asks nothing when cash lasts", () => {
   const owed = bill("wood", { direction: "received", customer: undefined, supplier: "wood-yard", due_date: "2026-06-19" }, 900), euros = bill("euro-sale", { due_date: "2026-07-01" }, 5000, "EUR");
   const late = bill("late-sale", { due_date: "2026-06-01" }, 700), pays = rec(Payment, { id: "rent", direction: "outgoing", kind: "payment", status: "approved", amount: money(10), requested_execution_date: "2026-07-01" });
-  const f = facts(cash(50000), owed, euros, late, pays, duty), [ask] = timing.toAsk(f);
-  equal(ask?.about, "cash-2026-w25");
-  deepEqual(ask?.inputs["choices"], [{ id: "chase-late-sale", label: "Ask buyer to pay 700 USD now, which was due on 2026-06-01" }]);
-  const plenty = timing.timingExit(facts(cash(500000), owed, euros, late, pays, duty));
+  const f = facts(cash(50000), owed, euros, late, pays, duty), [brief] = put(timingQuestion, f).asked;
+  equal(brief?.about, "cash-2026-w25");
+  deepEqual(brief?.inputs["choices"], [{ id: "chase-late-sale", label: "Ask buyer to pay 700 USD now, which was due on 2026-06-01" }]);
+  const plenty = timingExit(facts(cash(500000), owed, euros, late, pays, duty));
   ok(plenty.ok);
   deepEqual(says(plenty, "What is still owed on each bill"), { EUR: { "euro-sale": 5000 }, USD: { "late-sale": 700, wood: 900 } });
   equal(says(plenty, "The week cash runs short, and by how much"), undefined);
 });
+test("9.7.2.5 takes only the whys from the model, refuses reasons that leave out a duty, and keeps a choice a person added", () => {
+  const late = bill("late-sale", { due_date: "2026-06-01" }, 700), wood = bill("wood", { direction: "received", customer: undefined, supplier: "wood-yard", due_date: "2026-06-19" }, 900);
+  const tax: Rec = { ...duty, value: { ...duty.value, due_date: "2026-06-20" } }, f = facts(cash(50000), wood, late, tax), t = ask(timingQuestion, "ask", PROMPT), [brief] = put(timingQuestion, f).asked;
+  const drafted = (reason: string): Rec => {
+    const r = t.finish?.({ id: "cash-2026-w25", value: { ...brief?.fixed, candidates: [{ id: "chase-late-sale", why: "The buyer is late already." }], reasons: [{ claim: reason, kind: "against" }] } }, f, []);
+    return { record: DecisionRecord, id: "cash-2026-w25", value: r?.value ?? {} };
+  };
+  const good = drafted("Sales tax is due on 2026-06-20 and may not be late."), label = "Ask buyer to pay 700 USD now, which was due on 2026-06-01";
+  deepEqual(good.value["candidates"], [{ id: "chase-late-sale", label, why: "The buyer is late already.", proposed_by: { kind: "agent" } }]);
+  equal(t.refuse?.(good, f, []), null);
+  match(t.refuse?.(drafted("Wait a week."), f, []) ?? "", /does not say "Sales tax"/);
+  const own = { id: "sell-van", label: "Sell the van for 4000 USD", proposed_by: { kind: "person" as const, id: "founder" } };
+  const added = { ...good, value: { ...good.value, candidates: [...good.value["candidates"] as object[], own] } };
+  deepEqual(put(timingQuestion, facts(cash(50000), wood, late, tax, added)), { asked: [], again: [] }, "a person's choice makes no question old");
+  deepEqual(put(timingQuestion, facts(cash(40000), wood, late, tax, added)).again.map((b) => b.about), ["cash-2026-w25"]);
+});
 test("9.7.2.5 reads a balance in yen as whole yen", () => {
   const f = facts(cash(50000, "JPY"), bill("rent", { direction: "received", customer: undefined, supplier: "landlord", due_date: "2026-06-18" }, 60000, "JPY"), duty);
-  match(String(timing.toAsk(f)[0]?.fixed?.["question"]), /^Cash runs 10000 JPY short in 2026-W25/);
+  match(String(put(timingQuestion, f).asked[0]?.fixed?.["question"]), /^Cash runs 10000 JPY short in 2026-W25/);
 });
 
 const charge = (description: string, quantity: number, price: number) => ({ description, quantity, unit_price: money(price), line_amount: money(quantity * price) });
@@ -92,12 +104,12 @@ test("9.7.2.8 opens a question only for the bill with a fault, and a second run 
   const prices = rec(Quote, { id: "prices", direction: "received", status: "issued", supplier: "first-bank", party: "first-bank", issue_date: "2026-01-01", valid_until: "2026-12-31", lines: [{ id: "fee", description: "Monthly account fee", quantity: 1, unit_price: money(12) }] });
   const business = [bank("main", "first-bank"), bank("savings", "second-bank"), prices, feeBill("dear", "first-bank", [charge("Monthly account fee", 1, 15)]), feeBill("plain", "second-bank", [charge("Monthly account fee", 1, 9)]), bill("wood", { direction: "received", customer: undefined, supplier: "wood-yard" })];
   const f = facts(...business);
-  deepEqual([fees.toAsk(f).map((b) => b.about), fees.askForTalk(f).map((r) => r.id), fees.markBills(f).map((r) => r.id)], [["bank-fees-dear"], ["wants-interaction-dear"], ["dear"]]);
-  const [marked] = fees.markBills(f), [talk] = fees.askForTalk(f);
+  const { asked } = put(feesQuestions, f), [marked, ...more] = markBills(f), [talk, ...others] = raisedBy(talksWanted, f);
+  deepEqual([asked.map((b) => b.about), talk?.id, others, marked?.id, more], [["bank-fees-dear"], "wants-interaction-dear", [], "dear", []]);
   const after = facts(...business.filter((r) => r.id !== "dear"), { record: Invoice, id: "dear", value: marked?.value ?? {} }, { record: Request, id: "wants-interaction-dear", value: talk?.value ?? {} },
-    rec(DecisionRecord, { id: "bank-fees-dear", status: "open", question: String(fees.toAsk(f)[0]?.fixed?.["question"]), reasons: [{ claim: "Monthly account fee: 15 USD charged and 12 USD agreed", kind: "against" }] }));
-  deepEqual([fees.toAsk(after), fees.toAskAgain(after), fees.askForTalk(after), fees.correctTalk(after), fees.markBills(after), fees.feesExit(after).ok], [[], [], [], [], [], true]);
-  deepEqual(says(fees.feesExit(after), "What the bank should have charged"), { dear: 12 });
+    rec(DecisionRecord, { id: "bank-fees-dear", status: "open", question: String(asked[0]?.fixed?.["question"]), reasons: [{ claim: "Monthly account fee: 15 USD charged and 12 USD agreed", kind: "against" }] }));
+  deepEqual([put(feesQuestions, after), asks(talksWanted, after), markBills(after), feesExit(after).ok], [{ asked: [], again: [] }, { raised: {}, updated: {} }, [], true]);
+  deepEqual(says(feesExit(after), "What the bank should have charged"), { dear: 12 });
 });
 
 const ledger = (id: string, account_type: "asset" | "liability" | "expense", money_account?: string): Rec => rec(LedgerAccount, { id, status: "active", code: id.slice(-4), name: id, account_type, ...(money_account ? { money_account } : {}) });
@@ -116,7 +128,7 @@ test("9.7.4.2 asks about each firm a loan names, by its own record or the invest
   const firm = (id: string, number?: string): Rec => rec(Party, { id, kind: "organization", name: `${id} plc`, ...(number ? { identifiers: [{ scheme: "register", value: number }] } : {}) });
   const f = facts(firm("lender", "77"), firm("broker", "88"), firm("customer", "99"), firm("unknown"), rec(Investor, { id: "broker-file", name: "broker plc", type: "debt-provider", stage: "identified", party: "broker" }),
     rec(Raise, { id: "loan", title: "Loan", status: "open", ask: { instrument: "debt", amount: 5000, currency: "USD" }, milestone: "A second workshop", targets: [{ investor: "lender", status: "to-contact" }, { investor: "broker-file", status: "to-contact" }, { investor: "unknown", status: "to-contact" }] }));
-  deepEqual([firms.toAsk(f).map((b) => b.about), firms.askForRecord(f).map((r) => r.id)], [["firm-lender", "firm-broker"], ["wants-partner-lender", "wants-partner-broker"]]);
+  deepEqual([put(firmQuestions, f).asked.map((b) => b.about), Object.keys(asks(recordsWanted, f).raised)], [["firm-lender", "firm-broker"], ["wants-partner-lender", "wants-partner-broker"]]);
 });
 
 const instrument = (id: string, over: Partial<FinancialInstrument>): Rec => rec(FinancialInstrument, { id, status: "active", kind: "investment", counterparty: "first-bank", ...over });

@@ -10,7 +10,9 @@ import type { JournalEntry } from "../../../records/types/journal-entry.record.t
 import { Obligation } from "../../../records/types/obligation.record.ts";
 import type { Payment } from "../../../records/types/payment.record.ts";
 import { TaxRegistration } from "../../../records/types/tax-registration.record.ts";
-import { addMonths, cents, kept, todayOf } from "../asks-for-records.ts";
+import { rounded } from "../figures-and-words.ts";
+import { addMonths } from "../findings.ts";
+import { todayOf, valuesOf } from "../records-of-a-run.ts";
 
 /** Where a record is kept, as a decision cites it. */
 export const refOf = (type: RecordHandle, id: string): string => (filesOf(type)[0] ?? `${type.id}/*`).replace("*", id);
@@ -31,7 +33,7 @@ export const homeOf = (regs: readonly TaxRegistration[]): string | null => {
 };
 
 /** The duties that are about tax. */
-export const taxDuties = (f: Facts): readonly Obligation[] => kept(f, Obligation).filter((o) => o.kind === "tax");
+export const taxDuties = (f: Facts): readonly Obligation[] => valuesOf(f, Obligation).filter((o) => o.kind === "tax");
 /** A duty whose date has passed while nobody said whether it was met. */
 export const isUnanswered = (f: Facts, o: Obligation): boolean => o.status === "upcoming" && o.due_date < todayOf(f);
 export const askAbout = (o: Obligation): string => `whether the obligation ${o.id}, due on ${o.due_date}, was met, and its next date`;
@@ -40,7 +42,7 @@ export const askAbout = (o: Obligation): string => `whether the obligation ${o.i
  * title, or the only one there is when both come round as often.
  */
 const dutyOf = (f: Facts, r: TaxRegistration): Obligation | undefined => {
-  const all = taxDuties(f), regs = kept(f, TaxRegistration);
+  const all = taxDuties(f), regs = valuesOf(f, TaxRegistration);
   if (r.obligation) return all.find((o) => o.id === r.obligation);
   const free = all.filter((o) => !regs.some((x) => x.obligation === o.id)), titled = free.filter((o) => o.title.toLowerCase().includes(nameOfTax(r).toLowerCase()));
   if (titled.length) return titled.length === 1 ? titled[0] : titled.find((o) => o.due_date === r.next_due);
@@ -92,7 +94,7 @@ export const taxLines = (e: JournalEntry): readonly { readonly account: string; 
 /** The registration a tax account belongs to, by its name, or the only one. */
 export const ownerOf = (account: string, regs: readonly TaxRegistration[]): TaxRegistration | undefined =>
   regs.filter((r) => account.includes(r.id)).toSorted((a, b) => b.id.length - a.id.length)[0] ?? (regs.length === 1 ? regs[0] : undefined);
-export const sum = (ns: readonly number[]): number => cents(ns.reduce((a, b) => a + b, 0));
+export const sum = (ns: readonly number[]): number => rounded(ns.reduce((a, b) => a + b, 0));
 
 /** An outgoing payment that says nothing about what it was for, so it may be tax. */
 export const saysNothing = (p: Payment): boolean => p.status === "fulfilled" && p.direction === "outgoing" && !p.tax_period && !p.invoice && !p.spend && !p.counterparty && !p.remittance_information && !p.journal_entry;
@@ -104,7 +106,7 @@ export const paidFor = (payments: readonly Payment[], registration: string | und
 /** What the business chose about tax, in the words the choice was put in. */
 export interface Strategy { readonly id: string; readonly question: string; readonly answer: string }
 export const strategyOf = (f: Facts): Strategy | null => {
-  const last = kept(f, DecisionRecord).filter((d) => d.id.startsWith("tax-strategy-") && d.status === "decided").toSorted((a, b) => b.id.localeCompare(a.id))[0];
+  const last = valuesOf(f, DecisionRecord).filter((d) => d.id.startsWith("tax-strategy-") && d.status === "decided").toSorted((a, b) => b.id.localeCompare(a.id))[0];
   return last?.answer ? { id: last.id, question: last.question, answer: last.candidates?.find((c) => c.id === last.answer)?.label ?? last.answer } : null;
 };
 export const NO_STRATEGY = "a decision record that says how the business deals with tax, answered by a person";

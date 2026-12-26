@@ -12,7 +12,10 @@ import { Disclosure } from "../../../../records/types/disclosure.record.ts";
 import { Filing } from "../../../../records/types/filing.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
-import { addMonths, kept, leftOut, plain, todayOf, unsaid, type Asker, type Findings, type News, type Want } from "../../asks-for-records.ts";
+import { unsaid, type News, type Want } from "../../asks-for-records.ts";
+import { leftOut } from "../../figures-and-words.ts";
+import { addMonths, asking, plain, type Finder, type Findings } from "../../findings.ts";
+import { todayOf, valuesOf } from "../../records-of-a-run.ts";
 
 const byId = (a: { readonly id: string }, b: { readonly id: string }): number => a.id.localeCompare(b.id);
 const refs = (type: string, rs: readonly { readonly id: string }[]): readonly string[] => rs.toSorted(byId).map((r) => `${type}/${r.id}`);
@@ -29,7 +32,7 @@ const SERIOUS = "major-nonconformity";
 const isOpen = (x: AuditFinding): boolean => x.status !== "closed" && x.status !== "withdrawn" && x.grade !== "conformity";
 /** The findings about the controls: all but one that another audit found and that names no control. */
 const findings = (f: Facts, ...audits: readonly Audit[]): readonly AuditFinding[] =>
-  kept(f, AuditFinding).filter((x) => x.control !== undefined || x.audit === undefined || audits.some((a) => a.id === x.audit));
+  valuesOf(f, AuditFinding).filter((x) => x.control !== undefined || x.audit === undefined || audits.some((a) => a.id === x.audit));
 const lacksOf = (found: readonly AuditFinding[]): readonly string[] => found.filter((x) => !x.effect).map((x) => `how serious the audit finding ${x.id} is, in its effect`);
 
 /** An audit that can be reported on: it is finished and says for which period, against what and with which conclusion. */
@@ -37,7 +40,7 @@ type Concluded = Audit & { readonly period_end: string; readonly conclusion: str
 const isConcluded = (a: Audit): a is Concluded => a.status === "completed" && !!a.period_end && !!a.conclusion;
 const latest = (a: Audit, b: Audit): number => (b.period_end ?? "").localeCompare(a.period_end ?? "") || (b.reported_on ?? "").localeCompare(a.reported_on ?? "") || byId(a, b);
 /** The business's own checks of its controls that it can stand behind, the latest first. */
-const ownChecks = (f: Facts): readonly Concluded[] => kept(f, Audit).filter(isConcluded).filter((a) => a.kind === "internal" && !!a.criteria?.length).toSorted(latest);
+const ownChecks = (f: Facts): readonly Concluded[] => valuesOf(f, Audit).filter(isConcluded).filter((a) => a.kind === "internal" && !!a.criteria?.length).toSorted(latest);
 const concludes = (a: Concluded): string => `gives this conclusion: ${plain(a.conclusion)}.`;
 
 /** An activity that reports nothing knows nothing, so it says no figure. */
@@ -54,8 +57,8 @@ const letter = (f: Facts, outside: Audit): Findings => {
   const about = findings(f, own, outside), found = about.filter(isOpen), lacks = lacksOf(found);
   if (lacks.length) return { ...nothing, lacks };
   const from = own.period_start ?? addMonths(addDays(end, 1), -12);
-  const tests = latestTests(kept(f, ControlTest).filter((t) => t.tested_on >= from && t.tested_on <= end)).toSorted((a, b) => a.control.localeCompare(b.control));
-  const fixes = kept(f, CorrectiveAction).filter((a) => a.status !== "cancelled" && about.some((x) => x.id === a.finding && x.status !== "closed"));
+  const tests = latestTests(valuesOf(f, ControlTest).filter((t) => t.tested_on >= from && t.tested_on <= end)).toSorted((a, b) => a.control.localeCompare(b.control));
+  const fixes = valuesOf(f, CorrectiveAction).filter((a) => a.status !== "cancelled" && about.some((x) => x.id === a.finding && x.status !== "closed"));
   const open = found.filter((x) => !fixes.some((a) => a.finding === x.id && a.verified_on)), untested = tests.filter((t) => resultOf(t) === "not-tested").map((t) => t.control);
   const missed = !tests.length ? "It says that no control was tested." : untested.length ? `It says these controls were not tested: ${untested.join(", ")}.` : null;
   const named = open.map((x) => `It names this ${x.grade === SERIOUS ? "serious " : ""}weakness, still open: ${plain(x.condition)}.`);
@@ -81,10 +84,10 @@ const together = (all: readonly { readonly id: string; readonly found: Findings 
     figures: said.length < 2 ? only?.found.figures ?? {} : Object.fromEntries(Object.keys(only?.found.figures ?? {}).map((what) => [what, Object.fromEntries(said.map((x) => [x.id, x.found.figures[what]]))])),
   };
 };
-export const auditorLetters: Asker = {
-  from: "9.8.3.1", needs: [Audit, ControlTest, AuditFinding], mayRead: [CorrectiveAction],
-  find: (f) => together(kept(f, Audit).filter((a) => a.kind === "external" && a.status !== "cancelled" && a.status !== "completed").toSorted(latest).map((a) => ({ id: a.id, found: letter(f, a) }))),
-};
+export const auditorLetters = asking({
+  from: "9.8.3.1", types: [Disclosure], reads: [Audit, ControlTest, AuditFinding], mayRead: [CorrectiveAction],
+  find: (f) => together(valuesOf(f, Audit).filter((a) => a.kind === "external" && a.status !== "cancelled" && a.status !== "completed").toSorted(latest).map((a) => ({ id: a.id, found: letter(f, a) }))),
+});
 
 // 9.8.3.2
 
@@ -110,13 +113,13 @@ const dutyReport = (f: Facts, o: Obligation): { readonly lacks: readonly string[
     },
   };
 };
-export const dutyReports: Asker = {
-  from: "9.8.3.2", needs: [Obligation, Audit, AuditFinding, Control],
+export const dutyReports = asking({
+  from: "9.8.3.2", types: [Disclosure, Filing], reads: [Obligation, Audit, AuditFinding, Control],
   find: (f) => {
-    const all = kept(f, Obligation).filter(isOwed).map((o) => dutyReport(f, o)), ready = all.flatMap((x) => "want" in x ? [x] : []);
+    const all = valuesOf(f, Obligation).filter(isOwed).map((o) => dutyReport(f, o)), ready = all.flatMap((x) => "want" in x ? [x] : []);
     const lacks = [...new Set(all.flatMap((x) => "lacks" in x ? x.lacks : []))], end = ready.map((x) => x.own.period_end).toSorted().at(-1);
     if (!end) return { ...nothing, lacks };
-    const from = addMonths(addDays(end, 1), -3), moved = kept(f, Control).filter((c) => c.status !== "proposed" && c.updated !== undefined && c.updated >= from && c.updated <= end);
+    const from = addMonths(addDays(end, 1), -3), moved = valuesOf(f, Control).filter((c) => c.status !== "proposed" && c.updated !== undefined && c.updated >= from && c.updated <= end);
     const unsaid = moved.filter((c) => !c.component).map((c) => `whether the change to control ${c.id} matters to the accounts, in its component`);
     if (unsaid.length) return { ...nothing, lacks: [...lacks, ...unsaid] };
     return {
@@ -124,7 +127,7 @@ export const dutyReports: Asker = {
       figures: { "Whether a serious weakness stops the report from saying the controls worked": ready.some((x) => x.serious), "Which controls changed in the last quarter": moved.toSorted(byId).map((c) => c.id) },
     };
   },
-};
+});
 
 // 9.8.3.3
 
@@ -133,12 +136,12 @@ const isReliedOn = (s: Service): boolean => s.status === "active" && (s.kind ===
 const covers = (a: Audit, s: Service): boolean => { const text = `${a.title} ${a.scope} ${a.objective}`.toLowerCase(); return text.includes(s.name.toLowerCase()) || text.includes(s.id.replaceAll("-", " ")); };
 const isOutside = (a: Audit): boolean => a.kind === "external" || a.kind === "certification";
 const serviceReport = (f: Facts, s: Service): { readonly lacks: readonly string[] } | { readonly none: string } | { readonly want: Want; readonly audit: Concluded } => {
-  const audits = kept(f, Audit).filter((a) => a.status !== "cancelled" && (isOutside(a) || a.kind === "internal") && covers(a, s)), done = audits.filter(isConcluded).toSorted(latest), audit = done.find(isOutside) ?? done[0];
+  const audits = valuesOf(f, Audit).filter((a) => a.status !== "cancelled" && (isOutside(a) || a.kind === "internal") && covers(a, s)), done = audits.filter(isConcluded).toSorted(latest), audit = done.find(isOutside) ?? done[0];
   const unknown = [...(s.users ? [] : ["who uses it"]), ...(s.supplier || s.connections?.length ? [] : ["which outside suppliers it relies on"])];
   if (unknown.length) return { lacks: [`for the service ${s.id}, ${unknown.join(" and ")}`] };
   if (!audits.length) return { none: s.id };
   if (!audit) return { lacks: [`the conclusion and the period of audit ${audits.map((a) => a.id).join(" or ")}`] };
-  const names = kept(f, Control).filter((c) => c.status === "active").toSorted(byId).map((c) => c.name);
+  const names = valuesOf(f, Control).filter((c) => c.status === "active").toSorted(byId).map((c) => c.name);
   return {
     audit, want: {
       type: Disclosure, subject: `${s.id}-${audit.id}`, of: `audit/${audit.id}`, basis: [`audit/${audit.id}`, `service/${s.id}`],
@@ -148,29 +151,29 @@ const serviceReport = (f: Facts, s: Service): { readonly lacks: readonly string[
     },
   };
 };
-export const serviceReports: Asker = {
-  from: "9.8.3.3", needs: [Audit, Control, Service],
+export const serviceReports = asking({
+  from: "9.8.3.3", types: [Disclosure], reads: [Audit, Control, Service],
   find: (f) => {
-    const all = kept(f, Service).filter(isReliedOn).map((s) => serviceReport(f, s)), ready = all.flatMap((x) => "want" in x ? [x] : []);
+    const all = valuesOf(f, Service).filter(isReliedOn).map((s) => serviceReport(f, s)), ready = all.flatMap((x) => "want" in x ? [x] : []);
     return {
       wants: ready.map((x) => x.want), lacks: all.flatMap((x) => "lacks" in x ? x.lacks : []), notes: leftOut(all.flatMap((x) => "none" in x ? [x.none] : []), "nobody has examined the controls over it, so nothing is claimed"),
       figures: ready.length ? { "How many days ago the period the report covers ended": Object.fromEntries(ready.map((x) => [x.audit.id, daysBetween(x.audit.period_end, todayOf(f))])) } : {},
     };
   },
-};
+});
 
 // 9.8.3.4
 
 const MONTHS: Readonly<Partial<Record<string, number>>> = { monthly: 1, quarterly: 3, annual: 12 };
 const GRADES: readonly AuditFinding["grade"][] = [SERIOUS, "minor-nonconformity", "observation"];
 const ownReport = (f: Facts): Findings => {
-  const today = todayOf(f), controls = kept(f, Control).filter((c) => c.status === "active").toSorted(byId), found = kept(f, AuditFinding);
-  const tests = latestTests(kept(f, ControlTest).filter((t) => resultOf(t) !== "not-tested")), lastOf = (id: string) => tests.find((t) => t.control === id);
+  const today = todayOf(f), controls = valuesOf(f, Control).filter((c) => c.status === "active").toSorted(byId), found = valuesOf(f, AuditFinding);
+  const tests = latestTests(valuesOf(f, ControlTest).filter((t) => resultOf(t) !== "not-tested")), lastOf = (id: string) => tests.find((t) => t.control === id);
   const isLate = (c: Control): boolean => { const months = MONTHS[c.tested_every ?? ""], last = lastOf(c.id); return months !== undefined && (!last || addMonths(last.tested_on, months) < today); };
   const work: Record<string, Record<string, string>> = {};
   for (const c of controls) (work[c.component ?? "not said"] ??= {})[c.id] = lastOf(c.id)?.result ?? "not-tested";
-  const late = kept(f, CorrectiveAction).filter((a) => a.status === "active").map((a) => [a.id, a.steps.filter((s) => s.due !== undefined && !s.done && s.due < today).map((s) => s.id)] as const).filter(([, steps]) => steps.length);
-  const readers = kept(f, Board).flatMap((b) => b.boards).filter((b) => b.kind === "formal").flatMap((b) => b.seats).flatMap((s) => s.person ? [s.person] : []);
+  const late = valuesOf(f, CorrectiveAction).filter((a) => a.status === "active").map((a) => [a.id, a.steps.filter((s) => s.due !== undefined && !s.done && s.due < today).map((s) => s.id)] as const).filter(([, steps]) => steps.length);
+  const readers = valuesOf(f, Board).flatMap((b) => b.boards).filter((b) => b.kind === "formal").flatMap((b) => b.seats).flatMap((s) => s.person ? [s.person] : []);
   return {
     ...nothing, figures: {
       "Which tests are overdue": controls.filter(isLate).map((c) => c.id),
@@ -184,4 +187,4 @@ const ownReport = (f: Facts): Findings => {
     },
   };
 };
-export const managementReport: Asker = { from: "9.8.3.4", needs: [Control], mayRead: [ControlTest, AuditFinding, CorrectiveAction, Board], find: ownReport };
+export const managementReport: Finder = { from: "9.8.3.4", reads: [Control], mayRead: [ControlTest, AuditFinding, CorrectiveAction, Board], find: ownReport };

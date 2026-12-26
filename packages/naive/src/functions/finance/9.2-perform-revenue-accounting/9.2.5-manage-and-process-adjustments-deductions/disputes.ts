@@ -4,26 +4,28 @@ import type { Facts } from "../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Invoice } from "../../../../records/types/invoice.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
-import { read, says, type Entry, type Work } from "../business.ts";
-import { currencyOf, total } from "../money.ts";
+import type { Work } from "../business.ts";
+import { currencyOf } from "../money.ts";
+import { says, sum } from "../../figures-and-words.ts";
+import { kept, type Kept } from "../../records-of-a-run.ts";
 import { billsOf, fileOf, numberOf, type Bill } from "../receivables.ts";
 
 /** One bill a customer says is wrong, and the case they said it in. */
-export interface Dispute { readonly bill: Bill; readonly said: Entry<SupportCase> }
+export interface Dispute { readonly bill: Bill; readonly said: Kept<SupportCase> }
 
 /** How the ids of the questions of 9.2.5 begin. */
 export const QUESTIONS = "adjust-";
 /** Cancelled bills. A customer may still wait for an answer about one. */
-const cancelled = (f: Facts): readonly Bill[] => read(f, Invoice).filter(({ value: b }) => b.direction === "issued" && b.status === "void" && (b.kind ?? "invoice") === "invoice");
+const cancelled = (f: Facts): readonly Bill[] => kept(f, Invoice).filter(({ value: b }) => b.direction === "issued" && b.status === "void" && (b.kind ?? "invoice") === "invoice");
 export const isCancelled = (b: Bill): boolean => b.value.status === "void";
-const wordsOf = ({ value: c }: Entry<SupportCase>): string => `${c.summary} ${c.reason ?? ""}`;
-const isAboutMoney = (c: Entry<SupportCase>): boolean => /\b(bill|invoic|charg|pay|paid|pric|refund|deduct)/i.test(wordsOf(c));
+const wordsOf = ({ value: c }: Kept<SupportCase>): string => `${c.summary} ${c.reason ?? ""}`;
+const isAboutMoney = (c: Kept<SupportCase>): boolean => /\b(bill|invoic|charg|pay|paid|pric|refund|deduct)/i.test(wordsOf(c));
 /** Whether the customer let the case go: it was closed, and nobody wrote down that it was put right. */
-export const isLetGo = (c: Entry<SupportCase>): boolean => c.value.status === "closed" && !c.value.resolution;
-const isLive = (c: Entry<SupportCase>): boolean => (c.value.status !== "resolved" && c.value.status !== "closed") || isLetGo(c);
+export const isLetGo = (c: Kept<SupportCase>): boolean => c.value.status === "closed" && !c.value.resolution;
+const isLive = (c: Kept<SupportCase>): boolean => (c.value.status !== "resolved" && c.value.status !== "closed") || isLetGo(c);
 
 /** The bill a case is about: the one it names, or the only one the customer had by then. A cancelled one counts when no other does. */
-const billFor = (c: Entry<SupportCase>, standing: readonly Bill[], gone: readonly Bill[]): Bill | "several" | undefined => {
+const billFor = (c: Kept<SupportCase>, standing: readonly Bill[], gone: readonly Bill[]): Bill | "several" | undefined => {
   const own = (bills: readonly Bill[]): readonly Bill[] => bills.filter((b) => b.value.customer === c.value.customer && b.value.issue_date <= c.value.opened.slice(0, 10));
   const named = own([...standing, ...gone]).filter((b) => says(wordsOf(c), numberOf(b)));
   const meant = named.length ? named : own(standing).length ? own(standing) : own(gone);
@@ -34,7 +36,7 @@ const firstToAnswer = (a: Dispute, b: Dispute): number => Number(isLetGo(a.said)
 /** Every bill a customer says is wrong, once each, and the cases nobody can place. */
 export const disputes = (f: Facts): Work<Dispute> => {
   const standing = billsOf(f), gone = cancelled(f), found: Dispute[] = [], blocked: string[] = [];
-  for (const c of read(f, SupportCase).filter((x) => x.value.customer !== undefined && isLive(x))) {
+  for (const c of kept(f, SupportCase).filter((x) => x.value.customer !== undefined && isLive(x))) {
     const bill = billFor(c, standing, gone), isNamed = typeof bill === "object" && says(wordsOf(c), numberOf(bill));
     if (!isAboutMoney(c) && !isNamed) continue;
     if (bill === "several") blocked.push(`the case ${c.id} does not say which bill of ${c.value.customer} it is about`);
@@ -47,9 +49,9 @@ export const disputes = (f: Facts): Work<Dispute> => {
 };
 
 /** The questions about a bill that a person has not withdrawn. */
-const askedOn = (f: Facts, b: Bill): readonly Entry<DecisionRecord>[] => read(f, DecisionRecord).filter((d) => d.value.decides?.path === fileOf(b) && d.id.startsWith(QUESTIONS));
+const askedOn = (f: Facts, b: Bill): readonly Kept<DecisionRecord>[] => kept(f, DecisionRecord).filter((d) => d.value.decides?.path === fileOf(b) && d.id.startsWith(QUESTIONS));
 /** What a person answered about a bill since the customer spoke up, the newest first. An older answer was to something else. */
-export const settledOn = (f: Facts, { bill, said }: Dispute): Entry<DecisionRecord> | undefined =>
+export const settledOn = (f: Facts, { bill, said }: Dispute): Kept<DecisionRecord> | undefined =>
   askedOn(f, bill).filter((d) => d.value.status === "decided" && (d.value.decided_at ?? "") >= said.value.opened).toSorted((a, b) => (b.value.decided_at ?? "").localeCompare(a.value.decided_at ?? ""))[0];
 /** What a dispute is known by: its bill, and its case too when a person had already answered about that bill before. */
 export const nameOf = (f: Facts, { bill, said }: Dispute): string => {
@@ -69,7 +71,7 @@ export const waysFor = ({ value: b }: Bill): readonly Way[] => [
 /** Why no change to a bill can be measured, or null when one can. */
 const unmeasurable = (b: Bill): string | null => {
   const { lines, tax_total: tax, payable_amount: due } = b.value, amounts = [...lines.map((l) => l.line_amount), ...(tax ? [tax] : [])];
-  if (amounts.some((m) => m.currency !== currencyOf(b)) || cents(total(amounts.map((m) => m.value))) !== cents(due.value)) return `the lines and tax of the invoice ${numberOf(b)} do not add up to the amount due`;
+  if (amounts.some((m) => m.currency !== currencyOf(b)) || cents(sum(amounts.map((m) => m.value))) !== cents(due.value)) return `the lines and tax of the invoice ${numberOf(b)} do not add up to the amount due`;
   return tax && tax.value !== 0 && lines.every((l) => l.tax_percent === undefined) ? `the invoice ${numberOf(b)} charges tax, and no line says how much of it is its own` : null;
 };
 /** The disputes a person can judge: the bill adds up and somebody found the cause. A cancelled bill needs no change. */

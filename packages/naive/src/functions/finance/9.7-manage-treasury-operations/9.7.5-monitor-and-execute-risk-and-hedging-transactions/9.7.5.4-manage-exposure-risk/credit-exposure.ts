@@ -6,7 +6,9 @@ import { DecisionRecord } from "../../../../../records/types/decision-record.rec
 import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { Payment } from "../../../../../records/types/payment.record.ts";
 import { billsOf, type Bill } from "../../bills.ts";
-import { cents, daysBetween, kept, leftOut, ready, say, split, sum, todayOf, type Kept } from "../../treasury-records.ts";
+import { daysBetween, ready, split } from "../../treasury-records.ts";
+import { leftOut, rounded, say, sum } from "../../../figures-and-words.ts";
+import { kept, todayOf, type Kept } from "../../../records-of-a-run.ts";
 
 type OwnedBill = Bill & { readonly customer: string };
 const sent = (f: Facts): readonly Bill[] => billsOf(f).filter((b) => b.bill.direction === "issued");
@@ -47,7 +49,7 @@ export const creditExit = (f: Facts): { readonly ok: boolean; readonly why: stri
     "What each customer owes now, and how much of it is late": byCurrency((_, of) => ({ owed: owes(of), late: owes(of.filter(late)) })),
     "How many days late the customer usually pays": Object.fromEntries(daysLate),
     "How much more each customer owes than they were allowed, after what backs the debt": bills.length && !limited ? null
-      : byCurrency((customer, of, c) => { const most = allowed(f, customer, c), over = most === null ? 0 : cents(owes(of) - backing(f, customer, c) - most); return over > 0 ? over : null; }),
+      : byCurrency((customer, of, c) => { const most = allowed(f, customer, c), over = most === null ? 0 : rounded(owes(of) - backing(f, customer, c) - most); return over > 0 ? over : null; }),
   }, [
     ...leftOut(sent(f).filter((b) => !b.bill.customer).map((b) => b.id), "the bill names no customer"),
     ...(bills.some((b) => !b.bill.due_date) ? [`Counted as owed and not late, because no due date is given: ${bills.filter((b) => !b.bill.due_date).map((b) => b.id).join(", ")}`] : []),

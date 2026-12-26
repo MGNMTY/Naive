@@ -5,15 +5,18 @@ import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
 import { LedgerAccount } from "../../../../../records/types/ledger-account.record.ts";
 import { Timesheet } from "../../../../../records/types/timesheet.record.ts";
-import { accountTypes, billLines, booksArePosted, currenciesOf, hoursWorked, lastMonth, postingsOf, profitOf, type Posting } from "../../books.ts";
-import { byName, distinct, figuresOf, forEach, listed, needs, recordsOf, sum, tidy, together, type Worked } from "../../figures.ts";
+import { accountTypes, billLines, booksArePosted, currenciesOf, hoursWorked, postingsOf, profitOf, type Posting } from "../../books.ts";
+import { lastMonth } from "../../../the-books.ts";
+import { byName, distinct, figuresOf, forEach, needs, tidy, together, type Worked } from "../../figures.ts";
+import { listed, sum } from "../../../figures-and-words.ts";
+import { valuesOf } from "../../../records-of-a-run.ts";
 
 const customerOf = (p: Posting): string | undefined => p.customer;
 const productOf = (p: Posting): string | undefined => p.product;
 
 const money = (f: Facts): Worked => {
-  const month = lastMonth(f), typeOf = accountTypes(f), moves = new Set(recordsOf(f, LedgerAccount).filter((a) => a.cost_behaviour === "variable").map((a) => a.id));
-  const all = postingsOf(f).filter((p) => p.month === month && (typeOf(p) === "income" || typeOf(p) === "expense")), billed = recordsOf(f, Invoice).some((i) => i.direction === "issued");
+  const month = lastMonth(f.today), typeOf = accountTypes(f), moves = new Set(valuesOf(f, LedgerAccount).filter((a) => a.cost_behaviour === "variable").map((a) => a.id));
+  const all = postingsOf(f).filter((p) => p.month === month && (typeOf(p) === "income" || typeOf(p) === "expense")), billed = valuesOf(f, Invoice).some((i) => i.direction === "issued");
   const bills = billLines(f, "issued").filter((l) => l.month === month).map((l) => ({ ...l, to: l.customer ?? "no customer", what: l.product ?? "other sales" }));
   const inCurrency = (currency: string): Worked => {
     const ledger = all.filter((p) => p.currency === currency), lines = bills.filter((l) => l.currency === currency), unnamed = ledger.filter((p) => !p.customer && !p.product && typeOf(p) === "expense");
@@ -39,7 +42,7 @@ const money = (f: Facts): Worked => {
 };
 
 const time = (f: Facts): Worked => {
-  const worked = hoursWorked(recordsOf(f, Timesheet), lastMonth(f)).map((e) => ({ hours: e.hours, billed: e.billable === true, to: e.customer ?? "shared time" }));
+  const worked = hoursWorked(valuesOf(f, Timesheet), lastMonth(f.today)).map((e) => ({ hours: e.hours, billed: e.billable === true, to: e.customer ?? "shared time" }));
   const spent = (customer: string, billed: boolean): number => sum(worked.filter((e) => e.to === customer && e.billed === billed).map((e) => e.hours));
   return { notes: [], figures: { "The time spent on each customer, billed or not": byName(distinct(worked.map((e) => e.to)), (c) => ({ billed: spent(c, true), not_billed: spent(c, false) })) } };
 };

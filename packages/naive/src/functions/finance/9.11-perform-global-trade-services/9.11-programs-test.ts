@@ -11,10 +11,10 @@ import { InventoryItem } from "../../../records/types/inventory-item.record.ts";
 import { Product } from "../../../records/types/product.record.ts";
 import { Request } from "../../../records/types/request.record.ts";
 import { Shipment } from "../../../records/types/shipment.record.ts";
+import { notAsked } from "../asks-for-records.ts";
 import { factsOf, waitsFor } from "../records-for-tests.ts";
 import { rec } from "../silent-activities/example.ts";
-import { notAsked } from "../standing-requests.ts";
-import { codeQuestions, codesWanted, sentAbroad, sharesOfMaterials, withoutACode, withoutShares } from "./9.11.3-classify-products/customs-codes.ts";
+import { codeQuestions, codesWanted, productCodes, sentAbroad, sharesOfMaterials, withoutACode, withoutShares } from "./9.11.3-classify-products/customs-codes.ts";
 import { program } from "./9.11.3-classify-products/program.ts";
 
 const TODAY = "2026-03-02";
@@ -60,7 +60,7 @@ test("items of one product share its code, and are asked for apart where the cod
 test("the newest answer is the one asked onto the product, and a request answered with it stands", () => {
   const f = (code: string) => factsOf(TODAY, item("chair-red", "Red chair"), chair, wood, sent("a", "Berlin, Germany", ["chair-red"]), settled("chair-red", "Germany", "940171", "2025-05-05"), settled("chair-red", "Germany", "940179"),
     rec(Request, { id: "wants-product-chair-germany-customs-code", wants: "product", from: "9.11.3", raised: "2026-02-02", status: "approved", about: `Put customs code ${code} for Germany on Folding chair.`, basis: ["product/chair"] }));
-  const left = (code: string): readonly string[] => notAsked(f(code), "9.11.3.N1", codesWanted(f(code)));
+  const left = (code: string): readonly string[] => notAsked(f(code), productCodes);
   assert.equal(codesWanted(f("940179"))[0]?.subject, "chair germany customs code");
   assert.deepEqual(left("940179"), []);
   assert.equal(left("940171").length, 1, "the product carries the old code, so the new one is asked for");

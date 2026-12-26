@@ -6,10 +6,10 @@ import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { PayRun } from "../../../../records/types/pay-run.record.ts";
 import { Payment } from "../../../../records/types/payment.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
-import type { TaxRegistration } from "../../../../records/types/tax-registration.record.ts";
+import { TaxRegistration } from "../../../../records/types/tax-registration.record.ts";
 import { inWords, rounded, total } from "../../figures-and-words.ts";
 import { groupedBy, readerOf, sortedBy, type Sorted } from "../../records-of-a-run.ts";
-import type { Want } from "../../standing-requests.ts";
+import type { Asking, Want } from "../../asks-for-records.ts";
 import { allRuns, completedRuns, countsFor, employerTax, inYear, isComing, itemsOf, payrollRegistrations, taxName, type Item } from "./pay-and-tax.ts";
 
 const lists = readerOf(People), obligations = readerOf(Obligation), payments = readerOf(Payment);
@@ -95,10 +95,11 @@ export const returnWanted = (f: Facts, r: Return): Want => {
   const { reg, period, duty } = r, tail = `The tax for the period is ${inWords(taxOf(f, r), r.currency)}.`;
   const about = (which: string): string => `Sign and file ${which} ${taxName(reg)} return for ${period.start} to ${period.end} with ${reg.authority} under ${reg.company_id}, by ${dueOf(r)}. ${tail}`;
   return {
-    wants: Filing, subject: `${reg.id} ${period.start.slice(0, 7)}`, about: about("the"), basis: [...(duty ? [`obligation/${duty.id}`] : []), `tax-registration/${reg.id}`],
-    again: { still: (was) => was.about.endsWith(tail), subject: `corrected ${taxOf(f, r)}`, about: about("a corrected") },
+    type: Filing, subject: `${reg.id} ${period.start.slice(0, 7)}`, of: `tax-registration/${reg.id}`, basis: [...(duty ? [`obligation/${duty.id}`] : []), `tax-registration/${reg.id}`],
+    about: about("the"), beside: about("a corrected"), news: (was) => (was.about.endsWith(tail) ? undefined : `corrected ${taxOf(f, r)}`),
   };
 };
+export const returnsWanted: Asking = { from: "9.5.3.5", types: [Filing], reads: [PayRun, Payment, TaxRegistration], mayRead: [Obligation], wants: (f) => returnsDue(f).ready.map((r) => returnWanted(f, r)) };
 export const peoplePaid = (r: Return): number => new Set(r.runs.flatMap((x) => x.lines.map((l) => l.person))).size;
 /** The tax of the period less what was paid towards it. A payment that came back is owed again, and a refund adds to what is owed. */
 export const stillOwed = (f: Facts, r: Return): number => {

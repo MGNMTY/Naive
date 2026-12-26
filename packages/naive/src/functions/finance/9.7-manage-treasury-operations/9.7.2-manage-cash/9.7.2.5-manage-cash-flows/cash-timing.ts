@@ -1,6 +1,7 @@
 // The question of when to pay and when to collect (9.7.2.5): the first week cash runs short, what could move, and what each
 // choice would do. Code works out all of it, and a model says only why each choice is possible and what speaks for or against.
-import type { Brief, Facts, Rec } from "../../../../../engine/program/program.ts";
+import { isDeepStrictEqual } from "node:util";
+import type { Facts } from "../../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { FinancialInstrument } from "../../../../../records/types/financial-instrument.record.ts";
 import { Forecast } from "../../../../../records/types/forecast.record.ts";
@@ -10,12 +11,16 @@ import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Payment } from "../../../../../records/types/payment.record.ts";
 import { openBills, type Bill } from "../../bills.ts";
 import { cashAfter, flowsIn, type Flow } from "../../cash-forecast.ts";
-import { amountsIn, briefFor, cents, daysBetween, fromMinor, kept, leftOut, limitsOn, policiesInForce, ready, say, split, sum, todayOf, weekOf, without, wordsOnly, wrongWords, type Kept, type Period } from "../../treasury-records.ts";
+import { amountsIn, daysBetween, fromMinor, limitsOn, policiesInForce, ready, split, weekOf, wordsOnly, type Period } from "../../treasury-records.ts";
+import { leftOut, rounded, say, says, sum, wrongWith } from "../../../figures-and-words.ts";
+import { kept, one, todayOf, type Kept } from "../../../records-of-a-run.ts";
+import { notPut, type Inquiry } from "../../../open-questions.ts";
+import { Policy } from "../../../../../records/types/policy.record.ts";
 
 /** A balance older than this may no longer be true (the specification's week). */
 const FRESH_DAYS = 7;
 /** How the ids of this activity's questions begin. */
-export const CASH = "cash-";
+const CASH = "cash-";
 
 interface Cash { readonly amount: number; readonly currency: string }
 const cashOf = (f: Facts): Cash | null => { const c = kept(f, MoneySummary)[0]?.value.cash; return c ? { amount: fromMinor(c.amount, c.currency), currency: c.currency } : null; };
@@ -27,7 +32,7 @@ const billsIn = (f: Facts, currency: string): readonly Bill[] => openBills(f).fi
 
 /** Cash in and out from the bills alone, for a business with no forecast: a payment on the day it is planned for, and the rest of a bill when it is due. */
 const flowsOfBills = (f: Facts, currency: string): readonly Flow[] => billsIn(f, currency).flatMap((b) => {
-  const today = todayOf(f), later = (d: string): string => (d < today ? today : d), pays = planned(f, b), rest = cents(b.owed - sum(pays.map((p) => p.amount)));
+  const today = todayOf(f), later = (d: string): string => (d < today ? today : d), pays = planned(f, b), rest = rounded(b.owed - sum(pays.map((p) => p.amount)));
   // A customer who is late already is not counted on.
   if (b.bill.direction === "issued") return b.bill.due_date && b.bill.due_date >= today ? [{ period: weekOf(b.bill.due_date), amount: b.owed }] : [];
   return [...pays.map((p) => ({ period: weekOf(later(p.on)), amount: -p.amount })), ...(rest > 0 && b.bill.due_date ? [{ period: weekOf(later(b.bill.due_date)), amount: -rest }] : [])];
@@ -78,7 +83,7 @@ const questionOf = (f: Facts) => {
   const { period, short, currency } = gap;
   return {
     id: `${CASH}${period.name.toLowerCase()}`, question: `Cash runs ${short} ${currency} short in ${period.name}. What should move?`,
-    outcomes: choicesOf(f).map((c) => { const left = cents(c.frees - short); return { id: c.id, projected: `Cash ends the ${period.word} ${Math.abs(left)} ${currency} ${left < 0 ? "below" : "above"} nothing`, by: period.name }; }),
+    outcomes: choicesOf(f).map((c) => { const left = rounded(c.frees - short); return { id: c.id, projected: `Cash ends the ${period.word} ${Math.abs(left)} ${currency} ${left < 0 ? "below" : "above"} nothing`, by: period.name }; }),
   };
 };
 const shownFor = (f: Facts) => {
@@ -94,43 +99,35 @@ const shownFor = (f: Facts) => {
 /** What the reasons have to hold: each duty with its day, each rate a choice would cost, and the least cash to keep. */
 const mustSay = (f: Facts): readonly string[] => { const s = shownFor(f); return [...s.duties.flatMap((d) => [d.title, d.due_date]), ...s.credit_lines.map((l) => `${l.rate} percent`), ...s.least_cash_to_keep]; };
 
-type Decision = Kept<DecisionRecord>["value"];
-type Candidate = NonNullable<Decision["candidates"]>[number];
-const mine = (f: Facts): Kept<DecisionRecord> | undefined => { const id = questionOf(f)?.id; return kept(f, DecisionRecord).find((d) => d.id === id); };
+type Candidate = NonNullable<DecisionRecord["candidates"]>[number];
+const mine = (f: Facts): Kept<DecisionRecord> | undefined => one(f, DecisionRecord, questionOf(f)?.id);
 /** The choices a person added, or withdrew, are theirs and stay as they are. */
-const theirs = (d: Decision | undefined): readonly Candidate[] => (d?.candidates ?? []).filter((c) => c.proposed_by.kind === "person" || c.withdrawn_by);
-const wrongReasons = (f: Facts, reasons: Decision["reasons"]): string | null => wrongWords((reasons ?? []).map((r) => r.claim).join("\n"), mustSay(f), shownFor(f));
-/** Whether an open question no longer says what the records say. A person's answer is never touched. */
-const outdated = (f: Facts): boolean => {
-  const d = mine(f)?.value, q = questionOf(f);
-  if (!d || !q || d.status !== "open") return false;
-  const kept = new Set(theirs(d).map((c) => c.id)), told = (d.candidates ?? []).filter((c) => !kept.has(c.id)).map((c) => `${c.id} ${c.label}`), now = choicesOf(f).filter((c) => !kept.has(c.id)).map((c) => `${c.id} ${c.label}`);
-  return d.question !== q.question || JSON.stringify(told) !== JSON.stringify(now) || JSON.stringify(d.outcomes?.map((o) => [o.id, o.projected])) !== JSON.stringify(q.outcomes.map((o) => [o.id, o.projected])) || wrongReasons(f, d.reasons) !== null;
-};
-
-export const toAsk = (f: Facts): readonly Brief[] => {
-  const q = questionOf(f), start = shortfall(f)?.period.start ?? "", today = todayOf(f);
-  return !q || mine(f) ? [] : [{ about: q.id, inputs: shownFor(f), fixed: { ...q, status: "open", decides: { record: Payment.id }, due: `${start < today ? today : start}T00:00:00Z` } }];
-};
-export const toAskAgain = (f: Facts): readonly Brief[] => {
-  const q = questionOf(f);
-  if (!q || !outdated(f)) return [];
-  return [{ about: q.id, inputs: shownFor(f), fixed: { ...without(mine(f)?.value, "candidates", "reasons"), ...q } }];
+const theirs = (f: Facts): readonly Candidate[] => (mine(f)?.value.candidates ?? []).filter((c) => c.proposed_by.kind === "person" || c.withdrawn_by);
+/** The choices as code worked them out, with the model's words for why, and beside them the ones a person put in. */
+const withChoices = (f: Facts, why: (_id: string) => string | undefined): Candidate[] => {
+  const stay = theirs(f), ids = new Set(stay.map((c) => c.id));
+  return [...choicesOf(f).filter((c) => !ids.has(c.id)).map((c): Candidate => { const said = why(c.id); return { id: c.id, label: c.label, ...(said ? { why: said } : {}), proposed_by: { kind: "agent" } }; }), ...stay];
 };
 /** What a draft of the model says of each choice, by its id. */
-const whys = (d: Rec): ReadonlyMap<string, string> => new Map((Array.isArray(d.value["candidates"]) ? d.value["candidates"] : []).flatMap((c: unknown): readonly [string, string][] =>
+const whysIn = (candidates: unknown): ReadonlyMap<string, string> => new Map((Array.isArray(candidates) ? candidates : []).flatMap((c: unknown): readonly [string, string][] =>
   typeof c === "object" && c !== null && "id" in c && "why" in c && typeof c.id === "string" && typeof c.why === "string" ? [[c.id, c.why]] : []));
-export const refuseReasons = (d: Rec, f: Facts): string | null => {
-  const brief = briefFor([...toAsk(f), ...toAskAgain(f)], d), said = whys(d), silent = choicesOf(f).find((c) => !said.get(c.id)?.trim());
-  if (!brief) return `${d.id} is not the question to ask now`;
-  if (silent) return `it has no why for the choice ${silent.id}`;
-  const reasons = Array.isArray(d.value["reasons"]) ? d.value["reasons"].map((r: unknown) => typeof r === "object" && r !== null && "claim" in r ? String(r.claim) : "").join("\n") : "";
-  return wrongWords(reasons, mustSay(f), brief.inputs) ?? wrongWords([...said.values()].join("\n"), [], brief.inputs);
+/** What is wrong with the choices or the reasons. The reasons are held to the duties, the rates and the least cash by themselves, because the label of a choice says a rate too. */
+const wrongWeighing = (f: Facts) => (d: DecisionRecord): string | null => {
+  const stay = new Set(theirs(f).map((c) => c.id)), whys = whysIn(d.candidates), silent = choicesOf(f).find((c) => !stay.has(c.id) && !whys.get(c.id)?.trim());
+  if (!isDeepStrictEqual((d.candidates ?? []).map((c) => [c.id, c.label]), withChoices(f, () => undefined).map((c) => [c.id, c.label]))) return "the choices are not the ones there are now";
+  return silent ? `it has no why for the choice ${silent.id}` : wrongWith((d.reasons ?? []).map((r) => r.claim).join("\n"), { must: mustSay(f), shows: shownFor(f) });
 };
-/** The choices as code worked them out, with the model's words for why, and beside them the ones a person put in. */
-export const withChoices = (d: Rec, f: Facts): Rec => {
-  const said = whys(d), stay = theirs(mine(f)?.value), ids = new Set(stay.map((c) => c.id));
-  return { ...d, value: { ...d.value, candidates: [...choicesOf(f).filter((c) => !ids.has(c.id)).map((c) => ({ id: c.id, label: c.label, why: said.get(c.id), proposed_by: { kind: "agent" } })), ...stay] } };
+/** The one question, while cash runs short. */
+export const timingQuestion: Inquiry = {
+  ids: CASH, reads: [MoneySummary, Invoice, Payment, Obligation], mayRead: [Forecast, Policy, FinancialInstrument], words: ["candidates", "reasons"], settles: ["question", "outcomes"],
+  fill: (said, f) => { const whys = whysIn(said["candidates"]); return { candidates: withChoices(f, (id) => whys.get(id)) }; },
+  questions: (f) => {
+    const q = questionOf(f), start = shortfall(f)?.period.start ?? "", today = todayOf(f);
+    return !q ? [] : [{
+      id: q.id, settled: { question: q.question, outcomes: q.outcomes }, opensWith: { decides: { record: Payment.id }, due: `${start < today ? today : start}T00:00:00Z` },
+      inputs: shownFor(f), held: { must: [], may: theirs(f).flatMap((c) => [c.label, c.why ?? ""]), shows: shownFor(f) }, refuse: wrongWeighing(f),
+    }];
+  },
 };
 
 export const timingEntry = ready("a bank balance not more than a week old, a cash forecast with an amount on every line, the bills, the payments and the duties", [MoneySummary, Invoice, Payment, Obligation], (f) => {
@@ -139,7 +136,8 @@ export const timingEntry = ready("a bank balance not more than a week old, a cas
 }, [Forecast]);
 export const timingExit = (f: Facts): { readonly ok: boolean; readonly why: string } => {
   const gap = shortfall(f), q = questionOf(f), bills = openBills(f), currency = cashOf(f)?.currency ?? "";
-  if (q && (!mine(f) || outdated(f))) return { ok: false, why: `no open question says that ${q.question.replace(/\. .*$/, "").replace("Cash runs", "cash runs")}` };
+  const undone = notPut(f, timingQuestion);
+  if (undone.length) return { ok: false, why: undone.join("; ") };
   const old = kept(f, DecisionRecord).filter((d) => d.id.startsWith(CASH) && d.id !== q?.id && d.value.status === "open");
   return { ok: true, why: say({
     "The week cash runs short, and by how much": gap && { week: gap.period.name, short: gap.short },

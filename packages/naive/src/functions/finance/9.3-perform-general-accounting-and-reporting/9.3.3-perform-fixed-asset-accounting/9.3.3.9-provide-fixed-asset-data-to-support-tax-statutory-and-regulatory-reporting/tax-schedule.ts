@@ -2,13 +2,14 @@
 import type { Facts } from "../../../../../engine/program/program.ts";
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
-import { goodEnough, listed, recordsOf, total, type Figures, type Kept } from "../../../figures-and-requests.ts";
+import { listed, totalOf, type Figures } from "../../../figures-and-words.ts";
+import { goodEnough, kept, type Kept } from "../../../records-of-a-run.ts";
 import { booked, monthOf, type Entry } from "../../../the-books.ts";
 
 const lastYear = (f: Facts): string => String(Number(f.today.slice(0, 4)) - 1);
 const inYear = (f: Facts, day: string | undefined): boolean => day?.startsWith(lastYear(f)) ?? false;
 /** Only what the business owns is its to depreciate. A leased or borrowed asset is not. */
-const owned = (f: Facts): readonly Kept<FixedAsset>[] => recordsOf(f, FixedAsset).filter((a) => a.value.ownership === "owned" || a.value.ownership === "contributed");
+const owned = (f: Facts): readonly Kept<FixedAsset>[] => kept(f, FixedAsset).filter((a) => a.value.ownership === "owned" || a.value.ownership === "contributed");
 const left = (f: Facts) => owned(f).filter((a) => a.value.status === "disposed" && inYear(f, a.value.disposal?.date));
 /** Sold or traded for a sum nobody wrote down. That is not the same as nothing. */
 const isUnknown = (a: Kept<FixedAsset>): boolean => a.value.disposal?.proceeds === undefined && (a.value.disposal?.method === "sold" || a.value.disposal?.method === "traded");
@@ -18,8 +19,8 @@ const amountIn = (f: Facts, a: Kept<FixedAsset>, value: number): unknown => new 
 const entries = (f: Facts): readonly Entry[] => { const all = booked(f), gone = new Set(all.flatMap((e) => e.value.reverses ? [e.id, e.value.reverses] : [])); return all.filter((e) => inYear(f, monthOf(e)) && !gone.has(e.id)); };
 const unnamed = (f: Facts): readonly Entry[] => entries(f).filter((e) => e.value.source === "adjustment" && !e.value.adjustment_kind);
 /** Null when nobody has kept the year's books, or when an adjustment that does not say what it is may be part of it. */
-const depreciation = (f: Facts): unknown => !recordsOf(f, JournalEntry).some((e) => inYear(f, monthOf(e))) || unnamed(f).length ? null
-  : total(entries(f).filter((e) => e.value.adjustment_kind === "depreciation").flatMap((e) => e.value.lines.flatMap((l) => l.debit ?? [])));
+const depreciation = (f: Facts): unknown => !kept(f, JournalEntry).some((e) => inYear(f, monthOf(e))) || unnamed(f).length ? null
+  : totalOf(entries(f).filter((e) => e.value.adjustment_kind === "depreciation").flatMap((e) => e.value.lines.flatMap((l) => l.debit ?? [])));
 
 export const registerForTax = goodEnough({
   says: "every fixed-asset the business owns says what it cost", needs: [FixedAsset],

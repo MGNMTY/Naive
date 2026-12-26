@@ -14,14 +14,14 @@ import { PriceList } from "../../../../records/types/price-list.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
 import { answer } from "../business.ts";
-import { overtaken, raiseTask, rewordTask, unraised, type Wanting } from "../requests.ts";
+import { notAsked, overtaken, raise, update, type Asking } from "../../asks-for-records.ts";
 import * as details from "./9.2.2.1-maintain-customer-product-master-files/billing-details.ts";
 
-const wanting: Wanting = { from: details.FROM, wants: details.wants, types: [Party, Customer, PriceList, ServiceOffer], reads: [Customer, PriceList], mayRead: [Party, ServiceOffer] };
+const wanting: Asking = { from: details.FROM, wants: details.wants, types: [Party, Customer, PriceList, ServiceOffer], reads: [Customer, PriceList], mayRead: [Party, ServiceOffer] };
 const detailsAsked: Check = {
   says: "every detail a bill needs and does not have has been asked of whoever keeps the record",
   reads: [Customer, Party, PriceList, ServiceOffer, Request].map(placeOf),
-  check: (f) => answer(details.figures(f), { leftOut: overtaken(wanting, f), toDo: unraised(wanting, f) }),
+  check: (f) => answer(details.figures(f), { leftOut: overtaken(f, wanting), toDo: notAsked(f, wanting) }),
 };
 
 export const program = process(e9_2_2, {
@@ -32,8 +32,8 @@ export const program = process(e9_2_2, {
       entry: has(placeOf(Customer), placeOf(PriceList)),
       exit: detailsAsked,
       tasks: {
-        "9.2.2.1.N1": raiseTask(wanting, "Ask for the details a bill needs"),
-        "9.2.2.1.N2": rewordTask(wanting, "Bring the request up to date"),
+        "9.2.2.1.N1": raise(wanting, "Ask for the details a bill needs"),
+        "9.2.2.1.N2": update(wanting, "Bring the request up to date"),
       },
     }),
     "9.2.2.2": activity({

@@ -5,7 +5,8 @@ import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
-import { forEachOne, goodEnough, recordsOf, rounded, sum, type Figures } from "../../../figures-and-requests.ts";
+import { forEachOne, rounded, sum, type Figures } from "../../../figures-and-words.ts";
+import { goodEnough, kept } from "../../../records-of-a-run.ts";
 import { directionOf, forecastFor, isCosted, projectsIn, unsourced, type Costed, type Plan } from "../../project-money.ts";
 
 /** What the sums of one project cannot be done without. */
@@ -24,7 +25,7 @@ const missingFor = (f: Facts, p: Plan): readonly string[] => {
 
 /** The return a project must beat, as a policy states it. Null when no agreed policy asks for one, and `unclear` when one does and gives no figure. */
 const requiredReturn = (f: Facts): number | "unclear" | null => {
-  const asked = recordsOf(f, Policy).filter((p) => p.value.status === "approved").flatMap((p) => p.value.limits ?? []).filter((l) => /\breturn\b/i.test(`${l.id} ${l.name}`));
+  const asked = kept(f, Policy).filter((p) => p.value.status === "approved").flatMap((p) => p.value.limits ?? []).filter((l) => /\breturn\b/i.test(`${l.id} ${l.name}`));
   if (!asked.length) return null;
   const percent = asked.flatMap((l) => /(\d+(?:\.\d+)?)\s*(?:percent|%)/i.exec(l.text ?? "")?.[1] ?? [])[0];
   return percent === undefined ? "unclear" : Number(percent) / 100;
@@ -46,7 +47,7 @@ const yearsToPay = ({ p, years }: Case): number | null => {
 };
 /** The worth less what the open risks would cost. Null when nobody listed the project's risks or one is priced in another currency, because a range would then be a guess. */
 const range = (f: Facts, c: Case, rate: number) => {
-  const all = recordsOf(f, Risk).filter((r) => r.value.related?.some((x) => x === c.p.id || x === `project/${c.p.id}`)), open = all.filter((r) => r.value.status !== "closed");
+  const all = kept(f, Risk).filter((r) => r.value.related?.some((x) => x === c.p.id || x === `project/${c.p.id}`)), open = all.filter((r) => r.value.status !== "closed");
   if (!all.length || open.some((r) => r.value.impact.currency !== c.p.value.budget.currency)) return null;
   const less = (cost: "low" | "high"): number => rounded(worth(c, rate) - sum(open.map((r) => r.value.impact[cost])));
   return { badly: less("high"), well: less("low") };

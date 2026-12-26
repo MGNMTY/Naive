@@ -6,7 +6,7 @@ import { create, modify } from "../../../engine/program/acts.ts";
 import { task, type ComputeTask, type Facts, type PersonTask, type Prompt, type Rec } from "../../../engine/program/program.ts";
 import type { RecordHandle } from "../../../records/record-type.ts";
 import { Meeting } from "../../../records/types/meeting.record.ts";
-import { asType, one, type Entry } from "./business.ts";
+import { asKept, one, type Kept } from "../records-of-a-run.ts";
 
 type Item = Pick<Meeting["agenda"][number], "id" | "title" | "decisions">;
 type Minute = NonNullable<Meeting["minutes"]>[number];
@@ -27,11 +27,11 @@ const planned = ({ items, ...p }: Plan): Meeting => ({
   ...p, called_by: "finance-agent", status: "planned", attendees: ATTENDS.map((id) => ({ id, kind: "agent" as const })), agenda: items.map((i) => ({ ...i, status: "pending" as const })),
 });
 /** Whether a meeting was called and not held yet, so its agenda may still change. */
-const isPlanned = (m: Entry<Meeting> | undefined): m is Entry<Meeting> => m?.value.status === "planned";
+const isPlanned = (m: Kept<Meeting> | undefined): m is Kept<Meeting> => m?.value.status === "planned";
 const agendaMoved = (p: Plan, m: Meeting): boolean => JSON.stringify(m.agenda.map((i) => [i.id, i.title, i.decisions ?? []])) !== JSON.stringify(p.items.map((i) => [i.id, i.title, i.decisions ?? []]));
 
 /** What was said about one thing in a meeting that is over, in order. */
-export const saidOn = (m: Entry<Meeting> | undefined, item: string): readonly Minute[] =>
+export const saidOn = (m: Kept<Meeting> | undefined, item: string): readonly Minute[] =>
   m?.value.status === "closed" ? (m.value.minutes ?? []).filter((n) => n.item === item).toSorted((a, b) => a.at.localeCompare(b.at)) : [];
 
 /** What the minutes come to: the step and its owner on each item, who was there, when it was, and whether it did its job. */
@@ -58,14 +58,14 @@ export const agendaTask = (c: Calling, title: string): ComputeTask => task.code.
 export const heldTask = (c: Calling, title: string): PersonTask => task.person({
   title, act: modify(Meeting, ["minutes", "status", "opened_at", "closed_at", "agenda", "attendees", "outcome"], { ids: [c.ids] }), reads: c.reads, mayRead: [...c.mayRead, Meeting], asks: c.asks,
   fill: ["minutes"], only: (r, f) => c.plans(f).some((p) => p.id === r.id) && r.value["status"] === "planned",
-  shows: (r) => asType(Meeting, r)?.value.agenda.map((i) => `${i.id}: ${i.title}`).join("\n") ?? r.id,
+  shows: (r) => asKept(Meeting, r)?.value.agenda.map((i) => `${i.id}: ${i.title}`).join("\n") ?? r.id,
   refuses: (r) => {
-    const m = asType(Meeting, r)?.value, items = new Set(m?.agenda.map((i) => i.id));
+    const m = asKept(Meeting, r)?.value, items = new Set(m?.agenda.map((i) => i.id));
     if (!m) return "each thing said needs when it was said, who said it, which item it was about and the words";
     const lost = (m.minutes ?? []).filter((n) => n.item === undefined || !items.has(n.item));
     return !m.minutes?.length ? "nothing is written down yet that was said" : lost.length ? `the item must be one of ${[...items].join(", ")}, and these are not: ${lost.map((n) => n.item ?? "no item").join(", ")}` : null;
   },
-  confirm: (r) => { const m = asType(Meeting, r)?.value; return m ? { ...closing(m, c.things) } : {}; },
+  confirm: (r) => { const m = asKept(Meeting, r)?.value; return m ? { ...closing(m, c.things) } : {}; },
 });
 /** What is still to do about the meetings: one not called, not held, or with an agenda that moved. */
 export const unheld = (c: Calling, f: Facts): readonly string[] => c.plans(f).flatMap((p) => {

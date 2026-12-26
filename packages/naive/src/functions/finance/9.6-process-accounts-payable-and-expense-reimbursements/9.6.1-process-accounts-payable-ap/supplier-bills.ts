@@ -10,9 +10,9 @@ import { PurchaseOrder } from "../../../../records/types/purchase-order.record.t
 import { Request } from "../../../../records/types/request.record.ts";
 import { Shipment } from "../../../../records/types/shipment.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
-import { holds, inWords, orUnknown, rounded, total, wrongWith, type Held } from "../../figures-and-words.ts";
+import type { Asking, Want } from "../../asks-for-records.ts";
+import { says, inWords, orUnknown, rounded, total, type Held } from "../../figures-and-words.ts";
 import { groupedBy, readerOf, sortedBy, type Kept, type Sorted } from "../../records-of-a-run.ts";
-import type { Want } from "../../standing-requests.ts";
 
 const invoices = readerOf(Invoice), suppliers = readerOf(Supplier), connections = readerOf(Connection), payments = readerOf(Payment), orders = readerOf(PurchaseOrder), shipments = readerOf(Shipment), exchanges = readerOf(Interaction), requests = readerOf(Request, "wants-");
 /** The bills suppliers sent. A credit note is the supplier taking something back, so it is no bill of its own. */
@@ -35,15 +35,16 @@ const byHand = (f: Facts): readonly Invoice[] => links(f).some((c) => c.status =
 export const billsByHand = (f: Facts): Readonly<Record<string, number>> | null => orUnknown(Object.fromEntries([...groupedBy(byHand(f), (b) => b.supplier ?? "a supplier the bill does not name")].map(([s, all]) => [s, all.length])));
 const listed = (names: readonly string[]): string => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 /** The link to ask for, or none: a link that is being set up or is failing is somebody's work already, and a supplier not approved is left out. */
-export const linkWanted = (f: Facts): readonly Want[] => {
+const linkWanted = (f: Facts): readonly Want[] => {
   const from = byHand(f).filter((b) => { const s = supplierOf(f, b.supplier); return b.supplier !== undefined && (!s || s.status === "approved" || s.status === "conditional"); }), names = links(f).map((c) => c.system ?? c.title ?? c.id).toSorted();
   if (from.length < WORTH_A_LINK || links(f).some(carriesBills)) return [];
   const ids = [...new Set(from.flatMap((b) => b.supplier ?? []))].toSorted(), known = ids.filter((id) => supplierOf(f, id));
   return [{
-    wants: Connection, subject: "electronic bills", basis: [...known.map((id) => `supplier/${id}`), ...from.map((b) => `invoice/${b.id}`).toSorted()],
+    type: Connection, subject: "electronic bills", basis: [...known.map((id) => `supplier/${id}`), ...from.map((b) => `invoice/${b.id}`).toSorted()],
     about: `A link that brings in the bills of ${listed(ids.map((id) => supplierOf(f, id)?.name ?? id))} electronically. ${names.length ? `The links in place are ${listed(names)}, and none of them brings in bills.` : "No link is in place."}`,
   }];
 };
+export const billLink: Asking = { from: "9.6.1.2", types: [Connection], reads: [Connection], mayRead: [Supplier, Invoice, Payment], wants: linkWanted };
 const ELECTRONIC: ReadonlySet<Payment["method"]> = new Set<Payment["method"]>(["transfer", "card", "direct-debit", "standing-order"]);
 /** Every electronic payment with where it stands and the reference it can be followed by. */
 export const electronicPayments = (f: Facts): Readonly<Record<string, unknown>> | null => orUnknown(Object.fromEntries(payments(f).filter((p) => ELECTRONIC.has(p.value.method))
@@ -141,10 +142,12 @@ export const exchangesWanted = (f: Facts, bill: Invoice): readonly Want[] => (bi
   if (p.told_supplier_on === undefined) return [];
   const before = all.slice(0, i).filter((q) => q.kind === p.kind && q.line === p.line).length;
   return [{
-    wants: Interaction, subject: [bill.id, p.kind, p.line ?? "", before ? String(before + 1) : ""].join(" "), basis: [`invoice/${bill.id}`, `supplier/${bill.supplier}`],
+    type: Interaction, subject: [bill.id, p.kind, p.line ?? "", before ? String(before + 1) : ""].join(" "), basis: [`invoice/${bill.id}`, `supplier/${bill.supplier}`],
     about: `${supplierOf(f, bill.supplier)?.name ?? bill.supplier} was told on ${p.told_supplier_on} that its bill ${bill.invoice_number} is held up. ${p.detail ?? `The problem is ${p.kind.replaceAll("-", " ")}.`}${p.resolved_on ? ` Settled on ${p.resolved_on}. ${p.resolution ?? ""}` : ""}`,
   }];
 });
+/** The exchange with the supplier is asked onto the record for each problem it was told of. */
+export const supplierExchanges: Asking = { from: "9.6.1.7", types: [Interaction], reads: [Invoice, Supplier], mayRead: [PurchaseOrder, Shipment, Payment], wants: (f) => billsHeldUp(f).ready.flatMap((b) => exchangesWanted(f, b)) };
 export const differences = (f: Facts, bills: readonly Invoice[]): Readonly<Record<string, Readonly<Record<string, Counts>>>> | null => orUnknown(Object.fromEntries(bills.flatMap((b) => {
   const goods = [...new Set((b.exceptions ?? []).filter(isAboutCount).flatMap((p) => goodsOf(b, p) ?? []))];
   return goods.length ? [[b.id, Object.fromEntries(goods.map((g) => [g, countsOf(f, b, g)]))]] : [];
@@ -157,7 +160,7 @@ export const openPastDue = (f: Facts, bills: readonly Invoice[]): readonly strin
 export type Asked = { readonly question: Interaction; readonly supplier: Supplier | undefined; readonly bill: Invoice | undefined };
 /** The questions about bills nobody has written an outcome for. What a customer or a newsletter writes is not one. */
 const askedOf = (f: Facts): readonly Asked[] => exchanges(f).map((x) => x.value).filter((q) => q.direction === "inbound" && !q.outcome && q.customer === undefined && q.opportunity === undefined).flatMap((question) => {
-  const supplier = suppliers(f).find((s) => s.value.party !== undefined && s.value.party === question.party)?.value, named = invoices(f).map((i) => i.value).filter((i) => i.direction === "received" && i.invoice_number !== undefined && holds(question.about, i.invoice_number));
+  const supplier = suppliers(f).find((s) => s.value.party !== undefined && s.value.party === question.party)?.value, named = invoices(f).map((i) => i.value).filter((i) => i.direction === "received" && i.invoice_number !== undefined && says(question.about, i.invoice_number));
   const bill = named.find((b) => b.supplier === supplier?.id) ?? named[0];
   return bill || (supplier && /\b(bills?|invoices?|pay|paid|payments?|owed?|due)\b/i.test(question.about)) ? [{ question, supplier, bill }] : [];
 });
@@ -167,10 +170,6 @@ export const questionsAsked = (f: Facts): Sorted<Asked> => sortedBy(askedOf(f), 
 ]);
 const isCancelled = (bill: Invoice): boolean => bill.status === "void";
 const owedOn = (f: Facts, bill: Invoice): number => rounded(bill.payable_amount.value - amountPaid(f, bill));
-export const answerId = (a: Asked): string => requestIdFor(Interaction, a.question.id);
-export const answerSoFar = (f: Facts, a: Asked): Kept<Request> | undefined => requests(f).find((r) => r.id === answerId(a));
-/** How every answer begins, so whoever reads it on record sees who asked what. */
-export const openingOf = (a: Asked): string => `${a.supplier?.name} asked: ${a.question.about} It was told: `;
 /** What an answer has to say and may say. Nothing about money is said of a bill that was cancelled. */
 const heldAnswer = (f: Facts, bill: Invoice): Held => {
   if (isCancelled(bill)) return { must: ["cancelled"] };
@@ -180,17 +179,18 @@ const heldAnswer = (f: Facts, bill: Invoice): Held => {
     may: [inWords(owed, cur), inWords(bill.payable_amount.value, cur), inWords(amountPaid(f, bill), cur), bill.issue_date, ...sent.flatMap((p) => p.value_date ?? []), ...all.flatMap((p) => p.requested_execution_date ?? []), ...(bill.installments ?? []).flatMap((i) => [i.due_date, inWords(i.amount.value, cur)])],
   };
 };
-/** What is wrong with an answer, or null. The opening is code's, so only what follows it is held to the figures. */
-export const answerFault = (f: Facts, a: Asked, about: string): string | null =>
-  !about.startsWith(openingOf(a)) ? `about has to begin with ${JSON.stringify(openingOf(a))}, word for word` : a.bill ? wrongWith(about.slice(openingOf(a).length), heldAnswer(f, a.bill)) : null;
-/** All the model is shown to answer one question: this supplier, this bill and its payments, and nobody else's. */
-export const answerInputs = (f: Facts, a: Asked): Readonly<Record<string, unknown>> => {
-  const { bill } = a, held = bill && heldAnswer(f, bill);
-  if (!bill) return {};
-  return {
-    "begin with": openingOf(a), question: a.question.about, supplier: a.supplier?.name, "must say": held?.must, "may also say": held?.may ?? [],
-    bill: { invoice_number: bill.invoice_number, status: isCancelled(bill) ? "cancelled" : bill.status, ...(isCancelled(bill) ? {} : { payable_amount: bill.payable_amount, due_date: bill.due_date ?? "no due date is written, so say it is being checked", payment_terms: bill.payment_terms, installments: bill.installments, "still owed": inWords(owedOn(f, bill), bill.payable_amount.currency), "held up by": (bill.exceptions ?? []).filter((p) => isOpen(p) && p.told_supplier_on).map((p) => p.detail ?? p.kind) }) },
-    payments: paidOn(f, bill).map((p) => ({ status: p.status, amount: p.amount, value_date: p.value_date, end_to_end_id: p.end_to_end_id, returned: p.returned?.on })),
-  };
+/** The answer to one question. It begins with who asked what, so whoever reads it on record sees it. The model is shown this supplier, this bill and its payments, and nobody else's. */
+const answerWanted = (f: Facts, { question, supplier, bill }: Asked): readonly Want[] => {
+  if (!bill) return [];
+  const { must, may = [] } = heldAnswer(f, bill);
+  return [{
+    type: Interaction, subject: question.id, basis: [`interaction/${question.id}`, `invoice/${bill.id}`],
+    about: { opens: `${supplier?.name} asked: ${question.about} It was told: `, must, shows: {
+      question: question.about, supplier: supplier?.name, may_also_say: may,
+      bill: { invoice_number: bill.invoice_number, status: isCancelled(bill) ? "cancelled" : bill.status, ...(isCancelled(bill) ? {} : { payable_amount: bill.payable_amount, due_date: bill.due_date ?? "no due date is written, so say it is being checked", payment_terms: bill.payment_terms, installments: bill.installments, "still owed": inWords(owedOn(f, bill), bill.payable_amount.currency), "held up by": (bill.exceptions ?? []).filter((p) => isOpen(p) && p.told_supplier_on).map((p) => p.detail ?? p.kind) }) },
+      payments: paidOn(f, bill).map((p) => ({ status: p.status, amount: p.amount, value_date: p.value_date, end_to_end_id: p.end_to_end_id, returned: p.returned?.on })),
+    } },
+  }];
 };
+export const answers: Asking = { from: "9.6.1.9", types: [Interaction], reads: [Interaction, Invoice, Payment, Supplier], wants: (f) => questionsAsked(f).ready.flatMap((a) => answerWanted(f, a)) };
 export const stillOwedOn = (f: Facts, all: readonly Asked[]): Readonly<Record<string, number>> | null => orUnknown(Object.fromEntries(all.flatMap(({ bill }) => (bill && !isCancelled(bill) ? [[bill.id, owedOn(f, bill)]] : []))));

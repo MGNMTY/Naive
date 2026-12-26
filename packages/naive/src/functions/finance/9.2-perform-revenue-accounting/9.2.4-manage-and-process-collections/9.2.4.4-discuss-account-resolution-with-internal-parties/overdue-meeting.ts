@@ -4,10 +4,11 @@ import type { Facts } from "../../../../../engine/program/program.ts";
 import { addDays } from "../../../../../platform/clock.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Meeting } from "../../../../../records/types/meeting.record.ts";
-import { read, type Entry, type Figures } from "../../business.ts";
 import { currencyOf, inEach, sumIn } from "../../money.ts";
+import type { Figures } from "../../../figures-and-words.ts";
+import { isOpen, type Question } from "../../../open-questions.ts";
+import { kept, type Kept } from "../../../records-of-a-run.ts";
 import { saidOn, type Plan } from "../../meetings.ts";
-import { isOpen, type Heard } from "../../questions.ts";
 import { billsOf, customerOf, dueOf, fileOf, isDue, lateToday, leftOn, numberOf, receiptsOf, type Bill } from "../../receivables.ts";
 import { latePolicy, mostGivenUp } from "../late-policy.ts";
 
@@ -18,13 +19,13 @@ const inOrder = (f: Facts): readonly Bill[] => billsOf(f).filter((b) => isDue(b)
 /** How the ids of the questions of 9.2.4 begin: the next step, more time, and a default. */
 export const QUESTIONS = ["overdue-", "terms-", "default-"] as const;
 /** The open questions of 9.2.4 about a bill. */
-const openOn = (f: Facts, b: Bill): readonly Entry<DecisionRecord>[] => read(f, DecisionRecord).filter((d) => isOpen(d) && d.value.decides?.path === fileOf(b) && QUESTIONS.some((q) => d.id.startsWith(q)));
+const openOn = (f: Facts, b: Bill): readonly Kept<DecisionRecord>[] => kept(f, DecisionRecord).filter((d) => isOpen(d) && d.value.decides?.path === fileOf(b) && QUESTIONS.some((q) => d.id.startsWith(q)));
 
-const ours = (f: Facts): readonly Entry<Meeting>[] => read(f, Meeting).filter((m) => m.id.startsWith(IDS)).toSorted((a, b) => b.id.localeCompare(a.id));
-const closed = (f: Facts): readonly Entry<Meeting>[] => ours(f).filter((m) => m.value.status === "closed").toSorted((a, b) => (b.value.closed_at ?? "").localeCompare(a.value.closed_at ?? ""));
+const ours = (f: Facts): readonly Kept<Meeting>[] => kept(f, Meeting).filter((m) => m.id.startsWith(IDS)).toSorted((a, b) => b.id.localeCompare(a.id));
+const closed = (f: Facts): readonly Kept<Meeting>[] => ours(f).filter((m) => m.value.status === "closed").toSorted((a, b) => (b.value.closed_at ?? "").localeCompare(a.value.closed_at ?? ""));
 const today = (f: Facts): string => `${IDS}${f.today}`;
 /** The day a meeting ended. */
-const endOf = (m: Entry<Meeting>): string => m.value.closed_at?.slice(0, 10) ?? "";
+const endOf = (m: Kept<Meeting>): string => m.value.closed_at?.slice(0, 10) ?? "";
 /** The meeting to hold: the one called and not held yet, or today's when nobody met in the last week. */
 export const plans = (f: Facts): readonly Plan[] => {
   const waiting = ours(f).find((m) => m.value.status === "planned"), id = waiting?.id ?? today(f), bills = inOrder(f), day = id.slice(IDS.length);
@@ -36,11 +37,11 @@ export const plans = (f: Facts): readonly Plan[] => {
 };
 
 /** What the last meeting said that each open question should rest on: all but the step agreed last, and what may be given up. */
-export const heard = (f: Facts): readonly Heard[] => inOrder(f).flatMap((b) => {
+export const heard = (f: Facts): readonly Question[] => inOrder(f).flatMap((b) => {
   const said = saidOn(closed(f)[0], b.id), most = mostGivenUp(f, currencyOf(b));
   return said.length ? openOn(f, b).map((d) => ({
-    id: d.id, mustSay: [...said.slice(0, -1).map((n) => n.text), ...(most === null ? [] : [most])],
-    shown: { question: d.value.question, reasons_so_far: d.value.reasons ?? [], said_in_the_meeting: said, may_give_up_without_asking: most ?? "no approved policy says", policy_limits: latePolicy(f)?.value.limits ?? [] },
+    id: d.id, settled: {}, held: { must: [...said.slice(0, -1).map((n) => n.text), ...(most === null ? [] : [most])], grows: true },
+    inputs: { question: d.value.question, reasons_so_far: d.value.reasons ?? [], said_in_the_meeting: said, may_give_up_without_asking: most ?? "no approved policy says", policy_limits: latePolicy(f)?.value.limits ?? [] },
   })) : [];
 });
 

@@ -12,7 +12,7 @@ import { People } from "../../../../records/types/people.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { metWith } from "../../figures-and-words.ts";
-import { notPut, questionTasks } from "../../open-questions.ts";
+import { ask, askAgain, notPut, type Inquiry } from "../../open-questions.ts";
 import { lacksNothing, nobodyMade, whileNoneIsReady } from "../../records-of-a-run.ts";
 import { cardQuestions, cardsAsked, creditLeftIfGranted, noLimitWritten, nothingAsked } from "./card-requests.ts";
 
@@ -28,6 +28,8 @@ export const prompts = {
 };
 
 const NEEDS = [People, FinancialInstrument] as const, READS = [...NEEDS, Policy, SpendRegister] as const;
+
+const grants: Inquiry = { ids: "card-", reads: NEEDS, mayRead: [Policy, SpendRegister], words: ["reasons"], settles: ["question", "options"], questions: cardQuestions };
 
 export const program = process(e9_6_3, {
   title: "Manage corporate credit cards",
@@ -46,12 +48,12 @@ export const program = process(e9_6_3, {
       }),
       exit: {
         says: "a person is asked about every card somebody asked for", reads: [...READS, DecisionRecord].map(placeOf),
-        check: (f) => { const left = notPut(cardQuestions(f)); return left.length ? { ok: false, why: left.join("; ") } : metWith({ "Card credit left if this card is granted": creditLeftIfGranted(f) }, cardsAsked(f).waits, "nothing is left to work out"); },
+        check: (f) => { const left = notPut(f, grants); return left.length ? { ok: false, why: left.join("; ") } : metWith({ "Card credit left if this card is granted": creditLeftIfGranted(f) }, cardsAsked(f).waits, "nothing is left to work out"); },
       },
-      tasks: questionTasks({
-        from: "9.6.3.2", title: "Ask whether a card is granted", ids: "card-", reads: NEEDS, mayRead: [Policy, SpendRegister], words: ["reasons"], settles: ["question", "options"],
-        prompts: { open: prompts.askForCard, again: prompts.askAgain }, questions: cardQuestions,
-      }),
+      tasks: {
+        "9.6.3.2.N1": ask(grants, "Ask whether a card is granted", prompts.askForCard),
+        "9.6.3.2.N2": askAgain(grants, "Ask whether a card is granted, as it now stands", prompts.askAgain),
+      },
     }),
     "9.6.3.3": activity({
       title: "Order corporate credit cards",

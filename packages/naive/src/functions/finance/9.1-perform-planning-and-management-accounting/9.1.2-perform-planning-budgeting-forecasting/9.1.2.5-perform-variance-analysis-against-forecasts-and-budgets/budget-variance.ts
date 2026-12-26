@@ -5,7 +5,9 @@ import { Budget } from "../../../../../records/types/budget.record.ts";
 import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
-import { distinct, figuresOf, known, listed, needs, needsIfAny, per, recordsOf, sum, tidy, byName, type Worked } from "../../figures.ts";
+import { byName, distinct, figuresOf, known, needs, needsIfAny, per, tidy, type Worked } from "../../figures.ts";
+import { listed, sum } from "../../../figures-and-words.ts";
+import { valuesOf } from "../../../records-of-a-run.ts";
 import { booksArePosted, isMonth, isOver, limitOn, monthAfter, monthOf, monthsFrom, net, postingsOf } from "../../books.ts";
 
 /** The limit of the budget policy this activity reads, by its id: how large a difference on one line may be. */
@@ -28,12 +30,12 @@ const plannedIn = (budget: Budget): readonly Planned[] => {
 
 /** The forecast that belongs to the budget, or one that names no budget. The latest stands. */
 const forecastFor = (f: Facts, budget: Budget): Forecast | undefined => {
-  const own = recordsOf(f, Forecast).filter((x) => x.status === "approved" && x.scenario === budget.scenario && (x.budget === undefined || x.budget === budget.id));
+  const own = valuesOf(f, Forecast).filter((x) => x.status === "approved" && x.scenario === budget.scenario && (x.budget === undefined || x.budget === budget.id));
   return own.toSorted((a, b) => Number(b.budget === budget.id) - Number(a.budget === budget.id) || b.period_start.localeCompare(a.period_start) || a.id.localeCompare(b.id))[0];
 };
 
 const work = (f: Facts): Worked => {
-  const budget = budgetOf(recordsOf(f, Budget), f.today);
+  const budget = budgetOf(valuesOf(f, Budget), f.today);
   if (!budget) return { figures: {}, notes: [] };
   const { currency } = budget, planned = plannedIn(budget), thisMonth = monthOf(f.today), over = planned.filter((l) => l.period < thisMonth);
   const all = postingsOf(f).filter((p) => p.month >= budget.start && p.month <= budget.end), postings = all.filter((p) => p.currency === currency);
@@ -47,7 +49,7 @@ const work = (f: Facts): Worked => {
   }));
   const blank = tidy(net(postings.filter((p) => !p.account && p.month < thisMonth)));
 
-  const limit = limitOn(recordsOf(f, Policy), LINE_LIMIT, f.today), usable = limit === null || limit === "unclear" ? null : limit;
+  const limit = limitOn(valuesOf(f, Policy), LINE_LIMIT, f.today), usable = limit === null || limit === "unclear" ? null : limit;
   const judged = usable && over.map((l) => ({ name: `${l.period} ${l.account}`, over: isOver(usable, differences[`${l.period} ${l.account}`]?.difference ?? 0, l.amount, currency) }));
   const overLimit = judged === null || judged.some((j) => j.over === null) ? null : judged.filter((j) => j.over).map((j) => j.name);
 

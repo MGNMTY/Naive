@@ -6,7 +6,9 @@ import { FinancialInstrument } from "../../../../../records/types/financial-inst
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
 import { LedgerAccount } from "../../../../../records/types/ledger-account.record.ts";
 import { flowOf, forecastLines } from "../../cash-forecast.ts";
-import { amountsIn, cents, kept, leftOut, limitsOn, ready, say, sum, todayOf, wordsOnly, type Kept, type Money } from "../../treasury-records.ts";
+import { amountsIn, limitsOn, ready, wordsOnly } from "../../treasury-records.ts";
+import { leftOut, rounded, say, sum, type Money } from "../../../figures-and-words.ts";
+import { kept, todayOf, type Kept } from "../../../records-of-a-run.ts";
 
 /** The rates a position may be worked out at: dated, from a named source, and a real rate, not an average or the one a budget was set at. */
 const rates = (f: Facts): readonly ExchangeRate[] => kept(f, ExchangeRate).map((r) => r.value).filter((r) => r.source && r.rate_date <= todayOf(f) && r.kind !== "budget" && r.kind !== "average").toSorted((a, b) => b.rate_date.localeCompare(a.rate_date));
@@ -39,12 +41,12 @@ export const currencyEntry = ready("the books, the ledger accounts with their ty
   [JournalEntry, LedgerAccount, ExchangeRate, FinancialInstrument], (f) => rates(f).length > 0 && !unsettled(f).length);
 export const currencyExit = (f: Facts): { readonly ok: boolean; readonly why: string } => {
   const home = homeOf(f), books = inBooks(f), cover = covered(f), ahead = coming(f), limits = limitsOn(f, /not covered|uncovered|unhedged|without cover|left open/i).filter((l) => l.amount?.currency !== home);
-  const foreign = [...new Set([...books, ...cover, ...ahead].map((m) => m.currency))].filter((c) => c !== home).toSorted(), net = (c: string): number => cents(within(books, c) + within(cover, c));
+  const foreign = [...new Set([...books, ...cover, ...ahead].map((m) => m.currency))].filter((c) => c !== home).toSorted(), net = (c: string): number => rounded(within(books, c) + within(cover, c));
   const priced = foreign.flatMap((c) => { const r = rateOf(f, c); return r ? [{ c, ...r }] : []; }), capped = foreign.filter((c) => amountsIn(limits, c).length);
   return { ok: true, why: say({
     "What is held less what is owed in each foreign currency after cover": Object.fromEntries(foreign.map((c) => [c, net(c)])),
-    "What a ten percent move in each rate would cost, with the sales and costs expected": Object.fromEntries(priced.map(({ c, rate }) => [c, cents(Math.abs(net(c) + within(ahead, c)) * rate * 0.1)])),
-    "How much of each foreign currency is left to cover under the policy": capped.length ? Object.fromEntries(capped.map((c) => [c, Math.max(0, cents(Math.abs(net(c)) - Math.min(...amountsIn(limits, c))))])) : null,
+    "What a ten percent move in each rate would cost, with the sales and costs expected": Object.fromEntries(priced.map(({ c, rate }) => [c, rounded(Math.abs(net(c) + within(ahead, c)) * rate * 0.1)])),
+    "How much of each foreign currency is left to cover under the policy": capped.length ? Object.fromEntries(capped.map((c) => [c, Math.max(0, rounded(Math.abs(net(c)) - Math.min(...amountsIn(limits, c))))])) : null,
   }, [
     ...priced.map(({ c, on }) => `The ${c} rate is from ${on}, and its cost is in ${home}.`), ...foreign.filter((c) => !rateOf(f, c)).map((c) => `No rate was found for ${c}, so what a move would cost is not known.`),
     ...leftOut(kept(f, JournalEntry).filter(isOut).map((e) => e.id), "the entry is still a draft"), ...leftOut(deals(f).filter((i) => !i.value.legs?.length).map((i) => i.id), "the deal does not say how much of which currency it covers"),

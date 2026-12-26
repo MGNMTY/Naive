@@ -8,8 +8,11 @@ import { JournalEntry } from "../../../../../records/types/journal-entry.record.
 import { LedgerAccount } from "../../../../../records/types/ledger-account.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
 import { ProductionOrder } from "../../../../../records/types/production-order.record.ts";
-import { billLines, booksArePosted, currenciesOf, isOver, lastMonth, limitOn, monthAfter, monthOf, net, outlay, planFor, postingsOf, type Posting } from "../../books.ts";
-import { byName, distinct, figuresOf, known, listed, needs, needsIfAny, recordsOf, sum, tidy, type Worked } from "../../figures.ts";
+import { billLines, booksArePosted, currenciesOf, isOver, limitOn, monthAfter, monthOf, net, outlay, planFor, postingsOf, type Posting } from "../../books.ts";
+import { lastMonth } from "../../../the-books.ts";
+import { byName, distinct, figuresOf, known, needs, needsIfAny, tidy, type Worked } from "../../figures.ts";
+import { listed, sum } from "../../../figures-and-words.ts";
+import { valuesOf } from "../../../records-of-a-run.ts";
 
 /** The limit of the budget policy this activity reads, by its id: how large a difference on one unit may be. */
 export const UNIT_LIMIT = "unit-difference";
@@ -18,9 +21,9 @@ const RECENT = 12;
 
 /** One finished batch with the good units somebody counted and the plan it was built to. */
 interface Batch { readonly product: string; readonly month: string; readonly units: number; readonly plan: BillOfMaterials | undefined }
-const finished = (f: Facts): readonly ProductionOrder[] => recordsOf(f, ProductionOrder).filter((o) => o.status === "completed" && o.finished_at !== undefined);
+const finished = (f: Facts): readonly ProductionOrder[] => valuesOf(f, ProductionOrder).filter((o) => o.status === "completed" && o.finished_at !== undefined);
 const batchesOf = (f: Facts): readonly Batch[] => {
-  const plans = new Map(recordsOf(f, BillOfMaterials).map((b) => [b.id, b]));
+  const plans = new Map(valuesOf(f, BillOfMaterials).map((b) => [b.id, b]));
   return finished(f).flatMap((o) => o.produced === undefined || o.finished_at === undefined ? [] : [{ product: o.product, month: monthOf(o.finished_at), units: o.produced, plan: o.bill_of_materials === undefined ? planFor(f, o.product) : plans.get(o.bill_of_materials) }]);
 };
 
@@ -46,11 +49,11 @@ const fromPrice = (f: Facts, batches: readonly Batch[], product: string, month: 
 };
 
 const work = (f: Facts): Worked => {
-  const month = lastMonth(f), costs = outlay(f), batches = batchesOf(f), months = distinct(batches.map((b) => b.month)).filter((m) => m <= month && m > monthAfter(month, -RECENT));
+  const month = lastMonth(f.today), costs = outlay(f), batches = batchesOf(f), months = distinct(batches.map((b) => b.month)).filter((m) => m <= month && m > monthAfter(month, -RECENT));
   const at = (product: string, m: string): UnitCost | null => { const c = unitCost(batches, costs, product, m); return typeof c === "string" ? null : c; };
   const products = distinct(batches.filter((b) => months.includes(b.month)).map((b) => b.product)), madeNow = distinct(batches.filter((b) => b.month === month).map((b) => b.product));
   const units = known(byName(products, (p) => at(p, month))), prices = known(byName(products, (p) => fromPrice(f, batches, p, month)));
-  const limit = limitOn(recordsOf(f, Policy), UNIT_LIMIT, f.today), usable = limit === "unclear" ? null : limit;
+  const limit = limitOn(valuesOf(f, Policy), UNIT_LIMIT, f.today), usable = limit === "unclear" ? null : limit;
   const judged = usable && Object.entries(units).map(([product, u]) => ({ product, over: isOver(usable, tidy(u.actual - u.planned), u.planned, u.currency) }));
   const moved = known(byName(products, (p) => { const differences = known(byName(months, (m) => { const c = at(p, m); return c && c.actual - c.planned; })); return Object.keys(differences).length ? differences : null; }));
   const uncounted = finished(f).filter((o) => o.produced === undefined).map((o) => o.id), currencies = distinct(Object.values(units).map((u) => u.currency));

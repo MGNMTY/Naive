@@ -5,22 +5,24 @@ import { Customer } from "../../../../../records/types/customer.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { E9_2_1_7 } from "../../../handles.ts";
-import { read, says, type Entry, type Figures, type Work } from "../../business.ts";
-import { currencyOf, inEach, inWords, total } from "../../money.ts";
+import type { Work } from "../../business.ts";
+import { currencyOf, inEach } from "../../money.ts";
+import { openOf, requestOf, type Want } from "../../../asks-for-records.ts";
+import { inWords, says, sum, type Figures } from "../../../figures-and-words.ts";
+import { kept, type Kept } from "../../../records-of-a-run.ts";
 import { billsOf, dueOf, leftInWords, leftOn, maybePaidBy, numberOf, type Bill } from "../../receivables.ts";
-import { requestOf, waiting, type Want } from "../../requests.ts";
 import { amountIn, creditDecisions } from "../credit-policy.ts";
 
 export const FROM: string = E9_2_1_7;
 /** One decision to carry out, for one customer, with the bills they have not paid. */
-interface Change { readonly decision: Entry<DecisionRecord>; readonly customer: Entry<Customer>; readonly stops: boolean; readonly unpaid: readonly Bill[] }
-const words = (d: Entry<DecisionRecord>): string => d.value.answer ?? "";
+interface Change { readonly decision: Kept<DecisionRecord>; readonly customer: Kept<Customer>; readonly stops: boolean; readonly unpaid: readonly Bill[] }
+const words = (d: Kept<DecisionRecord>): string => d.value.answer ?? "";
 /** Whether an answer asks nothing of the customer record: the credit stays, or an amount was given or refused. */
-const leavesItAs = (d: Entry<DecisionRecord>): boolean => /^(keep|raise|lower|no credit)\b/i.test(words(d)) || amountIn(words(d)) !== undefined;
+const leavesItAs = (d: Kept<DecisionRecord>): boolean => /^(keep|raise|lower|no credit)\b/i.test(words(d)) || amountIn(words(d)) !== undefined;
 /** The newest decision about each customer, and any about a customer nobody recorded. */
-const newest = (f: Facts): readonly { readonly decision: Entry<DecisionRecord>; readonly customer: Entry<Customer> | undefined }[] => {
-  const customers = read(f, Customer).filter((c) => c.value.name), named = (d: Entry<DecisionRecord>) => customers.find((c) => says(d.value.question, c.id));
-  return read(f, DecisionRecord).filter((d) => d.value.status === "decided" && /\bcredit\b/i.test(d.value.question) && !leavesItAs(d))
+const newest = (f: Facts): readonly { readonly decision: Kept<DecisionRecord>; readonly customer: Kept<Customer> | undefined }[] => {
+  const customers = kept(f, Customer).filter((c) => c.value.name), named = (d: Kept<DecisionRecord>) => customers.find((c) => says(d.value.question, c.id));
+  return kept(f, DecisionRecord).filter((d) => d.value.status === "decided" && /\bcredit\b/i.test(d.value.question) && !leavesItAs(d))
     .map((decision) => ({ decision, customer: named(decision) })).filter(({ decision, customer }) => !customer || creditDecisions(f, customer.id)[0]?.id === decision.id);
 };
 
@@ -29,7 +31,7 @@ export const changes = (f: Facts): Work<Change> => {
   const ready: Change[] = [], blocked: string[] = [], standing = billsOf(f);
   for (const { decision, customer } of newest(f)) {
     const stops = /^stop\b/i.test(words(decision)), own = standing.filter((b) => b.value.customer === customer?.id), open = own.filter((b) => leftOn(f, b) > 0), unpaid = open.filter((b) => b.value.status !== "disputed");
-    const sent = read(f, Invoice).some(({ value: b }) => b.direction === "issued" && b.customer === customer?.id), loose = unpaid.flatMap((b) => maybePaidBy(f, b));
+    const sent = kept(f, Invoice).some(({ value: b }) => b.direction === "issued" && b.customer === customer?.id), loose = unpaid.flatMap((b) => maybePaidBy(f, b));
     if (!stops && !/^restore\b/i.test(words(decision))) blocked.push(`the answer to ${decision.id} says neither stop nor restore`);
     else if (!customer) blocked.push(`the decision ${decision.id} names no customer on record with a name`);
     else if (sent && !own.length) blocked.push(`every bill to ${customer.id} was cancelled, so the reason for ${decision.id} is gone`);
@@ -41,8 +43,8 @@ export const changes = (f: Facts): Work<Change> => {
 };
 
 /** What a customer must pay, in each currency they owe in. */
-const mustPay = (f: Facts, unpaid: readonly Bill[]) => inEach(unpaid.map(currencyOf), (c) => total(unpaid.filter((b) => currencyOf(b) === c).map((b) => leftOn(f, b))));
-const sumInWords = (f: Facts, unpaid: readonly Bill[]): string => [...new Set(unpaid.map(currencyOf))].toSorted().map((c) => inWords(total(unpaid.filter((b) => currencyOf(b) === c).map((b) => leftOn(f, b))), c)).join(" and ");
+const mustPay = (f: Facts, unpaid: readonly Bill[]) => inEach(unpaid.map(currencyOf), (c) => sum(unpaid.filter((b) => currencyOf(b) === c).map((b) => leftOn(f, b))));
+const sumInWords = (f: Facts, unpaid: readonly Bill[]): string => [...new Set(unpaid.map(currencyOf))].toSorted().map((c) => inWords(sum(unpaid.filter((b) => currencyOf(b) === c).map((b) => leftOn(f, b))), c)).join(" and ");
 const about = (f: Facts, { decision, customer, stops, unpaid }: Change): string => {
   const why = (decision.value.reasons ?? []).map((r) => r.claim.replace(/\.$/, "")).join(". ") || `the decision ${decision.id}`;
   const bills = unpaid.map((b) => `${numberOf(b)}, ${dueOf(f, b) ? `due ${dueOf(f, b)}` : "with no due day"}, ${leftInWords(f, b)}`).join("; ");
@@ -51,12 +53,12 @@ const about = (f: Facts, { decision, customer, stops, unpaid }: Change): string 
 };
 /** One request for each decision, so a later decision about the same customer is asked for on its own. */
 export const wants = (f: Facts): readonly Want[] => changes(f).ready.map((c) => ({
-  wants: Customer, subject: c.decision.id, about: about(f, c), basis: [`decision-record/${c.decision.id}`, ...c.unpaid.map((b) => `invoice/${b.id}`)],
+  type: Customer, subject: c.decision.id, about: about(f, c), basis: [`decision-record/${c.decision.id}`, ...c.unpaid.map((b) => `invoice/${b.id}`)],
 }));
 
 export const figures = (f: Facts): Figures => ({ "What the customer must pay for credit to come back": Object.fromEntries(changes(f).ready.filter((c) => c.stops).map((c) => [c.customer.id, mustPay(f, c.unpaid)])) });
 /** Requests nobody has answered whose decision no longer stands. Only a person withdraws one, or says whether to restore the credit. */
 export const pointless = (f: Facts): readonly string[] => {
-  const wanted = new Set(wants(f).map(requestOf)), held = new Set(changes(f).blocked.length ? waiting(f, FROM).map((r) => r.id) : []);
-  return waiting(f, FROM).filter((r) => !wanted.has(r.id) && !held.has(r.id)).map((r) => `the request ${r.id} rests on a decision that no longer stands, so a person can withdraw it`);
+  const wanted = new Set(wants(f).map(requestOf)), held = new Set(changes(f).blocked.length ? openOf(f, { from: FROM }).map((r) => r.id) : []);
+  return openOf(f, { from: FROM }).filter((r) => !wanted.has(r.id) && !held.has(r.id)).map((r) => `the request ${r.id} rests on a decision that no longer stands, so a person can withdraw it`);
 };

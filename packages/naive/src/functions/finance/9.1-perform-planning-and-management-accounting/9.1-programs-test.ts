@@ -6,8 +6,7 @@
 //   node packages/naive/src/functions/finance/9.1-perform-planning-and-management-accounting/9.1-programs-test.ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { placeOf } from "../../../engine/program/acts.ts";
-import type { Check, Facts, Guard, Rec as Held } from "../../../engine/program/program.ts";
+import type { Check, Facts, Guard } from "../../../engine/program/program.ts";
 import { BillOfMaterials } from "../../../records/types/bill-of-materials.record.ts";
 import { Budget } from "../../../records/types/budget.record.ts";
 import { Forecast } from "../../../records/types/forecast.record.ts";
@@ -32,7 +31,7 @@ import { SpendRegister } from "../../../records/types/spend-register.record.ts";
 import { FinancialStatement } from "../../../records/types/financial-statement.record.ts";
 import { Timesheet } from "../../../records/types/timesheet.record.ts";
 import { ValidationPricing } from "../../../records/types/validation-pricing.record.ts";
-import { validateValue } from "../../../records/validate.ts";
+import { factsOf } from "../records-for-tests.ts";
 import { rec, type Rec } from "../silent-activities/example.ts";
 import { budgetVariance } from "./9.1.2-perform-planning-budgeting-forecasting/9.1.2.5-perform-variance-analysis-against-forecasts-and-budgets/budget-variance.ts";
 import { unitProfit } from "./9.1.3-perform-cost-accounting-and-control/9.1.3.2-perform-profit-center-accounting/unit-profit.ts";
@@ -49,15 +48,7 @@ import { newCustomerResults } from "./9.1.5-evaluate-and-manage-financial-perfor
 import { workMeasures } from "./9.1.5-evaluate-and-manage-financial-performance/9.1.5.6-prepare-activity-based-performance-measures/work-measures.ts";
 
 const TODAY = "2026-03-10";
-const facts = (records: readonly Rec[], today = TODAY): Facts => {
-  const places = new Map<string, Held[]>();
-  for (const { record, id, value } of records) {
-    const { status, stdout } = validateValue(record.schema, value);
-    assert.equal(status, 0, `${record.id}/${id} is no sound ${record.id}: ${stdout}`);
-    places.set(placeOf(record), [...(places.get(placeOf(record)) ?? []), { id, value }]);
-  }
-  return { today, records: places, met: new Set(), verdicts: new Map() };
-};
+const facts = (records: readonly Rec[], today = TODAY): Facts => factsOf(today, ...records);
 interface Built { readonly entry: Guard; readonly exit: Check }
 /** What an activity says about a business: each figure by the first word that tells it apart, and what it left out. */
 const run = (a: Built, records: readonly Rec[]): { readonly figure: (_words: string) => unknown; readonly left: string } => {
@@ -200,42 +191,43 @@ const workshop = (prices: Readonly<Record<string, number>>, ...asked: readonly R
   rec(ShiftSchedule, { id: "test-shifts", name: "Test shifts", status: "approved", starts: "2026-03-01", ends: "2026-03-31", shifts: [{ id: "one", starts: "2026-03-11T08:00:00Z", ends: "2026-03-11T18:00:00Z" }] }), ...asked];
 const usual = { "test-chair": 30, "test-desk": 40, "test-stool": 15 };
 const tasks = productMix.tasks;
-const written = (id: "9.1.5.4.N1" | "9.1.5.4.N2", records: readonly Rec[]): readonly Request[] => {
-  const t = tasks[id], out = t.kind === "compute" ? t.compute(facts(records)) : [];
+/** What the activity writes: what it raises, or what it takes back and brings up to date. */
+const written = (what: "raised" | "changed", records: readonly Rec[]): readonly Request[] => (what === "raised" ? ["9.1.5.4.N1"] : ["9.1.5.4.N2", "9.1.5.4.N3"]).flatMap((id) => {
+  const t = tasks[id], out = t?.kind === "compute" ? t.compute(facts(records)) : [];
   return Array.isArray(out) ? out.map((w: { readonly value: unknown }) => w.value as Request) : [];
-};
+});
 const asRec = (r: Request, more: Partial<Request> = {}): Rec => rec(Request, { ...r, ...more });
 
 test("9.1.5.4 asks once for the best of three products, and says every one in the request", () => {
-  const [asked, ...more] = written("9.1.5.4.N1", workshop(usual));
+  const [asked, ...more] = written("raised", workshop(usual));
   assert.equal(more.length, 0);
   // Desks first is 6 desks and 4 chairs, which earn 260. One stool earned 5 last month.
   assert.equal(asked?.about, "Make Test desk before Test chair and Test stool. An hour of work earns 30 USD on Test desk, 20 USD on Test chair and 5 USD on Test stool. Making Test desk first, up to what is forecast, would raise profit by 255 USD.");
   assert.equal(asked.id, "wants-product-test-desk-first");
   assert.deepEqual(asked.basis, ["product/test-chair", "product/test-desk", "product/test-stool"]);
   const again = workshop(usual, asRec(asked));
-  assert.deepEqual([written("9.1.5.4.N1", again), written("9.1.5.4.N2", again)], [[], []], "a second run writes nothing");
+  assert.deepEqual([written("raised", again), written("changed", again)], [[], []], "a second run writes nothing");
   assert.deepEqual(run(productMix, again).figure("What making each"), { "test-chair": 235, "test-desk": 255, "test-stool": 145 });
 });
 
 test("9.1.5.4 brings an open request up to date, turns it round, and leaves an answered one as it stands", () => {
-  const [asked] = written("9.1.5.4.N1", workshop(usual));
+  const [asked] = written("raised", workshop(usual));
   assert.ok(asked);
   const dearer = { ...usual, "test-desk": 50 }, chairs = { ...usual, "test-chair": 90 };
-  assert.match(written("9.1.5.4.N2", workshop(dearer, asRec(asked)))[0]?.about ?? "", /earns 40 USD on Test desk/);
-  assert.deepEqual(written("9.1.5.4.N2", workshop(chairs, asRec(asked))).map((r) => [r.id, r.status, r.about === asked.about]), [["wants-product-test-desk-first", "withdrawn", true]]);
-  assert.deepEqual(written("9.1.5.4.N1", workshop(chairs, asRec(asked))).map((r) => r.id), ["wants-product-test-chair-first"]);
-  for (const status of ["approved", "rejected"] as const) assert.deepEqual([written("9.1.5.4.N1", workshop(dearer, asRec(asked, { status }))), written("9.1.5.4.N2", workshop(dearer, asRec(asked, { status })))], [[], []]);
-  assert.deepEqual(written("9.1.5.4.N1", workshop(usual, asRec(asked, { status: "withdrawn" }))).map((r) => r.id), ["wants-product-test-desk-first-2"], "a wish that comes back is asked again");
+  assert.match(written("changed", workshop(dearer, asRec(asked)))[0]?.about ?? "", /earns 40 USD on Test desk/);
+  assert.deepEqual(written("changed", workshop(chairs, asRec(asked))).map((r) => [r.id, r.status, r.about === asked.about]), [["wants-product-test-desk-first", "withdrawn", true]]);
+  assert.deepEqual(written("raised", workshop(chairs, asRec(asked))).map((r) => r.id), ["wants-product-test-chair-first"]);
+  for (const status of ["approved", "rejected"] as const) assert.deepEqual([written("raised", workshop(dearer, asRec(asked, { status }))), written("changed", workshop(dearer, asRec(asked, { status })))], [[], []]);
+  assert.deepEqual(written("raised", workshop(usual, asRec(asked, { status: "withdrawn" }))).map((r) => r.id), ["wants-product-test-desk-first-again"], "a wish that comes back is asked again");
   const elsewhere = asRec({ ...asked, id: "wants-product-other", from: "2.1.1.1" });
-  assert.deepEqual(written("9.1.5.4.N2", workshop(chairs, elsewhere)), [], "a request another activity raised is not its to change");
+  assert.deepEqual(written("changed", workshop(chairs, elsewhere)), [], "a request another activity raised is not its to change");
 });
 
 test("9.1.5.4 asks for nothing while a product on sale cannot be weighed, and leaves the open request alone", () => {
-  const [asked] = written("9.1.5.4.N1", workshop(usual));
+  const [asked] = written("raised", workshop(usual));
   assert.ok(asked);
   const unpriced = [...workshop(usual, asRec(asked)).filter((r) => r.record.id !== PriceList.id), priced({ "test-chair": 30, "test-desk": 40 })];
-  assert.deepEqual([written("9.1.5.4.N1", unpriced), written("9.1.5.4.N2", unpriced)], [[], []]);
+  assert.deepEqual([written("raised", unpriced), written("changed", unpriced)], [[], []]);
   assert.match(run(productMix, unpriced).left, /test-stool could not be weighed/);
 });
 

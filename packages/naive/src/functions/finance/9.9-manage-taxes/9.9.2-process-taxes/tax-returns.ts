@@ -8,7 +8,10 @@ import { JournalEntry } from "../../../../records/types/journal-entry.record.ts"
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Payment } from "../../../../records/types/payment.record.ts";
 import { TaxRegistration } from "../../../../records/types/tax-registration.record.ts";
-import { cents, kept, leftOut, todayOf, unsaid, type Asker, type Findings, type Want } from "../../asks-for-records.ts";
+import { unsaid, type Want } from "../../asks-for-records.ts";
+import { leftOut, rounded } from "../../figures-and-words.ts";
+import { asking, type Findings } from "../../findings.ts";
+import { todayOf, valuesOf } from "../../records-of-a-run.ts";
 import { byId, countryOf, dueOf, homeOf, isBooked, isEntryIn, isHeldBack, isIn, isOften, isProfitTax, isSalesTax, nameOfTax, ownerOf, paidFor, periodBefore, saysNothing, sum, taxLines, type Money, type Period } from "../tax-records.ts";
 
 const nothing: Findings = { wants: [], lacks: [], figures: {} };
@@ -48,16 +51,16 @@ const returnWant = ({ reg, period, due, duty }: Return, tax: Money, where: strin
 type Part = readonly [string, Money];
 /** The tax on what was sold in a period, part by part: from the bills, and from the entries no bill stands behind. */
 const salesTax = (f: Facts, { reg, period }: Return): { readonly parts: readonly Part[]; readonly lacks: readonly string[]; readonly unclaimed: readonly string[] } => {
-  const regs = kept(f, TaxRegistration).filter((r) => isSalesTax(r) && r.status !== "proposed"), reclaims = reg.tax_scheme === "vat" || reg.tax_scheme === "gst", parts: Part[] = [], lacks: string[] = [], unclaimed: string[] = [];
+  const regs = valuesOf(f, TaxRegistration).filter((r) => isSalesTax(r) && r.status !== "proposed"), reclaims = reg.tax_scheme === "vat" || reg.tax_scheme === "gst", parts: Part[] = [], lacks: string[] = [], unclaimed: string[] = [];
   const isOurs = (i: Invoice): boolean | null => { if (regs.length === 1) return true; const rates = i.lines.flatMap((l) => l.tax_percent ? [l.tax_percent] : []); return !rates.length ? null : regs.filter((r) => rates.includes(r.rate_percent ?? -1)).length > 1 ? null : rates.includes(reg.rate_percent ?? -1); };
-  for (const i of kept(f, Invoice).filter((x) => isBooked(x) && isIn(period, x.supply_date ?? x.issue_date) && (x.direction === "issued" || reclaims)).toSorted(byId)) {
+  for (const i of valuesOf(f, Invoice).filter((x) => isBooked(x) && isIn(period, x.supply_date ?? x.issue_date) && (x.direction === "issued" || reclaims)).toSorted(byId)) {
     if (!i.tax_total) { if (i.direction === "issued") lacks.push(`the tax on the invoice ${i.id}`); else unclaimed.push(i.id); continue; }
     if (!i.tax_total.value && regs.length > 1) continue;
     const ours = isOurs(i);
     if (ours === null) lacks.push(`which tax registration the tax on the invoice ${i.id} belongs to, in the rate on its lines`);
     if (ours) parts.push([i.id, { ...i.tax_total, value: i.tax_total.value * (i.kind === "credit-note" ? -1 : 1) * (i.direction === "issued" ? 1 : -1) }]);
   }
-  for (const e of kept(f, JournalEntry).filter((x) => isEntryIn(period, x) && x.source !== "invoice").toSorted(byId)) for (const { account, tax } of taxLines(e)) {
+  for (const e of valuesOf(f, JournalEntry).filter((x) => isEntryIn(period, x) && x.source !== "invoice").toSorted(byId)) for (const { account, tax } of taxLines(e)) {
     const owner = ownerOf(account, regs);
     if (!e.source) lacks.push(`what raised the journal entry ${e.id}, in its source`);
     else if (!owner) lacks.push(`which tax registration the account ${account} in the journal entry ${e.id} belongs to`);
@@ -66,21 +69,21 @@ const salesTax = (f: Facts, { reg, period }: Return): { readonly parts: readonly
   return { parts, lacks: unique(lacks), unclaimed };
 };
 /** The money the business counts in, from its bills and its books. */
-const currencyOf = (f: Facts): string => kept(f, Invoice)[0]?.currency ?? kept(f, JournalEntry).flatMap((e) => e.lines).flatMap((l) => [l.credit ?? l.debit]).find((m) => m)?.currency ?? "";
+const currencyOf = (f: Facts): string => valuesOf(f, Invoice)[0]?.currency ?? valuesOf(f, JournalEntry).flatMap((e) => e.lines).flatMap((l) => [l.credit ?? l.debit]).find((m) => m)?.currency ?? "";
 interface SalesReturn { readonly want: Want; readonly tax: Money; readonly lines: Readonly<Record<string, number>>; readonly paid: number }
 const salesReturn = (f: Facts, r: Return, where: string): { readonly lacks: readonly string[] } | SalesReturn => {
-  const { parts, lacks } = salesTax(f, r), paid = paidFor(kept(f, Payment), r.reg.id, r.period), currencies = unique([...parts.map(([, m]) => m.currency), ...paid.map((m) => m.currency)]);
+  const { parts, lacks } = salesTax(f, r), paid = paidFor(valuesOf(f, Payment), r.reg.id, r.period), currencies = unique([...parts.map(([, m]) => m.currency), ...paid.map((m) => m.currency)]);
   if (lacks.length) return { lacks };
   if (currencies.length > 1) return { lacks: [`the ${nameOfTax(r.reg)} for ${r.period.name} in one currency, because the bills, the journal entries and the payments are in ${currencies.join(" and ")}`] };
   const lines: Record<string, number> = {};
-  for (const [id, m] of parts) lines[id] = cents((lines[id] ?? 0) + m.value);
+  for (const [id, m] of parts) lines[id] = rounded((lines[id] ?? 0) + m.value);
   const tax = { value: sum(Object.values(lines)), currency: currencies[0] ?? currencyOf(f) };
   return { want: returnWant(r, tax, where), tax, lines, paid: sum(paid.map((m) => m.value)) };
 };
-const unsaidPayments = (f: Facts): readonly string[] => kept(f, Payment).filter(saysNothing).map((p) => `which tax and period the payment ${p.id} was for, or what else it paid`);
+const unsaidPayments = (f: Facts): readonly string[] => valuesOf(f, Payment).filter(saysNothing).map((p) => `which tax and period the payment ${p.id} was for, or what else it paid`);
 
 const homeReturns = (f: Facts): Findings => {
-  const regs = kept(f, TaxRegistration).toSorted(byId), home = homeOf(regs);
+  const regs = valuesOf(f, TaxRegistration).toSorted(byId), home = homeOf(regs);
   if (!home) return { ...nothing, lacks: [HOME] };
   const here = regs.filter((r) => countryOf(r) === home), { ready, lacks, later } = returnsOf(f, here.filter(isSalesTax)), blind = ready.length ? unsaidPayments(f) : [];
   if (blind.length) return { ...nothing, lacks: blind };
@@ -91,10 +94,10 @@ const homeReturns = (f: Facts): Findings => {
       ...leftOut(later, "its period is not over yet"), ...leftOut(here.filter((r) => r.status !== "retired" && !isSalesTax(r)).map((r) => r.id), "the records do not say what this tax is worked out from, so its return is not prepared"),
       ...leftOut(made.flatMap(({ r }) => salesTax(f, r).unclaimed), "the bill does not show its tax, so none is claimed back"),
     ],
-    figures: made.length ? { "The tax for the period line by line, before and after credits and payments already made": each(made.map((m) => [m.r.reg.id, { lines: m.lines, before: m.tax.value, after: cents(m.tax.value - m.paid) }] as const)) } : {},
+    figures: made.length ? { "The tax for the period line by line, before and after credits and payments already made": each(made.map((m) => [m.r.reg.id, { lines: m.lines, before: m.tax.value, after: rounded(m.tax.value - m.paid) }] as const)) } : {},
   };
 };
-export const returnsAtHome: Asker = { from: "9.9.2.2", needs: [TaxRegistration, JournalEntry, Invoice, Payment], awaits: [Obligation], find: homeReturns };
+export const returnsAtHome = asking({ from: "9.9.2.2", types: [Filing], reads: [TaxRegistration, JournalEntry, Invoice, Payment], awaits: [Obligation], find: homeReturns });
 
 /** The countries that count in the euro, and the money of others a small business sells to. One that is not here is asked about. */
 const EURO: readonly string[] = ["AT", "BE", "BG", "CY", "DE", "EE", "ES", "FI", "FR", "GR", "HR", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PT", "SI", "SK"];
@@ -102,7 +105,7 @@ const MONEY: Readonly<Partial<Record<string, string>>> = { US: "USD", GB: "GBP",
 const moneyOf = (country: string): string | undefined => EURO.includes(country) ? "EUR" : MONEY[country];
 /** The average rate of a period from one currency to another, turned round where the record is the other way. */
 const averageRate = (f: Facts, from: string, to: string, p: Period): number | null => {
-  const all = kept(f, ExchangeRate).filter((x) => x.kind === "average" && isIn(p, x.period_end ?? x.rate_date)), way = all.find((x) => x.base_currency === from && x.quote_currency === to), back = all.find((x) => x.base_currency === to && x.quote_currency === from);
+  const all = valuesOf(f, ExchangeRate).filter((x) => x.kind === "average" && isIn(p, x.period_end ?? x.rate_date)), way = all.find((x) => x.base_currency === from && x.quote_currency === to), back = all.find((x) => x.base_currency === to && x.quote_currency === from);
   return way ? way.rate : back ? 1 / back.rate : null;
 };
 interface ForeignProfit { readonly want: Want; readonly place: string; readonly held_back: number; readonly counts_at_home: number }
@@ -111,18 +114,18 @@ const profitReturn = (f: Facts, r: Return, home: { readonly country: string; rea
   const { reg, period } = r, money = moneyOf(countryOf(reg)), own = moneyOf(home.country);
   if (!money || !own || money === own || others.some((x) => moneyOf(countryOf(x)) === money)) return { lacks: [`which invoices were sold in ${reg.jurisdiction}, because their currency does not say it`] };
   if (reg.rate_percent === undefined) return { lacks: [`the rate on the tax registration ${reg.id}`] };
-  const bills = kept(f, Invoice).filter((i) => isBooked(i) && i.direction === "issued" && i.currency === money && isIn(period, i.issue_date));
-  const held = kept(f, JournalEntry).filter((e) => isEntryIn(period, e)).flatMap((e) => e.lines.filter((l) => isHeldBack(l) && l.debit?.currency === money).map((l) => ({ entry: e, value: l.debit?.value ?? 0 }))), rate = averageRate(f, money, own, period);
+  const bills = valuesOf(f, Invoice).filter((i) => isBooked(i) && i.direction === "issued" && i.currency === money && isIn(period, i.issue_date));
+  const held = valuesOf(f, JournalEntry).filter((e) => isEntryIn(period, e)).flatMap((e) => e.lines.filter((l) => isHeldBack(l) && l.debit?.currency === money).map((l) => ({ entry: e, value: l.debit?.value ?? 0 }))), rate = averageRate(f, money, own, period);
   const lacks = [
     ...bills.filter((i) => !i.customer).map((i) => `who the customer of the invoice ${i.id} is`), ...held.filter((h) => !h.entry.source_record).map((h) => `the bill behind the journal entry ${h.entry.id}, because it says which country held the tax back`),
     ...(rate === null ? [`the average exchange rate from ${money} to ${own} for ${period.name}`] : []),
   ];
   if (lacks.length || rate === null) return { lacks: unique(lacks) };
-  const income = sum(bills.flatMap((i) => i.lines.map((l) => l.line_amount.value * (i.kind === "credit-note" ? -1 : 1)))), heldBack = cents(sum(held.map((h) => h.value)) * rate);
-  return { want: returnWant(r, { value: Math.max(0, cents(income * reg.rate_percent / 100)), currency: money }, ` in ${reg.jurisdiction}`), place: reg.jurisdiction, held_back: heldBack, counts_at_home: Math.min(heldBack, Math.max(0, cents(income * rate * home.rate / 100))) };
+  const income = sum(bills.flatMap((i) => i.lines.map((l) => l.line_amount.value * (i.kind === "credit-note" ? -1 : 1)))), heldBack = rounded(sum(held.map((h) => h.value)) * rate);
+  return { want: returnWant(r, { value: Math.max(0, rounded(income * reg.rate_percent / 100)), currency: money }, ` in ${reg.jurisdiction}`), place: reg.jurisdiction, held_back: heldBack, counts_at_home: Math.min(heldBack, Math.max(0, rounded(income * rate * home.rate / 100))) };
 };
 const foreignReturns = (f: Facts): Findings => {
-  const regs = kept(f, TaxRegistration).toSorted(byId), country = homeOf(regs);
+  const regs = valuesOf(f, TaxRegistration).toSorted(byId), country = homeOf(regs);
   if (!country) return { ...nothing, lacks: [HOME] };
   const abroad = regs.filter((r) => countryOf(r) !== country && (isProfitTax(r) || isSalesTax(r))), { ready, lacks, later } = returnsOf(f, abroad);
   const own = regs.find((r) => isProfitTax(r) && countryOf(r) === country && r.jurisdiction === country), rate = own?.rate_percent, onProfit = ready.filter((r) => isProfitTax(r.reg));
@@ -133,4 +136,4 @@ const foreignReturns = (f: Facts): Findings => {
     figures: made.length ? { "Tax held back in each country, and how much of it can be set against tax at home, which is never more than the tax at home on the same income": Object.fromEntries(made.map((m) => [m.place, { held_back: m.held_back, counts_at_home: m.counts_at_home }])) } : {},
   };
 };
-export const returnsAbroad: Asker = { from: "9.9.2.3", needs: [TaxRegistration, JournalEntry, Invoice], awaits: [ExchangeRate, Obligation], mayRead: [Payment], find: foreignReturns };
+export const returnsAbroad = asking({ from: "9.9.2.3", types: [Filing], reads: [TaxRegistration, JournalEntry, Invoice], awaits: [ExchangeRate, Obligation], mayRead: [Payment], find: foreignReturns });

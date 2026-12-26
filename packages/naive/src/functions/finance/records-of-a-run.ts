@@ -1,37 +1,81 @@
 // How Finance's programs read the records a run holds: each one typed, and a guard that says exactly what it waits for.
-import { Option, Schema } from "effect";
 import { SchemaInvalid } from "../../core/effect/errors.ts";
-import { filesOf, placeOf } from "../../engine/program/acts.ts";
-import type { Facts, Guard } from "../../engine/program/program.ts";
-import type { RecordHandle, RecordType } from "../../records/record-type.ts";
+import { filesOf, placeOf, type TypedHandle } from "../../engine/program/acts.ts";
+import type { Facts, Guard, Rec } from "../../engine/program/program.ts";
+import type { RecordHandle } from "../../records/record-type.ts";
+import { validateValue } from "../../records/validate.ts";
+import { listed } from "./figures-and-words.ts";
 
 /** One record of a run, typed as its schema says. */
 export type Kept<T> = { readonly id: string; readonly value: T };
 
-/**
- * Reads the records of one type from the facts of a run. Each is checked against its schema once, and one that does not
- * fit stops the run with its name, as an unreadable file does, so no figure is worked out from half a record. With `ids`,
- * only the records whose id begins that way are read, for a type many functions write, such as a decision.
- */
-export const readerOf = <T>(type: RecordType<string, T>, ids = ""): ((_f: Facts) => readonly Kept<T>[]) => {
-  const good = new WeakMap<object, T>(), decode = Schema.decodeUnknownOption(type.view());
-  return (f) => (f.records.get(placeOf(type)) ?? []).filter((r) => r.id.startsWith(ids)).map((r) => {
-    const value = good.get(r.value) ?? Option.getOrThrowWith(decode(r.value), () => new SchemaInvalid({ schema: type.schema, errors: [`${r.id} is not a valid ${type.id}`] }));
-    good.set(r.value, value);
-    return { id: r.id, value };
-  });
+/** The money summary lies in the folder of the money accounts, and is no account. */
+const SUMMARY = "_summary";
+const rows = (f: Facts, type: RecordHandle): readonly Rec[] => (f.records.get(placeOf(type)) ?? []).filter((r) => type.id === "money-summary" || r.id !== SUMMARY);
+/** What each value read so far is found to be, so a record is held against its schema once however often it is read. */
+const checked = new WeakMap<object, boolean>();
+const isSound = (type: RecordHandle, value: Rec["value"]): boolean => {
+  const known = checked.get(value) ?? validateValue(type.schema, value).status === 0;
+  checked.set(value, known);
+  return known;
 };
+const fits = <T>(type: TypedHandle<T>, value: Rec["value"]): value is Rec["value"] & T => isSound(type, value);
+/** A value as its record type has it, or null when its schema refuses it. */
+export const asRecord = <T>(type: TypedHandle<T>, value: Rec["value"]): T | null => fits(type, value) ? value : null;
+/** Every record of a type, typed. One its schema refuses is not among them, and `refused` names it. */
+export const kept = <T>(f: Facts, type: TypedHandle<T>): readonly Kept<T>[] =>
+  rows(f, type).flatMap(({ id, value }) => fits(type, value) ? [{ id, value }] : []);
+/** One record read as its type, as when a person has just filled some of it in, or undefined when it does not fit. */
+export const asKept = <T>(type: TypedHandle<T>, { id, value }: Rec): Kept<T> | undefined => fits(type, value) ? { id, value } : undefined;
+/** The record of a type with this id. */
+export const one = <T>(f: Facts, type: TypedHandle<T>, id: string | undefined): Kept<T> | undefined => kept(f, type).find((r) => r.id === id);
+/** The same records without their ids, for a rule that looks only at what they say. */
+export const valuesOf = <T>(f: Facts, type: TypedHandle<T>): readonly T[] => kept(f, type).map((r) => r.value);
+/** Whether the business has any record of a type, which is not the same as having one that says anything. */
+export const hasAny = (f: Facts, type: RecordHandle): boolean => rows(f, type).length > 0;
+/** The records of these types their schemas refuse, as `type id`. A guard stays shut on them, so no figure leaves one out in silence. */
+export const refused = (f: Facts, types: readonly RecordHandle[]): readonly string[] => types.flatMap((t) => rows(f, t).filter((r) => !isSound(t, r.value)).map((r) => `${t.id} ${r.id}`));
+
+/**
+ * Reads the records of one type from the facts of a run. One that does not fit its schema stops the run with its name, as
+ * an unreadable file does, so no figure is worked out from half a record. With `ids`, only the records whose id begins
+ * that way are read, for a type many functions write, such as a decision.
+ */
+export const readerOf = <T>(type: TypedHandle<T>, ids = ""): ((_f: Facts) => readonly Kept<T>[]) => (f) => rows(f, type).filter((r) => r.id.startsWith(ids)).map(({ id, value }) => {
+  if (!fits(type, value)) throw new SchemaInvalid({ schema: type.schema, errors: [`${id} is not a valid ${type.id}`] });
+  return { id, value };
+});
 
 /** The file a record is kept in, as a citation of a decision names it. */
 export const fileOf = (type: RecordHandle, id: string): string => (filesOf(type)[0] ?? `${placeOf(type)}/*.json`).replace("*", id);
 
+/** The day of a run. */
+export const todayOf = (f: Facts): string => f.today.slice(0, 10);
+/** The day so many days after another, or before it when `n` is below zero. */
+export const addDays = (day: string, n: number): string => new Date(Date.parse(`${day.slice(0, 10)}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
 /** The record types nobody has made a record of, each in a sentence. */
 export const nobodyMade = (f: Facts, ...types: readonly RecordHandle[]): readonly string[] =>
-  types.filter((t) => !(f.records.get(placeOf(t)) ?? []).length).map((t) => `there is no ${t.id.replaceAll("-", " ")}`);
+  types.filter((t) => !hasAny(f, t)).map((t) => `there is no ${t.id.replaceAll("-", " ")}`);
 
 /** An entry guard worked out as the list of what is still lacking. It holds once nothing is, and otherwise says all of it. */
 export const lacksNothing = (says: string, reads: readonly RecordHandle[], lacks: (_f: Facts) => readonly string[]): Guard =>
   ({ says, reads: reads.map(placeOf), lacks: (f) => lacks(f).join("; "), holds: (f) => lacks(f).length === 0 });
+
+/**
+ * The guard that opens on records good enough to work from. `needs` are the types the activity cannot do without, and
+ * `weighs` the others the guard looks at: it opens when there is no record of one, and stays shut on one that is not in
+ * order. `lacking` says what is wrong with the records, each named by its type. One thing wrong closes the guard, unless
+ * `opens` says that enough is left to work on.
+ */
+export const goodEnough = (g: { readonly says: string; readonly needs: readonly RecordHandle[]; readonly weighs?: readonly RecordHandle[]; readonly lacking: (_f: Facts) => readonly string[]; readonly opens?: (_f: Facts) => boolean }): Guard => {
+  const none = (f: Facts) => g.needs.filter((t) => !hasAny(f, t));
+  return {
+    says: g.says, reads: [...g.needs, ...g.weighs ?? []].map(placeOf),
+    lacks: (f) => { const gone = none(f); return gone.length ? `a record of ${listed(gone.map((t) => t.id))}` : g.lacking(f).join("; ") || g.says; },
+    holds: (f) => !none(f).length && (g.opens ? g.opens(f) : !g.lacking(f).length),
+  };
+};
 
 /** The records an activity can work from, and why each of the others has to wait. */
 export type Sorted<A> = { readonly ready: readonly A[]; readonly waits: readonly string[] };

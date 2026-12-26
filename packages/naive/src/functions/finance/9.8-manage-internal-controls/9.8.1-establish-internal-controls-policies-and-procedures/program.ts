@@ -7,7 +7,8 @@
 
 import { e9_8_1 } from "./element.ts";
 import { overseers, partLimits, processDangers } from "./controls-set-up.ts";
-import { draft, entry, redraft, settled } from "../../asks-for-records.ts";
+import { draft, redraft } from "../../asks-for-records.ts";
+import { entry, settled } from "../../findings.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
 import { Board } from "../../../../records/types/board.record.ts";

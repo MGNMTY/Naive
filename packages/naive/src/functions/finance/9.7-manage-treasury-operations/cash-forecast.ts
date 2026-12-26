@@ -2,7 +2,9 @@
 // look ahead (9.7.2.5, 9.7.4.3, 9.7.5.2 and 9.7.5.3).
 import type { Facts } from "../../../engine/program/program.ts";
 import { Forecast } from "../../../records/types/forecast.record.ts";
-import { cents, kept, periodOf, sum, todayOf, type Money, type Period } from "./treasury-records.ts";
+import { periodOf, type Period } from "./treasury-records.ts";
+import { rounded, sum, type Money } from "../figures-and-words.ts";
+import { kept, todayOf } from "../records-of-a-run.ts";
 
 export interface Line { readonly period: Period; readonly measure: string; readonly amount?: Money | undefined; readonly assumptions: readonly string[] }
 
@@ -41,7 +43,7 @@ export const cashAfter = (opening: number, flows: readonly Flow[]): readonly { r
   for (const period of periods) {
     const moves = flows.filter((x) => x.period.name === period.name).map((x) => x.amount);
     if (moves.includes(null)) break;
-    out.push({ period, cash: cents((out.at(-1)?.cash ?? opening) + sum(moves.map((n) => n ?? 0))) });
+    out.push({ period, cash: rounded((out.at(-1)?.cash ?? opening) + sum(moves.map((n) => n ?? 0))) });
   }
   return out;
 };

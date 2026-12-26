@@ -19,9 +19,9 @@ import { Policy } from "../../../../records/types/policy.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { answer, workable } from "../business.ts";
+import { notAsked, overtaken, raise, update, type Asking } from "../../asks-for-records.ts";
+import { ask, askAgain, notPut, type Inquiry } from "../../open-questions.ts";
 import { agendaTask, callTask, heldTask, unheld, type Calling } from "../meetings.ts";
-import { heardTask, openTask, renewTask, unasked, unheard, type Asking, type Hearing } from "../questions.ts";
-import { overtaken, raiseTask, rewordTask, unraised, type Wanting } from "../requests.ts";
 import { judgeable, QUESTIONS } from "./disputes.ts";
 import * as change from "./9.2.5.2-analyze-adjustments/bill-change.ts";
 import * as reply from "./9.2.5.3-correspond-negotiate-with-customer/answer-to-customer.ts";
@@ -42,27 +42,28 @@ export const prompts = {
   sayWhatWasSaid: { id: "sayWhatWasSaid", text: "What did sales, delivery and finance say about this disputed bill? Write down each thing said, with when it was said, who said it and the bill it was about. End with the next step, said by whoever takes it." },
 } as const;
 
-const asking: Asking = { questions: change.questions, ids: QUESTIONS, reads: [Invoice, SupportCase], mayRead: [Policy, Payment], prompt: prompts.reasonsForChange };
-const wanting: Wanting = { from: reply.FROM, wants: reply.wants, types: [SupportCase], reads: [DecisionRecord, SupportCase, Invoice], mayRead: [] };
+const SETTLES = ["question", "options", "due", "decides", "candidates"] as const;
+const asking: Inquiry = { questions: change.questions, ids: QUESTIONS, reads: [Invoice, SupportCase], mayRead: [Policy, Payment], words: ["reasons"], settles: SETTLES };
+const wanting: Asking = { from: reply.FROM, wants: reply.wants, types: [SupportCase], reads: [DecisionRecord, SupportCase, Invoice], mayRead: [] };
 const talkReads = [Invoice, SupportCase, DecisionRecord] as const;
 const calling: Calling = { plans: meeting.plans, ids: meeting.IDS, things: "bills", asks: prompts.sayWhatWasSaid, reads: talkReads, mayRead: [] };
-const hearing: Hearing = { heard: meeting.heard, ids: [QUESTIONS], reads: talkReads, mayRead: [Meeting], prompt: prompts.reasonsAfterMeeting };
+const hearing: Inquiry = { questions: meeting.heard, ids: [QUESTIONS], reads: talkReads, mayRead: [Meeting], words: ["reasons"] };
 
 const places = (...types: readonly Parameters<typeof placeOf>[0][]): readonly string[] => types.map(placeOf);
 const changeAsked: Check = {
   says: "every bill a customer says is wrong has the question what to do open or answered, with each way to settle it",
   reads: places(Invoice, SupportCase, Policy, DecisionRecord),
-  check: (f) => answer(change.figures(f), { leftOut: judgeable(f).blocked, toDo: unasked(asking, f) }),
+  check: (f) => answer(change.figures(f), { leftOut: judgeable(f).blocked, toDo: notPut(f, asking) }),
 };
 const customerAnswered: Check = {
   says: "customer service is asked to tell each customer what was settled about their bill",
   reads: places(DecisionRecord, SupportCase, Invoice, Request),
-  check: (f) => answer({}, { leftOut: [...reply.answers(f).blocked, ...overtaken(wanting, f)], toDo: unraised(wanting, f) }),
+  check: (f) => answer({}, { leftOut: [...reply.answers(f).blocked, ...overtaken(f, wanting)], toDo: notAsked(f, wanting) }),
 };
 const billDiscussed: Check = {
   says: "every disputed bill with an open question was talked over, and the question says what was said",
   reads: places(...talkReads, Meeting),
-  check: (f) => answer(meeting.figures(f), { leftOut: meeting.talks(f).blocked, toDo: [...unheld(calling, f), ...unheard(hearing, f)] }),
+  check: (f) => answer(meeting.figures(f), { leftOut: meeting.talks(f).blocked, toDo: [...unheld(calling, f), ...notPut(f, hearing)] }),
 };
 
 export const program = process(e9_2_5, {
@@ -81,8 +82,8 @@ export const program = process(e9_2_5, {
       entry: workable("the disputed bill adds up, and customer service found why the customer is right or wrong", [Invoice, SupportCase], judgeable),
       exit: changeAsked,
       tasks: {
-        "9.2.5.2.N1": openTask(asking, "Open the question what to do about a disputed bill"),
-        "9.2.5.2.N2": renewTask(asking, "Bring an open question about a disputed bill up to date"),
+        "9.2.5.2.N1": ask(asking, "Open the question what to do about a disputed bill", prompts.reasonsForChange),
+        "9.2.5.2.N2": askAgain(asking, "Bring an open question about a disputed bill up to date", prompts.reasonsForChange),
       },
     }),
     "9.2.5.3": activity({
@@ -90,8 +91,8 @@ export const program = process(e9_2_5, {
       entry: workable("a person settled what the customer gets, or the bill was cancelled, and the customer waits for an answer", [DecisionRecord, SupportCase, Invoice], reply.answers),
       exit: customerAnswered,
       tasks: {
-        "9.2.5.3.N1": raiseTask(wanting, "Ask customer service to answer the customer"),
-        "9.2.5.3.N2": rewordTask(wanting, "Bring the request for an answer up to date"),
+        "9.2.5.3.N1": raise(wanting, "Ask customer service to answer the customer"),
+        "9.2.5.3.N2": update(wanting, "Bring the request for an answer up to date"),
       },
     }),
     "9.2.5.4": activity({
@@ -102,7 +103,7 @@ export const program = process(e9_2_5, {
         "9.2.5.4.N1": callTask(calling, "Call the meeting on a disputed bill"),
         "9.2.5.4.N2": agendaTask(calling, "Keep the agenda in step with what the customer said"),
         "9.2.5.4.N3": heldTask(calling, "Say what was said in the meeting"),
-        "9.2.5.4.N4": heardTask(hearing, "Put what was said into the reasons of the open question"),
+        "9.2.5.4.N4": askAgain(hearing, "Put what was said into the reasons of the open question", prompts.reasonsAfterMeeting),
       },
     }),
     "9.2.5.5": activity({

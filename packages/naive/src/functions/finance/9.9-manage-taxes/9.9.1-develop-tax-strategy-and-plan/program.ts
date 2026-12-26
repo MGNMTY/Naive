@@ -6,8 +6,10 @@
 
 import { e9_9_1 } from "./element.ts";
 import { taxPlan, taxStrategy } from "./tax-choices.ts";
-import { ask, askAgain, chosen } from "../tax-decisions.ts";
-import { entry, raise, settled, update } from "../../asks-for-records.ts";
+import { chosen } from "../tax-decisions.ts";
+import { raise, update } from "../../asks-for-records.ts";
+import { entry, settled } from "../../findings.ts";
+import { ask, askAgain } from "../../open-questions.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";

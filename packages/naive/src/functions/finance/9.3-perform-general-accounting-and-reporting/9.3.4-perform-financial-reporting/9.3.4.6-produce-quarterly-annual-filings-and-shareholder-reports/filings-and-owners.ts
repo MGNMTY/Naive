@@ -1,16 +1,19 @@
 // 9.3.4.6: asks for the yearly or quarterly report to be signed and filed with each authority that wants one, and sent to the people who own shares.
 import type { Facts } from "../../../../../engine/program/program.ts";
+import { Filing } from "../../../../../records/types/filing.record.ts";
 import { FinancialStatement } from "../../../../../records/types/financial-statement.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Ownership } from "../../../../../records/types/ownership.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
 import { StakeholderUpdate } from "../../../../../records/types/stakeholder-update.record.ts";
-import { forEachOne, goodEnough, listed, recordsOf, wantOf, type Asks, type Figures, type Kept, type Want } from "../../../figures-and-requests.ts";
+import { requestOf, type Guarded, type Want } from "../../../asks-for-records.ts";
+import { forEachOne, listed, type Figures } from "../../../figures-and-words.ts";
+import { goodEnough, kept, type Kept } from "../../../records-of-a-run.ts";
 import { gapBetween } from "../../../the-books.ts";
 import { filingOf, forTheOwners, hasFallen, movesOf, pastDuties, reportsOwed, type Owed } from "../reports-owed.ts";
 
 /** Every holding, with who holds it and the name of what they hold, where the list says both. */
-const holdings = (f: Facts) => recordsOf(f, Ownership).flatMap((o) => o.value.grants.map((g) => {
+const holdings = (f: Facts) => kept(f, Ownership).flatMap((o) => o.value.grants.map((g) => {
   const held = o.value.classes.find((c) => c.id === g.class);
   return { grant: g, kind: o.value.holders.find((h) => h.id === g.holder)?.kind, held: held && (held.name ?? held.id) };
 }));
@@ -19,7 +22,7 @@ const recipients = (f: Facts): readonly string[] => {
   const owed = holdings(f).filter((h) => h.kind !== "founder" && h.kind !== "pool" && h.grant.amount > 0), kinds = [...new Set(owed.map((h) => h.kind))];
   return kinds.map((kind) => `each ${kind === "other" || !kind ? "holder" : kind} who holds ${listed([...new Set(owed.flatMap((h) => h.kind === kind ? h.held ?? [] : []))])}`);
 };
-const openRisks = (f: Facts): readonly Kept<Risk>[] => recordsOf(f, Risk).filter((r) => r.value.status !== "closed");
+const openRisks = (f: Facts): readonly Kept<Risk>[] => kept(f, Risk).filter((r) => r.value.status !== "closed");
 
 const file = (f: Facts, owed: Owed): Want => {
   const { title, authority, due_date } = owed.duty.value, risks = openRisks(f).map((r) => r.value.title);
@@ -27,12 +30,12 @@ const file = (f: Facts, owed: Owed): Want => {
 };
 const send = (f: Facts): readonly Want[] => {
   const period = forTheOwners(f), to = recipients(f);
-  return period && to.length ? [{ ...wantOf(StakeholderUpdate, period.end.slice(0, 7), period.statements.map((s) => s.id)), about: `Approve the report for ${period.start} to ${period.end} and send it to ${listed(to)}.` }] : [];
+  return period && to.length ? [{ type: StakeholderUpdate, subject: period.end.slice(0, 7), basis: period.statements.map((s) => s.id), about: `Approve the report for ${period.start} to ${period.end} and send it to ${listed(to)}.` }] : [];
 };
 const wants = (f: Facts): readonly Want[] => [...reportsOwed(f).map((owed) => file(f, owed)), ...send(f)];
 
-export const reportsWanted: Asks<Want> = {
-  from: "9.3.4.6", reads: [FinancialStatement, Obligation, Ownership, Risk],
+export const reportsWanted: Guarded = {
+  from: "9.3.4.6", types: [Filing, StakeholderUpdate], reads: [FinancialStatement, Obligation, Ownership, Risk],
   ready: goodEnough({
     says: "an approved financial-statement covers a quarter or a year, and the duties, the holdings and the risks are up to date", needs: [FinancialStatement, Obligation, Ownership, Risk],
     lacking: (f) => [
@@ -44,7 +47,7 @@ export const reportsWanted: Asks<Want> = {
   }),
   wants,
   // The statements or the duty no longer stand, or nobody is left who is owed a copy.
-  over: (r, f) => !wants(f).some((w) => w.id === r.id) && (hasFallen(r, f) || r.value.wants === StakeholderUpdate.id && !recipients(f).length),
+  over: (r, f) => !wants(f).some((w) => requestOf(w) === r.id) && (hasFallen(r, f) || r.value.wants === StakeholderUpdate.id && !recipients(f).length),
 };
 export const reportFigures = (f: Facts): Figures => {
   const used = new Map([...reportsOwed(f).map((owed) => owed.period), forTheOwners(f)].flatMap((p) => p?.statements ?? []).map((s) => [s.id, s]));

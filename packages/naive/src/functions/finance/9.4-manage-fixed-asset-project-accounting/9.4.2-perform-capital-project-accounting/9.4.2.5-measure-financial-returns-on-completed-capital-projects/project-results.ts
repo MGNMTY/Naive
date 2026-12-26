@@ -6,9 +6,10 @@ import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
-import { goodEnough, inWords, lastMonth, recordsOf, sum, type Figures, type Kept } from "../../../figures-and-requests.ts";
-import { booked, debitOf, monthOf, type Entry, type Line } from "../../../the-books.ts";
-import { decisionsOn, directionOf, numbersIn, projectsIn, type Plan } from "../../project-money.ts";
+import { goodEnough, kept, type Kept } from "../../../records-of-a-run.ts";
+import { booked, debitOf, lastMonth, monthOf, type Entry, type Line } from "../../../the-books.ts";
+import { decisionsOn, directionOf, projectsIn, type Plan } from "../../project-money.ts";
+import { amountInWords, numbersIn, sum, type Figures } from "../../../figures-and-words.ts";
 
 type Outcome = NonNullable<DecisionRecord["outcomes"]>[number];
 const finished = (f: Facts): readonly Plan[] => projectsIn(f, "completed");
@@ -31,7 +32,7 @@ const earned = (f: Facts, p: Plan): number => sum(income(f, p).map((e) => e.amou
 const approvalOf = (f: Facts, p: Plan): Kept<DecisionRecord> | undefined => decisionsOn(f, p).filter((d) => d.value.status === "decided" && (p.value.decision === undefined || d.id === p.value.decision)).toSorted((a, b) => (b.value.decided_at ?? "").localeCompare(a.value.decided_at ?? ""))[0];
 /** The forecast that stood when the money was approved, even after a later one replaced it. */
 const forecastThen = (f: Facts, p: Plan): Kept<Forecast> | undefined => {
-  const all = recordsOf(f, Forecast).filter((x) => x.value.project === p.id && (x.value.status === "approved" || x.value.status === "superseded")).toSorted((a, b) => (a.value.updated ?? "").localeCompare(b.value.updated ?? "")), day = approvalOf(f, p)?.value.decided_at?.slice(0, 10);
+  const all = kept(f, Forecast).filter((x) => x.value.project === p.id && (x.value.status === "approved" || x.value.status === "superseded")).toSorted((a, b) => (a.value.updated ?? "").localeCompare(b.value.updated ?? "")), day = approvalOf(f, p)?.value.decided_at?.slice(0, 10);
   return all.findLast((x) => day !== undefined && (x.value.updated ?? "") <= day) ?? all[0];
 };
 /** The last month of a period such as 2026-02, 2026-Q1, 2026-H1 or 2026. Null for one that is not a time, which is then taken whole. */
@@ -49,14 +50,14 @@ const expected = (f: Facts, p: Plan): number | null => {
 
 /** The newest reading of what was promised, taken once the project was finished. One before that settles nothing. */
 const readingOf = (f: Facts, p: Plan, metric: string): Kept<MetricReading> | undefined => { const from = finishOf(p); return from === undefined ? undefined
-  : recordsOf(f, MetricReading).filter((r) => r.value.metric === metric && (r.value.scenario ?? "actual") === "actual" && r.value.as_of.slice(0, 10) >= from).toSorted((a, b) => b.value.as_of.localeCompare(a.value.as_of))[0]; };
+  : kept(f, MetricReading).filter((r) => r.value.metric === metric && (r.value.scenario ?? "actual") === "actual" && r.value.as_of.slice(0, 10) >= from).toSorted((a, b) => b.value.as_of.localeCompare(a.value.as_of))[0]; };
 type Found = Pick<Outcome, "actual" | "result" | "evidence">;
 /** Short of what was expected is no result before the day it was expected by. */
 const graded = (o: Outcome, today: string, reached: boolean, some: boolean): NonNullable<Outcome["result"]> => reached ? "met" : o.by && o.by >= today ? "pending" : some ? "partly" : "missed";
 const foundFor = (f: Facts, p: Plan, o: Outcome): Found | null => {
   if (isMoney(o)) {
     const target = numbersIn(o.projected)[0], got = earned(f, p);
-    return target === undefined || !p.value.budget ? null : { actual: inWords({ value: got, currency: p.value.budget.currency }), result: graded(o, f.today, got >= target, got > 0), evidence: income(f, p).map((e) => `journal-entry/${e.id}`) };
+    return target === undefined || !p.value.budget ? null : { actual: amountInWords({ value: got, currency: p.value.budget.currency }), result: graded(o, f.today, got >= target, got > 0), evidence: income(f, p).map((e) => `journal-entry/${e.id}`) };
   }
   const benefit = p.value.benefits?.find((b) => b.metric !== undefined && b.metric === o.measure), reading = o.measure === undefined ? undefined : readingOf(f, p, o.measure);
   if (benefit?.target === undefined || !reading) return null;
@@ -77,7 +78,7 @@ const results = (f: Facts) => finished(f).flatMap((p) => {
 export const RESULT_READS = [Project, DecisionRecord, JournalEntry, MetricReading] as const;
 export const projectsToMeasure = goodEnough({
   says: "a finished project has its approval, booked entries that name it, and readings of what it promised", needs: RESULT_READS,
-  lacking: (f) => finished(f).length && !recordsOf(f, JournalEntry).some((e) => e.value.lines.some((l) => l.project)) ? ["a journal-entry that says which project it is for"] : [],
+  lacking: (f) => finished(f).length && !kept(f, JournalEntry).some((e) => e.value.lines.some((l) => l.project)) ? ["a journal-entry that says which project it is for"] : [],
 });
 export const addsResults: Readonly<Record<string, Task>> = {
   "9.4.2.5.N1": task.code.compute({ title: "Write what happened beside what the approval expected", act: modify(DecisionRecord, ["outcomes"]), reads: RESULT_READS, mayRead: [Forecast], compute: results }),

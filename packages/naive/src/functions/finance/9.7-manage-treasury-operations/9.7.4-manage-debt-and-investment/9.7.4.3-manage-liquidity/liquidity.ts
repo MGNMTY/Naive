@@ -5,7 +5,9 @@ import { FinancialInstrument } from "../../../../../records/types/financial-inst
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
 import { cashAfter, flowsIn } from "../../cash-forecast.ts";
-import { amountsIn, cents, daysBetween, fromMinor, kept, leftOut, limitsOn, ready, say, split, sum, todayOf, wordsOnly, type Kept, type Money } from "../../treasury-records.ts";
+import { amountsIn, daysBetween, fromMinor, limitsOn, ready, split, wordsOnly } from "../../treasury-records.ts";
+import { leftOut, rounded, say, sum, type Money } from "../../../figures-and-words.ts";
+import { kept, todayOf, type Kept } from "../../../records-of-a-run.ts";
 
 /** A balance older than this may no longer be true (the specification's week). */
 const FRESH_DAYS = 7;
@@ -22,7 +24,7 @@ const creditLines = (f: Facts): readonly { readonly id: string; readonly limit: 
 const free = (f: Facts, { id, limit }: { readonly id: string; readonly limit: Money }): number | null => {
   const lines = kept(f, JournalEntry).flatMap(({ value: e }) => e.lines.filter((l) => l.financial_instrument === id).map((l) => ({ ...l, counts: e.status !== "draft" && e.status !== "void" })));
   const drawn = lines.filter((l) => l.counts).flatMap((l) => [...(l.credit?.currency === limit.currency ? [l.credit.value] : []), ...(l.debit?.currency === limit.currency ? [-l.debit.value] : [])]);
-  return lines.length ? Math.max(0, cents(limit.value - sum(drawn))) : null;
+  return lines.length ? Math.max(0, rounded(limit.value - sum(drawn))) : null;
 };
 
 const cashOf = (f: Facts): Money | null => { const c = kept(f, MoneySummary)[0]?.value.cash; return c ? { value: fromMinor(c.amount, c.currency), currency: c.currency } : null; };
@@ -40,7 +42,7 @@ export const liquidityExit = (f: Facts): { readonly ok: boolean; readonly why: s
   return { ok: true, why: say({
     "Cash that could be reached today, within a week and within a month": { today: within(0), week: within(WEEK), month: within(MONTH) },
     "Credit still free to draw": known.length ? split(known.map((l) => l.limit.currency), (c) => Object.fromEntries(known.filter((l) => l.limit.currency === c).map((l) => [l.id, l.free]))) : null,
-    "How far cash is above or below the least to keep, today and at the end of each week forecast": leasts.length ? { today: cents(now - least), ...Object.fromEntries(after.map((x) => [x.period.name, cents(x.cash - least)])) } : null,
+    "How far cash is above or below the least to keep, today and at the end of each week forecast": leasts.length ? { today: rounded(now - least), ...Object.fromEntries(after.map((x) => [x.period.name, rounded(x.cash - least)])) } : null,
   }, [
     ...leftOut(sold.filter((s) => s.days === undefined).map((s) => s.id), "nothing says how long it takes to sell"),
     ...leftOut(sold.filter((s) => s.days !== undefined && s.worth && s.worth.currency !== currency).map((s) => s.id), `cash is in ${currency}`),

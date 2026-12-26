@@ -6,8 +6,11 @@ import { FinancialStatement } from "../../../../../records/types/financial-state
 import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
 import { LedgerAccount } from "../../../../../records/types/ledger-account.record.ts";
-import { accountTypes, billLines, booksArePosted, currenciesOf, lastMonth, monthAfter, monthOf, postingsOf, profitOf, type Posting } from "../../books.ts";
-import { byName, distinct, figuresOf, forEach, listed, needs, per, recordsOf, sum, tidy, type Worked } from "../../figures.ts";
+import { accountTypes, billLines, booksArePosted, currenciesOf, monthAfter, monthOf, postingsOf, profitOf, type Posting } from "../../books.ts";
+import { lastMonth } from "../../../the-books.ts";
+import { byName, distinct, figuresOf, forEach, needs, per, tidy, type Worked } from "../../figures.ts";
+import { listed, sum } from "../../../figures-and-words.ts";
+import { valuesOf } from "../../../records-of-a-run.ts";
 
 const OTHER = "other sales";
 /** What an account says when its cost is shared by sales. */
@@ -15,16 +18,16 @@ const BY_SALES = "sales";
 type Line = FinancialStatement["figures"][number];
 
 /** The approved profit or loss statement of the last month. One that covers a longer period is no check on a month. */
-const statementOf = (f: Facts): FinancialStatement | undefined => recordsOf(f, FinancialStatement)
-  .filter((s) => s.kind === "profit-or-loss" && s.status === "approved" && monthOf(s.period_start) === lastMonth(f) && monthOf(s.period_end) === lastMonth(f))
+const statementOf = (f: Facts): FinancialStatement | undefined => valuesOf(f, FinancialStatement)
+  .filter((s) => s.kind === "profit-or-loss" && s.status === "approved" && monthOf(s.period_start) === lastMonth(f.today) && monthOf(s.period_end) === lastMonth(f.today))
   .toSorted((a, b) => Number(a.entity !== undefined) - Number(b.entity !== undefined) || a.id.localeCompare(b.id))[0];
 /** The line that states the whole profit: by its reporting line, or by its name, the last one that says it. */
 const profitLine = (s: FinancialStatement | undefined): Line | undefined =>
   s?.figures.find((l) => /:(ProfitLoss|NetIncomeLoss)$/.test(l.taxonomy_element ?? "")) ?? s?.figures.findLast((l) => /^(net )?(profit|income|result|loss)\b/i.test(l.line));
 
 const work = (f: Facts): Worked => {
-  const month = lastMonth(f), before = monthAfter(month, -1), typeOf = accountTypes(f), driverOf = new Map(recordsOf(f, LedgerAccount).map((a) => [a.id, a.cost_driver?.trim().toLowerCase()]));
-  const all = postingsOf(f).filter((p) => typeOf(p) === "income" || typeOf(p) === "expense"), statement = profitLine(statementOf(f)), billed = recordsOf(f, Invoice).some((i) => i.direction === "issued"), bills = billLines(f, "issued");
+  const month = lastMonth(f.today), before = monthAfter(month, -1), typeOf = accountTypes(f), driverOf = new Map(valuesOf(f, LedgerAccount).map((a) => [a.id, a.cost_driver?.trim().toLowerCase()]));
+  const all = postingsOf(f).filter((p) => typeOf(p) === "income" || typeOf(p) === "expense"), statement = profitLine(statementOf(f)), billed = valuesOf(f, Invoice).some((i) => i.direction === "issued"), bills = billLines(f, "issued");
   const salesOf = (of: readonly Posting[]): number => profitOf(of.filter((p) => typeOf(p) === "income"));
 
   const inCurrency = (currency: string): Worked => {

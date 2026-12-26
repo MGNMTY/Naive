@@ -79,7 +79,7 @@ test("each registration has its own return, in its own currency and for its own 
   assert.deepEqual(waits, ["the tax registration ie has no period that is over yet"]);
   assert.deepEqual([peoplePaid(us), stillOwed(f, us), monthByMonth(f, us)], [2, 264.75, { "2026-01": 176.5, "2026-03": 264.75 }], "the payment that came back is owed again");
   assert.deepEqual([peoplePaid(uk), stillOwed(f, uk), uk.period.start], [1, 43.8, "2026-03-01"]);
-  assert.match(returnWanted(f, us).about, /2026-01-01 to 2026-03-31 .* by 2026-04-30\. The tax for the period is 441\.25 USD\.$/);
+  assert.match(String(returnWanted(f, us).about), /2026-01-01 to 2026-03-31 .* by 2026-04-30\. The tax for the period is 441\.25 USD\.$/);
   assert.equal(returnWanted(f, uk).subject, "uk 2026-03");
 });
 

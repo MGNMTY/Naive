@@ -6,7 +6,8 @@
 
 import { e9_8_3 } from "./element.ts";
 import { auditorLetters, dutyReports, managementReport, serviceReports } from "./controls-reported.ts";
-import { entry, raise, said, settled, update } from "../../asks-for-records.ts";
+import { raise, update } from "../../asks-for-records.ts";
+import { entry, said, settled } from "../../findings.ts";
 import { activity, process } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
 

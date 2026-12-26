@@ -4,14 +4,15 @@ import { Budget } from "../../../../../records/types/budget.record.ts";
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
 import { PurchaseOrder } from "../../../../../records/types/purchase-order.record.ts";
-import { goodEnough, lastMonth, listed, recordsOf, rounded, sum, type Figures, type Kept } from "../../../figures-and-requests.ts";
-import { booked, debitOf } from "../../../the-books.ts";
+import { listed, rounded, sum, type Figures } from "../../../figures-and-words.ts";
+import { goodEnough, kept, type Kept } from "../../../records-of-a-run.ts";
+import { booked, debitOf, lastMonth } from "../../../the-books.ts";
 import { isCosted, projectsIn, setAside, type Costed, type Plan } from "../../project-money.ts";
 
 /** What is booked on a project. Money given back counts against what was spent. */
 const spentOn = (f: Facts, p: Plan): number => sum(booked(f).flatMap((e) => e.value.lines.filter((l) => l.project === p.id).map(debitOf)));
 /** An order that is agreed and not delivered yet. What it will cost is promised and not booked. */
-const openOrders = (f: Facts): readonly Kept<PurchaseOrder>[] => recordsOf(f, PurchaseOrder).filter((o) => o.value.status === "approved" || o.value.status === "sent" || o.value.status === "confirmed");
+const openOrders = (f: Facts): readonly Kept<PurchaseOrder>[] => kept(f, PurchaseOrder).filter((o) => o.value.status === "approved" || o.value.status === "sent" || o.value.status === "confirmed");
 /** The open orders that do not say what they are for, so nobody can tell which project's money they use. */
 const unplaced = (f: Facts): readonly string[] => openOrders(f).filter((o) => !o.value.decision).map((o) => o.id);
 const totalOf = (o: PurchaseOrder): number => o.total ?? sum(o.lines.map((l) => l.quantity * l.unit_price));
@@ -29,11 +30,11 @@ const running = (f: Facts): readonly Costed[] => projectsIn(f, "active", "on-hol
 const shown = (f: Facts): readonly Costed[] => projectsIn(f, "active", "on-hold", "cancelled").filter(isCosted);
 const missingForSpending = (f: Facts): readonly string[] => [
   ...projectsIn(f, "active", "on-hold", "cancelled").filter((p) => !isCosted(p)).map((p) => `the amount agreed for project ${p.id}`),
-  ...(recordsOf(f, JournalEntry).some((e) => e.value.lines.some((l) => l.project)) ? [] : ["a journal-entry that says which project a cost is for"]),
+  ...(kept(f, JournalEntry).some((e) => e.value.lines.some((l) => l.project)) ? [] : ["a journal-entry that says which project a cost is for"]),
 ];
 export const projectsToFollow = goodEnough({
   says: "a project says what was agreed for it, and the booked costs name their project", needs: [Project, JournalEntry], lacking: missingForSpending,
-  opens: (f) => shown(f).length > 0 && recordsOf(f, JournalEntry).some((e) => e.value.lines.some((l) => l.project)),
+  opens: (f) => shown(f).length > 0 && kept(f, JournalEntry).some((e) => e.value.lines.some((l) => l.project)),
 });
 export const projectSpending = (f: Facts): Figures => {
   const each = (projects: readonly Costed[], figure: (_p: Costed) => unknown) => projects.length ? Object.fromEntries(projects.map((p) => [p.id, figure(p)])) : null;

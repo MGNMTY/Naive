@@ -5,7 +5,7 @@ import { FinancialInstrument } from "../../../../records/types/financial-instrum
 import { People } from "../../../../records/types/people.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
-import { holds, inWords, oneOrEach, rounded, total } from "../../figures-and-words.ts";
+import { says, inWords, oneOrEach, rounded, total } from "../../figures-and-words.ts";
 import type { Question } from "../../open-questions.ts";
 import { inForce } from "../../policies-in-force.ts";
 import { fileOf, readerOf, sortedBy, type Sorted } from "../../records-of-a-run.ts";
@@ -17,7 +17,7 @@ const hasLimit = (c: FinancialInstrument): c is Card => c.limit !== undefined &&
 const cards = (f: Facts, status: FinancialInstrument["status"]): readonly FinancialInstrument[] => instruments(f).map((c) => c.value).filter((c) => c.kind === "credit-card" && c.status === status);
 
 /** The person on the people list a card is for: the one its purpose names, by their whole name. */
-const holderOf = (f: Facts, c: FinancialInstrument): Person | undefined => lists(f).flatMap((l) => l.value.people).filter((p) => holds(c.purpose ?? "", p.name)).toSorted((a, b) => b.name.length - a.name.length)[0];
+const holderOf = (f: Facts, c: FinancialInstrument): Person | undefined => lists(f).flatMap((l) => l.value.people).filter((p) => says(c.purpose ?? "", p.name)).toSorted((a, b) => b.name.length - a.name.length)[0];
 /** A card that can be put to a person, with whoever it is for. */
 export type CardAsked = { readonly card: Card; readonly person: Person };
 export const nothingAsked = (f: Facts): boolean => cards(f, "proposed").length === 0;

@@ -3,7 +3,9 @@
 import type { Facts } from "../../../../engine/program/program.ts";
 import { Forecast } from "../../../../records/types/forecast.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
-import { distinct, recordsOf, sum } from "../figures.ts";
+import { distinct } from "../figures.ts";
+import { sum } from "../../figures-and-words.ts";
+import { valuesOf } from "../../records-of-a-run.ts";
 
 /** A product as other records may name it: by its id, or by its name. */
 export interface Named { readonly id: string; readonly name?: string | undefined }
@@ -17,7 +19,7 @@ export const about = <T>(records: readonly T[], wordsOf: (_r: T) => string, prod
 
 /** The projects that develop or launch a product, those that were called off included. */
 export const projectsFor = (f: Facts, product: Named, all: readonly Named[]): readonly Project[] =>
-  about(recordsOf(f, Project).filter((p) => p.kind === "product"), (p) => [p.id, p.name, p.purpose, ...(p.deliverables ?? [])].join(" "), product, all);
+  about(valuesOf(f, Project).filter((p) => p.kind === "product"), (p) => [p.id, p.name, p.purpose, ...(p.deliverables ?? [])].join(" "), product, all);
 /** Whether projects say what they cost. One that was called off costs nothing more. */
 export const areCosted = (projects: readonly Project[]): boolean => projects.some((p) => p.status === "cancelled" || p.budget !== undefined);
 /** What the projects may spend, in one currency. */
@@ -32,7 +34,7 @@ type Line = Forecast["lines"][number];
 export interface Case { readonly scenario: string; readonly lines: readonly Line[]; /** Whether it says what it rests on. */ readonly rests: boolean; readonly ends: string }
 /** Every case somebody approved for a product, by its name. Where two forecasts of one case cover a period, the later one says it. */
 export const casesOf = (f: Facts, product: string, kinds: readonly Forecast["kind"][]): readonly Case[] => {
-  const all = recordsOf(f, Forecast).filter((x) => x.status === "approved" && kinds.includes(x.kind) && x.lines.some((l) => l.product === product)).toSorted((a, b) => a.period_start.localeCompare(b.period_start) || a.id.localeCompare(b.id));
+  const all = valuesOf(f, Forecast).filter((x) => x.status === "approved" && kinds.includes(x.kind) && x.lines.some((l) => l.product === product)).toSorted((a, b) => a.period_start.localeCompare(b.period_start) || a.id.localeCompare(b.id));
   return distinct(all.map((x) => x.scenario)).map((scenario) => {
     const own = all.filter((x) => x.scenario === scenario), byPeriod = new Map<string, readonly Line[]>();
     for (const x of own) for (const period of distinct(x.lines.map((l) => l.period))) byPeriod.set(period, x.lines.filter((l) => l.period === period && l.product === product));

@@ -3,7 +3,9 @@
 import type { Facts } from "../../../../../engine/program/program.ts";
 import { FinancialInstrument } from "../../../../../records/types/financial-instrument.record.ts";
 import { PolicyException } from "../../../../../records/types/policy-exception.record.ts";
-import { amountsIn, cents, kept, leftOut, limitsOn, policiesInForce, ready, say, split, sum, todayOf, wordsOnly, type Kept, type Limit } from "../../treasury-records.ts";
+import { amountsIn, limitsOn, policiesInForce, ready, split, wordsOnly, type Limit } from "../../treasury-records.ts";
+import { leftOut, rounded, say, sum } from "../../../figures-and-words.ts";
+import { kept, todayOf, type Kept } from "../../../records-of-a-run.ts";
 
 const investments = (f: Facts): readonly Kept<FinancialInstrument>[] => kept(f, FinancialInstrument).filter((i) => i.value.status === "active" && i.value.kind === "investment");
 interface Holding { readonly borrower: string; readonly value: number; readonly currency: string }
@@ -30,7 +32,7 @@ export const exposureExit = (f: Facts): { readonly ok: boolean; readonly why: st
     return Object.fromEntries([...new Set(here.map((h) => h.borrower))].toSorted().map((b) => [b, figure(sum(here.filter((h) => h.borrower === b).map((h) => h.value)), all)]));
   };
   // Where two policies each set a limit, the lower one binds.
-  const over = (c: string) => { const most = amountsIn(limits, c); return most.length ? each(c, (value) => cents(value - Math.min(...most))) : {}; };
+  const over = (c: string) => { const most = amountsIn(limits, c); return most.length ? each(c, (value) => rounded(value - Math.min(...most))) : {}; };
   return { ok: true, why: say({
     "How much is held with each borrower, and its share of everything invested": split(currencies, (c) => each(c, (value, all) => ({ held: value, share: all ? Math.round((value / all) * 10_000) / 10_000 : 0 }))),
     "How far each borrower is over or under the limit": set.length ? split(currencies, over) : null,

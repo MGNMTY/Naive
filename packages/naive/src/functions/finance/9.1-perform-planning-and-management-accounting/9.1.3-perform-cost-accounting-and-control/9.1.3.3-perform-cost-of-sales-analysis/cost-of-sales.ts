@@ -4,8 +4,11 @@ import { both, type Facts } from "../../../../../engine/program/program.ts";
 import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
 import { LedgerAccount } from "../../../../../records/types/ledger-account.record.ts";
-import { billLines, booksArePosted, currenciesOf, lastMonth, monthOf, net, postingsOf, profitOf, type Posting } from "../../books.ts";
-import { byName, distinct, figuresOf, forEach, listed, needs, needsIfAny, recordsOf, sum, tidy, type Worked } from "../../figures.ts";
+import { billLines, booksArePosted, currenciesOf, monthOf, net, postingsOf, profitOf, type Posting } from "../../books.ts";
+import { lastMonth } from "../../../the-books.ts";
+import { byName, distinct, figuresOf, forEach, needs, needsIfAny, tidy, type Worked } from "../../figures.ts";
+import { listed, sum } from "../../../figures-and-words.ts";
+import { valuesOf } from "../../../records-of-a-run.ts";
 
 /** What an account holds, as this schedule sorts it. `apart` is an income or a cost it leaves out, and `unsorted` a cost that names no reporting line. */
 type Holds = "stock" | "materials" | "pay" | "overhead" | "other cost of sales" | "sales" | "apart" | "unsorted";
@@ -23,8 +26,8 @@ const holdsOf = ({ account_type, taxonomy_element }: LedgerAccount): Holds => {
 const billsOf = (f: Facts, month: string) => billLines(f, "received").filter((l) => l.month === month);
 
 const work = (f: Facts): Worked => {
-  const month = lastMonth(f), holds = new Map(recordsOf(f, LedgerAccount).map((a) => [a.id, holdsOf(a)])), all = postingsOf(f), is = (...kinds: readonly Holds[]) => (p: { readonly account: string | undefined }) => kinds.includes(holds.get(p.account ?? "") ?? "apart");
-  const billed = recordsOf(f, Invoice).some((i) => i.direction === "received"), bills = billsOf(f, month);
+  const month = lastMonth(f.today), holds = new Map(valuesOf(f, LedgerAccount).map((a) => [a.id, holdsOf(a)])), all = postingsOf(f), is = (...kinds: readonly Holds[]) => (p: { readonly account: string | undefined }) => kinds.includes(holds.get(p.account ?? "") ?? "apart");
+  const billed = valuesOf(f, Invoice).some((i) => i.direction === "received"), bills = billsOf(f, month);
   const inCurrency = (currency: string): Worked => {
     const postings = all.filter((p) => p.currency === currency), now = postings.filter((p) => p.month === month), sold = now.filter(is("sales", ...COST_OF_SALES)), stock = postings.filter(is("stock"));
     const cost = (of: readonly Posting[], ...kinds: readonly Holds[]): number => net(of.filter(is(...kinds)));
@@ -54,7 +57,7 @@ export const costOfSales = {
   entry: both(
     booksArePosted,
     needs(LedgerAccount, "the list of accounts, with the reporting line each belongs to", (accounts) => accounts.some((a) => a.taxonomy_element)),
-    needsIfAny(Invoice, "the suppliers' bills name an account", (_bills, f) => { const lines = billsOf(f, lastMonth(f)); return !lines.length || lines.some((l) => l.account); }),
+    needsIfAny(Invoice, "the suppliers' bills name an account", (_bills, f) => { const lines = billsOf(f, lastMonth(f.today)); return !lines.length || lines.some((l) => l.account); }),
   ),
   exit: figuresOf("what was sold has its cost", [JournalEntry, LedgerAccount, Invoice], work),
 };

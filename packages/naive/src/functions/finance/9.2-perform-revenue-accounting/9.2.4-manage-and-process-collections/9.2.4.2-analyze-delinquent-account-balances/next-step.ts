@@ -2,9 +2,11 @@
 import type { Facts } from "../../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { addDays, daysBetween } from "../../../../../platform/clock.ts";
-import { read, type Figures, type Work } from "../../business.ts";
-import { inOneOrEach, total } from "../../money.ts";
-import { isOpen, type Question } from "../../questions.ts";
+import type { Work } from "../../business.ts";
+import { inOneOrEach } from "../../money.ts";
+import { sum, type Figures } from "../../../figures-and-words.ts";
+import { DRAWN_UP, isOpen, type Question } from "../../../open-questions.ts";
+import { kept } from "../../../records-of-a-run.ts";
 import { billsOf, customerOf, dueOf, fileOf, isDue, lateToday, leftInWords, leftOn, mayBePaid, numberOf, openParts, receiptsOf, type Bill } from "../../receivables.ts";
 import { lastWord, latePolicy } from "../late-policy.ts";
 
@@ -28,9 +30,9 @@ export const questions = (f: Facts): readonly Question[] => overdue(f).ready.map
   return {
     id: idOf(b),
     // While nobody knows what the customer said, only the first step is offered.
-    settled: { question: `What do we do next about bill ${numberOf(b)} to ${customerOf(b)}, which was due on ${due}?`, decides: { path: fileOf(b) }, options: word ? [...steps] : steps.slice(0, 1) },
-    mustSay: [leftInWords(f, b), due, ...(word?.value.outcome ? [word.value.outcome] : [])],
-    shown: { bill: b.value, still_owed: leftInWords(f, b), days_late: lateToday(f, b).days, receipts: named.map((p) => p.value), customer_said: word?.value ?? "nobody has looked at what the customer said" },
+    opensWith: DRAWN_UP, settled: { question: `What do we do next about bill ${numberOf(b)} to ${customerOf(b)}, which was due on ${due}?`, decides: { path: fileOf(b) }, options: word ? [...steps] : steps.slice(0, 1) },
+    held: { must: [leftInWords(f, b), due, ...(word?.value.outcome ? [word.value.outcome] : [])], grows: true },
+    inputs: { bill: b.value, still_owed: leftInWords(f, b), days_late: lateToday(f, b).days, receipts: named.map((p) => p.value), customer_said: word?.value ?? "nobody has looked at what the customer said" },
   };
 });
 
@@ -38,7 +40,7 @@ export const questions = (f: Facts): readonly Question[] => overdue(f).ready.map
 const daysOfEach = (f: Facts, customer: string): readonly number[] => billsOf(f).filter((b) => customerOf(b) === customer).flatMap((b) => receiptsOf(f).filter((p) => p.value.invoice === b.id)
   .flatMap(({ value: { value_date: on } }) => { const due = on === undefined ? undefined : openParts(f, b, addDays(on, -1))[0]?.due; return on === undefined || due === undefined ? [] : [daysBetween(due, on)]; }));
 export const figures = (f: Facts): Figures => {
-  const late = overdue(f).ready, usual = (own: readonly Bill[]): number | null => { const days = own[0] ? daysOfEach(f, customerOf(own[0])) : []; return days.length ? Math.round(total(days) / days.length * 10) / 10 : null; };
+  const late = overdue(f).ready, usual = (own: readonly Bill[]): number | null => { const days = own[0] ? daysOfEach(f, customerOf(own[0])) : []; return days.length ? Math.round(sum(days) / days.length * 10) / 10 : null; };
   if (!late.length) return {};
   return {
     "What is still owed on each overdue bill": Object.fromEntries(late.map((b) => [b.id, leftOn(f, b)])),
@@ -49,5 +51,5 @@ export const figures = (f: Facts): Figures => {
 /** Open questions about a bill that is no longer chased. Only a person withdraws a question. */
 export const pointless = (f: Facts): readonly string[] => {
   const chased = new Set(overdue(f).ready.map(idOf)), bills = new Set(billsOf(f).filter((b) => isDue(b) && leftOn(f, b) > 0).map(idOf));
-  return read(f, DecisionRecord).filter((d) => isOpen(d) && d.id.startsWith("overdue-") && !chased.has(d.id) && !bills.has(d.id)).map((d) => `the question ${d.id} is about a bill nobody chases any more, so a person can withdraw it`);
+  return kept(f, DecisionRecord).filter((d) => isOpen(d) && d.id.startsWith("overdue-") && !chased.has(d.id) && !bills.has(d.id)).map((d) => `the question ${d.id} is about a bill nobody chases any more, so a person can withdraw it`);
 };

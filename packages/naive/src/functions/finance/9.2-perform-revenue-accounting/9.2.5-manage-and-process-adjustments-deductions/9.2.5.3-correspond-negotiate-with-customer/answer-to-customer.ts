@@ -4,13 +4,15 @@ import type { Facts } from "../../../../../engine/program/program.ts";
 import type { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { E9_2_5_3 } from "../../../handles.ts";
-import type { Entry, Work } from "../../business.ts";
-import { currencyOf, inWords } from "../../money.ts";
-import type { Want } from "../../requests.ts";
+import type { Work } from "../../business.ts";
+import { currencyOf } from "../../money.ts";
+import type { Want } from "../../../asks-for-records.ts";
+import { inWords } from "../../../figures-and-words.ts";
+import type { Kept } from "../../../records-of-a-run.ts";
 import { disputes, isCancelled, isLetGo, settledOn, type Dispute } from "../disputes.ts";
 
 export const FROM: string = E9_2_5_3;
-interface Answer extends Dispute { readonly number: string; readonly decision: Entry<DecisionRecord> | undefined; readonly offer: string; readonly why: readonly string[] }
+interface Answer extends Dispute { readonly number: string; readonly decision: Kept<DecisionRecord> | undefined; readonly offer: string; readonly why: readonly string[] }
 
 /** What was chosen, in words: the label of the way chosen, or the answer as the person wrote it. */
 const offerIn = (d: DecisionRecord | undefined): string => d?.candidates?.find((c) => c.id === d.answer)?.label ?? d?.answer ?? "";
@@ -36,6 +38,6 @@ const wordsFor = ({ bill, number, offer, why }: Answer): string => isCancelled(b
   : `The bill is ${number}, for ${inWords(bill.value.payable_amount.value, currencyOf(bill))}. We offer: ${sentence(offer)} Our reasons: ${why.join(". ")}.`;
 /** One request for each case: the same case is never answered twice. */
 export const wants = (f: Facts): readonly Want[] => answers(f).ready.map((a) => ({
-  wants: SupportCase, subject: `${a.said.id}-answer`, basis: [...(a.decision ? [`decision-record/${a.decision.id}`] : []), `support-case/${a.said.id}`, `invoice/${a.bill.id}`],
+  type: SupportCase, subject: `${a.said.id}-answer`, basis: [...(a.decision ? [`decision-record/${a.decision.id}`] : []), `support-case/${a.said.id}`, `invoice/${a.bill.id}`],
   about: `Answer the customer, who said: ${sentence(a.said.value.summary)} ${wordsFor(a)}`,
 }));

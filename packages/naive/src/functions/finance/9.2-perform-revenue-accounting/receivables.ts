@@ -1,5 +1,5 @@
 // What customers owe, worked out from the bills sent, the receipts that name them, the credit notes against them and what
-// was written off. Nothing here is stored: it is worked out afresh on every read (EE-543), so it is never out of step
+// was written off. Nothing here is stored: it is worked out afresh on every kept (EE-543), so it is never out of step
 // with the bills. Every activity of 9.2 that says what is owed or late asks this file, so no two of them disagree. Pure.
 
 import { placeOf } from "../../../engine/program/acts.ts";
@@ -8,14 +8,15 @@ import { daysBetween } from "../../../platform/clock.ts";
 import { Invoice } from "../../../records/types/invoice.record.ts";
 import { JournalEntry } from "../../../records/types/journal-entry.record.ts";
 import { Payment } from "../../../records/types/payment.record.ts";
-import { read, type Entry } from "./business.ts";
-import { inWords, sumIn, total, type Money } from "./money.ts";
+import { sumIn } from "./money.ts";
+import { inWords, sum, type Money } from "../figures-and-words.ts";
+import { kept, type Kept } from "../records-of-a-run.ts";
 
-export type Bill = Entry<Invoice>;
-export type Receipt = Entry<Payment>;
+export type Bill = Kept<Invoice>;
+export type Receipt = Kept<Payment>;
 
 /** Every bill that stands: sent to a customer, and not a draft, cancelled, or a credit note, which only takes off another. */
-export const billsOf = (f: Facts): readonly Bill[] => read(f, Invoice).filter(({ value: b }) =>
+export const billsOf = (f: Facts): readonly Bill[] => kept(f, Invoice).filter(({ value: b }) =>
   b.direction === "issued" && (b.status === "issued" || b.status === "settled" || b.status === "disputed") && (b.kind === undefined || b.kind === "invoice" || b.kind === "debit-note"));
 /** Whether a bill can be called late: one in dispute or settled cannot. */
 export const isDue = (b: Bill): boolean => b.value.status === "issued";
@@ -23,7 +24,7 @@ export const isDue = (b: Bill): boolean => b.value.status === "issued";
 const HAS_MOVED = new Set<Payment["status"]>(["fulfilled", "approved", undefined]);
 const moved = (p: Payment): boolean => p.value_date !== undefined && p.returned === undefined && HAS_MOVED.has(p.status);
 /** Money that came in from customers and stayed. */
-export const receiptsOf = (f: Facts): readonly Receipt[] => read(f, Payment).filter(({ value: p }) => p.direction === "incoming" && (p.kind ?? "payment") === "payment" && moved(p));
+export const receiptsOf = (f: Facts): readonly Receipt[] => kept(f, Payment).filter(({ value: p }) => p.direction === "incoming" && (p.kind ?? "payment") === "payment" && moved(p));
 /** Receipts that name no bill, so nobody knows yet whose they are. */
 export const looseReceipts = (f: Facts): readonly Receipt[] => receiptsOf(f).filter((p) => p.value.invoice === undefined);
 /** The receipts naming no bill that may have paid this one: in its currency, on or after the day it was sent. */
@@ -33,7 +34,7 @@ export const maybePaidBy = (f: Facts, b: Bill): readonly Receipt[] => looseRecei
 export interface WriteOff { readonly id: string; readonly on: string; readonly period: string; readonly bill: string | undefined; readonly amounts: readonly Money[]; /** Whether it is a debt given up as lost, and not a correction of the books. */ readonly isLoss: boolean }
 /** Adjusting entries that credit a customer's account. An entry that was reversed took nothing off, and neither did its reversal. */
 export const writeOffsOf = (f: Facts): readonly WriteOff[] => {
-  const posted = read(f, JournalEntry).filter(({ value: j }) => j.status !== "void" && j.status !== "draft"), undone = new Set(posted.map((j) => j.value.reverses));
+  const posted = kept(f, JournalEntry).filter(({ value: j }) => j.status !== "void" && j.status !== "draft"), undone = new Set(posted.map((j) => j.value.reverses));
   return posted.filter((j) => j.value.source === "adjustment" && j.value.reverses === undefined && !undone.has(j.id)).flatMap(({ id, value: j }) => {
     const amounts = j.lines.flatMap((l) => l.customer !== undefined && l.credit ? [l.credit] : []);
     return amounts.length ? [{ id, on: j.entry_date, period: j.period ?? j.entry_date.slice(0, 7), bill: j.source_record?.split("/").at(-1), amounts, isLoss: j.adjustment_kind === undefined }] : [];
@@ -47,8 +48,8 @@ const takenOff = (f: Facts, b: Bill, writeOffs: readonly WriteOff[]): readonly T
   const currency = b.value.payable_amount.currency, inIt = (m: Money): number => sumIn(currency, [m]);
   return [
     ...receiptsOf(f).filter((p) => p.value.invoice === b.id).map(({ value: p }) => ({ on: p.value_date ?? "", value: inIt(p.amount) })),
-    ...read(f, Payment).filter(({ value: p }) => p.direction === "outgoing" && p.kind === "refund" && p.invoice === b.id && moved(p)).map(({ value: p }) => ({ on: p.value_date ?? "", value: -inIt(p.amount) })),
-    ...read(f, Invoice).filter(({ value: n }) => n.direction === "issued" && n.kind === "credit-note" && n.original_invoice === b.id && n.status !== "void" && n.status !== "draft" && n.status !== undefined)
+    ...kept(f, Payment).filter(({ value: p }) => p.direction === "outgoing" && p.kind === "refund" && p.invoice === b.id && moved(p)).map(({ value: p }) => ({ on: p.value_date ?? "", value: -inIt(p.amount) })),
+    ...kept(f, Invoice).filter(({ value: n }) => n.direction === "issued" && n.kind === "credit-note" && n.original_invoice === b.id && n.status !== "void" && n.status !== "draft" && n.status !== undefined)
       .map(({ value: n }) => ({ on: n.issue_date, value: Math.abs(inIt(n.payable_amount)) })),
     ...writeOffs.filter((w) => w.bill === b.id).map((w) => ({ on: w.on, value: sumIn(currency, w.amounts) })),
   ];
@@ -62,8 +63,8 @@ const ALWAYS = "9999-12-31";
  */
 export const leftOn = (f: Facts, b: Bill, day = ALWAYS, writeOffs: readonly WriteOff[] = []): number => {
   const off = takenOff(f, b, writeOffs), all = b.value.payable_amount.value;
-  const unexplained = b.value.status === "settled" ? total([all, ...off.map((x) => -x.value)]) : 0;
-  return total([all, -unexplained, ...off.flatMap((x) => x.on <= day ? [-x.value] : [])]);
+  const unexplained = b.value.status === "settled" ? sum([all, ...off.map((x) => -x.value)]) : 0;
+  return sum([all, -unexplained, ...off.flatMap((x) => x.on <= day ? [-x.value] : [])]);
 };
 
 /** The parts a bill falls due in: its payment plan, or the whole of it on its one due day, or no day at all. */
@@ -74,17 +75,17 @@ const partsOf = ({ value: b }: Bill): readonly { readonly due: string | undefine
  * less than is owed, as when a bill grew after both sides agreed: what is beyond the plan is due as the bill first said.
  */
 export const openParts = (f: Facts, b: Bill, day = ALWAYS, writeOffs: readonly WriteOff[] = []): readonly { readonly due: string | undefined; readonly left: number }[] => {
-  const left = leftOn(f, b, day, writeOffs), planned = partsOf(b), beyond = total([left, ...planned.map((p) => -p.value)]);
+  const left = leftOn(f, b, day, writeOffs), planned = partsOf(b), beyond = sum([left, ...planned.map((p) => -p.value)]);
   const parts = beyond > 0 ? [{ due: b.value.due_date, value: beyond }, ...planned] : planned;
-  let covered = total([...parts.map((p) => p.value), -left]);
-  return parts.flatMap((p) => { const left = total([p.value, -Math.max(0, Math.min(p.value, covered))]); covered = total([covered, -p.value]); return left > 0 ? [{ due: p.due, left }] : []; });
+  let covered = sum([...parts.map((p) => p.value), -left]);
+  return parts.flatMap((p) => { const left = sum([p.value, -Math.max(0, Math.min(p.value, covered))]); covered = sum([covered, -p.value]); return left > 0 ? [{ due: p.due, left }] : []; });
 };
 /** The day a bill is due: the first part still open, or the last one when all is paid. Undefined when it names none. */
 export const dueOf = (f: Facts, b: Bill): string | undefined => openParts(f, b)[0]?.due ?? partsOf(b).at(-1)?.due;
 /** How much of a bill is late today, and how many days late its oldest open part is. */
 export const lateToday = (f: Facts, b: Bill): { readonly amount: number; readonly days: number } => {
   const late = isDue(b) ? openParts(f, b).flatMap((p) => p.due !== undefined && p.due < f.today ? [{ left: p.left, days: daysBetween(p.due, f.today) }] : []) : [];
-  return { amount: total(late.map((p) => p.left)), days: late[0]?.days ?? 0 };
+  return { amount: sum(late.map((p) => p.left)), days: late[0]?.days ?? 0 };
 };
 
 /** The day a bill was paid in full by receipts, or undefined while it is not. */
@@ -101,12 +102,12 @@ export const NO_DUE_DATE = "no due date";
 /** What is overdue on a day by how late it is, with the bills that name no due day on their own. */
 export const agesOn = (f: Facts, bills: readonly Bill[], day: string, writeOffs: readonly WriteOff[]): Readonly<Record<string, number>> => {
   const rows = bills.flatMap((b) => openParts(f, b, day, writeOffs).flatMap((p) => p.due === undefined ? [[NO_DUE_DATE, p.left] as const] : p.due < day ? [[ageOf(daysBetween(p.due, day)), p.left] as const] : []));
-  return Object.fromEntries([...new Set(rows.map(([age]) => age))].map((age) => [age, total(rows.filter(([a]) => a === age).map(([, left]) => left))]));
+  return Object.fromEntries([...new Set(rows.map(([age]) => age))].map((age) => [age, sum(rows.filter(([a]) => a === age).map(([, left]) => left))]));
 };
 /** The most a customer owed at the end of any one day. */
 export const mostOwed = (f: Facts, bills: readonly Bill[]): number => {
   const days = [...new Set(bills.flatMap((b) => [b.value.issue_date, ...takenOff(f, b, []).map((x) => x.on)]))];
-  return Math.max(0, ...days.map((d) => total(bills.filter((b) => b.value.issue_date <= d).map((b) => leftOn(f, b, d)))));
+  return Math.max(0, ...days.map((d) => sum(bills.filter((b) => b.value.issue_date <= d).map((b) => leftOn(f, b, d)))));
 };
 /** The customer a bill was sent to. */
 export const customerOf = (b: Bill): string => b.value.customer ?? "no customer named";
@@ -119,8 +120,8 @@ export const onTime = (f: Facts, b: Bill): { readonly due: number; readonly paid
   const got = receiptsOf(f).filter((p) => p.value.invoice === b.id), by = (day: string): number => sumIn(b.value.payable_amount.currency, got.filter((p) => (p.value.value_date ?? "") <= day).map((p) => p.value.amount));
   let before = 0, due = 0, paid = 0;
   for (const p of partsOf(b)) {
-    const upTo = total([before, p.value]);
-    if (p.due !== undefined && (p.due < f.today || leftOn(f, b) <= 0)) { due = total([due, p.value]); paid = total([paid, Math.max(0, Math.min(by(p.due), upTo) - before)]); }
+    const upTo = sum([before, p.value]);
+    if (p.due !== undefined && (p.due < f.today || leftOn(f, b) <= 0)) { due = sum([due, p.value]); paid = sum([paid, Math.max(0, Math.min(by(p.due), upTo) - before)]); }
     before = upTo;
   }
   return { due, paid };

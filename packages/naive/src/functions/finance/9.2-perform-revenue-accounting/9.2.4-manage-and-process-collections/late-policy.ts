@@ -3,12 +3,13 @@
 import type { Facts } from "../../../../engine/program/program.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import type { Policy } from "../../../../records/types/policy.record.ts";
-import { policyOn, read, type Entry } from "../business.ts";
-import { inWords } from "../money.ts";
+import { policyOn } from "../business.ts";
+import { inWords } from "../../figures-and-words.ts";
+import { kept, type Kept } from "../../records-of-a-run.ts";
 import type { Bill } from "../receivables.ts";
 
 /** The policy on late payers, once it is approved and in force. */
-export const latePolicy = (f: Facts): Entry<Policy> | undefined => policyOn(f, /\blate\b|\boverdue\b|\bcollections?\b|\bdebts?\b/i);
+export const latePolicy = (f: Facts): Kept<Policy> | undefined => policyOn(f, /\blate\b|\boverdue\b|\bcollections?\b|\bdebts?\b/i);
 type Limit = NonNullable<Policy["limits"]>[number];
 const limitOn = (f: Facts, subject: RegExp, holds: (_l: Limit) => boolean): Limit | undefined => latePolicy(f)?.value.limits?.find((l) => holds(l) && subject.test(`${l.id} ${l.name} ${l.text ?? ""}`));
 
@@ -24,7 +25,7 @@ export const mostGivenUp = (f: Facts, currency: string): string | null => {
 };
 
 /** What the customer of a bill was heard to say since it was sent, the newest first. */
-export const heardOn = (f: Facts, b: Bill): readonly Entry<Interaction>[] =>
-  read(f, Interaction).filter(({ value: i }) => i.customer !== undefined && i.customer === b.value.customer && i.happened_at.slice(0, 10) >= b.value.issue_date).toSorted((x, y) => y.value.happened_at.localeCompare(x.value.happened_at));
+export const heardOn = (f: Facts, b: Bill): readonly Kept<Interaction>[] =>
+  kept(f, Interaction).filter(({ value: i }) => i.customer !== undefined && i.customer === b.value.customer && i.happened_at.slice(0, 10) >= b.value.issue_date).toSorted((x, y) => y.value.happened_at.localeCompare(x.value.happened_at));
 /** The newest thing they said that somebody wrote down. */
-export const lastWord = (f: Facts, b: Bill): Entry<Interaction> | undefined => heardOn(f, b).find((i) => i.value.outcome);
+export const lastWord = (f: Facts, b: Bill): Kept<Interaction> | undefined => heardOn(f, b).find((i) => i.value.outcome);

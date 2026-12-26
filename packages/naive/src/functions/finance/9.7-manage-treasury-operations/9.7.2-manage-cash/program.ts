@@ -2,11 +2,11 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e9_7_2 } from "./element.ts";
-import { create, modify, modifyRaised, placeOf } from "../../../../engine/program/acts.ts";
+import { modify, placeOf } from "../../../../engine/program/acts.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
-import { CASH, refuseReasons as refuseTiming, timingEntry, timingExit, toAsk as timingToAsk, toAskAgain as timingToAskAgain, withChoices } from "./9.7.2.5-manage-cash-flows/cash-timing.ts";
-import { askForTalk, correctTalk, FEES, feesEntry, feesExit, isMarked, markBills, refuseReasons as refuseFees, showFaults, toAsk as feesToAsk, toAskAgain as feesToAskAgain } from "./9.7.2.8-analyze-negotiate-resolve-and-confirm-bank-fees/bank-fees.ts";
+import { timingEntry, timingExit, timingQuestion } from "./9.7.2.5-manage-cash-flows/cash-timing.ts";
+import { feesEntry, feesExit, feesQuestions, isMarked, markBills, showFaults, talksWanted } from "./9.7.2.8-analyze-negotiate-resolve-and-confirm-bank-fees/bank-fees.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { FinancialInstrument } from "../../../../records/types/financial-instrument.record.ts";
@@ -20,6 +20,8 @@ import { Policy } from "../../../../records/types/policy.record.ts";
 import { Quote } from "../../../../records/types/quote.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
+import { asksInCode } from "../../asks-for-records.ts";
+import { ask, askAgain } from "../../open-questions.ts";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
 export const prompts = {
@@ -77,8 +79,8 @@ export const program = process(e9_7_2, {
       entry: timingEntry,
       exit: { says: "when cash runs short, an open question says by how much, what could move and why", reads: [MoneySummary, Forecast, Invoice, Payment, Obligation, Policy, FinancialInstrument, DecisionRecord].map(placeOf), check: timingExit },
       tasks: {
-        "9.7.2.5.N1": task.worker.generate({ title: "Ask what should move", act: create(DecisionRecord, "id", { ids: [CASH] }), reads: [MoneySummary, Invoice, Payment, Obligation], mayRead: [Forecast, Policy, FinancialInstrument], fills: ["candidates", "reasons"], prompt: prompts.weighCashTiming, each: timingToAsk, refuse: refuseTiming, finish: withChoices }),
-        "9.7.2.5.N2": task.worker.generate({ title: "Bring an open question up to date", act: modify(DecisionRecord, ["question", "candidates", "outcomes", "reasons"], { ids: [CASH] }), reads: [MoneySummary, Invoice, Payment, Obligation], mayRead: [Forecast, Policy, FinancialInstrument], fills: ["candidates", "reasons"], prompt: prompts.weighCashTimingAgain, each: timingToAskAgain, refuse: refuseTiming, finish: withChoices }),
+        "9.7.2.5.N1": ask(timingQuestion, "Ask what should move", prompts.weighCashTiming),
+        "9.7.2.5.N2": askAgain(timingQuestion, "Bring an open question up to date", prompts.weighCashTimingAgain),
       },
     }),
     "9.7.2.6": activity({
@@ -98,10 +100,9 @@ export const program = process(e9_7_2, {
       entry: feesEntry,
       exit: { says: "every fee bill still to be settled says what is wrong with it, and where something is, the talk with the bank is asked for and the founder is asked what to do", reads: [MoneyAccount, Invoice, Quote, Payment, Request, DecisionRecord].map(placeOf), check: feesExit },
       tasks: {
-        "9.7.2.8.N1": task.code.compute({ title: "Ask for the talk with the bank to be put on record", act: create(Request), reads: [Invoice, MoneyAccount], mayRead: [Quote, Payment], compute: askForTalk }),
-        "9.7.2.8.N2": task.code.compute({ title: "Bring that request up to date", act: modifyRaised(Request, ["about"]), reads: [Invoice, MoneyAccount], mayRead: [Quote, Payment], compute: correctTalk }),
-        "9.7.2.8.N3": task.worker.generate({ title: "Ask the founder about the fees", act: create(DecisionRecord, "id", { ids: [FEES] }), reads: [Invoice, MoneyAccount], mayRead: [Quote, Payment], fills: ["reasons"], prompt: prompts.weighBankFees, each: feesToAsk, refuse: refuseFees }),
-        "9.7.2.8.N4": task.worker.generate({ title: "Bring that question up to date", act: modify(DecisionRecord, ["question", "reasons"], { ids: [FEES] }), reads: [Invoice, MoneyAccount], mayRead: [Quote, Payment], fills: ["reasons"], prompt: prompts.weighBankFeesAgain, each: feesToAskAgain, refuse: refuseFees }),
+        ...asksInCode(talksWanted, "Ask for the talk with the bank to be put on record"),
+        "9.7.2.8.N3": ask(feesQuestions, "Ask the founder about the fees", prompts.weighBankFees),
+        "9.7.2.8.N4": askAgain(feesQuestions, "Bring that question up to date", prompts.weighBankFeesAgain),
         // Last, because a change to a live bill waits for a person's yes, and what comes after it would wait too.
         "9.7.2.8.N5": task.code.compute({ title: "Write what is wrong on the bill", act: modify(Invoice, ["exceptions"]), reads: [Invoice, MoneyAccount], mayRead: [Quote, Payment], compute: markBills }),
         "9.7.2.8.N6": task.person({ title: "Agree to what is wrong on the bill", act: modify(Invoice, ["exceptions"]), reads: [Invoice, MoneyAccount], mayRead: [Quote, Payment], asks: prompts.agreeToFaults, confirm: {}, only: isMarked, shows: showFaults }),

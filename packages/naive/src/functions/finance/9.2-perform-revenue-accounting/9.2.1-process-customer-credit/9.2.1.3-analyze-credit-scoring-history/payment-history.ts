@@ -1,14 +1,14 @@
 // How promptly a customer has paid (9.2.1.3): worked out from the bills and the receipts, and stored nowhere. Pure.
 import type { Facts } from "../../../../../engine/program/program.ts";
-import type { Figures } from "../../business.ts";
-import { currencyOf, inEach, inOneOrEach, inWords, sumIn, total } from "../../money.ts";
+import { currencyOf, inEach, inOneOrEach, sumIn } from "../../money.ts";
+import { inWords, sum, type Figures } from "../../../figures-and-words.ts";
 import { billsOf, customerOf, looseReceipts, onTime, paidLateBy, type Bill } from "../../receivables.ts";
 
 /** Bills that say something about paying: with a due day, and not in dispute. */
 const telling = (f: Facts): readonly Bill[] => billsOf(f).filter((b) => b.value.status !== "disputed" && (b.value.due_date !== undefined || Boolean(b.value.installments?.length)));
 
 /** The share of what fell due that was paid by its day. */
-const shareOf = (f: Facts, bills: readonly Bill[]): number => { const each = bills.map((b) => onTime(f, b)); return total(each.map((x) => x.paid)) / total(each.map((x) => x.due)); };
+const shareOf = (f: Facts, bills: readonly Bill[]): number => { const each = bills.map((b) => onTime(f, b)); return sum(each.map((x) => x.paid)) / sum(each.map((x) => x.due)); };
 export const figures = (f: Facts): Figures => {
   const bills = telling(f), fell = bills.filter((b) => onTime(f, b).due > 0);
   return {

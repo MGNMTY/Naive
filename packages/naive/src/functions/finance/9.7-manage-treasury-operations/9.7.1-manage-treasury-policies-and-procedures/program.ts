@@ -2,16 +2,12 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e9_7_1 } from "./element.ts";
-import { create, modifyRaised, placeOf } from "../../../../engine/program/acts.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
-import { linkEntry, linkExit, refuseRules, toAsk, toReword } from "./9.7.1.8-define-treasury-security-requirements/bank-link-rules.ts";
+import { linkEntry, linkExit, linksWanted } from "./9.7.1.8-define-treasury-security-requirements/bank-link-rules.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
-import { People } from "../../../../records/types/people.record.ts";
-import { Policy } from "../../../../records/types/policy.record.ts";
-import { Request } from "../../../../records/types/request.record.ts";
-import { Risk } from "../../../../records/types/risk.record.ts";
+import { draft, redraft } from "../../asks-for-records.ts";
+import { Connection } from "../../../../records/types/connection.record.ts";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
 export const prompts = {
@@ -73,10 +69,10 @@ export const program = process(e9_7_1, {
     "9.7.1.8": activity({
       title: "Define treasury security requirements",
       entry: linkEntry,
-      exit: { says: "every account whose bank is known has a request for a safe link that says what the records say", reads: [MoneyAccount, Risk, People, Policy, Request].map(placeOf), check: linkExit },
+      exit: linkExit,
       tasks: {
-        "9.7.1.8.N1": task.worker.generate({ title: "Ask IT for a safe link to each account", act: create(Request), reads: [MoneyAccount], mayRead: [Risk, Policy], fills: ["about"], prompt: prompts.askForSafeLink, each: toAsk, refuse: refuseRules }),
-        "9.7.1.8.N2": task.worker.generate({ title: "Bring a request nobody answered up to date", act: modifyRaised(Request, ["about", "basis"]), reads: [MoneyAccount], mayRead: [Risk, Policy], fills: ["about"], prompt: prompts.correctSafeLink, each: toReword, refuse: refuseRules }),
+        "9.7.1.8.N1": draft(linksWanted, Connection, "Ask IT for a safe link to each account", prompts.askForSafeLink),
+        "9.7.1.8.N2": redraft(linksWanted, Connection, "Bring a request nobody answered up to date", prompts.correctSafeLink),
       },
     }),
   },

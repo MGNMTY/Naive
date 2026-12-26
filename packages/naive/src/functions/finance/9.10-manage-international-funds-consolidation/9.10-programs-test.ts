@@ -12,7 +12,6 @@ import { JournalEntry } from "../../../records/types/journal-entry.record.ts";
 import { LedgerAccount } from "../../../records/types/ledger-account.record.ts";
 import { Payment } from "../../../records/types/payment.record.ts";
 import { Policy } from "../../../records/types/policy.record.ts";
-import { notPut } from "../open-questions.ts";
 import { factsOf, money, policyOf, saidBy, waitsFor } from "../records-for-tests.ts";
 import { rec } from "../silent-activities/example.ts";
 import { cashHeld, costOfABadMove, coverQuestions, hasOneCurrency, openPositions, positions, reasonsWithKinds } from "./9.10.3-monitor-currency-exposure-hedge-currency/currency-position.ts";
@@ -50,9 +49,9 @@ test("a deal at a worse rate speaks against cover, whichever way the money goes"
 
 test("an answer holds until the day it was to be covered by, and then the question is put again", () => {
   const answered = (due: string) => rec(DecisionRecord, { id: "cover-usd-2026-02-01", question: "How much of our open USD do we cover?", status: "decided", answer: "Cover nothing and carry the risk", due: `${due}T00:00:00Z` });
-  const left = (due: string): readonly string[] => notPut(coverQuestions(factsOf(TODAY, ...business, forward(), treasury(1000), answered(due))));
-  assert.deepEqual(left("2026-05-01"), []);
-  assert.deepEqual(left("2026-03-01"), ["cover-usd-2026-03-02 is not asked yet"]);
+  const said = (due: string) => saidBy(program, "9.10.3.N1", factsOf(TODAY, ...business, forward(), treasury(1000), answered(due)));
+  assert.equal(said("2026-05-01").ok, true);
+  assert.deepEqual(said("2026-03-01"), { ok: false, why: "the question cover-usd-2026-03-02 is not asked yet" });
 });
 
 test("a currency with no rate waits, and the others are still worked out", () => {

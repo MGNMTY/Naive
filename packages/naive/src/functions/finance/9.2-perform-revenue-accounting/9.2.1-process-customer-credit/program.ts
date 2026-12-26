@@ -21,8 +21,8 @@ import { Payment } from "../../../../records/types/payment.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { answer, workable } from "../business.ts";
-import { openTask, renewTask, unasked, type Asking } from "../questions.ts";
-import { overtaken, raiseTask, rewordTask, unraised, type Wanting } from "../requests.ts";
+import { notAsked, overtaken, raise, update, type Asking } from "../../asks-for-records.ts";
+import { ask, askAgain, notPut, type Inquiry } from "../../open-questions.ts";
 import * as newCredit from "./9.2.1.2-analyze-approve-new-account-applications/new-credit.ts";
 import * as history from "./9.2.1.3-analyze-credit-scoring-history/payment-history.ts";
 import * as toCome from "./9.2.1.4-forecast-credit-scoring-requirement/checks-to-come.ts";
@@ -42,25 +42,26 @@ export const prompts = {
   },
 } as const;
 
-const newCreditAsking: Asking = { questions: newCredit.questions, ids: "credit-", reads: [Opportunity, Party], mayRead: [Policy], prompt: prompts.reasonsForNewCredit };
-const reviewAsking: Asking = { questions: review.questions, ids: "credit-review-", reads: [Invoice, Payment], mayRead: [Interaction, Policy], prompt: prompts.reasonsForReview };
-const creditWanting: Wanting = { from: change.FROM, wants: change.wants, types: [Customer], reads: [DecisionRecord, Customer, Invoice, Payment], mayRead: [] };
+const SETTLES = ["question", "options", "due", "decides", "candidates"] as const;
+const newCreditAsking: Inquiry = { questions: newCredit.questions, ids: "credit-", reads: [Opportunity, Party], mayRead: [Policy], words: ["reasons"], settles: SETTLES };
+const reviewAsking: Inquiry = { questions: review.questions, ids: "credit-review-", reads: [Invoice, Payment], mayRead: [Interaction, Policy], words: ["reasons"], settles: SETTLES };
+const creditWanting: Asking = { from: change.FROM, wants: change.wants, types: [Customer], reads: [DecisionRecord, Customer, Invoice, Payment], mayRead: [] };
 
 const places = (...types: readonly Parameters<typeof placeOf>[0][]): readonly string[] => types.map(placeOf);
 const newCreditAsked: Check = {
   says: "every sale to a new customer has its credit question open or answered, with reasons that fit the records",
   reads: places(Opportunity, Party, Policy, DecisionRecord),
-  check: (f) => answer(newCredit.figures(f), { leftOut: [...newCredit.sales(f).blocked, ...newCredit.pointless(f)], toDo: unasked(newCreditAsking, f) }),
+  check: (f) => answer(newCredit.figures(f), { leftOut: [...newCredit.sales(f).blocked, ...newCredit.pointless(f)], toDo: notPut(f, newCreditAsking) }),
 };
 const reviewAsked: Check = {
   says: "every customer who buys on credit has this month's review open or answered, with reasons that fit the records",
   reads: places(Invoice, Payment, DecisionRecord, Interaction, Policy),
-  check: (f) => answer(review.figures(f), { leftOut: review.accounts(f).blocked, toDo: unasked(reviewAsking, f) }),
+  check: (f) => answer(review.figures(f), { leftOut: review.accounts(f).blocked, toDo: notPut(f, reviewAsking) }),
 };
 const changeAsked: Check = {
   says: "every decision to stop or restore a customer's credit has been asked of whoever keeps the customer record",
   reads: places(DecisionRecord, Customer, Invoice, Payment, Request),
-  check: (f) => answer(change.figures(f), { leftOut: [...change.changes(f).blocked, ...change.pointless(f), ...overtaken(creditWanting, f)], toDo: unraised(creditWanting, f) }),
+  check: (f) => answer(change.figures(f), { leftOut: [...change.changes(f).blocked, ...change.pointless(f), ...overtaken(f, creditWanting)], toDo: notAsked(f, creditWanting) }),
 };
 
 export const program = process(e9_2_1, {
@@ -79,8 +80,8 @@ export const program = process(e9_2_1, {
       entry: workable("a sale to a new customer has an amount, and the buyer's registered name is known", [Opportunity, Party], newCredit.sales),
       exit: newCreditAsked,
       tasks: {
-        "9.2.1.2.N1": openTask(newCreditAsking, "Open the question how much credit a new customer gets"),
-        "9.2.1.2.N2": renewTask(newCreditAsking, "Bring an open credit question up to date"),
+        "9.2.1.2.N1": ask(newCreditAsking, "Open the question how much credit a new customer gets", prompts.reasonsForNewCredit),
+        "9.2.1.2.N2": askAgain(newCreditAsking, "Bring an open credit question up to date", prompts.reasonsForNewCredit),
       },
     }),
     "9.2.1.3": activity({
@@ -100,8 +101,8 @@ export const program = process(e9_2_1, {
       entry: workable("the bills are there, and the receipts that may have paid the late ones name their bill", [Invoice, Payment], review.accounts),
       exit: reviewAsked,
       tasks: {
-        "9.2.1.5.N1": openTask(reviewAsking, "Open the question what credit a customer should have from now on"),
-        "9.2.1.5.N2": renewTask(reviewAsking, "Bring an open credit review up to date"),
+        "9.2.1.5.N1": ask(reviewAsking, "Open the question what credit a customer should have from now on", prompts.reasonsForReview),
+        "9.2.1.5.N2": askAgain(reviewAsking, "Bring an open credit review up to date", prompts.reasonsForReview),
       },
     }),
     "9.2.1.6": activity({
@@ -115,8 +116,8 @@ export const program = process(e9_2_1, {
       entry: workable("a person decided to stop or restore a customer's credit, and it is clear who the customer is and what they have not paid", [DecisionRecord, Customer, Invoice, Payment], change.changes),
       exit: changeAsked,
       tasks: {
-        "9.2.1.7.N1": raiseTask(creditWanting, "Ask for the credit to be stopped or restored"),
-        "9.2.1.7.N2": rewordTask(creditWanting, "Bring the request up to date"),
+        "9.2.1.7.N1": raise(creditWanting, "Ask for the credit to be stopped or restored"),
+        "9.2.1.7.N2": update(creditWanting, "Bring the request up to date"),
       },
     }),
   },

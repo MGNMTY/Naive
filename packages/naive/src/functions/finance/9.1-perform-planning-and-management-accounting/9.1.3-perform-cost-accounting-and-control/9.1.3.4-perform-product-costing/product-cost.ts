@@ -9,8 +9,11 @@ import { MetricReading } from "../../../../../records/types/metric-reading.recor
 import { PayRun } from "../../../../../records/types/pay-run.record.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";
 import { PurchaseOrder } from "../../../../../records/types/purchase-order.record.ts";
-import { countOfAll, countsIn, currenciesOf, hourOfWork, isActual, lastMonth, lastPayroll, net, planFor, postingsOf, priceOf } from "../../books.ts";
-import { distinct, figuresOf, forEach, listed, needs, needsIfAny, recordsOf, sum, type Worked } from "../../figures.ts";
+import { countOfAll, countsIn, currenciesOf, hourOfWork, isActual, lastPayroll, net, planFor, postingsOf, priceOf } from "../../books.ts";
+import { lastMonth } from "../../../the-books.ts";
+import { distinct, figuresOf, forEach, needs, needsIfAny, type Worked } from "../../figures.ts";
+import { listed, sum } from "../../../figures-and-words.ts";
+import { valuesOf } from "../../../records-of-a-run.ts";
 
 type Part = BillOfMaterials["lines"][number];
 interface Price { readonly value: number; readonly currency: string }
@@ -22,10 +25,10 @@ const lastPrice = (orders: readonly PurchaseOrder[], part: Part): Price | null =
 
 /** A product that can be costed: its approved list of parts and the latest price of each. */
 interface Sheet { readonly product: string; readonly minutes: number; readonly parts: readonly { readonly bought: number; readonly price: Price }[] }
-const productsWithParts = (f: Facts): readonly string[] => distinct(recordsOf(f, BillOfMaterials).filter((b) => b.status === "approved").map((b) => b.product));
+const productsWithParts = (f: Facts): readonly string[] => distinct(valuesOf(f, BillOfMaterials).filter((b) => b.status === "approved").map((b) => b.product));
 /** The sheet of one product, or what it lacks. */
 const sheetOf = (f: Facts, product: string): Sheet | string => {
-  const plan = planFor(f, product), orders = recordsOf(f, PurchaseOrder);
+  const plan = planFor(f, product), orders = valuesOf(f, PurchaseOrder);
   if (!plan) return `${product} has no list of parts in use yet`;
   if (plan.assembly_minutes === undefined) return `the list of parts of ${product} gives no minutes of work`;
   const priced = plan.lines.map((part) => ({ part, price: lastPrice(orders, part), left: 1 - (part.scrap_rate ?? 0) })), lacks = priced.filter((x) => !x.price || x.left <= 0);
@@ -39,7 +42,7 @@ interface Overhead { readonly perMinute: ReadonlyMap<string, number>; readonly l
 /** What one minute of work carries of last month's shared costs, by currency, and the accounts that cannot be shared so. */
 const overheadIn = (f: Facts, month: string): Overhead => {
   const perMinute = new Map<string, number>(), left: string[] = [], postings = postingsOf(f).filter((p) => p.month === month);
-  for (const a of recordsOf(f, LedgerAccount).filter((x) => x.account_type === "expense" && x.cost_driver)) {
+  for (const a of valuesOf(f, LedgerAccount).filter((x) => x.account_type === "expense" && x.cost_driver)) {
     const costs = postings.filter((p) => p.account === a.id), counts = countsIn(f, a.cost_driver ?? "", month), minutes = minutesIn([...counts.values()][0]?.unit), total = countOfAll(counts);
     if (!costs.length) continue;
     if (total === null || total === 0 || minutes === null) { left.push(a.id); continue; }
@@ -49,8 +52,8 @@ const overheadIn = (f: Facts, month: string): Overhead => {
 };
 
 const work = (f: Facts): Worked => {
-  const month = lastMonth(f), hour = hourOfWork(lastPayroll(recordsOf(f, PayRun))), sheets = productsWithParts(f).map((p) => sheetOf(f, p)), ready = sheets.filter((s) => typeof s !== "string");
-  const shared = recordsOf(f, LedgerAccount).length > 0 && recordsOf(f, JournalEntry).length > 0 ? overheadIn(f, month) : null;
+  const month = lastMonth(f.today), hour = hourOfWork(lastPayroll(valuesOf(f, PayRun))), sheets = productsWithParts(f).map((p) => sheetOf(f, p)), ready = sheets.filter((s) => typeof s !== "string");
+  const shared = valuesOf(f, LedgerAccount).length > 0 && valuesOf(f, JournalEntry).length > 0 ? overheadIn(f, month) : null;
   const mixed: string[] = [];
   const costed = forEach(ready.map((s) => s.product), (product) => {
     const sheet = ready.find((s) => s.product === product), price = priceOf(f, product);
@@ -70,7 +73,7 @@ const work = (f: Facts): Worked => {
       } };
     });
   }, sheets.length);
-  const unpriced = ready.filter((s) => !priceOf(f, s.product)).map((s) => s.product), spent = new Set(postingsOf(f).filter((p) => p.month === month).map((p) => p.account)), undriven = recordsOf(f, LedgerAccount).filter((a) => a.account_type === "expense" && !a.cost_driver && spent.has(a.id)).map((a) => a.id);
+  const unpriced = ready.filter((s) => !priceOf(f, s.product)).map((s) => s.product), spent = new Set(postingsOf(f).filter((p) => p.month === month).map((p) => p.account)), undriven = valuesOf(f, LedgerAccount).filter((a) => a.account_type === "expense" && !a.cost_driver && spent.has(a.id)).map((a) => a.id);
   return { figures: costed.figures, notes: [
     ...costed.notes,
     ...sheets.flatMap((s) => typeof s === "string" ? [`There is no sheet for one product, because ${s}.`] : []),
@@ -82,14 +85,14 @@ const work = (f: Facts): Worked => {
   ] };
 };
 
-const drives = (f: Facts): readonly string[] => recordsOf(f, LedgerAccount).flatMap((a) => a.cost_driver ? [a.cost_driver] : []);
+const drives = (f: Facts): readonly string[] => valuesOf(f, LedgerAccount).flatMap((a) => a.cost_driver ? [a.cost_driver] : []);
 export const productCost = {
   entry: both(
     needs(BillOfMaterials, "an approved list of parts with the minutes of work it takes", (_plans, f) => productsWithParts(f).some((p) => planFor(f, p)?.assembly_minutes !== undefined)),
     needs(PurchaseOrder, "an order that gives the price of each material", (_orders, f) => productsWithParts(f).some((p) => typeof sheetOf(f, p) !== "string")),
     needs(PayRun, "a payroll with the hours behind the pay", (runs) => { const last = lastPayroll(runs); return !last || hourOfWork(last) !== null; }),
     needsIfAny(LedgerAccount, "what drives the shared costs", (accounts) => accounts.some((a) => a.cost_driver)),
-    { ...needs(MetricReading, "a count of what drives the shared costs, for each product"), holds: (f: Facts) => { const by = drives(f), counts = recordsOf(f, MetricReading).filter(isActual); return counts.some((r) => r.entity && (!by.length || by.includes(r.metric))) || (counts.length > 0 && !by.length); } },
+    { ...needs(MetricReading, "a count of what drives the shared costs, for each product"), holds: (f: Facts) => { const by = drives(f), counts = valuesOf(f, MetricReading).filter(isActual); return counts.some((r) => r.entity && (!by.length || by.includes(r.metric))) || (counts.length > 0 && !by.length); } },
   ),
   exit: figuresOf("each product that can be costed has its sheet", [BillOfMaterials, PurchaseOrder, PayRun, LedgerAccount, JournalEntry, MetricReading, PriceList], work),
 };

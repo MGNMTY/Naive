@@ -7,8 +7,11 @@ import { JournalEntry } from "../../../../../records/types/journal-entry.record.
 import { LedgerAccount } from "../../../../../records/types/ledger-account.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { SpendRegister } from "../../../../../records/types/spend-register.record.ts";
-import { accountTypesOrGuess, billLines, currenciesOf, lastMonth, monthAfter, monthOf, monthsFrom, net, postingsOf } from "../../books.ts";
-import { byName, distinct, figuresOf, forEach, listed, needs, recordsOf, sum, tidy, together, type Worked } from "../../figures.ts";
+import { accountTypesOrGuess, billLines, currenciesOf, monthAfter, monthOf, monthsFrom, net, postingsOf } from "../../books.ts";
+import { lastMonth } from "../../../the-books.ts";
+import { byName, distinct, figuresOf, forEach, needs, tidy, together, type Worked } from "../../figures.ts";
+import { listed, sum } from "../../../figures-and-words.ts";
+import { valuesOf } from "../../../records-of-a-run.ts";
 
 /** How many months a customer counts as new. */
 const NEW_FOR = 12;
@@ -16,20 +19,20 @@ const NEW_FOR = 12;
 /** The figure for sales a goal gives, with the months it is for when it names a year or a quarter. */
 interface Plan { readonly id: string; readonly target: number; readonly currency: string | undefined; /** Whether only sales to new customers count towards it. */ readonly fromNew: boolean; readonly cycle: Goal["cycle"] }
 const isFigure = (target: string | number | undefined): boolean => target !== undefined && target !== "" && Number.isFinite(Number(target));
-const plansOf = (f: Facts): readonly Plan[] => recordsOf(f, Goal).filter((g) => g.status !== "superseded" && g.status !== "proposed").flatMap((g) => {
+const plansOf = (f: Facts): readonly Plan[] => valuesOf(f, Goal).filter((g) => g.status !== "superseded" && g.status !== "proposed").flatMap((g) => {
   const about = (g.measures ?? []).filter((m) => isFigure(m.target) && /\b(sales|revenue|turnover|sold)\b/i.test(m.statement)), m = about.find((x) => x.primary) ?? about[0];
   return m ? [{ id: g.id, target: Number(m.target), currency: m.unit, fromNew: /\bnew\b/i.test(`${m.statement} ${g.statement}`), cycle: g.cycle }] : [];
 });
 const inCycle = (month: string, cycle: Goal["cycle"]): boolean => cycle === undefined || (Number(month.slice(0, 4)) === cycle.year && (cycle.quarter === undefined || Math.ceil(Number(month.slice(5, 7)) / 3) === cycle.quarter));
 
 const money = (f: Facts): Worked => {
-  const last = lastMonth(f), before = monthAfter(last, -1), first = monthAfter(last, 1 - NEW_FOR), inWindow = (m: string): boolean => m >= first && m <= last;
+  const last = lastMonth(f.today), before = monthAfter(last, -1), first = monthAfter(last, 1 - NEW_FOR), inWindow = (m: string): boolean => m >= first && m <= last;
   const lines = billLines(f, "issued").flatMap((l) => l.customer && l.month <= last ? [{ ...l, customer: l.customer }] : []), joined = new Map<string, string>();
   for (const l of lines) if (!l.credits && l.month < (joined.get(l.customer) ?? "9")) joined.set(l.customer, l.month);
   const isNew = (customer: string): boolean => inWindow(joined.get(customer) ?? ""), isOlder = (customer: string): boolean => (joined.get(customer) ?? "9") < first;
   const all = postingsOf(f), typeOf = accountTypesOrGuess(f, all), costs = all.flatMap((p) => p.customer && typeOf(p) === "expense" && inWindow(p.month) ? [{ ...p, customer: p.customer }] : []), served = costs.filter((p) => !isOlder(p.customer));
-  const traced = recordsOf(f, JournalEntry).length > 0 && (all.length === 0 || costs.length > 0), plans = plansOf(f), sales = lines.filter((l) => isNew(l.customer));
-  const charges = recordsOf(f, SpendRegister).filter((s) => s.campaign && s.last_charged && inWindow(monthOf(s.last_charged)));
+  const traced = valuesOf(f, JournalEntry).length > 0 && (all.length === 0 || costs.length > 0), plans = plansOf(f), sales = lines.filter((l) => isNew(l.customer));
+  const charges = valuesOf(f, SpendRegister).filter((s) => s.campaign && s.last_charged && inWindow(monthOf(s.last_charged)));
 
   const inCurrency = (currency: string): Worked => {
     const own = sales.filter((l) => l.currency === currency), total = sum(own.map((l) => l.amount)), win = sum(charges.filter((s) => s.currency === currency).map((s) => s.amount)), serve = traced ? net(served.filter((p) => p.currency === currency)) : null;
@@ -55,7 +58,7 @@ const money = (f: Facts): Worked => {
 };
 
 const reasons = (f: Facts): Worked => {
-  const why = recordsOf(f, Opportunity).filter((o) => o.pipeline_stage === "won" || o.pipeline_stage === "lost").map((o) => o.outcome?.category ?? "unknown");
+  const why = valuesOf(f, Opportunity).filter((o) => o.pipeline_stage === "won" || o.pipeline_stage === "lost").map((o) => o.outcome?.category ?? "unknown");
   return { notes: [], figures: { "How often each reason for winning or losing came up": byName(distinct(why), (r) => why.filter((w) => w === r).length) } };
 };
 

@@ -8,11 +8,13 @@ import { LedgerAccount } from "../../../../../records/types/ledger-account.recor
 import { Product } from "../../../../../records/types/product.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
 import { net, outlay, planFor } from "../../books.ts";
-import { distinct, figuresOf, forEach, listed, needs, recordsOf, sum, tidy, type Worked } from "../../figures.ts";
+import { distinct, figuresOf, forEach, needs, tidy, type Worked } from "../../figures.ts";
+import { listed, sum } from "../../../figures-and-words.ts";
+import { valuesOf } from "../../../records-of-a-run.ts";
 import { areCosted, BASE, budgetOf, casesOf, projectsFor, uncosted, unitsOf, type Case } from "../product-plans.ts";
 
-const inLife = (f: Facts): readonly Product[] => recordsOf(f, Product).filter((p) => p.status !== undefined && p.status !== "retired");
-const projectsOf = (f: Facts, p: Product): readonly Project[] => projectsFor(f, p, recordsOf(f, Product));
+const inLife = (f: Facts): readonly Product[] => valuesOf(f, Product).filter((p) => p.status !== undefined && p.status !== "retired");
+const projectsOf = (f: Facts, p: Product): readonly Project[] => projectsFor(f, p, valuesOf(f, Product));
 const stage = (c: Case, name: "operation" | "retirement"): Case["lines"] => c.lines.filter((l) => l.life_stage === name);
 /** The cases that say how much of a product will be made. */
 const livesOf = (f: Facts, product: string): readonly Case[] => casesOf(f, product, ["cost", "sales", "demand", "production"]).filter((c) => unitsOf(stage(c, "operation")) > 0);
@@ -23,7 +25,7 @@ const lifeOf = (f: Facts, product: Product): Worked => {
   if (!one || !areCosted(projects) || !base) return { figures: {}, notes: [`${id} is left out, because ${!one ? "no approved list of parts says what one costs" : !base ? "no base case says how many will be made" : "no project says what it costs to develop and launch"}.`] };
   const { currency } = one, development_and_launch = budgetOf(projects, currency);
   const costOf = (c: Case) => { const running = unitsOf(stage(c, "operation")) * one.value + amounts(stage(c, "operation"), currency), retirement = amounts(stage(c, "retirement"), currency); return { development_and_launch, running, retirement, whole: tidy(development_and_launch + running + retirement) }; };
-  const cost = costOf(base), named = outlay(f).filter((p) => p.product === id), spent = tidy(net(named.filter((p) => p.currency === currency))), looked = recordsOf(f, JournalEntry).length > 0;
+  const cost = costOf(base), named = outlay(f).filter((p) => p.product === id), spent = tidy(net(named.filter((p) => p.currency === currency))), looked = valuesOf(f, JournalEntry).length > 0;
   const planned = cases.flatMap((c) => [...stage(c, "operation"), ...stage(c, "retirement")]).map((l) => l.amount?.currency), missing = uncosted(projects, currency), foreign = distinct([...named.map((p) => p.currency), ...planned]).filter((c) => c !== currency);
   return {
     figures: {

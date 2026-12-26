@@ -9,21 +9,23 @@ import { FinancialInstrument } from "../../../../../records/types/financial-inst
 import { LegalMatter } from "../../../../../records/types/legal-matter.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
 import { E9_2_4_6 } from "../../../handles.ts";
-import { asType, one, read, type Entry, type Figures, type Work } from "../../business.ts";
-import { currencyOf, inEach, inWords, total } from "../../money.ts";
+import type { Work } from "../../business.ts";
+import { currencyOf, inEach } from "../../money.ts";
+import { requestOf, type Want } from "../../../asks-for-records.ts";
+import { inWords, sum, type Figures } from "../../../figures-and-words.ts";
+import { asKept, kept, one, type Kept } from "../../../records-of-a-run.ts";
 import { billsOf, dueOf, fileOf, leftInWords, leftOn, mayBePaid, numberOf, type Bill } from "../../receivables.ts";
-import { requestOf, waiting, type Want } from "../../requests.ts";
 
 export const FROM: string = E9_2_4_6;
 export const LOANS = "loan-";
-type Loan = Entry<FinancialInstrument>;
+type Loan = Kept<FinancialInstrument>;
 /** One debt a person chose a route for that this activity carries out. */
-interface Debt { readonly bill: Bill; readonly choice: Entry<DecisionRecord>; readonly name: string; readonly party: string; readonly customer: string; readonly route: "new terms" | "lawyer" }
-const words = (d: Entry<DecisionRecord>): string => d.value.answer ?? "";
-const routeOf = (d: Entry<DecisionRecord>): Debt["route"] | "elsewhere" | null =>
+interface Debt { readonly bill: Bill; readonly choice: Kept<DecisionRecord>; readonly name: string; readonly party: string; readonly customer: string; readonly route: "new terms" | "lawyer" }
+const words = (d: Kept<DecisionRecord>): string => d.value.answer ?? "";
+const routeOf = (d: Kept<DecisionRecord>): Debt["route"] | "elsewhere" | null =>
   /^agree new terms\b/i.test(words(d)) ? "new terms" : /^use a (lawyer|agency)\b/i.test(words(d)) ? "lawyer" : /^(settle for less|give up)\b/i.test(words(d)) ? "elsewhere" : null;
 /** The choices a person made about debts in default (9.2.4.7 asks for them). */
-const choices = (f: Facts): readonly Entry<DecisionRecord>[] => read(f, DecisionRecord).filter((d) => d.id.startsWith("default-") && d.value.status === "decided");
+const choices = (f: Facts): readonly Kept<DecisionRecord>[] => kept(f, DecisionRecord).filter((d) => d.id.startsWith("default-") && d.value.status === "decided");
 
 /** The debts to carry a choice out for, and what the others lack. */
 export const debts = (f: Facts): Work<Debt> => {
@@ -41,11 +43,11 @@ export const debts = (f: Facts): Work<Debt> => {
 };
 
 const loanOf = (f: Facts, b: Bill): Loan | undefined => one(f, FinancialInstrument, `${LOANS}${b.id}`);
-const agreement = (b: Bill): Pick<Want, "wants" | "subject"> => ({ wants: Contract, subject: `${b.id}-loan` });
-const requestFor = (f: Facts, b: Bill): Entry<Request> | undefined => one(f, Request, requestOf({ ...agreement(b), about: "", basis: [] }));
+const agreement = (b: Bill): Pick<Want, "type" | "subject"> => ({ type: Contract, subject: `${b.id}-loan` });
+const requestFor = (f: Facts, b: Bill): Kept<Request> | undefined => one(f, Request, requestOf(agreement(b)));
 /** Whether somebody already writes the agreement up, so both sides would have to agree a change. */
 const isWritten = (f: Facts, b: Bill): boolean => { const r = requestFor(f, b); return r !== undefined && (r.value.status === "approved" || r.value.status === "rejected"); };
-const scheduled = (l: FinancialInstrument): number => total((l.payment_schedule ?? []).map((p) => p.principal?.value ?? 0));
+const scheduled = (l: FinancialInstrument): number => sum((l.payment_schedule ?? []).map((p) => p.principal?.value ?? 0));
 /** Whether a loan states the whole debt, with the rate and the days it is paid back on. */
 const isStated = (f: Facts, b: Bill, l: Loan | undefined): l is Loan => l?.value.status === "proposed" && l.value.principal?.value === leftOn(f, b) && scheduled(l.value) === leftOn(f, b) && l.value.rate_percent !== undefined && l.value.rate_basis !== undefined;
 const on = (f: Facts, route: Debt["route"]): readonly Debt[] => debts(f).ready.filter((d) => d.route === route);
@@ -67,7 +69,7 @@ export const lacksTerms = (r: Rec, f: Facts): boolean => on(f, "new terms").some
 export const showLoan = (r: Rec, f: Facts): string => { const d = on(f, "new terms").find(({ bill: b }) => `${LOANS}${b.id}` === r.id); return d ? `${d.name} owes ${leftInWords(f, d.bill)} on bill ${numberOf(d.bill)}, which becomes a loan.` : r.id; };
 /** Why the terms cannot stand: a rate, and parts that come to the whole debt on days still to come. */
 export const refuseTerms = (r: Rec, f: Facts): string | null => {
-  const l = asType(FinancialInstrument, r)?.value, parts = l?.payment_schedule ?? [];
+  const l = asKept(FinancialInstrument, r)?.value, parts = l?.payment_schedule ?? [];
   if (l?.rate_percent === undefined || l.rate_basis === undefined || !parts.length || !l.principal) return "the loan needs a rate, whether it is fixed or floating, and the days and amounts it is paid back in";
   const { value, currency } = l.principal;
   if (l.rate_percent < 0) return "the rate cannot be below zero";
@@ -76,30 +78,27 @@ export const refuseTerms = (r: Rec, f: Facts): string | null => {
   return scheduled(l) === value ? null : `the parts come to ${inWords(scheduled(l), currency)}, and the loan is ${inWords(value, currency)}`;
 };
 /** The day a loan ends: the last day a part is paid back. */
-export const maturity = (r: Rec): Partial<FinancialInstrument> => { const last = asType(FinancialInstrument, r)?.value.payment_schedule?.map((p) => p.due).toSorted().at(-1); return last ? { maturity_date: last } : {}; };
+export const maturity = (r: Rec): Partial<FinancialInstrument> => { const last = asKept(FinancialInstrument, r)?.value.payment_schedule?.map((p) => p.due).toSorted().at(-1); return last ? { maturity_date: last } : {}; };
 
 /** What to ask external relationships for: the agreement to repay, or a legal matter. */
 export const wants = (f: Facts): readonly Want[] => debts(f).ready.flatMap(({ bill: b, choice, name, customer, route }): readonly Want[] => {
   const basis = [`decision-record/${choice.id}`, `invoice/${b.id}`], l = loanOf(f, b);
   if (route === "lawyer") {
     const why = (choice.value.reasons ?? []).map((r) => r.claim.replace(/\.$/, "")).join(". "), due = dueOf(f, b);
-    return [{ wants: LegalMatter, subject: b.id, basis, about: `Recover ${leftInWords(f, b)} that ${name} owes on bill ${numberOf(b)}${due ? `, due since ${due}` : ""}. The business chose: ${words(choice)}.${why ? ` Its reasons: ${why}.` : ""}` }];
+    return [{ type: LegalMatter, subject: b.id, basis, about: `Recover ${leftInWords(f, b)} that ${name} owes on bill ${numberOf(b)}${due ? `, due since ${due}` : ""}. The business chose: ${words(choice)}.${why ? ` Its reasons: ${why}.` : ""}` }];
   }
   if (!isStated(f, b, l)) return [];
   const parts = (l.value.payment_schedule ?? []).map((p) => `${inWords(p.principal?.value ?? 0, currencyOf(b))} on ${p.due}`).join(" and ");
   return [{ ...agreement(b), basis: [...basis, `customer/${customer}`],
     about: `Write up and get signed the agreement to repay that ${name} made. It accepts that it owes ${leftInWords(f, b)} on bill ${numberOf(b)} as of ${l.value.start_date ?? f.today}. It pays ${parts}, at ${l.value.rate_percent} percent ${l.value.rate_basis} interest a year. While it pays on time, the business does not enforce the debt.` }];
 });
-/** Agreements nobody has taken up that a lawyer replaces, to be withdrawn. */
-export const toWithdraw = (f: Facts): readonly Rec[] => {
-  const dropped = new Set(on(f, "lawyer").flatMap(({ bill: b }) => requestFor(f, b)?.id ?? []));
-  return waiting(f, FROM).filter((r) => dropped.has(r.id)).map((r) => ({ id: r.id, value: { ...r.value, status: "withdrawn" } }));
-};
+/** Whether a request nobody has taken up is for an agreement a lawyer replaces, so that it is taken back. */
+export const isReplaced = (r: Kept<Request>, f: Facts): boolean => on(f, "lawyer").some(({ bill: b }) => requestOf(agreement(b)) === r.id);
 /** What is still to do about the loans, and what only a person can settle. */
 export const unsettled = (f: Facts): { readonly toDo: readonly string[]; readonly leftOut: readonly string[] } => {
   const open = on(f, "new terms").filter(({ bill: b }) => !isWritten(f, b)), ended = open.filter(({ bill: b }) => loanOf(f, b)?.value.status === "retired");
   return {
-    toDo: [...open.filter((d) => !ended.includes(d) && !isStated(f, d.bill, loanOf(f, d.bill))).map(({ bill: b }) => `a person has to accept the loan ${LOANS}${b.id} and state its terms`), ...toCorrect(f).map((r) => `the loan ${r.id} is out of date`), ...toWithdraw(f).map((r) => `the request ${r.id} is not withdrawn yet`)],
+    toDo: [...open.filter((d) => !ended.includes(d) && !isStated(f, d.bill, loanOf(f, d.bill))).map(({ bill: b }) => `a person has to accept the loan ${LOANS}${b.id} and state its terms`), ...toCorrect(f).map((r) => `the loan ${r.id} is out of date`)],
     leftOut: ended.map(({ bill: b }) => `the loan ${LOANS}${b.id} was retired, so a person has to propose it again`),
   };
 };
@@ -107,5 +106,5 @@ export const unsettled = (f: Facts): { readonly toDo: readonly string[]; readonl
 /** The debt behind the choices. One debt is a plain amount, and more are said bill by bill. */
 export const figures = (f: Facts): Figures => {
   const chosen = choices(f).filter((d) => routeOf(d) === "new terms" || routeOf(d) === "lawyer"), rows = debts(f).ready.map((d) => d.bill);
-  return { "The debt to restate, before any interest both sides agree": !chosen.length ? null : rows.length > 1 ? inEach(rows.map(currencyOf), (c) => Object.fromEntries(rows.filter((b) => currencyOf(b) === c).map((b) => [b.id, leftOn(f, b)]))) : total(rows.map((b) => leftOn(f, b))) };
+  return { "The debt to restate, before any interest both sides agree": !chosen.length ? null : rows.length > 1 ? inEach(rows.map(currencyOf), (c) => Object.fromEntries(rows.filter((b) => currencyOf(b) === c).map((b) => [b.id, leftOn(f, b)]))) : sum(rows.map((b) => leftOn(f, b))) };
 };

@@ -10,8 +10,8 @@ import { JournalEntry } from "../../../../records/types/journal-entry.record.ts"
 import { LedgerAccount } from "../../../../records/types/ledger-account.record.ts";
 import { Payment } from "../../../../records/types/payment.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
-import { holds, inWords, rounded, total } from "../../figures-and-words.ts";
-import type { Question } from "../../open-questions.ts";
+import { says, inWords, rounded, total } from "../../figures-and-words.ts";
+import { DRAWN_UP, type Question } from "../../open-questions.ts";
 import { inForce, numberIn, type Limit } from "../../policies-in-force.ts";
 import { fileOf, groupedBy, readerOf, sortedBy, type Kept, type Sorted } from "../../records-of-a-run.ts";
 
@@ -85,7 +85,7 @@ const fixedBy = (d: FinancialInstrument, cur: string): number => {
 export type Position = { readonly cur: string; readonly own: string; readonly rate: Rate; readonly open: number; readonly bills: readonly Invoice[]; readonly cover: readonly FinancialInstrument[]; readonly most: Limit["amount"] | undefined };
 const limitFor = (f: Facts, cur: string): Limit["amount"] | undefined => {
   const all = inForce(f, "treasury").flatMap((p) => p.limits ?? []).filter((l) => l.amount?.currency === ownCurrency(f));
-  return (all.find((l) => holds(l.name, cur)) ?? all.find((l) => /\b(any|each|every|other|foreign)\b.*\bcurrenc/i.test(l.name)))?.amount;
+  return (all.find((l) => says(l.name, cur)) ?? all.find((l) => /\b(any|each|every|other|foreign)\b.*\bcurrenc/i.test(l.name)))?.amount;
 };
 const names = (d: FinancialInstrument, cur: string): boolean => d.principal?.currency === cur || d.contract_rate?.base_currency === cur || d.contract_rate?.quote_currency === cur || (!d.principal && !d.contract_rate);
 const positionLacks = (f: Facts, cur: string): readonly string[] => {
@@ -143,8 +143,8 @@ const questionOn = (f: Facts, p: Position): readonly Question[] => {
   const start = `cover-${cur.toLowerCase()}-`, standing = asked(f).filter((d) => d.id.startsWith(start) && stands(f, d.value)).toSorted((a, b) => b.id.localeCompare(a.id))[0];
   const day = p.bills.map((i) => i.due_date).filter(isDay).filter((d) => d >= f.today).toSorted()[0], hoped = expectedFlows(f).filter((x) => x.currency === cur), policies = inForce(f, "treasury"), rate = p.rate.record, cash = cashHeld(f)[cur] ?? 0, must = mustSay(p, hoped);
   return [{
-    id: `${start}${f.today}`, ...(standing ? { standing } : {}), opensWith: { provenance: { drafted_by: { kind: "agent" } } },
-    settled: {
+    id: `${start}${f.today}`, ...(standing ? { standing } : {}),
+    opensWith: DRAWN_UP, settled: {
       question: `How much of our open ${cur} do we cover${day === undefined ? "" : ` before ${day}`}?`, ...(day === undefined ? {} : { due: `${day}T00:00:00Z` }),
       options: [...(most === null ? [] : [`Cover ${inWords(open - most, own)} of it, which leaves the ${inWords(most, own)} the policy allows`]), `Cover all ${inWords(open, own)} of it`, "Cover nothing and carry the risk"],
     },

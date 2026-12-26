@@ -5,17 +5,19 @@ import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
 import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { Lease } from "../../../../../records/types/lease.record.ts";
 import { PurchaseOrder } from "../../../../../records/types/purchase-order.record.ts";
-import { goodEnough, inWords, listed, recordsOf, rounded, wantOf, type Asks, type Figures, type Kept, type Want } from "../../../figures-and-requests.ts";
+import { requestOf, type Guarded, type Want } from "../../../asks-for-records.ts";
+import { amountInWords, listed, rounded, type Figures } from "../../../figures-and-words.ts";
+import { goodEnough, kept, type Kept } from "../../../records-of-a-run.ts";
 
 type Asset = Kept<FixedAsset>;
 type Bill = Kept<Invoice>;
 type Order = Kept<PurchaseOrder>;
 type BillLine = Invoice["lines"][number];
 
-const known = (f: Facts): readonly Asset[] => recordsOf(f, FixedAsset);
+const known = (f: Facts): readonly Asset[] => kept(f, FixedAsset);
 /** An asset that has left keeps its entry, and nothing about it is asked any more. */
 const held = (f: Facts): readonly Asset[] => known(f).filter((a) => a.value.status !== "disposed");
-const bills = (f: Facts): readonly Bill[] => recordsOf(f, Invoice).filter((b) => b.value.direction === "received" && (b.value.kind ?? "invoice") === "invoice" && b.value.status !== "void" && b.value.status !== "draft");
+const bills = (f: Facts): readonly Bill[] => kept(f, Invoice).filter((b) => b.value.direction === "received" && (b.value.kind ?? "invoice") === "invoice" && b.value.status !== "void" && b.value.status !== "draft");
 
 /** The bill an asset came from: one that names it, or the only one for the spend its entry names. */
 const billOf = (f: Facts, a: Asset): Bill | undefined => {
@@ -27,19 +29,19 @@ const lineOf = (b: Bill, name: string): BillLine | undefined => b.value.lines.fi
 /** What one of the things on a line cost. */
 const costOf = (l: BillLine) => ({ value: l.unit_price?.value ?? rounded(l.line_amount.value / (l.quantity ?? 1)), currency: l.line_amount.currency });
 /** The order a bill names, or without a bill any order, as long as one of its lines names the thing. */
-const orderOf = (f: Facts, name: string, bill?: Bill): Order | undefined => recordsOf(f, PurchaseOrder).find((o) => (bill?.value.order === undefined || bill.value.order === o.id) && o.value.lines.some((l) => l.item === name));
+const orderOf = (f: Facts, name: string, bill?: Bill): Order | undefined => kept(f, PurchaseOrder).find((o) => (bill?.value.order === undefined || bill.value.order === o.id) && o.value.lines.some((l) => l.item === name));
 
 const correct = (f: Facts, a: Asset): Want | null => {
   const { name, cost, currency, ownership } = a.value, bill = billOf(f, a), line = bill && lineOf(bill, name), order = orderOf(f, name, bill), ordered = order?.value.lines.find((l) => l.item === name);
-  const who = `${name} (${a.id})`, onRegister = `${inWords({ value: cost, currency })} on the register`, namesakes = known(f).filter((x) => x.value.name === name), says: string[] = [];
+  const who = `${name} (${a.id})`, onRegister = `${amountInWords({ value: cost, currency })} on the register`, namesakes = known(f).filter((x) => x.value.name === name), says: string[] = [];
   const billed = line && costOf(line);
-  if (bill && billed && billed.currency === currency && billed.value !== cost) says.push(`${who} cost ${inWords(billed)} on ${bill.id} and ${onRegister}.`);
-  if (!bill && ownership === "owned") says.push(order && ordered ? `${who} cost ${inWords({ value: ordered.unit_price, currency: order.value.currency })} on ${order.id} and ${onRegister}, and no bill proves it.` : `${who} cost ${onRegister}, and no bill or order proves it.`);
+  if (bill && billed && billed.currency === currency && billed.value !== cost) says.push(`${who} cost ${amountInWords(billed)} on ${bill.id} and ${onRegister}.`);
+  if (!bill && ownership === "owned") says.push(order && ordered ? `${who} cost ${amountInWords({ value: ordered.unit_price, currency: order.value.currency })} on ${order.id} and ${onRegister}, and no bill proves it.` : `${who} cost ${onRegister}, and no bill or order proves it.`);
   if (!a.value.useful_life_months && (ownership === "owned" || ownership === "contributed")) says.push(`${who} has no useful life.`);
   if (order?.value.status === "cancelled") says.push(`${order.id} was cancelled, so check that ${name} came.`);
   // Fewer on the register than came is said once, beside the first of them.
   else if (order && ordered && (order.value.status === "received" || order.value.status === "closed") && ordered.quantity > namesakes.length && namesakes[0]?.id === a.id) says.push(`${order.id} is for ${ordered.quantity} of ${name} and the register has ${namesakes.length}.`);
-  return says.length ? { ...wantOf(FixedAsset, `${a.id}-correction`, [a.id, ...(bill ? [bill.id] : []), ...(order ? [order.id] : [])]), about: says.join(" ") } : null;
+  return says.length ? { type: FixedAsset, subject: `${a.id}-correction`, basis: [a.id, ...(bill ? [bill.id] : []), ...(order ? [order.id] : [])], about: says.join(" ") } : null;
 };
 
 /** The accounts the bills of registered assets are booked to. A bill booked to another account bought something else. */
@@ -49,14 +51,14 @@ const mayBeAssets = (f: Facts, b: Bill): readonly BillLine[] => { const accounts
 const withoutEntry = (f: Facts): readonly Bill[] => { const matched = new Set(known(f).map((a) => billOf(f, a)?.id)); return bills(f).filter((b) => !matched.has(b.id) && mayBeAssets(f, b).length > 0); };
 const enterBill = (f: Facts, b: Bill): Want => {
   const lines = mayBeAssets(f, b), order = orderOf(f, lines[0]?.description ?? "", b);
-  return { ...wantOf(FixedAsset, b.id, [b.id, ...(order ? [order.id] : [])]), about: `${b.id} is for ${listed(lines.map((l) => `${l.description} at ${inWords(l.line_amount)}`))} and the register has no entry for ${lines.length > 1 ? "them" : "it"}.` };
+  return { type: FixedAsset, subject: b.id, basis: [b.id, ...(order ? [order.id] : [])], about: `${b.id} is for ${listed(lines.map((l) => `${l.description} at ${amountInWords(l.line_amount)}`))} and the register has no entry for ${lines.length > 1 ? "them" : "it"}.` };
 };
 
 /** A lease of equipment or a vehicle brings an asset in once it is signed. A lease of a room does not. */
-const leases = (f: Facts): readonly Kept<Lease>[] => recordsOf(f, Lease).filter((l) => (l.value.kind === "equipment" || l.value.kind === "vehicle") && l.value.status !== "proposed");
+const leases = (f: Facts): readonly Kept<Lease>[] => kept(f, Lease).filter((l) => (l.value.kind === "equipment" || l.value.kind === "vehicle") && l.value.status !== "proposed");
 const notEntered = (f: Facts): readonly Kept<Lease>[] => leases(f).filter((l) => !known(f).some((a) => a.value.lease === l.id));
 const enterLease = (l: Kept<Lease>): Want => ({
-  ...wantOf(FixedAsset, l.id, [l.id]),
+  type: FixedAsset, subject: l.id, basis: [l.id],
   about: l.value.status === "ended" ? `${l.id} has ended, so say whether its ${l.value.kind} went back or was bought.` : `${l.id} holds ${l.value.kind === "equipment" ? "equipment" : "a vehicle"} ${l.value.end ? `until ${l.value.end}` : "with no end date"} and the register has no entry for it.`,
 });
 
@@ -66,10 +68,10 @@ const missingForRegister = (f: Facts): readonly string[] => [
 ];
 const wants = (f: Facts): readonly Want[] => [...held(f).flatMap((a) => correct(f, a) ?? []), ...withoutEntry(f).map((b) => enterBill(f, b)), ...notEntered(f).map(enterLease)];
 const ready = goodEnough({ says: "the leases are listed and signed, and each bill says which line is the asset", needs: [Lease], weighs: [FixedAsset, Invoice], lacking: missingForRegister });
-export const correctionsWanted: Asks<Want> = {
-  from: "9.3.3.2", reads: [Lease], mayRead: [FixedAsset, Invoice, PurchaseOrder], ready, wants,
+export const correctionsWanted: Guarded = {
+  from: "9.3.3.2", types: [FixedAsset], reads: [Lease], mayRead: [FixedAsset, Invoice, PurchaseOrder], ready, wants,
   // The difference is gone, or the asset has left.
-  over: (r, f) => ready.holds(f) && !wants(f).some((w) => w.id === r.id),
+  over: (r, f) => ready.holds(f) && !wants(f).some((w) => requestOf(w) === r.id),
 };
 export const registerGaps = (f: Facts): Figures => ({
   "Assets billed or leased but not on the register, and entries nothing proves": {

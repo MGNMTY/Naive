@@ -3,10 +3,10 @@
 
 import { e9_7_4 } from "./element.ts";
 import { foreignCurrencyRule } from "./9.7.4.6-process-and-oversee-foreign-currency-transactions/foreign-currency.ts";
-import { create, modify, modifyRaised, placeOf } from "../../../../engine/program/acts.ts";
-import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { placeOf } from "../../../../engine/program/acts.ts";
+import { activity, asWhen, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
-import { askForRecord, correctRequest, FIRM, firmsEntry, firmsExit, refuseReasons, toAsk, toAskAgain } from "./9.7.4.2-manage-financial-intermediary-relationships/firms.ts";
+import { firmQuestions, firmsEntry, firmsExit, recordsWanted } from "./9.7.4.2-manage-financial-intermediary-relationships/firms.ts";
 import { liquidityEntry, liquidityExit } from "./9.7.4.3-manage-liquidity/liquidity.ts";
 import { exposureEntry, exposureExit } from "./9.7.4.4-manage-issuer-exposure/issuer-exposure.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
@@ -22,6 +22,8 @@ import { PolicyException } from "../../../../records/types/policy-exception.reco
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Raise } from "../../../../records/types/raise.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
+import { asksInCode } from "../../asks-for-records.ts";
+import { ask, askAgain } from "../../open-questions.ts";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
 export const prompts = {
@@ -49,10 +51,9 @@ export const program = process(e9_7_4, {
       entry: firmsEntry,
       exit: { says: "the founder is asked about every bank or broker a raise names, and its record is asked for", reads: [Party, Partner, Investor, Raise, Policy, Request, DecisionRecord].map(placeOf), check: firmsExit },
       tasks: {
-        "9.7.4.2.N1": task.worker.generate({ title: "Ask the founder about each firm", act: create(DecisionRecord, "id", { ids: [FIRM] }), reads: [Party, Raise], mayRead: [Investor, Policy], fills: ["reasons"], prompt: prompts.weighFirm, each: toAsk, refuse: refuseReasons }),
-        "9.7.4.2.N2": task.worker.generate({ title: "Bring an open question up to date", act: modify(DecisionRecord, ["question", "options", "reasons"], { ids: [FIRM] }), reads: [Party, Raise], mayRead: [Investor, Policy], fills: ["reasons"], prompt: prompts.weighFirmAgain, each: toAskAgain, refuse: refuseReasons }),
-        "9.7.4.2.N3": task.code.compute({ title: "Ask for the firm to be put on record as proposed", act: create(Request), reads: [Party, Raise], mayRead: [Investor, Partner], compute: askForRecord }),
-        "9.7.4.2.N4": task.code.compute({ title: "Bring that request up to date", act: modifyRaised(Request, ["about", "basis"]), reads: [Party, Raise], mayRead: [Investor, Partner], compute: correctRequest }),
+        "9.7.4.2.N1": ask(firmQuestions, "Ask the founder about each firm", prompts.weighFirm),
+        "9.7.4.2.N2": askAgain(firmQuestions, "Bring an open question up to date", prompts.weighFirmAgain),
+        ...asksInCode(recordsWanted, "Ask for the firm to be put on record as proposed", 3),
       },
     }),
     "9.7.4.3": activity({

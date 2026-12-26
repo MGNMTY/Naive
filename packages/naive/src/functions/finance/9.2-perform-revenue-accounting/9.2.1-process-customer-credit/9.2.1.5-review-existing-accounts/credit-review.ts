@@ -3,9 +3,11 @@
 import type { Facts } from "../../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
-import { numbersIn, read, type Entry, type Figures, type Work } from "../../business.ts";
-import { by, currencyOf, inEach, total } from "../../money.ts";
-import { isOpen, type Question } from "../../questions.ts";
+import { numbersIn, type Work } from "../../business.ts";
+import { by, currencyOf, inEach } from "../../money.ts";
+import { sum, type Figures } from "../../../figures-and-words.ts";
+import { DRAWN_UP, isOpen, type Question } from "../../../open-questions.ts";
+import { kept, type Kept } from "../../../records-of-a-run.ts";
 import { billsOf, customerOf, dueOf, lateToday, leftInWords, leftOn, maybePaidBy, mostOwed, receiptsOf, type Bill } from "../../receivables.ts";
 import { amountIn, creditDecisions, creditPolicy } from "../credit-policy.ts";
 
@@ -29,14 +31,14 @@ const creditToday = (f: Facts, customer: string): string => {
   return limit ? `Today it is ${limit}.` : /^stop\b/i.test(newest?.value.answer ?? "") ? "Today it is stopped." : "No limit is on record.";
 };
 /** What the customer said last, where somebody wrote it down. */
-const lastSaid = (f: Facts, customer: string): Entry<Interaction> | undefined =>
-  read(f, Interaction).filter(({ value: i }) => i.customer === customer && i.outcome !== undefined).toSorted((a, b) => b.value.happened_at.localeCompare(a.value.happened_at))[0];
+const lastSaid = (f: Facts, customer: string): Kept<Interaction> | undefined =>
+  kept(f, Interaction).filter(({ value: i }) => i.customer === customer && i.outcome !== undefined).toSorted((a, b) => b.value.happened_at.localeCompare(a.value.happened_at))[0];
 /** The policy's rules about paying late or about credit. */
 const rulesOf = (f: Facts): readonly string[] => (creditPolicy(f)?.value.rules ?? []).filter((r) => /\b(late|credit|owe[ds]?|overdue|limit)\b/i.test(r.text)).map((r) => r.text);
 
 /** The review of a customer: the one still open, or this month's. */
 const reviewOf = (f: Facts, customer: string): string => {
-  const start = `credit-review-${customer}-`, open = read(f, DecisionRecord).find((d) => isOpen(d) && d.id.startsWith(start) && /^\d{4}-\d{2}$/.test(d.id.slice(start.length)));
+  const start = `credit-review-${customer}-`, open = kept(f, DecisionRecord).find((d) => isOpen(d) && d.id.startsWith(start) && /^\d{4}-\d{2}$/.test(d.id.slice(start.length)));
   return open?.id ?? `${start}${f.today.slice(0, 7)}`;
 };
 export const questions = (f: Facts): readonly Question[] => accounts(f).ready.map(({ customer, bills }) => {
@@ -44,12 +46,12 @@ export const questions = (f: Facts): readonly Question[] => accounts(f).ready.ma
   const said = lastSaid(f, customer), earlier = creditDecisions(f, customer)[0], rules = rulesOf(f), named = new Set(bills.map((b) => b.id));
   return {
     id: reviewOf(f, customer),
-    settled: { question: `What credit should ${customer} have from now on? ${creditToday(f, customer)}`, options: ["Keep the credit", "Raise the credit", "Lower the credit", "Stop the credit"] },
-    mustSay: [
+    opensWith: DRAWN_UP, settled: { question: `What credit should ${customer} have from now on? ${creditToday(f, customer)}`, options: ["Keep the credit", "Raise the credit", "Lower the credit", "Stop the credit"] },
+    held: { must: [
       ...late.map((b) => leftInWords(f, b)), ...(late.length || next === undefined ? [] : [next]), ...(said?.value.outcome ? [said.value.outcome] : []),
       ...rules.flatMap(numbersIn), ...(earlier?.value.reasons ?? []).flatMap((r) => numbersIn(r.claim)),
-    ],
-    shown: {
+    ], grows: true },
+    inputs: {
       bills: bills.map((b) => ({ ...b.value, still_owed: leftInWords(f, b), days_late: lateToday(f, b).days })), payments: receiptsOf(f).filter((p) => named.has(p.value.invoice ?? "")).map((p) => p.value),
       earlier_decision: earlier?.value ?? "none", last_said: said?.value ?? "nobody wrote down what this customer said", policy_rules: rules,
     },
@@ -59,8 +61,8 @@ export const questions = (f: Facts): readonly Question[] => accounts(f).ready.ma
 export const figures = (f: Facts): Figures => {
   const bills = accounts(f).ready.flatMap((a) => a.bills), each = <T>(figure: (_bills: readonly Bill[]) => T) => inEach(bills.map(currencyOf), (c) => by(bills.filter((b) => currencyOf(b) === c), customerOf, figure));
   return {
-    "What the customer owes today and how much of it is late": each((own) => ({ owes: total(own.map((b) => leftOn(f, b))), late: total(own.map((b) => lateToday(f, b).amount)) })),
-    "How much they bought on credit each year": each((own) => by(own, (b) => b.value.issue_date.slice(0, 4), (year) => total(year.map((b) => b.value.payable_amount.value)))),
+    "What the customer owes today and how much of it is late": each((own) => ({ owes: sum(own.map((b) => leftOn(f, b))), late: sum(own.map((b) => lateToday(f, b).amount)) })),
+    "How much they bought on credit each year": each((own) => by(own, (b) => b.value.issue_date.slice(0, 4), (year) => sum(year.map((b) => b.value.payable_amount.value)))),
     "The most they have owed at one time": each((own) => mostOwed(f, own)),
   };
 };

@@ -6,11 +6,14 @@ import { JournalEntry } from "../../../../../records/types/journal-entry.record.
 import { LedgerAccount } from "../../../../../records/types/ledger-account.record.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 import { OrgUnit } from "../../../../../records/types/org-unit.record.ts";
-import { accountTypes, booksArePosted, countsIn, currenciesOf, lastMonth, postingsOf, profitOf, type Posting } from "../../books.ts";
-import { byName, distinct, figuresOf, forEach, listed, needs, per, recordsOf, sum, tidy, type Worked } from "../../figures.ts";
+import { accountTypes, booksArePosted, countsIn, currenciesOf, postingsOf, profitOf, type Posting } from "../../books.ts";
+import { lastMonth } from "../../../the-books.ts";
+import { byName, distinct, figuresOf, forEach, needs, per, tidy, type Worked } from "../../figures.ts";
+import { listed, sum } from "../../../figures-and-words.ts";
+import { valuesOf } from "../../../records-of-a-run.ts";
 
 /** The units that run or have run. One that closed keeps its results up to that day, and one only proposed has none. */
-const unitsOf = (f: Facts): readonly OrgUnit[] => recordsOf(f, OrgUnit).filter((u) => u.status === "active" || u.status === "retired");
+const unitsOf = (f: Facts): readonly OrgUnit[] => valuesOf(f, OrgUnit).filter((u) => u.status === "active" || u.status === "retired");
 
 /** The unit at the top of each unit's line, itself when it sits under none. A line that comes back on itself ends where it does. */
 const topsOf = (units: readonly OrgUnit[]): ReadonlyMap<string, string> => {
@@ -24,8 +27,8 @@ const topsOf = (units: readonly OrgUnit[]): ReadonlyMap<string, string> => {
 };
 
 const work = (f: Facts): Worked => {
-  const units = unitsOf(f), top = topsOf(units), month = lastMonth(f), typeOf = accountTypes(f), posted = postingsOf(f).filter((p) => p.month === month);
-  const all = posted.filter((p) => typeOf(p) === "income" || typeOf(p) === "expense"), driverOf = new Map(recordsOf(f, LedgerAccount).map((a) => [a.id, a.cost_driver]));
+  const units = unitsOf(f), top = topsOf(units), month = lastMonth(f.today), typeOf = accountTypes(f), posted = postingsOf(f).filter((p) => p.month === month);
+  const all = posted.filter((p) => typeOf(p) === "income" || typeOf(p) === "expense"), driverOf = new Map(valuesOf(f, LedgerAccount).map((a) => [a.id, a.cost_driver]));
   const heads = distinct([...top].filter(([id, t]) => id !== t).map(([, t]) => t)), earning = units.filter((u) => !heads.includes(u.id));
   const unsorted = distinct(posted.filter((p) => typeOf(p) === undefined).map((p) => p.account || "a blank account")), headless = units.filter((u) => !u.head);
 
@@ -38,7 +41,7 @@ const work = (f: Facts): Worked => {
     const postings = all.filter((p) => p.currency === currency), of = (unit: string, type: string): readonly Posting[] => postings.filter((p) => p.unit === unit && typeOf(p) === type);
     const carried = new Map(heads.length ? earning.map((u) => [u.id, 0]) : []), notes: string[] = [];
     for (const office of heads) for (const account of distinct(of(office, "expense").map((p) => p.account))) {
-      const cost = -profitOf(of(office, "expense").filter((p) => p.account === account)), driver = driverOf.get(account), shares = driver === undefined ? null : used(driver, office), total = sum(shares?.values() ?? []);
+      const cost = -profitOf(of(office, "expense").filter((p) => p.account === account)), driver = driverOf.get(account), shares = driver === undefined ? null : used(driver, office), total = sum([...shares?.values() ?? []]);
       if (!shares || total === 0) notes.push(driver === undefined ? `Nothing says what ${account} is shared by, so it stays at ${office}.` : `The count of ${driver} for ${month} misses a unit, so ${account} stays at ${office}.`);
       else for (const [unit, n] of shares) carried.set(unit, (carried.get(unit) ?? 0) + cost * n / total);
     }
@@ -69,7 +72,7 @@ export const unitProfit = {
     needs(OrgUnit, "the units of the business, with who leads them", (_units, f) => unitsOf(f).some((u) => u.head)),
     needs(LedgerAccount, "the list of accounts"),
     // Without a cost that is shared by a count, no count is needed.
-    { ...needs(MetricReading, "a count of what the head office costs are shared by"), holds: (f: Facts) => recordsOf(f, MetricReading).length > 0 || !recordsOf(f, LedgerAccount).some((a) => a.cost_driver) },
+    { ...needs(MetricReading, "a count of what the head office costs are shared by"), holds: (f: Facts) => valuesOf(f, MetricReading).length > 0 || !valuesOf(f, LedgerAccount).some((a) => a.cost_driver) },
   ),
   exit: figuresOf("each unit's profit adds up to the profit of the business", [JournalEntry, OrgUnit, LedgerAccount, MetricReading], work),
 };

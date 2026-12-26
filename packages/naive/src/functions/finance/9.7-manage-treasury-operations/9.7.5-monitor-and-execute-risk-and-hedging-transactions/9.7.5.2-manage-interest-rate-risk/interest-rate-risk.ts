@@ -4,7 +4,9 @@
 import type { Facts } from "../../../../../engine/program/program.ts";
 import { FinancialInstrument } from "../../../../../records/types/financial-instrument.record.ts";
 import { forecastLines } from "../../cash-forecast.ts";
-import { amountsIn, cents, kept, leftOut, limitsOn, ready, say, split, sum, todayOf, wordsOnly, type Kept } from "../../treasury-records.ts";
+import { amountsIn, limitsOn, ready, split, wordsOnly } from "../../treasury-records.ts";
+import { leftOut, rounded, say, sum } from "../../../figures-and-words.ts";
+import { kept, todayOf, type Kept } from "../../../records-of-a-run.ts";
 
 const running = (f: Facts): readonly Kept<FinancialInstrument>[] => kept(f, FinancialInstrument).filter((i) => i.value.status === "active" && (!i.value.maturity_date || i.value.maturity_date >= todayOf(f)));
 const loans = (f: Facts): readonly Kept<FinancialInstrument>[] => running(f).filter((i) => i.value.kind === "loan" || i.value.kind === "lease-finance");
@@ -29,8 +31,8 @@ export const interestEntry = ready("loans and investments, with whether the rate
 export const interestExit = (f: Facts): { readonly ok: boolean; readonly why: string } => {
   const limits = limitsOn(f, /\brates?\b|interest|loan|borrow/i, /not covered|uncovered|unhedged|without cover|left open/i), more = expected(f), due = dues(f);
   const owed = [...new Set([...loans(f).flatMap((i) => i.value.principal ? [i.value.principal.currency] : []), ...more.map((m) => m.currency)])], currencies = owed.length ? owed : limits.flatMap((l) => l.amount ? [l.amount.currency] : []);
-  const open = (c: string): number => cents(amount(moving(f), c) - amount(covers(f), c)), aPoint = (n: number): number => cents(Math.max(0, n) / 100);
-  const left = (c: string): number | null => { const most = amountsIn(limits, c); return most.length ? Math.max(0, cents(open(c) - Math.min(...most))) : null; };
+  const open = (c: string): number => rounded(amount(moving(f), c) - amount(covers(f), c)), aPoint = (n: number): number => rounded(Math.max(0, n) / 100);
+  const left = (c: string): number | null => { const most = amountsIn(limits, c); return most.length ? Math.max(0, rounded(open(c) - Math.min(...most))) : null; };
   return { ok: true, why: say({
     "What a one point rise in rates would cost in a year after cover, today and once the borrowing expected is added":
       split(currencies, (c) => ({ today: aPoint(open(c)), ...(more.some((m) => m.currency === c) ? { expected: aPoint(open(c) + sum(more.filter((m) => m.currency === c).map((m) => m.value))) } : {}) })),

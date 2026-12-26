@@ -5,8 +5,10 @@ import { DecisionRecord } from "../../../../records/types/decision-record.record
 import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { TaxRegistration } from "../../../../records/types/tax-registration.record.ts";
-import { cents, kept, leftOut, plain, type Findings } from "../../asks-for-records.ts";
-import type { Choice, Chooser } from "../tax-decisions.ts";
+import { leftOut, rounded } from "../../figures-and-words.ts";
+import { plain, type Findings } from "../../findings.ts";
+import { valuesOf } from "../../records-of-a-run.ts";
+import { choosing, type Choice } from "../tax-decisions.ts";
 import { byId, dueOf, isBooked, isOften, isSalesTax, nameOfTax, NO_STRATEGY, periodBefore, refOf, strategyOf, sum, taxDuties, taxLines, type Due, type Money } from "../tax-records.ts";
 
 const nothing: Findings = { wants: [], lacks: [], figures: {} };
@@ -22,20 +24,20 @@ const incomeOf = (e: JournalEntry): Money | null => {
 interface Question { readonly entry: JournalEntry; readonly income: Money }
 interface Rated { readonly reg: TaxRegistration; readonly rate: number; readonly next: Exclude<Due, { readonly lacks: string }> }
 const questionsOf = (f: Facts): { readonly lacks: readonly string[] } | { readonly rated: readonly Rated[]; readonly questions: readonly Question[]; readonly unexplained: readonly string[] } | null => {
-  const regs = kept(f, TaxRegistration).filter((r) => isSalesTax(r) && r.status !== "retired" && !r.exemption_reason).toSorted(byId);
+  const regs = valuesOf(f, TaxRegistration).filter((r) => isSalesTax(r) && r.status !== "retired" && !r.exemption_reason).toSorted(byId);
   if (!regs.length) return null;
   const all = regs.map((reg) => ({ reg, next: next(f, reg) })), rated = all.flatMap(({ reg, next: n }) => reg.rate_percent === undefined || "lacks" in n ? [] : [{ reg, rate: reg.rate_percent, next: n }]);
   if (!rated.length) return { lacks: all.flatMap(({ reg, next: n }) => [...(reg.rate_percent === undefined ? [`the rate on the tax registration ${reg.id}`] : []), ...("lacks" in n ? [n.lacks] : [])]) };
   if (!strategyOf(f)) return { lacks: [NO_STRATEGY] };
   // What an earlier return already settled is not asked again.
   const since = rated.map(({ reg, next: n }) => { const often = "due" in n ? [reg.filing_frequency, n.duty?.recurrence].find(isOften) : undefined; return "due" in n && often ? periodBefore(often, n.due).start : ""; }).toSorted()[0] ?? "";
-  const open = kept(f, JournalEntry).toSorted(byId).flatMap((entry) => { const income = entry.entry_date >= since ? incomeOf(entry) : null; return income ? [{ entry, income }] : []; }), questions = open.filter((q) => q.entry.explanation), unexplained = open.filter((q) => !q.entry.explanation).map((q) => q.entry.id);
+  const open = valuesOf(f, JournalEntry).toSorted(byId).flatMap((entry) => { const income = entry.entry_date >= since ? incomeOf(entry) : null; return income ? [{ entry, income }] : []; }), questions = open.filter((q) => q.entry.explanation), unexplained = open.filter((q) => !q.entry.explanation).map((q) => q.entry.id);
   return unexplained.length && !questions.length ? { lacks: unexplained.map((id) => `what the journal entry ${id} was for, in its explanation`) } : { rated, questions, unexplained };
 };
 /** The next return, where a registration with no date still lets a question be asked. */
 const next = (f: Facts, r: TaxRegistration): Due => !r.next_due && !taxDuties(f).length ? { none: true } : dueOf(f, r);
 const optionId = (rated: readonly Rated[], r: Rated): string => rated.length === 1 ? "taxed" : `taxed-${r.reg.id}`;
-const costOf = (income: Money, rate: number): number => cents(income.value * rate / 100);
+const costOf = (income: Money, rate: number): number => rounded(income.value * rate / 100);
 const questionChoices = (f: Facts): readonly Choice[] => {
   const found = questionsOf(f), strategy = strategyOf(f);
   if (!found || "lacks" in found || !strategy) return [];
@@ -61,4 +63,4 @@ const questionFindings = (f: Facts): Findings => {
     figures: { "The tax each option would cost": Object.fromEntries(found.questions.map(({ entry, income }) => [entry.id, { ...Object.fromEntries(found.rated.map((r) => [optionId(found.rated, r), costOf(income, r.rate)])), "not-taxed": 0 }])) },
   };
 };
-export const taxQuestions: Chooser = { from: "9.9.2.1", ids: "tax-question-", needs: [JournalEntry, TaxRegistration, Obligation, DecisionRecord], find: questionFindings, choices: questionChoices };
+export const taxQuestions = choosing({ from: "9.9.2.1", reads: [JournalEntry, TaxRegistration, Obligation, DecisionRecord], find: questionFindings }, "tax-question-", questionChoices);

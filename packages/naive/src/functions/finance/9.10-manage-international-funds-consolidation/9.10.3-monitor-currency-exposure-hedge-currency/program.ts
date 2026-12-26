@@ -19,7 +19,7 @@ import { LedgerAccount } from "../../../../records/types/ledger-account.record.t
 import { Payment } from "../../../../records/types/payment.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { metWith } from "../../figures-and-words.ts";
-import { notPut, questionTasks } from "../../open-questions.ts";
+import { ask, askAgain, notPut, type Inquiry } from "../../open-questions.ts";
 import { lacksNothing, nobodyMade } from "../../records-of-a-run.ts";
 
 const REASONS = [
@@ -35,6 +35,11 @@ export const prompts = {
 
 const NEEDS = [Invoice, Payment, LedgerAccount, JournalEntry, ExchangeRate, FinancialInstrument] as const, READS = [...NEEDS, Forecast, Policy] as const;
 
+const cover: Inquiry = {
+  ids: "cover-", reads: NEEDS, mayRead: [Forecast, Policy], words: ["reasons"], settles: ["question", "options", "due"],
+  questions: (f) => (hasOneCurrency(f) ? [] : coverQuestions(f)), finish: (_q, d, f) => ({ reasons: reasonsWithKinds(f, d) }),
+};
+
 export const program = process(e9_10_3, {
   title: "Monitor currency exposure/hedge currency",
   activities: {
@@ -49,17 +54,17 @@ export const program = process(e9_10_3, {
         says: "a person is asked about every currency with more open than the policy allows", reads: [...READS, DecisionRecord].map(placeOf),
         check: (f) => {
           if (hasOneCurrency(f)) return { ok: true, why: "every amount on record is in one currency, so nothing is open in another" };
-          const { ready, waits } = positions(f), left = notPut(coverQuestions(f));
+          const { ready, waits } = positions(f), left = notPut(f, cover);
           return left.length ? { ok: false, why: left.join("; ") } : metWith({
             "What is due to come in and go out in each currency, and when": flows(f), "The cash held in each currency": cashHeld(f),
             "The position left open after cover, in the business's own currency": openPositions(ready), "What a bad move in the rate would cost": costOfABadMove(f, ready),
           }, waits);
         },
       },
-      tasks: questionTasks({
-        from: "9.10.3.N1", title: "Ask how much of an open currency to cover", ids: "cover-", reads: NEEDS, mayRead: [Forecast, Policy], words: ["reasons"], settles: ["question", "options", "due"],
-        prompts: { open: prompts.askForCover, again: prompts.askAgain }, questions: (f) => (hasOneCurrency(f) ? [] : coverQuestions(f)), finish: (_q, d, f) => ({ reasons: reasonsWithKinds(f, d) }),
-      }),
+      tasks: {
+        "9.10.3.N1.N1": ask(cover, "Ask how much of an open currency to cover", prompts.askForCover),
+        "9.10.3.N1.N2": askAgain(cover, "Ask how much of an open currency to cover, as it now stands", prompts.askAgain),
+      },
     }),
   },
   unplaced: [measureTheExposureRule],

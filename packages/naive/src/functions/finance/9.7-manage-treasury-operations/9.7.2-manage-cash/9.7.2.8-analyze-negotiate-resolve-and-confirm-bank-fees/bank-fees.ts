@@ -1,19 +1,21 @@
 // The bank's fee bills (9.7.2.8): each charge held against the price agreed and the payments really made, what is wrong
 // written on the bill, the talk with the bank asked for, and the founder asked what to do. Only the reasons are a model's words.
-import type { Brief, Facts, Rec } from "../../../../../engine/program/program.ts";
-import { requestIdFor } from "../../../../../engine/program/import.ts";
+import type { Facts, Rec } from "../../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { MoneyAccount } from "../../../../../records/types/money-account.record.ts";
 import { Payment } from "../../../../../records/types/payment.record.ts";
 import { Quote } from "../../../../../records/types/quote.record.ts";
-import { Request } from "../../../../../records/types/request.record.ts";
-import { briefFor, cents, kept, leftOut, monthStart, ready, say, split, sum, todayOf, without, wrongWords, type Kept } from "../../treasury-records.ts";
+import { monthStart, ready, split } from "../../treasury-records.ts";
+import { leftOut, rounded, say, sum } from "../../../figures-and-words.ts";
+import { kept, one, todayOf, type Kept } from "../../../records-of-a-run.ts";
+import { notAsked, openOf, requestOf, type Asking } from "../../../asks-for-records.ts";
+import { isOpen, notPut, type Inquiry } from "../../../open-questions.ts";
 
-const FROM = "9.7.2.8";
+const READS = [Invoice, MoneyAccount] as const, MAY_READ = [Quote, Payment] as const;
 /** How the ids of this activity's questions begin. */
-export const FEES = "bank-fees-";
+const FEES = "bank-fees-";
 type Bill = Kept<Invoice>;
 type Line = Invoice["lines"][number];
 type Fault = NonNullable<Invoice["exceptions"]>[number];
@@ -82,40 +84,29 @@ export const markBills = (f: Facts): readonly Rec[] => toCheck(f).filter((b) => 
 export const isMarked = (r: Rec, f: Facts): boolean => r.held !== undefined && toCheck(f).some((b) => b.id === r.id);
 export const showFaults = (r: Rec, f: Facts): string => { const b = toCheck(f).find((x) => x.id === r.id); return b ? [`Bill ${b.value.invoice_number ?? b.id} from ${b.value.supplier}:`, ...inWords(f, b)].join("\n") : r.id; };
 
-const talkOf = (f: Facts, b: Bill): Kept<Request> | undefined => kept(f, Request).find((r) => r.id === requestIdFor(Interaction, b.id));
 const talkWords = (f: Facts, b: Bill): string => {
   const words = inWords(f, b), asks = `Put on record the talk with ${b.value.supplier} about bill ${b.value.invoice_number ?? b.id}`;
   return words.length ? `${asks}, and what it answers on each of these. ${words.map((w) => `${w}.`).join(" ")}` : `${asks}. Nothing on the bill is wrong any more.`;
 };
-const oldTalk = (f: Facts, b: Bill): boolean => { const r = talkOf(f, b)?.value; return r?.from === FROM && r.status === "requested" && r.about !== talkWords(f, b); };
-export const askForTalk = (f: Facts): readonly Rec[] => toCheck(f).filter((b) => faults(f, b).length && !talkOf(f, b)).map((b) => {
-  const id = requestIdFor(Interaction, b.id);
-  return { id, value: { id, wants: Interaction.id, about: talkWords(f, b), from: FROM, basis: [...accountsAt(f, b.value.supplier).map((a) => a.id), b.id], raised: todayOf(f), status: "requested" } };
-});
-export const correctTalk = (f: Facts): readonly Rec[] => toCheck(f).filter((b) => oldTalk(f, b)).flatMap((b) => { const r = talkOf(f, b); return r ? [{ id: r.id, value: { ...r.value, about: talkWords(f, b) } }] : []; });
+/** The talk about each bill with a fault, and about one that was asked for and has none any more, so that the request says so. */
+export const talksWanted: Asking = {
+  from: "9.7.2.8", types: [Interaction], reads: READS, mayRead: MAY_READ,
+  wants: (f) => toCheck(f).map((b) => ({ type: Interaction, subject: b.id, basis: [...accountsAt(f, b.value.supplier).map((a) => a.id), b.id], of: b.id, about: talkWords(f, b), faults: faults(f, b).length }))
+    .filter((w) => w.faults > 0 || openOf(f, { from: "9.7.2.8" }).some((r) => r.id === requestOf(w))),
+};
 
-const choiceOf = (f: Facts, b: Bill): Kept<DecisionRecord> | undefined => kept(f, DecisionRecord).find((d) => d.id === `${FEES}${b.id}`);
-const questionOf = (f: Facts, b: Bill) => ({
-  question: `The bank charged ${b.value.payable_amount.value} ${b.value.payable_amount.currency} for ${accountsAt(f, b.value.supplier).map((a) => a.value.name ?? a.id).join(" and ")}. Do we accept that?`,
-  options: ["Accept the fees", "Change the services used", "Move to another bank"],
-});
+const questionOf = (f: Facts, b: Bill): string =>
+  `The bank charged ${b.value.payable_amount.value} ${b.value.payable_amount.currency} for ${accountsAt(f, b.value.supplier).map((a) => a.value.name ?? a.id).join(" and ")}. Do we accept that?`;
 const shownFor = (f: Facts, b: Bill) => ({
   wrong: inWords(f, b), charges: b.value.lines.map((l) => ({ service: l.description, quantity: l.quantity, unit_price: l.unit_price, line_amount: l.line_amount, agreed_price: agreed(f, b, l) ?? "none agreed" })),
 });
-const oldChoice = (f: Facts, b: Bill): boolean => {
-  const d = choiceOf(f, b)?.value;
-  return d?.status === "open" && (d.question !== questionOf(f, b).question || (d.reasons ?? []).length < inWords(f, b).length || wrongWords((d.reasons ?? []).map((r) => r.claim).join("\n"), inWords(f, b), shownFor(f, b)) !== null);
-};
-export const toAsk = (f: Facts): readonly Brief[] => toCheck(f).filter((b) => faults(f, b).length && !choiceOf(f, b)).map((b) => {
-  const id = `${FEES}${b.id}`;
-  return { about: id, inputs: shownFor(f, b), fixed: { id, status: "open", ...questionOf(f, b) } };
-});
-export const toAskAgain = (f: Facts): readonly Brief[] => toCheck(f).filter((b) => oldChoice(f, b)).map((b) => {
-  return { about: `${FEES}${b.id}`, inputs: shownFor(f, b), fixed: { ...without(choiceOf(f, b)?.value, "reasons"), question: questionOf(f, b).question } };
-});
-export const refuseReasons = (d: Rec, f: Facts): string | null => {
-  const b = toCheck(f).find((x) => `${FEES}${x.id}` === d.id), brief = briefFor([...toAsk(f), ...toAskAgain(f)], d);
-  return b && brief ? wrongWords((Array.isArray(d.value["reasons"]) ? d.value["reasons"] : []).map((r: unknown) => typeof r === "object" && r !== null && "claim" in r ? String(r.claim) : "").join("\n"), inWords(f, b), brief.inputs) : `${d.id} is no question to ask now`;
+/** What to do about each bill with a fault. The reasons are the model's, and quote each thing that is wrong. One still open is kept true when nothing is wrong any more. */
+export const feesQuestions: Inquiry = {
+  ids: FEES, reads: READS, mayRead: MAY_READ, words: ["reasons"], settles: ["question"],
+  questions: (f) => toCheck(f).filter((b) => faults(f, b).length || isOpen(one(f, DecisionRecord, `${FEES}${b.id}`))).map((b) => ({
+    id: `${FEES}${b.id}`, settled: { question: questionOf(f, b) }, opensWith: { options: ["Accept the fees", "Change the services used", "Move to another bank"] },
+    inputs: shownFor(f, b), held: { must: inWords(f, b), shows: shownFor(f, b) },
+  })),
 };
 
 /** What a bill should have come to, or null when a charge on it has no agreed price. */
@@ -133,14 +124,14 @@ const yearly = (f: Facts): readonly { readonly currency: string; readonly value:
 export const feesEntry = ready("an account whose bank is known, and a fee bill that shows how many of each service the bank charged and at what price", [MoneyAccount, Invoice], (f) => billed(f).some(readable));
 export const feesExit = (f: Facts): { readonly ok: boolean; readonly why: string } => {
   const bills = toCheck(f), paid = yearly(f), should = bills.flatMap((b) => { const n = shouldBe(f, b); return n === null ? [] : [{ id: b.id, currency: b.value.currency, value: n }]; });
-  const undone = bills.filter((b) => unmarked(f, b) || oldTalk(f, b) || oldChoice(f, b) || (faults(f, b).length > 0 && (!talkOf(f, b) || !choiceOf(f, b)))).map((b) => b.id);
+  const undone = [...bills.filter((b) => unmarked(f, b)).map((b) => `what is wrong is not yet on the bill ${b.id}`), ...notAsked(f, talksWanted), ...notPut(f, feesQuestions)];
   const unpriced = bills.flatMap((b) => charges(b).filter((l) => agreed(f, b, l) === undefined).map((l) => `${l.description} on ${b.id}`));
   // The figures are said even while a person still has to agree to a change to the bill.
   return { ok: !undone.length, why: say({
-    "What the bank should have charged": should.length ? split(should.map((x) => x.currency), (c) => Object.fromEntries(should.filter((x) => x.currency === c).map((x) => [x.id, cents(x.value)]))) : null,
+    "What the bank should have charged": should.length ? split(should.map((x) => x.currency), (c) => Object.fromEntries(should.filter((x) => x.currency === c).map((x) => [x.id, rounded(x.value)]))) : null,
     "What the bank has cost the business over the last twelve months": split(paid.map((x) => x.currency), (c) => sum(paid.filter((x) => x.currency === c).map((x) => x.value))),
   }, [
-    ...(undone.length ? [`What is wrong is not yet written down for ${undone.join(", ")}.`] : []),
+    ...undone,
     ...(unpriced.length ? [`No price was agreed for ${[...new Set(unpriced)].join(", ")}, so only the number was checked. Ask the bank for its price list.`] : []),
     ...(bills.some((b) => charges(b).some((l) => made(f, b, l) !== null)) || !bills.length ? [] : ["The number of payments was not checked, because no payment says how and when it was made."]),
     ...leftOut(billed(f).filter((b) => b.value.status !== "settled" && !readable(b)).map((b) => b.id), "the bill does not show each service, its quantity and its price"),

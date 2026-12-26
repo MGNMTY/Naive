@@ -39,8 +39,8 @@ import { program as adjustments } from "./9.2.5-manage-and-process-adjustments-d
 import { questions as changes } from "./9.2.5-manage-and-process-adjustments-deductions/9.2.5.2-analyze-adjustments/bill-change.ts";
 import { wants as answers } from "./9.2.5-manage-and-process-adjustments-deductions/9.2.5.3-correspond-negotiate-with-customer/answer-to-customer.ts";
 import { plans as billTalks } from "./9.2.5-manage-and-process-adjustments-deductions/9.2.5.4-discuss-resolution-with-internal-parties/bill-meeting.ts";
-import { says } from "./business.ts";
-import { requestOf } from "./requests.ts";
+import { requestOf } from "../asks-for-records.ts";
+import { says } from "../figures-and-words.ts";
 
 const TODAY = "2026-06-15";
 const money = (value: number, currency = "USD") => ({ value, currency });
@@ -133,7 +133,7 @@ test("9.2.1.7 asks for the newest decision about each customer, and for nothing 
   const customers = [rec(Customer, { id: "north", name: "North" }), rec(Customer, { id: "north-west", name: "North West" })];
   const f = facts(...customers, bill("b1", "north", 1000), bill("b6", "north-west", 80), decided("old", "What credit should north have from now on?", "Stop the credit", { decided_at: "2026-05-01T10:00:00Z" }),
     decided("new", "What credit should north have from now on?", "Restore the credit"), decided("other", "What credit should north-west have from now on?", "Stop the credit"));
-  assert.deepEqual(creditChanges(f).map((w) => [requestOf(w), w.about.split(".")[0]]), [["wants-customer-new", "Restore the credit of North (north)"], ["wants-customer-other", "Stop the credit of North West (north-west)"]]);
+  assert.deepEqual(creditChanges(f).map((w) => [requestOf(w), String(w.about).split(".")[0]]), [["wants-customer-new", "Restore the credit of North (north)"], ["wants-customer-other", "Stop the credit of North West (north-west)"]]);
   assert.deepEqual(creditChanges(facts(...customers, decided("k", "What credit should north have from now on?", "Keep the credit"))), []);
 });
 
@@ -154,7 +154,7 @@ test("9.2.3.4 never adds dollars to euros, and ages each part of a payment plan 
 
 test("9.2.4.2 asks about each late bill, and holds back only the one a loose receipt may have paid", () => {
   const f = facts(...TWO, paid("p1", 250, "2026-05-02", "b1"));
-  assert.deepEqual(nextSteps(f).map((q) => [q.id, q.mustSay[0]]), [["overdue-b1", "750 USD"], ["overdue-b3", "200 EUR"]]);
+  assert.deepEqual(nextSteps(f).map((q) => [q.id, q.held.must[0]]), [["overdue-b1", "750 USD"], ["overdue-b3", "200 EUR"]]);
   const loose = facts(...TWO, paid("p9", 200, "2026-05-20", undefined, "EUR"));
   assert.deepEqual(nextSteps(loose).map((q) => q.id), ["overdue-b1"]);
   assert.match(said(collections, "9.2.4.2", loose).why, /Left out: the payment p9 names no bill/);
@@ -194,7 +194,7 @@ test("9.2.4.6 carries out each choice for its own debt, and restates what is lef
 test("9.2.4.7 calls nobody in default whose bill names no arrangement or whose next day is still to come", () => {
   const deal = (id: string, due: string): Made => rec(Contract, { id, title: `Plan ${id}`, status: "issued", counterparty: "north-co", contract_type: "other", terms: [{ id: "t", kind: "obligation", text: "Pay", on: "them", due }] });
   const f = facts(deal("c1", "2026-06-01"), deal("c2", "2026-07-01"), bill("b1", "north", 1000, { contract: "c1" }), bill("b2", "south", 600, { contract: "c2" }), bill("b3", "south", 200), paid("p1", 250, "2026-05-02", "b1"));
-  assert.deepEqual(defaults(f).map((q) => [q.id, q.mustSay]), [["default-b1", ["750 USD", "2026-06-01", "250 USD"]]]);
+  assert.deepEqual(defaults(f).map((q) => [q.id, q.held.must]), [["default-b1", ["750 USD", "2026-06-01", "250 USD"]]]);
 });
 
 const complaint = (id: string, more: Partial<SupportCase> = {}): Made => rec(SupportCase, { id, opened: "2026-05-20T09:00:00Z", channel: "email", kind: "complaint", customer: "north", summary: "We never ordered the second line", reason: "billing", status: "open", root_cause: "The order held one line", ...more });

@@ -2,7 +2,8 @@
 import type { Facts } from "../../../engine/program/program.ts";
 import { Invoice } from "../../../records/types/invoice.record.ts";
 import { Payment } from "../../../records/types/payment.record.ts";
-import { kept, sum, type Kept } from "./treasury-records.ts";
+import { sum } from "../figures-and-words.ts";
+import { kept, type Kept } from "../records-of-a-run.ts";
 
 /** One bill, with the money that settled it and what is left. */
 export interface Bill { readonly id: string; readonly bill: Invoice; readonly currency: string; readonly paid: readonly Kept<Payment>[]; readonly owed: number }

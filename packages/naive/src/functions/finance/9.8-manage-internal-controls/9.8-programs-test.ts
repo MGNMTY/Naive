@@ -19,9 +19,10 @@ import { Process } from "../../../records/types/process.record.ts";
 import { Request } from "../../../records/types/request.record.ts";
 import { Risk } from "../../../records/types/risk.record.ts";
 import { Service } from "../../../records/types/service.record.ts";
-import { asks, factsOf, raisedBy, withRequests } from "../asks-for-records-for-tests.ts";
-import type { Asker, Findings } from "../asks-for-records.ts";
-import { type Rec, rec } from "../silent-activities/example.ts";
+import { asks, factsOf, raisedBy, withRequests } from "../records-for-tests.ts";
+import type { Asking } from "../asks-for-records.ts";
+import type { Findings } from "../findings.ts";
+import { type Rec, rec, TEST_NOW } from "../silent-activities/example.ts";
 import { overseers, partLimits, processDangers } from "./9.8.1-establish-internal-controls-policies-and-procedures/controls-set-up.ts";
 import { auditorLetters, dutyReports, managementReport, serviceReports } from "./9.8.3-report-on-internal-controls-compliance/controls-reported.ts";
 
@@ -39,40 +40,40 @@ const service = (id: string, users?: string): Rec => rec(Service, { id, status: 
 const books = [audit("own", "internal"), audit("tax-audit", "external"), audit("bank-audit", "external"), tried("t1", "lock", "2025-03-01", "ineffective"), tried("t2", "lock", "2025-11-01", "effective"), finding("open-lock")];
 
 test("two outside auditors get a letter each, the later test counts, and each figure says whose letter it is for", () => {
-  const f = factsOf(...books), found = auditorLetters.find(f);
+  const f = factsOf(TEST_NOW, ...books), found = auditorLetters.find(f);
   deepEqual(idsOf(found), ["wants-disclosure-own-bank-audit-firm", "wants-disclosure-own-tax-audit-firm"]);
   deepEqual(found.figures["Which controls worked, which failed and which were not tested"], { "bank-audit": { lock: "effective" }, "tax-audit": { lock: "effective" } });
 });
 test("one odd auditor holds up only its own letter, and a business with no outside auditor asks for nothing", () => {
-  const found = auditorLetters.find(factsOf(...books, audit("nameless", "external", { party: undefined })));
+  const found = auditorLetters.find(factsOf(TEST_NOW, ...books, audit("nameless", "external", { party: undefined })));
   deepEqual([found.wants.length, found.lacks], [2, ["the firm and the period of audit nameless"]]);
-  deepEqual(auditorLetters.find(factsOf(audit("own", "internal"))), { wants: [], lacks: [], figures: {} });
+  deepEqual(auditorLetters.find(factsOf(TEST_NOW, audit("own", "internal"))), { wants: [], lacks: [], figures: {} });
 });
 test("the letter, the lender's copy and the customers' report of one day are three requests", () => {
-  const f = factsOf(...books, audit("shop-check", "external", { status: "completed", title: "Look at the shop service", conclusion: "Fine." }), duty("lender"), control("lock"), service("shop", "the shoppers"));
+  const f = factsOf(TEST_NOW, ...books, audit("shop-check", "external", { status: "completed", title: "Look at the shop service", conclusion: "Fine." }), duty("lender"), control("lock"), service("shop", "the shoppers"));
   const ids = [auditorLetters, dutyReports, serviceReports].flatMap((a) => Object.keys(asks(a, f).raised));
   deepEqual(ids, ["wants-disclosure-own-bank-audit-firm", "wants-disclosure-own-tax-audit-firm", "wants-disclosure-lender-2025-12", "wants-disclosure-shop-shop-check"]);
 });
 test("a second run writes nothing, an open letter is brought up to date and an answered one gets one beside it", () => {
-  const place = placeOf(Request), first = factsOf(...books), worse = factsOf(audit("own", "internal", { conclusion: "Some failed." }), ...books.slice(1));
-  const again = (a: Asker, f: typeof first, status: Request["status"]) => asks(a, withRequests(f, place, raisedBy(a, first, status)));
+  const place = placeOf(Request), first = factsOf(TEST_NOW, ...books), worse = factsOf(TEST_NOW, audit("own", "internal", { conclusion: "Some failed." }), ...books.slice(1));
+  const again = (a: Asking, f: typeof first, status: Request["status"]) => asks(a, withRequests(f, place, raisedBy(a, first, status)));
   deepEqual(again(auditorLetters, first, "requested"), { raised: {}, updated: {} });
   deepEqual(Object.keys(again(auditorLetters, worse, "requested").updated), ["wants-disclosure-own-bank-audit-firm", "wants-disclosure-own-tax-audit-firm"]);
   deepEqual(Object.keys(again(auditorLetters, worse, "approved").raised), ["wants-disclosure-own-bank-audit-firm-new-conclusion", "wants-disclosure-own-tax-audit-firm-new-conclusion"]);
 });
 test("a duty whose day has passed is asked about while the others are reported, each on the check of its own year", () => {
-  const found = dutyReports.find(factsOf(audit("own", "internal"), audit("older", "internal", { period_end: "2024-12-31" }), control("lock"), finding("open-lock", { grade: "major-nonconformity" }), duty("bank"), duty("gone", { due_date: "2026-01-31" }), duty("month", { recurrence: "monthly" })));
+  const found = dutyReports.find(factsOf(TEST_NOW, audit("own", "internal"), audit("older", "internal", { period_end: "2024-12-31" }), control("lock"), finding("open-lock", { grade: "major-nonconformity" }), duty("bank"), duty("gone", { due_date: "2026-01-31" }), duty("month", { recurrence: "monthly" })));
   deepEqual(idsOf(found), ["wants-disclosure-bank-2025-12"]);
   equal(found.lacks.length, 2);
   match(String(found.wants[0]?.about), /may not say the controls worked: One lock was open\.$/);
 });
 test("a service nobody examined is claimed nothing about, and one that names no users holds up only itself", () => {
-  const found = serviceReports.find(factsOf(audit("a", "external", { status: "completed", title: "Look at the shop service", conclusion: "Fine." }), control("lock"), service("shop", "the shoppers"), service("till", "the clerks"), service("mail")));
+  const found = serviceReports.find(factsOf(TEST_NOW, audit("a", "external", { status: "completed", title: "Look at the shop service", conclusion: "Fine." }), control("lock"), service("shop", "the shoppers"), service("till", "the clerks"), service("mail")));
   deepEqual([idsOf(found), found.lacks], [["wants-disclosure-shop-a"], ["for the service mail, who uses it"]]);
-  match(found.notes?.[0] ?? "", /^till: nobody has examined/);
+  match(found.notes?.[0] ?? "", /nobody has examined.*: till$/);
 });
 test("where nobody has looked the report does not say that nothing is wrong", () => {
-  const { figures } = managementReport.find(factsOf(control("lock", { tested_every: "monthly" }), control("key")));
+  const { figures } = managementReport.find(factsOf(TEST_NOW, control("lock", { tested_every: "monthly" }), control("key")));
   deepEqual([figures["Which weaknesses are open, the most serious first, and who must answer each"], figures["Which tests are overdue"], figures["Which controls do not say how often they are tested"]], [null, ["lock"], ["key"]]);
 });
 
@@ -81,8 +82,8 @@ const people = rec(People, { venture: "a-shop", mode: "team", people: [{ id: "da
 test("two boards with an empty seat are two requests, a duty with no board asks for one, and no duty asks for no committee", () => {
   const two = rec(Board, { updated: "2026-01-01", boards: ["north", "south"].map((id) => ({ id, kind: "formal" as const, meets: "quarterly" as const, seats: [seat(`${id}-1`, null), seat(`${id}-2`, "dana")] })) });
   const none = rec(Board, { updated: "2026-01-01", boards: [] }), unit = rec(OrgUnit, { id: "shop", status: "active", name: "Shop" });
-  deepEqual(idsOf(overseers.find(factsOf(two, people, unit, duty("tax", { title: "Pay the tax", basis: "Act" })))), ["wants-board-north", "wants-board-south"]);
-  deepEqual(idsOf(overseers.find(factsOf(none, people, unit, duty("law", { title: "Have two directors" })))), ["wants-board-law"]);
+  deepEqual(idsOf(overseers.find(factsOf(TEST_NOW, two, people, unit, duty("tax", { title: "Pay the tax", basis: "Act" })))), ["wants-board-north", "wants-board-south"]);
+  deepEqual(idsOf(overseers.find(factsOf(TEST_NOW, none, people, unit, duty("law", { title: "Have two directors" })))), ["wants-board-law"]);
 });
 
 const process = (id: string, steps = true): Rec => rec(Process, { id, name: `The ${id} work`, purpose: "Do it well", owner: "dana", trigger: "A bill falls due", status: "active", ...(steps ? { steps: [{ id: "one", do: "Look", by: "dana", control_point: false }] } : {}) });
@@ -90,13 +91,13 @@ const risk = (id: string, currency: string, over: Partial<Risk> = {}): Rec => re
   id, title: id, cause: "A cause", consequence: "A loss", category: "operational", owner: "dana", likelihood: { low: 0.1, high: 0.2 }, impact: { low: 100, high: 1000, currency, estimate: { basis: "Last year", by: "dana" } }, treatment: "reduce", status: "open", review_date: "2026-09-30", ...over,
 });
 test("each process is asked about on its own, even where one id begins with another, and the cost is in each currency", () => {
-  const f = factsOf(process("pay"), process("pay-staff"), process("blank", false), risk("a", "USD", { related: ["process/pay"] }), risk("b", "EUR", { related: ["process/pay-staff"] })), found = processDangers.find(f);
+  const f = factsOf(TEST_NOW, process("pay"), process("pay-staff"), process("blank", false), risk("a", "USD", { related: ["process/pay"] }), risk("b", "EUR", { related: ["process/pay-staff"] })), found = processDangers.find(f);
   deepEqual(idsOf(found), ["wants-risk-pay", "wants-metric-pay", "wants-risk-pay-staff", "wants-metric-pay-staff"]);
   deepEqual([found.lacks, found.figures["What the listed risks of the process could cost in a year"]], [["the steps of process blank"], { USD: { low: 10, high: 200 }, EUR: { low: 10, high: 200 } }]);
 });
 test("a risk in another currency is left out of the limit and named, and a business with no parts keeps one limit", () => {
   const policy = rec(Policy, { id: "rules", status: "approved", title: "Rules", topic: "risk", purpose: "Say how much", scope: "All", owner: "dana", rules: [{ id: "r", text: "No fraud" }], limits: [{ id: "all", name: "Most the whole business may lose", amount: { value: 5000, currency: "EUR" } }], effective_from: "2026-01-01", review_date: "2027-01-01" });
-  const found = partLimits.find(factsOf(policy, risk("a", "EUR"), risk("b", "USD")));
+  const found = partLimits.find(factsOf(TEST_NOW, policy, risk("a", "EUR"), risk("b", "USD")));
   deepEqual([idsOf(found), found.figures["How much of the limit for the whole business is left"]], [["wants-policy-rules-limits"], { EUR: 4800 }]);
-  match(found.notes?.[0] ?? "", /^b: the limit is in EUR/);
+  match(found.notes?.[0] ?? "", /the limit is in EUR.*: b$/);
 });

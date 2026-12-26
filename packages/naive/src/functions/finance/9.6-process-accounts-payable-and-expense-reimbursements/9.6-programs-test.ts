@@ -14,10 +14,11 @@ import { PurchaseOrder } from "../../../records/types/purchase-order.record.ts";
 import { Shipment } from "../../../records/types/shipment.record.ts";
 import { SpendRegister } from "../../../records/types/spend-register.record.ts";
 import { Supplier } from "../../../records/types/supplier.record.ts";
+import { wrongWith } from "../figures-and-words.ts";
 import { factsOf, money, policyOf, waitsFor } from "../records-for-tests.ts";
 import { rec } from "../silent-activities/example.ts";
 import { program as bills } from "./9.6.1-process-accounts-payable-ap/program.ts";
-import { acceptedBy, answerFault, billsByHand, billsHeldUp, differences, disputedBy, exchangesWanted, linkWanted, lookedInto, openingOf, questionsAsked, stillOwedOn } from "./9.6.1-process-accounts-payable-ap/supplier-bills.ts";
+import { acceptedBy, answers, billLink, billsByHand, billsHeldUp, differences, disputedBy, exchangesWanted, lookedInto, questionsAsked, stillOwedOn } from "./9.6.1-process-accounts-payable-ap/supplier-bills.ts";
 import { cardQuestions, cardsAsked, creditLeftIfGranted } from "./9.6.3-manage-corporate-credit-cards/card-requests.ts";
 import { program as cards } from "./9.6.3-manage-corporate-credit-cards/program.ts";
 
@@ -29,8 +30,8 @@ const paid = (id: string, invoice: string, value: number, more: Partial<Payment>
 test("a link is asked for once for every approved supplier together, from this year's bills alone", () => {
   const some = [supplier("ink", "Ink House"), supplier("oak", "Oak and Co"), supplier("old", "Old Ways", "suspended"), rec(Invoice, bill("i-1", "ink")), rec(Invoice, bill("o-1", "oak")), rec(Invoice, bill("x-1", "old")),
     rec(Invoice, bill("i-0", "ink", { issue_date: "2025-01-10" })), rec(Invoice, bill("i-credit", "ink", { kind: "credit-note" }))];
-  assert.deepEqual(linkWanted(factsOf("2026-03-02", ...some)), [], "two bills are typed in sooner than a link is set up");
-  const f = factsOf("2026-03-02", ...some, rec(Invoice, bill("o-2", "oak"))), [want, ...others] = linkWanted(f);
+  assert.deepEqual(billLink.wants(factsOf("2026-03-02", ...some)), [], "two bills are typed in sooner than a link is set up");
+  const f = factsOf("2026-03-02", ...some, rec(Invoice, bill("o-2", "oak"))), [want, ...others] = billLink.wants(f);
   assert.equal(others.length, 0);
   assert.equal(want?.about, "A link that brings in the bills of Ink House and Oak and Co electronically. No link is in place.");
   assert.deepEqual(billsByHand(f), { ink: 1, oak: 2, old: 1 });
@@ -68,8 +69,9 @@ test("a question is answered about the bill it names, with no amount and no day 
   assert.deepEqual(ready.map((x) => [x.question.id, x.bill?.id]), [["q", "i-19"]]);
   assert.deepEqual(waits, ["it is not clear that whoever asked in stranger speaks for the supplier"]);
   assert.deepEqual(stillOwedOn(f, ready), { "i-19": 600 });
+  const [want] = answers.wants(f), held = typeof want?.about === "object" ? want.about : assert.fail("the answer is a model's to word");
   assert.ok(a);
-  const answer = (rest: string): string | null => answerFault(f, a, `${openingOf(a)}${rest}`), good = "300 USD left on 2026-02-10 under E2E-p. 200 USD under E2E-b came back on 2026-02-15, so 600 USD is owed, due on 2026-03-01.";
+  const answer = (rest: string): string | null => wrongWith(`${held.opens}${rest}`, held), good = "300 USD left on 2026-02-10 under E2E-p. 200 USD under E2E-b came back on 2026-02-15, so 600 USD is owed, due on 2026-03-01.";
   assert.equal(answer(good), null);
   assert.match(answer(good.replace("600", "650")) ?? "", /600 USD/);
   assert.match(answer(`${good} We will pay on 2026-03-09.`) ?? "", /2026-03-09, which no record says/);

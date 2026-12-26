@@ -3,9 +3,7 @@
 //
 // A request is named by the product to put first, so the same wish never gives two. One that was answered stands. When
 // the best choice turns round before anybody answered, the old request is proposed as withdrawn and a new one is raised.
-import { create, modifyRaised } from "../../../../../engine/program/acts.ts";
-import { requestIdFor } from "../../../../../engine/program/import.ts";
-import { both, task, type Facts, type Rec } from "../../../../../engine/program/program.ts";
+import { both, type Facts } from "../../../../../engine/program/program.ts";
 import { BillOfMaterials } from "../../../../../records/types/bill-of-materials.record.ts";
 import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
@@ -14,15 +12,19 @@ import { PriceList } from "../../../../../records/types/price-list.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
 import { ShiftSchedule } from "../../../../../records/types/shift-schedule.record.ts";
-import { accountTypesOrGuess, currenciesOf, isMonth, lastMonth, monthOf, planFor, postingsOf, priceOf, profitOf, type Posting } from "../../books.ts";
-import { byName, distinct, figuresOf, forEach, listed, needs, recordsOf, sum, tidy, together, type Worked } from "../../figures.ts";
+import { accountTypesOrGuess, currenciesOf, isMonth, monthOf, planFor, postingsOf, priceOf, profitOf, type Posting } from "../../books.ts";
+import { lastMonth } from "../../../the-books.ts";
+import { byName, distinct, figuresOf, forEach, needs, tidy, together, type Worked } from "../../figures.ts";
+import { asksInCode, notAsked, requestOf, type Asking, type Want } from "../../../asks-for-records.ts";
+import { inWords, listed, sum, rounded } from "../../../figures-and-words.ts";
+import { valuesOf } from "../../../records-of-a-run.ts";
 import { BASE, casesOf, unitsOf, type Case } from "../product-plans.ts";
 
 const ACTIVITY = "9.1.5.4";
 
-const liveOf = (f: Facts): readonly Product[] => recordsOf(f, Product).filter((p) => p.status === "live").toSorted((a, b) => a.id.localeCompare(b.id));
+const liveOf = (f: Facts): readonly Product[] => valuesOf(f, Product).filter((p) => p.status === "live").toSorted((a, b) => a.id.localeCompare(b.id));
 /** What the ledger says was sold last month: what stands on accounts that earn, for a customer or of a product. */
-const salesOf = (f: Facts): readonly Posting[] => { const all = postingsOf(f), typeOf = accountTypesOrGuess(f, all); return all.filter((p) => p.month === lastMonth(f) && typeOf(p) === "income" && (p.customer || p.product)); };
+const salesOf = (f: Facts): readonly Posting[] => { const all = postingsOf(f), typeOf = accountTypesOrGuess(f, all); return all.filter((p) => p.month === lastMonth(f.today) && typeOf(p) === "income" && (p.customer || p.product)); };
 
 /** How long one unit takes in hours, and what its materials cost, from the list of parts it is made to. */
 const makingOf = (f: Facts, product: string): { readonly hours: number; readonly cost: number; readonly currency: string } | null => {
@@ -32,7 +34,7 @@ const makingOf = (f: Facts, product: string): { readonly hours: number; readonly
 
 /** The hours people are scheduled to work, in the first month from today that has any. Null when no approved schedule gives hours. */
 const hoursAhead = (f: Facts): { readonly month: string; readonly hours: number } | null => {
-  const shifts = recordsOf(f, ShiftSchedule).filter((s) => s.status === "approved").flatMap((s) => s.shifts ?? []).filter((s) => monthOf(s.starts) >= monthOf(f.today)), month = shifts.map((s) => monthOf(s.starts)).toSorted()[0];
+  const shifts = valuesOf(f, ShiftSchedule).filter((s) => s.status === "approved").flatMap((s) => s.shifts ?? []).filter((s) => monthOf(s.starts) >= monthOf(f.today)), month = shifts.map((s) => monthOf(s.starts)).toSorted()[0];
   return month === undefined ? null : { month, hours: sum(shifts.filter((s) => monthOf(s.starts) === month).map((s) => Math.max(0, Date.parse(s.ends) - Date.parse(s.starts)) / 3_600_000)) };
 };
 
@@ -77,26 +79,16 @@ const mixOf = (f: Facts): Mix => {
   return { products, hours, leftOut: live.filter((p) => !products.some((x) => x.id === p.id)).map((p) => p.id), gains: new Map(hours ? products.map((p) => [p.id, first(p)]) : []), unforecast: hours ? products.filter((p) => most.get(p.id) === null).map((p) => p.id) : [] };
 };
 
-/** An amount as a person reads it in a sentence. */
-const inWords = (amount: number, currency: string): string => `${Number(amount.toFixed(2))} ${currency}`;
+interface Wish { readonly first: string; readonly about: string; readonly basis: readonly string[] }
 /** What to ask the owner of the products for, `null` when no choice gains anything, and `"unknown"` when the choices could not all be weighed. */
-const wish = (f: Facts): { readonly first: string; readonly about: string; readonly basis: string[] } | null | "unknown" => {
+const wish = (f: Facts): Wish | null | "unknown" => {
   const { products, leftOut, gains, hours } = mixOf(f), gain = (p: Weighed): number => gains.get(p.id) ?? 0;
   if (liveOf(f).length > 0 && (!hours || leftOut.length)) return "unknown";
   const [best, ...others] = products.toSorted((a, b) => gain(b) - gain(a) || b.perHour - a.perHour || a.id.localeCompare(b.id));
-  if (!best || !others.length || Number(gain(best).toFixed(2)) <= 0) return null;
+  if (!best || !others.length || rounded(gain(best)) <= 0) return null;
   const hour = [best, ...others].map((p) => `${inWords(p.perHour, p.currency)} on ${p.name}`);
   return { first: best.id, basis: products.map((p) => `product/${p.id}`), about: `Make ${best.name} before ${listed(others.map((p) => p.name))}. An hour of work earns ${listed(hour)}. Making ${best.name} first, up to what is forecast, would raise profit by ${inWords(gain(best), best.currency)}.` };
 };
-
-const ownOf = (f: Facts): readonly Request[] => recordsOf(f, Request).filter((r) => r.from === ACTIVITY).toSorted((a, b) => (a.raised ?? "").localeCompare(b.raised ?? "") || a.id.localeCompare(b.id));
-/** The request a wish belongs to. A wish that was withdrawn, or answered before another one was granted, is asked again under the next number. */
-const requestFor = (f: Facts, first: string): { readonly id: string; readonly there: Request | undefined } => {
-  const own = ownOf(f), id = requestIdFor(Product, `${first}-first`), same = own.filter((r) => r.id === id || (r.id.startsWith(`${id}-`) && /^\d+$/.test(r.id.slice(id.length + 1)))), there = same.at(-1);
-  const isOver = there !== undefined && there.status !== "requested" && (there.status === "withdrawn" || own.some((r) => r.status === "approved" && !same.includes(r) && (r.raised ?? "") > (there.raised ?? "")));
-  return isOver ? { id: `${id}-${same.length + 1}`, there: undefined } : { id: there?.id ?? id, there };
-};
-const isCurrent = (r: Request, w: { readonly about: string; readonly basis: readonly string[] }): boolean => r.about === w.about && JSON.stringify(r.basis ?? []) === JSON.stringify(w.basis);
 
 const work = (f: Facts): Worked => {
   const sales = salesOf(f), { products, leftOut, hours, gains, unforecast } = mixOf(f);
@@ -117,16 +109,24 @@ const work = (f: Facts): Worked => {
   });
 };
 
-/** What is still to be done about the request. One that waits for a person's answer or withdrawal is not this activity's to finish. */
-const stillToDo = (f: Facts): string | null => {
-  const w = wish(f);
-  if (w === null || w === "unknown") return null;
-  const { there } = requestFor(f, w.first);
-  return !there ? `nobody was asked to make ${w.first} first` : there.status === "requested" && !isCurrent(there, w) ? `the request to make ${w.first} first does not say what the figures say` : null;
-};
-
 const READS = [Product, JournalEntry, Forecast, BillOfMaterials, ShiftSchedule, PriceList, LedgerAccount] as const;
 const [, ...BESIDES] = READS;
+/** Whether a request is for this want, the first time or again. */
+const isFor = (r: Request, w: Want): boolean => r.id === requestOf(w) || r.id.startsWith(`${requestOf(w)}-${AGAIN}`);
+/** Making one product first is asked again under this word after the first request for it was withdrawn, or once another product was put first since. */
+const AGAIN = "again";
+const wantOf = ({ first, about, basis }: Wish): Want => ({ type: Product, subject: `${first}-first`, about, basis });
+const asking: Asking = {
+  from: ACTIVITY, types: [Product], reads: [Product], mayRead: BESIDES,
+  wants: (f) => {
+    const w = wish(f);
+    if (w === null || w === "unknown") return [];
+    const want = wantOf(w), putFirst = (r: Request): boolean => r.from === ACTIVITY && r.status === "approved" && !isFor(r, want);
+    return [{ ...want, news: (last) => last.status === "withdrawn" || valuesOf(f, Request).some((r) => putFirst(r) && (r.raised ?? "") > (last.raised ?? "")) ? AGAIN : undefined }];
+  },
+  over: ({ value }, f) => { const w = wish(f); return w !== "unknown" && (w === null || !isFor(value, wantOf(w))); },
+};
+
 /** Whether what `ok` asks is known for at least one product on sale. With none on sale there is nothing to ask it for. */
 const forSome = (f: Facts, ok: (_id: string) => boolean): boolean => { const live = liveOf(f); return !live.length || live.some((p) => ok(p.id)); };
 
@@ -139,25 +139,6 @@ export const productMix = {
     needs(ShiftSchedule, "an approved schedule of the working hours", (schedules) => schedules.some((s) => s.status === "approved")),
     needs(PriceList, "what a product on sale sells for", (_prices, f) => forSome(f, (id) => priceOf(f, id) !== undefined)),
   ),
-  exit: figuresOf("the owner of the products was asked for the mix that earns the most", [...READS, Request], work, stillToDo),
-  tasks: {
-    "9.1.5.4.N1": task.code.compute({
-      title: "Ask the owner of the products to make the best one first", act: create(Request), reads: [Product], mayRead: [...BESIDES, Request],
-      compute: (f) => {
-        const w = wish(f);
-        if (w === null || w === "unknown") return [];
-        const { id, there } = requestFor(f, w.first);
-        return there ? [] : [{ id, value: { id, wants: Product.id, about: w.about, from: ACTIVITY, basis: w.basis, raised: f.today, status: "requested" } }];
-      },
-    }),
-    "9.1.5.4.N2": task.code.compute({
-      title: "Bring an open request up to date, and withdraw one that no longer holds", act: modifyRaised(Request, ["about", "basis", "status"]), reads: [Product], mayRead: [...BESIDES, Request],
-      compute: (f) => {
-        const w = wish(f), open = ownOf(f).filter((r) => r.status === "requested");
-        if (w === "unknown") return [];
-        const id = w && requestFor(f, w.first).id;
-        return open.flatMap((r): readonly Rec[] => r.id !== id ? [{ id: r.id, value: { ...r, status: "withdrawn" as const } }] : w && !isCurrent(r, w) ? [{ id: r.id, value: { ...r, about: w.about, basis: w.basis } }] : []);
-      },
-    }),
-  },
+  exit: figuresOf("the owner of the products was asked for the mix that earns the most", [...READS, Request], work, (f) => notAsked(f, asking).join("; ") || null),
+  tasks: asksInCode(asking, "Ask the owner of the products to make the best one first"),
 };

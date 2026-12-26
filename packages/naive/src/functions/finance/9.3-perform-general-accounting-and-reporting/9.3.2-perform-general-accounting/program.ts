@@ -9,7 +9,7 @@ import { JournalEntry } from "../../../../records/types/journal-entry.record.ts"
 import { LedgerAccount } from "../../../../records/types/ledger-account.record.ts";
 import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
-import { saysFigures } from "../../figures-and-requests.ts";
+import { saysFigures } from "../../figures-and-words.ts";
 import { besideTheBalance, booksToBalance, trialBalance } from "./9.3.2.8-prepare-trial-balance/trial-balance.ts";
 
 export const program = process(e9_3_2, {

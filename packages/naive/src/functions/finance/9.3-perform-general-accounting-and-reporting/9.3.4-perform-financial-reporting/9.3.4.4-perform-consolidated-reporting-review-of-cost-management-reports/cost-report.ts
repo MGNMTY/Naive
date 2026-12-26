@@ -5,7 +5,8 @@ import { FinancialStatement } from "../../../../../records/types/financial-state
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
 import { LedgerAccount } from "../../../../../records/types/ledger-account.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
-import { goodEnough, recordsOf, rounded, sum, type Figures } from "../../../figures-and-requests.ts";
+import { rounded, sum, type Figures } from "../../../figures-and-words.ts";
+import { goodEnough, kept } from "../../../records-of-a-run.ts";
 import { cannotBeAdded, linesOfAll, type Entry, type Line } from "../../../the-books.ts";
 import { amountOf, expected, gapsToPlan, inMonth, sideOf, standing, statementsOfMonth, unplacedPlans, yearSoFar, type Gap } from "../the-month-reported.ts";
 
@@ -26,13 +27,13 @@ const spreadOf = (shared: number, driver: string | undefined, own: Readonly<Reco
 const spreads = (f: Facts): Readonly<Record<string, unknown>> => {
   const lines = costLines(f), own = byUnit(lines);
   return Object.fromEntries([...new Set(lines.map((l) => l.account))].flatMap((a) => {
-    const spread = spreadOf(amountOf(lines.filter((l) => l.account === a && !l.org_unit), "expense"), recordsOf(f, LedgerAccount).find((x) => x.id === a)?.value.cost_driver, own);
+    const spread = spreadOf(amountOf(lines.filter((l) => l.account === a && !l.org_unit), "expense"), kept(f, LedgerAccount).find((x) => x.id === a)?.value.cost_driver, own);
     return spread ? [[a, spread]] : [];
   }));
 };
 
 /** From what size a gap has to be explained, when the agreed budget policy sets one. */
-const largeFrom = (f: Facts): number | undefined => recordsOf(f, Policy).filter((p) => p.value.status === "approved" && p.value.topic === "budget").flatMap((p) => p.value.limits ?? []).find((l) => l.amount && /gap|varia/i.test(`${l.id} ${l.name}`))?.amount?.value;
+const largeFrom = (f: Facts): number | undefined => kept(f, Policy).filter((p) => p.value.status === "approved" && p.value.topic === "budget").flatMap((p) => p.value.limits ?? []).find((l) => l.amount && /gap|varia/i.test(`${l.id} ${l.name}`))?.amount?.value;
 const gaps = (f: Facts): Readonly<Record<string, Gap & { readonly large?: boolean }>> | null => {
   const found = gapsToPlan(f, costLines(f), ["expense"]), size = largeFrom(f);
   return found && size !== undefined ? Object.fromEntries(Object.entries(found).map(([a, g]) => [a, { ...g, large: Math.abs(g.money) >= size }])) : found;

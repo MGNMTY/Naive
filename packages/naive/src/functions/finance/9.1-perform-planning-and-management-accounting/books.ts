@@ -10,13 +10,13 @@ import type { PayRun } from "../../../records/types/pay-run.record.ts";
 import { PriceList } from "../../../records/types/price-list.record.ts";
 import type { Policy } from "../../../records/types/policy.record.ts";
 import type { Timesheet } from "../../../records/types/timesheet.record.ts";
-import { distinct, needs, recordsOf, sum } from "./figures.ts";
+import { distinct, needs } from "./figures.ts";
+import { sum } from "../figures-and-words.ts";
+import { valuesOf } from "../records-of-a-run.ts";
 
 export const monthOf = (day: string): string => day.slice(0, 7);
 /** The month `n` months after the given one, or before it when `n` is below zero. */
 export const monthAfter = (month: string, n: number): string => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1 + n, 1)).toISOString().slice(0, 7);
-/** The last month that is over, which is the period these reports cover. */
-export const lastMonth = (f: Facts): string => monthAfter(monthOf(f.today), -1);
 export const isMonth = (period: string): boolean => /^\d{4}-(0[1-9]|1[0-2])$/.test(period);
 /** Every month from one to another, both included. */
 export const monthsFrom = (first: string, last: string): readonly string[] => { const out: string[] = []; for (let m = first; m <= last; m = monthAfter(m, 1)) out.push(m); return out; };
@@ -40,7 +40,7 @@ export interface Posting {
   readonly product: string | undefined; readonly customer: string | undefined; readonly unit: string | undefined;
 }
 /** Every line posted to the ledger. An entry whose period is no single month falls in the month of its date. */
-export const postingsOf = (f: Facts): readonly Posting[] => recordsOf(f, JournalEntry).filter(stands).flatMap((e) => {
+export const postingsOf = (f: Facts): readonly Posting[] => valuesOf(f, JournalEntry).filter(stands).flatMap((e) => {
   const month = e.period !== undefined && isMonth(e.period) ? e.period : monthOf(e.entry_date);
   return e.lines.flatMap((l) => ([[l.debit, 1], [l.credit, -1]] as const).flatMap(([side, sign]): readonly Posting[] => side === undefined ? [] : [{
     date: e.entry_date, month, account: l.account, currency: side.currency, amount: sign * side.value, product: l.product, customer: l.customer, unit: l.org_unit,
@@ -54,7 +54,7 @@ export const profitOf = (postings: readonly Posting[]): number => -net(postings)
 export type AccountType = LedgerAccount["account_type"];
 /** The type of an account the business's list of accounts holds, or undefined for one it does not hold. A retired account still says what was posted to it. */
 export const accountTypes = (f: Facts): ((_p: Posting) => AccountType | undefined) => {
-  const types = new Map(recordsOf(f, LedgerAccount).map((a) => [a.id, a.account_type]));
+  const types = new Map(valuesOf(f, LedgerAccount).map((a) => [a.id, a.account_type]));
   return (p) => types.get(p.account);
 };
 /**
@@ -75,7 +75,7 @@ export interface BillLine {
 }
 /** Every line the business billed (`issued`) or was billed (`received`). A claim on a supplier is no sale, so it is left out. */
 export const billLines = (f: Facts, direction: Invoice["direction"]): readonly BillLine[] =>
-  recordsOf(f, Invoice).filter((i) => i.direction === direction && stands(i) && i.kind !== "chargeback").flatMap((i) => i.lines.map((l) => {
+  valuesOf(f, Invoice).filter((i) => i.direction === direction && stands(i) && i.kind !== "chargeback").flatMap((i) => i.lines.map((l) => {
     const credits = i.kind === "credit-note";
     return {
       bill: i.id, month: monthOf(i.issue_date), currency: l.line_amount.currency, amount: credits ? -Math.abs(l.line_amount.value) : l.line_amount.value,
@@ -87,7 +87,7 @@ export const isActual = (r: MetricReading): boolean => r.scenario === undefined 
 /** What a metric counted in one month, by the part each count is for, `""` for a count of the whole. The last count of the month stands for it. */
 export const countsIn = (f: Facts, metric: string, month: string): ReadonlyMap<string, MetricReading> => {
   const out = new Map<string, MetricReading>();
-  for (const r of recordsOf(f, MetricReading).filter((x) => x.metric === metric && isActual(x) && monthOf(x.as_of) === month).toSorted((a, b) => a.as_of.localeCompare(b.as_of))) out.set(r.entity ?? "", r);
+  for (const r of valuesOf(f, MetricReading).filter((x) => x.metric === metric && isActual(x) && monthOf(x.as_of) === month).toSorted((a, b) => a.as_of.localeCompare(b.as_of))) out.set(r.entity ?? "", r);
   return out;
 };
 /** The count of the whole business: the one that says so, or else the parts together. Null when nobody counted. */
@@ -114,7 +114,7 @@ export const hoursWorked = (sheets: readonly Timesheet[], month: string): readon
     .filter((e) => monthOf(e.date) === month && (e.pay_code === undefined || e.pay_code === "regular" || e.pay_code === "overtime"));
 
 /** The list of parts one product is made to today, or undefined when none is approved. */
-export const planFor = (f: Facts, product: string): BillOfMaterials | undefined => recordsOf(f, BillOfMaterials)
+export const planFor = (f: Facts, product: string): BillOfMaterials | undefined => valuesOf(f, BillOfMaterials)
   .filter((b) => b.product === product && b.status === "approved" && (b.effective_from ?? "") <= f.today)
   .toSorted((a, b) => (b.effective_from ?? "").localeCompare(a.effective_from ?? "") || a.id.localeCompare(b.id))[0];
 
@@ -139,7 +139,7 @@ export const isOver = (limit: Limit, difference: number, planned: number, curren
   "share" in limit ? Math.abs(difference) > Math.abs(planned) * limit.share : limit.currency === currency ? Math.abs(difference) > limit.amount : null;
 
 /** What one unit of a product sells for today, for anybody who buys just one, or undefined when no approved price list says so. */
-export const priceOf = (f: Facts, product: string): { readonly value: number; readonly currency: string } | undefined => recordsOf(f, PriceList)
+export const priceOf = (f: Facts, product: string): { readonly value: number; readonly currency: string } | undefined => valuesOf(f, PriceList)
   .filter((l) => l.status === "approved" && (l.valid_from ?? "") <= f.today && (l.valid_to === undefined || l.valid_to >= f.today))
   .toSorted((a, b) => Number(a.segment !== undefined) - Number(b.segment !== undefined) || (b.valid_from ?? "").localeCompare(a.valid_from ?? "") || a.id.localeCompare(b.id))
   .flatMap((l) => l.lines.filter((x) => x.product === product).toSorted((a, b) => (a.minimum_quantity ?? 0) - (b.minimum_quantity ?? 0)))[0]?.price;
@@ -149,6 +149,6 @@ export const priceOf = (f: Facts, product: string): { readonly value: number; re
  * What was earned, owed to or by the business, paid from the bank or put in by an owner is no cost.
  */
 export const outlay = (f: Facts): readonly Posting[] => {
-  const all = postingsOf(f), typeOf = accountTypesOrGuess(f, all), stock = new Set(recordsOf(f, LedgerAccount).filter((a) => /(^|:)Inventory/.test(a.taxonomy_element ?? "")).map((a) => a.id));
+  const all = postingsOf(f), typeOf = accountTypesOrGuess(f, all), stock = new Set(valuesOf(f, LedgerAccount).filter((a) => /(^|:)Inventory/.test(a.taxonomy_element ?? "")).map((a) => a.id));
   return all.filter((p) => { const type = typeOf(p); return type === "expense" || (type === "asset" && stock.has(p.account)); });
 };

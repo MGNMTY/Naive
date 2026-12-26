@@ -23,9 +23,9 @@ import { Payment } from "../../../../records/types/payment.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { answer, workable } from "../business.ts";
+import { notAsked, overtaken, raise, takeBack, update, type Asking } from "../../asks-for-records.ts";
+import { ask, askAgain, notPut, type Inquiry } from "../../open-questions.ts";
 import { agendaTask, callTask, heldTask, unheld, type Calling } from "../meetings.ts";
-import { heardTask, openTask, renewTask, unasked, unheard, type Asking, type Hearing } from "../questions.ts";
-import { overtaken, raiseTask, rewordTask, unraised, type Wanting } from "../requests.ts";
 import * as step from "./9.2.4.2-analyze-delinquent-account-balances/next-step.ts";
 import * as terms from "./9.2.4.3-correspond-negotiate-with-delinquent-accounts/new-terms.ts";
 import * as meeting from "./9.2.4.4-discuss-account-resolution-with-internal-parties/overdue-meeting.ts";
@@ -57,43 +57,44 @@ export const prompts = {
   stateLoan: { id: "stateLoan", text: "Which interest rate a year did both sides agree, is it fixed or floating, and on which days is how much paid back? Say no when nothing was agreed yet." },
 } as const;
 
-const stepAsking: Asking = { questions: step.questions, ids: "overdue-", reads: [Invoice, Payment], mayRead: [Interaction, Policy], prompt: prompts.reasonsForNextStep };
+const SETTLES = ["question", "options", "due", "decides", "candidates"] as const;
+const stepAsking: Inquiry = { questions: step.questions, ids: "overdue-", reads: [Invoice, Payment], mayRead: [Interaction, Policy], words: ["reasons"], settles: SETTLES };
 const termsReads = [Invoice, Payment, Customer, Interaction] as const;
-const termsAsking: Asking = { questions: terms.questions, ids: "terms-", reads: termsReads, mayRead: [Policy], prompt: prompts.reasonsForNewTerms };
-const termsWanting: Wanting = { from: terms.FROM, wants: terms.wants, types: [Contract], reads: termsReads, mayRead: [Policy] };
+const termsAsking: Inquiry = { questions: terms.questions, ids: "terms-", reads: termsReads, mayRead: [Policy], words: ["reasons"], settles: SETTLES };
+const termsWanting: Asking = { from: terms.FROM, wants: terms.wants, types: [Contract], reads: termsReads, mayRead: [Policy] };
 const calling: Calling = { plans: meeting.plans, ids: meeting.IDS, things: "accounts", asks: prompts.sayWhatWasSaid, reads: [Invoice, Payment], mayRead: [DecisionRecord, Policy] };
-const hearing: Hearing = { heard: meeting.heard, ids: meeting.QUESTIONS, reads: [Invoice, Payment], mayRead: [Meeting, Policy], prompt: prompts.reasonsAfterMeeting };
+const hearing: Inquiry = { questions: meeting.heard, ids: meeting.QUESTIONS, reads: [Invoice, Payment], mayRead: [Meeting, Policy], words: ["reasons"] };
 const recoveryReads = [DecisionRecord, Invoice, Payment, Customer] as const;
-const recoveryWanting: Wanting = { from: recovery.FROM, wants: recovery.wants, types: [Contract, LegalMatter], reads: recoveryReads, mayRead: [FinancialInstrument] };
-const brokenAsking: Asking = { questions: broken.questions, ids: "default-", reads: [Contract, Invoice, Payment], mayRead: [Policy], prompt: prompts.reasonsForDefault };
+const recoveryWanting: Asking = { from: recovery.FROM, wants: recovery.wants, types: [Contract, LegalMatter], reads: recoveryReads, mayRead: [FinancialInstrument], over: recovery.isReplaced };
+const brokenAsking: Inquiry = { questions: broken.questions, ids: "default-", reads: [Contract, Invoice, Payment], mayRead: [Policy], words: ["reasons"], settles: SETTLES };
 
 const places = (...types: readonly Parameters<typeof placeOf>[0][]): readonly string[] => types.map(placeOf);
 const stepAsked: Check = {
   says: "every overdue bill has its next step asked for or chosen, with reasons that fit the records",
   reads: places(Invoice, Payment, Interaction, Policy, DecisionRecord),
-  check: (f) => answer(step.figures(f), { leftOut: [...step.overdue(f).blocked, ...step.pointless(f)], toDo: unasked(stepAsking, f) }),
+  check: (f) => answer(step.figures(f), { leftOut: [...step.overdue(f).blocked, ...step.pointless(f)], toDo: notPut(f, stepAsking) }),
 };
 const termsAgreed: Check = {
   says: "every late customer who asks for terms has their question open or answered, and a plan the policy allows is on the bill and asked to be signed",
   reads: places(...termsReads, Policy, DecisionRecord, Request),
   check: (f) => answer(terms.figures(f), {
-    leftOut: [...terms.talks(f).blocked, ...terms.unplanned(f).map((t) => `no plan is agreed yet for the invoice ${t.bill.id}`), ...overtaken(termsWanting, f)], toDo: [...unasked(termsAsking, f), ...unraised(termsWanting, f)],
+    leftOut: [...terms.talks(f).blocked, ...terms.unplanned(f).map((t) => `no plan is agreed yet for the invoice ${t.bill.id}`), ...overtaken(f, termsWanting)], toDo: [...notPut(f, termsAsking), ...notAsked(f, termsWanting)],
   }),
 };
 const accountsDiscussed: Check = {
   says: "the overdue accounts were talked over this week, and each open question about one says what was said",
   reads: places(Invoice, Payment, Meeting, DecisionRecord, Policy),
-  check: (f) => answer(meeting.figures(f), { toDo: [...unheld(calling, f), ...unheard(hearing, f)] }),
+  check: (f) => answer(meeting.figures(f), { toDo: [...unheld(calling, f), ...notPut(f, hearing)] }),
 };
 const choiceCarriedOut: Check = {
   says: "every debt whose route a person chose has its loan stated and its agreement or legal matter asked for",
   reads: places(...recoveryReads, FinancialInstrument, Request),
-  check: (f) => { const left = recovery.unsettled(f); return answer(recovery.figures(f), { leftOut: [...recovery.debts(f).blocked, ...left.leftOut, ...overtaken(recoveryWanting, f)], toDo: [...left.toDo, ...unraised(recoveryWanting, f)] }); },
+  check: (f) => { const left = recovery.unsettled(f); return answer(recovery.figures(f), { leftOut: [...recovery.debts(f).blocked, ...left.leftOut, ...overtaken(f, recoveryWanting)], toDo: [...left.toDo, ...notAsked(f, recoveryWanting)] }); },
 };
 const defaultAsked: Check = {
   says: "every customer who broke an arrangement to pay has the question what to do open or answered",
   reads: places(Contract, Invoice, Payment, Policy, DecisionRecord),
-  check: (f) => answer(broken.figures(f), { leftOut: broken.defaults(f).blocked, toDo: unasked(brokenAsking, f) }),
+  check: (f) => answer(broken.figures(f), { leftOut: broken.defaults(f).blocked, toDo: notPut(f, brokenAsking) }),
 };
 
 export const program = process(e9_2_4, {
@@ -112,8 +113,8 @@ export const program = process(e9_2_4, {
       entry: workable("the bills say when they are due, and the receipts that may have paid the late ones name their bill", [Invoice, Payment], step.overdue),
       exit: stepAsked,
       tasks: {
-        "9.2.4.2.N1": openTask(stepAsking, "Open the question what to do next about an overdue bill"),
-        "9.2.4.2.N2": renewTask(stepAsking, "Bring an open question about an overdue bill up to date"),
+        "9.2.4.2.N1": ask(stepAsking, "Open the question what to do next about an overdue bill", prompts.reasonsForNextStep),
+        "9.2.4.2.N2": askAgain(stepAsking, "Bring an open question about an overdue bill up to date", prompts.reasonsForNextStep),
       },
     }),
     "9.2.4.3": activity({
@@ -121,14 +122,14 @@ export const program = process(e9_2_4, {
       entry: workable("a late customer said what they ask for, the party behind them is known and the bill is not in dispute", termsReads, terms.talks),
       exit: termsAgreed,
       tasks: {
-        "9.2.4.3.N1": openTask(termsAsking, "Open the question what the customer gets beyond the policy"),
-        "9.2.4.3.N2": renewTask(termsAsking, "Bring an open question about terms up to date"),
+        "9.2.4.3.N1": ask(termsAsking, "Open the question what the customer gets beyond the policy", prompts.reasonsForNewTerms),
+        "9.2.4.3.N2": askAgain(termsAsking, "Bring an open question about terms up to date", prompts.reasonsForNewTerms),
         "9.2.4.3.N3": task.person({
           title: "State the plan both sides agreed", act: modify(Invoice, ["installments"]), reads: termsReads, mayRead: [Policy, Request], asks: prompts.statePlan,
           fill: ["installments"], confirm: () => ({}), only: (r, f) => terms.unplanned(f).some((t) => t.bill.id === r.id), shows: terms.showPlan, refuses: terms.refusePlan,
         }),
-        "9.2.4.3.N4": raiseTask(termsWanting, "Ask for the agreed terms to be written up and signed"),
-        "9.2.4.3.N5": rewordTask(termsWanting, "Bring the request for signed terms up to date"),
+        "9.2.4.3.N4": raise(termsWanting, "Ask for the agreed terms to be written up and signed"),
+        "9.2.4.3.N5": update(termsWanting, "Bring the request for signed terms up to date"),
       },
     }),
     "9.2.4.4": activity({
@@ -139,7 +140,7 @@ export const program = process(e9_2_4, {
         "9.2.4.4.N1": callTask(calling, "Call the meeting on overdue accounts"),
         "9.2.4.4.N2": agendaTask(calling, "Keep the agenda in step with what is overdue"),
         "9.2.4.4.N3": heldTask(calling, "Say what was said in the meeting"),
-        "9.2.4.4.N4": heardTask(hearing, "Put what was said into the reasons of the open questions"),
+        "9.2.4.4.N4": askAgain(hearing, "Put what was said into the reasons of the open questions", prompts.reasonsAfterMeeting),
       },
     }),
     "9.2.4.5": activity({
@@ -159,9 +160,9 @@ export const program = process(e9_2_4, {
           title: "State the terms of the loan", act: modify(FinancialInstrument, ["rate_percent", "rate_basis", "payment_schedule", "maturity_date"], { ids: [recovery.LOANS] }), reads: recoveryReads, mayRead: [FinancialInstrument, Request],
           asks: prompts.stateLoan, fill: ["rate_percent", "rate_basis", "payment_schedule"], only: recovery.lacksTerms, shows: recovery.showLoan, refuses: recovery.refuseTerms, confirm: (r) => ({ ...recovery.maturity(r) }),
         }),
-        "9.2.4.6.N4": raiseTask(recoveryWanting, "Ask for the agreement or the legal matter"),
-        "9.2.4.6.N5": rewordTask(recoveryWanting, "Bring the request up to date"),
-        "9.2.4.6.N6": task.code.compute({ title: "Withdraw the agreement a lawyer replaces", act: { ...modifyRaised(Request, ["status"]), ids: ["wants-contract-"] }, reads: recoveryReads, mayRead: [Request], compute: recovery.toWithdraw }),
+        "9.2.4.6.N4": raise(recoveryWanting, "Ask for the agreement or the legal matter"),
+        "9.2.4.6.N5": update(recoveryWanting, "Bring the request up to date"),
+        "9.2.4.6.N6": takeBack(recoveryWanting, "Withdraw the agreement a lawyer replaces"),
       },
     }),
     "9.2.4.7": activity({
@@ -169,8 +170,8 @@ export const program = process(e9_2_4, {
       entry: workable("the arrangement behind a late bill is on record, and the bill is neither in dispute nor paid by a receipt that names none", [Contract, Invoice, Payment], broken.defaults),
       exit: defaultAsked,
       tasks: {
-        "9.2.4.7.N1": openTask(brokenAsking, "Open the question what to do about a broken arrangement"),
-        "9.2.4.7.N2": renewTask(brokenAsking, "Bring an open question about a broken arrangement up to date"),
+        "9.2.4.7.N1": ask(brokenAsking, "Open the question what to do about a broken arrangement", prompts.reasonsForDefault),
+        "9.2.4.7.N2": askAgain(brokenAsking, "Bring an open question about a broken arrangement up to date", prompts.reasonsForDefault),
       },
     }),
   },

@@ -7,7 +7,7 @@ import { activity, process, unchecked, unwritten } from "../../../../engine/prog
 import { E9_1_1 } from "../../handles.ts";
 import { Forecast } from "../../../../records/types/forecast.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
-import { saysFigures } from "../../figures-and-requests.ts";
+import { saysFigures } from "../../figures-and-words.ts";
 import { besideTheSpending, projectSpending, projectsToFollow, SPENDING_READS } from "./9.4.2.3-monitor-and-track-capital-projects-and-budget-spending/project-spending.ts";
 import { addsResults, projectReturns, projectsToMeasure, RESULT_READS } from "./9.4.2.5-measure-financial-returns-on-completed-capital-projects/project-results.ts";
 

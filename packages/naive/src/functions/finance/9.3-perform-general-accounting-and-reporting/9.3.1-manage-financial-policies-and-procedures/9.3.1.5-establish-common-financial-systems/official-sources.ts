@@ -4,53 +4,55 @@ import { Connection } from "../../../../../records/types/connection.record.ts";
 import { LedgerAccount } from "../../../../../records/types/ledger-account.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
-import { goodEnough, recordsOf, wantOf, type Asks, type Figures, type Kept, type WordedWant } from "../../../figures-and-requests.ts";
+import { requestOf, type Guarded, type Want } from "../../../asks-for-records.ts";
+import type { Figures } from "../../../figures-and-words.ts";
+import { goodEnough, kept, type Kept } from "../../../records-of-a-run.ts";
 import { financeTools, holdsKind, isConnected, MONEY_RECORDS, type MoneyRecord } from "../finance-tools.ts";
 
-const rulesFor = (f: Facts): readonly Kept<Policy>[] => recordsOf(f, Policy).filter((p) => p.value.topic === "accounting");
+const rulesFor = (f: Facts): readonly Kept<Policy>[] => kept(f, Policy).filter((p) => p.value.topic === "accounting");
 const agreedRules = (f: Facts): readonly Kept<Policy>[] => rulesFor(f).filter((p) => p.value.status === "approved");
 const sourcesOf = (f: Facts, kind: MoneyRecord): readonly string[] => financeTools(f).filter((c) => isConnected(c) && holdsKind(c, kind)).map((c) => c.id);
 const unsettled = (f: Facts): readonly MoneyRecord[] => MONEY_RECORDS.filter((kind) => sourcesOf(f, kind).length !== 1);
 /** The tools that held one of these kinds and do not work, or are no longer used. */
 const lost = (f: Facts, kinds: readonly MoneyRecord[]): readonly Kept<Connection>[] => financeTools(f).filter((c) => (c.value.status === "failing" || c.value.status === "revoked") && kinds.some((kind) => holdsKind(c, kind)));
 const sharedCodes = (f: Facts): readonly string[] => {
-  const codes = recordsOf(f, LedgerAccount).filter((a) => a.value.status !== "retired").map((a) => a.value.code);
+  const codes = kept(f, LedgerAccount).filter((a) => a.value.status !== "retired").map((a) => a.value.code);
   return [...new Set(codes.filter((code, i) => codes.indexOf(code) !== i))];
 };
 
 const FROM = "9.3.1.5";
-const wantFor = (kinds: readonly MoneyRecord[], basis: readonly string[] = []) => wantOf(Connection, kinds.join("-"), basis);
+const wantFor = (kinds: readonly MoneyRecord[], basis: readonly string[] = []) => ({ type: Connection, subject: kinds.join("-"), basis: basis });
 /** The kinds of money record a request is about, by its id. None when it asks for another tool. */
-const kindsIn = (id: string): readonly MoneyRecord[] => { const kinds = MONEY_RECORDS.filter((kind) => id.includes(kind)); return wantFor(kinds).id === id ? kinds : []; };
+const kindsIn = (id: string): readonly MoneyRecord[] => { const kinds = MONEY_RECORDS.filter((kind) => id.includes(kind)); return requestOf(wantFor(kinds)) === id ? kinds : []; };
 /** The kinds still to ask for. One that is in an answered request, or in one another activity raised, is asked for already. */
 const toAskFor = (f: Facts): readonly MoneyRecord[] => {
-  const others = recordsOf(f, Request).filter((r) => r.value.from !== FROM ? r.value.status !== "withdrawn" : r.value.status === "approved" || r.value.status === "rejected");
+  const others = kept(f, Request).filter((r) => r.value.from !== FROM ? r.value.status !== "withdrawn" : r.value.status === "approved" || r.value.status === "rejected");
   return unsettled(f).filter((kind) => !others.some((r) => kindsIn(r.id).includes(kind)));
 };
 const missingForSources = (f: Facts): readonly string[] =>
   rulesFor(f).length && !agreedRules(f).length ? [`a policy on accounting that is approved, because ${rulesFor(f).map((p) => `${p.id} is ${p.value.status ?? "a draft"}`).join(" and ")}`] : [];
 
-export const financeToolsWanted: Asks<WordedWant> = {
-  from: FROM, reads: [Connection], mayRead: [Policy, LedgerAccount],
+export const financeToolsWanted: Guarded = {
+  from: FROM, types: [Connection], reads: [Connection], mayRead: [Policy, LedgerAccount],
   ready: goodEnough({ says: "the connections are listed, and any policy on accounting is agreed", needs: [Connection], weighs: [Policy], lacking: missingForSources }),
   wants: (f) => {
-    const kinds = toAskFor(f), broken = lost(f, kinds), rules = agreedRules(f).flatMap((p) => p.value.rules.map((r) => r.text)), codes = recordsOf(f, LedgerAccount).map((a) => a.value.code);
+    const kinds = toAskFor(f), broken = lost(f, kinds), rules = agreedRules(f).flatMap((p) => p.value.rules.map((r) => r.text)), codes = kept(f, LedgerAccount).map((a) => a.value.code);
     return kinds.length ? [{
       ...wantFor(kinds, [...agreedRules(f), ...financeTools(f)].map((r) => r.id)),
-      holds: [...kinds.filter((kind) => !broken.some((c) => holdsKind(c, kind))), ...broken.map((c) => c.id), ...kinds.flatMap((kind) => sourcesOf(f, kind)), ...rules, ...sharedCodes(f)],
-      inputs: {
-        "kinds of money record to ask for": kinds.map((kind) => ({ kind, "official sources today": sourcesOf(f, kind) })),
-        "finance tools": financeTools(f).map((c) => ({ id: c.id, system: c.value.system, status: c.value.status, "is the source for": c.value.authoritative_for.map((a) => a.record), "goes stale": c.value.failure.stale })),
-        "accounting rules": rules.length ? rules : "no accounting rules were read",
-        "account codes": codes.length ? codes : "there is no list of accounts yet",
-        "codes two accounts share": sharedCodes(f),
-      },
+      about: { must: [...kinds.filter((kind) => !broken.some((c) => holdsKind(c, kind))), ...broken.map((c) => c.id), ...kinds.flatMap((kind) => sourcesOf(f, kind)), ...rules, ...sharedCodes(f)],
+        shows: {
+          "kinds of money record to ask for": kinds.map((kind) => ({ kind, "official sources today": sourcesOf(f, kind) })),
+          "finance tools": financeTools(f).map((c) => ({ id: c.id, system: c.value.system, status: c.value.status, "is the source for": c.value.authoritative_for.map((a) => a.record), "goes stale": c.value.failure.stale })),
+          "accounting rules": rules.length ? rules : "no accounting rules were read",
+          "account codes": codes.length ? codes : "there is no list of accounts yet",
+          "codes two accounts share": sharedCodes(f),
+        } },
     }] : [];
   },
   // The rules no longer stand, or what is missing now is not what it asks for.
   over: (r, f) => {
     const rules = rulesFor(f), ended = rules.length > 0 && rules.every((p) => p.value.status === "retired" || p.value.status === "superseded");
-    return ended || !missingForSources(f).length && r.id !== wantFor(toAskFor(f)).id;
+    return ended || !missingForSources(f).length && r.id !== requestOf(wantFor(toAskFor(f)));
   },
 };
 export const kindsWithoutOneSource = (f: Facts): Figures => ({ "Kinds of money record with no official source, or with more than one": Object.fromEntries(unsettled(f).map((kind) => [kind, sourcesOf(f, kind)])) });

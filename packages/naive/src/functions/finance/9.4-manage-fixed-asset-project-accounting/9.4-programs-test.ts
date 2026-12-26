@@ -4,8 +4,8 @@
 //   node packages/naive/src/functions/finance/9.4-manage-fixed-asset-project-accounting/9.4-programs-test.ts
 import { test } from "node:test";
 import { deepEqual, equal, match } from "node:assert/strict";
-import { asksInCode } from "../figures-and-requests.ts";
-import { but, each, factsOf, from, runs, without } from "../figures-and-requests-for-tests.ts";
+import { asksInCode } from "../asks-for-records.ts";
+import { but, each, factsOf, from, runs, without } from "../records-for-tests.ts";
 import { example as invest } from "../silent-activities/examples/9.4.1.3.ts";
 import { example as worth } from "../silent-activities/examples/9.4.1.4.ts";
 import { example as spending } from "../silent-activities/examples/9.4.2.3.ts";
@@ -16,13 +16,14 @@ import { besideTheCase, projectCase, projectsToJudge } from "./9.4.1-perform-cap
 import { besideTheSpending, projectSpending } from "./9.4.2-perform-capital-project-accounting/9.4.2.3-monitor-and-track-capital-projects-and-budget-spending/project-spending.ts";
 import { addsResults, projectReturns } from "./9.4.2-perform-capital-project-accounting/9.4.2.5-measure-financial-returns-on-completed-capital-projects/project-results.ts";
 
+const TODAY = "2026-03-02";
 const usd = (value: number) => ({ value, currency: "USD" }), eur = (value: number) => ({ value, currency: "EUR" });
 /** What the model is asked to word, by the question it is for, and what it is refused for. */
 const putting = approval.activities["9.4.1.3"]?.tasks["9.4.1.3.N1"];
 const questions = (f: ReturnType<typeof factsOf>) => putting?.kind === "generate" ? putting.each?.(f) ?? [] : [];
 
 test("a project within the limit is not put to anybody, one in another currency is, and an answered one is opened once", () => {
-  const press = from(invest, "test-press"), f = factsOf(...invest.business, but(press, { id: "saw", name: "Saw", budget: usd(400) }), but(press, { id: "oven", name: "Oven", budget: eur(400) }));
+  const press = from(invest, "test-press"), f = factsOf(TODAY, ...invest.business, but(press, { id: "saw", name: "Saw", budget: usd(400) }), but(press, { id: "oven", name: "Oven", budget: eur(400) }));
   deepEqual(questions(f).map((q) => q.about), ["invest-test-press", "invest-oven"]);
   deepEqual(withinTheLimit(f), ["saw is within the limit that may be spent without a decision of its own"]);
   deepEqual(leftAfterApproval(f), { "What an approval would leave of the money set aside": { "test-press": 3000 } });
@@ -31,23 +32,24 @@ test("a project within the limit is not put to anybody, one in another currency 
   deepEqual(runs(first.after, asksInCode(projectsToOpen)).wrote, {});
 });
 test("a project that now asks for more is put again beside its answer, and a refusal opens nothing", () => {
-  const more = factsOf(...without(invest, "test-van"), but(from(invest, "test-van"), { budget: usd(9500) }));
+  const more = factsOf(TODAY, ...without(invest, "test-van"), but(from(invest, "test-van"), { budget: usd(9500) }));
   deepEqual(questions(more).map((q) => q.about), ["invest-test-press", "invest-test-van-9500"]);
-  const refused = factsOf(...without(invest, "test-van-agreed"), but(from(invest, "test-van-agreed"), { answer: "Refuse" }));
+  const refused = factsOf(TODAY, ...without(invest, "test-van-agreed"), but(from(invest, "test-van-agreed"), { answer: "Refuse" }));
   deepEqual([questions(refused).map((q) => q.about), runs(refused, asksInCode(projectsToOpen)).wrote], [["invest-test-press"], {}]);
 });
 test("reasons with no source, or that leave out a figure the records hold, are refused", () => {
-  const refuse = putting?.kind === "generate" ? putting.refuse : undefined, f = factsOf(...invest.business);
-  const says = (...reasons: readonly (readonly [string, string])[]) => refuse?.({ id: "invest-test-press", value: { reasons: reasons.map(([claim, ref]) => ({ claim, supports: 1, citations: ref ? [{ ref }] : [] })) } }, f, []) ?? null;
+  const refuse = putting?.kind === "generate" ? putting.refuse : undefined, f = factsOf(TODAY, ...invest.business);
+  const says = (...reasons: readonly (readonly [string, string])[]) => refuse?.({ id: "invest-test-press", value: { id: "invest-test-press", status: "open", question: "Should the business buy it?", reasons: reasons.map(([claim, ref]) => ({ claim, kind: "for", citations: ref ? [{ ref }] : [] })) } }, f, []) ?? null;
   match(String(says(["It is a good press", ""])), /does not cite/);
   match(String(says(["It is a good press", "project/other"])), /does not cite/);
   match(String(says(["It brings in 18000 USD", "forecast/test-press-case"])), /budget\/test-budget-2026 says 15000/);
+  match(String(says(["It brings in 18000 USD, and 700 USD of scrap", "forecast/test-press-case"])), /says 700, which no record says/);
   equal(says(["It brings in 18,000 USD", "forecast/test-press-case"], ["15000 USD is set aside", "budget/test-budget-2026"], ["It is over the limit of 5000 USD", "policy/test-investment-policy"]), null);
 });
 
 test("two projects are judged apart, one that loses money never pays back, and one with no forecast holds up only itself", () => {
   const press = from(worth, "test-press"), forecast = from(worth, "test-press-case");
-  const f = factsOf(...worth.business, but(press, { id: "kiln", name: "Kiln" }), but(press, { id: "shed", name: "Shed" }), but(forecast, { id: "kiln-case", project: "kiln", lines: [{ period: "2026", measure: "income", amount: usd(3000), source: "A buyer" }, { period: "2027", measure: "cost", amount: usd(500), source: "A price" }] }));
+  const f = factsOf(TODAY, ...worth.business, but(press, { id: "kiln", name: "Kiln" }), but(press, { id: "shed", name: "Shed" }), but(forecast, { id: "kiln-case", project: "kiln", lines: [{ period: "2026", measure: "income", amount: usd(3000), source: "A buyer" }, { period: "2027", measure: "cost", amount: usd(500), source: "A price" }] }));
   equal(projectsToJudge.holds(f), true);
   deepEqual(projectCase(f), {
     "What the project is worth after its costs, in today's money": { "test-press": 2000, kiln: -5400 }, "How many years it takes to pay for itself": { "test-press": 2, kiln: null },
@@ -59,23 +61,23 @@ test("two projects are judged apart, one that loses money never pays back, and o
 test("spending is followed for each project, money given back counts, and an order in another currency leaves the rest unsaid", () => {
   const press = from(spending, "test-press"), paid = from(spending, "test-cost-1"), order = from(spending, "test-order");
   const back = but(paid, { id: "back", lines: [{ account: "test-bank", debit: usd(500) }, { account: "test-press-cost", credit: usd(500), project: "test-press" }] });
-  const f = factsOf(...spending.business, back, but(press, { id: "kiln", name: "Kiln", decision: "invest-kiln", budget: usd(100), milestones: [{ id: "in", name: "In", due: "2026-02-01" }] }), but(order, { id: "kiln-order", currency: "EUR", decision: "invest-kiln" }));
+  const f = factsOf(TODAY, ...spending.business, back, but(press, { id: "kiln", name: "Kiln", decision: "invest-kiln", budget: usd(100), milestones: [{ id: "in", name: "In", due: "2026-02-01" }] }), but(order, { id: "kiln-order", currency: "EUR", decision: "invest-kiln" }));
   deepEqual(projectSpending(f), {
     "What the project has cost so far": { "test-press": 4500, kiln: 0 }, "What is left after spending and open orders": { "test-press": 3500, kiln: null },
     "Whether the project is late, and whether it has spent more than was planned by now": { "test-press": { late: false, over: false }, kiln: { late: true, over: false } },
   });
-  const nobodys = factsOf(...spending.business, but(order, { id: "loose", decision: undefined }));
+  const nobodys = factsOf(TODAY, ...spending.business, but(order, { id: "loose", decision: undefined }));
   equal(projectSpending(nobodys)["What is left after spending and open orders"], null);
   deepEqual(besideTheSpending(nobodys), ["what is left is not said, because loose does not say which decision it is for"]);
 });
 
 test("a result is written once, one a person recorded is left alone, and a project that earned nothing says so", () => {
-  const first = runs(factsOf(...finished.business), addsResults);
+  const first = runs(factsOf(TODAY, ...finished.business), addsResults);
   deepEqual(Object.keys(first.wrote), ["invest-test-press"]);
   deepEqual(runs(first.after, addsResults).wrote, {});
   const decided = from(finished, "invest-test-press"), outcomes = [decided.value["outcomes"]].flat().map((o) => ({ ...Object(o), actual: "Seen by hand", result: "met", recorded_by: "test-founder", recorded_at: "2026-02-28T00:00:00Z" }));
-  deepEqual(runs(factsOf(...without(finished, "invest-test-press"), but(decided, { outcomes })), addsResults).wrote, {});
-  const quiet = factsOf(...without(finished, "test-income-1", "test-income-2", "test-reading"));
+  deepEqual(runs(factsOf(TODAY, ...without(finished, "invest-test-press"), but(decided, { outcomes })), addsResults).wrote, {});
+  const quiet = factsOf(TODAY, ...without(finished, "test-income-1", "test-income-2", "test-reading"));
   deepEqual(projectReturns(quiet)["What it has earned since, against what was forecast"], { "test-press": { earned: 0, expected: 2800 } });
   match(JSON.stringify(each(runs(quiet, addsResults).wrote, "outcomes")), /"actual":"0 USD","result":"missed"/);
 });

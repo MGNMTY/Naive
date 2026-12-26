@@ -14,11 +14,11 @@ import { InventoryItem } from "../../../../records/types/inventory-item.record.t
 import { Product } from "../../../../records/types/product.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { Shipment } from "../../../../records/types/shipment.record.ts";
+import { notAsked, raise, update } from "../../asks-for-records.ts";
 import { metWith } from "../../figures-and-words.ts";
-import { notPut, questionTasks } from "../../open-questions.ts";
+import { ask, askAgain, notPut, type Inquiry } from "../../open-questions.ts";
 import { lacksNothing, nobodyMade, whileNoneIsReady } from "../../records-of-a-run.ts";
-import { notAsked, requestTasks } from "../../standing-requests.ts";
-import { borderLacks, codeQuestions, codesWanted, sentAbroad, sharesOfMaterials, withoutACode, withoutShares } from "./customs-codes.ts";
+import { borderLacks, codeQuestions, productCodes, sentAbroad, sharesOfMaterials, withoutACode, withoutShares } from "./customs-codes.ts";
 
 const OPTIONS = [
   "You are given what the goods are and do, what they are made of and in which shares, where they are sent, and what customs has ruled.",
@@ -34,6 +34,8 @@ export const prompts = {
 
 const NEEDS = [InventoryItem, Shipment] as const, MAY = [Product, BillOfMaterials, AuthorityNotice] as const;
 
+const codes: Inquiry = { ids: "customs-", reads: NEEDS, mayRead: MAY, words: ["options", "reasons"], settles: ["question"], questions: codeQuestions, always: true };
+
 export const program = process(e9_11_3, {
   title: "Classify products",
   activities: {
@@ -46,16 +48,15 @@ export const program = process(e9_11_3, {
       exit: {
         says: "a person is asked for every code that is open, and every settled code is asked onto its product", reads: [...NEEDS, ...MAY, DecisionRecord, Request].map(placeOf),
         check: (f) => {
-          const left = [...notPut(codeQuestions(f)), ...notAsked(f, "9.11.3.N1", codesWanted(f))];
+          const left = [...notPut(f, codes), ...notAsked(f, productCodes)];
           return left.length ? { ok: false, why: left.join("; ") } : metWith({ "Each material's share of the goods": sharesOfMaterials(f), "Which goods still have no code for a place the business ships to": withoutACode(f) }, [...sentAbroad(f).waits, ...withoutShares(f)]);
         },
       },
       tasks: {
-        ...questionTasks({
-          from: "9.11.3.N1", title: "Ask which customs code the goods go under", ids: "customs-", reads: NEEDS, mayRead: MAY, words: ["options", "reasons"], settles: ["question"],
-          prompts: { open: prompts.askForCode, again: prompts.askAgain }, questions: codeQuestions, always: true,
-        }),
-        ...requestTasks({ from: "9.11.3.N1", first: 3, title: "Ask for the settled code to be put on the product", types: [Product], reads: [InventoryItem], mayRead: [Product, DecisionRecord], wants: codesWanted }),
+        "9.11.3.N1.N1": ask(codes, "Ask which customs code the goods go under", prompts.askForCode),
+        "9.11.3.N1.N2": askAgain(codes, "Ask which customs code the goods go under, as it now stands", prompts.askAgain),
+        "9.11.3.N1.N3": raise(productCodes, "Ask for the settled code to be put on the product"),
+        "9.11.3.N1.N4": update(productCodes, "Ask for the settled code to be put on the product, as it now stands"),
       },
     }),
   },

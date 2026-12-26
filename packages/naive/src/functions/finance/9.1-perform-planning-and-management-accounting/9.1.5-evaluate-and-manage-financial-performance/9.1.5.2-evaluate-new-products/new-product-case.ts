@@ -5,20 +5,22 @@ import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
 import { ValidationPricing } from "../../../../../records/types/validation-pricing.record.ts";
-import { distinct, figuresOf, forEach, listed, needs, recordsOf, tidy, type Worked } from "../../figures.ts";
+import { distinct, figuresOf, forEach, needs, tidy, type Worked } from "../../figures.ts";
+import { listed } from "../../../figures-and-words.ts";
+import { valuesOf } from "../../../records-of-a-run.ts";
 import { about, areCosted, BASE, budgetOf, casesOf, projectsFor, uncosted, unitsOf, type Case, type Named } from "../product-plans.ts";
 
 /** One price a new product was tried at, with what one costs to make. */
 interface Offer { readonly name: string; readonly product: string; readonly price: number; readonly cost: number; readonly currency: string }
-const offersOf = (f: Facts): readonly Offer[] => recordsOf(f, ValidationPricing).flatMap((v) => {
+const offersOf = (f: Facts): readonly Offer[] => valuesOf(f, ValidationPricing).flatMap((v) => {
   const costed = (v.points ?? []).flatMap((p) => p.cost === undefined ? [] : [{ ...p, cost: p.cost }]);
   return costed.map((p) => ({ name: costed.length > 1 ? `${v.product}, ${p.name}` : v.product, product: v.product, price: p.amount, cost: p.cost, currency: p.currency }));
 });
-const productsOf = (f: Facts): readonly Named[] => distinct(recordsOf(f, ValidationPricing).map((v) => v.product)).map((id) => ({ id }));
+const productsOf = (f: Facts): readonly Named[] => distinct(valuesOf(f, ValidationPricing).map((v) => v.product)).map((id) => ({ id }));
 
 /** The profit a product is meant to make, from an active goal that gives a figure in its currency. */
 const profitGoal = (f: Facts, offer: Offer): number | null => {
-  const goals = recordsOf(f, Goal).filter((g) => g.status === "active").toSorted((a, b) => (a.due ?? "9").localeCompare(b.due ?? "9") || a.id.localeCompare(b.id));
+  const goals = valuesOf(f, Goal).filter((g) => g.status === "active").toSorted((a, b) => (a.due ?? "9").localeCompare(b.due ?? "9") || a.id.localeCompare(b.id));
   const own = about(goals, (g) => [g.id, g.statement, ...(g.measures ?? []).map((m) => m.statement)].join(" "), { id: offer.product }, productsOf(f));
   const targets = own.flatMap((g) => (g.measures ?? []).filter((m) => m.unit === offer.currency && /profit/i.test(`${m.statement} ${g.statement}`)).map((m) => m.target));
   return targets.map((t) => t === undefined || t === "" ? NaN : Number(t)).find(Number.isFinite) ?? null;

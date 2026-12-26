@@ -10,8 +10,10 @@ import { monitorTaxComplianceRule } from "./9.9.2.6-monitor-tax-compliance/monit
 import { taxQuestions } from "./tax-questions.ts";
 import { returnsAbroad, returnsAtHome } from "./tax-returns.ts";
 import { lettersToAnswer, taxWatch } from "./tax-watch.ts";
-import { ask, askAgain, chosen } from "../tax-decisions.ts";
-import { draft, entry, raise, redraft, said, settled, update } from "../../asks-for-records.ts";
+import { chosen } from "../tax-decisions.ts";
+import { draft, raise, redraft, update } from "../../asks-for-records.ts";
+import { entry, said, settled } from "../../findings.ts";
+import { ask, askAgain } from "../../open-questions.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
 import { AuthorityNotice } from "../../../../records/types/authority-notice.record.ts";

@@ -4,8 +4,9 @@ import { Budget } from "../../../../../records/types/budget.record.ts";
 import { FinancialStatement } from "../../../../../records/types/financial-statement.record.ts";
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
 import { LedgerAccount } from "../../../../../records/types/ledger-account.record.ts";
-import { forEachOne, goodEnough, lastMonth, recordsOf, rounded, type Figures } from "../../../figures-and-requests.ts";
-import { cannotBeAdded, linesOfAll, type Entry, type Line } from "../../../the-books.ts";
+import { forEachOne, rounded, type Figures } from "../../../figures-and-words.ts";
+import { goodEnough, kept } from "../../../records-of-a-run.ts";
+import { cannotBeAdded, lastMonth, linesOfAll, type Entry, type Line } from "../../../the-books.ts";
 import { amountOf, expected, gapsToPlan, inMonth, sideOf, standing, statementsOfMonth, unplacedPlans, yearSoFar } from "../the-month-reported.ts";
 
 const incomeOrSpending = (f: Facts, entries: readonly Entry[]): readonly Line[] => linesOfAll(entries).filter((l) => sideOf(f, l.account));
@@ -24,7 +25,7 @@ export const unitBooks = goodEnough({
     return [
       ...cannotBeAdded(entries, f),
       ...entries.filter((e) => incomeOrSpending(f, [e]).some((l) => !l.org_unit)).map((e) => `the unit that journal-entry ${e.id} is for`),
-      ...recordsOf(f, LedgerAccount).filter((a) => a.value.status === "proposed" && used.has(a.id)).map((a) => `ledger-account ${a.id} to be agreed`),
+      ...kept(f, LedgerAccount).filter((a) => a.value.status === "proposed" && used.has(a.id)).map((a) => `ledger-account ${a.id} to be agreed`),
       ...unplacedPlans(f),
       ...balanceSheets(f).flatMap((s) => s.value.figures.filter((x) => x.prior_amount && x.prior_amount.value !== x.amount.value && !x.explanation).map((x) => `why ${x.line} moved in financial-statement ${s.id}`)),
     ];

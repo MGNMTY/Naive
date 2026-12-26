@@ -17,10 +17,10 @@ import { Policy } from "../../../../records/types/policy.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { TaxRegistration } from "../../../../records/types/tax-registration.record.ts";
 import { agrees, metWith, oneOrEach } from "../../figures-and-words.ts";
-import { notPut, questionTasks } from "../../open-questions.ts";
+import { ask, askAgain, notPut, type Inquiry } from "../../open-questions.ts";
 import { lacksNothing, nobodyMade, readerOf, whileNoneIsReady } from "../../records-of-a-run.ts";
-import { notAsked, requestTasks } from "../../standing-requests.ts";
-import { peoplePaid, monthByMonth, returnsDue, returnWanted, statements, statementsLack, stillOwed, type Return } from "./returns.ts";
+import { asksInCode, notAsked } from "../../asks-for-records.ts";
+import { peoplePaid, monthByMonth, returnsDue, returnsWanted, statements, statementsLack, stillOwed, type Return } from "./returns.ts";
 import { creditLeft, followed, followedPlans, followLacks, limitsUsed, nothingToPlan, overLimit, planLacks, planToMake, plansToMend, planWithNoDate, proposalFault, runsStillComing, yearWithNoPlan } from "./tax-plan.ts";
 
 const SAVINGS = [
@@ -44,6 +44,10 @@ export const prompts = {
 
 const PLANS = "payroll-tax-plan-", plans = readerOf(DecisionRecord, PLANS);
 const PLAN_READS = [PayRun, Policy, TaxRegistration, Obligation] as const, FOLLOW_READS = [PayRun, Filing, Policy] as const;
+const taxPlan: Inquiry = {
+  ids: PLANS, reads: PLAN_READS, words: ["candidates", "reasons"], settles: ["question", "due", "outcomes"], questions: planToMake,
+  finish: (_q, d) => ({ candidates: (d.candidates ?? []).map(({ id, label, why }) => ({ id, label, ...(why === undefined ? {} : { why }), proposed_by: { kind: "agent", id: "9.5.3.1" } })) }),
+};
 /** The words of a change a model proposed, whatever else it wrote beside them. */
 const answerOf = (v: Readonly<Record<string, unknown>>): string => { const p = v["proposed"]; return typeof p === "object" && p !== null && "answer" in p && typeof p.answer === "string" ? p.answer : ""; };
 const check = (says: string, reads: readonly RecordHandle[], answer: Check["check"]): Check => ({ says, reads: reads.map(placeOf), check: answer });
@@ -56,15 +60,12 @@ export const program = process(e9_5_3, {
       entry: lacksNothing("the pay so far, this year's limits, the rates and the dates of elections are known", PLAN_READS, (f) => { const none = nobodyMade(f, ...PLAN_READS); return none.length ? none : planLacks(f); }),
       exit: check("a person is asked which savings to use, and the question says what the records say", [...PLAN_READS, DecisionRecord], (f) => {
         if (nothingToPlan(f)) return { ok: true, why: "no payroll tax registration is active, so there is nothing to plan" };
-        const left = [...notPut(planToMake(f)), ...planWithNoDate(f).map((d) => `${d.id} still has a date nothing calls for`)];
+        const left = [...notPut(f, taxPlan), ...planWithNoDate(f).map((d) => `${d.id} still has a date nothing calls for`)];
         return left.length ? { ok: false, why: left.join("; ") } : metWith({ "The payroll tax the year would cost with no plan": yearWithNoPlan(f) });
       }),
       tasks: {
-        ...questionTasks({
-          from: "9.5.3.1", title: "Ask which savings on payroll tax to use", ids: PLANS, reads: PLAN_READS, mayRead: [], words: ["candidates", "reasons"], settles: ["question", "due", "outcomes"],
-          prompts: { open: prompts.openPlan, again: prompts.planAgain }, questions: planToMake,
-          finish: (_q, d) => ({ candidates: (d.candidates ?? []).map(({ id, label, why }) => ({ id, label, ...(why === undefined ? {} : { why }), proposed_by: { kind: "agent", id: "9.5.3.1" } })) }),
-        }),
+        "9.5.3.1.N1": ask(taxPlan, "Ask which savings on payroll tax to use", prompts.openPlan),
+        "9.5.3.1.N2": askAgain(taxPlan, "Ask which savings on payroll tax to use, as it now stands", prompts.planAgain),
         "9.5.3.1.N3": task.code.compute({ title: "Take a date nothing calls for off the open question", act: modify(DecisionRecord, ["due"], { ids: [PLANS] }), reads: PLAN_READS, mayRead: [DecisionRecord], compute: planWithNoDate }),
       },
     }),
@@ -110,12 +111,12 @@ export const program = process(e9_5_3, {
       entry: lacksNothing("the runs and payments of the period that ended last are known, and so is what the return is filed under and by when", [PayRun, Payment, TaxRegistration, Obligation],
         (f) => { const none = nobodyMade(f, PayRun, Payment, TaxRegistration); return none.length ? none : whileNoneIsReady(returnsDue(f), "no tax registration as an employer is recorded"); }),
       exit: check("somebody is asked to sign and file each return that is due", [PayRun, Payment, TaxRegistration, Obligation, Request], (f) => {
-        const { ready, waits } = returnsDue(f), left = notAsked(f, "9.5.3.5", ready.map((r) => returnWanted(f, r))), each = <T>(of: (_r: Return) => T): unknown => oneOrEach(Object.fromEntries(ready.map((r) => [r.reg.id, of(r)])));
+        const { ready, waits } = returnsDue(f), left = notAsked(f, returnsWanted), each = <T>(of: (_r: Return) => T): unknown => oneOrEach(Object.fromEntries(ready.map((r) => [r.reg.id, of(r)])));
         return left.length ? { ok: false, why: left.join("; ") } : metWith({
           "How many people were paid in the period": each(peoplePaid), "What is still owed for the period after the payments made": each((r) => stillOwed(f, r)), "The tax owed month by month": each((r) => monthByMonth(f, r)),
         }, waits);
       }),
-      tasks: requestTasks({ from: "9.5.3.5", first: 1, title: "Ask for the payroll tax return to be signed and filed", types: [Filing], reads: [PayRun, Payment, TaxRegistration], mayRead: [Obligation], wants: (f) => returnsDue(f).ready.map((r) => returnWanted(f, r)) }),
+      tasks: asksInCode(returnsWanted, "Ask for the payroll tax return to be signed and filed"),
     }),
   },
   // A clock starts this and no record does: programs of Strategy write what it reads and write decisions and requests too, so a record would start both with no order between them (check-programs, B15 AE-1 and AE-3).

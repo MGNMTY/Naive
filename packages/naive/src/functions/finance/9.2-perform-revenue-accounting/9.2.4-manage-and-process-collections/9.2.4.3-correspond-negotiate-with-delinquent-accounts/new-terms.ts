@@ -8,16 +8,18 @@ import type { Interaction } from "../../../../../records/types/interaction.recor
 import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
 import { E9_2_4_3 } from "../../../handles.ts";
-import { asType, one, type Entry, type Figures, type Work } from "../../business.ts";
-import { currencyOf, inWords, total } from "../../money.ts";
-import type { Question } from "../../questions.ts";
+import type { Work } from "../../business.ts";
+import { currencyOf } from "../../money.ts";
+import { requestOf, type Want } from "../../../asks-for-records.ts";
+import { inWords, sum, type Figures } from "../../../figures-and-words.ts";
+import { DRAWN_UP, type Question } from "../../../open-questions.ts";
+import { asKept, one, type Kept } from "../../../records-of-a-run.ts";
 import { billsOf, dueOf, fileOf, lateToday, leftInWords, leftOn, mayBePaid, numberOf, receiptsOf, type Bill } from "../../receivables.ts";
-import { requestOf, type Want } from "../../requests.ts";
 import { heardOn, lastWord, latePolicy, mostTime } from "../late-policy.ts";
 
 export const FROM: string = E9_2_4_3;
 /** One late bill whose customer asks for something. */
-interface Talk { readonly bill: Bill; readonly customer: Entry<Customer>; readonly name: string; readonly word: Entry<Interaction>; readonly asks: string; readonly since: string }
+interface Talk { readonly bill: Bill; readonly customer: Kept<Customer>; readonly name: string; readonly word: Kept<Interaction>; readonly asks: string; readonly since: string }
 
 /** The day a debt began: the day the bill first named, whatever plan was agreed after it, or the first part missed. */
 const fellDue = (f: Facts, b: Bill): string | undefined => b.value.due_date !== undefined && b.value.due_date < f.today ? b.value.due_date : lateToday(f, b).amount > 0 ? dueOf(f, b) : undefined;
@@ -36,26 +38,26 @@ export const talks = (f: Facts): Work<Talk> => {
   return { ready, blocked };
 };
 
-const paidSoFar = (f: Facts, b: Bill): number => total(receiptsOf(f).filter((p) => p.value.invoice === b.id && p.value.amount.currency === currencyOf(b)).map((p) => p.value.amount.value));
+const paidSoFar = (f: Facts, b: Bill): number => sum(receiptsOf(f).filter((p) => p.value.invoice === b.id && p.value.amount.currency === currencyOf(b)).map((p) => p.value.amount.value));
 export const questions = (f: Facts): readonly Question[] => talks(f).ready.map(({ bill: b, name, asks, since }) => {
   const most = mostTime(f), paid = paidSoFar(f, b);
   return {
     id: `terms-${b.id}`,
-    settled: {
+    opensWith: DRAWN_UP, settled: {
       question: `What does ${name} get on bill ${numberOf(b)}${most === null ? "" : " beyond what the policy allows"}?`, decides: { path: fileOf(b) },
       options: [`What the customer asks for: ${asks}`, most === null ? "No more time and no discount" : `Only what the policy allows: ${most}`],
     },
-    mustSay: [leftInWords(f, b), since, ...(paid > 0 ? [inWords(paid, currencyOf(b))] : [])],
-    shown: { bill: b.value, still_owed: leftInWords(f, b), owed_since: since, paid_so_far: inWords(paid, currencyOf(b)), receipts: receiptsOf(f).filter((p) => p.value.invoice === b.id).map((p) => p.value), customer_asks: asks, policy_allows: most ?? "no approved policy says" },
+    held: { must: [leftInWords(f, b), since, ...(paid > 0 ? [inWords(paid, currencyOf(b))] : [])], grows: true },
+    inputs: { bill: b.value, still_owed: leftInWords(f, b), owed_since: since, paid_so_far: inWords(paid, currencyOf(b)), receipts: receiptsOf(f).filter((p) => p.value.invoice === b.id).map((p) => p.value), customer_asks: asks, policy_allows: most ?? "no approved policy says" },
   };
 });
 
 const planOf = (b: Bill): readonly NonNullable<Bill["value"]["installments"]>[number][] => b.value.installments ?? [];
 /** Whether the plan on a bill covers exactly what is still owed on it. */
-const covers = (f: Facts, b: Bill): boolean => planOf(b).length > 0 && total(planOf(b).map((p) => p.amount.value)) === leftOn(f, b);
-const contractFor = (b: Bill): Pick<Want, "wants" | "subject"> => ({ wants: Contract, subject: `${b.id}-payment-plan` });
+const covers = (f: Facts, b: Bill): boolean => planOf(b).length > 0 && sum(planOf(b).map((p) => p.amount.value)) === leftOn(f, b);
+const contractFor = (b: Bill): Pick<Want, "type" | "subject"> => ({ type: Contract, subject: `${b.id}-payment-plan` });
 /** Whether somebody already writes the terms up, so both sides would have to agree a change. */
-const isWritten = (f: Facts, b: Bill): boolean => { const r = one(f, Request, requestOf({ ...contractFor(b), about: "", basis: [] })); return r !== undefined && r.value.status !== "requested"; };
+const isWritten = (f: Facts, b: Bill): boolean => { const r = one(f, Request, requestOf(contractFor(b))); return r !== undefined && r.value.status !== "requested"; };
 /** The late bills a plan is still to be agreed for, inside what the policy allows. Without a limit no plan is agreed before a person answers. */
 export const unplanned = (f: Facts): readonly Talk[] => mostTime(f) === null ? [] : talks(f).ready.filter(({ bill: b }) => !covers(f, b) && !isWritten(f, b));
 
@@ -66,12 +68,12 @@ export const showPlan = (r: Rec, f: Facts): string => {
 };
 /** Why a plan cannot stand: its parts must come to what is owed, in the bill's currency, on days that are not past. */
 export const refusePlan = (r: Rec, f: Facts): string | null => {
-  const now = billsOf(f).find((b) => b.id === r.id), filled = asType(Invoice, r);
+  const now = billsOf(f).find((b) => b.id === r.id), filled = asKept(Invoice, r);
   if (!now || !filled || !planOf(filled).length) return "each part needs a day and an amount";
-  const owed = leftOn(f, now), sum = total(planOf(filled).map((p) => p.amount.value)), currency = currencyOf(now);
+  const owed = leftOn(f, now), agreed = sum(planOf(filled).map((p) => p.amount.value)), currency = currencyOf(now);
   if (planOf(filled).some((p) => p.amount.currency !== currency || p.amount.value <= 0)) return `every part must be an amount above zero in ${currency}`;
   if (planOf(filled).some((p) => p.due_date < f.today)) return "a part cannot be due on a day that is past";
-  return sum === owed ? null : `the parts come to ${inWords(sum, currency)}, and ${inWords(owed, currency)} is owed`;
+  return agreed === owed ? null : `the parts come to ${inWords(agreed, currency)}, and ${inWords(owed, currency)} is owed`;
 };
 
 /** The signed terms to ask for: one request for each bill whose plan covers what is owed. */

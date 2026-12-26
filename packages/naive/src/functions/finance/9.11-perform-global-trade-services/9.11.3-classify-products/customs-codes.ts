@@ -7,10 +7,10 @@ import { DecisionRecord } from "../../../../records/types/decision-record.record
 import { InventoryItem } from "../../../../records/types/inventory-item.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { Shipment } from "../../../../records/types/shipment.record.ts";
-import { holds, rounded, total } from "../../figures-and-words.ts";
+import type { Asking, Want } from "../../asks-for-records.ts";
+import { says, rounded, total } from "../../figures-and-words.ts";
 import type { Question } from "../../open-questions.ts";
 import { fileOf, groupedBy, readerOf, sortedBy, type Kept, type Sorted } from "../../records-of-a-run.ts";
-import type { Want } from "../../standing-requests.ts";
 
 const items = readerOf(InventoryItem), products = readerOf(Product), lists = readerOf(BillOfMaterials), notices = readerOf(AuthorityNotice), shipments = readerOf(Shipment), asked = readerOf(DecisionRecord, "customs-");
 const itemsInUse = (f: Facts): readonly InventoryItem[] => items(f).map((i) => i.value).filter((i) => i.status !== "retired");
@@ -76,7 +76,7 @@ const wrongCodes = (d: DecisionRecord, known: string): string | null => {
   const offered = d.options ?? [], bare = (c: string): string => c.replace(/\D/g, ""), strange = offered.find((o) => !CODE.test(o));
   if (strange !== undefined) return `the option ${JSON.stringify(strange)} is no customs code, which is six to ten digits`;
   if (new Set(offered.map(bare)).size < 2 || new Set(offered.map(bare)).size < offered.length) return "it does not offer two or more different codes to choose from";
-  const named = (d.reasons ?? []).flatMap((r) => r.claim.match(/(?<![\d.])\d{4}\.?\d{2}(?:\.?\d{2}){0,2}(?![\d]|\.\d)/g) ?? []).find((c) => !holds(known, c) && !offered.some((o) => bare(o) === bare(c)));
+  const named = (d.reasons ?? []).flatMap((r) => r.claim.match(/(?<![\d.])\d{4}\.?\d{2}(?:\.?\d{2}){0,2}(?![\d]|\.\d)/g) ?? []).find((c) => !says(known, c) && !offered.some((o) => bare(o) === bare(c)));
   return named === undefined ? null : `a reason names the code ${named}, which is not one of the options`;
 };
 const whyNoRuling = (f: Facts): string => (notices(f).some((n) => n.value.kind === "ruling") ? "the ruling customs gave was withdrawn" : "nobody checked whether customs has ruled on these goods");
@@ -116,9 +116,11 @@ export const codesWanted = (f: Facts): readonly Want[] => {
     return (agree ? same.slice(0, 1) : same).map((s): Want => {
       const about = `Put customs code ${s.code} for ${s.place} on ${s.product.name}${agree ? "" : `, for its item ${s.item.name}`}.`;
       return {
-        wants: Product, subject: `${s.product.id} ${agree ? "" : `${s.item.id} `}${s.at} customs code`, about, basis: [`product/${s.product.id}`, ...(agree ? same : [s]).map((x) => `decision-record/${x.decision}`)],
-        again: { still: (was) => holds(was.about, s.code), subject: s.code, about },
+        type: Product, subject: `${s.product.id} ${agree ? "" : `${s.item.id} `}${s.at} customs code`, about, basis: [`product/${s.product.id}`, ...(agree ? same : [s]).map((x) => `decision-record/${x.decision}`)],
+        news: (was) => (says(was.about, s.code) ? undefined : s.code),
       };
     });
   });
 };
+/** What is asked of whoever keeps the products. The activity is our own, so the process above it is who asks. */
+export const productCodes: Asking = { from: "9.11.3", types: [Product], reads: [InventoryItem], mayRead: [Product, DecisionRecord], wants: codesWanted };
