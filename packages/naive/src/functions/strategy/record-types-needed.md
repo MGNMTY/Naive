@@ -3,7 +3,7 @@
 Up: [strategy](./README.md)
 
 A proposal. Torian has not agreed it, and no record type is added until he does.
-The specification a builder works from is the build record [`strategy-record-types`](../../../../../docs/master/builds/strategy-record-types.json) and its frozen test [`needed-record-types-strategy-test.ts`](../../checks/needed-record-types-strategy-test.ts).
+The specification a builder works from is the build record [`strategy-record-types`](../../../../../docs/master/builds/strategy-record-types.json), the frozen specification [`needed-record-types-strategy.ts`](../../checks/needed-record-types-strategy.ts) and its acceptance test [`needed-record-types-strategy-test.ts`](../../checks/needed-record-types-strategy-test.ts).
 
 ## What was measured
 
@@ -63,6 +63,36 @@ flowchart LR
   T3 -->|holds| C3["1 content of the initiative performance report"]
   T1 -.->|computed on read, never stored| S["the sensitivity test"]
 ```
+
+## The shape of each field
+
+A type whose fields are there by name and take anything is not the type specified.
+So the specification says, for each field, what it takes and whether a record must carry it, and for a reference the record type it points at.
+It also gives records that are right and records that are wrong, and a built type must take the first and refuse the second.
+The register's notes name the fields and say nothing of their shapes, so each shape below is the plain reading, decided here and open to the owner like the rest of this page.
+
+| Type | Field | What it takes | A record must carry it |
+|---|---|---|---|
+| `prioritization-model` | `criteria` | A list of criteria, at least one | Yes |
+| | `criteria[].id` | An id, in the form every id has | Yes |
+| | `criteria[].definition` | Words | Yes |
+| | `criteria[].weight` | A number from nothing up, read against the sum of the weights | Yes |
+| | `criteria[].scale` | A group of two whole numbers, `lowest` and `highest`: the lowest and the highest score the criterion can get | Yes, with both |
+| | `criteria[].anchors` | A list of at least one anchor, each a whole number `score` and the words `means` that say what that score means | Yes, each with both |
+| | `set_by` | Words naming who set the weights | Yes |
+| `material-topic` | `name` | Words | Yes |
+| | `pillar` | One of `environmental`, `social`, `governance` | Yes |
+| | `value_chain` | A list of at least one of `upstream`, `own-operations`, `downstream` | Yes |
+| | `impact` | A group holding `score` | No: a topic can be listed before it is scored |
+| | `impact.score` | A number from nothing up | Yes, when there is an impact |
+| `initiative-performance` | `initiative` | The id of a `strategic-initiative` | Yes |
+| | `metric` | The id of a `metric` | Yes |
+| | `as_of` | A day | Yes |
+| | `explanation` | Words | Yes: the record exists for it |
+
+Every record and every group in it is closed, as the repository's schemas are: a field nobody specified is refused.
+`set_by` is words and not a reference, as `owner` is on `strategic-initiative`, because a person is outside the box and no record type stands for one here.
+A schema cannot tell the id of one record type from the id of another, so where a reference points is held by the data model's references, and a wrong record can only show an id that is not in the form of one.
 
 Six of the seven contents become held.
 The seventh stays unheld by design, and what the register says of a computed content is the owner's to settle.
