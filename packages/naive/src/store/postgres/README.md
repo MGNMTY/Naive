@@ -16,11 +16,24 @@ A business's records on Postgres, for the hosted Naive platform. Each business h
 | [`jobs.ts`](./jobs.ts) | The engine that remembers which steps of a run are finished, Effect's own, in a schema that the records' role cannot read. |
 | [`erase.sql`](./erase.sql) | Proposed, and loaded only by its test: takes a person's words out of every record, draft and document. |
 | [`rights-test.ts`](./rights-test.ts) | Attacks the rules with plain SQL and with many connections at once. |
-| [`postgres-for-tests.ts`](./postgres-for-tests.ts) | A Postgres for a test: the one at `NAIVE_OWNER_URL`, or one of its own that it removes. |
+| [`postgres-for-tests.ts`](./postgres-for-tests.ts) | A Postgres for a test: the one at `NAIVE_OWNER_URL`, or one of its own that it removes. It refuses any version but 18. |
+| [`postgres-version-test.ts`](./postgres-version-test.ts) | Proves that refusal, and that a machine with several versions runs the tests on 18. |
 
 ## Run and test
 
-- `node packages/naive/src/store/postgres/rights-test.ts` runs the attacks. It needs Postgres installed, and `node test.ts` runs it.
+- `node packages/naive/src/store/postgres/rights-test.ts` runs the attacks. `node test.ts` runs it.
+
+The database tests need Postgres 18, the version [Neon gives a new project](https://neon.com/docs/postgresql/postgres-version-support). They stop on any other version, and they hold a server at `NAIVE_OWNER_URL` to the same one. Other versions may stay installed beside it.
+
+On Debian and Ubuntu it comes from apt.postgresql.org, which the script in `postgresql-common` adds as a source:
+
+```sh
+sudo apt install postgresql-common
+sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
+sudo apt install postgresql-18
+```
+
+On any other system, put the programs of Postgres 18 on the path.
 
 ## How it connects
 

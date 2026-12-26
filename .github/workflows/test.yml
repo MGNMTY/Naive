@@ -312,7 +312,7 @@ jobs:
     # A throwaway Postgres for the waitlist store test. Its password is not a secret.
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: mentura
           POSTGRES_PASSWORD: mentura-eval
