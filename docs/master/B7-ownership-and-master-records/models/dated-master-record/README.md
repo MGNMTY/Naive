@@ -64,7 +64,7 @@ runs for each version of a master record type.
 
 | Action or rule | Code |
 |---|---|
-| Which records the model is about | [a record type whose class is master](../../../../../packages/naive/src/store/postgres/shape/all-tables.ts#L38), and no other |
+| Which records the model is about | [a record type whose class is master](../../../../../packages/naive/src/store/postgres/shape/all-tables.ts#L41), and no other |
 | `Start` | [the version becomes a row whose period is open from the day of the write](../../../../../packages/naive/src/store/postgres/shape/table-from-schema.ts#L186-L187) |
 | `Supersede` | [the open period closes on the day of the write](../../../../../packages/naive/src/store/postgres/shape/table-from-schema.ts#L183-L185), then the same insert opens the next from that day, so the close and the open use one value |
 | `SameDay` | [an open row that started today is deleted before the insert](../../../../../packages/naive/src/store/postgres/shape/table-from-schema.ts#L181-L182), so the day's last value is the day's value |

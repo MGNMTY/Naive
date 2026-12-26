@@ -23,6 +23,9 @@ export const shapeOfRecords = (): Shape => {
     const already = taken.get(t.name);
     if (already) { owed.push({ type: r.id, why: `its table would be called ${t.name}, which ${already} already takes` }); continue; }
     if (t.columns.length === 0) { owed.push({ type: r.id, why: "nothing in it is a column of its own, so a table would hold no more than the history does" }); continue; }
+    // A computed record is worked out from other records and is never a source of truth, so a table of its own would
+    // keep the same fact in two places (../../../records/obligations.ts, stored-nowhere).
+    if (dataOf(r.id) === "derived") { owed.push({ type: r.id, why: "the record type is computed from other records, so a table of its own would keep the same fact twice" }); continue; }
     taken.set(t.name, r.id);
     tables.push(t);
   }

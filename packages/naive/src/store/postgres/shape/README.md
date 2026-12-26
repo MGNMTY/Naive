@@ -62,12 +62,13 @@ nor a row, because both are written in one transaction. 13 of 13 hold.
 ## Every record type, not one
 
 `all-tables.ts` works the whole set out from the data model. `node packages/naive/src/store/postgres/shape/all-tables.ts`
-prints what it would make and, for each type it cannot make yet, the reason: 281 record types become a table with 2,373
-columns of their own and 699 fields kept whole beside them, and 30 are owed, either because the record type has no schema
-yet or because nothing in it would be a column of its own. Nothing is skipped quietly.
+prints what it would make and, for each type it cannot make yet, the reason: 276 record types become a table with 2,350
+columns of their own and 689 fields kept whole beside them, and 35 are owed, because the record type has no schema yet,
+because nothing in it would be a column of its own, or because it is computed from other records and a table of its own
+would keep the same fact twice. Nothing is skipped quietly.
 
 `node packages/naive/src/store/postgres/shape/all-tables-test.ts` makes all of them on a real Postgres beside the
-history: 281 of 281 load with their copies. Loading the whole set is what found the three faults the one record type did
+history: every one of them loads with its copy. Loading the whole set is what found the three faults the one record type did
 not: a field named after one of Postgres's own words, such as `case` in a survey response or `primary` in a customer
 profile; a field named after one of our own columns, such as `business`; and two fields that would ask for one column
 name. Each now moves aside or is kept whole instead of being lost.
