@@ -25,7 +25,7 @@ const recordFor = (s: Writing, w: Write): Rec => w.act === "ask"
   ? { id: `ask-${w.record.id}`, value: { id: `ask-${w.record.id}`, wants: w.record.id, about: "test value", from: s.activity, basis: s.inputs.map((i) => `${i.record.id}/test-value`), raised: "2026-01-31", status: "requested" } }
   : { id: "test-value", value: sampleOf(w.record, Object.keys(w.fields)).value };
 /** An input as it is when there is work to do: good enough, and saying what calls for the activity. */
-export const inputFor = (i: InputRule): Rec => ({ id: "test-value", value: sampleOf(i.record, [...i.enough.fields, ...Object.keys(i.calls ?? {})], (at) => i.calls?.[at]).value });
+export const inputFor = (i: InputRule): Rec => ({ id: "test-value", value: sampleOf(i.record, [...i.enough.fields, ...Object.keys({ ...i.calls, ...i.shows })], (at) => ({ ...i.shows, ...i.calls })[at]).value });
 /** What the schema says is wrong with that input, if anything. */
 export const inputWrong = (i: InputRule): readonly string[] => wrongWith(i.record, inputFor(i).value as Json);
 
@@ -63,12 +63,14 @@ export const lacks = (s: Writing, e: Element, a: Activity): readonly string[] =>
 
   // Each record stands under the id the activity gives it, so its check may ask for the very records its work called for.
   const ids = (w: Write): readonly string[] => Object.values(a.tasks).flatMap((t) => t.kind === "generate" && t.writes === placeOf(left(w)) ? (t.each?.(facts(begin, a)) ?? []).flatMap((b) => b.about !== undefined && (w.act !== "ask" || b.fixed?.["wants"] === w.record.id) ? [b.about] : []) : []);
-  const mineOf = new Map(s.writes.map((w) => { const r = recordFor(s, w), id = ids(w)[0] ?? r.id; return [w, { ...r, id, value: "id" in r.value ? { ...r.value, id } : r.value }] as const; }));
-  const end: Placed = [...begin, ...s.writes.map((w) => [placeOf(left(w)), mineOf.get(w)!] as const)];
+  const mineOf = new Map(s.writes.map((w) => { const r = recordFor(s, w), all = ids(w); return [w, [...new Set(all.length ? all : [r.id])].map((id): Rec => ({ ...r, id, value: "id" in r.value ? { ...r.value, id } : r.value }))] as const; }));
+  const isMine = (w: Write, r: Rec): boolean => mineOf.get(w)!.some((x) => x.id === r.id);
+  const end: Placed = [...begin, ...s.writes.flatMap((w) => mineOf.get(w)!.map((r) => [placeOf(left(w)), r] as const))];
   if (!a.exit.check(facts(end, a)).ok) out.push("it is not done with every record it is to write there");
-  if (!a.exit.check(facts(end.filter(([p, r]) => !s.writes.some((w) => w.onlyIf !== undefined && w.act !== "modify" && p === placeOf(left(w)) && r.id === mineOf.get(w)!.id)), a)).ok) out.push("it is not done where nothing calls for what it writes only sometimes");
-  for (const w of s.writes) {
-    const place = placeOf(left(w)), mine = mineOf.get(w)!;
+  if (!a.exit.check(facts(end.filter(([p, r]) => !s.writes.some((w) => w.onlyIf !== undefined && w.act !== "modify" && p === placeOf(left(w)) && isMine(w, r))), a)).ok) out.push("it is not done where nothing calls for what it writes only sometimes");
+  // Where the work calls for several, each one that is missing or lacks a field has to be told.
+  for (const w of s.writes) for (const mine of mineOf.get(w)!) {
+    const place = placeOf(left(w));
     // Before a modify the record is there as the activity found it, so a record nobody touched must not count as done.
     const before = w.act === "modify" ? begin.filter(([p]) => p === place) : [];
     const rest = [...end.filter(([p, r]) => p !== place || r.id !== mine.id), ...before];
@@ -77,5 +79,5 @@ export const lacks = (s: Writing, e: Element, a: Activity): readonly string[] =>
       if (a.exit.check(facts([...rest, [place, cut(mine, f)]], a)).ok) out.push(`it is done with ${w.record.id}.${f} left empty`);
     }
   }
-  return out;
+  return [...new Set(out)];
 };

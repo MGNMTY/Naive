@@ -26,6 +26,8 @@ export type InputRule = {
   readonly enough: { readonly fields: readonly [string, ...string[]]; readonly says: string };
   /** What some of its fields say when there is work to do, such as a control test that came out as failed. */
   readonly calls?: Readonly<Record<string, string | boolean>>;
+  /** What a test's record says in fields that call for the work with more than one value, such as a device or an account. A rule of the activity settles which do, and it is no part of what was agreed. */
+  readonly shows?: Readonly<Record<string, string | boolean>>;
   readonly missing: Lack;
   readonly weak: Lack;
   readonly changed: Later;

@@ -97,7 +97,7 @@ export const without = (value: unknown, path: readonly string[]): unknown => {
 
 const refsOf = new Map(readDataModel().records.map((r) => [r.id, new Map((r.refs ?? []).map((x) => [x.field, x.to]))] as const));
 /** The type a field of a record points at, or undefined when it is no reference. */
-export const pointsAt = (type: string, at: string): string | undefined => { const to = refsOf.get(type)?.get(at); return to !== undefined && refsOf.has(to) ? to : undefined; };
+export const pointsAt = (type: string, at: string): string | undefined => { const refs = refsOf.get(type), to = refs?.get(at) ?? refs?.get(at.replace(/\[\]$/, "")); return to !== undefined && refsOf.has(to) ? to : undefined; };
 /** The id a type's test record has. A type kept in one file has the id the store gives it. */
 export const idOf = (r: RecordHandle): string => onlyIdOf(placeOf(r)) ?? `test-${r.id}`;
 /** The file a record is kept in, from the business's folder. */

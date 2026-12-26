@@ -78,10 +78,10 @@ export type Record$ = { readonly record: RecordHandle; readonly id: string; read
 export const inputIn = (s: Writing, i: InputRule, round: Round): Record$ => {
   const type = i.record.id;
   const read = s.writes.flatMap((w) => Object.values(w.fields).flatMap((f) => f.from)).filter((x) => x.startsWith(`${type}.`)).map((x) => x.slice(type.length + 1));
-  const paths = [...new Set([...i.enough.fields, ...Object.keys(i.calls ?? {}), ...read])];
+  const paths = [...new Set([...i.enough.fields, ...Object.keys({ ...i.calls, ...i.shows }), ...read])];
   const theirs = s.writes.find((w) => w.act === "modify" && w.record.id === type), given = said(type, "input", round);
   // A field a person is still to fill says something else than they will, or nobody could see that they were asked.
-  const say: Say = (at, x) => { const called = i.calls?.[at]; if (called !== undefined) return called; const rule = theirs && at !== "status" ? ruleAt(theirs, at) : null, list = enumOf(x); return rule && settles(rule[1]) === "person" && list.length > 1 ? list.at(list.length > 2 ? 1 : -1) : given(at, x); };
+  const say: Say = (at, x) => { const called = ({ ...i.shows, ...i.calls })[at]; if (called !== undefined) return called; const rule = theirs && at !== "status" ? ruleAt(theirs, at) : null, list = enumOf(x); return rule && settles(rule[1]) === "person" && list.length > 1 ? list.at(list.length > 2 ? 1 : -1) : given(at, x); };
   const { value } = sampleOf(i.record, paths, say);
   return { record: i.record, id: idOf(i.record), value: "id" in value ? { ...value, id: idOf(i.record) } : value };
 };
@@ -205,7 +205,7 @@ export const runAlone = async (s: Writing, a: Activity, runs: readonly [Run, ...
     });
     return { text: JSON.stringify(answers), calls: [], usage: null, model: "stand-in" };
   });
-  const program = programOf(ELEMENT, { title: "One activity alone", maxTries: 1, activities: { [s.activity]: { ...a, entry: { ...a.entry, needs: [] } } } });
+  const program = programOf(ELEMENT, { title: "One activity alone", maxTries: 1, behind: true, activities: { [s.activity]: { ...a, entry: { ...a.entry, needs: [] } } } });
   const rt = ManagedRuntime.make(programLayer(program, dir, { model }, layerMemory));
   const drafts = (): readonly string[] => existsSync(join(dir, "_drafts")) ? readdirSync(join(dir, "_drafts")).filter((f) => f.endsWith(".draft")) : [];
   const files = (): ReadonlyMap<string, Record<string, Json>> => {
