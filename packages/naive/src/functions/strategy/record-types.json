@@ -195,7 +195,10 @@
         "as_of": { "type": "string", "format": "date", "description": "The day the reading is for" },
         "explanation": { "type": "string", "minLength": 1, "description": "Why it stands where it does, as a person explained it" }
       },
-      "refs": [{ "field": "initiative", "to": "strategic-initiative" }, { "field": "metric", "to": "metric" }],
+      "refs": [
+        { "field": "initiative", "to": "strategic-initiative", "checked_by": "packages/naive/src/checks/check-ventures.ts" },
+        { "field": "metric", "to": "metric", "checked_by": "packages/naive/src/checks/check-ventures.ts" }
+      ],
       "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.7 },
       "why": "A gap says that an initiative is behind and never why, and the why is lost unless the person who knows it writes it down at the time"
     }

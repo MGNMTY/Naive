@@ -30,7 +30,7 @@
           "required": { "type": "array", "items": { "type": "string" } },
           "refs": {
             "type": "array",
-            "items": { "type": "object", "required": ["field", "to"], "additionalProperties": false, "properties": { "field": { "type": "string" }, "to": { "type": "string" } } }
+            "items": { "type": "object", "required": ["field", "to"], "additionalProperties": false, "properties": { "field": { "type": "string" }, "to": { "type": "string" }, "checked_by": { "type": "string", "description": "The check that resolves this reference on a business's own records (EE-483); left out while none does" } } }
           },
           "decision_class": { "type": "string" },
           "writer": { "enum": ["function", "person"] },
