@@ -10,7 +10,7 @@ export const AGREED_BY = "not agreed yet";
 
 /** Who writes a new type, and what an activity must change to do it. */
 export type Writer = { readonly activity: string; readonly writes: string; readonly today: string };
-/** What the drafts became. `type` is a new one, `fields` go on a type that exists, `not-ours` is another function's. */
+/** What the drafts became. `type` is a new one, `fields` go on a type that exists, `not-ours` is shared or belongs to another function. */
 export type Verdict = { readonly draft: string; readonly becomes: "type" | "fields" | "nothing" | "not-ours" | "a person chooses"; readonly why: string };
 
 export const VERDICTS: readonly Verdict[] = [
@@ -28,7 +28,7 @@ export const VERDICTS: readonly Verdict[] = [
   { draft: "plant-setting", becomes: "nothing", why: "No document asks for it" },
   { draft: "supplier-contract", becomes: "a person chooses", why: "Accepted as a type of its own on 2026-12-15. contract has the same parties, terms, dates and renewal, and lacks lines, signatures, changes, a manager and a review day. Not written here" },
   { draft: "workplace-layout", becomes: "not-ours", why: "Assets" },
-  { draft: "service-order", becomes: "not-ours", why: "Customer Service" },
+  { draft: "service-order", becomes: "not-ours", why: "Shared with Customer Service, and nobody has specified it yet" },
 ];
 
 export const WRITERS: readonly Writer[] = [
