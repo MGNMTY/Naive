@@ -59,4 +59,19 @@ describe("a business is begun", () => {
     assert.ok("waits" in await change("ai-key-six")); assert.equal((await itself("key-six"))[0]!.value["phase"], "discovery");
     assert.ok("saved" in await change("key-six")); assert.equal((await itself("key-six"))[0]!.value["phase"], "validation");
   });
+
+  test("from the first moment, what an AI writes in a contract waits for the founder, a new one as well as one the founder wrote", async () => {
+    await begin(of("seven"));
+    const contract = (id: string, title: string): Value => ({ id, title, counterparty: "test-party", contract_type: "supply" });
+    const change = (key: string, id: string, base: number, title: string) => as(key, (r, who) => r.change(who, { type: "contract", id, base, value: contract(id, title), reads: [] }));
+    const kept = () => as("key-seven", (r, who) => r.list(who, "contract")).then((all) => Object.fromEntries(all.map((c) => [c.id, c.value["title"]])));
+    assert.ok("saved" in await change("key-seven", "theirs", 0, "As the founder wrote it"));
+    const changed = await change("ai-key-seven", "theirs", 1, "As the AI wants it"), made = await change("ai-key-seven", "new", 0, "Made by the AI");
+    assert.deepEqual([changed, made].map((c) => "waits" in c && c.asks), [true, true]);
+    assert.deepEqual(await kept(), { theirs: "As the founder wrote it" }, "nothing the AI wrote counts yet");
+    const refused = await as("ai-key-seven", (r, who) => r.decide(who, (made as { waits: string }).waits, true).pipe(Effect.as("said yes"), Effect.catch(() => Effect.succeed("refused"))));
+    assert.equal(refused, "refused", "an AI cannot say the founder's yes");
+    await as("key-seven", (r, who) => r.decide(who, (made as { waits: string }).waits, true));
+    assert.deepEqual(await kept(), { theirs: "As the founder wrote it", new: "Made by the AI" });
+  });
 });

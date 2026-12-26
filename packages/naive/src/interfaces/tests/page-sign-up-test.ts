@@ -9,12 +9,13 @@ import { existsSync, mkdirSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Effect, Redacted } from "effect";
+import { Effect, Layer, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { chromium, type Page } from "playwright-core";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { makeBegin } from "../../store/postgres/begin.ts";
 import { makeJobTables } from "../../store/postgres/jobs.ts";
+import { Records, RecordsLive, type Session } from "../../store/postgres/records.ts";
 import { makeTables } from "../../store/postgres/tables.ts";
 import { startPostgres } from "../../store/postgres/test-server.ts";
 import { makePageTables } from "../page/tables.ts";
@@ -53,6 +54,7 @@ const world = async (mail: "terminal" | "none" = "terminal") => {
     dies: async () => { const gone = new Promise((r) => child.once("exit", r)); child.kill("SIGKILL"); await gone; }, back: async () => { child = await serve(); },
     code: async (n: number): Promise<string> => { const c = /\b(\d{6})\b/.exec((await letter(n)).text)?.[1]; assert.ok(c, "the letter holds six digits"); return c; },
     owner: <A extends object>(q: string) => pg.sql(db, Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe<A>(q))),
+    url: (role: string) => pg.url(role, db),
     as: (role: string, q: string) => Effect.runPromise(sqlAs(role, db, q)),
     post: (path: string, body: unknown, from = origin) => fetch(`${origin}${path}`, { method: "POST", headers: { "content-type": "application/json", origin: from }, body: JSON.stringify(body) }).then(async (r) => ({ status: r.status, said: await r.json() as Record<string, unknown> })),
   };
@@ -129,6 +131,18 @@ describe("a founder with nothing signs up", () => {
     const other = (await person("Europe/Paris")).page, address = "test-paris@example.com";
     await askCode(w, other, address); await typeCode(other, await w.code(1)); await about(other); await press(other, "Add my passkey"); await heading(other, "Your passkey is added");
     assert.deepEqual(await w.owner("select region from sign_in.begun order by region"), [{ region: "eu" }, { region: "us" }]);
+  });
+
+  test("right after signing up, a contract the founder's AI writes waits for the founder", async () => {
+    const w = await world(), { page } = await person();
+    await askCode(w, page); await typeCode(page, await w.code(0)); await about(page); await press(page, "Add my passkey"); await heading(page, "Your passkey is added");
+    // Signing up gives no key that lasts, so the test gives the founder and their AI one, as the terminal's command would.
+    for (const [key, via] of [["test-key", "null"], ["test-ai-key", "'their AI'"]]) await w.owner(`insert into access (token_sha256, business, person, via, until) select encode(sha256('${key}'), 'hex'), business, person, ${via}, now() + interval '1 hour' from member`);
+    const as = <A, E>(key: string, work: (_r: typeof Records.Service, _who: Session) => Effect.Effect<A, E>) => Effect.runPromise(Effect.gen(function* () { const r = yield* Records; return yield* work(r, yield* r.connect(key)); }).pipe(Effect.provide(RecordsLive.pipe(Layer.provide(PgClient.layer({ url: Redacted.make(w.url("naive_app")), maxConnections: 1 }))))));
+    const made = await as("test-ai-key", (r, who) => r.change(who, { type: "contract", id: "test-contract", base: 0, value: { id: "test-contract", title: "Test contract", counterparty: "test-party", contract_type: "supply" }, reads: [] }));
+    assert.ok("waits" in made && made.asks, "it asks the founder"); assert.deepEqual(await as("test-key", (r, who) => r.list(who, "contract")), []);
+    await as("test-key", (r, who) => r.decide(who, made.waits, true));
+    assert.deepEqual((await as("test-key", (r, who) => r.list(who, "contract"))).map((c) => [c.id, c.approved]), [["test-contract", true]]);
   });
 
   test("a code: a wrong one is said, three end it, a new one ends the old, and one works once", async () => {
