@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Serves | FD1, FD3, FD4 |
 | Verification method | analysis |
-| Evidence | [models/master-record](models/master-record/MasterRecord.tla), [models/dated-master-record](models/dated-master-record/README.md), [models/owner-migration](models/owner-migration/OwnerMigration.tla), [models/prereq-lock](models/prereq-lock/PrereqLock.tla), [route](kinds/route.json) |
+| Evidence | [models/master-record](models/master-record/MasterRecord.tla), [models/owner-migration](models/owner-migration/OwnerMigration.tla), [models/prereq-lock](models/prereq-lock/PrereqLock.tla), [route](kinds/route.json) |
 | Encoded as schema | partial (route kind encoded) |
 | Implemented | partial (route kind and per-file door built) |
 | Sources | 16 s5; 20 s1, s2, s4; T5 decision 12-14 05:12Z; EE-184; EE-305; EE-390; R1 and R3 gap triage 2026-12-15 |
@@ -183,6 +183,7 @@ The four runtime views moved word for word to [runtime-scenarios.md](runtime-sce
 - [7.2 The competitor list moves up to Strategy](runtime-scenarios.md#72-the-competitor-list-moves-up-to-strategy) (bug paths: `om-nomigration.cfg`, `om-partial.cfg`)
 - [7.3 The telos route opens for intake](runtime-scenarios.md#73-the-telos-route-opens-for-intake) (bug path: `PrereqLockOnlyProcess.cfg`)
 - [7.4 The bank balance disagrees with the books](runtime-scenarios.md#74-the-bank-balance-disagrees-with-the-books)
+- [7.5 The founder renames a competitor the day after recording it](runtime-scenarios.md#75-the-founder-renames-a-competitor-the-day-after-recording-it) (bug paths: `DatedMasterRecordOverwrite.cfg`, `DatedMasterRecordTwoOpen.cfg`, `DatedMasterRecordGap.cfg`)
 - [A founder with a folder tries to record a payment](storage-needs.md#7-runtime-view-a-founder-with-a-folder-tries-to-record-a-payment), designed and not built here (bug paths: `sn-nowrite.cfg`, `sn-nopin.cfg`, `sn-mutable.cfg`)
 - [An idea becomes a policy in force](record-draft.md#runtime-view-an-idea-becomes-a-policy-in-force) (bug paths: `rd-noguard.cfg`, `rd-early.cfg`, `rd-silent.cfg`, `rd-replay.cfg`, `rd-anyread.cfg`, `rd-agent.cfg`)
 
@@ -198,23 +199,6 @@ The four runtime views moved word for word to [runtime-scenarios.md](runtime-sce
 | `fileLock.cfg` | NoCrossBlock violated | an agent drafts the mission, the draft is held, and the person's save to the values is refused |
 | `noBase.cfg` | NoLostUpdate violated | two saves from one earlier read: the second overwrites the first without showing it |
 
-### 8.2 DatedMasterRecord model check
-
-[The dated master record](models/dated-master-record/README.md) is one master record over application
-time: a first version, later versions that supersede, a second write on the same day, a person confirming
-at a phase gate, and a take-back. Checked on TLC 1.7.4 over three dates and two values.
-
-| Config | Result | Rule |
-|---|---|---|
-| `DatedMasterRecord.cfg` (the design) | no error | NoOverlap, OneCurrent, NoHoles, ConfirmedWasReadable, PastKept |
-| `DatedMasterRecordOverwrite.cfg` | PastKept violated | a write replaces the current version in place, so a date that said one thing a moment ago says another |
-| `DatedMasterRecordTwoOpen.cfg` | NoOverlap violated | a write opens a new period without closing the old, so one fact holds two ways on one day |
-| `DatedMasterRecordGap.cfg` | NoHoles violated | the new period starts the day after the old closes, leaving a date nothing covers |
-
-The overwrite path is the failure scenario, because it breaks nothing a test of the current value would
-notice: four states, no constraint broken and no row deleted, and day one says `a` before the write and
-`b` after it.
-
 ```mermaid
 stateDiagram-v2
   [*] --> current
@@ -225,24 +209,11 @@ stateDiagram-v2
   note right of held: other sections stay writable
 ```
 
-### 8.3 OwnerMigration model check
+Three model checks moved word for word to [runtime-scenarios.md](runtime-scenarios.md#model-checks-moved-out-of-the-readme), beside the scenarios that walk them:
 
-In [OwnerMigration](models/owner-migration/OwnerMigration.tla), a process group owns record type t, and an amendment moves its owner to the function. Meanwhile a step may write t, an agent may draft t for a person, and an import may miss t and raise a request. Checked with pstack's statechart script on TLC 1.8.0. Rules: `RecordsWithOwner` (every stored section of t is in its current owner's master record), `DraftWithOwner` and `RequestToOwner`.
-
-| Config | Result |
-|---|---|
-| [om-design](models/owner-migration/om-design.cfg) (one act moves sections, drafts and requests) | holds, 16 distinct states |
-| [om-nomigration](models/owner-migration/om-nomigration.cfg) (the owner changes with no migration) | all three break in 2 steps: a step writes t, then the owner moves and the section is left in the old master record |
-| [om-partial](models/owner-migration/om-partial.cfg) (the migration moves sections only) | `RecordsWithOwner` breaks in 3 steps: an agent drafts t and it is held, the owner moves, the person accepts the draft and it is written to the old place |
-
-### 8.4 PrereqLock model check: a route locked behind itself
-
-[PrereqLock](models/prereq-lock/PrereqLock.tla) has the telos route with two writers, intake and process 1.1.4. Process 1.1.4 requires intake to be closed, and intake closes only once the telos exists. Rule: `NoDeadlock` (some step can always run, until the telos is written and intake is closed). Checked on TLC 1.8.0 on 2026-12-16.
-
-| Config | Result |
-|---|---|
-| [PrereqLock.cfg](models/prereq-lock/PrereqLock.cfg) (intake declares its telos write) | holds, 3 distinct states |
-| [PrereqLockOnlyProcess.cfg](models/prereq-lock/PrereqLockOnlyProcess.cfg) (only process 1.1.4 declares the telos write) | `NoDeadlock` breaks in the first state: the route is locked behind itself |
+- [8.2 DatedMasterRecord](runtime-scenarios.md#82-datedmasterrecord-model-check): the design is `DatedMasterRecord.cfg`
+- [8.3 OwnerMigration](runtime-scenarios.md#83-ownermigration-model-check): the design is `om-design.cfg`
+- [8.4 PrereqLock](runtime-scenarios.md#84-prereqlock-model-check-a-route-locked-behind-itself): the design is `PrereqLock.cfg`
 
 ### 8.5 StorageNeed model check
 
