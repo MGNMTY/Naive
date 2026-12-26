@@ -25,10 +25,10 @@ export const e12_4_6_1: Element = {
     use: proposed([{ record: Product }, { record: MarketingBrand }], TEMPLATE_DRAFT),
     conflict: proposed({ computed: LicenseCheckComputation }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: ProtectTheRightRequest, type: "stored", place: "inside" },
     { record: IpUse, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: IpAsset, place: "inside" },

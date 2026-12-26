@@ -32,11 +32,11 @@ export const e11_3_2: Element = {
     due: proposed({ none: "a request holds the date it was raised and no date for its answer" }, TEMPLATE_DRAFT),
     answer: proposed({ record: CorrectiveAction }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: CorrectiveAction, type: "stored", place: "inside" },
     { record: EngageExpertRequest, type: "stored", place: "inside" },
     { record: AdviceGiven, type: "stored", place: "inside" },
-  ], VIEW_DRAFT),
+  ],
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([{ record: CorrectiveAction, place: "inside" }], VIEW_DRAFT),
   controls: proposed([

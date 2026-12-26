@@ -26,10 +26,10 @@ export const e12_2_1_5: Element = {
     means: proposed({ computed: RelationshipReviewComputation, from: E12_2_1_3 }, TEMPLATE_DRAFT),
     answer: proposed({ record: Relationship }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: Relationship, type: "stored", place: "inside" },
     { record: AdviceGiven, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([{ record: Relationship, place: "inside" }], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),

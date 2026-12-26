@@ -29,10 +29,10 @@ export const e12_2_1_1: Element = {
     by: proposed({ record: ActivityAssignments }, TEMPLATE_DRAFT),
     next: proposed({ decision: ResponsibleExecutiveDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: Relationship, type: "stored", place: "inside" },
     { record: RelationshipAssessment, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: StakeholderProfile, place: "inside" },

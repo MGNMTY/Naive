@@ -326,7 +326,8 @@
       "refs": [
         {
           "field": "opening.through",
-          "to": "party"
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "source_role": "of-record",
@@ -434,7 +435,8 @@
       "refs": [
         {
           "field": "differs[].advice",
-          "to": "advice-given"
+          "to": "advice-given",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "source_role": "of-record",
@@ -761,15 +763,18 @@
       "refs": [
         {
           "field": "matter",
-          "to": "legal-matter"
+          "to": "legal-matter",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "from",
-          "to": "party"
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "document",
-          "to": "artifact"
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "decision_class": "spend-money",
@@ -956,15 +961,18 @@
       "refs": [
         {
           "field": "matter",
-          "to": "legal-matter"
+          "to": "legal-matter",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "from",
-          "to": "party"
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "document",
-          "to": "artifact"
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "source_role": "of-record",
@@ -1063,19 +1071,23 @@
       "refs": [
         {
           "field": "right",
-          "to": "ip-asset"
+          "to": "ip-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "party",
-          "to": "party"
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "licence",
-          "to": "contract"
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
           "field": "matter",
-          "to": "legal-matter"
+          "to": "legal-matter",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "source_role": "of-record",

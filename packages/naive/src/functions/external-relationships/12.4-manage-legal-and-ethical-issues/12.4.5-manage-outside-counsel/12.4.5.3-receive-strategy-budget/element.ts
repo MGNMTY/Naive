@@ -25,10 +25,10 @@ export const e12_4_5_3: Element = {
     over: proposed({ none: "no record says what follows when a matter runs over its budget" }, TEMPLATE_DRAFT),
     approved_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: BudgetAndPaymentRequest, type: "stored", place: "inside" },
     { record: MatterBudget, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: EngageCounselDecision, place: "inside" },

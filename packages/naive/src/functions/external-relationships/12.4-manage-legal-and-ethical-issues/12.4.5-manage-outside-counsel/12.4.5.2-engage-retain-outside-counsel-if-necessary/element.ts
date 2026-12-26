@@ -27,11 +27,11 @@ export const e12_4_5_2: Element = {
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     consequences: proposed({ request: OpenTheLegalMatterRequest, raised_by: E12_4_5_2 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: EngageCounselDecision, type: "stored", place: "inside" },
     { record: OpenTheLegalMatterRequest, type: "stored", place: "inside" },
     { record: InterestDeclaration, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Risk, place: "inside" },

@@ -16,8 +16,10 @@ const repository: Build = {
   schema: (id) => { try { return readSchema(id); } catch { return undefined; } },
   writes: (activity) => {
     const e = [...elements, ...riskElements].find((x) => x.id === activity);
-    if (!e || !("value" in e.outputs) || !Array.isArray(e.outputs.value)) return [];
-    return (e.outputs.value as readonly { readonly record?: { readonly id: string; readonly owed?: string } }[]).flatMap((o) => o.record && o.record.owed === undefined ? [o.record.id] : []);
+    // Declared by its author, or still proposed.
+    const outputs: unknown = e && "value" in e.outputs ? e.outputs.value : e?.outputs;
+    if (!Array.isArray(outputs)) return [];
+    return (outputs as readonly { readonly record?: { readonly id: string; readonly owed?: string } }[]).flatMap((o) => o.record && o.record.owed === undefined ? [o.record.id] : []);
   },
   content: contentOf,
 };

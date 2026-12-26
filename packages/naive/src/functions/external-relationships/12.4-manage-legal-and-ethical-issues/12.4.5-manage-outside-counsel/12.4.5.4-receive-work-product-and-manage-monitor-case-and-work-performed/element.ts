@@ -25,10 +25,10 @@ export const e12_4_5_4: Element = {
     by: proposed({ record: ActivityAssignments }, TEMPLATE_DRAFT),
     next: proposed({ request: OpenTheLegalMatterRequest, raised_by: E12_4_5_4 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: OpenTheLegalMatterRequest, type: "stored", place: "inside" },
     { record: CounselWork, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([{ record: LegalMatter, place: "inside" }], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
