@@ -39,7 +39,7 @@ export interface Case {
 
 /** Where each record type's records are kept. */
 const HOME: Readonly<Record<string, string>> = {
-  "service-offer": "service-delivery/offers", "service-engagement": "service-delivery/engagements", "service-level": "service-delivery/service-levels",
+  "service-offer": "service-delivery/offers", "service-engagement": "service-delivery/engagements", "service-level": "business/service-levels",
   "service-system": "service-delivery/service-systems", "service-run": "service-delivery/service-runs",
   forecast: "finance/forecasts", invoice: "finance/invoices", budget: "finance/budget", skill: "people/skills", "training-plan": "people/training-plans", "training-record": "people/training-records",
   opportunity: "sales/opportunities", supplier: "supply-chain/suppliers", "fixed-asset": "assets/register", goal: "strategy/goals", survey: "support/surveys",

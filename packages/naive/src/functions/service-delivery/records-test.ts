@@ -79,5 +79,12 @@ refuses("one line written both in words and as figures is refused", level.draft,
 refuses("a target with no line at all is refused", level.draft, LEVEL, { targets: [TARGET] });
 refuses("a remedy of ten with no unit is refused", level.draft, LEVEL, { targets: [{ ...TARGET, target: "4 working hours", remedy: { kind: "credit", value: 10 } }] });
 
+// A promise about a service that IT runs (8.1.5.4 and 8.1.5.6), written by IT.
+keeps("a promise about an IT service says which service, what its users must do and who agreed for each side", level.draft, LEVEL, {
+  kind: "internal", targets: [{ ...TARGET, target: "4 working hours" }], service: "practice-mail", user_duties: ["Report a fault on the help page"],
+  agreed: [{ side: "gives", by: "practice-it-lead", on: "2026-02-01" }, { side: "gets", by: "practice-lead", on: "2026-02-02" }],
+});
+refuses("a yes with no day is refused", level.draft, LEVEL, { targets: [{ ...TARGET, target: "4 working hours" }], agreed: [{ side: "gets", by: "practice-lead" }] });
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

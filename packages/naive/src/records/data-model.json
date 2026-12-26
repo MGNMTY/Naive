@@ -7182,16 +7182,16 @@
     {
       "id": "service-level",
       "layer": "operations",
-      "function": "service-delivery",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/service-level.schema.json",
       "generator": "packages/naive/src/engine/generators/service-level.ts",
-      "route": "service-delivery/service-levels",
-      "catalog": "packages/naive/src/functions/service-delivery/record-types.json",
+      "route": "business/service-levels",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
-        "instance/**/service-delivery/service-levels/*.json",
-        "packages/naive/src/records/examples/**/service-delivery/service-levels/*.json"
+        "instance/**/business/service-levels/*.json",
+        "packages/naive/src/records/examples/**/business/service-levels/*.json"
       ],
       "refs": [
         {
@@ -7202,6 +7202,11 @@
         {
           "field": "customer",
           "to": "customer",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "service",
+          "to": "service",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],

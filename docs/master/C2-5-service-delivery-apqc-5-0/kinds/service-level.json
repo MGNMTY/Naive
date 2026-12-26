@@ -129,9 +129,9 @@
   "records": [
     {
       "type": "service-level",
-      "route": "<business>/service-delivery/service-levels/<id>.json",
-      "writer": "5.0",
-      "owner": "5.0",
+      "route": "<business>/business/service-levels/<id>.json",
+      "writer": "0 (5.1.1, 5.3.1, 5.3.4, 8.1.5)",
+      "owner": "0",
       "version": 1,
       "migration_from": null
     }

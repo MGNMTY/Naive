@@ -12802,7 +12802,7 @@ export type ServiceEngagement = {
   note?: string;
 };
 
-/** One promise about how well a service is delivered: the targets it is measured against, the hours they hold in, what is left out and what the customer gets when a target is missed. One record is the standard promise for an offer, or the promise made to one customer. At <business>/service-delivery/service-levels/<id>.json (ISO/IEC 20000-1:2018 8.3.3 service level management). */
+/** One promise about how well a service is delivered: the targets it is measured against, the hours they hold in, what is left out and what the customer gets when a target is missed. One record is the standard promise for an offer, or the promise made to one customer. At <business>/business/service-levels/<id>.json (ISO/IEC 20000-1:2018 8.3.3 service level management). */
 export type ServiceLevel = {
   /** The business this record belongs to */
   venture?: string;
@@ -12816,6 +12816,8 @@ export type ServiceLevel = {
   offer?: string;
   /** The customer id, when the promise is made to one customer rather than to everyone on the offer */
   customer?: string;
+  /** The IT service id, when the promise is about a service that IT runs for the business */
+  service?: string;
   /** What is promised, each measurable and each with the way it is measured */
   targets: ({
     id: string;
@@ -12872,6 +12874,20 @@ export type ServiceLevel = {
    * @format date
    */
   effective_to?: string;
+  /** What the people who use the service must do for the promise to hold (report a fault by the help page, keep a device up to date) */
+  user_duties?: string[];
+  /** Who said yes to it, one line for each side */
+  agreed?: {
+    /** The side that gives the service, or the side that gets it */
+    side: "gives" | "gets";
+    /** Who said yes */
+    by: string;
+    /**
+     * The day they said it
+     * @format date
+     */
+    on: string;
+  }[];
   /** The person or role who answers for it */
   owner?: string;
   /**

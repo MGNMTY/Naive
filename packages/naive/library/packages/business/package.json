@@ -12,11 +12,13 @@
   "layer": "operations",
   "records": [
     "customer-requirement",
-    "service-solution"
+    "service-solution",
+    "service-level"
   ],
   "schemas": [
     "packages/naive/src/records/customer-requirement.schema.json",
-    "packages/naive/src/records/service-solution.schema.json"
+    "packages/naive/src/records/service-solution.schema.json",
+    "packages/naive/src/records/service-level.schema.json"
   ],
   "templates": [],
   "checks": [],

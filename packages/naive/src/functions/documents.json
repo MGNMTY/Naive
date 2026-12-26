@@ -5059,7 +5059,7 @@
         {
           "id": "promises",
           "title": "What we promised",
-          "from": "service-delivery/service-levels/*.json",
+          "from": "business/service-levels/*.json",
           "as": "table",
           "items": "targets",
           "columns": [

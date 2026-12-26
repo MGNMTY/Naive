@@ -18,7 +18,6 @@
   "records": [
     "service-offer",
     "service-engagement",
-    "service-level",
     "service-system",
     "service-run"
   ],

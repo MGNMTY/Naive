@@ -114,7 +114,7 @@ Each kind below is generated from its record schema's transitions block, so its 
 
 | Kind | Lifecycle model | Writer | Owner | Contract |
 |---|---|---|---|---|
-| `service-level` | Document | 5.0 (5.1.1, 5.3.1 and 5.3.4 write it) | 5.0 | [service-level.json](kinds/service-level.json) |
+| `service-level` | Document | 0 (5.1.1, 5.3.1 and 5.3.4 write it, and IT writes the promises about its own services) | 0 | [service-level.json](kinds/service-level.json) |
 | `service-system` | System | 5.3.1 (5.3.2 writes it too) | 5.3 | [service-system.json](kinds/service-system.json) |
 | `service-run` | ServiceRun | 5.3.3 (5.3.4 writes it too) | 5.3 | [service-run.json](kinds/service-run.json) |
 
@@ -125,13 +125,13 @@ Every contract gives each event one sender by the same rule:
 
 The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
 
-The table's writer and owner columns are older than this re-derivation. The contract page lists the writers of the service level as 5.1.1.2 and 5.1.2.1, so the placement rule gives owner 5.1, and the contract changes with the build that declares the writers (Open work).
+The table's writer and owner columns are older than this re-derivation. The service level is written by Service Delivery and by IT, so the business owns it.
 
 ## Runtime view
 
 ### Scenario 1: a model drafts a service level, a person moves it
 
-Trigger: element 5.0 needs a `service-level`. Where: the hosted working copy. Node: `service-level:<id>` (route service-delivery/service-levels).
+Trigger: element 5.0 needs a `service-level`. Where: the hosted working copy. Node: `service-level:<id>` (route business/service-levels).
 
 ```mermaid
 sequenceDiagram
@@ -426,7 +426,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 - The rest of the field changes of needs N4 and N5. The service system and the service run have their schemas.
 - The function switch as a venture control with its decision card, shared with Supply chain.
-- Build contracts and lifecycle models for the service offer, the service engagement and the switch; the service-level contract brought to the writers and owner the placement rule gives.
+- Build contracts and lifecycle models for the service offer, the service engagement and the switch.
 - The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions SD-3 to SD-9.

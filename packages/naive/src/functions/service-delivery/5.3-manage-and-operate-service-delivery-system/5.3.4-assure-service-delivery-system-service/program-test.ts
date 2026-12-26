@@ -197,7 +197,7 @@ test("5.3.4 as a whole: nothing that is known waits for the answer about one run
   assert.deepEqual(b.all(), left, "how it did is worked out and never stored");
 }));
 
-const facts = (records: Records): Facts => ({ today: "2026-12-02", met: new Set(), verdicts: new Map(), records: new Map([["service-delivery/service-runs", "service-run"], ["service-delivery/service-levels", "service-level"], ["service-delivery/engagements", "service-engagement"]].map(([place, type]) => [place!, (records[type!] ?? []).map((value) => ({ id: String(value["id"]), value }))])) });
+const facts = (records: Records): Facts => ({ today: "2026-12-02", met: new Set(), verdicts: new Map(), records: new Map([["service-delivery/service-runs", "service-run"], ["business/service-levels", "service-level"], ["service-delivery/engagements", "service-engagement"]].map(([place, type]) => [place!, (records[type!] ?? []).map((value) => ({ id: String(value["id"]), value }))])) });
 test("how a service did is counted over the last window that closed", () => {
   assert.deepEqual((["day", "week", "month", "quarter", "year"] as const).map((w) => windowBefore(w, "2026-12-02")), [["2026-12-01", "2026-12-01"], ["2026-11-23", "2026-11-29"], ["2026-11-01", "2026-11-30"], ["2026-07-01", "2026-09-30"], ["2025-01-01", "2025-12-31"]]);
   assert.deepEqual([windowBefore("week", "2026-11-30"), windowBefore("week", "2026-11-29"), windowBefore("month", "2027-01-01"), windowBefore("quarter", "2027-01-01")], [["2026-11-23", "2026-11-29"], ["2026-11-16", "2026-11-22"], ["2026-12-01", "2026-12-31"], ["2026-10-01", "2026-12-31"]]);

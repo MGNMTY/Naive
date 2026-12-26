@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "service-level.schema.json",
   "title": "Service level",
-  "description": "One promise about how well a service is delivered: the targets it is measured against, the hours they hold in, what is left out and what the customer gets when a target is missed. One record is the standard promise for an offer, or the promise made to one customer. At <business>/service-delivery/service-levels/<id>.json (ISO/IEC 20000-1:2018 8.3.3 service level management).",
+  "description": "One promise about how well a service is delivered: the targets it is measured against, the hours they hold in, what is left out and what the customer gets when a target is missed. One record is the standard promise for an offer, or the promise made to one customer. At <business>/business/service-levels/<id>.json (ISO/IEC 20000-1:2018 8.3.3 service level management).",
   "type": "object",
   "required": [
     "id",
@@ -48,6 +48,11 @@
     "customer": {
       "type": "string",
       "description": "The customer id, when the promise is made to one customer rather than to everyone on the offer"
+    },
+    "service": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The IT service id, when the promise is about a service that IT runs for the business"
     },
     "targets": {
       "type": "array",
@@ -202,6 +207,46 @@
     "effective_to": {
       "type": "string",
       "format": "date"
+    },
+    "user_duties": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What the people who use the service must do for the promise to hold (report a fault by the help page, keep a device up to date)"
+    },
+    "agreed": {
+      "type": "array",
+      "description": "Who said yes to it, one line for each side",
+      "items": {
+        "type": "object",
+        "required": [
+          "side",
+          "by",
+          "on"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "side": {
+            "enum": [
+              "gives",
+              "gets"
+            ],
+            "description": "The side that gives the service, or the side that gets it"
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who said yes"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they said it"
+          }
+        }
+      }
     },
     "owner": {
       "type": "string",
