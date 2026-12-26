@@ -727,6 +727,8 @@ def maintenance_plan : Table := advocacy_position
 def market_study : Table := advocacy_position
 /-- The marketing-plan kind's table, as describe in machine.ts gives it. -/
 def marketing_plan : Table := advocacy_position
+/-- The material-topic kind's table, as describe in machine.ts gives it. -/
+def material_topic : Table := access_grant
 /-- The meeting kind's table, as describe in machine.ts gives it. -/
 def meeting : Table := {
   states := [
@@ -862,6 +864,8 @@ def policy_exception : Table := change_request
 def press_release : Table := contract
 /-- The price-list kind's table, as describe in machine.ts gives it. -/
 def price_list : Table := advocacy_position
+/-- The prioritization-model kind's table, as describe in machine.ts gives it. -/
+def prioritization_model : Table := access_grant
 /-- The procurement-plan kind's table, as describe in machine.ts gives it. -/
 def procurement_plan : Table := advocacy_position
 /-- The production-order kind's table, as describe in machine.ts gives it. -/
@@ -1186,6 +1190,8 @@ def timesheet : Table := change_request
 def training_plan : Table := advocacy_position
 /-- The venture-data-model kind's table, as describe in machine.ts gives it. -/
 def venture_data_model : Table := advocacy_position
+/-- The warranty-claim-code kind's table, as describe in machine.ts gives it. -/
+def warranty_claim_code : Table := access_grant
 /-- The waste-manifest kind's table, as describe in machine.ts gives it. -/
 def waste_manifest : Table := contract
 /-- The work-order kind's table, as describe in machine.ts gives it. -/

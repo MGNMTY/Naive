@@ -3612,6 +3612,8 @@ example : step loop_occurrence "due" "no-such-event" { principal := .system, sys
 
 /-! ## marketing-plan: the rows of advocacy-position, whose 148 cases are its own -/
 
+/-! ## material-topic: the rows of access-grant, whose 68 cases are its own -/
+
 /-! ## meeting: 84 cases over 5 states and 4 events -/
 
 example : step meeting "absent" "call" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "planned", verdict := .moved } := by decide
@@ -4083,6 +4085,8 @@ example : step phase "discovery" "no-such-event" { principal := .system, system 
 /-! ## press-release: the rows of contract, whose 154 cases are its own -/
 
 /-! ## price-list: the rows of advocacy-position, whose 148 cases are its own -/
+
+/-! ## prioritization-model: the rows of access-grant, whose 68 cases are its own -/
 
 /-! ## procurement-plan: the rows of advocacy-position, whose 148 cases are its own -/
 
@@ -5548,6 +5552,8 @@ example : step target_part "absent" "no-such-event" { principal := .system, syst
 /-! ## training-plan: the rows of advocacy-position, whose 148 cases are its own -/
 
 /-! ## venture-data-model: the rows of advocacy-position, whose 148 cases are its own -/
+
+/-! ## warranty-claim-code: the rows of access-grant, whose 68 cases are its own -/
 
 /-! ## waste-manifest: the rows of contract, whose 154 cases are its own -/
 
