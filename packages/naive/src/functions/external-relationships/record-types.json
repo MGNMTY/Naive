@@ -257,51 +257,6 @@
       "why": "From the first customer, supplier or hire, a business is bound by terms it signed, and a contract nobody can read again is a promise nobody will keep"
     },
     {
-      "id": "legal-matter",
-      "title": "Legal matter",
-      "description": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter.",
-      "folder": "relationships/matters",
-      "data": "transactional",
-      "lifecycle": "case",
-      "standard": "LEDES 1998B matter fields; UTBMS practice areas",
-      "required": ["name", "matter_type"],
-      "properties": {
-        "name": { "type": "string", "minLength": 1 },
-        "matter_type": {
-          "enum": ["litigation", "dispute", "counselling", "transaction", "regulatory", "employment", "ip-prosecution", "bankruptcy"],
-          "description": "The practice area it falls under, which decides the task codes counsel bills against"
-        },
-        "counsel": { "type": "string", "description": "The party id of the law firm acting, where one is engaged" },
-        "client_matter_id": { "type": "string", "description": "The matter id counsel bills under, so an invoice line can be matched to it" },
-        "counterparty": { "type": "string", "description": "The party id of the other side, where there is one" },
-        "forum": { "type": "string", "description": "The court, tribunal, agency or registry it sits before" },
-        "opened_on": { "type": "string", "format": "date" },
-        "closed_on": { "type": "string", "format": "date" },
-        "exposure": {
-          "type": "object", "required": ["value", "currency"], "additionalProperties": false,
-          "description": "What is at stake if it goes the wrong way",
-          "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
-        },
-        "budget": {
-          "type": "object", "required": ["value", "currency"], "additionalProperties": false,
-          "description": "The fee cap or budget a person approved",
-          "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
-        },
-        "risk": { "type": "string", "description": "The risk id it was opened against, where the register holds one" },
-        "hold": { "type": "string", "description": "Which records must be kept and from what date while the matter is open" },
-        "privileged": { "type": "boolean", "description": "Whether what it holds came from counsel, in which case it stays out of anything public" },
-        "outcome": { "type": "string", "description": "How it ended, and whether that matched what counsel predicted" }
-      },
-      "refs": [
-        { "field": "counsel", "to": "party" },
-        { "field": "counterparty", "to": "party" },
-        { "field": "risk", "to": "risk" }
-      ],
-      "decision_class": "legal-or-terms",
-      "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.4, "platform": 0.5 },
-      "why": "A dispute or a matter with counsel runs on dates, documents and fees, and a business that keeps them in email pays twice for the same work"
-    },
-    {
       "id": "ip-asset",
       "title": "Intellectual property asset",
       "description": "One piece of intellectual property the business holds or claims: a patent, a trademark, a design, a copyright work, a trade secret or a domain name. It says where it is registered, who holds it on paper, who made it, what it protects and when the next renewal falls due.",

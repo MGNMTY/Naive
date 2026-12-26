@@ -5262,13 +5262,13 @@
     {
       "id": "legal-matter",
       "layer": "purpose",
-      "function": "external-relationships",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/legal-matter.schema.json",
       "generator": "packages/naive/src/engine/generators/legal-matter.ts",
       "route": "relationships/matters",
-      "catalog": "packages/naive/src/functions/external-relationships/record-types.json",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
         "instance/**/relationships/matters/*.json",
         "packages/naive/src/records/examples/**/relationships/matters/*.json"
