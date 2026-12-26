@@ -497,6 +497,16 @@
       "paths": "packages/naive/src/checks/owed-names.json",
       "verdict": "add",
       "why": "The committed report of check-owed-names.ts: how many names each function owes, per kind. The counts grow as element holes fill, so it is a report the check compares with the code and not a list that only goes down."
+    },
+    {
+      "paths": "packages/naive/src/store/connectors/**",
+      "verdict": "keep",
+      "why": "The file system connector compares on write under a lock file beside the item, and calls that lock dead only once it is thirty seconds old. A write killed while holding it makes the next one give up after two seconds. The lock names its process, as the record lock and the timeline lock already do (core/provenance.ts), so a dead process's lock is taken over at once. Cut: a second way to judge a dead holder, because provenance.ts already has one. Added: the test of a dead, a living and another host's holder."
+    },
+    {
+      "paths": "packages/naive/src/store/record-write*.ts",
+      "verdict": "keep",
+      "why": "The writer already compares a write whose caller names the version it read. The commands that read a record, change part of it and write it whole named none, so two at once lost a change. Added: one way to do that, which hands the command the version and works the change out again when the record moved. Cut: each command writing its own compare and retry, and the second copy of reading a file's version inside this file."
     }
   ]
 }
