@@ -1,20 +1,21 @@
 // external-relationships 12.4.4 "Ensure compliance". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
-// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+// Once written this file is source, and the generator never writes it again.
 
 import { e12_4_4 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E12_1_1 } from "../../handles.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { asksFor, live } from "../../calls-for.ts";
+import { CorrectiveAction } from "../../../../records/types/corrective-action.record.ts";
+import { Obligation } from "../../../../records/types/obligation.record.ts";
 
 export const program = process(e12_4_4, {
   title: "Ensure compliance",
   activities: {
-    "12.4.4.1": activity({
-      title: "Plan and initiate compliance program",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+    "12.4.4.1": asksFor({
+      activity: "12.4.4.1", title: "Plan and initiate compliance program",
+      opens: "a duty owed to somebody outside was missed", reads: [Obligation],
+      calls: (f) => live(f, Obligation).filter(({ value }) => value.status === "missed").map(({ id, ref, value }) => ({
+        wants: CorrectiveAction, subject: id, about: `Put right ${value.title}, owed to ${value.authority} and missed on ${value.due_date}`, basis: [ref],
+      })),
     }),
     "12.4.4.2": activity({
       title: "Execute compliance program",
@@ -23,7 +24,6 @@ export const program = process(e12_4_4, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "request" }],
-  requires: { meetings: [E12_1_1] },
-  writes: [DecisionRecord, Handoff],
+  // The rule turns on somebody saying a duty was missed, so it is looked at every day and nothing else starts it.
+  triggers: [{ kind: "schedule", every: "daily" }],
 });

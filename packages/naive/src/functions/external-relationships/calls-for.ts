@@ -6,9 +6,11 @@
 //
 // Both write what is called for and not there yet. When the records change, an open one is worded again; when nothing
 // calls for it any more, it says so. One a person has answered is left as it stands, because the answer is theirs.
+// An activity whose records call for nothing is met with nothing written. The runner asks a person for every record a
+// closed activity's guard reads, so the guard reads only what the activity `needs`, and nobody is asked for the rest.
 
 import { create, modify, modifyRaised, placeOf, type Act, type TypedHandle } from "../../engine/program/acts.ts";
-import { activity, task, taskId, type Activity, type Facts, type Rec } from "../../engine/program/program.ts";
+import { activity, has, task, taskId, type Activity, type Facts, type Guard, type Rec } from "../../engine/program/program.ts";
 import { addDays } from "../../platform/clock.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
@@ -38,16 +40,16 @@ export type Question = {
 export type Reason = { readonly kind: "for" | "against" | "context"; readonly claim: string };
 
 type Form<C> = {
-  /** The activity's own number, or the process's where it is one piece of work. */
+  /** The activity's own number, or the process's where it is one piece of work. The program then keys it `<process>.N1`. */
   readonly activity: string;
   readonly title: string;
-  /** What has to be there for it to begin, in words. */
+  /** What calls for something, in words. */
   readonly opens: string;
   /** The records that call for something. */
   readonly reads: readonly [RecordHandle, ...RecordHandle[]];
   /** The records it looks at when they are there. */
   readonly mayRead?: readonly RecordHandle[];
-  /** Those of `reads` somebody is asked for when there is none. The others are only waited for. */
+  /** Those of `reads` somebody is asked for when there is none. Of the others there may be none, which calls for nothing. */
   readonly needs?: readonly RecordHandle[];
   readonly calls: (_f: Facts) => readonly C[];
 };
@@ -63,6 +65,8 @@ type Kind<C> = {
   readonly lapsed: (_r: Rec) => Value | null;
 };
 
+const ALWAYS: Guard = { says: "nothing has to be there first", reads: [], holds: () => true };
+
 const built = <C>(form: Form<C>, k: Kind<C>): Activity => {
   const place = placeOf(k.record), there = (f: Facts): readonly Rec[] => f.records.get(place) ?? [];
   const called = (f: Facts): readonly Rec[] => form.calls(f).map((c) => k.drawn(c, f.today));
@@ -76,20 +80,27 @@ const built = <C>(form: Form<C>, k: Kind<C>): Activity => {
       return JSON.stringify(value) === JSON.stringify(r.value) ? [] : [{ id: r.id, value }];
     });
   };
+  // A process that is one piece of work holds it as its first activity, so its tasks are numbered below that.
+  const at = form.activity.split(".").length === 3 ? taskId(form.activity, 1) : form.activity;
   const reads = form.reads, mayRead = [...form.mayRead ?? [], k.record], places = [...reads, ...mayRead].map(placeOf);
   return activity({
     title: form.title,
-    entry: { says: form.opens, reads: places, needs: (form.needs ?? []).map(placeOf), holds: (f) => missing(f).length + stale(f).length > 0 },
-    exit: { says: "everything the records call for is written, and nothing open says more than they do", reads: places, check: (f) => {
+    entry: form.needs?.length ? has(...form.needs.map(placeOf)) : ALWAYS,
+    exit: { says: `wherever ${form.opens}, it is written, and nothing open says more than the records do`, reads: places, check: (f) => {
       const left = [...missing(f), ...stale(f)].map((r) => r.id);
-      return left.length ? { ok: false, why: `not as the records stand: ${left.join(", ")}` } : { ok: true, why: "each one stands as the records call for it" };
+      if (left.length) return { ok: false, why: `not as the records stand: ${left.join(", ")}` };
+      const now = called(f).map((r) => r.id);
+      return { ok: true, why: now.length ? `the records call for ${now.join(", ")}, and each is there for a person` : "the records call for nothing" };
     } },
     tasks: {
-      [taskId(form.activity, 1)]: task.code.compute({ title: "Draw up what the records call for", act: k.draw, reads, mayRead, compute: missing }),
-      [taskId(form.activity, 2)]: task.code.compute({ title: "Word again what is still open", act: k.word, reads, mayRead, compute: stale }),
+      [taskId(at, 1)]: task.code.compute({ title: "Draw up what the records call for", act: k.draw, reads, mayRead, compute: missing }),
+      [taskId(at, 2)]: task.code.compute({ title: "Word again what is still open", act: k.word, reads, mayRead, compute: stale }),
     },
   });
 };
+
+/** Whether a request nobody has answered is one of these. The runner's own, for a record type that is not there at all, is named after the type alone. */
+const waiting = (r: Rec): boolean => r.value["status"] === "requested" && r.id.startsWith(`wants-${String(r.value["wants"])}-`);
 
 /** Raises a request for each thing its records call for. */
 export const asksFor = (form: Form<Asked>): Activity => built(form, {
@@ -98,7 +109,7 @@ export const asksFor = (form: Form<Asked>): Activity => built(form, {
     const id = `wants-${c.wants.id}-${c.subject}`;
     return { id, value: { id, wants: c.wants.id, about: c.about, from: form.activity, basis: c.basis, raised: today, status: "requested" } };
   },
-  open: (r) => r.value["from"] === form.activity && r.value["status"] === "requested",
+  open: (r) => r.value["from"] === form.activity && waiting(r),
   lapsed: (r) => { const by = (r.value["basis"] as readonly string[] | undefined)?.[0]; return by === undefined ? null : { about: `Do nothing: ${by} no longer calls for this` }; },
 });
 
