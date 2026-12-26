@@ -12,6 +12,7 @@ import { TrainingPlan } from "../../../../records/types/training-plan.record.ts"
 
 export const program = process(e8_6_2, {
   title: "Plan service and solution implementation",
+  behind: true,
   activities: {
     "8.6.2.1": activity({
       title: "Assess IT deployment risk",

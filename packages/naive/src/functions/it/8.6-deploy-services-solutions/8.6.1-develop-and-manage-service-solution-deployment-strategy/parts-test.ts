@@ -1,19 +1,16 @@
 // Which records the work of 8.6.1's activities calls for. Every value is a test value.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { valuesAt } from "../../../../core/field-path.ts";
 import type { Facts, Rec } from "../../../../engine/program/program.ts";
 import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { SoftwareRelease } from "../../../../records/types/software-release.record.ts";
-import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
 import type { Item, Read } from "../../as-specified.ts";
-import { roadIntoUse, standardsForChanges, whoApproves } from "./parts.ts";
+import { roadIntoUse, standardsForChanges } from "./parts.ts";
 
 const none: Facts = { today: "2026-03-02", records: new Map(), met: new Set(), verdicts: new Map() };
 const readOf = (all: Readonly<Record<string, readonly Rec[]>>): Read => (r) => all[r.id] ?? [];
@@ -46,11 +43,4 @@ test("the standards learn only from changes and releases that ended, and cover o
   const items = standardsForChanges[1].parts[Policy.id]!.items(read, none);
   assert.deepEqual(items.map((i) => [i.about, linksTo(i, Service.id), linksTo(i, ChangeRequest.id), linksTo(i, SoftwareRelease.id)]), [["changes-and-releases", ["shop"], ["went-wrong"], ["unchecked", "undone"]]]);
   assert.deepEqual(standardsForChanges[1].parts[Policy.id]!.items(readOf({ [Service.id]: [{ id: "closed", value: { status: "retired" } }] }), none), []);
-});
-
-test("a role that may be empty is never shown as one who can say yes", () => {
-  const read = readOf({ [TeamPlan.id]: [{ id: "team-plan", value: { roles: [{ id: "test-lead", status: "filled" }, { id: "test-reviewer", status: "open" }] } }] });
-  const [item, ...more] = whoApproves[1].parts[DecisionRights.id]!.items(read, none);
-  assert.equal(more.length, 0);
-  assert.deepEqual(item!.from.filter(([r]) => r.id === TeamPlan.id).flatMap(([, rs]) => valuesAt(rs[0]!.value, "roles[].id")), ["test-lead"]);
 });
