@@ -242,5 +242,18 @@
         "{head}"
       ]
     }
+  },
+  {
+    "id": "daedalus:done",
+    "file": "packages/daedalus/src/done/cli.ts",
+    "about": "Each agreed item that is done still is, and no new test or check is run by nothing (EE-409).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/done/cli.ts",
+        "--check"
+      ]
+    }
   }
 ]
