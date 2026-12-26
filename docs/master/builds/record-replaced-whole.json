@@ -1,0 +1,39 @@
+{
+  "id": "record-replaced-whole",
+  "realizes": [
+    "B7"
+  ],
+  "five_step": "2026-12-23-naive-on-the-kernel",
+  "decisions": [
+    "EE-125"
+  ],
+  "no_design": "a fix: the filesystem connector already renames a finished file into place for the router (packages/naive/src/store/connectors/filesystem.ts), and the writer that code outside the router uses emptied the record and then wrote it",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/core/effect/fs.ts",
+      "packages/naive/src/store/record-write.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B7",
+        "case": "a second process that reads a record and its companion for as long as they are written over reads the old text or the new one, never an empty or half written file",
+        "test": "packages/naive/src/store/record-write-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "no temporary file is left beside a record once its write ends",
+        "test": "packages/naive/src/store/record-write-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/store/record-write-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/store/record-write-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
