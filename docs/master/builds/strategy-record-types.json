@@ -86,7 +86,7 @@
       },
       {
         "source": "packages/naive/src/functions/strategy/document-contents.json",
-        "case": "prioritization-model: its schema defines criteria[].id, criteria[].definition, criteria[].weight, criteria[].scale, criteria[].anchors, set_by, and does not define sensitivity, which is worked out on read and stored nowhere",
+        "case": "prioritization-model: its schema defines criteria[].id, criteria[].definition, criteria[].weight, criteria[].scale.lowest, criteria[].scale.highest, criteria[].anchors[].score, criteria[].anchors[].means, set_by, and does not define sensitivity, which is worked out on read and stored nowhere",
         "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
       },
       {
@@ -140,9 +140,69 @@
         "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
       },
       {
-        "source": "EE-184",
-        "case": "each of the four rules fails on a made-up type and a copy of one register row, and all four hold once the type, its schema, its writer and the register's content are there",
+        "source": "packages/naive/src/functions/strategy/record-types-needed.md",
+        "case": "prioritization-model: criteria is a list of at least one criterion; each has an id in the form every id has, a definition in words, a weight that is a number from nothing up, a scale that is a group of two whole numbers lowest and highest, and anchors that is a list of at least one anchor, each a whole number score and the words means; set_by is words; and its record and every group in it are closed, so a field nobody specified is refused",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/record-types-needed.md",
+        "case": "prioritization-model: a record must carry criteria and set_by, each criterion its id, definition, weight, scale and anchors, each scale its lowest and highest, and each anchor its score and means, and nothing else but the id every record carries",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/record-types-needed.md",
+        "case": "prioritization-model: its schema takes every right record of the specification and refuses every wrong one, the ones given and the ones worked out from the right ones: each field a record must carry left out, each field given a value its shape refuses, and each group given a field nobody specified",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/record-types-needed.md",
+        "case": "material-topic: name is words; pillar is one of environmental, social and governance; value_chain is a list of at least one of upstream, own-operations and downstream; impact is a group whose score is a number from nothing up; and its record and every group in it are closed, so a field nobody specified is refused",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/record-types-needed.md",
+        "case": "material-topic: a record must carry name, pillar and value_chain, and an impact its score; impact itself may be left out, because a topic can be listed before it is scored",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/record-types-needed.md",
+        "case": "material-topic: its schema takes every right record of the specification and refuses every wrong one, the ones given and the ones worked out from the right ones: each field a record must carry left out, each field given a value its shape refuses, and each group given a field nobody specified",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/record-types-needed.md",
+        "case": "initiative-performance: initiative and metric are ids in the form every id has, as_of is a day and explanation is words; and its record and every group in it are closed, so a field nobody specified is refused",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/record-types-needed.md",
+        "case": "initiative-performance: a record must carry initiative, metric, as_of and explanation, and nothing else but the id every record carries",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/record-types-needed.md",
+        "case": "initiative-performance: in the data model initiative points at strategic-initiative and metric at metric, and no other field of it is a reference",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/record-types-needed.md",
+        "case": "initiative-performance: its schema takes every right record of the specification and refuses every wrong one, the ones given and the ones worked out from the right ones: each field a record must carry left out, each field given a value its shape refuses, and each group given a field nobody specified",
+        "test": "packages/naive/src/checks/needed-record-types-strategy-test.ts"
+      },
+      {
+        "source": "packages/naive/src/checks/needed-record-types.ts",
+        "case": "each of the eight rules fails on a made-up type and a copy of one register row, and all eight hold once the type, its schema, its writer, its references and the register's content are there",
         "test": "packages/naive/src/checks/needed-record-types-test.ts"
+      },
+      {
+        "source": "packages/naive/src/checks/needed-record-types.ts",
+        "case": "a schema whose fields are all there by name and take anything passes the four rules that ask for names and fails the shape, required and example rules",
+        "test": "packages/naive/src/checks/needed-record-types-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/strategy/record-types-needed.md",
+        "case": "the specification holds together before anything is built: each content rests on a specified field, each right record is right and together they fill every field, each wrong record is refused, each reference names a record type the data model has, and the catalog's own generator builds each type to pass the shape, required, reference and example rules",
+        "test": "packages/naive/src/checks/needed-record-types-spec-test.ts"
       }
     ],
     "acceptance": [
@@ -151,8 +211,11 @@
     "skeleton": "2ddb396a06991943a2fe61c3e10730a397ac2a01",
     "frozen": [
       "packages/naive/src/checks/needed-record-types-strategy-test.ts",
+      "packages/naive/src/checks/needed-record-types-strategy.ts",
       "packages/naive/src/checks/needed-record-types.ts",
-      "packages/naive/src/checks/needed-record-types-test.ts"
+      "packages/naive/src/checks/needed-record-types-built.ts",
+      "packages/naive/src/checks/needed-record-types-test.ts",
+      "packages/naive/src/checks/needed-record-types-spec-test.ts"
     ],
     "agreed_by": "not agreed yet"
   }

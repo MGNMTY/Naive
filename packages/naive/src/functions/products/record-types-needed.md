@@ -3,7 +3,7 @@
 Up: [products](./README.md)
 
 A proposal. Torian has not agreed it, and no record type is added until he does.
-The specification a builder works from is the build record [`products-record-types`](../../../../../docs/master/builds/products-record-types.json) and its frozen test [`needed-record-types-products-test.ts`](../../checks/needed-record-types-products-test.ts).
+The specification a builder works from is the build record [`products-record-types`](../../../../../docs/master/builds/products-record-types.json), the frozen specification [`needed-record-types-products.ts`](../../checks/needed-record-types-products.ts) and its acceptance test [`needed-record-types-products-test.ts`](../../checks/needed-record-types-products-test.ts).
 
 ## What was measured
 
@@ -55,6 +55,24 @@ flowchart LR
   T -->|holds| C["the coverage list and the fault, repair and trouble codes with the repair time allowed"]
   S["support-case, when a claim is made"] -.->|is read against| T
 ```
+
+## The shape of each field
+
+A type whose fields are there by name and take anything is not the type specified.
+So the specification says, for each field, what it takes and whether a record must carry it.
+It also gives records that are right and records that are wrong, and a built type must take the first and refuse the second.
+The register's note names the fields and says nothing of their shapes, so each shape below is the plain reading, decided here and open to the owner like the rest of this page.
+
+| Field | What it takes | A record must carry it |
+|---|---|---|
+| `code` | Words: the code as a claim writes it, such as R-204 | Yes |
+| `kind` | One of `fault`, `repair`, `trouble` | Yes |
+| `means` | Words | Yes |
+| `cover` | Words naming the cover it falls under | No: a code under no cover leaves it out |
+| `repair_minutes` | A whole number of minutes from nothing up | No: a code with no repair, such as a fault, leaves it out |
+
+The record is closed, as the repository's schemas are: a field nobody specified is refused.
+`cover` is words and not a reference until the owner settles where the warranty's terms live, which is the second open choice below.
 
 The one content with a null holder becomes held.
 
