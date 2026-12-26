@@ -9846,15 +9846,45 @@
       "function": "finance",
       "title": "Establish internal controls, policies, and procedures",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
         {
-          "id": "9.8.1.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "9.8.1.1"
+          "id": "9.8.1.1.N1",
+          "do": "Ask for each empty seat on the board to be filled",
+          "engine": "generate",
+          "activity": "9.8.1.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.8.1.1.N2",
+          "do": "Bring an open request for the seats up to date",
+          "engine": "generate",
+          "activity": "9.8.1.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.8.1.1.N3",
+          "do": "Ask for the audit committee a duty calls for",
+          "engine": "generate",
+          "activity": "9.8.1.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.8.1.1.N4",
+          "do": "Look again at an open request for the committee",
+          "engine": "generate",
+          "activity": "9.8.1.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "9.8.1.2.N0",
@@ -9869,16 +9899,58 @@
           "activity": "9.8.1.3"
         },
         {
-          "id": "9.8.1.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "9.8.1.4"
+          "id": "9.8.1.4.N1",
+          "do": "Name the danger in each process that no list holds yet",
+          "engine": "generate",
+          "activity": "9.8.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "9.8.1.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "9.8.1.5"
+          "id": "9.8.1.4.N2",
+          "do": "Look again at each danger nobody has answered",
+          "engine": "generate",
+          "activity": "9.8.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.8.1.4.N3",
+          "do": "Ask for a figure for each process that has none to meet",
+          "engine": "generate",
+          "activity": "9.8.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.8.1.4.N4",
+          "do": "Bring an open request for a figure up to date",
+          "engine": "generate",
+          "activity": "9.8.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.8.1.5.N1",
+          "do": "Propose a limit for each part of the business",
+          "engine": "generate",
+          "activity": "9.8.1.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.8.1.5.N2",
+          "do": "Bring limits nobody has agreed up to date",
+          "engine": "generate",
+          "activity": "9.8.1.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -9910,27 +9982,63 @@
       "function": "finance",
       "title": "Report on internal controls compliance",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
         {
-          "id": "9.8.3.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "9.8.3.1.N1",
+          "do": "Ask for the signed letter to each outside auditor",
           "engine": "code",
-          "activity": "9.8.3.1"
+          "activity": "9.8.3.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "9.8.3.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "9.8.3.1.N2",
+          "do": "Bring each letter nobody has signed up to date",
           "engine": "code",
-          "activity": "9.8.3.2"
+          "activity": "9.8.3.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "9.8.3.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "9.8.3.2.N1",
+          "do": "Ask for each report the business owes on its controls",
           "engine": "code",
-          "activity": "9.8.3.3"
+          "activity": "9.8.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.8.3.2.N2",
+          "do": "Bring each report nobody has sent up to date",
+          "engine": "code",
+          "activity": "9.8.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.8.3.3.N1",
+          "do": "Ask for the report on each service to be sent to those who rely on it",
+          "engine": "code",
+          "activity": "9.8.3.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.8.3.3.N2",
+          "do": "Bring each report nobody has sent up to date",
+          "engine": "code",
+          "activity": "9.8.3.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "9.8.3.4.N0",
@@ -9945,21 +10053,63 @@
       "function": "finance",
       "title": "Develop tax strategy and plan",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
         {
-          "id": "9.9.1.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "9.9.1.1"
+          "id": "9.9.1.1.N1",
+          "do": "Ask the founder how the business deals with tax this year",
+          "engine": "generate",
+          "activity": "9.9.1.1",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "9.9.1.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "9.9.1.1.N2",
+          "do": "Bring the open question up to date",
+          "engine": "generate",
+          "activity": "9.9.1.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "9.9.1.1.N3",
+          "do": "Ask for the tax policy that follows from the answer",
           "engine": "code",
-          "activity": "9.9.1.2"
+          "activity": "9.9.1.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.9.1.1.N4",
+          "do": "Bring the open request for the policy up to date",
+          "engine": "code",
+          "activity": "9.9.1.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.9.1.2.N1",
+          "do": "Ask which steps to take to lower the tax of the year",
+          "engine": "generate",
+          "activity": "9.9.1.2",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "9.9.1.2.N2",
+          "do": "Bring the open question up to date",
+          "engine": "generate",
+          "activity": "9.9.1.2",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "9.9.1.3.N0",
@@ -9974,27 +10124,63 @@
       "function": "finance",
       "title": "Process taxes",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
         {
-          "id": "9.9.2.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "9.9.2.1"
+          "id": "9.9.2.1.N1",
+          "do": "Ask whether tax falls on each entry that does not say",
+          "engine": "generate",
+          "activity": "9.9.2.1",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "9.9.2.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "9.9.2.2"
+          "id": "9.9.2.1.N2",
+          "do": "Bring each open question up to date",
+          "engine": "generate",
+          "activity": "9.9.2.1",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "9.9.2.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "9.9.2.2.N1",
+          "do": "Ask for each return at home to be signed and filed",
           "engine": "code",
-          "activity": "9.9.2.3"
+          "activity": "9.9.2.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.9.2.2.N2",
+          "do": "Bring each return nobody has agreed up to date",
+          "engine": "code",
+          "activity": "9.9.2.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.9.2.3.N1",
+          "do": "Ask for each return abroad to be signed and filed",
+          "engine": "code",
+          "activity": "9.9.2.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.9.2.3.N2",
+          "do": "Bring each return nobody has agreed up to date",
+          "engine": "code",
+          "activity": "9.9.2.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "9.9.2.4.N0",
@@ -10015,10 +10201,22 @@
           "activity": "9.9.2.6"
         },
         {
-          "id": "9.9.2.7.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "9.9.2.7"
+          "id": "9.9.2.7.N1",
+          "do": "Put forward an answer to each letter about tax",
+          "engine": "generate",
+          "activity": "9.9.2.7",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.9.2.7.N2",
+          "do": "Bring each answer nobody has approved up to date",
+          "engine": "generate",
+          "activity": "9.9.2.7",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
