@@ -1,0 +1,52 @@
+{
+  "id": "2026-12-26-order-and-rules",
+  "date": "2026-12-26",
+  "about": "Plans two builds that do not wait for each other: the program that runs a BPMN chart, and the rules across records in SHACL (EE-550). Preflight reads a build's five-step lines from main, so this entry lands first. Question: must either have its own engine? For the rules, no: rudof runs them. For the order, yes, but a small one, because it runs on Effect's own workflow engine and refuses every BPMN part our processes do not use; Flowable stays the way out. Delete: a picture of the chart, the page that shows it and the Postgres case of a run that dies, which come with the screens and the store they need. Decision tables wait too, because their engine is not chosen. Simplify: a chart and a file of rules are each read in one place, which says everything that is wrong at once. Accelerate: both are built on main as it is, before the Postgres store lands. Automate: charts and businesses drawn by chance are held to what they were put together from, and to an engine other people wrote.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/engine/order/**",
+      "verdict": "add",
+      "why": "Reads a BPMN chart, refuses what Naive does not run, and runs the rest as one Effect workflow. Its design, its tests and the recording of its use sit beside it."
+    },
+    {
+      "paths": "packages/naive/src/engine/rules/**",
+      "verdict": "add",
+      "why": "Reads a file of SHACL rules, refuses one that could never find anything, and says which records break which rule. Its design, its tests and the recording of its use sit beside it."
+    },
+    {
+      "paths": "packages/naive/src/engine/README.md",
+      "verdict": "keep",
+      "why": "Names the two folders."
+    },
+    {
+      "paths": "packages/daedalus/scripts/*.json",
+      "verdict": "keep",
+      "why": "The layer of each new folder and the entry of each new technology."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/*.json",
+      "verdict": "keep",
+      "why": "The layer of the stack each new folder belongs to. No baseline grows."
+    },
+    {
+      "paths": "package.json",
+      "verdict": "keep",
+      "why": "A reader of BPMN files, rudof, and a second BPMN engine that only the tests use."
+    },
+    {
+      "paths": "package-lock.json",
+      "verdict": "keep",
+      "why": "The same."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the new tests."
+    },
+    {
+      "paths": "docs/master/**",
+      "verdict": "keep",
+      "why": "The views of the two layers link their designs as they are built."
+    }
+  ]
+}
