@@ -29,7 +29,7 @@ export const specification: Specification = {
   inputs: [
     input(LoyaltyProgram, ["id", "name", "who_can_join", "earns", "redeems", "starts", "owner", "status"], {
       missing: { answer: "stop", says: "Many businesses never have a loyalty program, and then there is nothing to join. It starts by itself once 3.2.7.1 has made one." },
-      notGoodEnough: { answer: "ask-its-maker", days: 7, when: "the program has no first day", says: "People would be invited to something they cannot join yet, so whoever designs the program is asked for the day." },
+      notGoodEnough: { answer: "ask-its-maker", days: 7, when: "nobody has approved the program yet, it is on hold, or it has no first day", says: "People would be invited to something they cannot join, so whoever designs the program is asked when it can start." },
       changed: { answer: "start-again", says: "A campaign that has not started gets the new promise and the new days. One a person has started stays as it is, and a new one is proposed beside it." },
       takenBack: { answer: "stop", says: "Nobody is invited to a cancelled program." },
     }),
@@ -84,6 +84,8 @@ export const specification: Specification = {
     ],
     notGoodEnough: [
       { input: LoyaltyProgram, set: { starts: undefined } },
+      { input: LoyaltyProgram, set: { status: "proposed" } },
+      { input: LoyaltyProgram, set: { status: "on-hold" } },
       { input: Segment, set: { size: undefined }, leaves: [rec(Campaign, { ...drive, targets: undefined })] },
       { input: Channel, set: { cost: undefined, cost_basis: undefined }, leaves: [rec(Campaign, { ...drive, budget: undefined })] },
     ],

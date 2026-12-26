@@ -54,7 +54,7 @@ export const specification: Specification = {
     }),
   ],
   writes: [writes(create(DecisionRecord, "id", { ids: ["alliance-program"] }), DecisionRecord, {
-    id: { by: "code", from: [], says: "Always alliance-program, because the business has one partner program and asks this once. 3.4.2.3 reads the answer." },
+    id: { by: "code", from: [], says: "Always alliance-program, because the business has one partner program and asks this once. 3.4.2.3 reads the way a person chose." },
     question: { by: "code", from: [], says: "Always the same question." },
     status: { by: "code", from: [], says: "Open. Only a person moves it on." },
     candidates: { by: "worker", from: ["channel.role", "channel.intermediaries[].kind", "channel.intermediaries[].does", "product.name", "product.description"], says: "At least two ways to run the program. Each says how a partner is chosen, what it gets, what it owes and how it leaves." },
@@ -85,6 +85,6 @@ export const specification: Specification = {
       { input: Segment, set: { status: "retired" }, leaves: [noBuyers] },
       { input: Product, set: { status: "retired" }, leaves: [noProduct] },
     ],
-    answered: [{ record: DecisionRecord, set: { status: "decided", answer: "Take on a few partners, each chosen by the founder for the buyers it reaches" }, then: { input: Channel, set: { intermediaries: [cornerShop, farmShop] }, leaves: [] } }],
+    answered: [{ record: DecisionRecord, set: { status: "decided", answer: "few-by-hand" }, then: { input: Channel, set: { intermediaries: [cornerShop, farmShop] }, leaves: [] } }],
   },
 };

@@ -19,7 +19,7 @@ const said = (words = HEARD) => ({ claim: `A mention says: "${words}"`, kind: "f
 const asks = (as: string, words = HEARD): string => `The brand is meant to be ${as}, and a mention says: "${words}". What should change?`;
 const change: DecisionRecord = { id: "brand-change-test-mention-1", question: asks("warm and plain"), status: "open", candidates: [softer, same], reasons: [meant("warm and plain"), said()] };
 const byStatement: DecisionRecord = { ...change, question: asks("a test shop for the whole street"), reasons: [meant("a test shop for the whole street", "ethos.statement"), said()] };
-const playful = { ...softer, label: "Write in a lighter voice, with some play in it" };
+const playful = { ...softer, id: "lighter-voice", label: "Write in a lighter voice, with some play in it" };
 const lighter: DecisionRecord = { ...change, question: asks("playful"), candidates: [playful, same], reasons: [meant("playful"), said()] };
 const corrected: DecisionRecord = { ...change, question: asks("warm and plain", FORM), reasons: [meant("warm and plain"), said(FORM)] };
 const toPlayful = { ethos: { statement: "A test shop where buying bread is fun", traits: ["playful"], from: ["mission"] } };
@@ -50,7 +50,7 @@ export const specification: Specification = {
     reasons: { by: "worker", from: ["marketing-design-system.ethos.traits", "interaction.outcome"], says: "What was meant and what was said, each naming the record it is read from." },
   }, {
     fields: ["question", "candidates", "reasons"], until: "a person has answered it",
-    after: { field: "proposed", says: "The answer stays in force, and the change that would now be proposed waits beside it on the same record until a person takes it up or not." },
+    after: { field: "proposed", says: "The answer stays in force, and the change that would now be proposed waits beside it on the same record until a person takes it up or not, named by the id of its option. When that option is new it is added to the candidates, and the ones there are not touched." },
   })],
   closes: ["What to change in the brand's position or spending, and why"],
   example: {
@@ -75,7 +75,7 @@ export const specification: Specification = {
     ],
     answered: [{
       record: DecisionRecord, set: answer,
-      then: { input: MarketingDesignSystem, set: toPlayful, now: "2026-04-01T09:00:00Z", leaves: [rec(DecisionRecord, { ...change, ...answer, proposed: { answer: playful.label, drafted_by: by } })] },
+      then: { input: MarketingDesignSystem, set: toPlayful, now: "2026-04-01T09:00:00Z", leaves: [rec(DecisionRecord, { ...change, ...answer, candidates: [softer, same, playful], proposed: { answer: playful.id, drafted_by: by } })] },
     }],
   },
 };

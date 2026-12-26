@@ -4,6 +4,10 @@
 // The pricing strategy is ONE decision, `pricing-strategy`, that three activities draw up in turn. This one makes it, put
 // off, with the sets of rules to choose from (`candidates`). 3.2.3.3 adds the price each set aims for (`outcomes`). 3.2.3.4
 // adds leaving prices as they are (`options`) and the case for and against (`reasons`), and only then opens it (`status`).
+//
+// Two things can put it off, and the record tells them apart. Each set of rules says when it was drawn up (`created`), and the
+// first reason names the time of the rules it was written for. Deferred with the same time on both: a person put it off, and
+// all three leave it until that person takes it up. Any other deferred one is still being drawn up.
 import { create } from "../../../../../engine/program/acts.ts";
 import { BusinessModel } from "../../../../../records/types/business-model.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
@@ -11,15 +15,15 @@ import { Segment } from "../../../../../records/types/segment.record.ts";
 import { ValidationPricing } from "../../../../../records/types/validation-pricing.record.ts";
 import { PricingAnalysis } from "../../../../shared/owed.ts";
 import { E3_2_3_2 } from "../../../handles.ts";
-import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
+import { TEST_NOW, input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
 const model: BusinessModel = { venture: "test-business", revenue_streams: [{ name: "Test bread", pricing_model: "one-time" }, { name: "Test classes", pricing_model: "one-time" }] };
 const cafes: Segment = { id: "test-cafes", name: "Test cafes", definition: "A cafe that buys bread every day", status: "active", profile: { price_sensitivity: "high" } };
 const tested: ValidationPricing = { venture: "test-business", product: "test-bread", model: "one-time", buyer: "The owner of a test cafe", points: [{ name: "Loaf", amount: 5, cost: 3, currency: "USD" }], evidence: [] };
 const by = { kind: "agent" as const, id: "marketing-and-sales" };
 const KINDS = " Test bread is priced from its cost, and Test classes from what buyers will pay.";
-const cover = { id: "cover-the-cost", label: `Every price covers its full cost and keeps a margin of at least 20 percent.${KINDS} No discount goes over 10 percent.`, why: "A loaf costs 3 USD and was tested at 5, so there is room for a small discount and not for a deep one", proposed_by: by, evidence: ["validation-pricing"] };
-const loose = { id: "win-first-orders", label: `A first order may be sold at cost. Every later price keeps a margin of at least 20 percent.${KINDS} No other discount goes over 10 percent.`, why: "Test cafes weigh price heavily, and a first order at cost lets them try the bread", proposed_by: by, evidence: ["test-cafes", "validation-pricing"] };
+const cover = { id: "cover-the-cost", label: `Every price covers its full cost and keeps a margin of at least 20 percent.${KINDS} No discount goes over 10 percent.`, why: "A loaf costs 3 USD and was tested at 5, so there is room for a small discount and not for a deep one", proposed_by: by, created: TEST_NOW, evidence: ["validation-pricing"] };
+const loose = { id: "win-first-orders", label: `A first order may be sold at cost. Every later price keeps a margin of at least 20 percent.${KINDS} No other discount goes over 10 percent.`, why: "Test cafes weigh price heavily, and a first order at cost lets them try the bread", proposed_by: by, created: TEST_NOW, evidence: ["test-cafes", "validation-pricing"] };
 const plain = { ...cover, label: `Every price covers its full cost and keeps a margin of at least 20 percent.${KINDS} No discount is given until costs are known.`, why: "No cost is on record, so nobody can tell which discount would lose money", evidence: ["business-model"] };
 const tight = { ...cover, label: `Every price covers its full cost and keeps a margin of at least 20 percent.${KINDS} No discount is given.`, why: "A loaf costs 4 USD and was tested at 5, so any discount would break the margin" };
 const tightLoose = { ...loose, label: loose.label.replace("No other discount goes over 10 percent.", "No other discount is given.") };
@@ -30,6 +34,15 @@ const oneKind: DecisionRecord = { ...strategy, candidates: [cover, loose].map((c
 const coverOnly: DecisionRecord = { ...strategy, candidates: [cover] };
 const noCost: DecisionRecord = { ...strategy, candidates: [plain] };
 const dearer: DecisionRecord = { ...strategy, candidates: [tight, tightLoose] };
+/** The rules drawn up again a week later: every set says so. */
+const AGAIN = "2026-03-09T09:00:00Z";
+const again = (d: DecisionRecord) => [rec(DecisionRecord, { ...d, candidates: (d.candidates ?? []).map((c) => ({ ...c, created: AGAIN })) })];
+/** What 3.2.3.4 puts first among the reasons when it opens the question: which rules they were written for. */
+export const writtenFor = (created: string) => ({ ref: "pricing-strategy", locator: "candidates", note: `Written for the rules drawn up at ${created}` });
+const reasons: DecisionRecord["reasons"] = [{ claim: "Test bread sells for 4 USD a loaf today", kind: "context", citations: [writtenFor(TEST_NOW)] }];
+const dearLoaf = { points: [{ name: "Loaf", amount: 5, cost: 4, currency: "USD" }] };
+/** Offered after an answer, so it has an id of its own beside the set that was chosen. */
+const noDiscount = { ...tight, id: "cover-the-cost-no-discount", created: "2026-04-01T09:00:00Z" };
 const answer = { status: "decided" as const, answer: "cover-the-cost", decided_by: "Test founder", decided_at: "2026-03-10T09:00:00Z" };
 
 export const specification: Specification = {
@@ -60,11 +73,11 @@ export const specification: Specification = {
     id: { by: "code", from: [], says: "Always pricing-strategy. The business has one, and a later change waits on the same record." },
     question: { by: "code", from: [], says: "Always the same question, asked once for the rules and the target prices together." },
     decides: { by: "code", from: [], says: "The price list, which 3.3.3 writes once the strategy is chosen." },
-    status: { by: "code", from: [], says: "Deferred, which means put off, so that nobody is asked before the target prices are in. 3.2.3.4 opens it and owns the status from then on. One change only is made here: a decision that is open when its rules are drawn up again is put off in the same write, because its targets no longer fit." },
-    candidates: { by: "worker", from: ["business-model.revenue_streams[].name", "segment.profile.price_sensitivity", "validation-pricing.points[].amount", "validation-pricing.points[].cost"], says: "Each a full set of rules: what every price must cover, the lowest margin, how each kind of offering is priced, by its name, and the deepest discount, with why and the cost it rests on. A looser set for first orders is offered only when price matters much to a group and a cost is known. Code refuses a set whose own discount would break its own margin at a tested price." },
+    status: { by: "code", from: [], says: "Deferred, which means put off, so that nobody is asked before the target prices are in. 3.2.3.4 opens it and owns the status from then on. One change only is made here: a decision that is open when its rules are drawn up again is put off in the same write, because its targets no longer fit. One that a person put off is left alone until they take it up." },
+    candidates: { by: "worker", from: ["business-model.revenue_streams[].name", "segment.profile.price_sensitivity", "validation-pricing.points[].amount", "validation-pricing.points[].cost"], says: "Each a full set of rules: what every price must cover, the lowest margin, how each kind of offering is priced, by its name, and the deepest discount, with why, the cost it rests on and the time it was drawn up, which code gives and which is new on every set whenever any is drawn up again. A looser set for first orders is offered only when price matters much to a group and a cost is known. Code refuses a set whose own discount would break its own margin at a tested price." },
   }, {
-    fields: ["candidates", "status"], until: "a person has answered it",
-    after: { field: "proposed", says: "The answer stays in force. The rules that would now be offered wait beside it on the same record until a person takes them up or not." },
+    fields: ["candidates", "status"], until: "a person has answered it, and not while a person has put it off",
+    after: { field: "proposed", says: "The answer stays in force. The rules that would now be offered wait beside it on the same record until a person takes them up or not, named by the id of their set. A set with other rules than the ones there gets an id of its own and is added to the candidates, and the ones there are not touched." },
   })],
   closes: [
     "The principles every price must follow, such as covering its full cost",
@@ -85,9 +98,9 @@ export const specification: Specification = {
       { input: ValidationPricing, set: { points: [{ name: "Loaf", amount: 5, currency: "USD" }] }, leaves: [rec(DecisionRecord, noCost)] },
     ],
     changed: [
-      { input: BusinessModel, set: { revenue_streams: [{ name: "Test bread", pricing_model: "one-time" }] }, leaves: [rec(DecisionRecord, oneKind)] },
-      { input: Segment, set: { profile: { price_sensitivity: "low" } }, leaves: [rec(DecisionRecord, coverOnly)] },
-      { input: ValidationPricing, set: { points: [{ name: "Loaf", amount: 5, cost: 4, currency: "USD" }] }, leaves: [rec(DecisionRecord, dearer)] },
+      { input: BusinessModel, set: { revenue_streams: [{ name: "Test bread", pricing_model: "one-time" }] }, now: AGAIN, leaves: again(oneKind) },
+      { input: Segment, set: { profile: { price_sensitivity: "low" } }, now: AGAIN, leaves: again(coverOnly) },
+      { input: ValidationPricing, set: dearLoaf, now: AGAIN, leaves: again(dearer) },
     ],
     takenBack: [
       { input: BusinessModel, set: null, leaves: [rec(DecisionRecord, noModel)] },
@@ -97,9 +110,17 @@ export const specification: Specification = {
     answered: [{
       record: DecisionRecord, set: answer,
       then: {
-        input: ValidationPricing, set: { points: [{ name: "Loaf", amount: 5, cost: 4, currency: "USD" }] }, now: "2026-04-01T09:00:00Z",
-        leaves: [rec(DecisionRecord, { ...strategy, ...answer, proposed: { answer: tight.label, drafted_by: by } })],
+        input: ValidationPricing, set: dearLoaf, now: "2026-04-01T09:00:00Z",
+        leaves: [rec(DecisionRecord, { ...strategy, ...answer, candidates: [cover, loose, noDiscount], proposed: { answer: noDiscount.id, drafted_by: by } })],
       },
+    }, {
+      // Opened by 3.2.3.4 and not answered: new rules put it off again.
+      record: DecisionRecord, set: { status: "open", reasons },
+      then: { input: ValidationPricing, set: dearLoaf, now: AGAIN, leaves: again({ ...dearer, reasons }) },
+    }, {
+      // Put off by a person after it was opened: nothing on it changes.
+      record: DecisionRecord, set: { status: "deferred", reasons },
+      then: { input: ValidationPricing, set: dearLoaf, now: AGAIN, leaves: [] },
     }],
   },
 };

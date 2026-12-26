@@ -136,6 +136,8 @@ const names = (t: RunTrace, type: RecordHandle): boolean => {
 
 /** The question of its own a run waits on a person with: a yes to a record, and not a list of what the run lacks. */
 const asking = (t: RunTrace) => { const q = t.waitsOn === undefined ? undefined : t.lines.findLast((l) => l.wait === t.waitsOn)?.question; return q?.kind === "confirm" ? q : null; };
+/** A record whose reasons say something else. */
+const reworded = (v: Rec["value"]): Rec["value"] => ({ ...v, ...(Array.isArray(v["reasons"]) ? { reasons: v["reasons"].map((x: unknown) => isJson(x) ? { ...x, claim: "Other words the model had ready" } : x) } : {}) });
 const writeOf = (s: Specification, r: Pick<Rec, "record">) => s.writes.find((w) => w.act.record.id === r.record.id);
 /** A record with only the fields one of the three may give. The id stays, because a record is known by it. */
 const only = (s: Specification, by: "worker" | "person") => (r: Rec): Rec => {
@@ -196,7 +198,9 @@ export const problemsOf = async (s: Specification, element: Element, program: Pr
     else if (!names(ran.trace, c.input)) out.push(`${when}: the run does not say it waits for ${c.input.id}`);
   }
   const over = (c: InState): readonly Rec[] => inState(e.business, c).filter((r) => r.record.id === c.input.id);
-  for (const c of e.changed) await leaves(`after ${c.input.id} changed`, [run(e.business, e.leaves, e.now), run(over(c), c.leaves ?? [], c.now)], c.leaves ?? [], [...inState(e.business, c), ...e.leaves]);
+  // Where the change is a person's answer to the question itself, the model offers other words, so a run that asks it for them is found.
+  const offered = (c: InState): readonly Rec[] => (c.leaves ?? []).map((r) => r.record.id === c.input.id && typeof c.set?.["answer"] === "string" && same(asKept(e.leaves.find((x) => fileOf(x) === fileOf(r))?.value ?? {})["reasons"], asKept(r.value)["reasons"]) ? { ...r, value: reworded(r.value) } : r);
+  for (const c of e.changed) await leaves(`after ${c.input.id} changed`, [run(e.business, e.leaves, e.now), { ...run(over(c), offered(c), c.now), told: run([], c.leaves ?? [], c.now).told }], c.leaves ?? [], [...inState(e.business, c), ...e.leaves]);
   for (const a of e.answered ?? []) {
     const answered = e.leaves.filter((r) => r.record.id === a.record.id).map((r) => ({ ...r, value: asKept({ ...r.value, ...a.set }) })), when = `after a person answered the ${a.record.id} and ${a.then.input.id} changed`;
     // The model is ready to draw the answered record up again, as it would an open one, so a run that asks it to is found.
@@ -252,7 +256,8 @@ export const faultsOf = (s: Specification, row: Row | undefined): readonly strin
       if (w.act.act === "modify") out.push(`${id} modifies ${type}, whose fields it owns already, and names what it may draw up again`);
       for (const f of w.redraws.fields) if (!(f in w.fields)) out.push(`${id} draws up ${type}.${f} again and never fills it`);
       if (!mine.length) out.push(`${id} may draw up a ${type} again and never tries one a person has answered`);
-    } else if (mine.length) out.push(`${id} tries an answered ${type} and does not say it may draw one up again`);
+    } else if (mine.length && w.act.act === "create") out.push(`${id} tries an answered ${type} and does not say it may draw one up again`);
+    if (w.act.act === "create" && !("id" in w.fields)) out.push(`${id} makes a ${type} and never says who names it`);
     if (w.act.act === "create") for (const c of e.changed) for (const now of c.leaves ?? []) {
       const then = now.record.id === type ? e.leaves.find((r) => r.record.id === type && r.id === now.id) : undefined;
       if (then) for (const f of new Set([...Object.keys(then.value), ...Object.keys(now.value)])) if (!same(asKept(then.value)[f], asKept(now.value)[f]) && !w.redraws?.fields.includes(f)) out.push(`${id} changes ${f} of a ${type} it made once ${c.input.id} changes, and does not say it may`);

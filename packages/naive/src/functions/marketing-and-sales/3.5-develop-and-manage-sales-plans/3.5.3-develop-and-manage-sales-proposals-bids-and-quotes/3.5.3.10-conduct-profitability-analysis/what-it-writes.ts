@@ -30,6 +30,8 @@ const question: DecisionRecord = {
   id: "issue-quote-test-school-1", question: "May quote test-school-1 go to the customer?", decides: { record: "quote", path: quoteAt }, status: "deferred", candidates: choices(fine), provenance: { drafted_by: agent },
 };
 const now = (candidates: DecisionRecord["candidates"]) => [rec(DecisionRecord, { ...question, candidates })];
+/** The choice that fits once the terms are other ones, beside the one a person made. */
+const onDelivery = { id: "send-as-priced-2026-03-23", label: "Send it at this price, now that the test school pays on delivery", why: `The price is 800 USD. The test school pays on delivery and no longer 60 days after each month. ${fine} ${cost}`, proposed_by: agent, evidence: [quoteAt, moneyAt] };
 const answer = { status: "decided" as const, answer: "send-as-priced", decided_by: "Test Person", decided_at: "2026-03-20T09:00:00Z", provenance: { drafted_by: agent, approved_by: "Test Person", approved_at: "2026-03-20T09:00:00Z" } };
 
 export const specification: Specification = {
@@ -51,6 +53,7 @@ export const specification: Specification = {
   ],
   notYet: [{ input: Profitability, meanwhile: "Nobody can read what the work costs yet, so the case rests on the price, the terms and the cash, says that the cost is not on record, and recommends nothing." }],
   writes: [writes(create(DecisionRecord, "id", { ids: ["issue-quote"] }), DecisionRecord, {
+    id: { by: "code", from: ["quote.id"], says: "It starts with issue-quote, then the quote, so each quote is asked about once and 3.5.3.12 finds the same question." },
     question: { by: "code", from: ["quote.id"], says: "Always the same question, whether this quote may go to the customer." },
     decides: { by: "code", from: ["quote.id"], says: "The quote the question is about." },
     candidates: { by: "worker", from: ["quote.total", "quote.terms", "quote.assumptions[].text", "money-summary.cash", "money-summary.runway_months", "money-summary.as_of"], says: "Send it at this price, change the price or the work, or do not send it, each with its case. One is recommended only when nothing it rests on is unknown. No margin or other sum is written." },
@@ -58,7 +61,7 @@ export const specification: Specification = {
     provenance: { by: "code", from: [], says: "That an agent drafted the wording." },
   }, {
     fields: ["candidates"], until: "a person has answered the question",
-    after: { field: "proposed", says: "The answer stands for the quote the person saw. When the price or the terms change after it, a new answer waits beside it, and a person approves it or not." },
+    after: { field: "proposed", says: "The answer stands for the quote the person saw. When the price or the terms change after it, a new choice that fits is added to the candidates, with the day at the end of its id, and that id waits here for a person to approve or not. When a choice that is there already fits, its id waits." },
   })],
   stillNeeds: [{ type: "forecast.opportunity", says: "Which sale a forecast is for, so that what the work is expected to cost and earn can be read and a choice can be recommended. Finance owns the forecast." }],
   closes: [],
@@ -83,7 +86,7 @@ export const specification: Specification = {
     ],
     answered: [{ record: DecisionRecord, set: answer, then: {
       input: Quote, set: { terms: "Paid on delivery" }, now: "2026-03-23T09:00:00Z",
-      leaves: [rec(DecisionRecord, { ...question, ...answer, proposed: { answer: "Send it at this price, now that the test school pays on delivery and no longer 60 days after each month.", drafted_by: agent } })],
+      leaves: [rec(DecisionRecord, { ...question, ...answer, candidates: [...choices(fine), onDelivery], proposed: { answer: onDelivery.id, drafted_by: agent } })],
     } }],
   },
 };

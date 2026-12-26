@@ -11,8 +11,8 @@ import { ServiceOffer } from "../../../../../records/types/service-offer.record.
 import { ValidationPricing } from "../../../../../records/types/validation-pricing.record.ts";
 import { PricingAnalysis } from "../../../../shared/owed.ts";
 import { E3_2_3_3 } from "../../../handles.ts";
-import { input, rec, writes, type Rec, type Specification } from "../../../what-an-activity-writes.ts";
-import { specification as rules } from "../3.2.3.2-establish-guidelines-for-applying-pricing-and-discounting-of-products-services/what-it-writes.ts";
+import { TEST_NOW, input, rec, writes, type Rec, type Specification } from "../../../what-an-activity-writes.ts";
+import { specification as rules, writtenFor } from "../3.2.3.2-establish-guidelines-for-applying-pricing-and-discounting-of-products-services/what-it-writes.ts";
 
 const bread: Product = { id: "test-bread", name: "Test bread", description: "A loaf baked the same morning", status: "live" };
 const cake: Product = { id: "test-cake", name: "Test cake", description: "A cake nobody has baked yet", status: "idea" };
@@ -32,16 +32,18 @@ const session = (price = 40): Outcomes => [{ id: "test-class", projected: `Under
 const left = (outcomes: Outcomes, since: Readonly<Record<string, unknown>> = {}): readonly Rec[] => rules.example.leaves.map((r) => ({ ...r, value: { ...r.value, ...since, outcomes } }));
 const whole: Outcomes = [...loaf(), ...session()];
 const coverOnly = { candidates: rules.example.leaves.flatMap((r) => (r.value as DecisionRecord).candidates ?? []).filter((c) => c.id === "cover-the-cost") };
+/** Opened by 3.2.3.4 and then put off by a person, who took the looser set off the table. */
+const putOff = { ...coverOnly, status: "deferred", reasons: [{ claim: "Test bread sells for 4 USD a loaf today", kind: "context", citations: [writtenFor(TEST_NOW)] }] };
 const answered = { status: "decided", answer: "cover-the-cost" };
 
 export const specification: Specification = {
   activity: E3_2_3_3,
   says: "To the one decision on the pricing strategy, Naive adds the price each product and service would aim for under each set of rules; where no price can be named it says what is missing, so nothing holds up the rest, and a price goes on the price list only once a person has chosen.",
   inputs: [
-    input(DecisionRecord, ["id", "status", "answer", "candidates"], {
+    input(DecisionRecord, ["id", "status", "answer", "candidates", "reasons"], {
       missing: { answer: "wait", days: 14, says: "A target follows from the rules it has to keep to, so it waits for 3.2.3.2 to draw them up and says so after 14 days." },
       notGoodEnough: { answer: "wait", days: 14, when: "it holds no set of rules yet", says: "It is treated as missing." },
-      changed: { answer: "start-again", says: "The targets are worked out again for the rules now on offer, as long as nobody has answered. Once a person has answered, the targets they saw stay as they are." },
+      changed: { answer: "start-again", says: "The targets are worked out again for the rules now on offer, as long as nobody has answered. Once a person has answered, the targets they saw stay as they are. So do those of a question a person put off, until they take it up: it is deferred, and its first reason names the time its rules were drawn up." },
       takenBack: { answer: "stop", says: "A person who withdrew the question wants no targets for it." },
     }),
     input(Product, ["id", "name", "status"], {
@@ -71,7 +73,7 @@ export const specification: Specification = {
   ],
   notYet: [{ input: PricingAnalysis, meanwhile: "It reads the tested prices, their costs and the rivals' prices itself, which is what the analysis is worked out from." }],
   writes: [writes(modify(DecisionRecord, ["outcomes"], { ids: ["pricing-strategy"] }), DecisionRecord, {
-    outcomes: { by: "worker", from: ["decision-record.candidates[].label", "product.name", "service-offer.name", "service-offer.price", "validation-pricing.points[].amount", "validation-pricing.points[].cost", "competitor.price.text"], says: "One line for each product under each set of rules, or one line for all sets when the target is the same, naming the set, the price to aim for and the records it rests on. Code gives the prices and costs, refuses a price that no record holds or that breaks the rule on cost, and stores no margin. It writes only while nobody has answered." },
+    outcomes: { by: "worker", from: ["decision-record.candidates[].label", "product.name", "service-offer.name", "service-offer.price", "validation-pricing.points[].amount", "validation-pricing.points[].cost", "competitor.price.text"], says: "One line for each product under each set of rules, or one line for all sets when the target is the same, naming the set, the price to aim for and the records it rests on. Code gives the prices and costs, refuses a price that no record holds or that breaks the rule on cost, and stores no margin. It writes only while nobody has answered or put the question off." },
   })],
   closes: ["The target price itself, before it is approved"],
   example: {
@@ -94,6 +96,7 @@ export const specification: Specification = {
     changed: [
       { input: DecisionRecord, set: coverOnly, leaves: left([...covered("Test bread", 5, asks), ...session()], coverOnly) },
       { input: DecisionRecord, set: { ...answered, ...coverOnly }, leaves: left(whole, { ...answered, ...coverOnly }) },
+      { input: DecisionRecord, set: putOff, leaves: left(whole, putOff) },
       { input: Product, set: { name: "Test rye" }, leaves: left([...loaf("Test rye"), ...session()]) },
       { input: ServiceOffer, set: { price: 45 }, leaves: left([...loaf(), ...session(45)]) },
       { input: ValidationPricing, set: { points: [{ name: "Loaf", amount: 7, cost: 4, currency: "USD" }] }, leaves: left([...loaf("Test bread", 7, 4), ...session()]) },

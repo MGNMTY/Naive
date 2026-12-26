@@ -37,6 +37,9 @@ const noNeed = measures(NO_TARGET, `${TIMES} No segment that comes first says wh
 const noCase = measures(within(24), `${NEED} No support case is on record yet, so there is nothing to count until one comes in.`, [SEGMENT]);
 const noTimes = measures(within(24), `${NEED} No support case has the time of its first response yet, so there is nothing to count until one does.`, [SEGMENT]);
 
+/** The measure in use with its new target, offered beside the one a person chose. */
+const slower = { id: "speed-2026-06-01", label: speed(within(48)), why: `Test cafes need an answer within two days when a table breaks. ${TIMES}`, proposed_by: agent, evidence: [SEGMENT, CASE] };
+
 export const specification: Specification = {
   activity: E3_4_5,
   says: "Establishing the customer management measures opens one decision that sets out which measures could show how well customers are kept, how each is worked out, its target where a need on record gives one, and the reading at which the business acts; a person chooses, and the figures themselves are worked out later and not kept here.",
@@ -65,7 +68,7 @@ export const specification: Specification = {
     decides: { by: "code", from: [], says: "It settles which metrics are kept for customers." },
     candidates: { by: "worker", from: ["segment.id", "segment.name", "segment.profile.needs[]", "support-case.id", "support-case.opened", "support-case.first_response"], says: "Two or more sets of measures to choose from. Each says how the measure is worked out, from which records, how often it is read and the reading at which the business acts. A target is named only when a need on record gives one. Code refuses a measure with no such reading." },
     provenance: { by: "code", from: [], says: "Says that an agent drafted the wording." },
-  }, { fields: ["candidates"], until: "a person has decided", after: { field: "proposed", says: "The measure chosen stays in use, and the same choice with its new target waits for a person." } })],
+  }, { fields: ["candidates"], until: "a person has decided", after: { field: "proposed", says: "The measure chosen stays in use. The same choice with its new target is added to the candidates, with the day at the end of its id, and that id waits here for a person." } })],
   closes: [
     "The exact definition and how the figure is worked out",
     "The target and how often it is read",
@@ -90,6 +93,6 @@ export const specification: Specification = {
       { input: Segment, set: { status: "retired" }, leaves: [rec(DecisionRecord, noNeed)] },
       { input: SupportCase, set: null, leaves: [rec(DecisionRecord, noCase)] },
     ],
-    answered: [{ record: DecisionRecord, set: { status: "decided", answer: speed(within(24)) }, then: { input: Segment, set: { profile: needs("An answer within two days when a table breaks") }, leaves: [rec(DecisionRecord, { ...decision, status: "decided", answer: speed(within(24)), proposed: { answer: speed(within(48)), drafted_by: agent } })] } }],
+    answered: [{ record: DecisionRecord, set: { status: "decided", answer: "speed" }, then: { input: Segment, set: { profile: needs("An answer within two days when a table breaks") }, leaves: [rec(DecisionRecord, { ...decision, status: "decided", answer: "speed", candidates: [...decision.candidates ?? [], slower], proposed: { answer: slower.id, drafted_by: agent } })] } }],
   },
 };

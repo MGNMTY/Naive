@@ -71,7 +71,7 @@ export const specification: Specification = {
     status: { by: "code", from: [], says: "It starts open, and only a person moves it on." },
     candidates: { by: "worker", from: ["people.people[].skills", "people.people[].hours_per_week", "segment.name", "segment.definition", "segment.priority", "opportunity.title"], says: "Two or three ways to share the work, each naming who works on what and why. There are never fewer than two, because two people can always split it by group, by sale or by the part each does. Code refuses a person who is not on the list." },
     reasons: { by: "worker", from: ["people.people[].skills", "people.people[].hours_per_week", "goal.statement", "segment.priority", "opportunity.title", "opportunity.pipeline_stage"], says: "What speaks for and against the options, each with the record it rests on and no worked out total." },
-  }, { fields: ["candidates", "reasons"], until: "a person has answered it", after: { field: "proposed", says: "An answer a person gave stays as it is. The new wording waits beside it on the same decision, until a person takes it or leaves it." } })],
+  }, { fields: ["candidates", "reasons"], until: "a person has answered it", after: { field: "proposed", says: "An answer a person gave stays as it is. The id of the option that fits now waits here until a person takes it or leaves it. An option that is new is first added to the candidates, and none is taken off." } })],
   closes: [],
   example: {
     business: [rec(People, team), rec(Segment, shops), rec(Segment, schools), rec(Goal, goal), rec(Opportunity, sale), rec(Opportunity, unclear)],

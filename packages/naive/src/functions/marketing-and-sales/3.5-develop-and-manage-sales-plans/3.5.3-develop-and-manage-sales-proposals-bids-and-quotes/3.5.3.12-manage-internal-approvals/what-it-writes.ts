@@ -53,7 +53,7 @@ export const specification: Specification = {
     input(DecisionRecord, ["question", "candidates", "status", "reasons"], {
       missing: { answer: "wait", days: 3, says: "The look at the profit starts this question from the same quote, so it waits for it and asks after 3 days. It never starts a second one." },
       notGoodEnough: { answer: "stop", when: "a person has already answered it, or has put it off after the reasons were there", says: "The choice is theirs, so the reasons they saw are not touched and it is not put to them again." },
-      changed: { answer: "go-on", says: "The choices belong to the look at the profit. The reasons, who decides and the day still hold when they are redrawn." },
+      changed: { answer: "go-on", says: "The choices belong to the look at the profit. The reasons, who decides and the day still hold when they are redrawn. A question a person has put off since stays put off." },
       takenBack: { answer: "stop", says: "A withdrawn question goes to nobody." },
     }),
     input(Quote, ["status", "terms", "valid_until"], {
@@ -126,6 +126,7 @@ export const specification: Specification = {
       { input: Meeting, set: { outcome: { reached: "yes", summary: "Fix and review again. The quote leaves out the loaf without gluten." } } },
     ],
     changed: [
+      { input: DecisionRecord, set: { status: "deferred" }, leaves: becomes({ status: "deferred" }) },
       { input: DecisionRecord, set: { status: "open", candidates: choices.slice(0, 2) }, leaves: becomes({ candidates: choices.slice(0, 2) }) },
       { input: Quote, set: { terms: "Paid 45 days after each month, where our standard is 14" }, leaves: becomes({ reasons: [lateBy(45), why, duty, verdict] }) },
       { input: Opportunity, set: { solicitation: { kind: "rfq", reference: "TEST-14", due_at: "2026-04-17T12:00:00Z" } }, leaves: becomes({ due: "2026-04-17T12:00:00Z" }) },

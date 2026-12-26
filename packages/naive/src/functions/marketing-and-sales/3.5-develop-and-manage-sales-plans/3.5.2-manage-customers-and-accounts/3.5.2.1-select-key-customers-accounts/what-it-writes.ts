@@ -43,7 +43,7 @@ export const specification: Specification = {
     status: { by: "code", from: [], says: "It starts open, and only a person moves it on." },
     candidates: { by: "worker", from: ["sales-order.customer", "sales-order.lines[].description"], says: "Two or three choices, each naming its customers and the reason in one line. Code refuses a customer no order names." },
     reasons: { by: "worker", from: ["sales-order.customer", "sales-order.lines[].description"], says: "What the orders show about each customer, with the orders it rests on and no worked out total." },
-  }, { fields: ["candidates", "reasons"], until: "a person has answered it", after: { field: "proposed", says: "An answer a person gave stays as it is. The new wording waits beside it on the same decision, until a person takes it or leaves it." } })],
+  }, { fields: ["candidates", "reasons"], until: "a person has answered it", after: { field: "proposed", says: "An answer a person gave stays as it is. The id of the option that fits now waits here until a person takes it or leaves it. An option that is new is first added to the candidates, and none is taken off." } })],
   stillNeeds: [
     { type: "customer-account", says: "Once a person has answered: the level of care each customer was given and the reason, who in the leadership stands behind it, the day the choice is looked at again and what would end it." },
     { type: "ranking", says: "The score of each customer on each criterion, with what it rests on. Capabilities owns that type, so this activity would ask for it and read it." },

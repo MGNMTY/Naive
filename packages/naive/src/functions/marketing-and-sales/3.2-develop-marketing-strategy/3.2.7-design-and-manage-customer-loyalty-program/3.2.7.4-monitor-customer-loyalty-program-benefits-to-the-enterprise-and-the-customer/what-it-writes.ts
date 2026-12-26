@@ -72,7 +72,7 @@ export const specification: Specification = {
     reasons: { by: "worker", from: ["loyalty-program.purpose", "sales-order.customer", "sales-order.issue_date", "money-summary.monthly_net.amount"], says: "Code counts the orders that name a customer. A worker says what the counts mean for the business and for those who buy, each reason naming its record." },
   }, {
     fields: ["question", "candidates", "reasons"], until: "a person has answered it",
-    after: { field: "proposed", says: "The answer stays in force, and what would now be proposed waits beside it on the same record until a person takes it up or not." },
+    after: { field: "proposed", says: "The answer stays in force, and what would now be proposed waits beside it on the same record until a person takes it up or not, named by the id of its option. When that option is new it is added to the candidates, and the ones there are not touched." },
   })],
   closes: ["The changes proposed and the reasons"],
   example: {
@@ -105,7 +105,7 @@ export const specification: Specification = {
     ],
     answered: [{
       record: DecisionRecord, set: decided,
-      then: { input: MoneySummary, set: less, now: "2026-06-20T09:00:00Z", leaves: [rec(DecisionRecord, { ...change, ...decided, proposed: { answer: leave.label, drafted_by: by } })] },
+      then: { input: MoneySummary, set: less, now: "2026-06-20T09:00:00Z", leaves: [rec(DecisionRecord, { ...change, ...decided, proposed: { answer: leave.id, drafted_by: by } })] },
     }],
   },
 };

@@ -73,7 +73,7 @@ export const specification: Specification = {
     status: { by: "code", from: [], says: "It starts open, and only a person moves it on." },
     candidates: { by: "worker", from: ["partner.purpose", "contract.terms[].text"], says: "Two or three things that could be done until the next review, such as more training, another target or no change, each with its reason. Keeping, widening, narrowing or leaving the partnership is never among them: 3.4.2.7 asks that once before it renews." },
     reasons: { by: "worker", from: ["opportunity.title", "opportunity.pipeline_stage", "sales-order.status", "contract.terms[].text", "contract.terms[].due"], says: "What speaks for and against the partner, each with the record it rests on and no worked out total." },
-  }, { fields: ["candidates", "reasons"], until: "a person has answered it", after: { field: "proposed", says: "An answer a person gave stays as it is. The new wording waits beside it on the same decision, until a person takes it or leaves it." } })],
+  }, { fields: ["candidates", "reasons"], until: "a person has answered it", after: { field: "proposed", says: "An answer a person gave stays as it is. The id of the option that fits now waits here until a person takes it or leaves it. An option that is new is first added to the candidates, and none is taken off." } })],
   closes: [],
   example: {
     now: "2026-05-11T09:00:00Z",

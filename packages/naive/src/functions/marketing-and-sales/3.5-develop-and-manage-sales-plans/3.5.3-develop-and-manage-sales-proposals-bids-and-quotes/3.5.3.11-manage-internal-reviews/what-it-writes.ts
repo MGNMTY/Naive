@@ -93,6 +93,7 @@ export const specification: Specification = {
     }),
   ],
   writes: [writes(create(Meeting, "id", { ids: ["quote-review"] }), Meeting, {
+    id: { by: "code", from: ["quote.id"], says: "It starts with quote-review, then the quote. The second review of one quote ends in 2, and while one is planned no other is." },
     title: { by: "code", from: ["quote.id"], says: "The quote under review, and which review of it this is." },
     goal: { by: "code", from: ["quote.id"], says: "Always the same: find what is wrong with this quote before anyone approves it." },
     outcome_expected: { by: "code", from: [], says: "A verdict: ready for approval, or fix and review again." },
