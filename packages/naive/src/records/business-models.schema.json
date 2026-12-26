@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "business-models.schema.json",
+  "title": "Business model vocabulary",
+  "description": "The controlled values of a product's business_model (EE-017), at packages/naive/src/records/vocab/business-models.json. The St. Gallen Business Model Navigator's 55 patterns are the block ids of the pattern catalog this file names, so they are written once (EE-268), and extras holds the named models those 55 lack. packages/naive/src/checks/check-ventures.ts warns on any other value, and packages/naive/src/checks/check-patterns.ts fails an extra that repeats a block id.",
+  "type": "object",
+  "required": [
+    "catalog",
+    "extras"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "vocabulary": {
+      "type": "string",
+      "description": "The vocabulary's name, the same as its file's name without .json"
+    },
+    "note": {
+      "type": "string",
+      "description": "What the vocabulary holds and which checks read it"
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "Reference ids of the works the vocabulary rests on"
+    },
+    "catalog": {
+      "type": "string",
+      "pattern": "^packages/naive/library/patterns/[a-z0-9-]+\\.json$",
+      "description": "The pattern catalog whose block ids are the St. Gallen patterns, as a path from the repository root. check-patterns.ts refuses one outside the pattern library"
+    },
+    "extras": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The value a product's business_model holds"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The model's name"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where the model comes from (EE-268)"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why the catalog's patterns do not cover it"
+          }
+        },
+        "description": "One named model"
+      },
+      "description": "Named models the catalog lacks"
+    }
+  }
+}

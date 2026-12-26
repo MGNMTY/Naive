@@ -1779,7 +1779,9 @@
                 "type": "string",
                 "description": "The event that starts this stage for a person, such as joining, a first purchase or 60 days with no order"
               },
-              "timing": { "type": "string", "description": "How soon the contact follows that event, and the most often it may be repeated" }
+              "timing": { "type": "string", "description": "How soon the contact follows that event, and the most often it may be repeated" },
+              "moment_that_matters": { "type": "boolean", "description": "Whether this stage decides if the customer stays" },
+              "thinks_and_feels": { "type": "string", "minLength": 1, "description": "What the customer thinks and feels here" }
             }
           }
         },
