@@ -99,7 +99,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/payment-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "e47fccb18afc3f1cb35c377867e4c0d92131fdda",
     "frozen": [
       "packages/naive/src/engine/kinds/payment-test.ts"
     ],

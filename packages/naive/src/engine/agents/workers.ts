@@ -75,6 +75,7 @@ import type { Actor, Phase, WorkerEvent } from "../kinds/worker.ts";
 import { targetAdmission } from "../kinds/target-part.ts";
 import { connectionAdmission } from "../kinds/connection.ts";
 import { roleAdmission } from "../kinds/role.ts";
+import { PAYMENTS_LOCK, paymentAdmission, readBill } from "../kinds/payment.ts";
 import { permissionAdmission } from "../kinds/permission.ts";
 import { reachCheck, readToolFacts, roleOf, toolCapFrom, toolingAsks, type ToolFacts } from "../permissions.ts";
 import { admit, actorOf, registerBlockDecoder, registerDecoder, registerLeaveDraft, registerProposedStage, registerReader } from "../../platform/graph/admit.ts";
@@ -952,7 +953,14 @@ export function loadAuthority(): void {
   registerLeaveDraft((record, schema, before, after) => leaveDraftProblem(schema, drafts.get(record), before, after));
   // Every record type whose schema carries a transitions block (EE-305), from the one generated list, so giving a
   // record type a lifecycle adds no line here and the router never names one of them.
-  for (const [record, door] of recordDoors(BLOCKS)) registerBlockDecoder(record, (before, after, actor) => door(before, after, actor));
+  const doors = recordDoors(BLOCKS);
+  for (const [record, door] of doors) registerBlockDecoder(record, (before, after, actor) => door(before, after, actor));
+  // A payment's table says who approves one; how much a bill still owes is read from the bill and its other payments.
+  const payments = doors.get("payment");
+  if (payments) {
+    registerReader("payment", readBill, PAYMENTS_LOCK);
+    registerBlockDecoder("payment", (before, after, actor, where) => paymentAdmission(payments, before, after, actor, where.facts));
+  }
   // Which of a record type's states are proposed, for the one write past a decision class (EE-531).
   registerProposedStage((record, body) => { const own = BLOCKS.filter((b) => b.record === record); return own.length > 0 && own.every((b) => atProposed(b, body)); });
   registerDecoder("permission", (before, after, actor, where) => permissionAdmission(before, after, actor, reachCheck(before, after, {
