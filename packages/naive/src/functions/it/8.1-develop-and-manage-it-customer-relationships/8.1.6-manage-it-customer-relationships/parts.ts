@@ -1,17 +1,19 @@
 // What 8.1.6's own activities add to what a person agreed they write (./what-it-writes.ts): which records the work calls
 // for, what the model is asked, and what a person is asked. ../../as-specified.ts makes the activities from the two.
+import { Artifact } from "../../../../records/types/artifact.record.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
 import { Requirement } from "../../../../records/types/requirement.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import { StrategicInitiative } from "../../../../records/types/strategic-initiative.record.ts";
 import type { How, Item } from "../../as-specified.ts";
-import { E8_1_6_1, E8_1_6_2, E8_1_6_5 } from "../../handles.ts";
+import { E8_1_6_1, E8_1_6_2, E8_1_6_4, E8_1_6_5 } from "../../handles.ts";
 import { specOf } from "../../spec-of.ts";
 import type { Writing } from "../../writing.ts";
-import { AIM, every, inUse, isNeedOfIt, letsIn, said, stands } from "../which-records.ts";
+import { AIM, builtFrom, every, inUse, isNeedOfIt, isWorkOnIt, letsIn, ownFirst, said, stands } from "../which-records.ts";
 import { writing } from "./what-it-writes.ts";
 
 export const standingTalk: readonly [Writing, How] = [specOf(writing, E8_1_6_1), {
@@ -40,6 +42,28 @@ export const needsOfGroups: readonly [Writing, How] = [specOf(writing, E8_1_6_2)
         from: [[Goal, [g]], [StrategicInitiative, read(StrategicInitiative).filter((m) => stands(m) && said(m, "serves[]").length > 0 && letsIn(said(m, "serves[]"), g, every(f, Goal)))]],
       })),
       question: "Who leads this group, or whom do they name to answer for this need?",
+    },
+  },
+}];
+
+/** The readers who are inside the business. */
+const INSIDE: readonly string[] = ["founder", "team", "employee"];
+
+export const briefings: readonly [Writing, How] = [specOf(writing, E8_1_6_4), {
+  title: "Communicate IT capabilities",
+  parts: {
+    [Artifact.id]: {
+      prompt: "Prepare this month's short briefing for the business's own people: what the services let them do, where to go for help, what IT is trying to do and what is coming. Name the month in the title. Leave out an aim that is not about the systems. Promise no day a project does not give, and write nothing for people outside the business.",
+      items: (read, f) => {
+        const services = read(Service).filter(inUse);
+        // It goes out once somebody besides the founder is there to read it. The groups of a service for customers are no readers.
+        const readers = services.filter((s) => !said(s, "kind").includes("customer-facing")).map((s) => said(s, "user_groups[]"));
+        if (!readers.some((groups) => !groups.length || groups.some((g) => g !== "founder"))) return [];
+        const goals = ownFirst(read(Goal).filter(stands), AIM), projects = read(Project).filter(isWorkOnIt);
+        return [{ about: `it-briefing-${f.today.slice(0, 7)}`, from: [[Service, services], [Goal, goals], [Project, projects]], settled: { function: "it", built_from: builtFrom([[Service, services], [Goal, goals], [Project, projects]]) } }];
+      },
+      question: "Have you read this briefing, and may it go out to the team?",
+      refuse: (d) => { const out = ((d["audience"] ?? []) as readonly string[]).filter((x) => !INSIDE.includes(x)); return out.length ? `audience names ${out.join(", ")}, and this briefing is only for ${INSIDE.join(", ")}` : null; },
     },
   },
 }];

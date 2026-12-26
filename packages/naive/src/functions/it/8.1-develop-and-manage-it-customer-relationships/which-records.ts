@@ -1,6 +1,7 @@
 // What the activities of 8.1 share when they pick the records their work calls for: which states still count, how a link
 // from one record to another narrows the choice, and the ids one activity gives a record that another one looks for.
 import { valuesAt } from "../../../core/field-path.ts";
+import { sha256 } from "../../../core/line-hash.ts";
 import { placeOf } from "../../../engine/program/acts.ts";
 import type { Facts, Rec } from "../../../engine/program/program.ts";
 import type { RecordHandle } from "../../../records/record-type.ts";
@@ -50,3 +51,7 @@ export const servicesOf = (promise: Rec, services: readonly Rec[]): readonly Rec
 };
 /** Whether a reading can be about a service: it names it, or it names no part of the business. */
 export const readsOn = (reading: Rec, service: Rec): boolean => saysOr(reading, "entity", service.id, ...said(service, "name")) && saysOr(reading, "scenario", "actual");
+
+/** What a document was built from: each record it rests on, by its id, with the hash of the file as the store writes it. */
+export const builtFrom = (from: readonly (readonly [RecordHandle, readonly Rec[]])[]): readonly { readonly record: string; readonly sha256: string }[] =>
+  from.flatMap(([, rs]) => rs.map((r) => ({ record: r.id, sha256: sha256(`${JSON.stringify(r.value, null, 2)}\n`) })));

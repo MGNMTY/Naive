@@ -4,14 +4,16 @@ import { test } from "node:test";
 import { placeOf } from "../../../../engine/program/acts.ts";
 import type { Facts, Rec } from "../../../../engine/program/program.ts";
 import type { RecordHandle } from "../../../../records/record-type.ts";
+import { Artifact } from "../../../../records/types/artifact.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
 import { Requirement } from "../../../../records/types/requirement.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import { StrategicInitiative } from "../../../../records/types/strategic-initiative.record.ts";
 import type { Item, Read } from "../../as-specified.ts";
-import { needsOfGroups, ranked, standingTalk } from "./parts.ts";
+import { briefings, needsOfGroups, ranked, standingTalk } from "./parts.ts";
 
 const rec = (id: string, value: Rec["value"] = {}): Rec => ({ id, value });
 /** What an activity reads and the business as code sees it, from the same test records. */
@@ -41,4 +43,16 @@ test("each requirement on the systems is weighed by its own goal, and what its w
     [Goal, [rec("a"), rec("b")]],
   ));
   assert.deepEqual(items.map((i) => [i.about, linksTo(i, Goal), i.settled]), [["one", ["a"], { verified_by: { kind: "person" } }], ["two", ["b"], undefined]]);
+});
+
+test("one briefing a month is due once somebody besides the founder is there to read it, and only for readers inside", () => {
+  const part = briefings[1].parts[Artifact.id]!, items = (...groups: readonly string[]) => part.items(...business(
+    [Service, [rec("mail", { user_groups: groups }), rec("shop", { kind: "customer-facing", user_groups: ["test-customers"] }), rec("planned", { status: "proposed" })]],
+    [Goal, [rec("sell-more"), rec("systems-aim-for-a")]], [Project, [rec("new-list", { kind: "it" }), rec("fit-out", { kind: "fit-out" })]],
+  ));
+  const [item] = items("founder", "test-group");
+  assert.deepEqual([item?.about, linksTo(item, Service), linksTo(item, Goal), linksTo(item, Project)], ["it-briefing-2026-03", ["mail", "shop"], ["systems-aim-for-a"], ["new-list"]]);
+  assert.deepEqual((item?.settled?.["built_from"] as readonly { readonly record: string }[]).map((x) => x.record), ["mail", "shop", "systems-aim-for-a", "new-list"]);
+  assert.deepEqual(items("founder"), []);
+  assert.deepEqual([part.refuse!({ audience: ["team", "employee"] }, item!), part.refuse!({ audience: ["team", "customer"] }, item!)?.startsWith("audience names customer")], [null, true]);
 });
