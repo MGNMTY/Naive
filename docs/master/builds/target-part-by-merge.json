@@ -34,7 +34,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/target-merge-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "4f75d5252a23fde3b830462b2b414422533fb4c8",
     "frozen": [
       "packages/naive/src/interfaces/tests/target-merge-test.ts"
     ],

@@ -90,6 +90,7 @@
     "outside-tool-design",
     "harness-and-email-design",
     "target-part-one-per-id",
+    "target-part-by-merge",
     "on-postgres-plan",
     "done-suite-plan",
     "done-suite",
