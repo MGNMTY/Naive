@@ -13,8 +13,9 @@ import { closesOf, contentOf, missing, missingGain, type Node, proposal, read, t
 const built = read<Catalog>("./record-types.json").types, model = readDataModel().records, registry = registryOf();
 const outputs = (activity: string): readonly string[] => {
   const e = elements.find((x) => x.id === activity);
-  if (!e || !("value" in e.outputs) || !Array.isArray(e.outputs.value)) return [];
-  return (e.outputs.value as readonly { readonly record?: { readonly id: string; readonly owed?: string } }[]).flatMap((o) => (o.record && o.record.owed === undefined ? [o.record.id] : []));
+  const named: unknown = !e ? [] : "value" in e.outputs ? e.outputs.value : e.outputs;
+  if (!Array.isArray(named)) return [];
+  return (named as readonly { readonly record?: { readonly id: string; readonly owed?: string } }[]).flatMap((o) => (o.record && o.record.owed === undefined ? [o.record.id] : []));
 };
 const today: World = {
   type: (id) => built.find((t) => t.id === id), schema: (id) => registry.get(`${id}.schema.json`) as Node | undefined,
