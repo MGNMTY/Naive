@@ -116,6 +116,7 @@ try {
   writeFileSync(file, JSON.stringify({ ...calendar, status: "failing" }, null, 2));
   const revived = await send("connected", { actor_id: "it-agent" });
   expect("ConnectOnlyByPerson, with a stand-in for the tool: an agent cannot write a failing connection back to connected", revived.ok === false && now() === "failing", revived);
+  expect("RevokedStays: not written yet", false);
 } finally {
   rmSync(ws, { recursive: true, force: true });
 }

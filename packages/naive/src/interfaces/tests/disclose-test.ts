@@ -233,6 +233,7 @@ try {
   expect("SentIsApproved: a record that changes while a logged send is stopped does not change the bytes delivered",
     cutAt === "SIGKILL" && resumed.ok && stored(cut.id).sha256 === cut.sha256 && digest(stored(cut.id).artifact) === cut.sha256 && !readFileSync(join(dir, cut.artifact), "utf8").includes("A different problem"), { cutAt, resumed });
 
+  expect("SentOnce: not written yet", false);
   // The section diff on its own.
   const was = "# T\n\n## A\none\n\n## B\ntwo\n";
   expect("sectionChanges names a changed, an added and a removed section",
