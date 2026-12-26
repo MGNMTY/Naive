@@ -46,7 +46,7 @@ import { readBlobEffect } from "../core/blobs.ts";
 import { agentFromEnv, entriesEffect, type Entry } from "../core/provenance.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { readAsOf } from "../store/as-of.ts";
-import { writeRecordEffect } from "../store/record-write.ts";
+import { changeRecordEffect, writeRecordEffect } from "../store/record-write.ts";
 import { validateValue } from "../records/validate.ts";
 import { refusedPerson } from "./decisions.ts";
 import { BLOCKS } from "./kinds/blocks.ts";
@@ -238,15 +238,22 @@ export interface StatusInput {
  * A person moves a goal on. It refuses anyone who is not a person of the venture, an agent acting as one, a
  * transition the state machine does not allow, a met or missed goal with nothing to show for it, and a supersession
  * that does not name an existing successor. On success the goal is written and the change is in provenance, with its
- * bytes in the blob store, so `naive goals history` can read this version back.
+ * bytes in the blob store, so `naive goals history` can read this version back. A goal another write moved meanwhile
+ * is read and judged again, so a goal somebody dropped is not then met.
  */
 export const setStatus = Effect.fn("setStatus")(function* (dir: string, id: string, status: GoalStatus, input: StatusInput = {}): Effect.fn.Return<{ goal: Goal, from: GoalStatus, provenance: string }, NaiveError, "kernel/Files"> {
-  const fs = yield* VentureFs;
   if (!isStatus(status)) return yield* new Refused({ rule: "goal-status", message: `${String(status)} is not a goal status`, hint: `one of ${STATUSES.join(", ")}` });
   const by = input.by;
   if (!by) return yield* new Refused({ rule: "person-only", message: "setting a goal's status needs the person's name (--by)" });
   const refused = yield* Effect.sync(() => refusedPerson(dir, by));
   if (refused) return yield* new Refused({ rule: "person-only", message: `only a person settles a goal: ${refused}` });
+  return yield* changeRecordEffect(dir, fileOf(id), (base) => settle(dir, id, status, { ...input, by }, base));
+});
+
+/** setStatus's move from the goal as it stands, written only over the version `base` names. */
+const settle = Effect.fnUntraced(function* (dir: string, id: string, status: GoalStatus, input: StatusInput & { readonly by: string }, base: string | null): Effect.fn.Return<{ goal: Goal, from: GoalStatus, provenance: string }, NaiveError, "kernel/Files"> {
+  const fs = yield* VentureFs;
+  const by = input.by;
   const file = ventureFile(dir, fileOf(id));
   if (!(yield* fs.exists(file))) return yield* new NotFound({ what: `goal ${id}`, path: fileOf(id) });
   const stored = yield* readJson(file);
@@ -272,7 +279,7 @@ export const setStatus = Effect.fn("setStatus")(function* (dir: string, id: stri
   }
   const v = validateValue("goal.schema.json", next);
   if (v.status !== 0) return yield* new SchemaInvalid({ schema: "goal.schema.json", errors: (v.stdout + v.stderr).trim().split("\n").filter(Boolean) });
-  const entry = yield* writeRecordEffect(dir, fileOf(id), next, { route: `${GOALS}/${id}`, activity: "write", agent: agentFromEnv("person", input.via ?? "cli", { id: by }),
+  const entry = yield* writeRecordEffect(dir, fileOf(id), next, { base, route: `${GOALS}/${id}`, activity: "write", agent: agentFromEnv("person", input.via ?? "cli", { id: by }),
     note: `${id} is ${status}${status === "superseded" ? `, replaced by ${next.superseded_by}` : ""} (set by ${by})` });
   return { goal: next, from, provenance: entry.hash };
 });

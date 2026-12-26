@@ -919,6 +919,8 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     claimBase ??= yes.base;
   }
   const base = r.view_of ? yield* fs.readText(ventureFile(dir, file)) : null;
+  // The view's fields are laid over these bytes, so they are the write's base: a phase that moved since is not undone.
+  if (base !== null) claimBase ??= blobSha(base);
   const whole = base && JSON.stringify(withView(r.record, JSON.parse(base), rec), null, 2) + "\n";
   if (whole) {
     const w = yield* schemaFailureEffect("venture.schema.json", JSON.parse(whole));
@@ -1132,7 +1134,7 @@ type Refusal = { ok: false; error: string; gate_rule?: string; version?: string 
 // only in the venture's own folder and meets the venture's gate: a refusal stops it, and a person is never held. An
 // agent's write is held as a draft for a person to accept when the record's decision class drafts, the gate holds it,
 // or its frontmatter names who approved it (approved_by), since only a person approves (EE-025). Its provenance line keeps the bytes in the blob store, so an as-of
-// read returns it as it was.
+// read returns it as it was. A write that names the version it read is refused when the page moved since.
 const writeProseEffect = Effect.fnUntraced(function* (write: Prose): Effect.fn.Return<Answer, NaiveError, VentureServices> {
   const { dir, r, route, requested, file, input, actor, actor_id, via, provenance, store, remote, src, params, projector, saw } = write;
   if (remote) return { ok: false, error: `${route} is kept in the venture's own folder, but the source map puts it in ${src.id}` };
@@ -1151,12 +1153,14 @@ const writeProseEffect = Effect.fnUntraced(function* (write: Prose): Effect.fn.R
   const draft = !person && (!!gate?.drafts || !!configured || approves);
   const yes = provenance.activity === "accept" ? yield* acceptBaseEffect({ dir, file, provenance, saw }) : null;
   if (yes?.refused) return yes.refused;
+  // The version the write stands on: the one a draft was made from, or the one the caller says it read.
+  const named = yes ? yes.base : saw;
   const agent = agentFromEnv(person ? "person" : "agent", via, { ...(actor_id && !person ? { id: actor_id } : {}), ...provenance.agent });
   const held = draft ? heldDraft(dir, { draft: draftPath(file), file, text, verdict: configured, route, agent }) : null;
   const written = held ? held.written : file;
   const commit = Effect.gen(function* () {
     if (!held) {
-      const wrote = yield* Effect.result(writeItem(store, file, text, yes ? { base: yes.base } : {}));
+      const wrote = yield* Effect.result(writeItem(store, file, text, named === undefined ? {} : { base: named }));
       if (wrote._tag === "Failure") {
         if (wrote.failure._tag === "VersionConflict") return { refused: { ok: false, error: `${file} changed while this was being checked, so nothing was written: read it again and retry` } satisfies Answer };
         return yield* Effect.fail(wrote.failure);
@@ -1165,7 +1169,7 @@ const writeProseEffect = Effect.fnUntraced(function* (write: Prose): Effect.fn.R
     const derived_from = held ? [...(provenance.derived_from ?? []), draftBase(file, yield* liveText(dir, file))] : provenance.derived_from;
     return { entry: yield* recordProvenance(dir, { entity: written, route, activity: draft ? "draft" : provenance.activity ?? "write", agent, derived_from, decision: provenance.decision ?? gate?.class ?? undefined, note: provenance.note }) };
   });
-  const committed = yield* (yes ? withRecordLockEffect(dir, file, commit) : commit);
+  const committed = yield* (named !== undefined ? withRecordLockEffect(dir, file, commit) : commit);
   if (committed.refused) return committed.refused;
   const why = configured ? configured.why : gate?.drafts ? `${r.record} is a ${gate.class} decision (${gate.level}, owner ${gate.owner}): written as a draft for a person to accept` : "only a person approves a public variant (approved_by): written as a draft for a person to accept";
   return { ok: true, result: { written, draft, gate: gate?.class ?? null, provenance: committed.entry.hash, note: draft ? why : "written", ...(configured && draft ? { gate_rule: configured.rule } : {}) } };

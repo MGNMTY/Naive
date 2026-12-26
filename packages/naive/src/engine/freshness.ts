@@ -41,7 +41,7 @@ import { connect, LOCAL, sourcesOf } from "../store/connectors/index.ts";
 import { decisions as decisionMatrix, type RankedDecision } from "./decisions.ts";
 import { isVentureDir, ventureFile } from "../core/venture-paths.ts";
 import { validateFile, validateValue } from "../records/validate.ts";
-import { writeRecordEffect } from "../store/record-write.ts";
+import { withRecordLockEffect, writeRecordEffect } from "../store/record-write.ts";
 import { Effect } from "effect";
 import { IoError, ParseError, Refused, SchemaInvalid, type NotFound } from "../core/effect/errors.ts";
 import { readJson, VentureFs } from "../core/effect/fs.ts";
@@ -506,13 +506,20 @@ const changeHeld = Effect.fnUntraced(function* (dir: string, event: PhaseEvent, 
   if (t.refused) return yield* new Refused({ rule: `phase-${t.refused.guard ?? t.refused.rule}`, message: t.refused.why });
   const to = t.to;
   // Leaving Discovery needs the core product, as packages/naive/src/engine/init-venture.ts scaffolds it for a later phase.
-  const next = { ...v, phase: to, ...(to !== "discovery" && !v.core ? { core: { promise: "", promised_to: "", must_not: "", competence: "" } } : {}) };
+  const movedTo = <V extends { core?: unknown }>(was: V) => ({ ...was, phase: to, ...(to !== "discovery" && !was.core ? { core: { promise: "", promised_to: "", must_not: "", competence: "" } } : {}) });
+  const next = movedTo(v);
   const ok = validateValue("venture.schema.json", next);
   if (ok.status !== 0) return yield* new SchemaInvalid({ schema: "venture.schema.json", errors: (ok.stdout || ok.stderr).trim().split("\n").filter(Boolean) });
-  // The log goes first: it can refuse, and a refused move must leave the phase where it was.
-  const stamp = iso(Math.max(nowOf(now), ...(yield* eventsEffect(dir)).map((e) => Date.parse(e.at) + 1)));
-  const w = yield* appendEffect(dir, { at: stamp, event: "phase", from, to, reason }, agent);
-  yield* writeRecordEffect(dir, "venture.json", next, { agent, note: `phase ${from} -> ${to}${reason ? `: ${reason}` : ""}` });
+  // Only another phase change waits on PHASE_LOCK. A founder's words may have landed in venture.json since it was read
+  // above, so the move holds the record's own lock too and is made on the record as it stands, touching nothing else in
+  // it. Inside, the log goes first: it can refuse, and a refused move must leave the phase where it was.
+  const { stamp, w } = yield* withRecordLockEffect(dir, "venture.json", Effect.gen(function* () {
+    const stamp = iso(Math.max(nowOf(now), ...(yield* eventsEffect(dir)).map((e) => Date.parse(e.at) + 1)));
+    const stored = (yield* readJson(ventureFile(dir, "venture.json"))) as typeof v;
+    const w = yield* appendEffect(dir, { at: stamp, event: "phase", from, to, reason }, agent);
+    yield* writeRecordEffect(dir, "venture.json", movedTo(stored), { agent, note: `phase ${from} -> ${to}${reason ? `: ${reason}` : ""}` });
+    return { stamp, w };
+  }));
   const due = yield* Effect.try({
     try: () => { const P = profiles(dir); return recordFiles(dir).filter((i) => P.profiles[profileFor(P, i.record, i.route)].per_phase).map((i) => i.path); },
     catch: (cause) => new IoError({ path: dir, op: "read the freshness profiles of", cause }),
