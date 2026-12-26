@@ -57,6 +57,24 @@ runtime view uses:
    Nothing was deleted and no constraint was broken, which is why this mistake
    survives a test suite that only reads the current value.
 
+## What each action stands for
+
+Every action is one part of the copy that fills a dated table, `datedCopyStatements`, which the trigger on `version`
+runs for each version of a master record type.
+
+| Action or rule | Code |
+|---|---|
+| Which records the model is about | [a record type whose class is master](../../../../../packages/naive/src/store/postgres/shape/all-tables.ts#L38), and no other |
+| `Start` | [the version becomes a row whose period is open from the day of the write](../../../../../packages/naive/src/store/postgres/shape/table-from-schema.ts#L186-L187) |
+| `Supersede` | [the open period closes on the day of the write](../../../../../packages/naive/src/store/postgres/shape/table-from-schema.ts#L183-L185), then the same insert opens the next from that day, so the close and the open use one value |
+| `SameDay` | [an open row that started today is deleted before the insert](../../../../../packages/naive/src/store/postgres/shape/table-from-schema.ts#L181-L182), so the day's last value is the day's value |
+| `Tick` | [the day is the version's own clock](../../../../../packages/naive/src/store/postgres/shape/table-from-schema.ts#L176), read once for each write |
+| `NoOverlap` | [the key Postgres holds the table to](../../../../../packages/naive/src/store/postgres/shape/table-from-schema.ts#L112) |
+| A version that arrives late | [a version older than the row changes nothing](../../../../../packages/naive/src/store/postgres/shape/table-from-schema.ts#L179-L180). The model has no such action, because its writes come in order |
+| The whole table made again | [`datedRefillStatements` rebuilds every period from the history](../../../../../packages/naive/src/store/postgres/shape/table-from-schema.ts#L207-L213): the next version's day closes each period, and one day keeps its last version |
+| `Confirm` | no code yet. Nothing records that a person looked at a version at a phase gate |
+| `TakeBack` | no code yet. The copy has no step that closes the open period and opens no other |
+
 ## Run it
 
 ```
