@@ -48,7 +48,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
     ],
-    "skeleton": "adbc9fbf8642945a3e99e257cd7f26894e5f3edf",
+    "skeleton": "f9233347df1f9b1855f60173d7c033df59d30e49",
     "frozen": [
       "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
     ],
