@@ -183,6 +183,25 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 11 | answered | [Section 4.4](#44-waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla) |
 | 12 | answered | [Section 4.2](#42-working-copies-permissions-and-edit-ask-update) (design, wording, record; a lock covers wording, never presence); grants never exceed the grantor's and every chain reaches the founder (EE-308); the owner decides a proposal. |
 
+## 12.1 Gap table for the `component` kind
+
+The component node kind ([the component](models/component/README.md), [`kinds/component.ts`](../../../packages/naive/src/engine/kinds/component.ts)) is one passage of a document bound to record fields: void, empty, derived, waiting, held or stale.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | open | A held component keeps its binding, and nothing restales it when the document's own definition rebinds that passage to another field. The record changing is row 2; the binding changing is not built, and follows this view's row 1. |
+| 2 | answered | A write to a bound record moves a waiting or held component to stale, unless it is pinned ([the component](models/component/README.md), `FactWritten` and `FactMoves`; the `bound-record-changed` move). |
+| 3 | answered | The activity that writes the bound record produces the component, which is a `binds` edge from the activity's own node; a computed component is derived on read and nothing starts itself ([section 4.1](#41-two-kinds-of-document-one-kind-of-view)). |
+| 4 | answered | A component whose record is not there is empty, and `fill` is refused without one (`has-a-record`), so an empty passage is a state and never a blank that reads as a fact ([the component](models/component/README.md), `HeldOnSomething`). |
+| 5 | answered | A component waits in `waiting` until a person approves, or Naive does within its limit; nothing times it out ([the component](models/component/README.md), `PersonApproves` and `NaiveApproves`). |
+| 6 | answered | The moves are idempotent: a second fill leaves it waiting and a second approval leaves it held, and every act is admitted once by act id ([B12](../B12-authority-and-threat-model/README.md) check 1). |
+| 7 | answered | A wrong figure is the record's, not the passage's: the passage says what the record says, and writing the record again restales it so it is approved afresh ([the component](models/component/README.md), `NothingHeldOnAMovedFact`). |
+| 8 | not applicable | A component is a passage, computed by code with no model call; its cost belongs to the activity that produces it. |
+| 9 | not applicable | A component never leaves the box. The document that references it does, which is this view's row 9. |
+| 10 | answered | One node per activity and name (`component/<activity>#<name>`), so two writers are two events on one node and the door orders them ([`kinds/component.ts`](../../../packages/naive/src/engine/kinds/component.ts), `componentNode`). |
+| 11 | answered | A component dropped from a document is retired with its passage ([section 4.4](#44-waits-and-endings) rule 2, model [Retire](../B15-programs/models/retire/Retire.tla)). |
+| 12 | answered | A person approves, or Naive within the limit the business set and refused outside it; what is recorded is who or what approved, on which inputs, under which limit ([the component](models/component/README.md), `NaiveOnlyWithinItsLimit`). |
+
 ## 13. Open work
 
 All tracked unbuilt items belong to owner F-master:
