@@ -13,6 +13,7 @@ import { readJson } from "../../core/effect/fs.ts";
 import { runSync } from "../../core/effect/run.ts";
 import { readDataModel, readSchema } from "../../records/index.ts";
 import { validateValue } from "../../records/validate.ts";
+import { elements as riskElements } from "../risk-and-compliance/elements.ts";
 import { elements } from "./elements.ts";
 import { CHOICES, ELSEWHERE, NEW_TYPES, NOT_A_TYPE, type NewType } from "./new-types.ts";
 
@@ -136,7 +137,7 @@ caught("a content the register still calls absent, with no holder, is caught", (
 
 // ---- The repository as it is. Each fails until the type is agreed and built.
 const outputs = (activity: string): readonly string[] => {
-  const e = elements.find((x) => x.id === activity);
+  const e = [...elements, ...riskElements].find((x) => x.id === activity);
   if (!e || !("value" in e.outputs) || !Array.isArray(e.outputs.value)) return [];
   return (e.outputs.value as readonly { readonly record?: { readonly id: string; readonly owed?: string } }[]).flatMap((o) => o.record && o.record.owed === undefined ? [o.record.id] : []);
 };

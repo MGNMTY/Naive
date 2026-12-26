@@ -2565,7 +2565,7 @@
      "item": "The question, narrow enough to answer, with the law and the place it turns on",
      "state": "absent",
      "fix": "other-record",
-     "note": "legal-matter.name is a label; legal-opinion, drafted and not yet on main, holds question and laws, and its draft has no place whose law applies",
+     "note": "legal-matter.name is a label; legal-opinion, drafted and not yet on main, holds question, laws and place",
      "fields": [],
      "holder": null
     },
@@ -2597,7 +2597,7 @@
      "item": "How the rule applies to these facts, with the best argument against the answer",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.reasons holds claims about a choice, not a reading of the law; legal-opinion, drafted and not yet on main, holds it in answer and not_settled, and its draft does not keep the argument against apart",
+     "note": "decision-record.reasons holds claims about a choice, not a reading of the law; legal-opinion, drafted and not yet on main, holds it in answer, and the best argument against it in against",
      "fields": [],
      "holder": null
     }

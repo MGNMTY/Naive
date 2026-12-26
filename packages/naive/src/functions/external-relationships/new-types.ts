@@ -147,7 +147,8 @@ export const NEW_TYPES: readonly NewType[] = [
       ask_again_on: "when they are asked again",
       done: "what was done with it, and why where it was not followed",
     },
-    writers: ["12.2.1.4", "12.2.1.5"],
+    // 11.3.2, where Risk and compliance asks an expert, writes it too, so its owner is the venture and not this function.
+    writers: ["12.2.1.4", "12.2.1.5", "11.3.2"],
     inputs: {
       missing: "with no question a person wants answered, nobody is asked",
       poor: "an advisor whose stake nobody has stated is asked for it before the advice counts",
@@ -379,7 +380,7 @@ export const CHOICES: Readonly<Record<string, { readonly question: string; reado
 /** Types our documents wait for and do not own. */
 export const ELSEWHERE: Readonly<Record<string, { readonly owner: string; readonly why: string; readonly stillLacks?: string }>> = {
   relationship: { owner: "shared", why: "partner folds into it, and three of our activities write nothing until it is there", stillLacks: "the level of government a body works at, a lasting fact about the body that the drafted assessment repeated each time" },
-  "legal-opinion": { owner: "shared, written by Risk and compliance too", why: "it holds who asked, the question, the facts, the laws, the answer and how sure it is, which are the six contents of 12.4.8", stillLacks: "the place whose law applies, and the best argument against the answer" },
+  "legal-opinion": { owner: "risk-and-compliance", why: "it specifies the type for its own 11.3.4 and for our 12.4.8, whose six contents it holds, with the place whose law applies and the best argument against the answer" },
   "rights-of-others": { owner: "shared", why: "the other half of the one content ip-use closes in part: whether we infringe somebody else's right" },
   "meeting-obligation": { owner: "shared", why: "12.1.1, 12.1.2 and 12.1.3 write it, and no content of ours names it" },
   "variance-explanation": { owner: "finance", why: "why each large variance happened, for the board in 12.3.1" },
