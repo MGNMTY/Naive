@@ -397,6 +397,8 @@ def corrective_action : Table := audit
 def customer_journey : Table := advocacy_position
 /-- The customs-declaration kind's table, as describe in machine.ts gives it. -/
 def customs_declaration : Table := contract
+/-- The damage-study kind's table, as describe in machine.ts gives it. -/
+def damage_study : Table := audit_finding
 /-- The decision kind's table, as describe in machine.ts gives it. -/
 def decision : Table := {
   states := [
@@ -677,6 +679,8 @@ def idea_slot : Table := {
 def incident : Table := audit_finding
 /-- The instruction-file kind's table, as describe in machine.ts gives it. -/
 def instruction_file : Table := access_grant
+/-- The insurance-review kind's table, as describe in machine.ts gives it. -/
+def insurance_review : Table := advocacy_position
 /-- The inventory-item kind's table, as describe in machine.ts gives it. -/
 def inventory_item : Table := access_grant
 /-- The invoice kind's table, as describe in machine.ts gives it. -/
@@ -780,6 +784,8 @@ def meeting_agenda_item : Table := {
 }
 /-- The metric kind's table, as describe in machine.ts gives it. -/
 def metric : Table := access_grant
+/-- The obligation-assessment kind's table, as describe in machine.ts gives it. -/
+def obligation_assessment : Table := advocacy_position
 /-- The org-unit kind's table, as describe in machine.ts gives it. -/
 def org_unit : Table := access_grant
 /-- The partner kind's table, as describe in machine.ts gives it. -/
@@ -1053,6 +1059,8 @@ def role : Table := {
     { src := "proposed", event := "drop", to := some "retired", guards := [] }
   ]
 }
+/-- The rule-watch kind's table, as describe in machine.ts gives it. -/
+def rule_watch : Table := access_grant
 /-- The sales-order kind's table, as describe in machine.ts gives it. -/
 def sales_order : Table := contract
 /-- The segment kind's table, as describe in machine.ts gives it. -/

@@ -2156,6 +2156,8 @@ example : step copy_element "missing" "no-such-event" { principal := .system, sy
 
 /-! ## customs-declaration: the rows of contract, whose 154 cases are its own -/
 
+/-! ## damage-study: the rows of audit-finding, whose 148 cases are its own -/
+
 /-! ## decision: 180 cases over 5 states and 8 events -/
 
 example : step decision "absent" "propose" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "open", verdict := .moved } := by decide
@@ -3438,6 +3440,8 @@ example : step idea_slot "empty" "no-such-event" { principal := .system, system 
 
 /-! ## instruction-file: the rows of access-grant, whose 68 cases are its own -/
 
+/-! ## insurance-review: the rows of advocacy-position, whose 148 cases are its own -/
+
 /-! ## inventory-item: the rows of access-grant, whose 68 cases are its own -/
 
 /-! ## invoice: the rows of contract, whose 154 cases are its own -/
@@ -3807,6 +3811,8 @@ example : step meeting_agenda_item "absent" "no-such-event" { principal := .agen
 example : step meeting_agenda_item "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 
 /-! ## metric: the rows of access-grant, whose 68 cases are its own -/
+
+/-! ## obligation-assessment: the rows of advocacy-position, whose 148 cases are its own -/
 
 /-! ## org-unit: the rows of access-grant, whose 68 cases are its own -/
 
@@ -5049,6 +5055,8 @@ example : step role "absent" "no-such-event" { principal := .person, system := "
 example : step role "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step role "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step role "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+
+/-! ## rule-watch: the rows of access-grant, whose 68 cases are its own -/
 
 /-! ## sales-order: the rows of contract, whose 154 cases are its own -/
 

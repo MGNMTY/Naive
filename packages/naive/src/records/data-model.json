@@ -7636,6 +7636,235 @@
         }
       ],
       "note": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them."
+    },
+    {
+      "id": "insurance-review",
+      "layer": "governance",
+      "function": "risk-and-compliance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/insurance-review.schema.json",
+      "generator": "packages/naive/src/engine/generators/insurance-review.ts",
+      "writer": "function",
+      "route": "legal/insurance-reviews",
+      "catalog": "packages/naive/src/functions/risk-and-compliance/record-types.json",
+      "paths": [
+        "instance/**/legal/insurance-reviews/*.json",
+        "packages/naive/src/records/examples/**/legal/insurance-reviews/*.json"
+      ],
+      "refs": [
+        {
+          "field": "previous",
+          "to": "insurance-review",
+          "checked_by": null
+        },
+        {
+          "field": "losses[].risk",
+          "to": "risk",
+          "checked_by": null
+        },
+        {
+          "field": "losses[].contracts[]",
+          "to": "contract",
+          "checked_by": null
+        },
+        {
+          "field": "policies[].contract",
+          "to": "contract",
+          "checked_by": null
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": null
+        }
+      ],
+      "note": "On this day, these policies would pay this much of these losses, and would not pay for that. It is one dated look. The next look is a new record that follows it.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "damage-study",
+      "layer": "governance",
+      "function": "risk-and-compliance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/damage-study.schema.json",
+      "generator": "packages/naive/src/engine/generators/damage-study.ts",
+      "writer": "function",
+      "route": "legal/damage-studies",
+      "catalog": "packages/naive/src/functions/risk-and-compliance/record-types.json",
+      "paths": [
+        "instance/**/legal/damage-studies/*.json",
+        "packages/naive/src/records/examples/**/legal/damage-studies/*.json"
+      ],
+      "refs": [
+        {
+          "field": "ordered_by",
+          "to": "people",
+          "checked_by": null
+        },
+        {
+          "field": "corrective_action",
+          "to": "corrective-action",
+          "checked_by": null
+        }
+      ],
+      "note": "This harm was done here, and the evidence shows these causes. It is one inquiry that opens and closes.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "risk-activity-review",
+      "layer": "governance",
+      "function": "risk-and-compliance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/risk-activity-review.schema.json",
+      "generator": "packages/naive/src/engine/generators/risk-activity-review.ts",
+      "writer": "function",
+      "route": "legal/risk-activity-reviews",
+      "catalog": "packages/naive/src/functions/risk-and-compliance/record-types.json",
+      "paths": [
+        "instance/**/legal/risk-activity-reviews/*.json",
+        "packages/naive/src/records/examples/**/legal/risk-activity-reviews/*.json"
+      ],
+      "refs": [
+        {
+          "field": "risk",
+          "to": "risk",
+          "checked_by": null
+        },
+        {
+          "field": "reviewed_by",
+          "to": "people",
+          "checked_by": null
+        },
+        {
+          "field": "activities[].control",
+          "to": "control",
+          "checked_by": null
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": null
+        }
+      ],
+      "note": "On this day this person looked back at what is done about this risk, and changed this for that reason. It is one dated look back, written once.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "obligation-assessment",
+      "layer": "governance",
+      "function": "risk-and-compliance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/obligation-assessment.schema.json",
+      "generator": "packages/naive/src/engine/generators/obligation-assessment.ts",
+      "writer": "function",
+      "route": "legal/obligation-assessments",
+      "catalog": "packages/naive/src/functions/risk-and-compliance/record-types.json",
+      "paths": [
+        "instance/**/legal/obligation-assessments/*.json",
+        "packages/naive/src/records/examples/**/legal/obligation-assessments/*.json"
+      ],
+      "refs": [
+        {
+          "field": "held_in.obligation",
+          "to": "obligation",
+          "checked_by": null
+        },
+        {
+          "field": "held_in.permit",
+          "to": "permit",
+          "checked_by": null
+        },
+        {
+          "field": "held_in.contract",
+          "to": "contract",
+          "checked_by": null
+        },
+        {
+          "field": "supersedes",
+          "to": "obligation-assessment",
+          "checked_by": null
+        }
+      ],
+      "note": "On this day this rule was judged to hold the business, or not to, for this reason. The same rule is judged again when the business or the rule changes, and each judgment is kept.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "rule-watch",
+      "layer": "governance",
+      "function": "risk-and-compliance",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/rule-watch.schema.json",
+      "generator": "packages/naive/src/engine/generators/rule-watch.ts",
+      "writer": "function",
+      "route": "legal/rule-watches",
+      "catalog": "packages/naive/src/functions/risk-and-compliance/record-types.json",
+      "paths": [
+        "instance/**/legal/rule-watches/*.json",
+        "packages/naive/src/records/examples/**/legal/rule-watches/*.json"
+      ],
+      "refs": [
+        {
+          "field": "reader",
+          "to": "role",
+          "checked_by": null
+        },
+        {
+          "field": "last_read.obligations[]",
+          "to": "obligation",
+          "checked_by": null
+        }
+      ],
+      "note": "The business reads these sources for new rules on this subject, this often, and last did so on this day. It is one standing arrangement for each subject, kept current. Each reading is a change to it on the timeline.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "legal-opinion",
+      "layer": "governance",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/legal-opinion.schema.json",
+      "generator": "packages/naive/src/engine/generators/legal-opinion.ts",
+      "route": "legal/legal-opinions",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/legal/legal-opinions/*.json",
+        "packages/naive/src/records/examples/**/legal/legal-opinions/*.json"
+      ],
+      "refs": [
+        {
+          "field": "asked_by",
+          "to": "people",
+          "checked_by": null
+        },
+        {
+          "field": "matter",
+          "to": "legal-matter",
+          "checked_by": null
+        },
+        {
+          "field": "laws[].obligation",
+          "to": "obligation",
+          "checked_by": null
+        },
+        {
+          "field": "liable[].party",
+          "to": "party",
+          "checked_by": null
+        },
+        {
+          "field": "supersedes",
+          "to": "legal-opinion",
+          "checked_by": null
+        }
+      ],
+      "note": "On this day, on these facts and these laws, this lawyer or adviser answered this legal question so. It is one answer, given on one day and never edited. A later answer is a new record that replaces it.",
+      "source_role": "of-record"
     }
   ],
   "ignore": [
