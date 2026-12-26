@@ -7,7 +7,7 @@ import { Meeting } from "../../../../records/types/meeting.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
 import { TrainingRecord } from "../../../../records/types/training-record.record.ts";
-import { E7_1_1, E7_3_1_3 } from "../../handles.ts";
+import { E7_3_1_3 } from "../../handles.ts";
 import { planInForce, trainingFinished } from "../../good-enough.ts";
 import { helps, needs, writesOneRecord } from "../../writes-one-record.ts";
 
@@ -43,5 +43,4 @@ export const program = process(e7_3_1, {
     }),
   },
   triggers: [{ kind: "request" }, changed(People, ["people"]), changed(TrainingRecord, ["title", "verb", "person"]), changed(TrainingPlan, ["name", "status"])],
-  requires: { meetings: [E7_1_1] },
 });

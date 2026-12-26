@@ -4,7 +4,7 @@
 import { e7_7_4 } from "./element.ts";
 import { changed, process } from "../../../../engine/program/program.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
-import { E7_1_1, E7_7_4 } from "../../handles.ts";
+import { E7_7_4 } from "../../handles.ts";
 import { asksFor } from "../../asks.ts";
 import { needs } from "../../writes-one-record.ts";
 
@@ -20,5 +20,4 @@ export const program = process(e7_7_4, {
     }),
   },
   triggers: [{ kind: "request" }, changed(Connection, ["title", "status"])],
-  requires: { meetings: [E7_1_1] },
 });

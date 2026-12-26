@@ -12,7 +12,7 @@ import { Goal } from "../../../../records/types/goal.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
-import { E7_1_1, E7_1_2_2, E7_1_2_4, E7_1_2_5, E7_1_2_7, E7_1_2_8, E7_1_2_9, E7_1_2_11, E7_1_2_12 } from "../../handles.ts";
+import { E7_1_2_2, E7_1_2_4, E7_1_2_5, E7_1_2_7, E7_1_2_8, E7_1_2_9, E7_1_2_11, E7_1_2_12 } from "../../handles.ts";
 import { asksFor, asksTheFounder } from "../../asks.ts";
 import { goalInForce, lineOfMoney, policyInForce } from "../../good-enough.ts";
 import { helps, needs } from "../../writes-one-record.ts";
@@ -125,5 +125,4 @@ export const program = process(e7_1_2, {
   },
   triggers: [{ kind: "request" }, changed(TeamPlan, ["roles"]), changed(People, ["people"]), changed(Budget, ["lines"]), changed(Goal, ["statement", "status"]), changed(Policy, ["title", "rules", "review_date", "status"])],
   unplaced: [developLeadershipProgramsRule],
-  requires: { meetings: [E7_1_1] },
 });

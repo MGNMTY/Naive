@@ -3,7 +3,7 @@
 
 import { e7_1_3 } from "./element.ts";
 import { activity, changed, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E7_1_1, E7_1_3_3 } from "../../handles.ts";
+import { E7_1_3_3 } from "../../handles.ts";
 import { asksFor } from "../../asks.ts";
 import { needs } from "../../writes-one-record.ts";
 import { StakeholderUpdate } from "../../../../records/types/stakeholder-update.record.ts";
@@ -37,5 +37,4 @@ export const program = process(e7_1_3, {
     }),
   },
   triggers: [{ kind: "schedule", every: "quarterly" }, { kind: "request" }, changed(TeamPlan, ["roles"])],
-  requires: { meetings: [E7_1_1] },
 });

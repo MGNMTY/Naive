@@ -7,7 +7,7 @@ import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { PayRun } from "../../../../records/types/pay-run.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { Timesheet } from "../../../../records/types/timesheet.record.ts";
-import { E7_1_1, E7_5_4 } from "../../handles.ts";
+import { E7_5_4 } from "../../handles.ts";
 import { asksFor } from "../../asks.ts";
 import { dutyThatApplies } from "../../good-enough.ts";
 import { helps, needs, type Given } from "../../writes-one-record.ts";
@@ -26,5 +26,4 @@ export const program = process(e7_5_4, {
     }),
   },
   triggers: [{ kind: "request" }, changed(Timesheet, ["period_start", "period_end", "status"]), changed(People, ["people"]), changed(Obligation, ["title", "status"])],
-  requires: { meetings: [E7_1_1] },
 });

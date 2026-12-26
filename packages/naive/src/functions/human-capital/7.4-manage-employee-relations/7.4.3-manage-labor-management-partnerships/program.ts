@@ -6,7 +6,6 @@ import { changed, process } from "../../../../engine/program/program.ts";
 import { Contract } from "../../../../records/types/contract.record.ts";
 import { Meeting } from "../../../../records/types/meeting.record.ts";
 import { OrgUnit } from "../../../../records/types/org-unit.record.ts";
-import { E7_1_1 } from "../../handles.ts";
 import { helps, needs, writesOneRecord, type Given } from "../../writes-one-record.ts";
 
 const agreementSigned = { says: "an agreement that was signed and is not void", good: (c: Contract): boolean => c.signed_on !== undefined && c.status !== "void" };
@@ -37,5 +36,4 @@ Where the agreement names no seats, leave \`posts\` empty. Where it is silent on
     }),
   },
   triggers: [{ kind: "request" }, changed(Contract, ["title", "counterparty", "status", "signed_on"]), changed(Meeting, ["outcome", "status"])],
-  requires: { meetings: [E7_1_1] },
 });

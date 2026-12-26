@@ -5,7 +5,7 @@ import { e7_7_7 } from "./element.ts";
 import { activity, changed, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { ResearchSynthesis } from "../../../../records/types/research-synthesis.record.ts";
-import { E7_1_1, E7_7_7_1 } from "../../handles.ts";
+import { E7_7_7_1 } from "../../handles.ts";
 import { asksFor } from "../../asks.ts";
 import { goalInForce } from "../../good-enough.ts";
 import { needs } from "../../writes-one-record.ts";
@@ -44,5 +44,4 @@ export const program = process(e7_7_7, {
     }),
   },
   triggers: [{ kind: "request" }, changed(Goal, ["statement", "status"])],
-  requires: { meetings: [E7_1_1] },
 });

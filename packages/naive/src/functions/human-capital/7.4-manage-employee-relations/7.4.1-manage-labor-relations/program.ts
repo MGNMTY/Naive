@@ -6,7 +6,7 @@ import { changed, process } from "../../../../engine/program/program.ts";
 import { Contract } from "../../../../records/types/contract.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
-import { E7_1_1, E7_4_1 } from "../../handles.ts";
+import { E7_4_1 } from "../../handles.ts";
 import { asksFor } from "../../asks.ts";
 import { dutyThatApplies } from "../../good-enough.ts";
 import { needs } from "../../writes-one-record.ts";
@@ -21,5 +21,4 @@ export const program = process(e7_4_1, {
     }),
   },
   triggers: [{ kind: "request" }, changed(People, ["people"]), changed(Obligation, ["title", "status"])],
-  requires: { meetings: [E7_1_1] },
 });

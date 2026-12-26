@@ -6,7 +6,7 @@ import { activity, changed, process, unchecked, unwritten } from "../../../../en
 import { Meeting } from "../../../../records/types/meeting.record.ts";
 import { OrgUnit } from "../../../../records/types/org-unit.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
-import { E7_1_1, E7_3_2_4 } from "../../handles.ts";
+import { E7_3_2_4 } from "../../handles.ts";
 import { asksTheFounder } from "../../asks.ts";
 import { helps, needs } from "../../writes-one-record.ts";
 
@@ -38,5 +38,4 @@ export const program = process(e7_3_2, {
     }),
   },
   triggers: [{ kind: "request" }, changed(People, ["people"]), changed(Meeting, ["outcome", "status"]), changed(OrgUnit, ["name", "status"])],
-  requires: { meetings: [E7_1_1] },
 });
