@@ -65,19 +65,32 @@ test("a task's write named by place counts through typeOf, the same as a carried
   const b = prog("9.1.2", [listens(Bet)], [Goal]);
   assert.deepEqual(triggerCycles([a, b], (place) => typeOfPlace(table, place)), [["9.1.1", "9.1.2"]]);
 });
-test("the three shipped record-state triggers name their record types by handle", () => {
-  const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" && !t.fields ? [[p.id, t.type, t.state] as const] : []));
-  assert.deepEqual(found.map(([id, type, state]) => [id, type.id, state]).toSorted(), [["1.3.2", "bet", "registered"], ["13.3.3", "handoff", "failed"], ["6.2.2", "support-case", "created"]]);
-  for (const [, type] of found) assert.equal(type, [Bet, Handoff, SupportCase].find((h) => h.id === type.id));
+test("the shipped record-state triggers, each listed here, name their record types by handle", () => {
+  const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [[p.id, t.type, t.state] as const] : []));
+  assert.deepEqual(found.map(([id, type, state]) => [id, type.id, state]).toSorted(), [
+    ["1.3.2", "bet", "registered"],
+    ["10.1.1", "goal", undefined], ["10.1.1", "lease", undefined], ["10.1.1", "requirement", undefined], ["10.1.1", "strategic-initiative", undefined], ["10.1.1", "team-plan", undefined],
+    ["10.2.1", "budget", undefined], ["10.2.1", "decision-record", undefined], ["10.2.1", "fixed-asset", undefined], ["10.2.1", "goal", undefined], ["10.2.1", "maintenance-plan", undefined],
+    ["10.2.2", "lease", undefined], ["10.2.2", "maintenance-plan", undefined], ["10.2.2", "risk", undefined], ["10.2.2", "supplier", undefined],
+    ["10.3.1", "fixed-asset", undefined], ["10.3.1", "maintenance-plan", undefined], ["10.3.1", "work-order", undefined],
+    ["10.3.2", "contract", undefined], ["10.3.2", "maintenance-plan", undefined], ["10.3.2", "metric", undefined], ["10.3.2", "metric-reading", undefined], ["10.3.2", "work-order", undefined],
+    ["10.4.1", "decision-record", undefined], ["10.4.1", "fixed-asset", undefined], ["10.4.1", "maintenance-plan", undefined], ["10.4.1", "work-order", undefined],
+    ["10.4.10", "lease", undefined], ["10.4.10", "obligation", undefined], ["10.4.10", "permit", undefined],
+    ["10.4.11", "hazardous-substance", undefined], ["10.4.11", "obligation", undefined], ["10.4.11", "supplier", undefined], ["10.4.11", "waste-manifest", undefined], ["10.4.11", "work-order", undefined],
+    ["10.4.9", "fixed-asset", undefined], ["10.4.9", "lease", undefined], ["10.4.9", "obligation", undefined], ["10.4.9", "waste-manifest", undefined],
+    ["13.3.3", "handoff", "failed"],
+    ["6.2.2", "support-case", "created"],
+  ]);
+  for (const [, type, state] of found) if (state !== undefined) assert.equal(type, [Bet, Handoff, SupportCase].find((h) => h.id === type.id));
 });
-test("every shipped trigger that waits for fields names its record type by handle, and each field is one its schema has", async () => {
-  const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" && t.fields ? [{ id: p.id, type: t.type, fields: t.fields }] : []));
-  for (const { id, type, fields } of found) {
+test("every shipped record-state trigger names its record type by handle, and each field it waits for is one the schema has", async () => {
+  const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [{ id: p.id, type: t.type, state: t.state, fields: t.fields }] : []));
+  for (const { id, type, state, fields } of found) {
     const module: Record<string, unknown> = await import(`../records/types/${type.id}.record.ts`);
     assert.ok(Object.values(module).includes(type), `${id} waits for ${type.id} by its handle`);
     const schema: { readonly properties: Record<string, unknown> } = JSON.parse(readFileSync(new URL(`../records/${type.id}.schema.json`, import.meta.url), "utf8"));
-    assert.ok(fields.length > 0, `${id} names a field of ${type.id}`);
-    for (const field of fields) assert.ok(field in schema.properties, `${id} waits for ${type.id}.${field}`);
+    assert.ok(state !== undefined || fields?.length, `${id} says which state or field of ${type.id} it waits for`);
+    for (const field of fields ?? []) assert.ok(field in schema.properties, `${id} waits for ${type.id}.${field}`);
   }
 });
 test("the shipped programs have no trigger cycle", () => {
