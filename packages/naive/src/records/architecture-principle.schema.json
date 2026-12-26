@@ -72,6 +72,18 @@
       "type": "string",
       "description": "The decision id in which a person adopted it"
     },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The goal ids the rule protects"
+    },
+    "review_date": {
+      "type": "string",
+      "format": "date",
+      "description": "When the rule is next read against the systems as they are"
+    },
     "updated": {
       "type": "string",
       "format": "date",

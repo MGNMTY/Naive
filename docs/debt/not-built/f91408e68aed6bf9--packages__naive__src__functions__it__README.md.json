@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/it/README.md",
+  "anchor": "f91408e68aed6bf9",
+  "owner": "F-record-types",
+  "text": "| [record-types-asked-for](./record-types-asked-for/index.ts) | The record types this function asks for, because its documents have contents that no record can hold: what one record asserts, its fields and who writes it, with the drafts that were turned down, the types other functions own and the choice a person makes. It waits for a person to agree it, and the types are not built. [`record-types-asked-for-test.ts`](./record-types-asked-for-test.ts) holds the specifications together, and with `--accept` runs the acceptance test of each type |"
+}

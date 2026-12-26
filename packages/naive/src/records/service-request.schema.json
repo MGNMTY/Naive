@@ -109,6 +109,42 @@
       "type": "string",
       "format": "date-time"
     },
+    "beneficiary": {
+      "type": "string",
+      "description": "The person, worker or party id it is for, when that is not the one who asked"
+    },
+    "channel": {
+      "enum": [
+        "chat",
+        "email",
+        "phone",
+        "portal",
+        "in-person",
+        "agent"
+      ],
+      "description": "How it reached the business"
+    },
+    "access_action": {
+      "enum": [
+        "grant",
+        "change",
+        "remove"
+      ],
+      "description": "What is asked for, when its kind is access"
+    },
+    "access_ends": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day the access is good for, when it is not for good"
+    },
+    "assigned_to": {
+      "type": "string",
+      "description": "The person or role that has picked it up"
+    },
+    "waiting_on": {
+      "type": "string",
+      "description": "Who or what holds it up, when something does"
+    },
     "updated": {
       "type": "string",
       "format": "date",
