@@ -17,12 +17,6 @@
     "daedalus:readiness-real-use",
     "daedalus:subsystem.leaky-view",
     "daedalus:subsystem.split-candidate",
-    "daedalus:subsystem.unrecognized",
-    "packages/daedalus/src/checks/baseline-shards-test.ts",
-    "packages/daedalus/src/testing/aspects-corpus-test.ts",
-    "packages/daedalus/src/testing/inherit-corpus-test.ts",
-    "packages/naive/src/engine/kinds/element-slot-timeline-test.ts",
-    "packages/naive/src/engine/kinds/metric-state-test.ts",
-    "packages/naive/src/engine/metric-reading-test.ts"
+    "daedalus:subsystem.unrecognized"
   ]
 }

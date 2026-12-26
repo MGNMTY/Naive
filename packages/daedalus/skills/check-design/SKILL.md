@@ -22,6 +22,16 @@ node packages/daedalus/src/checks/check-draft.ts <file> --as <view>
 - `running code` findings mean the design started from a page: it links no `*.design.ts` module, or that module's groundwork is missing. Go back to [the way in](../daedalus/SKILL.md). Adding a link does not fix it. A file that main already holds, word for word, is excused, and the output says so.
 - `ERR_MODULE_NOT_FOUND` means the checkout has no packages yet: run `npm install` at its root, about 25 seconds.
 
+A design in code, a module named `*.design.ts`, has a check of its own:
+
+```
+node packages/daedalus/src/checks/check-design-grid.ts <file>
+```
+
+It asks five questions (does it work, each error, the edges, two at once, dies halfway) in each aspect of each layer and connection the design touches, and names every one left blank. It can't see a layer the design forgot to name, so walk the real thing from the person's first act to the last row and compare.
+
+It prints first what is not proven for real. Never report a run against a stand-in as proof of the real service: say what is missing, and ask the person named for it in the same message.
+
 ## 2. Fix every finding
 
 Fix the draft and run it again until it reports 0 findings. Do not explain a finding away. If a rule is wrong for this design, say so to Torian in the same message that shows the design.

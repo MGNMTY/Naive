@@ -129,6 +129,8 @@ export const REGISTRY: Registry = {
   "packages/daedalus/src/checks/check-groundwork.ts": plain("refuses a design whose groundwork is missing (EE-557): reads files, recordings and decisions and compares names; the decisions near a design are ranked by the words they share, as a list for a person to answer, so no term is decided"),
   "packages/daedalus/src/checks/check-groundwork-test.ts": plain("breaks each thing a design's groundwork owes, once, and replays the contact-details change against the decisions in force"),
   "packages/daedalus/src/checks/check-draft-test.ts": plain("breaks each rule of check-draft.ts on in-memory drafts, and runs it on every view of the repository"),
+  "packages/daedalus/src/checks/check-design-grid.ts": plain("the grid of a design's questions (EE-556): set membership of cells, and the names of parts and tests found in SQL, TypeScript and JSON by their syntax; no term is decided"),
+  "packages/daedalus/src/checks/check-design-grid-test.ts": plain("takes one cell, part or proof at a time out of an in-memory design and holds check-design-grid.ts to naming it"),
   "packages/daedalus/src/checks/daedalus-skills-test.ts": plain("reads the Daedalus plugin's manifest, its skills' front matter and their links; it compares file names"),
   "packages/daedalus/src/checks/check-view-sections.ts": plain("the 13 sections of each master design view (EE-355): matches level 2 and 3 headings against a fixed table of section names and fails on every miss; it matches literals, so no term is decided"),
   "packages/daedalus/src/checks/check-view-sections-test.ts": plain("breaks each rule of check-view-sections.ts on in-memory views, and runs it on the repository"),
