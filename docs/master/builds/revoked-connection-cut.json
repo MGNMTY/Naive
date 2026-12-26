@@ -57,7 +57,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/connection-revoked-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "422c479c2288cf2a4a215377283c03c5b3503edb",
     "frozen": [
       "packages/naive/src/interfaces/tests/connection-revoked-test.ts"
     ],
