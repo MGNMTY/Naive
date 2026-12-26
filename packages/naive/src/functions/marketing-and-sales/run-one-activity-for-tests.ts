@@ -214,13 +214,13 @@ export const problemsOf = async (s: Specification, element: Element, program: Pr
   };
   await leaves("with every input in order", [start], e.leaves, e.business);
   if (s.writes.some((w) => Object.values(w.fields).some((f) => f.by === "person"))) {
-    const ran = await runActivity(program, id, [{ ...start, told: null }]), before = filed(e.business), after = filed(e.business, e.leaves);
-    const persons = (file: string, f: string): boolean => e.leaves.some((r) => fileOf(r) === file && writeOf(s, r)?.fields[f]?.by === "person");
-    // Until a person answers, what is there may be as it was or as far as the example takes it, and nothing else.
+    const ran = await runActivity(program, id, [{ ...start, told: null }]), before = filed(e.business);
+    const fields = (file: string) => { const r = e.leaves.find((x) => fileOf(x) === file); return r ? writeOf(s, r)?.fields : undefined; };
+    // Until a person answers, a field the activity fills may stand anywhere on its way, such as a meeting that is still
+    // planned. A person's own field stays as it was, and so does everything the activity does not fill.
     out.push(...unlike(before, ran.files).flatMap((o): readonly string[] => {
-      if (o.field === undefined && o.got) return after.has(o.file) ? Object.entries(ran.files.get(o.file) ?? {}).flatMap(([f, v]) => persons(o.file, f) ? [`${f} of ${nameOf(known, o.file)} was filled in, and only a person can say it`] : same(v, after.get(o.file)?.[f]) ? [] : [said({ file: o.file, field: f, got: v, want: after.get(o.file)?.[f] })]) : [said(o)];
-      if (o.field === undefined) return [changed(o)];
-      return persons(o.file, o.field) ? [`${o.field} of ${nameOf(known, o.file)} was filled in, and only a person can say it`] : same(o.got, after.get(o.file)?.[o.field]) ? [] : [changed(o)];
+      const mine = fields(o.file), touched: readonly Off[] = o.field === undefined && o.got && mine ? Object.keys(o.got).map((field) => ({ file: o.file, field })) : [o];
+      return touched.flatMap((t) => { const by = t.field === undefined ? undefined : mine?.[t.field]?.by; return by === "person" ? [`${t.field} of ${nameOf(known, t.file)} was filled in, and only a person can say it`] : by ? [] : [changed(t)]; });
     }).map((p) => `with nobody answering: ${p}`));
     if (!asking(ran.trace)) out.push("with nobody answering: the run does not ask a person");
   }
