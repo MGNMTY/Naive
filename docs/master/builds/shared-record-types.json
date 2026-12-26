@@ -18,7 +18,10 @@
         "a small service-order for the order alone, and service-run for the visits"
       ],
       "recommended": "the first: the view already gives the order to the case, and the second writes later events into an earlier one",
-      "changes": "the service-run cases of the frozen test, or a sixth type"
+      "changes": "the service-run cases of the frozen test, or a sixth type",
+      "agreed": "no new type: the order on the service case, as the Customer Service view says, and each visit a service-run",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "nothing to build: service-order is no type, and the fields of the order are Customer Service's to add to support-case"
     },
     {
       "choice": "Who owns service-run",
@@ -27,7 +30,10 @@
         "Service Delivery, as its view and its draft say, with Customer Service and Supply Chain asking for a run by request"
       ],
       "recommended": "the first, because those activities do the visit themselves; offer and system then stop being required for a run that names a case or a shipment",
-      "changes": "Service Delivery's test in pull request 1775; nothing in this test, which leaves the owner to that thread"
+      "changes": "Service Delivery's test in pull request 1775; nothing in this test, which leaves the owner to that thread",
+      "agreed": "the venture owns service-run, and offer and system stop being required for a run that names a case or a shipment",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "not built here: Service Delivery specifies service-run in pull request 1775, whose test has to change"
     },
     {
       "choice": "returned-item, or more fields on what exists",
@@ -36,7 +42,10 @@
         "a serial, a lot, a received count and an end on return-authorisation.lines[], with an inspection of a new kind for each look"
       ],
       "recommended": "the first: a unit has its own serial, its own looks and its own end, and a line has a quantity",
-      "changes": "the returned-item cases of the frozen test"
+      "changes": "the returned-item cases of the frozen test",
+      "agreed": "the type, one record for each unit",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "built here"
     },
     {
       "choice": "consent and the guest's consent tables of pull request 1723 (decision EE-563)",
@@ -45,7 +54,10 @@
         "two things for good: the type is renamed, for example to contact-permission"
       ],
       "recommended": "the first: who said yes to what is one question, and one type answers it",
-      "changes": "the name of the type or of the table; under the second, the id in the frozen test"
+      "changes": "the name of the type or of the table; under the second, the id in the frozen test",
+      "agreed": "one kind of fact: the type takes the shape the tables proved, a guest's answer later becomes a consent whose purpose is recording, and until then the type's table takes another name",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "built here: the type keeps its name and its table takes another one"
     },
     {
       "choice": "Who owns customer-account, whose one specification is Marketing and Sales' in pull request 1854",
@@ -54,7 +66,10 @@
         "Marketing and Sales, as pull request 1854 files it, with 6.3.1 asking by request"
       ],
       "recommended": "the first: 6.3.1 takes the holder's details itself when a product is registered, and by the ownership rule a type two functions write is the venture's",
-      "changes": "the catalog pull request 1854 files the type in, and one writer added there; nothing in this test, which no longer names the type"
+      "changes": "the catalog pull request 1854 files the type in, and one writer added there; nothing in this test, which no longer names the type",
+      "agreed": "the venture owns customer-account, with 6.3.1 of Customer Service writing contact_points[] beside the thirteen activities of Marketing and Sales",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "not built here: Marketing and Sales specifies customer-account in pull request 1854"
     },
     {
       "choice": "Where the cost of a people program is stated",
@@ -63,7 +78,10 @@
         "on a budget line, which Capabilities' register names today and which cannot name a program"
       ],
       "recommended": "the first, with the budget line naming the program later",
-      "changes": "the cost fields of people-program in the frozen test"
+      "changes": "the cost fields of people-program in the frozen test",
+      "agreed": "on the program, as Human Capital asks",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "built here; the budget line naming the program is Finance's to add later"
     },
     {
       "choice": "Where the level of government a body works at lives",
@@ -72,7 +90,10 @@
         "on party, because it is true of the body in every role"
       ],
       "recommended": "the first for now: party names a body and nothing more, and no register shows one body in two roles",
-      "changes": "the government_level field of relationship in the frozen test"
+      "changes": "the government_level field of relationship in the frozen test",
+      "agreed": "on relationship, as External Relationships asks",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "built here"
     },
     {
       "choice": "Where how a relationship stands now lives",
@@ -81,7 +102,10 @@
         "on relationship.standing, as the draft had it and as two contents of Marketing and Sales read it"
       ],
       "recommended": "the first: a judgement is an event, and writing it onto a master record loses the earlier ones",
-      "changes": "a standing field added to relationship in the frozen test"
+      "changes": "a standing field added to relationship in the frozen test",
+      "agreed": "on External Relationships' relationship-assessment, one dated judgement, with relationship keeping only how strong it needs to be",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "built here: relationship has no standing field. relationship-assessment is External Relationships' in pull request 1831"
     },
     {
       "choice": "ranking and prioritization-model, which pull request 1845 specifies for Strategy",
@@ -91,7 +115,10 @@
         "two separate things: the model for Strategy's initiatives only, and a ranking with its own criteria for everyone else"
       ],
       "recommended": "the first: criteria are set before anything is scored and read by every later round, and IT's 8.2.2.1 sets criteria that two other activities score with",
-      "changes": "under the second or third the criteria fields come back into ranking and the cases asked of prioritization-model leave the frozen test"
+      "changes": "under the second or third the criteria fields come back into ranking and the cases asked of prioritization-model leave the frozen test",
+      "agreed": "two halves of one thing: the model a reference record with the criteria, and a ranking one round of scoring that names its model",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "built here for ranking; prioritization-model is built in pull request 1845"
     },
     {
       "choice": "Who owns prioritization-model",
@@ -100,7 +127,10 @@
         "Strategy, as pull request 1845 specifies it, with every other function keeping its criteria somewhere else"
       ],
       "recommended": "the first, by the ownership rule",
-      "changes": "the owner in Strategy's frozen test in pull request 1845; nothing in this test, which leaves the owner to that thread"
+      "changes": "the owner in Strategy's frozen test in pull request 1845; nothing in this test, which leaves the owner to that thread",
+      "agreed": "the venture owns prioritization-model",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "not built here: Strategy's frozen test in pull request 1845 names Strategy as the owner and has to change first"
     },
     {
       "choice": "Where the scores of a strategic initiative live",
@@ -109,7 +139,10 @@
         "on strategic-initiative.scores[] and rank, as Strategy's page has it"
       ],
       "recommended": "the first: a score is one judge's claim on one day, writing it onto a master record loses the earlier rounds, and a rank is worked out",
-      "changes": "nothing in either frozen test, because Strategy's page leaves those two fields outside its specification"
+      "changes": "nothing in either frozen test, because Strategy's page leaves those two fields outside its specification",
+      "agreed": "on a ranking of initiatives, as for every other function",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "built here: ranking takes a list of initiatives. strategic-initiative is left as it is"
     },
     {
       "choice": "ranking beside decision-record.candidates[]",
@@ -118,7 +151,10 @@
         "a score, a cost and a day on each candidate of a decision"
       ],
       "recommended": "the first: a candidate is a proposed body or patch of the record a decision decides (EE-211), and a ranking also orders things nobody proposes to change and can stand with no decision",
-      "changes": "under the second the ranking cases leave the frozen test and decision-record, which the venture owns, gains the fields"
+      "changes": "under the second the ranking cases leave the frozen test and decision-record, which the venture owns, gains the fields",
+      "agreed": "its own type, which names the decision made from it",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "built here"
     },
     {
       "choice": "Who owns employee-communication",
@@ -127,7 +163,10 @@
         "Human Capital, whose process group 7.8 is employee communication, with the others asking by request, as Marketing and Sales' 3.2.6.4 already does"
       ],
       "recommended": "the first: those activities write the plan for their own change themselves",
-      "changes": "under the second the owner in the frozen test becomes human-capital and fourteen contents of IT and Capabilities are held through a request"
+      "changes": "under the second the owner in the frozen test becomes human-capital and fourteen contents of IT and Capabilities are held through a request",
+      "agreed": "the venture owns employee-communication",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "built here"
     },
     {
       "choice": "employee-communication as a plan, or only messages",
@@ -136,7 +175,10 @@
         "no plan type: one record for each message from planned to sent, and the plan is a document made from them, as Capabilities' thread reads its own change-plan"
       ],
       "recommended": "the first: the aim, the groups and the ways belong to no single message, Human Capital's register names the plan's fields one by one, and a record that is planned, rewritten and then sent is no event",
-      "changes": "under the second the employee-communication cases leave the frozen test and internal-message is specified in its place"
+      "changes": "under the second the employee-communication cases leave the frozen test and internal-message is specified in its place",
+      "agreed": "the plan is a master record with its planned lines, and each message written and sent is an internal-message",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "built here for the plan; internal-message has no specification and is not built"
     }
   ],
   "shared_changes": [
@@ -745,6 +787,6 @@
       "packages/naive/src/checks/needed-record-types-test.ts",
       "packages/naive/src/checks/needed-record-types-shared-spec-test.ts"
     ],
-    "agreed_by": "not agreed yet"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
   }
 }
