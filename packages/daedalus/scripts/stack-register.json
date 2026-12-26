@@ -92,6 +92,16 @@
       "decision": null
     },
     {
+      "name": "@rudof/rudof",
+      "kind": "library",
+      "version": "0.3.50",
+      "purpose": "Checks records against rules written in SHACL, inside the program itself (packages/naive/src/engine/rules).",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-550"
+    },
+    {
       "name": "eslint",
       "kind": "tool",
       "version": "^9.39.5",

@@ -1,0 +1,56 @@
+{
+  "id": "rules-across-records",
+  "realizes": [
+    "B7"
+  ],
+  "five_step": "2026-12-26-order-and-rules",
+  "decisions": [
+    "EE-550"
+  ],
+  "design": "packages/naive/src/engine/rules/rules.design.ts",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Tracer.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "2026-12-26-order-and-rules",
+        "case": "a file of rules that could never find anything is refused, with everything that is wrong at once",
+        "test": "packages/naive/src/engine/rules/rules-test.ts"
+      },
+      {
+        "source": "2026-12-26-order-and-rules",
+        "case": "a part of SHACL that was not compared with another engine is refused by its name",
+        "test": "packages/naive/src/engine/rules/rules-test.ts"
+      },
+      {
+        "source": "2026-12-26-order-and-rules",
+        "case": "records that cannot be checked are never said to be right",
+        "test": "packages/naive/src/engine/rules/rules-test.ts"
+      },
+      {
+        "source": "2026-12-26-order-and-rules",
+        "case": "two writes at once, each right, are found afterwards when they are wrong together",
+        "test": "packages/naive/src/engine/rules/rules-test.ts"
+      },
+      {
+        "source": "2026-12-26-order-and-rules",
+        "case": "a word with quotes, breaks and brackets never becomes part of the graph",
+        "test": "packages/naive/src/engine/rules/rules-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/rules/rules-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/engine/rules/rules-test.ts",
+      "packages/naive/src/engine/rules/records-for-tests.ts",
+      "packages/naive/src/engine/rules/interview.ttl",
+      "packages/naive/src/engine/rules/jena/answers.txt"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv83LXUQe23X8HhNgv3272ota"
+  }
+}

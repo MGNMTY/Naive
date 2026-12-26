@@ -1,0 +1,38 @@
+# What must be true between the records of an interview, in SHACL (EE-550). It is the file of rules that the tests run.
+# A record is a thing `<type>/<id>`, its type is its class, and a field is `<type>:<field>`. A field that no rule names is never read,
+# so no name, address or word of a guest is. What must be true of one record alone belongs in its schema.
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix n: <https://naive.example/> .
+@prefix rule: <https://naive.example/rule/> .
+@prefix contact: <https://naive.example/contact#> .
+@prefix outreach: <https://naive.example/outreach#> .
+@prefix interview: <https://naive.example/interview#> .
+@prefix need: <https://naive.example/need#> .
+@prefix interview_need: <https://naive.example/interview_need#> .
+
+rule:held-with-consent a sh:NodeShape ; sh:targetClass n:interview ;
+  sh:or ( [ sh:not [ sh:path interview:status ; sh:hasValue "held" ] ] [ sh:path interview:consent_at ; sh:minCount 1 ] ) ;
+  sh:message "It was held, and nobody agreed to being recorded. Ask them now, or keep no words of it." .
+
+rule:shown-by-a-held-interview a sh:NodeShape ; sh:targetClass n:interview_need ;
+  sh:property rule:shown-by-a-held-interview-1 .
+rule:shown-by-a-held-interview-1 sh:path ( interview_need:interview interview:status ) ; sh:hasValue "held" ;
+  sh:message "It says what an interview showed, and that interview was not held." .
+
+rule:the-target-is-shown a sh:NodeShape ; sh:targetSubjectsOf need:target ; sh:severity sh:Warning ;
+  sh:sparql [ sh:message "This need is the target, and nobody has raised it by themselves in an interview yet." ;
+    sh:select """SELECT $this WHERE { $this <https://naive.example/need#target> true .
+      FILTER NOT EXISTS { ?shown <https://naive.example/interview_need#need> $this ; <https://naive.example/interview_need#unprompted> true } }""" ] .
+
+rule:no-circle-of-needs a sh:NodeShape ; sh:targetSubjectsOf need:narrower_than ;
+  sh:sparql [ sh:message "This need is narrower than itself, by way of others." ;
+    sh:select "SELECT $this WHERE { $this <https://naive.example/need#narrower_than>+ $this }" ] .
+
+rule:the-guest-who-was-invited a sh:NodeShape ; sh:targetSubjectsOf interview:came_from ;
+  sh:sparql [ sh:message "The interview is with somebody else than the invitation it came from." ;
+    sh:select """SELECT $this WHERE { $this <https://naive.example/interview#came_from>/<https://naive.example/outreach#contact> ?invited ;
+      <https://naive.example/interview#contact> ?met . FILTER (?invited != ?met) }""" ] .
+
+rule:a-no-is-kept a sh:NodeShape ; sh:targetSubjectsOf contact:said_no_at ;
+  sh:sparql [ sh:message "They asked not to be contacted, and something still waits to be sent to them." ;
+    sh:select """SELECT $this WHERE { ?out <https://naive.example/outreach#contact> $this ; <https://naive.example/outreach#status> ?is . FILTER (?is IN ("waiting-for-yes", "sending")) }""" ] .

@@ -7,6 +7,7 @@
     "packages/naive/src/engine/prerequisites.ts": "order",
     "packages/naive/src/engine/decisions.ts": "decisions",
     "packages/naive/src/engine/program/": "runtime",
+    "packages/naive/src/engine/rules/": "rules",
     "packages/naive/src/engine/kinds/": "state",
     "packages/naive/src/engine/connections/": "outside-tools",
     "packages/naive/src/platform/": "records",
