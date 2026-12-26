@@ -22,14 +22,17 @@
 // writes that hold the same locks cannot wait on each other. The router takes the same record lock for a write it
 // compares (withRecordLockEffect), so a door here and a write through the router exclude each other.
 //
+// changeRecordEffect is that write for a command that reads a record, changes part of it and writes it whole: it hands
+// the command its base and, when the record moved, runs it again from the record as it is now.
+//
 // It does not run the gate, the one-writer rule or agent reach. Those are the router's, and a module that needs
 // them moves its write to packages/naive/src/router/orchestration/. packages/naive/src/platform/check-direct-writes.ts
 // fails when code outside the router writes a file any other way and is not on its list.
 
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
-import { SchemaInvalid, type IoError, type NotFound, type ParseError, type Refused, type VersionConflict } from "../core/effect/errors.ts";
-import { VentureFs } from "../core/effect/fs.ts";
+import { SchemaInvalid, VersionConflict, type IoError, type NotFound, type ParseError, type Refused } from "../core/effect/errors.ts";
+import { VentureFs, readJson } from "../core/effect/fs.ts";
 import { runSync } from "../core/effect/run.ts";
 import { actingAgent, agentFromEnv, lockFile, recordEffect, type Entry, type EntryAgent, type RecordInput } from "../core/provenance.ts";
 import { blobSha, checkWriteEffect } from "./connectors/contract.ts";
@@ -76,13 +79,16 @@ const withRecordLocksEffect = <A, E, R>(dir: string, logicals: readonly string[]
 export const withRecordLockEffect = <A, E, R>(dir: string, logical: string, use: Effect.Effect<A, E, R>): Effect.Effect<A, E | IoError, R | "kernel/Files"> =>
   withRecordLocksEffect(dir, [logical], use);
 
+/** The version of the file at a logical path, the blob sha a write names as its base, or null when there is none. */
+const versionAt = Effect.fnUntraced(function* (dir: string, logical: string): Effect.fn.Return<string | null, IoError | NotFound, "kernel/Files"> {
+  const fs = yield* VentureFs;
+  const st = yield* fs.stat(ventureFile(dir, logical));
+  return st && !st.isDirectory ? blobSha(yield* fs.readBytes(ventureFile(dir, logical))) : null;
+});
+
 /** Fails with VersionConflict when the file at `logical` no longer holds the bytes whose blob sha is `base`. */
 const compareEffect = Effect.fnUntraced(function* (dir: string, logical: string, text: string, base: string | null): Effect.fn.Return<void, VersionConflict | Refused | IoError | NotFound, "kernel/Files"> {
-  const fs = yield* VentureFs;
-  const file = ventureFile(dir, logical);
-  const st = yield* fs.stat(file);
-  const stored = st && !st.isDirectory ? yield* fs.readBytes(file) : null;
-  yield* checkWriteEffect(logical, stored ? blobSha(stored) : null, null, text, { base });
+  yield* checkWriteEffect(logical, yield* versionAt(dir, logical), null, text, { base });
 });
 
 /**
@@ -120,9 +126,38 @@ export function recordTypeAt(logical: string): { id: string; schema: string | nu
   return best ? { id: best.id, schema: best.schema } : null;
 }
 
+/** How many times a change is judged again when its record moved under it, before it fails with VersionConflict. */
+const CHANGE_TRIES = 5;
+
+/**
+ * Runs a change that reads a record, decides from it and writes part of it back. `change` is handed the version read
+ * just before it and passes it to its write as `base`. A record that moved in between fails the write, and the whole
+ * change runs again from the record as it is now, so nothing that landed meanwhile is written away and a move the
+ * record no longer allows is refused. The version is read before the record, so a write between the two reads fails
+ * the compare too. A change that also does something outside the record does that before or after this, never inside.
+ */
+export const changeRecordEffect = Effect.fnUntraced(function* <A, E, R>(dir: string, logical: string, change: (base: string | null) => Effect.Effect<A, E, R>): Effect.fn.Return<A, E | IoError | NotFound, R | "kernel/Files"> {
+  for (let left = CHANGE_TRIES; ; left--) {
+    const done = yield* Effect.result(Effect.flatMap(versionAt(dir, logical), change));
+    if (done._tag === "Success") return done.success;
+    if (!(done.failure instanceof VersionConflict) || left <= 1) return yield* Effect.fail(done.failure);
+  }
+});
+
+/**
+ * A record's next value worked out from the one stored now (null when there is none). It may run more than once, so it
+ * only returns the value, or throws the reason there is none.
+ */
+export type Change = (stored: unknown) => unknown;
+
 type WriteError = SchemaInvalid | IoError | NotFound | ParseError;
 
 const writeEffect = Effect.fnUntraced(function* (dir: string, logical: string, value: unknown, input: WriteInput): Effect.fn.Return<Entry, WriteError | VersionConflict | Refused, "kernel/Files"> {
+  if (typeof value === "function") return yield* changeRecordEffect(dir, logical, (base) => Effect.gen(function* () {
+    const stored = base === null ? null : yield* readJson(ventureFile(dir, logical));
+    const next = yield* Effect.try({ try: () => (value as Change)(stored), catch: (e) => e as Refused });
+    return yield* writeEffect(dir, logical, next, { ...input, base });
+  }));
   const fs = yield* VentureFs;
   const text = typeof value === "string" ? value : `${JSON.stringify(value, null, 2)}\n`;
   const type = typeof value === "string" ? null : recordTypeAt(logical);
@@ -156,6 +191,8 @@ const writeEffect = Effect.fnUntraced(function* (dir: string, logical: string, v
  * Writes one record, or one file a record names, and logs it. `value` is the record itself (written as JSON with a
  * trailing newline, the way every Naive record is written) or the text of a file that is not JSON. A value that does
  * not match its record type's schema fails with SchemaInvalid and nothing is written or logged.
+ * A value given as a function (Change) is worked out from the record as it is stored, and again when another write lands
+ * in between (changeRecordEffect), so a caller that changes part of a record keeps what others changed in the rest.
  * A write with no base compares nothing, so it fails neither with VersionConflict nor with a refused base.
  */
 export const writeRecordEffect = writeEffect as {

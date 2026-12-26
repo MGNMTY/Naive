@@ -166,13 +166,13 @@ expect("the rollback's decision is decided for exactly those bytes, which the de
     const was = structuredClone(e0);
     e0.deployment = { state: "deploying", target: "a".repeat(64), at: "2026-12-09T00:00:00Z" }; w("governance/publications.json", m0);
     const throwing = () => { throw new Error("disk full"); };
-    const one = await run(recordLive(dir, "site", m0, e0, was, "a".repeat(64), "a".repeat(64), "Torian", throwing).pipe(Effect.as("wrote"), Effect.catch((x: Refused) => Effect.succeed(x.message))));
+    const one = await run(recordLive(dir, "site", e0, was, "a".repeat(64), "a".repeat(64), "Torian", throwing).pipe(Effect.as("wrote"), Effect.catch((x: Refused) => Effect.succeed(x.message))));
     const after = manifest(dir).entries.find((x) => x.channel === "site");
     expect("a failed manifest write after a good read-back is refused and says why", /could not record it live: disk full/.test(one) && /publish again or roll back/.test(one), one);
     expect("and leaves the entry failed, with the version last verified live still named", after?.deployment?.state === "failed" && after?.sha256 === was.sha256 && /disk full/.test(after?.deployment?.why ?? ""));
     const path = join(dir, "governance/publications.json"); const text = readFileSync(path, "utf8");
     rmSync(path); mkdirSync(path);
-    const two = await run(recordLive(dir, "site", m0, e0, was, "a".repeat(64), null, "Torian", throwing).pipe(Effect.as("wrote"), Effect.catch((x: Refused) => Effect.succeed(x.message))));
+    const two = await run(recordLive(dir, "site", e0, was, "a".repeat(64), null, "Torian", throwing).pipe(Effect.as("wrote"), Effect.catch((x: Refused) => Effect.succeed(x.message))));
     rmSync(path, { recursive: true }); writeFileSync(path, text);
     expect("when marking it failed cannot write either, the refusal says the manifest may still say deploying", /may still say deploying/.test(two), two);
     w("governance/publications.json", { ...m0, entries: m0.entries.map((x) => x === e0 ? was : x) });

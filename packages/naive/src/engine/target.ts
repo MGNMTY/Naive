@@ -32,6 +32,7 @@
 // write the decisions and the merge, and a part already in the target is accepted through writeRecordEffect.
 
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { Effect } from "effect";
 import { CannotRun, NotFound, Refused, SchemaInvalid, type NaiveError } from "../core/effect/errors.ts";
 import { VentureFs, readJson } from "../core/effect/fs.ts";
@@ -39,7 +40,7 @@ import { runMain } from "../core/effect/run.ts";
 import { actingAgent, agentFromEnv } from "../core/provenance.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { validateValue } from "../records/validate.ts";
-import { writeRecordEffect } from "../store/record-write.ts";
+import { changeRecordEffect, writeRecordEffect } from "../store/record-write.ts";
 import { TELOS_ROUTE, telosRecord } from "./telos-record.ts";
 import { addCandidate, approve, decisionFile, decisionFiles, merge, notVenturePerson, propose, refusedPerson } from "./decisions.ts";
 import { BORROW_PREFIX, BUSINESS_FILE, BUSINESS_ROUTE, CONOPS_FIELD, CONOPS_ID, isAccepted, partsById, productFile, productRoute, samePart, slotKind, slotText, unaccepted, type Part } from "./target-parts.ts";
@@ -290,6 +291,28 @@ export const proposePart = Effect.fn("proposePart")(function* (dir: string, inpu
 export type Accepted = { part: string; target: string; accepted_by: string; accepted_at: string; decision?: string; provenance?: string };
 
 /**
+ * An agent wrote the part through the router without acceptance: the person stamps it, and nothing else changes. The
+ * target is read here again, over the version `base` names, so an accept of another part is kept. A part that changed
+ * since the person's accept began is refused, because it is not the part they accepted.
+ */
+const stampPart = Effect.fnUntraced(function* (dir: string, seen: Part, level: Level, by: string, via: string, base: string | null): Effect.fn.Return<Accepted, NaiveError, "kernel/Files"> {
+  const w = where(level), id = seen.id;
+  const stored = yield* readTarget(dir, level);
+  const there = partsById(stored).get(id);
+  if (!there || isAccepted(there) || !isDeepStrictEqual(there, seen)) return yield* new Refused({ rule: "target-acceptance", message: `part ${id} of ${w.what} changed while it was being accepted, so nothing was written: read it again` });
+  const checked = yield* proposalErrors(dir, there, level);
+  if (checked.errors.length) return yield* new Refused({ rule: "target-part", message: checked.errors.join("\n") });
+  const at = now();
+  const stamped: Part = { ...there, accepted_by: by, accepted_at: at };
+  const next: Partial<TargetArchitecture> = id === CONOPS_ID && stored?.concept_of_operations ? { ...stored, [CONOPS_FIELD]: stamped }
+    : { ...stored, parts: (stored?.parts ?? []).map((x) => (x.id === id ? stamped : x)) };
+  const bad = schemaErrors(next);
+  if (bad.length) return yield* new SchemaInvalid({ schema: "target-architecture.schema.json", errors: bad });
+  const entry = yield* writeRecordEffect(dir, w.file, next, { base, route: w.route, activity: "write", agent: agentFromEnv("person", via, { id: by }), note: `accepted part ${id} of ${w.what} (accepted by ${by})` });
+  return { part: id, target: w.file, accepted_by: by, accepted_at: at, provenance: entry.hash };
+});
+
+/**
  * A person accepts a part. The part proposed on the target's open decision is decided and merged in their name; a
  * part an agent wrote into the target without acceptance is stamped and written; a part proposed on an earlier
  * decision a person decided otherwise is put on the open decision first, in the person's name. Refuses an acting
@@ -317,17 +340,7 @@ export const acceptPart = Effect.fn("acceptPart")(function* (dir: string, id: st
   const stored = yield* readTarget(dir, level);
   const there = partsById(stored).get(id);
   if (!pending && there && !isAccepted(there)) {
-    // An agent wrote the part through the router without acceptance: the person stamps it, and nothing else changes.
-    const checked = yield* proposalErrors(dir, there, level);
-    if (checked.errors.length) return yield* new Refused({ rule: "target-part", message: checked.errors.join("\n") });
-    const at = now();
-    const stamped: Part = { ...there, accepted_by: by, accepted_at: at };
-    const next: Partial<TargetArchitecture> = id === CONOPS_ID && stored?.concept_of_operations ? { ...stored, [CONOPS_FIELD]: stamped }
-      : { ...stored, parts: (stored?.parts ?? []).map((x) => (x.id === id ? stamped : x)) };
-    const bad = schemaErrors(next);
-    if (bad.length) return yield* new SchemaInvalid({ schema: "target-architecture.schema.json", errors: bad });
-    const entry = yield* writeRecordEffect(dir, w.file, next, { route: w.route, activity: "write", agent: agentFromEnv("person", via, { id: by }), note: `accepted part ${id} of ${w.what} (accepted by ${by})` });
-    return { part: id, target: w.file, accepted_by: by, accepted_at: at, provenance: entry.hash };
+    return yield* changeRecordEffect(dir, w.file, (base) => stampPart(dir, there, level, by, via, base));
   }
   if (!pending) {
     // A proposal an earlier decision did not choose goes back on the table, in the person's name, before it is decided.

@@ -99,28 +99,29 @@ export function publicView(dir: string, rel: string, rec: unknown) {
 /**
  *  A person sets a field's level: public pins its current wording by sha256 in the record's sidecar, partner and
  *  internal pin nothing. An agent may only propose (proposed: <level>), which leaves the field as it was. Returns the
- *  sidecar entry.
+ *  sidecar entry. Another field somebody set at the same moment keeps its level.
  */
-export function setLevel(dir: string, rel: string, field: string, level: Clearance, { by, propose = false, agentId }: { by?: string, propose?: boolean, agentId?: string } = {}) {
+export function setLevel(dir: string, rel: string, field: string, level: Clearance, { by, propose = false, agentId }: { by?: string, propose?: boolean, agentId?: string } = {}): { ok: boolean, error?: string, result?: { record: string, field: string } & SidecarField } {
   const f = ventureFile(dir, rel);
   if (!existsSync(f)) return { ok: false, error: `no record ${rel}` };
   const value = get(load(f), field);
   if (value === undefined) return { ok: false, error: `${rel} has no field ${field}` };
-  const sf = ventureFile(dir, rel.replace(/\.json$/, ".visibility.json"));
-  const side = existsSync(sf) ? load(sf) : {};
-  const fields: Record<string, SidecarField> = side.fields ?? {};
+  const sidecar = rel.replace(/\.json$/, ".visibility.json");
+  if (!propose && !isPerson(dir, by)) return { ok: false, error: by ? `${by} is not a person in people/people.json: only a person approves a field as ${level}; an agent proposes (--propose)` : `approving a field as ${level} needs the person's name (--by)` };
   const at = clockNow().toISOString().replace(/\.\d+Z$/, "Z");
   const pin = level === "public" ? { sha256: hash(value) } : {};
-  if (propose) fields[field] = { ...(fields[field] ?? { visibility: "internal" }), proposed: { visibility: level, ...pin, by: agentId ?? "agent", at } };
-  else {
-    if (!isPerson(dir, by)) return { ok: false, error: by ? `${by} is not a person in people/people.json: only a person approves a field as ${level}; an agent proposes (--propose)` : `approving a field as ${level} needs the person's name (--by)` };
-    fields[field] = { visibility: level, ...pin, approved_by: by, approved_at: at };
-  }
-  writeRecord(dir, rel.replace(/\.json$/, ".visibility.json"), { ...side, fields }, {
+  const next = (was: SidecarField | undefined): SidecarField => propose ? { ...(was ?? { visibility: "internal" }), proposed: { visibility: level, ...pin, by: agentId ?? "agent", at } }
+    : { visibility: level, ...pin, approved_by: by, approved_at: at };
+  let entry: SidecarField = next(undefined);
+  writeRecord(dir, sidecar, (stored: unknown) => {
+    const side = (stored ?? {}) as { fields?: Record<string, SidecarField> };
+    entry = next(side.fields?.[field]);
+    return { ...side, fields: { ...side.fields, [field]: entry } };
+  }, {
     agent: propose ? agentFromEnv("agent", "cli", { id: agentId ?? "agent" }) : agentFromEnv("person", "cli", { id: by }),
     note: propose ? `proposed ${field} of ${rel} as ${level}` : `approved ${field} of ${rel} as ${level}`,
   });
-  return { ok: true, result: { record: rel, field, ...fields[field] } };
+  return { ok: true, result: { record: rel, field, ...entry } };
 }
 
 /** A person approves a field as public, pinning its wording; an agent proposes. setLevel at public. */

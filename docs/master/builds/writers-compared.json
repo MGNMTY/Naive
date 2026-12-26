@@ -70,7 +70,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/writer-race-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "39d215f01a54e6f750de865756013050456dd929",
     "frozen": [
       "packages/naive/src/interfaces/tests/writer-race-test.ts"
     ],
