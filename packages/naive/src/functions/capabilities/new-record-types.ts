@@ -223,6 +223,16 @@ export const proposal: Proposal = {
      },
      "description": "The time it describes"
     },
+    "about_people": {
+     "type": "object",
+     "required": ["identified"],
+     "additionalProperties": false,
+     "description": "Whether it can be traced to single people. Left out while nobody can tell, and it is then handled as if it can",
+     "properties": {
+      "identified": {"type": "boolean", "description": "Whether somebody could work out who a row is about"},
+      "allowed_by": {"type": "string", "minLength": 1, "description": "What those people agreed to, or the law that allows this use, naming nobody"}
+     }
+    },
     "wanted": {"type": "integer", "minimum": 0, "description": "How many rows were wanted"},
     "rows": {"type": "integer", "minimum": 0, "description": "How many rows it holds"},
     "columns": {"type": "integer", "minimum": 0, "description": "How many variables each row has"},
@@ -989,6 +999,7 @@ export const proposal: Proposal = {
    {"activity": "13.6.7.1", "item": "Who reviewed it", "field": "reviewer", "as": "held"}
   ],
   "data-set": [
+   {"activity": "13.8.4", "item": "Whether it is about identified people, and what they agreed to or the law allows", "field": "about_people", "as": "held"},
    {"activity": "13.8.4", "item": "Which people or cases and which period each set covers, and how many were wanted and received", "field": "covers", "as": "held"},
    {"activity": "13.8.4", "item": "How each set was gathered, by whom and on what day", "field": "gathered", "as": "held"},
    {"activity": "13.8.4", "item": "How the sources were joined, which duplicates came out and what was put into one format", "field": "steps", "as": "held"},
@@ -1228,7 +1239,7 @@ export const proposal: Proposal = {
      "limits": {
       "type": "array",
       "description": "Each limit it must keep beside money, hours and dates",
-      "items": {"type": "string", "minLength": 1, "description": "One limit, such as a rule it must keep to"}
+      "items": {"type": "string", "minLength": 1, "description": "One limit, such as a rule or a signed agreement it must keep to"}
      },
      "changed_by": {"type": "string", "minLength": 1, "description": "The person or role who may add something or take something out"}
     }
@@ -1241,6 +1252,22 @@ export const proposal: Proposal = {
     {"activity": "13.8.1", "item": "The people or cases, the period and the breakdown the answer must cover", "as": "held"},
     {"activity": "13.8.2", "item": "What it will cover and what it leaves out", "as": "held"}
    ]
+  },
+  {
+   "type": "project",
+   "path": "touches",
+   "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "description": "What is running today that it will disturb",
+    "properties": {
+     "systems": {"type": "array", "description": "The systems, devices and data stores", "items": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "One of them, by its configuration-item id"}},
+     "connections": {"type": "array", "description": "The connections to systems outside", "items": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "One of them, by its connection id"}}
+    }
+   },
+   "refs": [{"field": "touches.systems[]", "to": "configuration-item"}, {"field": "touches.connections[]", "to": "connection"}],
+   "why": "IT asked for it, to see before a project starts which systems it disturbs (8.2.3.4). scope.in is in words and dependencies names other work, so neither can be followed to a system. It settles none of this function's own contents.",
+   "closes": []
   },
   {
    "type": "project",
@@ -1671,7 +1698,7 @@ export const proposal: Proposal = {
   {"activity": "13.5.1.8", "item": "What each group is told, through which channel, how often and by whom", "type": "employee-communication", "owner": "shared"},
   {"activity": "13.5.3.2", "item": "Each role that keeps knowledge going and what its holder answers for", "type": "job-description", "owner": "human-capital"},
   {"activity": "13.5.3.3", "item": "What staff are told about its purpose, their part and the dates", "type": "employee-communication", "owner": "shared"},
-  {"activity": "13.5.3.4", "item": "Where each requirement came from", "type": "it-customer-need", "owner": "it"},
+  {"activity": "13.5.3.4", "item": "Where each requirement came from", "type": "it-customer-need", "owner": "it", "lacks": "a requirement that comes from a law or a rule and from no group. One that comes from a goal names it in requirement.derives_from"},
   {"activity": "13.5.4.2", "item": "The two or three messages each audience should remember", "type": "employee-communication", "owner": "shared"},
   {"activity": "13.5.4.2", "item": "When, by which channel and in whose name each message goes out", "type": "employee-communication", "owner": "shared"},
   {"activity": "13.5.4.2", "item": "Who prepares each piece, by when, and how far along it is", "type": "employee-communication", "owner": "shared"},
@@ -1679,7 +1706,6 @@ export const proposal: Proposal = {
   {"activity": "13.6.1.6", "item": "Each message, who hears it, by which channel and who sends it", "type": "employee-communication", "owner": "shared"},
   {"activity": "13.6.6.3", "item": "How often it is backed up and where the copy is", "type": "it-calendar-entry", "owner": "it"},
   {"activity": "13.8.2", "item": "The data it needs, where each set comes from and whether it can be had", "type": "data-source-check", "owner": "it"},
-  {"activity": "13.8.4", "item": "Whether it is about identified people, and what they agreed to or the law allows", "type": "data-source-check", "owner": "it"},
   {"activity": "13.9.3.4", "item": "Which pollutants and wastes there are and which processes make or use them", "type": "waste-stream", "owner": "assets"},
   {"activity": "13.9.3.4", "item": "What is already done to avoid, reuse, recycle or treat it", "type": "waste-stream", "owner": "assets"}
  ],

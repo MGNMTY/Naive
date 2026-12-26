@@ -16,7 +16,7 @@ import { type Catalog, type CatalogEntry, catalogProblems, schemaOf, type Shapes
 import { type Json, registryOf, type Schema, Validator } from "../../records/validate.ts";
 import { elements } from "./elements.ts";
 import { type Closes, type Place, proposal } from "./new-record-types.ts";
-import { DROPPED, FACTS, FOLDED, INPUTS } from "./new-types.ts";
+import { DROPPED, FACTS, FOLDED, INPUTS, READERS } from "./new-types.ts";
 
 type Item = { readonly state: string; readonly fields: readonly string[]; readonly holder?: string | null; readonly note?: string | null };
 type Node = Readonly<Record<string, unknown>>;
@@ -107,6 +107,11 @@ describe("the proposal", () => {
     assert.deepEqual(Object.keys(INPUTS).toSorted(), NEW.toSorted());
     const all = [FACTS, FOLDED].flatMap((l) => Object.keys(l));
     assert.equal(new Set(all).size, all.length);
+  });
+  test("a record that can harm the person who raised it says who may read it", () => {
+    assert.ok(proposal.asks.some((a) => a.type === "service-request" && a.field === "kind"));
+    assert.deepEqual(Object.keys(READERS).filter((id) => !onMain.has(id) && !NEW.includes(id)), []);
+    for (const id of ["service-request", "ehs-event"]) assert.ok(READERS[id], id);
   });
   test("a field said not to be stored is not on the type", () => {
     for (const [id, fields] of Object.entries(DROPPED)) for (const f of Object.keys(fields)) {

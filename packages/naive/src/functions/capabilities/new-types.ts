@@ -8,6 +8,7 @@
 //             person already approved is not settled here
 //   FOLDED    a draft that gets no type, and where its facts go
 //   DROPPED   a field of a draft that is not stored, and why
+//   READERS   a record that can harm the person who raised it: who may read what, and what the store cannot keep apart yet
 //
 // new-types-test.ts holds this page to the register and the record schemas, and fails for each type until it is agreed and built.
 
@@ -334,5 +335,21 @@ export const DROPPED: Readonly<Record<string, Readonly<Record<string, string>>>>
     "matters_to": "What somebody asked for is on the stakeholder entry and in the decision on which requests are met.",
     "judged_on": "The store keeps the day.",
     "metrics": "No waiting content asks for the link. A statement finds the figures through the metrics themselves.",
+  },
+};
+
+/** Who may read a record that can harm the person who raised it, by type. */
+export const READERS: Readonly<Record<string, { readonly what: string; readonly who: string; readonly unnamed: string; readonly not_yet: string }>> = {
+  "service-request": {
+    what: "When kind is hazard, the hazard, its place and the answer are open to everyone who works there, because they may be in danger. The description names nobody.",
+    who: "Who raised it is for that person and for whoever must answer, who is the owner of the service asked. Nobody else reads it, the head of that person's group included.",
+    unnamed: "The activity asks first whether they want to be named. When they do not, requested_by is written as withheld, no name goes to whoever answers, and the person reads the answer on the request.",
+    not_yet: "A right to read covers a whole record type, so today anyone who may read one request reads every one of them, requested_by included. The log of writes also names who wrote it. Until both can be kept back for one record, the person is told that they can be found out before they raise it.",
+  },
+  "ehs-event": {
+    what: "What happened, where, and how many were hurt how badly are open to everyone who works there. No field names a person or gives a medical detail in words.",
+    who: "The people listed on it are for those who look into the event and for whoever keeps the injury log.",
+    unnamed: "A person whose name the law keeps private is written as withheld.",
+    not_yet: "A right to read covers a whole record type, so today anyone who may read one event reads the people on all of them.",
   },
 };
