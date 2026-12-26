@@ -1,5 +1,6 @@
 // 9.1.5.4: with 48 hours to work, making stools first earns more than chairs first, so the owner of the products is asked.
-// The hours left after the first product go to the other. One request for each month, and today's units are sales over price.
+// The hours left after the first product go to the other. The request is named by the product to put first, and today's units are sales over price.
+import { requestIdFor } from "../../../../engine/program/import.ts";
 import { BillOfMaterials } from "../../../../records/types/bill-of-materials.record.ts";
 import { Forecast } from "../../../../records/types/forecast.record.ts";
 import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";
@@ -31,8 +32,8 @@ const business: readonly Rec[] = [
 const shares = { products: { "test-chair": 0.6, "test-stool": 0.4 }, customers: { "test-big": 0.8, "test-small": 0.2 } }, hour = { "test-chair": 60, "test-stool": 120 };
 const both = (chair: number, stool: number) => ({ "test-chair": chair, "test-stool": stool });
 /** The request, in the words code puts together from the names and the figures. */
-const ask = (first: string, other: string, firstHour: number, otherHour: number, gain: number): Rec => rec(Request, {
-  id: "product-mix-2026-02", wants: "product", from: "9.1.5.4", status: "requested", raised: "2026-03-02", basis: ["product/test-chair", "product/test-stool"],
+const ask = (first: string, other: string, firstHour: number, otherHour: number, gain: number, status: "requested" | "withdrawn" = "requested"): Rec => rec(Request, {
+  id: requestIdFor(Product, `${first}-first`), wants: "product", from: "9.1.5.4", status, raised: "2026-03-02", basis: ["product/test-chair", "product/test-stool"],
   about: `Make ${first} before ${other}. An hour of work earns ${firstHour} USD on ${first} and ${otherHour} USD on ${other}. Making ${first} first, up to what is forecast, would raise profit by ${gain} USD.`,
 });
 const stools = (gain: number, stoolHour = 120): Rec => ask("Test stool", "Test chair", stoolHour, 60, gain);
@@ -56,8 +57,8 @@ export const example: Example = {
     { input: Product, set: { offered_to: ["test-schools"] }, then: says([stools(1080)], shares, hour, both(360, 1080)) },
     { input: JournalEntry, set: { lines: sold(1000, 0, 3000) }, then: says([stools(1680)], { products: both(0.25, 0.75), customers: { "test-big": 0.25, "test-small": 0.75 } }, hour, both(960, 1680)) },
     { input: Forecast, set: larger, then: says([stools(1380)], shares, hour, both(360, 1380)) },
-    // At half an hour each a chair earns the most for an hour, so the request turns round.
-    { input: BillOfMaterials, set: { assembly_minutes: 30, unit_cost: usd(20) }, then: says([ask("Test chair", "Test stool", 160, 60, 1280)], shares, both(160, 60), both(1280, 80)) },
+    // At half an hour each a chair earns the most for an hour, so the request for stools is withdrawn and one for chairs is raised.
+    { input: BillOfMaterials, set: { assembly_minutes: 30, unit_cost: usd(20) }, then: says([ask("Test chair", "Test stool", 160, 60, 1280), ask("Test stool", "Test chair", 120, 60, 1080, "withdrawn")], shares, both(160, 60), both(1280, 80)) },
     { input: ShiftSchedule, set: { shifts: shifts(5) }, then: says([stools(600)], shares, hour, both(-600, 600)) },
     { input: PriceList, set: { lines: prices(100, 100) }, then: says([stools(4680, 320)], shares, both(60, 320), both(1560, 4680)) },
   ],
