@@ -98,6 +98,20 @@
           "basis": {
             "type": "string",
             "description": "The law, standard clause or decision the rule comes from, cited"
+          },
+          "risks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "uniqueItems": true,
+            "description": "The risk ids the rule answers"
+          },
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who carries the rule out, by role or people record id. Left out when it binds everybody in scope alike"
           }
         }
       }
@@ -166,6 +180,32 @@
     "decision": {
       "type": "string",
       "description": "The decision record id the person settled it with"
+    },
+    "processes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "uniqueItems": true,
+      "description": "The process ids whose steps carry the rules out"
+    },
+    "breach": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What happens when a rule is broken",
+      "properties": {
+        "report": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How to report it and to whom, including a way that does not give the person's name"
+        },
+        "follows": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What follows for whoever broke it"
+        }
+      }
     },
     "updated": {
       "type": "string",

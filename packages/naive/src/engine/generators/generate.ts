@@ -56,6 +56,12 @@ export function validate(id: string, record: unknown): { ok: boolean; errors: st
   return { ok: v.status === 0, errors: v.status === 0 ? [] : (v.stdout + v.stderr).trim().split("\n").filter((l) => !/checked against/.test(l)) };
 }
 
+/** The answers a record's own schema names, in its order, so a field added to a definition is never dropped on the way in. */
+export const named = (id: string, a: object): Record<string, unknown> => {
+  const given = new Map<string, unknown>(Object.entries(a));
+  return Object.fromEntries(Object.keys(schemaOf(id).properties).map((k) => [k, given.get(k)]));
+};
+
 export const drop = <T extends object>(o: T): Partial<T> => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
 export const readJson = (f: string): unknown => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null);
 

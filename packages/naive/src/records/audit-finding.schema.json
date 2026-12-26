@@ -93,6 +93,58 @@
       "format": "date",
       "description": "When the answer is due"
     },
+    "recommendation": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the auditor advises, aimed at the cause. What the business agrees to do is the corrective action"
+    },
+    "response": {
+      "type": "object",
+      "required": [
+        "view",
+        "on"
+      ],
+      "additionalProperties": false,
+      "description": "The reply of the person who must answer the finding",
+      "properties": {
+        "view": {
+          "enum": [
+            "agree",
+            "agree-in-part",
+            "disagree"
+          ],
+          "description": "Whether they accept the finding"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The reason, in their words. Needed when they do not fully agree"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they replied"
+        }
+      }
+    },
+    "extent": {
+      "enum": [
+        "isolated",
+        "repeated",
+        "systemic"
+      ],
+      "description": "Whether it happened once, more than once, or follows from how the work is set up. Left out until somebody has looked"
+    },
+    "began_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The first day the shortfall is known to have been so"
+    },
+    "ended_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it stopped being so. Left out while it is still so"
+    },
     "updated": {
       "type": "string",
       "format": "date",

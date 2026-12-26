@@ -118,6 +118,47 @@
       "type": "string",
       "description": "What one run of it leaves behind that a test can read, named as a record route or a place, never a credential"
     },
+    "policy_rules": {
+      "type": "array",
+      "description": "The policy rules this control puts into practice",
+      "items": {
+        "type": "object",
+        "required": [
+          "policy"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "policy": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The policy id"
+          },
+          "rule": {
+            "type": "string",
+            "description": "The rule id inside that policy, when it is one rule and not the whole policy"
+          }
+        }
+      }
+    },
+    "in_place_by": {
+      "type": "string",
+      "format": "date",
+      "description": "The day a proposed control must be running"
+    },
+    "effective_from": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it started to run as written here. A test counts the runs from this day"
+    },
+    "review_date": {
+      "type": "string",
+      "format": "date",
+      "description": "When its owner next reads it against the work as it is really done. This is a reading of the procedure, not a test of it"
+    },
+    "decision": {
+      "type": "string",
+      "description": "The decision record id the person approved this control with"
+    },
     "updated": {
       "type": "string",
       "format": "date",

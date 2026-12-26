@@ -53,6 +53,7 @@ import * as marketAnatomy from "./market-anatomy.ts";
 import * as industryAnatomy from "./industry-anatomy.ts";
 import * as ventureAnatomy from "./venture-anatomy.ts";
 import * as risk from "./risk.ts";
+import * as obligation from "./obligation.ts";
 import * as marketingMessage from "./marketing-message.ts";
 import * as stakeholderUpdate from "./stakeholder-update.ts";
 import { readFileSync } from "node:fs";
@@ -297,6 +298,13 @@ const both = risk.draft(invalid({ ...riskBase, impact: { low: 1, high: 2, curren
 t("risk: an impact with both a source and an estimate is refused", !both.ok);
 t("risk: an estimate with no one named as estimating it is refused", !risk.draft(invalid({ ...riskBase, impact: { low: 1, high: 2, currency: "USD", estimate: { basis: "a guess" } } })).ok);
 t("risk: a guess written into source as an assumption is refused, so it goes in estimate", !risk.draft({ ...riskBase, impact: { low: 1, high: 2, currency: "USD", source: "assumption: about what counsel charges" } }).ok);
+// A draft keeps every answer the record's own schema names, so a field added to a definition reaches the record.
+const riskKept = risk.draft({ ...riskBase, impact: { low: 1, high: 2, currency: "USD", source: "finance/spend/counsel" }, treatment_due: "2027-02-01", functions: ["risk-and-compliance"] });
+t("risk: a draft keeps the day its treatment is due and the functions it touches", riskKept.ok && riskKept.draft?.treatment_due === "2027-02-01" && JSON.stringify(riskKept.draft?.functions) === JSON.stringify(["risk-and-compliance"]));
+t("risk: a draft leaves out an answer the schema has no field for", !("made_up" in (risk.draft(invalid({ ...riskBase, impact: { low: 1, high: 2, currency: "USD", source: "finance/spend/counsel" }, made_up: 1 })).draft ?? {})));
+const obligationKept = obligation.draft({ title: "Annual report", kind: "report", authority: "Secretary of State", basis: "State corporation law", recurrence: "annual",
+  due_date: "2027-03-01", prep_days: 14, owner: "ana-ruiz", jurisdiction: "US-DE" });
+t("obligation: a draft keeps the place whose law sets it", obligationKept.ok && obligationKept.draft?.jurisdiction === "US-DE");
 
 const msg = marketingMessage.draft({ kind: "headline", page: "/", item: "what", text: "Keep what the venture knows in one place.",
   cites: [{ record: "strategy/problem", why: "the problem in the founder's words" }] });

@@ -96,6 +96,62 @@
             "type": "string",
             "pattern": "^[a-z0-9-]+$",
             "description": "The party id of the supplier or platform, when the business keeps one"
+          },
+          "fallback": {
+            "type": "object",
+            "description": "What stands in when this is lost",
+            "required": [
+              "way",
+              "what"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "way": {
+                "enum": [
+                  "second-supplier",
+                  "spare",
+                  "work-around",
+                  "backup",
+                  "other-site",
+                  "another-person",
+                  "do-without"
+                ]
+              },
+              "what": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is, and for a work-around how the work is done meanwhile"
+              },
+              "party": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The party id of the second supplier, when there is one"
+              },
+              "cost": {
+                "type": "object",
+                "required": [
+                  "value",
+                  "currency"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                },
+                "description": "What it costs to have ready"
+              },
+              "ready_on": {
+                "type": "string",
+                "format": "date",
+                "description": "The day it was ready to use. Absent means it is only an intention"
+              }
+            }
           }
         }
       }
@@ -127,6 +183,11 @@
           "needs": {
             "type": "string",
             "description": "Which credential or backup the step needs and where it is kept, named as a place and never as the secret itself"
+          },
+          "deputy": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who acts when that person cannot, by people record id or role"
           }
         }
       }
@@ -164,6 +225,105 @@
     "decision": {
       "type": "string",
       "description": "The decision record id the person set the two limits with"
+    },
+    "stoppage_impact": {
+      "type": "array",
+      "description": "What is lost if the activity stops, by how long it has been stopped. The two limits are judged from this",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "after_hours",
+          "kind",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "after_hours": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How long the stop has lasted when this begins"
+          },
+          "kind": {
+            "enum": [
+              "money",
+              "customers",
+              "duty",
+              "safety",
+              "reputation"
+            ]
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is lost"
+          },
+          "cost": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            },
+            "description": "What it comes to, when it can be put in money"
+          },
+          "worst_when": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The season, day or hour at which it would hurt most"
+          }
+        }
+      }
+    },
+    "covers": {
+      "type": "array",
+      "description": "The records the activity is about, as record routes to a service, product or process",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "description": "What has to be true for the plan to work, one plain sentence each",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "change": {
+      "type": "object",
+      "description": "Why this version differs from the one before. What differs is worked out from the dated versions",
+      "required": [
+        "why"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The reason, in a sentence"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What prompted it, as a record route: an exercise, a connection, a people change"
+        }
+      }
     },
     "updated": {
       "type": "string",

@@ -78,6 +78,16 @@
     "note": {
       "type": "string"
     },
+    "period_start": {
+      "type": "string",
+      "format": "date",
+      "description": "The first day of the period tested. The population is counted from it"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day of the period tested"
+    },
     "updated": {
       "type": "string",
       "format": "date",
