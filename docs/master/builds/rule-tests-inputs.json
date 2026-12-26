@@ -12,7 +12,7 @@
     "EE-348",
     "EE-558"
   ],
-  "no_design": "Tests of rules the kind contracts already state. No code under test changes, so there is nothing to design.",
+  "no_design": "Tests of rules the kind contracts already state, and a test that each of those rules has one. No code under test changes, so there is nothing to design.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -20,48 +20,44 @@
     "edge_cases": [
       {
         "source": "EE-348",
-        "case": "decision OnlyPersonDecides: only a person decides",
-        "test": "packages/naive/src/engine/kinds/decision-test.ts"
+        "case": "B5/idea-slot ConfirmedByPerson: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-inputs-cover-test.ts"
       },
       {
         "source": "EE-348",
-        "case": "idea-slot ConfirmedByPerson: a confirmed slot was confirmed by the person",
-        "test": "packages/naive/src/engine/kinds/idea-slot-test.ts"
+        "case": "B5/idea-slot InferredQuotesWords: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-inputs-cover-test.ts"
       },
       {
         "source": "EE-348",
-        "case": "idea-slot InferredQuotesWords: an inferred reading quotes the person's words",
-        "test": "packages/naive/src/engine/kinds/idea-slot-test.ts"
+        "case": "B5/idea-slot KeptReadingSureEnough: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-inputs-cover-test.ts"
       },
       {
         "source": "EE-348",
-        "case": "idea-slot KeptReadingSureEnough: an inferred reading below the no line is not kept",
-        "test": "packages/naive/src/engine/kinds/idea-slot-test.ts"
+        "case": "B6/decision OnlyPersonDecides: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-inputs-cover-test.ts"
       },
       {
         "source": "EE-348",
-        "case": "phase OneStepMoves: a phase change moves from the phase the person read",
-        "test": "packages/naive/src/engine/kinds/phase-test.ts"
+        "case": "B7/route NoDeadlock: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-inputs-cover-test.ts"
       },
       {
         "source": "EE-348",
-        "case": "route NoDeadlock: declaring writes never locks a route behind itself: some declared writer of each route can run from nothing",
-        "test": "packages/naive/src/engine/kinds/route-test.ts"
+        "case": "B8/request PersonOnlyPerson: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-inputs-cover-test.ts"
       },
       {
         "source": "EE-348",
-        "case": "request PersonOnlyPerson: only a person answers a request, and a person-only record is never made by an agent",
-        "test": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/program-test.ts"
+        "case": "C1/phase OneStepMoves: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-inputs-cover-test.ts"
       }
     ],
     "acceptance": [
-      "packages/naive/src/engine/kinds/decision-test.ts",
-      "packages/naive/src/engine/kinds/idea-slot-test.ts",
-      "packages/naive/src/engine/kinds/phase-test.ts",
-      "packages/naive/src/engine/kinds/route-test.ts",
-      "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/program-test.ts"
+      "packages/daedalus/scripts/rule-tests-inputs-cover-test.ts"
     ],
-    "skeleton": "4bb0264a65bfcbee06736ff1a12b90fd88424d7e",
+    "skeleton": "",
     "frozen": [],
     "agreed_by": "not agreed yet"
   }
