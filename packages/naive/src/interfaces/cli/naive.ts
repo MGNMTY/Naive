@@ -94,8 +94,10 @@
 //   naive process now                               only what cannot wait, such as a system that is down
 //   naive process answers [<id>] | change <answer>  the answers you gave that you may change, and one of them asked again
 //   naive process retry|end <question> --by <person>  let a run that is out of tries go on, or end a run
-//   naive metrics compute <metric> [--json]         works a metric's figure out the way the metric names (count, sum,
-//                                                   average or share), from its source records, and keeps the reading
+//   naive metrics compute <metric> [--on <day>] [--json]
+//                                                   works a metric's figure out the way the metric names (count, sum,
+//                                                   average or share), from its source records, and keeps the reading.
+//                                                   One that names a date covers this period, or the one that holds --on
 //   naive due [<function>] [--at <iso>] [--all] [--json]  which function workflows are due now and why, from each workflow's
 //                                                   trigger, the run log and the provenance log (EE-182)
 //   naive due record <function>/<workflow> [--outcome done|failed|skipped] [--by <who>]

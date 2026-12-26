@@ -82,6 +82,11 @@
           "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
           "description": "The number a sum or an average reads from each record, with a dot into an object, such as payable_amount.value"
         },
+        "dated_by": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "description": "The date that puts a record in the period the figure covers, such as issue_date. The period is the calendar day, week, month, quarter or year of the metric's frequency. A metric that names none covers every record"
+        },
         "which": {
           "type": "object",
           "required": [

@@ -65,7 +65,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/metric-period-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "5c5a405f8dcaf6d25243d93ee10f7fbd4d12dcaf",
     "frozen": [
       "packages/naive/src/interfaces/tests/metric-period-test.ts"
     ],
