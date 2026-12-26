@@ -7,9 +7,11 @@
 //   node packages/naive/src/interfaces/tests/connection-door-test.ts
 
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { blobRel } from "../../core/blobs.ts";
+import { batch } from "../../router/context.ts";
 import { call } from "../../router/router.ts";
 import { draft } from "../../engine/generators/connection.ts";
 import type { Connection } from "../../records/types/records.d.ts";
@@ -79,6 +81,67 @@ try {
 
   const check = spawnSync(process.execPath, [join(src, "checks/check-connections.ts"), dir], { encoding: "utf8", env: env() });
   expect("check-connections passes on what the door wrote, and counts the connected ones", check.status === 0 && /1 connections in 1 ventures/.test(check.stdout + check.stderr), check.stdout + check.stderr);
+
+  // ConnectOnlyByPerson (Connection.tla). No outside service is called: api.example.com stands in for the tool, so these
+  // cases hold Naive's own record and door to the rule and say nothing about a real sign-in.
+  const file = join(dir, "it/connections/calendar.json");
+  const calendar = { ...base, id: "calendar" };
+  const send = (status: string, over: Record<string, unknown>, id = "calendar"): Promise<Result> =>
+    call({ venture: "v", workspace: ws, route: `it/connections/${id}`, action: "write", input: { ...calendar, id, status }, ...over }) as Promise<Result>;
+  const now = (): string => (JSON.parse(readFileSync(file, "utf8")) as Connection).status ?? "declared";
+  await send("declared", { actor_id: "it-agent" });
+  const refusal = /only a person connects a tool for connection calendar/;
+  const listed = { route: "it/connections/calendar", action: "write", actor_id: "it-agent", input: { ...calendar, status: "connected" } };
+  const others: [string, () => Promise<Result | undefined>][] = [
+    ["the it agent", () => send("connected", { actor_id: "it-agent" })],
+    ["an agent whose call says it is a program's", () => send("connected", { actor: "agent", actor_id: "it-agent", via: "program" })],
+    ["an agent in a batch", async () => (await batch({ venture: "v", workspace: ws, via: "cli", calls: [listed] }) as { result: Result[] }).result[0]],
+  ];
+  for (const [who, tries] of others) {
+    const no = await tries();
+    expect(`ConnectOnlyByPerson, with a stand-in for the tool: ${who} is refused, and the connection stays declared`, no?.ok === false && refusal.test(no.error ?? "") && now() === "declared", no);
+  }
+  const posing = await send("connected", { actor: "person", provenance: { agent: { id: "it-agent" } } });
+  expect("ConnectOnlyByPerson, with a stand-in for the tool: an agent that makes the call as a person is refused", posing.ok === false && now() === "declared", posing);
+  const newborn = [await send("connected", { actor_id: "it-agent" }, "born"), await send("connected", { actor: "person" }, "born")];
+  expect("ConnectOnlyByPerson, with a stand-in for the tool: no new connection starts connected, for an agent or a person", newborn.every((r) => !r.ok) && !existsSync(join(dir, "it/connections/born.json")), newborn);
+
+  await Promise.all([send("connected", { actor_id: "it-agent" }), send("connected", { actor: "person" })]);
+  const lines = readFileSync(join(dir, "provenance.jsonl"), "utf8").trim().split("\n")
+    .map((line) => JSON.parse(line) as { entity: string; sha256: string; agent: { kind: string } }).filter((line) => line.entity === "it/connections/calendar.json");
+  const connecting = lines.find((line) => (JSON.parse(readFileSync(join(dir, blobRel(line.sha256)), "utf8")) as Connection).status === "connected");
+  expect("ConnectOnlyByPerson, with a stand-in for the tool: an agent and a person connect it at once, and the line that connected it is the person's", now() === "connected" && connecting?.agent.kind === "person", { now: now(), connecting });
+
+  // Calls failed, which only the system reports, so the record is put there as the system would leave it.
+  writeFileSync(file, JSON.stringify({ ...calendar, status: "failing" }, null, 2));
+  const revived = await send("connected", { actor_id: "it-agent" });
+  expect("ConnectOnlyByPerson, with a stand-in for the tool: an agent cannot write a failing connection back to connected", revived.ok === false && now() === "failing", revived);
+
+  // RevokedStays: a revoke that lands between an agent's check and its write is not undone. The outside tool is a
+  // stand-in here too: only Naive's own record and door run.
+  const pager = { ...base, id: "pager" }, at = join(dir, "it/connections/pager.json");
+  const status = (): string => (JSON.parse(readFileSync(at, "utf8")) as Connection).status ?? "declared";
+  for (const s of ["declared", "connected", "revoked"]) await send(s, { actor: "person" }, "pager");
+  for (const next of ["declared", "connected", "failing"]) for (const who of [{ actor: "person" }, { actor_id: "it-agent" }]) {
+    const r = await send(next, who, "pager");
+    expect(`RevokedStays, with a stand-in for the tool: ${who.actor_id ?? "a person"} writing ${next} on a revoked connection is refused`, !r.ok && status() === "revoked", r);
+  }
+  writeFileSync(at, JSON.stringify({ ...pager, status: "connected" }));
+  /** One write from its own process. `before` runs whole between that process's check and its write. */
+  const program = (input: unknown, who: Record<string, string>, before: string | null): string => `
+    import fs from "node:fs"; import { syncBuiltinESMExports } from "node:module"; import { spawnSync } from "node:child_process";
+    let done = false; const before = ${JSON.stringify(before)};
+    // The moment is the first file this process touches to write the record: the lock it takes for it, or the record itself.
+    const first = (f) => { if (before && !done && /it\\/connections|\\.naive\\/locks/.test(String(f))) { done = true;
+      const r = spawnSync(process.execPath, ["--input-type=module", "-e", before], { encoding: "utf8" }); console.log("the revoke answers", r.stdout.trim(), r.stderr.slice(-300)); } };
+    for (const name of ["writeFileSync", "openSync", "linkSync"]) { const real = fs[name]; fs[name] = (...args) => { if (name !== "openSync" || String(args[1]).includes("w")) args.slice(0, 2).forEach(first); return real(...args); }; }
+    syncBuiltinESMExports();
+    const { call } = await import(${JSON.stringify(join(src, "router/router.ts"))});
+    const r = await call(${JSON.stringify({ venture: "v", workspace: ws, route: "it/connections/pager", action: "write", ...who, input })});
+    console.log(JSON.stringify({ ok: r.ok, error: r.error }));`;
+  const revoke = program({ ...pager, status: "revoked" }, { actor: "person" }, null);
+  const edit = spawnSync(process.execPath, ["--input-type=module", "-e", program({ ...pager, status: "connected", note: "the key was rotated" }, { actor_id: "it-agent" }, revoke)], { encoding: "utf8", env: env() });
+  expect("RevokedStays, with a stand-in for the tool: a revoke that lands while an agent's edit is being written stays revoked", /the revoke answers \{"ok":true/.test(edit.stdout) && status() === "revoked", { status: status(), out: edit.stdout, err: edit.stderr.slice(-300) });
 } finally {
   rmSync(ws, { recursive: true, force: true });
 }

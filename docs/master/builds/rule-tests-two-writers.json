@@ -1,0 +1,36 @@
+{
+  "id": "rule-tests-two-writers",
+  "realizes": [
+    "C5"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-348",
+    "EE-558"
+  ],
+  "no_design": "Tests of two rules the kind contracts already state. No code under test changes, so there is nothing to design.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-348",
+        "case": "disclosure SentOnce: sent once, one after the other, two at once in one process and two at once in two processes",
+        "test": "packages/naive/src/interfaces/tests/disclose-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "connection RevokedStays: a revoked connection stays revoked, also when the revoke lands while an agent's edit is being written",
+        "test": "packages/naive/src/interfaces/tests/connection-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/disclose-test.ts",
+      "packages/naive/src/interfaces/tests/connection-door-test.ts"
+    ],
+    "skeleton": "2c9522ac2cacea15936342b49ac248ab719f724a",
+    "frozen": [],
+    "agreed_by": "not agreed yet"
+  }
+}

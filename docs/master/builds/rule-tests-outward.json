@@ -1,0 +1,64 @@
+{
+  "id": "rule-tests-outward",
+  "realizes": [
+    "C4",
+    "C5"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-348",
+    "EE-558"
+  ],
+  "no_design": "Tests of rules the kind contracts already state. No code under test changes, so there is nothing to design.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-348",
+        "case": "connection ConnectOnlyByPerson: connect only by a person",
+        "test": "packages/naive/src/engine/kinds/connection-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "connection ConnectOnlyByPerson: connect only by a person",
+        "test": "packages/naive/src/interfaces/tests/connection-door-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "disclosure OnlyPersonApproves: only a person approves",
+        "test": "packages/naive/src/interfaces/tests/disclose-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "disclosure NeverUnlogged: never delivered unlogged",
+        "test": "packages/naive/src/interfaces/tests/disclose-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "disclosure SentIsApproved: the bytes sent are the bytes approved",
+        "test": "packages/naive/src/interfaces/tests/disclose-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "meeting-agenda-item ClosedLeavesNoPendingItem: a closed meeting leaves no item pending",
+        "test": "packages/naive/src/interfaces/tests/record-door-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "meeting ClosedLeavesNoPendingItem: a closed meeting leaves no item pending",
+        "test": "packages/naive/src/interfaces/tests/record-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/connection-test.ts",
+      "packages/naive/src/interfaces/tests/connection-door-test.ts",
+      "packages/naive/src/interfaces/tests/disclose-test.ts",
+      "packages/naive/src/interfaces/tests/record-door-test.ts"
+    ],
+    "skeleton": "c7abe8c7903f899f61a2779b29985dc08eb74cc1",
+    "frozen": [],
+    "agreed_by": "not agreed yet"
+  }
+}
