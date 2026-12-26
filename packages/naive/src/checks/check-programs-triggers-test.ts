@@ -1,11 +1,11 @@
 // The typed triggers and the static trigger cycle check (B15 run lifecycle 8.3, model TriggerCycle.tla and its three
 // configs). Build spec typed-triggers, written before the bodies.
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { elementId } from "../core/element-id.ts";
 import { activity, process, task, unchecked, unwritten, type Program, type ProgramTrigger } from "../engine/program/program.ts";
 import { allPrograms } from "../functions/programs.ts";
+import { readSchema } from "../records/index.ts";
 import type { RecordHandle } from "../records/record-type.ts";
 import { routes } from "../records/routes/routes.ts";
 import { Bet } from "../records/types/bet.record.ts";
@@ -88,7 +88,7 @@ test("every shipped record-state trigger names its record type by handle, and ea
   for (const { id, type, state, fields } of found) {
     const module: Record<string, unknown> = await import(`../records/types/${type.id}.record.ts`);
     assert.ok(Object.values(module).includes(type), `${id} waits for ${type.id} by its handle`);
-    const schema: { readonly properties: Record<string, unknown> } = JSON.parse(readFileSync(new URL(`../records/${type.id}.schema.json`, import.meta.url), "utf8"));
+    const schema = readSchema(type.id) as { readonly properties: Record<string, unknown> };
     assert.ok(state !== undefined || fields?.length, `${id} says which state or field of ${type.id} it waits for`);
     for (const field of fields ?? []) assert.ok(field in schema.properties, `${id} waits for ${type.id}.${field}`);
   }
