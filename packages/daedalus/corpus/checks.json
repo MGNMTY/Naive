@@ -261,5 +261,41 @@
         "--check"
       ]
     }
+  },
+  {
+    "id": "daedalus:record-obligations",
+    "file": "packages/naive/src/checks/check-record-obligations.ts",
+    "about": "What each record type's class obliges is kept: no transactional record type has a dated table, and no count of unkept obligations rises above a baseline that only shrinks.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-record-obligations.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:document-fetching",
+    "file": "packages/naive/src/checks/check-document-fetching.ts",
+    "about": "Every section of every document names where it fetches from, each path resolves to a record type in the data model, and each field taken is one its schema defines.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-document-fetching.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:document-contents",
+    "file": "packages/naive/src/checks/check-document-contents.ts",
+    "about": "Every content item a function's register says its activity's document holds names a field that a record the activity writes defines, and no register's unheld count rises above its own baseline.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-document-contents.ts"
+      ]
+    }
   }
 ]
