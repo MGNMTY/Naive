@@ -1,9 +1,9 @@
-// The specification of the record types several functions share, held to itself. Green before anything is built: it
-// asks nothing of the repository but the record types a reference names.
+// The specification of the record types several functions share, held to itself. It asks two things of the repository:
+// that each type it specifies is in the data model, and the record types a reference names.
 //   node packages/naive/src/checks/needed-record-types-shared-spec-test.ts
 //
 // The acceptance test beside it (needed-record-types-shared-test.ts) holds the repository to the same specification,
-// and is red until a builder builds the types and the registers are on the branch.
+// and is red until the types are built and the registers are on the branch.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -38,11 +38,14 @@ for (const s of ASKED) {
   test(`${s.id}: every reference asked of it points at a record type the data model has`, () => assert.deepEqual(targetProblems(whole(s), known), []));
 }
 
-test("no type is specified twice, and none is in the data model yet", () => {
+test("no type is specified twice, and each is in the data model, as Torian agreed", () => {
   assert.equal(new Set(NEEDED.map((s) => s.id)).size, NEEDED.length);
-  assert.deepEqual(NEEDED.filter((s) => model.has(s.id)).map((s) => s.id), []);
+  assert.deepEqual(NEEDED.filter((s) => !model.has(s.id)).map((s) => s.id), []);
 });
-test("a record type that is to come is not in the data model, so the list of them cannot go stale", () => assert.deepEqual(TO_COME.filter((t) => model.has(t.id)).map((t) => t.id), []));
+test("of the record types that come from elsewhere, job-requisition alone is not in the data model yet, so the list of them cannot go stale", () => {
+  const elsewhere = TO_COME.filter((t) => !NEEDED.some((s) => s.id === t.id));
+  assert.deepEqual(elsewhere.filter((t) => !model.has(t.id)).map((t) => t.id), ["job-requisition"]);
+});
 
 // One fact has one specification. A type another pull request specifies is named here only under ASKED.
 for (const e of ELSEWHERE) test(`${e.id} is not specified here (${e.where})`, () => assert.equal(NEEDED.some((s) => s.id === e.id), false));
