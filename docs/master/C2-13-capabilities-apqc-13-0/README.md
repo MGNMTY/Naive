@@ -282,7 +282,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#organizational-change) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built: comparing a person's `organizational-change` with the version read |
+| 10 | open | not built (owner F-master): what happens when a second change is opened for one `project` while the first is still running |
 | 11 | answered | [a person ends it](kinds.md#organizational-change) |
 | 12 | answered | [the events](kinds.md#organizational-change) |
 
@@ -299,7 +299,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#project-step) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built: comparing a person's `project-step` with the version read |
+| 10 | open | not built (owner F-master): what happens when a second step of one `project` says the same `what` |
 | 11 | answered | [a person ends it](kinds.md#project-step) |
 | 12 | answered | [the events](kinds.md#project-step) |
 
@@ -316,7 +316,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#quality-characteristic) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built: comparing a person's `quality-characteristic` with the version read |
+| 10 | open | not built (owner F-master): what happens when a second entry names the same `trait` of the same `of` |
 | 11 | answered | [a person ends it](kinds.md#quality-characteristic) |
 | 12 | answered | [the events](kinds.md#quality-characteristic) |
 
@@ -333,7 +333,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#content-group) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built: comparing a person's `content-group` with the version read |
+| 10 | open | not built (owner F-master): what happens when a second group takes a `name`, or a word in `also_called`, that another group already has |
 | 11 | answered | [a person ends it](kinds.md#content-group) |
 | 12 | answered | [the events](kinds.md#content-group) |
 
@@ -350,7 +350,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#data-set) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built: comparing a person's `data-set` with the version read |
+| 10 | open | not built (owner F-master): what happens when a second set covers the same `covers` and `period`, which may be a new gathering or the same one twice |
 | 11 | answered | [a person ends it](kinds.md#data-set) |
 | 12 | answered | [the events](kinds.md#data-set) |
 
@@ -367,7 +367,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#environmental-aspect) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built: comparing a person's `environmental-aspect` with the version read |
+| 10 | open | not built (owner F-master): what happens when a second entry names the same `source` and the same effect |
 | 11 | answered | [a person ends it](kinds.md#environmental-aspect) |
 | 12 | answered | [the events](kinds.md#environmental-aspect) |
 
@@ -384,7 +384,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#sustainability-topic) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built: comparing a person's `sustainability-topic` with the version read |
+| 10 | open | not built (owner F-master): what happens when a second topic has the same `name`, or is part of another |
 | 11 | answered | [a person ends it](kinds.md#sustainability-topic) |
 | 12 | answered | [the events](kinds.md#sustainability-topic) |
 
@@ -418,7 +418,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#ehs-event) |
 | 8 | answered | [one write, no model](kinds.md#gap-table) |
 | 9 | answered | [no act of this kind](kinds.md#ehs-event) |
-| 10 | open | not built: comparing a person's `ehs-event` with the version read |
+| 10 | open | not built (owner F-master): what happens when two people report one event, by its `happened_on`, `time` and `place` |
 | 11 | answered | [a person ends it](kinds.md#ehs-event) |
 | 12 | open | not built: hiding the people on one event from other readers |
 
@@ -435,7 +435,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | answered | [a person corrects it](kinds.md#process-improvement) |
 | 8 | open | not built: a deadline on `judge_on` |
 | 9 | not applicable | it stays in the box |
-| 10 | open | not built: comparing a person's `process-improvement` with the version read |
+| 10 | open | not built (owner F-master): what happens when a second improvement is opened for one `process` and one problem while the first is still being tried |
 | 11 | answered | [a person ends it](kinds.md#process-improvement) |
 | 12 | answered | [the events](kinds.md#process-improvement) |
 

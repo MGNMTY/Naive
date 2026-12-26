@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-13-capabilities-apqc-13-0/README.md",
+  "anchor": "00d538accb0c16c4",
+  "owner": "F-master",
+  "text": "| 10 | open | not built (owner F-master): what happens when a second set covers the same `covers` and `period`, which may be a new gathering or the same one twice |"
+}
