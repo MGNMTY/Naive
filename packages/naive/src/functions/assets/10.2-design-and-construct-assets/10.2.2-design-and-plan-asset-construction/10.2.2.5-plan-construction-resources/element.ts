@@ -25,8 +25,8 @@ export const e10_2_2_5: Element = {
     cost: proposed({ record: ConstructionPlan }, TEMPLATE_DRAFT),
     short: proposed({ none: "no record says what gives way when labour or materials run short" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ConstructionPlan, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: ConstructionPlan, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: ConstructionPlan, place: "inside" },
     { record: Supplier, place: "inside" },

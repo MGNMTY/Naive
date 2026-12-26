@@ -32,8 +32,8 @@ export const e10_4_6: Element = {
     access: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     kept_until: proposed({ none: "no record says how long the trail of a part is kept" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PartDisposition, type: "stored", place: "inside" }], VIEW_DRAFT),
-  output_types: proposed(["stored"], VIEW_DRAFT),
+  outputs: [{ record: PartDisposition, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: PartDisposition, place: "inside" },
     { record: FixedAsset, place: "inside" },

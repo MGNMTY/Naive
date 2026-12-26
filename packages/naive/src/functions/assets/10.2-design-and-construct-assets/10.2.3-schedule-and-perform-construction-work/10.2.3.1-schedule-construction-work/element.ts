@@ -24,8 +24,8 @@ export const e10_2_3_1: Element = {
     clash: proposed({ none: "no record says which job gives way when two need the same day" }, TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ConstructionPlan, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: ConstructionPlan, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: ConstructionPlan, place: "inside" },
     { record: Permit, place: "inside" },

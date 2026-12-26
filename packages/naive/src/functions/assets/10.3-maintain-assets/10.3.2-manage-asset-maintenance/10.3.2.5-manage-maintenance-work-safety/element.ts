@@ -24,12 +24,12 @@ export const e10_3_2_5: Element = {
     evidence: proposed({ record: WorkOrder }, TEMPLATE_DRAFT),
     failed: proposed({ request: ReportHazardRequest, raised_by: E10_3_2_5 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: WorkOrder, type: "stored", place: "inside" },
     { record: ReportHazardRequest, type: "stored", place: "inside" },
     { record: SafeWorkPermit, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: WorkOrder, place: "inside" },
     { record: Risk, place: "inside" },

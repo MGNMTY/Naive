@@ -25,11 +25,11 @@ export const e10_2_2_2: Element = {
     check: proposed({ computed: ConstructionProgressComputation, from: E10_2_4_1 }, TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: ConstructionPlan, type: "stored", place: "inside" },
     { record: CostEstimate, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([{ record: ConstructionPlan, place: "inside" }], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),

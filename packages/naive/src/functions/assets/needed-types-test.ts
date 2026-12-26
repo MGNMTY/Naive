@@ -9,14 +9,14 @@ import { existsSync } from "node:fs";
 import { readDataModel, readSchema } from "../../records/index.ts";
 import { isOwed } from "../../records/record-type.ts";
 import type { Json } from "../../records/validate.ts";
-import { isProposed, isVerified } from "../metamodel/element.ts";
+import { valueOf } from "../metamodel/element.ts";
 import { elements } from "./elements.ts";
 import { NEEDED } from "./needed-types.ts";
 import { missingOf, missingOfFixedAsset, missingOfMaintenancePlan, type World } from "./needed-types-faults-for-tests.ts";
 import { TEST_RECORDS } from "./test-records.ts";
 import register from "./document-contents.json" with { type: "json" };
 
-const outputs = (x: unknown): readonly { readonly record: { readonly id: string } }[] => (isProposed(x) || isVerified(x) ? x.value as never : []);
+const outputs = (x: unknown): readonly { readonly record: { readonly id: string } }[] => (valueOf(x) ?? []) as never;
 const here: World = {
   model: readDataModel().records as never,
   schema: (type) => existsSync(new URL(`../../records/${type}.schema.json`, import.meta.url)) ? readSchema(type) as never : null,

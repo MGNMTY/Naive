@@ -27,11 +27,11 @@ export const e10_4_10_1: Element = {
     risks: proposed({ record: Risk }, TEMPLATE_DRAFT),
     accepted_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: WorkOrder, type: "stored", place: "inside" },
     { record: SiteClosure, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: FixedAsset, place: "inside" },
     { record: Risk, place: "inside" },

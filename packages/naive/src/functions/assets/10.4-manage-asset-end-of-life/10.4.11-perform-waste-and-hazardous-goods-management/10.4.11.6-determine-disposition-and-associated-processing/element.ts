@@ -27,11 +27,11 @@ export const e10_4_11_6: Element = {
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     consequences: proposed({ record: WasteManifest }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: DispositionRouteDecision, type: "stored", place: "inside" },
     { record: WasteStream, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: DispositionDue, place: "inside" },
     { record: HazardousSubstance, place: "inside" },

@@ -23,11 +23,11 @@ export const e10_4_11_5: Element = {
     by: proposed({ none: "the list is worked out from dates and amounts, and nobody judges it" }, TEMPLATE_DRAFT),
     next: proposed({ decision: DispositionRouteDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: DispositionDue, type: "computed", place: "inside", by: DispositionDueComputation },
     { record: WasteStream, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored","computed"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored","computed"],
   inputs: proposed([{ record: HazardousSubstance, place: "inside" }], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: AssetsAgent, place: "inside" }, CONTRACT_CHOICE),

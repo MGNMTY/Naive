@@ -28,15 +28,15 @@ export const e10_4_10_4: Element = {
     watched: proposed({ record: AccessGrant }, TEMPLATE_DRAFT),
     owner: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: FixedAsset, type: "stored", place: "inside" },
     { record: Lease, type: "stored", place: "inside" },
     { record: AccessGrant, type: "stored", place: "inside" },
     { record: HandoverPackDocument, type: "compiled", place: "inside" },
     { record: EndLeaseDecision, type: "stored", place: "inside" },
     { record: SiteClosure, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored","compiled"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored","compiled"],
   inputs: proposed([
     { record: Lease, place: "inside" },
     { record: FixedAsset, place: "inside" },
