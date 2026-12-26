@@ -7,7 +7,7 @@
   "held": 22,
   "partly": 23,
   "absent": 257,
-  "noHolder": 37,
+  "noHolder": 32,
   "uncovered": 0
  },
  "rows": [
@@ -1155,9 +1155,9 @@
      "item": "Which agreement is being changed, its date and the number of this amendment",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract links to no other contract; stakeholder-agreement, drafted and not yet on main, holds each change to a membership or partnership agreement in amendments",
+     "note": "a change is a contract of its own: contract.amends names the agreement it changes, contract.signed_on its date, and the number is its place among those that amend the same one",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "The two parties",
@@ -1179,15 +1179,15 @@
      "item": "Each term added, changed or removed",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms holds the terms as they stand; stakeholder-agreement, drafted and not yet on main, holds each change in amendments[].change",
+     "note": "contract.terms holds each term as changed or added, known by its id in the agreement it amends, and contract.removes names the ones taken out",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "The line that every other term still stands",
      "state": "absent",
      "fix": "drop",
-     "note": "fixed wording of the form and not a fact about the business; once contract has a link to the agreement it amends, any term not listed is unchanged",
+     "note": "fixed wording of the form and not a fact about the business; contract.amends says that any term not listed is unchanged",
      "fields": [],
      "holder": null
     },
@@ -1195,9 +1195,9 @@
      "item": "Who signed for each side, in what position and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "stakeholder-agreement, drafted and not yet on main, holds who signed for each side and the day in signers, and its draft has no position",
+     "note": "contract.signers holds the side, the person, their position and the day",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     }
    ]
   },
@@ -1833,9 +1833,9 @@
      "item": "The exact work the lawyer is asked to do, piece by piece",
      "state": "absent",
      "fix": "other-record",
-     "note": "legal-matter.name is a title; legal-brief, drafted and not yet on main, holds the work in tasks, each with who does it and its cost, and its draft has no due date for a task",
+     "note": "legal-matter.tasks holds each piece with what a lawyer has to know, the day it is due and what it may cost",
      "fields": [],
-     "holder": null
+     "holder": "legal-matter"
     },
     {
      "item": "The firm to be engaged, and whether a contract with it is already in place",
@@ -2497,17 +2497,17 @@
      "item": "The facts, and the evidence for each",
      "state": "absent",
      "fix": "other-record",
-     "note": "no field of legal-matter holds them; legal-brief, drafted and not yet on main, holds what happened in facts, as one text, and its draft has no evidence for each",
+     "note": "legal-matter.facts holds each fact with the routes of the records that show it",
      "fields": [],
-     "holder": null
+     "holder": "legal-matter"
     },
     {
      "item": "The next deadlines, such as the answer, a conference or the trial",
      "state": "absent",
      "fix": "other-record",
-     "note": "obligation.due_date, obligation.prep_days and obligation.owner hold each one, with the court as obligation.authority; legal-matter has only opened_on and closed_on",
+     "note": "legal-matter.dates holds each day that must not be missed, what is due and what sets it; one the court imposes as a duty is an obligation as well",
      "fields": [],
-     "holder": "obligation"
+     "holder": "legal-matter"
     },
     {
      "item": "What the other side demands, and each offer made so far",

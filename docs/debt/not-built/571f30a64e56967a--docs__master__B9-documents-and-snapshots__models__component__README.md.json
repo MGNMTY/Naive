@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B9-documents-and-snapshots/models/component/README.md",
+  "anchor": "571f30a64e56967a",
+  "owner": "F-master",
+  "text": "The table does not tell a computed component from a filled one once it is stale, so no guard keeps `DerivedIsNotApproved` there: that is not built."
+}

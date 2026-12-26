@@ -2,7 +2,7 @@
 
 Up: [the shared kernel](../../README.md)
 
-Sealed segments move to the archive with their root and checkpoint; replay from the checkpoint equals replay of every line. Its design is in [the timeline](../../timeline/README.md#archiving-old-segments).
+Sealed segments move to the archive with their root and checkpoint; replay from the checkpoint equals replay of every line.
 
 | File | Holds |
 |---|---|

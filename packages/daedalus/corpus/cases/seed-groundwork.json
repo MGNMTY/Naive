@@ -1,0 +1,169 @@
+[
+  {
+    "id": "groundwork-there",
+    "check": "daedalus:groundwork",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A design that keeps contact details has types with empty bodies, a finish line that failed, a recording, and an answer to EE-412 with the decision that replaces it.",
+    "edits": [
+      {
+        "write": "packages/naive/src/store/canary-contact.design.ts",
+        "text": "export const design = {\n  \"id\": \"canary-contact\",\n  \"groundwork\": {\n    \"done\": [\n      [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    ],\n    \"touches\": [\n      {\n        \"place\": \"records\"\n      }\n    ],\n    \"decidedBefore\": [\n      {\n        \"decision\": \"EE-412\",\n        \"holds\": false,\n        \"because\": \"The person who made it changed it: a founder has to be able to write to the people they interview.\"\n      }\n    ],\n    \"usedAs\": [\n      {\n        \"who\": \"a test founder who knows one test person\",\n        \"command\": [\n          \"node\",\n          \"packages/daedalus/src/groundwork/run-use.ts\",\n          \"packages/naive/src/store/canary-contact.use.ts\"\n        ],\n        \"recording\": \"packages/naive/src/store/canary-contact.recording.json\"\n      }\n    ]\n  },\n  \"aspectTests\": {\n    \"purpose\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"function\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"authority\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"behavior\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"structure\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"derivation\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"effects\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"observation\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    }\n  },\n  \"plumbing\": {\n    \"detail\": {\n      \"layer\": \"records\",\n      \"kind\": \"type\",\n      \"file\": \"packages/naive/src/store/canary-contact.ts\",\n      \"name\": \"ContactDetail\"\n    }\n  },\n  \"requirements\": [\n    {\n      \"id\": \"kept\",\n      \"place\": \"records\",\n      \"aspect\": \"structure\",\n      \"question\": \"works\",\n      \"says\": \"The name, email and phone of a person the founder contacts are kept in our database, apart from the interview.\",\n      \"plumbing\": [\n        \"detail\"\n      ],\n      \"proof\": {\n        \"run\": [\n          \"node\",\n          \"packages/naive/src/store/canary-contact-test.ts\"\n        ]\n      }\n    }\n  ],\n  \"outside\": [],\n  \"notApplicable\": []\n};\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact-test.ts",
+        "text": "import { test } from \"node:test\";\nimport { keep } from \"./canary-contact.ts\";\ntest(\"a contact is kept\", () => { keep({ name: \"Test Person\", email: \"test@example.com\", phone: \"none\" }); });\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact.before.json",
+        "text": "{\n  \"commit\": \"0000000000000000000000000000000000000000\",\n  \"at\": \"2026-12-25T21:03:00.000Z\",\n  \"words\": \"bca710e37770f110\",\n  \"done\": [\n    {\n      \"command\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ],\n      \"exit\": 1,\n      \"said\": \"not ok 1 - a contact is kept: not written yet\"\n    }\n  ],\n  \"decisions\": [\n    {\n      \"id\": \"EE-412\",\n      \"decision\": \"Contact details never enter a box. A record type's schema has no field for an email address, a phone number or a postal address, and no field with format email; a record type that points at a party, a person or a contact closes its schema (additionalProperties false), so such a field cannot ride along. The box keeps only an HMAC of a normalized handle, to recognize an address without being able to produce one. A check reads every record schema and holds today's exceptions in a baseline that may only shrink.\"\n    }\n  ]\n}\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact.use.ts",
+        "text": "export const use = { id: \"canary-contact\", who: \"a test founder who knows one test person\", wants: \"A founder keeps how to reach a person\", world: () => undefined, steps: [{ _tag: \"Row\", says: \"I read the row of the test person\", at: [\"records\"], sql: \"select 1\", sees: {} }] };\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact.recording.json",
+        "text": "{\n  \"use\": \"canary-contact\",\n  \"who\": \"a test founder who knows one test person\",\n  \"wants\": \"A founder keeps how to reach a person\",\n  \"commit\": \"0000000000000000000000000000000000000000\",\n  \"changed\": false,\n  \"at\": \"2026-12-25T21:03:00.000Z\",\n  \"steps\": [\n    {\n      \"step\": \"Row\",\n      \"says\": \"I read the row of the test person\",\n      \"at\": [\n        \"records\"\n      ],\n      \"did\": \"psql <database> -c 'select 1'\",\n      \"exit\": 1,\n      \"saw\": \"ERROR:  relation \\\"contact_detail\\\" does not exist\",\n      \"missing\": [\n        \"exit 0, and it was 1\"\n      ]\n    }\n  ]\n}\n"
+      },
+      {
+        "write": "docs/decisions/EE-99999.json",
+        "text": "{\n  \"id\": \"EE-99999\",\n  \"date\": \"2026-12-25\",\n  \"decision\": \"A person's name, email and phone are kept in one table, apart from everything else.\",\n  \"why\": \"A case of the canary.\",\n  \"status\": \"in-force\",\n  \"supersedes\": [\n    \"EE-412\"\n  ]\n}\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact.ts",
+        "text": "export interface ContactDetail { readonly name: string; readonly email: string; readonly phone: string }\nexport const keep = (_c: ContactDetail): void => { throw new Error(\"not written yet\"); };\n"
+      }
+    ],
+    "args": [
+      "packages/naive/src/store/canary-contact.design.ts"
+    ],
+    "expect": "pass"
+  },
+  {
+    "id": "groundwork-forgets-a-decision",
+    "check": "daedalus:groundwork",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The same design does not say that it breaks EE-412, which forbade it.",
+    "edits": [
+      {
+        "write": "packages/naive/src/store/canary-contact.design.ts",
+        "text": "export const design = {\n  \"id\": \"canary-contact\",\n  \"groundwork\": {\n    \"done\": [\n      [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    ],\n    \"touches\": [\n      {\n        \"place\": \"records\"\n      }\n    ],\n    \"decidedBefore\": [],\n    \"usedAs\": [\n      {\n        \"who\": \"a test founder who knows one test person\",\n        \"command\": [\n          \"node\",\n          \"packages/daedalus/src/groundwork/run-use.ts\",\n          \"packages/naive/src/store/canary-contact.use.ts\"\n        ],\n        \"recording\": \"packages/naive/src/store/canary-contact.recording.json\"\n      }\n    ]\n  },\n  \"aspectTests\": {\n    \"purpose\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"function\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"authority\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"behavior\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"structure\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"derivation\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"effects\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"observation\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    }\n  },\n  \"plumbing\": {\n    \"detail\": {\n      \"layer\": \"records\",\n      \"kind\": \"type\",\n      \"file\": \"packages/naive/src/store/canary-contact.ts\",\n      \"name\": \"ContactDetail\"\n    }\n  },\n  \"requirements\": [\n    {\n      \"id\": \"kept\",\n      \"place\": \"records\",\n      \"aspect\": \"structure\",\n      \"question\": \"works\",\n      \"says\": \"The name, email and phone of a person the founder contacts are kept in our database, apart from the interview.\",\n      \"plumbing\": [\n        \"detail\"\n      ],\n      \"proof\": {\n        \"run\": [\n          \"node\",\n          \"packages/naive/src/store/canary-contact-test.ts\"\n        ]\n      }\n    }\n  ],\n  \"outside\": [],\n  \"notApplicable\": []\n};\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact-test.ts",
+        "text": "import { test } from \"node:test\";\nimport { keep } from \"./canary-contact.ts\";\ntest(\"a contact is kept\", () => { keep({ name: \"Test Person\", email: \"test@example.com\", phone: \"none\" }); });\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact.before.json",
+        "text": "{\n  \"commit\": \"0000000000000000000000000000000000000000\",\n  \"at\": \"2026-12-25T21:03:00.000Z\",\n  \"words\": \"bca710e37770f110\",\n  \"done\": [\n    {\n      \"command\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ],\n      \"exit\": 1,\n      \"said\": \"not ok 1 - a contact is kept: not written yet\"\n    }\n  ],\n  \"decisions\": [\n    {\n      \"id\": \"EE-412\",\n      \"decision\": \"Contact details never enter a box. A record type's schema has no field for an email address, a phone number or a postal address, and no field with format email; a record type that points at a party, a person or a contact closes its schema (additionalProperties false), so such a field cannot ride along. The box keeps only an HMAC of a normalized handle, to recognize an address without being able to produce one. A check reads every record schema and holds today's exceptions in a baseline that may only shrink.\"\n    }\n  ]\n}\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact.use.ts",
+        "text": "export const use = { id: \"canary-contact\", who: \"a test founder who knows one test person\", wants: \"A founder keeps how to reach a person\", world: () => undefined, steps: [{ _tag: \"Row\", says: \"I read the row of the test person\", at: [\"records\"], sql: \"select 1\", sees: {} }] };\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact.recording.json",
+        "text": "{\n  \"use\": \"canary-contact\",\n  \"who\": \"a test founder who knows one test person\",\n  \"wants\": \"A founder keeps how to reach a person\",\n  \"commit\": \"0000000000000000000000000000000000000000\",\n  \"changed\": false,\n  \"at\": \"2026-12-25T21:03:00.000Z\",\n  \"steps\": [\n    {\n      \"step\": \"Row\",\n      \"says\": \"I read the row of the test person\",\n      \"at\": [\n        \"records\"\n      ],\n      \"did\": \"psql <database> -c 'select 1'\",\n      \"exit\": 1,\n      \"saw\": \"ERROR:  relation \\\"contact_detail\\\" does not exist\",\n      \"missing\": [\n        \"exit 0, and it was 1\"\n      ]\n    }\n  ]\n}\n"
+      },
+      {
+        "write": "docs/decisions/EE-99999.json",
+        "text": "{\n  \"id\": \"EE-99999\",\n  \"date\": \"2026-12-25\",\n  \"decision\": \"A person's name, email and phone are kept in one table, apart from everything else.\",\n  \"why\": \"A case of the canary.\",\n  \"status\": \"in-force\",\n  \"supersedes\": [\n    \"EE-412\"\n  ]\n}\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact.ts",
+        "text": "export interface ContactDetail { readonly name: string; readonly email: string; readonly phone: string }\nexport const keep = (_c: ContactDetail): void => { throw new Error(\"not written yet\"); };\n"
+      }
+    ],
+    "args": [
+      "packages/naive/src/store/canary-contact.design.ts"
+    ],
+    "expect": "fail",
+    "says": "EE-412 is not answered: \"Contact details never enter a box.\""
+  },
+  {
+    "id": "groundwork-no-running-code",
+    "check": "daedalus:groundwork",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The same design names a file that nobody has written.",
+    "edits": [
+      {
+        "write": "packages/naive/src/store/canary-contact.design.ts",
+        "text": "export const design = {\n  \"id\": \"canary-contact\",\n  \"groundwork\": {\n    \"done\": [\n      [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    ],\n    \"touches\": [\n      {\n        \"place\": \"records\"\n      }\n    ],\n    \"decidedBefore\": [\n      {\n        \"decision\": \"EE-412\",\n        \"holds\": false,\n        \"because\": \"The person who made it changed it: a founder has to be able to write to the people they interview.\"\n      }\n    ],\n    \"usedAs\": [\n      {\n        \"who\": \"a test founder who knows one test person\",\n        \"command\": [\n          \"node\",\n          \"packages/daedalus/src/groundwork/run-use.ts\",\n          \"packages/naive/src/store/canary-contact.use.ts\"\n        ],\n        \"recording\": \"packages/naive/src/store/canary-contact.recording.json\"\n      }\n    ]\n  },\n  \"aspectTests\": {\n    \"purpose\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"function\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"authority\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"behavior\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"structure\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"derivation\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"effects\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"observation\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    }\n  },\n  \"plumbing\": {\n    \"detail\": {\n      \"layer\": \"records\",\n      \"kind\": \"type\",\n      \"file\": \"packages/naive/src/store/canary-contact.ts\",\n      \"name\": \"ContactDetail\"\n    }\n  },\n  \"requirements\": [\n    {\n      \"id\": \"kept\",\n      \"place\": \"records\",\n      \"aspect\": \"structure\",\n      \"question\": \"works\",\n      \"says\": \"The name, email and phone of a person the founder contacts are kept in our database, apart from the interview.\",\n      \"plumbing\": [\n        \"detail\"\n      ],\n      \"proof\": {\n        \"run\": [\n          \"node\",\n          \"packages/naive/src/store/canary-contact-test.ts\"\n        ]\n      }\n    }\n  ],\n  \"outside\": [],\n  \"notApplicable\": []\n};\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact-test.ts",
+        "text": "import { test } from \"node:test\";\nimport { keep } from \"./canary-contact.ts\";\ntest(\"a contact is kept\", () => { keep({ name: \"Test Person\", email: \"test@example.com\", phone: \"none\" }); });\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact.before.json",
+        "text": "{\n  \"commit\": \"0000000000000000000000000000000000000000\",\n  \"at\": \"2026-12-25T21:03:00.000Z\",\n  \"words\": \"bca710e37770f110\",\n  \"done\": [\n    {\n      \"command\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ],\n      \"exit\": 1,\n      \"said\": \"not ok 1 - a contact is kept: not written yet\"\n    }\n  ],\n  \"decisions\": [\n    {\n      \"id\": \"EE-412\",\n      \"decision\": \"Contact details never enter a box. A record type's schema has no field for an email address, a phone number or a postal address, and no field with format email; a record type that points at a party, a person or a contact closes its schema (additionalProperties false), so such a field cannot ride along. The box keeps only an HMAC of a normalized handle, to recognize an address without being able to produce one. A check reads every record schema and holds today's exceptions in a baseline that may only shrink.\"\n    }\n  ]\n}\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact.use.ts",
+        "text": "export const use = { id: \"canary-contact\", who: \"a test founder who knows one test person\", wants: \"A founder keeps how to reach a person\", world: () => undefined, steps: [{ _tag: \"Row\", says: \"I read the row of the test person\", at: [\"records\"], sql: \"select 1\", sees: {} }] };\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact.recording.json",
+        "text": "{\n  \"use\": \"canary-contact\",\n  \"who\": \"a test founder who knows one test person\",\n  \"wants\": \"A founder keeps how to reach a person\",\n  \"commit\": \"0000000000000000000000000000000000000000\",\n  \"changed\": false,\n  \"at\": \"2026-12-25T21:03:00.000Z\",\n  \"steps\": [\n    {\n      \"step\": \"Row\",\n      \"says\": \"I read the row of the test person\",\n      \"at\": [\n        \"records\"\n      ],\n      \"did\": \"psql <database> -c 'select 1'\",\n      \"exit\": 1,\n      \"saw\": \"ERROR:  relation \\\"contact_detail\\\" does not exist\",\n      \"missing\": [\n        \"exit 0, and it was 1\"\n      ]\n    }\n  ]\n}\n"
+      },
+      {
+        "write": "docs/decisions/EE-99999.json",
+        "text": "{\n  \"id\": \"EE-99999\",\n  \"date\": \"2026-12-25\",\n  \"decision\": \"A person's name, email and phone are kept in one table, apart from everything else.\",\n  \"why\": \"A case of the canary.\",\n  \"status\": \"in-force\",\n  \"supersedes\": [\n    \"EE-412\"\n  ]\n}\n"
+      }
+    ],
+    "args": [
+      "packages/naive/src/store/canary-contact.design.ts"
+    ],
+    "expect": "fail",
+    "says": "no running code: packages/naive/src/store/canary-contact.ts is not in the repository"
+  },
+  {
+    "id": "groundwork-nobody-used-it",
+    "check": "daedalus:groundwork",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "The same design was never used by the person it is for.",
+    "edits": [
+      {
+        "write": "packages/naive/src/store/canary-contact.design.ts",
+        "text": "export const design = {\n  \"id\": \"canary-contact\",\n  \"groundwork\": {\n    \"done\": [\n      [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    ],\n    \"touches\": [\n      {\n        \"place\": \"records\"\n      }\n    ],\n    \"decidedBefore\": [\n      {\n        \"decision\": \"EE-412\",\n        \"holds\": false,\n        \"because\": \"The person who made it changed it: a founder has to be able to write to the people they interview.\"\n      }\n    ],\n    \"usedAs\": []\n  },\n  \"aspectTests\": {\n    \"purpose\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"function\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"authority\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"behavior\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"structure\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"derivation\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"effects\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    },\n    \"observation\": {\n      \"run\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ]\n    }\n  },\n  \"plumbing\": {\n    \"detail\": {\n      \"layer\": \"records\",\n      \"kind\": \"type\",\n      \"file\": \"packages/naive/src/store/canary-contact.ts\",\n      \"name\": \"ContactDetail\"\n    }\n  },\n  \"requirements\": [\n    {\n      \"id\": \"kept\",\n      \"place\": \"records\",\n      \"aspect\": \"structure\",\n      \"question\": \"works\",\n      \"says\": \"The name, email and phone of a person the founder contacts are kept in our database, apart from the interview.\",\n      \"plumbing\": [\n        \"detail\"\n      ],\n      \"proof\": {\n        \"run\": [\n          \"node\",\n          \"packages/naive/src/store/canary-contact-test.ts\"\n        ]\n      }\n    }\n  ],\n  \"outside\": [],\n  \"notApplicable\": []\n};\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact-test.ts",
+        "text": "import { test } from \"node:test\";\nimport { keep } from \"./canary-contact.ts\";\ntest(\"a contact is kept\", () => { keep({ name: \"Test Person\", email: \"test@example.com\", phone: \"none\" }); });\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact.before.json",
+        "text": "{\n  \"commit\": \"0000000000000000000000000000000000000000\",\n  \"at\": \"2026-12-25T21:03:00.000Z\",\n  \"words\": \"eec551a7395273cf\",\n  \"done\": [\n    {\n      \"command\": [\n        \"node\",\n        \"packages/naive/src/store/canary-contact-test.ts\"\n      ],\n      \"exit\": 1,\n      \"said\": \"not ok 1 - a contact is kept: not written yet\"\n    }\n  ],\n  \"decisions\": [\n    {\n      \"id\": \"EE-412\",\n      \"decision\": \"Contact details never enter a box. A record type's schema has no field for an email address, a phone number or a postal address, and no field with format email; a record type that points at a party, a person or a contact closes its schema (additionalProperties false), so such a field cannot ride along. The box keeps only an HMAC of a normalized handle, to recognize an address without being able to produce one. A check reads every record schema and holds today's exceptions in a baseline that may only shrink.\"\n    }\n  ]\n}\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact.use.ts",
+        "text": "export const use = { id: \"canary-contact\", who: \"a test founder who knows one test person\", wants: \"A founder keeps how to reach a person\", world: () => undefined, steps: [{ _tag: \"Row\", says: \"I read the row of the test person\", at: [\"records\"], sql: \"select 1\", sees: {} }] };\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact.recording.json",
+        "text": "{\n  \"use\": \"canary-contact\",\n  \"who\": \"a test founder who knows one test person\",\n  \"wants\": \"A founder keeps how to reach a person\",\n  \"commit\": \"0000000000000000000000000000000000000000\",\n  \"changed\": false,\n  \"at\": \"2026-12-25T21:03:00.000Z\",\n  \"steps\": [\n    {\n      \"step\": \"Row\",\n      \"says\": \"I read the row of the test person\",\n      \"at\": [\n        \"records\"\n      ],\n      \"did\": \"psql <database> -c 'select 1'\",\n      \"exit\": 1,\n      \"saw\": \"ERROR:  relation \\\"contact_detail\\\" does not exist\",\n      \"missing\": [\n        \"exit 0, and it was 1\"\n      ]\n    }\n  ]\n}\n"
+      },
+      {
+        "write": "docs/decisions/EE-99999.json",
+        "text": "{\n  \"id\": \"EE-99999\",\n  \"date\": \"2026-12-25\",\n  \"decision\": \"A person's name, email and phone are kept in one table, apart from everything else.\",\n  \"why\": \"A case of the canary.\",\n  \"status\": \"in-force\",\n  \"supersedes\": [\n    \"EE-412\"\n  ]\n}\n"
+      },
+      {
+        "write": "packages/naive/src/store/canary-contact.ts",
+        "text": "export interface ContactDetail { readonly name: string; readonly email: string; readonly phone: string }\nexport const keep = (_c: ContactDetail): void => { throw new Error(\"not written yet\"); };\n"
+      }
+    ],
+    "args": [
+      "packages/naive/src/store/canary-contact.design.ts"
+    ],
+    "expect": "fail",
+    "says": "used as a person: nobody has used it as the person it is for"
+  }
+]

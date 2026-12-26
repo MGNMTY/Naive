@@ -57,3 +57,26 @@ Torian asked on 2026-12-20 that Daedalus keep two reports apart, and each has it
 - A **critical path** is presented with [critical-path](../../../packages/daedalus/skills/critical-path/SKILL.md): the pull request execution playbook, measured in pull requests remaining (open vs not yet opened), sequential chain depth and concurrent width, with a milestone checkpoint, an exit condition and a checkpoint notification.
 
 The `--critical-path` flag above groups Release buckets by lifecycle phase and V-Model exit gate. It is a derived view of the plan, and it does not replace the pull request playbook in the critical-path work instruction.
+
+## Runtime view: Torian asks where the roadmap stands
+
+```mermaid
+sequenceDiagram
+  box A checkout of the repository (CI or a clone)
+  participant C as packages/daedalus/scripts/roadmap-state.ts
+  participant M as machine (roadmap-item kind)
+  end
+  box Repository main
+  participant R as plan, item files, views, ledger, decisions, build records
+  end
+  C->>R: read the plan and the records it names
+  C->>M: one node per item, view, ledger line and build
+  M->>M: derive each item: first failing gate
+  Note over M: B4 item: building (B15 does not read Implemented: yes); Strategy item: waiting (after B4)
+  M-->>C: phases with item states and failing gates
+  alt a view regresses (new not-built line)
+    M->>M: next read derives built, not done, and later items show waiting
+  end
+```
+
+End state: every read shows the true state, and no one edits status by hand.

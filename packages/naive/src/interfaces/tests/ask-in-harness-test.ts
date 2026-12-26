@@ -80,17 +80,9 @@ const harness = async (to: Business, capabilities: unknown, says: Says, page: st
     if (m.method === "elicitation/create" && says !== null) send({ jsonrpc: "2.0", id: m.id, result: { action: says } });
     for (const w of wakes) w();
   });
-  // The guard is idle time, not total time: it fails when the server says nothing for 40 seconds, never because a
-  // busy runner made the whole exchange slow. A hung server still fails it; a loaded one does not.
   const until = (is: (l: Line) => boolean): Promise<Line> => new Promise((done, fail) => {
-    const quiet = (): void => { fail(new Error(`nothing for 40 seconds, after:\n${lines.map((l) => JSON.stringify(l)).join("\n").slice(-3000)}`)); };
-    let late = setTimeout(quiet, 40_000);
-    const look = (): void => {
-      clearTimeout(late);
-      const l = lines.find(is);
-      if (l) { wakes.delete(look); done(l); return; }
-      late = setTimeout(quiet, 40_000);
-    };
+    const late = setTimeout(() => { fail(new Error(`not seen in time, after:\n${lines.map((l) => JSON.stringify(l)).join("\n").slice(-3000)}`)); }, 40_000);
+    const look = (): void => { const l = lines.find(is); if (l) { clearTimeout(late); wakes.delete(look); done(l); } };
     wakes.add(look); look();
   });
   const rpc = (method: string, params: unknown): Promise<Line> => { const id = ++n; send({ jsonrpc: "2.0", id, method, params }); return until((l) => l.id === id && l.method === undefined); };

@@ -9,7 +9,8 @@
 //
 // It fails when:
 //   - an item said to be held, or partly held, names a field that the schema of no record type defines;
-//   - an item said to be held, or partly held, names a record type the activity does not write;
+//   - an item said to be held names a record type the activity does not write (a partly held item may, because the
+//     rest of it is closed some other way, which its fix names);
 //   - an item not held names no way to close it (other-record, add-field or drop);
 //   - an item names a holder that is no record type, or names one when it is held or being dropped;
 //   - more items are unheld, or more of them name no holder, than that register's own baseline, which may only shrink;

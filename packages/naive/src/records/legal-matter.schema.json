@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "legal-matter.schema.json",
   "title": "Legal matter",
-  "description": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter. At <business>/relationships/matters/<id>.json (LEDES 1998B matter fields; UTBMS practice areas).",
+  "description": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It opens when the business writes the problem down, before a lawyer sees it: the facts, the question and the dates that must not be missed. It then holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter. At <business>/relationships/matters/<id>.json (LEDES 1998B matter fields; UTBMS practice areas).",
   "type": "object",
   "required": [
     "id",
@@ -201,6 +201,145 @@
               "withdrawn"
             ],
             "description": "What came of it"
+          }
+        }
+      }
+    },
+    "facts": {
+      "type": "array",
+      "description": "What happened, as the business knows it, one fact per line",
+      "items": {
+        "type": "object",
+        "required": [
+          "fact"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "fact": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The fact"
+          },
+          "evidence": {
+            "type": "array",
+            "description": "The routes of the records that show it",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The legal question the business needs answered"
+    },
+    "turns_on": {
+      "type": "array",
+      "description": "The laws, duties and contracts it turns on, by route where the business holds a record",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "could_lose": {
+      "type": "string",
+      "description": "What the business could lose. The sum, where there is one, is in exposure"
+    },
+    "could_win": {
+      "type": "string",
+      "description": "What the business could win"
+    },
+    "dates": {
+      "type": "array",
+      "description": "The dates that must not be missed",
+      "items": {
+        "type": "object",
+        "required": [
+          "on",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is due"
+          },
+          "from": {
+            "type": "string",
+            "description": "The route of the notice or contract that sets it"
+          }
+        }
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "description": "The pieces of work it breaks into. A piece given to a lawyer is asked for here, and what they did is counsel's own record",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "what",
+          "done_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the task, unique in the matter"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What must be done"
+          },
+          "done_by": {
+            "enum": [
+              "business",
+              "outside-counsel"
+            ],
+            "description": "Who does it"
+          },
+          "person": {
+            "type": "string",
+            "description": "The person id, for a task the business does itself"
+          },
+          "knowledge": {
+            "type": "string",
+            "description": "What a lawyer has to know, for a task given to one"
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it has to be done by"
+          },
+          "cost": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "description": "What it may cost",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
           }
         }
       }
