@@ -113,6 +113,9 @@ export const fanOut = (programs: AsWritten): ((_action: Action) => readonly stri
   };
 };
 
+/** The ones it starts a new run of. Pure. */
+export const newRuns = (programs: AsWritten): ((_action: Action) => readonly string[]) => fanOut(programs);
+
 /**
  * Whether two programs never write one key of one record: both only make new records of the type, or each says which keys
  * its tasks own and none is shared, or each says how its records are named and no name fits both, or one only makes new records and the other changes only its own subject's, or
