@@ -22,6 +22,20 @@
       "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-test.ts",
       "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-spec-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-test.ts",
+        "at": "8a276e34cd23adebffb816f50761b301395929cc",
+        "what": "The cases 'has to be written by' read an activity's outputs when they are declared, and not only while they are a proposal. Each still asks for the same writer and the same type.",
+        "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf"
+      },
+      {
+        "file": "packages/naive/src/engine/program/program-draft-test.ts",
+        "at": "0fa413906560b17d54e218412601bdfa357f9416",
+        "what": "The example of a type with no proposed stage is a recall written by 6.4.2 and no longer a legal matter written by 12.4.2, because a legal matter now belongs to the business. What the test asks for is unchanged.",
+        "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+      }
+    ]
   }
 }
