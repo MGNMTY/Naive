@@ -1,0 +1,43 @@
+{
+  "id": "preflight-agreed-text",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "no_design": "It repairs gates 5, 6 and the claims check of the preflight, whose rules the Build readiness view already states: a frozen spec's tests are not weakened, and one agent holds a build. It designs nothing new.",
+  "decisions": [
+    "EE-339"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D11 gate 6",
+        "case": "an acceptance test that the spec's frozen list leaves out is frozen all the same",
+        "test": "packages/daedalus/scripts/preflight-agreed-test.ts"
+      },
+      {
+        "source": "D11 gate 5",
+        "case": "a spec amended after it named a skeleton, still citing the old agreement, is not agreed; one put back, or agreed again, is",
+        "test": "packages/daedalus/scripts/preflight-agreed-test.ts"
+      },
+      {
+        "source": "D11 claims",
+        "case": "preflight.ts --claims ends with a verdict: the holder passes and everyone else is told who holds the build",
+        "test": "packages/daedalus/scripts/preflight-claims-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-agreed-test.ts",
+      "packages/daedalus/scripts/preflight-claims-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-agreed-test.ts",
+      "packages/daedalus/scripts/preflight-claims-test.ts"
+    ],
+    "agreed_by": "EE-339"
+  }
+}
