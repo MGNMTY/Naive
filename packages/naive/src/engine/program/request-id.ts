@@ -28,22 +28,32 @@ export type Want = { readonly wants: string; readonly about: { readonly type: st
  */
 const BETWEEN = "--";
 const TYPE = "[a-z][a-z0-9]*(?:-[a-z0-9]+)*";
-const NAME = new RegExp(`^wants-(${TYPE})(?:${BETWEEN}(${TYPE})${BETWEEN}(.+))?$`);
+const DAY = "\\d{4}-\\d{2}-\\d{2}";
+/** The day stands before the subject, where a type's first letter keeps the two apart. After the id it could be read as part of it. */
+const NAME = new RegExp(`^wants-(${TYPE})(?:(?:${BETWEEN}(${DAY}))?${BETWEEN}(${TYPE})${BETWEEN}(.+))?$`);
+
+/** Whether a text is a day of the calendar, written 2027-03-31. Pure. */
+const isDay = (text: string): boolean => {
+  const at = new Date(`${text}T00:00:00Z`);
+  return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === text;
+};
 
 /** The id of the one request for a record type, about a record when one is named. A person is never named: a request about somebody names the record that is about them. `due` is the day it falls due, given only for what falls due again. Pure. */
 export const requestIdFor = (type: Named, about?: About, due?: string | null): string => {
   if (about?.type.id === People.id) throw new Refused({ rule: "program-definition", message: `a request for ${type.id} is about a person, and a person's id may be their name: name the record that is about them` });
-  return [`wants-${type.id}`, ...(about ? [about.type.id, about.id] : [])].join(BETWEEN);
+  if (due && !about) throw new Refused({ rule: "program-definition", message: `a request for ${type.id} has the due day ${due} and names no record that falls due: name it` });
+  if (due && !isDay(due)) throw new Refused({ rule: "program-definition", message: `the due day of a request for ${type.id} is ${due}, and that is not a day: write it as 2027-03-31` });
+  return [`wants-${type.id}`, ...(due ? [due] : []), ...(about ? [about.type.id, about.id] : [])].join(BETWEEN);
 };
 
 /** What a request's name says it wants, or null for a name `requestIdFor` did not make. Pure. */
 export const wantIn = (id: string): Want | null => {
-  const [, wants, type, about] = NAME.exec(id) ?? [];
-  return wants === undefined ? null : { wants, about: type === undefined || about === undefined ? null : { type, id: about } };
+  const [, wants, due, type, about] = NAME.exec(id) ?? [];
+  return wants === undefined ? null : { wants, about: type === undefined || about === undefined ? null : { type, id: about }, ...(due === undefined ? {} : { due }) };
 };
 
-/** Whether a new record of a type answers the request with this name: it asks for any record of the type, or for one about a record that this one names. Pure. */
+/** Whether a new record of a type answers the request with this name: it asks for any record of the type, or for one about a record that this one names. One that falls due again stays open, because a record stated today does not say that the thing was done by its day. Pure. */
 export const isAnsweredBy = (request: string, type: Named, record: Rec): boolean => {
   const want = wantIn(request);
-  return want?.wants === type.id && (want.about === null || ownersOf({ id: want.about.type }, type.id, record).has(want.about.id));
+  return want?.wants === type.id && want.due === undefined && (want.about === null || ownersOf({ id: want.about.type }, type.id, record).has(want.about.id));
 };

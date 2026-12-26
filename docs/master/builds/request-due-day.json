@@ -39,7 +39,7 @@
     "acceptance": [
       "packages/naive/src/engine/program/request-due-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "609dc90c3d73ae73354698b2e545f851a1f5f9f7",
     "frozen": [
       "packages/naive/src/engine/program/request-due-test.ts"
     ],
