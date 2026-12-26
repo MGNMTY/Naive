@@ -60,7 +60,7 @@ export const design = {
       { decision: "EE-550", holds: true, because: "BPMN gives the order inside one process, on a small translator that refuses what it does not run. Flowable stays the way out, and nothing in the invitation needed it." },
       { decision: "EE-543", holds: true, because: "Inputs decide whether an activity can begin. A chart that has come to a task waits for them." },
       { decision: "EE-544", holds: true, because: "A run that lacks something still asks where the person works. The chart waits, and says nothing of how it is asked." },
-      { decision: "EE-546", holds: true, because: "The run is a workflow on Effect's engine, whose journal the platform keeps on Postgres. Nothing here names a store." },
+      { decision: "EE-546", holds: true, because: "The run is a workflow on Effect's engine, whose journal the Naive platform keeps on Postgres. Nothing here names a store." },
       { decision: "EE-548", holds: true, because: "A chart stays inside one process, so it orders levels 4 to 6 and says nothing of the levels that stay open." },
       { decision: "EE-549", holds: true, because: "The state of one thing stays on XState. A chart holds no state of a record." },
       { decision: "EE-553", holds: true, because: "A step that reaches an outside tool still asks the connection port. The chart only says when the step comes." },
