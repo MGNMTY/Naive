@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/human-capital/README.md",
+  "anchor": "36294ed3b78c20b0",
+  "owner": "F-workflows",
+  "text": "| [new-types.ts](./new-types.ts), [new-record-types.json](./new-record-types.json) | A proposal, not agreed yet: the record types the documents need that main lacks, why each is a fact, what was folded or is worked out, and three choices for a person. The types are not built, so [`new-types-test.ts`](./new-types-test.ts) fails until they are. |"
+}
