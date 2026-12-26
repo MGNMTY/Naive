@@ -5114,6 +5114,120 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "opportunity",
+    "record": "opportunity",
+    "schema": "opportunity.schema.json",
+    "field": "pipeline_stage",
+    "list": null,
+    "at": "pipeline_stage",
+    "part_id": null,
+    "says": "Where one possible sale stands. Sending an offer, agreeing terms and saying it is won are a person's.",
+    "fallback": "lead",
+    "states": {
+      "lead": {
+        "stage": "proposed"
+      },
+      "qualified": {
+        "stage": "open"
+      },
+      "proposal": {
+        "stage": "open"
+      },
+      "negotiation": {
+        "stage": "open"
+      },
+      "won": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "lost": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "capture": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} down first as a lead."
+      },
+      "qualify": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person says {id} is qualified, once the buyer, how they decide and a reason to act now are known."
+      },
+      "offer": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person sends an offer for {id}, a new one after terms were discussed included."
+      },
+      "negotiate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person records that terms of {id} are being agreed."
+      },
+      "win": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person says {id} is won, because the business is bound to deliver it."
+      },
+      "lose": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person gives {id} up."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "capture",
+        "to": "lead"
+      },
+      {
+        "from": "lead",
+        "on": "qualify",
+        "to": "qualified"
+      },
+      {
+        "from": [
+          "qualified",
+          "negotiation"
+        ],
+        "on": "offer",
+        "to": "proposal"
+      },
+      {
+        "from": "proposal",
+        "on": "negotiate",
+        "to": "negotiation"
+      },
+      {
+        "from": [
+          "proposal",
+          "negotiation"
+        ],
+        "on": "win",
+        "to": "won"
+      },
+      {
+        "from": [
+          "lead",
+          "qualified",
+          "proposal",
+          "negotiation"
+        ],
+        "on": "lose",
+        "to": "lost"
+      }
+    ]
+  },
+  {
     "kind": "org-unit",
     "record": "org-unit",
     "schema": "org-unit.schema.json",

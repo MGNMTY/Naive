@@ -51,7 +51,7 @@
       "packages/naive/src/engine/kinds/opportunity-kinds-test.ts",
       "packages/naive/src/interfaces/tests/opportunity-door-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "902cc1bd6291969c68590b34a84fc7837f2c3b51",
     "frozen": [
       "packages/naive/src/engine/kinds/opportunity-kinds-test.ts",
       "packages/naive/src/interfaces/tests/opportunity-door-test.ts"
