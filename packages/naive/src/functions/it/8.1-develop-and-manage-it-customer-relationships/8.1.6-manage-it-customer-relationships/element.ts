@@ -10,6 +10,11 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { Artifact } from "../../../../records/types/artifact.record.ts";
+import { StrategicInitiative } from "../../../../records/types/strategic-initiative.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
+import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
 
 const FunctionGoalChanged = owed("function-goal-changed", "trigger", "an event with no module yet", "a function's goals change");
 const ItRelationshipReviewDue = owed("it-relationship-review-due", "trigger", "a schedule with no module yet", "the review of the relationship between IT and its customers falls due");
@@ -33,6 +38,8 @@ export const e8_1_6: Element = {
   outputs: proposed([
     { record: RelationshipMechanismDecision, type: "stored", place: "inside" },
     { record: RequirementRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: Artifact, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -40,6 +47,10 @@ export const e8_1_6: Element = {
     { record: ItLandscape, place: "inside" },
     { record: Service, place: "inside" },
     { record: ItServiceCatalogDocument, place: "inside" },
+    { record: ServiceRequest, place: "inside" },
+    { record: StrategicInitiative, place: "inside" },
+    { record: Project, place: "inside" },
+    { record: ConfigurationItem, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

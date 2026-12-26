@@ -15,6 +15,11 @@ import { Goal } from "../../../../records/types/goal.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
 
 const ItSpendCrossedLine = owed("it-spend-crossed-line", "trigger", "an event with no module yet", "IT spend crosses a line");
 
@@ -40,6 +45,9 @@ export const e8_2_5: Element = {
     { record: ItMeasuresAndAllocationDecision, type: "stored", place: "inside" },
     { record: Control, type: "stored", place: "inside" },
     { record: ItPerformanceReportDocument, type: "compiled", place: "inside" },
+    { record: Metric, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: ChangeRequest, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored","compiled"], VIEW_DRAFT),
   inputs: proposed([
@@ -51,6 +59,8 @@ export const e8_2_5: Element = {
     { record: ItServicePerformance, place: "inside" },
     { record: Connection, place: "inside" },
     { record: Control, place: "inside" },
+    { record: MetricReading, place: "inside" },
+    { record: People, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

@@ -16,6 +16,11 @@ import { Policy } from "../../../../records/types/policy.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { SoftwareRelease } from "../../../../records/types/software-release.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { ItCalendarEntry } from "../../../../records/types/it-calendar-entry.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { Connection } from "../../../../records/types/connection.record.ts";
+import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
+import { Service } from "../../../../records/types/service.record.ts";
 
 const FirstDeployment = owed("first-deployment", "trigger", "an event with no module yet", "the first deployment");
 const DeploymentOutcomesCrossedLine = owed("deployment-outcomes-crossed-line", "trigger", "an event with no module yet", "deployment outcomes cross a line");
@@ -41,6 +46,9 @@ export const e8_6_1: Element = {
     { record: DeploymentStandardsDecision, type: "stored", place: "inside" },
     { record: Policy, type: "stored", place: "inside" },
     { record: DeploymentOutcomes, type: "computed", place: "inside", by: DeploymentOutcomesComputation },
+    { record: ItCalendarEntry, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: DecisionRights, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -48,6 +56,10 @@ export const e8_6_1: Element = {
     { record: TeamPlan, place: "inside" },
     { record: SoftwareRelease, place: "inside" },
     { record: ChangeRequest, place: "inside" },
+    { record: Connection, place: "inside" },
+    { record: ConfigurationItem, place: "inside" },
+    { record: Service, place: "inside" },
+    { record: Delegation, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: DecisionRights, source: BUSINESS },

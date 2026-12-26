@@ -12,6 +12,11 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { ProductCapability } from "../../../../records/types/product-capability.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
+import { Service } from "../../../../records/types/service.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
+import { Requirement } from "../../../../records/types/requirement.record.ts";
+import { Budget } from "../../../../records/types/budget.record.ts";
 
 const SolutionAdopted = owed("solution-adopted", "trigger", "an event with no module yet", "a solution is adopted");
 const EndOfLifeNoticeArrived = owed("end-of-life-notice-arrived", "trigger", "an event with no module yet", "a notice of end of life arrives");
@@ -37,6 +42,10 @@ export const e8_5_2: Element = {
   outputs: proposed([
     { record: SolutionLifecycleDecision, type: "stored", place: "inside" },
     { record: Connection, type: "stored", place: "inside" },
+    { record: Service, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Project, type: "stored", place: "inside" },
+    { record: ConfigurationItem, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -44,6 +53,8 @@ export const e8_5_2: Element = {
     { record: ProductCapability, place: "inside" },
     { record: Connection, place: "inside" },
     { record: SpendRegister, place: "inside" },
+    { record: Requirement, place: "inside" },
+    { record: Budget, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

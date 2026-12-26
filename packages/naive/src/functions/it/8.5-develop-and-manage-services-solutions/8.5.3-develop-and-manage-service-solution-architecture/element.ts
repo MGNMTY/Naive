@@ -16,6 +16,15 @@ import { InstructionFile } from "../../../../records/types/instruction-file.reco
 import { Product } from "../../../../records/types/product.record.ts";
 import { Requirement } from "../../../../records/types/requirement.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
+import { ItCalendarEntry } from "../../../../records/types/it-calendar-entry.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { ProjectStakeholderRegister } from "../../../../records/types/project-stakeholder-register.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
+import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
+import { Goal } from "../../../../records/types/goal.record.ts";
+import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { Policy } from "../../../../records/types/policy.record.ts";
 
 const SolutionDesigned = owed("solution-designed", "trigger", "an event with no module yet", "a solution is designed");
 const SolutionChanged = owed("solution-changed", "trigger", "an event with no module yet", "a solution is changed");
@@ -43,6 +52,12 @@ export const e8_5_3: Element = {
     { record: InstructionFile, type: "stored", place: "inside" },
     { record: ArchitectureConformance, type: "computed", place: "inside", by: ArchitectureConformanceComputation },
     { record: PolicyExceptionRequest, type: "stored", place: "inside" },
+    { record: ConfigurationItem, type: "stored", place: "inside" },
+    { record: Requirement, type: "stored", place: "inside" },
+    { record: ItCalendarEntry, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: ProjectStakeholderRegister, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -53,6 +68,11 @@ export const e8_5_3: Element = {
     { record: Requirement, place: "inside" },
     { record: Budget, place: "inside" },
     { record: VentureDataModel, place: "inside" },
+    { record: SpendRegister, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
+    { record: Goal, place: "inside" },
+    { record: TeamPlan, place: "inside" },
+    { record: Policy, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

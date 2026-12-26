@@ -14,6 +14,13 @@ import { Incident } from "../../../../records/types/incident.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
+import { Requirement } from "../../../../records/types/requirement.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
+import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
+import { Connection } from "../../../../records/types/connection.record.ts";
+import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
 
 const ServiceKindsChanged = owed("service-kinds-changed", "trigger", "an event with no module yet", "the services in the catalog change kind");
 
@@ -37,6 +44,12 @@ export const e8_2_4: Element = {
   outputs: proposed([
     { record: ServiceManagementStrategyDecision, type: "stored", place: "inside" },
     { record: ItPerformance, type: "computed", place: "inside", by: ItPerformanceComputation },
+    { record: Goal, type: "stored", place: "inside" },
+    { record: Service, type: "stored", place: "inside" },
+    { record: Requirement, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: Project, type: "stored", place: "inside" },
+    { record: ChangeRequest, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -44,6 +57,10 @@ export const e8_2_4: Element = {
     { record: SupportPolicy, place: "inside" },
     { record: Goal, place: "inside" },
     { record: Service, place: "inside" },
+    { record: Incident, place: "inside" },
+    { record: Connection, place: "inside" },
+    { record: SpendRegister, place: "inside" },
+    { record: People, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: DecisionRights, source: BUSINESS },

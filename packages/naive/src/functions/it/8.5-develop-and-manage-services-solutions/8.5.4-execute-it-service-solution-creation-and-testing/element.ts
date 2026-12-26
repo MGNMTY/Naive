@@ -17,6 +17,8 @@ import { Risk } from "../../../../records/types/risk.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
 import { VersionScope } from "../../../../records/types/version-scope.record.ts";
+import { Handoff } from "../../../../records/types/handoff.record.ts";
+import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
 
 const SolutionArchitectureDecided = owed("solution-architecture-decided", "trigger", "an event with no module yet", "a solution architecture is decided");
 const RequirementScheduled = owed("requirement-scheduled", "trigger", "an event with no module yet", "a requirement is scheduled");
@@ -38,7 +40,11 @@ export const e8_5_4: Element = {
     risks: proposed({ record: Risk }, TEMPLATE_DRAFT),
     accepted_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ChangeAsked, type: "stored", place: "inside" }], VIEW_DRAFT),
+  outputs: proposed([
+    { record: ChangeAsked, type: "stored", place: "inside" },
+    { record: Handoff, type: "stored", place: "inside" },
+    { record: ChangeRequest, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Product, place: "inside" },
@@ -47,6 +53,7 @@ export const e8_5_4: Element = {
     { record: ArchitecturePrinciple, place: "inside" },
     { record: InstructionFile, place: "inside" },
     { record: VentureDataModel, place: "inside" },
+    { record: VersionScope, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

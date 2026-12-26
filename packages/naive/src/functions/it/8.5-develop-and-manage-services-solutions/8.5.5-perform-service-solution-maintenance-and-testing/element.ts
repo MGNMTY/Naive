@@ -13,6 +13,8 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { InstructionFile } from "../../../../records/types/instruction-file.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
+import { Handoff } from "../../../../records/types/handoff.record.ts";
+import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
 
 const BugAssignedToSolution = owed("bug-assigned-to-solution", "trigger", "an event with no module yet", "a bug is assigned to a solution");
 const SupportCaseAssignedToSolution = owed("support-case-assigned-to-solution", "trigger", "an event with no module yet", "a support case is assigned to a solution");
@@ -34,7 +36,11 @@ export const e8_5_5: Element = {
     progress: proposed({ record: Bug }, TEMPLATE_DRAFT),
     ends: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ChangeAsked, type: "stored", place: "inside" }], VIEW_DRAFT),
+  outputs: proposed([
+    { record: ChangeAsked, type: "stored", place: "inside" },
+    { record: Handoff, type: "stored", place: "inside" },
+    { record: ChangeRequest, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Bug, place: "inside" },

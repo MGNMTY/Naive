@@ -15,6 +15,11 @@ import { Permission } from "../../../../records/types/permission.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import { SigningKey } from "../../../../records/types/signing-key.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { UserAccount } from "../../../../records/types/user-account.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { PenetrationTest } from "../../../../records/types/penetration-test.record.ts";
+import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
+import { Policy } from "../../../../records/types/policy.record.ts";
 
 const PersonChanged = owed("person-changed", "trigger", "an event with no module yet", "a person changes");
 const RoleAdded = owed("role-added", "trigger", "an event with no module yet", "a role is added");
@@ -42,6 +47,9 @@ export const e8_3_8: Element = {
     { record: Permission, type: "stored", place: "inside" },
     { record: Incident, type: "stored", place: "inside" },
     { record: AccessReview, type: "computed", place: "inside", by: AccessReviewComputation },
+    { record: UserAccount, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: PenetrationTest, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -49,6 +57,8 @@ export const e8_3_8: Element = {
     { record: TeamPlan, place: "inside" },
     { record: Connection, place: "inside" },
     { record: ServiceRequest, place: "inside" },
+    { record: ConfigurationItem, place: "inside" },
+    { record: Policy, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: Delegation, source: BUSINESS },

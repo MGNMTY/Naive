@@ -13,6 +13,17 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { SoftwareRelease } from "../../../../records/types/software-release.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
+import { CrisisArrangement } from "../../../../records/types/crisis-arrangement.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
+import { TrainingRecord } from "../../../../records/types/training-record.record.ts";
+import { Exercise } from "../../../../records/types/exercise.record.ts";
+import { Incident } from "../../../../records/types/incident.record.ts";
+import { Service } from "../../../../records/types/service.record.ts";
+import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
+import { Skill } from "../../../../records/types/skill.record.ts";
 
 // APQC PCF 8.0, element 20749, name: "Develop and execute IT resilience and continuity operations"
 // APQC PCF 8.0, element 20749, definition: "Create and execute a process to rapidly adapt and respond to any internal or external opportunity, demand, disruption, or threat in IT. Maintain continuous IT operations to protect employees, assets, and overall brand equity."
@@ -35,6 +46,11 @@ export const e8_3_7: Element = {
     { record: ChangeControlConformance, type: "computed", place: "inside", by: ChangeControlConformanceComputation },
     { record: ContinuityPlanRequest, type: "stored", place: "inside" },
     { record: TrainingRequest, type: "stored", place: "inside" },
+    { record: Project, type: "stored", place: "inside" },
+    { record: CrisisArrangement, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: TrainingPlan, type: "stored", place: "inside" },
+    { record: TrainingRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -43,6 +59,13 @@ export const e8_3_7: Element = {
     { record: ContinuityPlan, place: "inside" },
     { record: Supplier, place: "inside" },
     { record: Connection, place: "inside" },
+    { record: Exercise, place: "inside" },
+    { record: Incident, place: "inside" },
+    { record: Service, place: "inside" },
+    { record: ConfigurationItem, place: "inside" },
+    { record: Policy, place: "inside" },
+    { record: People, place: "inside" },
+    { record: Skill, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

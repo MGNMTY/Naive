@@ -11,6 +11,9 @@ import { Delegation } from "../../../../records/types/delegation.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { SystemTest } from "../../../../records/types/system-test.record.ts";
+import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
+import { Skill } from "../../../../records/types/skill.record.ts";
 
 const ChangeRaised = owed("change-raised", "trigger", "an event with no module yet", "a change is raised");
 
@@ -36,6 +39,8 @@ export const e8_6_2: Element = {
     { record: ChangeRequest, type: "stored", place: "inside" },
     { record: TrainingRequest, type: "stored", place: "inside" },
     { record: ImplementationCommunicationsDocument, type: "compiled", place: "inside" },
+    { record: SystemTest, type: "stored", place: "inside" },
+    { record: TrainingPlan, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","compiled"], VIEW_DRAFT),
   inputs: proposed([
@@ -43,6 +48,7 @@ export const e8_6_2: Element = {
     { record: TeamPlan, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
     { record: Service, place: "inside" },
+    { record: Skill, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

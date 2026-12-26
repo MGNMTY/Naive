@@ -13,6 +13,13 @@ import { Project } from "../../../../records/types/project.record.ts";
 import { Requirement } from "../../../../records/types/requirement.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
+import { StrategicInitiative } from "../../../../records/types/strategic-initiative.record.ts";
+import { ItCustomerNeed } from "../../../../records/types/it-customer-need.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { SystemTest } from "../../../../records/types/system-test.record.ts";
+import { ResearchSynthesis } from "../../../../records/types/research-synthesis.record.ts";
+import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
+import { Quote } from "../../../../records/types/quote.record.ts";
 
 const RequirementRaised = owed("requirement-raised", "trigger", "an event with no module yet", "a requirement is raised");
 const OpportunityRaised = owed("opportunity-raised", "trigger", "an event with no module yet", "an opportunity is raised");
@@ -36,6 +43,12 @@ export const e8_1_4: Element = {
   outputs: proposed([
     { record: ItBusinessCaseDecision, type: "stored", place: "inside" },
     { record: TransformationRoadmapDocument, type: "compiled", place: "inside" },
+    { record: StrategicInitiative, type: "stored", place: "inside" },
+    { record: ItCustomerNeed, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Project, type: "stored", place: "inside" },
+    { record: SystemTest, type: "stored", place: "inside" },
+    { record: ResearchSynthesis, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","compiled"], VIEW_DRAFT),
   inputs: proposed([
@@ -46,6 +59,8 @@ export const e8_1_4: Element = {
     { record: SpendRegister, place: "inside" },
     { record: Goal, place: "inside" },
     { record: Project, place: "inside" },
+    { record: ConfigurationItem, place: "inside" },
+    { record: Quote, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

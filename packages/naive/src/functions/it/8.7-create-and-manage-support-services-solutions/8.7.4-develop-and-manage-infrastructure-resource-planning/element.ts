@@ -16,6 +16,13 @@ import { Goal } from "../../../../records/types/goal.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
+import { Requirement } from "../../../../records/types/requirement.record.ts";
+import { Forecast } from "../../../../records/types/forecast.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { ContinuityPlan } from "../../../../records/types/continuity-plan.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 
 const InfrastructureCapacityCrossedLine = owed("infrastructure-capacity-crossed-line", "trigger", "an event with no module yet", "infrastructure capacity crosses a line");
 const BudgetCycleStarted = owed("budget-cycle-started", "trigger", "a schedule with no module yet", "the budget cycle starts");
@@ -42,6 +49,12 @@ export const e8_7_4: Element = {
     { record: InfrastructureCapacity, type: "computed", place: "inside", by: InfrastructureCapacityComputation },
     { record: ChangeAsked, type: "stored", place: "inside" },
     { record: BudgetRequest, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Metric, type: "stored", place: "inside" },
+    { record: Requirement, type: "stored", place: "inside" },
+    { record: ChangeRequest, type: "stored", place: "inside" },
+    { record: Forecast, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -51,6 +64,9 @@ export const e8_7_4: Element = {
     { record: FixedAsset, place: "inside" },
     { record: SpendRegister, place: "inside" },
     { record: Budget, place: "inside" },
+    { record: ContinuityPlan, place: "inside" },
+    { record: TeamPlan, place: "inside" },
+    { record: MetricReading, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

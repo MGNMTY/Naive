@@ -11,6 +11,9 @@ import { Budget } from "../../../../records/types/budget.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
+import { Artifact } from "../../../../records/types/artifact.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 
 const ProjectClosed = owed("project-closed", "trigger", "an event with no module yet", "a project closes");
 
@@ -32,6 +35,9 @@ export const e8_2_6: Element = {
   outputs: proposed([
     { record: ItPortfolioValue, type: "computed", place: "inside", by: ItPortfolioValueComputation },
     { record: PortfolioAdjustmentDecision, type: "stored", place: "inside" },
+    { record: Artifact, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Project, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -40,6 +46,7 @@ export const e8_2_6: Element = {
     { record: Budget, place: "inside" },
     { record: Goal, place: "inside" },
     { record: Service, place: "inside" },
+    { record: MetricReading, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

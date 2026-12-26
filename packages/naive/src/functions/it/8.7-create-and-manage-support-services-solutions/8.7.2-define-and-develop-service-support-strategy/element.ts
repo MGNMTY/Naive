@@ -15,6 +15,12 @@ import { SpendRegister } from "../../../../records/types/spend-register.record.t
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
+import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
+import { Process } from "../../../../records/types/process.record.ts";
+import { Connection } from "../../../../records/types/connection.record.ts";
 
 const FirstServiceRequestMade = owed("first-service-request-made", "trigger", "an event with no module yet", "the first service request is made");
 const SupportLoadCrossedLine = owed("support-load-crossed-line", "trigger", "an event with no module yet", "support load crosses a line");
@@ -39,6 +45,9 @@ export const e8_7_2: Element = {
   outputs: proposed([
     { record: ItSupportModelDecision, type: "stored", place: "inside" },
     { record: SupplierRequest, type: "stored", place: "inside" },
+    { record: Service, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -48,6 +57,10 @@ export const e8_7_2: Element = {
     { record: Service, place: "inside" },
     { record: TeamPlan, place: "inside" },
     { record: SpendRegister, place: "inside" },
+    { record: ConfigurationItem, place: "inside" },
+    { record: ServiceRequest, place: "inside" },
+    { record: Process, place: "inside" },
+    { record: Connection, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

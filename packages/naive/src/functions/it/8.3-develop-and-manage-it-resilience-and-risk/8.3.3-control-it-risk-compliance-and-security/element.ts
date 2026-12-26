@@ -19,6 +19,17 @@ import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Permission } from "../../../../records/types/permission.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
+import { SavedView } from "../../../../records/types/saved-view.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Process } from "../../../../records/types/process.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
+import { Skill } from "../../../../records/types/skill.record.ts";
+import { Service } from "../../../../records/types/service.record.ts";
+import { Incident } from "../../../../records/types/incident.record.ts";
+import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
+import { AuditFinding } from "../../../../records/types/audit-finding.record.ts";
 
 const ThreatIdentified = owed("threat-identified", "trigger", "an event with no module yet", "a new threat is identified");
 
@@ -44,6 +55,10 @@ export const e8_3_3: Element = {
     { record: Control, type: "stored", place: "inside" },
     { record: TrainingRequest, type: "stored", place: "inside" },
     { record: RiskReportingDecision, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: TrainingPlan, type: "stored", place: "inside" },
+    { record: SavedView, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -54,6 +69,14 @@ export const e8_3_3: Element = {
     { record: Connection, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
     { record: Permission, place: "inside" },
+    { record: Process, place: "inside" },
+    { record: People, place: "inside" },
+    { record: Skill, place: "inside" },
+    { record: Service, place: "inside" },
+    { record: Incident, place: "inside" },
+    { record: SpendRegister, place: "inside" },
+    { record: ControlTest, place: "inside" },
+    { record: AuditFinding, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

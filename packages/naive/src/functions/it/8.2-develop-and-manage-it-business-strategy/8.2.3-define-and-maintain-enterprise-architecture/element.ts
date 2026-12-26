@@ -18,6 +18,10 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
 
 const TechnologyStrategyDecided = owed("technology-strategy-decided", "trigger", "an event with no module yet", "a technology strategy is decided");
 const ArchitectureExceptionRequested = owed("architecture-exception-requested", "trigger", "a request with no module yet", "a design asks for an exception to the architecture principles");
@@ -42,6 +46,9 @@ export const e8_2_3: Element = {
   outputs: proposed([
     { record: ArchitecturePrinciple, type: "stored", place: "inside" },
     { record: PolicyExceptionRequest, type: "stored", place: "inside" },
+    { record: DecisionRights, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -49,6 +56,8 @@ export const e8_2_3: Element = {
     { record: VentureDataModel, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
     { record: Connection, place: "inside" },
+    { record: ChangeRequest, place: "inside" },
+    { record: Project, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

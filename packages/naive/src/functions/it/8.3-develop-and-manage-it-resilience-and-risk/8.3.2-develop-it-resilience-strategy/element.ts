@@ -12,6 +12,11 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
+import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
+import { Control } from "../../../../records/types/control.record.ts";
+import { Budget } from "../../../../records/types/budget.record.ts";
 
 const ItRiskToleranceDecided = owed("it-risk-tolerance-decided", "trigger", "an event with no module yet", "the IT risk tolerance is decided");
 const CriticalServiceAdded = owed("critical-service-added", "trigger", "an event with no module yet", "a critical service is added");
@@ -36,6 +41,8 @@ export const e8_3_2: Element = {
   outputs: proposed([
     { record: ItResilienceStrategyDecision, type: "stored", place: "inside" },
     { record: RiskEntryRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: Project, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -44,6 +51,9 @@ export const e8_3_2: Element = {
     { record: ItServiceLevel, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
     { record: SpendRegister, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
+    { record: Control, place: "inside" },
+    { record: Budget, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

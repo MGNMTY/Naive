@@ -12,6 +12,8 @@ import { SoftwareRelease } from "../../../../records/types/software-release.reco
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { TrainingRecord } from "../../../../records/types/training-record.record.ts";
+import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
 
 const ReleaseVerified = owed("release-verified", "trigger", "an event with no module yet", "a release is verified");
 
@@ -36,6 +38,7 @@ export const e8_6_5: Element = {
     { record: SoftwareRelease, type: "stored", place: "inside" },
     { record: CommunicationsRequest, type: "stored", place: "inside" },
     { record: TrainingRequest, type: "stored", place: "inside" },
+    { record: TrainingRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -44,6 +47,7 @@ export const e8_6_5: Element = {
     { record: SupportCase, place: "inside" },
     { record: TeamPlan, place: "inside" },
     { record: ServiceRequest, place: "inside" },
+    { record: TrainingPlan, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

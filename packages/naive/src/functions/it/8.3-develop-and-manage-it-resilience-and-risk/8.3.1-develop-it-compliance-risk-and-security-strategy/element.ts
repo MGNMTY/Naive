@@ -19,6 +19,15 @@ import { Goal } from "../../../../records/types/goal.record.ts";
 import { IndustryAnatomy } from "../../../../records/types/industry-anatomy.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { OrgUnit } from "../../../../records/types/org-unit.record.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
+import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
+import { Policy } from "../../../../records/types/policy.record.ts";
+import { Incident } from "../../../../records/types/incident.record.ts";
+import { Service } from "../../../../records/types/service.record.ts";
+import { ContinuityPlan } from "../../../../records/types/continuity-plan.record.ts";
 
 // APQC PCF 8.0, element 20707, name: "Develop IT compliance, risk, and security strategy"
 // APQC PCF 8.0, element 20707, definition: "Ensuring that the organization effectively manages IT and cybersecurity risks by developing rules, standards, and strategies that safeguard the confidentiality, integrity, and availability of IT and OT assets. Establish compliance objectives, align with recognized cybersecurity frameworks, and integrate IT and OT risk management to create a unified approach."
@@ -41,6 +50,10 @@ export const e8_3_1: Element = {
     { record: ItRiskToleranceDecision, type: "stored", place: "inside" },
     { record: RiskEntryRequest, type: "stored", place: "inside" },
     { record: Control, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: OrgUnit, type: "stored", place: "inside" },
+    { record: DecisionRights, type: "stored", place: "inside" },
+    { record: Goal, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -50,6 +63,13 @@ export const e8_3_1: Element = {
     { record: Constraints, place: "inside" },
     { record: Connection, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
+    { record: Contract, place: "inside" },
+    { record: MoneySummary, place: "inside" },
+    { record: People, place: "inside" },
+    { record: Policy, place: "inside" },
+    { record: Incident, place: "inside" },
+    { record: Service, place: "inside" },
+    { record: ContinuityPlan, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: DecisionRights, source: BUSINESS },

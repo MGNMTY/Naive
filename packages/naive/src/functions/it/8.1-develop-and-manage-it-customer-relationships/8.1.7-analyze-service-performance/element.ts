@@ -14,6 +14,12 @@ import { Incident } from "../../../../records/types/incident.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { Artifact } from "../../../../records/types/artifact.record.ts";
+import { Service } from "../../../../records/types/service.record.ts";
+import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 
 const ItServiceLevelBreached = owed("it-service-level-breached", "trigger", "an event with no module yet", "an IT service level is breached");
 
@@ -36,6 +42,9 @@ export const e8_1_7: Element = {
     { record: ItServicePerformance, type: "computed", place: "inside", by: ItServicePerformanceComputation },
     { record: BreachActionDecision, type: "stored", place: "inside" },
     { record: ItPerformanceReportDocument, type: "compiled", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: Artifact, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored","compiled"], VIEW_DRAFT),
   inputs: proposed([
@@ -45,6 +54,9 @@ export const e8_1_7: Element = {
     { record: SupportCase, place: "inside" },
     { record: Bug, place: "inside" },
     { record: SpendRegister, place: "inside" },
+    { record: Service, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
+    { record: MetricReading, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

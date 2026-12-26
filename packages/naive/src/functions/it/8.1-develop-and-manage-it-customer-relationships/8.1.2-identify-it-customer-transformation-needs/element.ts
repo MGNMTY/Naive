@@ -19,6 +19,8 @@ import { Product } from "../../../../records/types/product.record.ts";
 import { Requirement } from "../../../../records/types/requirement.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
+import { ItCustomerNeed } from "../../../../records/types/it-customer-need.record.ts";
+import { Vision } from "../../../../records/types/vision.record.ts";
 
 // APQC PCF 8.0, element 20612, name: "Identify IT customer transformation needs"
 // APQC PCF 8.0, element 20612, definition: "Identifying changing needs of staff dependent on information technology based on continuous improvement to deliver results according to organizational goals. This is inclusive of all forms of new and evolving technology such as artificial intelligence (AI)."
@@ -41,6 +43,9 @@ export const e8_1_2: Element = {
     { record: ItVisionDecision, type: "stored", place: "inside" },
     { record: ItLandscape, type: "computed", place: "inside", by: ItLandscapeComputation },
     { record: Service, type: "stored", place: "inside" },
+    { record: ItCustomerNeed, type: "stored", place: "inside" },
+    { record: Requirement, type: "stored", place: "inside" },
+    { record: Goal, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -51,6 +56,7 @@ export const e8_1_2: Element = {
     { record: Connection, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
     { record: SpendRegister, place: "inside" },
+    { record: Vision, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: VenturePhaseControl, source: BUSINESS },

@@ -17,6 +17,7 @@ import { Permission } from "../../../../records/types/permission.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { ItCustomerNeed } from "../../../../records/types/it-customer-need.record.ts";
 
 const AgentRoleJoined = owed("agent-role-joined", "trigger", "an event with no module yet", "an agent role joins");
 const AgentRoleLeft = owed("agent-role-left", "trigger", "an event with no module yet", "an agent role leaves");
@@ -41,6 +42,7 @@ export const e8_1_1: Element = {
   outputs: proposed([
     { record: Service, type: "stored", place: "inside" },
     { record: ItCustomerCapability, type: "computed", place: "inside", by: ItCustomerCapabilityComputation },
+    { record: ItCustomerNeed, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([

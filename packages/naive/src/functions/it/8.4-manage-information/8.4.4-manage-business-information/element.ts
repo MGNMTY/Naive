@@ -9,6 +9,11 @@ import { ConnectionFailed, InformationHealth, InformationHealthComputation, ItAg
 import { owed } from "../../../../records/record-type.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { Permission } from "../../../../records/types/permission.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
+import { KnowledgeSources } from "../../../../records/types/knowledge-sources.record.ts";
+import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
+import { Policy } from "../../../../records/types/policy.record.ts";
 
 const SyncCadencePassed = owed("sync-cadence-passed", "trigger", "a schedule with no module yet", "a sync cadence passes");
 
@@ -29,12 +34,20 @@ export const e8_4_4: Element = {
     failure: proposed({ record: Connection }, TEMPLATE_DRAFT),
     owner: proposed({ record: SystemOfRecord }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: InformationHealth, type: "computed", place: "inside", by: InformationHealthComputation }], VIEW_DRAFT),
-  output_types: proposed(["computed"], VIEW_DRAFT),
+  outputs: proposed([
+    { record: InformationHealth, type: "computed", place: "inside", by: InformationHealthComputation },
+    { record: Request, type: "stored", place: "inside" },
+    { record: Connection, type: "stored", place: "inside" },
+    { record: VentureDataModel, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
+  output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: SystemOfRecord, place: "inside" },
     { record: Connection, place: "inside" },
     { record: Permission, place: "inside" },
+    { record: KnowledgeSources, place: "inside" },
+    { record: ConfigurationItem, place: "inside" },
+    { record: Policy, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

@@ -16,6 +16,11 @@ import { Product } from "../../../../records/types/product.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
+import { Obligation } from "../../../../records/types/obligation.record.ts";
 
 const ServiceCatalogChanged = owed("service-catalog-changed", "trigger", "an event with no module yet", "the service catalog changes");
 
@@ -39,6 +44,8 @@ export const e8_7_1: Element = {
   outputs: proposed([
     { record: ItDeliveryModelDecision, type: "stored", place: "inside" },
     { record: SupplierRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -48,6 +55,10 @@ export const e8_7_1: Element = {
     { record: SpendRegister, place: "inside" },
     { record: Budget, place: "inside" },
     { record: Supplier, place: "inside" },
+    { record: TeamPlan, place: "inside" },
+    { record: DecisionRights, place: "inside" },
+    { record: ConfigurationItem, place: "inside" },
+    { record: Obligation, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

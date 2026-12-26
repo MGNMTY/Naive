@@ -15,6 +15,8 @@ import { Permission } from "../../../../records/types/permission.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
+import { UserAccount } from "../../../../records/types/user-account.record.ts";
+import { SystemTest } from "../../../../records/types/system-test.record.ts";
 
 const PersonAskedForHelp = owed("person-asked-for-help", "trigger", "a request with no module yet", "a person asks for help");
 const AgentAskedForHelp = owed("agent-asked-for-help", "trigger", "a request with no module yet", "an agent asks for help");
@@ -39,6 +41,8 @@ export const e8_7_8: Element = {
   outputs: proposed([
     { record: ServiceRequest, type: "stored", place: "inside" },
     { record: Incident, type: "stored", place: "inside" },
+    { record: UserAccount, type: "stored", place: "inside" },
+    { record: SystemTest, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

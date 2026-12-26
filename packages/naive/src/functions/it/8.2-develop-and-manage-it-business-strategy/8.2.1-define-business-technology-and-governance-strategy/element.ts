@@ -15,6 +15,10 @@ import { Goal } from "../../../../records/types/goal.record.ts";
 import { IndustryAnatomy } from "../../../../records/types/industry-anatomy.record.ts";
 import { StrategicInitiative } from "../../../../records/types/strategic-initiative.record.ts";
 import { Swot } from "../../../../records/types/swot.record.ts";
+import { ResearchSynthesis } from "../../../../records/types/research-synthesis.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Process } from "../../../../records/types/process.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 
 // APQC PCF 8.0, element 20653, name: "Define business technology and governance strategy"
 // APQC PCF 8.0, element 20653, definition: "Defining the need of technology in business and systematic implementation of IT investments. This is inclusive of all forms of new and evolving technology such as artificial intelligence (AI). It comprises of assessing competitive technology components to ensure structural analysis, development, usage and security of technology for efficient business operations."
@@ -37,6 +41,9 @@ export const e8_2_1: Element = {
     { record: TechnologyStrategyDecision, type: "stored", place: "inside" },
     { record: ArchitecturePrinciple, type: "stored", place: "inside" },
     { record: ItAlignment, type: "computed", place: "inside", by: ItAlignmentComputation },
+    { record: ResearchSynthesis, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: StrategicInitiative, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -46,6 +53,8 @@ export const e8_2_1: Element = {
     { record: IndustryAnatomy, place: "inside" },
     { record: Connection, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
+    { record: Process, place: "inside" },
+    { record: MetricReading, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: DecisionRights, source: BUSINESS },

@@ -13,6 +13,12 @@ import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Requirement } from "../../../../records/types/requirement.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
+import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
+import { Policy } from "../../../../records/types/policy.record.ts";
 
 const GoalNeedsMissingData = owed("goal-needs-missing-data", "trigger", "an event with no module yet", "a goal needs data the business does not hold");
 
@@ -36,6 +42,10 @@ export const e8_4_1: Element = {
   outputs: proposed([
     { record: DataObjectivesAndGovernanceDecision, type: "stored", place: "inside" },
     { record: DataCapability, type: "computed", place: "inside", by: DataCapabilityComputation },
+    { record: Goal, type: "stored", place: "inside" },
+    { record: DecisionRights, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: ServiceRequest, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -43,6 +53,10 @@ export const e8_4_1: Element = {
     { record: Requirement, place: "inside" },
     { record: SystemOfRecord, place: "inside" },
     { record: Connection, place: "inside" },
+    { record: VentureDataModel, place: "inside" },
+    { record: Metric, place: "inside" },
+    { record: People, place: "inside" },
+    { record: Policy, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

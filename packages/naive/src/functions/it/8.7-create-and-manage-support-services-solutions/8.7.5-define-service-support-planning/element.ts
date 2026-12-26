@@ -17,6 +17,15 @@ import { Supplier } from "../../../../records/types/supplier.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
+import { ItCustomerNeed } from "../../../../records/types/it-customer-need.record.ts";
+import { ShiftSchedule } from "../../../../records/types/shift-schedule.record.ts";
+import { Service } from "../../../../records/types/service.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
+import { Skill } from "../../../../records/types/skill.record.ts";
+import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
 
 const SupportCaseMayHaveRunLong = owed("support-case-may-have-run-long", "trigger", "a schedule with no module yet", "a support case could have run long since the last run");
 
@@ -43,6 +52,12 @@ export const e8_7_5: Element = {
     { record: Incident, type: "stored", place: "inside" },
     { record: EscalationDecision, type: "stored", place: "inside" },
     { record: KnowledgeArticleRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: TrainingPlan, type: "stored", place: "inside" },
+    { record: ItCustomerNeed, type: "stored", place: "inside" },
+    { record: ShiftSchedule, type: "stored", place: "inside" },
+    { record: Service, type: "stored", place: "inside" },
+    { record: Metric, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -53,6 +68,9 @@ export const e8_7_5: Element = {
     { record: Supplier, place: "inside" },
     { record: Postmortem, place: "inside" },
     { record: TeamPlan, place: "inside" },
+    { record: Skill, place: "inside" },
+    { record: ChangeRequest, place: "inside" },
+    { record: People, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

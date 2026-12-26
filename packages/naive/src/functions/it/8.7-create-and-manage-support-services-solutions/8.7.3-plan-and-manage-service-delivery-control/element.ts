@@ -11,6 +11,7 @@ import { Process } from "../../../../records/types/process.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { ItCalendarEntry } from "../../../../records/types/it-calendar-entry.record.ts";
 
 // APQC PCF 8.0, element 20880, name: "Plan and manage service delivery control"
 // APQC PCF 8.0, element 20880, definition: "Determine and manage service delivery flow across different business functions. Understand the level of services needed by different stakeholders. Identify major service delivery touch points and criticality associated. Ensure timely communication with users."
@@ -28,7 +29,10 @@ export const e8_7_3: Element = {
     evidence: proposed({ computed: OperationsHealthComputation, from: E8_7_6_2 }, TEMPLATE_DRAFT),
     failed: proposed({ record: Incident }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: OperationsPlanDecision, type: "stored", place: "inside" }], VIEW_DRAFT),
+  outputs: proposed([
+    { record: OperationsPlanDecision, type: "stored", place: "inside" },
+    { record: ItCalendarEntry, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Service, place: "inside" },

@@ -14,6 +14,7 @@ import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { SoftwareRelease } from "../../../../records/types/software-release.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { SystemTest } from "../../../../records/types/system-test.record.ts";
 
 const ApprovedChangeWindowOpened = owed("approved-change-window-opened", "trigger", "a schedule with no module yet", "an approved change's window opens");
 
@@ -37,6 +38,7 @@ export const e8_6_4: Element = {
   outputs: proposed([
     { record: SoftwareRelease, type: "stored", place: "inside" },
     { record: Connection, type: "stored", place: "inside" },
+    { record: SystemTest, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

@@ -12,6 +12,17 @@ import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Incident } from "../../../../records/types/incident.record.ts";
 import { Postmortem } from "../../../../records/types/postmortem.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
+import { JobRun } from "../../../../records/types/job-run.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { ItCalendarEntry } from "../../../../records/types/it-calendar-entry.record.ts";
+import { Artifact } from "../../../../records/types/artifact.record.ts";
+import { SecurityAlert } from "../../../../records/types/security-alert.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
+import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
+import { Policy } from "../../../../records/types/policy.record.ts";
 
 const ProbeFailed = owed("probe-failed", "trigger", "an event with no module yet", "a probe fails");
 const CheckFailed = owed("check-failed", "trigger", "an event with no module yet", "a check fails");
@@ -37,6 +48,15 @@ export const e8_7_6: Element = {
   outputs: proposed([
     { record: Incident, type: "stored", place: "inside" },
     { record: OperationsHealth, type: "computed", place: "inside", by: OperationsHealthComputation },
+    { record: Service, type: "stored", place: "inside" },
+    { record: Metric, type: "stored", place: "inside" },
+    { record: MetricReading, type: "stored", place: "inside" },
+    { record: JobRun, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: ItCalendarEntry, type: "stored", place: "inside" },
+    { record: Artifact, type: "stored", place: "inside" },
+    { record: SecurityAlert, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -46,6 +66,9 @@ export const e8_7_6: Element = {
     { record: ContinuityPlan, place: "inside" },
     { record: FixedAsset, place: "inside" },
     { record: Postmortem, place: "inside" },
+    { record: People, place: "inside" },
+    { record: ServiceRequest, place: "inside" },
+    { record: Policy, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

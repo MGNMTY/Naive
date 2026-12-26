@@ -12,6 +12,13 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { IndustryAnatomy } from "../../../../records/types/industry-anatomy.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
+import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
+import { ResearchSynthesis } from "../../../../records/types/research-synthesis.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Constraints } from "../../../../records/types/constraints.record.ts";
+import { Policy } from "../../../../records/types/policy.record.ts";
 
 const TechnologyConceptNamed = owed("technology-concept-named", "trigger", "an event with no module yet", "the strategic intelligence on technology names a concept");
 const TechnologyResearchReviewDue = owed("technology-research-review-due", "trigger", "a schedule with no module yet", "a technology research review falls due");
@@ -33,13 +40,24 @@ export const e8_2_7: Element = {
     progress: proposed({ decision: PromoteConceptDecision }, TEMPLATE_DRAFT),
     ends: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PromoteConceptDecision, type: "stored", place: "inside" }], VIEW_DRAFT),
+  outputs: proposed([
+    { record: PromoteConceptDecision, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: PreRegistration, type: "stored", place: "inside" },
+    { record: ConfigurationItem, type: "stored", place: "inside" },
+    { record: ResearchSynthesis, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Project, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Goal, place: "inside" },
     { record: Bet, place: "inside" },
     { record: Project, place: "inside" },
     { record: IndustryAnatomy, place: "inside" },
+    { record: Constraints, place: "inside" },
+    { record: Policy, place: "inside" },
+    { record: Budget, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

@@ -16,6 +16,8 @@ import { ProductCapability } from "../../../../records/types/product-capability.
 import { Product } from "../../../../records/types/product.record.ts";
 import { Requirement } from "../../../../records/types/requirement.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 const ToolRequested = owed("tool-requested", "trigger", "a request with no module yet", "a tool is asked for");
 
@@ -41,6 +43,9 @@ export const e8_5_1: Element = {
     { record: InstructionFile, type: "stored", place: "inside" },
     { record: BuildOrBuyDecision, type: "stored", place: "inside" },
     { record: PolicyExceptionRequest, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: DecisionRights, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

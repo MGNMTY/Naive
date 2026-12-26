@@ -17,6 +17,10 @@ import { ControlTest } from "../../../../records/types/control-test.record.ts";
 import { Control } from "../../../../records/types/control.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Permission } from "../../../../records/types/permission.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { AuditFinding } from "../../../../records/types/audit-finding.record.ts";
+import { Supplier } from "../../../../records/types/supplier.record.ts";
 
 const AuditorAsked = owed("auditor-asked", "trigger", "a request with no module yet", "an auditor asks");
 
@@ -40,6 +44,8 @@ export const e8_3_6: Element = {
     { record: ItComplianceStatus, type: "computed", place: "inside", by: ItComplianceStatusComputation },
     { record: ControlTestRequest, type: "stored", place: "inside" },
     { record: CorrectiveActionRequest, type: "stored", place: "inside" },
+    { record: Project, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -50,6 +56,8 @@ export const e8_3_6: Element = {
     { record: Connection, place: "inside" },
     { record: Permission, place: "inside" },
     { record: ChangeRequest, place: "inside" },
+    { record: AuditFinding, place: "inside" },
+    { record: Supplier, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

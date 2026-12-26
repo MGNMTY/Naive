@@ -15,6 +15,13 @@ import { Service } from "../../../../records/types/service.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { ItCustomerNeed } from "../../../../records/types/it-customer-need.record.ts";
+import { Requirement } from "../../../../records/types/requirement.record.ts";
+import { Forecast } from "../../../../records/types/forecast.record.ts";
+import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
+import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
+import { Goal } from "../../../../records/types/goal.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 
 const ItServiceLevelReviewDue = owed("it-service-level-review-due", "trigger", "a schedule with no module yet", "an IT service level review falls due");
 
@@ -39,6 +46,11 @@ export const e8_1_5: Element = {
     { record: Service, type: "stored", place: "inside" },
     { record: ItDemandForecast, type: "computed", place: "inside", by: ItDemandForecastComputation },
     { record: ContractRequest, type: "stored", place: "inside" },
+    { record: ItCustomerNeed, type: "stored", place: "inside" },
+    { record: Requirement, type: "stored", place: "inside" },
+    { record: Forecast, type: "stored", place: "inside" },
+    { record: ServiceLevel, type: "stored", place: "inside" },
+    { record: ChangeRequest, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -49,6 +61,8 @@ export const e8_1_5: Element = {
     { record: Obligation, place: "inside" },
     { record: Supplier, place: "inside" },
     { record: TeamPlan, place: "inside" },
+    { record: Goal, place: "inside" },
+    { record: MetricReading, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

@@ -17,6 +17,8 @@ import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
+import { SystemTest } from "../../../../records/types/system-test.record.ts";
+import { ItCalendarEntry } from "../../../../records/types/it-calendar-entry.record.ts";
 
 const ChangePlanned = owed("change-planned", "trigger", "an event with no module yet", "a change is planned");
 
@@ -39,6 +41,8 @@ export const e8_6_3: Element = {
   outputs: proposed([
     { record: ChangeRequest, type: "stored", place: "inside" },
     { record: DeploymentScheduleDocument, type: "compiled", place: "inside" },
+    { record: SystemTest, type: "stored", place: "inside" },
+    { record: ItCalendarEntry, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","compiled"], VIEW_DRAFT),
   inputs: proposed([

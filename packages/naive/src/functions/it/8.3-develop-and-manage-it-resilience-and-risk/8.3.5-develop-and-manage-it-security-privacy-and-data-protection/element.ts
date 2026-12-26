@@ -20,6 +20,10 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Permission } from "../../../../records/types/permission.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { SecurityAlert } from "../../../../records/types/security-alert.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
 
 const ItSecurityReviewDue = owed("it-security-review-due", "trigger", "a schedule with no module yet", "the IT security review falls due");
 
@@ -44,6 +48,11 @@ export const e8_3_5: Element = {
     { record: ItSecurityReview, type: "computed", place: "inside", by: ItSecurityReviewComputation },
     { record: DataProtectionGovernanceDecision, type: "stored", place: "inside" },
     { record: Policy, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: DecisionRights, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: ConfigurationItem, type: "stored", place: "inside" },
+    { record: SecurityAlert, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -54,6 +63,7 @@ export const e8_3_5: Element = {
     { record: Permission, place: "inside" },
     { record: Connection, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
+    { record: People, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

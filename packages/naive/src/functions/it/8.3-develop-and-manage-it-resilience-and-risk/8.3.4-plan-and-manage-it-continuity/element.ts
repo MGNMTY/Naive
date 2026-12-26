@@ -9,6 +9,8 @@ import { ConfigurationItem } from "../../../../records/types/configuration-item.
 import { ContinuityPlan } from "../../../../records/types/continuity-plan.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
+import { CrisisArrangement } from "../../../../records/types/crisis-arrangement.record.ts";
+import { Incident } from "../../../../records/types/incident.record.ts";
 
 const CriticalServiceChanged = owed("critical-service-changed", "trigger", "an event with no module yet", "a critical service changes");
 const ContinuityReviewDue = owed("continuity-review-due", "trigger", "a schedule with no module yet", "the continuity review falls due");
@@ -32,6 +34,8 @@ export const e8_3_4: Element = {
   outputs: proposed([
     { record: ItContinuityGaps, type: "computed", place: "inside", by: ItContinuityGapsComputation },
     { record: ContinuityPlanRequest, type: "stored", place: "inside" },
+    { record: Service, type: "stored", place: "inside" },
+    { record: CrisisArrangement, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -40,6 +44,7 @@ export const e8_3_4: Element = {
     { record: ConfigurationItem, place: "inside" },
     { record: ContinuityPlan, place: "inside" },
     { record: Risk, place: "inside" },
+    { record: Incident, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

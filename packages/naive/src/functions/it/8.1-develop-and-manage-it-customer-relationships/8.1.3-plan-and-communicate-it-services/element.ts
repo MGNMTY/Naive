@@ -14,6 +14,7 @@ import { PublicationPolicy } from "../../../../records/types/publication-policy.
 import { Service } from "../../../../records/types/service.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
 
 const ItServiceCatalogChanged = owed("it-service-catalog-changed", "trigger", "an event with no module yet", "the IT service catalog changes");
 const ItServiceLevelChanged = owed("it-service-level-changed", "trigger", "an event with no module yet", "an IT service level changes");
@@ -51,12 +52,14 @@ export const e8_1_3: Element = {
     { record: ItServiceLevel, type: "stored", place: "inside" },
     { record: ItServiceCatalogDocument, type: "compiled", place: "inside" },
     { record: CommunicateItServicesRequest, type: "stored", place: "inside" },
+    { record: Metric, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","compiled"], VIEW_DRAFT),
   inputs: proposed([
     { record: Service, place: "inside" },
     { record: Goal, place: "inside" },
     { record: TeamPlan, place: "inside" },
+    { record: SpendRegister, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: PublicationPolicy, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

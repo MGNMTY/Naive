@@ -13,6 +13,12 @@ import { Goal } from "../../../../records/types/goal.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { Requirement } from "../../../../records/types/requirement.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
+import { DataSourceCheck } from "../../../../records/types/data-source-check.record.ts";
+import { KnowledgeSources } from "../../../../records/types/knowledge-sources.record.ts";
+import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
+import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
+import { ArchitecturePrinciple } from "../../../../records/types/architecture-principle.record.ts";
 
 const OnboardingAskedAboutOtherSystems = owed("onboarding-asked-about-other-systems", "trigger", "a request with no module yet", "onboarding asks whether the business runs on other systems");
 const RecordTypeMoveRequested = owed("record-type-move-requested", "trigger", "a request with no module yet", "a person asks to move a record type");
@@ -37,6 +43,9 @@ export const e8_4_2: Element = {
   outputs: proposed([
     { record: SystemOfRecord, type: "stored", place: "inside" },
     { record: VentureDataModel, type: "stored", place: "inside" },
+    { record: DataSourceCheck, type: "stored", place: "inside" },
+    { record: KnowledgeSources, type: "stored", place: "inside" },
+    { record: ChangeRequest, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -45,6 +54,9 @@ export const e8_4_2: Element = {
     { record: Product, place: "inside" },
     { record: Requirement, place: "inside" },
     { record: SystemOfRecordRecommendation, place: "inside" },
+    { record: People, place: "inside" },
+    { record: ConfigurationItem, place: "inside" },
+    { record: ArchitecturePrinciple, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: DecisionRights, source: BUSINESS },
