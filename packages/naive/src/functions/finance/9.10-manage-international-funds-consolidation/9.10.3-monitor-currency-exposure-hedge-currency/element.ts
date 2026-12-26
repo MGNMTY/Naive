@@ -7,11 +7,13 @@ import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW
 import { E11_1_2, E11_4_5 } from "../../../risk-and-compliance/handles.ts";
 import { CurrencyExposure, CurrencyExposureComputation, FinanceAgent, HedgeCurrencyDecision, HedgingPolicyControl, PeriodEnded } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { ExchangeRate } from "../../../../records/types/exchange-rate.record.ts";
 import { FinancialInstrument } from "../../../../records/types/financial-instrument.record.ts";
 import { Forecast } from "../../../../records/types/forecast.record.ts";
 import { Invoice } from "../../../../records/types/invoice.record.ts";
-import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
+import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";
+import { LedgerAccount } from "../../../../records/types/ledger-account.record.ts";
 import { Payment } from "../../../../records/types/payment.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 
@@ -35,16 +37,18 @@ export const e9_10_3: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: CurrencyExposure, type: "computed", place: "inside", by: CurrencyExposureComputation },
-    { record: HedgeCurrencyDecision, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: ExchangeRate, place: "inside" },
     { record: Invoice, place: "inside" },
     { record: Payment, place: "inside" },
-    { record: MoneyAccount, place: "inside" },
+    { record: LedgerAccount, place: "inside" },
+    { record: JournalEntry, place: "inside" },
     { record: Forecast, place: "inside" },
     { record: FinancialInstrument, place: "inside" },
+    { record: Policy, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: HedgingPolicyControl, source: E9 }], VIEW_DRAFT),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, VIEW_DRAFT),

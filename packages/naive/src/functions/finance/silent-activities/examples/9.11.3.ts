@@ -22,22 +22,22 @@ const business = [
   shipment("test-to-testland", "Testland"), shipment("test-to-testonia", "Testonia"),
   rec(DecisionRecord, { ...asks("Testland", "2026-02-01"), question: "Which customs code does Test lamp go under in Testland?", options: ["940521", "940529"], ...settled("940521"), decided_at: "2026-02-01T10:00:00Z" }),
 ];
-const bill = "supply-chain/bills-of-materials/test-lamp-bill.json", ruling = "legal/notices/test-ruling.json";
+const bill = "supply-chain/bills-of-materials/test-lamp-bill.json", ruling = "legal/authority-notices/test-ruling.json";
 const brass = { claim: "The lamp is a table lamp and three quarters of it is brass", kind: "for" as const, citations: [{ ref: bill }] };
 const glass = { claim: "The glass shade could put it under lamps of other materials", kind: "against" as const, citations: [{ ref: bill }] };
 const ruled = { claim: "Test customs has ruled that a table lamp of brass goes under 940521", kind: "for" as const, citations: [{ ref: ruling }] };
 const question = (o: { readonly name?: string; readonly place?: string; readonly options?: readonly string[]; readonly reasons?: readonly (typeof brass | typeof glass | { claim: string; kind: "context"; citations: { ref: string }[] })[] } = {}): Rec => rec(DecisionRecord, {
   ...asks(o.place ?? "Testonia"), question: `Which customs code does ${o.name ?? "Test lamp"} go under in ${o.place ?? "Testonia"}?`, status: "open", options: [...o.options ?? ["940521", "940529"]], reasons: [...o.reasons ?? [brass, glass, ruled]],
 });
-const request = (code: string, o: { readonly place?: string; readonly name?: string; readonly day?: string } = {}): Rec => {
-  const place = o.place ?? "Testland", day = o.day ?? "2026-03-02";
-  return rec(Request, { id: `product-test-lamp-${place.toLowerCase()}-${day}`, wants: "product", from: "9.11.3", raised: day, status: "requested", about: `Put customs code ${code} for ${place} on ${o.name ?? "Test lamp"}.`, basis: ["product/test-lamp", `decision-record/${asks(place, place === "Testland" ? "2026-02-01" : undefined).id}`] });
+const request = (code: string, o: { readonly place?: string; readonly name?: string; readonly again?: string } = {}): Rec => {
+  const place = o.place ?? "Testland", day = o.again ?? "2026-03-02";
+  return rec(Request, { id: `wants-product-test-lamp-${place.toLowerCase()}-customs-code${o.again ? `-${code}` : ""}`, wants: "product", from: "9.11.3", raised: day, status: "requested", about: `Put customs code ${code} for ${place} on ${o.name ?? "Test lamp"}.`, basis: ["product/test-lamp", `decision-record/${asks(place, place === "Testland" ? "2026-02-01" : undefined).id}`] });
 };
 const says = (none: readonly string[] = ["Testonia"], share: unknown = { "test-lamp": { "test-brass": 0.75, "test-glass": 0.25 } }) => ({ [SHARE]: share, [NONE]: none.length ? { "test-lamp-item": none } : {} });
 const code = request("940521"), both = ["Testland", "Testonia"];
 const context = (claim: string) => ({ claim, kind: "context" as const, citations: [{ ref: bill }] });
 const enamel = { description: "A table lamp with a steel foot under brass paint" };
-const steel = question({ options: ["940521", "940529", "940599"], reasons: [{ claim: "Brass paint on steel does not make it a lamp of brass", kind: "against", citations: [{ ref: "products/test-lamp.json" }] }, glass, ruled] });
+const steel = question({ options: ["940521", "940529", "940599"], reasons: [{ claim: "Brass paint on steel does not make it a lamp of brass", kind: "against", citations: [{ ref: "product/test-lamp.json" }] }, glass, ruled] });
 
 export const example: Example = {
   business,
@@ -66,7 +66,7 @@ export const example: Example = {
   takenBack: [
     { input: InventoryItem, set: { status: "retired" } },
     { input: Product, set: { status: "retired" }, then: { leaves: [question(), code], says: says() } },
-    { input: BillOfMaterials, set: { status: "superseded" }, then: { leaves: [question({ reasons: [{ claim: "The lamp is described as a table lamp with a brass foot", kind: "for", citations: [{ ref: "products/test-lamp.json" }] }, context("No list of its materials is in force")] }), code], says: says(["Testonia"], {}) } },
+    { input: BillOfMaterials, set: { status: "superseded" }, then: { leaves: [question({ reasons: [{ claim: "The lamp is described as a table lamp with a brass foot", kind: "for", citations: [{ ref: "product/test-lamp.json" }] }, context("No list of its materials is in force")] }), code], says: says(["Testonia"], {}) } },
     { input: AuthorityNotice, set: { status: "withdrawn" }, then: { leaves: [question({ reasons: [brass, glass, context("The ruling customs gave was withdrawn")] }), code], says: says() } },
     { input: Shipment, set: { status: "cancelled" } },
     { input: DecisionRecord, set: { status: "withdrawn", answer: undefined }, then: { leaves: [question()], says: says(both) } },
@@ -75,6 +75,6 @@ export const example: Example = {
     // The code for Testonia is settled, so a new description leaves the answer alone and the code is asked onto the product.
     { record: DecisionRecord, set: settled("940521"), input: Product, change: enamel, leaves: [request("940521", { place: "Testonia" })] },
     // The product already carries the old code. A wrong one means the wrong duty at the border, so the new code is asked for beside it.
-    { record: Request, set: { status: "approved" }, input: DecisionRecord, change: settled("940529"), now: "2026-03-09T09:00:00Z", leaves: [request("940529", { day: "2026-03-09" })] },
+    { record: Request, set: { status: "approved" }, input: DecisionRecord, change: settled("940529"), now: "2026-03-09T09:00:00Z", leaves: [request("940529", { again: "2026-03-09" })] },
   ],
 };
