@@ -13,7 +13,7 @@
     "acceptance": [
       "packages/naive/src/functions/human-capital/new-types-acceptance-test.ts"
     ],
-    "skeleton": "123e0a52f2d8662c655f342d4cc149efd226a06c",
+    "skeleton": "300e7f210e3a2f160da0cd81607332301175749b",
     "frozen": [
       "packages/naive/src/functions/human-capital/new-types-acceptance-test.ts",
       "packages/naive/src/functions/human-capital/new-types-test.ts",
