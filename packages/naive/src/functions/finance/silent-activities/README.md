@@ -100,7 +100,7 @@ The customs code (9.11.3) is asked for on the product, as the page has it.
 
 ## What it cannot say yet
 
-- Which of the five reasons an input is missing for: the platform does not tell them apart, so a missing input is tried only as one nobody has made, and the other four answers are words for now.
+- Which of the five reasons an input is missing for: Naive does not tell them apart, so a missing input is tried only as one nobody has made, and the other four answers are words for now.
 - That a wait ends after its days: the runner has no time limit on a wait.
 - Whether a model would give the right words: a stand-in answers for it.
 - How a wrong bank charge was settled (9.7.2.8) and what a counter saw (9.3.3.8) have no field on main.

@@ -58,7 +58,7 @@ Definition: Knows how much cash there is and will be, moves it as a person appro
 | End state | balances reconciled, the money summary current and the cash forecast updated |
 | Primary output | money-account |
 | Outputs | money-account (Stored); financial-instrument (Stored); payment (Stored); forecast (Stored); journal-entry (Stored); money-summary (Computed); decision-record (Stored, on the timing of payments and on bank fees); invoice (Stored, what is wrong with a fee bill); request (Stored, to put the talk with the bank on record) |
-| Inputs | connection (boundary); invoice (function); payment (function); payables (computed); receivables (computed); budget (function); relationship (boundary); forecast (own); financial-instrument (own); obligation (boundary); quote (boundary) |
+| Inputs | connection (boundary); invoice (function); payment (function); payables (computed); receivables (computed); budget (function); relationship (boundary); forecast (own); financial-instrument (own); obligation (boundary); policy (own); quote (boundary) |
 | Controls | treasury policy; spend-money decision class |
 | Mechanisms | code (store, compute, compile, sync); outside rail (bank, card, billing, accounting or payroll sync); finance agent (generate, judge); founder (decide, approve, sign) |
 | Measures | days of runway; unreconciled balances |

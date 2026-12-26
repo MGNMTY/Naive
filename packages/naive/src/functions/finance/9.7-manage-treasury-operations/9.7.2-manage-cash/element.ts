@@ -30,7 +30,7 @@ const CashLineCrossed = owed("cash-line-crossed", "trigger", "an event with no m
 // APQC PCF 8.0, element 10759, name: "Manage cash"
 // APQC PCF 8.0, element 10759, definition: "Taking care of all cash-related activities in the business. Manage and reconcile cash positions. Manage cash equivalents. Process and oversee electronic fund transfers. Develop cash flow forecasts. Manage cash flows. Produce cash management accounting transactions and reports. Manage and oversee banking relationships. Analyze, negotiate, resolve, and confirm bank fees."
 // Ours, printed from the slots below, name: "Manage the financial position in cash"
-// Ours, printed from the slots below, definition: "Manage the financial position in cash, so that the business can pay what it owes, and is not surprised by a move in cash. How much is held or owed is stated by money summary, which activity 9.7.2.1 computes. When it falls due is stated by the forecast record and the invoice record. With whom is stated by the money account record. What could change its worth is stated by the forecast record. The limit it stays within is stated by the policy record. What is done to hold it there is stated by the decision record and the payment record. It starts when the bank sync runs, the intake of a new business is finished or a cash line crosses a threshold. It reads the connection, invoice, payment, payables, receivables, budget, forecast, financial instrument, obligation, quote and relationship records. It is held to the treasury policy and decision rights records. The finance agent performs it. It writes the money account, financial instrument, payment, forecast, journal entry, decision record, invoice and request records. It computes money summary."
+// Ours, printed from the slots below, definition: "Manage the financial position in cash, so that the business can pay what it owes, and is not surprised by a move in cash. How much is held or owed is stated by money summary, which activity 9.7.2.1 computes. When it falls due is stated by the forecast record and the invoice record. With whom is stated by the money account record. What could change its worth is stated by the forecast record. The limit it stays within is stated by the policy record. What is done to hold it there is stated by the decision record and the payment record. It starts when the bank sync runs, the intake of a new business is finished or a cash line crosses a threshold. It reads the connection, invoice, payment, payables, receivables, budget, forecast, financial instrument, obligation, policy, quote and relationship records. It is held to the treasury policy and decision rights records. The finance agent performs it. It writes the money account, financial instrument, payment, forecast, journal entry, decision record, invoice and request records. It computes money summary."
 export const e9_7_2: Element = {
   id: "9.7.2", level: 3, parent: E9_7,
   pcf_id: 10759,
@@ -65,6 +65,7 @@ export const e9_7_2: Element = {
     { record: Forecast, place: "inside" },
     { record: FinancialInstrument, place: "inside" },
     { record: Obligation, place: "inside" },
+    { record: Policy, place: "inside" },
     { record: Quote, place: "inside" },
     { record: Relationship, place: "inside" },
   ], VIEW_DRAFT),

@@ -38,7 +38,6 @@
     "data-stream",
     "deal",
     "decision-queue-order",
-    "decision-record",
     "decision-rights",
     "delegation",
     "department",
@@ -57,7 +56,6 @@
     "expense-claim",
     "experiment",
     "filing",
-    "financial-instrument",
     "financial-statement",
     "fixed-asset",
     "forecast",
@@ -81,7 +79,6 @@
     "internal-terms",
     "inventory-item",
     "investor",
-    "invoice",
     "ip-asset",
     "journal-entry",
     "judge-answer",
@@ -106,7 +103,6 @@
     "marketing-message",
     "marketing-plan",
     "marketing-sitemap",
-    "meeting",
     "metric",
     "metric-reading",
     "mission",
@@ -187,7 +183,6 @@
     "telemetry-event",
     "telos",
     "time-box",
-    "timesheet",
     "trace-span",
     "trade-screening",
     "training-plan",
@@ -213,7 +208,5 @@
     "worker",
     "worker-memory"
   ],
-  "unproved": [
-    "request"
-  ]
+  "unproved": []
 }
