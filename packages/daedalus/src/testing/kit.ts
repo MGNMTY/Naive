@@ -47,7 +47,7 @@ export const CHECKS: Readonly<Record<KitCheck, KitRule>> = {
     script: "packages/daedalus/src/testing/cli.ts",
     argv: ["canary"],
     since: "0.3.8",
-    why: "a kit before 0.3.8 holds cases for the eleven models that left with the kernel (EE-539), so it reports each one as missed; Torian allowed this once on 2026-12-26 (EE-451)",
+    why: "a kit before 0.3.8 holds cases for the eleven models that left with the kernel (EE-539), so it reports each one as missed (allowed once, EE-565)",
   },
 };
 
