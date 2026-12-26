@@ -1,8 +1,8 @@
 // What Supply Chain's silent activities should write: a specification, not built. 49 of the 121 activities write no
 // record of a type that exists. 18 of them could today, and this file says what each writes and from what. 12 wait for a
 // record type nobody has written, and 19 are worked out each time they are read, so they rightly store nothing.
-// `silent-activities-test.ts` runs the 18 on a real Postgres and fails until they are built. No element is changed here:
-// what an activity writes is for a person to agree first.
+// `silent-activities-test.ts` runs the 18 on a real Postgres, by the cases in `silent-activities-cases.ts`, and fails
+// until they are built. No element is changed here: what an activity writes is for a person to agree first.
 import type { RecordHandle } from "../../records/record-type.ts";
 import { BillOfMaterials } from "../../records/types/bill-of-materials.record.ts";
 import { ContinuityPlan } from "../../records/types/continuity-plan.record.ts";
@@ -59,6 +59,7 @@ const STANDS = "the record already written stays as it is, and only a person wit
 /** A figure in the words moved while the request still waits. What happens once a person has approved it is not said here. */
 const AGAIN = "while the request waits, a second one is raised with -2 after its id, and its basis names the first";
 const NOTHING = "nothing is written";
+// A record a person has answered is never written again, whatever moved. Whether a new one is raised beside it is not said.
 
 const plan = (fields: Reads["fields"], notGoodEnough = "a plan that is not an approved distribution plan is not read"): Reads =>
   ({ record: ProcurementPlan, fields: ["kind", "status", ...fields], missing: NOTHING, notGoodEnough, changed: STANDS, takenBack: STANDS });
@@ -99,10 +100,10 @@ export const SILENT: readonly Writes[] = [
   {
     activity: "4.1.2.5", writes: Request, wants: [Forecast],
     one: "forecast, product and closed month outside the line a person set", id: "forecast-<forecast>-<product>-<month>-revise",
-    holds: { about: "what was forecast, what was ordered, and how far apart they are as a share of what was ordered", basis: "the forecast and every sales order counted" },
+    holds: { about: "what was forecast, what was ordered, and how far apart they are as a share of what was ordered, when anything was", basis: "the forecast and every sales order counted" },
     reads: [
       { record: Forecast, fields: ["kind", "status", "lines[].period", "lines[].product", "lines[].quantity"], missing: NOTHING, notGoodEnough: "one that is not an approved demand forecast, and a month that has not closed, are not read", changed: STANDS, takenBack: STANDS },
-      { record: SalesOrder, fields: ["status", "issue_date", "lines[].product", "lines[].quantity"], missing: "no order in a closed month counts as none sold", notGoodEnough: "a draft or void order is not counted", changed: AGAIN, takenBack: AGAIN },
+      { record: SalesOrder, fields: ["status", "issue_date", "lines[].product", "lines[].quantity"], missing: "no order in a closed month counts as none sold, and the words say that nothing was ordered", notGoodEnough: "a draft or void order is not counted", changed: AGAIN, takenBack: AGAIN },
       { record: Metric, fields: ["bands.breach"], missing: "nothing is written, because only a person sets the line (metric demand-forecast-error)", notGoodEnough: "a metric with no breach line is the same as none", changed: STANDS, takenBack: STANDS },
     ],
   },
@@ -112,16 +113,16 @@ export const SILENT: readonly Writes[] = [
     holds: { question: "whether to forecast the product another way", options: "keep the way it is done; use the same month last year; a person gives the figure", note: "the three months, with what was forecast and what was ordered" },
     reads: [
       { record: Forecast, fields: ["kind", "status", "lines[].period", "lines[].product", "lines[].quantity"], missing: NOTHING, notGoodEnough: "fewer than three closed months is too few to judge a method by, so nothing is written", changed: STANDS, takenBack: STANDS },
-      { record: SalesOrder, fields: ["status", "issue_date", "lines[].product", "lines[].quantity"], missing: "no order in a closed month counts as none sold", notGoodEnough: "a draft or void order is not counted", changed: STANDS, takenBack: STANDS },
+      { record: SalesOrder, fields: ["status", "issue_date", "lines[].product", "lines[].quantity"], missing: "no order in a closed month counts as none sold, and the words say that nothing was ordered", notGoodEnough: "a draft or void order is not counted", changed: STANDS, takenBack: STANDS },
       { record: Metric, fields: ["bands.breach"], missing: NOTHING, notGoodEnough: "a metric with no breach line is the same as none", changed: STANDS, takenBack: STANDS },
     ],
   },
   {
     activity: "4.1.5.3", writes: Request, wants: [Lease],
     one: "place an approved distribution plan holds stock at", id: "storage-<plan>-<place>",
-    holds: { about: "how many cases, and how many cubic metres they fill", basis: "the plan and every item counted" },
+    holds: { about: "how many cases, and how many cubic metres they fill", basis: "the plan, and every item on it the business has a record of" },
     reads: [
-      plan(["demand[].place", "demand[].item", "demand[].quantity"], "a plan that is not an approved distribution plan, and a line with no place or item, are not read"),
+      { ...plan(["demand[].place", "demand[].item", "demand[].quantity"], "a plan that is not an approved distribution plan, and a line with no place or item, are not read"), changed: AGAIN },
       { record: InventoryItem, fields: ["packaging[].level", "packaging[].units", "packaging[].length_mm", "packaging[].width_mm", "packaging[].height_mm"], missing: "the words name the item as one with no size", notGoodEnough: "an item with no case size is named as one with no size", changed: AGAIN, takenBack: AGAIN },
     ],
     leavesOut: "whether the place already has the room, which needs distribution-limit",
@@ -160,8 +161,8 @@ export const SILENT: readonly Writes[] = [
     holds: { about: "which machines have no plan, or which machine is due and when", basis: "the machines, or the machine and the last work order" },
     reads: [
       { record: FixedAsset, fields: ["category", "status"], missing: NOTHING, notGoodEnough: "one that is disposed of or in storage is not read", changed: STANDS, takenBack: STANDS },
-      { record: MaintenancePlan, fields: ["status", "approach[].asset_class"], missing: "a plan is asked for", notGoodEnough: "a plan that is not approved is the same as none", changed: STANDS, takenBack: STANDS },
-      { record: WorkOrder, fields: ["status", "asset", "performed.next_due"], missing: "no work order is asked for", notGoodEnough: "one that is not fulfilled gives no next day", changed: STANDS, takenBack: STANDS },
+      { record: MaintenancePlan, fields: ["status", "approach[].asset_class"], missing: "a plan is asked for, and no work order", notGoodEnough: "a plan that is not approved is the same as none", changed: STANDS, takenBack: "a plan is asked for, and what was asked before stays" },
+      { record: WorkOrder, fields: ["status", "asset", "performed.next_due"], missing: "no work order is asked for", notGoodEnough: "one that is not fulfilled gives no next day", changed: "another day is another service, so a request is raised for it and the first stays", takenBack: STANDS },
     ],
     leavesOut: "a time when the machine is free, which is worked out from the operations of the production orders",
   },
@@ -171,8 +172,8 @@ export const SILENT: readonly Writes[] = [
     holds: { about: "which machine is out of use", basis: "the machine" },
     reads: [
       { record: FixedAsset, fields: ["category", "status"], missing: NOTHING, notGoodEnough: "one that is not production equipment is not read", changed: STANDS, takenBack: STANDS },
-      { record: WorkOrder, fields: ["asset", "kind", "status"], missing: "one is asked for", notGoodEnough: "a rejected, fulfilled or cancelled one does not count as asked", changed: STANDS, takenBack: "one is asked for" },
-      { record: Request, fields: ["from", "status", "basis"], missing: "one is asked for", notGoodEnough: "a request that no longer waits does not count as asked", changed: STANDS, takenBack: "one is asked for" },
+      { record: WorkOrder, fields: ["asset", "kind", "status"], missing: "one is asked for", notGoodEnough: "a rejected, fulfilled or cancelled one does not count as asked", changed: "nothing is asked for while it is still to be done", takenBack: "one is asked for" },
+      { record: Request, fields: ["from", "status", "basis"], missing: "one is asked for", notGoodEnough: "a request that no longer waits does not count as asked", changed: "nothing more is asked for while it waits", takenBack: "one is asked for" },
     ],
     leavesOut: "what broke and since when, which needs plant-event",
   },
@@ -186,7 +187,7 @@ export const SILENT: readonly Writes[] = [
   {
     activity: "4.3.4.1", writes: DecisionRecord,
     one: "business that traces anything by lot", id: "lot-numbering",
-    holds: { question: "how lots are numbered", options: "the day and a count; the product, the day and a count; the supplier's own lot number and a count", note: "which items are traced by lot" },
+    holds: { question: "how lots are numbered", options: "the day and a count; the product, the day and a count; the supplier's own lot number and a count", note: "the name of each item traced by lot" },
     reads: [{ record: InventoryItem, fields: ["status", "traced_by"], missing: NOTHING, notGoodEnough: "an item that is retired or is not traced by lot is not read", changed: STANDS, takenBack: STANDS }],
   },
   {
@@ -198,7 +199,7 @@ export const SILENT: readonly Writes[] = [
   {
     activity: "4.4.1.6", writes: Request, wants: [Metric],
     one: "of delivered on time, delivered in full and transport cost per unit, each one with no measure", id: "metric-<delivered-on-time, delivered-in-full or transport-cost-per-unit>",
-    holds: { about: "what is to be measured, and how it is worked out", basis: "the plan" },
+    holds: { about: "the measure, and how it is worked out: the share of deliveries that arrived by the day promised, the share of deliveries that arrived with nothing short, damaged or refused, or the cost of carriage over the units delivered", basis: "the plan" },
     reads: [
       plan(["name"]),
       { record: Metric, fields: ["status"], missing: "the measure is asked for", notGoodEnough: "a retired one is the same as none", changed: STANDS, takenBack: "the measure is asked for" },
@@ -207,7 +208,7 @@ export const SILENT: readonly Writes[] = [
   {
     activity: "4.4.4.3", writes: Request, wants: [FixedAsset],
     one: "planned run with nothing to drive it", id: "vehicle-for-<plan>-<run>",
-    holds: { about: "which run, from where, and why its vehicle cannot go", basis: "the plan, and the vehicle when one is named" },
+    holds: { about: "which run, from where, and why its vehicle cannot go", basis: "the plan, and the vehicle when the business has a record of it" },
     reads: [
       plan(["dispatches[].id", "dispatches[].vehicle", "dispatches[].carrier", "dispatches[].from_place"], "a plan that is not an approved distribution plan, and a run a carrier makes, are not read"),
       { record: FixedAsset, fields: ["status"], missing: "a vehicle that is not among the business's assets cannot go", notGoodEnough: "one in repair or disposed of cannot go", changed: STANDS, takenBack: "it cannot go" },

@@ -2,14 +2,15 @@
 // The types drafted on December 23 are held here against one rule: a record is a fact the business asserts, not a
 // document, a section of one, or a figure worked out from other records. Where a type that exists has room, it is used.
 // `new-record-type-shapes.ts` holds each new type in the shape of `record-types.json`, so that agreeing it is moving it there.
-// `new-record-types-test.ts` fails until they are built.
+// `new-record-types-spec-test.ts` holds this specification to itself, and `new-record-types-test.ts` holds what is built
+// to it and fails until it is.
 import type { SchemaFragment } from "../../records/record-catalog.ts";
 
 /** Who agreed this specification: a decision's id once a person has. */
 export const AGREED_BY = "not agreed yet";
 
-/** Who writes a new type, and what an activity must change to do it. */
-export type Writer = { readonly activity: string; readonly writes: string; readonly today: string };
+/** Who writes a new type, what the activity does today, and the other outputs it names today and keeps. */
+export type Writer = { readonly activity: string; readonly writes: string; readonly today: string; readonly keeps: readonly string[] };
 /** What the drafts became. `type` is a new one, `fields` go on a type that exists, `not-ours` is shared or belongs to another function. */
 export type Verdict = { readonly draft: string; readonly becomes: "type" | "fields" | "nothing" | "not-ours" | "a person chooses"; readonly why: string };
 
@@ -32,22 +33,22 @@ export const VERDICTS: readonly Verdict[] = [
 ];
 
 export const WRITERS: readonly Writer[] = [
-  { activity: "4.1.1.1", writes: "production-strategy", today: "names it, owed" },
-  { activity: "4.1.1.3", writes: "production-strategy", today: "names it, owed" },
-  { activity: "4.1.1.5", writes: "production-strategy", today: "names it, owed" },
-  { activity: "4.1.1.6", writes: "production-strategy", today: "names it, owed" },
-  { activity: "4.1.1.7", writes: "production-strategy", today: "names it, owed" },
-  { activity: "4.1.3.6", writes: "production-strategy", today: "names it, owed" },
-  { activity: "4.1.8.1", writes: "quality-standard", today: "names it, owed" },
-  { activity: "4.1.8.2", writes: "quality-standard", today: "names it, owed" },
-  { activity: "4.1.6.1", writes: "distribution-limit", today: "writes procurement-plan" },
-  { activity: "4.1.6.2", writes: "distribution-limit", today: "writes procurement-plan" },
-  { activity: "4.1.6.3", writes: "distribution-limit", today: "writes procurement-plan" },
-  { activity: "4.1.6.4", writes: "distribution-limit", today: "writes procurement-plan" },
-  { activity: "4.3.2.3", writes: "plant-event", today: "asks for maintenance, owed" },
-  { activity: "4.3.2.5", writes: "plant-alarm", today: "works out production performance only" },
-  { activity: "4.2.4.3", writes: "request-for-quotation", today: "writes requisition" },
-  { activity: "4.1.3.3", writes: "supplier-capacity", today: "writes procurement-plan" },
+  { activity: "4.1.1.1", writes: "production-strategy", today: "names it, owed", keeps: [] },
+  { activity: "4.1.1.3", writes: "production-strategy", today: "names it, owed", keeps: ["policy"] },
+  { activity: "4.1.1.5", writes: "production-strategy", today: "names it, owed", keeps: [] },
+  { activity: "4.1.1.6", writes: "production-strategy", today: "names it, owed", keeps: [] },
+  { activity: "4.1.1.7", writes: "production-strategy", today: "names it, owed", keeps: [] },
+  { activity: "4.1.3.6", writes: "production-strategy", today: "names it, owed", keeps: [] },
+  { activity: "4.1.8.1", writes: "quality-standard", today: "names it, owed", keeps: [] },
+  { activity: "4.1.8.2", writes: "quality-standard", today: "names it, owed", keeps: [] },
+  { activity: "4.1.6.1", writes: "distribution-limit", today: "writes procurement-plan", keeps: ["procurement-plan"] },
+  { activity: "4.1.6.2", writes: "distribution-limit", today: "writes procurement-plan", keeps: ["procurement-plan"] },
+  { activity: "4.1.6.3", writes: "distribution-limit", today: "writes procurement-plan", keeps: ["procurement-plan"] },
+  { activity: "4.1.6.4", writes: "distribution-limit", today: "writes procurement-plan", keeps: ["procurement-plan"] },
+  { activity: "4.3.2.3", writes: "plant-event", today: "asks for maintenance, owed", keeps: ["maintenance"] },
+  { activity: "4.3.2.5", writes: "plant-alarm", today: "works out production performance only", keeps: ["production-performance"] },
+  { activity: "4.2.4.3", writes: "request-for-quotation", today: "writes requisition", keeps: ["requisition"] },
+  { activity: "4.1.3.3", writes: "supplier-capacity", today: "writes procurement-plan", keeps: ["procurement-plan"] },
 ];
 
 /** The fields that go on types that exist, by the place they go: a record type and the object inside it. */
