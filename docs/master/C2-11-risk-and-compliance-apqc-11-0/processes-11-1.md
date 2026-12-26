@@ -25,7 +25,7 @@ Definition: Sets the rules the business manages risk by: how much risk it will c
 | Trigger | the function's intake, the risk policy's review date, or a change to the goals |
 | End state | the risk policy accepted, with tolerance figures a person set |
 | Primary output | policy |
-| Outputs | policy (Stored, control); decision: risk tolerance (Decision); risk-register document (Compiled); request: board agenda (Request); request: risk tool (Request); request: adopt risk policy (Request) |
+| Outputs | policy (Stored, control); decision: risk tolerance (Decision); risk-register document (Compiled); request: board agenda (Request); request: risk tool (Request); request: adopt risk policy (Request); request (Stored) |
 | Inputs | goal (boundary); money-summary (computed); risk (own); decision-rights (venture) |
 | Controls | decision rights; venture phase |
 | Mechanisms | risk and compliance agent (generate, judge); code (store, compute, compile, check); founder (decide, sign, file, pay, answer an authority) |
@@ -65,7 +65,7 @@ Definition: Keeps the enterprise risk register: finds the risks that could stop 
 | Trigger | the risk policy is accepted, a quarter ends (today's quarterly-risk-review), or an incident, finding or exercise names a new risk |
 | End state | every enterprise risk has an owner, ranges, a treatment and a review date, and each over tolerance has a person's decision |
 | Primary output | risk |
-| Outputs | risk (Stored, control); expected-loss (Computed); decision: risk treatment (Decision); risk-treatment-status (Computed); risks-due (Computed); risk-process-conformance (Computed); risk-register document (Compiled); request: review function risks (Request); request: objective (Request) |
+| Outputs | risk (Stored, control); expected-loss (Computed); decision: risk treatment (Decision); risk-treatment-status (Computed); risks-due (Computed); risk-process-conformance (Computed); risk-register document (Compiled); request: review function risks (Request); request: objective (Request); audit-finding (Stored); request (Stored) |
 | Inputs | policy (venture); goal (boundary); constraints (boundary); money-summary (computed); incident (boundary); audit-finding (function); exercise (function); control (venture) |
 | Controls | the risk policy's tolerance limits; decision rights |
 | Mechanisms | risk and compliance agent (generate, judge); code (store, compute, compile, check); founder (decide, sign, file, pay, answer an authority) |
@@ -108,7 +108,7 @@ Definition: Finds and treats the risks each function faces, ranks them by expect
 | Trigger | a function's processes or records change, a function's owner asks, or a review date falls due |
 | End state | each function's risks ranked by expected loss, each treated or accepted by a person |
 | Primary output | risk |
-| Outputs | risk (Stored, control); insurance-review (Stored); risk-activity-review (Stored); control (Stored, control, its own only); risks-due (Computed); risk-register document (Compiled); request: control for a treatment (Request) |
+| Outputs | risk (Stored, control); insurance-review (Stored); risk-activity-review (Stored); control (Stored, control, its own only); risks-due (Computed); risk-register document (Compiled); request: control for a treatment (Request); request (Stored) |
 | Inputs | policy (venture); process (boundary); money-summary (computed); control (venture) |
 | Controls | the risk policy's tolerance limits; decision rights |
 | Mechanisms | risk and compliance agent (generate, judge); code (store, compute, compile, check); founder (decide, sign, file, pay, answer an authority) |

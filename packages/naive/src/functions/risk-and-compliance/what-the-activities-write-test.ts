@@ -39,7 +39,7 @@ import { Risk } from "../../records/types/risk.record.ts";
 import { elements } from "./elements.ts";
 import { programs } from "./programs.ts";
 import type { Outcome, WhatItWrites } from "./what-an-activity-writes.ts";
-import { ALL, asked, board, cash, control, decision, duty, metric, policy, reading, repair, risk, tested, TODAY, type Held, type Row } from "./what-the-activities-write-values.ts";
+import { ALL, asked, board, cash, control, decision, done, duty, givenTo, late, metric, policy, reading, repair, risk, tested, TODAY, watched, type Held, type Row } from "./what-the-activities-write-values.ts";
 import { tellTheRiskPolicy } from "./11.1-manage-enterprise-risk/11.1.1-establish-the-enterprise-risk-framework-and-policies/11.1.1.4-coordinate-the-sharing-of-risk-knowledge-across-the-organization/what-it-writes.ts";
 import { putRiskBeforeTheBoard } from "./11.1-manage-enterprise-risk/11.1.1-establish-the-enterprise-risk-framework-and-policies/11.1.1.5-prepare-and-report-enterprise-risk-to-executive-management-and-board/what-it-writes.ts";
 import { findLateTreatments } from "./11.1-manage-enterprise-risk/11.1.2-oversee-and-coordinate-enterprise-risk-management-activities/11.1.2.4-verify-business-unit-and-functional-risk-mitigation-plans-are-implemented/what-it-writes.ts";
@@ -93,6 +93,7 @@ const does = async (a: WhatItWrites, held: Held, today = TODAY): Promise<Outcome
   assert.equal(new Set(out.records.map((r) => r.id)).size, out.records.length, "each record has an id of its own");
   for (const r of out.records) {
     assert.equal(r.value["id"], r.id);
+    if (typeOf(a, r).id === Request.id) assert.ok(r.id.startsWith(`wants-${String(r.value["wants"])}-`), `${r.id} is named after the record wanted and what it is about`);
     for (const k of ["about", "title", "condition", "question", "note"]) if (k in r.value) assert.ok(String(r.value[k]).split(" ").length > 3, `${k} of ${r.id} is a sentence a person can read`);
   }
   const wrote: Held = out.records.map((r) => [typeOf(a, r), [r.value]] as const);
@@ -115,7 +116,7 @@ const wrongWith = (value: Row, shape: Row): readonly string[] => [
     ? want.words.filter((w) => !holds(String(value[k] ?? ""), w)).map((w) => `${k} does not say ${w}: ${String(value[k])}`)
     : JSON.stringify(value[k]) === JSON.stringify(want) ? [] : [`${k} is ${JSON.stringify(value[k])}, not ${JSON.stringify(want)}`]),
 ];
-/** Holds the records to the shapes, one record for each shape and none beside them, every field named. The id is the builder's to choose. */
+/** Holds the records to the shapes, one record for each shape and none beside them, every field named. A request is named after the record wanted and what it is about. The id of any other record is the builder's to choose. */
 const leaves = (o: Outcome, shapes: readonly Row[]): void => {
   const left = [...o.records];
   for (const shape of shapes) {
@@ -136,38 +137,24 @@ for (const a of ALL) test(`${a.element} has to name what it writes in its elemen
   for (const w of a.writes) assert.ok(out.includes(`"id":"${w.record.id}"`), `${a.element} names ${w.record.id}`);
 });
 
-/** One business for each activity that makes it write, and every field of every record it has to leave. */
-const late = { treatment_due: "2027-05-19", status: "treating" };
-const watched = risk("a", { indicators: ["m"] });
-const done = repair({ status: "completed" });
+/** Every field of every record each activity has to leave in its business of `BUSINESSES`. */
 const finding = (over: Row): Row => ({ status: "open", title: says(), grade: "minor-nonconformity", ...over });
-const ask = (from: string, wants: string, basis: readonly string[], ...about: readonly string[]): Row => ({ wants, about: says(...about), from, basis, raised: TODAY, status: "requested" });
-const WHOLE: readonly { readonly a: WhatItWrites; readonly given: Held; readonly left: readonly Row[] }[] = [
-  { a: tellTheRiskPolicy, given: [[Policy, [policy(), policy({ id: "pay", topic: "treasury" })]]],
-    left: [ask("11.1.1.4", "training-record", ["policy/risk-policy"], "Test risk policy", "Everybody who works here", "2027-04-01")] },
-  { a: putRiskBeforeTheBoard, given: [[Board, [board]], [Risk, [risk("small"), risk("rare", { likelihood: { low: 0.001, high: 0.002, basis: "test", by: "test-founder" }, impact: { low: 8000, high: 10000, currency: "USD", source: "finance/spend/test" } }), risk("new", { emerging: true, impact: { low: 9e6, high: 9e6, currency: "USD", source: "finance/spend/test" } }), risk("large", { impact: { low: 5000, high: 9000, currency: "USD", source: "finance/spend/test" } }), risk("gone", { status: "closed" })]]],
-    left: [ask("11.1.1.5", "board-meeting", ["risk/large", "risk/small", "risk/rare", "risk/new"], "4", "1")] },
-  { a: findLateTreatments, given: [[Risk, [risk("a", late), risk("b", { ...late, treatment_due: "2027-03-01", status: "open", owner: "test-other" }), risk("c", { ...late, treatment_due: TODAY }), risk("d", { status: "treating" }), risk("e", { status: "treating" }), risk("f")]]],
-    left: [finding({ title: says("Test a"), criterion: "risk/a", condition: says("2027-05-19"), risk: "a", owner: "test-founder" }), finding({ title: says("Test b"), criterion: "risk/b", condition: says("2027-03-01"), risk: "b", owner: "test-other" }),
+const ask = (from: string, wants: string, subject: string, basis: readonly string[], ...about: readonly string[]): Row => ({ id: `wants-${wants}-${subject}`, wants, about: says(...about), from, basis, raised: TODAY, status: "requested" });
+const WHOLE: readonly { readonly a: WhatItWrites; readonly left: readonly Row[] }[] = [
+  { a: tellTheRiskPolicy, left: [ask("11.1.1.4", "training-record", "risk-policy-2027-04-01", ["policy/risk-policy"], "Test risk policy", "Everybody who works here", "2027-04-01")] },
+  { a: putRiskBeforeTheBoard, left: [ask("11.1.1.5", "board-meeting", "risk-2027-q2", ["risk/large", "risk/small", "risk/rare", "risk/new"], "4", "1")] },
+  { a: findLateTreatments, left: [finding({ title: says("Test a"), criterion: "risk/a", condition: says("2027-05-19"), risk: "a", owner: "test-founder" }), finding({ title: says("Test b"), criterion: "risk/b", condition: says("2027-03-01"), risk: "b", owner: "test-other" }),
       ...["d", "e"].map((id) => finding({ title: says(`Test ${id}`), criterion: `risk/${id}`, condition: says("no day"), grade: "observation", risk: id, owner: "test-founder" }))] },
-  { a: findMissedReviews, given: [[Risk, [risk("a", { review_date: "2027-05-19" }), risk("b", { review_date: "2027-02-01", owner: "test-other" }), risk("c", { review_date: TODAY })]]],
-    left: [finding({ title: says("Test a"), criterion: "risk/a", condition: says("2027-05-19"), risk: "a", owner: "test-founder" }), finding({ title: says("Test b"), criterion: "risk/b", condition: says("2027-02-01"), risk: "b", owner: "test-other" })] },
-  { a: askEachFunctionForItsRisks, given: [[Risk, [risk("a", { functions: ["it", "finance"] }), risk("b", { functions: ["it"] }), risk("whole"), risk("gone", { functions: ["assets"], status: "closed" })]]],
-    left: [ask("11.1.2.7", "risk", ["risk/a", "risk/b"], "2", "it"), ask("11.1.2.7", "risk", ["risk/a"], "1", "finance")] },
-  { a: findRisksOutsideTheProcess, given: [[Policy, [policy()]], [Risk, [risk("a", { likelihood: { low: 0.1, high: 0.2, by: "test-founder" } }), risk("b", { owner: "test-other", likelihood: { low: 0.1, high: 0.2, basis: "test" } }), risk("c")]], [DecisionRecord, [decision("x", "open", "risk")]]],
-    left: [finding({ title: says("Test a"), criterion: "policy/risk-policy", condition: says("rests on"), risk: "a", owner: "test-founder" }), finding({ title: says("Test b"), criterion: "policy/risk-policy", condition: says("who judged"), risk: "b", owner: "test-other" }), finding({ criterion: "policy/risk-policy", condition: says("Question x?") })] },
-  { a: findReportsThatNeverCame, given: [[Request, [asked(), asked({ id: "review-risks-finance-2026-q4", raised: "2026-12-01" }), asked({ id: "now", raised: "2027-04-01" }), asked({ id: "undated-1", raised: undefined }), asked({ id: "undated-2", raised: undefined })]]],
-    left: [finding({ criterion: "request/review-risks-it-2027-q1", condition: says("2027-01-10") }), finding({ criterion: "request/review-risks-finance-2026-q4", condition: says("2026-12-01") }), ...["undated-1", "undated-2"].map((id) => finding({ criterion: `request/${id}`, condition: says(), grade: "observation" }))] },
-  { a: askWhenASignTurns, given: [[Risk, [watched, risk("b", { indicators: ["m", "n"] })]], [Metric, [metric("m"), metric("n", { bands: { breach: 7 }, target: { value: 9, direction: "up" } })]], [MetricReading, [reading("m-1", "m", "2027-05-01", 60), reading("n-1", "n", "2027-05-02", 3)]]],
-    left: [ask("11.1.3.5", "risk", ["risk/a", "metric-reading/m-1"], "Test a", "Test m", "60", "2027-05-01", "50"), ask("11.1.3.5", "risk", ["risk/b", "metric-reading/m-1"], "Test b", "Test m", "60", "2027-05-01", "50"), ask("11.1.3.5", "risk", ["risk/b", "metric-reading/n-1"], "Test b", "Test n", "3", "2027-05-02", "7")] },
-  { a: readTheComplianceScorecard, given: [[Metric, [metric(DUTIES_MET), metric(CONTROLS_WORKING, { defined_on: "2027-02-01" })]], [Obligation, [duty("met", { status: "met" }), duty("late"), duty("missed", { status: "missed" })]], [Control, [control("a"), control("never"), control("nor-this")]], [ControlTest, [tested("a1", "a", "2027-05-02", "effective")]]],
-    left: [{ metric: DUTIES_MET, as_of: TODAY, period_start: "2027-04-01", value: 33.3, unit: "percent", count: 3, definition_version: "2027-01-01", note: says("2") }, { metric: CONTROLS_WORKING, as_of: TODAY, period_start: "2027-04-01", value: 100, unit: "percent", count: 1, definition_version: "2027-02-01", note: says("2") }] },
-  { a: askForWhatARepairNeeds, given: [[CorrectiveAction, [repair({ steps: [...(repair()["steps"] as readonly Row[]), { id: "s3", step: "Test step nobody has weighed" }] }), repair({ id: "plan", title: "Test plan", status: "proposed" }), repair({ id: "agreed", title: "Test agreed" }), repair({ id: "agreed-2", title: "Test second" })]], [MoneySummary, [cash]]],
-    left: [["Test repair"], ["Test plan"], ["Test agreed"], ["Test second"]].map(([title]) => ({ question: says(title!, "8", "2027-06-01"), status: "open", decides: { record: "corrective-action" }, options: [...RESOURCES], due: "2027-06-01T00:00:00Z", note: says("42", "USD", "2027-05-01") })) },
-  { a: shareTheLesson, given: [[CorrectiveAction, [done, repair({ id: "second", title: "Test second", status: "completed", risk: "b", root_cause: "The key was shared." })]], [Risk, [risk("a", { functions: ["it", "finance"], status: "closed" }), risk("b")]]],
-    left: [ask("11.4.5", "training-record", ["corrective-action/repair", "risk/a"], "it", "finance", "Test repair", "Nobody checked the copy"), ask("11.4.5", "training-record", ["corrective-action/second", "risk/b"], "every function", "Test second", "The key was shared")] },
+  { a: findMissedReviews, left: [finding({ title: says("Test a"), criterion: "risk/a", condition: says("2027-05-19"), risk: "a", owner: "test-founder" }), finding({ title: says("Test b"), criterion: "risk/b", condition: says("2027-02-01"), risk: "b", owner: "test-other" })] },
+  { a: askEachFunctionForItsRisks, left: [ask("11.1.2.7", "risk", "it-2027-q2", ["risk/a", "risk/b"], "2", "it"), ask("11.1.2.7", "risk", "finance-2027-q2", ["risk/a"], "1", "finance")] },
+  { a: findRisksOutsideTheProcess, left: [finding({ title: says("Test a"), criterion: "policy/risk-policy", condition: says("rests on"), risk: "a", owner: "test-founder" }), finding({ title: says("Test b"), criterion: "policy/risk-policy", condition: says("who judged"), risk: "b", owner: "test-other" }), finding({ criterion: "policy/risk-policy", condition: says("Question x?") })] },
+  { a: findReportsThatNeverCame, left: [finding({ criterion: "request/wants-risk-it-2027-q1", condition: says("2027-01-10") }), finding({ criterion: "request/wants-risk-finance-2026-q4", condition: says("2026-12-01") }), ...["undated-1", "undated-2"].map((id) => finding({ criterion: `request/${id}`, condition: says(), grade: "observation" }))] },
+  { a: askWhenASignTurns, left: [ask("11.1.3.5", "risk", "a-m-2027-05-01", ["risk/a", "metric-reading/m-1"], "Test a", "Test m", "60", "2027-05-01", "50"), ask("11.1.3.5", "risk", "b-m-2027-05-01", ["risk/b", "metric-reading/m-1"], "Test b", "Test m", "60", "2027-05-01", "50"), ask("11.1.3.5", "risk", "b-n-2027-05-02", ["risk/b", "metric-reading/n-1"], "Test b", "Test n", "3", "2027-05-02", "7")] },
+  { a: readTheComplianceScorecard, left: [{ metric: DUTIES_MET, as_of: TODAY, period_start: "2027-04-01", value: 33.3, unit: "percent", count: 3, definition_version: "2027-01-01", note: says("2") }, { metric: CONTROLS_WORKING, as_of: TODAY, period_start: "2027-04-01", value: 100, unit: "percent", count: 1, definition_version: "2027-02-01", note: says("2") }] },
+  { a: askForWhatARepairNeeds, left: [["Test repair"], ["Test plan"], ["Test agreed"], ["Test second"]].map(([title]) => ({ question: says(title!, "8", "2027-06-01"), status: "open", decides: { record: "corrective-action" }, options: [...RESOURCES], due: "2027-06-01T00:00:00Z", note: says("42", "USD", "2027-05-01") })) },
+  { a: shareTheLesson, left: [ask("11.4.5", "training-record", "repair", ["corrective-action/repair", "risk/a"], "it", "finance", "Test repair", "Nobody checked the copy"), ask("11.4.5", "training-record", "second", ["corrective-action/second", "risk/b"], "every function", "Test second", "The key was shared")] },
 ];
-for (const { a, given, left } of WHOLE) test(`${a.element} has to fill every field of each record, and write no other`, async () => leaves(await does(a, given), left));
+for (const { a, left } of WHOLE) test(`${a.element} has to fill every field of each record, and write no other`, async () => leaves(await does(a, givenTo(a)), left));
 
 test("11.3.3 has to fill every field of what it asks for after a yes, for each repair by itself", async () => {
   const plans = [repair(), repair({ id: "second", title: "Test second" })];
@@ -175,7 +162,7 @@ test("11.3.3 has to fill every field of what it asks for after a yes, for each r
   const o = await does(askForWhatARepairNeeds, [[CorrectiveAction, plans], [DecisionRecord, put.map((q) => ({ ...q, status: "decided", answer: RESOURCES[0] }))]]);
   leaves(o, plans.flatMap((c) => {
     const basis = [`corrective-action/${String(c["id"])}`, `decision-record/${String(put.find((q) => holds(String(q["question"]), String(c["title"])))?.["id"])}`], title = String(c["title"]);
-    return [ask("11.3.3", "budget", basis, title), ask("11.3.3", "people", basis, title, "8", "2027-06-01")];
+    return [ask("11.3.3", "budget", String(c["id"]), basis, title), ask("11.3.3", "people", String(c["id"]), basis, title, "8", "2027-06-01")];
   }));
 });
 
@@ -189,7 +176,7 @@ const throughTheProgram = async (a: WhatItWrites, given: Held, wanted: readonly 
   useRouter((x) => Effect.sync(() => {
     const id = x.route.split("/").at(-1) ?? "";
     // The runner's own request for a record type a task cannot do without, and not a record of the activity's.
-    if (x.route.startsWith("operations/requests/wants-")) { needs.add(id.slice("wants-".length)); put(`${x.route}.json`, x.input); return { ok: true }; }
+    if (a.reads.some((t) => id === `wants-${t.id}`)) { needs.add(id.slice("wants-".length)); put(`${x.route}.json`, x.input); return { ok: true }; }
     const type = a.writes.map((w) => w.record).find((w) => fits(w, x.input) && fileOf(w, id).startsWith(x.route.replace(/\/[^/]*$/, "")));
     if (!type) { refused.push(x.route); return { ok: false, error: `${x.route} takes no such record` }; }
     wrote.push({ id, value: x.input as Row }); put(fileOf(type, id), x.input);
@@ -206,14 +193,19 @@ const throughTheProgram = async (a: WhatItWrites, given: Held, wanted: readonly 
   } finally { rmSync(dir, { recursive: true, force: true }); }
   return { tasks, wrote, needs: [...needs].toSorted(), refused };
 };
-for (const { a, given } of WHOLE) test(`${a.element} has to do it in its own program, and write there what its rules say`, async () => {
+for (const { a } of WHOLE) test(`${a.element} has to do it in its own program, and write there what its rules say`, async () => {
+  const given = givenTo(a);
   const rules = (await run(a, given)).records, wanted = rules.map((r) => [typeOf(a, r), r.id] as const);
   const did = await throughTheProgram(a, given, wanted);
   assert.ok(did.tasks > 0, `a task of ${a.element} creates what it writes`);
   // A call keeps only the record it was made for, so a record more would be seen only in a whole run: each task is asked for all it makes.
   const tasks = a.writes.flatMap((w) => creatorsOf(programs, w.record)).flatMap((c) => Object.values(c.program.activities).flatMap((x) => Object.entries(x.tasks))
     .filter(([id]) => id === c.task && id.startsWith(`${a.element}.`)).map(([, x]) => x));
-  const makes = tasks.flatMap((x) => { assert.ok(x.kind === "compute", "code settles it, and no model or person is asked"); return x.compute(factsOf(given)); });
+  const makes = (await Promise.all(tasks.map((x) => {
+    assert.ok(x.kind === "compute", "code settles it, and no model or person is asked");
+    const made = x.compute(factsOf(given));
+    return Effect.isEffect(made) ? Effect.runPromise(made) : made;
+  }))).flat();
   assert.deepEqual(makes.map((x) => x.id).toSorted(), rules.map((x) => x.id).toSorted(), "its tasks make what the rules say, and no record more");
   assert.deepEqual([did.refused, did.needs], [[], []], "the door takes every record, and nothing it needs is said to be missing");
   assert.deepEqual(did.wrote.toSorted((x, y) => x.id.localeCompare(y.id)), rules.toSorted((x, y) => x.id.localeCompare(y.id)), "what reached the door is what the rules say");
@@ -316,7 +308,7 @@ test("11.1.2.8 has to wait when no approved policy on risk says what the process
 
 test("11.1.2.9 has to find a request still unanswered once its quarter is over", async () => {
   const o = await does(findReportsThatNeverCame, [[Request, [asked(), asked({ id: "now", raised: "2027-04-02" }), asked({ id: "said", status: "approved" }), asked({ id: "off", status: "withdrawn" }), asked({ id: "no", status: "rejected" }), asked({ id: "other", from: "11.1.3.5" })]]]);
-  assert.deepEqual([only(o)["criterion"], only(o)["grade"]], ["request/review-risks-it-2027-q1", "minor-nonconformity"]);
+  assert.deepEqual([only(o)["criterion"], only(o)["grade"]], ["request/wants-risk-it-2027-q1", "minor-nonconformity"]);
 });
 test("11.1.2.9 has to say so when a request has no day, and wait when no function was asked", async () => {
   const { raised: _raised, ...undated } = asked();
