@@ -18,6 +18,7 @@ import { Request } from "../../records/types/request.record.ts";
 import { elements } from "./elements.ts";
 import { CASES, typeAt } from "./silent-activities-cases-for-tests.ts";
 import { expect, finish, problemsOf } from "./silent-activities-for-tests.ts";
+import { NEW_TYPES } from "./new-types.ts";
 import { AHEAD_DAYS, ASKED_OF_OURSELVES, GROUND_GONE, LEFT, NOT_CALLED_FOR, SPECIFIED, type Specified } from "./silent-activities.ts";
 
 type Json = Readonly<Record<string, unknown>>;
@@ -30,7 +31,8 @@ const silent = register12.rows.filter((r) => !r.writes.length).map((r) => r.acti
 const named = [...SPECIFIED.map((s) => s.activity), ...LEFT.map((l) => l.activity)];
 expect(`each of the ${silent.length} activities that write nothing is specified or left with a reason, once`, [
   ...silent.filter((a) => named.filter((n) => n === a).length !== 1).map((a) => `${a} is named ${named.filter((n) => n === a).length} times`),
-  ...named.filter((a) => !silent.includes(a)).map((a) => `${a} already writes a record`),
+  // One of the new types is written by the activity's program once it is built, so naming it as the writer says nothing about today.
+  ...named.filter((a) => !silent.includes(a) && !NEW_TYPES.some((t) => t.writers.includes(a))).map((a) => `${a} already writes a record`),
 ]);
 expect("every type and field the specification names exists, and every request says what it asks for", SPECIFIED.flatMap((s) => [
   ...s.writes.flatMap((w) => [
