@@ -69,7 +69,7 @@
       "packages/naive/src/store/postgres/forced-test.ts",
       "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/on-its-own-tables-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "a04630b1242ca93f9367a0849f5ba51c65117d54",
     "frozen": [
       "packages/naive/src/store/postgres/shape/table-from-schema-test.ts",
       "packages/naive/src/store/postgres/shape/all-tables-test.ts",
