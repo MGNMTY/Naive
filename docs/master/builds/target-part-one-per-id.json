@@ -1,0 +1,47 @@
+{
+  "id": "target-part-one-per-id",
+  "realizes": [
+    "B11"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-266",
+    "EE-300"
+  ],
+  "no_design": "a fix: the rule and its model are on main (docs/master/B11-outcomes-and-cost-metering/models/target-gap/TargetGap.tla, AcceptedByPerson), target-architecture.schema.json already says a part's id is unique in its target, and the door judged only the last of two parts under one id",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "TargetGap.tla AcceptedByPerson",
+        "case": "an agent's own value stamped with a person's name, written under the id of a part that person accepted, is refused beside the person's part and under the concept of operations' id",
+        "test": "packages/naive/src/interfaces/tests/target-one-part-per-id-test.ts"
+      },
+      {
+        "source": "EE-266",
+        "case": "a person's write of two parts under one id is refused, and so is a held draft that has them",
+        "test": "packages/naive/src/interfaces/tests/target-one-part-per-id-test.ts"
+      },
+      {
+        "source": "TargetGap.tla GapOnAcceptedPart",
+        "case": "a target already on disk with two parts under one id is read as neither by naive target, its gap and the phase gate",
+        "test": "packages/naive/src/interfaces/tests/target-one-part-per-id-test.ts"
+      },
+      {
+        "source": "EE-300",
+        "case": "an agent's write does not settle which of two stored parts under one id stays, and a person's does",
+        "test": "packages/naive/src/interfaces/tests/target-one-part-per-id-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/target-one-part-per-id-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/target-one-part-per-id-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
