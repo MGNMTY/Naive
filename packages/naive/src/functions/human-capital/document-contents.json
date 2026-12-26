@@ -674,7 +674,7 @@
      "item": "What a person gets in return, such as benefits and time to learn",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].gives. contract holds one signed agreement and training-plan.hours_allowed only the time for learning, so neither lists what everyone gets.",
+     "note": "Owed: compensation-plan.benefits[].gives. gives. contract holds one signed agreement and training-plan.hours_allowed only the time for learning, so neither lists what everyone gets.",
      "fields": [],
      "holder": null
     },
@@ -872,7 +872,7 @@
      "item": "What the business pays people for and which of its aims that serves",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.purpose (new field). policy.purpose says what a set of rules is for, but its nearest topic, labour, sets rules and a policy holds no pay parts.",
+     "note": "Owed: compensation-plan.purpose. policy.purpose says what a set of rules is for, but its nearest topic, labour, sets rules and a policy holds no pay parts.",
      "fields": [],
      "holder": null
     },
@@ -880,7 +880,7 @@
      "item": "Whether pay stands under, level with or over what others pay, and which employers it is held against",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.market_stand.stand. benchmark-comparison.our_position compares one figure on one day and does not say where the business wants to stand.",
+     "note": "Owed: compensation-plan.market_stand.stand. stand. benchmark-comparison.our_position compares one figure on one day and does not say where the business wants to stand.",
      "fields": [],
      "holder": null
     },
@@ -888,7 +888,7 @@
      "item": "How jobs are weighed against each other so that equal work is paid alike, which the law requires whatever a person's sex",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.equal_work.check. skill.levels[] grades what a person can do, not what a job is worth or paid.",
+     "note": "Owed: compensation-plan.equal_work.check. check. skill.levels[] grades what a person can do, not what a job is worth or paid.",
      "fields": [],
      "holder": null
     },
@@ -896,7 +896,7 @@
      "item": "What the whole package is made of: wages, bonuses, benefits and thanks that are not money",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.pay_parts[].kind. pay-run holds what was paid in one period, not which parts the business chose to offer.",
+     "note": "Owed: compensation-plan.pay_parts[].kind. kind. pay-run holds what was paid in one period, not which parts the business chose to offer.",
      "fields": [],
      "holder": null
     },
@@ -904,7 +904,7 @@
      "item": "How and how often each part is paid",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.pay_parts[].paid. pay-run covers one period already run and states no standing rule.",
+     "note": "Owed: compensation-plan.pay_parts[].paid. paid. pay-run covers one period already run and states no standing rule.",
      "fields": [],
      "holder": null
     },
@@ -912,7 +912,7 @@
      "item": "What earns a raise, a bonus or another reward, and who decides it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.raises[].rule. policy.rules[].text could state a rule in a sentence but could not tie it to a kind of raise or to the role that decides.",
+     "note": "Owed: compensation-plan.raises[].rule. rule. policy.rules[].text could state a rule in a sentence but could not tie it to a kind of raise or to the role that decides.",
      "fields": [],
      "holder": null
     },
@@ -1270,7 +1270,7 @@
      "item": "What extra may be offered to win someone, such as money for joining or moving, and when",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.pay_parts[].how. budget.lines[] could carry the cost but not the rule for who is offered it.",
+     "note": "Owed: compensation-plan.pay_parts[].how. how. budget.lines[] could carry the cost but not the rule for who is offered it.",
      "fields": [],
      "holder": null
     },
@@ -1390,7 +1390,7 @@
      "item": "What staff said they need, at work and at home, and how it was asked",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].shaped_by. The survey-response record was checked and holds a customer's answers, not an employee's.",
+     "note": "Owed: people-program.shaped_by (new field). shaped_by. The survey-response record was checked and holds a customer's answers, not an employee's.",
      "fields": [],
      "holder": null
     },
@@ -1398,7 +1398,7 @@
      "item": "What the program offers: each activity or service a person can use",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].gives. The checked project.deliverables field lists what a one-off piece of work produces, not a standing offer to staff.",
+     "note": "Owed: people-program.gives[].what. gives. The checked project.deliverables field lists what a one-off piece of work produces, not a standing offer to staff.",
      "fields": [],
      "holder": null
     },
@@ -1406,7 +1406,7 @@
      "item": "Who may take part, and whether family members may",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].who. The checked people.people[].role field says who works here, not who a program is open to.",
+     "note": "Owed: people-program.reaches.whom. who. The checked people.people[].role field says who works here, not who a program is open to.",
      "fields": [],
      "holder": null
     },
@@ -1414,7 +1414,7 @@
      "item": "What it costs, and which part the business and the person each pay",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].cost.business_share. The checked budget.lines[].amount field holds a month's planned spend for a category, not the cost for each person or the split.",
+     "note": "Owed: people-program.cost.business_share (new field). cost.business_share. The checked budget.lines[].amount field holds a month's planned spend for a category, not the cost for each person or the split.",
      "fields": [],
      "holder": null
     },
@@ -1430,7 +1430,7 @@
      "item": "What was found when the results were measured, and whether to keep, change or end it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.reviews[].found. The checked metric-reading record can hold a figure, such as how many took part, but not the judgment on the program.",
+     "note": "Owed: people-program.periods[].found. found. The checked metric-reading record can hold a figure, such as how many took part, but not the judgment on the program.",
      "fields": [],
      "holder": null
     },
@@ -1612,7 +1612,7 @@
      "item": "Each benefit the business offers, such as health cover, life cover, a retirement plan or time off",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].kind. The checked budget.lines[].category field can name a spending category, not a benefit.",
+     "note": "Owed: compensation-plan.benefits[].kind. kind. The checked budget.lines[].category field can name a spending category, not a benefit.",
      "fields": [],
      "holder": null
     },
@@ -1620,7 +1620,7 @@
      "item": "Who can have each benefit, and whether family members are covered",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].who. The checked people.people[].role field says who works here, not who has a right to a benefit.",
+     "note": "Owed: compensation-plan.benefits[].who. who. The checked people.people[].role field says who works here, not who has a right to a benefit.",
      "fields": [],
      "holder": null
     },
@@ -1628,7 +1628,7 @@
      "item": "How long a person must have worked here before each benefit starts",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].after_days. The checked people.people[] entry has no start date, and no other record holds a waiting time for a benefit.",
+     "note": "Owed: compensation-plan.benefits[].after_days. after_days. The checked people.people[] entry has no start date, and no other record holds a waiting time for a benefit.",
      "fields": [],
      "holder": null
     },
@@ -1636,7 +1636,7 @@
      "item": "What each benefit costs and how the cost is split between the business and the person",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].cost.business_share. The checked budget.lines[].amount field holds a month's total for a category and no split.",
+     "note": "Owed: compensation-plan.benefits[].cost.business_share. cost.business_share. The checked budget.lines[].amount field holds a month's total for a category and no split.",
      "fields": [],
      "holder": null
     },
@@ -1644,7 +1644,7 @@
      "item": "Perks that are not money, with the rule for using each and what it is worth",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].gives. The design marks a perk with the kind not-money and puts its worth in cost.amount; the checked fixed-asset record holds the thing itself, not a right to use it.",
+     "note": "Owed: compensation-plan.benefits[].gives. gives. The design marks a perk with the kind not-money and puts its worth in cost.amount; the checked fixed-asset record holds the thing itself, not a right to use it.",
      "fields": [],
      "holder": null
     },
@@ -1652,7 +1652,7 @@
      "item": "What staff say they would value",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].shaped_by (new field). The design has this link on programs and not on benefits; the checked survey-response record holds customers' answers.",
+     "note": "Owed: compensation-plan.benefits[].shaped_by. shaped_by (new field). The design has this link on programs and not on benefits; the checked survey-response record holds customers' answers.",
      "fields": [],
      "holder": null
     },
@@ -1936,7 +1936,7 @@
      "item": "The job title, what the job is for and the areas it answers for",
      "state": "partly",
      "fix": "add-field",
-     "note": "Owed: job-description.purpose. role.name holds the title; role.description says what a role does in the system and does not promise why the job exists. The design keeps the areas in answers_for.",
+     "note": "Owed: role.purpose. role.name holds the title; role.description says what a role does in the system and does not promise why the job exists. The design keeps the areas in answers_for.",
      "fields": [
       "role.name"
      ],
@@ -1946,7 +1946,7 @@
      "item": "The essential tasks with an example or two of each, kept apart from the minor ones",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-description.tasks[].essential. The checked role.pcf[] field lists framework elements a role answers for, not tasks, and marks none as essential.",
+     "note": "Owed: role.tasks[].essential. essential. The checked role.pcf[] field lists framework elements a role answers for, not tasks, and marks none as essential.",
      "fields": [],
      "holder": null
     },
@@ -1954,7 +1954,7 @@
      "item": "About how much of the time each task takes",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-description.tasks[].time_share (new field). The checked people.people[].hours_per_week field is a person's total hours, not split by task.",
+     "note": "Owed: role.tasks[].time_share. time_share (new field). The checked people.people[].hours_per_week field is a person's total hours, not split by task.",
      "fields": [],
      "holder": null
     },
@@ -1970,7 +1970,7 @@
      "item": "The schooling and experience asked for",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-description.schooling[].text. The design keeps experience beside it in experience[]; the checked role.onet[] field only links an outside occupation.",
+     "note": "Owed: role.schooling[].text. text. The design keeps experience beside it in experience[]; the checked role.onet[] field only links an outside occupation.",
      "fields": [],
      "holder": null
     },
@@ -1978,7 +1978,7 @@
      "item": "What the job asks of the body, how heavy and how often",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-description.body[].text. No field of role speaks of physical work; role.tools was checked and lists kinds of tool. This is about the job and never about its holder's health.",
+     "note": "Owed: role.body[].text. text. No field of role speaks of physical work; role.tools was checked and lists kinds of tool. This is about the job and never about its holder's health.",
      "fields": [],
      "holder": null
     },
@@ -1986,7 +1986,7 @@
      "item": "Where the work is done and what the conditions are like",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-description.place.conditions. The checked role.reads and role.tools fields say what a role works with, not where.",
+     "note": "Owed: role.place.conditions. conditions. The checked role.reads and role.tools fields say what a role works with, not where.",
      "fields": [],
      "holder": null
     },
@@ -1994,7 +1994,7 @@
      "item": "Who agreed that it is true, the holder and the manager, and on what day",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-description.agreed[].on. The checked role.verified_by field names who checks the role's work, not who agreed to its description.",
+     "note": "Owed: role.agreed[].on. on. The checked role.verified_by field names who checks the role's work, not who agreed to its description.",
      "fields": [],
      "holder": null
     }
@@ -2635,7 +2635,7 @@
      "item": "The benefits that come with the job",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].gives. people.people[] holds no benefit, and pay-run.lines[].items[] records only what was paid.",
+     "note": "Owed: compensation-plan.benefits[].gives. gives. people.people[] holds no benefit, and pay-run.lines[].items[] records only what was paid.",
      "fields": [],
      "holder": null
     },
@@ -3609,7 +3609,7 @@
      "item": "The job title and what the job is",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: employment-contract.job_description. contract.title names a signed agreement, and role.description says what a role is in the library, not what one person is offered.",
+     "note": "Owed: employment-contract.role. contract.title names a signed agreement, and role.description says what a role is in the library, not what one person is offered.",
      "fields": [],
      "holder": null
     },
@@ -5889,7 +5889,7 @@
      "item": "Where the business wants its pay to stand beside other employers and why",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.market_stand.stand. policy.purpose says what a rule set is for and holds no position against the market.",
+     "note": "Owed: compensation-plan.market_stand.stand. stand. policy.purpose says what a rule set is for and holds no position against the market.",
      "fields": [],
      "holder": null
     },
@@ -5897,7 +5897,7 @@
      "item": "Which jobs and people the plan covers and who is left out",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.holds_for.who. policy.scope says whom a policy binds, and no policy field ties that to pay levels or jobs.",
+     "note": "Owed: compensation-plan.holds_for.who. who. policy.scope says whom a policy binds, and no policy field ties that to pay levels or jobs.",
      "fields": [],
      "holder": null
     },
@@ -5905,7 +5905,7 @@
      "item": "The pay levels, each with the least and the most it pays",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.bands[].min. people.people[].role names the role a person holds and carries no pay for it; the middle of a level is worked out from bands[].min and bands[].max.",
+     "note": "Owed: compensation-plan.bands[].min. min. people.people[].role names the role a person holds and carries no pay for it; the middle of a level is worked out from bands[].min and bands[].max.",
      "fields": [],
      "holder": null
     },
@@ -5913,7 +5913,7 @@
      "item": "How the worth of a job decides its level",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.bands[].level. skill.levels, the levels a competency is judged at, rank a person's skill and not what a job is worth.",
+     "note": "Owed: compensation-plan.bands[].level. level. skill.levels, the levels a competency is judged at, rank a person's skill and not what a job is worth.",
      "fields": [],
      "holder": null
     },
@@ -5921,7 +5921,7 @@
      "item": "What pay is made of: fixed pay, variable pay, bonus, commission and each allowance, with the rule for each",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.pay_parts[].how. pay-run.lines[].items[].kind sorts what was paid in one run and never says by which rule.",
+     "note": "Owed: compensation-plan.pay_parts[].how. how. pay-run.lines[].items[].kind sorts what was paid in one run and never says by which rule.",
      "fields": [],
      "holder": null
     },
@@ -5929,7 +5929,7 @@
      "item": "What earns a raise and who decides it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.raises[].rule. decision-rights says who may decide a class of decision and holds no rule for when pay goes up.",
+     "note": "Owed: compensation-plan.raises[].rule. rule. decision-rights says who may decide a class of decision and holds no rule for when pay goes up.",
      "fields": [],
      "holder": null
     },
@@ -5937,7 +5937,7 @@
      "item": "How equal work is checked to be paid alike, as equal pay law asks",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.equal_work.check. obligation.basis cites the law, not the check the business runs to meet it.",
+     "note": "Owed: compensation-plan.equal_work.check. check. obligation.basis cites the law, not the check the business runs to meet it.",
      "fields": [],
      "holder": null
     },
@@ -5965,7 +5965,7 @@
      "item": "Each benefit offered and what a person gets from it, health, retirement and wellness included",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].gives. spend-register.purpose says what the business pays a supplier for, not what an employee gets.",
+     "note": "Owed: compensation-plan.benefits[].gives. gives. spend-register.purpose says what the business pays a supplier for, not what an employee gets.",
      "fields": [],
      "holder": null
     },
@@ -5973,7 +5973,7 @@
      "item": "Who can have each benefit and how long after joining it starts",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].after_days. people.people[].hours_per_week could tell full time from part time, but no field says which hours give a right to a benefit.",
+     "note": "Owed: compensation-plan.benefits[].after_days. after_days. people.people[].hours_per_week could tell full time from part time, but no field says which hours give a right to a benefit.",
      "fields": [],
      "holder": null
     },
@@ -5981,7 +5981,7 @@
      "item": "What the business pays and what the person pays for each benefit",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].cost.business_share. spend-register.amount is the whole charge from the supplier and does not split it.",
+     "note": "Owed: compensation-plan.benefits[].cost.business_share. cost.business_share. spend-register.amount is the whole charge from the supplier and does not split it.",
      "fields": [],
      "holder": null
     },
@@ -5989,7 +5989,7 @@
      "item": "Who provides each benefit",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].run_by. spend-register.vendor names who is paid, not which benefit they run for whom.",
+     "note": "Owed: compensation-plan.benefits[].run_by. run_by. spend-register.vendor names who is paid, not which benefit they run for whom.",
      "fields": [],
      "holder": null
     },
@@ -5997,7 +5997,7 @@
      "item": "When people can join or change a benefit: on joining, once a year and after a change in life",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].choose_when (new field). benefit-enrollment.chance in the design records the one chance a person used; obligation.due_date is a legal date. The plan needs the windows open to everyone.",
+     "note": "Owed: compensation-plan.benefits[].choose_when. choose_when (new field). benefit-enrollment.chance in the design records the one chance a person used; obligation.due_date is a legal date. The plan needs the windows open to everyone.",
      "fields": [],
      "holder": null
     },
@@ -6005,7 +6005,7 @@
      "item": "Paid leave and time off offered, with the days",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].leave.weeks. timesheet.entries[].pay_code marks hours already taken as holiday, sick or leave and holds no allowance.",
+     "note": "Owed: compensation-plan.leave[].weeks. leave.weeks. timesheet.entries[].pay_code marks hours already taken as holiday, sick or leave and holds no allowance.",
      "fields": [],
      "holder": null
     },
@@ -6013,7 +6013,7 @@
      "item": "Rewards beyond pay: commission, bonuses and recognition, with what earns each",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.pay_parts[].how. campaign.offer holds what buyers are promised, and no existing type holds a reward for employees. Rewards that are not money sit in compensation-plan.benefits[].gives.",
+     "note": "Owed: compensation-plan.pay_parts[].how. how. campaign.offer holds what buyers are promised, and no existing type holds a reward for employees. Rewards that are not money sit in compensation-plan.benefits[].gives.",
      "fields": [],
      "holder": null
     },
@@ -6089,7 +6089,7 @@
      "item": "What the business should change because of it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.reviews[].proposed. benchmark-comparison.note says what closing a gap is worth and names no pay level or benefit to change.",
+     "note": "Owed: compensation-plan.reviews[].proposed. proposed. benchmark-comparison.note says what closing a gap is worth and names no pay level or benefit to change.",
      "fields": [],
      "holder": null
     }
@@ -6109,7 +6109,7 @@
      "item": "The duties and skills the pay has to answer for",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: job-description.tasks[].text. team-plan.roles[].tasks[].capability names what a role does for staffing and says nothing of what the work takes.",
+     "note": "Owed: role.tasks[].text. text. team-plan.roles[].tasks[].capability names what a role does for staffing and says nothing of what the work takes.",
      "fields": [],
      "holder": null
     },
@@ -6117,7 +6117,7 @@
      "item": "What the law asks of this pay: minimum wage, overtime and equal pay",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.requirements[].obligation. obligation.basis cites the law but does not say which pay levels it binds.",
+     "note": "Owed: compensation-plan.requirements[].obligation. obligation. obligation.basis cites the law but does not say which pay levels it binds.",
      "fields": [],
      "holder": null
     },
@@ -6141,7 +6141,7 @@
      "item": "What the benefits already give, so that pay and benefits are weighed together",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].cost.amount. spend-register.amount is the supplier's charge for everyone and not the worth to one person.",
+     "note": "Owed: compensation-plan.benefits[].cost.amount. cost.amount. spend-register.amount is the supplier's charge for everyone and not the worth to one person.",
      "fields": [],
      "holder": null
     },
@@ -6149,7 +6149,7 @@
      "item": "How it stands beside the pay of others here who do like work, and the reason for any gap",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.equal_work.explained[].why. people.people[].role shows who holds like roles but no pay.",
+     "note": "Owed: compensation-plan.equal_work.explained[].why. explained[].why. people.people[].role shows who holds like roles but no pay.",
      "fields": [],
      "holder": null
     },
@@ -6209,7 +6209,7 @@
      "item": "The regular payday",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.payday (new field). compensation-plan.pay_parts[].paid in the design says how often and not which day; pay-run.pay_date is the date of one run.",
+     "note": "Owed: compensation-plan.payday. compensation-plan.pay_parts[].paid in the design says how often and not which day; pay-run.pay_date is the date of one run.",
      "fields": [],
      "holder": null
     },
@@ -6217,7 +6217,7 @@
      "item": "The paid sick leave the person has a right to",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].leave.weeks. timesheet.entries[].pay_code marks sick hours taken and holds no right to them.",
+     "note": "Owed: compensation-plan.leave[].weeks. leave.weeks. timesheet.entries[].pay_code marks sick hours taken and holds no right to them.",
      "fields": [],
      "holder": null
     },
@@ -6405,7 +6405,7 @@
      "item": "What the plan changed last time and why",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.changes[].what. policy.supersedes names the policy replaced and not what changed, and pay levels are not a policy.",
+     "note": "Owed: compensation-plan.changes[].what. what. policy.supersedes names the policy replaced and not what changed, and pay levels are not a policy.",
      "fields": [],
      "holder": null
     },
@@ -6421,7 +6421,7 @@
      "item": "Which levels or parts of pay are right, too low or too high",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.reviews[].found. benchmark-comparison.our_position judges one figure against peers and not a level of our own plan.",
+     "note": "Owed: compensation-plan.reviews[].found. found. benchmark-comparison.our_position judges one figure against peers and not a level of our own plan.",
      "fields": [],
      "holder": null
     },
@@ -6437,7 +6437,7 @@
      "item": "Whether equal work is paid alike, and the lawful reason for each gap",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.equal_work.explained[].why. control-test says whether a control worked and holds no difference in pay.",
+     "note": "Owed: compensation-plan.equal_work.explained[].why. explained[].why. control-test says whether a control worked and holds no difference in pay.",
      "fields": [],
      "holder": null
     },
@@ -6445,7 +6445,7 @@
      "item": "What should change in each level, raise or part of pay, with the reason",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.reviews[].proposed. decision-record.options lists choices for one question and does not point at a pay level.",
+     "note": "Owed: compensation-plan.reviews[].proposed. proposed. decision-record.options lists choices for one question and does not point at a pay level.",
      "fields": [],
      "holder": null
     },
@@ -6453,7 +6453,7 @@
      "item": "What each proposed change would cost in a year",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.reviews[].cost (new field). budget.lines[].amount holds spend already planned, not the price of a change still being weighed.",
+     "note": "Owed: compensation-plan.reviews[].cost. cost (new field). budget.lines[].amount holds spend already planned, not the price of a change still being weighed.",
      "fields": [],
      "holder": null
     },
@@ -6481,7 +6481,7 @@
      "item": "What each benefit or reward was meant to do for the business and for its people",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].meant_to (new field). compensation-plan.benefits[].gives in the design says what a person gets and not why it is offered; goal.statement holds aims of the business and names no benefit.",
+     "note": "Owed: compensation-plan.benefits[].meant_to. meant_to (new field). compensation-plan.benefits[].gives in the design says what a person gets and not why it is offered; goal.statement holds aims of the business and names no benefit.",
      "fields": [],
      "holder": null
     },
@@ -6489,7 +6489,7 @@
      "item": "What each one costs for each person in it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].cost.amount. spend-register.amount is the whole charge and is not divided by the people who use it.",
+     "note": "Owed: compensation-plan.benefits[].cost.amount. cost.amount. spend-register.amount is the whole charge and is not divided by the people who use it.",
      "fields": [],
      "holder": null
     },
@@ -6529,7 +6529,7 @@
      "item": "Whether to keep, change or end it, with the reason",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.reviews[].found. spend-register.status can mark a charge as due to be cancelled and gives no judgment on the benefit.",
+     "note": "Owed: compensation-plan.reviews[].found. found. spend-register.status can mark a charge as due to be cancelled and gives no judgment on the benefit.",
      "fields": [],
      "holder": null
     }
@@ -6549,7 +6549,7 @@
      "item": "The name of each benefit plan and what kind it is (federal law fixes this for health, disability, life and retirement plans)",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].name. contract.title names the agreement with the supplier, not the benefit as people know it.",
+     "note": "Owed: compensation-plan.benefits[].name. name. contract.title names the agreement with the supplier, not the benefit as people know it.",
      "fields": [],
      "holder": null
     },
@@ -6557,7 +6557,7 @@
      "item": "Who runs it and how to reach them (law)",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].run_by. contract.counterparty names the supplier and does not say it runs this benefit for employees; the contact details stay on the supplier's own record.",
+     "note": "Owed: compensation-plan.benefits[].run_by. run_by. contract.counterparty names the supplier and does not say it runs this benefit for employees; the contact details stay on the supplier's own record.",
      "fields": [],
      "holder": null
     },
@@ -6565,7 +6565,7 @@
      "item": "Who has a right to it and from when (law)",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].who. policy.scope says whom a policy binds and not who may claim a benefit.",
+     "note": "Owed: compensation-plan.benefits[].who. who. policy.scope says whom a policy binds and not who may claim a benefit.",
      "fields": [],
      "holder": null
     },
@@ -6573,7 +6573,7 @@
      "item": "What it gives, with its limits and the part the person pays (law)",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].gives. contract.terms[].text holds what the supplier and the business owe each other, not what an employee gets.",
+     "note": "Owed: compensation-plan.benefits[].gives. gives. contract.terms[].text holds what the supplier and the business owe each other, not what an employee gets.",
      "fields": [],
      "holder": null
     },
@@ -6581,7 +6581,7 @@
      "item": "Who pays into it and how each share is worked out (law)",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].cost.note. pay-run.lines[].items[].kind tells a deduction from an employer contribution and gives no rule for either.",
+     "note": "Owed: compensation-plan.benefits[].cost.note. cost.note. pay-run.lines[].items[].kind tells a deduction from an employer contribution and gives no rule for either.",
      "fields": [],
      "holder": null
     },
@@ -6589,7 +6589,7 @@
      "item": "How a person can lose it and how the business can change or end it (law)",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].text.changed_how. contract.notice_days is the notice to the supplier, not what the employee can lose.",
+     "note": "Owed: compensation-plan.benefits[].text.changed_how. text.changed_how. contract.notice_days is the notice to the supplier, not what the employee can lose.",
      "fields": [],
      "holder": null
     },
@@ -6597,7 +6597,7 @@
      "item": "How to claim, how long an answer takes and how to appeal a no (law)",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.benefits[].claim_how (new field). benefit-claim.appeal in the design is about one claim already made; support-policy holds promises to customers only.",
+     "note": "Owed: compensation-plan.benefits[].claim_how. claim_how (new field). benefit-claim.appeal in the design is about one claim already made; support-policy holds promises to customers only.",
      "fields": [],
      "holder": null
     },
@@ -6851,7 +6851,7 @@
      "item": "Each program offered: flexible hours, work from elsewhere, a shorter week, leave, help with care for family and learning at work",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].kind. policy.topic has labour as one subject and does not list what is offered.",
+     "note": "Owed: people-program.kind. kind. policy.topic has labour as one subject and does not list what is offered.",
      "fields": [],
      "holder": null
     },
@@ -6859,7 +6859,7 @@
      "item": "What a person gets from each and who may use it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].who. policy.scope says whom a rule binds and not who may use a program.",
+     "note": "Owed: people-program.reaches.whom. who. policy.scope says whom a rule binds and not who may use a program.",
      "fields": [],
      "holder": null
     },
@@ -6867,7 +6867,7 @@
      "item": "How a person asks and who answers",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].asks_how. service-request is only for things the IT side provides.",
+     "note": "Owed: people-program.joining.asks_how (new field). asks_how. service-request is only for things the IT side provides.",
      "fields": [],
      "holder": null
     },
@@ -6899,7 +6899,7 @@
      "item": "What each program costs the business",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].cost.amount. budget.lines[].category can carry a total and not the cost of one program.",
+     "note": "Owed: people-program.cost.value. cost.amount. budget.lines[].category can carry a total and not the cost of one program.",
      "fields": [],
      "holder": null
     },
@@ -6907,7 +6907,7 @@
      "item": "Whether it is used and works, and whether to keep it",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.reviews[].found. metric-reading.value can hold how many use it and gives no judgment.",
+     "note": "Owed: people-program.periods[].found. found. metric-reading.value can hold how many use it and gives no judgment.",
      "fields": [],
      "holder": null
     }
@@ -6927,7 +6927,7 @@
      "item": "What a person can take leave for: a new child, care for a family member or their own illness",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].leave.for. timesheet.entries[].pay_code marks hours as leave and not what the leave is for.",
+     "note": "Owed: compensation-plan.leave[].for. leave.for. timesheet.entries[].pay_code marks hours as leave and not what the leave is for.",
      "fields": [],
      "holder": null
     },
@@ -6935,7 +6935,7 @@
      "item": "Who has the right and after how long at work",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].leave.after_days. people has no first day of work for an employee, and no field says how long one must wait.",
+     "note": "Owed: compensation-plan.leave[].after_days. leave.after_days. people has no first day of work for an employee, and no field says how long one must wait.",
      "fields": [],
      "holder": null
     },
@@ -6943,7 +6943,7 @@
      "item": "How many weeks a year and how much of their pay a person keeps",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].leave.pay_share. pay-run.lines[].gross shows what was paid in one run and not the rule. compensation-plan.programs[].leave.weeks holds the weeks.",
+     "note": "Owed: compensation-plan.leave[].pay_share. leave.pay_share. pay-run.lines[].gross shows what was paid in one run and not the rule. compensation-plan.leave[].weeks holds the weeks.",
      "fields": [],
      "holder": null
     },
@@ -6951,7 +6951,7 @@
      "item": "Whether health cover goes on and who pays the person's share meanwhile",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].leave.cover_kept. contract.terms holds what the insurer promises and not what the business keeps up during leave.",
+     "note": "Owed: compensation-plan.leave[].cover_kept. leave.cover_kept. contract.terms holds what the insurer promises and not what the business keeps up during leave.",
      "fields": [],
      "holder": null
     },
@@ -6959,7 +6959,7 @@
      "item": "That the job is kept for them until they return",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].leave.job_held. org-unit holds the seat and who sits in it, and not a promise to keep it.",
+     "note": "Owed: compensation-plan.leave[].job_held. leave.job_held. org-unit holds the seat and who sits in it, and not a promise to keep it.",
      "fields": [],
      "holder": null
     },
@@ -6975,7 +6975,7 @@
      "item": "How to ask, how early, and what proof is needed; the medical note itself is never kept",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].asks_how. service-request.requested_at dates a request to IT and nothing like it exists for leave.",
+     "note": "Owed: compensation-plan.leave[].asks_how. asks_how. service-request.requested_at dates a request to IT and nothing like it exists for leave.",
      "fields": [],
      "holder": null
     },
@@ -6983,7 +6983,7 @@
      "item": "The federal, state and local laws it rests on, and where it gives more than they ask",
      "state": "absent",
      "fix": "add-field",
-     "note": "Owed: compensation-plan.programs[].rules. obligation.basis cites each law and cannot say which program meets it. compensation-plan.programs[].beyond_law holds the rest.",
+     "note": "Owed: compensation-plan.leave[].rules. rules. obligation.basis cites each law and cannot say which program meets it. compensation-plan.leave[].beyond_law holds the rest.",
      "fields": [],
      "holder": null
     }

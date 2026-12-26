@@ -1,5 +1,5 @@
-// Holds the proposed record types (new-types.ts, new-record-types.json) to the register, the schemas and the catalog's own
-// checks, and proves the acceptance check: it passes a build made from the proposal, and catches one made wrong, one way at
+// Holds the agreed record types (new-types.ts, new-record-types.json) to the register, the schemas and the catalog's own
+// checks, and proves the acceptance check: it passes a build made from the specification, and catches one made wrong, one way at
 // a time. It says nothing about whether a type is built, so it passes today. new-types-acceptance-test.ts does that.
 //   node packages/naive/src/functions/human-capital/new-types-test.ts
 import { describe, test } from "node:test";
@@ -28,8 +28,13 @@ describe("the proposal", () => {
   });
   test("every type has a reason to be a fact, and none is judged twice", () => {
     assert.deepEqual(Object.keys(FACTS).toSorted(), NEW.toSorted());
-    const all = [FACTS, FOLDED, WORKED_OUT, CHOICES, ELSEWHERE].flatMap((l) => Object.keys(l));
+    const all = [FACTS, FOLDED, WORKED_OUT, ELSEWHERE].flatMap((l) => Object.keys(l));
     assert.equal(new Set(all).size, all.length);
+  });
+  test("each choice a person made is carried out: a type of its own, or the fields it adds to the role", () => {
+    assert.deepEqual(Object.keys(CHOICES).filter((id) => !NEW.includes(id)), ["job-description"]);
+    assert.ok(closesOf("role").length > 0 && Object.keys(proposal.added["role"] ?? {}).length > 0);
+    assert.doesNotMatch(JSON.stringify(proposal), /job-description/);
   });
   test("the type nearest to each one is on main, and still lacks what it is said to lack", () => {
     for (const [id, { near }] of Object.entries(FACTS)) {
@@ -38,7 +43,7 @@ describe("the proposal", () => {
     }
   });
   test("the catalog's own checks take every type, once the types it points at are there", () => {
-    const known = new Set([...onMain, ...Object.keys(CHOICES), ...Object.keys(ELSEWHERE)]);
+    const known = new Set([...onMain, ...NEW, ...Object.keys(ELSEWHERE)]);
     assert.deepEqual(catalogProblems({ function: "human-capital", types: [...proposal.types] }, shapes, known, (folder) => PACKAGE_FUNCTION[folder.split("/")[0] ?? ""] ?? null), []);
   });
   test("every content is settled through a field the type has, and held only where its own activity writes the type", () => {
@@ -47,8 +52,11 @@ describe("the proposal", () => {
       assert.equal(c.as !== "named", proposal.writers[t.id]?.includes(c.activity), `${t.id} is ${c.as} for ${c.activity}`);
     }
   });
-  test("a field added to a type on main is not there yet, and its part of the record is", () => {
-    for (const [id, fields] of Object.entries(proposal.added)) for (const path of Object.keys(fields)) assert.ok(!definesPath(id, path) && definesPath(id, path.split(".").slice(0, -1).join(".")), `${id}.${path}`);
+  test("a field added to a type on main has a type to go into, and settles contents", () => {
+    for (const [id, fields] of Object.entries(proposal.added)) {
+      for (const path of Object.keys(fields)) { const part = path.split(".").slice(0, -1).join("."); assert.ok(onMain.has(id) && (part === "" || definesPath(id, part)), `${id}.${path}`); }
+      for (const c of closesOf(id)) assert.ok(has({ type: "object", properties: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k.split(".").at(-1), v])) }, c.field.split(".").slice(id === "training-record" ? 1 : 0).join(".")), `${id} has no ${c.field}`);
+    }
   });
   test("every writer is an element of this function", () => {
     assert.deepEqual(Object.values(proposal.writers).flat().filter((a) => !elements.some((e) => e.id === a)), []);

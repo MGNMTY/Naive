@@ -1,4 +1,4 @@
-// What the tests of the proposed record types share (new-types.ts, new-record-types.json): the proposal as data, and the
+// What the tests of the agreed record types share (new-types.ts, new-record-types.json): the proposal as data, and the
 // check that says in words how a built record type differs from the proposed one. new-types-test.ts proves the check, and
 // new-types-acceptance-test.ts runs it on the repository.
 import assert from "node:assert/strict";
@@ -16,6 +16,8 @@ export type Proposal = {
   readonly writers: Readonly<Record<string, readonly string[]>>;
   /** Fields a type on main needs besides, by type and path. */
   readonly added: Readonly<Record<string, Readonly<Record<string, Node>>>>;
+  /** The references among those fields. */
+  readonly added_refs: Readonly<Record<string, readonly Ref[]>>;
   readonly worked_out: readonly { readonly activity: string; readonly item: string }[];
 };
 export type Item = { readonly state: string; readonly fields: readonly string[]; readonly holder?: string | null; readonly note?: string | null };
@@ -88,7 +90,8 @@ export const differences = (want: Node, got: Node, at = ""): readonly string[] =
   if (isNode(a) || isNode(b)) out.push(...differences(isNode(a) ? a : {}, isNode(b) ? b : {}, `${at}[]`));
   return out;
 };
-const refsDiffer = (want: readonly Ref[], got: readonly Ref[], where: string): readonly string[] => {
+/** Each reference one list has and the other lacks. */
+export const refsDiffer = (want: readonly Ref[], got: readonly Ref[], where: string): readonly string[] => {
   const a = want.map((r) => `${r.field} to ${r.to}`), b = got.map((r) => `${r.field} to ${r.to}`);
   return [...a.filter((r) => !b.includes(r)).map((r) => `${where} lacks the reference ${r}`), ...b.filter((r) => !a.includes(r)).map((r) => `${where} has a reference nobody asked for, ${r}`)];
 };
