@@ -1,5 +1,5 @@
 // What each activity of this function that writes no record should write, as agreed on 2026-12-26. No program reads
-// it. The register (document-contents.json) counts 28 of them. An activity is in one of two lists:
+// it. The register (document-contents.json) counted 28 of them that day. An activity is in one of two lists:
 //
 //   SPECIFIED   the record type exists on main today, so what the activity writes can be said now: the type, the
 //               fields and where each comes from, and what the activity does about each input that is missing, not good
@@ -8,8 +8,7 @@
 //               form; nobody has agreed it
 //
 // silent-activities-test.ts holds both to the register and the schemas, and passes. silent-activities-acceptance-test.ts
-// runs each specified activity's own program and fails until it is written. What an
-// activity writes is agreed by a person.
+// runs each specified activity's own program. What an activity writes is agreed by a person.
 //
 // A field is written here word for word. What stands between braces is read from the record named there.
 //

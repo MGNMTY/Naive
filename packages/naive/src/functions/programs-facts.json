@@ -14128,6 +14128,7 @@
         "operations/handoff/[id]"
       ],
       "needs": [
+        "decisions",
         "people"
       ],
       "makes": [
@@ -14230,6 +14231,8 @@
         "operations/requests"
       ],
       "needs": [
+        "decisions",
+        "operations/requests",
         "relationships/partners"
       ],
       "makes": [
@@ -14349,6 +14352,7 @@
         "operations/requests"
       ],
       "needs": [
+        "operations/requests",
         "strategy/values"
       ],
       "makes": [
@@ -14385,7 +14389,8 @@
         "operations/requests"
       ],
       "needs": [
-        "governance/delegation"
+        "governance/delegation",
+        "operations/requests"
       ],
       "makes": [
         "operations/requests"
@@ -14418,6 +14423,9 @@
         }
       ],
       "writes": [
+        "operations/requests"
+      ],
+      "needs": [
         "operations/requests"
       ],
       "makes": [
@@ -14456,6 +14464,9 @@
         }
       ],
       "writes": [
+        "operations/requests"
+      ],
+      "needs": [
         "operations/requests"
       ],
       "makes": [
@@ -14687,6 +14698,9 @@
       "writes": [
         "operations/requests"
       ],
+      "needs": [
+        "operations/requests"
+      ],
       "makes": [
         "operations/requests"
       ],
@@ -14718,6 +14732,9 @@
         }
       ],
       "writes": [
+        "decisions"
+      ],
+      "needs": [
         "decisions"
       ],
       "makes": [
