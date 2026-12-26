@@ -14465,43 +14465,62 @@
       "title": "Protect intellectual property",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "12.4.6.1",
           "title": "Manage copyrights, patents, and trademarks",
-          "tasks": []
+          "tasks": [
+            "12.4.6.1.N1",
+            "12.4.6.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.4.6.2",
           "title": "Maintain intellectual property rights and restrictions",
-          "tasks": []
+          "tasks": [
+            "12.4.6.2.N1",
+            "12.4.6.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.4.6.3",
           "title": "Administer licensing terms",
-          "tasks": []
+          "tasks": [
+            "12.4.6.3.N1",
+            "12.4.6.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.4.6.4",
           "title": "Administer options",
-          "tasks": []
+          "tasks": [
+            "12.4.6.4.N1",
+            "12.4.6.4.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/requests"
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "needs": [
+        "operations/requests",
+        "relationships/contracts",
+        "relationships/ip"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {

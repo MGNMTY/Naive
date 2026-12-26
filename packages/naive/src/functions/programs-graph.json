@@ -11432,33 +11432,81 @@
       "function": "external-relationships",
       "title": "Protect intellectual property",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
         {
-          "id": "12.4.6.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "12.4.6.1.N1",
+          "do": "Draw up what the records call for",
           "engine": "code",
-          "activity": "12.4.6.1"
+          "activity": "12.4.6.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "12.4.6.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "12.4.6.1.N2",
+          "do": "Word again what is still open",
           "engine": "code",
-          "activity": "12.4.6.2"
+          "activity": "12.4.6.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "12.4.6.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "12.4.6.2.N1",
+          "do": "Draw up what the records call for",
           "engine": "code",
-          "activity": "12.4.6.3"
+          "activity": "12.4.6.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "12.4.6.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "12.4.6.2.N2",
+          "do": "Word again what is still open",
           "engine": "code",
-          "activity": "12.4.6.4"
+          "activity": "12.4.6.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "12.4.6.3.N1",
+          "do": "Draw up what the records call for",
+          "engine": "code",
+          "activity": "12.4.6.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "12.4.6.3.N2",
+          "do": "Word again what is still open",
+          "engine": "code",
+          "activity": "12.4.6.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "12.4.6.4.N1",
+          "do": "Draw up what the records call for",
+          "engine": "code",
+          "activity": "12.4.6.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "12.4.6.4.N2",
+          "do": "Word again what is still open",
+          "engine": "code",
+          "activity": "12.4.6.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
