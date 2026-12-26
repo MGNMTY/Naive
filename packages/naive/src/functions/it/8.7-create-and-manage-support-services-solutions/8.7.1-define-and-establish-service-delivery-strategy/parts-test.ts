@@ -1,6 +1,7 @@
 // Which records the work of 8.7.1's activities calls for. Every value is a test value.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { placeOf } from "../../../../engine/program/acts.ts";
 import type { Facts, Rec } from "../../../../engine/program/program.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
@@ -45,4 +46,12 @@ test("who runs a service is asked with its own costs, without suspended supplier
   const items = whoRunsIt[1].parts[DecisionRecord.id]!.items(read, f);
   assert.deepEqual(about(items), ["who-runs-a"]);
   assert.deepEqual([linksTo(items[0], SpendRegister.id), linksTo(items[0], Supplier.id)], [["mine", "unsaid"], ["good"]]);
+});
+
+test("somebody looks back at who runs a service after three months, or before a yearly payment for it that comes sooner", () => {
+  const choice = rec("who-runs-a", { outcomes: [{ id: "one", projected: "test value" }, { id: "two", projected: "test value", by: "2026-04-01" }] }), yearly = (renewal_date: string, connection = "one"): Rec => rec("line", { cadence: "annual", renewal_date, connection });
+  const days = (...lines: readonly Rec[]): unknown => (whoRunsIt[1].parts[DecisionRecord.id]!.yes!(choice, { ...f, records: new Map([[placeOf(Service), [rec("a", { connections: ["one"] })]], [placeOf(SpendRegister), lines]]) }, "test-person")["outcomes"] as readonly { readonly by: string }[]).map((x) => x.by);
+  assert.deepEqual(days(), ["2026-05-31", "2026-04-01"]);
+  assert.deepEqual(days(yearly("2026-05-15")), ["2026-05-01", "2026-04-01"]);
+  assert.deepEqual(days(yearly("2026-05-15", "another"), yearly("2027-02-01"), yearly("2026-03-05")), ["2026-05-31", "2026-04-01"]);
 });

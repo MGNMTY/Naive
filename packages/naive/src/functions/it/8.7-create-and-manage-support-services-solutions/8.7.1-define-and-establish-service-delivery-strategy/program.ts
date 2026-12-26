@@ -13,6 +13,7 @@ import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_7_1, {
   title: "Define and establish service delivery strategy",
+  behind: true,
   activities: {
     "8.7.1.1": activity({
       title: "Assess business objectives and IT service delivery",

@@ -1,6 +1,8 @@
 // What 8.7.1's own activities add to what a person agreed they write (./what-it-writes.ts): which records the work calls
 // for, what the model is asked, and what a person is asked. ../../as-specified.ts makes the activities from the two.
-import type { Rec } from "../../../../engine/program/program.ts";
+import { placeOf } from "../../../../engine/program/acts.ts";
+import type { Facts, Rec } from "../../../../engine/program/program.ts";
+import { addDays } from "../../../../platform/clock.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
@@ -14,7 +16,7 @@ import type { How } from "../../as-specified.ts";
 import { E8_7_1_3, E8_7_1_4, E8_7_1_5 } from "../../handles.ts";
 import { specOf } from "../../spec-of.ts";
 import type { Writing } from "../../writing.ts";
-import { groupedBy, inUse, isHelp, mayPayFor, runsOn, stands, wordsAt } from "../which-records.ts";
+import { groupedBy, inUse, isHelp, lookedBackOn, mayPayFor, runsOn, stands, wordsAt } from "../which-records.ts";
 import { writing } from "./what-it-writes.ts";
 
 export const waysOfDelivering: readonly [Writing, How] = [specOf(writing, E8_7_1_3), {
@@ -57,6 +59,14 @@ export const places: readonly [Writing, How] = [specOf(writing, E8_7_1_4), {
 /** Whether a supplier may be given work today. */
 const mayBeUsed = (s: Rec): boolean => stands(s) && s.value["status"] !== "suspended";
 
+const RUNS = "who-runs-";
+/** The day to look back at who runs a service: once the first three months are over, or two weeks before a yearly payment for it comes round, whichever is sooner. */
+const lookBackAt = (f: Facts, question: string): string => {
+  const today = f.today.slice(0, 10), service = f.records.get(placeOf(Service))?.find((s) => `${RUNS}${s.id}` === question);
+  const paid = (f.records.get(placeOf(SpendRegister)) ?? []).filter((x) => service && stands(x) && x.value["cadence"] === "annual" && mayPayFor(x, service));
+  return [addDays(today, 90), ...paid.flatMap((x) => wordsAt(x, "renewal_date")).map((d) => addDays(d.slice(0, 10), -14)).filter((d) => d > today)].toSorted()[0]!;
+};
+
 export const whoRunsIt: readonly [Writing, How] = [specOf(writing, E8_7_1_5), {
   title: "Define IT service delivery sourcing strategy",
   parts: {
@@ -64,11 +74,11 @@ export const whoRunsIt: readonly [Writing, How] = [specOf(writing, E8_7_1_5), {
       prompt: "Somebody has to run this service from day to day. Set out who could: the business itself, an agent, a contractor or a supplier, with what each is good for and what it would cost in a year. Do not ask whether to buy or build new software, and do not pick anybody.",
       // Who gives help with IT is settled by 8.7.2.4, so the same question is not put twice.
       items: (read) => read(Service).filter((s) => stands(s) && !isHelp(s)).map((s) => ({
-        about: `who-runs-${s.id}`, settled: { decides: { record: Service.id } },
+        about: `${RUNS}${s.id}`, settled: { decides: { record: Service.id } },
         from: [[Service, [s]], [SpendRegister, read(SpendRegister).filter((x) => stands(x) && mayPayFor(x, s))], [TeamPlan, read(TeamPlan)], [Supplier, read(Supplier).filter(mayBeUsed)]],
       })),
       question: "Who should run this service from day to day: you, an agent, a contractor or a supplier? Could somebody else take over later, and what should the first months show if you chose well?",
-      yes: () => ({ status: "decided" }),
+      yes: (r, f) => ({ status: "decided", ...lookedBackOn(r, lookBackAt(f, r.id)) }),
     },
   },
 }];

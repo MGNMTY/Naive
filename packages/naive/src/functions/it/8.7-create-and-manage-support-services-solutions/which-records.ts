@@ -46,6 +46,12 @@ export const monthAfter = (day: string): string => addDays(`${day.slice(0, 7)}-0
 /** The last day of a month given as YYYY-MM. */
 export const lastDayOf = (month: string): string => addDays(`${monthAfter(`${month}-01`)}-01`, -1);
 
+/** What a yes adds to what the person hopes for: the day somebody looks back, on each line that has none yet. */
+export const lookedBackOn = (r: Rec, day: string): { readonly outcomes?: readonly Readonly<Record<string, unknown>>[] } => {
+  const lines = linesOf(r, "outcomes");
+  return lines.length ? { outcomes: lines.map((x) => typeof x["by"] === "string" && x["by"] !== "" ? x : { ...x, by: day }) } : {};
+};
+
 /** Records sorted into groups by what they have in common, in the order each group is first met. */
 export const groupedBy = (records: readonly Rec[], by: (_: Rec) => string): readonly (readonly [string, readonly Rec[]])[] => {
   const groups = new Map<string, readonly Rec[]>();
