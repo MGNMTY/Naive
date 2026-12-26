@@ -18,7 +18,7 @@ const tool: Connection = {
 };
 const capacity: Channel["capacity"] = { unit: "emails", per: "day", maximum: 500, limited_by: "The daily limit of the test mail tool", expandable_to: 2000, lead_time_days: 2, how: "Move to the next test plan", evidence: "test-mail-tool" };
 const about = (needs: number, has: number): string => `A mail tool for Test email list that sends ${needs} emails a day. The one it has stops at ${has}, and its next plan at 2000.`;
-const ask: Request = { id: "channel-tool-test-email-2026-03-02", wants: "connection", about: about(2000, 500), from: "3.2.4.5", basis: ["channel/test-email", "connection/test-mail-tool"], raised: "2026-03-02", status: "requested" };
+const ask: Request = { id: "wants-connection-test-email", wants: "connection", about: about(2000, 500), from: "3.2.4.5", basis: ["channel/test-email", "connection/test-mail-tool"], raised: "2026-03-02", status: "requested" };
 const first: Request = { ...ask, about: "A mail tool for Test email list that sends 2000 emails a day. It has none.", basis: ["channel/test-email"] };
 const bigger = { objectives: [{ id: "launch-day", statement: "Reach 3000 test buyers in one day" }] };
 /** Its evidence is a count somebody made and not a tool, so it is no figure of this activity. */
@@ -46,8 +46,8 @@ export const specification: Specification = {
     writes(modify(Channel, ["capacity"]), Channel, {
       capacity: { by: "worker", from: ["channel.medium", "connection.note"], says: "The most the channel can put through, what holds it there, and how far and how soon it could grow, with the record that says so. The evidence is always the id of the tool's connection. A capacity whose evidence is anything else, such as a test or a partner's word, was put there by somebody else, and code leaves it as it is. Code refuses a figure that no record holds." },
     }),
-    writes(create(Request, "id", { ids: ["channel-tool-"] }), Request, {
-      id: { by: "code", from: ["channel.id"], says: "channel-tool, the channel's id and the day it was raised. While one for the channel is unanswered it is the one brought up to date, whatever the day." },
+    writes(create(Request, "id", { ids: ["wants-connection-"] }), Request, {
+      id: { by: "code", from: ["channel.id"], says: "It starts with wants-connection, then the channel's id, so each channel has one. While nobody has answered it, it is the one brought up to date, whatever the day." },
       wants: { by: "code", from: [], says: "Always a connection, which is the tool that runs a channel." },
       about: { by: "worker", from: ["channel.name", "channel.objectives[].statement", "connection.note"], says: "What the tool must be able to do and what the present one does. Sent only when the channel needs a tool, by its form or because it names one, and needs more than it has." },
       from: { by: "code", from: [], says: "This activity." },
@@ -56,7 +56,7 @@ export const specification: Specification = {
       status: { by: "code", from: [], says: "Requested. Only a person approves or refuses it." },
     }, {
       fields: ["about", "basis"], until: "a person has approved or refused it",
-      after: { beside: "A new request with the day it is raised in its id, sent only when the channel has to do more than the answered one asked for." },
+      after: { beside: "A new request with the same id and the day it is raised at the end, sent only when the channel has to do more than the answered one asked for." },
     }),
   ],
   closes: [
@@ -89,7 +89,7 @@ export const specification: Specification = {
     ],
     answered: [{
       record: Request, set: { status: "approved" },
-      then: { input: Channel, set: bigger, now: "2026-04-01T09:00:00Z", leaves: [rec(Channel, more), rec(Request, { ...ask, id: "channel-tool-test-email-2026-04-01", raised: "2026-04-01", about: about(3000, 500) })] },
+      then: { input: Channel, set: bigger, now: "2026-04-01T09:00:00Z", leaves: [rec(Channel, more), rec(Request, { ...ask, id: "wants-connection-test-email-2026-04-01", raised: "2026-04-01", about: about(3000, 500) })] },
     }],
   },
 };

@@ -15,7 +15,7 @@ const chosen: DecisionRecord = {
 };
 const product: Product = { id: "test-soap", name: "Test soap", description: "A bar of test soap", status: "live" };
 const ask: Request = {
-  id: "packaging-on-product-packaging-strategy-test-soap", wants: "product", from: "3.3.7.3", status: "requested", raised: "2026-05-05", about: "Carry the chosen package on Test soap: Three bars in a plain printed box for Test gift buyers.",
+  id: "wants-product-packaging-strategy-test-soap", wants: "product", from: "3.3.7.3", status: "requested", raised: "2026-05-05", about: "Carry the chosen package on Test soap: Three bars in a plain printed box for Test gift buyers.",
   basis: ["decision-record/packaging-strategy-test-soap", "product/test-soap"],
 };
 const keep = { id: "keep", label: "Keep three bars in a plain printed box for Test gift buyers", proposed_by: by }, find = { id: "find-cause", label: "Find out why the box was crushed before changing it", proposed_by: by };
@@ -38,8 +38,8 @@ export const specification: Specification = {
       takenBack: { answer: "stop", says: "A retired product gets no new package." },
     }),
   ],
-  writes: [writes(create(Request, "id", { ids: ["packaging-on-product"] }), Request, {
-    id: { by: "code", from: ["decision-record.id"], says: "One for each packaging decision, and a change asked by 3.3.7.4 is a decision of its own." },
+  writes: [writes(create(Request, "id", { ids: ["wants-product-"] }), Request, {
+    id: { by: "code", from: ["decision-record.id"], says: "It starts with wants-product, then the id of the decision, so there is one for each packaging decision, and a change asked by 3.3.7.4 is a decision of its own." },
     wants: { by: "code", from: [], says: "Always the product, which Products owns." },
     from: { by: "code", from: [], says: "This activity's own number." },
     status: { by: "code", from: [], says: "It starts as requested. Only a person answers it." },

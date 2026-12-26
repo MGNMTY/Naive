@@ -1,7 +1,7 @@
 // Runs one activity of category 3.0 alone, on a test business, for the tests of what it writes. Real: the program and its
 // tasks, the runner, the router with its gate and log, and the files of the business. Two stand-ins. The model answers with
-// the records the example says this run leaves, so a run proves what is done with an answer and never that a model would
-// give it. A person's yes to a held draft is made by moving the draft into place, not through the command a person types.
+// the words the example leaves to a worker and offers a made-up value for every field that is not a worker's to give, so a
+// run proves what is done with an answer and never that a model would give it. A person's yes to a held draft is made by moving the draft into place, not through the command a person types.
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -12,11 +12,12 @@ import { filesOf, placeOf } from "../../engine/program/acts.ts";
 import { process as programOf, type Program } from "../../engine/program/program.ts";
 import { programLayer, runProgram, type RunTrace, type WaitAnswer } from "../../engine/program/run.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
+import { Request } from "../../records/types/request.record.ts";
 import { definesPath, type Row } from "../../checks/check-document-contents.ts";
 import { validateValue } from "../../records/validate.ts";
-import { readSchema } from "../../records/index.ts";
+import { readDataModel, readSchema } from "../../records/index.ts";
 import type { Element } from "../metamodel/element.ts";
-import { TEST_NOW, holds, type Example, type InState, type Rec, type Specification } from "./what-an-activity-writes.ts";
+import { TEST_NOW, holds, type Answered, type Example, type InState, type Rec, type Specification } from "./what-an-activity-writes.ts";
 
 // The router is reached by path, as the engine's own tests reach it, so this unit does not import a later one.
 await import(join(new URL("../../", import.meta.url).pathname, "router/router.ts"));
@@ -38,19 +39,27 @@ export const fileOf = (r: Pick<Rec, "record" | "id">): string => (filesOf(r.reco
 /** The business with one input put in a state: its records gone, or some of their fields replaced. */
 export const inState = (business: readonly Rec[], s: Pick<InState, "input" | "set">): readonly Rec[] => business.flatMap((r) => r.record.id !== s.input.id ? [r] : s.set === null ? [] : [{ ...r, value: asKept({ ...r.value, ...s.set }) }]);
 
-export type Ran = { readonly trace: RunTrace; /** What stands for one record now: live, or held as a draft for a person. */ readonly now: (_r: Pick<Rec, "record" | "id">) => Record<string, unknown> | null; /** Every file of a record type, live or held. */ readonly all: (_type: RecordHandle) => readonly string[] };
+/** Every file of the business by its place, with all it holds. A held draft stands where it would go. */
+type Business = ReadonlyMap<string, Readonly<Record<string, unknown>>>;
+export type Ran = { readonly trace: RunTrace; readonly files: Business; /** All the model was shown in the last run. */ readonly shown: string };
+/** What the runner and the router keep for themselves: the runs, and the log of who wrote what. Everything else is the business. */
+const isBookkeeping = (file: string): boolean => file.startsWith(".naive/") || file === "provenance.jsonl";
+/** The request the runner raises by itself for a record type nobody has made: `wants-<type>`, in its own fixed words (engine/program/import.ts). */
+const raisedByTheRunner = (file: string, v: Readonly<Record<string, unknown>>): boolean => RAISED.get(file) !== undefined && v["wants"] === RAISED.get(file) && v["about"] === `${RAISED.get(file)} is missing`;
+const RAISED: ReadonlyMap<string, string> = new Map(readDataModel().records.map((r) => [fileOf({ record: Request, id: `wants-${r.id}` }), r.id]));
+const VENTURE = { id: "test-business", name: "Test business", parent: null, phase: "beachhead", owner: "self", status: "active", layers: { purpose: true, knowledge: true, operations: true, evidence: true } };
 
 /** One run: the business it finds, what the model answers with, what a person tells it, and the time it is. */
-export type Run = { readonly business: readonly Rec[]; readonly leaves: readonly Rec[]; readonly now: string; /** What a person gives when asked, by record: only fields the specification leaves to a person. Null when nobody answers. */ readonly told: readonly Rec[] | null };
+export type Run = { readonly business: readonly Rec[]; readonly offers: readonly Rec[]; readonly now: string; /** What a person gives when asked, by record: only fields the specification leaves to a person. Null when nobody answers. */ readonly told: readonly Rec[] | null };
 /** The most questions one run may ask a person before the test gives up on it. */
 const MOST_ASKED = 5;
 
-/** Runs the activity once for each of `runs`, each on what the one before it left with the records given put over it. `shown` keeps all the model was shown in the last one. */
-export const runActivity = async (p: Program, activity: string, runs: readonly Run[]): Promise<Ran & { readonly shown: string }> => {
+/** Runs the activity once for each of `runs`, each on what the one before it left with the records given put in place. */
+export const runActivity = async (p: Program, activity: string, runs: readonly Run[]): Promise<Ran> => {
   const dir = mkdtempSync(join(tmpdir(), "naive-activity-")), clock = process.env["NAIVE_NOW"];
   const put = (rel: string, v: unknown): void => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), `${JSON.stringify(v, null, 2)}\n`); };
   const read = (rel: string): Record<string, unknown> | null => { const at = join(dir, rel); if (!existsSync(at)) return null; const v: unknown = JSON.parse(readFileSync(at, "utf8")); return isJson(v) ? v : null; };
-  put("venture.json", { id: "test-business", name: "Test business", parent: null, phase: "beachhead", owner: "self", status: "active", layers: { purpose: true, knowledge: true, operations: true, evidence: true } });
+  put("venture.json", VENTURE);
   let answers: readonly Rec[] = [], shown = "";
   const model = ModelFake((ask) => {
     const text = JSON.stringify(ask.messages), wanted = answers.filter((r) => text.includes(`JSON array of ${placeOf(r.record)} records`));
@@ -59,7 +68,6 @@ export const runActivity = async (p: Program, activity: string, runs: readonly R
     return { text: word ? `${word}\nThe test says so.` : JSON.stringify(wanted.map((r) => asKept(r.value))), calls: [], usage: null, model: "stand-in" };
   });
   const program = alone(p, activity), rt = ManagedRuntime.make(programLayer(program, dir, { model }, layerMemory));
-  const draftOf = (rel: string): string => `_drafts/${rel.replaceAll("/", "__")}.draft`;
   /** What a person's yes does to each held draft: it is live, and the draft is gone. True when there was one. */
   const accept = (): boolean => {
     const held = existsSync(join(dir, "_drafts")) ? readdirSync(join(dir, "_drafts")).filter((f) => f.endsWith(".draft")) : [];
@@ -88,20 +96,17 @@ export const runActivity = async (p: Program, activity: string, runs: readonly R
       // Before a later run, a person accepts what the first one left waiting, and the first one ends.
       if (n > 0 && accept()) await go(runs[n - 1]?.told ?? null);
       process.env["NAIVE_NOW"] = run.now;
-      // A later run finds what the first one left, with the changed input over it.
-      for (const r of run.business) put(fileOf(r), n === 0 ? asKept(r.value) : { ...read(fileOf(r)), ...asKept(r.value) });
-      answers = run.leaves; shown = "";
+      for (const r of run.business) put(fileOf(r), asKept(r.value));
+      answers = run.offers; shown = "";
       trace = await go(run.told);
     }
-    const files = new Map<string, Record<string, unknown> | null>(), everyFile = (at: string): readonly string[] => existsSync(join(dir, at)) ? readdirSync(join(dir, at), { recursive: true, encoding: "utf8" }).map((f) => `${at}/${f}`) : [];
-    const listed = readdirSync(dir).flatMap((top) => [top, ...(top.includes(".") ? [] : everyFile(top))]);
-    for (const f of listed) if (/\.(json|draft)$/.test(f)) files.set(f, read(f));
     if (!trace) throw new Error("no run was asked for");
-    return {
-      trace, shown,
-      now: (r) => files.get(draftOf(fileOf(r))) ?? files.get(fileOf(r)) ?? null,
-      all: (type) => { const [head = "", tail = ""] = fileOf({ record: type, id: "*" }).split("*"); return [...new Set([...files.keys()].map((f) => f.startsWith("_drafts/") ? f.slice(8, -6).replaceAll("__", "/") : f).filter((f) => f.startsWith(head) && f.endsWith(tail)))]; },
-    };
+    const files = new Map<string, Readonly<Record<string, unknown>>>(), all = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name).slice(dir.length + 1));
+    const holds = (rel: string): Readonly<Record<string, unknown>> => /\.(json|draft)$/.test(rel) ? read(rel) ?? {} : { text: readFileSync(join(dir, rel), "utf8") };
+    for (const f of all) if (!isBookkeeping(f) && !f.startsWith("_drafts/")) files.set(f, holds(f));
+    for (const f of all) if (f.startsWith("_drafts/") && f.endsWith(".draft")) files.set(f.slice("_drafts/".length, -".draft".length).replaceAll("__", "/"), holds(f));
+    for (const [f, v] of files) if (raisedByTheRunner(f, v)) files.delete(f);
+    return { trace, shown, files };
   } finally {
     await rt.dispose(); rmSync(dir, { recursive: true, force: true });
     if (clock === undefined) delete process.env["NAIVE_NOW"]; else process.env["NAIVE_NOW"] = clock;
@@ -114,20 +119,34 @@ const same = (a: unknown, b: unknown): boolean => {
   if (isJson(a) && isJson(b)) return Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => k in b && same(a[k], b[k]));
   return a === b;
 };
-/** The fields of one record this activity answers for: the ones its specification fills. */
-const wrongFields = (s: Specification, want: Rec, ran: Ran): readonly string[] => {
-  const got = ran.now(want), w = s.writes.find((x) => x.act.record.id === want.record.id);
-  if (!got) return [`no ${want.record.id} ${want.id} was written`];
-  const expected = asKept(want.value);
-  return Object.keys(w?.fields ?? {}).filter((f) => !same(got[f], expected[f])).map((f) => `${want.record.id} ${want.id}: ${f} is ${JSON.stringify(got[f])} and not ${JSON.stringify(expected[f])}`);
-};
-/** The files a run left, less the request the runner raises by itself for a record type that has none (`requestIdFor`). */
-const ofItsOwn = (files: readonly string[]): readonly string[] => files.filter((f) => !/(^|\/)wants-[a-z-]+\.json$/.test(f));
-/** What of the activity's own fields a run changed, against the business it started from. */
-const changedBy = (s: Specification, before: readonly Rec[], ran: Ran): readonly string[] => s.writes.flatMap((w) => {
-  const were = before.filter((r) => r.record.id === w.act.record.id), more = ofItsOwn(ran.all(w.act.record)).length > were.length ? [`a ${w.act.record.id} was written`] : [];
-  return [...more, ...were.flatMap((r) => Object.keys(w.fields).filter((f) => !same(ran.now(r)?.[f], asKept(r.value)[f])).map((f) => `${f} of ${r.record.id} ${r.id} was changed`))];
+/** The files these records make, the later layers over the earlier ones. */
+const filed = (...layers: readonly (readonly Rec[])[]): Business => new Map([["venture.json", VENTURE], ...layers.flat().map((r) => [fileOf(r), asKept(r.value)] as const)]);
+/** One difference between what should stand and what does: a whole file that is missing or too many, or one field. */
+type Off = { readonly file: string; readonly field?: string; readonly want?: unknown; readonly got?: unknown };
+/** Every way the business is not what it should be: every file, live or held, and every field of it. */
+const unlike = (want: Business, got: Business): readonly Off[] => [...new Set([...want.keys(), ...got.keys()])].flatMap((file): readonly Off[] => {
+  const a = want.get(file), b = got.get(file);
+  if (!a || !b) return [{ file, want: a, got: b }];
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => !same(a[k], b[k])).map((field) => ({ file, field, want: a[field], got: b[field] }));
 });
+/** What a file is in words: the record in it, when the example knows it. */
+const nameOf = (known: readonly Rec[], file: string): string => { const r = known.find((x) => fileOf(x) === file); return r ? `${r.record.id} ${r.id}` : file; };
+const inWords = (known: readonly Rec[]) => (o: Off): string => {
+  const what = nameOf(known, o.file);
+  if (o.field !== undefined) return `${what}: ${o.field} is ${JSON.stringify(o.got)} and not ${JSON.stringify(o.want)}`;
+  return o.got ? `${o.file} was written too` : `no ${what} was written`;
+};
+/** The same where nothing may be written. */
+const asChange = (known: readonly Rec[]) => (o: Off): string => o.field !== undefined ? `${o.field} of ${nameOf(known, o.file)} was changed` : o.got ? `${o.file} was written` : `${nameOf(known, o.file)} was taken away`;
+
+/** The records of one input's type as a change leaves them: what stands after the first run, with the fields replaced. */
+const changedIn = (e: Example, c: Pick<InState, "input" | "set">): readonly Rec[] => {
+  const stood = filed(e.business, e.leaves);
+  return e.business.filter((r) => r.record.id === c.input.id).map((r) => ({ ...r, value: asKept({ ...stood.get(fileOf(r)), ...c.set }) }));
+};
+/** The records of the first run a person has answered since. */
+const answeredIn = (e: Example, a: Answered): readonly Rec[] => e.leaves.filter((r) => r.record.id === a.record.id).map((r) => ({ ...r, value: asKept({ ...r.value, ...a.set }) }));
+
 /** Whether a waiting run says which input it waits for: by its type, its place, or a question about it. */
 const names = (t: RunTrace, type: RecordHandle): boolean => {
   const said = [...(t.waitsFor ?? []), ...(t.wants ?? []), ...t.lines.flatMap((l) => l.wait === undefined ? [] : [l.note, JSON.stringify(l.question ?? "")])].join("\n");
@@ -138,11 +157,23 @@ const names = (t: RunTrace, type: RecordHandle): boolean => {
 const asking = (t: RunTrace) => { const q = t.waitsOn === undefined ? undefined : t.lines.findLast((l) => l.wait === t.waitsOn)?.question; return q?.kind === "confirm" ? q : null; };
 /** A record whose reasons say something else. */
 const reworded = (v: Rec["value"]): Rec["value"] => ({ ...v, ...(Array.isArray(v["reasons"]) ? { reasons: v["reasons"].map((x: unknown) => isJson(x) ? { ...x, claim: "Other words the model had ready" } : x) } : {}) });
+/** Every record the example says is left, in any state. */
+const allOf = (e: Example): readonly Rec[] => [...e.leaves, ...[...e.missing, ...e.notGoodEnough, ...e.changed, ...e.takenBack, ...(e.answered ?? []).map((a) => a.then)].flatMap((c) => c.leaves ?? [])];
 const writeOf = (s: Specification, r: Pick<Rec, "record">) => s.writes.find((w) => w.act.record.id === r.record.id);
-/** A record with only the fields one of the three may give. The id stays, because a record is known by it. */
-const only = (s: Specification, by: "worker" | "person") => (r: Rec): Rec => {
+/** A record with only the fields a person may give. The id stays, because a record is known by it. */
+const personsOwn = (s: Specification) => (r: Rec): Rec => ({ ...r, value: Object.fromEntries(Object.entries(r.value).filter(([k]) => k === "id" || writeOf(s, r)?.fields[k]?.by === "person")) });
+/** What a model might say in a field that is not its to give. It has the field's own shape, so only who gave it is wrong. */
+const madeUp = (v: unknown): unknown => {
+  if (typeof v === "string") return /^\d{4}-\d\d/.test(v) ? v.replace(/^\d{4}/, "1999") : `${v}-made-up`;
+  if (typeof v === "number") return v + 1;
+  if (typeof v === "boolean") return !v;
+  if (Array.isArray(v)) return v.map(madeUp);
+  return isJson(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, madeUp(x)])) : v;
+};
+/** What the model offers for a record: a worker's words as they should be, and a made-up value for every other field, so a run that copies the answer whole is found. */
+const offered = (s: Specification) => (r: Rec): Rec => {
   const w = writeOf(s, r), waits = w?.redraws && "field" in w.redraws.after ? w.redraws.after.field : null;
-  return { ...r, value: Object.fromEntries(Object.entries(r.value).filter(([k]) => k === "id" || w?.fields[k]?.by === by || (by === "worker" && k === waits))) };
+  return { ...r, value: Object.fromEntries(Object.entries(asKept(r.value)).map(([k, v]) => [k, k === "id" || k === waits || w?.fields[k]?.by === "worker" ? v : madeUp(v)])) };
 };
 /** Every single value at a path of a record, in words. */
 const valuesAt = (v: unknown, path: readonly string[]): readonly string[] => {
@@ -163,8 +194,10 @@ const neverShown = (s: Specification, business: readonly Rec[], shown: string, w
 }).map((from) => `the model was never shown ${from}, which its words come from`);
 
 /**
- * Everything that is not as the specification says, in words. Empty once the activity is built to it. The stand-in model
- * gives only the fields a worker settles and the stand-in person only a person's, so code has to supply its own.
+ * Everything that is not as the specification says, in words. Empty once the activity is built to it. After every run the
+ * whole business is compared, so a record nobody asked for is found as surely as one that is missing. The stand-in model
+ * gives a worker's words and made-up values for the rest, and the stand-in person only a person's own, so code has to
+ * supply its own: a task that asks the model names in `fills` the fields it takes from the answer.
  * One thing is not asked here: that a wait ends after its days, because the runner has no time limit on a wait yet.
  */
 export const problemsOf = async (s: Specification, element: Element, program: Program): Promise<readonly string[]> => {
@@ -172,43 +205,52 @@ export const problemsOf = async (s: Specification, element: Element, program: Pr
   const slot: unknown = element.outputs, value: unknown = Array.isArray(slot) ? slot : isJson(slot) ? slot["value"] : [];
   const named = new Set((Array.isArray(value) ? value : []).flatMap((o: unknown) => isJson(o) && isJson(o["record"]) && typeof o["record"]["schema"] === "string" ? [o["record"]["id"]] : []));
   for (const w of s.writes) if (!named.has(w.act.record.id)) out.push(`the element does not name ${w.act.record.id} among its outputs`);
-  const run = (business: readonly Rec[], leaves: readonly Rec[], now: string | undefined): Run => ({ business, leaves: leaves.map(only(s, "worker")), told: leaves.map(only(s, "person")), now: now ?? first });
-  /** The records of the types it writes that are there and should not be. */
-  const extra = (ran: Ran, there: readonly Rec[]): readonly string[] => s.writes.flatMap((w) => ofItsOwn(ran.all(w.act.record)).filter((f) => !there.some((r) => fileOf(r) === f)).map((f) => `${f} was written too`));
+  const run = (business: readonly Rec[], leaves: readonly Rec[], now: string | undefined): Run => ({ business, offers: leaves.map(offered(s)), told: leaves.map(personsOwn(s)), now: now ?? first });
+  const known = [...e.business, ...allOf(e)], said = inWords(known), changed = asChange(known), start = run(e.business, e.leaves, e.now);
+  /** Runs, and compares the whole business with what should stand. `want` are the records the last run leaves, `there` what it found. */
   const leaves = async (when: string, runs: readonly Run[], want: readonly Rec[], there: readonly Rec[], without: string | null = null): Promise<void> => {
-    const ran = await runActivity(program, id, runs), before = runs.length > 1 ? e.leaves : [];
+    const ran = await runActivity(program, id, runs), found = filed(there);
     // Only what this run drew up has words that come from anywhere: a record that stands as it was needs none.
-    const drawn = new Set(want.filter((r) => !before.some((b) => fileOf(b) === fileOf(r) && same(asKept(b.value), asKept(r.value)))).map((r) => r.record.id));
-    out.push(...[...want.flatMap((r) => wrongFields(s, r, ran)), ...extra(ran, [...there, ...want]), ...neverShown(s, there, ran.shown, without, drawn)].map((p) => `${when}: ${p}`));
+    const drawn = new Set(want.filter((r) => !same(found.get(fileOf(r)), asKept(r.value))).map((r) => r.record.id));
+    out.push(...[...unlike(filed(there, want), ran.files).map(said), ...neverShown(s, there, ran.shown, without, drawn)].map((p) => `${when}: ${p}`));
   };
-  await leaves("with every input in order", [run(e.business, e.leaves, e.now)], e.leaves, e.business);
+  await leaves("with every input in order", [start], e.leaves, e.business);
   if (s.writes.some((w) => Object.values(w.fields).some((f) => f.by === "person"))) {
-    const ran = await runActivity(program, id, [{ ...run(e.business, e.leaves, e.now), told: null }]);
-    out.push(...e.leaves.flatMap((r) => Object.entries(writeOf(s, r)?.fields ?? {}).filter(([f, by]) => by.by === "person" && ran.now(r)?.[f] !== undefined).map(([f]) => `with nobody answering: ${f} of ${r.record.id} ${r.id} was filled in, and only a person can say it`)));
+    const ran = await runActivity(program, id, [{ ...start, told: null }]), before = filed(e.business);
+    const fields = (file: string) => { const r = e.leaves.find((x) => fileOf(x) === file); return r ? writeOf(s, r)?.fields : undefined; };
+    // Until a person answers, a field the activity fills may stand anywhere on its way, such as a meeting that is still
+    // planned. A person's own field stays as it was, and so does everything the activity does not fill.
+    out.push(...unlike(before, ran.files).flatMap((o): readonly string[] => {
+      const mine = fields(o.file), touched: readonly Off[] = o.field === undefined && o.got && mine ? Object.keys(o.got).map((field) => ({ file: o.file, field })) : [o];
+      return touched.flatMap((t) => { const by = t.field === undefined ? undefined : mine?.[t.field]?.by; return by === "person" ? [`${t.field} of ${nameOf(known, t.file)} was filled in, and only a person can say it`] : by ? [] : [changed(t)]; });
+    }).map((p) => `with nobody answering: ${p}`));
     if (!asking(ran.trace)) out.push("with nobody answering: the run does not ask a person");
   }
   for (const [state, says, cases] of [["missing", "missing", e.missing], ["not good enough", "notGoodEnough", e.notGoodEnough], ["taken back", "takenBack", e.takenBack]] as const) for (const c of cases) {
     const when = `with ${c.input.id} ${state}`, business = inState(e.business, c);
     if (c.leaves) { await leaves(when, [run(business, c.leaves, c.now)], c.leaves, business, c.input.id); continue; }
-    const ran = await runActivity(program, id, [run(business, e.leaves, c.now)]), wrote = changedBy(s, business, ran);
-    out.push(...wrote.map((p) => `${when}: ${p}, and it must write nothing`));
+    // The model is ready to answer as if all were well, so a run that goes on regardless is found.
+    const ran = await runActivity(program, id, [run(business, e.leaves, c.now)]);
+    out.push(...unlike(filed(business), ran.files).map((o) => `${when}: ${changed(o)}, and it must write nothing`));
     // One that stops puts no question of its own to a person. One that waits or asks has to say for what. The runner names
     // every input a closed activity lacks, whichever the answer is: it cannot yet tell a stop from a wait (EE-543).
     if (s.inputs.find((i) => i.record.id === c.input.id)?.[says].answer === "stop") { if (asking(ran.trace)) out.push(`${when}: the run asks a person, and it must stop`); }
     else if (!names(ran.trace, c.input)) out.push(`${when}: the run does not say it waits for ${c.input.id}`);
   }
-  const over = (c: InState): readonly Rec[] => inState(e.business, c).filter((r) => r.record.id === c.input.id);
   // Where the change is a person's answer to the question itself, the model offers other words, so a run that asks it for them is found.
-  const offered = (c: InState): readonly Rec[] => (c.leaves ?? []).map((r) => r.record.id === c.input.id && typeof c.set?.["answer"] === "string" && same(asKept(e.leaves.find((x) => fileOf(x) === fileOf(r))?.value ?? {})["reasons"], asKept(r.value)["reasons"]) ? { ...r, value: reworded(r.value) } : r);
-  for (const c of e.changed) await leaves(`after ${c.input.id} changed`, [run(e.business, e.leaves, e.now), { ...run(over(c), offered(c), c.now), told: run([], c.leaves ?? [], c.now).told }], c.leaves ?? [], [...inState(e.business, c), ...e.leaves]);
+  const tempted = (c: InState): readonly Rec[] => (c.leaves ?? []).map((r) => r.record.id === c.input.id && typeof c.set?.["answer"] === "string" && same(asKept(e.leaves.find((x) => fileOf(x) === fileOf(r))?.value ?? {})["reasons"], asKept(r.value)["reasons"]) ? { ...r, value: reworded(r.value) } : r);
+  const stood = [...filed(e.business, e.leaves).keys()].flatMap((file) => [...e.leaves, ...e.business].find((r) => fileOf(r) === file) ?? []);
+  const over = (there: readonly Rec[], more: readonly Rec[]): readonly Rec[] => [...there.filter((r) => !more.some((m) => fileOf(m) === fileOf(r))), ...more];
+  for (const c of e.changed) {
+    const now = changedIn(e, c);
+    await leaves(`after ${c.input.id} changed`, [start, { ...run(now, tempted(c), c.now), told: run([], c.leaves ?? [], c.now).told }], c.leaves ?? [], over(stood, now));
+  }
   for (const a of e.answered ?? []) {
-    const answered = e.leaves.filter((r) => r.record.id === a.record.id).map((r) => ({ ...r, value: asKept({ ...r.value, ...a.set }) })), when = `after a person answered the ${a.record.id} and ${a.then.input.id} changed`;
+    const answered = answeredIn(e, a), now = [...changedIn(e, a.then).filter((r) => !answered.some((x) => fileOf(x) === fileOf(r))), ...answered];
     // The model is ready to draw the answered record up again, as it would an open one, so a run that asks it to is found.
     const tempting = (e.changed.find((c) => c.input.id === a.then.input.id)?.leaves ?? []).filter((r) => !a.then.leaves.some((x) => fileOf(x) === fileOf(r)));
-    const ran = await runActivity(program, id, [run(e.business, e.leaves, e.now), run([...answered, ...over(a.then)], [...a.then.leaves, ...tempting], a.then.now)]);
-    for (const r of a.then.leaves) { const got = ran.now(r), want = asKept(r.value); if (!got) out.push(`${when}: no ${r.record.id} ${r.id} was written`); else for (const f of new Set([...Object.keys(got), ...Object.keys(want)])) if (f !== "provenance" && !same(got[f], want[f])) out.push(`${when}: ${r.record.id} ${r.id}: ${f} is ${JSON.stringify(got[f])} and not ${JSON.stringify(want[f])}`); }
-    for (const r of answered) if (!a.then.leaves.some((x) => fileOf(x) === fileOf(r)) && !same(ran.now(r), asKept(r.value))) out.push(`${when}: the answered ${r.record.id} ${r.id} was changed`);
-    out.push(...extra(ran, [...e.business, ...e.leaves, ...a.then.leaves]).map((p) => `${when}: ${p}`));
+    const ran = await runActivity(program, id, [start, run(now, [...a.then.leaves, ...tempting], a.then.now)]);
+    out.push(...unlike(filed(e.business, e.leaves, now, a.then.leaves), ran.files).map((o) => `after a person answered the ${a.record.id} and ${a.then.input.id} changed: ${said(o)}`));
   }
   return out;
 };
@@ -271,8 +313,29 @@ export const faultsOf = (s: Specification, row: Row | undefined): readonly strin
     else if (c.state === "held") out.push(`${id} closes "${item}", which is held already`);
     else if (c.fix === "drop") out.push(`${id} closes "${item}", which was dropped`);
   }
-  const recs = [...e.business, ...e.leaves, ...[...e.missing, ...e.notGoodEnough, ...e.changed, ...e.takenBack, ...(e.answered ?? []).map((a) => a.then)].flatMap((c) => c.leaves ?? [])];
+  const recs = [...e.business, ...allOf(e)];
   for (const r of recs) { const v = validateValue(r.record.schema, asKept(r.value)); if (v.status !== 0) out.push(`${id}: the test ${r.record.id} ${r.id} is not valid: ${(v.stdout || v.stderr).trim().split("\n")[0]}`); }
+  // What a case leaves differs from what the run found only in fields the activity fills, or no build could ever pass it.
+  const fits = (when: string, found: Business, leaves: readonly Rec[], alsoMay: (r: Rec) => readonly string[] = () => []): void => {
+    for (const r of leaves) {
+      const w = writeOf(s, r), was = found.get(fileOf(r)), is = asKept(r.value), waits = w?.redraws && "field" in w.redraws.after ? [w.redraws.after.field] : [];
+      if (!was && w?.act.act !== "create") { out.push(`${id} ${when}: it leaves the ${r.record.id} ${r.id}, which nobody made`); continue; }
+      const may = new Set([...Object.keys(w?.fields ?? {}), ...waits, ...alsoMay(r)]);
+      for (const f of new Set([...Object.keys(is), ...Object.keys(was ?? {})])) if (!may.has(f) && !same(is[f], was?.[f])) out.push(`${id} ${when}: it does not fill ${f} of ${r.record.id} ${r.id}, which is ${JSON.stringify(was?.[f])} when it runs and ${JSON.stringify(is[f])} after`);
+    }
+  };
+  fits("with every input in order", filed(e.business), e.leaves);
+  for (const [state, cases] of [["missing", e.missing], ["not good enough", e.notGoodEnough], ["taken back", e.takenBack]] as const) for (const c of cases) fits(`with ${c.input.id} ${state}`, filed(inState(e.business, c)), c.leaves ?? []);
+  for (const c of e.changed) fits(`after ${c.input.id} changed`, filed(e.business, e.leaves, changedIn(e, c)), c.leaves ?? []);
+  for (const a of e.answered ?? []) {
+    const when = `after a person answered the ${a.record.id} and ${a.then.input.id} changed`, twin = e.changed.find((c) => c.input.id === a.then.input.id && same(c.set, a.then.set));
+    fits(when, filed(e.business, e.leaves, changedIn(e, a.then), answeredIn(e, a)), a.then.leaves);
+    // The same change is tried with nothing answered. What it does to the records nobody has answered, it does here too.
+    for (const r of twin?.leaves ?? []) if (r.record.id !== a.record.id && !same(asKept(r.value), filed(e.business, e.leaves, changedIn(e, a.then)).get(fileOf(r))) && !a.then.leaves.some((x) => fileOf(x) === fileOf(r))) out.push(`${id} ${when}: it does not say what becomes of the ${r.record.id} ${r.id}, which the same change brings up to date`);
+  }
+  // A request is named after the record it wants and what it is about, so whoever asks for the same thing finds the one that
+  // is there. `wants-<type>` alone is the request the runner raises for a type that has no record.
+  for (const r of recs) if (r.record.id === Request.id) { const start = `wants-${String(r.value["wants"])}-`; if (!r.id.startsWith(start) || r.id === start) out.push(`${id}: the test request ${r.id} is not named ${start}<what it is about>`); }
   for (const w of written) if (!e.leaves.some((r) => r.record.id === w)) out.push(`${id} writes ${w} and its example leaves none`);
   for (const i of s.inputs) if (!e.business.some((r) => r.record.id === i.record.id)) out.push(`${id} reads ${i.record.id} and its test business has none`);
   // Every answer is tried, for each input in each of the four states.

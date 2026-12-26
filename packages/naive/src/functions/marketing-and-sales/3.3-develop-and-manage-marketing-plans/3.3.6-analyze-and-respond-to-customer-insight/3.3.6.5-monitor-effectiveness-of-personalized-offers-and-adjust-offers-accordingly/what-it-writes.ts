@@ -28,13 +28,15 @@ const said = { claim: "A buyer said the offer brought them back.", kind: "for" a
 const refused = { claim: "A buyer was refused the offer at checkout.", kind: "against" as const, citations: [{ ref: "support-case/test-case-1", locator: "summary" }] };
 const unseen = { claim: "A tester did not see the offer on a phone.", kind: "against" as const, citations: [{ ref: "validation-feedback/test-feedback-1", locator: "answers" }] };
 const review: DecisionRecord = { id: "offer-review-test-prices-test-come-back-2026-04", question: "Should the offer test-come-back be kept, changed or dropped?", status: "open", options: ["Keep it", "Change it", "Drop it"], reasons: [aim, used, said, refused, unseen] };
-const fix: Request = { id: "offer-fix-test-prices-test-come-back-2026-04-20", wants: "bug", from: "3.3.6.5", status: "requested", raised: "2026-04-20", about: "The offer test-come-back is refused at checkout and does not show on a phone.", basis: ["price-list/test-prices", "support-case/test-case-1", "validation-feedback/test-feedback-1"] };
+const fix: Request = { id: "wants-bug-test-prices-test-come-back", wants: "bug", from: "3.3.6.5", status: "requested", raised: "2026-04-20", about: "The offer test-come-back is refused at checkout and does not show on a phone.", basis: ["price-list/test-prices", "support-case/test-case-1", "validation-feedback/test-feedback-1"] };
 const because = (...reasons: NonNullable<DecisionRecord["reasons"]>) => rec(DecisionRecord, { ...review, reasons });
 const noOrder = [because(aim, unused, said, refused, unseen), rec(Request, fix)];
 const noWords = [because(aim, used, refused, unseen), rec(Request, fix)];
 const noCase = [because(aim, used, said, unseen), rec(Request, { ...fix, about: "The offer test-come-back does not show on a phone.", basis: ["price-list/test-prices", "validation-feedback/test-feedback-1"] })];
 const noTester = [because(aim, used, said, refused), rec(Request, { ...fix, about: "The offer test-come-back is refused at checkout.", basis: ["price-list/test-prices", "support-case/test-case-1"] })];
 const twice = "The test offer was taken off twice at checkout", twiceAbout = "The offer test-come-back is taken off twice at checkout and does not show on a phone.";
+/** What the same change does to the question and to the request while nobody has answered them. */
+const becauseTwice = because(aim, used, said, { ...refused, claim: "A buyer was given the offer twice at checkout." }, unseen), fixTwice = rec(Request, { ...fix, about: twiceAbout });
 const kept = { status: "decided" as const, answer: "Keep it", decided_by: "Test Founder", decided_at: "2026-04-21T09:00:00Z" };
 
 export const specification: Specification = {
@@ -80,15 +82,15 @@ export const specification: Specification = {
       options: { by: "code", from: [], says: "The same three every time: keep it, change it or drop it. A change is then made to the rule by 3.3.6.4." },
       reasons: { by: "worker", from: ["price-list.offer_rules[].when", "sales-order.adjustments[].offer_rule", "sales-order.issue_date", "interaction.outcome", "support-case.summary", "validation-feedback.answers"], says: "What speaks for and against, each naming the record it rests on. Counts and shares are pointed to and never typed in." },
     }, { fields: ["reasons"], until: "a person has answered the question", after: { field: "proposed", says: "The answer stands. When a record that comes later speaks against it, another answer waits for a person to approve." } }),
-    writes(create(Request, "id", { ids: ["offer-fix"] }), Request, {
-      id: { by: "code", from: ["price-list.id", "price-list.offer_rules[].id"], says: "The list, the rule and the day it is raised, so a later fault gets a request of its own." },
-      wants: { by: "worker", from: ["support-case.summary", "validation-feedback.answers"], says: "A bug when something that should work does not, and a requirement when what is asked for does not exist yet." },
+    writes(create(Request, "id", { ids: ["wants-bug-", "wants-requirement-"] }), Request, {
+      id: { by: "code", from: ["price-list.id", "price-list.offer_rules[].id"], says: "It starts with wants-bug or wants-requirement, whichever is asked for, then the list and the rule. While nobody has answered it, a later fault of the offer is added to it. Once it is answered, a later fault gets a request of its own." },
+      wants: { by: "worker", from: ["support-case.summary", "validation-feedback.answers"], says: "A bug when something that should work does not, and a requirement when what is asked for does not exist yet. The id says which, so it never changes on a request that is there: when the other kind is wanted, that is another request." },
       from: { by: "code", from: [], says: "This activity's own number." },
       status: { by: "code", from: [], says: "It starts as requested. Only a person answers it." },
       raised: { by: "code", from: [], says: "The day it is raised." },
       about: { by: "worker", from: ["price-list.offer_rules[].id", "support-case.summary", "validation-feedback.answers"], says: "What is broken or missing in the offer, in plain words. No request is raised when nothing is." },
       basis: { by: "code", from: ["price-list.id", "support-case.id", "validation-feedback.id"], says: "The list, and each case and answer it was raised from." },
-    }, { fields: ["wants", "about", "basis"], until: "a person has answered the request", after: { beside: "The new request ends in the day it is raised, so the answered one stays as it was." } }),
+    }, { fields: ["about", "basis"], until: "a person has answered the request", after: { beside: "The new request carries the same id with the day it is raised at the end, so the answered one stays as it was." } }),
   ],
   closes: ["Whether the offer is kept, changed or dropped, and why"],
   example: {
@@ -113,7 +115,7 @@ export const specification: Specification = {
       { input: PriceList, set: { offer_rules: rule("A first order in the last 60 days") }, leaves: [because({ ...aim, claim: "The offer is for a buyer with a first order in the last 60 days." }, used, said, refused, unseen), rec(Request, fix)] },
       { input: SalesOrder, set: { issue_date: "2026-04-11" }, leaves: [because(aim, { ...used, claim: "An order placed on 2026-04-11 used the offer." }, said, refused, unseen), rec(Request, fix)] },
       { input: Interaction, set: { outcome: "I came for the soap and never saw an offer." }, leaves: [because(aim, used, { ...said, kind: "against", claim: "A buyer came for the soap and never saw the offer." }, refused, unseen), rec(Request, fix)] },
-      { input: SupportCase, set: { summary: twice }, leaves: [because(aim, used, said, { ...refused, claim: "A buyer was given the offer twice at checkout." }, unseen), rec(Request, { ...fix, about: twiceAbout })] },
+      { input: SupportCase, set: { summary: twice }, leaves: [becauseTwice, fixTwice] },
       { input: ValidationFeedback, set: { answers: { "what-stopped-you": "The offer did not show on my tablet" } }, leaves: [because(aim, used, said, refused, { ...unseen, claim: "A tester did not see the offer on a tablet." }), rec(Request, { ...fix, about: "The offer test-come-back is refused at checkout and does not show on a tablet." })] },
     ],
     takenBack: [
@@ -124,8 +126,8 @@ export const specification: Specification = {
       { input: ValidationFeedback, set: null, leaves: noTester },
     ],
     answered: [
-      { record: DecisionRecord, set: kept, then: { input: SupportCase, set: { summary: twice }, now: "2026-04-27T09:00:00Z", leaves: [rec(DecisionRecord, { ...review, ...kept, proposed: { answer: "Change it", options: ["Keep it", "Change it", "Drop it"], drafted_by: { kind: "agent", id: "marketing-and-sales-agent" } } })] } },
-      { record: Request, set: { status: "approved" }, then: { input: SupportCase, set: { summary: twice }, now: "2026-04-27T09:00:00Z", leaves: [rec(Request, { ...fix, id: "offer-fix-test-prices-test-come-back-2026-04-27", raised: "2026-04-27", about: twiceAbout })] } },
+      { record: DecisionRecord, set: kept, then: { input: SupportCase, set: { summary: twice }, now: "2026-04-27T09:00:00Z", leaves: [rec(DecisionRecord, { ...review, ...kept, proposed: { answer: "Change it", options: ["Keep it", "Change it", "Drop it"], drafted_by: { kind: "agent", id: "marketing-and-sales-agent" } } }), fixTwice] } },
+      { record: Request, set: { status: "approved" }, then: { input: SupportCase, set: { summary: twice }, now: "2026-04-27T09:00:00Z", leaves: [becauseTwice, rec(Request, { ...fix, id: "wants-bug-test-prices-test-come-back-2026-04-27", raised: "2026-04-27", about: twiceAbout })] } },
     ],
   },
 };
