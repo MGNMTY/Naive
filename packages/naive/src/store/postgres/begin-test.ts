@@ -1,0 +1,61 @@
+// A business that has just been begun knows what it is (./begin.ts), on a real local Postgres. Every business and person is a test one.
+//   node packages/naive/src/store/postgres/begin-test.ts
+import { after, describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { PgClient } from "@effect/sql-pg";
+import { Effect, Layer, ManagedRuntime, Redacted } from "effect";
+import * as SqlClient from "effect/sql/SqlClient";
+import { NodeFs } from "../../core/effect/fs.ts";
+import { beginBusiness, type Beginning } from "./begin.ts";
+import { startPostgres } from "./postgres-for-tests.ts";
+import { Records, RecordsLive, type Session, type Value } from "./records.ts";
+import { makeTables } from "./tables.ts";
+
+const pg = await startPostgres(), db = await pg.database();
+const on = (role: string, maxConnections: number) => ManagedRuntime.make(RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: Redacted.make(pg.url(role, db)), maxConnections }))));
+const owner = on("owner", 4), app = on("naive_app", 4);
+await owner.runPromise(makeTables.pipe(Effect.provide(NodeFs)));
+after(async () => { await owner.dispose(); await app.dispose(); pg.stop(); });
+
+const START = ["strategy", "products", "marketing-and-sales"];
+const of = (id: string, more: Partial<Beginning> = {}): Beginning => ({ business: { id, name: `Test business ${id}` }, founder: { id: `founder-${id}`, name: `Test founder ${id}`, key: `key-${id}`, aiKey: `ai-key-${id}` }, departments: START, ...more });
+/** What came of it: the value, or the rule or kind of what refused it. */
+const begin = (b: Beginning) => owner.runPromise(beginBusiness(b).pipe(Effect.map((r): string => `begun at ${r.n}`), Effect.catch((e) => Effect.succeed("rule" in e ? e.rule : e._tag))));
+const as = <A, E>(key: string, work: (_r: typeof Records.Service, _who: Session) => Effect.Effect<A, E>) => app.runPromise(Effect.gen(function* () { const r = yield* Records; return yield* work(r, yield* r.connect(key)); }));
+const itself = (key: string) => as(key, (r, who) => r.list(who, "venture"));
+const rows = (q: string) => owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe<{ n: number }>(q)));
+
+describe("a business is begun", () => {
+  test("its founder finds one record of the business itself, in Discovery, written by them and in force", async () => {
+    assert.equal(await begin(of("one")), "begun at 1");
+    const all = await itself("key-one"); assert.equal(all.length, 1);
+    const [r] = all, v = r!.value as Value;
+    assert.deepEqual([r!.id, r!.person, r!.via, r!.approved], ["one", "founder-one", null, true]);
+    assert.deepEqual([v["name"], v["phase"], v["status"], v["owner"], v["departments"]], ["Test business one", "discovery", "active", "self", START]);
+    assert.deepEqual(v["functions"], Object.fromEntries(START.map((f) => [f, { owner: "founder-one" }])), "each function has one owner, by name");
+  });
+
+  test("one that cannot be written leaves nothing behind, and can be begun again", async () => {
+    assert.equal(await begin(of("two", { departments: ["No Such Function!"] })), "SchemaInvalid");
+    for (const t of ["business", "member", "access", "version"]) assert.equal((await rows(`select count(*)::int as n from ${t} where ${t === "business" ? "id" : "business"} = 'two'`))[0]!.n, 0, `nothing in ${t}`);
+    assert.equal(await begin(of("two")), "begun at 1"); assert.equal((await itself("key-two")).length, 1);
+  });
+
+  test("begun twice at once, there is one business and one record of it", async () => {
+    const got = await Promise.all([begin(of("three")), begin(of("three"))]);
+    assert.deepEqual(got.toSorted(), ["already-begun", "begun at 1"]);
+    assert.equal((await itself("key-three")).length, 1);
+  });
+
+  test("the founder of another business does not see it", async () => {
+    await begin(of("four")); await begin(of("five"));
+    assert.deepEqual((await itself("key-five")).map((r) => r.id), ["five"]);
+  });
+
+  test("the founder moves the phase, and their assistant can only propose it", async () => {
+    await begin(of("six")); const [r] = await itself("key-six"), moved = { ...r!.value, phase: "validation" };
+    const change = (key: string) => as(key, (x, who) => x.change(who, { type: "venture", id: "six", base: 1, value: moved, reads: [] }));
+    assert.ok("waits" in await change("ai-key-six")); assert.equal((await itself("key-six"))[0]!.value["phase"], "discovery");
+    assert.ok("saved" in await change("key-six")); assert.equal((await itself("key-six"))[0]!.value["phase"], "validation");
+  });
+});
