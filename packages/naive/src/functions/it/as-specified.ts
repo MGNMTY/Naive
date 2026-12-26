@@ -13,8 +13,9 @@
 import { Refused } from "../../core/effect/errors.ts";
 import { valuesAt } from "../../core/field-path.ts";
 import { create, modify, placeOf, type TypedHandle } from "../../engine/program/acts.ts";
+import { leaving } from "../../engine/program/ask-first.ts";
 import { onlyIdOf } from "../../engine/program/records.ts";
-import { activity, type Activity, type Brief, type Facts, type Rec, type Task, task } from "../../engine/program/program.ts";
+import { activity, type Activity, type Brief, type Facts, type GenerateTask, type Rec, type Task, task } from "../../engine/program/program.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { Request } from "../../records/types/request.record.ts";
 import type { Json } from "../../records/validate.ts";
@@ -40,6 +41,8 @@ export type Part = {
   readonly none?: string;
   /** What is wrong with a draft that neither its schema nor its references can say, or null. */
   readonly refuse?: (_draft: Fields, _item: Item) => string | null;
+  /** Whether a new record waits for a person before it exists, because it can't be kept without their part and has no state that would say so. */
+  readonly first?: true;
   /** The question a person is asked for what only they can say. */
   readonly question?: string;
   /** The fields their yes sets besides what they fill in, such as the state a decision reaches. */
@@ -292,7 +295,10 @@ export const asSpecified = (s: Writing, how: How): Activity => {
       finish: (d: Rec, f: Facts): Rec => { const item = itemAt(d.id, f)!; return settled(s, w, part, item, d, f, standing(w, item, f)); },
     };
     const mayMake = w.act === "create" || s.inputs.some((i) => i.record.id === w.record.id && i.missing.does === "go on" && onlyIdOf(placeOf(w.record)) !== null);
-    if (mayMake) add(task.worker.generate({ title: `Write the ${w.record.id}`, prompt, act: create(record), reads: [], mayRead: [w.record, ...others], fills: [...new Set(["id", ...requiredOf(w.record), ...mine])], ...checks, each: (f) => itemsOf(w, f).filter((x) => !standing(w, x, f)).map((x) => brief(x, f, "status" in w.fields ? { status: firstOf(w.record, "status") } : undefined)) }));
+    // What the record can't be kept without, and only a person can say.
+    const needs = part.first ? [...new Set(fieldsBy(w, "person").map(top))].filter((k) => requiredOf(w.record).includes(k)) : [];
+    const make = (t: GenerateTask): Task => part.first ? leaving(t, needs) : t;
+    if (mayMake) add(make(task.worker.generate({ title: `Write the ${w.record.id}`, prompt, act: create(record), reads: [], mayRead: [w.record, ...others], fills: [...new Set(["id", ...requiredOf(w.record), ...mine])], ...checks, each: (f) => itemsOf(w, f).filter((x) => !standing(w, x, f)).map((x) => brief(x, f, "status" in w.fields ? { status: firstOf(w.record, "status") } : undefined)) })));
     if (mine.length) add(task.worker.generate({ title: w.act === "modify" ? `Fill in the ${w.record.id}` : `Write the ${w.record.id} again`, prompt, act: modify(record, mine), reads: [w.record], mayRead: others, fills: ["id", ...mine], ...checks, each: (f) => itemsOf(w, f).flatMap((x) => standing(w, x, f) && due(w, x, f) ? [brief(x, f)] : []) }));
     const theirs = fieldsBy(w, "person"), signed = fieldsBy(w, "clock").filter((p) => followsYes(w, p)), signs = "status" in w.fields && settles(w.fields["status"]!.from) === "person";
     if (theirs.length || part.yes) {
@@ -302,10 +308,10 @@ export const asSpecified = (s: Writing, how: How): Activity => {
       const waits = new Set<unknown>([firstOf(w.record, "status"), ...(w.act === "modify" ? [s.inputs.find((i) => i.record.id === w.record.id)?.calls?.["status"]] : [])]);
       // What only they can say is asked again when what it rests on has changed.
       const again = (r: Rec, f: Facts): boolean => movedUnder(s, f, placeOf(w.record), r.id).some((type) => theirs.some((p) => p !== "status" && w.fields[p]!.from.some((x) => x.startsWith(`${type}.`))));
-      add(task.person({
-        title: `Ask a person about the ${w.record.id}`, act: modify(record, sets), reads: [w.record], mayRead: others, fill,
+      const question = {
+        title: `Ask a person about the ${w.record.id}`, fill,
         asks: { id: `it/${s.activity}/${w.record.id}`, text: part.question ?? `Only you can say this about the ${w.record.id}: ${theirs.map((p) => w.fields[p]!.says).join(". ")}.` },
-        confirm: (r, f, by) => {
+        confirm: (r: Rec, f: Facts, by: string): Fields => {
           const by$ = theirs.filter(isSigner).reduce<Json>((v, p) => put(v, p, by), r.value as Record<string, Json>), all = signed.reduce<Json>((v, p) => {
             const to = dayFor(nodeAt(w.record, p), f.today), k = stepsIn(p).at(-1)!, list = listOf(p);
             if (list === null) return put(v, p, to);
@@ -315,6 +321,11 @@ export const asSpecified = (s: Writing, how: How): Activity => {
           }, by$) as Record<string, Json>;
           return { ...Object.fromEntries([...theirs.filter(isSigner), ...signed].map((p) => [top(p), all[top(p)]])), ...part.yes?.(r, f, by) };
         },
+      };
+      // Their yes makes a record that waits for them before it exists. One that stands is asked about in the task after it.
+      if (part.first && mayMake) add(task.person({ ...question, title: `Ask a person for the ${w.record.id}`, act: create(record), reads: [], mayRead: others, only: (r, f) => itemAt(r.id, f) !== undefined }));
+      add(task.person({
+        ...question, act: modify(record, sets), reads: [w.record], mayRead: others,
         only: (r, f) => { const item = itemAt(r.id, f); return item !== undefined && (again(r, f) || leftOf(w, item, r, "person").length > 0 || (signs && waits.has(r.value["status"]))); },
       }));
     }
