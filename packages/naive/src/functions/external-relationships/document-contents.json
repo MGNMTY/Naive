@@ -1,0 +1,3073 @@
+{
+ "version": "0.1.0",
+ "note": "What each activity of External Relationships must produce, and each process with no activity under it, and whether a record it writes can hold it. The contents come from published templates and filled examples, named per row in source; the state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists, whose field the note names), add-field (a field the record definition lacks) or drop (not ours to hold). A null holder means no record type on main holds it; its note names the type drafted for it on 2026-12-23.",
+ "function": "external-relationships",
+ "baseline": {
+  "items": 302,
+  "held": 22,
+  "partly": 23,
+  "absent": 257,
+  "noHolder": 37,
+  "uncovered": 0
+ },
+ "rows": [
+  {
+   "activity": "12.1.1",
+   "pcf": 11035,
+   "name": "Plan, build, and manage lender relations",
+   "document": "Loan request packet for a lender",
+   "alternative": "Covenant compliance certificate, sent with each period's statements once a loan is drawn",
+   "basis": "sourced",
+   "source": "https://www.sba.gov/counseling/plan-your-business/",
+   "writes": [
+    "meeting",
+    "disclosure"
+   ],
+   "contents": [
+    {
+     "item": "The amount asked for, that it is debt, and the terms and length proposed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "raise.ask.amount, ask.instrument (debt is one of its values) and ask.terms hold it; meeting and disclosure carry no figure",
+     "fields": [],
+     "holder": "raise"
+    },
+    {
+     "item": "What the money will be spent on, with an amount for each use",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "raise.uses holds one line per purpose with its amount; raise.milestone says what the money reaches",
+     "fields": [],
+     "holder": "raise"
+    },
+    {
+     "item": "How the loan will be repaid and what pays it if the first source falls short",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "raise.repayment.source and raise.repayment.fallback hold them",
+     "fields": [],
+     "holder": "raise"
+    },
+    {
+     "item": "The income statement, balance sheet and cash flow statement for the past years",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "financial-statement.kind, period_start, period_end and figures[].amount hold each statement; this activity reads them and writes none",
+     "fields": [],
+     "holder": "financial-statement"
+    },
+    {
+     "item": "Projected revenue, spending and cash for the years ahead, with the assumptions behind them",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "forecast.lines[].amount and assumptions hold sales, cost and cash; forecast.kind has no value for a projected balance sheet, which the source also asks for",
+     "fields": [],
+     "holder": "forecast"
+    },
+    {
+     "item": "The collateral offered against the loan",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "financial-instrument.collateral names the asset pledged and status proposed lets it stand before signing; it takes one fixed asset id, so other security goes in terms",
+     "fields": [],
+     "holder": "financial-instrument"
+    },
+    {
+     "item": "Who owns and runs the business",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "ownership.holders[].name and holders[].role hold it, with grants[].amount for each share",
+     "fields": [],
+     "holder": "ownership"
+    },
+    {
+     "item": "For a loan already drawn, each covenant with the figure required, the actual figure and whether it is met",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.terms[].tests holds the figure required and the actual figure each time a covenant is tested; whether it was met is worked out from the two",
+     "fields": [],
+     "holder": "contract"
+    }
+   ]
+  },
+  {
+   "activity": "12.1.2",
+   "pcf": 11036,
+   "name": "Plan, build, and manage analyst relations",
+   "document": "Analyst briefing",
+   "alternative": "Briefing request, one page sent to win the meeting",
+   "basis": "sourced",
+   "source": "https://www.forrester.com/blogs/my-tips-for-crushing-your-analyst-briefings-and-wowing-the-analyst",
+   "writes": [
+    "meeting",
+    "disclosure"
+   ],
+   "contents": [
+    {
+     "item": "The company in figures: funding raised, revenue, customers and staff",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value, unit and as_of hold each figure with its date and source; meeting and disclosure hold none",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "The problem it solves, its solution and what sets that apart",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "value-proposition.statement and advantage hold it, and proof_points[].claim what can be checked; this activity reads the record and does not write it",
+     "fields": [],
+     "holder": "value-proposition"
+    },
+    {
+     "item": "Named examples of customers using it and what they gained",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "customer has only name, summary and party; it gains reference (how they use it, the result, whether they agreed to be named); its schema is shared with investor and money-account, so customer needs its own first",
+     "fields": [],
+     "holder": "customer"
+    },
+    {
+     "item": "How the product reaches and runs for the customer, or how the service is worked",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product.technology says how it meets the need and offering says product or service, not how it is installed, hosted or carried out; product gains delivery",
+     "fields": [],
+     "holder": "product"
+    },
+    {
+     "item": "The market it is in and the rivals it names",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "competitor.name, offering and for name each rival and whom it serves; the market's size and segments are in market-analysis.segments[]",
+     "fields": [],
+     "holder": "competitor"
+    },
+    {
+     "item": "How it sells: direct, through others, or both",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "channel.kind, medium and purpose hold each route, with partner for one run by someone else",
+     "fields": [],
+     "holder": "channel"
+    },
+    {
+     "item": "What it charges and how the offer is packaged",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "price-list.lines[].price, unit and includes hold it; the average deal size the source also asks for is segment.deal_size",
+     "fields": [],
+     "holder": "price-list"
+    },
+    {
+     "item": "Where it is going and what it plans to add next",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "version-scope.summary, includes[] and status hold what each coming version ships; it has no planned date, only shipped_at",
+     "fields": [],
+     "holder": "version-scope"
+    }
+   ]
+  },
+  {
+   "activity": "12.1.3",
+   "pcf": 11037,
+   "name": "Communicate with shareholders",
+   "document": "Shareholder update for the period",
+   "alternative": "Annual meeting notice and minutes",
+   "basis": "sourced",
+   "source": "https://500.co/content/investor-update-workshop",
+   "writes": [
+    "meeting",
+    "disclosure"
+   ],
+   "contents": [
+    {
+     "item": "A short summary of what matters most this period",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "stakeholder-update.headline holds it in one sentence; the element does not list the record among its outputs, though its program does",
+     "fields": [],
+     "holder": "stakeholder-update"
+    },
+    {
+     "item": "What went well since the last update",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "stakeholder-update.highlights[] is exactly this",
+     "fields": [],
+     "holder": "stakeholder-update"
+    },
+    {
+     "item": "What went badly, what was learned and what is being done about it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "stakeholder-update.lowlights[] holds each as one line of text, the lesson and the step taken included",
+     "fields": [],
+     "holder": "stakeholder-update"
+    },
+    {
+     "item": "The few priorities for the next period",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "stakeholder-update.priorities holds one to five lines the next update can be read against",
+     "fields": [],
+     "holder": "stakeholder-update"
+    },
+    {
+     "item": "The same key measures each time, set beside last period's",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "stakeholder-update.metrics[].value and previous hold both, each with its source",
+     "fields": [],
+     "holder": "stakeholder-update"
+    },
+    {
+     "item": "Cash in the bank, monthly burn and months of runway",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "money-summary.cash, monthly_net and runway_months hold all three as of one date; stakeholder-update.runway_months copies the last alone",
+     "fields": [],
+     "holder": "money-summary"
+    },
+    {
+     "item": "Specific things shareholders are asked to help with",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "stakeholder-update.asks[] holds at most three",
+     "fields": [],
+     "holder": "stakeholder-update"
+    },
+    {
+     "item": "Where any fundraise stands",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "raise.status, ask.amount and closes hold it, with targets[].amount for what is committed",
+     "fields": [],
+     "holder": "raise"
+    }
+   ]
+  },
+  {
+   "activity": "12.2.1.1",
+   "pcf": 12869,
+   "name": "Assess relationships",
+   "document": "Government relationship assessment",
+   "alternative": "Stakeholder map placing each body by influence and interest",
+   "basis": "sourced",
+   "source": "https://dpc.sa.gov.au/__data/assets/word_doc/0019/1410058/Better-Together-stakeholder-assessment-template.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Each government body the business deals with, grouped by level of government",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no field of partner says the level; relationship-assessment, drafted and not yet on main, holds it in level, one judgement a day per body",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "The part each body plays, such as regulator, approver or funder",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project-stakeholder-register.role says what a stakeholder is to the work; partner.kind stops at government-body",
+     "fields": [],
+     "holder": "project-stakeholder-register"
+    },
+    {
+     "item": "What each body cares about",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project-stakeholder-register.interest holds what they stand to gain or lose in their own terms",
+     "fields": [],
+     "holder": "project-stakeholder-register"
+    },
+    {
+     "item": "How much each body can affect the business",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project-stakeholder-register.influence is low, medium or high, the same scale the template uses",
+     "fields": [],
+     "holder": "project-stakeholder-register"
+    },
+    {
+     "item": "How strong the relationship is now",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.tier is how much attention the body is worth, not strength; relationship-assessment, drafted and not yet on main, holds it in standing with shown_by and assessed_on",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "How strong it needs to be, so the gap shows where to put effort",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.standing_wanted holds it, on the scale the drafted relationship-assessment reads the tie on, so the gap is worked out and never typed",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "What has passed between the two so far",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "interaction.party, happened_at, kind and outcome hold each dated exchange with somebody outside; the activity writes none",
+     "fields": [],
+     "holder": "interaction"
+    }
+   ]
+  },
+  {
+   "activity": "12.2.1.2",
+   "pcf": 12870,
+   "name": "Appoint responsible executives",
+   "document": "Letter appointing the lead for a government relationship",
+   "alternative": "Designation letter sent to the agency naming the lead and an alternate",
+   "basis": "sourced",
+   "source": "https://www.archives.gov/files/sample-rlo-appointment-letter.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Who is appointed and which relationship they lead",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.owner names the person or role and partner.party the body; the activity stores no partner record",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "The decision or instruction the appointment rests on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "delegation.grants[].decision names the decision that made the grant",
+     "fields": [],
+     "holder": "delegation"
+    },
+    {
+     "item": "The rules the lead must know",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.obligations lists the obligation ids the body's rules create for the business",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "What the lead must do",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.owner_duties holds one line per duty",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "The day the appointment starts",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.owner_since holds the day this owner took it on; partner.since is when the relationship began",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "Whether the lead may hand the duties on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "delegation.grants[].may_redelegate says it for each grant",
+     "fields": [],
+     "holder": "delegation"
+    },
+    {
+     "item": "How long the appointment lasts and what ends it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "delegation.grants[].expires holds the last day, or null for until revoked",
+     "fields": [],
+     "holder": "delegation"
+    },
+    {
+     "item": "Who made the appointment, with their signature and the date",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.decided_by and decided_at hold it; the element names a responsible executive decision that is not built",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "12.2.1.3",
+   "pcf": 12871,
+   "name": "Monitor relationships",
+   "document": "Relationship health check",
+   "alternative": "Partnership self-assessment with an action plan per principle",
+   "basis": "sourced",
+   "source": "https://www.conservationgateway.org/content/dam/tnc/conservation/cg-documents/s/t/strategic-partnership-assessment-tool.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Why the check is being run and who took part",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "meeting.goal and meeting.attendees hold it; the activity reads meetings and writes none",
+     "fields": [],
+     "holder": "meeting"
+    },
+    {
+     "item": "A score for each side of working together, such as purpose, commitment and trust",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value with metric, entity and as_of holds one dated score per aspect, so repeated checks can be compared",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "How the aspects are weighted, the overall score and the band it falls in",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.measurement_function holds how the total is worked out and metric.bands where it turns to warning or breach",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "Whether the relationship is achieving what it is for",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.purpose holds the aim and no field the verdict on it; relationship-assessment, drafted and not yet on main, is the judgement it belongs to, and its draft has no field for whether the purpose is met",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "Its strengths and weaknesses",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no field of partner holds a judgement; relationship-assessment, drafted and not yet on main, holds the weak points in gaps, and its draft has none for what works",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "What will be done about each weak area, by whom and when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps[].step, owner and due hold a remedial plan, and trigger allows other",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "When the next check is due",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.review_due holds it; partner.renews_on is when a fee or term renews",
+     "fields": [],
+     "holder": "partner"
+    }
+   ]
+  },
+  {
+   "activity": "12.2.1.4",
+   "pcf": 12872,
+   "name": "Receive input from internal advisors",
+   "document": "Internal consultation and feedback record",
+   "alternative": "Notes of an internal advisers' meeting",
+   "basis": "sourced",
+   "source": "https://www.mit.edu.au/sites/default/files/documents/publications/MIT%20Consultation%20and%20Feedback%20Template.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "What advice is being sought on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.question holds what has to be settled",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "What would change and who it would affect",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "decision-record.candidates[].why argues for an idea and decision-impact is computed after a merge; decision-record gains affected, the people or parties the change touches and how",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "Which people inside the business were consulted",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "meeting.attendees[].id holds them when the advice is taken in a meeting",
+     "fields": [],
+     "holder": "meeting"
+    },
+    {
+     "item": "Who gave each piece of advice and when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "meeting.minutes[].by and at; interaction cannot serve because its definition is an exchange with someone outside the business",
+     "fields": [],
+     "holder": "meeting"
+    },
+    {
+     "item": "What each adviser said, with the concerns and changes they raised",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "meeting.minutes[].text holds it in order",
+     "fields": [],
+     "holder": "meeting"
+    },
+    {
+     "item": "Whether each suggestion was taken up or turned down, and why",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.candidates[] holds each suggestion with proposed_by, and withdrawn_why and reasons[] hold why one was not taken",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "Who approved the result and when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.decided_by and decided_at",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "12.2.1.5",
+   "pcf": 12873,
+   "name": "Receive input from external advisors",
+   "document": "Summary of outside advice received",
+   "alternative": "Recommendation tracker, one row per piece of advice with its answer",
+   "basis": "sourced",
+   "source": "https://www.bia.gov/sites/default/files/media_document/%5Braca_template_05.2024%5D_bia_summary_of_consultation_comments_1%29.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Why outside advice was sought",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.question holds what the advice is meant to settle",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "What prompted it, the rule behind it and what is proposed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.reasons[] of kind context carry the background with citations, and candidates[] the proposal",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "The questions put to the advisers",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "meeting.agenda[].title holds each question when it is put in a session",
+     "fields": [],
+     "holder": "meeting"
+    },
+    {
+     "item": "When each session was held, who led it and how many came",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "meeting.scheduled_for, facilitator and attendees hold it; an outside adviser cannot be named by party id until attendees[] gains party",
+     "fields": [],
+     "holder": "meeting"
+    },
+    {
+     "item": "How many written and spoken comments came in, and from whom",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "interaction.party, kind, direction and happened_at hold each one, so the count is read from them",
+     "fields": [],
+     "holder": "interaction"
+    },
+    {
+     "item": "What the advisers said on each question, and how widely each view was held",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "research-synthesis.findings[].statement with supported_by, over the exact words in interaction.outcome",
+     "fields": [],
+     "holder": "research-synthesis"
+    },
+    {
+     "item": "What the business concludes from the advice",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "research-synthesis.conclusion, with informs naming the decision it feeds",
+     "fields": [],
+     "holder": "research-synthesis"
+    }
+   ]
+  },
+  {
+   "activity": "12.2.1.6",
+   "pcf": 12874,
+   "name": "Liaise with authorities",
+   "document": "Meeting record and follow-up note",
+   "alternative": "Briefing note sent to the official before the meeting",
+   "basis": "sourced",
+   "source": "https://salvationist.ca/public-affairs/government-relations-toolkit/templates-guides/?download=10006107",
+   "writes": [
+    "meeting"
+   ],
+   "contents": [
+    {
+     "item": "When and where the meeting was held",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "the time is held and no field holds the place; meeting gains place, as board-meeting.place already has",
+     "fields": [
+      "meeting.scheduled_for",
+      "meeting.opened_at"
+     ],
+     "holder": "meeting"
+    },
+    {
+     "item": "Who attended from each side",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "attendees[].id is defined as a person's id or a team-plan role id, so an official has no identity there; meeting gains attendees[].party. Contact details stay out, as party keeps none",
+     "fields": [
+      "meeting.attendees[].id"
+     ],
+     "holder": "meeting"
+    },
+    {
+     "item": "What the business asked for",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "meeting.goal is what the meeting must achieve, not the ask as put; advocacy-position.position holds what the business asks for in one sentence, and the activity only reads it",
+     "fields": [
+      "meeting.goal"
+     ],
+     "holder": "advocacy-position"
+    },
+    {
+     "item": "The concerns and questions the official raised",
+     "state": "held",
+     "fix": null,
+     "note": "minutes[] hold what was said in order, each with who said it and the agenda item",
+     "fields": [
+      "meeting.minutes[].text",
+      "meeting.minutes[].item"
+     ]
+    },
+    {
+     "item": "How receptive the official was",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "meeting.outcome.reached says whether the goal was met, not how the other side took it; interaction gains receptivity (warm, neutral or cool) with the sign it rests on",
+     "fields": [],
+     "holder": "interaction"
+    },
+    {
+     "item": "What each side undertook to do and who owns it",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "follow_up is one sentence and handoffs cover our own work only; meeting gains actions[] (what, on us or them, owner, due, status)",
+     "fields": [
+      "meeting.outcome.follow_up",
+      "meeting.outcome.handoffs"
+     ],
+     "holder": "meeting"
+    },
+    {
+     "item": "Whether a follow-up note was sent",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "interaction.kind email with interaction.direction outbound, interaction.party and interaction.happened_at hold it",
+     "fields": [],
+     "holder": "interaction"
+    },
+    {
+     "item": "When the next meeting should be and who should be there",
+     "state": "held",
+     "fix": null,
+     "note": "a further meeting is a new meeting record with status planned, which the schema's own closed state says",
+     "fields": [
+      "meeting.scheduled_for",
+      "meeting.attendees[].id",
+      "meeting.status"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "12.2.2.1",
+   "pcf": 12875,
+   "name": "Establish relationships with agencies",
+   "document": "Agency coordination plan",
+   "alternative": "Request for a first meeting with the agency",
+   "basis": "sourced",
+   "source": "https://dot.ca.gov/-/media/dot-media/programs/environmental-analysis/documents/ser/coordination-plan-template-a11y.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Each agency and the role it has toward the business",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.party, kind and purpose hold it; the element writes the relationship record, which is not built",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "What each agency is responsible for deciding",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.topics holds what the body decides, covers or sets standards for",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "The person to deal with at each agency and their title",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.contacts[].party and role; phone and email are kept out of the record on purpose",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "The points at which the business and the agency must deal with each other",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.obligations lists duties, not the points of contact; engagement-program, drafted and not yet on main, holds them in steps",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "At each point, what the business sends and what the agency gives back",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "a filing holds one return once it exists, not the exchange as planned; engagement-program, drafted and not yet on main, holds our side in steps[].prepare, and its draft has no field for what comes back",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "The date each side's part is due",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "obligation.due_date holds a duty of ours; engagement-program, drafted and not yet on main, dates each step in steps[].planned_for, and its draft has no date for the other side's answer",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "Each change to the plan, when, by whom and what changed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "provenance.at, agent and entity log every write to the record in order, with a note",
+     "fields": [],
+     "holder": "provenance"
+    }
+   ]
+  },
+  {
+   "activity": "12.2.2.2",
+   "pcf": 12876,
+   "name": "Respond to audit inquiries",
+   "document": "Audit response with corrective action plan",
+   "alternative": "Management response letter",
+   "basis": "sourced",
+   "source": "https://www.osc.ny.gov/files/local-government/audits/pdf/respondaudit.pdf",
+   "writes": [
+    "disclosure"
+   ],
+   "contents": [
+    {
+     "item": "Which audit report is being answered",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit.title and audit.report name it; disclosure.document_kind says only what sort of document was sent",
+     "fields": [],
+     "holder": "audit"
+    },
+    {
+     "item": "Each recommendation as the report words it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "audit-finding holds criterion, condition, cause and effect and no recommendation; audit-finding gains recommendation",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "Whether the business agrees with each finding",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "audit-finding.status says how far it has moved, not our position; audit-finding gains response.position (agree, partly or disagree)",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "What has been done or will be done about each one",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps[].step, reached from audit-finding.corrective_action",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "Why nothing is planned, or what will be done instead, where the advice is not followed",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "policy-exception covers a policy of ours and not an auditor's recommendation; audit-finding gains response.reason",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "Who carries out each action and the date it is done by",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps[].owner, due and done",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "Who signed the response and when",
+     "state": "held",
+     "fix": null,
+     "note": "a person approves the exact bytes, and never an agent",
+     "fields": [
+      "disclosure.approved_by",
+      "disclosure.approved_at"
+     ]
+    },
+    {
+     "item": "Who it was sent to and when",
+     "state": "held",
+     "fix": null,
+     "note": "the party, the channel and the day a person said they sent it",
+     "fields": [
+      "disclosure.party",
+      "disclosure.channel",
+      "disclosure.delivered_at"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "12.2.2.3",
+   "pcf": 12877,
+   "name": "Maintain documentation of contacts",
+   "document": "Agency contact register",
+   "alternative": "Log of communications with each agency",
+   "basis": "sourced",
+   "source": "https://www.eac.gov/sites/default/files/2023-09/EAC_COOP_Template_Final_508.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Each regulator and government body the business may need to reach",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.party with kind government-body or standards-body; the element writes the relationship record, which is not built",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "The person to contact at each one",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.contacts[].party, role and since",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "Their phone number and email",
+     "state": "absent",
+     "fix": "drop",
+     "note": "party and partner both say no contact detail is kept in a record, so these stay in the address book the business already uses",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "Who in the business keeps the register",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.owner names who holds each relationship",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "When the contacts were last checked and when they are next checked",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.contacts[].checked_on holds the last check, and partner.review_due the next",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "Each change made, by whom and when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "provenance.at, agent and entity log every write in order",
+     "fields": [],
+     "holder": "provenance"
+    },
+    {
+     "item": "Who may see the register",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "team-plan.roles[].routes.read says which records a role may read, and the element names permission, which holds what a role may write and has no read list",
+     "fields": [],
+     "holder": "team-plan"
+    }
+   ]
+  },
+  {
+   "activity": "12.2.2.4",
+   "pcf": 12878,
+   "name": "Plan and manage meetings",
+   "document": "Meeting agenda and minutes",
+   "alternative": "Calendar of regular meetings with each agency",
+   "basis": "sourced",
+   "source": "https://doit.maryland.gov/MITDP-Oversight/Documents/Meeting%20Agenda%20and%20Minutes.docx",
+   "writes": [
+    "meeting"
+   ],
+   "contents": [
+    {
+     "item": "The title, date, time and place",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "no field holds the place or the call link; meeting gains place",
+     "fields": [
+      "meeting.title",
+      "meeting.scheduled_for"
+     ],
+     "holder": "meeting"
+    },
+    {
+     "item": "What the meeting is for",
+     "state": "held",
+     "fix": null,
+     "note": "goal is stated before it opens and outcome_expected says what must exist at the end",
+     "fields": [
+      "meeting.goal",
+      "meeting.outcome_expected"
+     ]
+    },
+    {
+     "item": "What people should read beforehand",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "agenda[].writes and outcome.records are what the meeting produced, not what it was given; meeting gains materials[], as board-meeting.materials already has",
+     "fields": [],
+     "holder": "meeting"
+    },
+    {
+     "item": "Who was invited, whom they represent and whether they came",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "attendees[] holds an id and a kind; meeting gains attendees[].party for whoever comes from the agency and attendees[].present",
+     "fields": [
+      "meeting.attendees[].id"
+     ],
+     "holder": "meeting"
+    },
+    {
+     "item": "The topics in order, with who leads each and the time it gets",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "topic and owner are held and no time is; meeting gains agenda[].minutes_allotted",
+     "fields": [
+      "meeting.agenda[].title",
+      "meeting.agenda[].owner"
+     ],
+     "holder": "meeting"
+    },
+    {
+     "item": "What was said and decided on each topic",
+     "state": "held",
+     "fix": null,
+     "note": "minutes[].item ties a note to its agenda item",
+     "fields": [
+      "meeting.minutes[].text",
+      "meeting.agenda[].result",
+      "meeting.agenda[].decisions"
+     ]
+    },
+    {
+     "item": "The actions agreed, each with an owner, a date and whether it is done",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "follow_up is one sentence and a handoff carries no due date; meeting gains actions[] (what, on us or them, owner, due, status)",
+     "fields": [
+      "meeting.outcome.follow_up",
+      "meeting.outcome.handoffs"
+     ],
+     "holder": "meeting"
+    },
+    {
+     "item": "The meetings still to come, with what each is meant to cover",
+     "state": "held",
+     "fix": null,
+     "note": "each future meeting is its own planned record; how often to meet is not held, because the engagement program the element names is not built",
+     "fields": [
+      "meeting.scheduled_for",
+      "meeting.goal",
+      "meeting.status"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "12.2.3.1",
+   "pcf": 12879,
+   "name": "Evaluate the requirements for strategic relationships",
+   "document": "Membership request with its business case",
+   "alternative": "Comparison table of the groups considered, one row per group",
+   "basis": "sourced",
+   "source": "https://ucanr.edu/sites/anrstaff/files/394639.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The group, what kind of organization it is and what it exists to do",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.party, partner.kind (trade-group, standards-body, community) and partner.topics hold it once the group is entered with status proposed; this activity writes no record",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "Whether a rule, a licence or a contract requires the membership, and which one",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "obligation.basis cites the rule and obligation.authority names who imposes it; partner.obligations lists duties the body creates once joined, not a duty to join",
+     "fields": [],
+     "holder": "obligation"
+    },
+    {
+     "item": "The benefits the business expects from belonging",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.purpose is one sentence; engagement-program, drafted and not yet on main, holds what the business wants in purpose and what will show it in signs",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "Whether the business itself or one named person holds the membership",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.member says the business or names the one member; partner.owner is who looks after the relationship",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "The annual cost",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.fee.value and partner.fee.currency hold it; the field says each period without naming the period, so an annual fee and a monthly one read the same",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "Which budget pays for it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "budget.lines[].category, budget.lines[].period and budget.lines[].amount hold the planned spend, and budget.lines[].source can name the partner record",
+     "fields": [],
+     "holder": "budget"
+    },
+    {
+     "item": "Approval before the cost is taken on, with who gave it and when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.answer, decision-record.provenance.approved_by and decision-record.provenance.approved_at hold it; the join, keep or leave decision is owed and has no module yet",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "12.2.3.2",
+   "pcf": 12880,
+   "name": "Monitor the success of the partnerships",
+   "document": "Partnership evaluation",
+   "alternative": "One-page renewal review, written before each renewal date",
+   "basis": "sourced",
+   "source": "https://corpslakes.erdc.dren.mil/partners/pdfs/appl07/evaluation-tool.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Who the partners are and what the partnership is for",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.party, partner.contacts and partner.purpose hold it; this activity writes no record",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "The goals set for the partnership and the measure of success for each",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.purpose carries no measure; engagement-program, drafted and not yet on main, holds the measures in signs",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "The tasks each side took on, who does them and by when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.terms[].text, contract.terms[].on, contract.terms[].owner and contract.terms[].due hold what each side promised, reached through partner.agreement; a group joined with no signed contract has none",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "What it really cost, set against what was expected",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "spend-register.amount and spend-register.last_charged hold the money paid, to compare with partner.fee; spend-register.vendor is a plain name, so nothing ties the line to the partner, and no field there holds the hours given",
+     "fields": [],
+     "holder": "spend-register"
+    },
+    {
+     "item": "Whether each goal was met",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no field of partner holds a result; relationship-assessment, drafted and not yet on main, is the dated judgement it belongs to, and its draft has no result for each sign the engagement program set",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "What got in the way and what has changed since the last review",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.updated says only that something changed; relationship-assessment, drafted and not yet on main, holds what is weak in gaps, and what changed is read against the judgement before it",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "What should change next, and whether to keep, change or leave",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.question, decision-record.options and decision-record.answer hold the call, and partner.renews_on is the date it is due by",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "12.2.3.3",
+   "pcf": 12881,
+   "name": "Extend or change the relationships",
+   "document": "Amendment to the membership or partnership agreement",
+   "alternative": "Letter of notice that ends or does not renew the membership",
+   "basis": "sourced",
+   "source": "https://www.marquette.edu/general-counsel/documents/amendment-format.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Which agreement is being changed, its date and the number of this amendment",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract links to no other contract; stakeholder-agreement, drafted and not yet on main, holds each change to a membership or partnership agreement in amendments",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "The two parties",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.counterparty names the other side and contract.our_role the business's side; this activity writes no record",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "The date the change takes effect",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.starts holds it on the amendment's own record, apart from contract.signed_on",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "Each term added, changed or removed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.terms holds the terms as they stand; stakeholder-agreement, drafted and not yet on main, holds each change in amendments[].change",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "The line that every other term still stands",
+     "state": "absent",
+     "fix": "drop",
+     "note": "fixed wording of the form and not a fact about the business; once contract has a link to the agreement it amends, any term not listed is unchanged",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "Who signed for each side, in what position and when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "stakeholder-agreement, drafted and not yet on main, holds who signed for each side and the day in signers, and its draft has no position",
+     "fields": [],
+     "holder": null
+    }
+   ]
+  },
+  {
+   "activity": "12.2.4",
+   "pcf": 11041,
+   "name": "Manage lobby activities",
+   "document": "Quarterly lobbying report",
+   "alternative": "Position paper on one rule, a page long",
+   "basis": "sourced",
+   "source": "https://www.aig.com/content/dam/aig/america-canada/us/documents/about-us/political/aig-lobbying-report_q1-2020.pdf.coredownload.pdf",
+   "writes": [
+    "advocacy-position"
+   ],
+   "contents": [
+    {
+     "item": "Who files and for whom, under which registration number, and who signed it",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "represented_by names who speaks for the business and registration only says registered or not; filing.confirmation holds the authority's reference, filing.filed_by the signer and filing.filed_on the date",
+     "fields": [
+      "advocacy-position.represented_by",
+      "advocacy-position.registration"
+     ],
+     "holder": "filing"
+    },
+    {
+     "item": "The quarter covered, and whether the report corrects an earlier one or ends the registration",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "period holds the quarter; filing.kind and filing.form say what is filed but not that it replaces another; filing gains amends, the id of the filing it corrects, and final, true when it closes the registration",
+     "fields": [
+      "advocacy-position.period"
+     ],
+     "holder": "filing"
+    },
+    {
+     "item": "What was spent on lobbying in the quarter and which accounting method the figure uses",
+     "state": "held",
+     "fix": null,
+     "note": "spend.method says which of the form's three methods the sum was counted under, because they give different sums",
+     "fields": [
+      "advocacy-position.spend.value",
+      "advocacy-position.spend.currency",
+      "advocacy-position.spend.method"
+     ]
+    },
+    {
+     "item": "The general issue area code",
+     "state": "held",
+     "fix": null,
+     "note": "issue_area holds the code the form uses, one per position, which matches the form's one page per code",
+     "fields": [
+      "advocacy-position.issue_area"
+     ]
+    },
+    {
+     "item": "The specific bills or rules raised",
+     "state": "held",
+     "fix": null,
+     "note": "issue names the rule or bill in a short title and position says what the business asks for on it",
+     "fields": [
+      "advocacy-position.issue",
+      "advocacy-position.position"
+     ]
+    },
+    {
+     "item": "Which houses and agencies were contacted",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "bodies lists whom the position would be put to, not who was contacted; interaction.party, interaction.about and interaction.happened_at hold each contact as it happened",
+     "fields": [
+      "advocacy-position.bodies"
+     ],
+     "holder": "interaction"
+    },
+    {
+     "item": "Each person who lobbied, with any public office they held before",
+     "state": "held",
+     "fix": null,
+     "note": "lobbyists holds each person and any covered office they held before; represented_by may name a firm",
+     "fields": [
+      "advocacy-position.lobbyists[].person",
+      "advocacy-position.lobbyists[].former_office"
+     ]
+    },
+    {
+     "item": "The interest any foreign entity has in the issue",
+     "state": "held",
+     "fix": null,
+     "note": "foreign_interest holds the entity and its interest, or says there is none",
+     "fields": [
+      "advocacy-position.foreign_interest"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "12.3.1",
+   "pcf": 11042,
+   "name": "Report financial results",
+   "document": "Finance report to the board",
+   "alternative": "Results release for people outside the board",
+   "basis": "sourced",
+   "source": "https://www.disabilityrightsuk.org/system/files/paragraphs/cw_file/2024-01/17.%20Finance%20report%20template.docx",
+   "writes": [
+    "disclosure"
+   ],
+   "contents": [
+    {
+     "item": "The board meeting it is for and who presents it",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "disclosure.audience can say board, but nothing on it names the meeting; board-meeting.held_on, agenda[].presenter and materials[] hold the date, the person and the pack",
+     "fields": [
+      "disclosure.audience"
+     ],
+     "holder": "board-meeting"
+    },
+    {
+     "item": "What the board is asked to approve, agree or note",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "board-meeting.motions[].text holds each proposal, and result may stay empty until the vote; a matter only to note is an agenda[].item",
+     "fields": [],
+     "holder": "board-meeting"
+    },
+    {
+     "item": "The period's income statement, balance sheet and cash flow statement",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "financial-statement.kind, period_end and figures[] hold them; disclosure keeps only the hash and place of the file that was sent",
+     "fields": [],
+     "holder": "financial-statement"
+    },
+    {
+     "item": "Budget against actual, line by line, with the variance",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "budget.lines[].amount and financial-statement.figures[].amount hold the two sides, but category is the founder's own word and nothing ties it to figures[].account; budget.lines[] gains account, a ledger account id, so the variance is computed and never typed",
+     "fields": [],
+     "holder": "budget"
+    },
+    {
+     "item": "Why each large variance happened",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "financial-statement.note is one remark for the whole statement; variance-explanation, drafted by Finance and not yet on main, holds the figure, the difference and its cause",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "The projection to year end and the cash flow forecast for the next twelve months",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "forecast.lines[].amount by period, under kind cash, sales or cost, holds it, and budget names the budget it is measured against",
+     "fields": [],
+     "holder": "forecast"
+    },
+    {
+     "item": "New business or funding that could change the budget before the next report",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "opportunity.value.amount and expected_close hold a sale not yet won; funding not yet closed is raise.ask.amount and closes",
+     "fields": [],
+     "holder": "opportunity"
+    },
+    {
+     "item": "The cash held and the reserve it is measured against",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "money-summary.cash holds the balance; no record holds a reserve the business means to keep, such as enough to close and pay every bill; budget gains reserve (amount, basis)",
+     "fields": [],
+     "holder": "budget"
+    }
+   ]
+  },
+  {
+   "activity": "12.3.2",
+   "pcf": 11043,
+   "name": "Report audit findings",
+   "document": "Audit findings report",
+   "alternative": "Corrective action plan, one line per finding",
+   "basis": "sourced",
+   "source": "https://www.finance.columbia.edu/sites/default/files/content/Hero%20Images/internal%20Audit/Internal_Audit_Draft_Report.pdf",
+   "writes": [
+    "disclosure"
+   ],
+   "contents": [
+    {
+     "item": "Who the report goes to and the date it was issued",
+     "state": "held",
+     "fix": null,
+     "note": "disclosure.party names the reader and delivered_at the day it was sent, one disclosure per reader",
+     "fields": [
+      "disclosure.party",
+      "disclosure.delivered_at"
+     ]
+    },
+    {
+     "item": "The objective and scope of the audit and the period it covered",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit.objective, scope, period_start and period_end hold it; this activity reads the audit and does not write it",
+     "fields": [],
+     "holder": "audit"
+    },
+    {
+     "item": "The overall assessment of how well the area is controlled",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit.conclusion holds it in a sentence",
+     "fields": [],
+     "holder": "audit"
+    },
+    {
+     "item": "What the audited area does and how much rides on it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "audit.scope says what is in and out, not what the area is or its size; audit gains background, two or three sentences with the figures that show the risk",
+     "fields": [],
+     "holder": "audit"
+    },
+    {
+     "item": "Each issue: the rule, what was found, the cause, and how serious it is",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit-finding.criterion, condition, cause, effect and grade hold all of it, and grade tells which ones the board must see",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "The recommendation for each issue",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "nothing on audit-finding says what the auditor advises, and corrective-action.steps[] is what management chose to do; audit-finding gains recommendation",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "Management's answer to each issue, agreeing or not, with its reason",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "audit-finding.corrective_action links a plan and status says open or closed, so a finding management disputes looks the same as one ignored; audit-finding gains response (agrees, reason, by, on)",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "The plan to fix each issue, with one responsible person and a completion date",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps[].step, owner and due hold it, and finding names the issue it answers",
+     "fields": [],
+     "holder": "corrective-action"
+    }
+   ]
+  },
+  {
+   "activity": "12.4.1",
+   "pcf": 11044,
+   "name": "Create ethics policies",
+   "document": "Code of ethics",
+   "alternative": "Code of conduct with separate conflict of interest and whistleblower policies",
+   "basis": "sourced",
+   "source": "https://www.cdfifund.gov/system/files/documents/sample-policies.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The values the code rests on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "values.values holds each value with its meaning and the behaviours that show it; this activity reads it and writes nothing",
+     "fields": [],
+     "holder": "values"
+    },
+    {
+     "item": "The standards of conduct, each one a rule a person could keep or break",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.rules holds one sentence per rule on a policy whose policy.topic is ethics, covering the law, privacy, use of assets and respect at work",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "Who the code binds",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.scope says who and what a policy binds and what it leaves out",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "How a conflict of interest is declared, who rules on it and when the person steps aside",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.rules can state the duty to declare, who decides and the duty to step aside, each as its own rule",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "How to raise a concern, who receives it and the promise that nobody is punished for raising one",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "policy.owner answers for the policy but is not a route for a report, and no policy field names one; policy gains concerns (who receives a report, how to reach them, whether it can be made in confidence, and the promise of no retaliation)",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "What follows when somebody breaks the code",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "policy.rules says what must be kept and nothing says what a breach leads to; policy gains breach, a sentence on what follows and who decides it",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "Who has read and accepted the code, and when",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "legal-hold.acknowledged does this for a legal hold and policy has no counterpart; policy gains acknowledged (person, date), one line for each person bound",
+     "fields": [],
+     "holder": "policy"
+    }
+   ]
+  },
+  {
+   "activity": "12.4.2",
+   "pcf": 11045,
+   "name": "Manage corporate governance policies",
+   "document": "Governance policy summary with its authority matrix",
+   "alternative": "Board charter",
+   "basis": "sourced",
+   "source": "https://www.ifc.org/content/dam/ifc/doc/mgrt/ifc-sme-guide-2020-web.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The key decisions and who may make each one",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-rights.classes holds each class of decision with its owner and level",
+     "fields": [],
+     "holder": "decision-rights"
+    },
+    {
+     "item": "What has been handed to somebody else to decide or sign, and up to what sum",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "delegation.grants names the classes, the scope and the expiry of what was handed over but no sum; each grant gains limit (value, currency), the most the holder may commit or sign for alone",
+     "fields": [],
+     "holder": "delegation"
+    },
+    {
+     "item": "What each founder does in the running of the business",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "people.people[].role and people.people[].hats say who holds which role and functions, for a sole founder as well; founder-agreement exists only once there are two",
+     "fields": [],
+     "holder": "people"
+    },
+    {
+     "item": "Who sits on the board or advises, and the matters only the board may decide",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "board.boards[].seats and board.boards[].reserved_matters hold both, and board.boards[].kind tells a formal board from an advisory one",
+     "fields": [],
+     "holder": "board"
+    },
+    {
+     "item": "Every deal with a related party, how they are related and who approved it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.counterparty names the other side and not the connection; interest-declaration, drafted and not yet on main, holds the insider, the interest, the deal in matter and what was done about it",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "What the owners are told about the business, and how often",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "obligation.kind report with obligation.recurrence and obligation.due_date holds a standing promise to report; stakeholder-update holds each report once written, not the promise",
+     "fields": [],
+     "holder": "obligation"
+    },
+    {
+     "item": "How a dispute between owners is settled",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "founder-agreement.deadlock says how founders break a tie",
+     "fields": [],
+     "holder": "founder-agreement"
+    },
+    {
+     "item": "What follows when somebody decides or signs without the right to",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "decision-rights.classes and delegation.grants give the right and say nothing of a breach, and policy.rules states no consequence; policy gains breach, a sentence on what follows and who decides it",
+     "fields": [],
+     "holder": "policy"
+    }
+   ]
+  },
+  {
+   "activity": "12.4.3",
+   "pcf": 11046,
+   "name": "Develop and perform preventive law programs",
+   "document": "Legal assessment checklist",
+   "alternative": "Preventive law program plan",
+   "basis": "sourced",
+   "source": "https://www.phillyvip.org/wp-content/uploads/2024/09/Nonprofit-Legal-Assessment-Checklist.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The areas of law checked, and what each was checked against",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit.scope and audit.criteria hold them on an audit whose audit.kind is internal",
+     "fields": [],
+     "holder": "audit"
+    },
+    {
+     "item": "What was found in each area, whether in order or missing",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit-finding.condition says what was found and audit-finding.grade runs from conformity to major nonconformity, so a clean answer is recorded too",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "The founding papers held, such as the articles and the bylaws, and where each one sits",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "venture.form.legal_form says what kind of company it is and no type says where its articles, bylaws or tax number letter sit; venture.form gains documents (kind, date, where it is kept)",
+     "fields": [],
+     "holder": "venture"
+    },
+    {
+     "item": "The returns and state reports that have been filed, with proof",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "filing.kind, filing.period_end, filing.filed_on and filing.confirmation hold each one",
+     "fields": [],
+     "holder": "filing"
+    },
+    {
+     "item": "The written policies in force, such as conflicts, privacy, conduct and document retention",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.topic, policy.status and policy.review_date show which subjects have a policy in force and when it is next read",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "Every service contract, lease and worker agreement, signed and on file, with each worker put in the right class",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.contract_type tells an employee from a contractor, and contract.signed_on, contract.ends and contract.document show it is signed, when it ends and where it sits",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "The insurance in force and what each policy covers",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.insurance holds what is covered, the limit and the excess, on a contract whose contract.contract_type is insurance",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "The names, marks and works the business relies on, and whether it owns them on paper",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "ip-asset.registration_number, ip-asset.holder and ip-asset.assignment hold each right, who holds it on paper and whether it was assigned",
+     "fields": [],
+     "holder": "ip-asset"
+    }
+   ]
+  },
+  {
+   "activity": "12.4.4.1",
+   "pcf": 11053,
+   "name": "Plan and initiate compliance program",
+   "document": "Compliance program plan",
+   "alternative": "Compliance undertaking given to a regulator",
+   "basis": "sourced",
+   "source": "https://www.mintz.com/sites/default/files/viewpoints/orig/35/2014/01/Small-business-TPA-compliance-guide.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The laws the program covers",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "venture.regulation.regimes lists the laws, regulators and standards that apply",
+     "fields": [],
+     "holder": "venture"
+    },
+    {
+     "item": "The risks of breaking each law, with how likely and how costly each is",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.category regulatory with risk.likelihood, risk.impact and risk.treatment_plan holds the assessment and the answer to it",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The one person who answers for the program",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.owner on the policy whose policy.topic is compliance names them",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "The training that person and the staff will take, from whom and by when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "training-plan.needs and training-plan.actions hold who needs what, the provider and the start date",
+     "fields": [],
+     "holder": "training-plan"
+    },
+    {
+     "item": "How a complaint that points to a breach is recorded and passed up",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-policy.reasons can tag the complaint and support-policy.escalate_when sends it to a person; support-case holds each complaint after that",
+     "fields": [],
+     "holder": "support-policy"
+    },
+    {
+     "item": "How often the person in charge reports on whether the program works, and to whom",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control.component monitoring with control.frequency, control.owner and control.evidence holds a report that recurs and what it leaves behind",
+     "fields": [],
+     "holder": "control"
+    },
+    {
+     "item": "When the program will next be reviewed, and by somebody who did not build it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "every date on an audit looks back; compliance-program, drafted and not yet on main, holds it in review_on, and its draft does not say who reviews",
+     "fields": [],
+     "holder": null
+    }
+   ]
+  },
+  {
+   "activity": "12.4.4.2",
+   "pcf": 11054,
+   "name": "Execute compliance program",
+   "document": "Annual compliance checklist",
+   "alternative": "Compliance work plan with progress against each task",
+   "basis": "sourced",
+   "source": "https://shared.ontariotechu.ca/shared/department/usgc/policy/9a-compliance-policy-docs-nov-2020.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Every duty in force, the law behind it and who answers for it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "obligation.basis and obligation.owner hold the law and the person, but obligation.due_date is required and obligation.recurrence stops at once, monthly, quarterly and annual, so a rule that binds every day has no honest entry; recurrence gains ongoing, with the due date then optional",
+     "fields": [],
+     "holder": "obligation"
+    },
+    {
+     "item": "Whether each duty was met in the period, with the proof",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "obligation.status, obligation.last_met and obligation.evidence hold it, and filing.confirmation is the proof behind a filed one",
+     "fields": [],
+     "holder": "obligation"
+    },
+    {
+     "item": "What the business does to keep each duty, and whether it worked when tested",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control-test.control names the control, whose control.obligations name the duties, and control-test.result says how it did",
+     "fields": [],
+     "holder": "control-test"
+    },
+    {
+     "item": "Every breach or weakness found, the cause and how serious it is",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit-finding.obligation, audit-finding.cause, audit-finding.effect and audit-finding.grade hold it, the reason a duty was missed included",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "What is being done about each breach, by whom and by when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps holds each step with its owner, due date and the evidence that closes it",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "Who has finished the compliance training they owe",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "training-record.person, training-record.verb and training-record.completed_on hold each person trained",
+     "fields": [],
+     "holder": "training-record"
+    },
+    {
+     "item": "Who signed off each duty as met, and when",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "obligation.owner is who must act and obligation.last_met is when it was met, but nobody is named as having confirmed it; obligation gains confirmed_by, the person who stands behind the answer",
+     "fields": [],
+     "holder": "obligation"
+    }
+   ]
+  },
+  {
+   "activity": "12.4.5.1",
+   "pcf": 11056,
+   "name": "Assess problem and determine work requirements",
+   "document": "Request for outside counsel",
+   "alternative": "Legal work requirements memo",
+   "basis": "sourced",
+   "source": "https://counsel.unm.edu/assets/docs/roca-2024.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Why an outside lawyer is needed: a lawsuit, expertise, workload or a conflict",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.reasons holds the claims for and against hiring, on the decision to engage counsel",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "The exact work the lawyer is asked to do, piece by piece",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.name is a title; legal-brief, drafted and not yet on main, holds the work in tasks, each with who does it and its cost, and its draft has no due date for a task",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "The firm to be engaged, and whether a contract with it is already in place",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.counsel names the firm by party id, and a contract with the same contract.counterparty and a contract.status of issued shows one is in place",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "The lawyers who would do the work and the hourly rate of each",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.charges holds a line of kind rate for each person or grade, with the unit and the amount",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "The budget approved for the work",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.budget is the fee cap or budget a person approved",
+     "fields": [],
+     "holder": "legal-matter"
+    },
+    {
+     "item": "When the work is expected to end",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.expected_close holds the expected day, apart from legal-matter.closed_on, the day it did end",
+     "fields": [],
+     "holder": "legal-matter"
+    },
+    {
+     "item": "Who asked for it and who approved it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.provenance.drafted_by and decision-record.provenance.approved_by hold both",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "12.4.5.2",
+   "pcf": 11057,
+   "name": "Engage/Retain outside counsel if necessary",
+   "document": "Engagement letter with outside counsel",
+   "alternative": "Decision record on whether to hire outside counsel",
+   "basis": "sourced",
+   "source": "https://caplaw.org/wp-content/uploads/2024/10/CAPLAW_SampleHeadStartRetainerLetter_2008.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Who the client is and the work the firm agrees to do",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.counterparty and contract.our_role hold the two sides, and contract.terms holds each promise that binds them",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "How either side can end it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.notice_days, contract.renewal and contract.ends hold the end of the agreement",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "What the firm charges: the rate for each lawyer and the expenses it bills on top",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.charges holds each hourly rate and each expense billed on top as its own line; contract.amount is one sum over the whole term",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "What the business owes the firm: prompt information, and payment on time",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.terms with contract.terms[].on us and contract.terms[].due holds each one",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "Any conflict of interest the firm disclosed, and whether the business agreed to it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no field of legal-matter holds it; interest-declaration, drafted and not yet on main, takes one from outside counsel, with consent in writing as an answer",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "What happens to the files, and what stays confidential, once the work ends",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.terms holds the duty to return files and keep confidence as terms that bind them",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "The signed letter, its date and the matter it covers",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.contract names the engagement letter the matter runs under; contract.document and contract.signed_on hold the letter and its date",
+     "fields": [],
+     "holder": "legal-matter"
+    }
+   ]
+  },
+  {
+   "activity": "12.4.5.3",
+   "pcf": 11058,
+   "name": "Receive strategy/budget",
+   "document": "Litigation plan and budget",
+   "alternative": "Fixed fee quote for one piece of legal work",
+   "basis": "sourced",
+   "source": "https://www.fjc.gov/sites/default/files/2012/Hab10C03.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The approach to the matter: how long it needs and the position on each main step",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.exposure is what is at stake; matter-budget, drafted and not yet on main, holds the approach in plan and the time in stages[].by",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "The hourly rate of each person on the work, and why it is fair",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.charges holds the rate for each person or grade, with contract.charges[].basis for why it is fair",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "The work split into stages with the hours expected for each",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.budget is one figure; matter-budget, drafted and not yet on main, holds each stage with its cost, and its draft has no hours",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "Travel, experts, investigators and other costs expected at each stage",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.budget does not tell fees from costs; matter-budget, drafted and not yet on main, holds one cost for each stage, and its draft does not split fees from other costs",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "The total proposed, and the cap a person approved",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.budget holds the approved figure and its currency",
+     "fields": [],
+     "holder": "legal-matter"
+    },
+    {
+     "item": "When the lawyer will send bills along the way",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.terms holds the billing dates as a term that binds them, with contract.terms[].due",
+     "fields": [],
+     "holder": "contract"
+    }
+   ]
+  },
+  {
+   "activity": "12.4.5.4",
+   "pcf": 11059,
+   "name": "Receive work product and manage/monitor case and work performed",
+   "document": "Outside counsel status report",
+   "alternative": "Matter review note",
+   "basis": "sourced",
+   "source": "https://ohioattorneygeneral.gov/Files/Legal/Outside-Counsel/General-Appointments/Special-Counsel-Quarterly-Status-Report-Template.aspx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Which matter it is and which firm is acting",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.counsel and legal-matter.client_matter_id name the firm and the number it works under",
+     "fields": [],
+     "holder": "legal-matter"
+    },
+    {
+     "item": "A short description of the matter",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.summary says what the matter is about; legal-matter.name is only a title",
+     "fields": [],
+     "holder": "legal-matter"
+    },
+    {
+     "item": "The budget now in force",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.budget holds the figure a person approved",
+     "fields": [],
+     "holder": "legal-matter"
+    },
+    {
+     "item": "Work done but not yet billed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "an invoice holds only what has been billed; counsel-work of kind status-report, drafted and not yet on main, is where the report sits, and its draft has no field for work not yet billed",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "What the next period is expected to cost",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.budget covers the whole matter; counsel-work of kind status-report, drafted and not yet on main, is where the report sits, and its draft has no field for the next period's cost",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "Where the matter stands today",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.status says only which state it is in; counsel-work, drafted and not yet on main, holds it in stands",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "What is coming that matters, and what it could mean",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.exposure names no event; counsel-work, drafted and not yet on main, holds it in next, likely_end and could_cost",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "Each piece of finished work counsel delivered, and when it arrived",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no field of legal-matter holds it; counsel-work, drafted and not yet on main, holds it in document and received_on. The activity's own definition asks for this and the template does not",
+     "fields": [],
+     "holder": null
+    }
+   ]
+  },
+  {
+   "activity": "12.4.5.5",
+   "pcf": 11060,
+   "name": "Process payment for legal services",
+   "document": "Legal invoice check and approval form",
+   "alternative": "Payment voucher",
+   "basis": "sourced",
+   "source": "https://assets.system.tamus.edu/files/legal/pdf/OCC/2019/Invoice_Submission_Form.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The invoice number and date, and the matter and contract it is billed under",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "invoice.invoice_number and invoice.issue_date hold the first two, but invoice names no matter; invoice gains matter, the legal matter id, through which the contract is found",
+     "fields": [],
+     "holder": "invoice"
+    },
+    {
+     "item": "Every time entry: the date, who did the work, what was done, the hours, the rate and the sum",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "invoice.lines holds the description, quantity, unit price and line amount but not the day or the person; invoice.lines gains worked_on and worked_by",
+     "fields": [],
+     "holder": "invoice"
+    },
+    {
+     "item": "The one month the bill covers",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "invoice.issue_date is when it was written; invoice gains period_start and period_end, so work billed twice or late can be seen",
+     "fields": [],
+     "holder": "invoice"
+    },
+    {
+     "item": "A receipt for every expense billed",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "invoice names no file at all; invoice gains documents, the artifact ids of the bill itself and each receipt behind it",
+     "fields": [],
+     "holder": "invoice"
+    },
+    {
+     "item": "Confirmation that the work was done, was needed, fell within the contract and was charged at the agreed rates",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "invoice.status can say issued or disputed, not that anyone checked it; invoice gains checked (who, when, what was compared, what was refused)",
+     "fields": [],
+     "holder": "invoice"
+    },
+    {
+     "item": "That this bill, with everything already paid, stays under the cap",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.budget holds the cap; the total paid is counted from payment.amount on invoices that name the matter, and is never typed",
+     "fields": [],
+     "holder": "legal-matter"
+    },
+    {
+     "item": "The sum approved for payment and who approved it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "payment.amount and payment.status show a sum was approved but not by whom; payment gains decision, the decision record a person approved it with, as purchase-order.decision already does",
+     "fields": [],
+     "holder": "payment"
+    }
+   ]
+  },
+  {
+   "activity": "12.4.5.6",
+   "pcf": 11061,
+   "name": "Track legal activity/performance",
+   "document": "Report on the use of outside counsel",
+   "alternative": "Legal matters dashboard",
+   "basis": "sourced",
+   "source": "https://rga.lis.virginia.gov/Published/2025/RD744/PDF",
+   "writes": [],
+   "contents": [
+    {
+     "item": "What was spent on outside lawyers in the period, by kind of matter",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "legal-matter.matter_type gives the kind and payment.amount the money, but no bill names its matter, so nothing can be added up; invoice gains matter, the legal matter id",
+     "fields": [],
+     "holder": "invoice"
+    },
+    {
+     "item": "The range of hourly rates paid",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.charges holds every rate on a line of kind rate, from which the lowest and highest are read",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "Why an outside lawyer was needed each time",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.reasons holds it on each decision to engage counsel",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "Each separate matter with a short description, beside its cost",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.summary holds the description; its cost is counted from invoices once an invoice names its matter",
+     "fields": [],
+     "holder": "legal-matter"
+    },
+    {
+     "item": "Which money paid for it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "payment.money_account names the account each payment left from",
+     "fields": [],
+     "holder": "payment"
+    },
+    {
+     "item": "Which kinds of matter took the largest share of the spend",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value with metric-reading.entity holds the share for each kind of matter, metric-reading.as_of its date and metric-reading.inputs what it was counted from",
+     "fields": [],
+     "holder": "metric-reading"
+    }
+   ]
+  },
+  {
+   "activity": "12.4.6.1",
+   "pcf": 11062,
+   "name": "Manage copyrights, patents, and trademarks",
+   "document": "Intellectual property register",
+   "alternative": "Intellectual property audit report",
+   "basis": "sourced",
+   "source": "https://intellectual-property-helpdesk.ec.europa.eu/document/download/207f08a6-71c0-4eb4-9b3c-083f822f3cb8_en?filename=india+ip+sme+helpdesk-EA0125071ENN.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Each right the business claims, what kind it is and which product it protects",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "ip-asset.title, ip-asset.right_type and ip-asset.products hold it; the activity reads ip-asset and writes nothing",
+     "fields": [],
+     "holder": "ip-asset"
+    },
+    {
+     "item": "Its application and registration numbers, its dates and where it is protected",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "ip-asset.registration_number, ip-asset.filing_date, ip-asset.priority_date and ip-asset.jurisdiction hold them",
+     "fields": [],
+     "holder": "ip-asset"
+    },
+    {
+     "item": "When the next renewal is due and what it costs",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "obligation.due_date, obligation.fee and obligation.owner on an obligation of kind renewal hold it; ip-asset.renewal_due holds the date alone, so the fee is not copied there",
+     "fields": [],
+     "holder": "obligation"
+    },
+    {
+     "item": "Who made it, who holds it on paper, any joint owner, and whether it was assigned to the business",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "ip-asset.creators, ip-asset.holder, ip-asset.co_holders and ip-asset.assignment hold them",
+     "fields": [],
+     "holder": "ip-asset"
+    },
+    {
+     "item": "How an unregistered one is kept safe",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "ip-asset.protection holds the measures in place, a confidentiality agreement by contract id among them",
+     "fields": [],
+     "holder": "ip-asset"
+    },
+    {
+     "item": "Whether it is licensed out, and to whom",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.ip_assets names the right, on a contract whose contract.contract_type is licence and contract.our_role licensor; contract.counterparty says to whom",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "Whether someone is infringing it, or it infringes someone else's right, and what is being done",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter names no asset; ip-use, drafted and not yet on main, holds the right, who uses it, whether it is allowed, what was done and the matter it became",
+     "fields": [],
+     "holder": null
+    }
+   ]
+  },
+  {
+   "activity": "12.4.6.2",
+   "pcf": 11063,
+   "name": "Maintain intellectual property rights and restrictions",
+   "document": "Policy on using the business's names, marks and works",
+   "alternative": "Intellectual property policy for staff and contractors",
+   "basis": "sourced",
+   "source": "https://www.linuxfoundation.org/legal/trademark-usage",
+   "writes": [],
+   "contents": [
+    {
+     "item": "What the policy is for and which names, marks and works it covers",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.purpose and policy.scope hold it, with ip-asset as the list of assets; the activity reads policy and writes nothing",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "What anyone may do without asking, and what nobody may do",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.rules[].text holds one sentence per rule and rules[].basis the law behind it",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "Which uses need written permission, and where to ask or report a misuse",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "rules[].text can say which uses need permission; policy.owner is a person or role inside the business and no field gives an outsider a place to write; policy gains contact, the public address or page for permission and reports",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "The notice that must appear beside each name, mark or work",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "ip-asset.notice holds the exact ownership line; a credit in public-assets is what the business owes others",
+     "fields": [],
+     "holder": "ip-asset"
+    },
+    {
+     "item": "Extra limits that bind one particular name, mark or work",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "ip-asset.restrictions holds each limit on that one asset with the contract or rule it comes from",
+     "fields": [],
+     "holder": "ip-asset"
+    },
+    {
+     "item": "When the policy takes effect, when it is read again and which version it replaces",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.effective_from, policy.review_date and policy.supersedes hold it",
+     "fields": [],
+     "holder": "policy"
+    }
+   ]
+  },
+  {
+   "activity": "12.4.6.3",
+   "pcf": 11064,
+   "name": "Administer licensing terms",
+   "document": "Licence agreement",
+   "alternative": "Licensing term sheet",
+   "basis": "sourced",
+   "source": "https://www.shawnee.edu/sites/default/files/documents/Template-Patent-License-Agreement.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Who grants the licence, who receives it and that it is a licence",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.counterparty, contract.our_role (licensor or licensee) and contract.contract_type hold it; the activity's element names contract and it is in neither its reads nor its writes",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "Which rights are licensed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.ip_assets holds the ids of the rights it covers",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "How far the licence reaches: sole or shared, for what use, where, and whether it can be passed on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.grant holds the exclusivity, the field of use, the territory and whether it may be passed on",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "What is paid: the fee up front, the yearly minimum, the royalty rate and the sales it is worked out on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.charges holds the fee, the minimum and the royalty as separate lines, with contract.charges[].basis for the sales a share is taken of",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "What each side must do, such as reports, milestones, keeping the right in force and acting on infringement",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.terms[] holds kind, text, on, owner and due for each promise",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "When it starts and ends, and the notice needed to end it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.starts, contract.ends, contract.renewal and contract.notice_days hold it",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "What follows when a promise is not kept, and how long there is to put it right",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.terms[].if_broken and contract.terms[].cure_days hold them for each promise",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "The sales reported and the royalty owed for each period",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "invoice.lines[] holds quantity and line_amount for a period billed; no field ties an invoice to the agreement whose rate it applies; invoice gains contract, the contract id it is billed under",
+     "fields": [],
+     "holder": "invoice"
+    }
+   ]
+  },
+  {
+   "activity": "12.4.6.4",
+   "pcf": 11065,
+   "name": "Administer options",
+   "document": "Option agreement",
+   "alternative": "Option letter",
+   "basis": "sourced",
+   "source": "https://www.utoledo.edu/research/TechTransfer/PDFs/option-agreement.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Who gives the option, who holds it and which right it is over",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.counterparty and contract.our_role hold the parties and contract.ip_assets the right, on a contract whose contract.contract_type is option",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "What the holder may do with the right while deciding, and whether anyone else can be offered it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.grant holds it, with contract.grant.field_of_use for evaluation only and contract.grant.exclusivity for whether anyone else can be offered it",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "When the option runs out, and how it can be extended",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.starts, contract.ends, contract.renewal (on-notice) and contract.notice_days hold it",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "How the option is taken up, and the licence that follows if it is",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.option holds the last day, how it is taken up, the day it was, and the contract it became",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "What the option costs, what an extension costs and which filing costs are paid back",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.charges holds each as its own line, with contract.charges[].for saying what it pays for",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "What the holder must keep to, such as secrecy and no sales yet, and what lasts after the option ends",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.terms[] holds each as an obligation or a prohibition with the side it binds",
+     "fields": [],
+     "holder": "contract"
+    }
+   ]
+  },
+  {
+   "activity": "12.4.7",
+   "pcf": 11050,
+   "name": "Resolve disputes and litigations",
+   "document": "Case evaluation with a recommendation to settle or defend",
+   "alternative": "Initial case assessment",
+   "basis": "sourced",
+   "source": "https://doa.la.gov/media/wcefq00r/sf-3-request-for-settlement-authority-2025-06-09.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The case, the other side, who acts for the business, the court and its case number",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.case_number holds the court's own number, beside legal-matter.counterparty, legal-matter.counsel and legal-matter.forum",
+     "fields": [],
+     "holder": "legal-matter"
+    },
+    {
+     "item": "The facts, and the evidence for each",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no field of legal-matter holds them; legal-brief, drafted and not yet on main, holds what happened in facts, as one text, and its draft has no evidence for each",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "The next deadlines, such as the answer, a conference or the trial",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "obligation.due_date, obligation.prep_days and obligation.owner hold each one, with the court as obligation.authority; legal-matter has only opened_on and closed_on",
+     "fields": [],
+     "holder": "obligation"
+    },
+    {
+     "item": "What the other side demands, and each offer made so far",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.offers holds each demand and offer with who made it, the sum, the day it lapses and the answer",
+     "fields": [],
+     "holder": "legal-matter"
+    },
+    {
+     "item": "How strong each side's case is, and how likely the business is to lose",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.outcome is read against a prediction nothing holds; counsel-work, drafted and not yet on main, holds it in likely_end and could_cost",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "The range a judgment could cost",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.impact.low, risk.impact.high and risk.likelihood hold a range with its source, and legal-matter.risk points to that risk; legal-matter.exposure is a single figure",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "Whether to settle, defend or do nothing, with the reasons and who approved it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.options, answer, reasons[] and decided_by hold it; the element's own output, the settle or defend decision, is a kind with no module yet",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "12.4.8",
+   "pcf": 11051,
+   "name": "Provide legal advice/counseling",
+   "document": "Legal memorandum",
+   "alternative": "Advice letter from counsel",
+   "basis": "sourced",
+   "source": "https://www.law.cuny.edu/academics/academic-resources-support/legal-writing-center/student-resources/drafting-a-law-office-memorandum/",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Who asked, who answers, the date and what it is about",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no field of legal-matter says who asked; advice-given, drafted and not yet on main, holds the question, the advisor and heard_on, and its draft does not say who asked",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "The question, narrow enough to answer, with the law and the place it turns on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.name is a label; legal-brief, drafted and not yet on main, holds question and turns_on, and its draft has no place whose law applies",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "The short answer, and how sure it is",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "legal-matter.outcome is how a matter ended; advice-given, drafted and not yet on main, holds the answer in said, and its draft does not say how sure the advisor is",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "The facts the answer rests on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "no field of legal-matter holds facts; legal-brief, drafted and not yet on main, holds them in facts",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "The rule that applies, with the statutes and cases it comes from",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "obligation.basis cites law only once a duty is registered; legal-brief, drafted and not yet on main, holds the laws in turns_on",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "How the rule applies to these facts, with the best argument against the answer",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.reasons holds claims about a choice, not a reading of the law; advice-given, drafted and not yet on main, holds it all in said, and its draft does not keep the argument against apart",
+     "fields": [],
+     "holder": null
+    }
+   ]
+  },
+  {
+   "activity": "12.4.9",
+   "pcf": 11052,
+   "name": "Negotiate and document agreements/contracts",
+   "document": "Contract for services",
+   "alternative": "Memorandum of understanding",
+   "basis": "sourced",
+   "source": "https://www.procurement.govt.nz/assets/procurement-property/documents/services-template-contract-form-2-government-model.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The parties by their registered names, and who signed for each",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.counterparty points to the party, whose legal name and number party holds, and contract.signers holds who signed for each side, in what position and when",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "What each side must deliver, to what standard and by when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.terms[] holds kind, text, on, owner, measured_by and due; reports and insurance owed are terms of the same kind",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "When it starts and ends, and whether it can be renewed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.starts, contract.ends, contract.renewal and contract.notice_days hold it",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "What is paid, how it is worked out, the most it can come to and when it is billed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.charges holds how it is worked out and when each part is billed, and contract.amount the most it can come to",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "Who runs the agreement on each side, and who receives notices",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.contacts holds the person on each side and whether they manage it or receive notices",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "Any conflict of interest a side declares",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.terms holds promises, not a declaration; interest-declaration, drafted and not yet on main, holds whose interest it is, the matter and what was done about it",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "What was changed from the standard terms to reach agreement",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.negotiated holds each clause with what it said, what it says now and which side asked",
+     "fields": [],
+     "holder": "contract"
+    }
+   ]
+  },
+  {
+   "activity": "12.5.1",
+   "pcf": 11066,
+   "name": "Manage community relations",
+   "document": "Community engagement plan",
+   "alternative": "One-page calendar of community events with who attends each",
+   "basis": "sourced",
+   "source": "https://dpc.sa.gov.au/__data/assets/word_doc/0020/1410068/Better-Together-engagement-plan-template.docx",
+   "writes": [
+    "meeting"
+   ],
+   "contents": [
+    {
+     "item": "Why the business is engaging and the measurable objectives",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "meeting.goal is the aim of one meeting; goal.statement and goal.measures[].target hold the aim of the whole engagement",
+     "fields": [
+      "meeting.goal",
+      "meeting.outcome_expected"
+     ],
+     "holder": "goal"
+    },
+    {
+     "item": "Each group affected, how much it is affected and what it expects",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project-stakeholder-register.interest, influence and needs hold it; meeting.attendees[] takes only people and agents of the business, by person or role id",
+     "fields": [],
+     "holder": "project-stakeholder-register"
+    },
+    {
+     "item": "How closely each group is involved, from told to working together",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project-stakeholder-register.engagement holds inform, consult, involve or collaborate, and frequency how often they hear from the business",
+     "fields": [],
+     "holder": "project-stakeholder-register"
+    },
+    {
+     "item": "The key messages for each group",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "marketing-message.text and marketing-message.audience hold them, though audience takes marketing matrix audiences or customer profiles and a community group is neither",
+     "fields": [],
+     "holder": "marketing-message"
+    },
+    {
+     "item": "The risks of the engagement and how each is handled",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.title, risk.cause and risk.treatment_plan hold them; no field of meeting does",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The budget",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "campaign.budget.value and campaign.budget.currency hold it on a campaign of kind outreach; meeting has no cost",
+     "fields": [],
+     "holder": "campaign"
+    },
+    {
+     "item": "The action plan, with each phase, its dates, who does it and who approves it",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "a meeting is one dated step with its owners; campaign.starts and campaign.ends date only the whole run; campaign gains steps, each with what is done, its dates, its owner and its approver",
+     "fields": [
+      "meeting.scheduled_for",
+      "meeting.agenda[].owner"
+     ],
+     "holder": "campaign"
+    },
+    {
+     "item": "How well it worked and what the community is told came of it",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "outcome judges one meeting for the business's own use; the report back is an outbound interaction, with interaction.party, about, channel and happened_at, and goal.result holds the verdict on the whole",
+     "fields": [
+      "meeting.outcome.reached",
+      "meeting.outcome.summary"
+     ],
+     "holder": "interaction"
+    }
+   ]
+  },
+  {
+   "activity": "12.5.2",
+   "pcf": 11067,
+   "name": "Manage media relations",
+   "document": "Media activity record",
+   "alternative": "Media contact list, one row per journalist",
+   "basis": "sourced",
+   "source": "https://tcec.sf.ucdavis.edu/sites/g/files/dgvnsk5301/files/inline-files/MAR%20specifications_2-28-24.pdf",
+   "writes": [
+    "meeting",
+    "disclosure"
+   ],
+   "contents": [
+    {
+     "item": "The outlet, the journalist and the subjects they cover",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "disclosure.party names who something was sent to; partner.kind (outlet or publication), partner.contacts[].party and partner.topics hold the outlet, its people and what it covers",
+     "fields": [
+      "disclosure.party"
+     ],
+     "holder": "partner"
+    },
+    {
+     "item": "What type of outlet it is, how far it reaches and who its audience is",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "partner.reach holds the medium, the area, the audience and its size with the day it was read; partner.kind says only outlet or publication",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "What was sent or said to them and when",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "disclosure holds a document that was sent and meeting a planned conversation; a phone call, a pitch by message or a question from a journalist is interaction.kind, direction, about and happened_at",
+     "fields": [
+      "disclosure.artifact",
+      "disclosure.channel",
+      "disclosure.delivered_at",
+      "meeting.minutes[].text"
+     ],
+     "holder": "interaction"
+    },
+    {
+     "item": "The key messages the business wanted carried",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "marketing-message.text holds the approved words and press-release.summary the opening line of a release; neither meeting nor disclosure names the message it was meant to carry",
+     "fields": [],
+     "holder": "marketing-message"
+    },
+    {
+     "item": "Each piece of coverage, with its date, title, author, story type and link",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "interaction.kind mention, happened_at, party and link hold that it ran, when, where and its address; interaction gains coverage, with the title, the author and the story type",
+     "fields": [],
+     "holder": "interaction"
+    },
+    {
+     "item": "What the piece said, whether it carried the message, its tone and any error in it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "interaction.outcome is free text on what was said; interaction.coverage gains tone, the ids of the messages carried and the errors to correct",
+     "fields": [],
+     "holder": "interaction"
+    },
+    {
+     "item": "What the business did in response",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "follow_up says what happens after a meeting; a reply to a story is an interaction of its own, and interaction gains answers, the id of the interaction it responds to",
+     "fields": [
+      "meeting.outcome.follow_up"
+     ],
+     "holder": "interaction"
+    }
+   ]
+  },
+  {
+   "activity": "12.5.3",
+   "pcf": 11068,
+   "name": "Promote political stability",
+   "document": "Stability and conflict risk assessment with its response plan",
+   "alternative": "Plan for nonpartisan civic participation, such as time off to vote",
+   "basis": "sourced",
+   "source": "https://wgbis.ces.iisc.ac.in/biodiversity/sdev/security_conflict_sensitive_business.pdf",
+   "writes": [
+    "advocacy-position"
+   ],
+   "contents": [
+    {
+     "item": "The country or region assessed",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "neither advocacy-position nor risk has a place field, though this activity starts when a political risk in a region is recorded; risk gains regions, the ISO 3166 codes it applies to",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "Each condition read, across government, economy, society and security, with a rating and its source",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "market-study.environment[].factor, kind and effect hold the condition and what it would do; market-study.environment[] gains rating and source, so a reader can see how bad it is and who says so",
+     "fields": [],
+     "holder": "market-study"
+    },
+    {
+     "item": "What instability could do to the business and how likely that is",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "advocacy-position.risk only points at the risk; risk.consequence, risk.likelihood and risk.impact hold the reading",
+     "fields": [
+      "advocacy-position.risk",
+      "advocacy-position.rationale"
+     ],
+     "holder": "risk"
+    },
+    {
+     "item": "What would make the business decline to work there",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "values.will_not holds what the business never does whatever its goals say; no field of advocacy-position states a stopping point",
+     "fields": [],
+     "holder": "values"
+    },
+    {
+     "item": "Who could help and who could spoil the effort",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "bodies lists only those the position would be put to; project-stakeholder-register.attitude and influence say who supports, who blocks and how much they can",
+     "fields": [
+      "advocacy-position.bodies"
+     ],
+     "holder": "project-stakeholder-register"
+    },
+    {
+     "item": "What the business does about it in its own work, in what it funds and in what it asks of government",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "position holds only what is asked of government; risk.treatment and risk.treatment_plan hold what the business does itself and what it funds",
+     "fields": [
+      "advocacy-position.position"
+     ],
+     "holder": "risk"
+    }
+   ]
+  },
+  {
+   "activity": "12.5.4",
+   "pcf": 11069,
+   "name": "Create press releases",
+   "document": "Press release",
+   "alternative": "Media advisory, a short notice of an event with time and place",
+   "basis": "sourced",
+   "source": "https://msktc.org/sites/default/files/2022-10/PressReleaseTemplate-508.pdf",
+   "writes": [
+    "press-release"
+   ],
+   "contents": [
+    {
+     "item": "The headline, and the place and date it is issued from",
+     "state": "held",
+     "fix": null,
+     "note": "headline is required and dateline holds the place and date; a subtitle, where one is wanted, has no field and sits in summary",
+     "fields": [
+      "press-release.headline",
+      "press-release.dateline"
+     ]
+    },
+    {
+     "item": "An opening that says who, what, when, where and why",
+     "state": "held",
+     "fix": null,
+     "note": "summary holds the opening line and body the release word for word",
+     "fields": [
+      "press-release.summary",
+      "press-release.body"
+     ]
+    },
+    {
+     "item": "The details and the facts they rest on",
+     "state": "held",
+     "fix": null,
+     "note": "body holds the words and about lists the records that show the thing happened",
+     "fields": [
+      "press-release.body",
+      "press-release.about"
+     ]
+    },
+    {
+     "item": "Quotes from named people, with the position that makes each worth quoting",
+     "state": "held",
+     "fix": null,
+     "note": "quotes[] holds who said it, the words, and the position as printed",
+     "fields": [
+      "press-release.quotes[].said_by",
+      "press-release.quotes[].text",
+      "press-release.quotes[].role"
+     ]
+    },
+    {
+     "item": "How a reader can take part or find out more",
+     "state": "held",
+     "fix": null,
+     "note": "the invitation is part of body and url is the page it sits on",
+     "fields": [
+      "press-release.body",
+      "press-release.url"
+     ]
+    },
+    {
+     "item": "The standing paragraph about the business",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "body can carry the words, but the same paragraph closes every release and no record keeps the approved version; marketing-message.kind has no value for it and gains boilerplate",
+     "fields": [
+      "press-release.body"
+     ],
+     "holder": "marketing-message"
+    },
+    {
+     "item": "Whom a journalist should contact",
+     "state": "held",
+     "fix": null,
+     "note": "contact names the person or role who answers questions, with no phone number or email kept on the record",
+     "fields": [
+      "press-release.contact"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "12.5.5",
+   "pcf": 11070,
+   "name": "Issue press releases",
+   "document": "Press release distribution record",
+   "alternative": "Master file of releases, one line per release issued",
+   "basis": "sourced",
+   "source": "https://cityoflosalamitos.org/DocumentCenter/View/3196/903---Guidelines-for-Distributing-Press-Releases-PDF-",
+   "writes": [
+    "disclosure"
+   ],
+   "contents": [
+    {
+     "item": "The exact release that went out",
+     "state": "held",
+     "fix": null,
+     "note": "artifact points at the bytes that were sent and sha256 proves they are the ones approved",
+     "fields": [
+      "disclosure.artifact",
+      "disclosure.sha256"
+     ]
+    },
+    {
+     "item": "The approval it had before it left",
+     "state": "held",
+     "fix": null,
+     "note": "both are set by a person before the disclosure is logged",
+     "fields": [
+      "disclosure.approved_by",
+      "disclosure.approved_at"
+     ]
+    },
+    {
+     "item": "When it was sent and by what route",
+     "state": "held",
+     "fix": null,
+     "note": "delivered_at holds the date a person sent it and channel the route, one disclosure per recipient",
+     "fields": [
+      "disclosure.delivered_at",
+      "disclosure.channel"
+     ]
+    },
+    {
+     "item": "The one distribution list used",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "each disclosure names one recipient; press-release.issued_to holds the whole list for the release, which this activity reads and does not write",
+     "fields": [
+      "disclosure.party"
+     ],
+     "holder": "press-release"
+    },
+    {
+     "item": "Where it is posted on the business's own site, under its title and date",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "press-release.url and press-release.published_at hold it; disclosure logs what is sent to one party and not what is published to everyone",
+     "fields": [],
+     "holder": "press-release"
+    },
+    {
+     "item": "The person who answers questions about it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "press-release.contact holds the person or role id; disclosure.delivered_by is who sent it, not who answers",
+     "fields": [],
+     "holder": "press-release"
+    },
+    {
+     "item": "The pictures sent with it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "press-release.attachments holds the artifact ids of what goes with the text; disclosure.artifact is one file",
+     "fields": [],
+     "holder": "press-release"
+    }
+   ]
+  }
+ ]
+}

@@ -124,6 +124,87 @@
       "type": "string",
       "description": "How it ended, and whether that matched what counsel predicted"
     },
+    "case_number": {
+      "type": "string",
+      "description": "The number the court or agency gave it, which is not counsel's own billing number"
+    },
+    "summary": {
+      "type": "string",
+      "description": "What the matter is about, in a sentence or two"
+    },
+    "contract": {
+      "type": "string",
+      "description": "The contract id of the engagement letter counsel acts under"
+    },
+    "expected_close": {
+      "type": "string",
+      "format": "date",
+      "description": "When the work is expected to end"
+    },
+    "offers": {
+      "type": "array",
+      "description": "What each side has demanded or offered to end it",
+      "items": {
+        "type": "object",
+        "required": [
+          "by",
+          "made_on"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "enum": [
+              "us",
+              "them"
+            ],
+            "description": "Who made it"
+          },
+          "amount": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "description": "The sum asked or offered",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          },
+          "terms": {
+            "type": "string",
+            "description": "What else it asks for"
+          },
+          "made_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was made"
+          },
+          "lapses_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it lapses"
+          },
+          "answer": {
+            "enum": [
+              "open",
+              "accepted",
+              "refused",
+              "lapsed",
+              "withdrawn"
+            ],
+            "description": "What came of it"
+          }
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",

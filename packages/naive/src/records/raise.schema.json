@@ -23,6 +23,29 @@
       }
     },
     "milestone": { "type": "string", "minLength": 1, "description": "What the money reaches that changes the venture's value, in a sentence" },
+    "uses": {
+      "type": "array",
+      "description": "What the money will be spent on, one line per purpose",
+      "items": {
+        "type": "object",
+        "required": ["use", "amount"],
+        "additionalProperties": false,
+        "properties": {
+          "use": { "type": "string", "minLength": 1, "description": "The purpose" },
+          "amount": { "type": "number", "minimum": 0, "description": "The amount for it, in the ask's currency" }
+        }
+      }
+    },
+    "repayment": {
+      "type": "object",
+      "required": ["source"],
+      "additionalProperties": false,
+      "description": "For a loan, how it will be paid back",
+      "properties": {
+        "source": { "type": "string", "minLength": 1, "description": "What repays it" },
+        "fallback": { "type": "string", "description": "What pays it if the first source falls short" }
+      }
+    },
     "exemption": { "enum": ["reg-d-506b", "reg-d-506c", "reg-cf", "reg-a", "non-us", "none", "unknown"], "description": "The securities exemption the raise relies on (US Regulation D Rules 506(b) and 506(c), Regulation Crowdfunding, Regulation A). Under 506(b) nothing public may say the venture is raising (Rule 502(c))" },
     "opens": { "type": ["string", "null"], "format": "date", "description": "The day the raise opens" },
     "closes": { "type": ["string", "null"], "format": "date", "description": "The stop date: the raise closes or stops on it, whatever was committed" },

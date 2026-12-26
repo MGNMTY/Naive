@@ -335,9 +335,20 @@ export type AdvocacyPosition = {
   spend?: {
     value: number;
     currency: string;
+    /** Which of the form's three reporting methods the sum was counted under, because they give different sums */
+    method?: "lda-definitions" | "irc-6033-b-8" | "irc-162-e";
   };
   /** The risk id this position is read against, which is where a political risk assessment lives */
   risk?: string;
+  /** Each person who lobbied on it */
+  lobbyists?: {
+    /** A person id, or the party id of someone outside */
+    person: string;
+    /** Any covered public office they held before, which the disclosure form asks for */
+    former_office?: string;
+  }[];
+  /** A foreign entity's interest in the issue, or that there is none */
+  foreign_interest?: string;
   /**
    * When it last changed
    * @format date
@@ -1767,7 +1778,7 @@ export type Contract = {
   /** The party id of the person or organization on the other side */
   counterparty: string;
   /** What kind of agreement it is */
-  contract_type: "service" | "supply" | "employment" | "contractor" | "licence" | "lease" | "loan" | "nda" | "partnership" | "reseller" | "other";
+  contract_type: "service" | "supply" | "employment" | "contractor" | "licence" | "lease" | "loan" | "nda" | "partnership" | "reseller" | "option" | "insurance" | "other";
   /** Which side of it the business is on */
   our_role?: "buyer" | "seller" | "employer" | "borrower" | "lender" | "licensor" | "licensee" | "partner";
   /**
@@ -1807,6 +1818,24 @@ export type Contract = {
      * @format date
      */
     due?: string;
+    /** What follows when it is not kept */
+    if_broken?: string;
+    /** The days there are to put a miss right */
+    cure_days?: number;
+    /** Each time a covenant was tested. Whether it was met is worked out from the figures, never typed */
+    tests?: {
+      /**
+       * The day it was tested
+       * @format date
+       */
+      tested_on: string;
+      /** The least the figure had to be */
+      at_least?: number;
+      /** The most it could be */
+      at_most?: number;
+      /** What it was */
+      actual: number;
+    }[];
   }[];
   /** The artifact id or path where the signed file sits; the file itself is kept outside this record */
   document?: string;
@@ -1814,6 +1843,105 @@ export type Contract = {
   governing_law?: string;
   /** The obligation ids risk and compliance opened from its terms */
   obligations?: string[];
+  /** The ids of the intellectual property assets it covers */
+  ip_assets?: string[];
+  /** For a licence or an option, how far the right it gives reaches */
+  grant?: {
+    /** Whether anyone else may hold the same right: exclusive shuts out everyone, sole leaves only the owner */
+    exclusivity?: "exclusive" | "sole" | "non-exclusive";
+    /** What the right may be used for; evaluation alone, for most options */
+    field_of_use?: string;
+    /** Where it reaches */
+    territory?: string;
+    /** Whether it may be passed on */
+    sublicensing?: boolean;
+  };
+  /** How what is paid is worked out, one line per charge */
+  charges?: {
+    /** A sum, a rate per unit, a share of something, or the least that is owed */
+    kind: "fixed" | "rate" | "percent" | "minimum";
+    /** What it pays for: a deliverable, a person or grade of person, an expense, an extension */
+    for?: string;
+    /** The sum, or the price of one unit */
+    amount?: {
+      value: number;
+      currency: string;
+    };
+    /** What one unit is, such as hour or month */
+    unit?: string;
+    /** The share, where the charge is one */
+    percent?: number;
+    /** What a share is taken of, or why the rate is fair */
+    basis?: string;
+    /** When it is billed or owed, in the words of the agreement */
+    due?: string;
+  }[];
+  /** For an option, how it is taken up and what follows */
+  option?: {
+    /**
+     * The last day it can be taken up
+     * @format date
+     */
+    exercise_by?: string;
+    /** What the holder must do to take it up */
+    how?: string;
+    /**
+     * The day it was taken up
+     * @format date
+     */
+    exercised_on?: string;
+    /** The id of the contract it became */
+    leads_to?: string;
+  };
+  /** For an insurance policy, what it covers and how far */
+  insurance?: {
+    /** What it covers, one kind of loss per line */
+    covers: string[];
+    /** The most the insurer pays */
+    limit?: {
+      value: number;
+      currency: string;
+    };
+    /** What the business pays first */
+    excess?: {
+      value: number;
+      currency: string;
+    };
+  };
+  /** Who signed for each side */
+  signers?: {
+    /** The side they signed for */
+    side: "us" | "them";
+    /** A person id, or the party id of someone outside */
+    person: string;
+    /** The position they signed in */
+    position?: string;
+    /**
+     * The day they signed
+     * @format date
+     */
+    signed_on?: string;
+  }[];
+  /** Who runs it on each side and who receives notices. No contact detail is kept here */
+  contacts?: {
+    /** Whose person they are */
+    side: "us" | "them";
+    /** A person id, or the party id of someone outside */
+    person: string;
+    /** What they are the contact for */
+    role: "manages" | "receives-notices";
+  }[];
+  /** What was changed from the standard terms to reach agreement */
+  negotiated?: {
+    /** The clause */
+    clause: string;
+    /** What the standard said */
+    was?: string;
+    /** What it says now */
+    now?: string;
+    /** Which side asked */
+    asked_by?: "us" | "them";
+  }[];
   /**
    * When it last changed
    * @format date
@@ -5761,6 +5889,29 @@ export type IpAsset = {
   /** The product ids it protects */
   products?: string[];
   /**
+   * The first filing date, which later filings abroad count from
+   * @format date
+   */
+  priority_date?: string;
+  /** Anyone who holds it jointly */
+  co_holders?: {
+    /** The party id of the joint holder */
+    party: string;
+    /** What they may do without the others */
+    may_alone?: string;
+  }[];
+  /** How an unregistered asset is kept safe, such as limited access or a confidentiality agreement by contract id */
+  protection?: string[];
+  /** The exact ownership line others must show beside it */
+  notice?: string;
+  /** Limits on using this one asset */
+  restrictions?: {
+    /** The limit, in a sentence */
+    limit: string;
+    /** The contract id or the rule it comes from */
+    source?: string;
+  }[];
+  /**
    * When it last changed
    * @format date
    */
@@ -6459,6 +6610,41 @@ export type LegalMatter = {
   privileged?: boolean;
   /** How it ended, and whether that matched what counsel predicted */
   outcome?: string;
+  /** The number the court or agency gave it, which is not counsel's own billing number */
+  case_number?: string;
+  /** What the matter is about, in a sentence or two */
+  summary?: string;
+  /** The contract id of the engagement letter counsel acts under */
+  contract?: string;
+  /**
+   * When the work is expected to end
+   * @format date
+   */
+  expected_close?: string;
+  /** What each side has demanded or offered to end it */
+  offers?: {
+    /** Who made it */
+    by: "us" | "them";
+    /** The sum asked or offered */
+    amount?: {
+      value: number;
+      currency: string;
+    };
+    /** What else it asks for */
+    terms?: string;
+    /**
+     * The day it was made
+     * @format date
+     */
+    made_on: string;
+    /**
+     * The day it lapses
+     * @format date
+     */
+    lapses_on?: string;
+    /** What came of it */
+    answer?: "open" | "accepted" | "refused" | "lapsed" | "withdrawn";
+  }[];
   /**
    * When it last changed
    * @format date
@@ -8748,6 +8934,11 @@ export type Partner = {
      * @format date
      */
     since?: string;
+    /**
+     * When this contact was last checked to be right
+     * @format date
+     */
+    checked_on?: string;
   }[];
   /** What this body decides, covers or sets standards for, in the words it uses */
   topics?: string[];
@@ -8765,6 +8956,38 @@ export type Partner = {
    * @format date
    */
   renews_on?: string;
+  /** How strong the business needs this relationship to be, so a reading of how it stands shows where the effort goes */
+  standing_wanted?: "weak" | "sound" | "strong";
+  /**
+   * When this owner took the relationship on, which is not when the relationship began
+   * @format date
+   */
+  owner_since?: string;
+  /** What the owner must do to hold the relationship, one duty per line */
+  owner_duties?: string[];
+  /** In whose name a membership is held: the word business, or the person id of the one member */
+  member?: string;
+  /**
+   * When the relationship is next reviewed
+   * @format date
+   */
+  review_due?: string;
+  /** For an outlet or a publication, how far it reaches and whom */
+  reach?: {
+    /** What kind of outlet it is */
+    medium?: "print" | "broadcast" | "online" | "podcast" | "newsletter" | "social" | "other";
+    /** The place or field it covers */
+    area?: string;
+    /** Who reads, hears or watches it */
+    audience?: string;
+    /** How many people it reaches */
+    size?: number;
+    /**
+     * The day the size was read
+     * @format date
+     */
+    read_on?: string;
+  };
   /**
    * When it last changed
    * @format date
@@ -9606,6 +9829,8 @@ export type PressRelease = {
     /** The person id, or the party id of someone outside */
     said_by: string;
     text: string;
+    /** The position that makes them worth quoting, as printed */
+    role?: string;
   }[];
   /** The records that show the thing announced happened, each named by its route */
   about?: string[];
@@ -9628,6 +9853,10 @@ export type PressRelease = {
   publication?: string;
   /** The decision id in which a person approved this exact text */
   approval?: string;
+  /** The person or role id who answers questions about it. No phone number or email is kept here */
+  contact?: string;
+  /** The artifact ids of the pictures and files sent with it */
+  attachments?: string[];
   /**
    * When it last changed
    * @format date
@@ -10677,6 +10906,20 @@ export type Raise = {
   };
   /** What the money reaches that changes the venture's value, in a sentence */
   milestone: string;
+  /** What the money will be spent on, one line per purpose */
+  uses?: {
+    /** The purpose */
+    use: string;
+    /** The amount for it, in the ask's currency */
+    amount: number;
+  }[];
+  /** For a loan, how it will be paid back */
+  repayment?: {
+    /** What repays it */
+    source: string;
+    /** What pays it if the first source falls short */
+    fallback?: string;
+  };
   /** The securities exemption the raise relies on (US Regulation D Rules 506(b) and 506(c), Regulation Crowdfunding, Regulation A). Under 506(b) nothing public may say the venture is raising (Rule 502(c)) */
   exemption?: "reg-d-506b" | "reg-d-506c" | "reg-cf" | "reg-a" | "non-us" | "none" | "unknown";
   /**
@@ -12441,6 +12684,8 @@ export type StakeholderUpdate = {
   highlights: string[];
   /** What went wrong or is at risk. Bad news goes here first, before anyone hears it elsewhere */
   lowlights: string[];
+  /** What the next period is for, at most five lines, so the next update can be read against them */
+  priorities?: string[];
   /** At most three asks, each specific enough to act on in a day */
   asks: string[];
   /** Months of runway, from the money summary */
