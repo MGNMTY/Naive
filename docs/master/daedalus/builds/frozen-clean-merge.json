@@ -59,7 +59,7 @@
     "acceptance": [
       "packages/daedalus/scripts/preflight-frozen-merge-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "e8ce997576fa2c4eba8b89f076beb6101c3f44b6",
     "frozen": [
       "packages/daedalus/scripts/preflight-frozen-merge-test.ts"
     ],
