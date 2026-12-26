@@ -741,6 +741,7 @@ export const steps: Step[] = [
   ["computing a metric's reading (B17)", "node", ["packages/naive/src/engine/metric-reading-test.ts"]],
   ["a metric's reading through the real router is kept (B17)", "node", ["packages/naive/src/interfaces/tests/metric-reading-door-test.ts"]],
   ["each metric picks count, sum, average or share, and code works its figure out (B17)", "node", ["packages/naive/src/interfaces/tests/metric-computation-test.ts"]],
+  ["a metric covers the period its named date puts a record in, and says how many records had no date (B17)", "node", ["packages/naive/src/interfaces/tests/metric-period-test.ts"]],
   ["is it done: each item that was finished still is, proved by its runs, and no new test or check is run by nothing (EE-409)", "node", ["packages/daedalus/src/done/cli.ts", "--check"]],
   ["is it done, attacked: each of the eleven items is accepted finished and refused faked, and a wrong, silent or crashed run proves nothing", "node", ["packages/daedalus/src/done/done-test.ts"]],
   ["is it done, against the real design check: each row that reads it accepts what it prints for a finished design and nothing else, and a platform design that leaves out a layer or joins one to nothing is refused (EE-556)", "node", ["packages/daedalus/src/done/rows-test.ts"]],
