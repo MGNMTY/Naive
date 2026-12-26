@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="invite-by-email" targetNamespace="https://naive.example/1.1.2">
+  <process id="invite" name="Invite one person to an interview" isExecutable="true">
+    <startEvent id="start">
+      <outgoing>f1</outgoing>
+    </startEvent>
+    <sequenceFlow id="f1" sourceRef="start" targetRef="draft" />
+    <serviceTask id="draft" name="Write the draft">
+      <incoming>f1</incoming>
+      <outgoing>f2</outgoing>
+    </serviceTask>
+    <sequenceFlow id="f2" sourceRef="draft" targetRef="yes" />
+    <userTask id="yes" name="The founder says yes">
+      <incoming>f2</incoming>
+      <outgoing>f4</outgoing>
+    </userTask>
+    <boundaryEvent id="call-off" name="The founder calls it off" attachedToRef="yes">
+      <outgoing>f3</outgoing>
+      <messageEventDefinition id="m0" />
+    </boundaryEvent>
+    <sequenceFlow id="f3" sourceRef="call-off" targetRef="called-off" />
+    <endEvent id="called-off" name="Called off">
+      <incoming>f3</incoming>
+    </endEvent>
+    <sequenceFlow id="f4" sourceRef="yes" targetRef="send" />
+    <serviceTask id="send" name="Send the mail">
+      <incoming>f4</incoming>
+      <outgoing>f6</outgoing>
+    </serviceTask>
+    <boundaryEvent id="turned-down" name="The mail was turned down" attachedToRef="send">
+      <outgoing>f5</outgoing>
+      <errorEventDefinition id="e0" />
+    </boundaryEvent>
+    <sequenceFlow id="f5" sourceRef="turned-down" targetRef="not-sent" />
+    <endEvent id="not-sent" name="Not sent">
+      <incoming>f5</incoming>
+    </endEvent>
+    <sequenceFlow id="f6" sourceRef="send" targetRef="first-wait" />
+    <eventBasedGateway id="first-wait" name="A reply, or five days">
+      <incoming>f6</incoming>
+      <outgoing>f7</outgoing>
+      <outgoing>f8</outgoing>
+    </eventBasedGateway>
+    <sequenceFlow id="f7" sourceRef="first-wait" targetRef="reply" />
+    <sequenceFlow id="f8" sourceRef="first-wait" targetRef="five-days" />
+    <intermediateCatchEvent id="reply" name="A reply came">
+      <incoming>f7</incoming>
+      <outgoing>f14</outgoing>
+      <messageEventDefinition id="m1" />
+    </intermediateCatchEvent>
+    <intermediateCatchEvent id="five-days" name="Five days">
+      <incoming>f8</incoming>
+      <outgoing>f9</outgoing>
+      <timerEventDefinition id="t1">
+        <timeDuration xsi:type="tFormalExpression">P5D</timeDuration>
+      </timerEventDefinition>
+    </intermediateCatchEvent>
+    <sequenceFlow id="f9" sourceRef="five-days" targetRef="remind" />
+    <serviceTask id="remind" name="Send the reminder">
+      <incoming>f9</incoming>
+      <outgoing>f10</outgoing>
+    </serviceTask>
+    <sequenceFlow id="f10" sourceRef="remind" targetRef="second-wait" />
+    <eventBasedGateway id="second-wait" name="A reply, or nine days more">
+      <incoming>f10</incoming>
+      <outgoing>f11</outgoing>
+      <outgoing>f12</outgoing>
+    </eventBasedGateway>
+    <sequenceFlow id="f11" sourceRef="second-wait" targetRef="late-reply" />
+    <sequenceFlow id="f12" sourceRef="second-wait" targetRef="nine-days" />
+    <intermediateCatchEvent id="late-reply" name="A reply came">
+      <incoming>f11</incoming>
+      <outgoing>f15</outgoing>
+      <messageEventDefinition id="m2" />
+    </intermediateCatchEvent>
+    <intermediateCatchEvent id="nine-days" name="Nine days">
+      <incoming>f12</incoming>
+      <outgoing>f13</outgoing>
+      <timerEventDefinition id="t2">
+        <timeDuration xsi:type="tFormalExpression">P9D</timeDuration>
+      </timerEventDefinition>
+    </intermediateCatchEvent>
+    <sequenceFlow id="f13" sourceRef="nine-days" targetRef="no-answer" />
+    <endEvent id="no-answer" name="No answer">
+      <incoming>f13</incoming>
+    </endEvent>
+    <sequenceFlow id="f14" sourceRef="reply" targetRef="read" />
+    <sequenceFlow id="f15" sourceRef="late-reply" targetRef="read" />
+    <serviceTask id="read" name="Read the reply">
+      <incoming>f14</incoming>
+      <incoming>f15</incoming>
+      <outgoing>f16</outgoing>
+    </serviceTask>
+    <sequenceFlow id="f16" sourceRef="read" targetRef="clear-no" />
+    <exclusiveGateway id="clear-no" name="Is it a clear no?" default="f18">
+      <incoming>f16</incoming>
+      <outgoing>f17</outgoing>
+      <outgoing>f18</outgoing>
+    </exclusiveGateway>
+    <sequenceFlow id="f17" sourceRef="clear-no" targetRef="said-no">
+      <conditionExpression xsi:type="tFormalExpression">read_as = "no"</conditionExpression>
+    </sequenceFlow>
+    <endEvent id="said-no" name="They said no">
+      <incoming>f17</incoming>
+    </endEvent>
+    <sequenceFlow id="f18" sourceRef="clear-no" targetRef="confirm" />
+    <userTask id="confirm" name="The founder says what it means">
+      <incoming>f18</incoming>
+      <outgoing>f19</outgoing>
+    </userTask>
+    <sequenceFlow id="f19" sourceRef="confirm" targetRef="answered" />
+    <endEvent id="answered" name="Answered">
+      <incoming>f19</incoming>
+    </endEvent>
+  </process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_invite">
+    <bpmndi:BPMNPlane id="BPMNPlane_invite" bpmnElement="invite">
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="draft_di" bpmnElement="draft">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="yes_di" bpmnElement="yes">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="call-off_di" bpmnElement="call-off">
+        <dc:Bounds x="357" y="92" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="send_di" bpmnElement="send">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="turned-down_di" bpmnElement="turned-down">
+        <dc:Bounds x="507" y="92" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="first-wait_di" bpmnElement="first-wait">
+        <dc:Bounds x="650" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="reply_di" bpmnElement="reply">
+        <dc:Bounds x="807" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="read_di" bpmnElement="read">
+        <dc:Bounds x="1375" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="clear-no_di" bpmnElement="clear-no" isMarkerVisible="true">
+        <dc:Bounds x="1550" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="said-no_di" bpmnElement="said-no">
+        <dc:Bounds x="1707" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="not-sent_di" bpmnElement="not-sent">
+        <dc:Bounds x="657" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="five-days_di" bpmnElement="five-days">
+        <dc:Bounds x="807" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="remind_di" bpmnElement="remind">
+        <dc:Bounds x="925" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="second-wait_di" bpmnElement="second-wait">
+        <dc:Bounds x="1100" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="late-reply_di" bpmnElement="late-reply">
+        <dc:Bounds x="1257" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="confirm_di" bpmnElement="confirm">
+        <dc:Bounds x="1675" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="answered_di" bpmnElement="answered">
+        <dc:Bounds x="1857" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="called-off_di" bpmnElement="called-off">
+        <dc:Bounds x="507" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="nine-days_di" bpmnElement="nine-days">
+        <dc:Bounds x="1257" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="no-answer_di" bpmnElement="no-answer">
+        <dc:Bounds x="1407" y="332" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3">
+        <di:waypoint x="375" y="128" />
+        <di:waypoint x="375" y="350" />
+        <di:waypoint x="507" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="650" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5">
+        <di:waypoint x="525" y="128" />
+        <di:waypoint x="525" y="210" />
+        <di:waypoint x="657" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7">
+        <di:waypoint x="700" y="70" />
+        <di:waypoint x="807" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8">
+        <di:waypoint x="700" y="70" />
+        <di:waypoint x="750" y="70" />
+        <di:waypoint x="750" y="140" />
+        <di:waypoint x="750" y="140" />
+        <di:waypoint x="750" y="210" />
+        <di:waypoint x="807" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f14_di" bpmnElement="f14">
+        <di:waypoint x="843" y="70" />
+        <di:waypoint x="1375" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f16_di" bpmnElement="f16">
+        <di:waypoint x="1475" y="70" />
+        <di:waypoint x="1550" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f17_di" bpmnElement="f17">
+        <di:waypoint x="1600" y="70" />
+        <di:waypoint x="1707" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f18_di" bpmnElement="f18">
+        <di:waypoint x="1575" y="95" />
+        <di:waypoint x="1575" y="210" />
+        <di:waypoint x="1675" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9">
+        <di:waypoint x="843" y="210" />
+        <di:waypoint x="925" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10">
+        <di:waypoint x="1025" y="210" />
+        <di:waypoint x="1100" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11">
+        <di:waypoint x="1150" y="210" />
+        <di:waypoint x="1257" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f12_di" bpmnElement="f12">
+        <di:waypoint x="1125" y="235" />
+        <di:waypoint x="1125" y="350" />
+        <di:waypoint x="1257" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f15_di" bpmnElement="f15">
+        <di:waypoint x="1293" y="210" />
+        <di:waypoint x="1425" y="210" />
+        <di:waypoint x="1425" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f19_di" bpmnElement="f19">
+        <di:waypoint x="1775" y="210" />
+        <di:waypoint x="1857" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f13_di" bpmnElement="f13">
+        <di:waypoint x="1293" y="350" />
+        <di:waypoint x="1407" y="350" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>
