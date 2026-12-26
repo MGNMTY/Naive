@@ -38,7 +38,7 @@
     "acceptance": [
       "packages/naive/src/checks/silent-activities-acceptance-test.ts"
     ],
-    "skeleton": null,
+    "skeleton": "629db1aa9050b67e075b7d30f1a7304122cbdb81",
     "frozen": [],
     "agreed_by": "not agreed yet"
   }
