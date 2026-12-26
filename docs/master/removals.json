@@ -1,0 +1,762 @@
+{
+  "says": "The old designs and the old code still on main, read by packages/daedalus/src/checks/check-removals.ts, which works out who uses each one on every run. A thing is `safe` when a decision on main replaced it and nothing uses it, `used` when it was replaced and something still uses it or the decision is not on main yet, and `open` when no decision on record replaced it, so a person decides. Nothing is removed by this file: the pull request that removes a thing takes its entry out. The kernel itself is left out, because pull request 1748 takes it out of main. Code that nothing calls yet but a decision in force still asks for is not old, and is not listed.",
+  "things": [
+    {
+      "id": "timeline-seals-and-messages",
+      "group": "safe",
+      "what": "The rule for sealing old lines of the kernel's timeline, and the rules for messages between two of the kernel's models, with their tests and the three models they are held to.",
+      "replaced_by": [
+        "EE-539",
+        "EE-546"
+      ],
+      "paths": [
+        "packages/naive/src/platform/graph/archive.ts",
+        "packages/naive/src/platform/graph/durable-design-test.ts",
+        "packages/naive/src/platform/graph/messages.ts",
+        "packages/naive/src/platform/graph/messages-test.ts",
+        "docs/master/kernel/models/archive/",
+        "docs/master/kernel/models/causal-order/",
+        "docs/master/kernel/models/closing-receiver/"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [],
+      "pulls": [
+        1680,
+        1748
+      ],
+      "note": "The timeline and hosts views that ask for these leave main in pull request 1748, which leaves these files behind. Remove them after it lands, once the kernel's own repository holds a copy. Pull request 1680, from the kernel's old stack, edits messages.ts."
+    },
+    {
+      "id": "hosting-on-cloudflare-words",
+      "group": "safe",
+      "what": "Words that say a business is hosted on Cloudflare, one Durable Object each.",
+      "replaced_by": [
+        "EE-546"
+      ],
+      "paths": [],
+      "passages": [
+        {
+          "file": "packages/daedalus/skills/roadmap/SKILL.md",
+          "says": "a real business in a box, hosted on Cloudflare"
+        },
+        {
+          "file": "packages/daedalus/skills/roadmap/SKILL.md",
+          "says": "setting up the Cloudflare store"
+        },
+        {
+          "file": "docs/master/roadmap/items/record-storage-need.json",
+          "says": "one Durable Object with private SQLite when hosted"
+        },
+        {
+          "file": "docs/master/D13-hosted-platform/kinds/box.json",
+          "says": "the box's Durable Object and the cleanup singleton's Cron Trigger"
+        },
+        {
+          "file": "packages/naive/src/engine/kinds/box.ts",
+          "says": "once the box's Durable Object and key exist"
+        }
+      ],
+      "names": [],
+      "used_by": [],
+      "pulls": [
+        1748
+      ],
+      "note": "A rewrite, not a deletion. kinds/box.json names the Durable Object in five more lines, and engine/kinds/box.ts in one more. The box contract, its kind and its test change together."
+    },
+    {
+      "id": "naive-on-a-laptop-words",
+      "group": "safe",
+      "what": "Two runtime views that draw Naive running on a founder's laptop.",
+      "replaced_by": [
+        "EE-350",
+        "EE-546"
+      ],
+      "paths": [],
+      "passages": [
+        {
+          "file": "docs/master/B9-documents-and-snapshots/runtime-and-controls.md",
+          "says": "box Naive (laptop)"
+        }
+      ],
+      "names": [],
+      "used_by": [],
+      "pulls": [],
+      "note": "A rewrite: the same steps run on the hosted Naive platform."
+    },
+    {
+      "id": "old-workflow-runner",
+      "group": "used",
+      "what": "The first workflow engine: it runs a function's workflow file step by step. Every shipped workflow file is already gone, so on a real business it finds nothing to run.",
+      "replaced_by": [
+        "EE-340",
+        "EE-545"
+      ],
+      "paths": [
+        "packages/naive/src/engine/workflow-run.ts",
+        "packages/naive/src/engine/workflow-calls.ts",
+        "packages/naive/src/engine/workflow-files.ts",
+        "packages/naive/src/engine/workflow-group.ts",
+        "packages/naive/src/engine/workflow-module.ts",
+        "packages/naive/src/engine/workflow-subject.ts",
+        "packages/naive/src/engine/workflow-wait.ts",
+        "packages/naive/src/engine/workflow-child-test.ts",
+        "packages/naive/src/engine/workflow-group-test.ts",
+        "packages/naive/src/engine/workflow-module-test.ts",
+        "packages/naive/src/engine/workflow-rerun-test.ts",
+        "packages/naive/src/engine/workflow-wait-test.ts",
+        "packages/naive/src/engine/run-proof.ts",
+        "packages/naive/src/engine/run-proof-test.ts",
+        "packages/naive/src/engine/run-events.ts",
+        "packages/naive/src/engine/run-events-test.ts",
+        "packages/naive/src/engine/run-show.ts",
+        "packages/naive/src/engine/run-show-test.ts",
+        "packages/naive/src/engine/generators/function-workflow.ts",
+        "packages/naive/src/interfaces/run-events-sse.ts",
+        "packages/naive/src/interfaces/tests/run-events-api-test.ts",
+        "packages/naive/src/interfaces/tests/run-experiment-test.ts",
+        "packages/naive/src/records/function-workflow.schema.json",
+        "packages/naive/src/records/types/function-workflow.record.ts",
+        "packages/naive/test/fixtures/workflows/"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [
+        "packages/naive/src/interfaces/cli/naive.ts",
+        "packages/naive/src/interfaces/mcp/server.ts",
+        "packages/naive/src/interfaces/api/server.ts",
+        "packages/naive/src/engine/agents/loop.ts",
+        "packages/naive/src/engine/due.ts",
+        "packages/naive/src/engine/phase-proof.ts",
+        "packages/naive/src/checks/check-runs.ts"
+      ],
+      "pulls": [
+        1709,
+        1748
+      ],
+      "note": "Unhook the command line, the MCP server and the HTTP API first, then what reads its run lines. workflow-facts.ts stays: the functions still use it. kinds/workflow-run.ts stays: a run is a node in the Programs view."
+    },
+    {
+      "id": "weekly-judge-runs",
+      "group": "used",
+      "what": "The weekly questions to a judge, which run as steps of the old workflow engine.",
+      "replaced_by": [
+        "EE-340",
+        "EE-545"
+      ],
+      "paths": [
+        "packages/naive/src/engine/step-judge.ts",
+        "packages/naive/src/engine/step-judge-test.ts",
+        "packages/naive/src/engine/judge-sites.ts",
+        "packages/naive/src/engine/weekly-judges.ts",
+        "packages/naive/src/interfaces/tests/judge-sites-test.ts",
+        "packages/naive/src/interfaces/tests/weekly-judges-test.ts"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [
+        "packages/naive/src/engine/borrowed-parts.ts",
+        "packages/naive/src/engine/meeting-memory.ts",
+        "packages/naive/src/engine/spend-match.ts",
+        "packages/naive/src/engine/workflow-run.ts"
+      ],
+      "pulls": [],
+      "note": "The questions themselves are not old. They need a program each before this goes, and it goes before the old workflow runner's proof code."
+    },
+    {
+      "id": "hosted-box-store",
+      "group": "used",
+      "what": "What the hosted store provides, written for one Cloudflare Durable Object with its own SQLite.",
+      "replaced_by": [
+        "EE-546"
+      ],
+      "paths": [
+        "packages/naive/src/records/stores/hosted-box.store.ts"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [
+        "packages/naive/src/records/storage-needs-test.ts"
+      ],
+      "pulls": [],
+      "note": "The storage need check stands (EE-486). Only these values change, to what Neon Postgres provides, with the row of the storage needs page they are held to."
+    },
+    {
+      "id": "box-lifecycle-on-durable-objects",
+      "group": "used",
+      "what": "The model of a hosted business's data, which counts the copies Cloudflare kept: SQLite, its history and R2.",
+      "replaced_by": [
+        "EE-546"
+      ],
+      "paths": [
+        "docs/master/D13-hosted-platform/models/box-lifecycle/BoxLifecycleDO.tla"
+      ],
+      "passages": [],
+      "names": [
+        "BoxLifecycleDO.tla"
+      ],
+      "used_by": [
+        "packages/naive/src/engine/kinds/box.ts"
+      ],
+      "pulls": [],
+      "note": "The hosted platform view says the rule it checks still holds for any history that ends. Rewrite its names for Neon and check it again. Do not delete it."
+    },
+    {
+      "id": "sqlite-journal",
+      "group": "used",
+      "what": "Long work remembered in a SQLite file inside the business's folder.",
+      "replaced_by": [
+        "EE-546"
+      ],
+      "paths": [
+        "packages/naive/src/core/effect/node-sqlite.ts"
+      ],
+      "passages": [
+        {
+          "file": "docs/master/D4-durability-cluster-and-workers/README.md",
+          "says": "a `ClusterWorkflowEngine` run on `SingleRunner` over `<business>/.naive/durable-programs.sqlite`"
+        },
+        {
+          "file": "docs/master/D4-durability-cluster-and-workers/cluster-and-workers-reference.md",
+          "says": "Now `SingleRunner` + SQLite. Hosted: many runners + Postgres, same code."
+        }
+      ],
+      "names": [],
+      "used_by": [
+        "packages/naive/src/core/effect/durable.ts",
+        "packages/naive/src/interfaces/tests/durable-handoff-test.ts"
+      ],
+      "pulls": [
+        1650,
+        1709
+      ],
+      "note": "durable.ts already takes Postgres as a choice. The programs, signals and handoffs that run on SQLite move first, on the base in pull request 1709."
+    },
+    {
+      "id": "library-index-in-sqlite",
+      "group": "used",
+      "what": "The library's search index, kept in a SQLite file beside the business.",
+      "replaced_by": [
+        "EE-546"
+      ],
+      "paths": [
+        "packages/naive/src/engine/library/index-db.ts"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [
+        "packages/naive/src/engine/library/store.ts",
+        "packages/naive/src/engine/library/cli.ts",
+        "packages/naive/src/interfaces/api/library.ts"
+      ],
+      "pulls": [],
+      "note": "An index is a copy that can be made again, so this can wait for the records to move."
+    },
+    {
+      "id": "records-as-files",
+      "group": "used",
+      "what": "A business's records kept as files in a folder, read and written through the file system connector.",
+      "replaced_by": [
+        "EE-350",
+        "EE-546"
+      ],
+      "paths": [
+        "packages/naive/src/store/connectors/filesystem.ts"
+      ],
+      "passages": [],
+      "names": [
+        "\"filesystem\""
+      ],
+      "used_by": [
+        "packages/naive/src/store/connectors/index.ts"
+      ],
+      "pulls": [],
+      "note": "The whole router stands on it today. It goes last, after every process reads and writes Postgres. A folder stays as a way in and a copy out (EE-350)."
+    },
+    {
+      "id": "fixed-order-playbooks",
+      "group": "used",
+      "what": "Two fixed orders for working out a business: product first or revenue first, with product first when none is named.",
+      "replaced_by": [
+        "EE-551"
+      ],
+      "paths": [
+        "packages/naive/src/engine/playbooks/"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [
+        "packages/naive/src/engine/lifecycle.ts",
+        "packages/naive/src/checks/check-phases.ts",
+        "packages/naive/src/records/venture.schema.json"
+      ],
+      "pulls": [],
+      "note": "The nine starting points that replace them are not built. The evidence that clears each gate is also in these files and has to go somewhere first."
+    },
+    {
+      "id": "departments",
+      "group": "used",
+      "what": "Departments as a part of the core: a business imports them, and folders are made for them.",
+      "replaced_by": [
+        "EE-090"
+      ],
+      "paths": [
+        "packages/naive/src/engine/departments.ts",
+        "packages/naive/src/engine/add-department.ts",
+        "packages/naive/src/checks/check-departments.ts",
+        "packages/naive/src/records/department.schema.json",
+        "packages/naive/src/records/types/department.record.ts"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [
+        "packages/naive/src/engine/init-venture.ts",
+        "packages/naive/src/engine/staffing.ts",
+        "packages/naive/src/engine/need-now.ts",
+        "packages/naive/src/interfaces/cli/mentura.ts",
+        "packages/naive/src/checks/check-team.ts"
+      ],
+      "pulls": [],
+      "note": "functions/departments.json is the list of the 13 functions under its old name. It is not old, and more than 90 files read it."
+    },
+    {
+      "id": "activity-performs-nothing",
+      "group": "used",
+      "what": "The rule that an activity performs nothing itself.",
+      "replaced_by": [
+        "EE-542"
+      ],
+      "paths": [],
+      "passages": [
+        {
+          "file": "docs/master/B1-levels-0-to-6/README.md",
+          "says": "entry guard and exit check, performs nothing itself"
+        },
+        {
+          "file": "docs/master/B15-programs/models/activity/Activity.tla",
+          "says": "An activity performs nothing"
+        }
+      ],
+      "names": [
+        "performs nothing"
+      ],
+      "used_by": [
+        "packages/naive/src/functions/metamodel/level-limits.ts",
+        "packages/naive/src/engine/program/program.ts",
+        "packages/naive/src/functions/metamodel/level-limits-test.ts",
+        "packages/naive/src/checks/check-strategy-1-1-rest-test.ts"
+      ],
+      "pulls": [
+        1577
+      ],
+      "note": "EE-542 says an element is its own logic, and its five-step entry says this row is deleted. EE-340 still says the old rule and is in force, so the decision that changes this names EE-340 too."
+    },
+    {
+      "id": "only-a-person-decides",
+      "group": "used",
+      "what": "The rule that only a person ever decides.",
+      "replaced_by": [
+        "EE-542"
+      ],
+      "paths": [],
+      "passages": [
+        {
+          "file": "docs/master/B1-levels-0-to-6/README.md",
+          "says": "the judge judges, a person decides"
+        },
+        {
+          "file": "docs/master/B2-the-element-contract-icom/README.md",
+          "says": "only a person decides (Mechanism)"
+        },
+        {
+          "file": "docs/master/B17-nouns-definitions-and-metrics/noun-kind.md",
+          "says": "Code runs the checks and a person decides"
+        },
+        {
+          "file": "docs/master/B18-the-business-folder/README.md",
+          "says": "because only a person decides"
+        },
+        {
+          "file": "docs/master/C2-2-products-apqc-2-0/README.md",
+          "says": "Each decision is a decision node a person decides"
+        },
+        {
+          "file": "docs/master/C2-4-supply-chain-apqc-4-0/README.md",
+          "says": "The switch-on is a decision only a person decides"
+        },
+        {
+          "file": "docs/master/C2-6-customer-service-apqc-6-0/README.md",
+          "says": "held: only a person decides"
+        }
+      ],
+      "names": [
+        "only a person decides",
+        "Only a person decides"
+      ],
+      "used_by": [
+        "packages/naive/src/checks/check-folder.ts",
+        "packages/naive/src/engine/decisions.ts",
+        "packages/naive/src/engine/kinds/decision-test.ts"
+      ],
+      "pulls": [],
+      "note": "The limits that replace it are not built, so nothing here is loosened before they are. A person still decides where the law needs one or the business has said so."
+    },
+    {
+      "id": "eval-files",
+      "group": "used",
+      "what": "Two files of eval prompts for a skill this repository no longer has.",
+      "replaced_by": [
+        "EE-402"
+      ],
+      "paths": [
+        "packages/naive/test/evals/"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [
+        "packages/naive/src/records/data-model.json"
+      ],
+      "pulls": [],
+      "note": "No test and no program opens them. The record type for an eval suite names this folder as where its files are, so that line changes first."
+    },
+    {
+      "id": "master-document-per-process-group",
+      "group": "used",
+      "what": "One master document for each process group, with a section for each process.",
+      "replaced_by": [],
+      "awaiting": "A process group has a set of documents, each made by an activity, and a one-page cover that lists them (Torian, 2026-12-26 01:51Z).",
+      "paths": [],
+      "passages": [
+        {
+          "file": "docs/master/B1-levels-0-to-6/README.md",
+          "says": "accountable for one body of output and one master document"
+        },
+        {
+          "file": "docs/master/B7-ownership-and-master-records/README.md",
+          "says": "its master document ([B9](../B9-documents-and-snapshots/README.md))"
+        },
+        {
+          "file": "docs/master/B9-documents-and-snapshots/README.md",
+          "says": "A **master document** exists one per process group (level 2)"
+        },
+        {
+          "file": "docs/master/B9-documents-and-snapshots/working-copies-and-design.md",
+          "says": "master documents per process group and key documents"
+        },
+        {
+          "file": "docs/master/D10-the-web-app/README.md",
+          "says": "the function's master documents ([B9](../B9-documents-and-snapshots/README.md)), one per process group"
+        },
+        {
+          "file": "packages/naive/src/functions/metamodel/level-limits.ts",
+          "says": "accountable for one body of output and one master document"
+        }
+      ],
+      "names": [],
+      "used_by": [],
+      "pulls": [
+        1650,
+        1745,
+        1747
+      ],
+      "note": "level-limits-test.ts holds the levels table in code equal to the levels view, so those two change together."
+    },
+    {
+      "id": "contact-details-never-kept",
+      "group": "used",
+      "what": "The rule that names, emails and phone numbers never enter a business's records.",
+      "replaced_by": [],
+      "awaiting": "EE-563, in pull request 1725: contact details are kept in one table.",
+      "paths": [],
+      "passages": [
+        {
+          "file": "docs/master/B12-authority-and-threat-model/README.md",
+          "says": "contact details never enter a box (EE-412)"
+        },
+        {
+          "file": "docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md",
+          "says": "No raw email address or phone number enters the box"
+        }
+      ],
+      "names": [],
+      "used_by": [],
+      "pulls": [
+        1650,
+        1725
+      ],
+      "note": "Pull request 1725 rewrites these. The check that reads EE-412 stays, because the rule still holds everywhere but that one table."
+    },
+    {
+      "id": "one-database-for-every-business",
+      "group": "used",
+      "what": "The advice to keep every business in one shared database.",
+      "replaced_by": [],
+      "awaiting": "EE-559, in pull request 1719: one database for each business.",
+      "paths": [],
+      "passages": [
+        {
+          "file": "docs/master/D13-hosted-platform/README.md",
+          "says": "one database for every box, or one each. One is recommended"
+        },
+        {
+          "file": "docs/master/D13-hosted-platform/running-on-neon.md",
+          "says": "| one database for every box, or one each | one for every box |"
+        }
+      ],
+      "names": [],
+      "used_by": [],
+      "pulls": [
+        1650,
+        1709,
+        1719,
+        1748
+      ],
+      "note": "Pull request 1719 carries the decision."
+    },
+    {
+      "id": "six-record-types",
+      "group": "used",
+      "what": "Six record types that are pages, passages or repeats of other records: document-passages, marketing-content, venture-profile, pillar, idea-map, anatomy-input.",
+      "replaced_by": [],
+      "awaiting": "These six are taken out and 14 others keep their definitions (Torian, 2026-12-26 06:47Z).",
+      "paths": [
+        "packages/naive/src/engine/generators/document-passages.ts"
+      ],
+      "passages": [
+        {
+          "file": "packages/naive/src/records/data-model.json",
+          "says": "\"id\": \"document-passages\""
+        },
+        {
+          "file": "packages/naive/src/records/data-model.json",
+          "says": "\"id\": \"marketing-content\""
+        },
+        {
+          "file": "packages/naive/src/records/data-model.json",
+          "says": "\"id\": \"venture-profile\""
+        },
+        {
+          "file": "packages/naive/src/records/data-model.json",
+          "says": "\"id\": \"pillar\""
+        },
+        {
+          "file": "packages/naive/src/records/data-model.json",
+          "says": "\"id\": \"idea-map\""
+        },
+        {
+          "file": "packages/naive/src/records/data-model.json",
+          "says": "\"id\": \"anatomy-input\""
+        }
+      ],
+      "names": [
+        "\"document-passages\"",
+        "\"marketing-content\"",
+        "\"venture-profile\"",
+        "\"pillar\"",
+        "\"idea-map\"",
+        "\"anatomy-input\""
+      ],
+      "used_by": [
+        "packages/naive/src/engine/need-now.json",
+        "packages/naive/src/engine/freshness.json",
+        "packages/naive/src/records/routes/routes.ts"
+      ],
+      "pulls": [
+        1740
+      ],
+      "note": "Pull request 1740 holds the 14 that stay."
+    },
+    {
+      "id": "two-strategies-as-records",
+      "group": "used",
+      "what": "The long term strategy and the customer experience strategy as records.",
+      "replaced_by": [],
+      "awaiting": "Both become documents made from other records (Torian, 2026-12-26 06:47Z).",
+      "paths": [],
+      "passages": [
+        {
+          "file": "docs/master/C2-1-strategy-apqc-1-0/README.md",
+          "says": "| N1 | customer-experience-strategy |"
+        },
+        {
+          "file": "docs/master/C2-1-strategy-apqc-1-0/README.md",
+          "says": "| N2 | long-term-strategy |"
+        }
+      ],
+      "names": [
+        "long-term-strategy",
+        "customer-experience-strategy"
+      ],
+      "used_by": [
+        "packages/naive/src/functions/strategy/level-1-contract.ts",
+        "packages/naive/src/functions/shared/owed.ts",
+        "packages/naive/src/functions/strategy/programs.ts"
+      ],
+      "pulls": [],
+      "note": "This replaces names N1 and N2 of the Strategy view. 18 of their 54 contents need a field on another record first."
+    },
+    {
+      "id": "made-up-businesses",
+      "group": "used",
+      "what": "The invented businesses that examples and tests run on, Steadfast Coaching and a software company.",
+      "replaced_by": [],
+      "awaiting": "No made-up businesses: every example, run and test uses Magnanimity (Torian, 2026-12-24 04:41Z).",
+      "paths": [
+        "packages/naive/src/records/examples/"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [
+        "packages/naive/src/records/data-model.json",
+        "packages/naive/src/engine/init-venture.ts",
+        "packages/naive/src/engine/documents-test.ts"
+      ],
+      "pulls": [],
+      "note": "More than 300 files use them, most of them tests. Magnanimity's real records never enter this repository, which is public, so what the tests run on instead has to be settled first."
+    },
+    {
+      "id": "demo-of-a-scripted-agent",
+      "group": "open",
+      "what": "The hackathon demo: a scripted agent, a live agent, and a local page of a business's decisions.",
+      "replaced_by": [],
+      "paths": [
+        "packages/naive/src/interfaces/demo/"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [
+        "packages/naive/src/interfaces/cli/naive.ts",
+        "packages/naive/src/checks/check-clock.ts",
+        "test.ts"
+      ],
+      "pulls": [],
+      "note": "`naive` serves the page and test.ts runs the scripted agent. Nothing runs live-agent.ts. EE-552 says a scripted run proves nothing, but no decision takes the demo out."
+    },
+    {
+      "id": "use-model-label",
+      "group": "open",
+      "what": "A list of the steps in a package that call a model, from October.",
+      "replaced_by": [],
+      "paths": [
+        "packages/naive/src/engine/use-model.ts"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [
+        "packages/naive/src/interfaces/tests/design-additions-test.ts"
+      ],
+      "pulls": [],
+      "note": "Only one test uses it. EE-073, which asked for it, was never agreed."
+    },
+    {
+      "id": "connectors-as-a-service",
+      "group": "open",
+      "what": "An Effect service that names where a business's records live.",
+      "replaced_by": [],
+      "paths": [
+        "packages/naive/src/store/connectors/service.ts",
+        "packages/naive/src/store/connectors/service-test.ts"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [],
+      "pulls": [
+        1709
+      ],
+      "note": "Only its own test uses it. The router was to move onto it (EE-161) and never did. The Postgres base in pull request 1709 has a store port of its own."
+    },
+    {
+      "id": "old-relation-names",
+      "group": "open",
+      "what": "A one-time tool that renames three relation names in idea records.",
+      "replaced_by": [],
+      "paths": [
+        "packages/naive/src/engine/rename-relations.ts",
+        "packages/naive/src/engine/rename-relations-test.ts"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [],
+      "pulls": [],
+      "note": "Written on 2026-11-07 and used by nothing but its own test."
+    },
+    {
+      "id": "method-scorer-benchmarks",
+      "group": "open",
+      "what": "Benchmarks of a small judge against a large model at picking a method, from October.",
+      "replaced_by": [],
+      "paths": [
+        "packages/naive/test/benchmarks/"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [
+        "packages/naive/src/records/data-model.json"
+      ],
+      "pulls": [],
+      "note": "No test and no program opens them. One line of the data model gives the folder."
+    },
+    {
+      "id": "operator-console-page",
+      "group": "open",
+      "what": "A page about a console for founders that was paused in May.",
+      "replaced_by": [],
+      "paths": [
+        "packages/naive/src/interfaces/operator-console/"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [
+        "packages/naive/src/records/layers/interface/tooling/integrations.json"
+      ],
+      "pulls": [],
+      "note": "It holds a README and no code. The Web app view now covers what a founder sees."
+    },
+    {
+      "id": "design-page-record-types",
+      "group": "open",
+      "what": "Two record types, design-document and term-list, for folders that are gone.",
+      "replaced_by": [],
+      "paths": [],
+      "passages": [
+        {
+          "file": "packages/naive/src/records/data-model.json",
+          "says": "\"id\": \"design-document\""
+        },
+        {
+          "file": "packages/naive/src/records/data-model.json",
+          "says": "\"id\": \"term-list\""
+        }
+      ],
+      "names": [
+        "\"design-document\"",
+        "\"term-list\""
+      ],
+      "used_by": [
+        "company/agents/architect/role.json",
+        "packages/naive/src/engine/generators/gaps.json"
+      ],
+      "pulls": [],
+      "note": "Nothing writes either one."
+    },
+    {
+      "id": "old-version-upgrades",
+      "group": "open",
+      "what": "The steps that move a business folder from an old version of Naive to a newer one, from 0.2 on.",
+      "replaced_by": [],
+      "paths": [
+        "packages/naive/src/engine/migrations/",
+        "packages/naive/upgrades/"
+      ],
+      "passages": [],
+      "names": [],
+      "used_by": [
+        "packages/naive/src/engine/upgrades.ts",
+        "packages/naive/src/engine/init-venture.ts",
+        "packages/naive/src/interfaces/cli/naive.ts"
+      ],
+      "pulls": [],
+      "note": "They matter only while a business folder on an old version exists."
+    }
+  ]
+}
