@@ -1,0 +1,36 @@
+{
+  "id": "eval-files",
+  "realizes": [
+    "B18"
+  ],
+  "five_step": "2026-12-26-eval-files",
+  "decisions": [
+    "EE-402"
+  ],
+  "no_design": "It deletes two files nothing opens and the lines that name them, and adds no behavior.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-402",
+        "case": "EF-1: if an eval file comes back to this repository, then the test fails and names it",
+        "test": "packages/naive/src/terms/evals-test.ts"
+      },
+      {
+        "source": "EE-402",
+        "case": "EF-2: if the eval suite's record type names a folder of this repository, then the test fails",
+        "test": "packages/naive/src/terms/evals-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/terms/evals-test.ts"
+    ],
+    "skeleton": "349c6d12de029a31c212ace2df6bdf8d45e9b77b",
+    "frozen": [
+      "packages/naive/src/terms/evals-test.ts"
+    ],
+    "agreed_by": ""
+  }
+}
