@@ -16,20 +16,70 @@ import { People } from "../../../../records/types/people.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
+import { SavedView } from "../../../../records/types/saved-view.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { Skill } from "../../../../records/types/skill.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
 import { filled } from "../../accept-writing.ts";
 import type { How, Item, Read } from "../../as-specified.ts";
-import { E8_3_3_10, E8_3_3_5, E8_3_3_7, E8_3_3_8, E8_3_3_9 } from "../../handles.ts";
+import { E8_3_3_10, E8_3_3_2, E8_3_3_5, E8_3_3_6, E8_3_3_7, E8_3_3_8, E8_3_3_9 } from "../../handles.ts";
 import { specOf } from "../../spec-of.ts";
 import type { Writing } from "../../writing.ts";
-import { allows, aYearOn, live, ON_SYSTEMS, risksToSystems, words } from "../8.3.1-develop-it-compliance-risk-and-security-strategy/which-records.ts";
+import { allows, aYearOn, concerned, live, ON_SYSTEMS, risksToSystems, words } from "../8.3.1-develop-it-compliance-risk-and-security-strategy/which-records.ts";
 import { writing } from "./what-it-writes.ts";
 
 const systems = (read: Read): readonly Rec[] => read(ConfigurationItem).filter(live);
 const connections = (read: Read): readonly Rec[] => read(Connection).filter(live);
+
+/** Whether a risk concerns a system: it names the system, a service on it or its link to the outside, or no record at all. */
+const strikes = (risk: Rec, system: Rec): boolean => concerned(risk, ConfigurationItem, [system]).length > 0
+  || [...words(system, "services[]").map((id) => [Service, id] as const), ...words(system, "connection").map((id) => [Connection, id] as const)].some(([type, id]) => concerned(risk, type, [{ id, value: {} }]).length > 0);
+/** The systems that are hit, and after them every system that needs one of those to work, however far down the line. */
+const reached = (hit: readonly Rec[], all: readonly Rec[]): readonly Rec[] => {
+  const next = all.filter((s) => !hit.includes(s) && words(s, "depends_on[]").some((id) => hit.some((h) => h.id === id)));
+  return next.length ? reached([...hit, ...next], all) : hit;
+};
+
+export const attacks: readonly [Writing, How] = [specOf(writing, E8_3_3_2), {
+  title: "Analyze IT security threat impact",
+  parts: {
+    [Risk.id]: {
+      prompt: "Somebody could attack the systems in the inputs in the way the risk says. Say which system is hit first, which others stop because they need it, and which parts of the business stand still. Where a system does not say what it needs, say that the harm may travel further. Ask its owner for a mild and a bad cost, and do not suggest a figure.",
+      items: (read) => {
+        const all = systems(read), processes = read(Process).filter(live);
+        // A system that does not say how much is lost while it is down may be an important one.
+        return risksToSystems(read(Risk)).filter((r) => r.value["category"] === "security").flatMap((r): readonly Item[] => {
+          const hit = all.filter((s) => strikes(r, s) && !["low", "medium"].some((x) => x === s.value["criticality"]));
+          return hit.length ? [{ about: `cost-of-${r.id}`, from: [[Risk, [r]], [ConfigurationItem, reached(hit, all)], [Process, processes]] }] : [];
+        });
+      },
+    },
+  },
+}];
+
+/** What the view of the risks shows, settled by code so that nobody has to trust a model's filter. */
+const OPEN_IT_RISKS = {
+  record: Risk.id, scope: "function", function: "it",
+  filters: [{ field: "category", op: "in", value: "operational|security|privacy" }, { field: "status", op: "ne", value: "closed" }],
+  sort: [{ field: "impact", desc: true }],
+};
+
+export const reports: readonly [Writing, How] = [specOf(writing, E8_3_3_6), {
+  title: "Establish risk reporting capabilities and responsibilities",
+  parts: {
+    [Process.id]: {
+      prompt: "Ask for one piece of recurring work on telling people about IT risk. An id that starts with regular asks for the report that goes out on a fixed day. One that starts with urgent asks for the warning that can't wait for it, set off by a loss that is too large. Suggest who stands behind it, from the people in the inputs. Do not choose the day or the size of the loss.",
+      items: (read) => ["regular-report-on-it-risk", "urgent-warning-on-it-risk"].map((about) => ({ about, from: [[People, read(People)], [Risk, risksToSystems(read(Risk))], [Policy, policies(read).filter((p) => filled(p.value, "limits[].text"))]] })),
+    },
+    [SavedView.id]: {
+      prompt: "Name the view that shows today's open IT risks, and say which of the people in the inputs keeps it: whoever stands behind the report on IT risk. In scope write personal, or function where the view stands already. Naive itself shares the view with the function, and sets which risks it shows and in what order.",
+      items: (read) => [{ about: "open-it-risks", from: [[People, read(People)], [Risk, risksToSystems(read(Risk))]], settled: OPEN_IT_RISKS }],
+      first: true,
+      question: "What do you need to see about each risk to your systems? For instance title, owner, impact (what it could cost), treatment and review_date. Is a plain table fine?",
+    },
+  },
+}];
 
 /** The policies on systems, or every one in force where none is filed under such a topic. */
 const policies = (read: Read): readonly Rec[] => {

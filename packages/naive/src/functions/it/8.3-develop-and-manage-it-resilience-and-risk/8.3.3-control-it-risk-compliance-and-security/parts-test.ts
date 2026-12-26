@@ -14,10 +14,13 @@ import { Incident } from "../../../../records/types/incident.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
+import { SavedView } from "../../../../records/types/saved-view.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
+import { readSchema } from "../../../../records/index.ts";
+import { viewProblems } from "../../../../records/views.ts";
 import type { Item, Read } from "../../as-specified.ts";
-import { dangers, news, repairs, training, verdicts } from "./parts.ts";
+import { attacks, dangers, news, repairs, reports, training, verdicts } from "./parts.ts";
 
 const factsOf = (today: string, ...records: readonly (readonly [string, readonly Rec[]])[]): Facts => ({ today, records: new Map(records), met: new Set(), verdicts: new Map() });
 const none = factsOf("2026-03-02");
@@ -73,4 +76,33 @@ test("a weak point is a link that does not say what may pass, or a system that i
   });
   const items = dangers[1].parts[AuditFinding.id]!.items(read, none);
   assert.deepEqual(items.map((i) => [i.about, shown(i, Connection.id), shown(i, ConfigurationItem.id)]), [["what-may-pass-silent", ["silent"], ["behind"]], ["not-as-agreed-behind", [], ["behind"]]]);
+});
+
+test("the harm of an attack is priced for an important system, with every system that needs it, and for no other", () => {
+  const read = readOf({
+    [Risk.id]: [
+      rec("on-the-store", { status: "open", category: "security", related: ["it/configuration-items/store"] }), rec("by-its-service", { status: "open", category: "security", related: ["it/services/orders"] }),
+      rec("on-the-small-one", { status: "open", category: "security", related: ["it/configuration-items/small"] }), rec("names-none", { status: "open", category: "security" }),
+      rec("no-attack", { status: "open", category: "operational" }), rec("over", { status: "closed", category: "security" }),
+    ],
+    [ConfigurationItem.id]: [
+      rec("store", { criticality: "high", services: ["orders"] }), rec("shop", { criticality: "medium", depends_on: ["store"] }), rec("till", { criticality: "low", depends_on: ["shop"] }),
+      rec("small", { criticality: "low" }), rec("unsaid"), rec("gone", { status: "retired", criticality: "high", depends_on: ["store"] }),
+    ],
+    [Process.id]: [rec("selling"), rec("dropped", { status: "retired" })],
+  });
+  const items = attacks[1].parts[Risk.id]!.items(read, none);
+  assert.deepEqual(items.map((i) => [i.about, shown(i, ConfigurationItem.id), shown(i, Process.id)]), [
+    ["cost-of-on-the-store", ["store", "shop", "till"], ["selling"]], ["cost-of-by-its-service", ["store", "shop", "till"], ["selling"]], ["cost-of-names-none", ["store", "unsaid", "shop", "till"], ["selling"]],
+  ]);
+});
+
+test("a regular report and an urgent warning are asked for, and one view shows the open IT risks", () => {
+  const read = readOf({ [Risk.id]: [open("live"), rec("over", { status: "closed", category: "security" })], [Policy.id]: [rec("how-much", { topic: "risk", rules: [{ text: "test value" }], limits: [{ text: "test value" }] }), rec("no-figure", { topic: "it", rules: [{ text: "test value" }] })] });
+  const asks = reports[1].parts[Process.id]!.items(read, none), views = reports[1].parts[SavedView.id]!.items(read, none);
+  assert.deepEqual(asks.map((i) => [i.about, shown(i, Risk.id), shown(i, Policy.id)]), [["regular-report-on-it-risk", ["live"], ["how-much"]], ["urgent-warning-on-it-risk", ["live"], ["how-much"]]]);
+  assert.deepEqual(views.map((i) => i.about), ["open-it-risks"]);
+  // The view that code settles is one the list of risks can show.
+  const view = { id: "open-it-risks", title: "test value", owner: "test-founder", layout: "table", fields: ["title", "owner", "impact", "treatment", "review_date"], ...views[0]!.settled } as unknown as Parameters<typeof viewProblems>[0];
+  assert.deepEqual(viewProblems(view, readSchema("risk") as Parameters<typeof viewProblems>[1]), []);
 });

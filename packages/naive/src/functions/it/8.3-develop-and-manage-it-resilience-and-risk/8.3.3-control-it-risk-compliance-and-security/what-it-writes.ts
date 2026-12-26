@@ -39,6 +39,7 @@ export const writing: ProcessWriting = {
       inputs: [
         {
           record: Risk, enough: { fields: ["title", "cause"], says: "The risk says what the attack is and by which way it would come in" },
+          shows: { category: "security" },
           missing: { does: "wait", says: "With no attack written down there is no harm to work through" },
           weak: { does: "wait", says: "How far an attack reaches depends on where it starts, so the way in is written down first" },
           changed: { does: "open again", says: "A different way in reaches different systems, so the harm is worked through again" },
@@ -46,6 +47,7 @@ export const writing: ProcessWriting = {
         },
         {
           record: ConfigurationItem, enough: { fields: ["criticality", "depends_on"], says: "Each system says how much is lost while it is down and what it needs to work" },
+          shows: { criticality: "high" },
           missing: { does: "wait", says: "Without a list of systems nobody can say what an attacker would reach" },
           weak: { does: "go on", says: "A system that does not say what it rests on is counted alone, and the reasoning behind the figure says the harm may travel further" },
           changed: { does: "open again", says: "A new link between systems can carry an attack further, so the loss is priced again" },

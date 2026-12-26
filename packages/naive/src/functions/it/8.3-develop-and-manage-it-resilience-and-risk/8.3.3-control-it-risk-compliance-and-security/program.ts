@@ -5,14 +5,16 @@ import { e8_3_3 } from "./element.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
-import { dangers, news, repairs, training, verdicts } from "./parts.ts";
+import { attacks, dangers, news, repairs, reports, training, verdicts } from "./parts.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
+import { SavedView } from "../../../../records/types/saved-view.record.ts";
 import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
 
 export const program = process(e8_3_3, {
   title: "Control IT risk, compliance, and security",
+  behind: true,
   activities: {
     "8.3.3.1": activity({
       title: "Evaluate enterprise regulatory and compliance obligations",
@@ -20,12 +22,7 @@ export const program = process(e8_3_3, {
       exit: unchecked,
       tasks: {},
     }),
-    "8.3.3.2": activity({
-      title: "Analyze IT security threat impact",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.3.3.2": asSpecified(...attacks),
     "8.3.3.3": activity({
       title: "Create and maintain IT compliance requirements",
       entry: unwritten,
@@ -39,12 +36,7 @@ export const program = process(e8_3_3, {
       tasks: {},
     }),
     "8.3.3.5": asSpecified(...training),
-    "8.3.3.6": activity({
-      title: "Establish risk reporting capabilities and responsibilities",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.3.3.6": asSpecified(...reports),
     "8.3.3.7": asSpecified(...news),
     "8.3.3.8": asSpecified(...dangers),
     "8.3.3.9": asSpecified(...verdicts),
@@ -52,5 +44,5 @@ export const program = process(e8_3_3, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, Request, TrainingPlan],
+  writes: [DecisionRecord, Connection, Request, SavedView, TrainingPlan],
 });
