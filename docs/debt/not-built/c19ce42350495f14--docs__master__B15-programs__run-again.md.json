@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B15-programs/run-again.md",
-  "anchor": "c19ce42350495f14",
-  "owner": "F-master",
-  "text": "Torian chose A on 2026-12-26 ([EE-583](../../decisions/EE-583.json)). Not built: until it is, a run does what C says. Tried on the runner on 2026-12-26, in a folder, with no model and with processes made up for the tests:"
-}

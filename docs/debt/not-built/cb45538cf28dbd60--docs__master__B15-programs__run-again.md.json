@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B15-programs/run-again.md",
-  "anchor": "cb45538cf28dbd60",
-  "owner": "F-master",
-  "text": "Torian chose A on 2026-12-26 ([EE-597](../../decisions/EE-597.json)). Every process meets the same question when it runs again, so one answer serves all of them. Not built: until it is, a rerun does what B says."
-}
