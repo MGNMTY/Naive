@@ -8,7 +8,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { readDataModel } from "../../records/index.ts";
 import type { Catalog } from "../../records/record-catalog.ts";
+import { isOwed } from "../../records/record-type.ts";
 import { registryOf } from "../../records/validate.ts";
+import { valueOf } from "../metamodel/prose.ts";
 import { elements } from "./elements.ts";
 import { closesOf, contentOf, differences, missing, type Node, partAt, proposal, type Ref, unsettled, type World } from "./new-types-for-tests.ts";
 
@@ -17,8 +19,7 @@ const built = (JSON.parse(readFileSync(new URL("./record-types.json", import.met
 const registry = registryOf(), model: readonly { readonly id: string; readonly refs?: readonly Ref[] }[] = readDataModel().records;
 const outputs = (activity: string): readonly string[] => {
   const e = elements.find((x) => x.id === activity);
-  if (!e || !("value" in e.outputs) || !Array.isArray(e.outputs.value)) return [];
-  return (e.outputs.value as readonly { readonly record?: { readonly id: string; readonly owed?: string } }[]).flatMap((o) => (o.record && o.record.owed === undefined ? [o.record.id] : []));
+  return e ? (valueOf(e.outputs) ?? []).flatMap((o) => (isOwed(o.record) ? [] : [o.record.id])) : [];
 };
 const today: World = {
   type: (id) => built.find((t) => t.id === id), schema: (id) => registry.get(`${id}.schema.json`) as Node | undefined, refs: (id) => model.find((r) => r.id === id)?.refs ?? [],
