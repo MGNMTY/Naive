@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/risk-and-compliance/README.md",
+  "anchor": "fa3dc96bfb475754",
+  "owner": "F-anatomy",
+  "text": "| [what-an-activity-writes.ts](./what-an-activity-writes.ts) | The shape in which an activity says what it writes. The eleven activities that write no record today each state it in the `what-it-writes.ts` of their own folder, and [what-the-activities-write-test.ts](./what-the-activities-write-test.ts) holds them to it. It is a specification that waits for a person to agree it; the work itself is not built. |"
+}
