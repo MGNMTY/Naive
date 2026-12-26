@@ -6,6 +6,7 @@ import { PgClient } from "@effect/sql-pg";
 import { Effect, Exit, Layer, ManagedRuntime, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../core/effect/fs.ts";
+import { documentFrom } from "../../engine/document-records.ts";
 import { readSchema } from "../../records/index.ts";
 import type { Json } from "../../records/validate.ts";
 import { startPostgres } from "../../store/postgres/postgres-for-tests.ts";
@@ -82,6 +83,14 @@ const cases: readonly (readonly [string, () => Promise<readonly string[]>])[] = 
   ["and one asked of a list kept whole: the renewals that must be claimed by a day", async () => {
     const rows = await ask(`select l.id, o ->> 'notice_by' as claim_by from ${nameOf("lease")} l, jsonb_array_elements(l.rest -> 'renewal_options') o where (o ->> 'notice_by')::date <= date '2027-12-31'`);
     return rows.length === 1 && rows[0]?.["claim_by"] === "2027-09-30" ? [] : [JSON.stringify(rows)];
+  }],
+  ["the asset register is drawn from these rows: who holds, owns and services each asset, and what each lease covers, charges, gives and lets the business renew", async () => {
+    const made = await app.runPromise(Effect.gen(function* () {
+      const records = yield* Records;
+      return yield* documentFrom(yield* records.connect(KEY), "asset-register", { at: "2026-12-26T03:00:00Z", business: "TEST" });
+    }).pipe(Effect.orDie));
+    const said = ["TEST maker, model 1", "test-lessor", "test-repairer", "test-order", "test-old-laptop", "test-helper", "TEST studio", "TEST office use", "TEST shared hall", "TEST service charge", "TEST first month free", "TEST at the rent then paid", "2027-09-30"];
+    return said.filter((x) => !made.markdown.includes(x)).map((x) => `the register does not say ${x}`);
   }],
 ];
 

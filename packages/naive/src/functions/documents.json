@@ -7599,6 +7599,30 @@
             {
               "title": "Status",
               "field": "status"
+            },
+            {
+              "title": "Model",
+              "field": "model"
+            },
+            {
+              "title": "Belongs to",
+              "field": "owner"
+            },
+            {
+              "title": "Serviced by",
+              "field": "serviced_by"
+            },
+            {
+              "title": "Purchase order",
+              "field": "purchase_order"
+            },
+            {
+              "title": "Out of service since",
+              "field": "out_of_service"
+            },
+            {
+              "title": "Took the place of",
+              "field": "replaces"
             }
           ]
         },
@@ -7619,6 +7643,32 @@
             {
               "title": "Notes",
               "field": "note"
+            }
+          ]
+        },
+        {
+          "id": "handovers",
+          "title": "Who handed each asset to whom",
+          "from": "assets/register/*.json",
+          "as": "table",
+          "items": "handovers",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Asset",
+              "field": "^name"
+            },
+            {
+              "title": "Date",
+              "field": "date"
+            },
+            {
+              "title": "Released by",
+              "field": "released_by"
+            },
+            {
+              "title": "Accepted by",
+              "field": "accepted_by"
             }
           ]
         },
@@ -7656,6 +7706,118 @@
             {
               "title": "Status",
               "field": "status"
+            }
+          ]
+        },
+        {
+          "id": "premises",
+          "title": "The space each lease covers",
+          "from": "assets/leases/*.json",
+          "as": "table",
+          "items": "premises",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Counterparty",
+              "field": "^counterparty"
+            },
+            {
+              "title": "Space",
+              "field": "name"
+            },
+            {
+              "title": "Area",
+              "field": "area"
+            },
+            {
+              "title": "Unit",
+              "field": "unit"
+            },
+            {
+              "title": "May be used for",
+              "field": "permitted_use"
+            },
+            {
+              "title": "Shared rights",
+              "field": "rights"
+            }
+          ]
+        },
+        {
+          "id": "other-charges",
+          "title": "What is paid on top of the rent",
+          "from": "assets/leases/*.json",
+          "as": "table",
+          "items": "other_charges",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Counterparty",
+              "field": "^counterparty"
+            },
+            {
+              "title": "Charge",
+              "field": "name"
+            },
+            {
+              "title": "Amount",
+              "field": "amount"
+            },
+            {
+              "title": "Cadence",
+              "field": "cadence"
+            }
+          ]
+        },
+        {
+          "id": "incentives",
+          "title": "What the landlord gives",
+          "from": "assets/leases/*.json",
+          "as": "table",
+          "items": "incentives",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Counterparty",
+              "field": "^counterparty"
+            },
+            {
+              "title": "Incentive",
+              "field": "what"
+            },
+            {
+              "title": "Worth",
+              "field": "value"
+            },
+            {
+              "title": "Until",
+              "field": "until"
+            }
+          ]
+        },
+        {
+          "id": "renewals",
+          "title": "The right to renew",
+          "from": "assets/leases/*.json",
+          "as": "table",
+          "items": "renewal_options",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Counterparty",
+              "field": "^counterparty"
+            },
+            {
+              "title": "Months",
+              "field": "months"
+            },
+            {
+              "title": "Rent",
+              "field": "rent"
+            },
+            {
+              "title": "Give notice by",
+              "field": "notice_by"
             }
           ]
         },
