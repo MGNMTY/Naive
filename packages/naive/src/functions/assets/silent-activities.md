@@ -1,7 +1,18 @@
 # What each silent Assets activity should write
 
 A specification. No element or program follows it, and Torian has not agreed it.
-[`silent-activities.ts`](./silent-activities.ts) is the specification itself, and [`silent-activities-test.ts`](./silent-activities-test.ts) holds each activity to it.
+[`silent-activities.ts`](./silent-activities.ts) is the specification itself, and [`silent-activities-runs.ts`](./silent-activities-runs.ts) holds the records each run must leave, word for word.
+
+| Test | What it shows | Today |
+|---|---|---|
+| [`silent-activities-test.ts`](./silent-activities-test.ts) | It runs each real activity alone on a test business. Its tasks write through the door, and every field of every record is compared: with each input good, missing, not good enough, taken back and changed, and after a person has answered. | fails, because no program writes these records |
+| [`silent-activities-run-test.ts`](./silent-activities-run-test.ts) | The test above lets a right build pass and finds each of nine wrong ones, by its own fault. The builds are stand-ins. | passes |
+| [`silent-activities-specification-test.ts`](./silent-activities-specification-test.ts) | The specification names real types, fields and values. | passes |
+
+The model and the person are stand-ins, so a run proves what is done with an answer and not that a real model would give it.
+A change to an input is put in the files, and the test starts the process again itself. That the change would start it is held only by the trigger the program declares.
+While a decision is open the run stays open, and today a change to an input does not wake it. A person has to send it round again, and the test does that.
+
 The register found 23 activities that write no record. 14 of them could, with record types that exist today.
 
 ## How such an activity runs
@@ -75,11 +86,11 @@ Two rows are open because Torian has not answered them. Neither is guessed at he
 | 4 | answered | it waits, or goes on and says what was not known ([the 14](#the-14-that-are-specified)) |
 | 5 | open | not built: nobody answers a request yet, so 10.1.1.2 waits for a requirement that 10.1.1.1 can only ask for |
 | 6 | answered | the id comes from what the record is about, so a second arrival writes the same record ([rule 3](./silent-activities.ts)) |
-| 7 | answered | the exit check refuses a request that rests on a record nobody holds, and a decision that names no person ([the test](./silent-activities-test.ts)) |
+| 7 | answered | a request must cite the records it was made from, and an activity is not done while its decision has no answer from a person ([the test](./silent-activities-test.ts)) |
 | 8 | answered | the program's own budget of model calls and its number of tries ([the programs view](../../../../../docs/master/B15-programs/README.md)) |
 | 9 | not applicable | nothing leaves the business: each activity asks another function, or a person |
 | 10 | answered | a write carries the version it read, and the second is refused ([the tables test](./on-its-own-tables-test.ts)) |
-| 11 | answered | what it had written stays as a draft or an open question, and the exit check does not pass ([the test](./silent-activities-test.ts)) |
+| 11 | answered | what it had written stays as a draft or an open question, and the runner answers finished steps from its journal. No test here kills an activity halfway |
 | 12 | answered | code opens a decision and only a person answers it. A work order and a maintenance plan wait as a draft for a person's yes ([the 14](#the-14-that-are-specified)) |
 
 ## For Torian to choose

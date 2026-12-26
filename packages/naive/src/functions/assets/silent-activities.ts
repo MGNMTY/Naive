@@ -1,6 +1,7 @@
 // What each Assets activity that writes no record today should write, where a record type for it exists already.
 // THIS IS A SPECIFICATION. No element and no program follows it yet, and Torian has not agreed it.
-// silent-activities-test.ts holds each activity to it, and fails for that reason.
+// silent-activities-test.ts holds each activity to it by running it, and fails for that reason. The records a run must
+// leave, word for word, are in silent-activities-runs.ts.
 //
 // Three rules hold for every activity here:
 //   1. An activity writes only a record its own function owns, a decision or a request. A record another function owns
@@ -8,8 +9,9 @@
 //      entry has a writer, and for the others asking is this specification's choice: the owner decides what goes in.
 //   2. An input that was taken back counts as missing. What waited on it waits again.
 //   3. A change to a field named in `restarts` starts the process again. The id comes from what the record is about, so
-//      the same record is written again while it is a draft, open or only asked for. What a rerun does to a record a person has approved is not settled, so nothing
-//      here says it: pull request 1809 puts that one choice, for every process, in docs/master/B15-programs/run-again.md.
+//      the same record is written again while it is a draft, open or only asked for. Once a person has approved or
+//      answered it, it stands as it is. What becomes of the new result beside it is not settled, so nothing here says it:
+//      pull request 1809 puts that one choice, for every process, in docs/master/B15-programs/run-again.md.
 import type { RecordHandle } from "../../records/record-type.ts";
 import { Contract } from "../../records/types/contract.record.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
@@ -100,11 +102,11 @@ export const SPECIFIED: readonly Specified[] = [
     inputs: [
       { record: MaintenancePlan, gives: "the plan the line is added to", missing: "waits", missingSays: "There is no plan to add a line to. 10.3.1.1 makes it.", poor: { when: "it has no period, so no line can be told to fall inside it", fields: { period: null }, does: "waits" }, restarts: ["period"], takenBack: retired },
       { record: Goal, gives: "why the thing is needed", missing: "waits", missingSays: "The schema refuses a line with no goal.", poor: { when: "the goal is only proposed", fields: { status: "proposed" }, does: "waits" }, restarts: ["statement", "status"], takenBack: dropped },
-      { record: Budget, gives: "whether cash covers it", missing: "goes on", missingSays: "The line leaves funding out, and 10.2.1.3 asks a person.", poor: { when: "it ends before the thing is needed", fields: { end: "2027-01" }, does: "goes on" }, restarts: ["lines", "end"] },
+      { record: Budget, gives: "whether cash covers it", missing: "goes on", missingSays: "The line leaves funding out, and 10.2.1.3 asks a person.", poor: { when: "it ends before the thing is needed", fields: { end: "2027-01" }, does: "goes on" }, restarts: ["opening_cash", "lines", "end"] },
       { record: FixedAsset, gives: "the item the new one takes the place of", missing: "goes on", missingSays: "The line leaves replaces out, which means the thing is new.", poor: { when: "it has no expected life", fields: { useful_life_months: null }, does: "goes on" }, restarts: ["useful_life_months", "status"], takenBack: "disposed" },
     ],
     writes: [{ record: MaintenancePlan, act: "modify", fields: {
-      "capital_lines[].id": "code, from the item's name", "capital_lines[].item": "what the goal, or the item that is wearing out, calls for", "capital_lines[].need_by": "the goal's due date, or the end of the old item's life", "capital_lines[].cost": "a quote received, or a figure a person gives. Never a model's figure",
+      "capital_lines[].id": "code, from the item it replaces, or the goal", "capital_lines[].item": "what the goal, or the item that is wearing out, calls for", "capital_lines[].need_by": "code: the end of the old item's life when that falls inside the plan's period, else the goal's due date", "capital_lines[].cost": "a quote received, or a figure a person gives. Never a model's figure",
       "capital_lines[].goal": "the goal it serves", "capital_lines[].funding": "cash when the budget covers it, else left for 10.2.1.3", "capital_lines[].replaces": "the item it takes the place of",
     } }],
   },
@@ -115,7 +117,7 @@ export const SPECIFIED: readonly Specified[] = [
       { record: Budget, gives: "what cash covers", missing: "waits", missingSays: "Nobody can tell whether the money has to come from outside.", poor: { when: "it ends before the thing is needed", fields: { end: "2027-01" }, does: "waits" }, restarts: ["lines", "opening_cash"] },
     ],
     writes: [
-      decide("how to pay for the line, by its item and date", "one for each way open: cash later, loan, lease, used, rent or defer, each with what it costs", "the line's cost, and what the budget leaves in that month", { class: "spend-money", due: "the line's need_by, less the time a lender takes" }),
+      decide("how to pay for the line, by its item and date", "one for each way open: cash later, loan, lease, used, rent or defer, each with what it costs", "the line's cost, and what the budget leaves in that month", { class: "spend-money", due: "the line's need_by" }),
       { ...ask("financial-instrument", "the amount, what it buys and the day it is needed", "the plan and the decision"), onlyIf: { answer: "loan", otherwise: "defer" } },
     ],
   },
@@ -127,7 +129,7 @@ export const SPECIFIED: readonly Specified[] = [
       { record: Risk, gives: "what could upset the build", missing: "goes on", missingSays: "The reasons say that no risk of the build was on record.", poor: { when: "it says nothing of how it is handled", fields: { treatment_plan: null }, does: "goes on" }, restarts: ["treatment_plan", "status"], takenBack: "closed" },
       { record: Lease, gives: "whether the landlord must agree", missing: "goes on", missingSays: "The place is taken to be the business's own, and the reasons say so.", poor: { when: "the lease does not say what the space may be used for", fields: { premises: null }, does: "goes on" }, restarts: ["premises", "status"], takenBack: "ended" },
     ],
-    writes: [decide("which way the build is contracted", "one for each way: one builder for design and work, one builder for a finished design, or separate trades", "the cost, the date, the risks and the builders on record, each cited", { class: "spend-money", due: "the line's need_by, less the time the work takes" })],
+    writes: [decide("which way the build is contracted", "one for each way: one builder for design and work, one builder for a finished design, or separate trades", "the cost, the date, the risks and the builders on record, each cited", { class: "spend-money", due: "the line's need_by" })],
   },
   {
     activity: "10.3.1.2", process: "10.3.1", inOneSentence: "It writes what the maintenance forecast takes for granted into the maintenance plan. The forecast itself is computed and never stored.",
@@ -180,6 +182,7 @@ export const SPECIFIED: readonly Specified[] = [
       { record: Obligation, gives: "the duties already on record, so none is asked for twice", missing: "goes on", missingSays: "The duty is new.", poor: { when: "it cites no rule", fields: { basis: "TEST not known yet" }, does: "goes on" }, restarts: ["status"], takenBack: "not-applicable" },
     ],
     writes: [ask("obligation", "what must be watched, how often, for how long and who asks", "the permit, and the lease when there is one")],
+    nothingWhen: { says: "a duty on record already cites the permit", record: Obligation, fields: { basis: "TEST-42" } },
   },
   {
     activity: "10.4.11.2", process: "10.4.11", inOneSentence: "It asks Risk and Compliance to register each rule that holds for a hazardous material the business keeps.",
@@ -188,6 +191,7 @@ export const SPECIFIED: readonly Specified[] = [
       { record: Obligation, gives: "the rules already on record, so none is asked for twice", missing: "goes on", missingSays: "Every rule is new.", poor: { when: "it cites no rule", fields: { basis: "TEST not known yet" }, does: "goes on" }, restarts: ["basis", "status"], takenBack: "not-applicable" },
     ],
     writes: [ask("obligation", "the rule by its title and citation, what it demands and the material it holds for", "the material")],
+    nothingWhen: { says: "a rule on record already names the material", record: Obligation, fields: { title: "TEST rule for keeping TEST solvent" } },
   },
   {
     activity: "10.4.11.4", process: "10.4.11", inOneSentence: "It asks Risk and Compliance for an audit of how hazardous materials and waste are kept.",
