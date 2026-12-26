@@ -15,7 +15,7 @@
       "packages/naive/src/functions/it/what-it-writes-test.ts",
       "packages/naive/src/functions/it/record-types-asked-for-test.ts"
     ],
-    "skeleton": "37df5f0fc17dd867cc2d66adf46a7cdf21122968",
+    "skeleton": "a1ddd4640dec4ffb9b548ca4062724d4ec55fc15",
     "frozen": [
       "packages/naive/src/functions/it/writing.ts",
       "packages/naive/src/functions/it/accept-writing.ts",
