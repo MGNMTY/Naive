@@ -1,7 +1,7 @@
 // The record types and fields Supply Chain's documents wait for: a specification, not yet agreed by a person.
 // The types drafted on December 23 are held here against one rule: a record is a fact the business asserts, not a
 // document, a section of one, or a figure worked out from other records. Where a type that exists has room, it is used.
-// `new-record-types.json` holds each new type in the shape of `record-types.json`, so that agreeing it is moving it there.
+// `new-record-type-shapes.ts` holds each new type in the shape of `record-types.json`, so that agreeing it is moving it there.
 // `new-record-types-test.ts` fails until they are built.
 import type { SchemaFragment } from "../../records/record-catalog.ts";
 

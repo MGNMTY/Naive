@@ -6,13 +6,14 @@ import { readFileSync } from "node:fs";
 import { definesPath, splitField, type Register } from "../../checks/check-document-contents.ts";
 import { schemaHasPath } from "../../core/field-path.ts";
 import { readDataModel } from "../../records/index.ts";
-import { catalogProblems, schemaOf, type Catalog, type Shapes } from "../../records/record-catalog.ts";
+import { catalogProblems, schemaOf, type Shapes } from "../../records/record-catalog.ts";
 import { type Json, registryOf, type Schema, Validator } from "../../records/validate.ts";
 import { elements } from "./elements.ts";
+import { NEW_TYPES } from "./new-record-type-shapes.ts";
 import { AGREED_BY, CLOSES, FIELDS, HANDED, VERDICTS, WRITERS } from "./new-record-types.ts";
 
 const read = (at: string): unknown => JSON.parse(readFileSync(new URL(at, import.meta.url), "utf8"));
-const catalog = read("./new-record-types.json") as Catalog;
+const catalog = NEW_TYPES;
 const register = read("./document-contents.json") as Register;
 const shapes = (read("../../records/lifecycle-shapes.json") as { shapes: Shapes }).shapes;
 const model = readDataModel().records;
