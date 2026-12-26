@@ -40,7 +40,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/decision-by-person-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "cb11dc56c09d4ab6830c5d530a125f9ef9be7943",
     "frozen": [
       "packages/naive/src/engine/kinds/decision-by-person-test.ts"
     ],
