@@ -37,6 +37,9 @@ export const ALIASES: Readonly<Record<string, readonly string[]>> = {
   mda: ["MDA", "Model Driven Architecture", "Model-Driven Architecture"],
   idef0: ["IDEF0"],
   "tla-plus": ["TLA+"],
+  bpmn: ["BPMN"],
+  dmn: ["DMN"],
+  shacl: ["SHACL"],
 };
 
 export const MASTER = "docs/master";
