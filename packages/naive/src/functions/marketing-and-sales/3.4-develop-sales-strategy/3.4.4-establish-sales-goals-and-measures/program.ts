@@ -11,7 +11,6 @@ import { activity, process, task } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
@@ -96,5 +95,4 @@ export const program = process(e3_4_4, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E3_1_1] },
-  writes: [Handoff],
 });

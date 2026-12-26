@@ -7,7 +7,6 @@ import { caseMade, hasTargets, makeCase } from "./3.2.3.4-approve-pricing-strate
 import { e3_2_3 } from "./element.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
 
 export const program = process(e3_2_3, {
   title: "Define pricing strategy",
@@ -43,5 +42,4 @@ export const program = process(e3_2_3, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E3_1_1] },
-  writes: [Handoff],
 });

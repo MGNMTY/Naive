@@ -2179,8 +2179,7 @@
       ],
       "writes": [
         "decisions",
-        "marketing/brand",
-        "operations/handoff/[id]"
+        "marketing/brand"
       ],
       "needs": [
         "customers/interactions",
@@ -2246,8 +2245,7 @@
         }
       ],
       "writes": [
-        "decisions",
-        "operations/handoff/[id]"
+        "decisions"
       ],
       "needs": [
         "marketing/segments",
@@ -2340,9 +2338,7 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
         "marketing/channels",
-        "operations/handoff/[id]",
         "operations/requests"
       ],
       "needs": [
@@ -2413,8 +2409,7 @@
       ],
       "writes": [
         "decisions",
-        "marketing/channels",
-        "operations/handoff/[id]"
+        "marketing/channels"
       ],
       "needs": [
         "capabilities/metric-readings",
@@ -2508,9 +2503,7 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "marketing/campaigns",
-        "operations/handoff/[id]"
+        "marketing/campaigns"
       ],
       "needs": [
         "marketing/campaigns"
@@ -2575,10 +2568,8 @@
         }
       ],
       "writes": [
-        "customers/[id]",
         "decisions",
-        "marketing/campaigns",
-        "operations/handoff/[id]"
+        "marketing/campaigns"
       ],
       "needs": [
         "customers/loyalty-programs",
@@ -2665,8 +2656,7 @@
         }
       ],
       "writes": [
-        "decisions",
-        "operations/handoff/[id]"
+        "decisions"
       ],
       "needs": [
         "marketing/plans"
@@ -2768,8 +2758,6 @@
       ],
       "writes": [
         "customers/interactions",
-        "marketing/message/[id]",
-        "operations/handoff/[id]",
         "operations/requests",
         "sales/price-lists"
       ],
@@ -2962,7 +2950,6 @@
       ],
       "writes": [
         "decisions",
-        "operations/handoff/[id]",
         "operations/requests"
       ],
       "needs": [
@@ -3037,7 +3024,6 @@
       ],
       "writes": [
         "decisions",
-        "marketing/message/[id]",
         "operations/requests"
       ],
       "needs": [
@@ -3290,8 +3276,7 @@
         "customers/interactions",
         "decisions",
         "marketing/campaigns",
-        "operations/meeting",
-        "sales/opportunities/[id]"
+        "operations/meeting"
       ],
       "needs": [
         "customers",
@@ -3366,8 +3351,6 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
         "operations/requests"
       ],
       "makes": [
@@ -3419,7 +3402,6 @@
       ],
       "writes": [
         "decisions",
-        "operations/handoff/[id]",
         "operations/requests"
       ],
       "makes": [
@@ -3552,9 +3534,7 @@
         }
       ],
       "writes": [
-        "customers/[id]",
         "decisions",
-        "operations/handoff/[id]",
         "sales/opportunities/[id]"
       ],
       "needs": [
@@ -3630,11 +3610,8 @@
         }
       ],
       "writes": [
-        "customers/[id]",
         "customers/interactions",
-        "decisions",
-        "operations/handoff/[id]",
-        "sales/opportunities/[id]"
+        "decisions"
       ],
       "needs": [
         "sales/orders"
@@ -3776,9 +3753,7 @@
         }
       ],
       "writes": [
-        "customers/[id]",
         "decisions",
-        "operations/handoff/[id]",
         "operations/meeting",
         "operations/requests",
         "sales/opportunities/[id]"
@@ -3872,11 +3847,7 @@
         }
       ],
       "writes": [
-        "customers/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]",
         "operations/requests",
-        "sales/opportunities/[id]",
         "sales/orders"
       ],
       "needs": [
@@ -3949,7 +3920,6 @@
         }
       ],
       "writes": [
-        "customers/[id]",
         "customers/interactions",
         "decisions"
       ],

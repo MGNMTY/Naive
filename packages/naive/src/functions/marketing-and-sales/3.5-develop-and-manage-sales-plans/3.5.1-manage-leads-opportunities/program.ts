@@ -7,10 +7,8 @@ import { allocation, team } from "./3.5.1.7-determine-sales-resource-allocation/
 import { needs, nothingWrong } from "../../what-a-run-reads.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
-import { Customer } from "../../../../records/types/customer.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Icp } from "../../../../records/types/icp.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
@@ -99,5 +97,5 @@ export const program = process(e3_5_1, {
   },
   triggers: [{ kind: "schedule", every: "weekly" }, { kind: "request" }],
   requires: { meetings: [E3_1_1], records: [Icp] },
-  writes: [Customer, Handoff, Opportunity],
+  writes: [Opportunity],
 });

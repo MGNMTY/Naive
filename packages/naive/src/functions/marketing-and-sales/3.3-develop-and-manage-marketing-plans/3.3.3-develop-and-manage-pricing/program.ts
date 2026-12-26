@@ -6,8 +6,6 @@ import { create, modify } from "../../../../engine/program/acts.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
-import { MarketingMessage } from "../../../../records/types/marketing-message.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { PriceList } from "../../../../records/types/price-list.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
@@ -126,5 +124,4 @@ export const program = process(e3_3_3, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E3_1_1] },
-  writes: [MarketingMessage, Handoff],
 });

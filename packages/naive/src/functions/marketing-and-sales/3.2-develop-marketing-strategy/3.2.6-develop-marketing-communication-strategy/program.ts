@@ -6,8 +6,6 @@ import { e3_2_6 } from "./element.ts";
 import { activity, changed, process, reaches, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
 import { Campaign } from "../../../../records/types/campaign.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
 
 export const program = process(e3_2_6, {
   title: "Develop marketing communication strategy",
@@ -66,5 +64,4 @@ export const program = process(e3_2_6, {
   // The calendar is drawn up again when a campaign is new, moves its days or changes its channels, whoever wrote it.
   triggers: [{ kind: "request" }, reaches(Campaign, "proposed", {}), changed(Campaign, ["starts", "ends", "channels"])],
   requires: { meetings: [E3_1_1] },
-  writes: [DecisionRecord, Handoff],
 });

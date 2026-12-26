@@ -4,8 +4,6 @@
 import { e3_5_3 } from "./element.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
-import { Customer } from "../../../../records/types/customer.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { whetherToBid } from "./3.5.3.3-review-rfp-rfq-request/whether-to-bid.ts";
 import { againstOurPlans } from "./3.5.3.5-validate-with-strategy-business-plans/against-our-plans.ts";
@@ -76,5 +74,5 @@ export const program = process(e3_5_3, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E3_1_1] },
-  writes: [Customer, Handoff, Opportunity],
+  writes: [Opportunity],
 });

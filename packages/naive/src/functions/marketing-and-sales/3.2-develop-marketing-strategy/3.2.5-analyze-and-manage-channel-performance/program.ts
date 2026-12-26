@@ -6,7 +6,6 @@ import { futureAsked, futureTasks, measured } from "./3.2.5.4-analyze-channel-pe
 import { e3_2_5 } from "./element.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
 
 export const program = process(e3_2_5, {
   title: "Analyze and manage channel performance",
@@ -46,5 +45,4 @@ export const program = process(e3_2_5, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E3_1_1] },
-  writes: [Handoff],
 });

@@ -6,8 +6,6 @@ import { changeAsked, changeTasks, followed } from "./3.2.7.4-monitor-customer-l
 import { e3_2_7 } from "./element.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E3_1_1 } from "../../handles.ts";
-import { Customer } from "../../../../records/types/customer.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
 
 export const program = process(e3_2_7, {
   title: "Design and manage customer loyalty program",
@@ -45,5 +43,4 @@ export const program = process(e3_2_7, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E3_1_1] },
-  writes: [Customer, Handoff],
 });

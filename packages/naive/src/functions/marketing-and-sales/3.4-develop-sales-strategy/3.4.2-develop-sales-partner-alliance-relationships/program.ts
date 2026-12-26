@@ -20,7 +20,6 @@ import { Customer } from "../../../../records/types/customer.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { Meeting } from "../../../../records/types/meeting.record.ts";
-import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { Partner } from "../../../../records/types/partner.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
@@ -279,5 +278,4 @@ export const program = process(e3_4_2, {
   // A trade program that a person starts, or whose days move, is what there is to prepare and to tell customers of.
   triggers: [{ kind: "request" }, reaches(Campaign, "active", { kind: ["trade-program"] }), changed(Campaign, ["starts", "ends"])],
   requires: { meetings: [E3_1_1] },
-  writes: [Opportunity],
 });
