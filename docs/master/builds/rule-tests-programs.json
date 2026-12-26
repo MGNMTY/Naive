@@ -48,7 +48,7 @@
     "acceptance": [
       "packages/daedalus/scripts/rule-tests-programs-cover-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "d25d617f67678b0c6e4e61caf56e78ce6412b136",
     "frozen": [],
     "agreed_by": "not agreed yet"
   }
