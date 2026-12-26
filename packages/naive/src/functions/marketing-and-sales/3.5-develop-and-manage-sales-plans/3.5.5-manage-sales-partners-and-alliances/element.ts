@@ -21,7 +21,7 @@ import { PublishTerms } from "../../../../records/types/publish-terms.record.ts"
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
-const PartnerAgreementSigned = owed("partner-agreement-signed", "trigger", "an event with no module yet", "a partner agreement is signed");
+const PartnerContractSigned = owed("partner-contract-signed", "trigger", "an event with no module yet", "a contract with a partner is signed");
 const PartnerReviewDue = owed("partner-review-due", "trigger", "a schedule with no module yet", "a partner's review falls due");
 
 // APQC PCF 8.0, element 10187, name: "Manage sales partners and alliances"
@@ -57,13 +57,12 @@ export const e3_5_5: Element = {
     { record: Opportunity, place: "inside" },
     { record: SalesOrder, place: "inside" },
     { record: Partner, place: "inside" },
-    { record: Contract, place: "inside" },
     { record: PublicAssets, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: PublicationPolicy, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, VIEW_DRAFT),
   trigger: proposed([
-    { kind: "event", ref: PartnerAgreementSigned },
+    { kind: "event", ref: PartnerContractSigned },
     { kind: "schedule", ref: PartnerReviewDue },
   ], VIEW_DRAFT),
   conditions: derived(readsAndWritesExist),

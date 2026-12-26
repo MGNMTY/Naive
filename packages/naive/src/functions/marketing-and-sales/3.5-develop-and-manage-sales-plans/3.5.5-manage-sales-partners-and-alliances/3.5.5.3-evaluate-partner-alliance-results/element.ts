@@ -35,7 +35,6 @@ export const e3_5_5_3: Element = {
     { record: Opportunity, place: "inside" },
     { record: SalesOrder, place: "inside" },
     { record: Partner, place: "inside" },
-    { record: Contract, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),

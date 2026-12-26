@@ -61,7 +61,7 @@ Definition: Marketing and sales finds who will buy, decides how to reach them an
 | 3.1 Understand markets, customers, and capabilities | the markets the business sells into, the studies behind them and the segments, with which segments to pursue |
 | 3.2 Develop marketing strategy | the public words, the brand, the pricing strategy decision, the channels and customer journeys, the communication strategy and the loyalty program |
 | 3.3 Develop and manage marketing plans | the period's marketing plan and budget request, the price lists, campaigns, customer measures and insight, packaging decisions and product material |
-| 3.4 Develop sales strategy | the sales forecast, partner agreements and account plans, the sales budget proposal, and the sales goals requested and measures decided |
+| 3.4 Develop sales strategy | the sales forecast, contracts with partners and account plans, the sales budget proposal, and the sales goals requested and measures decided |
 | 3.5 Develop and manage sales plans | leads and opportunities, customer relationships and accounts, quotes, accepted orders, partner management, and sales made at outlets, in the field and online |
 
 APQC note (verbatim): "Outlining process groups related to understanding markets, customers, and capabilities; developing marketing strategies; executing marketing plans; developing sales strategies; developing and managing marketing plans; and managing sales partners and alliances."
@@ -113,12 +113,12 @@ APQC note (verbatim): "Creating specific plans to market offerings to customers.
 
 ### 3.4 Develop sales strategy (APQC 10103)
 
-Definition: Sets how the business will sell: what it expects to sell, with which partners, what the sales effort costs, and what it measures. Owns the sales strategy master record (sales-strategy.json); partner agreements are one file each. (drafted, person confirms)
+Definition: Sets how the business will sell: what it expects to sell, with which partners, what the sales effort costs, and what it measures. Owns the sales strategy master record (sales-strategy.json); what is signed with a partner is a `contract`, which External relationships owns (EE-598). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
 | 3.4.1 Develop sales forecast | the computed sales forecast |
-| 3.4.2 Develop sales partner/alliance relationships | partner relationships, partner agreements, trade programs and account plans for major customers |
+| 3.4.2 Develop sales partner/alliance relationships | partner relationships, contracts with partners, trade programs and account plans for major customers |
 | 3.4.3 Establish overall sales budgets | the computed sales budget proposal and a request to Finance |
 | 3.4.4 Establish sales goals and measures | a request to Strategy for sales goals and a decision on sales measures |
 | 3.4.5 Establish customer management measures | a decision on the customer management measures |

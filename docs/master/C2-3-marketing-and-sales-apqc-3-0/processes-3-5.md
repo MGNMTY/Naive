@@ -140,7 +140,7 @@ Definition: Keeps sales partners able to sell: trains and supports them, shares 
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
-| Trigger | a partner agreement is signed, or a partner's review falls due |
+| Trigger | a contract with a partner is signed, or a partner's review falls due |
 | End state | every active partner has current master data and computed results |
 | Primary output | relationship |
 | Outputs | relationship (Stored); interaction (Stored); partner-results (Computed); decision-record (Stored); partner-course (Stored); contract (Stored) |
