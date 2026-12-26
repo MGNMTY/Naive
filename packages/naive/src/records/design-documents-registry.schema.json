@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "design-documents-registry.schema.json",
+  "title": "Design documents registry",
+  "description": "Which design documents a project needs, when each is required and the questions each must answer, at packages/naive/src/functions/capabilities/design-documents.registry.json. The documents sit in five layers: domain (DD), product (PA), experience (XD), interface (UI) and system (SD). The file describes itself, and no code in this repository reads it: its own note names design-coverage/check.mjs as its reader, which is not here.",
+  "type": "object",
+  "required": [
+    "version",
+    "status_vocabulary",
+    "stages",
+    "documents",
+    "required_when_keys"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema_note": {
+      "type": "string",
+      "description": "What the registry is, its companion method and what reads it"
+    },
+    "version": {
+      "type": "string",
+      "description": "The registry's version"
+    },
+    "created": {
+      "type": "string",
+      "format": "date",
+      "description": "When the registry was written"
+    },
+    "ai_model": {
+      "type": "string",
+      "description": "The model that wrote it"
+    },
+    "definitions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What the registry's terms mean, by term: each kind of design, how they relate, and what starts the later ones"
+    },
+    "status_vocabulary": {
+      "type": "object",
+      "required": [
+        "exists",
+        "partial",
+        "null",
+        "deferred",
+        "not_applicable"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "exists": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A document answers all of its questions"
+        },
+        "partial": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A document exists and some questions are unanswered"
+        },
+        "null": {
+          "type": "string",
+          "minLength": 1,
+          "description": "No document was found"
+        },
+        "deferred": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Put off, with a trigger"
+        },
+        "not_applicable": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Its required_when is not met, with the reason"
+        }
+      },
+      "description": "How much of a document exists in a project, by status, with how each is shown"
+    },
+    "stages": {
+      "type": "object",
+      "required": [
+        "domain",
+        "product",
+        "experience",
+        "interface",
+        "system"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The domain layer's stages, in order"
+        },
+        "product": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The product layer's stages, in order"
+        },
+        "experience": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The experience layer's stages, in order"
+        },
+        "interface": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The interface layer's stages, in order"
+        },
+        "system": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The system layer's stages, in order"
+        }
+      },
+      "description": "The stages of each layer, in order"
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/document"
+      },
+      "description": "Every design document the registry knows"
+    },
+    "required_when_keys": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "How to read a document's required_when: each form it takes, with what the form means"
+    }
+  },
+  "$defs": {
+    "document": {
+      "type": "object",
+      "required": [
+        "id",
+        "layer",
+        "stage",
+        "name",
+        "purpose",
+        "required_when",
+        "depends_on",
+        "questions",
+        "evidence",
+        "done_when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(DD|PA|XD|UI|SD)-[0-9]+$",
+          "description": "The document's id: its layer's prefix and a number. An id names a set of questions, not a folder"
+        },
+        "layer": {
+          "enum": [
+            "domain",
+            "product",
+            "experience",
+            "interface",
+            "system"
+          ],
+          "description": "The layer it belongs to"
+        },
+        "stage": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The stage of its layer it is written in, one of that layer's stages"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The document's name"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Other names it goes by"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is for, in one sentence"
+        },
+        "required_when": {
+          "type": "string",
+          "minLength": 1,
+          "description": "When a project needs it, in a form required_when_keys explains: always, a declared characteristic, obligation or entity class, or a condition in words"
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(DD|PA|XD|UI|SD)-[0-9]+$"
+          },
+          "description": "The ids of the documents it builds on"
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "text"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(DD|PA|XD|UI|SD)-[0-9]+-Q[0-9]+$",
+                "description": "The question's id: the document's id, then Q and a number"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The question"
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The work the question comes from"
+              }
+            },
+            "description": "One question"
+          },
+          "description": "The questions the document must answer"
+        },
+        "evidence": {
+          "type": "object",
+          "required": [
+            "frontmatter_types",
+            "title_patterns",
+            "path_globs"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "frontmatter_types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Values of a file's frontmatter type that fit it"
+            },
+            "title_patterns": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Words in a title that fit it"
+            },
+            "path_globs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Path patterns that fit it"
+            }
+          },
+          "description": "What marks a file as this document when a project is checked for it"
+        },
+        "done_when": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What must hold for the document to count as done"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The works the document rests on"
+        }
+      },
+      "description": "One design document"
+    }
+  }
+}
