@@ -36,9 +36,16 @@ void test("what an activity waits for, a type or a field, is not there yet", () 
 });
 
 // Two activities that fill one field of one record overwrite each other. A pair that shares a field says how in both places:
-// by the ids each keeps to, or by the kind of record it leaves to the other.
-// The one pair: 3.4.2.10 fills the days of a trade program, and 3.2.6.1 those of every other campaign.
-const SHARED: readonly string[] = ["3.2.6.1 and 3.4.2.10: campaign.schedule"];
+// by the kind of record it leaves to the other, or by handing one question on. 3.4.2.10 fills the days of a trade program,
+// and 3.2.6.1 those of every other campaign. In the other pairs the first activity starts a question as `deferred`, and the
+// second finishes it and sets it to `open`, so a person is asked once and never before the question is whole.
+const SHARED: readonly string[] = [
+  "3.2.3.2 and 3.2.3.4: decision-record.status",
+  "3.2.6.1 and 3.4.2.10: campaign.schedule",
+  "3.3.7.1 and 3.3.7.2: decision-record.status",
+  "3.5.3.3 and 3.5.3.5: decision-record.status",
+  "3.5.3.10 and 3.5.3.12: decision-record.status",
+];
 void test("no two specifications fill the same field of the same record", () => {
   const all = SPECIFIED.flatMap((s) => s.writes.map((w) => ({ activity: s.activity, act: w.act.act, type: w.act.record.id, ids: "ids" in w.act ? w.act.ids ?? [] : [], fields: Object.keys(w.fields) })));
   const mayMeet = (a: readonly string[], b: readonly string[]): boolean => !a.length || !b.length || a.some((x) => b.some((y) => x.startsWith(y) || y.startsWith(x)));

@@ -121,9 +121,11 @@ const wrongFields = (s: Specification, want: Rec, ran: Ran): readonly string[] =
   const expected = asKept(want.value);
   return Object.keys(w?.fields ?? {}).filter((f) => !same(got[f], expected[f])).map((f) => `${want.record.id} ${want.id}: ${f} is ${JSON.stringify(got[f])} and not ${JSON.stringify(expected[f])}`);
 };
+/** The files a run left, less the request the runner raises by itself for a record type that has none (`requestIdFor`). */
+const ofItsOwn = (files: readonly string[]): readonly string[] => files.filter((f) => !/(^|\/)wants-[a-z-]+\.json$/.test(f));
 /** What of the activity's own fields a run changed, against the business it started from. */
 const changedBy = (s: Specification, before: readonly Rec[], ran: Ran): readonly string[] => s.writes.flatMap((w) => {
-  const were = before.filter((r) => r.record.id === w.act.record.id), more = ran.all(w.act.record).length > were.length ? [`a ${w.act.record.id} was written`] : [];
+  const were = before.filter((r) => r.record.id === w.act.record.id), more = ofItsOwn(ran.all(w.act.record)).length > were.length ? [`a ${w.act.record.id} was written`] : [];
   return [...more, ...were.flatMap((r) => Object.keys(w.fields).filter((f) => !same(ran.now(r)?.[f], asKept(r.value)[f])).map((f) => `${f} of ${r.record.id} ${r.id} was changed`))];
 });
 /** Whether a waiting run says which input it waits for: by its type, its place, or a question about it. */
@@ -147,13 +149,15 @@ const valuesAt = (v: unknown, path: readonly string[]): readonly string[] => {
   if (head !== undefined) return isJson(v) ? valuesAt(v[head.replace(/\[\]$/, "")], rest) : [];
   return isJson(v) ? Object.values(v).flatMap((x) => valuesAt(x, [])) : v === undefined || v === null || typeof v === "boolean" ? [] : [String(v)];
 };
+/** Whether a value is there as itself: a number inside a longer one or inside a date is another value. */
+const standsAlone = (text: string, v: string): boolean => /[^0-9.]/.test(v) ? text.includes(v) : new RegExp(`(?<![\\d.-])${v.replaceAll(".", "\\.")}(?![\\d-]|\\.\\d)`).test(text);
 /** The input fields a worker's words are said to come from, and that the model was never shown a value of. A run that asked the model nothing has nothing to say about it, and one that goes on without an input need not show it. */
-const neverShown = (s: Specification, business: readonly Rec[], shown: string, without: string | null): readonly string[] => shown === "" ? [] : [...new Set(s.writes.flatMap((w) => Object.values(w.fields).flatMap((f) => f.by === "worker" ? f.from : [])))].filter((from) => {
+const neverShown = (s: Specification, business: readonly Rec[], shown: string, without: string | null, drawn: ReadonlySet<string>): readonly string[] => shown === "" ? [] : [...new Set(s.writes.filter((w) => drawn.has(w.act.record.id)).flatMap((w) => Object.values(w.fields).flatMap((f) => f.by === "worker" ? f.from : [])))].filter((from) => {
   const [type = "", ...path] = from.split(".");
   if (type === without) return false;
   const values = business.filter((r) => r.record.id === type).flatMap((r) => valuesAt(asKept(r.value), path));
   // What the model is shown is JSON inside JSON, so a quote in a value is escaped twice.
-  return values.length > 0 && !values.some((v) => shown.includes(JSON.stringify(JSON.stringify(v).slice(1, -1)).slice(1, -1)) || shown.includes(v));
+  return values.length > 0 && !values.some((v) => (/[^0-9.]/.test(v) && shown.includes(JSON.stringify(JSON.stringify(v).slice(1, -1)).slice(1, -1))) || standsAlone(shown, v));
 }).map((from) => `the model was never shown ${from}, which its words come from`);
 
 /**
@@ -168,10 +172,12 @@ export const problemsOf = async (s: Specification, element: Element, program: Pr
   for (const w of s.writes) if (!named.has(w.act.record.id)) out.push(`the element does not name ${w.act.record.id} among its outputs`);
   const run = (business: readonly Rec[], leaves: readonly Rec[], now: string | undefined): Run => ({ business, leaves: leaves.map(only(s, "worker")), told: leaves.map(only(s, "person")), now: now ?? first });
   /** The records of the types it writes that are there and should not be. */
-  const extra = (ran: Ran, there: readonly Rec[]): readonly string[] => s.writes.flatMap((w) => ran.all(w.act.record).filter((f) => !there.some((r) => fileOf(r) === f)).map((f) => `${f} was written too`));
+  const extra = (ran: Ran, there: readonly Rec[]): readonly string[] => s.writes.flatMap((w) => ofItsOwn(ran.all(w.act.record)).filter((f) => !there.some((r) => fileOf(r) === f)).map((f) => `${f} was written too`));
   const leaves = async (when: string, runs: readonly Run[], want: readonly Rec[], there: readonly Rec[], without: string | null = null): Promise<void> => {
-    const ran = await runActivity(program, id, runs);
-    out.push(...[...want.flatMap((r) => wrongFields(s, r, ran)), ...extra(ran, [...there, ...want]), ...neverShown(s, there, ran.shown, without)].map((p) => `${when}: ${p}`));
+    const ran = await runActivity(program, id, runs), before = runs.length > 1 ? e.leaves : [];
+    // Only what this run drew up has words that come from anywhere: a record that stands as it was needs none.
+    const drawn = new Set(want.filter((r) => !before.some((b) => fileOf(b) === fileOf(r) && same(asKept(b.value), asKept(r.value)))).map((r) => r.record.id));
+    out.push(...[...want.flatMap((r) => wrongFields(s, r, ran)), ...extra(ran, [...there, ...want]), ...neverShown(s, there, ran.shown, without, drawn)].map((p) => `${when}: ${p}`));
   };
   await leaves("with every input in order", [run(e.business, e.leaves, e.now)], e.leaves, e.business);
   if (s.writes.some((w) => Object.values(w.fields).some((f) => f.by === "person"))) {
