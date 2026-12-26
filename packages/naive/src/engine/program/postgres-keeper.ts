@@ -16,7 +16,7 @@ import { versionOf } from "../../store/records.ts";
 import { engine as jobsEngine, JobsDatabase } from "../../store/postgres/jobs.ts";
 import { type Read, Records, type RecordsShape, type Session, type Value } from "../../store/postgres/records.ts";
 import { RecordMissing, requestFor } from "./import.ts";
-import { Keeper, type KeeperShape, type Writer, type Written, type Wrote } from "./keeper.ts";
+import { Keeper, type KeeperShape, type Rested, type Writer, type Written, type Wrote } from "./keeper.ts";
 import { type Saw, sawOf, type Seen, seenOf } from "./open-runs.ts";
 import type { Rec } from "./program.ts";
 import { onlyIdOf, typeAt } from "./records.ts";
@@ -103,7 +103,22 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
         const by = /^run:([^/]+)\/(.+)$/.exec(r.task), place = places.find((p) => typeAt(p) === r.type);
         return by === null || place === undefined ? [] : [{ place, id: r.id, run: by[1]!, task: by[2]!, by: r.via ?? r.person, person: r.via === null, at: r.at.toISOString(), hash: versionOf(r.value) }];
       }))),
-    rests: () => Effect.fail(notYet("which records rest on an older input")),
+    // The last draft counts with everything its version rests on, which also holds what the drafts it was built on became.
+    rests: (places, tasks) => asRun(Effect.gen(function* () {
+      const placeOf = new Map(places.map((p) => [typeAt(p), p])), kinds = [...placeOf.keys()];
+      const rows = yield* sql<{ type: string; id: string; task: string; reads: readonly Read[] }>`select v.type, v.id, substring(w.task from '^run:[^/]+/(.+)$') as task, w.reads
+        from version v cross join lateral (select coalesce(jsonb_agg(jsonb_build_object('type', r.on_type, 'id', r.on_id, 'n', r.on_n)), '[]') as reads from rests_on r where r.business = v.business and r.type = v.type and r.id = v.id and r.n = v.n) o
+        cross join lateral (select v.task, v.at, o.reads
+          union all select d.task, d.at, case when d.draft = v.draft then o.reads else draft_reads(d.draft) end from draft d
+            where d.business = v.business and d.type = v.type and d.id = v.id and (d.draft = v.draft or d.verdict = 'withdrawn' and d.at <= v.at and split_part(d.task, '/', 1) = split_part(v.task, '/', 1))) w
+        where v.type in ${sql.in(kinds)} and v.task like 'run:%' and substring(w.task from '^run:[^/]+/(.+)$') in ${sql.in(tasks)} order by w.at, v.n`;
+      const last = new Map<string, (typeof rows)[number]>();
+      for (const r of rows) { const key = `${r.type}/${r.id} ${r.task}`; last.delete(key); last.set(key, r); }
+      const wanted = [...last.values()].flatMap((r) => r.reads);
+      const values = wanted.length ? yield* sql<Read & { readonly value: Value }>`select v.type, v.id, v.n, v.value from version v join (select distinct x.type, x.id, x.n from jsonb_to_recordset(${JSON.stringify(wanted)}::text::jsonb) x(type text, id text, n int)) x on x.type = v.type and x.id = v.id and x.n = v.n` : [];
+      const read = new Map(values.map((v) => [`${v.type}/${v.id} ${v.n}`, versionOf(v.value)]));
+      return [...last.values()].map((r): Rested => ({ place: placeOf.get(r.type)!, id: r.id, task: r.task, on: r.reads.flatMap((x) => { const place = placeOf.get(x.type), was = read.get(`${x.type}/${x.id} ${x.n}`); return place === undefined || was === undefined ? [] : [{ place, id: x.id, read: was }]; }) }));
+    })),
     // Nobody types a name here: whoever holds the key is who answers.
     meant: (name) => Effect.succeed(person.via !== null ? { why: `an assistant is signed in here for ${person.person}` } : name === person.person ? { by: name } : { why: `${name} is not who is signed in here` }),
     held: (place, by) => Effect.map(waiting(place), (ds) => ds.filter((d) => by === undefined || d.task?.startsWith(`run:${by}/`) === true).map((d): Rec => ({ id: d.id, value: d.value, held: d.draft }))),

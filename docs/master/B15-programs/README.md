@@ -187,7 +187,7 @@ Later tasks of a run see the drafts it wrote, marked held. What they build on on
 
 Tracked implementation boundaries preserved verbatim for the view:
 
-Not built: the retire guard on a pinned version (rv-noguard, D13 versioned deploys) and the breaking-change check, `basedOn` and derived freshness, input answers, the person wait, outside-call deadlines, the retire act, model fixtures and evaluation sets, run budgets and run ending.
+Not built: the retire guard on a pinned version (rv-noguard, D13 versioned deploys) and the breaking-change check, showing a person that an output is stale and asking for its re-run, input answers, the person wait, outside-call deadlines, the retire act, model fixtures and evaluation sets, run budgets and run ending.
 
 Not built (owner F-master): a record type, an owning element and a version for a recipe and its experiment log.
 
