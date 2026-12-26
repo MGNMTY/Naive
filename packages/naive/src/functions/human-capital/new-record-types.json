@@ -1,5 +1,5 @@
 {
- "note": "A proposal, not agreed yet, and read by no generator: the record types Human Capital's documents need, each written the way record-types.json writes one, and the two lifecycles main does not have. closes lists, for each type, the contents of document-contents.json that it settles. writers lists the activities that write it. worked_out lists the contents that code works out, so nothing stores them. new-types.ts says why each type is a record. When a person agrees them they move to record-types.json and this file goes.",
+ "note": "A proposal, not agreed yet, and read by no generator: the record types Human Capital's documents need, each written the way record-types.json writes one, and the two lifecycles main does not have. closes lists, for each type, the contents of document-contents.json that it settles. writers lists the activities that write it. added gives the fields a type on main needs besides. worked_out lists the contents that code works out, so nothing stores them. new-types.ts says why each type is a record. When a person agrees them they move to record-types.json and this file goes.",
  "shapes": {
   "opening": {
    "start": "opened",
@@ -639,6 +639,12 @@
   "recruiting-event": ["7.2.2", "7.2.2.2"],
   "succession-plan": ["7.3.3", "7.3.3.4", "7.3.3.4.1", "7.3.3.4.2", "7.3.3.4.4"],
   "work-assignment": ["7.6.3", "7.6.3.1"]
+ },
+ "added": {
+  "training-record": {
+   "result.test_version": {"type": "string", "minLength": 1, "description": "Which version of the test was given, in the words of whoever made it"},
+   "result.watched_by": {"type": "string", "minLength": 1, "description": "Who watched the test being sat: a person of the business, or the outside firm that ran it"}
+  }
  },
  "worked_out": [
   {"activity": "7.1.2.5", "item": "How things stand today, as counts of groups and never about a named person", "drafted": "inclusion-plan.today[].count"},

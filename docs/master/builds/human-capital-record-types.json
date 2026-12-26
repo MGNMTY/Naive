@@ -8,10 +8,12 @@
     "kinds": [],
     "effect": [],
     "edge_cases": [],
-    "acceptance": ["packages/naive/src/functions/human-capital/new-types-test.ts"],
+    "acceptance": ["packages/naive/src/functions/human-capital/new-types-acceptance-test.ts"],
     "skeleton": "a41ebd02ef3b2693415a2d137428315e7b35c0b5",
     "frozen": [
+      "packages/naive/src/functions/human-capital/new-types-acceptance-test.ts",
       "packages/naive/src/functions/human-capital/new-types-test.ts",
+      "packages/naive/src/functions/human-capital/new-types-for-tests.ts",
       "packages/naive/src/functions/human-capital/new-types.ts",
       "packages/naive/src/functions/human-capital/new-record-types.json"
     ],

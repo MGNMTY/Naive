@@ -1,102 +1,20 @@
-// The record types Human Capital's documents need (new-types.ts, new-record-types.json), as acceptance tests.
+// Holds the proposed record types (new-types.ts, new-record-types.json) to the register, the schemas and the catalog's own
+// checks, and proves the acceptance check: it passes a build made from the proposal, and catches one made wrong, one way at
+// a time. It says nothing about whether a type is built, so it passes today. new-types-acceptance-test.ts does that.
 //   node packages/naive/src/functions/human-capital/new-types-test.ts
-//
-// First the proposal is held to the register, the schemas and the catalog's own checks, which passes today. Then the
-// acceptance check runs on a build made from the proposal, right and then wrong one way at a time, so it is known to pass a
-// right build and to catch a wrong one. Last it runs on the repository, and fails for each type until a person agreed it
-// and it is built. Every record here is made from its schema with test values.
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { definesPath, type Register } from "../../checks/check-document-contents.ts";
-import { schemaHasPath, parseFieldPath } from "../../core/field-path.ts";
+import { definesPath } from "../../checks/check-document-contents.ts";
 import { PACKAGE_FUNCTION } from "../../core/venture-paths.ts";
 import { readDataModel } from "../../records/index.ts";
-import { type Catalog, type CatalogEntry, catalogProblems, schemaOf, type Shapes } from "../../records/record-catalog.ts";
-import { type Json, registryOf, type Schema, Validator } from "../../records/validate.ts";
+import { type Catalog, type CatalogEntry, catalogProblems, schemaOf } from "../../records/record-catalog.ts";
+import { registryOf } from "../../records/validate.ts";
 import { elements } from "./elements.ts";
+import { closesOf, differences, has, missing, type Node, onMain, proposal, register, shapes, type World } from "./new-types-for-tests.ts";
 import { CHOICES, ELSEWHERE, FACTS, FOLDED, WORKED_OUT } from "./new-types.ts";
 
-type Closes = { readonly activity: string; readonly item: string; readonly field: string; readonly as: "held" | "partly" | "named" };
-type Proposal = {
-  readonly shapes: Shapes; readonly types: readonly CatalogEntry[];
-  readonly closes: Readonly<Record<string, readonly Closes[]>>;
-  readonly writers: Readonly<Record<string, readonly string[]>>;
-  readonly worked_out: readonly { readonly activity: string; readonly item: string }[];
-};
-type Item = { readonly state: string; readonly fields: readonly string[]; readonly holder?: string | null; readonly note?: string | null };
-type Node = Readonly<Record<string, unknown>>;
-
-const read = <T>(path: string): T => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as T;
-const proposal = read<Proposal>("./new-record-types.json");
-const register = read<Register>("./document-contents.json");
-const built = read<Catalog>("./record-types.json").types;
-const shapes: Shapes = { ...proposal.shapes, ...read<{ readonly shapes: Shapes }>("../../records/lifecycle-shapes.json").shapes };
-const onMain = new Set(readDataModel().records.map((r) => r.id));
-const contentOf = (activity: string, item: string): Item | undefined => register.rows.find((r) => r.activity === activity)?.contents.find((i) => i.item === item);
-const closesOf = (id: string): readonly Closes[] => proposal.closes[id] ?? [];
 const NEW = proposal.types.map((t) => t.id);
-
-/** Whether a schema has a path. */
-const has = (schema: unknown, path: string): boolean => {
-  const steps = parseFieldPath(path);
-  return steps !== null && schemaHasPath(schema as never, steps);
-};
-/** Every path of a schema, as the register writes one. */
-const pathsOf = (s: Node, at = ""): string[] => Object.entries((s["properties"] ?? {}) as Readonly<Record<string, Node>>).flatMap(([k, v]) => {
-  const inner = v["type"] === "array" ? (v["items"] ?? {}) as Node : v, path = `${at}${k}${v["type"] === "array" ? "[]" : ""}`;
-  return [path, ...pathsOf(inner, `${path}.`)];
-});
-/** One record that fills every field of a schema with a test value. */
-const example = (s: Node): unknown => {
-  if (Array.isArray(s["enum"])) return s["enum"][0] as unknown;
-  if (s["type"] === "object") return Object.fromEntries(Object.entries((s["properties"] ?? {}) as Readonly<Record<string, Node>>).map(([k, v]) => [k, example(v)]));
-  if (s["type"] === "array") return [example((s["items"] ?? { type: "string" }) as Node)];
-  if (s["type"] === "boolean") return true;
-  if (s["type"] === "integer" || s["type"] === "number") return typeof s["minimum"] === "number" ? s["minimum"] : 1;
-  if (s["format"] === "date") return "2027-01-15";
-  if (s["format"] === "date-time") return "2027-01-15T10:00:00Z";
-  if (s["format"] === "uri") return "https://example.test/a";
-  const pattern = typeof s["pattern"] === "string" ? s["pattern"] : null;
-  if (pattern === null) return "TEST ONLY";
-  const fits = ["test-only", "USD", "US", "10:00", "2027-01", "-05:00", "P30D", "11-1011.00", "7.1"].find((v) => new RegExp(pattern).test(v));
-  assert.ok(fits !== undefined, `the test has no value for ${pattern}`);
-  return fits;
-};
-const problemsOf = (id: string, schema: unknown, value: unknown): readonly string[] =>
-  new Validator(new Map([...registryOf(), [`${id}.schema.json`, schema as Schema]])).validate(value as Json, schema as Schema, `${id}.schema.json`).map((p) => `${p.path}: ${p.message}`);
-
-/** What the acceptance check looks at: the repository, or a build made from the proposal. */
-type World = {
-  readonly type: (_id: string) => CatalogEntry | undefined;
-  readonly schema: (_id: string) => Node | undefined;
-  readonly writes: (_activity: string) => readonly string[];
-  readonly content: (_activity: string, _item: string) => Item | undefined;
-};
-
-/** What is still missing before a type is there and its contents are settled. Empty when it is done. */
-const missing = (want: CatalogEntry, w: World): string[] => {
-  const got = w.type(want.id), schema = w.schema(want.id);
-  if (!got || !schema) return [`no record type ${want.id} exists`];
-  const right = example(schemaOf(want, shapes)) as Node, out: string[] = [];
-  if (got.data !== want.data) out.push(`its class is ${got.data}, not ${want.data}`);
-  if (got.lifecycle !== want.lifecycle) out.push(`its lifecycle is ${String(got.lifecycle)}, not ${String(want.lifecycle)}`);
-  out.push(...pathsOf(want as Node).filter((p) => !has(schema, p.replace(/\[\]$/, ""))).map((p) => `its schema has no ${p}`));
-  out.push(...problemsOf(want.id, schema, right).map((p) => `it refuses a right record: ${p}`));
-  for (const f of want.required ?? []) if (!problemsOf(want.id, schema, Object.fromEntries(Object.entries(right).filter(([k]) => k !== f))).length) out.push(`it takes a record with no ${f}`);
-  if (!problemsOf(want.id, schema, { ...right, not_a_field: "x" }).length) out.push("it takes a field nobody defined");
-  out.push(...(proposal.writers[want.id] ?? []).filter((a) => !w.writes(a).includes(want.id)).map((a) => `${a} does not write it`));
-  out.push(...unsettled(want.id, w));
-  return out;
-};
-/** The contents a type should settle that the register does not show settled. */
-const unsettled = (id: string, w: World): string[] => closesOf(id).flatMap((c) => {
-  const item = w.content(c.activity, c.item), at = `${c.activity} "${c.item}"`;
-  if (c.as === "named") return item?.holder === id ? [] : [`${at} does not name it as its holder`];
-  if (item?.state !== "held" && item?.state !== c.as) return [`${at} is ${item?.state ?? "not in the register"}, not ${c.as}`];
-  return item.fields.includes(`${id}.${c.field}`) ? [] : [`${at} is not held by ${c.field}`];
-});
-const short = (all: readonly string[]): string => `${all.slice(0, 3).join("; ")}${all.length > 3 ? `; and ${all.length - 3} more` : ""}`;
 
 describe("the proposal", () => {
   test("every content no record type can hold is settled by one list, and by one only", () => {
@@ -129,6 +47,9 @@ describe("the proposal", () => {
       assert.equal(c.as !== "named", proposal.writers[t.id]?.includes(c.activity), `${t.id} is ${c.as} for ${c.activity}`);
     }
   });
+  test("a field added to a type on main is not there yet, and its part of the record is", () => {
+    for (const [id, fields] of Object.entries(proposal.added)) for (const path of Object.keys(fields)) assert.ok(!definesPath(id, path) && definesPath(id, path.split(".").slice(0, -1).join(".")), `${id}.${path}`);
+  });
   test("every writer is an element of this function", () => {
     assert.deepEqual(Object.values(proposal.writers).flat().filter((a) => !elements.some((e) => e.id === a)), []);
   });
@@ -136,43 +57,62 @@ describe("the proposal", () => {
 
 describe("the acceptance check", () => {
   const world = (t: CatalogEntry): World => ({
-    type: () => t, schema: () => schemaOf(t, shapes) as Node, writes: (a) => (proposal.writers[t.id]?.includes(a) ? [t.id] : []),
+    type: () => t, schema: () => clone(schemaOf(t, shapes)), refs: () => t.refs ?? [], writes: (a) => (proposal.writers[t.id]?.includes(a) ? [t.id] : []),
     content: (activity, item) => {
       const c = closesOf(t.id).find((x) => x.activity === activity && x.item === item);
       return c && (c.as === "named" ? { state: "absent", fields: [], holder: t.id } : { state: c.as, fields: [`${t.id}.${c.field}`] });
     },
   });
+  const clone = (v: unknown): Node => JSON.parse(JSON.stringify(v)) as Node;
   test("it passes a build that does what the proposal says", () => {
     for (const t of proposal.types) assert.deepEqual(missing(t, world(t)), [], t.id);
   });
-  const catches = (name: string, wrong: (_t: CatalogEntry, _w: World) => World, says: RegExp): void => {
-    test(`it catches ${name}`, () => { for (const t of proposal.types) assert.match(missing(t, wrong(t, world(t))).join("; "), says, t.id); });
+  test("it finds nothing wrong with the types this function has on main, compared with their own catalog", () => {
+    const registry = registryOf(), records = readDataModel().records;
+    const types = (JSON.parse(readFileSync(new URL("./record-types.json", import.meta.url), "utf8")) as Catalog).types;
+    for (const t of types) {
+      assert.deepEqual(differences(clone(schemaOf(t, shapes)), registry.get(`${t.id}.schema.json`) as Node), [], t.id);
+      assert.deepEqual((records.find((r) => r.id === t.id)?.refs ?? []).map(({ field, to }) => ({ field, to })), t.refs ?? [], t.id);
+    }
+  });
+  test("it passes a build that puts a description better", () => {
+    for (const t of proposal.types) assert.deepEqual(missing(t, { ...world(t), type: () => ({ ...t, description: "Other words", why: "Other words" }) }), [], t.id);
+  });
+  /** Runs the check on each type built wrong in one way. A way that a type has no place for, such as a word left out of a list it does not have, is passed over, and some type must have one. */
+  const catches = (name: string, wrong: (_t: CatalogEntry, _w: World) => World | null, says: RegExp): void => {
+    test(`it catches ${name}`, () => {
+      const tried = proposal.types.flatMap((t) => { const w = wrong(t, world(t)); return w ? [{ t, w }] : []; });
+      assert.ok(tried.length > 0, "no type has a place for this");
+      for (const { t, w } of tried) assert.match(missing(t, w).join("; "), says, t.id);
+    });
   };
-  catches("a type in the wrong class", (t, w) => ({ ...w, type: () => ({ ...t, data: "reference" }) }), /its class is reference/);
-  catches("another lifecycle", (t, w) => ({ ...w, type: () => ({ ...t, lifecycle: "run" }) }), /its lifecycle is run/);
-  catches("a field left out", (t, w) => ({ ...w, schema: () => schemaOf({ ...t, properties: Object.fromEntries(Object.entries(t.properties).slice(0, -1)) }, shapes) as Node }), /its schema has no/);
-  catches("a required field nobody asks for", (t, w) => ({ ...w, schema: () => ({ ...schemaOf(t, shapes), required: [] }) }), /it takes a record with no/);
-  catches("a schema that takes anything", (t, w) => ({ ...w, schema: () => ({ ...schemaOf(t, shapes), additionalProperties: true }) }), /it takes a field nobody defined/);
+  /** The first part of a schema, at any depth below the record itself, that `is` picks, changed by `to`. Null when there is none. */
+  const inside = (t: CatalogEntry, is: (_n: Node) => boolean, to: (_n: Node) => Node): Node | null => {
+    let done = false;
+    const walk = (n: unknown, top: boolean): unknown => {
+      if (typeof n !== "object" || n === null || Array.isArray(n)) return n;
+      if (!done && !top && is(n as Node)) { done = true; return to(n as Node); }
+      return Object.fromEntries(Object.entries(n).map(([k, v]) => [k, walk(v, false)]));
+    };
+    const s = walk(clone(schemaOf(t, shapes)), true) as Node;
+    return done ? s : null;
+  };
+  const without = (n: Node, key: string): Node => Object.fromEntries(Object.entries(n).filter(([k]) => k !== key));
+  const schemaIs = (w: World, schema: Node | null): World | null => (schema ? { ...w, schema: () => schema } : null);
+  catches("a type in the wrong class", (t, w) => ({ ...w, type: () => ({ ...t, data: "reference" }) }), /data is "reference"/);
+  catches("another lifecycle", (t, w) => ({ ...w, type: () => ({ ...t, lifecycle: "run" }) }), /lifecycle is "run"/);
+  catches("records kept in another folder", (t, w) => ({ ...w, type: () => ({ ...t, folder: "elsewhere" }) }), /folder is "elsewhere"/);
+  catches("fields that take anything", (t, w) => ({ ...w, schema: () => { const s = clone(schemaOf(t, shapes)); return { ...s, properties: Object.fromEntries(Object.keys(s["properties"] as Node).map((k) => [k, {}])) }; } }), /in the schema, \w+: type is nothing, not/);
+  catches("a field left out", (t, w) => schemaIs(w, clone(schemaOf({ ...t, properties: Object.fromEntries(Object.entries(t.properties).slice(0, -1)) }, shapes))), /there is no \w+/);
+  catches("a field nobody asked for", (t, w) => schemaIs(w, clone(schemaOf({ ...t, properties: { ...t.properties, extra_one: { type: "string" } } }, shapes))), /extra_one is there, and nobody asked for it/);
+  catches("a required field nobody asks for", (t, w) => schemaIs(w, { ...clone(schemaOf(t, shapes)), required: [] }), /the record: required is \[\]/);
+  catches("a required field inside a list or a part left out", (t, w) => schemaIs(w, inside(t, (n) => Array.isArray(n["required"]), (n) => without(n, "required"))), /in the schema, \S+: required is nothing/);
+  catches("a word missing from a list of words", (t, w) => schemaIs(w, inside(t, (n) => Array.isArray(n["enum"]) && n["type"] === undefined, (n) => ({ ...n, enum: (n["enum"] as readonly unknown[]).slice(1) }))), /enum is/);
+  catches("a date that takes any text", (t, w) => schemaIs(w, inside(t, (n) => n["format"] === "date", (n) => without(n, "format"))), /format is nothing, not "date"/);
+  catches("a list that holds another type", (t, w) => schemaIs(w, inside(t, (n) => n["type"] === "array", (n) => ({ ...n, items: { type: "boolean" } }))), /\[\]: type is "boolean"/);
+  catches("a schema that takes any field", (t, w) => schemaIs(w, { ...clone(schemaOf(t, shapes)), additionalProperties: true }), /additionalProperties is true/);
+  catches("a reference missing from the catalog", (t, w) => (t.refs?.length ? { ...w, type: () => ({ ...t, refs: t.refs?.slice(1) ?? [] }) } : null), /the catalog lacks the reference/);
+  catches("a reference missing from the data model", (t, w) => (t.refs?.length ? { ...w, refs: () => t.refs?.slice(1) ?? [] } : null), /the data model lacks the reference/);
   catches("a writer that does not write it", (_, w) => ({ ...w, writes: () => [] }), /does not write it/);
   catches("a content still open in the register", (_, w) => ({ ...w, content: () => ({ state: "absent", fields: [], holder: null }) }), /is absent, not|does not name it/);
-});
-
-describe("the repository", () => {
-  const registry = registryOf();
-  const outputs = (activity: string): readonly string[] => {
-    const e = elements.find((x) => x.id === activity);
-    if (!e || !("value" in e.outputs) || !Array.isArray(e.outputs.value)) return [];
-    return (e.outputs.value as readonly { readonly record?: { readonly id: string; readonly owed?: string } }[]).flatMap((o) => (o.record && o.record.owed === undefined ? [o.record.id] : []));
-  };
-  const today: World = { type: (id) => built.find((t) => t.id === id), schema: (id) => registry.get(`${id}.schema.json`) as Node | undefined, writes: outputs, content: contentOf };
-  for (const t of proposal.types) test(`${t.id} is a record type and settles ${closesOf(t.id).length} contents`, () => { const m = missing(t, today); assert.ok(!m.length, short(m)); });
-  test("training-record says which version of a test was given and who watched it", () => {
-    const m = [...["result.test_version", "result.watched_by"].filter((f) => !definesPath("training-record", f)).map((f) => `it has no ${f}`), ...unsettled("training-record", today)];
-    assert.ok(!m.length, short(m));
-  });
-  // Either answer to a choice settles its contents, so this asks only that some record type that exists holds each one.
-  for (const [id, c] of Object.entries(CHOICES)) test(`${id}: ${c.question} Its ${closesOf(id).length} contents have a holder`, () => {
-    const open = closesOf(id).filter((x) => { const i = contentOf(x.activity, x.item); return i?.state !== "held" && !(i?.holder && onMain.has(i.holder)); });
-    assert.ok(!open.length, short(open.map((x) => `${x.activity} "${x.item}"`)));
-  });
 });

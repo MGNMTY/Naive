@@ -9,7 +9,8 @@
 //   CHOICES       both answers work, so a person picks. Each has our recommendation
 //   ELSEWHERE     a type our documents wait for that another function's draft, or a shared one, owns. We do not add it
 //
-// new-types-test.ts holds this page to the register and the record schemas, and fails for each type until it is agreed and built.
+// new-types-test.ts holds this page to the register and the record schemas. new-types-acceptance-test.ts fails for each type
+// until it is agreed and built.
 
 /** Why each type is a fact, and the type on main that comes nearest with a field it would need and does not have. */
 export type Fact = { readonly fact: string; readonly near: { readonly type: string; readonly lacks: string } };
