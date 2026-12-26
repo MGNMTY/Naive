@@ -28,7 +28,10 @@ const answersOf = (f: Facts): readonly SurveyResponse[] => { const buyers = new 
 const textsOf = (s: SurveyResponse): readonly string[] => (s.answers ?? []).flatMap((a) => a.text ? [a.text] : []);
 
 /** How many orders each customer placed in each month. */
-const countsOf = (orders: readonly SalesOrder[]) => [...Map.groupBy(orders, (o) => `${o.customer} ${o.issue_date.slice(0, 7)}`).values()].map((of) => ({ customer: of[0]!.customer, month: of[0]!.issue_date.slice(0, 7), orders: of.length, days: of.map((o) => o.issue_date) }));
+const countsOf = (orders: readonly SalesOrder[]) => [...new Set(orders.map((o) => `${o.issue_date.slice(0, 7)} ${o.customer}`))].map((key) => {
+  const month = key.slice(0, 7), customer = key.slice(8), of = orders.filter((o) => o.customer === customer && o.issue_date.startsWith(month));
+  return { customer, month, orders: of.length, days: of.map((o) => o.issue_date) };
+});
 
 const cites = (r: Reason, ref: string): boolean => (r.citations ?? []).some((c) => c.ref === ref);
 const wrongWith = (f: Facts, p: LoyaltyProgram) => (w: Words): string | null => {

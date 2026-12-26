@@ -48,8 +48,8 @@ Definition: Sets and keeps the brand: how the business looks and sounds, why eac
 | Trigger | the mission, values or a primary segment change, or a mention arrives |
 | End state | brand and design system approved, every choice citing why |
 | Primary output | marketing-brand |
-| Outputs | marketing-brand (Stored); marketing-design-system (Stored); interaction (Stored); brand-performance (Computed) |
-| Inputs | mission (boundary); values (boundary); vision (boundary); stakeholder-profile (boundary); segment (function); competitor (boundary); marketing-message (function) |
+| Outputs | marketing-brand (Stored); marketing-design-system (Stored); interaction (Stored); decision-record (Stored); brand-performance (Computed) |
+| Inputs | mission (boundary); values (boundary); vision (boundary); stakeholder-profile (boundary); segment (function); competitor (boundary); marketing-message (function); interaction (own); marketing-design-system (own) |
 | Controls | publication policy (venture, person-only); typeface and image licences |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | brand choices with a cited reason; mentions read per week |
@@ -73,8 +73,8 @@ Definition: Decides how the business prices: the analysis, the rules for prices 
 | Trigger | validation pricing is accepted, a product or offer is added, or costs move past a line |
 | End state | a pricing strategy decision taken by the founder |
 | Primary output | decision: pricing strategy |
-| Outputs | pricing-analysis (Computed); decision: pricing strategy (Decision) |
-| Inputs | validation-pricing (boundary); product (boundary); service-offer (boundary); competitor (boundary); segment (function); business-model (boundary); money-summary (computed) |
+| Outputs | pricing-analysis (Computed); decision-record (Stored); decision: pricing strategy (Decision) |
+| Inputs | validation-pricing (boundary); product (boundary); service-offer (boundary); competitor (boundary); segment (function); business-model (boundary); price-list (function); value-proposition (boundary); goal (boundary); money-summary (computed) |
 | Controls | decision rights (venture); decision class strategy-or-constitution |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | days from validation pricing to decision; margin at the target price |
@@ -103,7 +103,7 @@ Definition: Chooses the channels through which the business reaches each target 
 | Trigger | a segment becomes primary, or a channel's performance crosses a line |
 | End state | every primary segment has a channel in testing or kept, and a customer journey |
 | Primary output | channel |
-| Outputs | channel (Stored); customer-journey (Stored); marketing-sitemap (Stored); execution roadmap (Compiled); request: channel capability (Request) |
+| Outputs | channel (Stored); customer-journey (Stored); marketing-sitemap (Stored); request (Stored); execution roadmap (Compiled); request: channel capability (Request) |
 | Inputs | segment (function); stakeholder-profile (boundary); customer-experience-strategy (boundary); constraints (boundary); budget (boundary); connection (boundary); marketing-message (function); channel-performance (computed) |
 | Controls | publication policy (venture, person-only); marketing matrix (Naive method-level reference, plans the sitemap) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
@@ -129,8 +129,8 @@ Definition: Measures how each channel performs against its target, finds what mo
 | Trigger | a period ends, or a channel's count crosses its target |
 | End state | every channel in use has computed performance against target and a verdict |
 | Primary output | channel |
-| Outputs | channel (Stored); channel-performance (Computed); site-presence (Computed) |
-| Inputs | channel (own); interaction (function); opportunity (function); campaign (function); marketing-sitemap (own); goal (boundary); money-summary (computed) |
+| Outputs | channel (Stored); decision-record (Stored); channel-performance (Computed); site-presence (Computed) |
+| Inputs | channel (own); interaction (function); opportunity (function); campaign (function); marketing-sitemap (own); goal (boundary); metric (boundary); metric-reading (boundary); money-summary (computed) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); marketing and sales agent (generate, judge); founder (decide, person store, contact) |
 | Measures | channels past their test period with no verdict (should be 0) |
@@ -158,7 +158,7 @@ Definition: Decides how the business speaks on each channel and when: the calend
 | Trigger | the period's plan is approved, or Strategy asks to communicate (C2.1 RO1, RO3, RO7) |
 | End state | every channel in use has a communication line, the calendar compiles, and the publish terms are current |
 | Primary output | communication strategy |
-| Outputs | communication strategy (Compiled); communication calendar (Compiled); channel (Stored); publish-terms (Stored); request: internal communication (Request) |
+| Outputs | communication strategy (Compiled); communication calendar (Compiled); channel (Stored); campaign (Stored); publish-terms (Stored); request: internal communication (Request) |
 | Inputs | channel (own); marketing-plan (function); campaign (function); marketing-brand (own); marketing-message (function); mission (boundary); vision (boundary); strategy brief (computed) |
 | Controls | publication policy (venture, person-only); consent gates marketing email and messages (C5) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
@@ -184,8 +184,8 @@ Definition: Designs a program that rewards customers for coming back, enrols mem
 | Trigger | repeat customers cross a line the founder set, or the program's review falls due |
 | End state | a program approved with its published terms recorded as an obligation, or the founder declines one |
 | Primary output | loyalty-program |
-| Outputs | loyalty-program (Stored); customer-account (Stored); interaction (Stored); loyalty-performance (Computed); request: record obligation (Request) |
-| Inputs | customer-account (function); relationship (venture); sales-order (function); segment (function); obligation (boundary); customer-measures (computed); money-summary (computed) |
+| Outputs | loyalty-program (Stored); customer-account (Stored); interaction (Stored); campaign (Stored); decision-record (Stored); loyalty-performance (Computed); request: record obligation (Request) |
+| Inputs | customer-account (function); relationship (venture); sales-order (function); segment (function); channel (own); survey-response (boundary); obligation (boundary); customer-measures (computed); money-summary (computed) |
 | Controls | publication policy (venture, person-only); decision class public-commitment |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | active members; cost per redemption against margin |

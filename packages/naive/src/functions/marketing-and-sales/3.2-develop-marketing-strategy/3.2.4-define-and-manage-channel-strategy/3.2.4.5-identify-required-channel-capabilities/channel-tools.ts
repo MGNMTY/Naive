@@ -118,7 +118,7 @@ export const toolTasks = {
     finish: (r, f) => { const u = sized(f).find((x) => x.channel.id === r.id), capacity = (r.value as Partial<Channel>).capacity; return u?.tool && capacity ? { ...r, value: { ...r.value, capacity: { ...capacity, evidence: u.tool.id } } } : r; },
   }),
   [`${AT}.N3`]: task.worker.generate({
-    title: "Word an unanswered request again from the records as they are now", act: modify(Request, ["about", "basis"], names), reads: [Channel, Request], mayRead: [Connection], fills: ["id", "about"], prompt: prompts.again, refuse,
+    title: "Word an unanswered request again from the records as they are now", act: { ...modify(Request, ["about", "basis"], names), raisedHere: true }, reads: [Channel, Request], mayRead: [Connection], fills: ["id", "about"], prompt: prompts.again, refuse,
     each: (f) => asks(f).flatMap((a) => a.waits && stale(a, f) !== null ? [{ about: a.id, inputs: { ...shown(a.u, f), now: a.waits.about, no_longer_holds: stale(a, f) }, fixed: { basis: basisOf(a.u) } }] : []),
   }),
   [`${AT}.N4`]: task.worker.generate({
