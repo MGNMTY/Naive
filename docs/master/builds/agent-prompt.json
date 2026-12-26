@@ -28,7 +28,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/naive-agent-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2843c36edc10d4a15568ab406b42fce04b78cfeb",
     "frozen": [
       "packages/naive/src/interfaces/tests/naive-agent-test.ts"
     ],
