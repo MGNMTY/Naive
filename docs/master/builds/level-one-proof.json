@@ -1,0 +1,30 @@
+{
+  "id": "level-one-proof",
+  "realizes": [
+    "B1"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-302",
+    "EE-336"
+  ],
+  "no_design": "A repair of one guard to the rule its contract already states: the level 1 contract is verified only by a person.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-593",
+        "case": "If a proof leaves the level out or gives something that is not a whole number, then it is refused and the slot stays declared",
+        "test": "packages/naive/src/engine/kinds/element-slot-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/element-slot-test.ts"
+    ],
+    "skeleton": "TBD",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3"
+  }
+}
