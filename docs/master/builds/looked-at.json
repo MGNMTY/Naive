@@ -13,7 +13,7 @@
       { "source": "2026-12-25-what-a-run-lacks", "case": "RL-15: a state the first answer never set is asked for, with the state it has to be", "test": "packages/naive/src/engine/program/looked-at-test.ts" }
     ],
     "acceptance": ["packages/naive/src/engine/program/looked-at-test.ts"],
-    "skeleton": "",
+    "skeleton": "91101f7427e63bdce667a215671510ed5b3e44a9",
     "frozen": ["packages/naive/src/engine/program/looked-at-test.ts"],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8KNKDhauMMj29N1agywFW8G"
   }
