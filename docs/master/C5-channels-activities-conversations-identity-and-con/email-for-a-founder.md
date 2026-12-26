@@ -270,7 +270,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for one mail.
 | 5 | answered | one reminder, then nothing: [part 5](#5-how-an-invitation-can-end) |
 | 6 | answered | a reply that is told and also found is written once: [reaching an outside tool](reaching-an-outside-tool.md#4-what-comes-in) |
 | 7 | answered | a wrong address comes back, and a wrong person cannot be undone: [part 5](#5-how-an-invitation-can-end) |
-| 8 | open | not built: how many invitations a business may send in a day, below what Gmail allows |
+| 8 | open | not built: counting the interview invitations one mailbox sends in a day and stopping at 20, below what Gmail allows, and counting Naive's own mails to one person and stopping at 3 ([EE-586](../../decisions/EE-586.json)) |
 | 9 | answered | a sent mail cannot be taken back, so the yes covers the exact words: EM-3 in [part 7](#7-rules) |
 | 10 | answered | two founders and one guest give one mail: E-12 in [part 8](#8-the-use-cases-and-how-each-is-tested) |
 | 11 | answered | a founder who leaves takes their mailbox along, and nothing else: [part 6](#6-when-somebody-leaves-or-an-account-goes) |
