@@ -1,7 +1,7 @@
 {
   "id": "EE-577",
   "date": "2026-12-24",
-  "decision": "A competitor that no page proves is kept and marked as a guess, and the process goes on. Its name says that no page proves it, and an interview can prove it later. The process does not stop until one is proven. EE-547 still says what proves a claim: a page Naive opened itself. Not built on main.",
+  "decision": "A competitor that no page proves is kept and marked as a guess, and the process goes on. Its name says that no page proves it, and an interview can prove it later. The process does not stop until one is proven. EE-547 still says what proves a claim: a page Naive opened itself. Built on main for Strategy's first process (1.1.1), whose program marks such a competitor as a guess and goes on.",
   "why": "Torian chose \"Keep it, marked as a guess\" on 2026-12-24 at 18:15Z, on a card of 11:07Z (cmsg_01TRojivaFzywKqAKrsycdv8BwwXLsgpPpSks64GTSYU3B). His choice is the entry cmsg_01TRojivaFzywKqAKrsycdv8Hwm5eKoicwCP1bvai4V7Wp. From an empty start none of five names passed the three page tests, so Strategy's first process never finished. The other option was to run nothing after it until a name passed or a person wrote one.",
   "status": "in-force",
   "related": [
