@@ -62,7 +62,9 @@ export type Shape =
   /** An ISO 4217 currency code. */
   | { readonly is: "currency" }
   | { readonly is: "list"; readonly of: Shape; readonly min?: number }
-  | { readonly is: "group"; readonly fields: Fields };
+  | { readonly is: "group"; readonly fields: Fields }
+  /** A field another specification shapes. It is asked for here by name only, and only in a specification that says where the rest is. */
+  | { readonly is: "theirs" };
 
 /** One field: what it takes, and whether a record must carry it. */
 export type Field = { readonly shape: Shape; readonly required: boolean };
@@ -74,6 +76,7 @@ export const moment: Shape = { is: "moment" };
 export const flag: Shape = { is: "flag" };
 export const id: Shape = { is: "id" };
 export const currency: Shape = { is: "currency" };
+export const theirs: Shape = { is: "theirs" };
 const bounds = (min?: number, max?: number) => ({ ...(min === undefined ? {} : { min }), ...(max === undefined ? {} : { max }) });
 export const number = (min?: number, max?: number): Shape => ({ is: "number", ...bounds(min, max) });
 export const whole = (min?: number, max?: number): Shape => ({ is: "whole", ...bounds(min, max) });
@@ -108,6 +111,12 @@ export type Needed = {
   readonly right: readonly Example[];
   /** Records the built type must refuse, beside the ones wrongsOf works out from the right ones. */
   readonly wrong: readonly Wrong[];
+  /**
+   * Where the rest of the type is specified, when this asks only some fields of a type another specification owns.
+   * A fact has one specification, so such a part says nothing of the other fields a record must carry and gives no
+   * whole records: rules 6 and 8 ask less of it, and the owner's own specification asks the rest.
+   */
+  readonly elsewhere?: string;
 };
 
 /** A record type as the data model states it. */
@@ -184,6 +193,7 @@ export const fragmentOf = (s: Shape): Record<string, Json> => {
     case "currency": return { type: "string", pattern: "^[A-Z]{3}$" };
     case "list": return { type: "array", items: fragmentOf(s.of), ...(s.min === undefined ? {} : { minItems: s.min }) };
     case "group": return groupOf(s.fields);
+    case "theirs": return {};
   }
 };
 
@@ -226,6 +236,7 @@ const offOf = (s: Shape): readonly unknown[] => {
     case "currency": return [7, "usd"];
     case "list": return ["not a list", ...(s.min ? [[]] : [])];
     case "group": return ["not a group"];
+    case "theirs": return [];
   }
 };
 
@@ -264,12 +275,13 @@ const fills = (at: unknown, steps: readonly string[]): boolean => {
 /** Whether a record gives a value at a field path. */
 const filledAt = (record: Example, path: string): boolean => fills(record, path.replaceAll("[]", ".[]").split("."));
 
-const shapeFaults = (at: string, s: Shape): string[] => {
+const shapeFaults = (at: string, s: Shape, whole: boolean): string[] => {
   switch (s.is) {
     case "one": return s.of.length ? [] : [`${at} is one of no words`];
     case "number": case "whole": return s.min !== undefined && s.max !== undefined && s.min > s.max ? [`${at} has a least value above its greatest`] : [];
-    case "list": return s.of.is === "list" ? [`${at} is a list of lists, which no field path names`] : shapeFaults(`${at}[]`, s.of);
-    case "group": return Object.entries(s.fields).flatMap(([name, f]) => [...(NAME.test(name) ? [] : [`${at}.${name} is no field name`]), ...shapeFaults(`${at}.${name}`, f.shape)]);
+    case "list": return s.of.is === "list" ? [`${at} is a list of lists, which no field path names`] : shapeFaults(`${at}[]`, s.of, whole);
+    case "group": return Object.entries(s.fields).flatMap(([name, f]) => [...(NAME.test(name) ? [] : [`${at}.${name} is no field name`]), ...shapeFaults(`${at}.${name}`, f.shape, whole)]);
+    case "theirs": return whole ? [`${at} has no shape of its own, and nothing says where its shape is specified`] : [];
     default: return [];
   }
 };
@@ -289,7 +301,11 @@ export const specProblems = (n: Needed): string[] => {
     for (const f of h.fields) if (!places.has(f)) out.push(`${n.id}: ${h.activity} "${h.item}" rests on ${f}, which is not one of its fields`);
   }
   for (const name of Object.keys(n.fields)) if (name in COMMON) out.push(`${n.id}: ${name} is a field every record has, so it is not specified again`);
-  out.push(...shapeFaults(n.id, group(n.fields)).map((f) => `${n.id}: ${f.replace(`${n.id}.`, "")}`));
+  out.push(...shapeFaults(n.id, group(n.fields), n.elsewhere === undefined).map((f) => `${n.id}: ${f.replace(`${n.id}.`, "")}`));
+  if (n.elsewhere !== undefined) {
+    if (n.right.length || n.wrong.length) out.push(`${n.id}: it gives whole records, and the rest of it is specified elsewhere (${n.elsewhere})`);
+    return out;
+  }
   if (out.length) return out;
   const schema = schemaFor(n);
   if (n.right.length === 0) out.push(`${n.id}: it has no right record, so nothing shows what it takes`);
@@ -342,6 +358,7 @@ export const heldProblems = (n: Needed, rows: readonly Row[]): string[] => {
 };
 
 const shapeAt = (at: string, s: Shape, built: unknown): string[] => {
+  if (s.is === "theirs") return [];
   if (!isObject(built)) return [`${at} takes anything, and it is specified as ${show(fragmentOf(s))}`];
   const out: string[] = [];
   for (const [word, want] of Object.entries(fragmentOf(s))) {
@@ -369,27 +386,30 @@ export const shapeProblems = (n: Needed, schemaOf: SchemaOf): string[] => {
   return shapeAt(n.id, group(n.fields), built).map((p) => `${n.id}: ${p.startsWith(`${n.id}.`) ? p.slice(n.id.length + 1) : p.replace(n.id, "the record")}`);
 };
 
-const requiredAt = (at: string, fields: Fields, built: unknown, common: readonly string[]): string[] => {
+const requiredAt = (at: string, fields: Fields, built: unknown, common: readonly string[], part: boolean): string[] => {
   if (!isObject(built)) return [];
   const got = Array.isArray(built["required"]) ? built["required"].filter((r): r is string => typeof r === "string" && !common.includes(r)) : [];
   const want = Object.entries(fields).filter(([, f]) => f.required).map(([name]) => name);
   const out = [
     ...want.filter((w) => !got.includes(w)).map((w) => `${at}${w} may be left out, and a record must carry it`),
-    ...got.filter((g) => !want.includes(g)).map((g) => `${at}${g} must be carried, and the specification lets a record leave it out`),
+    ...(part ? [] : got.filter((g) => !want.includes(g)).map((g) => `${at}${g} must be carried, and the specification lets a record leave it out`)),
   ];
   const props = isObject(built["properties"]) ? built["properties"] : {};
   for (const [name, f] of Object.entries(fields)) {
     const below = inside(f.shape), next = props[name];
-    if (below) out.push(...requiredAt(`${at}${name}${below.step}`, below.fields, f.shape.is === "list" && isObject(next) ? next["items"] : next, []));
+    if (below) out.push(...requiredAt(`${at}${name}${below.step}`, below.fields, f.shape.is === "list" && isObject(next) ? next["items"] : next, [], part));
   }
   return out;
 };
 
-/** Rule 6: the fields a record must carry are the specified ones and no others, in the record and in every group. Its id is the catalog's to require. */
+/**
+ * Rule 6: the fields a record must carry are the specified ones and no others, in the record and in every group. Its
+ * id is the catalog's to require. A part of a type specified elsewhere asks only that its own are carried.
+ */
 export const requiredProblems = (n: Needed, schemaOf: SchemaOf): string[] => {
   const built = schemaOf(n.id);
   if (!isObject(built)) return [`${n.id}: it has no schema, so nothing says which fields a record must carry`];
-  return requiredAt("", n.fields, built, Object.keys(COMMON)).map((p) => `${n.id}: ${p}`);
+  return requiredAt("", n.fields, built, Object.keys(COMMON), n.elsewhere !== undefined).map((p) => `${n.id}: ${p}`);
 };
 
 /** Rule 7: each reference points at the specified record type in the data model, and no other field of it is made a reference. */
@@ -407,8 +427,12 @@ export const refProblems = (n: Needed, refs: RefsOf): string[] => {
   ];
 };
 
-/** Rule 8: its schema takes every right record and refuses every wrong one, the given ones and the ones worked out. */
+/**
+ * Rule 8: its schema takes every right record and refuses every wrong one, the given ones and the ones worked out.
+ * A part of a type specified elsewhere gives no whole record, so the owner's specification asks this of the type.
+ */
 export const exampleProblems = (n: Needed, refusals: Refusals): string[] => {
+  if (n.elsewhere !== undefined) return [];
   if (refusals(n.id, {}) === null) return [`${n.id}: it has no schema, so nothing takes its right records or refuses a wrong one`];
   return [
     ...n.right.flatMap((r, i) => (refusals(n.id, r) ?? []).map((f) => `${n.id}: its schema refuses right record ${i + 1} at ${f}`)),

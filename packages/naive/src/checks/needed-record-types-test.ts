@@ -5,7 +5,7 @@ import { schemaHasPath } from "../core/field-path.ts";
 import type { Item, Row } from "./check-document-contents.ts";
 import {
   changed, exampleProblems, group, heldProblems, list, may, modelProblems, must, one, pathsOf, placesOf, ref, refProblems, refusalsOf, requiredProblems, schemaFor,
-  schemaProblems, shapeProblems, specProblems, targetProblems, text, whole, without, wrongsOf, writerProblems,
+  schemaProblems, shapeProblems, specProblems, targetProblems, text, theirs, whole, without, wrongsOf, writerProblems,
   type Example, type Needed, type Ref, type TypeEntry,
 } from "./needed-record-types.ts";
 
@@ -53,6 +53,10 @@ const over = (schema: unknown) => ({
   refusals: (_type: string, record: Example) => (schema === null ? null : refusalsOf(schema, record)),
 });
 const good = over(asBuilt);
+/** Every field there by name, each taking anything. */
+function looseSchema() {
+  return { type: "object", properties: { id: {}, code: {}, kind: {}, part: {}, steps: { type: "array", items: { type: "object", properties: { minutes: {}, note: {} } } } } };
+}
 /** The built schema with one property replaced, or with one more key at the top. */
 const withProperty = (name: string, value: unknown): Built => ({ ...asBuilt, properties: { ...asBuilt.properties, [name]: value as Readonly<Record<string, unknown>> } });
 const stepsWith = (more: Readonly<Record<string, unknown>>): Built => {
@@ -165,12 +169,21 @@ ok("a schema that takes a field nobody specified fails", has(exampleProblems(nee
 ok("a schema that takes a wrong record the specification gives fails", has(exampleProblems(needed, over(stepsWith({ properties: { minutes: { type: "integer" }, note: { type: "string", minLength: 1 } } })).refusals), "its schema takes a wrong record: a step that takes less than no time"));
 ok("a schema that takes every right record and refuses every wrong one passes", exampleProblems(needed, good.refusals).length === 0, exampleProblems(needed, good.refusals));
 
+// A part of a type another specification owns: it asks some fields and says nothing of the rest.
+const part: Needed = { ...needed, fields: { ...needed.fields, colour: may(theirs) }, right: [], wrong: [], elsewhere: "the paint shop's specification" };
+const theirBuilt = { ...withProperty("colour", { enum: ["red", "green"] }), required: [...asBuilt.required, "colour"] };
+ok("a part of a type specified elsewhere is sound with no whole record and a field shaped there", specProblems(part).length === 0, specProblems(part));
+ok("a part that gives whole records fails, because it does not know the rest of the type", has(specProblems({ ...part, right: [right] }), "it gives whole records"));
+ok("a whole specification with a field shaped nowhere fails", has(specProblems({ ...part, elsewhere: undefined } as unknown as Needed), "colour has no shape of its own"));
+ok("a field shaped elsewhere is asked for by name and its shape is not judged here", shapeProblems(part, () => theirBuilt).length === 0 && has(schemaProblems(part, good.defines), "does not define colour"));
+ok("a part still fails on a field of its own with another shape", has(shapeProblems(part, () => ({ ...theirBuilt, properties: { ...theirBuilt.properties, code: { type: "number" } } })), "code has type"));
+ok("a part lets the owner require fields it does not name", requiredProblems(part, () => theirBuilt).length === 0, requiredProblems(part, () => theirBuilt));
+ok("a part still fails when a field it says a record must carry may be left out", has(requiredProblems(part, () => ({ ...theirBuilt, required: ["id", "colour"] })), "code may be left out"));
+ok("a part asks nothing of whole records", exampleProblems(part, over(looseSchema()).refusals).length === 0);
+
 // The hole. A schema with every field there by name, each taking anything: what a builder who read only the field
 // names would write. The first four rules cannot tell it from the type as specified. The last four can.
-const loose = {
-  type: "object",
-  properties: { id: {}, code: {}, kind: {}, part: {}, steps: { type: "array", items: { type: "object", properties: { minutes: {}, note: {} } } } },
-};
+const loose = looseSchema();
 const bad = over(loose);
 ok("the loose schema defines every field by name, so the rule that asks only for names passes it", schemaProblems(needed, bad.defines).length === 0, schemaProblems(needed, bad.defines));
 ok("the loose schema is in a data model that states its owner and class, so that rule passes it too", modelProblems(needed, built).length === 0);
