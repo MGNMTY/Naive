@@ -50,15 +50,215 @@
       "type": "object",
       "required": ["reason", "from"],
       "additionalProperties": false,
-      "description": "Why it was won or lost, for a closed opportunity (win-loss analysis)",
+      "description": "Why it was won or lost, for a closed opportunity (win-loss analysis), with when we were told and how we compared",
       "properties": {
         "reason": { "type": "string", "minLength": 1, "description": "The main reason, in a sentence" },
-        "category": { "enum": ["product", "price", "positioning", "timing", "competitor", "relationship", "no-decision", "other"], "description": "The kind of reason, so reasons can be counted" },
+        "category": {
+          "enum": ["product", "price", "positioning", "timing", "competitor", "relationship", "no-decision", "other"],
+          "description": "The kind of reason, so reasons can be counted"
+        },
         "from": { "enum": ["buyer", "seller"], "description": "Who gave the reason: the buyer in a win-loss interview, or the seller's own account" },
-        "competitor": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The competitor record id that won or lost against the venture, when there was one" }
+        "competitor": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The competitor record id that won or lost against the venture, when there was one"
+        },
+        "notified_on": { "type": "string", "format": "date", "description": "The day the customer told us the result" },
+        "winning_price": {
+          "type": "object",
+          "required": ["value", "currency"],
+          "additionalProperties": false,
+          "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } },
+          "description": "The price of the winning offer, when the customer shared it and it was not ours"
+        },
+        "our_rank": { "type": "integer", "minimum": 1, "description": "Where our offer placed among those judged, when the customer shared it" },
+        "winner": { "type": "string", "description": "Who won, by name, when it was not us and there is no competitor record for them" },
+        "offers_judged": { "type": "integer", "minimum": 1, "description": "How many offers the buyer judged, when they said" }
       }
     },
     "owner": { "type": "string", "description": "Who works the opportunity: a person or a role id" },
-    "note": { "type": "string" }
+    "note": { "type": "string" },
+    "current_solution": {
+      "type": "object",
+      "description": "What the buyer uses today in place of our offer, and how open they are to leaving it",
+      "required": ["what"],
+      "additionalProperties": false,
+      "properties": {
+        "what": { "type": "string", "description": "How the buyer meets this need today: a product, a supplier, their own people, or nothing" },
+        "scale": { "type": "string", "description": "How much of it there is, such as the hours, orders or people involved" },
+        "supplier": { "type": "string", "description": "Who supplies it, by name, when there is no competitor record for them" },
+        "competitor": { "type": "string", "description": "The competitor id that supplies it, when there is a record for one" },
+        "price": { "type": "string", "description": "What they pay for it, as they told us" },
+        "view": { "type": "string", "description": "What they think of it, in their own words where they gave them" },
+        "openness": { "enum": ["ready", "open", "reluctant", "committed", "unknown"], "description": "How ready they are to switch" },
+        "committed_until": { "type": "string", "format": "date", "description": "The date they are tied to it, when a contract holds them" },
+        "our_advantage": { "type": "string", "description": "Where our offer is better for this buyer, and what shows it" }
+      }
+    },
+    "buying_roles": {
+      "type": "array",
+      "description": "The people at the buyer who take part in this purchase or are affected by it, the part each plays and where each stands. A person is named by party id, never by contact details. The one person who can release the money and the one who sells for us inside are named under qualification",
+      "items": {
+        "type": "object",
+        "description": "One person's part in the purchase",
+        "required": ["role"],
+        "additionalProperties": false,
+        "properties": {
+          "party": { "type": "string", "description": "The party id of the person, when there is a record for them" },
+          "role": {
+            "enum": ["initiator", "user", "influencer", "decider", "buyer", "gatekeeper", "affected"],
+            "description": "The part they play in the purchase"
+          },
+          "stance": { "enum": ["for", "neutral", "against", "unknown"], "description": "Where they stand on buying from us" },
+          "reached": { "type": "boolean", "description": "Whether we have spoken with them ourselves" },
+          "plan": { "type": "string", "description": "What we will do to win or keep their support" },
+          "title": { "type": "string", "description": "Their job at the buyer, in the buyer's words" },
+          "wants": { "type": "string", "description": "What they want out of the purchase" }
+        }
+      }
+    },
+    "funding": {
+      "type": "object",
+      "description": "Whether the buyer has the money for this purchase, how much and where it comes from",
+      "additionalProperties": false,
+      "properties": {
+        "secured": { "enum": ["unknown", "none", "requested", "approved"], "description": "How far the money has got" },
+        "source": { "type": "string", "description": "The budget, grant or fund it comes from" },
+        "available_from": { "type": "string", "description": "The first day it can be spent", "format": "date" },
+        "amount": {
+          "type": "object",
+          "required": ["value", "currency"],
+          "additionalProperties": false,
+          "description": "The most the buyer says it can spend on this, when they said",
+          "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+        }
+      },
+      "required": ["secured"]
+    },
+    "partner": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The partner id that brought or is selling this opportunity, when a sales partner is involved"
+    },
+    "pursuit": {
+      "type": "object",
+      "description": "The judgment on whether to pursue this opportunity: how it fits the business, how it ranks and who decided",
+      "required": ["call"],
+      "additionalProperties": false,
+      "properties": {
+        "call": { "enum": ["pursue", "nurture", "decline"], "description": "Pursue it, keep in touch until a better time, or turn it down" },
+        "priority": { "enum": ["hot", "warm", "cold"], "description": "How much effort it gets next to the others" },
+        "goals": { "type": "array", "description": "The goal ids the sale would serve", "items": { "type": "string" } },
+        "ratings": {
+          "type": "array",
+          "description": "The judgment on each criterion; a total is worked out from these and never stored",
+          "items": {
+            "type": "object",
+            "description": "One criterion judged",
+            "required": ["criterion", "rating"],
+            "additionalProperties": false,
+            "properties": {
+              "criterion": { "enum": ["strategy", "capacity", "finance", "risk"], "description": "What is judged" },
+              "rating": { "enum": ["strong", "moderate-concern", "significant-concern"], "description": "How it stands" },
+              "reason": { "type": "string", "description": "What the rating rests on" }
+            }
+          }
+        },
+        "reason": { "type": "string", "description": "Why the call was made, in a sentence" },
+        "by": { "type": "string", "description": "The person or role who approved it" },
+        "decided_on": { "type": "string", "format": "date", "description": "The day it was decided" },
+        "revisit_on": { "type": "string", "format": "date", "description": "When to look again, for one being nurtured" }
+      }
+    },
+    "win_plan": {
+      "type": "object",
+      "description": "How we mean to win this sale while it is open",
+      "required": ["strategy"],
+      "additionalProperties": false,
+      "properties": {
+        "strategy": { "type": "string", "description": "How we will help the buyer reach their goal, and why they would choose us" },
+        "product_approach": { "type": "string", "description": "What we expect to offer, before there is a quote" },
+        "pricing_approach": { "type": "string", "description": "How we expect to price it and where the price may give, before there is a quote" },
+        "risks": {
+          "type": "array",
+          "description": "The ways we could lose it",
+          "items": {
+            "type": "object",
+            "description": "One way to lose",
+            "required": ["risk"],
+            "additionalProperties": false,
+            "properties": {
+              "risk": { "type": "string", "description": "How we might lose" },
+              "response": { "type": "string", "description": "What we do so that it does not happen" }
+            }
+          }
+        },
+        "actions": {
+          "type": "array",
+          "description": "The actions that move the sale forward",
+          "items": {
+            "type": "object",
+            "description": "One action",
+            "required": ["what"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "description": "What will be done" },
+              "owner": { "type": "string", "description": "The person or role who does it" },
+              "due": { "type": "string", "format": "date", "description": "When it is due" },
+              "done_on": { "type": "string", "format": "date", "description": "The day it was done" }
+            }
+          }
+        }
+      }
+    },
+    "win_probability": {
+      "type": "object",
+      "description": "The owner's judgment of the chance this sale is won; a forecast weights the value by it and stores the result elsewhere",
+      "required": ["percent", "as_of"],
+      "additionalProperties": false,
+      "properties": {
+        "percent": { "type": "number", "minimum": 0, "maximum": 100, "description": "The chance of winning, from 0 to 100" },
+        "basis": { "type": "string", "description": "What the figure rests on, such as what the buyer has agreed to so far" },
+        "as_of": { "type": "string", "format": "date", "description": "The day it was judged" }
+      }
+    },
+    "solicitation": {
+      "type": "object",
+      "description": "The buyer's formal request for an offer, as it reached us. Left out when the sale did not start from one",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": ["rfp", "rfq", "tender", "rfi", "other"],
+          "description": "rfp: a request for a proposal. rfq: a request for a price. tender: a formal invitation to bid. rfi: a request for information that may lead to one of these"
+        },
+        "reference": { "type": "string", "description": "The buyer's own number or name for the request" },
+        "issued_on": { "type": "string", "description": "The day the buyer issued it", "format": "date" },
+        "received_at": { "type": "string", "description": "When it reached us", "format": "date-time" },
+        "questions_due": { "type": "string", "description": "The last moment the buyer takes questions", "format": "date-time" },
+        "due_at": { "type": "string", "description": "When offers close. A late offer is usually refused", "format": "date-time" },
+        "submit_how": { "type": "string", "description": "Where the offer goes and in what form, such as a portal, the number of copies or a page limit" },
+        "contact": { "type": "string", "description": "The role or office at the buyer that answers questions, never a person's contact details" },
+        "documents": {
+          "type": "array",
+          "description": "Where each file of the request is kept, as a venture path or a web address",
+          "items": { "type": "string" }
+        },
+        "amendments": {
+          "type": "array",
+          "description": "Each change the buyer issued after the request, in order",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["change"],
+            "properties": {
+              "number": { "type": "string", "description": "The buyer's number for the amendment" },
+              "issued_on": { "type": "string", "description": "The day it was issued", "format": "date" },
+              "change": { "type": "string", "description": "What it changed, in a sentence" }
+            }
+          }
+        }
+      },
+      "required": ["kind"]
+    }
   }
 }

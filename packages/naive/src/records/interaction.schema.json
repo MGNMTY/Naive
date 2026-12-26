@@ -84,6 +84,167 @@
       "format": "uri",
       "description": "Where a public post or mention can be read"
     },
+    "sentiment": {
+      "type": "array",
+      "description": "How the other side felt, for the exchange as a whole or one entry per subject they raised, judged from their own words in outcome. Scores and trends are counted from these and never stored here",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "polarity"
+        ],
+        "properties": {
+          "aspect": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The subject they raised, such as price or service; left out for the exchange as a whole"
+          },
+          "polarity": {
+            "type": "string",
+            "enum": [
+              "positive",
+              "neutral",
+              "negative",
+              "mixed"
+            ],
+            "description": "Which way the feeling runs on that subject"
+          }
+        }
+      }
+    },
+    "in_reply_to": {
+      "type": "string",
+      "description": "The id of the interaction this one answers, or whose follow_up it carries out. A comment or a promise that no later exchange names is still open"
+    },
+    "materials": {
+      "type": "array",
+      "description": "The pieces handed over or sent in this exchange, each the route or path of a marketing content piece or another document",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "objective": {
+      "type": "string",
+      "description": "What the business wanted from this exchange, set before it took place, so that the outcome can be read against it"
+    },
+    "attendees": {
+      "type": "array",
+      "description": "Everyone who took part beyond the one person named in by and the one named in party",
+      "items": {
+        "type": "object",
+        "description": "One person who took part",
+        "required": [
+          "side"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "side": {
+            "enum": [
+              "ours",
+              "theirs"
+            ],
+            "description": "Which side they were on"
+          },
+          "person": {
+            "type": "string",
+            "description": "The id in people/people.json, for our side"
+          },
+          "party": {
+            "type": "string",
+            "description": "The party id, for the other side"
+          },
+          "role": {
+            "type": "string",
+            "description": "What they were there as, such as store manager"
+          }
+        }
+      }
+    },
+    "place": {
+      "type": "string",
+      "description": "Where a visit, meeting or event took place, as a site or town name such as the buyer's warehouse; never a private home address"
+    },
+    "observations": {
+      "type": "array",
+      "description": "Separate points heard or seen during the exchange, each kept apart so it can be counted and followed up",
+      "items": {
+        "type": "object",
+        "description": "One point",
+        "required": [
+          "kind",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "product-interest",
+              "objection",
+              "product-use",
+              "problem",
+              "competitor-activity",
+              "other"
+            ],
+            "description": "What sort of point it is"
+          },
+          "text": {
+            "type": "string",
+            "description": "What was heard or seen"
+          },
+          "product": {
+            "type": "string",
+            "description": "The product id it concerns"
+          },
+          "competitor": {
+            "type": "string",
+            "description": "The competitor id it concerns"
+          },
+          "answer": {
+            "type": "string",
+            "description": "What we offered or said in reply"
+          },
+          "settled": {
+            "type": "boolean",
+            "description": "For an objection, whether the buyer accepted the answer"
+          }
+        }
+      }
+    },
+    "order": {
+      "type": "string",
+      "description": "The sales order id it is about, when it is about one",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "follow_up": {
+      "type": "array",
+      "description": "What was promised in this exchange, one entry per promise",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "What was promised"
+          },
+          "owner": {
+            "type": "string",
+            "description": "The person or role who will do it"
+          },
+          "due": {
+            "type": "string",
+            "description": "When it was promised for",
+            "format": "date"
+          }
+        },
+        "required": [
+          "action",
+          "owner",
+          "due"
+        ]
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",

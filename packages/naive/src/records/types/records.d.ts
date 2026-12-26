@@ -1210,6 +1210,187 @@ export type Campaign = {
      */
     counted_on?: string;
   };
+  /** What goes out, takes place or must be ready in this campaign, one line each. The communication calendar is every campaign's lines read in date order. How far a line has got is read from ready_on, done_on and cancelled_on */
+  schedule?: {
+    id: string;
+    /** An activity goes out or takes place; a deadline is something that must be ready or told by that day. Activity when absent */
+    kind?: "activity" | "deadline";
+    /**
+     * The day it goes out or takes place, or the first day it is up
+     * @format date
+     */
+    on: string;
+    /**
+     * The last day it is up, for something that stays in place
+     * @format date
+     */
+    until?: string;
+    /** The channel id that carries it */
+    channel?: string;
+    /** What the activity is, such as an email, a stall or a mailing */
+    what?: string;
+    /** Where it happens, when it is not online */
+    place?: string;
+    /** The marketing message id holding its words */
+    message?: string;
+    /** What it needs made, such as a leaflet, a page or an image: a path in the asset register once it exists */
+    materials?: string[];
+    /** The season, holiday, event or busy time the day was chosen for */
+    occasion?: string;
+    /** Whether this is a small trial or the full run */
+    wave?: "test" | "rollout";
+    /** The person or role who prepares it */
+    owner?: string;
+    /**
+     * The day everything it needs was ready
+     * @format date
+     */
+    ready_on?: string;
+    /**
+     * The day it went out, took place or was met
+     * @format date
+     */
+    done_on?: string;
+    /**
+     * The day it was called off
+     * @format date
+     */
+    cancelled_on?: string;
+  }[];
+  /** The person or role who answers for the campaign */
+  owner?: string;
+  /** The numbers this campaign is held to, each with where it started. What it reached is counted under result or read from a metric, never typed here */
+  targets?: {
+    id: string;
+    /** What is counted, in words, such as replies */
+    measure: string;
+    /** The metric id that reads it, when there is one. The figure before the campaign is then read from its readings */
+    metric?: string;
+    /** The figure before the campaign began, when no metric reads it */
+    baseline?: number;
+    /** The figure to reach */
+    target: number;
+    /** The unit, such as people, percent or a currency code */
+    unit?: string;
+    /**
+     * The day it is judged
+     * @format date
+     */
+    by?: string;
+  }[];
+  /** What this campaign needs to know of its audience beyond the segment: what they do now, what it wants of them, what is in the way and who sways them */
+  audience_detail?: {
+    /** What these people do today in place of what the campaign asks */
+    does_now?: string;
+    /** The one act the campaign wants from them */
+    wanted?: string;
+    /** What holds them back from that act */
+    barriers?: {
+      /** The barrier, in their terms */
+      what: string;
+      /** What sort of barrier it is */
+      kind?: "belief" | "cost" | "effort" | "knowledge" | "social";
+      /** How the campaign lowers it */
+      answer?: string;
+    }[];
+    /** Other people who sway the audience or must also be reached */
+    others?: {
+      /** Who they are, or the segment id when there is one */
+      who: string;
+      /** How they bear on the audience's choice */
+      role: "influencer" | "user" | "gatekeeper" | "partner";
+    }[];
+    /** Who is not addressed, and why */
+    left_out?: string;
+  };
+  /** The rules on the incentive in offer: who may take it, what they must do, how many times, and until when. A percentage off is a discount on the price list, named here by its id */
+  offer_terms?: string;
+  /** Each change made to the campaign once it was planned, a lesson taken up from an earlier campaign included, one entry per change, oldest first. An entry is added and never rewritten, except to say whether it was kept */
+  changes?: {
+    id: string;
+    /**
+     * The day it takes effect
+     * @format date
+     */
+    on: string;
+    /** What is altered: the offer, a channel, a message, the audience, the dates or the budget */
+    what: string;
+    /** What it was */
+    from?: string;
+    /** What it became */
+    to?: string;
+    /** The likely cause it answers */
+    why: string;
+    /** The records behind the reason, such as a test, a metric reading or a lesson on another campaign, written campaign/<id>/lessons/<lesson id> */
+    evidence?: string[];
+    /** What it should do, written before it is made */
+    expected?: string;
+    /** The person or role who makes it */
+    by?: string;
+    /** What was decided once the effect was seen: it stays, it stays with a further change, or it is taken back. Absent until then */
+    kept?: "yes" | "adjusted" | "no";
+  }[];
+  /** What this campaign taught, one entry per lesson. A later campaign that takes one up says so under its own changes */
+  lessons?: {
+    id: string;
+    /** The lesson in one sentence, written so that it could be wrong */
+    statement: string;
+    /** What later campaigns should do about it */
+    action: "repeat" | "change" | "stop";
+    /** The counts, metric readings or exchanges it rests on */
+    evidence?: string[];
+  }[];
+  /** The product ids on promotion; empty or absent when the campaign promotes the business as a whole */
+  products?: string[];
+  /** The terms of a trade program: who may join, how the incentive is worked out, what it pays for and how it is claimed. Used when kind is trade-program. */
+  trade_terms?: {
+    /** Who may take part, by name or by tier */
+    open_to?: {
+      /** Partner ids */
+      partners?: string[];
+      /** Customer ids */
+      customers?: string[];
+      /** Partner tiers, each as the partner policy names it */
+      tiers?: string[];
+    };
+    /** How the incentive is paid. Money off each unit is a discount on a price list and not an incentive here */
+    mechanism?: "cost-share" | "volume-rebate" | "fixed-payment" | "free-goods" | "other";
+    /** The percent the business pays: of the activity's cost on a cost share, of the purchase value on a rebate */
+    rate?: number;
+    /** The sum the business pays, for a fixed payment such as one for shelf space */
+    amount?: {
+      value: number;
+      currency: string;
+    };
+    /** The most one partner can receive */
+    cap_per_partner?: {
+      value: number;
+      /** ISO 4217 code */
+      currency: string;
+    };
+    /** The activities or purchases that earn the money */
+    qualifies?: string[];
+    /** What the money may never pay for */
+    excludes?: string[];
+    /** What must be approved before the partner starts, and by whom */
+    approval?: string;
+    /** How the partner claims. A price list discount this campaign runs leaves its own proof out when this is filled in */
+    claim?: {
+      /** Days after the activity in which to claim */
+      within_days?: number;
+      /** What the partner must send, such as a paid invoice or a copy of the advertisement */
+      proof?: string[];
+      /** Days from an accepted claim to payment */
+      paid_within_days?: number;
+    };
+  };
+  /** The outside parties taking part, such as an agency, a reseller or a venue, and what each does in this campaign */
+  partners?: {
+    /** The partner id */
+    partner: string;
+    /** What it does here, in a sentence */
+    does: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -1355,6 +1536,233 @@ export type Channel = {
   verdict?: "untested" | "testing" | "keep" | "drop";
   /** The person or role who answers for it */
   owner?: string;
+  /** The case for this channel: why it is needed, what else was looked at and how it rates on each criterion. What tests later show is the verdict */
+  assessment?: {
+    /** Why the business needs it, in one or two sentences */
+    needed_because?: string;
+    /** What it could do that the channels in use could not when the case was made, such as replying at once. The part it plays now is its role */
+    strengths?: string[];
+    /** The channels considered in its place */
+    alternatives?: {
+      /** The channel id considered */
+      channel: string;
+      /** Why it was not enough */
+      why_not: string;
+    }[];
+    /** What would make the business close it, and by when it is looked at again */
+    retire_when?: string;
+    /**
+     * When the case was written
+     * @format date
+     */
+    assessed_on?: string;
+    /** How the channel rates on each criterion, with the reason. A total or a rank across channels is worked out from these and never stored */
+    ratings?: {
+      /** What is being judged. lasting-effect is how long the channel's effect holds after spending stops; work-required is the time and skill it asks of the business; past-results is how it did when used before */
+      criterion: "volume" | "price" | "risk" | "work-required" | "past-results" | "cost" | "turnaround" | "lasting-effect" | "fit-with-offering" | "control";
+      /** 1 is poor for the business and 5 is good, on every criterion, so a low-risk channel rates high on risk */
+      rating: number;
+      /** What was found, in one sentence, with the figure where there is one */
+      finding: string;
+      /** The record or source it rests on */
+      evidence?: string;
+      /**
+       * @format date
+       */
+      assessed_on?: string;
+    }[];
+  };
+  /** What the business makes for this channel: the kinds of post on a platform, or the printed pieces in a shop */
+  pieces?: {
+    id: string;
+    /** The kind of piece, such as short video, poll, poster, shelf card or floor sticker */
+    kind: string;
+    /** The feature of the medium it takes advantage of */
+    uses?: string;
+    /** Where it appears, such as a profile, a story, eye level on the shelf, the end of an aisle or the counter */
+    placement?: string;
+    /** Its size, length, colours or material */
+    specification?: string;
+    /** How many are made, for something physical */
+    quantity?: number;
+    /** How often one goes out, such as twice a week, for something published */
+    every?: string;
+  }[];
+  /** What it costs to sell through this channel, split by kind, with who keeps each charge, so channels can be compared on the same costs. When this is filled in, it is used in place of the single figure in cost */
+  cost_items?: ({
+    /** What the cost is for. delivery brings one order to its buyer; freight moves stock in bulk to a warehouse or a partner */
+    kind: "labour" | "packaging" | "delivery" | "freight" | "handling" | "warehousing" | "insurance" | "marketing" | "payment-processing" | "listing-fee" | "retailer-margin" | "distributor-margin" | "commission" | "other";
+    /** The cost in money, when it is not a share of the price */
+    amount?: {
+      value: number;
+      currency: string;
+    };
+    /** The cost as a share, such as a retailer's margin or a card fee */
+    percent?: number;
+    /** What the money amount is per; left out for a share of the price */
+    basis?: "per-unit" | "per-sale" | "per-month" | "per-year";
+    /** The record or quote the figure comes from */
+    source?: string;
+    /** Who keeps this charge: the partner id, or the name when no partner record exists. Left out for our own costs */
+    taken_by?: string;
+    /** What percent is a share of; the resale price when absent */
+    percent_of?: "resale-price" | "purchase-price" | "sale-value";
+    /** The product id the cost is for; left out when it is the same for every product */
+    product?: string;
+  } & ({
+    /** The cost in money, when it is not a share of the price */
+    amount: {
+      value: number;
+      currency: string;
+    };
+  } | {
+    /** The cost as a share, such as a retailer's margin or a card fee */
+    percent: number;
+  }))[];
+  /** The outside organizations between the business and the buyer, in order starting from the business. An empty list means the business sells direct */
+  intermediaries?: {
+    /** The partner id of the organization, when the business keeps one */
+    partner?: string;
+    /** Who or what sort of organization it is, when there is no partner record yet */
+    name?: string;
+    /** What it is in the chain */
+    kind: "agent" | "broker" | "distributor" | "wholesaler" | "retailer" | "marketplace" | "carrier" | "fulfilment" | "other";
+    /** The work it does for the channel */
+    does?: ("sells" | "promotes" | "ships" | "handles" | "transports" | "stores" | "insures" | "finances" | "installs" | "supports")[];
+    /** True when it buys the goods and sells them on, so it sets the next price */
+    takes_title?: boolean;
+  }[];
+  /** What this channel does that the others in the mix do not, and what it passes to them or takes from them, in one or two sentences */
+  role?: string;
+  /** What this channel must achieve whichever plan is running. What it must do for one plan is on that plan. The measure, its target and its date are kept on the metric each one names */
+  objectives?: {
+    id: string;
+    /** What the channel must achieve, in one sentence */
+    statement: string;
+    /** The goal id, or marketing plan id and objective id written <plan>/<objective>, it serves */
+    serves?: string;
+    /** The metric id that shows it; the target stays on the metric */
+    metric?: string;
+  }[];
+  /** How the channel fits each segment and the part it is chosen to play there. One entry per segment; counted figures stay on the study or reading it cites */
+  segment_fit?: {
+    /** The segment id */
+    segment: string;
+    /** How often buyers in the segment use this channel */
+    use?: "daily" | "weekly" | "monthly" | "rarely" | "never" | "unknown";
+    /** What they do there, such as read, ask, compare or buy */
+    engages_by?: string;
+    /** What they turn to it for, in their terms */
+    used_for?: string;
+    /** Whether they trust it for that */
+    trusted?: "yes" | "partly" | "no" | "unknown";
+    /** Whether the business reaches this segment through it today */
+    reached?: "yes" | "partly" | "no" | "unknown";
+    /** The judgment on the pair */
+    fit: "strong" | "partial" | "weak" | "unknown";
+    /** The market study, metric reading or interview the entry rests on */
+    evidence?: string;
+    /** The part the channel is chosen to play for this segment. The channel audience names the segment whose part is lead. Absent until a choice is made */
+    part?: "lead" | "support" | "not-used";
+    /** How often a buyer in the segment should hear from the business here, such as once a week */
+    contact_rate?: string;
+  }[];
+  /** How much the channel can put through, what holds it there and how far and how soon it can grow. The shortfall against demand is worked out and never stored */
+  capacity?: {
+    /** What is counted, such as orders, units, calls or visitors */
+    unit: string;
+    /** The period the figures are over */
+    per: "hour" | "day" | "week" | "month";
+    /** The most it can put through in one period as it stands */
+    maximum: number;
+    /** The one thing that holds it there, such as packing hands, a vehicle or an account limit */
+    limited_by?: string;
+    /** The most it could reach if that limit were lifted */
+    expandable_to?: number;
+    /** Days from the decision to having the larger capacity */
+    lead_time_days?: number;
+    /** What would have to be done to get there */
+    how?: string;
+    /** What else draws on the same capacity: channel ids, or another customer of the partner in plain words */
+    shared_with?: string[];
+    /** What the maximum rests on: a partner's statement, a test or a past peak */
+    evidence?: string;
+    /**
+     * @format date
+     */
+    as_of?: string;
+  };
+  /** The form this channel takes where the customer meets it, such as a website, a shop or a pop-up. One channel record per format */
+  format?: {
+    /** The form in which the customer meets the business */
+    kind: "website" | "app" | "marketplace-listing" | "shop" | "flagship-shop" | "small-shop" | "shop-in-shop" | "kiosk" | "pop-up" | "market-stall" | "showroom" | "mobile-unit" | "phone" | "other";
+    /** What a customer can get or do there, one line each, such as try a product, collect an order or ask for help */
+    offers?: string[];
+    /** The size it is planned at, for a physical format */
+    floor_area?: {
+      value: number;
+      unit: "square-metres" | "square-feet";
+    };
+    /** The equipment and staffing one instance takes to run, one line each */
+    needs?: string[];
+    /** What a place must have to be chosen for this format, each one a test a site can pass or fail */
+    site_criteria?: string[];
+  };
+  /** Dated events that could have moved this channel's results, ours or outside, each with how much it is judged to have mattered. One judged to have had no effect stays on the list, so it is not looked into twice */
+  influences?: {
+    /** Unique within the channel */
+    id: string;
+    /**
+     * The day it happened or began
+     * @format date
+     */
+    happened_on: string;
+    /**
+     * The day it ended, when it lasted
+     * @format date
+     */
+    until?: string;
+    /** What happened, in one line */
+    what: string;
+    /** Whether the business did it, such as a site change, or it happened outside, such as a holiday or a search ranking change */
+    origin: "ours" | "outside";
+    /** The metric id whose readings it bears on */
+    metric?: string;
+    /** Which way it pushed the figure */
+    direction?: "up" | "down" | "unclear";
+    /** How much of the change it explains beside the channel's own work: the main cause, part of it, none (looked at and ruled out), or not judged yet */
+    weight?: "main" | "part" | "none" | "not-judged";
+    /** What the judgment rests on: a record route or a public page */
+    evidence?: string;
+  }[];
+  /** The work agreed to repair, expand or close this channel, one entry per action */
+  improvements?: {
+    /** Unique within the channel */
+    id: string;
+    /** What the action is for */
+    aim: "improve" | "expand" | "close";
+    /** The shortfall or the opening it answers */
+    reason: string;
+    /** Why that shortfall or opening exists, as far as the evidence shows */
+    cause?: string;
+    /** What will be done */
+    action: string;
+    /** The one person or role who does it */
+    owner?: string;
+    /**
+     * The day it should be finished
+     * @format date
+     */
+    due?: string;
+    /** Where the action stands */
+    progress: "planned" | "active" | "done" | "dropped";
+    /** The metric id the action should move */
+    metric?: string;
+    /** The reading that metric should reach because of this action. The channel's standing target stays on the metric */
+    target?: number;
+    /** What must be true for the action to count as finished */
+    done_when?: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -2077,6 +2485,10 @@ export type CustomerJourney = {
     as_of?: string;
     /** What breaks here, as observed rather than as feared */
     pain?: string;
+    /** The event that starts this stage for a person, such as joining, a first purchase or 60 days with no order */
+    starts_when?: string;
+    /** How soon the contact follows that event, and the most often it may be repeated */
+    timing?: string;
   }[];
   /** How the journey was checked: walked as a buyer, watched, or counted from records, and when */
   evaluation?: string;
@@ -2086,6 +2498,23 @@ export type CustomerJourney = {
   decision?: string;
   /** The person or role who answers for it */
   owner?: string;
+  /** Where the journey spans two channels: the person moves between them, or the same step is offered in both */
+  crossings?: {
+    /** The stage id it happens at */
+    stage: string;
+    /** The channel id the person comes from */
+    from_channel: string;
+    /** The channel id they move to, or that serves the same step */
+    to_channel: string;
+    /** move: the person changes channel and carries on. alternative: the same step is offered in both channels */
+    kind: "move" | "alternative";
+    /** What they meet in the second channel */
+    touchpoint?: string;
+    /** What must follow the person so they never repeat it, such as the basket, the order or the question already asked */
+    carries?: string[];
+    /** What goes wrong there, as observed rather than as feared */
+    breaks?: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -5570,6 +5999,61 @@ export type Interaction = {
    * @format uri
    */
   link?: string;
+  /** How the other side felt, for the exchange as a whole or one entry per subject they raised, judged from their own words in outcome. Scores and trends are counted from these and never stored here */
+  sentiment?: {
+    /** The subject they raised, such as price or service; left out for the exchange as a whole */
+    aspect?: string;
+    /** Which way the feeling runs on that subject */
+    polarity: "positive" | "neutral" | "negative" | "mixed";
+  }[];
+  /** The id of the interaction this one answers, or whose follow_up it carries out. A comment or a promise that no later exchange names is still open */
+  in_reply_to?: string;
+  /** The pieces handed over or sent in this exchange, each the route or path of a marketing content piece or another document */
+  materials?: string[];
+  /** What the business wanted from this exchange, set before it took place, so that the outcome can be read against it */
+  objective?: string;
+  /** Everyone who took part beyond the one person named in by and the one named in party */
+  attendees?: {
+    /** Which side they were on */
+    side: "ours" | "theirs";
+    /** The id in people/people.json, for our side */
+    person?: string;
+    /** The party id, for the other side */
+    party?: string;
+    /** What they were there as, such as store manager */
+    role?: string;
+  }[];
+  /** Where a visit, meeting or event took place, as a site or town name such as the buyer's warehouse; never a private home address */
+  place?: string;
+  /** Separate points heard or seen during the exchange, each kept apart so it can be counted and followed up */
+  observations?: {
+    /** What sort of point it is */
+    kind: "product-interest" | "objection" | "product-use" | "problem" | "competitor-activity" | "other";
+    /** What was heard or seen */
+    text: string;
+    /** The product id it concerns */
+    product?: string;
+    /** The competitor id it concerns */
+    competitor?: string;
+    /** What we offered or said in reply */
+    answer?: string;
+    /** For an objection, whether the buyer accepted the answer */
+    settled?: boolean;
+  }[];
+  /** The sales order id it is about, when it is about one */
+  order?: string;
+  /** What was promised in this exchange, one entry per promise */
+  follow_up?: {
+    /** What was promised */
+    action: string;
+    /** The person or role who will do it */
+    owner: string;
+    /**
+     * When it was promised for
+     * @format date
+     */
+    due: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -6804,6 +7288,44 @@ export type LoyaltyProgram = {
   obligation?: string;
   /** The person or role who answers for it */
   owner?: string;
+  /** The unit members earn and redeem, what one unit is worth and when unused units lapse */
+  credit?: {
+    /** What one unit is called, such as a point, a stamp or a dollar of credit */
+    unit?: string;
+    /** What one unit is worth to the member when redeemed */
+    value?: {
+      value: number;
+      /** ISO 4217 code, such as USD */
+      currency: string;
+    };
+    /** How many days unused credit lasts. Absent when it never lapses */
+    lapses_after_days?: number;
+    /** Whether the days run from when the credit was earned or from the member's last activity */
+    lapse_counts_from?: "earned" | "last-activity";
+  };
+  /** Each change made to the program's rules and what it does to people already in it. The choice and its reasons stay on the decision it names */
+  changes?: {
+    /** Unique within the program */
+    id: string;
+    /** The decision record id that settled the change */
+    decision?: string;
+    /**
+     * The day the new rules apply
+     * @format date
+     */
+    takes_effect: string;
+    /**
+     * The day members are told
+     * @format date
+     */
+    members_told_on?: string;
+    /** What becomes of credit earned under the old rules */
+    credit_held: string;
+    /** What becomes of the level a member already reached */
+    levels_held?: string;
+    /** How the change is reversed, until when it can be, and what is honored if it is */
+    undo?: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -7004,6 +7526,11 @@ export type MarketStudy = {
      * @format date
      */
     published?: string;
+    /**
+     * The day it was read
+     * @format date
+     */
+    read?: string;
   }[];
   findings?: {
     id: string;
@@ -7012,7 +7539,7 @@ export type MarketStudy = {
     /** The source or record behind it */
     evidence?: string;
   }[];
-  /** What is moving and which way, including social and cultural change */
+  /** What is moving and which way, including social and cultural change, with how settled each trend is, what drives it and what would turn it */
   trends?: {
     id: string;
     statement: string;
@@ -7020,8 +7547,22 @@ export type MarketStudy = {
     /** Over what period it is said to hold */
     horizon?: string;
     evidence?: string;
+    /** False for an early signal it is too soon to call a trend, true once the evidence bears it out */
+    settled?: boolean;
+    /** For a signal, the reading that would make it an established trend */
+    promote_when?: string;
+    /** Why it is happening */
+    drivers?: {
+      cause: string;
+      /** Whether the evidence shows this cause or it is still a guess */
+      basis: "evidenced" | "hypothesis";
+      /** The source or record behind it, when evidenced */
+      evidence?: string;
+    }[];
+    /** What would turn the trend, and the first sign of it */
+    reversed_by?: string;
   }[];
-  /** The numbers the study produced, demographic counts included, each dated and sourced */
+  /** The numbers the study produced, demographic counts included, each dated and sourced. A count of sales can also name the product, the place, the competitor and the start of the period, so a market share can be worked out from it. A price read at a rival can name the channel it was read in and which price it is */
   counts?: {
     measure: string;
     value: number;
@@ -7031,6 +7572,21 @@ export type MarketStudy = {
      */
     as_of?: string;
     source?: string;
+    /**
+     * The first day of the period counted, when the figure covers a period that ends on as_of
+     * @format date
+     */
+    period_start?: string;
+    /** The product id whose market is counted, when the figure is for one product's market */
+    product?: string;
+    /** The country, region or town the figure covers */
+    place?: string;
+    /** The competitor id the figure belongs to; left out when it is for the whole market */
+    competitor?: string;
+    /** The channel id the figure is for, or in which a price was read */
+    channel?: string;
+    /** For a price, which price it is */
+    price_kind?: "regular" | "promotional" | "members";
   }[];
   /** The outside factors that bear on the market, political, economic, social, technological, legal or environmental */
   environment?: {
@@ -7045,6 +7601,31 @@ export type MarketStudy = {
   market?: string;
   /** The segment ids it bears on */
   segments?: string[];
+  /** Who the study was meant to speak for, how the people asked were chosen from them and what they were asked */
+  fieldwork?: {
+    /** Everyone the findings are meant to be true of */
+    population?: string;
+    /** The list or place the sample was drawn from */
+    frame?: string;
+    /** How people were picked from the frame */
+    selection?: "census" | "random" | "stratified" | "quota" | "purposive" | "snowball" | "convenience";
+    /** How many were asked to take part; the response rate is computed from this and method.size */
+    approached?: number;
+    /** The record or raw source that holds the questionnaire or discussion guide as used */
+    instrument?: string;
+  };
+  /** What the study concludes and what it recommends doing, in order of importance */
+  conclusions?: {
+    id: string;
+    /** The conclusion in one sentence */
+    statement: string;
+    /** The ids of the findings, trends or comparison subjects of this study that it follows from */
+    rests_on?: string[];
+    /** The course the study recommends; the decision itself is a decision record */
+    recommendation?: "proceed" | "invest" | "maintain" | "study-further" | "withdraw" | "none";
+    /** What to do, in one sentence */
+    action?: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -7097,6 +7678,19 @@ export type MarketingBrand = {
     fonts?: MarketingBrandFonts;
     voice?: MarketingBrandVoice;
     note?: string;
+  }[];
+  /** What the brand is meant to be known for, against its rivals. How strongly customers hold each today is a metric reading, not kept here. */
+  associations?: {
+    /** Unique within the brand, so a metric can name the association it measures */
+    id: string;
+    /** What a customer should think of when they meet the brand, in one short sentence */
+    statement: string;
+    /** parity: what it must match in its rivals to be credible. difference: what sets it apart from them */
+    kind: "parity" | "difference";
+    /** The competitor ids it is judged against on this point */
+    against?: string[];
+    /** The record that shows it is true, as a route. A difference with none is a hope */
+    proof?: string;
   }[];
 };
 
@@ -7202,10 +7796,28 @@ export type MarketingMessage = {
     /** What this record contributes to the words, in one plain sentence. */
     why?: string;
   }[];
-  /** Whom the words are for: audiences of the marketing matrix, or ICP profile ids. */
+  /** Whom the words are for: audiences of the marketing matrix, customer profile ids, or segment ids (marketing/segments/<id>.json) when the words are written for one segment of a profile. */
   audience?: string[];
   /** Anything a person should know before approving these words, such as a claim that is not yet evidenced. */
   note?: string;
+  /** What this message was written to answer: whose worry, about which product */
+  aimed_at?: {
+    /** The product or service offer id it speaks for */
+    product?: string;
+    /** The worry or question it answers, in the buyer's own words */
+    concern?: string;
+  };
+  /** For a message of kind positioning: the parts the statement is built from, so each can be checked against the records and not only read as words. */
+  positioning?: {
+    /** The market category a buyer will compare the offering or brand within, in the buyer's own words */
+    category: string;
+    /** The competitor ids (competitors/<id>.json) it is set against. A record of kind alternative covers doing nothing or doing it by hand */
+    against?: string[];
+    /** The one thing it does that none of those do, and that this customer cares about */
+    difference?: string;
+  };
+  /** The id of the message this one backs, such as the value proposition a proof point proves */
+  supports?: string;
 };
 
 /** Where the element sits in the messaging hierarchy. positioning is the one statement the rest agree with; a cta and the contact line carry a destination. The layout's container catalog (container-catalog.schema.json) names these kinds for each slot. */
@@ -7222,7 +7834,7 @@ export type MarketingPlan = {
   period: string;
   /** Where the business stands now, citing the records the claims come from */
   situation?: string;
-  /** What the period must make true, each tied to a goal and a number */
+  /** What the period must make true, each tied to a goal and a number, with the product, segment and channel the target is for, the metric that reads it and who answers for it */
   objectives: {
     id: string;
     statement: string;
@@ -7230,11 +7842,22 @@ export type MarketingPlan = {
     goal?: string;
     /** What is counted */
     measure?: string;
+    /** The figure this plan has to reach by its date. When a metric is named, the standing target stays on the metric and this one holds for the plan only */
     target?: number;
     /**
      * @format date
      */
     by?: string;
+    /** The product id the target is for. Left out when it covers every product */
+    product?: string;
+    /** The segment id the target is for. Left out when it covers every segment of the plan */
+    segment?: string;
+    /** The channel id the target is for. Left out when it covers every channel */
+    channel?: string;
+    /** The metric id that reads the measure. The calculation, the source, how often it is read and the starting figure are read from the metric and its readings */
+    metric?: string;
+    /** The person or role who answers for this objective. Left out when it is the plan's owner */
+    owner?: string;
   }[];
   /** The segment ids the period is aimed at */
   segments?: string[];
@@ -7260,6 +7883,15 @@ export type MarketingPlan = {
   controls?: string;
   /** The person or role who answers for it */
   owner?: string;
+  /** The channels this plan sells and promotes through, and the part each one plays in it */
+  channels?: {
+    /** The channel id */
+    channel: string;
+    /** primary: most sales are expected here. secondary: it supports the primary one. test: tried on a small scale to learn whether it works */
+    role: "primary" | "secondary" | "test";
+    /** What the channel is there to do in this plan only, in a sentence, such as bring first enquiries or take the order */
+    job?: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -8572,7 +9204,7 @@ export type Opportunity = {
   };
   /** The next agreed action and its date */
   next_step?: string;
-  /** Why it was won or lost, for a closed opportunity (win-loss analysis) */
+  /** Why it was won or lost, for a closed opportunity (win-loss analysis), with when we were told and how we compared */
   outcome?: {
     /** The main reason, in a sentence */
     reason: string;
@@ -8582,10 +9214,208 @@ export type Opportunity = {
     from: "buyer" | "seller";
     /** The competitor record id that won or lost against the venture, when there was one */
     competitor?: string;
+    /**
+     * The day the customer told us the result
+     * @format date
+     */
+    notified_on?: string;
+    /** The price of the winning offer, when the customer shared it and it was not ours */
+    winning_price?: {
+      value: number;
+      currency: string;
+    };
+    /** Where our offer placed among those judged, when the customer shared it */
+    our_rank?: number;
+    /** Who won, by name, when it was not us and there is no competitor record for them */
+    winner?: string;
+    /** How many offers the buyer judged, when they said */
+    offers_judged?: number;
   };
   /** Who works the opportunity: a person or a role id */
   owner?: string;
   note?: string;
+  /** What the buyer uses today in place of our offer, and how open they are to leaving it */
+  current_solution?: {
+    /** How the buyer meets this need today: a product, a supplier, their own people, or nothing */
+    what: string;
+    /** How much of it there is, such as the hours, orders or people involved */
+    scale?: string;
+    /** Who supplies it, by name, when there is no competitor record for them */
+    supplier?: string;
+    /** The competitor id that supplies it, when there is a record for one */
+    competitor?: string;
+    /** What they pay for it, as they told us */
+    price?: string;
+    /** What they think of it, in their own words where they gave them */
+    view?: string;
+    /** How ready they are to switch */
+    openness?: "ready" | "open" | "reluctant" | "committed" | "unknown";
+    /**
+     * The date they are tied to it, when a contract holds them
+     * @format date
+     */
+    committed_until?: string;
+    /** Where our offer is better for this buyer, and what shows it */
+    our_advantage?: string;
+  };
+  /** The people at the buyer who take part in this purchase or are affected by it, the part each plays and where each stands. A person is named by party id, never by contact details. The one person who can release the money and the one who sells for us inside are named under qualification */
+  buying_roles?: {
+    /** The party id of the person, when there is a record for them */
+    party?: string;
+    /** The part they play in the purchase */
+    role: "initiator" | "user" | "influencer" | "decider" | "buyer" | "gatekeeper" | "affected";
+    /** Where they stand on buying from us */
+    stance?: "for" | "neutral" | "against" | "unknown";
+    /** Whether we have spoken with them ourselves */
+    reached?: boolean;
+    /** What we will do to win or keep their support */
+    plan?: string;
+    /** Their job at the buyer, in the buyer's words */
+    title?: string;
+    /** What they want out of the purchase */
+    wants?: string;
+  }[];
+  /** Whether the buyer has the money for this purchase, how much and where it comes from */
+  funding?: {
+    /** How far the money has got */
+    secured: "unknown" | "none" | "requested" | "approved";
+    /** The budget, grant or fund it comes from */
+    source?: string;
+    /**
+     * The first day it can be spent
+     * @format date
+     */
+    available_from?: string;
+    /** The most the buyer says it can spend on this, when they said */
+    amount?: {
+      value: number;
+      currency: string;
+    };
+  };
+  /** The partner id that brought or is selling this opportunity, when a sales partner is involved */
+  partner?: string;
+  /** The judgment on whether to pursue this opportunity: how it fits the business, how it ranks and who decided */
+  pursuit?: {
+    /** Pursue it, keep in touch until a better time, or turn it down */
+    call: "pursue" | "nurture" | "decline";
+    /** How much effort it gets next to the others */
+    priority?: "hot" | "warm" | "cold";
+    /** The goal ids the sale would serve */
+    goals?: string[];
+    /** The judgment on each criterion; a total is worked out from these and never stored */
+    ratings?: {
+      /** What is judged */
+      criterion: "strategy" | "capacity" | "finance" | "risk";
+      /** How it stands */
+      rating: "strong" | "moderate-concern" | "significant-concern";
+      /** What the rating rests on */
+      reason?: string;
+    }[];
+    /** Why the call was made, in a sentence */
+    reason?: string;
+    /** The person or role who approved it */
+    by?: string;
+    /**
+     * The day it was decided
+     * @format date
+     */
+    decided_on?: string;
+    /**
+     * When to look again, for one being nurtured
+     * @format date
+     */
+    revisit_on?: string;
+  };
+  /** How we mean to win this sale while it is open */
+  win_plan?: {
+    /** How we will help the buyer reach their goal, and why they would choose us */
+    strategy: string;
+    /** What we expect to offer, before there is a quote */
+    product_approach?: string;
+    /** How we expect to price it and where the price may give, before there is a quote */
+    pricing_approach?: string;
+    /** The ways we could lose it */
+    risks?: {
+      /** How we might lose */
+      risk: string;
+      /** What we do so that it does not happen */
+      response?: string;
+    }[];
+    /** The actions that move the sale forward */
+    actions?: {
+      /** What will be done */
+      what: string;
+      /** The person or role who does it */
+      owner?: string;
+      /**
+       * When it is due
+       * @format date
+       */
+      due?: string;
+      /**
+       * The day it was done
+       * @format date
+       */
+      done_on?: string;
+    }[];
+  };
+  /** The owner's judgment of the chance this sale is won; a forecast weights the value by it and stores the result elsewhere */
+  win_probability?: {
+    /** The chance of winning, from 0 to 100 */
+    percent: number;
+    /** What the figure rests on, such as what the buyer has agreed to so far */
+    basis?: string;
+    /**
+     * The day it was judged
+     * @format date
+     */
+    as_of: string;
+  };
+  /** The buyer's formal request for an offer, as it reached us. Left out when the sale did not start from one */
+  solicitation?: {
+    /** rfp: a request for a proposal. rfq: a request for a price. tender: a formal invitation to bid. rfi: a request for information that may lead to one of these */
+    kind: "rfp" | "rfq" | "tender" | "rfi" | "other";
+    /** The buyer's own number or name for the request */
+    reference?: string;
+    /**
+     * The day the buyer issued it
+     * @format date
+     */
+    issued_on?: string;
+    /**
+     * When it reached us
+     * @format date-time
+     */
+    received_at?: string;
+    /**
+     * The last moment the buyer takes questions
+     * @format date-time
+     */
+    questions_due?: string;
+    /**
+     * When offers close. A late offer is usually refused
+     * @format date-time
+     */
+    due_at?: string;
+    /** Where the offer goes and in what form, such as a portal, the number of copies or a page limit */
+    submit_how?: string;
+    /** The role or office at the buyer that answers questions, never a person's contact details */
+    contact?: string;
+    /** Where each file of the request is kept, as a venture path or a web address */
+    documents?: string[];
+    /** Each change the buyer issued after the request, in order */
+    amendments?: {
+      /** The buyer's number for the amendment */
+      number?: string;
+      /**
+       * The day it was issued
+       * @format date
+       */
+      issued_on?: string;
+      /** What it changed, in a sentence */
+      change: string;
+    }[];
+  };
 };
 
 /** One unit of the business and the seats in it: what it is for, which unit it sits under, who heads it and which role each seat carries, held by a person or by a digital worker. The chart is the set of units, read on each call from the units that are active. At <business>/people/org-units/<id>.json (W3C Organization Ontology (org:OrganizationalUnit, org:unitOf, org:Post, org:headOf, org:classification)). */
@@ -9655,7 +10485,7 @@ export type PriceList = {
   valid_to?: string;
   /** The segment id the list applies to, when the business prices segments differently */
   segment?: string;
-  /** One line per thing on offer; a package is a line whose includes names what it holds */
+  /** One line per thing on offer, with the channel it is sold through, how the price was set and how far it may move */
   lines: {
     id: string;
     name: string;
@@ -9672,13 +10502,70 @@ export type PriceList = {
     minimum_quantity?: number;
     /** What a package line holds */
     includes?: string[];
+    /** The channel id the price is for, when the same thing costs a different amount elsewhere */
+    channel?: string;
+    /** Charged is what the business asks its own buyer to pay; suggested-retail is what it advises a shop to charge the shopper. Charged when absent */
+    price_kind?: "charged" | "suggested-retail";
+    /** How the price was set */
+    method?: "cost-plus" | "value" | "competitive" | "penetration" | "premium" | "ability-to-pay" | "set-by-authority";
+    /** What the method was applied to, such as the markup used or the value the group gets, naming the record each figure comes from */
+    method_note?: string;
+    /** Why this price differs from the one on the list it supersedes, in words a customer could be given */
+    change_reason?: string;
+    /** The lowest this price may go without a new approval */
+    lowest?: {
+      value: number;
+      currency: string;
+    };
+    /** The highest this price may go without a new approval */
+    highest?: {
+      value: number;
+      currency: string;
+    };
   }[];
-  /** The discounts a quote may use without asking again */
+  /** The discounts a quote may use without asking again, each with who may have it, what it covers, when it runs and what must be shown to claim it */
   discounts?: {
     id: string;
     /** When it applies */
     condition: string;
     percent?: number;
+    /** Who the discount is offered to. End-customer when absent */
+    for?: "end-customer" | "reseller" | "distributor" | "retailer" | "vendor";
+    /** The line ids it covers; every line on the list when absent */
+    lines?: string[];
+    /** A fixed amount off one unit, used in place of percent */
+    amount?: {
+      value: number;
+      currency: string;
+    };
+    /** The share of it a reseller or distributor must pass on to its own buyer */
+    pass_through_percent?: number;
+    /**
+     * The first day it applies, when that is not the list's own first day
+     * @format date
+     */
+    valid_from?: string;
+    /**
+     * The last day it applies, when that is not the list's own last day
+     * @format date
+     */
+    valid_to?: string;
+    /** What the buyer or reseller must show or send to get it, and by when */
+    proof?: string;
+    /** The higher price the offer is compared with when it is advertised */
+    reference?: {
+      /** What the higher price is */
+      kind: "was" | "after-promotion" | "introductory" | "recommended-retail" | "competitor";
+      /** The higher price that is shown */
+      price: {
+        value: number;
+        currency: string;
+      };
+      /** Where the higher price can be seen, such as the earlier price list or the page it was read on */
+      source?: string;
+    };
+    /** The campaign id that runs it, which holds its audience, channels and budget */
+    campaign?: string;
   }[];
   /** The payment, renewal and cancellation terms the prices assume */
   terms?: string;
@@ -9686,6 +10573,74 @@ export type PriceList = {
   policy?: string;
   /** The price list id this one replaces */
   supersedes?: string;
+  /** The places the prices apply to, as ISO 3166 country or region codes such as US or US-TX; everywhere the business sells when absent */
+  territory?: string[];
+  /** The smallest and largest order, by value, that these prices cover; a larger order is quoted on its own */
+  order_limits?: {
+    /** The smallest order accepted at these prices */
+    minimum?: {
+      value: number;
+      currency: string;
+    };
+    /** The largest order these prices cover without a separate quote */
+    maximum?: {
+      value: number;
+      currency: string;
+    };
+  };
+  /** How each package on the list was put together, one entry per package line. What it holds and costs the buyer stays on the line */
+  packages?: {
+    /** The id of the package's line in lines */
+    line: string;
+    /** The segment id it is built for */
+    segment?: string;
+    /** Each part that was weighed for it, with the ones left out */
+    parts?: {
+      /** The part, as includes names it */
+      part: string;
+      /** main-draw: the reason people buy it. supporting: adds value but would not sell it alone. sold-apart: offered beside it at its own price. left-out: weighed and dropped */
+      role: "main-draw" | "supporting" | "sold-apart" | "left-out";
+      /** Why it has that role */
+      why?: string;
+    }[];
+    /** How a buyer meets it: a printed box, a page, a proposal, and what it must look like */
+    presentation?: string;
+  }[];
+  /** The rules that pick an offer for one customer, each naming who it is for, what they get and the evidence it rests on; a customer who meets no rule pays the ordinary price */
+  offer_rules?: ({
+    /** The rule's id within this list */
+    id: string;
+    /** The segment id of the customers it is for, when it is for one group */
+    segment?: string;
+    /** The purchase or behaviour that sets it off, written so it can be checked against the records with no judgment */
+    when: string;
+    /** The id of the discount on this list the customer gets */
+    discount?: string;
+    /** The ids of the lines on this list to recommend, a bundle included */
+    lines?: string[];
+    /** The order rules are tried in, 1 first; the first rule a customer meets is the one used */
+    priority: number;
+    /**
+     * The first day the rule runs, when it is shorter than the list. Left out when the rule gives a discount, whose own dates hold
+     * @format date
+     */
+    valid_from?: string;
+    /**
+     * The last day the rule runs, on the same terms
+     * @format date
+     */
+    valid_to?: string;
+    /** How many times one customer may use it; no limit when absent */
+    uses_per_customer?: number;
+    /** The record the rule rests on, as type/id, such as the market study that found the pattern */
+    basis?: string;
+  } & ({
+    /** The id of the discount on this list the customer gets */
+    discount: string;
+  } | {
+    /** The ids of the lines on this list to recommend, a bundle included */
+    lines: string[];
+  }))[];
   /**
    * When it last changed
    * @format date
@@ -10650,6 +11605,42 @@ export type Quote = {
   price_list?: string;
   /** The payment and delivery terms, and any term that is not the standard one */
   terms?: string;
+  /** The stages of delivery the offer promises, in order. A stage is dated either by a calendar day or by a number of days after the customer accepts */
+  schedule?: {
+    id: string;
+    /** What happens or is handed over, in a few words */
+    stage: string;
+    /** The quote line id it delivers, when it is for one line */
+    line?: string;
+    /**
+     * The day the stage starts, when it is fixed
+     * @format date
+     */
+    starts?: string;
+    /**
+     * The day it is delivered, when it is fixed
+     * @format date
+     */
+    due?: string;
+    /** Days from the customer's acceptance to delivery, when no calendar day is fixed */
+    days_after_acceptance?: number;
+  }[];
+  /** What has to be true for the price and the dates to hold, and what the offer leaves out, one plain sentence each */
+  assumptions?: {
+    /** assumption: something that must hold. exclusion: something the price does not cover */
+    kind: "assumption" | "exclusion";
+    /** The assumption or exclusion, in a sentence the customer can read */
+    text: string;
+  }[];
+  /** Set when this quote replaces an earlier one. What changed is read by comparing the two, so only the link and the reason are kept */
+  revision?: {
+    /** The quote id this one replaces */
+    supersedes: string;
+    /** What set the change off, so causes can be counted */
+    cause: "customer-request" | "negotiation" | "better-estimate" | "scope-change" | "error" | "expired" | "other";
+    /** Why the offer changed, in a sentence */
+    reason: string;
+  };
   /**
    * When it last changed
    * @format date
@@ -11385,33 +12376,173 @@ export type SalesOrder = {
       value: number;
       currency: string;
     };
+    /** The seller's answer to this line; added is a line the seller put in, such as a substitute */
+    answer?: "accepted" | "changed" | "refused" | "added";
+    /** Why it was changed or refused */
+    answer_reason?: string;
+    /** The line id this one stands in for, on an added line */
+    replaces?: string;
+    /**
+     * The date promised for this line, when it differs from the order's
+     * @format date
+     */
+    promised_by?: string;
+    /** What the buyer asked for, when the line as accepted differs from it */
+    asked?: string;
   }[];
   /** What the whole order comes to before tax */
   total?: {
     value: number;
     currency: string;
   };
-  /** When and where it is wanted; a full address stays in the system of record the source map names */
+  /** When, where and how it is wanted; a full address stays in the system of record the source map names */
   delivery?: {
     /**
+     * The day the customer asked for it
      * @format date
      */
     requested_by?: string;
     /**
+     * The day the business promised it
      * @format date
      */
     promised_by?: string;
     /** The site or place name it goes to, such as a venue, a branch or online */
     place?: string;
     /**
+     * The day it was delivered
      * @format date
      */
     delivered_on?: string;
+    /** How it reaches the customer, as agreed on the order */
+    method?: "collection" | "post" | "courier" | "freight" | "own-delivery" | "electronic" | "on-site";
   };
   /** When payment is due and on what basis */
   payment_terms?: string;
   /** The service delivery engagement id this order starts, when it starts one */
   engagement?: string;
+  /** Each discount taken off the order and each charge added to it, with the rule or campaign a discount came from. The line amounts are before these. Total is before tax, so a tax entry comes on top of it, and the amount payable is worked out and never stored */
+  adjustments?: {
+    kind: "discount" | "delivery" | "tax" | "optional-extra" | "other";
+    /** What it is for, in words the buyer would recognize */
+    reason: string;
+    /** How much, always as a positive number; a discount is taken off and every other kind is added */
+    amount: {
+      value: number;
+      currency: string;
+    };
+    /** The id of the order line it applies to; left out when it applies to the whole order */
+    line?: string;
+    /** Whether the buyer said yes to it, which an optional extra needs */
+    agreed_by_buyer?: boolean;
+    /** The price list id a discount came from */
+    price_list?: string;
+    /** The id of the discount on that price list */
+    discount?: string;
+    /** The id of the offer rule on that price list that picked it */
+    offer_rule?: string;
+    /** The campaign id that offered it */
+    campaign?: string;
+  }[];
+  /** Where and by whom the sale was taken */
+  point_of_sale?: {
+    /** The channel id it was sold through, such as one shop, a market stall or the website */
+    channel?: string;
+    /** The till or terminal it was rung up on, when an outlet has more than one */
+    till?: string;
+    /** The person or role who served the customer; left out when the customer bought unaided */
+    by?: string;
+  };
+  /** The terms the buyer was given with the order and how they were sent */
+  buyer_terms?: {
+    /**
+     * When the confirmation and terms were sent
+     * @format date-time
+     */
+    confirmed_at?: string;
+    /** The form they were sent in, which the buyer must be able to keep */
+    medium?: "email" | "download" | "paper" | "other";
+    /** The version or path of the terms that applied */
+    terms?: string;
+    /**
+     * The last day the buyer may cancel without a reason
+     * @format date
+     */
+    cancel_until?: string;
+    /** How the buyer cancels, and who pays to return the goods */
+    cancel_how?: string;
+    /**
+     * When the buyer agreed to lose the right to cancel, such as before an instant download
+     * @format date-time
+     */
+    cancel_right_waived_at?: string;
+  };
+  /** The buyer's own number for this order, such as its purchase order number */
+  buyer_reference?: string;
+  /** What was checked before the order was accepted */
+  acceptance_checks?: {
+    /** What was looked at; extra-cost asks whether the order needs labour or stock the business would not otherwise pay for */
+    check: "matches-quote" | "credit" | "availability" | "extra-cost" | "legal" | "other";
+    /** waived: it failed or was skipped and a person accepted that */
+    result: "pass" | "fail" | "waived";
+    /** What was found, or why it was waived */
+    note?: string;
+    /**
+     * When it was checked
+     * @format date
+     */
+    checked_on: string;
+    /** The person or role who checked */
+    checked_by?: string;
+  }[];
+  /** How this order is to be filled */
+  fulfilment?: {
+    /** The way it is filled; mixed when its lines go different ways */
+    route: "from-stock" | "make-to-order" | "service" | "partner" | "digital" | "mixed";
+    /** The process id it follows */
+    process?: string;
+  };
+  /** Each change or delay after the order was accepted, oldest first */
+  amendments?: {
+    /** The change's id within the order */
+    id: string;
+    /**
+     * When it was raised or the customer was told
+     * @format date
+     */
+    on: string;
+    /** What sort of change it is */
+    kind: "delay" | "quantity" | "substitution" | "price" | "delivery" | "cancellation" | "other";
+    /** What changed */
+    change: string;
+    /** Why */
+    reason?: string;
+    /** Which side wanted it */
+    asked_by: "customer" | "business";
+    /**
+     * The date promised before this change
+     * @format date
+     */
+    previous_date?: string;
+    /**
+     * The new date, absent when none can be given
+     * @format date
+     */
+    revised_date?: string;
+    /** What the customer chose when asked */
+    answer?: "agreed" | "cancelled" | "no-answer";
+    /**
+     * When the customer answered
+     * @format date
+     */
+    answered_on?: string;
+    /** The interaction id in which it was put to the customer */
+    interaction?: string;
+    /** The ids of the order lines it touches; the whole order when absent */
+    lines?: string[];
+  }[];
+  /** The campaign id that brought the order, when one did */
+  campaign?: string;
   /**
    * When it last changed
    * @format date
@@ -11502,6 +12633,45 @@ export type Segment = {
   priority?: "primary" | "secondary" | "out-of-scope";
   /** The person or role who answers for it */
   owner?: string;
+  /** What buyers in the segment want and how they buy, as the study it cites found. segment.definition says who they are */
+  profile?: {
+    /** What they are trying to get done or to avoid */
+    needs?: string[];
+    /** Where, when and how often they buy, and what they use today */
+    buying_behaviour?: string[];
+    /** What they weigh when choosing, most important first */
+    buying_criteria?: string[];
+    /** How much a change in price changes whether they buy */
+    price_sensitivity?: "low" | "medium" | "high" | "unknown";
+    /** The results they hope for once the need is met, in their terms */
+    outcomes?: string[];
+  };
+  /** The inputs to the estimate of what the segment could be worth in a year that size and deal_size do not hold. The potential itself is computed and read as a metric reading */
+  potential_inputs?: {
+    /** The part of size.buyers who would use this kind of product at all, from 0 to 1 */
+    would_buy_share?: {
+      low?: number;
+      high?: number;
+    };
+    /** How many purchases one buyer makes in a year */
+    purchases_per_year?: number;
+    /** The part of those buyers the business expects to win, from 0 to 1 */
+    expected_share?: {
+      low?: number;
+      high?: number;
+    };
+    /** What has to hold for these inputs to hold */
+    assumptions?: {
+      statement: string;
+      /** The source or reasoning behind it */
+      basis?: string;
+    }[];
+    /** What one purchase is worth, when it differs from deal_size */
+    price_per_purchase?: {
+      value: number;
+      currency: string;
+    };
+  };
   /**
    * When it last changed
    * @format date

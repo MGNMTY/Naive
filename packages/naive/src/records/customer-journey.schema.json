@@ -96,6 +96,14 @@
           "pain": {
             "type": "string",
             "description": "What breaks here, as observed rather than as feared"
+          },
+          "starts_when": {
+            "type": "string",
+            "description": "The event that starts this stage for a person, such as joining, a first purchase or 60 days with no order"
+          },
+          "timing": {
+            "type": "string",
+            "description": "How soon the contact follows that event, and the most often it may be repeated"
           }
         }
       }
@@ -115,6 +123,56 @@
     "owner": {
       "type": "string",
       "description": "The person or role who answers for it"
+    },
+    "crossings": {
+      "type": "array",
+      "description": "Where the journey spans two channels: the person moves between them, or the same step is offered in both",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "from_channel",
+          "to_channel",
+          "kind"
+        ],
+        "properties": {
+          "stage": {
+            "type": "string",
+            "description": "The stage id it happens at"
+          },
+          "from_channel": {
+            "type": "string",
+            "description": "The channel id the person comes from"
+          },
+          "to_channel": {
+            "type": "string",
+            "description": "The channel id they move to, or that serves the same step"
+          },
+          "kind": {
+            "enum": [
+              "move",
+              "alternative"
+            ],
+            "description": "move: the person changes channel and carries on. alternative: the same step is offered in both channels"
+          },
+          "touchpoint": {
+            "type": "string",
+            "description": "What they meet in the second channel"
+          },
+          "carries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What must follow the person so they never repeat it, such as the basket, the order or the question already asked"
+          },
+          "breaks": {
+            "type": "string",
+            "description": "What goes wrong there, as observed rather than as feared"
+          }
+        }
+      }
     },
     "updated": {
       "type": "string",

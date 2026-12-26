@@ -95,6 +95,11 @@
           "published": {
             "type": "string",
             "format": "date"
+          },
+          "read": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was read"
           }
         }
       }
@@ -133,7 +138,7 @@
     },
     "trends": {
       "type": "array",
-      "description": "What is moving and which way, including social and cultural change",
+      "description": "What is moving and which way, including social and cultural change, with how settled each trend is, what drives it and what would turn it",
       "items": {
         "type": "object",
         "required": [
@@ -164,13 +169,56 @@
           },
           "evidence": {
             "type": "string"
+          },
+          "settled": {
+            "type": "boolean",
+            "description": "False for an early signal it is too soon to call a trend, true once the evidence bears it out"
+          },
+          "promote_when": {
+            "type": "string",
+            "minLength": 1,
+            "description": "For a signal, the reading that would make it an established trend"
+          },
+          "drivers": {
+            "type": "array",
+            "description": "Why it is happening",
+            "items": {
+              "type": "object",
+              "required": [
+                "cause",
+                "basis"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "cause": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "basis": {
+                  "enum": [
+                    "evidenced",
+                    "hypothesis"
+                  ],
+                  "description": "Whether the evidence shows this cause or it is still a guess"
+                },
+                "evidence": {
+                  "type": "string",
+                  "description": "The source or record behind it, when evidenced"
+                }
+              }
+            }
+          },
+          "reversed_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What would turn the trend, and the first sign of it"
           }
         }
       }
     },
     "counts": {
       "type": "array",
-      "description": "The numbers the study produced, demographic counts included, each dated and sourced",
+      "description": "The numbers the study produced, demographic counts included, each dated and sourced. A count of sales can also name the product, the place, the competitor and the start of the period, so a market share can be worked out from it. A price read at a rival can name the channel it was read in and which price it is",
       "items": {
         "type": "object",
         "required": [
@@ -195,6 +243,36 @@
           },
           "source": {
             "type": "string"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day of the period counted, when the figure covers a period that ends on as_of"
+          },
+          "product": {
+            "type": "string",
+            "description": "The product id whose market is counted, when the figure is for one product's market"
+          },
+          "place": {
+            "type": "string",
+            "description": "The country, region or town the figure covers"
+          },
+          "competitor": {
+            "type": "string",
+            "description": "The competitor id the figure belongs to; left out when it is for the whole market"
+          },
+          "channel": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "The channel id the figure is for, or in which a price was read"
+          },
+          "price_kind": {
+            "enum": [
+              "regular",
+              "promotional",
+              "members"
+            ],
+            "description": "For a price, which price it is"
           }
         }
       }
@@ -245,6 +323,91 @@
         "type": "string"
       },
       "description": "The segment ids it bears on"
+    },
+    "fieldwork": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Who the study was meant to speak for, how the people asked were chosen from them and what they were asked",
+      "properties": {
+        "population": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Everyone the findings are meant to be true of"
+        },
+        "frame": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The list or place the sample was drawn from"
+        },
+        "selection": {
+          "enum": [
+            "census",
+            "random",
+            "stratified",
+            "quota",
+            "purposive",
+            "snowball",
+            "convenience"
+          ],
+          "description": "How people were picked from the frame"
+        },
+        "approached": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many were asked to take part; the response rate is computed from this and method.size"
+        },
+        "instrument": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The record or raw source that holds the questionnaire or discussion guide as used"
+        }
+      }
+    },
+    "conclusions": {
+      "type": "array",
+      "description": "What the study concludes and what it recommends doing, in order of importance",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "statement"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The conclusion in one sentence"
+          },
+          "rests_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The ids of the findings, trends or comparison subjects of this study that it follows from"
+          },
+          "recommendation": {
+            "enum": [
+              "proceed",
+              "invest",
+              "maintain",
+              "study-further",
+              "withdraw",
+              "none"
+            ],
+            "description": "The course the study recommends; the decision itself is a decision record"
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What to do, in one sentence"
+          }
+        }
+      }
     },
     "updated": {
       "type": "string",

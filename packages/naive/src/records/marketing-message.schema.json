@@ -45,8 +45,45 @@
         }
       }
     },
-    "audience": { "type": "array", "items": { "type": "string" }, "description": "Whom the words are for: audiences of the marketing matrix, or ICP profile ids." },
-    "note": { "type": "string", "description": "Anything a person should know before approving these words, such as a claim that is not yet evidenced." }
+    "audience": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Whom the words are for: audiences of the marketing matrix, customer profile ids, or segment ids (marketing/segments/<id>.json) when the words are written for one segment of a profile."
+    },
+    "note": { "type": "string", "description": "Anything a person should know before approving these words, such as a claim that is not yet evidenced." },
+    "aimed_at": {
+      "type": "object",
+      "description": "What this message was written to answer: whose worry, about which product",
+      "additionalProperties": false,
+      "properties": {
+        "product": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The product or service offer id it speaks for" },
+        "concern": { "type": "string", "minLength": 1, "description": "The worry or question it answers, in the buyer's own words" }
+      }
+    },
+    "positioning": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "For a message of kind positioning: the parts the statement is built from, so each can be checked against the records and not only read as words.",
+      "required": ["category"],
+      "properties": {
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The market category a buyer will compare the offering or brand within, in the buyer's own words"
+        },
+        "against": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "The competitor ids (competitors/<id>.json) it is set against. A record of kind alternative covers doing nothing or doing it by hand"
+        },
+        "difference": { "type": "string", "minLength": 1, "description": "The one thing it does that none of those do, and that this customer cares about" }
+      }
+    },
+    "supports": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "The id of the message this one backs, such as the value proposition a proof point proves"
+    }
   },
   "$defs": {
     "kind": {
