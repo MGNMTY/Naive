@@ -6,7 +6,6 @@ import { budgetVariance } from "./9.1.2.5-perform-variance-analysis-against-fore
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
-import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 
 export const program = process(e9_1_2, {
   title: "Perform planning/budgeting/forecasting",
@@ -41,9 +40,9 @@ export const program = process(e9_1_2, {
       tasks: {},
     }),
   },
-  // A schedule and no record trigger: this process and Treasury's 9.7.2 both write the budget, and one posted entry would
-  // start both with nothing to say which comes first. Within a week a correction is in the figures.
+  // A schedule and no record trigger: this process and 9.4.1 both write the budget, and nothing says which comes first, so one record
+  // may not start both (check-programs, B15 AE-3). Within a week a correction is in the figures.
   triggers: [{ kind: "schedule", every: "weekly" }],
   requires: { meetings: [E9_1_1] },
-  writes: [Budget, MoneySummary],
+  writes: [Budget],
 });

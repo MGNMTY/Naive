@@ -50,8 +50,8 @@ export const program = process(e9_8_3, {
       tasks: {},
     }),
   },
-  // A schedule and no record trigger: what it writes is a request, and a program that reads and writes requests and
-  // starts on a record would start itself again.
+  // A schedule and no record trigger, which is a true cycle and no matter of order: this process and Strategy 1.1.4 each read the
+  // requests the other writes, so each would start the other (check-programs, B15 AE-1). Daily: a report to a regulator has a last day.
   triggers: [{ kind: "schedule", every: "daily" }],
   requires: { meetings: [E9_1_1] },
 });

@@ -6,7 +6,6 @@ import { e9_4_2 } from "./element.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
 import { Forecast } from "../../../../records/types/forecast.record.ts";
-import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { saysFigures } from "../../figures-and-words.ts";
 import { besideTheSpending, projectSpending, projectsToFollow, SPENDING_READS } from "./9.4.2.3-monitor-and-track-capital-projects-and-budget-spending/project-spending.ts";
 import { addsResults, projectReturns, projectsToMeasure, RESULT_READS } from "./9.4.2.5-measure-financial-returns-on-completed-capital-projects/project-results.ts";
@@ -45,9 +44,9 @@ export const program = process(e9_4_2, {
       tasks: addsResults,
     }),
   },
-  // A schedule and no record trigger: this process reads and writes decisions, and so does Strategy, with no order between them (check-programs, B15 AE-1 and AE-3).
-  // Weekly: a bill is seen in the week it comes.
+  // A schedule and no record trigger: this process and many others change decisions, with no order between them, so one record may not
+  // start two of them (check-programs, B15 AE-3). Weekly: a bill is seen in the week it comes.
   triggers: [{ kind: "schedule", every: "weekly" }],
   requires: { meetings: [E9_1_1] },
-  writes: [SpendRegister],
+  writes: [],
 });

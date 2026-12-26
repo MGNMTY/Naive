@@ -14,9 +14,9 @@ import { FinancialInstrument } from "../../../../records/types/financial-instrum
 import { Forecast } from "../../../../records/types/forecast.record.ts";
 import { Investor } from "../../../../records/types/investor.record.ts";
 import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";
-import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Partner } from "../../../../records/types/partner.record.ts";
+import { Ownership } from "../../../../records/types/ownership.record.ts";
 import { Party } from "../../../../records/types/party.record.ts";
 import { PolicyException } from "../../../../records/types/policy-exception.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
@@ -98,11 +98,11 @@ export const program = process(e9_7_4, {
   },
   // One try, because the model already gets three drafts in a pass and a second pass would ask it the same thing.
   maxTries: 1,
-  // A schedule and no record trigger: what it reads is written all over the business, so a start on a record would put it
-  // beside other writers of one record type with no order between them (check-programs.ts, AE-3).
+  // A schedule and no record trigger, which is a true cycle and no matter of order: this process and Strategy 1.1.4 each read the
+  // requests the other writes, so each would start the other (check-programs, B15 AE-1). A question about a firm can wait some days.
   triggers: [{ kind: "schedule", every: "weekly" }],
   requires: { meetings: [E9_1_1] },
   // external-relationships/weekly-raise-review moved here (MAPPING_37), but its raises are external-relationships'
   // records, outside finance's write reach, so they stay with that function's programs and are not carried.
-  writes: [MoneyAccount, MoneySummary],
+  writes: [Ownership],
 });

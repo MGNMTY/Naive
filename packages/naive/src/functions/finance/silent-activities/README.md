@@ -1,10 +1,9 @@
 # What Finance's silent activities should write
 
-A proposal, not agreed yet.
-83 of Finance's 206 activities and processes write no record that exists on main.
-Their elements name something no record type holds, such as "credit decision" or "receivables".
-This folder says, for each of the 83, which record type that already exists it should write, field by field, and what it does when something it reads is not as it should be.
-No element and no program is changed here: what an activity writes is its design, and a person agrees that first.
+83 of Finance's 206 activities and processes named something no record type holds, such as "credit decision" or "receivables", so they wrote nothing.
+This folder says, for each of the 83, which record type that already exists it writes, field by field, and what it does when something it reads is not as it should be.
+The elements and programs of all 83 are built to it, in the folders of the process groups beside this one.
+What they share is in Finance's own folder: `records-of-a-run.ts` reads records, `figures-and-words.ts` says figures and holds a model's words to them, `asks-for-records.ts` asks another owner for a record, and `open-questions.ts` puts a question to a person.
 
 ## What was found
 
@@ -15,7 +14,7 @@ No element and no program is changed here: what an activity writes is its design
 
 One activity can write two or three types, so the counts overlap.
 [Finance's design page](../../../../../../docs/master/C2-9-finance-apqc-9-0/README.md) already says what most of the 83 produce, and the specification follows it.
-Where an activity should write something neither the page nor its element names, the write carries `beyondTheDesign` with the reason, and the test refuses one without it.
+Where an activity should write something neither the page nor its element named, the write carries `beyondTheDesign` with the reason, and the test refuses one without it.
 There are 17 of those, on 13 activities.
 
 ## How one activity goes
@@ -50,7 +49,7 @@ A result that was already approved or sent is never overwritten: the new version
 - [`silent-activities-test.ts`](../../../checks/silent-activities-test.ts) runs both and breaks their rules. It passes.
 - [`run-one-activity-for-tests.ts`](../../../checks/run-one-activity-for-tests.ts) runs one activity through the real program, router and files, with a stand-in for the model and for the person, and compares the whole business after every run.
 - [`run-one-activity-test.ts`](../../../checks/run-one-activity-test.ts) builds three activities as stand-ins and shows that a right build passes and that each kind of wrong build fails. It passes.
-- [`silent-activities-acceptance-test.ts`](../../../checks/silent-activities-acceptance-test.ts) runs each of the 83 on its example. It fails for every one of them until the elements and programs are built.
+- [`silent-activities-acceptance-test.ts`](../../../checks/silent-activities-acceptance-test.ts) runs each of the 83 on its example. It passes for all 83. It ran red on purpose until their elements and programs were built, and nobody weakens an example to keep it green.
 
 ```sh
 node packages/naive/src/checks/silent-activities-test.ts
@@ -59,7 +58,7 @@ node packages/naive/src/checks/silent-activities-acceptance-test.ts
 node packages/naive/src/checks/silent-activities-acceptance-test.ts 9.2.1.3
 ```
 
-## What a build has to do to pass
+## What a build has to do to stay green
 
 - Leave exactly the records the example has, whole, and no other.
 - Say each figure on a line of the run, as the figure's words, a colon and its value as JSON, and store none.
@@ -78,9 +77,9 @@ The router refuses a direct write of an audit finding, a policy or an authority'
 
 ## What goes beyond the design page, and what settles it
 
-17 writes on 13 activities are not on the page.
+17 writes on 13 activities were not on the page when the specification was written.
 None of them is a question of its own, because one of two things settles each.
-A person agrees them together with the rest, and the page then changes to match.
+The page now says what each of the 13 writes.
 
 | What is written | Activities | What settles it |
 |---|---|---|
@@ -104,7 +103,6 @@ The customs code (9.11.3) is asked for on the product, as the page has it.
 - Which of the five reasons an input is missing for: the platform does not tell them apart, so a missing input is tried only as one nobody has made, and the other four answers are words for now.
 - That a wait ends after its days: the runner has no time limit on a wait.
 - Whether a model would give the right words: a stand-in answers for it.
-- A stand-in build wrote meetings (9.2.4.4, 9.2.5.4) and timesheets (9.5.1.2) only with help, because the router lets a function write a record type only where its programs are listed as writing it. A real build has to list them.
 - How a wrong bank charge was settled (9.7.2.8) and what a counter saw (9.3.3.8) have no field on main.
 - 12 record types these activities need are drafted or thin and not agreed. `waitsFor` names them, such as the credit review and the collection case.
 - `delegation`, `stakeholder-update`, `partner` and `board` have no element that writes them, so a request for one has nobody to answer it.

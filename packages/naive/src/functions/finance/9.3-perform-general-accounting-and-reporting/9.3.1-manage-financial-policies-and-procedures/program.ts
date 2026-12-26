@@ -64,8 +64,8 @@ export const program = process(e9_3_1, {
       },
     }),
   },
-  // A schedule and no record trigger: this process reads and writes requests, and so does Strategy, with no order between them (check-programs, B15 AE-1 and AE-3).
-  // Weekly: a promise, a limit or a lost tool can wait some days.
+  // A schedule and no record trigger, which is a true cycle and no matter of order: this process and Strategy 1.1.4 each read the
+  // requests the other writes, so each would start the other (check-programs, B15 AE-1). Weekly: a promise, a limit or a lost tool can wait some days.
   triggers: [{ kind: "schedule", every: "weekly" }],
   requires: { meetings: [E9_1_1] },
 });

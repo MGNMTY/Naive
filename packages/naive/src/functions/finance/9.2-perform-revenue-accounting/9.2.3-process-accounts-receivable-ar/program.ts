@@ -6,11 +6,8 @@ import { e9_2_3 } from "./element.ts";
 import { placeOf } from "../../../../engine/program/acts.ts";
 import { activity, has, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Invoice } from "../../../../records/types/invoice.record.ts";
 import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";
-import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
-import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Payment } from "../../../../records/types/payment.record.ts";
 import { answer } from "../business.ts";
 import * as unpaid from "./9.2.3.4-prepare-ar-reports/unpaid-bills.ts";
@@ -52,5 +49,5 @@ export const program = process(e9_2_3, {
   // A clock and nothing else: what is overdue moves with the day, whether or not a record changes.
   triggers: [{ kind: "schedule", every: "weekly" }],
   requires: { meetings: [E9_1_1] },
-  writes: [DecisionRecord, MoneyAccount, MoneySummary],
+  writes: [],
 });

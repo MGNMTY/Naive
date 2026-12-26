@@ -6,9 +6,7 @@ import { e9_2_2 } from "./element.ts";
 import { placeOf } from "../../../../engine/program/acts.ts";
 import { activity, has, process, unchecked, unwritten, type Check } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
-import { Budget } from "../../../../records/types/budget.record.ts";
 import { Customer } from "../../../../records/types/customer.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Party } from "../../../../records/types/party.record.ts";
 import { PriceList } from "../../../../records/types/price-list.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
@@ -61,8 +59,9 @@ export const program = process(e9_2_2, {
       tasks: {},
     }),
   },
-  // A clock and nothing else: this process writes the requests it reads. Daily, because no bill goes out while a detail is missing.
+  // A schedule and no record trigger, which is a true cycle and no matter of order: this process and Strategy 1.1.4 each read the
+  // requests the other writes, so each would start the other (check-programs, B15 AE-1). Daily, because no bill goes out while a detail is missing.
   triggers: [{ kind: "schedule", every: "daily" }],
   requires: { meetings: [E9_1_1] },
-  writes: [DecisionRecord, Budget],
+  writes: [],
 });

@@ -86,9 +86,9 @@ export const program = process(e9_7_5, {
       tasks: {},
     }),
   },
-  // A schedule and no record trigger: what it reads is written all over the business, so a start on a record would put it
-  // beside other writers of one record type with no order between them (check-programs.ts, AE-3).
+  // A schedule and no record trigger, because the week is the right beat: a rate moves every day, and the figures are said to be read
+  // once a week.
   triggers: [{ kind: "schedule", every: "weekly" }],
   requires: { meetings: [E9_1_1] },
-  writes: [DecisionRecord],
+  writes: [],
 });

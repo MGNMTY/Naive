@@ -12,7 +12,7 @@ import { Payment } from "../../../../../records/types/payment.record.ts";
 import { openBills, type Bill } from "../../bills.ts";
 import { cashAfter, flowsIn, type Flow } from "../../cash-forecast.ts";
 import { amountsIn, daysBetween, fromMinor, limitsOn, policiesInForce, ready, split, weekOf, wordsOnly, type Period } from "../../treasury-records.ts";
-import { leftOut, rounded, say, says, sum, wrongWith } from "../../../figures-and-words.ts";
+import { leftOut, rounded, say, sum, wrongWith } from "../../../figures-and-words.ts";
 import { kept, one, todayOf, type Kept } from "../../../records-of-a-run.ts";
 import { notPut, type Inquiry } from "../../../open-questions.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";

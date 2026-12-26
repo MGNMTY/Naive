@@ -3,10 +3,9 @@
 
 import { e9_5_3 } from "./element.ts";
 import { modify, placeOf } from "../../../../engine/program/acts.ts";
-import { activity, process, task, unchecked, unwritten, type Check } from "../../../../engine/program/program.ts";
+import { activity, process, task, type Check, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
 import type { RecordHandle } from "../../../../records/record-type.ts";
-import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Filing } from "../../../../records/types/filing.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
@@ -119,8 +118,9 @@ export const program = process(e9_5_3, {
       tasks: asksInCode(returnsWanted, "Ask for the payroll tax return to be signed and filed"),
     }),
   },
-  // A clock starts this and no record does: programs of Strategy write what it reads and write decisions and requests too, so a record would start both with no order between them (check-programs, B15 AE-1 and AE-3).
+  // A schedule and no record trigger, which is a true cycle and no matter of order: this process and Strategy 1.1.4 each read the
+  // requests the other writes, so each would start the other (check-programs, B15 AE-1). A return falls due with the day besides.
   triggers: [{ kind: "schedule", every: "weekly" }],
   requires: { meetings: [E9_1_1] },
-  writes: [Budget],
+  writes: [],
 });

@@ -4,7 +4,7 @@ import { Connection } from "../../../../../records/types/connection.record.ts";
 import { LedgerAccount } from "../../../../../records/types/ledger-account.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
-import { requestOf, type Guarded, type Want } from "../../../asks-for-records.ts";
+import { requestOf, type Guarded } from "../../../asks-for-records.ts";
 import type { Figures } from "../../../figures-and-words.ts";
 import { goodEnough, kept, type Kept } from "../../../records-of-a-run.ts";
 import { financeTools, holdsKind, isConnected, MONEY_RECORDS, type MoneyRecord } from "../finance-tools.ts";

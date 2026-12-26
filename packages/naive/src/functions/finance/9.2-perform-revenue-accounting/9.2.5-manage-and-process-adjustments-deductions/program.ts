@@ -8,9 +8,8 @@
 
 import { e9_2_5 } from "./element.ts";
 import { placeOf } from "../../../../engine/program/acts.ts";
-import { activity, process, unchecked, unwritten, type Check } from "../../../../engine/program/program.ts";
+import { activity, changed, process, reaches, type Check, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
-import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Invoice } from "../../../../records/types/invoice.record.ts";
 import { Meeting } from "../../../../records/types/meeting.record.ts";
@@ -119,8 +118,8 @@ export const program = process(e9_2_5, {
       tasks: {},
     }),
   },
-  // A clock and nothing else: this process writes the questions it reads. Daily, because a customer waits for an answer.
-  triggers: [{ kind: "schedule", every: "daily" }],
+  // A customer who disputes a bill waits, and so does the answer once a person has decided. The clock takes up what changed besides.
+  triggers: [{ kind: "schedule", every: "daily" }, changed(DecisionRecord, ["answer"]), reaches(SupportCase, "created", {})],
   requires: { meetings: [E9_1_1] },
-  writes: [Budget],
+  writes: [],
 });

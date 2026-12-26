@@ -80,8 +80,9 @@ export const program = process(e9_6_3, {
       tasks: {},
     }),
   },
-  // A clock and no record, because Strategy writes decisions beside it with no order between them (check-programs, B15 AE-3). Daily, so nobody waits long for a card.
+  // A schedule and no record trigger: this process, 9.10.2 and 9.11.9 are all to write the money accounts, with no order between them,
+  // so one record may not start two of them (check-programs, B15 AE-3). Daily, so nobody waits long for a card.
   triggers: [{ kind: "schedule", every: "daily" }],
   requires: { meetings: [E9_1_1] },
-  writes: [SpendRegister, MoneyAccount],
+  writes: [MoneyAccount],
 });

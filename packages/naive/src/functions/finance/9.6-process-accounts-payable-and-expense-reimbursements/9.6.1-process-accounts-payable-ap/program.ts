@@ -3,27 +3,22 @@
 
 import { Schema } from "effect";
 import { e9_6_1 } from "./element.ts";
-import { create, modify, modifyRaised, placeOf } from "../../../../engine/program/acts.ts";
-import { activity, process, task, unchecked, unwritten, type Check, type Rec } from "../../../../engine/program/program.ts";
+import { modify, placeOf } from "../../../../engine/program/acts.ts";
+import { activity, process, reaches, task, type Check, type Rec, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
 import type { RecordHandle } from "../../../../records/record-type.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { Invoice } from "../../../../records/types/invoice.record.ts";
-import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
 import { Payment } from "../../../../records/types/payment.record.ts";
 import { PurchaseOrder } from "../../../../records/types/purchase-order.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { Shipment } from "../../../../records/types/shipment.record.ts";
-import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 import { asksInCode, draft, notAsked, redraft } from "../../asks-for-records.ts";
 import { metWith } from "../../figures-and-words.ts";
 import { lacksNothing, nobodyMade, whileNoneIsReady } from "../../records-of-a-run.ts";
-import {
-  acceptedBy, answers, billInWords, billLink, billsByHand, billsHeldUp, differences, disputedBy, electronicPayments, lookedInto, openPastDue, questionsAsked, stillOwedOn, supplierExchanges, waitsForAnswer,
-} from "./supplier-bills.ts";
+import { acceptedBy, answers, billInWords, billLink, billsByHand, billsHeldUp, differences, disputedBy, electronicPayments, lookedInto, openPastDue, questionsAsked, stillOwedOn, supplierExchanges, waitsForAnswer } from "./supplier-bills.ts";
 
 const ANSWER = [
   "You are given one supplier's question, its bill, and the payments made on it. Write in about what the supplier is told, for the business to keep on record.",
@@ -138,8 +133,8 @@ export const program = process(e9_6_1, {
       tasks: {},
     }),
   },
-  // A clock and no record, because Strategy writes decisions and requests beside it with no order between them (check-programs, B15 AE-3). Daily, so a supplier who asks has an answer the next day.
-  triggers: [{ kind: "schedule", every: "daily" }],
+  // A bill and a supplier's question start this as they come in, because a supplier waits for both. The clock finds what fell overdue.
+  triggers: [{ kind: "schedule", every: "daily" }, reaches(Invoice, "issued", { direction: ["received"] }), reaches(Interaction, "created", { direction: ["inbound"] })],
   requires: { meetings: [E9_1_1] },
-  writes: [DecisionRecord, SpendRegister, MoneyAccount],
+  writes: [],
 });

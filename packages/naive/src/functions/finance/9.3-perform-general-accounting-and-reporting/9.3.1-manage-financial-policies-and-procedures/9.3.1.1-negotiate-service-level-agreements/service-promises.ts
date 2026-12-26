@@ -3,7 +3,7 @@ import type { Facts } from "../../../../../engine/program/program.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";
 import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
-import { requestOf, type Guarded, type Want } from "../../../asks-for-records.ts";
+import { requestOf, type Guarded } from "../../../asks-for-records.ts";
 import type { Figures } from "../../../figures-and-words.ts";
 import { goodEnough, kept, type Kept } from "../../../records-of-a-run.ts";
 import { financeTools, isConnected, nameOf } from "../finance-tools.ts";

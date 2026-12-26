@@ -5,7 +5,6 @@ import { e9_7_1 } from "./element.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
 import { linkEntry, linkExit, linksWanted } from "./9.7.1.8-define-treasury-security-requirements/bank-link-rules.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { draft, redraft } from "../../asks-for-records.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 
@@ -78,9 +77,9 @@ export const program = process(e9_7_1, {
   },
   // One try, because the model already gets three drafts in a pass and a second pass would ask it the same thing.
   maxTries: 1,
-  // A schedule and no record trigger: what it reads is written all over the business, so a start on a record would put it
-  // beside other writers of one record type with no order between them (check-programs.ts, AE-3).
+  // A schedule and no record trigger, which is a true cycle and no matter of order: this process and Strategy 1.1.4 each read the
+  // requests the other writes, so each would start the other (check-programs, B15 AE-1). A link to a bank can wait some days.
   triggers: [{ kind: "schedule", every: "weekly" }],
   requires: { meetings: [E9_1_1] },
-  writes: [DecisionRecord],
+  writes: [],
 });

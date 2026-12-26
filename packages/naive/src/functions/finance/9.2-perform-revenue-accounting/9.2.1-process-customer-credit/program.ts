@@ -6,7 +6,7 @@
 // the credit. What a customer owes is worked out afresh each time and is never stored. 9.2.1.1 is not built.
 
 import { e9_2_1 } from "./element.ts";
-import { activity, process, unchecked, unwritten, type Check } from "../../../../engine/program/program.ts";
+import { activity, process, type Check, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { placeOf } from "../../../../engine/program/acts.ts";
 import { E9_1_1 } from "../../handles.ts";
 import { Customer } from "../../../../records/types/customer.record.ts";
@@ -121,7 +121,8 @@ export const program = process(e9_2_1, {
       },
     }),
   },
-  // A clock and nothing else: started by each sale, bill or decision, this process and the ones that write those would start each other.
+  // A schedule and no record trigger, which is a true cycle and no matter of order: this process and Strategy 1.1.4 each read the
+  // requests the other writes, so each would start the other (check-programs, B15 AE-1). An answer about credit waits a week at most.
   triggers: [{ kind: "schedule", every: "weekly" }],
   requires: { meetings: [E9_1_1] },
 });

@@ -17,7 +17,6 @@ import { ask, askAgain } from "../../open-questions.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
 import { AuthorityNotice } from "../../../../records/types/authority-notice.record.ts";
-import { Budget } from "../../../../records/types/budget.record.ts";
 
 const question = "The inputs hold one entry in the books that says nothing on tax, the taxes that could fall on it, the law behind each duty and the strategy a person agreed. Write `question`: one sentence that asks whether the tax falls on it, with the name of the tax and what the entry was for. Write `candidates`, one for each entry of `options` with the same id: a label of a few words, and in `why` one sentence on what it costs and what it risks. Set `proposed_by` to kind agent and id finance-agent. Write `reasons`, two to six of them: each makes one claim, says whether it is for, against or context, and cites in `citations` the `ref` it was read from, taken from `may_cite`. Give the facts of the entry, the law and the answer of the strategy one reason each. Say everything listed in `must_say` word for word somewhere in these fields. Never add an option, never say which one to take, and never invent a law, a ruling, a rate, an amount or a date that the inputs do not hold.";
 const letter = "The inputs hold one letter from a tax authority, the return it asks about and the entries in the books behind that return. Write `about`: ask for the letter to be answered, name the authority, the reference, the subject and the day to answer by, and then give the proposed answer in one to three sentences. The answer says what the return shows, what the books show and why, from the explanation of the entries and from nothing else. If the return and the books differ, say both amounts and do not explain the difference away. If the return was withdrawn or the books hold nothing, say that plainly. End by asking for what was sent, by whom and when to be kept on the letter. If `asked_before` is there, an answer was approved already: say that this one goes out beside it and what is new. Say everything listed in `must_say` word for word. Never admit a fault, never promise a payment, and never invent an amount, a date, a law or a reason that the inputs do not hold.";
@@ -93,9 +92,9 @@ export const program = process(e9_9_2, {
       },
     }),
   },
-  // A schedule and no record trigger: this program reads and writes decisions and requests, so one that starts on a
-  // record would start itself again. Every day, because a letter can give ten days to answer.
+  // A schedule and no record trigger, which is a true cycle and no matter of order: this process and Strategy 1.1.4 each read the
+  // requests the other writes, so each would start the other (check-programs, B15 AE-1). Every day, because a letter can give ten days to answer.
   triggers: [{ kind: "schedule", every: "daily" }],
   requires: { meetings: [E9_1_1] },
-  writes: [Budget],
+  writes: [],
 });

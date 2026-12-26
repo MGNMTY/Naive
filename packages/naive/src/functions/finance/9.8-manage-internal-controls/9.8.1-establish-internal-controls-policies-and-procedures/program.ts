@@ -12,7 +12,6 @@ import { entry, settled } from "../../findings.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
 import { Board } from "../../../../records/types/board.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
 import { OrgUnit } from "../../../../records/types/org-unit.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
@@ -91,9 +90,9 @@ export const program = process(e9_8_1, {
       },
     }),
   },
-  // A schedule and no record trigger: what it writes is a request, and a program that reads and writes requests and
-  // starts on a record would start itself again.
+  // A schedule and no record trigger, which is a true cycle and no matter of order: this process and Strategy 1.1.4 each read the
+  // requests the other writes, so each would start the other (check-programs, B15 AE-1). A board seat or a risk limit can wait some days.
   triggers: [{ kind: "schedule", every: "weekly" }],
   requires: { meetings: [E9_1_1] },
-  writes: [DecisionRecord],
+  writes: [],
 });

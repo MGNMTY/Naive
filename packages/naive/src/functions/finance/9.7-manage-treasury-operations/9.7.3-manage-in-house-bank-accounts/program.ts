@@ -7,7 +7,6 @@ import { activity, process, unchecked, unwritten } from "../../../../engine/prog
 import { E9_1_1 } from "../../handles.ts";
 import { statementEntry, statementExit } from "./9.7.3.7-provide-account-statements-for-in-house-bank-accounts/in-house-statement.ts";
 import { Contract } from "../../../../records/types/contract.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";
 import { LedgerAccount } from "../../../../records/types/ledger-account.record.ts";
 import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
@@ -60,9 +59,8 @@ export const program = process(e9_7_3, {
       tasks: {},
     }),
   },
-  // A schedule and no record trigger: what it reads is written all over the business, so a start on a record would put it
-  // beside other writers of one record type with no order between them (check-programs.ts, AE-3).
+  // The statement is for the month that ended, so the clock starts it.
   triggers: [{ kind: "schedule", every: "monthly" }],
   requires: { meetings: [E9_1_1] },
-  writes: [DecisionRecord],
+  writes: [],
 });

@@ -68,7 +68,8 @@ export const program = process(e9_10_3, {
     }),
   },
   unplaced: [measureTheExposureRule],
-  // A clock and no record, because Strategy writes decisions beside it with no order between them (check-programs, B15 AE-3).
+  // A schedule and no record trigger: this process and 9.4.2 both change decisions, with no order between them, so one record may not
+  // start both (check-programs, B15 AE-3). Weekly: rates move every day, and the founder is asked once.
   triggers: [{ kind: "schedule", every: "weekly" }],
   requires: { meetings: [E9_1_1] },
   writes: [],

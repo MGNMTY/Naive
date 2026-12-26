@@ -7,7 +7,7 @@ import { DecisionRecord } from "../../../../../records/types/decision-record.rec
 import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
-import type { Guarded, Want } from "../../../asks-for-records.ts";
+import type { Guarded } from "../../../asks-for-records.ts";
 import { DRAWN_UP, notPut, type Inquiry } from "../../../open-questions.ts";
 import { addDays, goodEnough, kept, type Kept } from "../../../records-of-a-run.ts";
 import { amountsOf, decisionsOn, fileOfProject, forecastFor, isCosted, projectsIn, setAside, unsourced, type Costed, type Plan } from "../../project-money.ts";

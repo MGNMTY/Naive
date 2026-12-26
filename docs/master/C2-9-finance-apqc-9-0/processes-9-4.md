@@ -43,7 +43,7 @@ Definition: Accounts for each approved capital project from its first cost to it
 | 9.4.2.2 Record project-related transactions | project journal entries |
 | 9.4.2.3 Monitor and track capital projects and budget spending | what each project has cost, what is left and whether it is late, computed on every read |
 | 9.4.2.4 Close/capitalize projects | capitalization entries, with a request to Assets to register the asset |
-| 9.4.2.5 Measure financial returns on completed capital projects | what happened, beside each thing the approval expected |
+| 9.4.2.5 Measure financial returns on completed capital projects | what happened, beside each thing the approval expected, on the decision that approved the project |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|

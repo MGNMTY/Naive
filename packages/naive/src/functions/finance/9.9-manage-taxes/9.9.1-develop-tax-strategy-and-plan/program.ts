@@ -12,7 +12,6 @@ import { entry, settled } from "../../findings.ts";
 import { ask, askAgain } from "../../open-questions.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
-import { Budget } from "../../../../records/types/budget.record.ts";
 
 /** What every prompt here asks of the words, and what to do with words that stand already. */
 const plainly = "Write `candidates`, one for each entry of `options` with the same id: a label of a few words, and in `why` one sentence on what speaks for it. Set `proposed_by` to kind agent and id finance-agent. Write `reasons`, two to six of them: each makes one claim, says whether it is for, against or context, and cites in `citations` the `ref` it was read from, taken from `may_cite`. Say everything listed in `must_say` word for word somewhere in these fields. Use words a founder with no training in tax can follow. Never add an option, never say which one to take, and never invent a law, a rate, an amount or a date that the inputs do not hold.";
@@ -60,9 +59,9 @@ export const program = process(e9_9_1, {
       tasks: {},
     }),
   },
-  // A schedule and no record trigger: this program reads and writes decisions and requests, so one that starts on a
-  // record would start itself again.
+  // A schedule and no record trigger, which is a true cycle and no matter of order: this process and Strategy 1.1.4 each read the
+  // requests the other writes, so each would start the other (check-programs, B15 AE-1). A tax question can wait some days.
   triggers: [{ kind: "schedule", every: "weekly" }],
   requires: { meetings: [E9_1_1] },
-  writes: [Budget],
+  writes: [],
 });

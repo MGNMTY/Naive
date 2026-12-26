@@ -60,7 +60,8 @@ export const program = process(e9_11_3, {
       },
     }),
   },
-  // A clock and no record, because Strategy writes requests beside it with no order between them (check-programs, B15 AE-3).
+  // A schedule and no record trigger, which is a true cycle and no matter of order: this process and Strategy 1.1.4 each read the
+  // requests the other writes, so each would start the other (check-programs, B15 AE-1). An answer to a code waits a week at most.
   triggers: [{ kind: "schedule", every: "weekly" }],
   requires: { meetings: [E9_1_1] },
   writes: [],

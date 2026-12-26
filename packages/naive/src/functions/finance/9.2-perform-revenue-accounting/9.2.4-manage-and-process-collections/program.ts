@@ -8,8 +8,8 @@
 // so finance asks for them. 9.2.4.1 and 9.2.4.5 are not built.
 
 import { e9_2_4 } from "./element.ts";
-import { create, modify, modifyRaised, placeOf } from "../../../../engine/program/acts.ts";
-import { activity, has, process, task, unchecked, unwritten, type Check } from "../../../../engine/program/program.ts";
+import { create, modify, placeOf } from "../../../../engine/program/acts.ts";
+import { activity, changed, has, process, task, type Check, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { E9_1_1 } from "../../handles.ts";
 import { Contract } from "../../../../records/types/contract.record.ts";
 import { Customer } from "../../../../records/types/customer.record.ts";
@@ -175,7 +175,7 @@ export const program = process(e9_2_4, {
       },
     }),
   },
-  // A clock and nothing else: a bill falls overdue with the day, and this process writes the questions it reads.
-  triggers: [{ kind: "schedule", every: "daily" }],
+  // The clock, because a bill falls overdue with the day, and a person's answer on a debt, which the recovery acts on at once.
+  triggers: [{ kind: "schedule", every: "daily" }, changed(DecisionRecord, ["answer"])],
   requires: { meetings: [E9_1_1] },
 });

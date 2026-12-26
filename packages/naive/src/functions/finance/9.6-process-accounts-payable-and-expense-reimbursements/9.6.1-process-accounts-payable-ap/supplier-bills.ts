@@ -1,20 +1,18 @@
 // What the bills of a business's suppliers say: which came in by hand, which are held up and why, and what a supplier who
 // asks can be told. Every figure and every settled word is worked out here from the records.
 import type { Facts } from "../../../../engine/program/program.ts";
-import { requestIdFor } from "../../../../engine/program/import.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { Invoice } from "../../../../records/types/invoice.record.ts";
 import { Payment } from "../../../../records/types/payment.record.ts";
 import { PurchaseOrder } from "../../../../records/types/purchase-order.record.ts";
-import { Request } from "../../../../records/types/request.record.ts";
 import { Shipment } from "../../../../records/types/shipment.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 import type { Asking, Want } from "../../asks-for-records.ts";
 import { says, inWords, orUnknown, rounded, total, type Held } from "../../figures-and-words.ts";
-import { groupedBy, readerOf, sortedBy, type Kept, type Sorted } from "../../records-of-a-run.ts";
+import { groupedBy, readerOf, sortedBy, type Sorted } from "../../records-of-a-run.ts";
 
-const invoices = readerOf(Invoice), suppliers = readerOf(Supplier), connections = readerOf(Connection), payments = readerOf(Payment), orders = readerOf(PurchaseOrder), shipments = readerOf(Shipment), exchanges = readerOf(Interaction), requests = readerOf(Request, "wants-");
+const invoices = readerOf(Invoice), suppliers = readerOf(Supplier), connections = readerOf(Connection), payments = readerOf(Payment), orders = readerOf(PurchaseOrder), shipments = readerOf(Shipment), exchanges = readerOf(Interaction);
 /** The bills suppliers sent. A credit note is the supplier taking something back, so it is no bill of its own. */
 const received = (f: Facts): readonly Invoice[] => invoices(f).map((i) => i.value).filter((i) => i.direction === "received" && i.status !== "void" && i.status !== "draft" && (i.kind === undefined || i.kind === "invoice"));
 const supplierOf = (f: Facts, id: string | undefined): Supplier | undefined => suppliers(f).find((s) => s.id === id)?.value;

@@ -4,7 +4,7 @@ import { Constraints } from "../../../../../records/types/constraints.record.ts"
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../../records/types/delegation.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
-import { requestOf, type Guarded, type Want } from "../../../asks-for-records.ts";
+import { requestOf, type Guarded } from "../../../asks-for-records.ts";
 import { amountInWords, type Figures } from "../../../figures-and-words.ts";
 import { goodEnough, kept, type Kept } from "../../../records-of-a-run.ts";
 

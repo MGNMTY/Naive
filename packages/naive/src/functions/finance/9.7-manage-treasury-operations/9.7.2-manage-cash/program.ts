@@ -7,7 +7,6 @@ import { activity, process, task, unchecked, unwritten } from "../../../../engin
 import { E9_1_1 } from "../../handles.ts";
 import { timingEntry, timingExit, timingQuestion } from "./9.7.2.5-manage-cash-flows/cash-timing.ts";
 import { feesEntry, feesExit, feesQuestions, isMarked, markBills, showFaults, talksWanted } from "./9.7.2.8-analyze-negotiate-resolve-and-confirm-bank-fees/bank-fees.ts";
-import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { FinancialInstrument } from "../../../../records/types/financial-instrument.record.ts";
 import { Forecast } from "../../../../records/types/forecast.record.ts";
@@ -19,7 +18,6 @@ import { Payment } from "../../../../records/types/payment.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Quote } from "../../../../records/types/quote.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
-import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
 import { asksInCode } from "../../asks-for-records.ts";
 import { ask, askAgain } from "../../open-questions.ts";
 
@@ -111,9 +109,9 @@ export const program = process(e9_7_2, {
   },
   // One try, because what is left after a pass is a person's: their yes to a change to a bill.
   maxTries: 1,
-  // A schedule and no record trigger: what it reads is written all over the business, so a start on a record would put it
-  // beside other writers of one record type with no order between them (check-programs.ts, AE-3).
+  // A schedule and no record trigger: this process marks bills and so does 9.6.1, with no order between them, so one record may not
+  // start both (check-programs, B15 AE-3). Daily, because cash can run short within the week.
   triggers: [{ kind: "schedule", every: "daily" }],
   requires: { meetings: [E9_1_1] },
-  writes: [Budget, SpendRegister, MoneyAccount, MoneySummary],
+  writes: [MoneyAccount, MoneySummary],
 });
