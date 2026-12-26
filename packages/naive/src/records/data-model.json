@@ -815,7 +815,7 @@
       "function": null,
       "level": "venture",
       "data": "transactional",
-      "schema": null,
+      "schema": "packages/naive/src/records/idea-dump.schema.json",
       "form": "prose",
       "paths": [
         "instance/**/raw/dump.md",
@@ -1135,7 +1135,8 @@
       "layer": "purpose",
       "function": "products",
       "level": "method",
-      "schema": null,
+      "data": "reference",
+      "schema": "packages/naive/src/records/anatomy-framework.schema.json",
       "form": "json",
       "paths": [
         "packages/naive/src/engine/product-anatomy.json"
@@ -1148,7 +1149,7 @@
       "function": "products",
       "level": "venture",
       "data": "transactional",
-      "schema": null,
+      "schema": "packages/naive/src/records/anatomy-answers.schema.json",
       "form": "json",
       "paths": [
         "instance/**/product/anatomy/answers*.json",
@@ -1790,7 +1791,8 @@
       "layer": "system",
       "function": "strategy",
       "level": "method",
-      "schema": null,
+      "data": "reference",
+      "schema": "packages/naive/src/records/business-models.schema.json",
       "form": "json",
       "paths": [
         "packages/naive/src/records/vocab/business-models.json"
@@ -1852,7 +1854,8 @@
       "layer": "system",
       "function": null,
       "level": "method",
-      "schema": null,
+      "data": "reference",
+      "schema": "packages/naive/src/records/scaffold.schema.json",
       "form": "json",
       "paths": [
         "packages/naive/src/engine/scaffold/defaults.json"
@@ -2288,7 +2291,8 @@
       "layer": "evidence",
       "function": "capabilities",
       "level": "method",
-      "schema": null,
+      "data": "reference",
+      "schema": "packages/naive/src/records/design-documents-registry.schema.json",
       "form": "json",
       "paths": [
         "packages/naive/src/functions/capabilities/design-documents.registry.json"
@@ -2300,7 +2304,8 @@
       "layer": "evidence",
       "function": null,
       "level": "method",
-      "schema": null,
+      "data": "transactional",
+      "schema": "packages/naive/src/records/benchmark.schema.json",
       "form": "json",
       "paths": [
         "packages/naive/test/benchmarks/*.json"
@@ -2590,7 +2595,8 @@
       "layer": "operations",
       "function": "marketing-and-sales",
       "level": "method",
-      "schema": null,
+      "data": "reference",
+      "schema": "packages/naive/src/records/marketing-matrix.schema.json",
       "form": "json",
       "paths": [
         "packages/naive/src/functions/marketing-and-sales/marketing/site/matrix.json"
@@ -2676,7 +2682,8 @@
       "layer": "system",
       "function": null,
       "level": "method",
-      "schema": null,
+      "data": "reference",
+      "schema": "packages/naive/src/records/need-now.schema.json",
       "form": "json",
       "paths": [
         "packages/naive/src/engine/need-now.json"
@@ -2695,7 +2702,8 @@
       "layer": "system",
       "function": null,
       "level": "method",
-      "schema": null,
+      "data": "reference",
+      "schema": "packages/naive/src/records/venture-packages.schema.json",
       "form": "json",
       "paths": [
         "packages/naive/src/engine/packages.json",
@@ -2740,7 +2748,6 @@
       "form": "json",
       "paths": [
         "instance/**/.release/venture-package.json",
-        "instance/**/.release/layout.json",
         "instance/**/package/venture-package.json"
       ],
       "note": "The venture package view (EE-067, EE-069): the open core packages and handoffs, each record confirmed, to review or to write, what moves now and what waits, with its versions; the records themselves stay in place"
@@ -2751,7 +2758,7 @@
       "function": null,
       "level": "venture",
       "data": "transactional",
-      "schema": null,
+      "schema": "packages/naive/src/records/release.schema.json",
       "form": "json",
       "paths": [
         "instance/**/.release/release.json",
@@ -3449,7 +3456,7 @@
       "function": null,
       "level": "venture",
       "data": "transactional",
-      "schema": null,
+      "schema": "packages/naive/src/records/raw-text.schema.json",
       "form": "markdown",
       "paths": [
         "instance/**/raw/sources/*/text.md",
@@ -3463,7 +3470,7 @@
       "function": null,
       "level": "venture",
       "data": "transactional",
-      "schema": null,
+      "schema": "packages/naive/src/records/raw-dump.schema.json",
       "generator": "packages/naive/src/engine/generators/raw-dump.ts",
       "form": "markdown",
       "writer": "person",
@@ -4511,7 +4518,7 @@
       "function": null,
       "level": "venture",
       "data": "master",
-      "schema": null,
+      "schema": "packages/naive/src/records/research-program.schema.json",
       "form": "prose",
       "writer": "person",
       "paths": [
@@ -8212,6 +8219,11 @@
       "path": "instance/**/.naive/telemetry-salt",
       "kind": "record",
       "reason": "The per-venture salt that hashes the venture id in telemetry; never sent"
+    },
+    {
+      "path": "instance/**/.release/layout.json",
+      "kind": "record",
+      "reason": "What the package layout migration moved and could not place, one entry per run (packages/naive/src/engine/migrations/package-layout.ts). It cannot be rebuilt"
     },
     {
       "path": "instance/**/.naive/.gitignore",
