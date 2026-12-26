@@ -163,6 +163,8 @@ Declared graph dependencies live in [interface.json](interface.json):
 
 Runtime views 7.1 (a solo founder with no investors gets prospects) and 7.2 (first meeting, a warm introduction, and an agent that tries to commit) are in [runtime-views.md](runtime-views.md), moved there word for word.
 
+Failure (Relationship-anyone.cfg): an agent fires create on a relationship record itself, absent to proposed with by = agent. Under the design it is held and the record stays absent.
+
 ### 10.4 Runtime view: an investor says "come back with ten customers"
 
 Trigger: the founder opens a first meeting with an investor. Actors: founder (outside), investor (outside), the External Relationships function agent, the Sales function, the engagement program. Everything except the people runs on the hosted Naive platform ([D13](../D13-hosted-platform/README.md)), under the router.
@@ -220,6 +222,8 @@ Model: `models/relationship/Relationship.tla`, one party in one role plus its ro
 | `RelationshipAgentCommits.cfg` (commit open to an agent) | OnlyPersonCommits breaks in 6 steps: propose, accept, contact, engage, agent commits |
 | `RelationshipLapseCommitted.cfg` (timer applies to committed) | NoLapseAfterCommit breaks in 9 steps: committed, two quiet ticks, lapsed |
 | `RelationshipStaleCoverage.cfg` (accept does not update coverage) | CoverageHonest breaks in 4 steps: founder says "no one", agent proposes, person accepts, coverage still says none |
+| [Relationship](../D2-element-and-record-type-modules-in-effect/models/record-types/Relationship.tla), Relationship-design.cfg (the lifecycle the record type is built with) | holds |
+| Relationship-anyone.cfg (every act open to anyone) | AgentNeverMoves breaks |
 
 Each bug path is a failure scenario below.
 
@@ -292,25 +296,6 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 10 | answered | [4.2](#42-relationship-port-functions-write-it): one relationship per party and role |
 | 11 | answered | [section 5](#5-the-relationship-statechart): `EndedStays` |
 | 12 | answered | [section 5](#5-the-relationship-statechart): only a person accepts, drops, contacts, re-engages, commits or ends |
-
-## Gap table for the `relationship` kind
-
-The 12 questions for `relationship/<id>`, a kind generated from its record schema, with the TLC model of its lifecycle. Its build contract is [relationship.json](kinds/relationship.json).
-
-| # | State | Answer |
-|---|---|---|
-| 1 | answered | a schema carries a version, and a breaking change ships a checked migration ([Record-type versions and migrations](../D2-element-and-record-type-modules-in-effect/README.md#record-type-versions-and-migrations-r4-r5)) |
-| 2 | answered | it names the party, the owner and the skills by id and copies nothing from them, so what they say is read again on every read; [check-ventures.ts](../../../packages/naive/src/checks/check-ventures.ts) finds an id that names nothing |
-| 3 | answered | Naive's code or a person writes it as `proposed`, and only a person accepts it; it never starts itself ([relationship.schema.json](../../../packages/naive/src/records/relationship.schema.json)) |
-| 4 | answered | a relationship with no party or role is refused by its schema ([relationship.schema.json](../../../packages/naive/src/records/relationship.schema.json)) |
-| 5 | answered | the clock lapses a contacted or engaged one that is quiet past its follow-up time, and never a committed one ([Relationship.tla](../D2-element-and-record-type-modules-in-effect/models/record-types/Relationship.tla)) |
-| 6 | open | refusing a second relationship for the same party in the same role is not built |
-| 7 | answered | a person drops a proposed one that is wrong, and the party record stays the one name for the person or organization ([relationship.schema.json](../../../packages/naive/src/records/relationship.schema.json)) |
-| 8 | answered | a move calls nothing; a model's draft is paid from its run's budget ([B15](../B15-programs/README.md) 8.4 rule 7) |
-| 9 | not applicable | the record is a fact kept in the box; what is sent to anyone is a delivery with its own record |
-| 10 | answered | a write names the version it read, and the second of two writers is refused and reads again ([write-effects.ts](../../../packages/naive/src/router/write-effects.ts)) |
-| 11 | answered | a person ends a committed one; `dropped` and `ended` stay ([Relationship.tla](../D2-element-and-record-type-modules-in-effect/models/record-types/Relationship.tla)) |
-| 12 | answered | only a person accepts, drops, contacts, re-engages, commits or ends it; the evidence reader alone engages or declines it, and the clock alone lapses it; an agent's act is held or refused ([record-acts-test.ts](../../../packages/naive/src/engine/kinds/record-acts-test.ts)) |
 
 ## Open work
 
