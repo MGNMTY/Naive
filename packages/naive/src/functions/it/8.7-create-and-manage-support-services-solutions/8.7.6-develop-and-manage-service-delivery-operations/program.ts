@@ -2,11 +2,14 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e8_7_6 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
+import { weakSpots, whatGivesWay } from "./parts.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_7_6, {
   title: "Develop and manage service delivery operations",
@@ -23,12 +26,7 @@ export const program = process(e8_7_6, {
       exit: unchecked,
       tasks: {},
     }),
-    "8.7.6.3": activity({
-      title: "Manage service delivery workloads",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.7.6.3": asSpecified(...whatGivesWay),
     "8.7.6.4": activity({
       title: "Manage infrastructure performance and capacity",
       entry: unwritten,
@@ -47,12 +45,7 @@ export const program = process(e8_7_6, {
       exit: unchecked,
       tasks: {},
     }),
-    "8.7.6.7": activity({
-      title: "Monitor IT infrastructure security",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.7.6.7": asSpecified(...weakSpots),
     "8.7.6.8": activity({
       title: "Manage IT infrastructure/data recovery",
       entry: unwritten,
@@ -62,5 +55,5 @@ export const program = process(e8_7_6, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, Handoff],
+  writes: [DecisionRecord, Connection, Handoff, Request],
 });
