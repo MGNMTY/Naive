@@ -7,6 +7,7 @@
   "decisions": [
     "EE-554"
   ],
+  "no_design": "It repairs one rule already designed, H-17 of the harness page (EE-554), and adds no rule, kind or table. Its acceptance test was cut from H-17.",
   "spec": {
     "version": 1,
     "kinds": [],
