@@ -1,0 +1,36 @@
+{
+  "id": "function-list-own-module",
+  "realizes": [
+    "C1"
+  ],
+  "five_step": "2026-12-26-function-list",
+  "decisions": [
+    "EE-090"
+  ],
+  "no_design": "It moves one list to a module of its own and changes no behavior.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-090",
+        "case": "FL-1: if the list of functions is read, then it holds the 13 of EE-090 in the catalog's order, each with its module folder",
+        "test": "packages/naive/src/engine/function-list-test.ts"
+      },
+      {
+        "source": "EE-090",
+        "case": "FL-2: if one of the six modules that only need the list imports the departments module, then the test fails and names the file",
+        "test": "packages/naive/src/engine/function-list-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/function-list-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/function-list-test.ts"
+    ],
+    "agreed_by": ""
+  }
+}
