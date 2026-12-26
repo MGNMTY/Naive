@@ -1,8 +1,8 @@
 // The route kind's rule (EE-305): locked beats held beats open, and the route has no events of its own.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { Cause, CauseKey, EdgeKind, Effective, Instant, NodeId } from "../../../../statechart/src/machine.ts";
-import { graphStates, type Edge, type OwnView } from "../../../../statechart/src/propagate.ts";
+import type { Cause, CauseKey, EdgeKind, Effective, Instant, NodeId } from "../../../../kernel/src/machine/machine.ts";
+import { graphStates, type Edge, type OwnView } from "../../../../kernel/src/machine/propagate.ts";
 import { EDGE_RULES } from "../../platform/graph/naive-words.ts";
 import { REGISTERED, routeState } from "./route.ts";
 

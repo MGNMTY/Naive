@@ -7888,12 +7888,8 @@
       "reason": "The build kit's npm manifest (EE-359); not a record"
     },
     {
-      "path": "packages/effect-base/package.json",
-      "reason": "The shared Effect primitives package's npm manifest (EE-539); not a record"
-    },
-    {
-      "path": "packages/statechart/package.json",
-      "reason": "The state rules package's npm manifest (EE-539); not a record"
+      "path": "packages/kernel/package.json",
+      "reason": "The neutral shared Effect primitives package npm manifest (EE-511); not a record"
     },
     {
       "path": "packages/daedalus/corpus/**",

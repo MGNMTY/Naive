@@ -12,8 +12,8 @@
 // Accepting is door-elsewhere: the decision's merge, and `naive target accept`, are the doors that accept a
 // part. The sentences are the ones the router already returned, with `{id}` and `{by}` filled from the payload.
 
-import type { Actor, FieldPath, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind } from "../../../../statechart/src/machine.ts";
-import { describe, nodeId } from "../../../../statechart/src/machine.ts";
+import type { Actor, FieldPath, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 import type { Admission, Intent } from "../../platform/graph/admit.ts";
 import { actorOf, admit } from "../../platform/graph/admit.ts";
 import type { TargetArchitecture } from "../../records/types/records.d.ts";

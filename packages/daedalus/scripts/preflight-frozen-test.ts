@@ -6,9 +6,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { Files } from "../../effect-base/src/fs.ts";
-import { runProcess } from "../../effect-base/src/process.ts";
-import { runPromise } from "../../effect-base/src/run.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
+import { runProcess } from "../../kernel/src/ports/process.ts";
+import { runPromise } from "../../kernel/src/ports/run.ts";
 import { builderEdited, frozenChanged } from "./preflight.ts";
 
 const TEST = "scripts/frozen-test.ts";

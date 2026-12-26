@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/README.md",
+  "anchor": "da9a16c93ffe2654",
+  "owner": "F-operator-console",
+  "text": "- Propagation over edges and the checkpoint cache are built ([`propagate.ts`](../kernel/src/machine/propagate.ts), [`checkpoints.ts`](./src/platform/graph/checkpoints.ts)). Nothing yet reads a business and emits its edges, so a read is handed them: not built."
+}

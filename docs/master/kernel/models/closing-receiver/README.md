@@ -2,7 +2,7 @@
 
 Up: [the shared kernel](../../README.md)
 
-A message arrives at an executable model that is paused or closing. A person can still resume it or cancel the close, so it answers "not now" and the relay retries up to a bound. Only a deleted receiver refuses. The model covers what the door answers from the receiver's state, not a guard that refuses a message the receiver judged.
+A message arrives at an executable model that is paused or closing. A person can still resume it or cancel the close, so it answers "not now" and the relay retries up to a bound. Only a deleted receiver refuses. The model covers what the door answers from the receiver's state, not a guard that refuses a message the receiver judged. Its design is in [hosts and executable models](../../hosts-and-boxes/README.md).
 
 | File | Holds |
 |---|---|

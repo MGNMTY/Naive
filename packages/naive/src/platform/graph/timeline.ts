@@ -27,7 +27,7 @@ import {
 } from "../../core/timeline-port.ts";
 import { registerTimelineAppend } from "../../core/timeline-registry.ts";
 import { VentureFs } from "../../core/effect/fs.ts";
-import { nodeId, type Actor, type Instant, type KindId, type NodeId, type Occurrence, type Parsed, type Sha } from "../../../../statechart/src/machine.ts";
+import { nodeId, type Actor, type Instant, type KindId, type NodeId, type Occurrence, type Parsed, type Sha } from "../../../../kernel/src/machine/machine.ts";
 
 export { ChainBroken, journalFile, JOURNALS, LEDGERS, ledgerPath, repairedNext, type JournalId, type JournalRef, type LedgerRef };
 

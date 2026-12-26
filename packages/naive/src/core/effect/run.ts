@@ -1,8 +1,8 @@
 // Running Naive's Effects from code that is not Effect yet, and from a CLI (EE-125, EE-511).
-// The kernel's exitCode, describe, runIn and unwrapExit live in packages/effect-base/src/run.ts.
+// The kernel's exitCode, describe, runIn and unwrapExit live in packages/kernel/src/ports/run.ts.
 import { Cause, Effect, Exit, Tracer } from "effect";
 import type { NaiveError } from "./errors.ts";
-import { describe as describeKernel, exitCode as kernelExitCode, runIn, unwrapExit } from "../../../../effect-base/src/run.ts";
+import { describe as describeKernel, exitCode as kernelExitCode, runIn, unwrapExit } from "../../../../kernel/src/ports/run.ts";
 import { ventureRuntime, type VentureOverrides, type VentureRuntime, type VentureServices } from "./runtime.ts";
 
 export { runIn };

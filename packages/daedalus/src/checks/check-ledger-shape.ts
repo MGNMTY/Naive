@@ -9,9 +9,9 @@
 
 import { Effect } from "effect";
 import { join } from "node:path";
-import { CannotRun, type KernelError } from "../../../effect-base/src/errors.ts";
-import { readJson, Files } from "../../../effect-base/src/fs.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { CannotRun, type KernelError } from "../../../kernel/src/ports/errors.ts";
+import { readJson, Files } from "../../../kernel/src/ports/fs.ts";
+import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { entryId, LEDGER } from "./check-not-built.ts";
 import { SHARDED } from "../baseline-shards.ts";
 

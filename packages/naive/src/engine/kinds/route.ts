@@ -17,8 +17,8 @@
 // honestly emit them from a venture and the router still asks the locks and the gate directly. `routeState` is the
 // rule those three already follow, written once.
 
-import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../../../statechart/src/machine.ts";
-import { describe } from "../../../../statechart/src/machine.ts";
+import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import { describe } from "../../../../kernel/src/machine/machine.ts";
 
 export const STATUSES = ["locked", "open", "held"] as const;
 export type RouteState = typeof STATUSES[number];

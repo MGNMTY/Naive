@@ -42,8 +42,8 @@
 // message record's write through this kind, so it has no `stored`. The one-shot decision (`site-copy-one-shot`) is
 // a decision node the copy gate reads beside the elements, not a state of any element.
 
-import type { Actor, EventOf, EventSpec, Instant, KindId, NodeId, NodeKind, NodeState, Parsed, RegisteredKind, StepCtx } from "../../../../statechart/src/machine.ts";
-import { describe, nodeId, step } from "../../../../statechart/src/machine.ts";
+import type { Actor, EventOf, EventSpec, Instant, KindId, NodeId, NodeKind, NodeState, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, step } from "../../../../kernel/src/machine/machine.ts";
 
 const KIND = "copy-element" as KindId;
 /** No guard of this kind reads the clock, so one step of it answers the same at every instant. */

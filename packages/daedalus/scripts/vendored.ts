@@ -11,10 +11,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Console, Effect } from "effect";
-import { CannotRun } from "../../effect-base/src/errors.ts";
-import { Files, NodeFs } from "../../effect-base/src/fs.ts";
-import { runProcess } from "../../effect-base/src/process.ts";
-import { runMain } from "../../effect-base/src/run.ts";
+import { CannotRun } from "../../kernel/src/ports/errors.ts";
+import { Files, NodeFs } from "../../kernel/src/ports/fs.ts";
+import { runProcess } from "../../kernel/src/ports/process.ts";
+import { runMain } from "../../kernel/src/ports/run.ts";
 
 /** Each vendored repository: its folder, the package.json inside it that carries the version, and the dependency it mirrors. */
 export const VENDORED: readonly { readonly dir: string; readonly manifest: string; readonly dependency: string; readonly upstream?: { readonly repository: string; readonly tag: string; readonly folder: string; readonly tree: string } }[] = [

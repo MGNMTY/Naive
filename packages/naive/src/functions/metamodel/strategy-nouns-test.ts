@@ -14,7 +14,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import type { Actor, Instant, NodeState } from "../../../../statechart/src/machine.ts";
+import type { Actor, Instant, NodeState } from "../../../../kernel/src/machine/machine.ts";
 import type { Decision, OntologyMetamodel, Standard } from "../../records/types/records.d.ts";
 import { readSchema } from "../../records/index.ts";
 import { HEAD_NOUNS } from "./head-nouns.ts";

@@ -10,7 +10,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import type { Actor, Instant, NodeId, NodeState, Occurrence, KindId } from "../../../../statechart/src/machine.ts";
+import type { Actor, Instant, NodeId, NodeState, Occurrence, KindId } from "../../../../kernel/src/machine/machine.ts";
 import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { REGISTERED as ALL } from "./index.ts";
 import { box, boxAt, deletesAfter, EVENTS, GRACE_MS, REGISTERED, STATES, transition } from "./box.ts";

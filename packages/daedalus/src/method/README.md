@@ -15,4 +15,4 @@ Realizes [The build method as a program](../../../../docs/master/daedalus/build-
 
 ## Boundary
 
-Every Effect primitive (`CannotRun`, `NotFound`, `Refused`, `Files`, `Process`) is imported from `packages/effect-base`. Nothing in this folder imports `packages/naive`.
+Every Effect primitive (`CannotRun`, `NotFound`, `Refused`, `Files`, `Process`) is imported from `packages/kernel`. Nothing in this folder imports `packages/naive`.

@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { MemoryFs } from "../../effect-base/src/fs.ts";
+import { MemoryFs } from "../../kernel/src/ports/fs.ts";
 import { checkCitations, detect, findings, lowered, viewOf, type Baseline } from "./citations.ts";
 
 const STD = "packages/naive/src/terms/standards";

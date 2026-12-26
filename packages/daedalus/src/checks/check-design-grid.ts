@@ -28,9 +28,9 @@
 import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect } from "effect";
-import { CannotRun } from "../../../effect-base/src/errors.ts";
-import { Files } from "../../../effect-base/src/fs.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { CannotRun } from "../../../kernel/src/ports/errors.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
+import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { definitionsOf, testsIn } from "../standard/plumbing.ts";
 import { importsOf, standInsReached } from "../standard/stand-ins.ts";
 import { cellName, cellsOwed, isOutside, layersOf, readDesign, readReceipt, type Design, type Layer, type Need, type Place, type Proof, type Receipt, type Requirement } from "../standard/shape.ts";

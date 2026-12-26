@@ -28,9 +28,9 @@
 
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import { CannotRun } from "../../../effect-base/src/errors.ts";
-import { readJson, Files, writeJson } from "../../../effect-base/src/fs.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { CannotRun } from "../../../kernel/src/ports/errors.ts";
+import { readJson, Files, writeJson } from "../../../kernel/src/ports/fs.ts";
+import { describe, runMain } from "../../../kernel/src/ports/run.ts";
 import { MASTER, readViews, root, viewId, type View } from "./check-design-docs-baseline.ts";
 import { NOT_VIEWS } from "../manifest.ts";
 import { readKeyedLists, writeKeyedLists } from "../baseline-shards.ts";

@@ -3,9 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { Files } from "../../effect-base/src/fs.ts";
-import { runProcess } from "../../effect-base/src/process.ts";
-import { runPromise } from "../../effect-base/src/run.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
+import { runProcess } from "../../kernel/src/ports/process.ts";
+import { runPromise } from "../../kernel/src/ports/run.ts";
 import { endedOf, git, isCurrent, treeNow, type Run } from "./runs.ts";
 
 const out = (status: number | null, stdout = "", stderr = "") => ({ status, stdout, stderr });

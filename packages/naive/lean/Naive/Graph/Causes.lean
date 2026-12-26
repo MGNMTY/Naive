@@ -4,7 +4,7 @@
   a key unique and the list a value: two replays that raise the same reasons in a different order give the same list,
   so a checkpoint compares equal.
 
-  Correspondence with `raiseCauses` and `clearCauses` in `packages/statechart/src/machine.ts`:
+  Correspondence with `raiseCauses` and `clearCauses` in `packages/kernel/src/machine/machine.ts`:
 
   * `Cause.key` is a natural number standing for the TypeScript string key (`<kind>:<about>`), ordered the same way,
     as `Naive/Workers.lean` stands write globs for strings. `kind` and `about` are not modelled apart from the key.

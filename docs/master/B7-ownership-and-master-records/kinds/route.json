@@ -163,7 +163,7 @@
   "scope": {
     "paths": [
       "packages/naive/src/engine/kinds/route.ts",
-      "packages/statechart/src/propagate.ts"
+      "packages/kernel/src/machine/propagate.ts"
     ],
     "non_goals": [
       "a producer of a route's requires edges: a capability and a prerequisite are not node kinds yet, so the router still asks the locks and the gate directly",

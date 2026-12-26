@@ -18,5 +18,5 @@ Not modelled: more than one edge kind; `Naive/Graph/Propagate.lean` proves the f
 
 ## The code it is held to
 
-- [A producer is given the node's own state and nothing that arrives along an edge](../../../../../packages/statechart/src/machine.ts#L282), the producer of `design.cfg`.
-- [Each round reads the round before](../../../../../packages/statechart/src/propagate.ts#L187-L207), the round of `Round`.
+- [A producer is given the node's own state and nothing that arrives along an edge](../../../../../packages/kernel/src/machine/machine.ts#L282), the producer of `design.cfg`.
+- [Each round reads the round before](../../../../../packages/kernel/src/machine/propagate.ts#L187-L207), the round of `Round`.

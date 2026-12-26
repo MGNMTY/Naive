@@ -41,8 +41,8 @@
 // with the event it is told, and replay of the phase from the timeline, because the phase events are logged to the
 // freshness log and not as machine events yet.
 
-import type { EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, RegisteredKind, StepCtx } from "../../../../statechart/src/machine.ts";
-import { describe } from "../../../../statechart/src/machine.ts";
+import type { EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
+import { describe } from "../../../../kernel/src/machine/machine.ts";
 
 /** The five phases in order, as the phase modules (packages/naive/src/phases/<id>/phase.json) and venture.schema.json name them. */
 export const PHASE_IDS = ["discovery", "validation", "beachhead", "scale", "platform"] as const;

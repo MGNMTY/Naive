@@ -1,23 +1,44 @@
-# The state rules (the kernel partition)
+# The shared kernel
 
 Up: [the master design](../README.md)
 
-These views describe the state rules every node kind runs on: a statechart machine of stateful nodes, the words it is typed in, edges and propagation, and the proofs that the code and the model are one machine ([EE-300](../../decisions/EE-300.json)). The code is [`packages/statechart`](../../../packages/statechart/README.md), which Naive and Daedalus both use. The folder keeps the name `kernel` because build records and decisions name its views by it. Every view below follows Daedalus's 13-section standard, and each view's Fold pass row says how Torian verified it. The rest of the shared kernel, its door, timeline, durable work, hosts, reads and releases, is not on main: its code and its seven views are in the kernel's own repository ([EE-539](../../decisions/EE-539.json)).
+The shared kernel is the runtime every product runs on: a statechart machine of stateful nodes, one door, one timeline per executable model, edges and propagation, projections and reads, durable work, the hosts, and the proofs that the code and the model are one machine ([EE-491](../../decisions/EE-491.json), [EE-300](../../decisions/EE-300.json)). Daedalus builds and manages it; Naive, Daedalus, Polity and NTS run on it. Its shape is a pure core plus ports, chosen by Torian on 2026-12-22 at 03:40Z. Every view below follows Daedalus's 13-section standard. Torian verified three of its views on 2026-12-23 at 03:03Z and the other eight at 05:14Z; each view's Fold pass row says so and gives his message. A verified view is agreed as a design, and its Implemented row says what is built. The decisions it took are [EE-497](../../decisions/EE-497.json) to [EE-502](../../decisions/EE-502.json).
 
 ```mermaid
 flowchart TD
-  V[Vocabulary] --> M[The machine]
-  V --> E[Edges and propagation]
+  PC[Purpose and context] --> V[Vocabulary]
+  PC --> M[The machine]
+  PC --> D[The door and entry classes]
+  PC --> T[The timeline]
+  PC --> E[Edges and propagation]
+  PC --> R[Projections and reads]
+  PC --> W[Durable work]
+  PC --> H[Hosts and executable models]
+  PC --> P[Proofs and conformance]
+  PC --> RC[Releases and consumers]
+  V --> M
+  M --> D
+  D --> T
   M --> E
-  M --> P[Proofs and conformance]
-  E --> P
+  T --> R
+  E --> R
+  D --> W
+  T --> H
+  M --> P
 ```
 
 | View | What it decides | Models |
 |---|---|---|
-| [Vocabulary](vocabulary/README.md) | Shared words versus product words, namespaced | vocabulary-merge, node-test |
-| [The machine](the-machine/README.md) | Every kind a real statechart: compound, parallel, history, entry and exit, done events, timers | statechart, chained-timer, timer, kind, admit |
-| [Edges and propagation](edges-and-propagation/README.md) | Derived edges from producers, Effect Graph, three strata | edges; A1 graph-propagation |
-| [Proofs and conformance](proofs-and-conformance/README.md) | The Lean model, the generated cases, the bug paths as tests | all of the above |
+| [Purpose and context](purpose-and-context/README.md) | What the kernel is and is not; its black box across the eight aspects | admit, kind |
+| [Vocabulary](vocabulary/README.md) | Kernel words versus product words, namespaced | vocabulary-merge, node-test |
+| [The machine](the-machine/README.md) | Every kind a real statechart: compound, parallel, history, entry and exit, done events, timers | statechart, chained-timer |
+| [The door and entry classes](door-and-entry-classes/README.md) | Act, draft, observation; authority port; compare and append; who changes approved content | admit, content-change |
+| [The timeline](timeline/README.md) | The port and its adapters; envelope, Merkle log, bitemporal, erasure, table version per line | kind; D13 box-history and box-erasure |
+| [Edges and propagation](edges-and-propagation/README.md) | Derived edges from producers, asserted edges as relation nodes, Effect Graph, three strata | edges; A1 graph-propagation |
+| [Projections and reads](projections-and-reads/README.md) | Checkpoints, as-of reads, the projector port | valid-time; A1 Cache, D13 Bitemporal |
+| [Durable work](durable-work/README.md) | Held drafts, timers, reactions as keyed `effect/workflow` programs | timer |
+| [Hosts and executable models](hosts-and-boxes/README.md) | Files, Durable Object, Postgres; model-qualified ids; messages between executable models | two-doors |
+| [Proofs and conformance](proofs-and-conformance/README.md) | The kernel's own Lean project, cases per product, the conformance suite | all of the above |
+| [Releases and consumers](releases-and-consumers/README.md) | The package, its version, the adoption order (Daedalus first), coverage | kind |
 
-The TLA models sit in [models/](models/), the partition's own models folder, as Daedalus keeps its models in `daedalus/models/`. Five of them model code of Naive that no view here describes: archive (`archive.ts`), causal-order and closing-receiver (`messages.ts`), two-doors (`timeline.ts`) and connector-key (`identity.ts`).
+The TLA models sit in [models/](models/), the partition's own models folder, as Daedalus keeps its models in `daedalus/models/`.

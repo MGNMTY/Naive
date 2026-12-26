@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { runPromise } from "../../../effect-base/src/run.ts";
+import { runPromise } from "../../../kernel/src/ports/run.ts";
 import { loadUse } from "./run-use.ts";
 
 const temp = mkdtempSync(join(tmpdir(), "load-use-"));

@@ -13,10 +13,10 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../../effect-base/src/errors.ts";
-import { Files } from "../../../effect-base/src/fs.ts";
+import { CannotRun } from "../../../kernel/src/ports/errors.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { readGatedCounts, writeGatedCounts } from "../baseline-shards.ts";
-import { describe } from "../../../effect-base/src/run.ts";
+import { describe } from "../../../kernel/src/ports/run.ts";
 
 export const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
 /** The shrink-only exceptions list, one shard per subject under this directory (baseline-shards.ts). */

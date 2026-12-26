@@ -37,7 +37,7 @@ import type { IoError, NotFound, ParseError } from "../core/effect/errors.ts";
 import { readJson, VentureFs } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import { KINDS } from "../engine/kinds/index.ts";
-import { describe } from "../../../statechart/src/machine.ts";
+import { describe } from "../../../kernel/src/machine/machine.ts";
 
 export type Colour = "proved" | "model-checked" | "tested" | "enforced" | "checked" | "not-on-machine";
 export interface Rule {

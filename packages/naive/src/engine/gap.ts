@@ -62,7 +62,7 @@ import { entriesEffect, type Entry } from "../core/provenance.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { loadPhase } from "../phases/phases.ts";
 import { nowIso } from "../platform/clock.ts";
-import type { Instant } from "../../../statechart/src/machine.ts";
+import type { Instant } from "../../../kernel/src/machine/machine.ts";
 import { readDataModel, venturePaths } from "../records/index.ts";
 import { addCandidate, decisionFile, propose } from "./decisions.ts";
 import { CHANGE_THE_TARGET, CHANGE_THE_THING, normalize, readValues, type GapDecision, type Reading } from "./gap-state.ts";

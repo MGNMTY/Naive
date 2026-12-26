@@ -1,4 +1,4 @@
-// Tests propagation over the venture graph's edges (packages/statechart/src/propagate.ts), EE-300.
+// Tests propagation over the venture graph's edges (packages/kernel/src/machine/propagate.ts), EE-300.
 //
 //   node packages/naive/src/platform/graph/propagate-test.ts
 //
@@ -8,11 +8,11 @@
 // not reach: the pin, the window, the dangling edge, the self edge, `whatIf` and the derived pass.
 
 import assert from "node:assert/strict";
-import { nodeId } from "../../../../statechart/src/machine.ts";
-import type { Cause, Effective, Instant, KindId, NodeId, NodeState, RegisteredKind } from "../../../../statechart/src/machine.ts";
+import { nodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { Cause, Effective, Instant, KindId, NodeId, NodeState, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
 import { EDGE_RULES } from "./naive-words.ts";
-import { graphStates, propagate, unknownNode, whatIf } from "../../../../statechart/src/propagate.ts";
-import type { Edge, EdgeRule, OwnView } from "../../../../statechart/src/propagate.ts";
+import { graphStates, propagate, unknownNode, whatIf } from "../../../../kernel/src/machine/propagate.ts";
+import type { Edge, EdgeRule, OwnView } from "../../../../kernel/src/machine/propagate.ts";
 
 let passed = 0;
 const test = (name: string, fn: () => void): void => { fn(); passed++; console.log(`ok ${name}`); };

@@ -8,7 +8,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { ProcessFake } from "../../effect-base/src/process.ts";
+import { ProcessFake } from "../../kernel/src/ports/process.ts";
 import { BUILDS, DAEDALUS_BUILDS } from "../src/builds.ts";
 import { preflight } from "./preflight.ts";
 

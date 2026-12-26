@@ -15,10 +15,10 @@ import { pathToFileURL } from "node:url";
 import { Clock, Console, Deferred, Effect, Fiber, Queue, Ref, Schema, Stream } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import type { BrowserContext, Page } from "playwright-core";
-import { CannotRun } from "../../../effect-base/src/errors.ts";
-import { Files } from "../../../effect-base/src/fs.ts";
-import { NodeSpawner, Process } from "../../../effect-base/src/process.ts";
-import { runMain } from "../../../effect-base/src/run.ts";
+import { CannotRun } from "../../../kernel/src/ports/errors.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
+import { NodeSpawner, Process } from "../../../kernel/src/ports/process.ts";
+import { runMain } from "../../../kernel/src/ports/run.ts";
 import { freshPostgres } from "./fresh-postgres.ts";
 import { asPage, filled, missingFrom, plain, steady, type Played, type Recording, Step, type Use, type World } from "./use.ts";
 

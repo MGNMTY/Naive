@@ -2,7 +2,7 @@
 
 Up: [the shared kernel](../../README.md)
 
-A state's timer starts durable work through a host alarm, and the host can crash after the work starts and fire again. Timers themselves stay virtual events of replay; what is modelled is the work they start.
+A state's timer starts durable work through a host alarm, and the host can crash after the work starts and fire again ([durable work](../../durable-work/README.md)). Timers themselves stay virtual events of replay; what is modelled is the work they start.
 
 | File | Holds |
 |---|---|
@@ -17,5 +17,5 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [Replay records the earliest timer a state still owes](../../../../../packages/statechart/src/machine.ts#L561-L566), what the host's alarm in `Fire` wakes for.
-- [The key of the work a timer starts](../../../../../packages/statechart/src/timers.ts#L60), the variables `KEYED` and `DUE`.
+- [Replay records the earliest timer a state still owes](../../../../../packages/kernel/src/machine/machine.ts#L561-L566), what the host's alarm in `Fire` wakes for; the keyed start of EE-502 is not built.
+- [The key of the work a timer starts](../../../../../packages/kernel/src/machine/timers.ts#L60), the variables `KEYED` and `DUE`.

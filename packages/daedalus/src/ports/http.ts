@@ -1,14 +1,14 @@
 // Daedalus local HTTP driving port (driving-ports/README.md, PortContract.tla, EE-392, EE-428).
 // Follows SysML v2 API precedent: loopback-only (127.0.0.1) and strictly read-only (GET only).
 // WriteNeverOverTheWire holds structurally: any non-GET HTTP method returns 405 Method Not Allowed.
-// Zero imports from packages/naive; Effect primitives come only from packages/effect-base.
+// Zero imports from packages/naive; Effect primitives come only from packages/kernel.
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect, Layer } from "effect";
-import { NodeFs } from "../../../effect-base/src/fs.ts";
-import { NodeProcessLive } from "../../../effect-base/src/process.ts";
+import { NodeFs } from "../../../kernel/src/ports/fs.ts";
+import { NodeProcessLive } from "../../../kernel/src/ports/process.ts";
 import type { ModuleState } from "../kinds.ts";
 import type { Lands, Severity, Subject } from "../rules/schema.ts";
 import { CAPABILITIES, type Capability } from "./capabilities.ts";

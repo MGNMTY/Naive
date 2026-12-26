@@ -6,11 +6,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { Effect } from "effect";
-import { edgeWord, edgeWordsOf, KERNEL_WORDS } from "../../../../statechart/src/kernel-words.ts";
-import { merge } from "../../../../statechart/src/vocabulary.ts";
+import { edgeWord, edgeWordsOf, KERNEL_WORDS } from "../../../../kernel/src/vocabulary/kernel-words.ts";
+import { merge } from "../../../../kernel/src/vocabulary/vocabulary.ts";
 import { REGISTERED } from "./index.ts";
-import { conformance } from "../../../../statechart/src/conformance.ts";
-import { describe, type EdgeKind, type KindId, type RegisteredKind, type SystemId } from "../../../../statechart/src/machine.ts";
+import { conformance } from "../../../../kernel/src/machine/conformance.ts";
+import { describe, type EdgeKind, type KindId, type RegisteredKind, type SystemId } from "../../../../kernel/src/machine/machine.ts";
 import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { NAIVE_WORDS, WORDS } from "../../platform/graph/naive-words.ts";
 

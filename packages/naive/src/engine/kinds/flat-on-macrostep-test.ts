@@ -6,7 +6,7 @@
  */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { describe, type Instant, type StepCtx } from "../../../../statechart/src/machine.ts";
+import { describe, type Instant, type StepCtx } from "../../../../kernel/src/machine/machine.ts";
 import { KINDS } from "./index.ts";
 
 const ctx: StepCtx = { actor: { kind: "person", id: "p", verified: true }, at: "2026-01-01T00:00:00Z" as Instant, depends: () => [], override: null, party: () => true, admitted: true };

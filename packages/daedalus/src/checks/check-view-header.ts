@@ -27,8 +27,8 @@
 
 import { posix } from "node:path";
 import { Effect } from "effect";
-import { Files } from "../../../effect-base/src/fs.ts";
-import { runMain } from "../../../effect-base/src/run.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
+import { runMain } from "../../../kernel/src/ports/run.ts";
 import { MASTER, readViews, report, root, type Finding, type View } from "./check-design-docs-baseline.ts";
 
 export const GATE = "view-header";

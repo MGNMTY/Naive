@@ -20,6 +20,6 @@
     "packages/naive/src/interfaces/page/": "screens",
     "packages/naive/src/interfaces/page/sign-in.ts": "identity",
     "packages/naive/src/interfaces/signed-in.ts": "identity",
-    "packages/effect-base/src/tracer.ts": "traces"
+    "packages/kernel/src/ports/tracer.ts": "traces"
   }
 }

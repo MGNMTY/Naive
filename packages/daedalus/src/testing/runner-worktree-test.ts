@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { Effect, Layer } from "effect";
-import { NodeFs } from "../../../effect-base/src/fs.ts";
-import { NodeProcessLive } from "../../../effect-base/src/process.ts";
+import { NodeFs } from "../../../kernel/src/ports/fs.ts";
+import { NodeProcessLive } from "../../../kernel/src/ports/process.ts";
 import type { Case, CheckEntry } from "./case.ts";
 import {
   linkWorktreeNodeModules,

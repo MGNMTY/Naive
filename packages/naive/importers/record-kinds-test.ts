@@ -7,7 +7,7 @@ import {
   statusIn, type Block, type Catalog, type ResolvedBlock,
 } from "../src/engine/kinds/record-kind.ts";
 import { kindProblems } from "../src/platform/graph/naive-words.ts";
-import { type Actor, type KindId } from "../../statechart/src/machine.ts";
+import { type Actor, type KindId } from "../../kernel/src/machine/machine.ts";
 import { readBlocks, renderBlocks, shapeProblems, statusEnum, withCoverage } from "./record-kinds.ts";
 import { runPromise } from "../src/core/effect/run.ts";
 import { registryOf, Validator } from "../src/records/validate.ts";

@@ -28,12 +28,12 @@ import { Context, Data, Effect, Layer, Schema } from "effect";
 import { join } from "node:path";
 import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
 import { isDocsPath } from "./ci-paths.ts";
-import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
-import { Process } from "../../effect-base/src/process.ts";
-import { Files } from "../../effect-base/src/fs.ts";
-import { runMain } from "../../effect-base/src/run.ts";
+import { CannotRun, Refused } from "../../kernel/src/ports/errors.ts";
+import { Process } from "../../kernel/src/ports/process.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
+import { runMain } from "../../kernel/src/ports/run.ts";
 import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
-import type { Instant } from "../../statechart/src/machine.ts";
+import type { Instant } from "../../kernel/src/machine/machine.ts";
 import {
   CLAIM_REF_PREFIX, Claim, claimGate, claimLines, claimState, isLive, mayRelease, refusalMessage, refuseTake,
   type ChecksState, type CommitClaims, type LiveClaim, type OtherClaim, type PullState, type Releaser,

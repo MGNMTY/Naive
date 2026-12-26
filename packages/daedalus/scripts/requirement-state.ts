@@ -19,9 +19,9 @@
 
 import { basename, join } from "node:path";
 import { Effect, Schema } from "effect";
-import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
-import { Files } from "../../effect-base/src/fs.ts";
-import type { Effective, Instant, NodeId } from "../../statechart/src/machine.ts";
+import { CannotRun, Refused } from "../../kernel/src/ports/errors.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
+import type { Effective, Instant, NodeId } from "../../kernel/src/machine/machine.ts";
 import { KindContract } from "../src/checks/kind-contract.ts";
 import { REQUIREMENT_STATES, requirement, type RequirementFacts, type RequirementState } from "../src/kinds.ts";
 import { standInsReached } from "../src/standard/stand-ins.ts";

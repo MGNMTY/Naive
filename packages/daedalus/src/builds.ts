@@ -11,9 +11,9 @@
 
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import { CannotRun } from "../../effect-base/src/errors.ts";
-import { Files } from "../../effect-base/src/fs.ts";
-import { describe, runMain } from "../../effect-base/src/run.ts";
+import { CannotRun } from "../../kernel/src/ports/errors.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
+import { describe, runMain } from "../../kernel/src/ports/run.ts";
 
 /** The product's build records. */
 export const BUILDS = "docs/master/builds";

@@ -2,8 +2,8 @@
  * Daedalus's own words (EE-498), each with its prefix, its meaning and, for an edge, its propagation rule. The other
  * words its kinds use are the kernel's and Naive's.
  */
-import { edgeWord, edgeWordsOf, wordsOf, type EdgeWord, type Meanings } from "../../statechart/src/kernel-words.ts";
-import type { ProductWords } from "../../statechart/src/vocabulary.ts";
+import { edgeWord, edgeWordsOf, wordsOf, type EdgeWord, type Meanings } from "../../kernel/src/vocabulary/kernel-words.ts";
+import type { ProductWords } from "../../kernel/src/vocabulary/vocabulary.ts";
 
 const SYSTEMS = {
   "daedalus:healer": "what repairs a build's failing check",

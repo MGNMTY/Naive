@@ -51,10 +51,10 @@
 import type {
   Actor, EdgeKind, Effective, EventOf, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, NodeState, Parsed,
   RegisteredKind, Sha, StepCtx,
-} from "../../../../statechart/src/machine.ts";
-import { describe, nodeId, producer, step } from "../../../../statechart/src/machine.ts";
+} from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
 import { EDGE_RULES } from "../../platform/graph/naive-words.ts";
-import { propagate, type Edge, type OwnView } from "../../../../statechart/src/propagate.ts";
+import { propagate, type Edge, type OwnView } from "../../../../kernel/src/machine/propagate.ts";
 import { climbTo, kind as documentKind, type Kind, type Section } from "../documents.ts";
 import { artifactPath } from "../documents.ts";
 import type { DocumentCatalog } from "../../records/types/records.d.ts";

@@ -2,7 +2,7 @@
 
 Up: [the shared kernel](../../README.md)
 
-A kind's table changes in a release while its nodes have lines on the timeline.
+A kind's table changes in a release while its nodes have lines on the timeline ([the timeline](../../timeline/README.md)).
 
 | File | Holds |
 |---|---|
@@ -18,4 +18,4 @@ Not modelled: upcasters, which are the other way to keep an old line readable (E
 
 ## The code it is held to
 
-- [Replay folds every line with the one current kind](../../../../../packages/statechart/src/machine.ts#L578-L581), the read in `ReadVersion` when `STAMP` is false.
+- [Replay folds every line with the one current kind](../../../../../packages/kernel/src/machine/machine.ts#L578-L581), the read in `ReadVersion` when `STAMP` is false.

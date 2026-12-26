@@ -19,8 +19,8 @@
 // Not built either, by that spec's scope: the breach request (one request per breach, needs B8), template metrics,
 // roll-up.
 
-import type { DerivedKind, EdgeKind, Effective, KindId, RegisteredKind } from "../../../../statechart/src/machine.ts";
-import { describe } from "../../../../statechart/src/machine.ts";
+import type { DerivedKind, EdgeKind, Effective, KindId, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import { describe } from "../../../../kernel/src/machine/machine.ts";
 import { Predicate } from "effect";
 import type {} from "../../platform/graph/naive-words.ts";
 

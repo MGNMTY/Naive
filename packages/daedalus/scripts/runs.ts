@@ -13,9 +13,9 @@
 
 import { isAbsolute, join } from "node:path";
 import { DateTime, Effect, Schema } from "effect";
-import { CannotRun } from "../../effect-base/src/errors.ts";
-import { Files } from "../../effect-base/src/fs.ts";
-import { runProcess } from "../../effect-base/src/process.ts";
+import { CannotRun } from "../../kernel/src/ports/errors.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
+import { runProcess } from "../../kernel/src/ports/process.ts";
 import { selects } from "../src/testing/step-reads-map.ts";
 
 /** How a run ended. `empty` exited 0 and passed no test, so it proves nothing. */

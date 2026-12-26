@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/kernel/purpose-and-context/README.md",
+  "anchor": "0cd4a69e56326435",
+  "owner": "F-master",
+  "text": "| [EE-491](../../../decisions/EE-491.json) kernel separate from Daedalus; no product imports Daedalus | `dependency-rules.ts` (the rule for the kernel package is not built) |"
+}

@@ -49,10 +49,10 @@
 
 import { basename, dirname, join, normalize } from "node:path";
 import { Effect, Schema } from "effect";
-import { CannotRun } from "../../effect-base/src/errors.ts";
-import { readJson, Files, writeJson } from "../../effect-base/src/fs.ts";
-import { runProcess } from "../../effect-base/src/process.ts";
-import { describe, runMain } from "../../effect-base/src/run.ts";
+import { CannotRun } from "../../kernel/src/ports/errors.ts";
+import { readJson, Files, writeJson } from "../../kernel/src/ports/fs.ts";
+import { runProcess } from "../../kernel/src/ports/process.ts";
+import { describe, runMain } from "../../kernel/src/ports/run.ts";
 import { allSpecifiers, CODE, unitOf } from "./dependency-rules.ts";
 import { labelOf, parseLayers, type LayerMap } from "./layer-rules.ts";
 

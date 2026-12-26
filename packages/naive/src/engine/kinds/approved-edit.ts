@@ -10,7 +10,7 @@
 
 import { isDeepStrictEqual } from "node:util";
 import { editWaits, type Admission } from "../../platform/graph/admit.ts";
-import type { Actor } from "../../../../statechart/src/machine.ts";
+import type { Actor } from "../../../../kernel/src/machine/machine.ts";
 
 /** One row of a kind's table, and whether anyone, an agent included, may fire its event. */
 export interface OpenRow {

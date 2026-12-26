@@ -22,10 +22,10 @@
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { Effect, Schema } from "effect";
-import { CannotRun, Refused } from "../../../effect-base/src/errors.ts";
-import { Files } from "../../../effect-base/src/fs.ts";
-import { runProcess } from "../../../effect-base/src/process.ts";
-import { runMain } from "../../../effect-base/src/run.ts";
+import { CannotRun, Refused } from "../../../kernel/src/ports/errors.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
+import { runProcess } from "../../../kernel/src/ports/process.ts";
+import { runMain } from "../../../kernel/src/ports/run.ts";
 import { partitionViewOf } from "../manifest.ts";
 import { MASTER, viewId } from "./gap-tables.ts";
 

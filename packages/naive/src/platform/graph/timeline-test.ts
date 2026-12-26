@@ -10,7 +10,7 @@ import { Effect } from "effect";
 import { IoError } from "../../core/effect/errors.ts";
 import { memoryFs, VentureFs } from "../../core/effect/fs.ts";
 import { recordEffect } from "../../core/provenance.ts";
-import { nodeId, type KindId } from "../../../../statechart/src/machine.ts";
+import { nodeId, type KindId } from "../../../../kernel/src/machine/machine.ts";
 import {
   appendLine, comparePlaces, decodeProvenance, repairedNext, reserve, type JournalId, type Place, type RawEvent,
 } from "./timeline.ts";

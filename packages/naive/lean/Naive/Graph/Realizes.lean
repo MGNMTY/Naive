@@ -1,6 +1,6 @@
 /-
   The `realizes` edge (EE-354, D14): a module realizes the view that declares it. This file is its row of
-  `EDGE_RULES` in `packages/statechart/src/propagate.ts`, spelled out, and the four facts that row is for.
+  `EDGE_RULES` in `packages/kernel/src/machine/propagate.ts`, spelled out, and the four facts that row is for.
 
   Correspondence with the TypeScript:
 

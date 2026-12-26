@@ -8,9 +8,9 @@ import { Effect, Schema, Semaphore } from "effect";
 import { lstat, stat, symlink, unlink } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { CannotRun } from "../../../effect-base/src/errors.ts";
-import { Files } from "../../../effect-base/src/fs.ts";
-import { runProcess } from "../../../effect-base/src/process.ts";
+import { CannotRun } from "../../../kernel/src/ports/errors.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
+import { runProcess } from "../../../kernel/src/ports/process.ts";
 import { argvOf, Case, CheckEntry, judge, readExit, readTlc, tlcArgs, type Edit, type Observed, type Outcome } from "./case.ts";
 import { Baseline, type Tree } from "./coverage.ts";
 

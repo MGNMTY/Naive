@@ -1,8 +1,8 @@
 // The health run's reads and writes on GitHub, through `gh api` (the CLI the workflow is given a token for), as
 // Effect programs. Which issue to open, comment on or close is decided by issuePlan in health.ts; this only carries it.
 import { Effect, Schema } from "effect";
-import { CannotRun } from "../../../effect-base/src/errors.ts";
-import { runProcess } from "../../../effect-base/src/process.ts";
+import { CannotRun } from "../../../kernel/src/ports/errors.ts";
+import { runProcess } from "../../../kernel/src/ports/process.ts";
 import { checkOf, LABEL, type Action, type OpenIssue } from "./health.ts";
 
 const gh = Effect.fnUntraced(function* (args: readonly string[], input?: string): Effect.fn.Return<string, CannotRun, "kernel/Process"> {

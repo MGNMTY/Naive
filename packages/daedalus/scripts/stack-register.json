@@ -105,7 +105,7 @@
       "name": "xstate",
       "kind": "library",
       "version": "5.33.5",
-      "purpose": "Runs the machine under every node kind: which transitions an event takes, and what they leave, enter and remember. Only packages/statechart imports it. Stately Studio shows the same charts.",
+      "purpose": "Runs the machine under every node kind: which transitions an event takes, and what they leave, enter and remember. Only the kernel imports it. Stately Studio shows the same charts.",
       "view": "none",
       "standard": null,
       "status": "adopted",

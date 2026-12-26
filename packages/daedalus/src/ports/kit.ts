@@ -2,9 +2,9 @@
 // Every capability call opens one Effect span so CLI, MCP, and HTTP bindings are observed identically.
 import { join } from "node:path";
 import { Context, Effect, Layer } from "effect";
-import { CannotRun, type Refused } from "../../../effect-base/src/errors.ts";
-import { readJson, Files } from "../../../effect-base/src/fs.ts";
-import { Process } from "../../../effect-base/src/process.ts";
+import { CannotRun, type Refused } from "../../../kernel/src/ports/errors.ts";
+import { readJson, Files } from "../../../kernel/src/ports/fs.ts";
+import { Process } from "../../../kernel/src/ports/process.ts";
 import { checkConfigManifest, type ManifestFinding } from "../checks/check-config-manifest.ts";
 import { dispatchRule, type RuleRunReport } from "../rules/dispatch.ts";
 import { listRules, type RuleFilter } from "../rules/registry.ts";

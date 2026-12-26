@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { Effect, Schema } from "effect";
-import { NodeFs } from "../../../effect-base/src/fs.ts";
+import { NodeFs } from "../../../kernel/src/ports/fs.ts";
 import { Case, type Edit } from "./case.ts";
 import { applyEdit } from "./runner.ts";
 

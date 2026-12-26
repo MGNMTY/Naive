@@ -1,7 +1,7 @@
 // A metric's derived state (B17 section 6). Build spec b17-metric-state, tests 1 to 7, written before the bodies.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { EdgeKind, Effective, NodeId } from "../../../../statechart/src/machine.ts";
+import type { EdgeKind, Effective, NodeId } from "../../../../kernel/src/machine/machine.ts";
 import { REGISTERED, STATES, inputFromEdges, metricState, metricStateKind, type MetricDefinition, type MetricInput, type MetricReadingIn } from "./metric-state.ts";
 
 const V1 = "2026-12-01";

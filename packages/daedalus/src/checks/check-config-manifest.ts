@@ -8,9 +8,9 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect, Schema } from "effect";
-import { CannotRun } from "../../../effect-base/src/errors.ts";
-import { NodeFs, readJson, Files } from "../../../effect-base/src/fs.ts";
-import { describe, runCliEffect } from "../../../effect-base/src/run.ts";
+import { CannotRun } from "../../../kernel/src/ports/errors.ts";
+import { NodeFs, readJson, Files } from "../../../kernel/src/ports/fs.ts";
+import { describe, runCliEffect } from "../../../kernel/src/ports/run.ts";
 
 /** Canonical manifest file at the repository root (EE-471). */
 export const MANIFEST_PATH = "daedalus.manifest.json";

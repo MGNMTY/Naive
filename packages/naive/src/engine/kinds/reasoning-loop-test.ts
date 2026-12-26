@@ -7,7 +7,7 @@
 //   node packages/naive/src/engine/kinds/reasoning-loop-test.ts
 
 import { kindProblems } from "../../platform/graph/naive-words.ts";
-import { type Actor, type NodeState } from "../../../../statechart/src/machine.ts";
+import { type Actor, type NodeState } from "../../../../kernel/src/machine/machine.ts";
 import {
   fireLoop, LOOP_ENDS, LOOP_STATES, loopStart, reasoningLoopKind, REGISTERED, type LoopData, type LoopState, type ToolOutcome,
 } from "./reasoning-loop.ts";

@@ -9,7 +9,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { runPromise } from "../../../effect-base/src/run.ts";
+import { runPromise } from "../../../kernel/src/ports/run.ts";
 import { play } from "./run-use.ts";
 import { asPage, filled, missingFrom, steady, type Played, type Given, type Step } from "./use.ts";
 

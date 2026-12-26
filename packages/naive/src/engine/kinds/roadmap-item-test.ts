@@ -1,7 +1,7 @@
 // The roadmap item's rule (D12): the first unmet gate, read in order, and an item has no events.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { EdgeKind, Effective, NodeId } from "../../../../statechart/src/machine.ts";
+import type { EdgeKind, Effective, NodeId } from "../../../../kernel/src/machine/machine.ts";
 import { REGISTERED, rollup, roadmapItemState } from "./roadmap-item.ts";
 
 const item = (id: string, done: boolean): Effective => ({

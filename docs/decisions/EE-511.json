@@ -11,7 +11,13 @@
   "affects": [
     {
       "kind": "path",
-      "target": "packages/effect-base/src/fs.ts",
+      "target": "docs/master/kernel/releases-and-consumers/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/kernel/src/ports/index.ts",
       "root": "repo",
       "expect": "exists"
     }

@@ -9,11 +9,11 @@
 // What it does not prove: that a file within budget says only what it must. A person reads that.
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../../../effect-base/src/errors.ts";
-import { Files } from "../../../effect-base/src/fs.ts";
+import { CannotRun } from "../../../kernel/src/ports/errors.ts";
+import { Files } from "../../../kernel/src/ports/fs.ts";
 import { readKeyedNumbers, writeKeyedNumbers } from "../baseline-shards.ts";
 import { NOT_VIEWS } from "../manifest.ts";
-import { runMain } from "../../../effect-base/src/run.ts";
+import { runMain } from "../../../kernel/src/ports/run.ts";
 
 const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
 /** The shrink-only list of oversized files, one shard per file under this directory (baseline-shards.ts). */

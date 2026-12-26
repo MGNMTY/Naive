@@ -1,5 +1,5 @@
 // A connection as a node kind (EE-310, EE-300): the lifecycle of one outside system a business connected, on the one
-// machine every node kind runs (packages/statechart/src/machine.ts). The table is the statechart TLC
+// machine every node kind runs (packages/kernel/src/machine/machine.ts). The table is the statechart TLC
 // checked in docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/connection/Connection.tla, whose one rule is UsedOnlyWhenConnected: a
 // worker reaches a tool only while its connection is connected, which packages/naive/src/engine/runtime-policy.ts
 // enforces by naming no other state in a sandbox policy.
@@ -26,8 +26,8 @@
 // Not built: a connection's own `timers`, so nothing marks a connection failing on its own; and `stored.intents`, so
 // a write is decoded into one event by the status pair, as a worker's write is.
 
-import type { Actor, EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, RefuseRule, RegisteredKind } from "../../../../statechart/src/machine.ts";
-import { describe, nodeId } from "../../../../statechart/src/machine.ts";
+import type { Actor, EventSpec, Instant, KindId, Move, NodeKind, NodeState, Parsed, RefuseRule, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
 import { approvedEdit, personStates } from "./approved-edit.ts";
 import type { Admission } from "../../platform/graph/admit.ts";
 import { actorOf, admit } from "../../platform/graph/admit.ts";

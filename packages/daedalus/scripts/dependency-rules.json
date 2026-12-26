@@ -3,8 +3,7 @@
   "known_cycles": [],
   "leaves": {
     "packages/naive/src/records/index.ts": "the record types' resolver, read by every unit (monorepo rebuild step 5a, design in pull request #243)",
-    "packages/effect-base": "the Effect primitives every package shares (EE-539); it imports no product, so neither packages/naive nor packages/daedalus",
-    "packages/statechart": "the state rules every node kind runs on (EE-539); it imports no product, so neither packages/naive nor packages/daedalus"
+    "packages/kernel": "the shared kernel every product runs on (EE-497); it imports no product, so neither packages/naive nor packages/daedalus"
   },
   "imports_only": {
     "packages/naive/src/platform": {
@@ -13,7 +12,7 @@
         "packages/naive/src/records",
         "packages/naive/src/store"
       ],
-      "why": "the record store, layer A, sits on the state rules, core, records and store and never on the framework, the harnesses or the agents"
+      "why": "the record store, layer A, sits on the kernel, core, records and store and never on the framework, the harnesses or the agents"
     }
   },
   "private": {
@@ -22,7 +21,7 @@
   "forbidden": {
     "packages/daedalus -> packages/naive": {
       "baseline": "packages/daedalus/scripts/daedalus-naive-boundary.json",
-      "why": "Daedalus is self-contained and must not import Naive surfaces; shared low-level Effect primitives live in packages/effect-base (EE-539)"
+      "why": "Daedalus is self-contained and must not import Naive surfaces; shared low-level Effect primitives live in packages/kernel (EE-511)"
     }
   }
 }

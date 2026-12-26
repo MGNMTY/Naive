@@ -1,5 +1,5 @@
 // The workflow run as a node kind (EE-227, EE-300): the lifecycle of one run of one function workflow, on the one
-// machine every node kind runs (packages/statechart/src/machine.ts). This file is the table and the fold
+// machine every node kind runs (packages/kernel/src/machine/machine.ts). This file is the table and the fold
 // that admits a run's events; the runner is packages/naive/src/engine/workflow-run.ts and the verdict on each step is
 // packages/naive/src/engine/run-proof.ts, which reads a run's state from here.
 //
@@ -55,8 +55,8 @@
 
 import type {
   Actor, EventOf, EventSpec, FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx,
-} from "../../../../statechart/src/machine.ts";
-import { describe, nodeId, producer, step } from "../../../../statechart/src/machine.ts";
+} from "../../../../kernel/src/machine/machine.ts";
+import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
 
 /** The seven states of a run. */
 export type RunState = "absent" | "running" | "waiting" | "finished" | "failed" | "abandoned" | "incomplete";

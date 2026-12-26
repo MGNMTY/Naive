@@ -18,7 +18,7 @@ import { record } from "../../core/provenance.ts";
 import { actOf, keyIdOf, newKeyPair, signAct } from "../../core/signing.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { readAll, timelineOf } from "./checkpoints.ts";
-import { nodeId, type KindId } from "../../../../statechart/src/machine.ts";
+import { nodeId, type KindId } from "../../../../kernel/src/machine/machine.ts";
 import { appendLine } from "./timeline.ts";
 import {
   createRegistry, eventVersionOf, moveBoxReleasePin, readUpcastedTimeline, RELEASE_PIN_FILE,

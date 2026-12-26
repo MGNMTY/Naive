@@ -11,8 +11,8 @@ The vocabulary is the set of words an executable model's kinds may use: stages, 
 | Platform (MDA, relative) | Independent of every product and every store; white box specific to the Effect platform (`Schema`) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition; the words are in operation |
 | Verification method | inspection by Torian (the rule, 04:02Z); analysis: [models/vocabulary-merge](../models/vocabulary-merge/VocabularyMerge.tla) (design holds in 340 distinct states, `nostore.cfg` and `noprefix.cfg` break) |
-| Evidence | `packages/statechart/src/kernel-words.ts`, `packages/naive/src/platform/graph/naive-words.ts` and `packages/daedalus/src/words.ts` |
-| Encoded as schema | `Vocabulary` in `packages/statechart/src/vocabulary.ts` and `Word` in `word.ts` beside it, Effect Schema |
+| Evidence | `packages/kernel/src/vocabulary/kernel-words.ts`, `packages/naive/src/platform/graph/naive-words.ts` and `packages/daedalus/src/words.ts` |
+| Encoded as schema | `Vocabulary` in `packages/kernel/src/vocabulary/vocabulary.ts` and `Word` in `word.ts` beside it, Effect Schema |
 | Implemented | the kernel's words, the schema, the merge, Naive's and Daedalus's words, and the rule that holds a kind to them |
 | Sources | [EE-300](../../../decisions/EE-300.json), [EE-353](../../../decisions/EE-353.json) (extension ids `<extension>:<id>`), [EE-491](../../../decisions/EE-491.json); Torian 2026-12-22 04:02Z |
 | Fold pass | new view of 2026-12-22, verified by Torian 2026-12-23 05:14Z (chat message `cmsg_01TRojivaFzywKqAKrsycdv839kRLfZJy8YZiFP2JgBr9S`), who said yes to the question whether he verifies it with the five rules of [EE-525](../../../decisions/EE-525.json) in, and did not say he read it line by line |
@@ -33,7 +33,7 @@ flowchart TD
   NV[naive: words] --> BV
   DV[daedalus: words] --> BV
   PV[polity: words, later] --> BV
-  BV --> REG[kindProblems: a kind may use only the executable model's words]
+  BV --> REG[Kind registry: a kind may use only the executable model's words]
   BV --> PROP[Propagation: edge rules come with edge words]
   BV --> DOOR[Door: actor and refusal words]
 ```
@@ -54,7 +54,7 @@ Provided: a product's words enter an executable model only when that product is 
 
 ### Behavior
 
-Provided: a word, once in an executable model, is never removed while a timeline line uses it; it is retired instead and stays readable. Required: none. A word's life is active, deprecated, retired (`packages/statechart/src/word.ts`); retired is the last state.
+Provided: a word, once in an executable model, is never removed while a timeline line uses it; it is retired instead and stays readable. Required: none. A word's life is active, deprecated, retired (`packages/kernel/src/vocabulary/word.ts`); retired is the last state.
 
 ### Structure
 
@@ -71,7 +71,7 @@ The kernel's words (agreed 04:02Z):
 | Edge kinds | contains, instance-of, requires, derives, supersedes, on, relates, inheres-in, member-of, participates-in | `naive:feeds`, `naive:cites`, `naive:binds`, `naive:decides`, `naive:follows`, `naive:accountable`, `daedalus:realizes`, `daedalus:uses` |
 | System actors | clock, door, projector, sync, cleanup, runner, release | `naive:judge`, `naive:evaluator`, `naive:monitor`, `naive:evidence`; Daedalus declares `daedalus:healer` and `daedalus:learner` |
 
-Four of these words (`suspect`, `run-failed`, `runner`, `release`) joined the agreed list on 2026-12-23 ([EE-525](../../../decisions/EE-525.json)). Each run of a program that touches the world is a node, so `runner` fires a run's events and `run-failed` is what a failed run brings. `suspect` marks the lines a stolen connector key signed. `release` is the host's release check, which moves a pin with no person when nothing replays differently ([EE-518](../../../decisions/EE-518.json)).
+Four of these words (`suspect`, `run-failed`, `runner`, `release`) joined the agreed list on 2026-12-23 ([EE-525](../../../decisions/EE-525.json)), because the kernel's own views use them. The kernel runs side effects and relays messages itself, and each run is a node ([durable work](../durable-work/README.md#side-effects)), so `runner` fires a run's events and `run-failed` is what a failed run brings. `suspect` marks the lines a stolen connector key signed ([the door](../door-and-entry-classes/README.md#connector-keys)). `release` is the host's release check, which moves a pin with no person when nothing replays differently ([EE-518](../../../decisions/EE-518.json)).
 
 A word shared by two products stays with the product that declared it first, and the other imports it by name. It moves into the kernel only by a decision once every product needs it (`undecided` is the likely first, when Polity's decisions arrive).
 
@@ -95,7 +95,7 @@ Provided: the executable model's vocabulary hash goes into every timeline line's
 
 ### Function
 
-Bound to `packages/statechart/src/vocabulary.ts` (`merge`).
+Bound to `packages/kernel/src/vocabulary/vocabulary.ts` (`merge`).
 
 ### Authority
 
@@ -103,7 +103,7 @@ Bound to `packages/naive/src/platform/graph/admit.ts` (the `extension-off` gate 
 
 ### Behavior
 
-A word is a node with a life: `active -> deprecated (names its successor) -> retired` (`packages/statechart/src/word.ts`, tested in `vocabulary-test.ts` beside it). The door admits a new line with an active word, admits one with a deprecated word with a cause, and refuses one with a retired word. A line is never rewritten: an old line with a deprecated or retired word reads through its successor, forever.
+A word is a node with a life: `active -> deprecated (names its successor) -> retired` (`packages/kernel/src/vocabulary/word.ts`, tested in `vocabulary-test.ts` beside it). The door admits a new line with an active word, admits one with a deprecated word with a cause, and refuses one with a retired word. A line is never rewritten: an old line with a deprecated or retired word reads through its successor, forever. An executable model pins one kernel version, and enabling a product whose kernel range excludes it is refused ([the kernel version an executable model pins](../releases-and-consumers/README.md#the-kernel-version-an-executable-model-pins)).
 
 #### Node
 
@@ -123,7 +123,7 @@ From one vocabulary the kernel generates, per executable model (the kernel's wor
 
 ### Structure
 
-Bound to `packages/statechart/src/words.ts` (`SystemId`, `CauseKind` and `EdgeKind`, the kernel's words and those each product adds to `WordTypes`), `packages/statechart/src/machine.ts` (`RefuseRule`, `Stage`, `Weight`) and `packages/statechart/src/propagate.ts` (`edgeRules`: an edge word brings its rule). The schema is `Vocabulary` in `packages/statechart/src/vocabulary.ts`, and the kernel's words with their meanings and edge rules are `KERNEL_WORDS` in `kernel-words.ts` beside it. Naive declares its words in `packages/naive/src/platform/graph/naive-words.ts`, and Daedalus in `packages/daedalus/src/words.ts`.
+Bound to `packages/kernel/src/machine/words.ts` (`SystemId`, `CauseKind` and `EdgeKind`, the kernel's words and those each product adds to `WordTypes`), `packages/kernel/src/machine/machine.ts` (`RefuseRule`, `Stage`, `Weight`) and `packages/kernel/src/machine/propagate.ts` (`edgeRules`: an edge word brings its rule). The schema is `Vocabulary` in `packages/kernel/src/vocabulary/vocabulary.ts`, and the kernel's words with their meanings and edge rules are `KERNEL_WORDS` in `kernel-words.ts` beside it. Naive declares its words in `packages/naive/src/platform/graph/naive-words.ts`, and Daedalus in `packages/daedalus/src/words.ts`.
 
 ### Derivation
 
@@ -131,15 +131,16 @@ Bound to `packages/naive/src/platform/extensions/extension.ts` (`qualify`, the p
 
 ### Effects
 
-Bound to `packages/statechart/src/vocabulary.ts`, which declares both errors beside the merge that raises them.
+Bound to `packages/kernel/src/vocabulary/vocabulary.ts`, which declares both errors beside the merge that raises them.
 
 ### Observation
 
-Each line carries the vocabulary hash it was written under, so replay reads it with the words it had. Bound to `packages/statechart/src/vocabulary.ts` (`wordsFor`).
+Each line carries the vocabulary hash and kernel version it was written under ([the timeline](../timeline/README.md#structure)), so replay reads it with the words it had.
 
 ## Relationships
 
 - **part-of:** [the shared kernel](../README.md).
+- **refines:** the Structure face of [Purpose and context](../purpose-and-context/README.md).
 - **uses:** the extension gate and `qualify` of EE-353.
 - **verify:** `kindProblems` in `machine.ts` holds each kind to its vocabulary: the systems that fire its events, its refusal reasons and the edges it reads. A cause a kind raises is held by its type (`CauseKind`).
 
@@ -152,7 +153,7 @@ sequenceDiagram
   actor Torian
   participant D as Daedalus package
   participant V as Vocabulary merge (kernel)
-  participant R as kindProblems
+  participant R as Kind registry (kernel)
   D->>V: declares daedalus:healer (system actor), daedalus:check-failing (cause)
   Torian->>R: enables Daedalus in the executable model (signed act)
   R->>V: merge kernel words with naive: and daedalus: words
@@ -163,7 +164,7 @@ sequenceDiagram
 
 ### Failure scenario: a clash (TLC bug path of models/vocabulary-merge, noprefix)
 
-Daedalus declares `naive:held`. Without the prefix rule (`noprefix.cfg`, 6 states) both products write lines with that word, and it means two things. The merge (`packages/statechart/src/vocabulary.ts`, `merge`) refuses it with `VocabularyClash` because the prefix is not Daedalus's own, and no kind of Daedalus registers. End state: the executable model's vocabulary unchanged.
+Daedalus declares `naive:held`. Without the prefix rule (`noprefix.cfg`, 6 states) both products write lines with that word, and it means two things. The merge (`packages/kernel/src/vocabulary/vocabulary.ts`, `merge`) refuses it with `VocabularyClash` because the prefix is not Daedalus's own, and no kind of Daedalus registers. End state: the executable model's vocabulary unchanged.
 
 ### Failure scenario: a disabled product's lines (TLC bug path of models/vocabulary-merge, nostore)
 
@@ -205,17 +206,17 @@ The prefix follows the extension ids of EE-353. Words follow EE-014: an establis
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | The definition changes while an instance is live: a word deprecated while lines use it is admitted on a new line with a cause, a retired word is refused on a new line, and an old line reads through the successor; a vocabulary that changes when a product is enabled or disabled never changes how an old line reads, because each line is read with the vocabulary stored under its hash ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-test.ts](../../../../packages/statechart/src/vocabulary-test.ts)) |
-| 2 | answered | Something it read changes: a product is disabled after its words were written; replay reads each line with the vocabulary stored under the line's hash, never today's, so every line stays readable ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-test.ts](../../../../packages/statechart/src/vocabulary-test.ts)) |
+| 1 | answered | The definition changes while an instance is live: a word deprecated while lines use it is admitted on a new line with a cause, a retired word is refused on a new line, and an old line reads through the successor; a vocabulary that changes when a product is enabled or disabled never changes how an old line reads, because each line is read with the vocabulary stored under its hash ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-test.ts](../../../../packages/kernel/src/vocabulary/vocabulary-test.ts)) |
+| 2 | answered | Something it read changes: a product is disabled after its words were written; replay reads each line with the vocabulary stored under the line's hash, never today's, so every line stays readable ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-test.ts](../../../../packages/kernel/src/vocabulary/vocabulary-test.ts)) |
 | 3 | answered | What starts it, and can it start itself: the merge runs when a person enables or disables a product in the executable model, a signed act; no word enters by itself ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [extension-install-test.ts](../../../../packages/naive/src/engine/kinds/extension-install-test.ts)) |
 | 4 | answered | An input is missing: an event of a kind whose product the executable model has not enabled is refused at the door with `extension-off`, so no line carries a word the executable model lacks ([extension-install-test.ts](../../../../packages/naive/src/engine/kinds/extension-install-test.ts)) |
 | 5 | answered | A person or outside party answers late or never: nothing in the merge waits on a person; until a person enables a product, its words are not in the executable model's vocabulary and the door refuses its kinds' events ([extension-install-test.ts](../../../../packages/naive/src/engine/kinds/extension-install-test.ts)) |
-| 6 | answered | The same event arrives twice: the same products give the same vocabulary hash in any order, and storing a vocabulary twice is storing it once ([vocabulary-test.ts](../../../../packages/statechart/src/vocabulary-test.ts)) |
-| 7 | answered | An answer is wrong, and how that is caught: a product that declares a word outside its own prefix is refused by the merge with `VocabularyClash`, so no word means two things ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-test.ts](../../../../packages/statechart/src/vocabulary-test.ts)) |
-| 8 | answered | What bounds its cost and time: the merge reads each declared word once and runs only when a product is enabled or disabled, and each distinct vocabulary is stored once under its hash, so storage grows with the vocabularies an executable model has had, not with its lines ([vocabulary-test.ts](../../../../packages/statechart/src/vocabulary-test.ts)) |
-| 9 | answered | What leaves the box and cannot be undone: a line written with a word, which carries its vocabulary hash into every export; so a word is never removed, only retired, and an old line reads through its successor forever ([vocabulary-test.ts](../../../../packages/statechart/src/vocabulary-test.ts)) |
-| 10 | answered | Two of it run at once on the same thing: two products enabled together merge to the same vocabulary in either order, and neither can declare a word under the other's prefix ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-test.ts](../../../../packages/statechart/src/vocabulary-test.ts)) |
-| 11 | answered | It is ended, cancelled or retired part way: a product disabled while lines use its words leaves those lines readable, and a retired word is final, refused on new lines and read on old ones ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-test.ts](../../../../packages/statechart/src/vocabulary-test.ts)) |
+| 6 | answered | The same event arrives twice: the same products give the same vocabulary hash in any order, and storing a vocabulary twice is storing it once ([vocabulary-test.ts](../../../../packages/kernel/src/vocabulary/vocabulary-test.ts)) |
+| 7 | answered | An answer is wrong, and how that is caught: a product that declares a word outside its own prefix is refused by the merge with `VocabularyClash`, so no word means two things ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-test.ts](../../../../packages/kernel/src/vocabulary/vocabulary-test.ts)) |
+| 8 | answered | What bounds its cost and time: the merge reads each declared word once and runs only when a product is enabled or disabled, and each distinct vocabulary is stored once under its hash, so storage grows with the vocabularies an executable model has had, not with its lines ([vocabulary-test.ts](../../../../packages/kernel/src/vocabulary/vocabulary-test.ts)) |
+| 9 | answered | What leaves the box and cannot be undone: a line written with a word, which carries its vocabulary hash into every export; so a word is never removed, only retired, and an old line reads through its successor forever ([vocabulary-test.ts](../../../../packages/kernel/src/vocabulary/vocabulary-test.ts)) |
+| 10 | answered | Two of it run at once on the same thing: two products enabled together merge to the same vocabulary in either order, and neither can declare a word under the other's prefix ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-test.ts](../../../../packages/kernel/src/vocabulary/vocabulary-test.ts)) |
+| 11 | answered | It is ended, cancelled or retired part way: a product disabled while lines use its words leaves those lines readable, and a retired word is final, refused on new lines and read on old ones ([VocabularyMerge.tla](../models/vocabulary-merge/VocabularyMerge.tla), [vocabulary-test.ts](../../../../packages/kernel/src/vocabulary/vocabulary-test.ts)) |
 | 12 | answered | Who may act on it, and who decides: only a person enables, upgrades, disables or retires a product, and with it the product's words; a word moves into the kernel only by a decision once every product needs it ([extension-install-test.ts](../../../../packages/naive/src/engine/kinds/extension-install-test.ts)) |
 
 ## Open work

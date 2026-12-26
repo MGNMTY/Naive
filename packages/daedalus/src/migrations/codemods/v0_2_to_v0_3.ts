@@ -6,8 +6,8 @@
 // Strictly idempotent: running apply twice produces zero changes on the second run.
 import { Effect } from "effect";
 import { join } from "node:path";
-import { CannotRun } from "../../../../effect-base/src/errors.ts";
-import { Files } from "../../../../effect-base/src/fs.ts";
+import { CannotRun } from "../../../../kernel/src/ports/errors.ts";
+import { Files } from "../../../../kernel/src/ports/fs.ts";
 import { MANIFEST_PIN, PIN } from "../../testing/release.ts";
 import type { FileChange, MigrationDefinition, MigrationMode, MigrationStepResult } from "../schema.ts";
 

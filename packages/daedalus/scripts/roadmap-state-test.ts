@@ -80,8 +80,8 @@ import {
   scaffoldRoadmap,
 } from "../src/lifecycle-roadmap.ts";
 import { Item as ItemSchema, criticalPath, planChanges } from "./roadmap-state.ts";
-import { Files } from "../../effect-base/src/fs.ts";
-import { NotFound } from "../../effect-base/src/errors.ts";
+import { Files } from "../../kernel/src/ports/fs.ts";
+import { NotFound } from "../../kernel/src/ports/errors.ts";
 
 const memFs = (files: Map<string, string>) =>
   Layer.succeed(Files, {

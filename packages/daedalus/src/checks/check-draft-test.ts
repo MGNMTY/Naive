@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { runMain } from "../../../effect-base/src/run.ts";
+import { runMain } from "../../../kernel/src/ports/run.ts";
 import { readViews } from "./check-design-docs-baseline.ts";
 import { checkDraft, draftReport, inDraft, landingOf, parseArgs, printed, type Draft, type DraftReport, type Ground } from "./check-draft.ts";
 import { readAllPartitionViews } from "./check-view-sections.ts";

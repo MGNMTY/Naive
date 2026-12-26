@@ -20,7 +20,7 @@ import { blobFile } from "../core/blobs.ts";
 import { isVentureDir, ventureDirs, ventureFile } from "../core/venture-paths.ts";
 import { checkRunChain, type RunLine } from "./run-chain.ts";
 import { decodeProvenance, journalFile, JOURNALS, type JournalId } from "./graph/timeline.ts";
-import type { Sha } from "../../../statechart/src/machine.ts";
+import type { Sha } from "../../../kernel/src/machine/machine.ts";
 
 export interface TimelineReport {
   readonly errors: readonly string[];

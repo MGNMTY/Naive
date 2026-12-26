@@ -16,7 +16,7 @@ import { ParseError, Refused, type IoError } from "../../core/effect/errors.ts";
 import { sha256 } from "../../core/line-hash.ts";
 import { ALG, canonical, keyIdOf, verifyAct, type SignedAct } from "../../core/signing.ts";
 import { appendSnapshotLine, readSnapshotLog, RELEASE_PIN_FILE, SNAPSHOTS_FILE, writeReleasePinRecord } from "../../core/snapshot-port.ts";
-import type { NodeId } from "../../../../statechart/src/machine.ts";
+import type { NodeId } from "../../../../kernel/src/machine/machine.ts";
 import { headOf, readTimeline, type RawEvent, type TimelineEvent } from "./timeline.ts";
 
 export type EventVersion = number;

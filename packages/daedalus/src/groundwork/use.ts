@@ -2,8 +2,8 @@
 // It is written before the design, so it fails today and passes when the thing is built. run-use.ts plays it and writes
 // the recording; check-groundwork.ts refuses a design that has none. Pure: no I/O.
 import { type Effect, Schema, type Scope } from "effect";
-import type { CoreServices } from "../../../effect-base/src/run.ts";
-import type { KernelError } from "../../../effect-base/src/errors.ts";
+import type { CoreServices } from "../../../kernel/src/ports/run.ts";
+import type { KernelError } from "../../../kernel/src/ports/errors.ts";
 
 /** What the person should see after a step. Every line given has to hold. */
 export const Sees = Schema.Struct({

@@ -1,7 +1,7 @@
 ---- MODULE Realizes ----
 \* The `realizes` edge (D14, EE-354): a module realizes the view that declares it. The module was built against
 \* one version of the view and its edge pins that version. Propagation reads the edge by its rule row in
-\* EDGE_RULES (packages/statechart/src/propagate.ts): stale when the view's bytes moved past the pin,
+\* EDGE_RULES (packages/kernel/src/machine/propagate.ts): stale when the view's bytes moved past the pin,
 \* orphaned when the view is no longer there.
 \*
 \* Two facts of the machine the rule has to live with. A view deleted from main is not read at all, so the

@@ -2,14 +2,14 @@
 
 Up: [The shared kernel](../README.md)
 
-The TypeScript machine in `packages/statechart` and its Lean model are one machine. The Lean model, in core Lean with no Mathlib, proves the statechart semantics, causes, propagation and the cache keys for every table. Each product's kinds get generated Lean tables and cases from the same generator, so a product proves its kinds against that model without writing a proof. TLA+ models check the parts Lean does not reach (concurrency, crashes, interleavings), and each bug path TLC finds becomes a regression test.
+The kernel's TypeScript machine and its Lean model are one machine. The kernel owns its own Lean project (core Lean, no Mathlib), which proves the statechart semantics, causes, propagation and the cache keys for every table. Each product's kinds get generated Lean tables and cases from the same generator, so a product proves its kinds against the kernel's model without writing a proof. TLA+ models check the parts Lean does not reach (concurrency, crashes, interleavings), and each bug path TLC finds becomes a regression test. One conformance suite runs against every timeline adapter and every host. This view refines the verify relationships of [Purpose and context](../purpose-and-context/README.md).
 
 | Field | Value |
 |---|---|
 | Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Verification |
 | Layer (MOF) | M2 for the model; M1 for each product's generated cases |
 | Platform (MDA, relative) | Lean 4 (core, no Mathlib), TLC 1.7.4, Node test runner |
-| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation, inside Naive's Lean project |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | operation for the flat machine's model and cases inside Naive; architecture definition for the kernel's own project and the statechart model |
 | Verification method | analysis and proof: `packages/naive/lean/Naive/Graph/*.lean` (1,063 lines, core Lean only), `graph-lean.ts --check`, the TLA models of this partition |
 | Evidence | `packages/naive/lean/Naive/Graph/`, `packages/naive/lean/Naive/Generated/GraphTables.lean`, `GraphCases.lean` |
 | Encoded as schema | yes for the flat model |
@@ -21,7 +21,7 @@ The TypeScript machine in `packages/statechart` and its Lean model are one machi
 ## Stakeholders and concerns
 
 - **Torian.** Lean and model checking for everything symbolic; never bypass them.
-- **Product authors.** Get proofs of their kinds for free, on the toolchain this repository pins.
+- **Product authors.** Get proofs of their kinds for free, on the toolchain the kernel pins.
 - **Verifiers.** Rerun one command and see each claim hold.
 
 ## Context
@@ -30,9 +30,10 @@ The TypeScript machine in `packages/statechart` and its Lean model are one machi
 flowchart LR
   K[Each product's kinds] --> GEN[Case generator]
   GEN --> TAB[Generated tables and cases per product]
-  TAB --> LK[lake build in Naive's Lean project]
-  M[Lean model: statechart, causes, propagate, cache] --> LK
+  TAB --> LK[lake build in the kernel's Lean project]
+  M[Kernel Lean model: statechart, causes, propagate, cache] --> LK
   TLA[TLA models of this partition] --> T[Regression tests from each bug path]
+  CS[Conformance suite] --> AD[Every timeline adapter and host]
 ```
 
 ## Black box
@@ -43,7 +44,7 @@ Provided: every claim the kernel makes about its machine is checked by a machine
 
 ### Function
 
-Provided: `graph-lean.ts` writes the tables and cases of Naive's kinds, and `lake build` checks them. Required: none.
+Provided: `kernel-lean generate <product>` writes a product's tables and cases; `lake build` checks them; `conformance <adapter>` runs the suite. Required: none.
 
 ### Authority
 
@@ -55,7 +56,7 @@ Provided: the model now covers configurations: a macrostep keeps a configuration
 
 ### Structure
 
-Provided: the model, the proofs and the generated files are in Naive's Lean project, under its `lean-toolchain`. Required: none.
+Provided: a Lean project at the kernel's package with its own `lean-toolchain`; products' generated files live in the product and import the kernel's model. Required: none.
 
 ### Derivation
 
@@ -77,7 +78,7 @@ Provided: each TLA model's bug path is a named regression test that cites the mo
 
 ### Function
 
-Bound to `packages/daedalus/scripts/graph-lean.ts` , the generator over Naive's kinds.
+Bound to `packages/daedalus/scripts/graph-lean.ts` (the generator today, over Naive's kinds). The kernel's generator takes any product's registry of kernel kinds, so one generator serves every product: `generate <product>` writes that product's tables and cases.
 
 ### Authority
 
@@ -85,11 +86,11 @@ Bound to `packages/daedalus/scripts/graph-lean.ts` , the generator over Naive's 
 
 ### Behavior
 
-Bound to `packages/naive/lean/Naive/Graph/Machine.lean` over single states and to `Statechart.lean` beside it over configurations; see [the model over configurations](#the-model-over-configurations). Guards and data are not in the model, which covers control only, and a kind's own guards and `reduce` are tested by `machine-test.ts`.
+Bound to `packages/naive/lean/Naive/Graph/Machine.lean` today, over single states. The kernel's model is over configurations; see [the model over configurations](#the-model-over-configurations). Guards and data are not in the model, which covers control only, and a kind's own guards and `reduce` are tested by `machine-test.ts`.
 
 ### Structure
 
-Bound to `packages/naive/lean/Naive/Graph/`, core Lean only, at the monorepo's pin, v4.35.0.
+Bound to `packages/naive/lean/Naive/Graph/` today (core Lean only, movable as is). The kernel's Lean project is a new Lean project for the kernel, packages/kernel/lean, with its own lakefile and toolchain file at the monorepo's pin, v4.35.0, and no Mathlib. Products on another Lean version, such as SPCT and NTS on 4.33.1, keep their own projects and pins; only a product that imports the kernel's Lean moves to the kernel's pin, in its intake pull request.
 
 ### Derivation
 
@@ -105,7 +106,7 @@ Bound to `packages/naive/src/platform/graph/propagate-test.ts` and `checkpoints-
 
 ### The model over configurations
 
-The Lean model of the machine is SCXML's algorithm, which `packages/statechart/src/macrostep.ts` runs through XState, and it proves four theorems in core Lean, with no `sorry`: a configuration is a `List Name`, never Mathlib's `Finset`. The model and the proofs are `packages/naive/lean/Naive/Graph/Statechart.lean`.
+The Lean model of the machine is SCXML's algorithm, which `packages/kernel/src/machine/macrostep.ts` runs through XState, and it proves four theorems in core Lean, with no `sorry`: a configuration is a `List Name`, never Mathlib's `Finset`. The model and the proofs are `packages/naive/lean/Naive/Graph/Statechart.lean`.
 
 ```lean
 structure Chart where states : List Node ; trans : List Trans ; root : Name
@@ -131,7 +132,11 @@ The generated cases (`packages/naive/lean/Naive/Generated/StatechartCases.lean`)
 
 ### The statechart-claim check
 
-`check-statechart-claims` reads every registered kind, every TLA model folder and every doc line in the master design that says "statechart". It fails a claim when the thing claimed has no compound or parallel state and is not a flat kind passed through `chartOf`, and when a model named a statechart has no region or hierarchy in its states. A kind that is flat by design says so in its contract (`behavior: flat`), and the check then refuses the word "statechart" for it.
+`check-statechart-claims` reads every kind registered with the kernel, every TLA model folder and every doc line in the master design that says "statechart". It fails a claim when the thing claimed has no compound or parallel state and is not a flat kind passed through `chartOf`, and when a model named a statechart has no region or hierarchy in its states. A kind that is flat by design says so in its contract (`behavior: flat`), and the check then refuses the word "statechart" for it.
+
+### Conformance across adapters
+
+One Effect test suite holds the timeline port's contract: compare and append refuses a stale version, an envelope id is admitted once, a read as of a sequence gives the same state as a replay to that sequence, and a sealed segment replays the same as its lines. Each adapter (files, Durable Object SQLite, Postgres) runs it by providing its own `Layer`.
 
 ### Bug paths as tests
 
@@ -145,42 +150,32 @@ Each TLC bug config of a kernel model gives one named test against the code, bui
 
 ## Runtime view
 
-### A builder proves a changed kind
+### Daedalus proves its new kinds
 
 ```mermaid
 sequenceDiagram
   participant Dev as Builder
-  participant G as graph-lean.ts
-  participant L as lake build
+  participant G as Case generator (kernel)
+  participant L as lake build (kernel Lean project)
   participant CI
-  Dev->>G: graph-lean.ts
-  G-->>Dev: the kind's tables and cases
+  Dev->>G: generate daedalus
+  G-->>Dev: Daedalus tables and cases, one file each
   Dev->>L: lake build
   L-->>Dev: every case agrees with the model
-  CI->>G: graph-lean.ts --check
+  CI->>G: generate daedalus --check
   G-->>CI: fresh, or exit 1 naming the stale file
 ```
 
 ### Failure scenario: a table changes without regenerating
 
-A builder changes a kind and pushes without regenerating. `--check` exits 1 in CI and names the file. End state: the pull request is red until the cases match the table.
+A builder changes a Daedalus kind and pushes without regenerating. `--check` exits 1 in CI and names the file. End state: the pull request is red until the cases match the table.
 
 ## Models
 
 | Model | Role |
 |---|---|
-| `Naive/Graph/Machine.lean`, `Causes.lean`, `Propagate.lean`, `Cache.lean`, `Realizes.lean` | the machine's proofs |
-| The TLA models of the state rules | admit, kind, statechart, edges, timer, chained-timer, vocabulary-merge, node-test |
-
-Five models check code of Naive that no view of this partition describes:
-
-| Model | Rule | Holds | Breaks |
-|---|---|---|---|
-| [models/archive](../models/archive/Archive.tla) | replay from a checkpoint equals replay of every line; nothing is lost | `design.cfg` | `offbyone.cfg` |
-| [models/causal-order](../models/causal-order/CausalOrder.tla) | a message is decided after the messages that caused it; every message is decided, a refusal by a refused line | `design.cfg` | `noafter.cfg`, `norefusedline.cfg` |
-| [models/two-doors](../models/two-doors/TwoDoors.tla) | Cited, Once | `design.cfg` | `sendfirst.cfg`, `unkeyed.cfg` |
-| [models/closing-receiver](../models/closing-receiver/ClosingReceiver.tla) | only a deleted receiver refuses at its door; every message ends | `design.cfg` | `refuseclosing.cfg`, `nobound.cfg` |
-| [models/connector-key](../models/connector-key/ConnectorKey.tla) | a thief's lines are marked once the key is revoked; rotation leaves no gap | `design.cfg` | `nomark.cfg`, `nooverlap.cfg` |
+| `Naive/Graph/Machine.lean`, `Causes.lean`, `Propagate.lean`, `Cache.lean`, `Realizes.lean` | the kernel's proofs today |
+| The six TLA models of this partition | admit, kind, statechart, edges, timer, two-doors |
 
 TLA covers the door, the timeline and authority (admit, two-doors, connector-key, causal-order, archive); Lean covers the pure core.
 
@@ -197,6 +192,7 @@ Lean 4, TLA+ (TLC 1.7.4, pinned by sha256).
 | Decision | Enforcer |
 |---|---|
 | [EE-300](../../../decisions/EE-300.json) one generic Lean model | `graph-lean.ts --check`, `lake build` |
+| [EE-497](../../../decisions/EE-497.json) the kernel owns its Lean project, core Lean only | the kernel's `lean-toolchain` and CI job (not built) |
 
 ## Gap table
 
@@ -205,7 +201,7 @@ Lean 4, TLA+ (TLC 1.7.4, pinned by sha256).
 | 1 | answered | The definition changes while an instance is live: a kind's table changes while its generated cases are committed, `--check` fails the stale file, and the regenerated cases fail `lake build` unless the Lean model agrees ([graph-lean.ts](../../../../packages/daedalus/scripts/graph-lean.ts), [GraphCases.lean](../../../../packages/naive/lean/Naive/Generated/GraphCases.lean)) |
 | 2 | answered | Something it read changes: the cases are written by running the real TypeScript `step`, so a change to `step` changes them and `lake build` checks them against the Lean model again ([graph-lean.ts](../../../../packages/daedalus/scripts/graph-lean.ts), [GraphCases.lean](../../../../packages/naive/lean/Naive/Generated/GraphCases.lean), [Machine.lean](../../../../packages/naive/lean/Naive/Graph/Machine.lean)) |
 | 3 | answered | What starts it, and can it start itself: `node test.ts` runs `--check` on every push to a pull request, and `lake build` runs on every push to a ready pull request that changes a Lean file, inside the required `test` check; no proof or model starts itself ([graph-lean.ts](../../../../packages/daedalus/scripts/graph-lean.ts), [GraphCases.lean](../../../../packages/naive/lean/Naive/Generated/GraphCases.lean)) |
-| 4 | answered | An input is missing: a kind whose table breaks a rule of `kindProblems` is refused and nothing is written; a config with no module, or a TLC run that exits outside 0 and 10 to 14, gives no verdict, never a pass ([graph-lean.ts](../../../../packages/daedalus/scripts/graph-lean.ts), [machine-test.ts](../../../../packages/statechart/src/machine-test.ts), [tla-test.ts](../../../../packages/daedalus/scripts/tla-test.ts)) |
+| 4 | answered | An input is missing: a kind whose table breaks a rule of `kindProblems` is refused and nothing is written; a config with no module, or a TLC run that exits outside 0 and 10 to 14, gives no verdict, never a pass ([graph-lean.ts](../../../../packages/daedalus/scripts/graph-lean.ts), [machine-test.ts](../../../../packages/kernel/src/machine/machine-test.ts), [tla-test.ts](../../../../packages/daedalus/scripts/tla-test.ts)) |
 | 5 | answered | A person or outside party answers late or never: a builder who never regenerates leaves the pull request red, because `--check` fails on every run until the cases match; a TLC run that does not finish gives no verdict ([graph-lean.ts](../../../../packages/daedalus/scripts/graph-lean.ts), [tla-test.ts](../../../../packages/daedalus/scripts/tla-test.ts)) |
 | 6 | answered | The same event arrives twice: the generator is a pure function of the tables and `step`, so a second run writes the same bytes, which is what `--check` compares ([graph-lean-test.ts](../../../../packages/daedalus/scripts/graph-lean-test.ts)) |
 | 7 | answered | An answer is wrong, and how that is caught: a disagreement between TypeScript and Lean fails `lake build` on the generated case; a TLA model whose rule could never break is caught because each model ships a bug config that must break it, and exit 10 to 14 reads as breaks ([GraphCases.lean](../../../../packages/naive/lean/Naive/Generated/GraphCases.lean), [Machine.lean](../../../../packages/naive/lean/Naive/Graph/Machine.lean), [tla-test.ts](../../../../packages/daedalus/scripts/tla-test.ts)) |
@@ -217,4 +213,4 @@ Lean 4, TLA+ (TLC 1.7.4, pinned by sha256).
 
 ## Open work
 
-- A named test for every TLC bug config, with the check that fails a config that has none (not built).
+- Move `Naive/Graph/*.lean` into the kernel's Lean project; generator per product; conformance suite; a named test for every TLC bug config, with the check that fails a config that has none (not built).
