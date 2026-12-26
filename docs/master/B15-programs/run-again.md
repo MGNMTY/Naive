@@ -23,23 +23,22 @@ A step here is an activity of the program, because an activity met is what a run
 A step whose exit check reads a judge's answer runs again, because an answer belongs to the run it was given in.
 
 **What it does not decide.** A step that runs again meets the records the run before made. A task that creates still leaves a record that is there as it stands ([work that runs alone](work-that-runs-alone.md)), and a change to what a person approved still waits for their yes. A rerun changes neither rule. Another choice would go in one place, `write` in `run.ts`, where a task's act meets the record that is there.
-Not built: a new version of a result that was approved waits beside it (EE-543). Until it does, a rerun leaves what was approved as it is.
 
-## Open: a record that a person already approved
+## A record that a person already approved
 
-A person has not chosen this yet. Every process meets the same question when it runs again, so one answer serves all of them.
+Torian chose A on 2026-12-26 ([EE-597](../../decisions/EE-597.json)). Every process meets the same question when it runs again, so one answer serves all of them. Not built: until it is, a rerun does what B says.
 
 | Choice | What a rerun does | What it costs |
 |---|---|---|
-| A. New version beside it (recommended) | The approved record stays in force. What the rerun makes is a new version that waits beside it. The person takes it or refuses it at the next phase gate, or sooner if they want to. | A waiting version has to be shown, and refused or taken. |
+| A. New version beside it (chosen) | The approved record stays in force. What the rerun makes is a new version that waits beside it. The person takes it or refuses it at the next phase gate, or sooner if they want to. | A waiting version has to be shown, and refused or taken. |
 | B. Leave it | The approved record stays, and the rerun makes nothing for it. This is what the code does today. | The rerun repeats the step and its result is lost without a word. |
 | C. Replace it | The rerun's result takes its place at once. | A person's yes is set aside by a program, and what was sent or signed no longer matches the record. |
 
-A is what EE-543 decided for a new version of an approved result. The phase gate is where master records are proposed to be looked at again. The same choice is recommended for a record that a repeated step made and nobody has approved, except that the new version takes its place at once, because no yes is set aside.
+A is what EE-543 decided for a new version of an approved result. The phase gate is where master records are proposed to be looked at again. The same goes for a record that a repeated step made and nobody has approved, except that the new version takes its place at once, because no yes is set aside.
 
-## Open: an input changes while a run stands at a question
+## An input changes while a run stands at a question
 
-A person has not chosen this yet. Tried on the runner on 2026-12-26, in a folder, with no model and with processes made up for the tests:
+Torian chose A on 2026-12-26 ([EE-583](../../decisions/EE-583.json)). Not built: until it is, a run does what C says. Tried on the runner on 2026-12-26, in a folder, with no model and with processes made up for the tests:
 
 | The run asks | A record it only reads changes | What happens today |
 |---|---|---|
@@ -50,7 +49,7 @@ A person can put the second case right today by ending the run and running it ag
 
 | Choice | What the run does | What it costs |
 |---|---|---|
-| A. Put the work right first (recommended) | The steps that rest on the changed record are done again inside the same run, by the rule of RA-4, and then the person is asked. A run out of tries goes on when a person changed what its stuck step reads. | The person may have read a question that is then replaced. The new one has to say what changed. |
+| A. Put the work right first (chosen) | The steps that rest on the changed record are done again inside the same run, by the rule of RA-4, and then the person is asked. A run out of tries goes on when a person changed what its stuck step reads. | The person may have read a question that is then replaced. The new one has to say what changed. |
 | B. Say it and ask | The question stays and names the record that changed. The person answers, or has it run again. | It rests on the person to see that the work is old. |
 | C. Leave it | As today. | A yes can be given to work made from a record that has changed. |
 

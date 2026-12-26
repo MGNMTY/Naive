@@ -5,8 +5,8 @@
 // ask is settled in ./start.ts.
 //
 // It decides nothing about records the old run already made: a create still leaves one that is there as it stands
-// (./acts.ts), and a write over what a person approved still waits for their yes. What a rerun should do with those is
-// open with Torian, and the place for it is `write` in ./run.ts, where a task's act meets the record that is there.
+// (./acts.ts), and a write over what a person approved still waits for their yes. What a rerun
+// owes those is agreed in EE-597 and not built, and the place for it is `write` in ./run.ts, where a task's act meets the record that is there.
 
 import { Schema } from "effect";
 import { readsOf } from "./facts.ts";

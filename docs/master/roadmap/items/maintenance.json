@@ -91,6 +91,7 @@
     "on-postgres-plan",
     "records-on-older-inputs",
     "refill-on-postgres",
+    "run-again",
     "runs-on-postgres",
     "done-suite-plan",
     "done-suite",
