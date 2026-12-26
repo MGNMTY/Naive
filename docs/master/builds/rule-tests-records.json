@@ -1,0 +1,67 @@
+{
+  "id": "rule-tests-records",
+  "realizes": [
+    "B12",
+    "D11"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-348",
+    "EE-558"
+  ],
+  "no_design": "Tests of rules the kind contracts already state. No code under test changes, so there is nothing to design.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-348",
+        "case": "PersonOnly: if anyone but a person makes a move the contract gives a person, then the record does not move",
+        "test": "packages/naive/src/engine/kinds/record-acts-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "AgentNeverMoves: if a model writes any move of a record, under its own name or a person's, then the record does not move",
+        "test": "packages/naive/src/engine/kinds/record-acts-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "SystemOnly: if anyone but the system the contract names makes that system's move, then the record does not move",
+        "test": "packages/naive/src/engine/kinds/record-acts-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/audit-finding-test.ts",
+      "packages/naive/src/engine/kinds/audit-test.ts",
+      "packages/naive/src/engine/kinds/authority-notice-test.ts",
+      "packages/naive/src/engine/kinds/bug-test.ts",
+      "packages/naive/src/engine/kinds/continuity-plan-test.ts",
+      "packages/naive/src/engine/kinds/control-test.ts",
+      "packages/naive/src/engine/kinds/corrective-action-test.ts",
+      "packages/naive/src/engine/kinds/customs-declaration-test.ts",
+      "packages/naive/src/engine/kinds/exercise-test.ts",
+      "packages/naive/src/engine/kinds/expense-claim-test.ts",
+      "packages/naive/src/engine/kinds/filing-test.ts",
+      "packages/naive/src/engine/kinds/financial-instrument-test.ts",
+      "packages/naive/src/engine/kinds/financial-statement-test.ts",
+      "packages/naive/src/engine/kinds/forecast-test.ts",
+      "packages/naive/src/engine/kinds/fraud-case-test.ts",
+      "packages/naive/src/engine/kinds/goal-test.ts",
+      "packages/naive/src/engine/kinds/invoice-test.ts",
+      "packages/naive/src/engine/kinds/journal-entry-test.ts",
+      "packages/naive/src/engine/kinds/ledger-account-test.ts",
+      "packages/naive/src/engine/kinds/legal-hold-test.ts",
+      "packages/naive/src/engine/kinds/pay-run-test.ts",
+      "packages/naive/src/engine/kinds/payment-test.ts",
+      "packages/naive/src/engine/kinds/policy-exception-test.ts",
+      "packages/naive/src/engine/kinds/policy-test.ts",
+      "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "packages/naive/src/engine/kinds/support-case-test.ts",
+      "packages/naive/src/engine/kinds/tax-registration-test.ts"
+    ],
+    "skeleton": "3c0be999b3deb998e51f757b37db26abeab5c167",
+    "frozen": [],
+    "agreed_by": "not agreed yet"
+  }
+}

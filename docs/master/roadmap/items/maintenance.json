@@ -11,6 +11,7 @@
     "preflight-shrink",
     "step8-plan",
     "ci-plan-data",
+    "rule-tests-records",
     "unread-fields",
     "gate6-frozen-merge",
     "program-places",

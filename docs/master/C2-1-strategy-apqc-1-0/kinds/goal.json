@@ -113,7 +113,7 @@
   "derived": [],
   "fixtures": [
     {
-      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "path": "packages/naive/src/engine/kinds/goal-test.ts",
       "scenario": "Goal-anyone.cfg: an agent fires propose on a goal itself, with no program check and no person",
       "end_state": "absent"
     }
