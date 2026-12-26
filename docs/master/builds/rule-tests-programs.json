@@ -8,7 +8,7 @@
     "EE-348",
     "EE-558"
   ],
-  "no_design": "Tests of rules the kind contracts already state. No code under test changes, so there is nothing to design.",
+  "no_design": "Tests of rules the kind contracts already state, and a test that each of those rules has one. No code under test changes, so there is nothing to design.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -16,40 +16,39 @@
     "edge_cases": [
       {
         "source": "EE-348",
-        "case": "loop-occurrence BoundedTries: tries are bounded",
-        "test": "packages/naive/src/engine/kinds/loop-occurrence-test.ts"
+        "case": "B15/loop-occurrence BoundedTries: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-programs-cover-test.ts"
       },
       {
         "source": "EE-348",
-        "case": "recipe HeldTipNeverRenders: a held tip never renders",
-        "test": "packages/naive/src/engine/kinds/recipe-test.ts"
+        "case": "B15/recipe HeldTipNeverRenders: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-programs-cover-test.ts"
       },
       {
         "source": "EE-348",
-        "case": "workflow-run HonestRunVerifies: an honest run verifies",
-        "test": "packages/naive/src/engine/kinds/workflow-run-test.ts"
+        "case": "B15/workflow-run HonestRunVerifies: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-programs-cover-test.ts"
       },
       {
         "source": "EE-348",
-        "case": "workflow-run NoRerunOfStored: a stored step is never run again",
-        "test": "packages/naive/src/engine/kinds/workflow-run-test.ts"
+        "case": "B15/workflow-run NoRerunOfStored: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-programs-cover-test.ts"
       },
       {
         "source": "EE-348",
-        "case": "workflow-run PersonSettlesTheirStep: only a person settles their step",
-        "test": "packages/naive/src/engine/kinds/workflow-run-test.ts"
+        "case": "B15/workflow-run PersonSettlesTheirStep: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-programs-cover-test.ts"
       },
       {
         "source": "EE-348",
-        "case": "workflow-run NothingFailed: a run that only found its records missing is never on record as failed",
-        "test": "packages/naive/src/engine/kinds/workflow-run-test.ts"
+        "case": "B15/workflow-run NothingFailed: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-programs-cover-test.ts"
       }
     ],
     "acceptance": [
-      "packages/naive/src/engine/kinds/loop-occurrence-test.ts",
-      "packages/naive/src/engine/kinds/workflow-run-test.ts"
+      "packages/daedalus/scripts/rule-tests-programs-cover-test.ts"
     ],
-    "skeleton": "3be78e34ed391bb58fcb7380df738b62a6cc3d50",
+    "skeleton": "",
     "frozen": [],
     "agreed_by": "not agreed yet"
   }
