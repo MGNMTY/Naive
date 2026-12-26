@@ -1,14 +1,13 @@
 // The shapes of the record types new-record-types.ts asks for, each entry in the form record-types.json takes. NOT AGREED
 // YET: only new-record-types-test.ts reads this. Once a person agrees a type, its entry moves into record-types.json and
 // leaves here. It is a module and not a JSON file, because every JSON file beside the code is held to be a record.
-import type { JsonSchemaObject } from "../../records/schema-version.ts";
 
 export interface Shape {
   readonly id: string;
   readonly data: string;
   readonly lifecycle: string;
   readonly required: readonly string[];
-  readonly properties: Readonly<Record<string, JsonSchemaObject>>;
+  readonly properties: Readonly<Record<string, unknown>>;
   readonly refs: readonly { readonly field: string; readonly to: string }[];
   readonly [more: string]: unknown;
 }

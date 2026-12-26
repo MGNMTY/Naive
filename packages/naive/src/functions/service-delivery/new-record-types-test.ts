@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseFieldPath, schemaHasPath, valuesAt } from "../../core/field-path.ts";
-import { validateAgainstSchema, type JsonSchemaObject } from "../../records/schema-version.ts";
+import { registryOf, Validator } from "../../records/validate.ts";
 import { elements } from "./elements.ts";
 import { SHAPES as shapes, type Shape as Entry } from "./new-record-type-shapes.ts";
 import { CHOICES, NEW_TYPES, STILL_OPEN } from "./new-record-types.ts";
@@ -24,7 +24,10 @@ const register = json<{ rows: { activity: string; contents: Item[] }[] }>("docum
 const model = json<{ records: { id: string }[] }>("../../records/data-model.json").records.map((r) => r.id);
 const lifecycles = Object.keys(json<{ shapes: Rec }>("../../records/lifecycle-shapes.json").shapes);
 const contentOf = (activity: string, item: string) => register.find((r) => r.activity === activity)?.contents.find((c) => c.item === item);
-const schemaOf = (t: Entry): JsonSchemaObject => ({ type: "object", required: t.required, additionalProperties: false, properties: t.properties }) as JsonSchemaObject;
+const schemaOf = (t: Entry) => ({ type: "object", required: [...t.required], additionalProperties: false, properties: t.properties });
+/** What the validator that guards every write says is wrong with a record of this shape. */
+const validator = new Validator(registryOf());
+const wrongWith = (record: Rec, t: Entry) => validator.validate(JSON.parse(JSON.stringify(record)), JSON.parse(JSON.stringify(schemaOf(t))), `${t.id}.schema.json`);
 const holds = (t: Entry, field: string) => { const at = parseFieldPath(field); return at !== null && schemaHasPath(schemaOf(t), at); };
 
 // One full practice record of each type, and one the schema has to refuse.
@@ -66,7 +69,7 @@ if (process.argv.includes("--accept")) {
     const spec = shapes.find((x) => x.id === t.id)!;
     ok(`${t.id} is registered in the data model, and its lifecycle in the shapes`, model.includes(t.id) && lifecycles.includes(spec.lifecycle), { model: model.includes(t.id), lifecycle: lifecycles.includes(spec.lifecycle) });
     const good = PRACTICE[t.id]!.good;
-    ok(`${t.id} as built takes the practice record`, entry !== undefined && validateAgainstSchema(good, schemaOf(entry)).length === 0);
+    ok(`${t.id} as built takes the practice record`, entry !== undefined && wrongWith(good, entry).length === 0);
     // An owed name is not a writer: the element has to name the type itself.
     const names = (id: string) => { const o = (elements.find((e) => e.id === id)?.outputs as { value?: readonly { readonly record?: { readonly id?: string } }[] } | undefined)?.value; return Array.isArray(o) && o.some((x) => x.record?.id === t.id && !("owed" in x.record)); };
     const silent = t.writers.filter((w) => !names(w));
@@ -95,9 +98,9 @@ if (process.argv.includes("--accept")) {
   const unshaped = shapes.filter((s) => !lifecycles.includes(s.lifecycle) && !NEW_TYPES.find((t) => t.id === s.id)?.shared.some((x) => x.includes(`\`${s.lifecycle}\``)));
   ok("a lifecycle that does not exist yet is named as owed", unshaped.length === 0, unshaped.map((s) => s.id));
   for (const s of shapes) {
-    const { good, bad, badWhy } = PRACTICE[s.id]!, wrong = validateAgainstSchema(good, schemaOf(s));
+    const { good, bad, badWhy } = PRACTICE[s.id]!, wrong = wrongWith(good, s);
     ok(`${s.id} takes a full practice record`, wrong.length === 0, wrong);
-    ok(`${s.id} refuses ${badWhy}`, validateAgainstSchema(bad, schemaOf(s)).length > 0);
+    ok(`${s.id} refuses ${badWhy}`, wrongWith(bad, s).length > 0);
     const empty = NEW_TYPES.find((t) => t.id === s.id)!.closes.flatMap((c) => c.fields).filter((f) => { const steps = parseFieldPath(f); return !steps || valuesAt(good, steps).length === 0; });
     ok(`the practice ${s.id} fills the fields its contents rest on`, empty.length === 0, empty);
   }
