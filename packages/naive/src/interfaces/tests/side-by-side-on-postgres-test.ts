@@ -13,7 +13,9 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Effect, Redacted } from "effect";
+import { ConfigProvider, Effect, Layer, ManagedRuntime, Redacted } from "effect";
+import * as Sharding from "effect/cluster/Sharding";
+import * as Snowflake from "effect/cluster/Snowflake";
 import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { runPromise } from "../../core/effect/run.ts";
@@ -21,7 +23,7 @@ import { create, placeOf } from "../../engine/program/acts.ts";
 import { activity, process as programFor, task, type Program } from "../../engine/program/program.ts";
 import { startRun } from "../../engine/program/start.ts";
 import { Request } from "../../records/types/request.record.ts";
-import { makeJobTables } from "../../store/postgres/jobs.ts";
+import { engine, JobsDatabase, makeJobTables } from "../../store/postgres/jobs.ts";
 import { found, makeTables } from "../../store/postgres/tables.ts";
 import { signedIn, signOut } from "../signed-in.ts";
 import "../../router/router.ts";
@@ -105,14 +107,14 @@ describe("two processes at once, on Postgres", { concurrency: 2 }, () => {
     assert.deepEqual(b.ai.asked.toSorted(), ["13.2.2", "13.2.3"], "each model was asked once");
   });
 
-  test("while a model is asked, the database holds no open transaction, and no lock but the run's own", async () => {
+  test("while a model is asked, the database holds no open transaction, and no lock but the run's own and its copy's number", async () => {
     const b = await business(), run = await b.stuck("13.2.2");
     // The engine looks for work in transactions of a few milliseconds. Every lock but an advisory one ends with its
     // transaction, so one that is open for the AI call shows as a transaction that is older than those.
     await soon(1500);
     assert.equal(await b.one(`${HERE} and xact_start < clock_timestamp() - interval '1 second'`), 0);
-    // One says that a command has this run, and one that a copy of the engine does.
-    assert.equal(await b.one("select count(*) as n from pg_locks l join pg_stat_activity a using (pid) where a.datname = current_database() and l.locktype = 'advisory' and l.granted"), 2);
+    // One says that a command has this run, one that a copy of the engine does, and one holds that copy's number.
+    assert.equal(await b.one("select count(*) as n from pg_locks l join pg_stat_activity a using (pid) where a.datname = current_database() and l.locktype = 'advisory' and l.granted"), 3);
     b.ai.held.clear();
     assert.equal((await run.said).outcome, "done");
   });
@@ -135,5 +137,45 @@ describe("two processes at once, on Postgres", { concurrency: 2 }, () => {
     b.ai.held.clear();
     assert.equal((await first.said).outcome, "done");
     assert.deepEqual(b.ai.asked, ["13.2.2"]);
+  });
+
+  // A message is numbered by the millisecond, the copy's number and a count, so two copies with one number make the same.
+  const copies = async () => {
+    const db = await pg.database(), jobs = JobsDatabase.pipe(Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({ NAIVE_JOBS_URL: pg.url("naive_jobs", db) }))));
+    await Effect.runPromise(makeJobTables(Redacted.make(pg.url("owner", db))));
+    const copy = (run: string) => {
+      const rt = ManagedRuntime.make(engine(run, { lockExpires: "3 seconds" }).pipe(Layer.provide(jobs)));
+      after(() => rt.dispose());
+      return { number: () => rt.runPromise(Effect.flatMap(Sharding.Sharding, (s) => Effect.map(s.getSnowflake, Snowflake.machineId))) };
+    };
+    return { db, copy };
+  };
+
+  test("no two copies of the engine have one number, from their first message on", async () => {
+    const { copy } = await copies(), all = [copy("a"), copy("b"), copy("c")];
+    const first = await Promise.all(all.map((c) => c.number()));
+    await soon(4000);
+    assert.deepEqual(await Promise.all(all.map((c) => c.number())), first, "a number changed after a message could have been sent");
+    assert.equal(new Set(first).size, 3, `the copies are numbered ${first.join(", ")}`);
+  });
+
+  test("a copy that loses its session, and finds its number taken, goes on under another", async () => {
+    const { db, copy } = await copies(), a = copy("a"), was = await a.number();
+    let done = (): void => undefined;
+    const held = new Promise<void>((ok) => { done = ok; });
+    after(() => { done(); });
+    await new Promise<void>((taken, fail) => {
+      pg.sql(db, Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient;
+        yield* sql.withTransaction(Effect.gen(function* () {
+          yield* sql.unsafe("select pg_terminate_backend(pid) from pg_locks where locktype = 'advisory' and granted and database = (select oid from pg_database where datname = current_database())");
+          yield* sql.unsafe(`select pg_advisory_xact_lock(hashtextextended('copy ${was}', 0))`);
+          taken();
+          yield* Effect.promise(() => held);
+        }));
+      })).catch(fail);
+    });
+    for (let n = 0; (await a.number()) === was; n++) { assert.ok(n < 150, "it kept a number that another copy holds"); await soon(100); }
+    done();
   });
 });
