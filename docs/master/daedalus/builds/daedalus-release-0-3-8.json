@@ -24,7 +24,7 @@
     "acceptance": [
       "packages/daedalus/src/testing/kit-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "8b8a9559d50f1aadccaaf72e449dd42b30080d08",
     "frozen": [
       "packages/daedalus/src/testing/kit-test.ts"
     ],
