@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B12-authority-and-threat-model/README.md",
+  "anchor": "31572c9fa7bc546b",
+  "owner": "F-master",
+  "text": "| EE-563 | Contact details are in the table `contact_detail` and in no record; a guest agrees before a talk to what is kept of it; a transcript stays when its person is deleted. Replaces EE-412. | built: the contact-details check. Not built (owner F-master): the door refusing one at write, the table and the guest's page |"
+}

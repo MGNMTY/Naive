@@ -253,7 +253,7 @@ Bug paths, which are the failure scenarios below:
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
 | C3-1 | Until the business sets limits (EE-542), only a person may accept, contact, commit, end a relationship, or open an engagement round. | model invariant | `Relationship.cfg` (`OnlyPersonCommits`, `OnlyPersonContacts`) and `Engagement.cfg` (`OnlyPersonOpens`) |
-| C3-2 | No raw email address or phone number enters the box; contact channels remain in external tools and the box holds only connection pointers. | code predicate | the contact-details check (EE-412) |
+| C3-2 | No record holds a raw email address or phone number; the table `contact_detail` alone holds them, by the person's code. | code predicate | the contact-details check (EE-563) |
 | C3-3 | If a counterpart names factors for the next round, then they are persisted durably as requests and survive restarts. | model invariant | `Engagement.cfg` |
 | C3-4 | Role coverage is derived on every read from accepted relationships and never contradicts them. | model invariant | `Relationship.cfg` |
 
