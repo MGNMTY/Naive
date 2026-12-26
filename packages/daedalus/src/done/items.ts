@@ -44,8 +44,12 @@ const GRID = "packages/daedalus/src/checks/check-design-grid.ts";
 const GROUNDWORK = "packages/daedalus/src/checks/check-groundwork.ts";
 const STATE = "packages/daedalus/scripts/roadmap-state.ts";
 const PERMISSION = "docs/master/B12-authority-and-threat-model/kinds/permission.json";
-/** The complete systems design: one file for each layer, and each connection in one of the two layers' files. */
-const PLATFORM = "docs/master/platform";
+const EVERY = "packages/daedalus/src/done/every-layer.ts";
+/** The complete systems design: a file for each layer, and one that joins them, since a connection has its ends in two. */
+const layer = (name: string): string => `docs/master/platform/${name}.design.ts`;
+const PLATFORM = layer("all");
+const RECORDS = layer("records");
+const MODEL = layer("model");
 const INTERVIEW = "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.2-survey-market-and-determine-customer-needs-and-wants";
 const DESIGN = `${INTERVIEW}/invite-a-person.design.ts`;
 const TABLES = `${INTERVIEW}/tables.sql`;
@@ -55,8 +59,8 @@ const BOXES = "packages/naive/src/interfaces/tests/page-agree-test.ts";
 const NEON = "packages/naive/src/store/postgres/on-neon-test.ts";
 const LOAD = "packages/daedalus/src/done/thread-load.ts";
 
-/** What the grid check prints when a design leaves nothing out. */
-const WHOLE = ["0 findings", "0 refused"] as const;
+/** The last line of the grid check when nothing is blank, refused or proved only against a stand-in. */
+const WHOLE = ["grid: 1 design read, 0 refused, 0 not done"] as const;
 /** One answer of the interview's design, gone. */
 const blank: Refusal = {
   change: "one answer is taken out", edits: [{ replace: DESIGN, from: "records.must(\"behavior\", \"two-at-once\", \"no-meets-send\"", to: "// records.must(\"behavior\", \"two-at-once\", \"no-meets-send\"" }],
@@ -112,23 +116,33 @@ export const ITEMS: readonly Item[] = [
   },
   {
     id: 4, raised: "Complete systems design", doneMeans: "Every layer has its full requirements", where: "checkout",
-    proofs: [{
-      run: node(GRID, PLATFORM, "--every-layer"), says: ["every layer has its requirements"],
-      refuses: [
-        { change: "the traces layer is taken out", edits: [{ remove: `${PLATFORM}/traces.design.ts` }], says: ["traces"] },
-        { change: "a layer is there and one of its answers is not", edits: [{ replace: `${PLATFORM}/records.design.ts`, from: "aspect: \"authority\", question: \"two-at-once\"", to: "aspect: \"authority\", question: \"works\"" }], says: ["records / authority / two-at-once"] },
-      ],
-    }],
+    proofs: [
+      {
+        run: node(GRID, PLATFORM), says: WHOLE,
+        refuses: [{ change: "a layer is there and one of its answers is not", edits: [{ replace: RECORDS, from: "r.must(\"authority\", T, ", to: "// r.must(\"authority\", T, " }], says: ["records / authority / two-at-once"] }],
+      },
+      {
+        // The grid asks its questions of the places a design names, so it cannot see a layer nobody named.
+        run: node(EVERY, PLATFORM), says: ["layers are in it"],
+        refuses: [{ change: "the traces layer is taken out", edits: [{ remove: layer("traces") }], says: ["the layer traces is left out"] }],
+      },
+    ],
   },
   {
     id: 5, raised: "How layers interact", doneMeans: "Every connection is named and tested", where: "checkout",
-    proofs: [{
-      run: node(GRID, PLATFORM, "--every-connection"), says: ["every connection has a test"],
-      refuses: [
-        { change: "the connection from screens to records is taken out", edits: [{ replace: `${PLATFORM}/records.design.ts`, from: "place: \"screens -> records\"", to: "place: \"records\"" }], says: ["screens -> records"] },
-        { change: "the connection is named and its test is not written", edits: [{ replace: `${PLATFORM}/records.design.ts`, from: "place: \"screens -> records\", proof: { run:", to: "place: \"screens -> records\", proof: { missing:" }], says: ["screens -> records"] },
-      ],
-    }],
+    proofs: [
+      {
+        run: node(GRID, PLATFORM), says: WHOLE,
+        refuses: [
+          { change: "the connection from screens to records is taken out", edits: [{ replace: RECORDS, from: "{ place: \"screens -> records\", passes:", to: "{ place: \"screens -> state\", passes:" }], says: ["screens -> records, which touches leaves out"] },
+          { change: "the connection is named and one of its tests is not written", edits: [{ replace: RECORDS, from: "rights(\"a yes and its version happen together, or neither does\")", to: "missing(\"nobody wrote this test\")" }], says: ["nobody wrote this test"] },
+        ],
+      },
+      {
+        run: node(EVERY, PLATFORM), says: ["a connection reaches each"],
+        refuses: [{ change: "nothing says what passes to the model", edits: [{ replace: MODEL, from: "{ place: \"runtime -> model\", passes:", to: "{ place: \"runtime -> records\", passes:" }], says: ["no connection reaches the layer model"] }],
+      },
+    ],
   },
   {
     id: 6, raised: "Aspects in every layer", doneMeans: "No blank answers", where: "checkout",
