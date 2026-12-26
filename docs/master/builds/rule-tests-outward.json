@@ -9,7 +9,7 @@
     "EE-348",
     "EE-558"
   ],
-  "no_design": "Tests of rules the kind contracts already state. No code under test changes, so there is nothing to design.",
+  "no_design": "Tests of rules the kind contracts already state, and a test that each of those rules has one. No code under test changes, so there is nothing to design.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -17,47 +17,34 @@
     "edge_cases": [
       {
         "source": "EE-348",
-        "case": "connection ConnectOnlyByPerson: connect only by a person",
-        "test": "packages/naive/src/engine/kinds/connection-test.ts"
+        "case": "C2.11/disclosure OnlyPersonApproves: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-outward-cover-test.ts"
       },
       {
         "source": "EE-348",
-        "case": "connection ConnectOnlyByPerson: connect only by a person",
-        "test": "packages/naive/src/interfaces/tests/connection-door-test.ts"
+        "case": "C2.11/disclosure NeverUnlogged: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-outward-cover-test.ts"
       },
       {
         "source": "EE-348",
-        "case": "disclosure OnlyPersonApproves: only a person approves",
-        "test": "packages/naive/src/interfaces/tests/disclose-test.ts"
+        "case": "C2.11/disclosure SentIsApproved: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-outward-cover-test.ts"
       },
       {
         "source": "EE-348",
-        "case": "disclosure NeverUnlogged: never delivered unlogged",
-        "test": "packages/naive/src/interfaces/tests/disclose-test.ts"
+        "case": "ClosedLeavesNoPendingItem: if the contract of any of its 2 kinds here lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-outward-cover-test.ts"
       },
       {
         "source": "EE-348",
-        "case": "disclosure SentIsApproved: the bytes sent are the bytes approved",
-        "test": "packages/naive/src/interfaces/tests/disclose-test.ts"
-      },
-      {
-        "source": "EE-348",
-        "case": "meeting-agenda-item ClosedLeavesNoPendingItem: a closed meeting leaves no item pending",
-        "test": "packages/naive/src/interfaces/tests/record-door-test.ts"
-      },
-      {
-        "source": "EE-348",
-        "case": "meeting ClosedLeavesNoPendingItem: a closed meeting leaves no item pending",
-        "test": "packages/naive/src/interfaces/tests/record-door-test.ts"
+        "case": "C5/connection ConnectOnlyByPerson: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-outward-cover-test.ts"
       }
     ],
     "acceptance": [
-      "packages/naive/src/engine/kinds/connection-test.ts",
-      "packages/naive/src/interfaces/tests/connection-door-test.ts",
-      "packages/naive/src/interfaces/tests/disclose-test.ts",
-      "packages/naive/src/interfaces/tests/record-door-test.ts"
+      "packages/daedalus/scripts/rule-tests-outward-cover-test.ts"
     ],
-    "skeleton": "c7abe8c7903f899f61a2779b29985dc08eb74cc1",
+    "skeleton": "8c0ec6c6df6a8577d72ff3418656600bd6ab2412",
     "frozen": [],
     "agreed_by": "not agreed yet"
   }
