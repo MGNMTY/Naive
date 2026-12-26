@@ -109,7 +109,7 @@ const refuse = (r: Rec, f: Facts): string | null => { const a = asks(f).find((x)
 export const toolTasks = {
   [`${AT}.N1`]: task.code.compute({
     title: "Take off a capacity that rests on a tool the channel no longer has", act: modify(Channel, ["capacity"]), reads: [Channel], mayRead: [Connection],
-    compute: (f) => toClear(f).map((u) => { const { capacity: _capacity, ...value } = u.channel; return { id: u.channel.id, value }; }),
+    compute: (f) => toClear(f).map((u) => ({ id: u.channel.id, value: Object.fromEntries(Object.entries(u.channel).filter(([k]) => k !== "capacity")) })),
   }),
   [`${AT}.N2`]: task.worker.generate({
     title: "Read from its tool how much a channel can carry", act: modify(Channel, ["capacity"]), reads: [Channel, Connection], fills: ["id", "capacity"], prompt: prompts.size,
