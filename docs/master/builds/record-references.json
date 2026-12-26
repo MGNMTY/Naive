@@ -45,7 +45,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-record-references-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "4bd6200ca5b5790250ed19e724537a4a73911089",
     "frozen": [
       "packages/naive/src/checks/check-record-references-test.ts"
     ],
