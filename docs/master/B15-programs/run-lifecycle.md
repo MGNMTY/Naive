@@ -382,6 +382,7 @@ Shape (pstack architect). A: a person step after each task. B: the run sees its 
 7. Two guarded records are never each built on the other, because neither could be accepted first. The door is not asked, and the task is told why.
 8. A program asks once for each activity by placing its person task after the tasks that fill the record. The runner adds no question and removes none.
 9. A yes given outside the run, on a guarded draft built on another, is that person's own act. It makes the draft live, whatever it was built on.
+10. A draft that a later task writes again is still the run's own, and what was built on it stays built on it. In a folder it keeps its file. On Postgres it is another draft with another name, so the run carries the new name over ([`refill-on-postgres-test.ts`](../../../packages/naive/src/interfaces/tests/refill-on-postgres-test.ts)). The record it becomes rests on what every task of the draft read, and a record built on the draft rests on the version the draft became.
 
 Model [`HeldChain.tla`](models/held-chain/README.md).
 
