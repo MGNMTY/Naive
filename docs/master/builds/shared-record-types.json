@@ -735,7 +735,7 @@
     "acceptance": [
       "packages/naive/src/checks/needed-record-types-shared-test.ts"
     ],
-    "skeleton": "2dc609175f7d04a75e3f0d245ce90326c835fe44",
+    "skeleton": "fde8778f33243b0ac0e02b0a866d8bec6a7f51ac",
     "frozen": [
       "packages/naive/src/checks/needed-record-types-shared-test.ts",
       "packages/naive/src/checks/needed-record-types-shared.ts",
