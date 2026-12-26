@@ -12,7 +12,7 @@
 // such a second run does to a record somebody already approved is not said here, because nobody has decided it.
 import type { ElementId } from "../../core/element-id.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
-import { E7_1_1_5, E7_1_1_6, E7_1_1_8, E7_1_2_2, E7_1_2_4, E7_1_2_5, E7_1_2_7, E7_1_2_8, E7_1_2_9, E7_1_2_11, E7_1_2_12, E7_1_3_3, E7_2_1_1, E7_2_2_4, E7_2_2_5, E7_3_1_3, E7_3_2_4, E7_3_4_1, E7_3_4_7, E7_4_1, E7_4_3, E7_4_5, E7_5_4, E7_7_4, E7_7_5, E7_7_7_1, E7_7_8_3 } from "./handles.ts";
+import { E7_1_1_5, E7_1_1_6, E7_1_1_8, E7_1_2_2, E7_1_2_4, E7_1_2_5, E7_1_2_7, E7_1_2_8, E7_1_2_9, E7_1_2_11, E7_1_2_12, E7_1_3_3, E7_2_2_4, E7_2_2_5, E7_3_1_3, E7_3_2_4, E7_3_4_1, E7_3_4_7, E7_4_1, E7_4_3, E7_4_5, E7_5_4, E7_7_4, E7_7_5, E7_7_7_1, E7_7_8_3 } from "./handles.ts";
 import { Artifact } from "../../records/types/artifact.record.ts";
 import { Audit } from "../../records/types/audit.record.ts";
 import { Budget } from "../../records/types/budget.record.ts";
@@ -88,7 +88,6 @@ export const SILENT: readonly Silent[] = [
   { activity: E7_1_2_11, writes: asks(Audit, "whether daily practice follows one policy, and what does not"), from: [needs(Policy, "a policy that is approved"), whoWorksHere] },
   { activity: E7_1_2_12, writes: question, from: [whoWorksHere, theMoney], later: ["compensation-plan"] },
   { activity: E7_1_3_3, writes: asks(StakeholderUpdate, "how the plan for people is going, and who should hear it"), from: [thePlan] },
-  { activity: E7_2_1_1, writes: { by: "itself", record: TeamPlan, act: "modify", fields: ["roles"] }, from: [needs(TeamPlan, "a role nobody fills yet"), helps(Skill, "a skill in use, with the roles that need it")], later: ["job-requisition"] },
   { activity: E7_2_2_4, writes: asks(Supplier, "a firm that finds candidates, for which role and on what terms"), from: [needs(TeamPlan, "a role nobody fills yet"), theMoney], later: ["job-requisition"] },
   { activity: E7_2_2_5, writes: asks(Policy, "the rule for putting somebody forward, and what is given for it"), from: [whoWorksHere, theMoney], later: ["relationship"] },
   { activity: E7_3_1_3, writes: { by: "itself", record: Meeting, act: "create", fields: ["id", "title", "goal", "outcome_expected", "called_by", "attendees", "status", "agenda"] }, from: [whoWorksHere, needs(TrainingRecord, "a training somebody finished"), helps(TrainingPlan, "a plan in force")] },
@@ -109,6 +108,7 @@ export const SILENT: readonly Silent[] = [
 export const WORKED_OUT: Readonly<Record<string, string>> = {
   "7.1.3.1": "It works out how far the goals for people are reached. Naive keeps the reading of a measure itself, once 7.1.1.6 has asked for the measure.",
   "7.1.3.2": "It works out what the work on people adds to the goals, the same way as 7.1.3.1.",
+  "7.2.1.1": "which roles nobody fills, and whether the money is there, is read from the team plan, the people and the budget each time",
   "7.2.2.6": "It works out which place brings good candidates, from the records of the candidates.",
   "7.5.1.7": "It works out how many people stay and how they feel about the work.",
   "7.7.1": "It compiles a report from records that exist, and a report is drawn when somebody opens it.",
