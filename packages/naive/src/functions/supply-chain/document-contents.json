@@ -4,10 +4,10 @@
  "function": "supply-chain",
  "baseline": {
   "items": 890,
-  "held": 259,
-  "partly": 57,
-  "absent": 574,
-  "noHolder": 121,
+  "held": 317,
+  "partly": 50,
+  "absent": 523,
+  "noHolder": 9,
   "uncovered": 0
  },
  "rows": [
@@ -19,7 +19,9 @@
    "alternative": "Annual production objectives matrix, one row per product line and measure",
    "basis": "standard",
    "source": "Hayes and Wheelwright's competitive priorities for manufacturing (quality, lead time, cost and flexibility), Restoring Our Competitive Edge, 1984",
-   "writes": [],
+   "writes": [
+    "production-strategy"
+   ],
    "contents": [
     {
      "item": "The product line each set of goals is for",
@@ -55,18 +57,22 @@
     },
     {
      "item": "Which of the four comes first when two pull against each other",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "goal.measures[].primary marks one measure in one goal and cannot rank cost, quality, lead time and flexibility for a product line; new type: production-strategy",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "production-strategy.priorities[].measure holds it",
+     "fields": [
+      "production-strategy.priorities[].measure"
+     ],
      "holder": null
     },
     {
      "item": "Whether each product line is made to stock or made to order",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "neither product nor inventory-item has a field for how demand for it is met; new type: production-strategy",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "production-strategy.fulfilment[].made_to holds it",
+     "fields": [
+      "production-strategy.fulfilment[].made_to"
+     ],
      "holder": null
     },
     {
@@ -179,7 +185,8 @@
    "basis": "standard",
    "source": "FAR 15.407-2, make-or-buy programs",
    "writes": [
-    "policy"
+    "policy",
+    "production-strategy"
    ],
    "contents": [
     {
@@ -194,10 +201,14 @@
     },
     {
      "item": "The class each product, part or step falls in, and why",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "inventory-item, bill-of-materials and process have no field that says made here or bought, and the policy holds rules and not a list of parts; new type: production-strategy",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "production-strategy.fulfilment[].part, production-strategy.fulfilment[].made and production-strategy.fulfilment[].reason hold it",
+     "fields": [
+      "production-strategy.fulfilment[].part",
+      "production-strategy.fulfilment[].made",
+      "production-strategy.fulfilment[].reason"
+     ],
      "holder": null
     },
     {
@@ -356,22 +367,32 @@
    "alternative": "Rough-cut capacity table, one row per work center and period",
    "basis": "sourced",
    "source": "https://everyspec.com/DATA-ITEM-DESC-DIDs/DI-MGMT/download.php?spec=DI-MGMT-81889A.055798.pdf",
-   "writes": [],
+   "writes": [
+    "production-strategy"
+   ],
    "contents": [
     {
      "item": "The most each line or workplace can make in a period",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "fixed-asset, shift-schedule and bill-of-materials have no field for output per period; new type: production-strategy",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "production-strategy.capacities[].amount, production-strategy.capacities[].per and production-strategy.capacities[].asset hold it",
+     "fields": [
+      "production-strategy.capacities[].amount",
+      "production-strategy.capacities[].per",
+      "production-strategy.capacities[].asset"
+     ],
      "holder": null
     },
     {
      "item": "The shifts, stoppages and share of good units that figure assumes",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "shift-schedule holds the hours of one period and nothing holds the standing assumptions behind a capacity figure; new type: production-strategy",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "production-strategy.capacities[].assumes.shifts_per_week, production-strategy.capacities[].assumes.stopped_share and production-strategy.capacities[].assumes.good_share hold it",
+     "fields": [
+      "production-strategy.capacities[].assumes.shifts_per_week",
+      "production-strategy.capacities[].assumes.stopped_share",
+      "production-strategy.capacities[].assumes.good_share"
+     ],
      "holder": null
     },
     {
@@ -432,22 +453,32 @@
    "alternative": "Supply constraint register, one row per part and maker",
    "basis": "proposal",
    "source": "https://www.nist.gov/blogs/manufacturing-innovation-blog/mapping-your-supply-chains-helps-prioritize-risks-actions",
-   "writes": [],
+   "writes": [
+    "production-strategy"
+   ],
    "contents": [
     {
      "item": "Every place and outside maker that takes part in production, and what each one does",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "supplier lists outside makers only and no record type describes a place, so the whole network is written nowhere; new type: production-strategy",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "production-strategy.network[].place, production-strategy.network[].role, production-strategy.network[].supplier and production-strategy.network[].does hold it",
+     "fields": [
+      "production-strategy.network[].place",
+      "production-strategy.network[].role",
+      "production-strategy.network[].supplier",
+      "production-strategy.network[].does"
+     ],
      "holder": null
     },
     {
      "item": "What moves from one of them to the next, and how it travels",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "shipment records one move already planned and nothing holds the standing flows between makers; new type: production-strategy",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "production-strategy.network[].sends_to[].what and production-strategy.network[].sends_to[].mode hold it",
+     "fields": [
+      "production-strategy.network[].sends_to[].what",
+      "production-strategy.network[].sends_to[].mode"
+     ],
      "holder": null
     },
     {
@@ -469,10 +500,10 @@
     {
      "item": "The most each supplier can provide in a period, and what caps it",
      "state": "absent",
-     "fix": "add-field",
-     "note": "supplier.moq is a smallest order and lead_time_days a wait; no field holds the most it can supply; the drafted type covers it, new type: supplier-capacity",
+     "fix": "other-record",
+     "note": "supplier-capacity.highest and supplier-capacity.held_back_by hold it",
      "fields": [],
-     "holder": null
+     "holder": "supplier-capacity"
     },
     {
      "item": "How long each part takes to arrive and the smallest order",
@@ -508,14 +539,19 @@
    "alternative": "Process flow diagram with one box per operation",
    "basis": "sourced",
    "source": "https://everyspec.com/DATA-ITEM-DESC-DIDs/DI-MGMT/download.php?spec=DI-MGMT-81889A.055798.pdf",
-   "writes": [],
+   "writes": [
+    "production-strategy"
+   ],
    "contents": [
     {
      "item": "The product and revision the plan makes",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "process has functions[] and outputs[] but no field that names a product or a bill of materials; the drafted type covers it, new type: production-strategy",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "production-strategy.routes[].product and production-strategy.routes[].bill_of_materials hold it",
+     "fields": [
+      "production-strategy.routes[].product",
+      "production-strategy.routes[].bill_of_materials"
+     ],
      "holder": null
     },
     {
@@ -536,18 +572,24 @@
     },
     {
      "item": "The machine and tools each operation uses",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "process.steps[] has do, by and control_point, and no field that names a fixed asset; the drafted type covers it, new type: production-strategy",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "production-strategy.routes[].steps[].assets and production-strategy.routes[].steps[].tools hold it",
+     "fields": [
+      "production-strategy.routes[].steps[].assets",
+      "production-strategy.routes[].steps[].tools"
+     ],
      "holder": null
     },
     {
      "item": "How long each operation takes",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "process.steps[] has no time, and bill-of-materials.assembly_minutes is one figure for the whole unit; the drafted type covers it, new type: production-strategy",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "production-strategy.routes[].steps[].minutes and production-strategy.routes[].steps[].setup_minutes hold it",
+     "fields": [
+      "production-strategy.routes[].steps[].minutes",
+      "production-strategy.routes[].steps[].setup_minutes"
+     ],
      "holder": null
     },
     {
@@ -561,10 +603,10 @@
     {
      "item": "What is checked at each operation and the line it must pass",
      "state": "absent",
-     "fix": "add-field",
-     "note": "process.steps[].control_point only marks that a check happens, and inspection.acceptance is text about a check already made; new type: quality-standard",
+     "fix": "other-record",
+     "note": "quality-standard.targets[].measure, quality-standard.targets[].at_least and quality-standard.targets[].at_most hold it",
      "fields": [],
-     "holder": null
+     "holder": "quality-standard"
     },
     {
      "item": "How much of each material is expected to be lost",
@@ -666,7 +708,7 @@
      "item": "The floor area set aside for each use, such as receiving, making, storing, shipping and offices",
      "state": "absent",
      "fix": "add-field",
-     "note": "lease and fixed-asset describe a contract and one thing, and no record type divides a workplace into areas; new type: production-strategy",
+     "note": "lease and fixed-asset describe a contract and one thing, and no record type divides a workplace into areas; new type: workplace-layout",
      "fields": [],
      "holder": null
     },
@@ -674,7 +716,7 @@
      "item": "The path that materials and people take between the areas",
      "state": "absent",
      "fix": "add-field",
-     "note": "process.steps[] gives the order of work and not the place, so no field says which area feeds which; new type: production-strategy",
+     "note": "process.steps[] gives the order of work and not the place, so no field says which area feeds which; new type: workplace-layout",
      "fields": [],
      "holder": null
     },
@@ -697,10 +739,10 @@
     {
      "item": "The floor area, ceiling height, doors and floor strength of the building",
      "state": "absent",
-     "fix": "add-field",
-     "note": "lease holds rent, dates and notice only; property-option.area is for a place not yet taken; the drafted type covers it, new type: distribution-limit",
+     "fix": "other-record",
+     "note": "distribution-limit.place, distribution-limit.limits and distribution-limit.at_most hold it",
      "fields": [],
-     "holder": null
+     "holder": "distribution-limit"
     },
     {
      "item": "The power, water, drainage and data the building can supply",
@@ -937,10 +979,10 @@
     {
      "item": "The minimum stock kept back and never promised",
      "state": "absent",
-     "fix": "add-field",
-     "note": "inventory-item.reorder_point is the level at which more is ordered, not a floor kept in reserve; the drafted type covers it, new type: distribution-limit",
+     "fix": "other-record",
+     "note": "inventory-item.locations[].replenishment.safety_stock holds it",
      "fields": [],
-     "holder": null
+     "holder": "inventory-item"
     },
     {
      "item": "What will be finished in each period",
@@ -977,10 +1019,10 @@
     {
      "item": "The date inside which no more orders are taken",
      "state": "absent",
-     "fix": "add-field",
-     "note": "production-order and sales-order carry dates for single orders, not a rule for all of them; the cut-off sits with the capacity and control rules, new type: production-strategy",
+     "fix": "other-record",
+     "note": "production-strategy.resourcing.last_order_days holds it",
      "fields": [],
-     "holder": null
+     "holder": "production-strategy"
     }
    ]
   },
@@ -1326,7 +1368,8 @@
    "basis": "sourced",
    "source": "https://www.odette.org/uploads/resources/document/LG11_Production_Capacity_Assessment-Tool.pdf",
    "writes": [
-    "procurement-plan"
+    "procurement-plan",
+    "supplier-capacity"
    ],
    "contents": [
     {
@@ -1358,34 +1401,45 @@
     },
     {
      "item": "What each supplier can make of it in a normal, a lean and a peak period",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "supplier.moq is the least it will sell and lead_time_days how long it takes, neither of them how much it can make; the drafted type covers it, new type: supplier-capacity",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "supplier-capacity.average, supplier-capacity.lowest and supplier-capacity.highest hold it",
+     "fields": [
+      "supplier-capacity.average",
+      "supplier-capacity.lowest",
+      "supplier-capacity.highest"
+     ],
      "holder": null
     },
     {
      "item": "How much of that is already taken by other customers",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no field on supplier says what share is open to this business; the drafted type covers it, new type: supplier-capacity",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "supplier-capacity.taken_by_others holds it",
+     "fields": [
+      "supplier-capacity.taken_by_others"
+     ],
      "holder": null
     },
     {
      "item": "The step at the supplier that limits its output",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "supplier.risk_class can say bottleneck but means the Kraljic class of what is bought, not a slow step in the factory; the drafted type covers it, new type: supplier-capacity",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "supplier-capacity.held_back_by.what holds it",
+     "fields": [
+      "supplier-capacity.held_back_by.what"
+     ],
      "holder": null
     },
     {
      "item": "Where the need is more than the supplier can make",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "computed from procurement-plan.demand[].quantity and the supplier's capacity, never stored; the missing raw fact is that capacity; the drafted type covers it, new type: supplier-capacity",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "supplier-capacity.highest and supplier-capacity.promised hold it",
+     "fields": [
+      "supplier-capacity.highest",
+      "supplier-capacity.promised"
+     ],
      "holder": null
     }
    ]
@@ -1417,26 +1471,26 @@
     {
      "item": "Its properties, such as density, volume and size, each with a value and unit",
      "state": "absent",
-     "fix": "add-field",
-     "note": "inventory-item.unit is the unit it is counted in and no field holds a property; the drafted type covers it, new type: quality-standard",
+     "fix": "other-record",
+     "note": "quality-standard.properties[].name, quality-standard.properties[].value and quality-standard.properties[].unit hold it",
      "fields": [],
-     "holder": null
+     "holder": "quality-standard"
     },
     {
      "item": "The range each property may fall in and the test that proves it",
      "state": "absent",
-     "fix": "add-field",
-     "note": "inspection.acceptance and inspection.procedure hold it only as text on one finished check, not as the lasting rule for the item, new type: quality-standard",
+     "fix": "other-record",
+     "note": "quality-standard.properties[].at_least, quality-standard.properties[].at_most and quality-standard.properties[].target hold it",
      "fields": [],
-     "holder": null
+     "holder": "quality-standard"
     },
     {
      "item": "How long it keeps, and how it must be stored and handled",
      "state": "absent",
-     "fix": "add-field",
-     "note": "inventory-item.hazard_class covers dangerous goods only and lot.expires_on is one batch's date; the drafted type covers it, new type: quality-standard",
+     "fix": "other-record",
+     "note": "quality-standard.shelf_life_days and quality-standard.storage.handling hold it",
      "fields": [],
-     "holder": null
+     "holder": "quality-standard"
     },
     {
      "item": "Whether it is hazardous, and under which class",
@@ -1559,38 +1613,50 @@
    "alternative": "Value stream map with the control points marked",
    "basis": "sourced",
    "source": "https://www.rolls-royce.com/~/media/Files/R/Rolls-Royce/documents/sustainability/value-chain-competitiveness/5-vcc-how-to-production-plan-and-control.pdf",
-   "writes": [],
+   "writes": [
+    "production-strategy"
+   ],
    "contents": [
     {
      "item": "The steady quantity to make each week for each product family",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "production-order.quantity is one batch, not a level rate the plant is balanced to, new type: production-strategy",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "production-strategy.resourcing.weekly_quantity holds it",
+     "fields": [
+      "production-strategy.resourcing.weekly_quantity"
+     ],
      "holder": null
     },
     {
      "item": "The slowest step, and the weekly load planned through it",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "bill-of-materials.assembly_minutes is one total per unit and names no step, new type: production-strategy",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "production-strategy.resourcing.pace_step and production-strategy.resourcing.pace_step_hours hold it",
+     "fields": [
+      "production-strategy.resourcing.pace_step",
+      "production-strategy.resourcing.pace_step_hours"
+     ],
      "holder": null
     },
     {
      "item": "The most work allowed in progress, and where it may wait",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "inventory-item.kind can mark work in progress and on_hand counts it, but nothing sets a ceiling, new type: production-strategy",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "production-strategy.resourcing.most_in_progress and production-strategy.resourcing.waits_at hold it",
+     "fields": [
+      "production-strategy.resourcing.most_in_progress",
+      "production-strategy.resourcing.waits_at"
+     ],
      "holder": null
     },
     {
      "item": "What tells a step to start and in which order it takes the work",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "production-order.status shows an order was released, not the rule that releases it, new type: production-strategy",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "production-strategy.resourcing.starts_on holds it",
+     "fields": [
+      "production-strategy.resourcing.starts_on"
+     ],
      "holder": null
     },
     {
@@ -1640,10 +1706,10 @@
     {
      "item": "The steps in order, with the time each takes",
      "state": "absent",
-     "fix": "add-field",
-     "note": "bill-of-materials.assembly_minutes is one total for hands-on work with no steps or order, new type: production-strategy",
+     "fix": "other-record",
+     "note": "production-strategy.routes[].steps[].name and production-strategy.routes[].steps[].minutes hold it",
      "fields": [],
-     "holder": null
+     "holder": "production-strategy"
     },
     {
      "item": "The machines and work places, and whether each is running",
@@ -1664,10 +1730,10 @@
     {
      "item": "The time lost changing a machine from one product to another",
      "state": "absent",
-     "fix": "add-field",
-     "note": "production-order.started_at and finished_at give the length of a run, with no time for the change before it, new type: production-strategy",
+     "fix": "other-record",
+     "note": "production-strategy.routes[].changeovers[].minutes holds it",
      "fields": [],
-     "holder": null
+     "holder": "production-strategy"
     },
     {
      "item": "How much real run times vary around the plan",
@@ -1758,10 +1824,10 @@
     {
      "item": "Whether the plant can carry the load each week",
      "state": "absent",
-     "fix": "add-field",
-     "note": "bill-of-materials.assembly_minutes gives the load, but no record says how much the plant can do in a week, new type: production-strategy",
+     "fix": "other-record",
+     "note": "production-strategy.capacities[].amount holds it",
      "fields": [],
-     "holder": null
+     "holder": "production-strategy"
     },
     {
      "item": "The people needed each week",
@@ -1811,10 +1877,10 @@
     {
      "item": "The weeks in which the schedule may not be changed",
      "state": "absent",
-     "fix": "add-field",
-     "note": "production-order.status locks one order at a time and no record holds a span of days, new type: production-strategy",
+     "fix": "other-record",
+     "note": "production-strategy.resourcing.frozen_days holds it",
      "fields": [],
-     "holder": null
+     "holder": "production-strategy"
     },
     {
      "item": "What to do with each order: bring forward, put back, raise, lower or cancel, and why",
@@ -1902,10 +1968,10 @@
     {
      "item": "How the item must be stored: temperature range, instructions and shelf life",
      "state": "absent",
-     "fix": "add-field",
-     "note": "hazard_class covers dangerous goods only and lot.expires_on is one batch's date, not the item's shelf life; the drafted type covers it, new type: quality-standard",
+     "fix": "other-record",
+     "note": "quality-standard.storage.coldest_c, quality-standard.storage.warmest_c, quality-standard.storage.handling and quality-standard.shelf_life_days hold it",
      "fields": [],
-     "holder": null
+     "holder": "quality-standard"
     },
     {
      "item": "Whether it is dangerous goods and in which class",
@@ -1920,12 +1986,12 @@
     {
      "item": "Each place stock is held or sent, under one fixed name",
      "state": "partly",
-     "fix": "add-field",
-     "note": "locations[].place is free text, so two spellings read as two places, and no record type describes a place; it belongs in the business's network of places, new type: production-strategy",
+     "fix": "other-record",
+     "note": "production-strategy.network[].place holds it",
      "fields": [
       "inventory-item.locations[].place"
      ],
-     "holder": null
+     "holder": "production-strategy"
     },
     {
      "item": "The rules for adding, changing and retiring an entry, and who answers for them",
@@ -2051,10 +2117,10 @@
     {
      "item": "How each item is to be stored: on the floor, a shelf or a rack, and at what temperature",
      "state": "absent",
-     "fix": "add-field",
-     "note": "inventory-item has no storage field; hazard_class covers only dangerous goods; the drafted type covers it, new type: quality-standard",
+     "fix": "other-record",
+     "note": "quality-standard.storage.on, quality-standard.storage.coldest_c and quality-standard.storage.warmest_c hold it",
      "fields": [],
-     "holder": null
+     "holder": "quality-standard"
     },
     {
      "item": "Goods that must be kept apart or locked away",
@@ -2068,17 +2134,17 @@
      "item": "Allowance for receiving, staging, aisles and expected growth",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type states a planning allowance for a workplace; procurement-plan.approach is one free sentence; new type: production-strategy, which holds the network and the workplace",
+     "note": "no record type states a planning allowance for a workplace; procurement-plan.approach is one free sentence; new type: workplace-layout",
      "fields": [],
      "holder": null
     },
     {
      "item": "The space already held at each site",
      "state": "absent",
-     "fix": "add-field",
-     "note": "lease has kind, term and rent and no area, and property-option.area describes only a place being considered; the drafted type covers it, new type: distribution-limit",
+     "fix": "other-record",
+     "note": "distribution-limit.place and distribution-limit.at_most hold it",
      "fields": [],
-     "holder": null
+     "holder": "distribution-limit"
     },
     {
      "item": "Where the space is needed, from when and for how long",
@@ -2379,10 +2445,10 @@
     {
      "item": "How much each vehicle can carry",
      "state": "absent",
-     "fix": "add-field",
-     "note": "fixed-asset has category vehicle and no capacity field; the drafted type covers it, new type: distribution-limit",
+     "fix": "other-record",
+     "note": "distribution-limit.asset and distribution-limit.at_most hold it",
      "fields": [],
-     "holder": null
+     "holder": "distribution-limit"
     },
     {
      "item": "What each way of sending it would cost",
@@ -2507,10 +2573,10 @@
     {
      "item": "The vehicle's own weight and the most each axle group and the whole vehicle may carry",
      "state": "absent",
-     "fix": "add-field",
-     "note": "fixed-asset has category, cost and custodian and no weights; the drafted type covers it, new type: load-check",
+     "fix": "other-record",
+     "note": "distribution-limit.asset, distribution-limit.part and distribution-limit.at_most hold it",
      "fields": [],
-     "holder": null
+     "holder": "distribution-limit"
     },
     {
      "item": "Goods that may not be loaded side by side",
@@ -2695,18 +2761,18 @@
     {
      "item": "Full output in the period under normal shifts, normal downtime and the same product mix",
      "state": "absent",
-     "fix": "add-field",
-     "note": "bill-of-materials.assembly_minutes is the time one unit takes and no record states what a line could make in a period; new type: production-strategy, which holds capacities",
+     "fix": "other-record",
+     "note": "production-strategy.capacities[].amount and production-strategy.capacities[].assumes.shifts_per_week hold it",
      "fields": [],
-     "holder": null
+     "holder": "production-strategy"
     },
     {
      "item": "Actual output as a share of full output",
      "state": "absent",
-     "fix": "add-field",
-     "note": "computed from production-order.produced and a stated capacity, never stored; the capacity has no record; new type: production-strategy",
+     "fix": "other-record",
+     "note": "computed, never stored, from what is on record: production-strategy.capacities[].amount holds it",
      "fields": [],
-     "holder": null
+     "holder": "production-strategy"
     },
     {
      "item": "Shifts, days and hours worked, and by how many people",
@@ -2743,7 +2809,8 @@
    "basis": "sourced",
    "source": "https://ghsupplychain.org/sites/default/files/2019-07/GuidelinesWarehousingHealthComm.pdf",
    "writes": [
-    "procurement-plan"
+    "procurement-plan",
+    "distribution-limit"
    ],
    "contents": [
     {
@@ -2760,26 +2827,36 @@
     },
     {
      "item": "The floor area, ceiling height, columns and doors of the building",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "procurement-plan has no field about a building and lease holds dates and money only, so the building facts are written nowhere; the drafted type covers it, new type: distribution-limit",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "distribution-limit.place, distribution-limit.part and distribution-limit.at_most hold it",
+     "fields": [
+      "distribution-limit.place",
+      "distribution-limit.part",
+      "distribution-limit.at_most"
+     ],
      "holder": null
     },
     {
      "item": "The space that must stay free for aisles, loading, sorting and fire exits",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "procurement-plan has scope and approach as sentences and no field for a limit; the drafted type covers it, new type: distribution-limit",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "distribution-limit.place and distribution-limit.at_least hold it",
+     "fields": [
+      "distribution-limit.place",
+      "distribution-limit.at_least"
+     ],
      "holder": null
     },
     {
      "item": "How many vehicles can load or unload at once",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "procurement-plan has no field for a limit at a place; the drafted type covers it, new type: distribution-limit",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "distribution-limit.place and distribution-limit.at_most hold it",
+     "fields": [
+      "distribution-limit.place",
+      "distribution-limit.at_most"
+     ],
      "holder": null
     },
     {
@@ -2793,10 +2870,10 @@
     {
      "item": "The conditions each product group must be kept in, and what must be kept apart",
      "state": "absent",
-     "fix": "add-field",
-     "note": "inventory-item.hazard_class covers dangerous goods only; no field holds temperature or storage method; the drafted type covers it, new type: distribution-limit",
+     "fix": "other-record",
+     "note": "distribution-limit.item, distribution-limit.rule, quality-standard.storage.coldest_c and quality-standard.storage.warmest_c hold it",
      "fields": [],
-     "holder": null
+     "holder": "distribution-limit"
     },
     {
      "item": "How many customers and orders each center has to serve",
@@ -2808,10 +2885,13 @@
     },
     {
      "item": "The aisle width and height the lifting equipment needs to work",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "fixed-asset has category and location, and no field for the space a machine needs around it; the drafted type covers it, new type: distribution-limit",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "distribution-limit.asset and distribution-limit.at_least hold it",
+     "fields": [
+      "distribution-limit.asset",
+      "distribution-limit.at_least"
+     ],
      "holder": null
     }
    ]
@@ -2825,7 +2905,8 @@
    "basis": "sourced",
    "source": "https://www.childhealthtaskforce.org/sites/default/files/2019-06/Logistics%20for%20Supply%20Chain%20Management%20in%20Family%20Planning%20and%20Health%20Guide%28USAID%2C%202009%29.pdf",
    "writes": [
-    "procurement-plan"
+    "procurement-plan",
+    "distribution-limit"
    ],
    "contents": [
     {
@@ -2843,10 +2924,10 @@
     {
      "item": "The lowest and highest stock to hold of each item at each place",
      "state": "absent",
-     "fix": "add-field",
-     "note": "inventory-item.reorder_point is one figure for all places together; the drafted type covers it, new type: distribution-limit",
+     "fix": "other-record",
+     "note": "inventory-item.locations[].replenishment.safety_stock and inventory-item.locations[].replenishment.target hold it",
      "fields": [],
-     "holder": null
+     "holder": "inventory-item"
     },
     {
      "item": "What is held now, where, and how much of it is already promised",
@@ -2867,17 +2948,20 @@
     {
      "item": "How long each item keeps before it expires",
      "state": "absent",
-     "fix": "add-field",
-     "note": "lot.expires_on is the date of one batch; inventory-item has no shelf life; the drafted type covers it, new type: distribution-limit",
+     "fix": "other-record",
+     "note": "quality-standard.shelf_life_days holds it",
      "fields": [],
-     "holder": null
+     "holder": "quality-standard"
     },
     {
      "item": "The most money that stock may tie up",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "procurement-plan.annual_spend is what is bought in a year and budget.lines[] is planned spending; neither caps the stock held; the drafted type covers it, new type: distribution-limit",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "distribution-limit.place and distribution-limit.at_most hold it",
+     "fields": [
+      "distribution-limit.place",
+      "distribution-limit.at_most"
+     ],
      "holder": null
     },
     {
@@ -2909,7 +2993,8 @@
    "basis": "sourced",
    "source": "https://log.logcluster.org/sites/default/files/2022-12/TEMPLATE%20-%20Road%20Assessment%20Tool.docx",
    "writes": [
-    "procurement-plan"
+    "procurement-plan",
+    "distribution-limit"
    ],
    "contents": [
     {
@@ -2935,19 +3020,23 @@
     },
     {
      "item": "The size and weight of vehicle each route can take",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "procurement-plan has no field for a limit on a route; the new limits list names the lane, the figure and its unit; the drafted type covers it, new type: distribution-limit",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "distribution-limit.route and distribution-limit.at_most hold it",
+     "fields": [
+      "distribution-limit.route",
+      "distribution-limit.at_most"
+     ],
      "holder": null
     },
     {
      "item": "When a route slows or closes, and the route used instead",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "procurement-plan.lanes[].fallback names the route used instead; the months in which a route slows or closes are a limit on it, new type: distribution-limit",
+     "state": "held",
+     "fix": null,
+     "note": "distribution-limit.route and distribution-limit.rule hold it",
      "fields": [
-      "procurement-plan.lanes[].fallback"
+      "distribution-limit.route",
+      "distribution-limit.rule"
      ],
      "holder": null
     },
@@ -2995,7 +3084,8 @@
    "basis": "sourced",
    "source": "https://log.logcluster.org/sites/default/files/2022-12/TEMPLATE%20-%20Warehouse%20Assessment%20Tool.docx",
    "writes": [
-    "procurement-plan"
+    "procurement-plan",
+    "distribution-limit"
    ],
    "contents": [
     {
@@ -3012,18 +3102,25 @@
     },
     {
      "item": "The shape, height, doors and floor strength of the building",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "lease has no field about the building itself, and property-option.area is for a place not yet taken; the drafted type covers it, new type: distribution-limit",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "distribution-limit.place, distribution-limit.part and distribution-limit.at_most hold it",
+     "fields": [
+      "distribution-limit.place",
+      "distribution-limit.part",
+      "distribution-limit.at_most"
+     ],
      "holder": null
     },
     {
      "item": "The lifting equipment on site, the weight it lifts and how high it reaches",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "fixed-asset.name can say forklift, but it has no field for a load or a reach; the drafted type covers it, new type: distribution-limit",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "distribution-limit.asset and distribution-limit.at_most hold it",
+     "fields": [
+      "distribution-limit.asset",
+      "distribution-limit.at_most"
+     ],
      "holder": null
     },
     {
@@ -3036,27 +3133,34 @@
     },
     {
      "item": "The most that can be stored at each place by kind of storage",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "procurement-plan.demand[] says what is needed and no field says what fits; the drafted type covers it, new type: distribution-limit",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "distribution-limit.place, distribution-limit.part and distribution-limit.at_most hold it",
+     "fields": [
+      "distribution-limit.place",
+      "distribution-limit.part",
+      "distribution-limit.at_most"
+     ],
      "holder": null
     },
     {
      "item": "How quickly goods must be put away and picked",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "procurement-plan has no field for a time limit at a place; the drafted type covers it, new type: distribution-limit",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "distribution-limit.place and distribution-limit.at_most hold it",
+     "fields": [
+      "distribution-limit.place",
+      "distribution-limit.at_most"
+     ],
      "holder": null
     },
     {
      "item": "The temperature and handling each item needs in store",
      "state": "absent",
-     "fix": "add-field",
-     "note": "inventory-item.hazard_class covers dangerous goods only; no field holds temperature or handling; the drafted type covers it, new type: distribution-limit",
+     "fix": "other-record",
+     "note": "quality-standard.storage.coldest_c, quality-standard.storage.warmest_c and quality-standard.storage.handling hold it",
      "fields": [],
-     "holder": null
+     "holder": "quality-standard"
     },
     {
      "item": "The dangers at the site, such as flood, fire or theft, and what is done about them",
@@ -3083,10 +3187,10 @@
     {
      "item": "The network as it stands: each center and the customers it serves",
      "state": "absent",
-     "fix": "add-field",
-     "note": "shipment and inventory-item name places in free text and no record type lists the centers or whom each serves; new type: production-strategy",
+     "fix": "other-record",
+     "note": "production-strategy.network[].place and production-strategy.network[].serves hold it",
      "fields": [],
-     "holder": null
+     "holder": "production-strategy"
     },
     {
      "item": "How much each center sends out and to where",
@@ -3175,10 +3279,10 @@
     {
      "item": "Whether each one is licensed, insured, sound and honest, and the proof",
      "state": "absent",
-     "fix": "add-field",
-     "note": "supplier.certifications[] lists names of certificates only; no field holds a check, a finding or its proof; the drafted type covers it, new type: supplier-check",
+     "fix": "other-record",
+     "note": "supplier.papers[].kind and supplier.papers[].expires_on hold it",
      "fields": [],
-     "holder": null
+     "holder": "supplier"
     },
     {
      "item": "The score each one got on each point, and why any was turned down",
@@ -3314,38 +3418,51 @@
    "alternative": "Critical-to-quality tree, from what the customer needs down to a measured figure",
    "basis": "sourced",
    "source": "https://www.icrc.org/en/download/file/252616/annex_1_-_icrc_-_glo-_ins-_aql-_tarpaulin.pdf",
-   "writes": [],
+   "writes": [
+    "quality-standard"
+   ],
    "contents": [
     {
      "item": "Each characteristic that matters and the need it serves",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "new type: quality-standard; inspection.acceptance is free text about one check after the fact, and no record lists what an item must do before anything is made",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "quality-standard.targets[].measure and quality-standard.targets[].need hold it",
+     "fields": [
+      "quality-standard.targets[].measure",
+      "quality-standard.targets[].need"
+     ],
      "holder": null
     },
     {
      "item": "The figure or yes-or-no condition that passes for each, with its unit and tolerance",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "new type: quality-standard; bill-of-materials.lines[] holds quantities of parts and product.description is prose, so no field holds a limit for a characteristic",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "quality-standard.targets[].at_least, quality-standard.targets[].at_most and quality-standard.targets[].unit hold it",
+     "fields": [
+      "quality-standard.targets[].at_least",
+      "quality-standard.targets[].at_most",
+      "quality-standard.targets[].unit"
+     ],
      "holder": null
     },
     {
      "item": "How serious a miss is: critical, major or minor",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "new type: quality-standard; bug.severity grades software faults P0 to P3 and nothing grades a miss on a physical characteristic",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "quality-standard.targets[].severity holds it",
+     "fields": [
+      "quality-standard.targets[].severity"
+     ],
      "holder": null
     },
     {
      "item": "The highest share of faulty units accepted for each class of miss",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "new type: quality-standard; inspection.acceptance mentions the acceptance quality limit as words on one check, not as a target set in advance",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "quality-standard.targets[].test.sample.acceptance_quality_limit holds it",
+     "fields": [
+      "quality-standard.targets[].test.sample.acceptance_quality_limit"
+     ],
      "holder": null
     },
     {
@@ -3366,10 +3483,13 @@
     },
     {
      "item": "Who approved the targets and from which date this version holds",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "new type: quality-standard; bill-of-materials.approved_by and effective_from do this for a bill, and no record does it for a quality target",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "quality-standard.approved_by and quality-standard.in_force_from hold it",
+     "fields": [
+      "quality-standard.approved_by",
+      "quality-standard.in_force_from"
+     ],
      "holder": null
     }
    ]
@@ -3382,54 +3502,71 @@
    "alternative": "Control plan row, giving the method, sample, frequency and reaction for each characteristic",
    "basis": "sourced",
    "source": "https://dotd.la.gov/media/k2lnmwzi/tr-format-guidelines-final.pdf",
-   "writes": [],
+   "writes": [
+    "quality-standard"
+   ],
    "contents": [
     {
      "item": "What the test proves, on which item, and where it does not apply",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "new type: quality-standard; inspection.procedure names a procedure somebody followed and holds nothing about its purpose or limits",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "quality-standard.targets[].test.proves holds it",
+     "fields": [
+      "quality-standard.targets[].test.proves"
+     ],
      "holder": null
     },
     {
      "item": "The equipment and materials the test needs, and how accurate each must be",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "new type: quality-standard; fixed-asset.category marks lab equipment the business has, and no field says which test calls for it or at what accuracy",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "quality-standard.targets[].test.equipment[].what and quality-standard.targets[].test.equipment[].accuracy hold it",
+     "fields": [
+      "quality-standard.targets[].test.equipment[].what",
+      "quality-standard.targets[].test.equipment[].accuracy"
+     ],
      "holder": null
     },
     {
      "item": "How many units to take from a lot and how to choose them",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "new type: quality-standard; inspection.sample_size records how many were tested once and sets no rule for the next lot",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "quality-standard.targets[].test.sample.size and quality-standard.targets[].test.sample.picked hold it",
+     "fields": [
+      "quality-standard.targets[].test.sample.size",
+      "quality-standard.targets[].test.sample.picked"
+     ],
      "holder": null
     },
     {
      "item": "The steps in order, written so that someone new to the test can follow them",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "new type: quality-standard; process.steps[] holds the working procedure of a recurring business process, not a test tied to one item and one target",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "quality-standard.targets[].test.steps holds it",
+     "fields": [
+      "quality-standard.targets[].test.steps"
+     ],
      "holder": null
     },
     {
      "item": "How the reading is worked out and what counts as a pass",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "new type: quality-standard; metric.measurement_function computes a business figure and inspection.acceptance is text on one finished check",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "quality-standard.targets[].test.worked_out and quality-standard.targets[].test.accept hold it",
+     "fields": [
+      "quality-standard.targets[].test.worked_out",
+      "quality-standard.targets[].test.accept"
+     ],
      "holder": null
     },
     {
      "item": "How long the test takes",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "new type: quality-standard; bill-of-materials.assembly_minutes counts time to make a unit and no field counts time to test one",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "quality-standard.targets[].test.minutes holds it",
+     "fields": [
+      "quality-standard.targets[].test.minutes"
+     ],
      "holder": null
     },
     {
@@ -3463,26 +3600,26 @@
     {
      "item": "Every requirement the item must meet, with its tolerance",
      "state": "absent",
-     "fix": "add-field",
-     "note": "new type: quality-standard; the document must copy these from the approved targets, and no record type holds them",
+     "fix": "other-record",
+     "note": "quality-standard.targets[].says, quality-standard.targets[].at_least and quality-standard.targets[].at_most hold it",
      "fields": [],
-     "holder": null
+     "holder": "quality-standard"
     },
     {
      "item": "How the item will be tested and how many units are sampled per lot",
      "state": "absent",
-     "fix": "add-field",
-     "note": "new type: quality-standard; inspection.procedure and sample_size describe a check already made, not the one the maker is being told to expect",
+     "fix": "other-record",
+     "note": "quality-standard.targets[].test.method and quality-standard.targets[].test.sample.plan hold it",
      "fields": [],
-     "holder": null
+     "holder": "quality-standard"
     },
     {
      "item": "How it must be packed, labelled and marked",
      "state": "absent",
-     "fix": "add-field",
-     "note": "new type: quality-standard; bill-of-materials.lines[] can list a packaging item and lot.marking says where one lot was marked, but no field states the requirement",
+     "fix": "other-record",
+     "note": "quality-standard.packing holds it",
      "fields": [],
-     "holder": null
+     "holder": "quality-standard"
     },
     {
      "item": "The laws and regulations the item must comply with",
@@ -3653,10 +3790,10 @@
     {
      "item": "The quality it must meet and how it will be accepted",
      "state": "absent",
-     "fix": "add-field",
-     "note": "inspection.acceptance records the line one past check was read against, not the standard set before buying; new type: quality-standard holds the targets, test procedure, sample and acceptance line for the item",
+     "fix": "other-record",
+     "note": "quality-standard.targets[].says and quality-standard.targets[].test.accept hold it",
      "fields": [],
-     "holder": null
+     "holder": "quality-standard"
     },
     {
      "item": "What is already held or on order, so nothing is asked for twice",
@@ -3733,10 +3870,10 @@
     {
      "item": "The extra stock held in case, for each critical item",
      "state": "absent",
-     "fix": "add-field",
-     "note": "inventory-item.reorder_point is the level that triggers an order; how much of it is a buffer against a late or failed supplier is not recorded; the drafted type covers it, new type: distribution-limit",
+     "fix": "other-record",
+     "note": "inventory-item.locations[].replenishment.safety_stock holds it",
      "fields": [],
-     "holder": null
+     "holder": "inventory-item"
     },
     {
      "item": "What the contract lets the business do when a supplier fails, such as end it or claim",
@@ -3785,18 +3922,18 @@
     {
      "item": "How much each supplier can make in a period, and how much of that is free",
      "state": "absent",
-     "fix": "add-field",
-     "note": "supplier.moq is the least it will sell and lead_time_days how long it takes; no field holds the most it can supply; the drafted type covers it, new type: supplier-capacity",
+     "fix": "other-record",
+     "note": "supplier-capacity.highest and supplier-capacity.taken_by_others hold it",
      "fields": [],
-     "holder": null
+     "holder": "supplier-capacity"
     },
     {
      "item": "What limits each supplier: equipment, tooling, people or a slow material",
      "state": "absent",
-     "fix": "add-field",
-     "note": "supplier.note could mention it in passing; no field says what caps the output; the drafted type covers it, new type: supplier-capacity",
+     "fix": "other-record",
+     "note": "supplier-capacity.held_back_by.kind holds it",
      "fields": [],
-     "holder": null
+     "holder": "supplier-capacity"
     },
     {
      "item": "Lead time and smallest order, set against the date and quantity needed",
@@ -3809,10 +3946,10 @@
     {
      "item": "The shortfall left on each need",
      "state": "absent",
-     "fix": "add-field",
-     "note": "computed from procurement-plan.demand[].quantity less what suppliers can provide; the second figure is the missing fact, because supplier has no capacity; the drafted type covers it, new type: supplier-capacity",
+     "fix": "other-record",
+     "note": "computed, never stored, from what is on record: supplier-capacity.highest holds it",
      "fields": [],
-     "holder": null
+     "holder": "supplier-capacity"
     },
     {
      "item": "How the supplier has delivered the same thing before",
@@ -4191,10 +4328,10 @@
     {
      "item": "Whether suppliers can meet the demand",
      "state": "absent",
-     "fix": "add-field",
-     "note": "computed from the forecast quantity against what each supplier can provide; the second figure is missing, because supplier has no capacity; the drafted type covers it, new type: supplier-capacity",
+     "fix": "other-record",
+     "note": "computed, never stored, from what is on record: supplier-capacity.highest and supplier-capacity.promised hold it",
      "fields": [],
-     "holder": null
+     "holder": "supplier-capacity"
     }
    ]
   },
@@ -4371,36 +4508,47 @@
     },
     {
      "item": "Each certificate it holds: who issued it, what it covers and when it lapses",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "certifications[] is a list of names such as ISO 9001:2015, with no number, issuer, scope or end date; the drafted type covers it, new type: supplier-check",
+     "state": "held",
+     "fix": null,
+     "note": "supplier.papers[].name, supplier.papers[].issued_by, supplier.papers[].covers and supplier.papers[].expires_on hold it",
      "fields": [
-      "supplier.certifications[]"
+      "supplier.papers[].name",
+      "supplier.papers[].issued_by",
+      "supplier.papers[].covers",
+      "supplier.papers[].expires_on"
      ],
      "holder": null
     },
     {
      "item": "Whether it is financially sound and insured",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no field holds what an accounts, credit or insurance check found; risk_class grades the supply, not the money behind it; the drafted type covers it, new type: supplier-check",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "supplier.evaluations[].results[].finding and supplier.papers[].kind hold it",
+     "fields": [
+      "supplier.evaluations[].results[].finding",
+      "supplier.papers[].kind"
+     ],
      "holder": null
     },
     {
      "item": "What a visit or audit found about its quality and delivery",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "audit records an audit of the business itself and names no supplier audited; supplier has no field for a finding; the drafted type covers it, new type: supplier-check",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "supplier.evaluations[].results[].finding and supplier.evaluations[].results[].evidence hold it",
+     "fields": [
+      "supplier.evaluations[].results[].finding",
+      "supplier.evaluations[].results[].evidence"
+     ],
      "holder": null
     },
     {
      "item": "What its other customers say",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "supplier.note is the only place it could go; no field holds a reference check and its result; the drafted type covers it, new type: supplier-check",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "supplier.evaluations[].results[].finding holds it",
+     "fields": [
+      "supplier.evaluations[].results[].finding"
+     ],
      "holder": null
     },
     {
@@ -4447,10 +4595,10 @@
     {
      "item": "The two parties and who signed for each",
      "state": "absent",
-     "fix": "add-field",
-     "note": "contract.counterparty names the other side and signed_on the date; no field says who signed for either side; the drafted type covers it, new type: supplier-contract",
+     "fix": "other-record",
+     "note": "contract.counterparty names the other side and contract.signers[] who signed for each",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "When it starts and ends, how it renews and the notice to end it",
@@ -4463,10 +4611,10 @@
     {
      "item": "What is to be supplied, item by item, with quantities",
      "state": "absent",
-     "fix": "add-field",
-     "note": "contract.terms[] is a list of sentences and contract.title a name; no line says which item or how many; the drafted type covers it, new type: supplier-contract",
+     "fix": "other-record",
+     "note": "contract.lines[] holds each item with its quantity and unit",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "When and where each delivery is due",
@@ -4479,10 +4627,10 @@
     {
      "item": "The price of each item and how it is paid",
      "state": "absent",
-     "fix": "add-field",
-     "note": "contract.amount is the worth over the whole term; no field holds a unit price or payment terms, which lines and payment_terms would; the drafted type covers it, new type: supplier-contract",
+     "fix": "other-record",
+     "note": "contract.lines[].unit_price and contract.payment_terms hold both",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "The performance promised, and what follows when it is missed",
@@ -4531,18 +4679,18 @@
     {
      "item": "Every change since it was signed, with its date and who agreed it",
      "state": "absent",
-     "fix": "add-field",
-     "note": "contract.updated says when the record changed, not what the parties amended; the drafted type covers it, new type: supplier-contract",
+     "fix": "other-record",
+     "note": "each change is a contract of its own that names the first in contract.amends, with its own signed_on and signers[]",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "Who manages it on each side",
      "state": "absent",
-     "fix": "add-field",
-     "note": "contract.terms[].owner names who meets one term; nobody is named for the contract as a whole; the drafted type covers it, new type: supplier-contract",
+     "fix": "other-record",
+     "note": "contract.contacts[] with the role manages names one for each side",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "What each side must deliver, to what standard and by when",
@@ -4563,10 +4711,10 @@
     {
      "item": "When the contract is next reviewed",
      "state": "absent",
-     "fix": "add-field",
-     "note": "contract has starts, ends and notice_days but no review date; supplier.review_due is about the supplier, not one agreement; the drafted type covers it, new type: supplier-contract",
+     "fix": "other-record",
+     "note": "contract.review_due holds it",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "What went wrong and what is being done to put it right",
@@ -4762,7 +4910,8 @@
    "basis": "sourced",
    "source": "https://www.forgov.qld.gov.au/__data/assets/word_doc/0037/916777/ggs-request-for-quote-template-july-2026.docx",
    "writes": [
-    "requisition"
+    "requisition",
+    "request-for-quotation"
    ],
    "contents": [
     {
@@ -4778,11 +4927,11 @@
     },
     {
      "item": "The specification each item must meet",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "lines[].description is a free line that may mention a requirement; targets and the test they are read against belong to new type: quality-standard.",
+     "state": "held",
+     "fix": null,
+     "note": "request-for-quotation.lines[].quality_standard holds it",
      "fields": [
-      "requisition.lines[].description"
+      "request-for-quotation.lines[].quality_standard"
      ],
      "holder": null
     },
@@ -4798,26 +4947,33 @@
     },
     {
      "item": "Which suppliers are asked to quote",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "requisition.suggested_supplier names one proposal, not the list asked; quote has direction requested and supplier but no field naming the requisition it is for; the drafted type covers it, new type: request-for-quotation",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "request-for-quotation.suppliers[].supplier holds it",
+     "fields": [
+      "request-for-quotation.suppliers[].supplier"
+     ],
      "holder": null
     },
     {
      "item": "The closing date for quotes",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "requisition.needed_by is the delivery date and quote.valid_until is the last day a price holds; no field holds the date answers are due; the drafted type covers it, new type: request-for-quotation",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "request-for-quotation.answer_by holds it",
+     "fields": [
+      "request-for-quotation.answer_by"
+     ],
      "holder": null
     },
     {
      "item": "How the quotes will be judged",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No field of requisition or quote lists criteria; requisition.note is free text; the drafted type covers it, new type: request-for-quotation",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "request-for-quotation.judged_on[].measure and request-for-quotation.judged_on[].weight hold it",
+     "fields": [
+      "request-for-quotation.judged_on[].measure",
+      "request-for-quotation.judged_on[].weight"
+     ],
      "holder": null
     },
     {
@@ -5230,20 +5386,22 @@
     },
     {
      "item": "The certificates it holds and when each lapses",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "certifications is a list of names with no number, issuer or expiry date; the drafted type covers it, new type: supplier-check",
+     "state": "held",
+     "fix": null,
+     "note": "supplier.papers[].name and supplier.papers[].expires_on hold it",
      "fields": [
-      "supplier.certifications"
+      "supplier.papers[].name",
+      "supplier.papers[].expires_on"
      ],
      "holder": null
     },
     {
      "item": "When it was last reviewed and when the next review is due",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "review_due holds the next date; approved_on is the approval, and no field holds the last review; the drafted type covers it, new type: supplier-check",
+     "state": "held",
+     "fix": null,
+     "note": "supplier.evaluations[].on and supplier.review_due hold it",
      "fields": [
+      "supplier.evaluations[].on",
       "supplier.review_due"
      ],
      "holder": null
@@ -5445,10 +5603,10 @@
     {
      "item": "The acceptance line each item is held to",
      "state": "absent",
-     "fix": "add-field",
-     "note": "inspection.acceptance repeats the line as text on every check; the lasting target, test and sample per item belong to new type: quality-standard.",
+     "fix": "other-record",
+     "note": "quality-standard.targets[].test.accept holds it",
      "fields": [],
-     "holder": null
+     "holder": "quality-standard"
     },
     {
      "item": "Corrective actions raised with the supplier, and the days it took to answer",
@@ -5498,17 +5656,17 @@
      "item": "Where each station stands and the path material takes between them",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset.location is one place name and shift-schedule.workplaces[] names sites, so neither holds a layout or a flow; new type: production-strategy",
+     "note": "fixed-asset.location is one place name and shift-schedule.workplaces[] names sites, so neither holds a layout or a flow; new type: workplace-layout",
      "fields": [],
      "holder": null
     },
     {
      "item": "The route of each product: its operations in order with the time each takes",
      "state": "absent",
-     "fix": "add-field",
-     "note": "process.steps[] holds the order of the work and who does it, with no minutes on a step; bill-of-materials.assembly_minutes is one figure for the whole unit; the drafted type covers it, new type: production-strategy",
+     "fix": "other-record",
+     "note": "production-strategy.routes[].steps[].name and production-strategy.routes[].steps[].minutes hold it",
      "fields": [],
-     "holder": null
+     "holder": "production-strategy"
     },
     {
      "item": "How fast each machine runs and how long it takes to change over",
@@ -6190,12 +6348,12 @@
     {
      "item": "Every stop, shortfall or departure from the bill, with its reason and who allowed it",
      "state": "partly",
-     "fix": "add-field",
-     "note": "production-order.deviations holds a shortfall or a permitted departure with its reason and who allowed it; a stop is an event of the machine with a start and an end, new type: plant-event",
+     "fix": "other-record",
+     "note": "plant-event.began_at, plant-event.cause and plant-event.allowed_by hold it",
      "fields": [
       "production-order.deviations"
      ],
-     "holder": null
+     "holder": "plant-event"
     }
    ]
   },
@@ -6207,7 +6365,9 @@
    "alternative": "Work order form with service and follow-up record",
    "basis": "sourced",
    "source": "https://iris.who.int/server/api/core/bitstreams/e5a3afa2-3eb0-41a0-820f-edb2032c41bb/content",
-   "writes": [],
+   "writes": [
+    "plant-event"
+   ],
    "contents": [
     {
      "item": "The machine, the fault found and who found it",
@@ -6235,10 +6395,14 @@
     },
     {
      "item": "How long production stood still for each fault and the units lost",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "work-order.performed.downtime_days counts whole days the item was out; no field of production-order holds a stop with its start, end and units lost; the drafted type covers it, new type: plant-event",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "plant-event.began_at, plant-event.ended_at and plant-event.units_lost hold it",
+     "fields": [
+      "plant-event.began_at",
+      "plant-event.ended_at",
+      "plant-event.units_lost"
+     ],
      "holder": null
     },
     {
@@ -6359,7 +6523,9 @@
    "alternative": "Control room log of readings, alarms and setting changes",
    "basis": "sourced",
    "source": "https://www.docsie.io/assets/templates/semiconductor-electronics/process-control-plan/template.docx",
-   "writes": [],
+   "writes": [
+    "plant-alarm"
+   ],
    "contents": [
     {
      "item": "Each process parameter watched, at which step",
@@ -6388,10 +6554,10 @@
     {
      "item": "What the product itself must meet at each step, and the sample taken to show it",
      "state": "absent",
-     "fix": "add-field",
-     "note": "inspection.acceptance and sample_size record one check already made and cannot hold the standing requirement for an item; new type: quality-standard",
+     "fix": "other-record",
+     "note": "quality-standard.targets[].says and quality-standard.targets[].test.sample.size hold it",
      "fields": [],
-     "holder": null
+     "holder": "quality-standard"
     },
     {
      "item": "What is done when a limit is passed, and who does it",
@@ -6403,10 +6569,13 @@
     },
     {
      "item": "Each alarm with its priority and the response the operator must give",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "metric.bands.breach can hold the limit that sets an alarm off; no field of metric holds a priority or an operator response; the drafted type covers it, new type: plant-alarm",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "plant-alarm.priority and plant-alarm.operator_does hold it",
+     "fields": [
+      "plant-alarm.priority",
+      "plant-alarm.operator_does"
+     ],
      "holder": null
     },
     {
@@ -6440,10 +6609,10 @@
     {
      "item": "Time the line ran out of the time it was planned to run",
      "state": "absent",
-     "fix": "add-field",
-     "note": "computed from shift-schedule.shifts[] and the stops on each order, never stored; production-order holds no stop with a start and an end; the drafted type covers it, new type: plant-event",
+     "fix": "other-record",
+     "note": "computed, never stored, from what is on record: plant-event.began_at and plant-event.ended_at hold it",
      "fields": [],
-     "holder": null
+     "holder": "plant-event"
     },
     {
      "item": "The pace it ran at against the best it can hold",
@@ -6464,10 +6633,10 @@
     {
      "item": "The losses ranked by cause",
      "state": "absent",
-     "fix": "add-field",
-     "note": "computed by adding up the stops and lost units under each cause, never stored; no field of production-order holds a cause; the drafted type covers it, new type: plant-event",
+     "fix": "other-record",
+     "note": "computed, never stored, from what is on record: plant-event.loss and plant-event.units_lost hold it",
      "fields": [],
-     "holder": null
+     "holder": "plant-event"
     },
     {
      "item": "Orders finished by the date they were due",
@@ -6609,12 +6778,11 @@
     },
     {
      "item": "The procedure and the version of the quality standard it was tested to",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "inspection.procedure and acceptance are words, so nothing says which quality standard or which version of it was used; the drafted type covers it, new type: quality-standard",
+     "state": "held",
+     "fix": null,
+     "note": "inspection.quality_standard holds it",
      "fields": [
-      "inspection.procedure",
-      "inspection.acceptance"
+      "inspection.quality_standard"
      ],
      "holder": null
     },
@@ -6700,35 +6868,45 @@
     {
      "item": "The sampling plan behind that number: inspection level, and how many faults accept or reject the lot",
      "state": "partly",
-     "fix": "add-field",
-     "note": "new type: quality-standard; inspection.acceptance can mention the acceptance quality limit in words, and the plan belongs to the standard for the item so every lot is sampled alike",
+     "fix": "other-record",
+     "note": "quality-standard.targets[].test.sample.level and quality-standard.targets[].test.sample.acceptance_quality_limit hold it",
      "fields": [
       "inspection.acceptance"
+     ],
+     "holder": "quality-standard"
+    },
+    {
+     "item": "Where and when the sample was drawn, by whom, and how the units were chosen",
+     "state": "held",
+     "fix": null,
+     "note": "inspection.sample.drawn_at, inspection.sample.drawn_by and inspection.sample.picked hold it",
+     "fields": [
+      "inspection.sample.drawn_at",
+      "inspection.sample.drawn_by",
+      "inspection.sample.picked"
      ],
      "holder": null
     },
     {
-     "item": "Where and when the sample was drawn, by whom, and how the units were chosen",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "inspection.inspected_at and inspected_by describe the test and not the drawing of the sample, and no field says whether units were chosen at random; the drafted type covers it, new type: quality-sample",
-     "fields": [],
-     "holder": null
-    },
-    {
      "item": "The mark that ties the sample to its lot, and its condition when taken",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "lot.marking says where the lot number is on the goods, and nothing marks or describes the sample itself; the drafted type covers it, new type: quality-sample",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "inspection.sample.mark and inspection.sample.condition hold it",
+     "fields": [
+      "inspection.sample.mark",
+      "inspection.sample.condition"
+     ],
      "holder": null
     },
     {
      "item": "Where the sample is kept and until when",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "inventory-item.locations[] holds stock and inspection.next_due is the next check, so no field holds a kept sample or its end date; the drafted type covers it, new type: quality-sample",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "inspection.sample.kept_at and inspection.sample.keep_until hold it",
+     "fields": [
+      "inspection.sample.kept_at",
+      "inspection.sample.keep_until"
+     ],
      "holder": null
     }
    ]
@@ -7223,22 +7401,22 @@
     {
      "item": "Every place in the network and what it is for: store, staging point, pick-up point",
      "state": "partly",
-     "fix": "add-field",
-     "note": "demand[].place names destinations only, as free text with no role; places are one lasting list for the business, not one per plan; new type: production-strategy, which holds the network",
+     "fix": "other-record",
+     "note": "production-strategy.network[].place and production-strategy.network[].role hold it",
      "fields": [
       "procurement-plan.demand[].place"
      ],
-     "holder": null
+     "holder": "production-strategy"
     },
     {
      "item": "Who runs each place",
      "state": "partly",
-     "fix": "add-field",
-     "note": "suppliers[] names partners in scope without saying which place each one runs; it belongs beside the place itself; new type: production-strategy, which holds the network",
+     "fix": "other-record",
+     "note": "production-strategy.network[].supplier holds it",
      "fields": [
       "procurement-plan.suppliers[]"
      ],
-     "holder": null
+     "holder": "production-strategy"
     },
     {
      "item": "The lanes between the places, with the mode and the carrier on each",
@@ -7463,10 +7641,10 @@
     {
      "item": "What each vehicle can carry and how long it may be out in a day",
      "state": "absent",
-     "fix": "add-field",
-     "note": "fixed-asset.category has vehicle but no field for load weight or volume; the legal hours are shift-schedule.rules[]; the drafted type covers it, new type: distribution-limit",
+     "fix": "other-record",
+     "note": "distribution-limit.asset and distribution-limit.at_most hold it",
      "fields": [],
-     "holder": null
+     "holder": "distribution-limit"
     },
     {
      "item": "What each stop needs, with its size and weight",
@@ -7828,10 +8006,13 @@
     },
     {
      "item": "Which papers travel with it and whether each has been received",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "shipment.tracking is one carrier reference and no field lists an invoice, packing list or certificate; the drafted type covers it, new type: freight-document",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "shipment.papers[].kind and shipment.papers[].came_on hold it",
+     "fields": [
+      "shipment.papers[].kind",
+      "shipment.papers[].came_on"
+     ],
      "holder": null
     },
     {
@@ -8167,12 +8348,12 @@
    "contents": [
     {
      "item": "The purchase order, waybill and delivery note it came against",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "purchase_order and tracking hold the order and the carrier reference; the number of the delivery note has no field; the drafted type covers it, new type: freight-document",
+     "state": "held",
+     "fix": null,
+     "note": "shipment.papers[].kind and shipment.papers[].number hold it",
      "fields": [
-      "shipment.purchase_order",
-      "shipment.tracking"
+      "shipment.papers[].kind",
+      "shipment.papers[].number"
      ],
      "holder": null
     },
@@ -8635,13 +8816,13 @@
     {
      "item": "How full the place is against what it can hold",
      "state": "partly",
-     "fix": "add-field",
-     "note": "stock-count.place and quantity say what is there; no record type holds what a warehouse can take, and the capacities of the network are the job of new type: production-strategy",
+     "fix": "other-record",
+     "note": "distribution-limit.place and distribution-limit.at_most hold it",
      "fields": [
       "stock-count.place",
       "stock-count.quantity"
      ],
-     "holder": null
+     "holder": "distribution-limit"
     }
    ]
   },
@@ -8856,10 +9037,10 @@
     {
      "item": "The share of deliveries for which a signed proof came back",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no field of shipment says that a proof exists, so it cannot be counted; the drafted type covers it, new type: freight-document",
+     "fix": "other-record",
+     "note": "shipment.handed_over.at and shipment.handed_over.proof hold it",
      "fields": [],
-     "holder": null
+     "holder": "shipment"
     },
     {
      "item": "How many deliveries the figures rest on",
@@ -9016,10 +9197,10 @@
     {
      "item": "Proof that the goods were delivered",
      "state": "absent",
-     "fix": "add-field",
-     "note": "shipment.arrived_on and outcome state it with nothing behind them; the drafted type covers it, new type: freight-document",
+     "fix": "other-record",
+     "note": "shipment.handed_over.by and shipment.handed_over.proof hold it",
      "fields": [],
-     "holder": null
+     "holder": "shipment"
     },
     {
      "item": "The difference between what was billed and what was agreed",

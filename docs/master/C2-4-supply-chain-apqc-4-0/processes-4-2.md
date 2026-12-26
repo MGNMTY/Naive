@@ -104,7 +104,7 @@ Definition: Turns needs into orders: reviews and approves requisitions, gets quo
 | Trigger | a requisition is raised, a supplier confirms or misses a date, or a receipt or invoice arrives |
 | End state | every approved requisition has a purchase order, and every received order is matched and closed or has an open exception |
 | Primary output | purchase-order |
-| Outputs | requisition (Stored); purchase-order (Stored); request: send purchase order (Request); request: pay (Request) |
+| Outputs | request-for-quotation (Stored); requisition (Stored); purchase-order (Stored); request: send purchase order (Request); request: pay (Request) |
 | Inputs | procurement-plan (function); supplier (own); supplier-contract (own); budget (boundary); inventory-item (function); shipment (function); invoice (boundary) |
 | Controls | the switch-on decision (a person signed this element on); sourcing policy and its controls (Supply chain's own, written by 4.2.1.2); spend-money decision class |
 | Mechanisms | supply chain agent (generate, judge); code (rules, store, compute, compile); founder or a delegated person (decide, approve, sign) |

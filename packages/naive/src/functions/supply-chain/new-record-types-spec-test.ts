@@ -39,7 +39,7 @@ ok(loose.length === 0, "every other content with no holder waits for a type name
 const unwritten = types.filter((t) => !WRITERS.some((w) => w.writes === t.id)).map((t) => t.id);
 const unasked = types.filter((t) => !CLOSES.some(([, , fields]) => fields.some((f) => f.startsWith(`${t.id}.`)))).map((t) => t.id);
 ok(unwritten.length === 0 && unasked.length === 0, "every new type has an activity of Supply Chain that writes it and a document that asks for it", [...unwritten, ...unasked].join(", "));
-const unjudged = types.filter((t) => !VERDICTS.some((v) => v.draft === t.id && (v.becomes === "type" || v.becomes === "a person chooses"))).map((t) => t.id);
+const unjudged = types.filter((t) => !VERDICTS.some((v) => v.draft === t.id && v.becomes === "type")).map((t) => t.id);
 ok(unjudged.length === 0, "every new type has a verdict that makes it one", unjudged.join(", "));
 
 for (const t of types) {

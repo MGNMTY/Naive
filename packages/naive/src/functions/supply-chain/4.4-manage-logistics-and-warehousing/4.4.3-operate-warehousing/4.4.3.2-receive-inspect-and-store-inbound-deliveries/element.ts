@@ -2,12 +2,13 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ProcessTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { QualityStandard, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_4_3 } from "../../../handles.ts";
 import { Inspection } from "../../../../../records/types/inspection.record.ts";
 import { InventoryItem } from "../../../../../records/types/inventory-item.record.ts";
 import { Process } from "../../../../../records/types/process.record.ts";
 import { PurchaseOrder } from "../../../../../records/types/purchase-order.record.ts";
+import { QualityStandard } from "../../../../../records/types/quality-standard.record.ts";
 import { Shipment } from "../../../../../records/types/shipment.record.ts";
 import { StockCount } from "../../../../../records/types/stock-count.record.ts";
 

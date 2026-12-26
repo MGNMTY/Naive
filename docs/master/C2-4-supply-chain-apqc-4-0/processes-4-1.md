@@ -84,7 +84,7 @@ Definition: Plans the materials and spares the demand needs: an unconstrained pl
 | Trigger | a demand forecast is recorded, a bill of materials changes, or a supplier's capacity changes |
 | End state | a constrained materials plan accepted, every critical material with a named supply |
 | Primary output | procurement-plan |
-| Outputs | procurement-plan (Stored); inventory-item (Stored); production-strategy (Stored); request: bill of materials revision (Request) |
+| Outputs | supplier-capacity (Stored); procurement-plan (Stored); inventory-item (Stored); production-strategy (Stored); request: bill of materials revision (Request) |
 | Inputs | forecast (boundary); product (boundary); production-strategy (own); supplier (function); supplier-contract (function); purchase-order (function); stock-position (computed); bill-of-materials (boundary) |
 | Controls | the switch-on decision (a person signed this element on); labor and materials policy (Supply chain's own, written by 4.1.1.2) |
 | Mechanisms | supply chain agent (generate, judge); code (rules, store, compute, compile); founder or a delegated person (decide, approve, sign) |
@@ -166,7 +166,7 @@ Definition: Sets the limits the distribution plan must respect: what the facilit
 | Trigger | a distribution plan is drafted, or a facility, lease or carrier changes |
 | End state | constraints recorded on the distribution plan and accepted |
 | Primary output | procurement-plan |
-| Outputs | procurement-plan (Stored) |
+| Outputs | distribution-limit (Stored); procurement-plan (Stored) |
 | Inputs | lease (boundary); fixed-asset (boundary); budget (boundary); inventory-item (own); supplier (function) |
 | Controls | the switch-on decision (a person signed this element on): the business holds or moves stock |
 | Mechanisms | supply chain agent (generate, judge); founder or a delegated person (decide, approve, sign) |

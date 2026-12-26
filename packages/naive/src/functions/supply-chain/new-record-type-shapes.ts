@@ -1,6 +1,6 @@
-// The seven record types Supply Chain's documents wait for, each in the shape of an entry of `record-types.json`:
-// a specification, not yet agreed by a person. Agreeing it is moving these entries there. Why each is a type, who
-// writes it and what it closes is in `new-record-types.ts`.
+// The seven record types Supply Chain's documents waited for, as Torian agreed them, each in the shape of an entry of
+// `record-types.json`, which holds the built one. Why each is a type, who writes it and what it closes is in
+// `new-record-types.ts`.
 import type { Catalog } from "../../records/record-catalog.ts";
 
 export const NEW_TYPES: Catalog = {
@@ -208,21 +208,21 @@ export const NEW_TYPES: Catalog = {
         supersedes: { type: "string", description: "The production strategy id it replaces" },
       },
       refs: [
-        { field: "products", to: "product" },
-        { field: "priorities.goal", to: "goal" },
-        { field: "fulfilment.product", to: "product" },
-        { field: "capacities.product", to: "product" },
-        { field: "capacities.asset", to: "fixed-asset" },
-        { field: "network.supplier", to: "supplier" },
-        { field: "constraints.item", to: "inventory-item" },
-        { field: "constraints.supplier", to: "supplier" },
-        { field: "routes.product", to: "product" },
-        { field: "routes.bill_of_materials", to: "bill-of-materials" },
-        { field: "routes.steps.items", to: "inventory-item" },
-        { field: "routes.steps.assets", to: "fixed-asset" },
-        { field: "routes.steps.skills", to: "skill" },
-        { field: "routes.changeovers.asset", to: "fixed-asset" },
-        { field: "routes.changeovers.from", to: "product" },
+        { field: "products[]", to: "product" },
+        { field: "priorities[].goal", to: "goal" },
+        { field: "fulfilment[].product", to: "product" },
+        { field: "capacities[].product", to: "product" },
+        { field: "capacities[].asset", to: "fixed-asset" },
+        { field: "network[].supplier", to: "supplier" },
+        { field: "constraints[].item", to: "inventory-item" },
+        { field: "constraints[].supplier", to: "supplier" },
+        { field: "routes[].product", to: "product" },
+        { field: "routes[].bill_of_materials", to: "bill-of-materials" },
+        { field: "routes[].steps[].items[]", to: "inventory-item" },
+        { field: "routes[].steps[].assets[]", to: "fixed-asset" },
+        { field: "routes[].steps[].skills[]", to: "skill" },
+        { field: "routes[].changeovers[].asset", to: "fixed-asset" },
+        { field: "routes[].changeovers[].from", to: "product" },
         { field: "supersedes", to: "production-strategy" },
       ],
       source_role: "of-record",
@@ -357,8 +357,8 @@ export const NEW_TYPES: Catalog = {
         { field: "product", to: "product" },
         { field: "item", to: "inventory-item" },
         { field: "bill_of_materials", to: "bill-of-materials" },
-        { field: "targets.obligation", to: "obligation" },
-        { field: "targets.test.skills", to: "skill" },
+        { field: "targets[].obligation", to: "obligation" },
+        { field: "targets[].test.skills[]", to: "skill" },
         { field: "supersedes", to: "quality-standard" },
       ],
       source_role: "of-record",
@@ -495,7 +495,7 @@ export const NEW_TYPES: Catalog = {
         },
         allowed_by: { type: "string", minLength: 1, description: "The person who allowed the line to stop or go on" },
       },
-      refs: [{ field: "asset", to: "fixed-asset" }, { field: "production_orders", to: "production-order" }, { field: "alarm", to: "plant-alarm" }],
+      refs: [{ field: "asset", to: "fixed-asset" }, { field: "production_orders[]", to: "production-order" }, { field: "alarm", to: "plant-alarm" }],
       source_role: "of-record",
       need_now: { discovery: 0, validation: 0, beachhead: 0.3, scale: 0.5, platform: 0.5 },
       why: "Lost hours and spoiled units come back until someone can see which machine, how often and why, and that is only known if each one is written down when it happens",
@@ -636,10 +636,10 @@ export const NEW_TYPES: Catalog = {
         approved_by: { type: "string", description: "The person who approved sending it" },
       },
       refs: [
-        { field: "requisitions", to: "requisition" },
-        { field: "lines.item", to: "inventory-item" },
-        { field: "lines.quality_standard", to: "quality-standard" },
-        { field: "suppliers.supplier", to: "supplier" },
+        { field: "requisitions[]", to: "requisition" },
+        { field: "lines[].item", to: "inventory-item" },
+        { field: "lines[].quality_standard", to: "quality-standard" },
+        { field: "suppliers[].supplier", to: "supplier" },
       ],
       source_role: "of-record",
       need_now: { discovery: 0, validation: 0.1, beachhead: 0.4, scale: 0.6, platform: 0.6 },

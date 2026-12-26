@@ -2,12 +2,13 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { DesignTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { InfrastructureRequest, PlantModelComputation, ProductionPerformanceComputation, ProductionStrategy, SupplyChainAgent, SupplyChainsOwnApprovedPoliciesControl } from "../../../../shared/owed.ts";
+import { InfrastructureRequest, PlantModelComputation, ProductionPerformanceComputation, SupplyChainAgent, SupplyChainsOwnApprovedPoliciesControl } from "../../../../shared/owed.ts";
 import { E4_1_1, E4_1_1_9, E4_3_1_1, E4_3_2_6 } from "../../../handles.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 
 // APQC PCF 8.0, element 14194, name: "Define production workplace layout and infrastructure"
 // APQC PCF 8.0, element 14194, definition: "Determining the floor plans for the processing facility that is meant for delivering finished products/services. Identify the totality of infrastructure needed for using this space in the manufacturing process, including machinery, factory floors, offices, and furniture."

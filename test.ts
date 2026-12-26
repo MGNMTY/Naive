@@ -576,6 +576,8 @@ export const steps: Step[] = [
   ["version scopes through the router: an agent's proposed cut of the vision lands, its commit, ship or supersede is held as a draft, a person's commit lands, and check-ventures passes on what was written (EE-264)", "node", ["packages/naive/src/interfaces/tests/version-scope-test.ts"]],
   ["derivation: the software example", "node", ["packages/naive/src/checks/check-derivation.ts", "packages/naive/src/records/examples/software"]],
   ["ventures: the coaching example", "node", ["packages/naive/src/checks/check-ventures.ts", "packages/naive/src/records/examples/coaching"]],
+  ["record references: a reference in a business's records names a record it holds, on the coaching example", "node", ["packages/naive/src/checks/check-record-references.ts", "packages/naive/src/records/examples/coaching/ventures/steadfast"]],
+  ["record references, attacked: each item of a list is resolved, and a name no record has, a record of another type, a value that is no id and a record that cannot be read are each found", "node", ["packages/naive/src/checks/check-record-references-test.ts"]],
   ["derivation: the coaching example", "node", ["packages/naive/src/checks/check-derivation.ts", "packages/naive/src/records/examples/coaching"]],
   ["goals: the coaching example", "node", ["packages/naive/src/checks/check-goals.ts", "packages/naive/src/records/examples/coaching"]],
   ["problem trees: the coaching example", "node", ["packages/naive/src/checks/check-problems.ts", "packages/naive/src/records/examples/coaching"]],

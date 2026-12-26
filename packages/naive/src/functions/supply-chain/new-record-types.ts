@@ -1,18 +1,18 @@
-// The record types and fields Supply Chain's documents wait for: a specification, not yet agreed by a person.
+// The record types and fields Supply Chain's documents waited for: the specification Torian agreed on 2026-12-26.
 // The types drafted on December 23 are held here against one rule: a record is a fact the business asserts, not a
 // document, a section of one, or a figure worked out from other records. Where a type that exists has room, it is used.
-// `new-record-type-shapes.ts` holds each new type in the shape of `record-types.json`, so that agreeing it is moving it there.
+// `new-record-type-shapes.ts` holds each new type in the shape of `record-types.json`, which holds the built one.
 // `new-record-types-spec-test.ts` holds this specification to itself, and `new-record-types-test.ts` holds what is built
-// to it and fails until it is.
+// to it.
 import type { SchemaFragment } from "../../records/record-catalog.ts";
 
-/** Who agreed this specification: a decision's id once a person has. */
-export const AGREED_BY = "not agreed yet";
+/** Who agreed this specification: a decision's id, or the message in which Torian said yes to the numbered list that asked it. */
+export const AGREED_BY = "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA";
 
 /** Who writes a new type, what the activity does today, and the other outputs it names today and keeps. */
 export type Writer = { readonly activity: string; readonly writes: string; readonly today: string; readonly keeps: readonly string[] };
 /** What the drafts became. `type` is a new one, `fields` go on a type that exists, `not-ours` is shared or belongs to another function. */
-export type Verdict = { readonly draft: string; readonly becomes: "type" | "fields" | "nothing" | "not-ours" | "a person chooses"; readonly why: string };
+export type Verdict = { readonly draft: string; readonly becomes: "type" | "fields" | "nothing" | "not-ours"; readonly why: string };
 
 export const VERDICTS: readonly Verdict[] = [
   { draft: "production-strategy", becomes: "type", why: "How one product line is made is one choice with one approver. Its goals stay goals, and its floor plan goes to workplace-layout" },
@@ -20,14 +20,14 @@ export const VERDICTS: readonly Verdict[] = [
   { draft: "distribution-limit", becomes: "type", why: "A measured or legal limit of a place, a route or a vehicle, which a person accepts. A figure worked out from other records is left out" },
   { draft: "plant-event", becomes: "type", why: "Something that happened to a machine, with a start and an end. A changed setting is left out, because no document asks for one" },
   { draft: "plant-alarm", becomes: "type", why: "What an alarm means and what the operator does is set once and changes by version" },
-  { draft: "request-for-quotation", becomes: "a person chooses", why: "One asking of several suppliers, with its last day and how answers are judged. It could also be fields on requisition. Written here as a type" },
+  { draft: "request-for-quotation", becomes: "type", why: "One asking of several suppliers, with its last day and how answers are judged. It can serve several requisitions, so it is not fields on one" },
   { draft: "supplier-capacity", becomes: "type", why: "A dated statement by or about a supplier. Service Delivery's activity 5.2.2.5 reads it and never writes it" },
   { draft: "supplier-check", becomes: "fields", why: "supplier.evaluations already keeps each judgment with its date, finding and evidence. Only the papers a supplier holds have no field" },
   { draft: "freight-document", becomes: "fields", why: "It is a document, not a fact. That a paper came with a load, and who took the goods, are facts of the shipment" },
   { draft: "quality-sample", becomes: "fields", why: "inspection already holds the size and the verdict of the same sample" },
   { draft: "load-check", becomes: "nothing", why: "The one thing a document asks of it is what a vehicle may carry, which is a distribution-limit" },
   { draft: "plant-setting", becomes: "nothing", why: "No document asks for it" },
-  { draft: "supplier-contract", becomes: "a person chooses", why: "Accepted as a type of its own on 2026-12-15. contract has the same parties, terms, dates and renewal, and lacks lines, signatures, changes, a manager and a review day. Not written here" },
+  { draft: "supplier-contract", becomes: "not-ours", why: "One contract type serves every outside party, which replaces the choice of 2026-12-15. External Relationships owns contract and gains the lines, changes and review day it lacks" },
   { draft: "workplace-layout", becomes: "not-ours", why: "Assets" },
   { draft: "service-order", becomes: "not-ours", why: "Shared with Customer Service, and nobody has specified it yet" },
 ];
@@ -198,9 +198,8 @@ export const CLOSES: readonly (readonly [activity: string, content: string, fiel
   ["4.4.4.4", "Proof that the goods were delivered", ["shipment.handed_over.by", "shipment.handed_over.proof"]],
 ];
 
-/** Contents that wait for a type another function owns, or for the person's choice about contracts. */
+/** Contents that wait for a type another function owns. */
 export const HANDED: Readonly<Record<string, readonly string[]>> = {
   "workplace-layout": ["4.1.1.9", "4.1.5.3", "4.3.1.1"],
   "service-order": ["4.4.5.3", "4.4.5.4"],
-  "supplier-contract": ["4.2.3.3", "4.2.3.4"],
 };

@@ -7,7 +7,7 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { ProcessTemplate, RequirementTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_3_2, E5_3_3, E5_3_4, E5_4_2, E5_4_3 } from "../../../service-delivery/handles.ts";
-import { FunctionSwitchControl, NonconformanceTrend, NonconformanceTrendComputation, QualitySpecificationDocument, QualityStandard, SendSpecificationRequest, SupplyChainAgent } from "../../../shared/owed.ts";
+import { FunctionSwitchControl, NonconformanceTrend, NonconformanceTrendComputation, QualitySpecificationDocument, SendSpecificationRequest, SupplyChainAgent } from "../../../shared/owed.ts";
 import { E4, E4_1, E4_3_1, E4_3_2, E4_3_3, E4_3_3_5 } from "../../handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { BillOfMaterials } from "../../../../records/types/bill-of-materials.record.ts";
@@ -17,6 +17,7 @@ import { InventoryItem } from "../../../../records/types/inventory-item.record.t
 import { Lot } from "../../../../records/types/lot.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { QualityStandard } from "../../../../records/types/quality-standard.record.ts";
 import { Shipment } from "../../../../records/types/shipment.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 

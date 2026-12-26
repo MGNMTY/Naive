@@ -2,7 +2,7 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ProcessTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ProductionPerformanceComputation, ProductionStrategy, QualityStandard, SupplyChainAgent, SupplyChainsOwnApprovedPoliciesControl } from "../../../../shared/owed.ts";
+import { ProductionPerformanceComputation, SupplyChainAgent, SupplyChainsOwnApprovedPoliciesControl } from "../../../../shared/owed.ts";
 import { E4_1_1, E4_3_2_6 } from "../../../handles.ts";
 import { BillOfMaterials } from "../../../../../records/types/bill-of-materials.record.ts";
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
@@ -10,6 +10,8 @@ import { Lot } from "../../../../../records/types/lot.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { ProductionOrder } from "../../../../../records/types/production-order.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
+import { QualityStandard } from "../../../../../records/types/quality-standard.record.ts";
 
 // APQC PCF 8.0, element 14193, name: "Define production process"
 // APQC PCF 8.0, element 14193, definition: "Outlining the scheme of processing inventory into finished products/services. This includes the use of raw materials, machinery, skill sets, and knowledge to create new offerings."
@@ -28,7 +30,7 @@ export const e4_1_1_7: Element = {
     watched: proposed({ computed: ProductionPerformanceComputation, from: E4_3_2_6 }, TEMPLATE_DRAFT),
     owner: proposed({ none: "no record names one person who answers for how products are made" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ProductionStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: ProductionStrategy, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ProductionStrategy, place: "inside" },
