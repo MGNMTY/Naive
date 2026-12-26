@@ -122,7 +122,7 @@ Every contract gives each event one sender by the same rule:
 - Every other act (`issue`, `approve`, `activate`, `pause`, `resume`, `complete`, `dispute`, `void`, `cancel`, `retire`) is a person's.
 - `settle` of a quote or a sales order is code's (the evidence system), as the schemas already say.
 
-The code holds this too: no event of these kinds is open to `anyone`, so an agent's own attempt is held.
+The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
 A quote and a sales order each compute two values in code: a line amount is the quantity times the unit price, and the total is the sum of the line amounts in one currency. Item 7 of each contract gives the worked examples.
 

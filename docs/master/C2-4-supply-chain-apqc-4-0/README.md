@@ -120,7 +120,7 @@ Every contract gives each event one sender by the same rule:
 - Every other act (`approve`, `start`, `fulfil`, `cancel`, `activate`, `retire`) is a person's.
 - `finish` and `fail` of a run are code's (the runner), as the schemas already say.
 
-The code holds this too: no event of these kinds is open to `anyone`, so an agent's own attempt is held.
+The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
 The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla). The design config narrows `anyone` as above. The `anyone` config is the code before that was narrowed.
 

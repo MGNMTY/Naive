@@ -121,7 +121,7 @@ Every contract gives each event one sender by the same rule:
 - A program writes a draft (`create`, `revise`, `submit`) after a model step whose output passed the schema check. The sender is code.
 - An event the schema gives to a person stays a person's.
 
-The code holds this too: no event of these kinds is open to `anyone`, so an agent's own attempt is held.
+The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
 The table's writer and owner columns are older than this re-derivation. The contract page lists the writers of the service level as 5.1.1.2 and 5.1.2.1, so the placement rule gives owner 5.1, and the contract changes with the build that declares the writers (Open work).
 
