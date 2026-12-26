@@ -311,6 +311,48 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view and i
 | 11 | answered | only a person cancels, withdraws or retires, and closed, withdrawn, fulfilled, rejected, cancelled, completed, failed and retired are absorbing ([Models](#models), AbsorbingStays) |
 | 12 | answered | [Build contracts](#build-contracts): code writes drafts, a person makes every other act |
 
+### Gap table for the `crisis-arrangement` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-record-types): what happens when a second arrangement is written for the same systems while the first is in force |
+
+### Gap table for the `it-calendar-entry` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-record-types): what happens when a second entry is made for the same job on the same systems at the same hours |
+
+### Gap table for the `it-customer-need` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-record-types): what happens when one group is written down twice as needing the same thing. Open needs that name one service are listed side by side, and no rule says which stays |
+
+### Gap table for the `penetration-test` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-record-types): what happens when a second test is planned on the same systems in the same days |
+
+### Gap table for the `security-alert` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-record-types): what happens when one guard raises the same warning again while the first is still being read |
+
+### Gap table for the `system-test` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-record-types): what happens when a second trial is written for the same change, on the same tasks, at the same step |
+
+### Gap table for the `user-account` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-record-types): what happens when a second account is written for one holder on the same systems |
+
 ## Open work
 
 - Record schemas for the IT service level and the system-of-record setting, and the connection moved to master data.

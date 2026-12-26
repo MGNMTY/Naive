@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-8-it-apqc-8-0/README.md",
+  "anchor": "c6ebec87492d44ba",
+  "owner": "F-record-types",
+  "text": "| 10 | open | not built (owner F-record-types): what happens when one guard raises the same warning again while the first is still being read |"
+}
