@@ -5,10 +5,11 @@ import { e8_2_6 } from "./element.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
-import { statement } from "./parts.ts";
+import { adjustments, statement } from "./parts.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Artifact } from "../../../../records/types/artifact.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
 
 export const program = process(e8_2_6, {
   title: "Manage IT value portfolio",
@@ -26,14 +27,10 @@ export const program = process(e8_2_6, {
       tasks: {},
     }),
     "8.2.6.3": asSpecified(...statement),
-    "8.2.6.4": activity({
-      title: "Determine and implement IT portfolio adjustments",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.2.6.4": asSpecified(...adjustments),
   },
+  behind: true,
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, Artifact],
+  writes: [DecisionRecord, Connection, Artifact, Project],
 });
