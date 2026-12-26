@@ -65,3 +65,7 @@ test("a quick check that runs too long is stopped inside the evidence job's own 
   assert.match(instructions, /`exit 124` in `quick-check\.txt` means it was stopped at its time limit\./);
   assert.match(instructions, /A `FAIL` line above it is still a defect\./);
 });
+test("the evidence job installs Postgres 18 before the quick check, which runs the database tests a change touches (EE-546)", () => {
+  const install = evidence.indexOf("sudo apt-get install -y postgresql-18"), quick = evidence.indexOf("run quick-check ");
+  assert.ok(install > 0 && install < quick);
+});
