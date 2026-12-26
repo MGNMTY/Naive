@@ -1,12 +1,12 @@
 // Daedalus MCP stdio driving port (driving-ports/README.md, PortContract.tla, EE-392, EE-423, EE-425).
 // WriteNeverOverTheWire holds by absence: only read-only agent tools from renderMcpTools(CAPABILITIES) exist.
-// Zero imports from packages/naive; Effect primitives come only from packages/kernel.
+// Zero imports from packages/naive; Effect primitives come only from packages/effect-base.
 import { resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 import { Effect, Layer } from "effect";
-import { NodeFs } from "../../../kernel/src/ports/fs.ts";
-import { NodeProcessLive } from "../../../kernel/src/ports/process.ts";
+import { NodeFs } from "../../../effect-base/src/fs.ts";
+import { NodeProcessLive } from "../../../effect-base/src/process.ts";
 import type { ModuleState } from "../kinds.ts";
 import type { Lands, Severity, Subject } from "../rules/schema.ts";
 import { CAPABILITIES, type Capability } from "./capabilities.ts";

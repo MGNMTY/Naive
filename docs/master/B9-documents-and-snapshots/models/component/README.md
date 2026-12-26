@@ -33,6 +33,21 @@ node packages/daedalus/scripts/tla.ts docs/master/B9-documents-and-snapshots/mod
 | `ComponentLoose.cfg` | breaks `NaiveOnlyWithinItsLimit`: Naive approves whatever the business said. |
 | `ComponentNoStale.cfg` | breaks `NothingHeldOnAMovedFact`: a record moves and what was built on it still stands. |
 | `ComponentFromNothing.cfg` | breaks `HeldOnSomething`: a component is filled with nothing behind it. |
+| `ComponentPinned.cfg` | holds: a computed component whose figures were stored, with `PinnedSaysWhoComputedIt`. |
+| `ComponentPinnedGoesStale.cfg` | breaks `NothingHeldOnAMovedFact`: a computed component with no staleness, which a later write leaves standing on a moved record. |
+
+## The code that follows it
+
+Each action of the model is one row of the kind's table.
+
+| Action | The row |
+|---|---|
+| `Fill` | [an empty or stale component is filled and waits, behind `has-a-record`](../../../../../packages/naive/src/engine/kinds/component.ts#L118-L118) |
+| `PersonApproves`, `NaiveApproves` | [a waiting component is approved and held, behind `within-its-limit`](../../../../../packages/naive/src/engine/kinds/component.ts#L119-L119) |
+| `Derive` | [a derived or stale component is computed and held, behind `has-a-record`](../../../../../packages/naive/src/engine/kinds/component.ts#L120-L120) |
+| `FactMoves` | [a waiting or held component goes stale when a bound record is written again, unless it is pinned](../../../../../packages/naive/src/engine/kinds/component.ts#L121-L121) |
+
+The table does not tell a computed component from a filled one once it is stale, so no guard keeps `DerivedIsNotApproved` there: that is not built.
 
 ## The bug path, for the runtime view's failure scenario
 

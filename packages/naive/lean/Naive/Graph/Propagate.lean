@@ -1,6 +1,6 @@
 /-
   Propagation over the venture graph's edges (EE-300 section 6), modelled as what it is: the least fixpoint of a
-  round that only ever adds. `packages/kernel/src/machine/propagate.ts` recomputes, from the
+  round that only ever adds. `packages/statechart/src/propagate.ts` recomputes, from the
   round before, every node whose dependencies that round changed, until nothing changes, over a graph that has
   cycles, and this file proves that such a round
   settles, that where it settles is the least fixpoint above where it started, and that nothing a round does can
