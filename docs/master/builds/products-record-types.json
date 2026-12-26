@@ -17,7 +17,10 @@
         "the December 23 draft: a claim_codes list inside a warranty policy"
       ],
       "recommended": "the first: a claim names a code a check can resolve, and a code changes without a new version of the promise",
-      "changes": "the frozen test"
+      "changes": "the frozen test",
+      "agreed": "warranty-claim-code, a reference record, one for each code",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "built here"
     },
     {
       "choice": "Where the warranty's terms live, which 11 contents in 4 activities ask for",
@@ -26,7 +29,10 @@
         "the drafted warranty-policy, owned by Products, without its claim_codes"
       ],
       "recommended": "the second, told to the Risk and Compliance thread first",
-      "changes": "a type added to this specification"
+      "changes": "a type added to this specification",
+      "agreed": "the drafted warranty-policy, owned by Products, without its claim_codes",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "not built here: the Risk and Compliance thread is told first, and the type needs a specification and failing tests of its own"
     },
     {
       "choice": "own-technology",
@@ -35,7 +41,10 @@
         "the drafted master record"
       ],
       "recommended": "the first for now: no content of the register asks for a readiness level yet",
-      "changes": "nothing in this build"
+      "changes": "nothing in this build",
+      "agreed": "reuse product-capability, bet, strategic-initiative and ip-asset, as the register says",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "nothing to build"
     },
     {
       "choice": "What each of the 31 silent activities writes",
@@ -43,7 +52,8 @@
         "specified under part A of the phase 4 brief"
       ],
       "recommended": "not settled here: 215 of their 216 contents already have a holder that exists",
-      "changes": "nothing in this build"
+      "changes": "nothing in this build",
+      "here": "open: the record states no recommendation, so nothing is agreed"
     }
   ],
   "spec": {
@@ -114,6 +124,6 @@
       "packages/naive/src/checks/needed-record-types-test.ts",
       "packages/naive/src/checks/needed-record-types-spec-test.ts"
     ],
-    "agreed_by": "not agreed yet"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
   }
 }
