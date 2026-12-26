@@ -26,6 +26,7 @@ A program imports the ones its elements run ([the shape of a rule](../../engine/
 | [document-contents.json](./document-contents.json) | The document register: for each of the 64 activities, and each of the 8 processes with no activity under it, the document it must produce, the published source its contents come from, and whether a field holds each content. `node packages/naive/src/checks/check-document-contents.ts` holds it against the record schemas. An item with no holder names in its note the record type it needs, and those types are not built on main. |
 | [test-records.ts](./test-records.ts) | One filled test record of each of the nine types this function owns. [`document-contents-test.ts`](./document-contents-test.ts) holds the register's fields against them, and [`on-its-own-tables-test.ts`](./on-its-own-tables-test.ts) writes them through the door on a real Postgres. |
 | [silent-activities.md](./silent-activities.md) | A specification waiting for a person's yes: what each activity that writes no record should write. [`silent-activities.ts`](./silent-activities.ts) holds it, and [`silent-activities-test.ts`](./silent-activities-test.ts) fails until the elements and programs follow it. |
+| [needed-types.md](./needed-types.md) | A specification waiting for a person's yes: the record types this function needs. [`needed-types.ts`](./needed-types.ts) holds it, and [`needed-types-test.ts`](./needed-types-test.ts) fails until they are written. |
 
 ## Its APQC elements as code
 
