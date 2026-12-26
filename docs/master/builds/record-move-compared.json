@@ -45,7 +45,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/record-race-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "b750ce320690d486bfa5f68d085baa0d12b633e5",
     "frozen": [
       "packages/naive/src/interfaces/tests/record-race-test.ts",
       "packages/naive/src/interfaces/tests/moving-records.ts"

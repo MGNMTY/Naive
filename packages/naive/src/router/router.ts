@@ -905,6 +905,9 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     if (admission.then === "refuse") return { ok: false, error: admission.why, gate_rule: "record-lifecycle", refused_by: r.record, ...deprecated };
     recordHeld = admission.then === "hold";
     if (admission.then === "hold" && admission.rule === "approved-edit") editHeld = admission.why;
+    // The bytes the admission judged are the write's base, so a record that moved since is refused under its lock and
+    // no move is made from a state that no longer stands (interfaces/tests/record-race-test.ts).
+    claimBase ??= judged === null ? null : blobSha(judged);
   }
   // A person's yes to a draft is a yes to the live version the draft was made from, for every record type.
   if (provenance.activity === "accept" && !remote && !r.view_of) {
