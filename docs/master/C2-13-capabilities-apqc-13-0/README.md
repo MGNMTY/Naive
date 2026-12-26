@@ -27,7 +27,7 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. Three things mark this function. First, a measure's figure is never stored: code computes it on read from the records the measure's definition names. Only the definition is stored, and each function declares its own. Second, a project is written here and in IT, so the venture owns it. Third, four process groups (13.2, 13.5, 13.8 and 13.10) own no stored record: their results are decisions, computed and compiled outputs, and requests.
 
-Not built; owner F-master: the re-derived contract of Capabilities. The code today holds the four kinds listed under Build contracts, and no workflow writes or reads a project.
+Not built; owner F-master: the re-derived contract of Capabilities. The code today holds the six kinds listed under Build contracts, and no workflow writes or reads a project.
 
 ## Stakeholders and concerns
 
@@ -85,7 +85,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business knows how it works, measures itself the same way every time, and improves on purpose. | Goals and weights from Strategy, read as records: `C2.1:goal`. |
 | Function | 46 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person adopts and retires processes, activates projects, accepts the quality plan, approves changes, sets targets and approves what is published. | Decisions and their states: `B6:decision`. |
-| Behavior | Lifecycles of the four kinds under Build contracts, in four shapes; the improvement project's statechart of decision EE-346. | Runs pinned to a program version: `B15:workflow-run`. |
+| Behavior | Lifecycles of the six kinds under Build contracts: four in shared shapes, and two of their own; the improvement project's statechart of decision EE-346. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | Record types owned at a process group, at 13.0 or at the venture (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. Content systems: `C5:connection`. |
 | Derivation | Computed: every measure's figure, performance trends, the portfolio view, change adoption, quality evaluations. Compiled: the status report, the performance report, the safety report, the sustainability statement. | The computed state of a measure: `B17:metric-state`. Budget and the money summary, both Finance's. |
 | Effects | None of its own. A statement leaves through External relationships. | None. |
@@ -116,6 +116,38 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `project` | Program | 13.0 | 13.0 | [project.json](kinds/project.json) |
 | `project-stakeholder-register` | Register | 13.2 | 13.2 | [project-stakeholder-register.json](kinds/project-stakeholder-register.json) |
 | `knowledge-article` | Document | 13.0 | 13.0 | [knowledge-article.json](kinds/knowledge-article.json) |
+| `process` | Process | 13.1 (13.1.4 and 13.1.5) | 13.1 | [process.json](kinds/process.json) |
+| `postmortem` | Postmortem | 13.3.3 | 13.3 | [postmortem.json](kinds/postmortem.json) |
+
+A business process and a postmortem have lifecycles of their own, not one of the shared four. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
+
+```mermaid
+stateDiagram-v2
+  state "Process" as Process {
+    state "draft" as process_draft
+    state "active" as process_active
+    state "retired" as process_retired
+    [*] --> process_draft: draft !
+    process_draft --> process_active: adopt
+    process_active --> process_retired: retire
+    process_draft --> process_retired: drop draft !
+    process_retired --> [*]
+  }
+  state "Postmortem" as Postmortem {
+    state "draft" as postmortem_draft
+    state "reviewed" as postmortem_reviewed
+    state "closed" as postmortem_closed
+    [*] --> postmortem_draft: draft !
+    postmortem_draft --> postmortem_reviewed: review
+    postmortem_reviewed --> postmortem_draft: send back
+    postmortem_reviewed --> postmortem_closed: close
+    postmortem_closed --> [*]
+  }
+```
+
+Two people moving one of these records at once: the first write lands, and the second is refused because the record moved since it was judged. A process that dies halfway leaves the record in a state the table has, with its timeline line missing and never one too many. [`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds both rules and [`capabilities-door-test.ts`](../../../packages/naive/src/interfaces/tests/capabilities-door-test.ts) runs them.
+
+Not built (owner F-master): the guard that a postmortem closes only when each of its actions is done or dropped. An action has a status and no id, so it cannot be a node of its own until its schema gives it one.
 
 Every contract gives each event one sender by the same rule:
 
@@ -205,6 +237,33 @@ sequenceDiagram
 6. A figure that crosses its measure's decision line opens a run of 13.1.5 or raises a request to the owner of the work measured. The request is a node of the inputs and requests view.
 7. End: the measure is active, its figures are reproducible from records, and no figure is stored.
 
+### Scenario 3: two people act on one postmortem, and a process dies (13.3.3)
+
+Trigger: the founder sends a postmortem back to be written again while a co-founder closes it. Where: the business's own folder, through the router.
+
+```mermaid
+sequenceDiagram
+  participant A as Founder
+  participant B as Co-founder
+  participant D as The door
+  participant T as Timeline
+  A->>D: send M back
+  Note over D: postmortem:M: reviewed, and the move is judged from it
+  B->>D: close M
+  D->>T: closed, by the co-founder
+  Note over D: postmortem:M: reviewed to closed
+  D-->>A: refused: the record changed while this was being checked
+  Note over D: postmortem:M: stays closed
+```
+
+1. The founder sends M back, because a cause is missing. Node `postmortem:M`: reviewed. The door judges the move from the bytes it read.
+2. Before that write lands, the co-founder closes M. Node `postmortem:M`: reviewed to closed (`close`, person), with its line on the timeline.
+3. The founder's write takes the record's lock and compares. The record moved, so nothing is written and the founder is told to read it again. Node `postmortem:M`: stays closed.
+4. Failure: without that compare, a closed postmortem would stand as a draft again, and a retired process would come back the same way (Process-norecheck.cfg, Postmortem-norecheck.cfg). The router did this until the build `record-move-compared`.
+5. Failure: an agent makes a person's move itself (Process-anyone.cfg, Postmortem-anyone.cfg). The door holds its write as a draft, and the node does not move.
+6. Failure: the process dies between the record and its timeline line. The record stands at the new state with no line for it, and the next move goes on from there. Were the line written first (Process-logfirst.cfg, Postmortem-logfirst.cfg), the timeline would say a move happened that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
+7. End: M is closed once, and the founder, told so, writes what was missing as a postmortem of its own.
+
 ## Relationships
 
 Views this one names in plain text have no kind on the graph to point at, or are named only as neighbours.
@@ -233,8 +292,12 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for knowledge articles | holds |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for the project stakeholder register | holds |
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), Request-design.cfg | the same rule for element retirements | holds |
+| [Process](../D2-element-and-record-type-modules-in-effect/models/record-types/Process.tla), Process-design.cfg | only a person makes a person's move of a business process, two people at once and a death halfway included | holds |
+| Process-anyone.cfg, Process-norecheck.cfg, Process-logfirst.cfg | an agent moves it, a write skips the compare, the line is written first | break AgentNeverMoves, EveryMoveHasARow and LineIsNeverAhead |
+| [Postmortem](../D2-element-and-record-type-modules-in-effect/models/record-types/Postmortem.tla), Postmortem-design.cfg | only a person makes a person's move of a postmortem, two people at once and a death halfway included | holds |
+| Postmortem-anyone.cfg, Postmortem-norecheck.cfg, Postmortem-logfirst.cfg | an agent moves it, a write skips the compare, the line is written first | break AgentNeverMoves, EveryMoveHasARow and LineIsNeverAhead |
 
-The measure, the process record, the postmortem, the improvement project and the four new types have no model (Open work).
+The measure, the improvement project and the four new types have no model (Open work).
 
 ## Quality
 
@@ -304,7 +367,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 ## Open work
 
 - Not built; owner F-master: record schemas for the new types of the needs, the measure definition with no stored reading, and the improvement subtype.
-- One build contract each for the measure, the process record, the postmortem, the benchmark comparison and the new types, with lifecycle models; the project and knowledge-article contracts brought to the owners the placement rule gives.
+- One build contract each for the measure, the benchmark comparison and the new types, with lifecycle models; the project and knowledge-article contracts brought to the owners the placement rule gives.
 - The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
 - The words: main's code says metric where this view and APQC say measure. One noun is chosen through the term engine before the schemas are written.
 - The checker script and its rule tests brought into the repository.
