@@ -96,6 +96,37 @@
       "type": "string",
       "description": "What the audit concluded, in a sentence (ISO 19011 6.4.9)"
     },
+    "limitations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "taken_for_granted": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What was taken as true and not checked"
+        },
+        "not_looked_at": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What could not be looked at, and why"
+        },
+        "sureness": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "description": "How sure the assessors are of what they found"
+        }
+      },
+      "description": "How far a reader can trust the audit: what was taken as true, what was not seen and how sure the assessors are"
+    },
     "report": {
       "type": "string",
       "description": "Where the report itself sits, as a record route or an artifact id"

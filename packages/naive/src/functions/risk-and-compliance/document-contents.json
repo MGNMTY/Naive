@@ -4,10 +4,10 @@
  "function": "risk-and-compliance",
  "baseline": {
   "items": 343,
-  "held": 122,
-  "partly": 36,
-  "absent": 185,
-  "noHolder": 35,
+  "held": 136,
+  "partly": 28,
+  "absent": 179,
+  "noHolder": 14,
   "uncovered": 0
  },
  "rows": [
@@ -44,11 +44,11 @@
     },
     {
      "item": "Which kind of risk each limit is for",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "policy.limits[].name is free text and cannot be matched to a kind of risk; unit-risk-tolerance.levels[].kind says it, and its part_of names the policy limit (record type drafted on 2026-12-23, not in the data model yet).",
+     "state": "held",
+     "fix": null,
+     "note": "A limit names a kind in the same words a risk has, so a risk can be held against the limit for its kind. A limit with no kind holds for every kind.",
      "fields": [
-      "policy.limits[].name"
+      "policy.limits[].kind"
      ]
     },
     {
@@ -1173,12 +1173,13 @@
     {
      "item": "When the risk was assessed, who judged it, and whether this is a first or a repeat look",
      "state": "partly",
-     "fix": "add-field",
-     "note": "likelihood.by and impact.estimate.by name who judged it. The day, and that it is a repeat look, are risk-activity-review.reviewed_on and reviewed_by (record type drafted on 2026-12-23, not in the data model yet).",
+     "fix": "other-record",
+     "note": "likelihood.by and impact.estimate.by name who judged it. The day, and that it is a repeat look, are risk-activity-review.reviewed_on and reviewed_by, which 11.1.3.6 writes.",
      "fields": [
       "risk.likelihood.by",
       "risk.impact.estimate.by"
-     ]
+     ],
+     "holder": "risk-activity-review"
     },
     {
      "item": "The method and the scales the judgment used",
@@ -1222,12 +1223,13 @@
     {
      "item": "How bad it would be with no controls, beside how bad it is now",
      "state": "partly",
-     "fix": "add-field",
-     "note": "risk holds one pair of ranges. risk-activity-review.before and after hold the pair without the activities and the pair with them (record type drafted on 2026-12-23, not in the data model yet). Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
+     "fix": "other-record",
+     "note": "risk holds one pair of ranges, as things stand with the activities at work. risk-activity-review.untreated holds the pair without them, and 11.1.3.6 writes it. Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2021/NIST.IR.8286A.pdf",
      "fields": [
       "risk.likelihood",
       "risk.impact"
-     ]
+     ],
+     "holder": "risk-activity-review"
     },
     {
      "item": "The expected loss, set against the most one risk may carry",
@@ -1260,6 +1262,7 @@
    "basis": "sourced",
    "source": "https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8286B.pdf",
    "writes": [
+    "insurance-review",
     "risk"
    ],
    "contents": [
@@ -1320,10 +1323,15 @@
     },
     {
      "item": "Whether the insurance held would pay for the loss, what it leaves out, and what cover should change",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "risk.treatment can say transfer, and contract.contract_type has no insurance kind, so no record sets a policy against a loss; the designed type insurance-review holds it in losses, policies, required_cover and should_change. Part of this is not in the source of this row: see https://DISB.dc.gov/sites/default/files/dc/sites/disb/publication/attachments/disb_consumer_guide-disaster_planning_for_small_businesses_2018.pdf",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "Each loss says whether a policy would pay it, each policy says what it leaves out, and what a law or a contract makes the business carry is listed beside them. Part of this is not in the source of this row: see https://DISB.dc.gov/sites/default/files/dc/sites/disb/publication/attachments/disb_consumer_guide-disaster_planning_for_small_businesses_2018.pdf",
+     "fields": [
+      "insurance-review.losses[].cover",
+      "insurance-review.policies[].leaves_out",
+      "insurance-review.required_cover[].what",
+      "insurance-review.should_change"
+     ]
     }
    ]
   },
@@ -1487,23 +1495,30 @@
    "basis": "sourced",
    "source": "https://sao.texas.gov/Documents/Resources/IntAud/RA_Example.xlsx",
    "writes": [
+    "risk-activity-review",
     "risk"
    ],
    "contents": [
     {
      "item": "Which risks were looked at again, on what day and by whom",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "risk.review_date is the next look and nothing keeps the last one; risk-activity-review holds risk, reviewed_on and reviewed_by (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "One review names one risk, the day and who did it. risk.review_date stays the next look. Part of this is not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
+     "fields": [
+      "risk-activity-review.risk",
+      "risk-activity-review.reviewed_on",
+      "risk-activity-review.reviewed_by"
+     ]
     },
     {
      "item": "What is new, changed or closed since the last look, and why",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "risk.status shows a closed risk; what was added, changed or stopped and why is risk-activity-review.changes, and the old figures are read from the earlier versions (record type drafted on 2026-12-23, not in the data model yet).",
+     "state": "held",
+     "fix": null,
+     "note": "Each change says whether something was added, changed or stopped, and why.",
      "fields": [
-      "risk.status"
+      "risk-activity-review.changes[].act",
+      "risk-activity-review.changes[].what",
+      "risk-activity-review.changes[].why"
      ]
     },
     {
@@ -2050,11 +2065,13 @@
     },
     {
      "item": "What each run leaves behind, where it is kept and for how long",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "control.evidence names what a run leaves and where; how long it is kept, and under which law, is regulatory-record.retention (record type drafted on 2026-12-23, not in the data model yet).",
+     "state": "held",
+     "fix": null,
+     "note": "The control says what proof a run leaves, how many years it is kept, and which rule asks for that.",
      "fields": [
-      "control.evidence"
+      "control.evidence",
+      "control.evidence_kept_for.years",
+      "control.evidence_kept_for.rule"
      ]
     },
     {
@@ -2087,17 +2104,17 @@
    "basis": "sourced",
    "source": "https://msutexas.edu/general-counsel/_assets/files/compliance-calendars/msu-business-office-calendar.pdf",
    "writes": [
+    "obligation-assessment",
     "obligation"
    ],
    "contents": [
     {
      "item": "Each duty and what it requires the business to do",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "obligation.title and kind name the duty; what it asks of the business, in a sentence, is obligation-assessment.asks (record type drafted on 2026-12-23, not in the data model yet).",
+     "state": "held",
+     "fix": null,
+     "note": "What the rule asks of the business, in a sentence.",
      "fields": [
-      "obligation.title",
-      "obligation.kind"
+      "obligation-assessment.asks"
      ]
     },
     {
@@ -2121,11 +2138,12 @@
     },
     {
      "item": "Why it applies to this business, or why it was looked at and does not",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "obligation.status can say not-applicable with no reason; obligation-assessment.reach.holds and reach.why give it, and held_in names the permit or contract (record type drafted on 2026-12-23, not in the data model yet).",
+     "state": "held",
+     "fix": null,
+     "note": "Whether the rule holds the business is never stored without the reason.",
      "fields": [
-      "obligation.status"
+      "obligation-assessment.reach.holds",
+      "obligation-assessment.reach.why"
      ]
     },
     {
@@ -2167,6 +2185,7 @@
    "basis": "sourced",
    "source": "https://www.minneapolisfed.org/article/2016/managing-change-effectively",
    "writes": [
+    "rule-watch",
     "obligation"
    ],
    "contents": [
@@ -2193,9 +2212,10 @@
     {
      "item": "Which of our policies, controls, tools and suppliers it touches",
      "state": "absent",
-     "fix": "add-field",
-     "note": "control.obligations shows only the controls already serving the duty; obligation-assessment.touches lists each system, product, supplier or unit a rule touches (record type drafted on 2026-12-23, not in the data model yet).",
-     "fields": []
+     "fix": "other-record",
+     "note": "control.obligations shows only the controls already serving the duty. obligation-assessment.touches lists each system, product, supplier or unit a rule touches, and 11.2.2.2 writes it.",
+     "fields": [],
+     "holder": "obligation-assessment"
     },
     {
      "item": "What must be done before that day, by whom and by when",
@@ -2215,10 +2235,14 @@
     },
     {
      "item": "Where each rule is read, and when it was last and is next read",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "obligation.basis is a citation with no address and no date of reading; rule-watch.sources[].url, how_often and last_read.on hold them (record type drafted on 2026-12-23, not in the data model yet). Not in the source of this row: see https://www.epa.gov/sites/default/files/2015-07/documents/ems_an-implementation-guide-for-small-and-medium-sized-organizations_2nded.pdf",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "Each source has the address it is read at, how often, and the day it was last read. Not in the source of this row: see https://www.epa.gov/sites/default/files/2015-07/documents/ems_an-implementation-guide-for-small-and-medium-sized-organizations_2nded.pdf",
+     "fields": [
+      "rule-watch.sources[].url",
+      "rule-watch.how_often",
+      "rule-watch.last_read.on"
+     ]
     },
     {
      "item": "Whether the change worked once it was in place",
@@ -2253,9 +2277,10 @@
     {
      "item": "Every duty in scope, with a reason for each one left out",
      "state": "absent",
-     "fix": "add-field",
-     "note": "audit.criteria can list the duties looked at and obligation.status can say not-applicable, with no reason; obligation-assessment.reach.why gives it (record type drafted on 2026-12-23, not in the data model yet).",
-     "fields": []
+     "fix": "other-record",
+     "note": "obligation-assessment.reach.why gives the reason a rule does not hold the business, and 11.2.2.2 writes it.",
+     "fields": [],
+     "holder": "obligation-assessment"
     },
     {
      "item": "How far each duty is met today and what shows it",
@@ -2367,9 +2392,10 @@
     {
      "item": "What the work will cost",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No money field sits on control, policy or corrective-action, and budget.lines[].amount is by category and month; obligation-assessment.can_be_met.cost holds what meeting a rule costs (record type drafted on 2026-12-23, not in the data model yet). Not in the source of this row: see https://csrc.nist.gov/files/pubs/sp/800/171/r2/upd1/final/docs/cui-plan-of-action-template-final.docx",
-     "fields": []
+     "fix": "other-record",
+     "note": "No money field sits on control, policy or corrective-action. obligation-assessment.cost_to_meet holds what meeting a rule is expected to cost, and 11.2.2.2 writes it. Not in the source of this row: see https://csrc.nist.gov/files/pubs/sp/800/171/r2/upd1/final/docs/cui-plan-of-action-template-final.docx",
+     "fields": [],
+     "holder": "obligation-assessment"
     },
     {
      "item": "The day each new rule and control starts to bind",
@@ -2769,9 +2795,10 @@
     {
      "item": "What was harmed, where, and how far it has spread",
      "state": "absent",
-     "fix": "add-field",
-     "note": "corrective-action.timeline[].what says what happened and finding points at an audit finding, but no field names the place, what got into it or its extent; the designed contaminated-site type holds this in place and substances[].spread",
-     "fields": []
+     "fix": "other-record",
+     "note": "corrective-action.finding points at an audit finding, and no field of it names the place or the extent. damage-study.damage holds what was harmed, where and how far it has spread, and 11.3.5 writes it.",
+     "fields": [],
+     "holder": "damage-study"
     },
     {
      "item": "The result that counts as put right, and how it will be measured",
@@ -2989,6 +3016,7 @@
    "basis": "sourced",
    "source": "https://19january2021snapshot.epa.gov/sites/static/files/2013-10/documents/litrep-se7003-mem.pdf",
    "writes": [
+    "legal-opinion",
     "legal-matter",
     "legal-hold"
    ],
@@ -3011,18 +3039,24 @@
     },
     {
      "item": "Whether the business is liable, point by point, and the defenses it has",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "legal-matter.exposure is what is at stake and outcome is how it ended; legal-opinion.liable[].ground, laws and choices hold the points and the ways to answer them (record type drafted on 2026-12-23, not in the data model yet).",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "Each party that may have to answer has the ground for it and what could be said against that ground.",
+     "fields": [
+      "legal-opinion.liable[].who",
+      "legal-opinion.liable[].ground",
+      "legal-opinion.liable[].defense"
+     ]
     },
     {
      "item": "What the business may have to pay or do: fines, compensation and cleanup, each by itself",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "exposure is one sum with no parts; legal-opinion.owed[] holds each kind by itself, cleanup, compensation and fine among them, with the least and the most (record type drafted on 2026-12-23, not in the data model yet).",
+     "state": "held",
+     "fix": null,
+     "note": "Each kind of sum stands by itself, with the least and the most it may come to.",
      "fields": [
-      "legal-matter.exposure.value"
+      "legal-opinion.owed[].kind",
+      "legal-opinion.owed[].least",
+      "legal-opinion.owed[].most"
      ]
     },
     {
@@ -3072,6 +3106,7 @@
    "basis": "sourced",
    "source": "https://www.osha.gov/sites/default/files/IncInvGuide4Empl_Dec2015.pdf",
    "writes": [
+    "damage-study",
     "corrective-action"
    ],
    "contents": [
@@ -3085,10 +3120,14 @@
     },
     {
      "item": "Where it happened, and what in that place or country bears on the cause",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "no corrective-action or incident field holds a place; the designed damage-study type holds it in damage[].where, country and country_facts[]",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "The place is on each thing harmed, and what about the country bears on the cause is a fact with its source.",
+     "fields": [
+      "damage-study.damage[].where",
+      "damage-study.country",
+      "damage-study.country_facts[].fact"
+     ]
     },
     {
      "item": "What happened before, during and after, in time order",
@@ -3102,27 +3141,33 @@
     },
     {
      "item": "Who investigated, and when they began",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "corrective-action.owner answers for the plan, not for the inquiry, and no field dates the inquiry; it belongs on the designed damage-study type, whose draft names who ordered the study but not who did it",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "Who did the study and the day they began are both required.",
+     "fields": [
+      "damage-study.investigated_by",
+      "damage-study.began_on"
+     ]
     },
     {
      "item": "The evidence: what each witness said, papers, samples and photographs",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "timeline[].source says what one event rests on, not what the witness said or the sample showed; the designed damage-study type holds each in evidence[] with its kind and where it is kept",
+     "state": "held",
+     "fix": null,
+     "note": "Each piece of evidence says what kind it is, what it shows and where it is kept.",
      "fields": [
-      "corrective-action.timeline[].source"
+      "damage-study.evidence[].kind",
+      "damage-study.evidence[].what",
+      "damage-study.evidence[].where"
      ]
     },
     {
      "item": "Every cause that contributed, each with the evidence that shows it",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "root_cause is one sentence for one cause; postmortem.contributing_causes lists several with no kind and no evidence; the designed damage-study type holds causes[] with both",
+     "state": "held",
+     "fix": null,
+     "note": "A cause names the evidence that shows it, and one that nothing shows is not listed.",
      "fields": [
-      "corrective-action.root_cause"
+      "damage-study.causes[].what",
+      "damage-study.causes[].evidence"
      ]
     },
     {
@@ -3322,9 +3367,10 @@
     {
      "item": "Which losses insurance would pay for, and which it leaves out",
      "state": "absent",
-     "fix": "add-field",
+     "fix": "other-record",
      "note": "contract.contract_type has no insurance value and contract.terms[] does not say what a policy covers; the designed insurance-review type holds losses[].cover and policies[].leaves_out",
-     "fields": []
+     "fields": [],
+     "holder": "insurance-review"
     }
    ]
   },

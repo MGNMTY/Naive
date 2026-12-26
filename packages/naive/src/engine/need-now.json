@@ -2624,6 +2624,66 @@
         "platform": 0.6
       },
       "why": "Agents follow a stale instruction over the code, so each instruction file is kept as a record the steward checks and only a person retires"
+    },
+    "insurance-review": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.6
+      },
+      "why": "Cover nobody has read is a guess, and the loss it leaves out is found on the day it happens"
+    },
+    "damage-study": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.2,
+        "platform": 0.4
+      },
+      "why": "A repair that starts before the cause is known fixes the wrong thing, and the evidence for the cause goes first"
+    },
+    "risk-activity-review": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.6
+      },
+      "why": "What is done about a risk goes on costing money until somebody looks back and says whether it is worth it"
+    },
+    "obligation-assessment": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.4,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "A rule judged not to apply is judged again from nothing each year when nobody wrote down why"
+    },
+    "rule-watch": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.6
+      },
+      "why": "A new rule reaches a business through a source somebody reads, and a source nobody has read for a year looks the same as no news"
+    },
+    "legal-opinion": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.3,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "Advice remembered without the question and the facts it rested on gets used for a case it never answered"
     }
   }
 }

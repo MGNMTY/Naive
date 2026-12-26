@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "insurance-review.schema.json",
+  "title": "Insurance review",
+  "description": "On this day, these policies would pay this much of these losses, and would not pay for that. It is one dated look. The next look is a new record that follows it. At <business>/legal/insurance-reviews/<id>.json (ISO 31000:2018 clause 6.5, risk treatment; APQC PCF 8.0 element 18129).",
+  "type": "object",
+  "required": [
+    "id",
+    "reviewed_on",
+    "losses",
+    "policies"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "reviewed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the cover was looked at. Every statement here is as of this day"
+    },
+    "previous": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The look this one follows"
+    },
+    "losses": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Each loss the business could not bear alone, with what a policy would pay of it",
+      "items": {
+        "type": "object",
+        "required": [
+          "risk",
+          "cover"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "risk": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The loss the business could not bear alone. How likely and how costly it is stays on the risk"
+          },
+          "cover": {
+            "enum": [
+              "full",
+              "part",
+              "none"
+            ],
+            "description": "How much of it a policy would pay, read from the policy. A loss with none is written down"
+          },
+          "contracts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "description": "The policies that would pay"
+          },
+          "gap": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the business would still pay"
+          }
+        }
+      }
+    },
+    "policies": {
+      "type": "array",
+      "description": "Each policy read for this review. Empty when the business has none",
+      "items": {
+        "type": "object",
+        "required": [
+          "contract"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "contract": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The policy. Its insurer, price and end date stay on the contract"
+          },
+          "pays_for": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "What it pays for, read from the policy"
+          },
+          "leaves_out": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "What it does not pay for, read from the policy"
+          },
+          "limit": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            },
+            "description": "The most it pays"
+          },
+          "deductible": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            },
+            "description": "What the business pays first"
+          }
+        }
+      }
+    },
+    "required_cover": {
+      "type": "array",
+      "description": "Cover that a law, a lease or a contract makes the business carry",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "asked_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The cover asked for, and how much of it"
+          },
+          "asked_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The obligation, lease or contract that asks for it, as a record route"
+          },
+          "met": {
+            "type": "boolean",
+            "description": "Whether a policy in force gives it"
+          }
+        }
+      }
+    },
+    "should_change": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What should change, each one something a person can say yes or no to"
+    },
+    "decision": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Where a person settled the changes"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Insurance review follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

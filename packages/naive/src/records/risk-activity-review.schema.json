@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "risk-activity-review.schema.json",
+  "title": "Risk activity review",
+  "description": "On this day this person looked back at what is done about this risk, and changed this for that reason. It is one dated look back, written once. At <business>/legal/risk-activity-reviews/<id>.json (ISO 31000:2018 clause 6.6, monitoring and review; NIST IR 8286A, inherent and residual risk).",
+  "type": "object",
+  "required": [
+    "id",
+    "risk",
+    "reviewed_on",
+    "reviewed_by",
+    "activities",
+    "conclusion"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "risk": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The risk looked back on. How likely and how costly it is now stays on the risk"
+    },
+    "reviewed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day of the review"
+    },
+    "reviewed_by": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Who did it"
+    },
+    "activities": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Each thing done about the risk, and whether to keep it",
+      "items": {
+        "type": "object",
+        "required": [
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One thing done about the risk"
+          },
+          "control": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The control, when it is a standing one. Its tests say whether it works"
+          },
+          "worth_it": {
+            "type": "boolean",
+            "description": "Whether it is worth what it costs"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why it is or is not worth keeping"
+          }
+        }
+      }
+    },
+    "untreated": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "likelihood": {
+          "type": "object",
+          "required": [
+            "low",
+            "high"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "low": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "The low end of the chance with none of the activities, as a probability"
+            },
+            "high": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "The high end"
+            }
+          },
+          "description": "The chance it happens in the next 12 months with none of the activities, as a 90% range of probabilities"
+        },
+        "impact": {
+          "type": "object",
+          "required": [
+            "low",
+            "high",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "low": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The low end of the cost with none of the activities"
+            },
+            "high": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The high end"
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "The three letter currency code"
+            }
+          },
+          "description": "What it would cost with none of the activities, as a 90% range"
+        }
+      },
+      "description": "How the risk would stand with none of the activities, as ranges"
+    },
+    "changes": {
+      "type": "array",
+      "description": "What was added, changed or stopped because of this review. Empty when nothing was",
+      "items": {
+        "type": "object",
+        "required": [
+          "act",
+          "what",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "act": {
+            "enum": [
+              "added",
+              "changed",
+              "stopped"
+            ],
+            "description": "What kind of change it is"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was added, changed or stopped"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why"
+          }
+        }
+      }
+    },
+    "conclusion": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the plan should say from now on"
+    },
+    "decision": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Where a person settled the changes, when they needed one"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}
