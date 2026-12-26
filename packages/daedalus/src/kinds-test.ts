@@ -1,10 +1,10 @@
-// The four derived kinds' rules (EE-354, C2.8 section 10.1): the module rule against the arch-graph model's `State`
-// and `Truthful` on every input, the view, check and standard rules on each state, and each kind deriving through
-// the edges the machine hands it.
+// The derived kinds' rules (EE-354, C2.8 section 10.1): the module rule against the arch-graph model's `State` and
+// `Truthful` on every input, the requirement rule against the requirement-state model's `State` on every input, the view,
+// check and standard rules on each state, and each kind deriving through the edges the machine hands it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Effective, NodeId, Stage } from "../../kernel/src/machine/machine.ts";
-import { check, checkState, module, moduleState, standard, standardState, view, viewState, REALIZES, type EdgeKind, type ModuleFacts } from "./kinds.ts";
+import { check, checkState, module, moduleState, requirement, requirementState, standard, standardState, view, viewState, REALIZES, type EdgeKind, type ModuleFacts, type RequirementFacts } from "./kinds.ts";
 
 /** `State` of docs/master/daedalus/models/arch-graph/ArchGraph.tla, written out from the model. */
 const tla = (f: ModuleFacts): string =>
@@ -72,4 +72,26 @@ test("view, check and standard derive from the one record they cite", () => {
   assert.equal(view.derive(cites({ onMain: true, verified: true, implemented: "partly", openNotBuilt: 2 }), at).s, "verified");
   assert.equal(check.derive(cites({ registered: true, required: false, lastRun: "pass" }), at).s, "registered");
   assert.equal(standard.derive(cites({ adopted: true, checked: null }), at).s, "unchecked");
+});
+
+/** `State` of docs/master/daedalus/models/requirement-state/RequirementState.tla, written out from the model. */
+const requirementTla = (f: RequirementFacts): string =>
+  !f.coded ? "not-built"
+  : f.proof === "none" ? "built"
+  : f.proof === "waits" ? "waiting"
+  : f.current === "failed" ? "failing"
+  : f.current === "passed" ? (f.proof === "stands-in" ? "stand-in" : "passing")
+  : f.current === "empty" ? "built"
+  : f.ranBefore ? "stale" : "built";
+
+test("the requirement rule is the model's State on every input, and only a run on today's code says passing or failing", () => {
+  for (const coded of bools) for (const proof of ["runs", "stands-in", "waits", "none"] as const) for (const current of ["passed", "failed", "empty", null] as const) for (const ranBefore of bools) {
+    const f: RequirementFacts = { coded, proof, current, ranBefore };
+    const s = requirementState(f);
+    assert.equal(s, requirementTla(f), JSON.stringify(f));
+    if (s === "passing" || s === "failing") assert.equal(current, s === "passing" ? "passed" : "failed");
+    if (s === "passing") assert.equal(proof, "runs", "a stand-in is never the real thing");
+    assert.equal(requirement.derive(edges({ "naive:cites": [node("record/r", "done", "read", f)] }), at).s, s);
+  }
+  assert.equal(requirement.derive(edges({}), at).s, "not-built", "a requirement nobody read is not built, never passing");
 });

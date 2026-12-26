@@ -340,6 +340,16 @@
       "standard": null,
       "status": "adopted",
       "decision": null
+    },
+    {
+      "name": "playwright-core",
+      "kind": "library",
+      "version": "^1.66.1",
+      "purpose": "Opens a page as a person would, for recorded uses and tests (packages/daedalus/src/groundwork/run-use.ts).",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": null
     }
   ]
 }
