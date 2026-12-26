@@ -1,0 +1,39 @@
+{
+  "id": "standards-of-the-layers",
+  "realizes": [
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-357",
+    "EE-550"
+  ],
+  "no_design": "It adds three records of a type the standards catalogue already has, and three short names to a check that already exists. It adds no kind, port, table or screen.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "C2.8",
+        "case": "a sentence that says the design adopts BPMN, DMN or SHACL is refused while the catalogue has no adopted record for it, and passes once it has",
+        "test": "packages/naive/src/terms/standards/check-adopted-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "BPMN, DMN and SHACL each have a record, and a view that cites one is named in that view's shard",
+        "test": "packages/naive/src/terms/standards/cited-references-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/terms/standards/check-adopted-test.ts",
+      "packages/naive/src/terms/standards/cited-references-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/terms/standards/check-adopted-test.ts",
+      "packages/naive/src/terms/standards/cited-references-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Le6s6J6QpvzD8R5Qu6zasj"
+  }
+}

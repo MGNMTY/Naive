@@ -74,3 +74,15 @@ test("a catalog record that does not parse stops the check, never a pass", async
   }))));
   assert.equal(exit._tag, "Failure");
 });
+
+test("the standards Naive's layers are written in are seen by their short names, before and after they are recorded (EE-550)", async () => {
+  const view = "The order adopts BPMN. We adopt DMN for decisions. SHACL is adopted for records.\n";
+  assert.deepEqual(refusals(await run(view, [])).map((r) => r.slice(0, 2)), ["A1", "A1", "A1"]);
+  const records = [
+    record("bpmn", "adopted", "Business Process Model and Notation"), record("dmn", "adopted", "Decision Model and Notation"),
+    record("shacl", "adopted", "Shapes Constraint Language"),
+  ];
+  const mentions = await run(view, records);
+  assert.deepEqual(mentions.map((m) => m.record?.id), ["bpmn", "dmn", "shacl"]);
+  assert.deepEqual(refusals(mentions), []);
+});
