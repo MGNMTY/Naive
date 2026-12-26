@@ -59,6 +59,20 @@ const caseFor = (read: Read, d: Rec): Item["from"] | null => {
   const goals = met.flatMap((r) => read(Goal).filter((g) => stands(g) && letsIn(said(r, "derives_from[]"), g, read(Goal))));
   return met.length ? [[DecisionRecord, [d]], [Requirement, met], [Goal, [...new Set(goals)]], [SpendRegister, read(SpendRegister).filter(stands)]] : null;
 };
+/** The bills, needs and goals a reason of this case may point at. */
+const grounds = (item: Item): readonly string[] => item.from.filter(([t]) => t.id !== DecisionRecord.id).flatMap(([, rs]) => rs.map((r) => r.id));
+type Reason = { readonly claim?: unknown; readonly citations?: readonly { readonly ref?: unknown }[] };
+const reasonsOf = (value: Rec["value"]): readonly Reason[] => (value["reasons"] ?? []) as readonly Reason[];
+/** Whether a reason was given for this case: it points at one of its bills, needs or goals. */
+const isOfCase = (x: Reason, item: Item): boolean => (x.citations ?? []).some((c) => grounds(item).includes(String(c.ref)));
+/** Whether somebody else gave a reason: it points at nothing, or only at files. One of this activity's own always names a record, which may be gone by now. */
+const isOfOthers = (x: Reason): boolean => (x.citations ?? []).every((c) => String(c.ref).includes("/"));
+/** A reason has no id, so it is known by its place, and one that somebody else gave has to keep the place it has. */
+const movesAReason = (draft: Rec["value"], item: Item): string | null => {
+  const stood = item.from.filter(([t]) => t.id === DecisionRecord.id).flatMap(([, rs]) => rs).flatMap((d) => reasonsOf(d.value)), now = reasonsOf(draft);
+  const n = stood.findIndex((x, i) => isOfOthers(x) && now[i]?.claim !== x.claim);
+  return n < 0 ? null : `reason ${n + 1} was given by somebody else, so it stays in its place and says ${JSON.stringify(stood[n]!.claim)}`;
+};
 const casesOf = (read: Read, f: Facts, id: (_d: Rec) => string): readonly Item[] => cases(read, f).flatMap((d) => { const from = caseFor(read, d); return from ? [{ about: id(d), from }] : []; });
 
 export const businessCases: readonly [Writing, How] = [specOf(writing, E8_1_4_7), {
@@ -70,10 +84,12 @@ export const businessCases: readonly [Writing, How] = [specOf(writing, E8_1_4_7)
       question: "What does this work cost to put in place, how large must each gain be for the money to be well spent, and who answers for those gains?",
     },
     [DecisionRecord.id]: {
-      prompt: "Give the reasons a person needs before they decide about the money: how things stand today and what that costs, why they can't stay so, what speaks for spending it and what speaks against. Point each reason at the bill, need or goal it can be checked in. If nothing is paid today, say that every cost is new money. Do not answer the question.",
+      prompt: "Give the reasons a person needs before they decide about the money: how things stand today and what that costs, why they can't stay so, what speaks for spending it and what speaks against. Point each reason at the bill, need or goal it can be checked in. If nothing is paid today, say that every cost is new money. Where reasons stand already that point at none of these, repeat them first, word for word, in the same order and without what they point at. Do not answer the question.",
       items: (read, f) => casesOf(read, f, (d) => d.id),
       question: "Which design does the money go to, or is none of them worth it?",
       yes: () => ({ status: "decided" }),
+      refuse: movesAReason,
+      written: (r, item) => reasonsOf(r.value).some((x) => isOfCase(x, item)),
     },
   },
 }];
@@ -89,7 +105,7 @@ export const roadmaps: readonly [Writing, How] = [specOf(writing, E8_1_4_9), {
   title: "Develop transformation roadmap",
   parts: {
     [StrategicInitiative.id]: {
-      prompt: "Set out the stages of the move in the inputs, in the order they come. Name each stage by what will be true when it is reached, taken from what the projects deliver and the design that was chosen. An old system has to be replaced before its supplier stops fixing it. Do not promise a stage that no project in the inputs works on.",
+      prompt: "Set out the stages of the move in the inputs, in the order they come. Name each stage by what will be true when it is reached, taken from what the projects deliver and the design that was chosen. An old system has to be replaced before its supplier stops fixing it. Where the move has stages already, keep them first and in their order, and change one only where the work behind it changed. Do not promise a stage that no project in the inputs works on.",
       items: (read, f) => ownFirst(read(StrategicInitiative).filter(stands), MOVE).flatMap((m): readonly Item[] => {
         const work = read(Project).filter((p) => isWorkOnIt(p) && letsIn(said(p, "portfolio"), m, every(f, StrategicInitiative)));
         const yes = read(DecisionRecord).filter(agreed), paid = work.filter((p) => askedFor(p, yes).length);
@@ -97,6 +113,8 @@ export const roadmaps: readonly [Writing, How] = [specOf(writing, E8_1_4_9), {
         return paid.length ? [{ about: m.id, from: [[StrategicInitiative, [m]], [DecisionRecord, answers], [Project, paid], [ConfigurationItem, systems(read)]] }] : [];
       }),
       question: "On which day does the first piece of work begin, by which day is each stage reached, and when is the last old way of working over?",
+      // One stage with a day says nothing about the others.
+      said: (r) => ((r.value["milestones"] ?? []) as readonly { readonly status?: string; readonly due?: string }[]).every((x) => x.status !== "planned" || Boolean(x.due)),
     },
   },
 }];

@@ -66,3 +66,19 @@ test("a round of ideas is one a quarter, and one that still waits for an answer 
   assert.deepEqual(about(rec("systems-ideas-2025-q4", { status: "decided" })).map((i) => [i.about, linksTo(i, ConfigurationItem)]), [["systems-ideas-2026-q1", ["ends"]]]);
   assert.deepEqual(about(rec("systems-ideas-2025-q4", { status: "open" })).map((i) => i.about), ["systems-ideas-2025-q4"]);
 });
+
+test("a reason somebody else gave is not the case's own, and stays where it stands", () => {
+  const theirs = { claim: "test value of somebody else", kind: "context", citations: [{ ref: "strategy/problem.json" }] }, own = { claim: "test value of the case", kind: "for", citations: [{ ref: "one" }] };
+  const part = businessCases[1].parts[DecisionRecord.id]!, items = (reasons: readonly object[]) => part.items(...business([DecisionRecord, [rec("design", { status: "open", reasons })]], [Requirement, [rec("one")]]));
+  const [item] = items([theirs]), after = rec("design", { reasons: [theirs, own] });
+  assert.deepEqual([part.written!(rec("design", { reasons: [theirs] }), item!), part.written!(after, item!)], [false, true]);
+  assert.match(part.refuse!({ reasons: [own] }, item!) ?? "", /reason 1 was given by somebody else/);
+  assert.equal(part.refuse!(after.value, item!), null);
+  // One of its own may say something else once a bill it pointed at is gone.
+  assert.equal(part.refuse!({ reasons: [own] }, items([{ ...own, claim: "test value from before", citations: [{ ref: "gone-bill" }] }])[0]!), null);
+});
+
+test("a roadmap still waits for a person while one planned stage has no day", () => {
+  const said = (...milestones: readonly object[]) => roadmaps[1].parts[StrategicInitiative.id]!.said!(rec("move", { milestones }), { about: "move", from: [] }), dated = { name: "test value", due: "2026-06-01", status: "planned" };
+  assert.deepEqual([said(dated), said(dated, { name: "test value", status: "planned" }), said(dated, { name: "test value", status: "dropped" })], [true, false, true]);
+});
