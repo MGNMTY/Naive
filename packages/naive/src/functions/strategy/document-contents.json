@@ -39,7 +39,8 @@
      "state": "absent",
      "fix": "add-field",
      "note": "competitor gains strategy, a sentence on the play it is running; next_move.prediction is the next move, not the current strategy",
-     "fields": []
+     "fields": [],
+     "holder": "competitor"
     },
     {
      "item": "Its strengths and weaknesses set against ours",
@@ -48,7 +49,8 @@
      "note": "does and does_not list features next to our product, not a judgment of strength or weakness against a named capability of ours; competitor gains versus_us",
      "fields": [
       "competitor.does"
-     ]
+     ],
+     "holder": "competitor"
     }
    ]
   },
@@ -81,7 +83,8 @@
      "note": "price per rival is held; no process or performance measure can be set against a named rival; competitor gains benchmarks (metric, ours, theirs, as of)",
      "fields": [
       "competitor.price.text"
-     ]
+     ],
+     "holder": "competitor"
     },
     {
      "item": "What each force means for the business",
@@ -90,7 +93,8 @@
      "note": "note is a reader's aside on the cell, not the implication; anatomy-cell gains implication so each force says what it means for this business",
      "fields": [
       "industry-anatomy.cells.rivalry.note"
-     ]
+     ],
+     "holder": "industry-anatomy"
     }
    ]
   },
@@ -120,14 +124,16 @@
      "state": "absent",
      "fix": "add-field",
      "note": "competitor gains switching_cost, what the customer gives up or pays to move off the alternative",
-     "fields": []
+     "fields": [],
+     "holder": "competitor"
     },
     {
      "item": "The go or no-go that follows with its reason",
      "state": "absent",
      "fix": "other-record",
      "note": "the decision record holds a question, an option and a reason; competitor.stance is the venture's posture toward one rival, not a go or no-go, and this activity writes no decision",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     }
    ]
   },
@@ -160,21 +166,24 @@
      "note": "source names the record it rests on; no date sits on a trend, only market-analysis.updated on the whole record; trends[] gains as_of",
      "fields": [
       "market-analysis.trends[].source"
-     ]
+     ],
+     "holder": "market-analysis"
     },
     {
      "item": "The immediate value chain",
      "state": "absent",
      "fix": "add-field",
      "note": "nothing names the steps from supplier to buyer or who occupies each; industry-anatomy's supplier_power and buyer_power grade the chain's strength without describing it; market-analysis gains value_chain",
-     "fields": []
+     "fields": [],
+     "holder": "market-analysis"
     },
     {
      "item": "By geography the rates, taxes, energy prices and employment that move the numbers",
      "state": "absent",
      "fix": "add-field",
      "note": "neither record carries a geography or any indicator series; market-analysis gains indicators (geography, indicator, value, source, as of)",
-     "fields": []
+     "fields": [],
+     "holder": "market-analysis"
     }
    ]
   },
@@ -198,7 +207,8 @@
      "note": "request.about names the duty and who imposes it in one prose string and request.wants names obligation; the obligation record (title, kind, authority, basis) is the real holder and this activity does not write it; no field holds a region, and industry-anatomy.cells.regulation is one industry-wide grade",
      "fields": [
       "request.about"
-     ]
+     ],
+     "holder": "obligation"
     },
     {
      "item": "What it requires or forbids",
@@ -207,14 +217,16 @@
      "note": "prose only; obligation.basis and obligation.kind hold it as a field, and the activity only asks for one",
      "fields": [
       "request.about"
-     ]
+     ],
+     "holder": "obligation"
     },
     {
      "item": "How likely and how large its impact",
      "state": "absent",
      "fix": "other-record",
      "note": "the risk record holds likelihood and impact; nothing the activity writes does, and request carries neither",
-     "fields": []
+     "fields": [],
+     "holder": "risk"
     },
     {
      "item": "What is still unknown",
@@ -223,7 +235,8 @@
      "note": "status unknown marks the one industry-wide regulation cell, not an open question per rule; research-synthesis.open_questions would hold it and this activity does not write it",
      "fields": [
       "industry-anatomy.cells.regulation.status"
-     ]
+     ],
+     "holder": "research-synthesis"
     }
    ]
   },
@@ -244,28 +257,32 @@
      "state": "absent",
      "fix": "add-field",
      "note": "industry-anatomy's cells are fixed by additionalProperties false to regulation, cost_of_error, capital_intensity, time_to_revenue_days, clockspeed and the five forces; there is no ecological cell at all; industry-anatomy gains environment, a list of factors with a horizon",
-     "fields": []
+     "fields": [],
+     "holder": "industry-anatomy"
     },
     {
      "item": "Its source",
      "state": "absent",
      "fix": "add-field",
      "note": "anatomy-cell carries evidence, but with no factor to attach it to nothing holds the source of an ecological claim",
-     "fields": []
+     "fields": [],
+     "holder": "industry-anatomy"
     },
     {
      "item": "Whether it bears on the business or the business on it",
      "state": "absent",
      "fix": "add-field",
      "note": "double materiality has no representation anywhere in the record; each factor needs a direction (inward, outward, both)",
-     "fields": []
+     "fields": [],
+     "holder": "industry-anatomy"
     },
     {
      "item": "Who was consulted",
      "state": "absent",
      "fix": "add-field",
      "note": "no field names the stakeholders asked; each factor needs consulted",
-     "fields": []
+     "fields": [],
+     "holder": "industry-anatomy"
     }
    ]
   },
@@ -295,7 +312,8 @@
      "state": "absent",
      "fix": "add-field",
      "note": "trends[] has no date field; same missing field as 1.1.1.4",
-     "fields": []
+     "fields": [],
+     "holder": "market-analysis"
     },
     {
      "item": "With its source and the signal it rests on",
@@ -304,7 +322,8 @@
      "note": "source names a record; what was actually observed, the signal, is not held; trends[] gains signal",
      "fields": [
       "market-analysis.trends[].source"
-     ]
+     ],
+     "holder": "market-analysis"
     },
     {
      "item": "What each would change for the offer",
@@ -313,7 +332,8 @@
      "note": "why_now says why now is the time for the business, not what the shift changes about the offer; trends[] gains implication",
      "fields": [
       "market-analysis.trends[].why_now"
-     ]
+     ],
+     "holder": "market-analysis"
     }
    ]
   },
@@ -334,28 +354,32 @@
      "state": "absent",
      "fix": "add-field",
      "note": "industry-anatomy holds only clockspeed, how fast an industry's products change; no per-technology entry exists; industry-anatomy gains technologies",
-     "fields": []
+     "fields": [],
+     "holder": "industry-anatomy"
     },
     {
      "item": "Its readiness level with the evidence",
      "state": "absent",
      "fix": "add-field",
      "note": "no readiness level anywhere; technologies[] gains readiness as an anatomy-cell so it carries evidence and a date",
-     "fields": []
+     "fields": [],
+     "holder": "industry-anatomy"
     },
     {
      "item": "What adoption would cost",
      "state": "absent",
      "fix": "add-field",
      "note": "technologies[] gains adoption_cost",
-     "fields": []
+     "fields": [],
+     "holder": "industry-anatomy"
     },
     {
      "item": "The step that must come before it can be relied on",
      "state": "absent",
      "fix": "add-field",
      "note": "technologies[] gains next_step",
-     "fields": []
+     "fields": [],
+     "holder": "industry-anatomy"
     }
    ]
   },
@@ -385,7 +409,8 @@
      "state": "absent",
      "fix": "add-field",
      "note": "segments[] holds name, icp and size only; no geography and no breakdown by make-up; market-analysis gains composition on a segment",
-     "fields": []
+     "fields": [],
+     "holder": "market-analysis"
     },
     {
      "item": "Each figure with the data set it came from and the date",
@@ -401,7 +426,8 @@
      "state": "absent",
      "fix": "other-record",
      "note": "icp is a pointer to the customer profile record that would hold the buying characteristics, and this activity writes no icp record market-analysis.segments[].icp points at an icp profile and holds no characteristic itself.",
-     "fields": []
+     "fields": [],
+     "holder": "icp"
     }
    ]
   },
@@ -423,28 +449,32 @@
      "state": "absent",
      "fix": "other-record",
      "note": "research-synthesis.question holds exactly this and the activity does not write it; request.about is what is asked of another function, not the search question",
-     "fields": []
+     "fields": [],
+     "holder": "research-synthesis"
     },
     {
      "item": "The search and its scope",
      "state": "absent",
      "fix": "other-record",
      "note": "research-synthesis.searches[] holds query, where, on and results; nothing the activity writes records a search",
-     "fields": []
+     "fields": [],
+     "holder": "research-synthesis"
     },
     {
      "item": "Who holds what in the field",
      "state": "absent",
      "fix": "other-record",
      "note": "ip-asset holds a right with its holder, classification and numbers and can hold a third party's; the activity does not write it, and industry-anatomy has no field for it",
-     "fields": []
+     "fields": [],
+     "holder": "ip-asset"
     },
     {
      "item": "Where it is crowded and where it is open",
      "state": "absent",
      "fix": "add-field",
      "note": "no density or whitespace field exists in any record the activity writes; industry-anatomy gains ip_crowding per classification",
-     "fields": []
+     "fields": [],
+     "holder": "industry-anatomy"
     },
     {
      "item": "What needs counsel",
@@ -550,7 +580,8 @@
      "note": "the record points at the raw transcript where the questions sit; no field names them; pre-registration.method.asked_or_observed holds them and is written by 1.1.2.1",
      "fields": [
       "validation-interview.transcript.source"
-     ]
+     ],
+     "holder": "pre-registration"
     },
     {
      "item": "Who was asked and how they were reached",
@@ -559,7 +590,8 @@
      "note": "person is an anonymised reference and icp the profile; how they were reached is not held; pre-registration.method.recruitment holds it and is written by 1.1.2.1",
      "fields": [
       "validation-interview.person"
-     ]
+     ],
+     "holder": "pre-registration"
     },
     {
      "item": "What they said in their own words, with counts",
@@ -568,7 +600,8 @@
      "note": "the words are held per interview in problems[].note, bottlenecks and validation-problem.statement; no count across interviews exists; research-synthesis.findings[].supported_by holds counts and this activity does not write it",
      "fields": [
       "validation-interview.problems[].note"
-     ]
+     ],
+     "holder": "research-synthesis"
     },
     {
      "item": "Which needs today's offers already meet",
@@ -601,42 +634,48 @@
      "note": "population is one sentence on who was studied, not a profile per segment; the icp record is the holder and this activity does not write it",
      "fields": [
       "research-synthesis.population"
-     ]
+     ],
+     "holder": "icp"
     },
     {
      "item": "Its traits",
      "state": "absent",
      "fix": "other-record",
      "note": "research-synthesis has no field for a segment's traits; icp",
-     "fields": []
+     "fields": [],
+     "holder": "icp"
     },
     {
      "item": "Its needs in order of weight",
      "state": "absent",
      "fix": "other-record",
      "note": "findings[] has confidence, how strongly a finding is held, which is not the weight of a need, and no ordering; icp must carry ranked needs",
-     "fields": []
+     "fields": [],
+     "holder": "icp"
     },
     {
      "item": "What triggers a purchase",
      "state": "absent",
      "fix": "other-record",
      "note": "icp",
-     "fields": []
+     "fields": [],
+     "holder": "icp"
     },
     {
      "item": "Who else decides",
      "state": "absent",
      "fix": "other-record",
      "note": "validation-pricing.buyer names who pays and the buying unit is held nowhere; this activity writes neither",
-     "fields": []
+     "fields": [],
+     "holder": "icp"
     },
     {
      "item": "Who is not a fit",
      "state": "absent",
      "fix": "other-record",
      "note": "no anti-profile field exists; icp",
-     "fields": []
+     "fields": [],
+     "holder": "icp"
     }
    ]
   },
@@ -657,28 +696,32 @@
      "state": "absent",
      "fix": "other-record",
      "note": "constraints holds must_not[] and nothing else; the product record holds offerings and this activity does not write it",
-     "fields": []
+     "fields": [],
+     "holder": "product"
     },
     {
      "item": "Its people",
      "state": "absent",
      "fix": "other-record",
      "note": "the people record",
-     "fields": []
+     "fields": [],
+     "holder": "people"
     },
     {
      "item": "Its assets",
      "state": "absent",
      "fix": "other-record",
      "note": "fixed-asset and ip-asset",
-     "fields": []
+     "fields": [],
+     "holder": "fixed-asset"
     },
     {
      "item": "Its relationships",
      "state": "absent",
      "fix": "other-record",
      "note": "party and relationship",
-     "fields": []
+     "fields": [],
+     "holder": "party"
     },
     {
      "item": "Its operating conditions",
@@ -687,14 +730,16 @@
      "note": "a must_not is a limit the business sets, not the condition it works under; constraints gains operating_conditions, or the profile moves to a record of its own",
      "fields": [
       "constraints.must_not[].statement"
-     ]
+     ],
+     "holder": "constraints"
     },
     {
      "item": "The few attributes that set it apart",
      "state": "absent",
      "fix": "other-record",
      "note": "swot.strengths[], written by 1.1.3.6, is the nearest holder; this activity writes nothing that can hold a distinguishing attribute",
-     "fields": []
+     "fields": [],
+     "holder": "swot"
     }
    ]
   },
@@ -715,28 +760,32 @@
      "state": "absent",
      "fix": "other-record",
      "note": "the process record (capabilities/processes) holds a process with its purpose, owner and steps; the activity writes only constraints",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "How each is measured",
      "state": "absent",
      "fix": "other-record",
      "note": "process.measures",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "How well each performs today",
      "state": "absent",
      "fix": "other-record",
      "note": "process.measures.cycle_time_days and first_pass_yield",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "Where it fails",
      "state": "absent",
      "fix": "other-record",
      "note": "process.measures.rework_rate and swot.weaknesses; constraints.must_not is a prohibition, not a failure",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     }
    ]
   },
@@ -757,42 +806,48 @@
      "state": "absent",
      "fix": "other-record",
      "note": "process.steps[]; constraints cannot hold a procedure",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "Its cycle time",
      "state": "absent",
      "fix": "other-record",
      "note": "process.measures.cycle_time_days",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "Its waiting",
      "state": "absent",
      "fix": "add-field",
      "note": "no record holds wait time: process.measures has runs, cycle_time_days, rework_rate and first_pass_yield only; process.measures gains wait_time_days",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "Its rework",
      "state": "absent",
      "fix": "other-record",
      "note": "process.measures.rework_rate",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "Its output, measured",
      "state": "absent",
      "fix": "other-record",
      "note": "process.measures.runs and first_pass_yield",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "Kept so a later change has something to be measured against",
      "state": "absent",
      "fix": "add-field",
      "note": "process.measures.as_of dates one reading and the next reading overwrites it; process needs a frozen baseline kept beside the current measures",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     }
    ]
   },
@@ -811,35 +866,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "the element's outputs slot is a hole: it writes no record at all. connection holds the system and its capability cluster and the activity only reads it",
-     "fields": []
+     "fields": [],
+     "holder": "connection"
     },
     {
      "item": "The purpose it actually serves",
      "state": "absent",
      "fix": "add-field",
      "note": "connection gains actual_use, what the system is really used for next to the cluster it was taken for",
-     "fields": []
+     "fields": [],
+     "holder": "connection"
     },
     {
      "item": "Its remaining service life",
      "state": "absent",
      "fix": "add-field",
      "note": "connection gains service_life",
-     "fields": []
+     "fields": [],
+     "holder": "connection"
     },
     {
      "item": "What it costs to keep",
      "state": "absent",
      "fix": "add-field",
      "note": "connection gains run_cost",
-     "fields": []
+     "fields": [],
+     "holder": "connection"
     },
     {
      "item": "Whether to keep, fix or drop it",
      "state": "absent",
      "fix": "other-record",
      "note": "the decision record; nothing holds a disposition today",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     }
    ]
   },
@@ -858,28 +918,32 @@
      "state": "absent",
      "fix": "other-record",
      "note": "the element's outputs slot is a hole: it writes no record. financial-statement.kind is exactly balance-sheet, profit-or-loss, cash-flow and changes-in-equity, and the activity does not write it",
-     "fields": []
+     "fields": [],
+     "holder": "financial-statement"
     },
     {
      "item": "Liquidity as it stands",
      "state": "absent",
      "fix": "other-record",
      "note": "money-summary holds cash, monthly flows and runway_months; the activity reads it and writes nothing",
-     "fields": []
+     "fields": [],
+     "holder": "money-summary"
     },
     {
      "item": "The date each was read",
      "state": "absent",
      "fix": "other-record",
      "note": "financial-statement.period_end and money-summary.as_of and synced_at",
-     "fields": []
+     "fields": [],
+     "holder": "financial-statement"
     },
     {
      "item": "What the position allows the business to commit",
      "state": "absent",
      "fix": "add-field",
      "note": "no record holds a commitment capacity; money-summary gains committable, the amount the position allows to be committed and what that rests on",
-     "fields": []
+     "fields": [],
+     "holder": "money-summary"
     }
    ]
   },
@@ -909,7 +973,8 @@
      "state": "absent",
      "fix": "add-field",
      "note": "a strength has item, evidence and action only; evidence is the records that show it, not the resource base; swot.strengths[] gains basis",
-     "fields": []
+     "fields": [],
+     "holder": "swot"
     },
     {
      "item": "The evidence that it is hard to copy",
@@ -918,7 +983,8 @@
      "note": "evidence shows the strength is real, not that a rival cannot copy it; swot.strengths[] gains inimitability, the VRIO test the item passes",
      "fields": [
       "swot.strengths[].evidence"
-     ]
+     ],
+     "holder": "swot"
     },
     {
      "item": "The value proposition it could become",
@@ -927,7 +993,8 @@
      "note": "action is what the business will do about it; the value-proposition record exists and this activity does not write it",
      "fields": [
       "swot.strengths[].action"
-     ]
+     ],
+     "holder": "value-proposition"
     }
    ]
   },
@@ -957,14 +1024,16 @@
      "state": "absent",
      "fix": "other-record",
      "note": "vision has statement, end_state, horizon and updated only; the goal record holds goals and this activity does not write one",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "The activities that reach them",
      "state": "absent",
      "fix": "other-record",
      "note": "nothing in vision holds an activity; the goal record is the nearest holder",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "The date it was set",
@@ -973,14 +1042,16 @@
      "note": "updated is when a person last changed it, so the date it was set is lost on the first edit; vision gains set_on",
      "fields": [
       "vision.updated"
-     ]
+     ],
+     "holder": "vision"
     },
     {
      "item": "What would change it",
      "state": "absent",
      "fix": "add-field",
      "note": "vision gains revisit_if, what would make the business change it; horizon is only the year it should be reached by",
-     "fields": []
+     "fields": [],
+     "holder": "vision"
     }
    ]
   },
@@ -1002,28 +1073,32 @@
      "state": "absent",
      "fix": "other-record",
      "note": "both outputs are owed placeholders with no schema, so the activity stores nothing; project-stakeholder-register holds name, party, person and role",
-     "fields": []
+     "fields": [],
+     "holder": "project-stakeholder-register"
     },
     {
      "item": "What each wants and fears",
      "state": "absent",
      "fix": "other-record",
      "note": "project-stakeholder-register.interest, what they stand to gain or lose in their terms",
-     "fields": []
+     "fields": [],
+     "holder": "project-stakeholder-register"
     },
     {
      "item": "Where each stands on the vision",
      "state": "absent",
      "fix": "other-record",
      "note": "project-stakeholder-register.attitude, champion to blocker, read from what they have done",
-     "fields": []
+     "fields": [],
+     "holder": "project-stakeholder-register"
     },
     {
      "item": "The constraints each brings",
      "state": "absent",
      "fix": "other-record",
      "note": "project-stakeholder-register.needs and constraints.must_not",
-     "fields": []
+     "fields": [],
+     "holder": "project-stakeholder-register"
     }
    ]
   },
@@ -1044,28 +1119,32 @@
      "state": "absent",
      "fix": "other-record",
      "note": "request holds wants, about, from and status; no record holds the text of a one-pager, and vision.statement, written by 1.1.4.1, is one sentence",
-     "fields": []
+     "fields": [],
+     "holder": "document-passages"
     },
     {
      "item": "The version made for each audience and channel",
      "state": "absent",
      "fix": "other-record",
      "note": "stakeholder-update carries an audience from the one audience vocabulary and is the nearest holder, though it is a periodic investor update; the activity writes neither it nor anything per audience",
-     "fields": []
+     "fields": [],
+     "holder": "stakeholder-update"
     },
     {
      "item": "When it went out",
      "state": "absent",
      "fix": "other-record",
      "note": "stakeholder-update.sent_on; request.raised is when the ask was raised, not when the pack went out",
-     "fields": []
+     "fields": [],
+     "holder": "stakeholder-update"
     },
     {
      "item": "What came back",
      "state": "absent",
      "fix": "other-record",
      "note": "validation-feedback holds a reader's answers; nothing the activity writes can hold a response",
-     "fields": []
+     "fields": [],
+     "holder": "validation-feedback"
     }
    ]
   },
@@ -1088,14 +1167,16 @@
      "note": "kind, structure and target hold the shape; no field holds why now, and decision only points at where the choice was made; corporate-transaction gains why_now",
      "fields": [
       "corporate-transaction.kind"
-     ]
+     ],
+     "holder": "corporate-transaction"
     },
     {
      "item": "What the market says",
      "state": "absent",
      "fix": "other-record",
      "note": "market-analysis holds sizes, segments and trends and this activity does not write it",
-     "fields": []
+     "fields": [],
+     "holder": "market-analysis"
     },
     {
      "item": "The internal readiness of processes, finances, systems and people",
@@ -1104,14 +1185,16 @@
      "note": "diligence is defined as what was asked of the other side's record, so the areas financial, technology, people and operations point outward; corporate-transaction gains readiness for the business's own side",
      "fields": [
       "corporate-transaction.diligence[].finding"
-     ]
+     ],
+     "holder": "corporate-transaction"
     },
     {
      "item": "The practices the change would have to follow",
      "state": "absent",
      "fix": "other-record",
      "note": "nothing holds the standards a restructuring must follow; constraints.must_not and obligation are the holders and the activity writes neither",
-     "fields": []
+     "fields": [],
+     "holder": "obligation"
     }
    ]
   },
@@ -1134,7 +1217,8 @@
      "note": "the area enum is financial, legal, tax, technology, people, customers, operations and property, so corporate records, contracts, intellectual property and litigation have no value of their own and fall into legal or property",
      "fields": [
       "corporate-transaction.diligence[].area"
-     ]
+     ],
+     "holder": "corporate-transaction"
     },
     {
      "item": "What was verified",
@@ -1152,14 +1236,16 @@
      "note": "cleared false says a question is unsettled, not that it could not be answered because records were refused or do not exist; diligence[] gains not_verified with a reason",
      "fields": [
       "corporate-transaction.diligence[].cleared"
-     ]
+     ],
+     "holder": "corporate-transaction"
     },
     {
      "item": "The risk each gap leaves",
      "state": "absent",
      "fix": "other-record",
      "note": "no field on a diligence line holds a risk, and conditions holds what must be true before close, not exposure; the risk record is the holder and this activity does not write it",
-     "fields": []
+     "fields": [],
+     "holder": "risk"
     }
    ]
   },
@@ -1184,7 +1270,8 @@
      "note": "the enum covers acquisition, merger, divestiture, investment, joint-venture, restructuring and wind-down; standing alone has no value, de-merger is only approximated; and one record is one deal, so the set compared is held only by the restructuring decision, which has no schema",
      "fields": [
       "corporate-transaction.kind"
-     ]
+     ],
+     "holder": "corporate-transaction"
     },
     {
      "item": "Its terms",
@@ -1202,14 +1289,16 @@
      "note": "consideration is what is paid or received today; no field holds the expected return; corporate-transaction gains expected_return",
      "fields": [
       "corporate-transaction.consideration.value"
-     ]
+     ],
+     "holder": "corporate-transaction"
     },
     {
      "item": "The advice taken",
      "state": "absent",
      "fix": "add-field",
      "note": "nothing holds counsel's or a banker's advice; corporate-transaction gains advice with who gave it, on what and when",
-     "fields": []
+     "fields": [],
+     "holder": "corporate-transaction"
     },
     {
      "item": "The recommendation a person signs",
@@ -1218,7 +1307,8 @@
      "note": "decision points at where the founder chose and signed is a date; the recommendation itself belongs in the decision record, and the restructuring decision kind this activity records has no schema",
      "fields": [
       "corporate-transaction.decision"
-     ]
+     ],
+     "holder": "decision-record"
     }
    ]
   },
@@ -1257,21 +1347,24 @@
      "state": "absent",
      "fix": "add-field",
      "note": "mission has no geography field at all; add mission.places",
-     "fields": []
+     "fields": [],
+     "holder": "mission"
     },
     {
      "item": "How it makes money",
      "state": "absent",
      "fix": "other-record",
      "note": "business-model holds revenue streams; 1.4.1.1 writes it, this activity does not",
-     "fields": []
+     "fields": [],
+     "holder": "business-model"
     },
     {
      "item": "The capabilities under the offer rather than the offer itself",
      "state": "absent",
      "fix": "other-record",
      "note": "capability-cluster already exists; this activity should write it, since the whole point of the memo is capability not offer",
-     "fields": []
+     "fields": [],
+     "holder": "capability-cluster"
     }
    ]
   },
@@ -1310,21 +1403,24 @@
      "state": "absent",
      "fix": "other-record",
      "note": "goal exists and holds statement, kind and measures; this activity writes only mission",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "The period each goal covers",
      "state": "absent",
      "fix": "other-record",
      "note": "goal.horizon and goal.due hold it; not written here",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "Who agreed the goals",
      "state": "absent",
      "fix": "add-field",
      "note": "mission carries only updated, no approver; add mission.agreed_by",
-     "fields": []
+     "fields": [],
+     "holder": "mission"
     }
    ]
   },
@@ -1345,42 +1441,48 @@
      "state": "absent",
      "fix": "other-record",
      "note": "the output is an owed request kind with no schema; marketing-plan is the nearest existing home",
-     "fields": []
+     "fields": [],
+     "holder": "marketing-plan"
     },
     {
      "item": "The message and any branding",
      "state": "absent",
      "fix": "other-record",
      "note": "marketing-message and marketing-brand already exist",
-     "fields": []
+     "fields": [],
+     "holder": "marketing-message"
     },
     {
      "item": "The audiences in priority order",
      "state": "absent",
      "fix": "other-record",
      "note": "project-stakeholder-register or segment; no field anywhere orders audiences",
-     "fields": []
+     "fields": [],
+     "holder": "project-stakeholder-register"
     },
     {
      "item": "The channel for each audience",
      "state": "absent",
      "fix": "other-record",
      "note": "channel exists; nothing pairs a channel to an audience here",
-     "fields": []
+     "fields": [],
+     "holder": "channel"
     },
     {
      "item": "The activities with their time and cost",
      "state": "absent",
      "fix": "add-field",
      "note": "nothing holds a communication activity with a date and a cost; a communication-plan record is needed",
-     "fields": []
+     "fields": [],
+     "holder": "campaign"
     },
     {
      "item": "How success will be judged",
      "state": "absent",
      "fix": "other-record",
      "note": "metric exists; the request kind holds no measure",
-     "fields": []
+     "fields": [],
+     "holder": "metric"
     }
    ]
   },
@@ -1401,7 +1503,8 @@
      "state": "absent",
      "fix": "other-record",
      "note": "value-proposition is one singular record; no option record type exists anywhere. A strategic-option record is needed",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     },
     {
      "item": "The one customer segment the option is set against",
@@ -1410,14 +1513,16 @@
      "note": "holds icp ids only, and icp itself has no schema; segment holds the definition",
      "fields": [
       "value-proposition.for"
-     ]
+     ],
+     "holder": "segment"
     },
     {
      "item": "The customer's jobs, pains and gains",
      "state": "absent",
      "fix": "other-record",
      "note": "the whole customer side of the Value Proposition Canvas is missing; segment or a customer-profile record",
-     "fields": []
+     "fields": [],
+     "holder": "segment"
     },
     {
      "item": "The products, pain relievers and gain creators offered",
@@ -1426,14 +1531,16 @@
      "note": "one prose sentence, not the three parts; add value-proposition.offer.products, .pain_relievers, .gain_creators",
      "fields": [
       "value-proposition.statement"
-     ]
+     ],
+     "holder": "value-proposition"
     },
     {
      "item": "The fit between the two sides, stated",
      "state": "absent",
      "fix": "add-field",
      "note": "add value-proposition.fit; nothing records that the halves were matched",
-     "fields": []
+     "fields": [],
+     "holder": "value-proposition"
     }
    ]
   },
@@ -1455,28 +1562,32 @@
      "state": "absent",
      "fix": "other-record",
      "note": "neither swot nor bet holds a set of options; a strategic-option record is needed",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     },
     {
      "item": "The stated criteria the long list is filtered by",
      "state": "absent",
      "fix": "other-record",
      "note": "no screening criteria field exists; belongs on the strategic-option set",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     },
     {
      "item": "Each short-listed option costed over its horizon",
      "state": "absent",
      "fix": "other-record",
      "note": "bet.claim.threshold is a claim's line, not an appraisal; strategic-option needs cost and horizon",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     },
     {
      "item": "Each option weighed against doing nothing",
      "state": "absent",
      "fix": "other-record",
      "note": "no do-nothing baseline anywhere; strategic-option",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     },
     {
      "item": "The assumptions written down",
@@ -1496,7 +1607,8 @@
      "note": "a threat with an action, but no likelihood, impact or owner; risk already exists",
      "fields": [
       "swot.threats[].item"
-     ]
+     ],
+     "holder": "risk"
     },
     {
      "item": "The uncertainties",
@@ -1529,35 +1641,40 @@
      "note": "a pointer to icp ids, and icp has no schema; segment holds definition, market and size",
      "fields": [
       "value-proposition.for"
-     ]
+     ],
+     "holder": "segment"
     },
     {
      "item": "The roles in the buying group and what each one cares about",
      "state": "absent",
      "fix": "other-record",
      "note": "nothing models a buying group; project-stakeholder-register is the nearest, or a new buying-group record",
-     "fields": []
+     "fields": [],
+     "holder": "project-stakeholder-register"
     },
     {
      "item": "The trigger that starts a purchase",
      "state": "absent",
      "fix": "add-field",
      "note": "no buying-trigger field on any record this activity writes",
-     "fields": []
+     "fields": [],
+     "holder": "customer-journey"
     },
     {
      "item": "Who is not a fit",
      "state": "absent",
      "fix": "add-field",
      "note": "value-proposition has no exclusion; bet.rule.do_not_back is the pattern to copy",
-     "fields": []
+     "fields": [],
+     "holder": "value-proposition"
     },
     {
      "item": "What serving them would cost",
      "state": "absent",
      "fix": "other-record",
      "note": "no cost to serve anywhere; belongs on business-model or strategic-option",
-     "fields": []
+     "fields": [],
+     "holder": "business-model"
     }
    ]
   },
@@ -1580,7 +1697,8 @@
      "note": "ids only; segment.definition and segment.basis hold it",
      "fields": [
       "value-proposition.for"
-     ]
+     ],
+     "holder": "segment"
     },
     {
      "item": "The need the segment buys on",
@@ -1589,28 +1707,32 @@
      "note": "the promise, not the need; the customer problem record holds the need",
      "fields": [
       "value-proposition.statement"
-     ]
+     ],
+     "holder": "validation-problem"
     },
     {
      "item": "Where the segment is reached",
      "state": "absent",
      "fix": "other-record",
      "note": "channel exists; value-proposition names none",
-     "fields": []
+     "fields": [],
+     "holder": "channel"
     },
     {
      "item": "The price the segment will bear",
      "state": "absent",
      "fix": "other-record",
      "note": "price-list and validation-pricing exist; not written here",
-     "fields": []
+     "fields": [],
+     "holder": "validation-pricing"
     },
     {
      "item": "What one more customer would cost to win",
      "state": "absent",
      "fix": "add-field",
      "note": "no acquisition cost field on anything this writes",
-     "fields": []
+     "fields": [],
+     "holder": "business-model"
     }
    ]
   },
@@ -1633,14 +1755,16 @@
      "note": "prose only; no field names the activity being sourced",
      "fields": [
       "value-proposition.statement"
-     ]
+     ],
+     "holder": "value-proposition"
     },
     {
      "item": "The in-house, buy-in and mixed options judged side by side",
      "state": "absent",
      "fix": "other-record",
      "note": "no make-or-buy comparison anywhere; strategic-option",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     },
     {
      "item": "Evidence of capability, cost, risk transfer and control",
@@ -1650,7 +1774,8 @@
      "fields": [
       "value-proposition.proof_points[].claim",
       "value-proposition.proof_points[].source"
-     ]
+     ],
+     "holder": "value-proposition"
     },
     {
      "item": "The reason the chosen model wins",
@@ -1659,14 +1784,16 @@
      "note": "advantage is about the customer promise, not the sourcing choice",
      "fields": [
       "value-proposition.advantage"
-     ]
+     ],
+     "holder": "value-proposition"
     },
     {
      "item": "What the choice depends on",
      "state": "absent",
      "fix": "other-record",
      "note": "bet.premises is the right shape; not written here",
-     "fields": []
+     "fields": [],
+     "holder": "bet"
     }
    ]
   },
@@ -1687,42 +1814,48 @@
      "state": "absent",
      "fix": "other-record",
      "note": "ip-asset already exists; this activity writes a single value proposition instead",
-     "fields": []
+     "fields": [],
+     "holder": "ip-asset"
     },
     {
      "item": "Who owns each asset and how that is proved",
      "state": "absent",
      "fix": "other-record",
      "note": "ip-asset",
-     "fields": []
+     "fields": [],
+     "holder": "ip-asset"
     },
     {
      "item": "What protection it carries and where",
      "state": "absent",
      "fix": "other-record",
      "note": "ip-asset",
-     "fields": []
+     "fields": [],
+     "holder": "ip-asset"
     },
     {
      "item": "Its remaining life",
      "state": "absent",
      "fix": "other-record",
      "note": "ip-asset",
-     "fields": []
+     "fields": [],
+     "holder": "ip-asset"
     },
     {
      "item": "Its price",
      "state": "absent",
      "fix": "other-record",
      "note": "ip-asset or strategic-option",
-     "fields": []
+     "fields": [],
+     "holder": "ip-asset"
     },
     {
      "item": "What it would unlock or block",
      "state": "absent",
      "fix": "add-field",
      "note": "no field relates an asset to what it enables",
-     "fields": []
+     "fields": [],
+     "holder": "ip-asset"
     }
    ]
   },
@@ -1743,14 +1876,16 @@
      "state": "absent",
      "fix": "other-record",
      "note": "no technology or candidate record; strategic-option or a technology record",
-     "fields": []
+     "fields": [],
+     "holder": "bet"
     },
     {
      "item": "The readiness level it sits at now",
      "state": "absent",
      "fix": "add-field",
      "note": "nothing holds a TRL; add it to the technology record",
-     "fields": []
+     "fields": [],
+     "holder": "bet"
     },
     {
      "item": "The evidence for that level",
@@ -1759,21 +1894,24 @@
      "note": "proof points cite records but are not tied to a readiness level",
      "fields": [
       "value-proposition.proof_points[].source"
-     ]
+     ],
+     "holder": "bet"
     },
     {
      "item": "What the next level demands in money and time",
      "state": "absent",
      "fix": "add-field",
      "note": "no cost or date field",
-     "fields": []
+     "fields": [],
+     "holder": "bet"
     },
     {
      "item": "What fails if it never arrives",
      "state": "absent",
      "fix": "other-record",
      "note": "bet.falsified_by and risk are the right shapes; not written here",
-     "fields": []
+     "fields": [],
+     "holder": "bet"
     }
    ]
   },
@@ -1794,35 +1932,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "no ESG topic record exists at all; a material-topic record is needed",
-     "fields": []
+     "fields": [],
+     "holder": null
     },
     {
      "item": "Each topic scored for the impact the business has",
      "state": "absent",
      "fix": "add-field",
      "note": "no impact score field",
-     "fields": []
+     "fields": [],
+     "holder": null
     },
     {
      "item": "Each topic scored for the money it stands to gain or lose",
      "state": "absent",
      "fix": "add-field",
      "note": "the second half of double materiality is unheld",
-     "fields": []
+     "fields": [],
+     "holder": "risk"
     },
     {
      "item": "The stakeholders consulted",
      "state": "absent",
      "fix": "other-record",
      "note": "project-stakeholder-register exists; value-proposition names no consultee",
-     "fields": []
+     "fields": [],
+     "holder": "project-stakeholder-register"
     },
     {
      "item": "The thresholds used",
      "state": "absent",
      "fix": "other-record",
      "note": "bet.claim.threshold with set_by is the pattern; not written here",
-     "fields": []
+     "fields": [],
+     "holder": "bet"
     }
    ]
   },
@@ -1843,35 +1986,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "market-study and segment.market exist; value-proposition holds one statement, not a market list",
-     "fields": []
+     "fields": [],
+     "holder": "market-study"
     },
     {
      "item": "The local presence or partner each market needs",
      "state": "absent",
      "fix": "other-record",
      "note": "partner and org-unit exist; not written here",
-     "fields": []
+     "fields": [],
+     "holder": "partner"
     },
     {
      "item": "The rules and standards that apply",
      "state": "absent",
      "fix": "other-record",
      "note": "obligation and standard already exist",
-     "fields": []
+     "fields": [],
+     "holder": "obligation"
     },
     {
      "item": "How customers there are reached and paid",
      "state": "absent",
      "fix": "other-record",
      "note": "channel and price-list",
-     "fields": []
+     "fields": [],
+     "holder": "channel"
     },
     {
      "item": "What support must sit in country",
      "state": "absent",
      "fix": "other-record",
      "note": "org-unit or service-level",
-     "fields": []
+     "fields": [],
+     "holder": "org-unit"
     }
    ]
   },
@@ -1894,35 +2042,40 @@
      "note": "prose; no field names the function or process being centralized",
      "fields": [
       "value-proposition.statement"
-     ]
+     ],
+     "holder": "value-proposition"
     },
     {
      "item": "The present cost and service level of doing it in each unit",
      "state": "absent",
      "fix": "other-record",
      "note": "org-unit holds no cost and service-level is not written here",
-     "fields": []
+     "fields": [],
+     "holder": "org-unit"
     },
     {
      "item": "The cost and service level of the shared alternative",
      "state": "absent",
      "fix": "other-record",
      "note": "same, for the counterfactual",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     },
     {
      "item": "The migration cost",
      "state": "absent",
      "fix": "add-field",
      "note": "no one-off cost field anywhere",
-     "fields": []
+     "fields": [],
+     "holder": "budget"
     },
     {
      "item": "The standards both sides would be held to",
      "state": "absent",
      "fix": "other-record",
      "note": "standard and service-level exist",
-     "fields": []
+     "fields": [],
+     "holder": "service-level"
     }
    ]
   },
@@ -1943,35 +2096,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "process already exists; value-proposition cannot hold steps",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "Wait times and rework",
      "state": "absent",
      "fix": "add-field",
      "note": "no time or rework field on process-related records this writes",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "The value-adding steps marked off from the rest",
      "state": "absent",
      "fix": "add-field",
      "note": "no value-add flag anywhere",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "The present measure",
      "state": "absent",
      "fix": "other-record",
      "note": "metric and metric-reading exist",
-     "fields": []
+     "fields": [],
+     "holder": "metric"
     },
     {
      "item": "The future state with the gain it would give",
      "state": "absent",
      "fix": "other-record",
      "note": "strategic-option or goal.measures[].target",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     }
    ]
   },
@@ -1992,49 +2150,56 @@
      "state": "absent",
      "fix": "other-record",
      "note": "long-term-strategy has no schema; partner exists and holds the parties",
-     "fields": []
+     "fields": [],
+     "holder": "partner"
     },
     {
      "item": "What each alliance is for",
      "state": "absent",
      "fix": "other-record",
      "note": "partner",
-     "fields": []
+     "fields": [],
+     "holder": "partner"
     },
     {
      "item": "The behaviours and governance that bind it",
      "state": "absent",
      "fix": "add-field",
      "note": "nothing holds alliance governance",
-     "fields": []
+     "fields": [],
+     "holder": "partner"
     },
     {
      "item": "How gain and pain are shared",
      "state": "absent",
      "fix": "add-field",
      "note": "no gain-share field",
-     "fields": []
+     "fields": [],
+     "holder": "partner"
     },
     {
      "item": "The measures the alliance is judged by",
      "state": "absent",
      "fix": "other-record",
      "note": "metric or service-level",
-     "fields": []
+     "fields": [],
+     "holder": "metric"
     },
     {
      "item": "What is never outsourced",
      "state": "absent",
      "fix": "add-field",
      "note": "no do-not-outsource list",
-     "fields": []
+     "fields": [],
+     "holder": "constraints"
     },
     {
      "item": "The exit from the alliance",
      "state": "absent",
      "fix": "add-field",
      "note": "exit.paths is about the business, not an alliance; add a termination field to partner",
-     "fields": []
+     "fields": [],
+     "holder": "partner"
     }
    ]
   },
@@ -2055,35 +2220,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "long-term-strategy has no schema, and no material-topic record exists to draw from",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "The actions under each commitment",
      "state": "absent",
      "fix": "other-record",
      "note": "goal with measures is the nearest existing shape",
-     "fields": []
+     "fields": [],
+     "holder": "strategic-initiative"
     },
     {
      "item": "The measure and the date for each",
      "state": "absent",
      "fix": "other-record",
      "note": "goal.measures[].target and goal.due",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "The owner who reports each",
      "state": "absent",
      "fix": "other-record",
      "note": "goal.owner",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "The risks it is meant to answer",
      "state": "absent",
      "fix": "other-record",
      "note": "risk exists",
-     "fields": []
+     "fields": [],
+     "holder": "risk"
     }
    ]
   },
@@ -2116,7 +2286,8 @@
      "note": "one free-text note; no precondition list. bet.premises is the shape to copy",
      "fields": [
       "exit.paths[].note"
-     ]
+     ],
+     "holder": "exit"
     },
     {
      "item": "The independent valuation and its method",
@@ -2125,28 +2296,32 @@
      "note": "a number with no method, no valuer and no date; add exit.scenarios[].method and .valued_by",
      "fields": [
       "exit.scenarios[].value"
-     ]
+     ],
+     "holder": "exit"
     },
     {
      "item": "The tax it would trigger",
      "state": "absent",
      "fix": "add-field",
      "note": "exit.scenarios[].value is proceeds after debts and costs; no tax field, and payouts.ts computes distribution only",
-     "fields": []
+     "fields": [],
+     "holder": "exit"
     },
     {
      "item": "The time each route takes",
      "state": "absent",
      "fix": "add-field",
      "note": "no duration or timetable field on exit",
-     "fields": []
+     "fields": [],
+     "holder": "exit"
     },
     {
      "item": "What would start a transaction",
      "state": "absent",
      "fix": "add-field",
      "note": "no trigger field; the register calls for it and exit has nothing like it",
-     "fields": []
+     "fields": [],
+     "holder": "exit"
     }
    ]
   },
@@ -2167,42 +2342,48 @@
      "state": "absent",
      "fix": "other-record",
      "note": "long-term-strategy has no schema; the customer problem and value-proposition records hold the need",
-     "fields": []
+     "fields": [],
+     "holder": "validation-problem"
     },
     {
      "item": "The technologies that must arrive for it",
      "state": "absent",
      "fix": "other-record",
      "note": "no technology record exists; one is needed",
-     "fields": []
+     "fields": [],
+     "holder": "bet"
     },
     {
      "item": "Their order and the dates they are needed by",
      "state": "absent",
      "fix": "add-field",
      "note": "no roadmap sequence for technologies",
-     "fields": []
+     "fields": [],
+     "holder": "bet"
     },
     {
      "item": "The gaps where nothing exists yet",
      "state": "absent",
      "fix": "add-field",
      "note": "nothing records an absence",
-     "fields": []
+     "fields": [],
+     "holder": "bet"
     },
     {
      "item": "What each costs",
      "state": "absent",
      "fix": "add-field",
      "note": "",
-     "fields": []
+     "fields": [],
+     "holder": "bet"
     },
     {
      "item": "The point at which a line is dropped",
      "state": "absent",
      "fix": "other-record",
      "note": "bet.falsified_by pairs a kill state with a date; not written here",
-     "fields": []
+     "fields": [],
+     "holder": "bet"
     }
    ]
   },
@@ -2223,42 +2404,48 @@
      "state": "absent",
      "fix": "other-record",
      "note": "long-term-strategy has no schema; org-unit holds places but no time zone",
-     "fields": []
+     "fields": [],
+     "holder": "org-unit"
     },
     {
      "item": "The markets served from each place",
      "state": "absent",
      "fix": "add-field",
      "note": "nothing links a unit to the markets it serves",
-     "fields": []
+     "fields": [],
+     "holder": "org-unit"
     },
     {
      "item": "The phases and dates of the move",
      "state": "absent",
      "fix": "other-record",
      "note": "goal.due or a transition plan record; none written here",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "What stays local and why",
      "state": "absent",
      "fix": "add-field",
      "note": "",
-     "fields": []
+     "fields": [],
+     "holder": "org-unit"
     },
     {
      "item": "The cost in each phase",
      "state": "absent",
      "fix": "add-field",
      "note": "",
-     "fields": []
+     "fields": [],
+     "holder": "budget"
     },
     {
      "item": "The service levels promised",
      "state": "absent",
      "fix": "other-record",
      "note": "service-level already exists",
-     "fields": []
+     "fields": [],
+     "holder": "service-level"
     }
    ]
   },
@@ -2279,35 +2466,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "long-term-strategy has no schema; org-unit.head holds who runs a unit",
-     "fields": []
+     "fields": [],
+     "holder": "org-unit"
     },
     {
      "item": "The standards every unit must meet",
      "state": "absent",
      "fix": "other-record",
      "note": "standard exists",
-     "fields": []
+     "fields": [],
+     "holder": "standard"
     },
     {
      "item": "The governance that settles disputes",
      "state": "absent",
      "fix": "add-field",
      "note": "no dispute route on any record here; service-level has remedy but not escalation",
-     "fields": []
+     "fields": [],
+     "holder": "service-level"
     },
     {
      "item": "What stays with the unit",
      "state": "absent",
      "fix": "add-field",
      "note": "",
-     "fields": []
+     "fields": [],
+     "holder": "org-unit"
     },
     {
      "item": "The service levels between units",
      "state": "absent",
      "fix": "other-record",
      "note": "service-level exists but names an external customer, not a sister unit",
-     "fields": []
+     "fields": [],
+     "holder": "service-level"
     }
    ]
   },
@@ -2328,35 +2520,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "long-term-strategy has no schema; process exists but carries no improvement priority",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "The method each improvement uses",
      "state": "absent",
      "fix": "add-field",
      "note": "",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "The events and who runs them",
      "state": "absent",
      "fix": "other-record",
      "note": "meeting exists",
-     "fields": []
+     "fields": [],
+     "holder": "meeting"
     },
     {
      "item": "The measures watched before and after",
      "state": "absent",
      "fix": "other-record",
      "note": "metric and metric-reading hold readings; nothing pairs a before with an after",
-     "fields": []
+     "fields": [],
+     "holder": "metric-reading"
     },
     {
      "item": "How a gain is held once it is made",
      "state": "absent",
      "fix": "add-field",
      "note": "no control-plan field",
-     "fields": []
+     "fields": [],
+     "holder": "control"
     }
    ]
   },
@@ -2377,35 +2574,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "the output is an owed decision kind with no schema; org-unit.posts can be counted but nothing stores a head count",
-     "fields": []
+     "fields": [],
+     "holder": "org-unit"
     },
     {
      "item": "The number of layers between the founder and the front line",
      "state": "absent",
      "fix": "add-field",
      "note": "org-unit.reports_to could derive depth; no field holds it and no computation exists",
-     "fields": []
+     "fields": [],
+     "holder": "org-unit"
     },
     {
      "item": "The span of control at each supervising position",
      "state": "absent",
      "fix": "add-field",
      "note": "derivable from posts and reports_to, but unheld and uncomputed",
-     "fields": []
+     "fields": [],
+     "holder": "org-unit"
     },
     {
      "item": "Where each unit sits against the target range",
      "state": "absent",
      "fix": "add-field",
      "note": "no target range for span or depth exists anywhere",
-     "fields": []
+     "fields": [],
+     "holder": "org-unit"
     },
     {
      "item": "The units that fall outside the range",
      "state": "absent",
      "fix": "add-field",
      "note": "the finding itself has nowhere to live",
-     "fields": []
+     "fields": [],
+     "holder": "audit-finding"
     }
    ]
   },
@@ -2426,35 +2628,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "no schema for the decision kind; role exists and is the right home",
-     "fields": []
+     "fields": [],
+     "holder": "role"
     },
     {
      "item": "The competencies each task needs",
      "state": "absent",
      "fix": "other-record",
      "note": "capability-cluster and capability-registry exist; nothing ties one to a task",
-     "fields": []
+     "fields": [],
+     "holder": "skill"
     },
     {
      "item": "The tasks rated for importance and frequency",
      "state": "absent",
      "fix": "add-field",
      "note": "no rating fields",
-     "fields": []
+     "fields": [],
+     "holder": "role"
     },
     {
      "item": "The work that adds value for a customer, marked off from the work that does not",
      "state": "absent",
      "fix": "add-field",
      "note": "no value-add flag on role or process",
-     "fields": []
+     "fields": [],
+     "holder": "role"
     },
     {
      "item": "Who rated it",
      "state": "absent",
      "fix": "add-field",
      "note": "no rater; decision.decisions[].id is the nearest and is not this",
-     "fields": []
+     "fields": [],
+     "holder": "role"
     }
    ]
   },
@@ -2475,28 +2682,32 @@
      "state": "absent",
      "fix": "other-record",
      "note": "no schema; role exists but nothing models a lane",
-     "fields": []
+     "fields": [],
+     "holder": "role"
     },
     {
      "item": "The activities in each lane in order",
      "state": "absent",
      "fix": "other-record",
      "note": "process holds steps but is not written here and has no lane",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "Every hand-off drawn as a message between lanes",
      "state": "absent",
      "fix": "add-field",
      "note": "nothing holds a hand-off between two roles, so none can be counted",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "The count of points where work leaves one role for another",
      "state": "absent",
      "fix": "add-field",
      "note": "follows from the hand-offs, which do not exist",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     }
    ]
   },
@@ -2519,28 +2730,32 @@
      "note": "only as free text in the generic decision log; the organizational-design decision kind has no schema",
      "fields": [
       "decision.decisions[].decision"
-     ]
+     ],
+     "holder": "meeting"
     },
     {
      "item": "Who is in the room and why",
      "state": "absent",
      "fix": "other-record",
      "note": "meeting exists and holds attendance",
-     "fields": []
+     "fields": [],
+     "holder": "meeting"
     },
     {
      "item": "The agenda with the time each part gets",
      "state": "absent",
      "fix": "other-record",
      "note": "meeting",
-     "fields": []
+     "fields": [],
+     "holder": "meeting"
     },
     {
      "item": "The materials the group works on",
      "state": "absent",
      "fix": "add-field",
      "note": "",
-     "fields": []
+     "fields": [],
+     "holder": "meeting"
     },
     {
      "item": "The ground rules",
@@ -2557,7 +2772,8 @@
      "fields": [
       "decision.decisions[].decision",
       "decision.decisions[].why"
-     ]
+     ],
+     "holder": "meeting"
     }
    ]
   },
@@ -2578,14 +2794,16 @@
      "state": "absent",
      "fix": "other-record",
      "note": "no schema; service-level.customer names a customer, not a sister unit. Add an internal counterparty to service-level",
-     "fields": []
+     "fields": [],
+     "holder": "service-level"
     },
     {
      "item": "The roles and responsibilities on both sides",
      "state": "absent",
      "fix": "other-record",
      "note": "role and decision-rights exist; nothing pairs them across two units",
-     "fields": []
+     "fields": [],
+     "holder": "role"
     },
     {
      "item": "The performance measures and how they are reported",
@@ -2595,21 +2813,24 @@
      "fields": [
       "service-level.targets[].measures",
       "service-level.targets[].method"
-     ]
+     ],
+     "holder": "service-level"
     },
     {
      "item": "The shared resources",
      "state": "absent",
      "fix": "add-field",
      "note": "",
-     "fields": []
+     "fields": [],
+     "holder": "service-level"
     },
     {
      "item": "How a dispute is settled",
      "state": "absent",
      "fix": "add-field",
      "note": "service-level.remedy is a remedy, not an escalation route",
-     "fields": []
+     "fields": [],
+     "holder": "service-level"
     }
    ]
   },
@@ -2630,35 +2851,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "no schema; process exists and is not written here",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "The role that performs each activity",
      "state": "absent",
      "fix": "other-record",
      "note": "process or role; nothing holds a RACI",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "The roles consulted or informed",
      "state": "absent",
      "fix": "add-field",
      "note": "the consulted and informed sides of RACI exist nowhere",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "The customer the process serves",
      "state": "absent",
      "fix": "other-record",
      "note": "process or service-level.customer",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     },
     {
      "item": "The places where no role owns the work",
      "state": "absent",
      "fix": "add-field",
      "note": "the gap finding has nowhere to live",
-     "fields": []
+     "fields": [],
+     "holder": "audit-finding"
     }
    ]
   },
@@ -2679,28 +2905,32 @@
      "state": "absent",
      "fix": "other-record",
      "note": "no schema and no option record; a strategic-option record is needed",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     },
     {
      "item": "What each would do to the mission, the work and the people",
      "state": "absent",
      "fix": "add-field",
      "note": "",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     },
     {
      "item": "The risks it carries over the long term",
      "state": "absent",
      "fix": "other-record",
      "note": "risk exists",
-     "fields": []
+     "fields": [],
+     "holder": "risk"
     },
     {
      "item": "What it costs to reach",
      "state": "absent",
      "fix": "add-field",
      "note": "",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     },
     {
      "item": "The one recommended with the reason",
@@ -2710,7 +2940,8 @@
      "fields": [
       "decision.decisions[].decision",
       "decision.decisions[].why"
-     ]
+     ],
+     "holder": "decision-record"
     }
    ]
   },
@@ -2731,14 +2962,16 @@
      "state": "absent",
      "fix": "other-record",
      "note": "the output is an owed request kind with no schema; the team-plan record type exists and is the right home",
-     "fields": []
+     "fields": [],
+     "holder": "team-plan"
     },
     {
      "item": "Who leads each milestone",
      "state": "absent",
      "fix": "other-record",
      "note": "team-plan.roles or goal.owner",
-     "fields": []
+     "fields": [],
+     "holder": "team-plan"
     },
     {
      "item": "The roles and reporting lines before and after",
@@ -2748,35 +2981,40 @@
      "fields": [
       "team-plan.roles[].id",
       "org-unit.reports_to"
-     ]
+     ],
+     "holder": "team-plan"
     },
     {
      "item": "What is communicated to whom and when",
      "state": "absent",
      "fix": "other-record",
      "note": "stakeholder-update exists",
-     "fields": []
+     "fields": [],
+     "holder": "stakeholder-update"
     },
     {
      "item": "The training needed",
      "state": "absent",
      "fix": "other-record",
      "note": "training-plan already exists",
-     "fields": []
+     "fields": [],
+     "holder": "training-plan"
     },
     {
      "item": "The risks with their mitigations",
      "state": "absent",
      "fix": "other-record",
      "note": "risk exists",
-     "fields": []
+     "fields": [],
+     "holder": "risk"
     },
     {
      "item": "How the move is judged complete",
      "state": "absent",
      "fix": "other-record",
      "note": "exit-criteria or goal.measures; not written here",
-     "fields": []
+     "fields": [],
+     "holder": "exit-criteria"
     }
    ]
   },
@@ -2819,7 +3057,8 @@
      "state": "absent",
      "fix": "add-field",
      "note": "nothing distinguishes an outcome from an activity; goal.measures[].kind keeps a framework's own word as written and no check enforces it",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "The owner of each objective",
@@ -2837,7 +3076,8 @@
      "note": "a target per measure, but no scoring rule for the objective as a whole",
      "fields": [
       "goal.measures[].target"
-     ]
+     ],
+     "holder": "goal"
     }
    ]
   },
@@ -2860,28 +3100,32 @@
      "note": "a measure sentence on the goal, not an indicator record; metric exists with information_need and measurement_function and is not written here",
      "fields": [
       "goal.measures[].statement"
-     ]
+     ],
+     "holder": "metric"
     },
     {
      "item": "How the indicator is calculated",
      "state": "absent",
      "fix": "other-record",
      "note": "metric.measurement_function holds exactly this; goal.measures has no formula",
-     "fields": []
+     "fields": [],
+     "holder": "metric"
     },
     {
      "item": "From which record it is calculated",
      "state": "absent",
      "fix": "other-record",
      "note": "metric.sources",
-     "fields": []
+     "fields": [],
+     "holder": "metric"
     },
     {
      "item": "The value it stands at now with the date it was read",
      "state": "absent",
      "fix": "other-record",
      "note": "metric-reading exists; goal.measures holds a target but no current value",
-     "fields": []
+     "fields": [],
+     "holder": "metric-reading"
     },
     {
      "item": "The target and the date it is due",
@@ -2898,7 +3142,8 @@
      "state": "absent",
      "fix": "add-field",
      "note": "goal.result.by names who settled the goal, not who verifies a reading",
-     "fields": []
+     "fields": [],
+     "holder": "metric-reading"
     }
    ]
   },
@@ -2919,42 +3164,48 @@
      "state": "absent",
      "fix": "other-record",
      "note": "objective-performance has no schema; goal ids would be the reference",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "How often and by whom",
      "state": "absent",
      "fix": "other-record",
      "note": "meeting or metric.frequency",
-     "fields": []
+     "fields": [],
+     "holder": "meeting"
     },
     {
      "item": "The data looked at each time",
      "state": "absent",
      "fix": "other-record",
      "note": "metric-reading",
-     "fields": []
+     "fields": [],
+     "holder": "metric-reading"
     },
     {
      "item": "The judgement made on each objective",
      "state": "absent",
      "fix": "other-record",
      "note": "goal.status and goal.result hold a settled verdict, but only once, not per review",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "The actions agreed with their owners and dates",
      "state": "absent",
      "fix": "other-record",
      "note": "no action record; goal or a task record",
-     "fields": []
+     "fields": [],
+     "holder": "strategic-initiative"
     },
     {
      "item": "What happens when the data cannot say",
      "state": "absent",
      "fix": "add-field",
      "note": "nothing records an inconclusive review; bet.resolution has unresolvable and this has no equivalent",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     }
    ]
   },
@@ -2975,35 +3226,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "the output is an owed document kind with no schema; org-unit holds the unit and nothing holds its strategy",
-     "fields": []
+     "fields": [],
+     "holder": "org-unit"
     },
     {
      "item": "Where its goals pull the same way",
      "state": "absent",
      "fix": "other-record",
      "note": "goal.parent gives alignment upward; nothing records agreement between units",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "Where its goals conflict",
      "state": "absent",
      "fix": "add-field",
      "note": "no conflict field; goal.parent cannot express it",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "The work two units both claim",
      "state": "absent",
      "fix": "add-field",
      "note": "no overlap finding anywhere",
-     "fields": []
+     "fields": [],
+     "holder": "audit-finding"
     },
     {
      "item": "The gaps nobody is covering",
      "state": "absent",
      "fix": "add-field",
      "note": "no coverage gap finding anywhere",
-     "fields": []
+     "fields": [],
+     "holder": "audit-finding"
     }
    ]
   },
@@ -3024,35 +3280,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "no schema; capability-cluster and capability-registry exist and are not written here",
-     "fields": []
+     "fields": [],
+     "holder": "skill"
     },
     {
      "item": "The ones it holds today and at what depth",
      "state": "absent",
      "fix": "add-field",
      "note": "no proficiency or depth field",
-     "fields": []
+     "fields": [],
+     "holder": "skill"
     },
     {
      "item": "Where that knowledge sits, in people or in records",
      "state": "absent",
      "fix": "add-field",
      "note": "",
-     "fields": []
+     "fields": [],
+     "holder": "skill"
     },
     {
      "item": "The gap between required and held",
      "state": "absent",
      "fix": "add-field",
      "note": "",
-     "fields": []
+     "fields": [],
+     "holder": "skill"
     },
     {
      "item": "Which competency it must never lose",
      "state": "absent",
      "fix": "add-field",
      "note": "value-proposition.advantage is the business's core competence, not a unit's",
-     "fields": []
+     "fields": [],
+     "holder": "skill"
     }
    ]
   },
@@ -3073,42 +3334,48 @@
      "state": "absent",
      "fix": "other-record",
      "note": "the output is an owed request kind with no schema; goal is the right record and is not written here",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "The measure for each goal",
      "state": "absent",
      "fix": "other-record",
      "note": "goal.measures",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "The horizon for each goal",
      "state": "absent",
      "fix": "other-record",
      "note": "goal.horizon",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "The named owner of each goal",
      "state": "absent",
      "fix": "other-record",
      "note": "goal.owner",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "The resources moved to them",
      "state": "absent",
      "fix": "add-field",
      "note": "no resource allocation field; budget is the nearest",
-     "fields": []
+     "fields": [],
+     "holder": "budget"
     },
     {
      "item": "The work and resources dropped to pay for it",
      "state": "absent",
      "fix": "other-record",
      "note": "goal.status dropped marks a dropped goal but nothing releases its resources",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     }
    ]
   },
@@ -3129,35 +3396,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "customer-experience-strategy has no schema; product and service-level exist",
-     "fields": []
+     "fields": [],
+     "holder": "service-offer"
     },
     {
      "item": "The feedback collected after each transaction",
      "state": "absent",
      "fix": "other-record",
      "note": "validation-feedback already exists",
-     "fields": []
+     "fields": [],
+     "holder": "validation-feedback"
     },
     {
      "item": "The trust, satisfaction and effort measures",
      "state": "absent",
      "fix": "other-record",
      "note": "metric; no customer-experience measure is defined anywhere",
-     "fields": []
+     "fields": [],
+     "holder": "metric"
     },
     {
      "item": "The method and sample behind each measure",
      "state": "absent",
      "fix": "other-record",
      "note": "metric.measurement_function and min_count; validation evidence grades sample",
-     "fields": []
+     "fields": [],
+     "holder": "metric"
     },
     {
      "item": "The drivers the numbers point to",
      "state": "absent",
      "fix": "add-field",
      "note": "nothing links a measure to a driver",
-     "fields": []
+     "fields": [],
+     "holder": "metric"
     }
    ]
   },
@@ -3178,14 +3450,16 @@
      "state": "absent",
      "fix": "other-record",
      "note": "no schema; segment and icp are the nearest, and icp itself has no schema",
-     "fields": []
+     "fields": [],
+     "holder": "segment"
     },
     {
      "item": "Each journey drawn stage by stage from first contact to long-term use",
      "state": "absent",
      "fix": "other-record",
      "note": "customer-journey.stages holds exactly this and this activity does not write it",
-     "fields": []
+     "fields": [],
+     "holder": "customer-journey"
     },
     {
      "item": "What the customer does, thinks and feels at each touchpoint",
@@ -3195,21 +3469,24 @@
      "fields": [
       "customer-journey.stages[].goal",
       "customer-journey.stages[].touchpoint"
-     ]
+     ],
+     "holder": "customer-journey"
     },
     {
      "item": "The pain points found",
      "state": "absent",
      "fix": "other-record",
      "note": "customer-journey.stages[].pain",
-     "fields": []
+     "fields": [],
+     "holder": "customer-journey"
     },
     {
      "item": "The moments that matter most",
      "state": "absent",
      "fix": "add-field",
      "note": "no priority or moment-of-truth flag on customer-journey.stages",
-     "fields": []
+     "fields": [],
+     "holder": "customer-journey"
     }
    ]
   },
@@ -3230,35 +3507,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "no schema; org-unit.head and role hold ownership",
-     "fields": []
+     "fields": [],
+     "holder": "role"
     },
     {
      "item": "The skills each of those roles needs",
      "state": "absent",
      "fix": "other-record",
      "note": "capability-cluster or role",
-     "fields": []
+     "fields": [],
+     "holder": "skill"
     },
     {
      "item": "The channels the work arrives through",
      "state": "absent",
      "fix": "other-record",
      "note": "channel already exists",
-     "fields": []
+     "fields": [],
+     "holder": "channel"
     },
     {
      "item": "How feedback reaches the people who can act on it",
      "state": "absent",
      "fix": "add-field",
      "note": "nothing holds a feedback route",
-     "fields": []
+     "fields": [],
+     "holder": "support-policy"
     },
     {
      "item": "What other functions it touches",
      "state": "absent",
      "fix": "add-field",
      "note": "",
-     "fields": []
+     "fields": [],
+     "holder": "process"
     }
    ]
   },
@@ -3279,35 +3561,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "no schema; customer-journey.proposed_fix is the nearest existing field",
-     "fields": []
+     "fields": [],
+     "holder": "customer-journey"
     },
     {
      "item": "The pain point each area answers",
      "state": "absent",
      "fix": "other-record",
      "note": "customer-journey.stages[].pain",
-     "fields": []
+     "fields": [],
+     "holder": "customer-journey"
     },
     {
      "item": "The actions with milestones and dates",
      "state": "absent",
      "fix": "other-record",
      "note": "goal.due; no action or milestone record",
-     "fields": []
+     "fields": [],
+     "holder": "strategic-initiative"
     },
     {
      "item": "The owner and the resources each needs",
      "state": "absent",
      "fix": "other-record",
      "note": "goal.owner for the owner; nothing for resources",
-     "fields": []
+     "fields": [],
+     "holder": "strategic-initiative"
     },
     {
      "item": "The measure that says it worked",
      "state": "absent",
      "fix": "other-record",
      "note": "metric or goal.measures[].target",
-     "fields": []
+     "fields": [],
+     "holder": "metric"
     }
    ]
   },
@@ -3330,14 +3617,16 @@
      "note": "serves holds goal ids only. The statements and the goal-under-goal hierarchy are goal.statement and goal.parent, which this activity does not write.",
      "fields": [
       "strategic-initiative.serves"
-     ]
+     ],
+     "holder": "goal"
     },
     {
      "item": "Ranked by what they contribute",
      "state": "absent",
      "fix": "add-field",
      "note": "add strategic-initiative.rank and strategic-initiative.contribution. No record type in the repository has a rank field at all; project.portfolio only says which pool a thing is ranked in.",
-     "fields": []
+     "fields": [],
+     "holder": "strategic-initiative"
     },
     {
      "item": "The period they cover",
@@ -3356,14 +3645,16 @@
      "note": "milestones[].name states what is true when reached, not the action taken. The work itself is handoff.brief and handoff.done_criteria.",
      "fields": [
       "strategic-initiative.milestones[].name"
-     ]
+     ],
+     "holder": "handoff"
     },
     {
      "item": "The risks that could stop them",
      "state": "absent",
      "fix": "other-record",
      "note": "risk holds title, cause, consequence, likelihood, impact and treatment_plan. The activity writes no risk and strategic-initiative has no field pointing at one.",
-     "fields": []
+     "fields": [],
+     "holder": "risk"
     },
     {
      "item": "What was deliberately dropped",
@@ -3372,7 +3663,8 @@
      "note": "status can be dropped but nothing says why or who dropped it. Add strategic-initiative.status_by, status_at and dropped_reason; goal and bet already carry status_by and status_at.",
      "fields": [
       "strategic-initiative.status"
-     ]
+     ],
+     "holder": "strategic-initiative"
     }
    ]
   },
@@ -3396,14 +3688,16 @@
      "fields": [
       "strategic-initiative.name",
       "strategic-initiative.why"
-     ]
+     ],
+     "holder": "strategic-initiative"
     },
     {
      "item": "The business value and the customer value claimed for it",
      "state": "absent",
      "fix": "other-record",
      "note": "project.purpose and project.benefits[].what/metric/target already hold the business value of a piece of work. The customer half has no per-initiative home; value-proposition and icp-profile are one per business.",
-     "fields": []
+     "fields": [],
+     "holder": "project"
     },
     {
      "item": "Its sponsor and its owner",
@@ -3412,14 +3706,16 @@
      "note": "owner is held, sponsor is not. project.sponsor is exactly this field, defined as the one person accountable for the benefits, distinct from project.manager.",
      "fields": [
       "strategic-initiative.owner"
-     ]
+     ],
+     "holder": "project"
     },
     {
      "item": "What is in scope and out of scope",
      "state": "absent",
      "fix": "add-field",
      "note": "add strategic-initiative.scope with in and out. No record type in the repository holds an out-of-scope list; project.deliverables is in-scope only, and icp-profile.not is about customers.",
-     "fields": []
+     "fields": [],
+     "holder": "strategic-initiative"
     },
     {
      "item": "Its cost and its benefit value",
@@ -3428,7 +3724,8 @@
      "note": "cost is held, benefit value is not. project.benefits[].target against project.benefits[].metric holds the claimed benefit, and project.cost_to_date holds the spend against it.",
      "fields": [
       "strategic-initiative.budget.amount"
-     ]
+     ],
+     "holder": "project"
     },
     {
      "item": "Its milestones and risks",
@@ -3437,14 +3734,16 @@
      "note": "milestones are held in full. Risks are not; risk is the register and the activity writes none.",
      "fields": [
       "strategic-initiative.milestones[]"
-     ]
+     ],
+     "holder": "risk"
     },
     {
      "item": "The sponsor's signature that authorizes it",
      "state": "absent",
      "fix": "other-record",
      "note": "signed-act holds act.holder, act.at and sig for every write through the router, and project.decision names the decision that started the work. Neither is reachable from strategic-initiative, which has no status_by or status_at, so the record itself cannot say who authorized it.",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     }
    ]
   },
@@ -3465,42 +3764,48 @@
      "state": "absent",
      "fix": "other-record",
      "note": "project-stakeholder-register holds name, role, interest, influence, attitude and engagement. The activity does not write it.",
-     "fields": []
+     "fields": [],
+     "holder": "project-stakeholder-register"
     },
     {
      "item": "What was put to them and how",
      "state": "absent",
      "fix": "other-record",
      "note": "meeting.goal and meeting.agenda[].title hold what was put; project-stakeholder-register.engagement and frequency hold how.",
-     "fields": []
+     "fields": [],
+     "holder": "meeting"
     },
     {
      "item": "What each said",
      "state": "absent",
      "fix": "other-record",
      "note": "meeting.minutes[].by/text holds it verbatim, in order.",
-     "fields": []
+     "fields": [],
+     "holder": "meeting"
     },
     {
      "item": "Which of it is material",
      "state": "absent",
      "fix": "add-field",
      "note": "no record grades a comment. meeting.agenda[].result is the nearest and says what came of an item, not whether a comment mattered. Add meeting.minutes[].material.",
-     "fields": []
+     "fields": [],
+     "holder": "meeting"
     },
     {
      "item": "What changed in the initiative as a result",
      "state": "absent",
      "fix": "other-record",
      "note": "decision-record.candidates[].patch names the file, field and value a review changed, which is the only field-level change trail in the repository. strategic-initiative.updated gives a date only.",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     },
     {
      "item": "What the business undertakes to answer for",
      "state": "absent",
      "fix": "add-field",
      "note": "a promise made to a stakeholder in a review has no home. obligation is not it: it requires an imposing authority and a cited legal basis. Add project-stakeholder-register.undertakings.",
-     "fields": []
+     "fields": [],
+     "holder": "project-stakeholder-register"
     }
    ]
   },
@@ -3521,28 +3826,32 @@
      "state": "absent",
      "fix": "add-field",
      "note": "no record holds any of the five cases. Add strategic-initiative.business_case with strategic, economic, commercial, financial and management.",
-     "fields": []
+     "fields": [],
+     "holder": "strategic-initiative"
     },
     {
      "item": "The options compared against doing nothing",
      "state": "absent",
      "fix": "other-record",
      "note": "decision-record.options and candidates[].label/why/evidence already hold the options on the table, including the one not taken.",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     },
     {
      "item": "The value claimed with the method that produced it",
      "state": "absent",
      "fix": "other-record",
      "note": "forecast.lines[].amount with forecast.assumptions holds the figure and what it rests on; metric.measurement_function holds how it is recomputed.",
-     "fields": []
+     "fields": [],
+     "holder": "forecast"
     },
     {
      "item": "The assumptions that would make it false",
      "state": "absent",
      "fix": "other-record",
      "note": "bet.statement, bet.falsified_by and bet.premises are exactly this shape and the activity writes none.",
-     "fields": []
+     "fields": [],
+     "holder": "bet"
     }
    ]
   },
@@ -3563,35 +3872,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "icp-profile.jobs is the jobs-to-be-done list. The activity does not write it.",
-     "fields": []
+     "fields": [],
+     "holder": "icp"
     },
     {
      "item": "The pains and the gains that come with them",
      "state": "absent",
      "fix": "add-field",
      "note": "pains are already held as icp-profile.core_problem and validation-problem.forms[]. Gains are held nowhere in 296 schemas. Add icp-profile.gains.",
-     "fields": []
+     "fields": [],
+     "holder": "icp"
     },
     {
      "item": "What in the offer relieves each pain and creates each gain",
      "state": "absent",
      "fix": "add-field",
      "note": "value-proposition.statement and advantage are one paragraph each and pair nothing to anything. Add value-proposition.fit with pain, reliever, gain, creator.",
-     "fields": []
+     "fields": [],
+     "holder": "value-proposition"
     },
     {
      "item": "What the customer gives up to get it",
      "state": "absent",
      "fix": "other-record",
      "note": "price-list.lines[].price and terms hold the money. Nothing holds the switching cost or the effort, which is most of what this item means.",
-     "fields": []
+     "fields": [],
+     "holder": "price-list"
     },
     {
      "item": "The evidence for each claim",
      "state": "absent",
      "fix": "other-record",
      "note": "value-proposition.proof_points[].claim/source is exactly this and the activity does not write it.",
-     "fields": []
+     "fields": [],
+     "holder": "value-proposition"
     }
    ]
   },
@@ -3612,42 +3926,48 @@
      "state": "absent",
      "fix": "add-field",
      "note": "there is no scoring model record type. product-capability.rice is the nearest: it fixes Intercom's four criteria and defines none of them, and it is per capability. Add a prioritization-model record with criteria[].id and criteria[].definition.",
-     "fields": []
+     "fields": [],
+     "holder": null
     },
     {
      "item": "Their weights and who set them",
      "state": "absent",
      "fix": "add-field",
      "note": "add prioritization-model.criteria[].weight and set_by. requirement.weight is a weight on one requirement, not on a criterion; the rubric records that carry weights are about document language and visibility.",
-     "fields": []
+     "fields": [],
+     "holder": null
     },
     {
      "item": "The scale and the anchor for each score",
      "state": "absent",
      "fix": "add-field",
      "note": "add prioritization-model.criteria[].scale and anchors. Nothing anywhere defines what a score of 3 means.",
-     "fields": []
+     "fields": [],
+     "holder": null
     },
     {
      "item": "Every initiative scored against every criterion",
      "state": "absent",
      "fix": "add-field",
      "note": "add strategic-initiative.scores[] with criterion and value, modelled on product-capability.rice, which does this for capabilities and not for initiatives.",
-     "fields": []
+     "fields": [],
+     "holder": "strategic-initiative"
     },
     {
      "item": "The ranked result",
      "state": "absent",
      "fix": "add-field",
      "note": "add strategic-initiative.rank. Same missing field as 1.3.1.1 item 2: two activities in this group produce a ranking and no record can hold one.",
-     "fields": []
+     "fields": [],
+     "holder": "strategic-initiative"
     },
     {
      "item": "The sensitivity test that shows which change of weight would change the order",
      "state": "absent",
      "fix": "add-field",
      "note": "add prioritization-model.sensitivity. No schema has a sensitivity field. It is a computation over the model and belongs beside it.",
-     "fields": []
+     "fields": [],
+     "holder": null
     }
    ]
   },
@@ -3668,42 +3988,48 @@
      "state": "absent",
      "fix": "add-field",
      "note": "inform-request has no schema at all: shared/owed.ts declares it owed, 'a request kind with no module yet'. Every item of this document is absent for that reason. Add purpose when the record is built.",
-     "fields": []
+     "fields": [],
+     "holder": "request"
     },
     {
      "item": "Each audience inside and outside the business",
      "state": "absent",
      "fix": "other-record",
      "note": "audience-catalog.audiences[] covers the reader classes and project-stakeholder-register covers the named outside parties.",
-     "fields": []
+     "fields": [],
+     "holder": "audience-catalog"
     },
     {
      "item": "The message each one gets and what it asks of them",
      "state": "absent",
      "fix": "other-record",
      "note": "marketing-message.text with audience and destination holds the words and the call to action.",
-     "fields": []
+     "fields": [],
+     "holder": "marketing-message"
     },
     {
      "item": "The channel and the date",
      "state": "absent",
      "fix": "other-record",
      "note": "channel.medium and channel.audience hold the route; campaign.starts and ends hold the dates.",
-     "fields": []
+     "fields": [],
+     "holder": "campaign"
     },
     {
      "item": "Who sends it",
      "state": "absent",
      "fix": "add-field",
      "note": "the element itself declares sender as none, 'no record says in whose name the choice is told'. Add inform-request.sender.",
-     "fields": []
+     "fields": [],
+     "holder": "request"
     },
     {
      "item": "How the result is measured",
      "state": "absent",
      "fix": "other-record",
      "note": "metric and metric-reading can hold it. The element declares effect as none, 'nothing measures whether people know which projects were chosen', so no metric is written today.",
-     "fields": []
+     "fields": [],
+     "holder": "metric"
     }
    ]
   },
@@ -3724,14 +4050,16 @@
      "state": "absent",
      "fix": "add-field",
      "note": "no record names a value driver. validation-problem.statement and forms[] hold the problem but nothing attaches one to a driver. Add strategic-initiative.drivers[] with name and problem.",
-     "fields": []
+     "fields": [],
+     "holder": "strategic-initiative"
     },
     {
      "item": "The enabler and the business change that act on it",
      "state": "absent",
      "fix": "add-field",
      "note": "product-capability is the enabler and handoff is the change, but neither links to a driver. Add strategic-initiative.drivers[].enabler and .change.",
-     "fields": []
+     "fields": [],
+     "holder": "strategic-initiative"
     },
     {
      "item": "The benefit it produces and the objective it serves",
@@ -3740,7 +4068,8 @@
      "note": "serves holds the objective as a goal id. The benefit is not held here; project.benefits[].what/metric/target holds exactly the benefit and the measure that would show it.",
      "fields": [
       "strategic-initiative.serves"
-     ]
+     ],
+     "holder": "project"
     },
     {
      "item": "Each driver given an owner",
@@ -3749,7 +4078,8 @@
      "note": "owner is one person for the whole initiative. A benefits map gives an owner per driver. Add strategic-initiative.drivers[].owner.",
      "fields": [
       "strategic-initiative.owner"
-     ]
+     ],
+     "holder": "strategic-initiative"
     }
    ]
   },
@@ -3770,28 +4100,32 @@
      "state": "absent",
      "fix": "other-record",
      "note": "metric.name, attribute, unit and measurement_function hold the measure. The activity writes no metric.",
-     "fields": []
+     "fields": [],
+     "holder": "metric"
     },
     {
      "item": "The as-is value read at initiation",
      "state": "absent",
      "fix": "other-record",
      "note": "metric-reading.value with as_of and period_start is the baseline reading, append-only, which is what a baseline needs.",
-     "fields": []
+     "fields": [],
+     "holder": "metric-reading"
     },
     {
      "item": "How and when it was read and the circumstances around the reading",
      "state": "absent",
      "fix": "other-record",
      "note": "metric-reading.source, as_of, count, note and inputs[].route/version hold all of it.",
-     "fields": []
+     "fields": [],
+     "holder": "metric-reading"
     },
     {
      "item": "The target and the date it is due",
      "state": "absent",
      "fix": "other-record",
      "note": "metric.target.value and direction hold the target but metric.target has no date field at all; the due date exists only as goal.due or goal.measures[].target on the goal side.",
-     "fields": []
+     "fields": [],
+     "holder": "goal"
     },
     {
      "item": "The owner who answers for it",
@@ -3800,7 +4134,8 @@
      "note": "that is the initiative's owner, not the measure's. metric.owner is the per-measure owner and the activity does not write it.",
      "fields": [
       "strategic-initiative.owner"
-     ]
+     ],
+     "holder": "metric"
     }
    ]
   },
@@ -3821,49 +4156,56 @@
      "state": "absent",
      "fix": "other-record",
      "note": "initiative-performance has no schema at all: shared/owed.ts declares it owed, 'a derived record type with no module yet', and so is its computation. Every item of this document is absent for that reason. metric with kind indicator holds the indicator.",
-     "fields": []
+     "fields": [],
+     "holder": "metric"
     },
     {
      "item": "Its quarterly milestone",
      "state": "absent",
      "fix": "other-record",
      "note": "strategic-initiative.milestones[] with name, due and status holds it. The activity reads strategic-initiative and does not write it.",
-     "fields": []
+     "fields": [],
+     "holder": "strategic-initiative"
     },
     {
      "item": "Its baseline",
      "state": "absent",
      "fix": "other-record",
      "note": "the metric-reading taken at initiation by 1.3.4.2, which that activity also does not write.",
-     "fields": []
+     "fields": [],
+     "holder": "metric-reading"
     },
     {
      "item": "Its target and its present value",
      "state": "absent",
      "fix": "other-record",
      "note": "metric.target.value and the latest metric-reading.value.",
-     "fields": []
+     "fields": [],
+     "holder": "metric"
     },
     {
      "item": "The gap explained",
      "state": "absent",
      "fix": "add-field",
      "note": "the element declares gap as computed by InitiativePerformanceComputation, which shared/owed.ts says has no module. Add initiative-performance.gap and .explanation when the record is built.",
-     "fields": []
+     "fields": [],
+     "holder": null
     },
     {
      "item": "The actions agreed to close it",
      "state": "absent",
      "fix": "other-record",
      "note": "handoff.brief and handoff.done_criteria are the unit of agreed work.",
-     "fields": []
+     "fields": [],
+     "holder": "handoff"
     },
     {
      "item": "The decision asked for where it is behind",
      "state": "absent",
      "fix": "other-record",
      "note": "decision-record.question, options and assigned_to. The element names a KeepChangeOrStopDecision, which shared/owed.ts also declares owed.",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     }
    ]
   },
@@ -3884,14 +4226,16 @@
      "state": "absent",
      "fix": "other-record",
      "note": "business-model's own description excludes segments on purpose; icp-profile holds them. The activity reads StakeholderProfile but writes no segment record, so the canvas document cannot be assembled from its outputs alone. It should also write or cite icp-profile.",
-     "fields": []
+     "fields": [],
+     "holder": "icp"
     },
     {
      "item": "Value propositions block, filled from gathered evidence",
      "state": "absent",
      "fix": "other-record",
      "note": "Excluded from business-model by design; value-proposition holds it. ValueProposition is an input, never an output, so the document draws on a record this activity does not write.",
-     "fields": []
+     "fields": [],
+     "holder": "value-proposition"
     },
     {
      "item": "Channels block",
@@ -3954,14 +4298,16 @@
      "note": "cost_structure holds only a budget id and free-text drivers. The cost figures the canvas block shows live in finance/budget/<id>, which this activity does not write.",
      "fields": [
       "business-model.cost_structure"
-     ]
+     ],
+     "holder": "budget"
     },
     {
      "item": "Each block citing the record it came from",
      "state": "absent",
      "fix": "add-field",
      "note": "Nothing carries a per-block citation. revenue_streams[].product and cost_structure.budget are the only pointers; channels, customer_relationships, key_activities, key_resources and key_partners are bare strings with no source. Add business-model.sources: per block, the record id and field path the entry was taken from.",
-     "fields": []
+     "fields": [],
+     "holder": "business-model"
     }
    ]
   },
@@ -3982,42 +4328,48 @@
      "state": "absent",
      "fix": "other-record",
      "note": "business-model has no authorization field of any kind. permit is the nearest record, but its kind enum is construction and occupancy shaped (building, electrical, fire, sign, occupancy, landlord-consent, insurance-endorsement, other) and names no business or trade licence; tax-registration and filing hold parts of the rest. The activity writes neither.",
-     "fields": []
+     "fields": [],
+     "holder": "permit"
     },
     {
      "item": "The activity that triggers each authorization",
      "state": "absent",
      "fix": "add-field",
      "note": "Not in business-model and not in permit either: permit.work is 'what it covers, in plain words', not the business activity that makes it necessary. Add permit.triggered_by, naming the activity or element.",
-     "fields": []
+     "fields": [],
+     "holder": "permit"
     },
     {
      "item": "The issuing agency",
      "state": "absent",
      "fix": "other-record",
      "note": "permit.authority holds it exactly.",
-     "fields": []
+     "fields": [],
+     "holder": "permit"
     },
     {
      "item": "Its cost",
      "state": "absent",
      "fix": "other-record",
      "note": "permit.fee (value and currency) holds it.",
-     "fields": []
+     "fields": [],
+     "holder": "permit"
     },
     {
      "item": "Its status",
      "state": "absent",
      "fix": "other-record",
      "note": "permit.status holds it (draft, submitted, approved, rejected, fulfilled, cancelled). business-model has no status field at all, not even for itself.",
-     "fields": []
+     "fields": [],
+     "holder": "permit"
     },
     {
      "item": "The date it must be renewed",
      "state": "absent",
      "fix": "other-record",
      "note": "permit.expires holds it, though it is described as lapse rather than renewal.",
-     "fields": []
+     "fields": [],
+     "holder": "permit"
     }
    ]
   },
@@ -4038,28 +4390,32 @@
      "state": "absent",
      "fix": "add-field",
      "note": "business-model has no reference to any other business model, and there is no model register record (business-models is in the id list but has no schema). Add business-model.touchpoints[].other_model.",
-     "fields": []
+     "fields": [],
+     "holder": "business-model"
     },
     {
      "item": "Which element of each model is involved",
      "state": "absent",
      "fix": "add-field",
      "note": "Add business-model.touchpoints[].our_element and .their_element. where-used is close in spirit but it maps one repeated fact to its copies, not one model's element to another's.",
-     "fields": []
+     "fields": [],
+     "holder": "business-model"
     },
     {
      "item": "What depends on what",
      "state": "absent",
      "fix": "add-field",
      "note": "Add business-model.touchpoints[].direction (what depends on what). Nothing in the schema expresses a dependency between two models.",
-     "fields": []
+     "fields": [],
+     "holder": "business-model"
     },
     {
      "item": "Every contradiction found and how it was settled",
      "state": "absent",
      "fix": "other-record",
      "note": "decision-record holds conflicts, options, answer, decided_by and reasons. A settled contradiction is a decision; this activity should write a decision-record, which it does not.",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     }
    ]
   },
@@ -4080,14 +4436,16 @@
      "state": "absent",
      "fix": "add-field",
      "note": "business-model has no version and no supersedes field. Its only temporal field is updated. Add business-model.version and business-model.supersedes.",
-     "fields": []
+     "fields": [],
+     "holder": "business-model"
     },
     {
      "item": "Who decided",
      "state": "absent",
      "fix": "other-record",
      "note": "decision-record.decided_by and .decision_maker hold it. business-model records no actor; updated is described only as 'when a person last changed it', with no who.",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     },
     {
      "item": "The date decided and the date it takes effect",
@@ -4096,28 +4454,32 @@
      "note": "updated is the date of the last edit, not the date of the decision, and there is no effective date anywhere. decision-record.decided_at covers the first half only. Add decision-record.effective_from.",
      "fields": [
       "business-model.updated"
-     ]
+     ],
+     "holder": "decision-record"
     },
     {
      "item": "The reasons",
      "state": "absent",
      "fix": "other-record",
      "note": "decision-record.reasons ($defs.reason) holds them.",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     },
     {
      "item": "The alternative of not adopting",
      "state": "absent",
      "fix": "other-record",
      "note": "decision-record.options and .candidates can hold the do-nothing option. Nothing in business-model can.",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     },
     {
      "item": "What was relied on",
      "state": "absent",
      "fix": "other-record",
      "note": "decision-record.provenance holds the evidence relied on.",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     }
    ]
   },
@@ -4138,28 +4500,32 @@
      "state": "absent",
      "fix": "add-field",
      "note": "No cadence field. freshness-profiles sets how long a record stays fresh, which is the framework's staleness clock, not a business review cadence. Add business-model.review.cadence.",
-     "fields": []
+     "fields": [],
+     "holder": "business-model"
     },
     {
      "item": "Who must be in the room and who is accountable",
      "state": "absent",
      "fix": "other-record",
      "note": "meeting holds attendees (person or agent), called_by and facilitator, and meeting.workflow can name strategy/1.4.2. business-model has no owner field, so accountability has no home; it needs business-model.review.owner too.",
-     "fields": []
+     "fields": [],
+     "holder": "meeting"
     },
     {
      "item": "The data each review reads",
      "state": "absent",
      "fix": "add-field",
      "note": "Add business-model.review.inputs, a list of record ids. meeting has no field for the data an agenda item reads.",
-     "fields": []
+     "fields": [],
+     "holder": "business-model"
     },
     {
      "item": "What the review must produce",
      "state": "absent",
      "fix": "other-record",
      "note": "meeting.outcome_expected states exactly this. The activity writes no meeting.",
-     "fields": []
+     "fields": [],
+     "holder": "meeting"
     }
    ]
   },
@@ -4180,28 +4546,32 @@
      "state": "absent",
      "fix": "other-record",
      "note": "signal-type is a typed, versioned definition of a kind of signal with props and projects, which is the right shape for 'what counts'. business-model holds nothing of the sort.",
-     "fields": []
+     "fields": [],
+     "holder": "signal-type"
     },
     {
      "item": "From whom and at what moment each signal is collected",
      "state": "absent",
      "fix": "other-record",
      "note": "validation-feedback.tester and .checkpoint hold the who and the when per instance, but no record states the rule. The nearest definitional home is signal-type.subject plus a new collection field.",
-     "fields": []
+     "fields": [],
+     "holder": "signal-type"
     },
     {
      "item": "In what form each signal arrives",
      "state": "absent",
      "fix": "other-record",
      "note": "signal-type.props is a JSON Schema for the signal's shape, which is the form. Nothing the activity writes carries it.",
-     "fields": []
+     "fields": [],
+     "holder": "signal-type"
     },
     {
      "item": "How often it is published",
      "state": "absent",
      "fix": "other-record",
      "note": "metric.frequency is the only publication cadence field in reach. A feedback measurement plan with no metric record behind it has nowhere to put this.",
-     "fields": []
+     "fields": [],
+     "holder": "metric"
     }
    ]
   },
@@ -4222,35 +4592,40 @@
      "state": "absent",
      "fix": "other-record",
      "note": "validation-feedback (id, tester, at, capability, checkpoint, answers) is read as an input and never written here. business-model has no feedback array, so the register the register names does not exist as a writable record for this activity.",
-     "fields": []
+     "fields": [],
+     "holder": "validation-feedback"
     },
     {
      "item": "What the feedback would change",
      "state": "absent",
      "fix": "add-field",
      "note": "validation-feedback.routed_to names a route (product/bugs, validation/feedback), not the element or canvas block the feedback would change. Add validation-feedback.would_change, a record or element reference.",
-     "fields": []
+     "fields": [],
+     "holder": "validation-feedback"
     },
     {
      "item": "Its priority as must, should, could or not this time",
      "state": "absent",
      "fix": "add-field",
      "note": "No MoSCoW anywhere. validation-feedback.routing holds model, confidence and fallback, which is how a model routed it, not a human priority. Add validation-feedback.priority with that four-value enum.",
-     "fields": []
+     "fields": [],
+     "holder": "validation-feedback"
     },
     {
      "item": "The effort it carries",
      "state": "absent",
      "fix": "add-field",
      "note": "No effort or size field on validation-feedback or business-model. Add validation-feedback.effort.",
-     "fields": []
+     "fields": [],
+     "holder": "validation-feedback"
     },
     {
      "item": "What was decided",
      "state": "absent",
      "fix": "add-field",
      "note": "routed_to is where it was filed, not what was decided about it. Add validation-feedback.disposition (accepted, deferred, declined) with a reason.",
-     "fields": []
+     "fields": [],
+     "holder": "validation-feedback"
     }
    ]
   },
@@ -4271,42 +4646,48 @@
      "state": "absent",
      "fix": "other-record",
      "note": "change-request.title and .description hold it, but change-request is ISO/IEC 20000 shaped and lives at it/changes/<id>, scoped to services and configuration items. business-model has no change or history field; its only mutable trace is updated.",
-     "fields": []
+     "fields": [],
+     "holder": "change-request"
     },
     {
      "item": "The feedback or market shift that prompted it",
      "state": "absent",
      "fix": "other-record",
      "note": "change-request.reason, or a citation of validation-feedback or signal. Nothing in business-model can carry a cause.",
-     "fields": []
+     "fields": [],
+     "holder": "change-request"
     },
     {
      "item": "Which blocks and which other models it hits",
      "state": "absent",
      "fix": "add-field",
      "note": "The graph timeline records which fields changed, but no field states the blast radius, and nothing names another model (see 1.4.1.3). Add business-model.changes[].blocks and .models, or write decision-impact.",
-     "fields": []
+     "fields": [],
+     "holder": "business-model"
     },
     {
      "item": "Who approved it",
      "state": "absent",
      "fix": "other-record",
      "note": "decision-record.decided_by. Same hole as 1.4.1.4: the record that is supposed to be approved cannot say who approved it.",
-     "fields": []
+     "fields": [],
+     "holder": "decision-record"
     },
     {
      "item": "The new version it baselines",
      "state": "absent",
      "fix": "add-field",
      "note": "business-model has no version field, so there is no baseline to move. Add business-model.version (see 1.4.1.4).",
-     "fields": []
+     "fields": [],
+     "holder": "business-model"
     },
     {
      "item": "The check that the change was carried through",
      "state": "absent",
      "fix": "other-record",
      "note": "change-request.outcome is the only verification field in reach. Nothing the activity writes records a check.",
-     "fields": []
+     "fields": [],
+     "holder": "change-request"
     }
    ]
   }
