@@ -5924,6 +5924,18 @@
             {
               "title": "Basis",
               "field": "source"
+            },
+            {
+              "title": "Who may spend it",
+              "field": "owner"
+            },
+            {
+              "title": "Ledger account",
+              "field": "account"
+            },
+            {
+              "title": "Project",
+              "field": "project"
             }
           ]
         },
@@ -6060,19 +6072,41 @@
           ]
         },
         {
-          "id": "profit-and-loss",
-          "title": "Projected profit and loss statement",
-          "hole": "Revenue, cost of service, gross margin, operating expenses and net income by month and year, which no record type holds; a projections record under finance/ would hold them."
-        },
-        {
-          "id": "cash-flow",
-          "title": "Projected cash flow statement",
-          "hole": "Cash in and out from operations, investing and financing by month, with the closing balance, which no record type holds; a projections record under finance/ would hold them."
-        },
-        {
-          "id": "balance-sheet",
-          "title": "Projected balance sheet",
-          "hole": "Assets, liabilities and owner's equity at each year end, which no record type holds; a projections record under finance/ would hold them."
+          "id": "statements",
+          "title": "Projected profit and loss, cash flow and balance sheet",
+          "from": "finance/forecasts/*.json",
+          "as": "table",
+          "items": "lines",
+          "columns": [
+            {
+              "title": "Statement",
+              "field": "^statement"
+            },
+            {
+              "title": "Scenario",
+              "field": "^scenario"
+            },
+            {
+              "title": "Line",
+              "field": "measure"
+            },
+            {
+              "title": "Period",
+              "field": "period"
+            },
+            {
+              "title": "Amount",
+              "field": "amount.value"
+            },
+            {
+              "title": "Currency",
+              "field": "amount.currency"
+            },
+            {
+              "title": "Rests on",
+              "field": "source"
+            }
+          ]
         },
         {
           "id": "break-even",
@@ -6082,7 +6116,9 @@
         {
           "id": "assumptions",
           "title": "Assumptions",
-          "write": "The assumptions behind the numbers that the budget lines do not already state, such as growth, churn and price changes."
+          "from": "finance/forecasts/*.json",
+          "field": "assumptions",
+          "as": "list"
         }
       ]
     },
@@ -6407,6 +6443,14 @@
               "field": "purpose"
             },
             {
+              "title": "Quantity",
+              "field": "quantity.value"
+            },
+            {
+              "title": "Unit",
+              "field": "quantity.unit"
+            },
+            {
               "title": "Amount",
               "field": "amount"
             },
@@ -6486,6 +6530,14 @@
             {
               "title": "Basis",
               "field": "source"
+            },
+            {
+              "title": "Who may spend it",
+              "field": "owner"
+            },
+            {
+              "title": "Ledger account",
+              "field": "account"
             }
           ]
         },
