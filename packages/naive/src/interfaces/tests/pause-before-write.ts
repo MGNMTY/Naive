@@ -3,7 +3,7 @@
 // it creates before writing, until the test lets it go. RACE_DIR names the business and RACE_GATE the path of the
 // two signal files: this process writes <gate>.ready (holding the path it stopped at) and waits for <gate>.go.
 // With RACE_AT it stops instead at the first write of a path ending in RACE_AT, so a test can kill it there.
-// decision-race-test.ts uses it to stop one door between its read and its write while another door writes.
+// decision-race-test.ts and record-race-test.ts use it to stop one write between its read and its write while another lands.
 import { createRequire } from "node:module";
 import { syncBuiltinESMExports } from "node:module";
 
