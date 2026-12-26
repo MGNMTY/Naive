@@ -140,6 +140,8 @@ export const steps: Step[] = [
   ["decision enforcers: every in-force decision names the check, test, gate or bug path that fails when the repository disagrees with it, or is listed in decision-enforcers.json, which only shrinks (EE-357)", "node", ["packages/daedalus/src/checks/check-decisions.ts"]],
   ["decision enforcer gate: each rule breaks on a copy (EE-357)", "node", ["packages/daedalus/src/checks/check-decisions-enforcer-test.ts"]],
   ["the roadmap state: each item's first unmet gate, read from the item files, the views it covers, the gap table list and the ledger (D12)", "node", ["packages/daedalus/scripts/roadmap-state-test.ts"]],
+  ["recorded runs: a run speaks for the code it ran on until something it read changes, and never passes when no test did (EE-558)", "node", ["packages/daedalus/scripts/runs-test.ts"]],
+  ["the state of every requirement (EE-558): break the code and it changes by itself, put it back and it goes back, and a state written by hand is refused", "node", ["packages/daedalus/scripts/requirement-state-test.ts"]],
   ["the roadmap plan (EE-360): every bug path of docs/master/daedalus/models/roadmap-plan against the code, a seeded bad input per plan check, and the night of 2026-12-17 replayed with today's plan", "node", ["packages/daedalus/scripts/roadmap-state-plan-test.ts"]],
   ["the master roadmap's products, phases per product and exit rows (EE-418)", "node", ["packages/daedalus/scripts/roadmap-state-products-test.ts"]],
   ["master roadmap coverage: every view in one item and every build record listed, shrink-only (EE-418)", "node", ["packages/daedalus/scripts/roadmap-coverage-test.ts"]],

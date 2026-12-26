@@ -11,9 +11,12 @@
 // process, the one place outside Effect by necessity, and it sits outside the Effect foundation check's scope.
 //
 // What it does not see: a read by a process that is not Node (git, lake, java), and a read through a binding that
-// skips node:fs (Node's own module loader). The steps that run those name their folders in their arguments.
+// skips node:fs (Node's own module loader). The steps that run those name their folders in their arguments. With
+// DAEDALUS_TRACE_MODULES=1 it also records every module of the repository the process loads, which the recorded runs of
+// requirements need (packages/daedalus/scripts/runs.ts): a pass counts only while the code it loaded is unchanged. The step
+// reads map leaves it off, so what the quick check selects does not change.
 import fs from "node:fs";
-import { syncBuiltinESMExports } from "node:module";
+import { registerHooks, syncBuiltinESMExports } from "node:module";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -50,6 +53,15 @@ if (root && out && step) {
   for (const name of reads) { wrap(sync, name, files); wrap(promises, name, files); }
   for (const name of lists) { wrap(sync, name, dirs); wrap(promises, name, dirs); }
   syncBuiltinESMExports();
+  if (process.env["DAEDALUS_TRACE_MODULES"] === "1") {
+    registerHooks({
+      load(url, context, nextLoad) {
+        const rel = url.startsWith("file:") ? inRepo(fileURLToPath(url)) : undefined;
+        if (rel !== undefined) files.add(rel);
+        return nextLoad(url, context);
+      },
+    });
+  }
   const write = Reflect.get(fs, "appendFileSync") as (path: string, data: string) => void;
   process.on("exit", () => {
     write(out, `${JSON.stringify({ step, files: [...files].sort(), dirs: [...dirs].sort() })}\n`);
