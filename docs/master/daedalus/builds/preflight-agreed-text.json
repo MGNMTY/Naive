@@ -33,7 +33,7 @@
       "packages/daedalus/scripts/preflight-agreed-test.ts",
       "packages/daedalus/scripts/preflight-claims-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "cb178b492b834f5c2127ff5e26b4018a35694601",
     "frozen": [
       "packages/daedalus/scripts/preflight-agreed-test.ts",
       "packages/daedalus/scripts/preflight-claims-test.ts"

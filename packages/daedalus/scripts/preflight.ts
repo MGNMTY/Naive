@@ -170,7 +170,9 @@ export interface SpecEvidence {
   readonly specHashAtSkeleton: string | null;
   /** By acceptance test file: it failed at the skeleton, and it passes at the head. */
   readonly tests: ReadonlyMap<string, { readonly failedAtSkeleton: boolean; readonly passesAtHead: boolean }>;
-  /** Paths matching the spec's frozen globs that the builder edited: changed since the skeleton and by this change. */
+  /** The spec changed after it named a skeleton, and still cites the agreement given to the old text. */
+  readonly amendedUnagreed?: boolean;
+  /** Frozen paths and acceptance tests that the builder edited: changed since the skeleton and by this change. */
   readonly frozenChanged: readonly string[];
   /** The spec's inputs (model files, kind contracts) that main changed after the skeleton: the build needs a re-cut. */
   readonly drifted?: readonly string[];
@@ -231,7 +233,7 @@ export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<
       for (const bug of k.bug_cfgs) out.push(node(`model/${k.model}/${bug}`, ev?.models.get(`${k.model}/${bug}`)?.holds === false));
     }
     out.push(node(`skeleton/${spec.skeleton}`, ev?.skeletonAncestor === true));
-    out.push(node(`agreed/${b.id}`, wellFormedAgreement(spec.agreed_by)));
+    out.push(node(`agreed/${b.id}`, wellFormedAgreement(spec.agreed_by) && ev?.amendedUnagreed !== true));
     out.push(node(`spec-hash/${b.id}`, ev !== undefined && ev.specHashAtSkeleton === specHash(spec)));
     for (const t of spec.acceptance) {
       const run = ev?.tests.get(t);
@@ -427,6 +429,24 @@ export const resolveSkeleton = Effect.fn("preflight.resolveSkeleton")(function* 
 });
 
 /**
+ * True when the spec is not the one its `agreed_by` was given to. That is the first text that named a skeleton under this
+ * agreement, on main or else in the oldest commit of this change; a change made and put back is no amendment. A spec that
+ * has not named a skeleton is still being written, so those versions are not read. `--full-history` keeps the versions a
+ * merge left behind, or `merge -s ours` would hide one.
+ */
+export const amendedUnagreed = Effect.fn("preflight.amendedUnagreed")(function* (root: string, base: string, target: string, id: string, spec: BuildSpec) {
+  const touched = lines(yield* git(root, ["rev-list", "--reverse", "--topo-order", "--full-history", `${base}..${target}`, "--", ...BUILD_DIRS.map((dir) => `${dir}/${id}.json`)]));
+  for (const commit of [base, ...touched]) {
+    const rec = yield* recordAt(root, commit, id);
+    if (rec === undefined) continue;
+    const then = yield* decode(BuildRecord, `${rec.path} at ${commit}`, rec.text).pipe(Effect.option);
+    if (then._tag === "None" || then.value.spec === undefined || then.value.spec.skeleton === "") continue;
+    if (then.value.spec.agreed_by === spec.agreed_by) return specHash(then.value.spec) !== specHash(spec);
+  }
+  return false;
+});
+
+/**
  * Gathers one build's spec evidence: TLC on each config, the skeleton's ancestry and the spec's hash at it, each
  * acceptance test at both ends, and the frozen paths the builder edited. A config or test that cannot run is left out,
  * so its node fails (gate 4 never passes by default). With the skeleton not an ancestor of the head, nothing after it
@@ -445,7 +465,7 @@ export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (r
   // never of the group's commit: the proof counts only when its changes land in the group whole and unaltered.
   const resolvedSkeleton = yield* resolveSkeleton(root, base, proof ?? head, id, spec);
   const skeletonAncestor = resolvedSkeleton !== null && (proof === undefined || (yield* lands(root, proof, head)));
-  if (!skeletonAncestor || resolvedSkeleton === null) return { models, skeletonAncestor: false, specHashAtSkeleton: null, tests: new Map(), frozenChanged: [...spec.frozen] } satisfies SpecEvidence;
+  if (!skeletonAncestor || resolvedSkeleton === null) return { models, skeletonAncestor: false, specHashAtSkeleton: null, tests: new Map(), frozenChanged: [...spec.frozen, ...spec.acceptance] } satisfies SpecEvidence;
   const then = yield* recordAt(root, resolvedSkeleton, id);
   const thenSpec = then === undefined ? undefined : (yield* decode(BuildRecord, `${then.path} at ${resolvedSkeleton}`, then.text)).spec;
   const tests = new Map<string, { failedAtSkeleton: boolean; passesAtHead: boolean }>();
@@ -457,7 +477,9 @@ export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (r
   const files = lines(yield* git(root, ["ls-tree", "-r", "--name-only", base, "docs/master/"]));
   return {
     models, skeletonAncestor, specHashAtSkeleton: thenSpec === undefined ? null : specHash(thenSpec), tests,
-    frozenChanged: yield* frozenChanged(root, resolvedSkeleton, base, head, spec.frozen),
+    amendedUnagreed: yield* amendedUnagreed(root, base, proof ?? head, id, spec),
+    // An acceptance test is frozen whether or not the spec lists it: a builder who may edit it writes its own verdict.
+    frozenChanged: yield* frozenChanged(root, resolvedSkeleton, base, head, [...spec.frozen, ...spec.acceptance]),
     drifted: yield* drifted(root, resolvedSkeleton, base, specInputs(spec, files)),
   } satisfies SpecEvidence;
 });
@@ -626,7 +648,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if ((r.state !== "ready" && r.state !== "exempt") || lost.decisions.length + lost.undone.length > 0) process.exitCode = 1;
     if (args.includes("--claims") && r.state !== "exempt") {
       const { preflightClaims } = yield* Effect.promise(() => import("./claims.ts"));
-      const failing = yield* preflightClaims(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", r.builds, args.includes("--hold"));
+      const failing = yield* preflightClaims(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", r.builds, args.includes("--hold"), { BuildRecord, frozenChanged });
       for (const line of failing.length ? failing.map((f) => `FAIL  claim: ${f}`) : [`pass  claims: ${args.includes("--hold") ? "the hold label passes" : `${r.builds.join(", ")} held by this change`}`]) console.log(line);
       if (failing.length) process.exitCode = 1;
     }
