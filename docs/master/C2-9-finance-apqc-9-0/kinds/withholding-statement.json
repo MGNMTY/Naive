@@ -177,23 +177,7 @@
       "migration_from": null
     }
   ],
-  "derived": [
-    {
-      "value": "counts for a pay date",
-      "formula": "the statement is accepted, counts_from is on or before the pay date, and no accepted statement that replaces it counts from that date or before",
-      "examples": [
-        {
-          "inputs": {
-            "status": "accepted",
-            "counts_from": "2027-01-15",
-            "replaced_from": "2027-05-15",
-            "pay_date": "2027-04-30"
-          },
-          "output": true
-        }
-      ]
-    }
-  ],
+  "derived": [],
   "fixtures": [
     {
       "path": "packages/naive/src/engine/kinds/withholding-statement-test.ts",
@@ -218,14 +202,17 @@
       "packages/naive/src/engine/kinds/blocks.ts"
     ],
     "non_goals": [
-      "working out the tax: the payroll rail does it",
-      "the signed form: a document, kept where signed_copy says",
-      "asking for a change: a request does that"
+      "the signed form itself: a document, kept where signed_copy says",
+      "changing it here: the payroll system holds it, and a request asks for a change"
     ],
     "prerequisites": []
   },
   "open": [],
   "not_applicable": [
+    {
+      "item": 7,
+      "reason": "the agreed specification names no value that is worked out from this record"
+    },
     {
       "item": 9,
       "reason": "no model step is designed: only the payroll rail's report writes this record and an agent's write is refused, so no model output moves the kind"

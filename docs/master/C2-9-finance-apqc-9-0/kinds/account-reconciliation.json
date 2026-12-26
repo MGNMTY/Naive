@@ -151,24 +151,7 @@
       "migration_from": null
     }
   ],
-  "derived": [
-    {
-      "value": "difference still to explain",
-      "formula": "the book balance less the outside balance, less the sum of the amounts of the differences",
-      "examples": [
-        {
-          "inputs": {
-            "book_balance": 1000,
-            "outside_balance": 940,
-            "differences": [
-              60
-            ]
-          },
-          "output": 0
-        }
-      ]
-    }
-  ],
+  "derived": [],
   "fixtures": [
     {
       "path": "packages/naive/src/engine/kinds/account-reconciliation-test.ts",
@@ -194,12 +177,16 @@
     ],
     "non_goals": [
       "the balance itself: it is read from the journal",
-      "posting the correction: a journal entry does that"
+      "booking a correction: the journal entry each difference names"
     ],
     "prerequisites": []
   },
   "open": [],
   "not_applicable": [
+    {
+      "item": 7,
+      "reason": "the agreed specification names no value that is worked out from this record"
+    },
     {
       "item": 9,
       "reason": "no model step is designed: an agent's write of this record is held for a person by its agent column, so no model output moves the kind"

@@ -177,23 +177,7 @@
       "migration_from": null
     }
   ],
-  "derived": [
-    {
-      "value": "counts for a pay date",
-      "formula": "the record is accepted, starts_on is on or before the pay date, and ends_on is absent or on or after it",
-      "examples": [
-        {
-          "inputs": {
-            "status": "accepted",
-            "starts_on": "2027-01-15",
-            "ends_on": "2027-06-30",
-            "pay_date": "2027-07-15"
-          },
-          "output": false
-        }
-      ]
-    }
-  ],
+  "derived": [],
   "fixtures": [
     {
       "path": "packages/naive/src/engine/kinds/pay-deduction-test.ts",
@@ -218,14 +202,17 @@
       "packages/naive/src/engine/kinds/blocks.ts"
     ],
     "non_goals": [
-      "running payroll: the payroll rail runs it, Naive mirrors what it holds",
       "what was held back in a run: the pay run holds it",
-      "asking for a change: a request does that"
+      "changing it here: the payroll system holds it, and a request asks for a change"
     ],
     "prerequisites": []
   },
   "open": [],
   "not_applicable": [
+    {
+      "item": 7,
+      "reason": "the agreed specification names no value that is worked out from this record"
+    },
     {
       "item": 9,
       "reason": "no model step is designed: only the payroll rail's report writes this record and an agent's write is refused, so no model output moves the kind"

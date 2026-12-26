@@ -141,29 +141,7 @@
       "migration_from": null
     }
   ],
-  "derived": [
-    {
-      "value": "still works",
-      "formula": "what the latest test by its day says under works, and nothing when there is no test yet",
-      "examples": [
-        {
-          "inputs": {
-            "tests": [
-              {
-                "on": "2027-01-31",
-                "works": true
-              },
-              {
-                "on": "2027-02-28",
-                "works": false
-              }
-            ]
-          },
-          "output": false
-        }
-      ]
-    }
-  ],
+  "derived": [],
   "fixtures": [
     {
       "path": "packages/naive/src/engine/kinds/hedge-designation-test.ts",
@@ -189,13 +167,16 @@
       "packages/naive/src/engine/kinds/blocks.ts"
     ],
     "non_goals": [
-      "making or closing the hedge: a person does it outside the box",
-      "the worth of the trade itself: the financial instrument holds it"
+      "a hedge named after the day it was made: it does not count as one"
     ],
     "prerequisites": []
   },
   "open": [],
   "not_applicable": [
+    {
+      "item": 7,
+      "reason": "the agreed specification names no value that is worked out from this record"
+    },
     {
       "item": 9,
       "reason": "no model step is designed: an agent's write of this record is held for a person by its agent column, so no model output moves the kind"

@@ -191,8 +191,7 @@
       "packages/naive/src/engine/kinds/blocks.ts"
     ],
     "non_goals": [
-      "the figures: the budget, the forecast and the journal hold them",
-      "changing the plan: a decision does that"
+      "how far off the figure is: worked out from the records it compares"
     ],
     "prerequisites": []
   },

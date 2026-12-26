@@ -141,23 +141,7 @@
       "migration_from": null
     }
   ],
-  "derived": [
-    {
-      "value": "counts on a day",
-      "formula": "the record is active, from is on or before the day, and to is absent or on or after it",
-      "examples": [
-        {
-          "inputs": {
-            "status": "active",
-            "from": "2027-01-01",
-            "to": null,
-            "day": "2027-02-01"
-          },
-          "output": true
-        }
-      ]
-    }
-  ],
+  "derived": [],
   "fixtures": [
     {
       "path": "packages/naive/src/engine/kinds/group-company-test.ts",
@@ -182,13 +166,16 @@
       "packages/naive/src/engine/kinds/blocks.ts"
     ],
     "non_goals": [
-      "the company's own details: the party holds them",
-      "adding the books together: a financial statement does that"
+      "the company's own details: the party holds them"
     ],
     "prerequisites": []
   },
   "open": [],
   "not_applicable": [
+    {
+      "item": 7,
+      "reason": "the agreed specification names no value that is worked out from this record"
+    },
     {
       "item": 9,
       "reason": "no model step is designed: an agent's write of this record is held for a person by its agent column, so no model output moves the kind"

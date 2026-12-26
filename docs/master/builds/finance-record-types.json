@@ -23,5 +23,5 @@
     ],
     "agreed_by": "not agreed yet"
   },
-  "no_design": "A specification and its failing tests for a person to read. No record type, element or program changes, so there is nothing built to design."
+  "no_design": "It adds Finance's 11 record types and the fields on others as record data, written from the specification: the catalog, the schemas and generators printed from it, the elements that write each type, and on the design page a build contract for each of the eight types that have a lifecycle. No program changes."
 }

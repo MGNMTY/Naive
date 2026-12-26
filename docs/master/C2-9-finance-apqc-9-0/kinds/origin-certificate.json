@@ -151,23 +151,7 @@
       "migration_from": null
     }
   ],
-  "derived": [
-    {
-      "value": "covers a day",
-      "formula": "the certificate is approved and the day is between covers.from and covers.to, both included",
-      "examples": [
-        {
-          "inputs": {
-            "status": "approved",
-            "from": "2027-01-01",
-            "to": "2027-12-31",
-            "day": "2027-06-15"
-          },
-          "output": true
-        }
-      ]
-    }
-  ],
+  "derived": [],
   "fixtures": [
     {
       "path": "packages/naive/src/engine/kinds/origin-certificate-test.ts",
@@ -192,13 +176,16 @@
       "packages/naive/src/engine/kinds/blocks.ts"
     ],
     "non_goals": [
-      "the papers that prove it: they are named here and kept where they are",
-      "claiming the lower tariff: the customs declaration does that"
+      "the papers that prove it: this record names them, and they are kept on their own"
     ],
     "prerequisites": []
   },
   "open": [],
   "not_applicable": [
+    {
+      "item": 7,
+      "reason": "the agreed specification names no value that is worked out from this record"
+    },
     {
       "item": 9,
       "reason": "no model step is designed: an agent's write of this record is held for a person by its agent column, so no model output moves the kind"

@@ -151,21 +151,7 @@
       "migration_from": null
     }
   ],
-  "derived": [
-    {
-      "value": "next look due",
-      "formula": "the next review day is on or before today",
-      "examples": [
-        {
-          "inputs": {
-            "next_review": "2027-03-01",
-            "today": "2027-03-02"
-          },
-          "output": true
-        }
-      ]
-    }
-  ],
+  "derived": [],
   "fixtures": [
     {
       "path": "packages/naive/src/engine/kinds/credit-review-test.ts",
@@ -175,9 +161,7 @@
   ],
   "model_steps": [],
   "time": {
-    "clock_reads": [
-      "nowIso() in packages/naive/src/platform/clock.ts, for next look due"
-    ],
+    "clock_reads": [],
     "ordering_key": "the event's place on the venture's one timeline",
     "concurrent_writes": "the door re-reads the record before it writes; when the bytes changed since the base the writer read, nothing is written and the writer reads again and retries (writeRecordInner in packages/naive/src/router/router.ts)"
   },
@@ -199,6 +183,10 @@
   },
   "open": [],
   "not_applicable": [
+    {
+      "item": 7,
+      "reason": "the agreed specification names no value that is worked out from this record"
+    },
     {
       "item": 9,
       "reason": "no model step is designed: an agent's write of this record is held for a person by its agent column, so no model output moves the kind"
