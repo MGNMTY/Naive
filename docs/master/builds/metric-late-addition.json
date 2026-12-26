@@ -25,7 +25,7 @@
     "acceptance": [
       "packages/naive/src/engine/kinds/metric-state-test.ts"
     ],
-    "skeleton": "192778bd7509c900f02e026c18ae8dc394058f08",
+    "skeleton": "6383d6d262d1e972fadcc74b723e0cfccddcc8b8",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3"
   }
