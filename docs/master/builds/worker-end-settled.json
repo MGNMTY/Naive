@@ -1,0 +1,74 @@
+{
+  "id": "worker-end-settled",
+  "realizes": [
+    "D4",
+    "B7"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-300",
+    "EE-305"
+  ],
+  "no_design": "a fix: the token rule is on main for the worker kind (docs/master/D4-durability-cluster-and-workers/models/hosted-worker/Worker.tla), whose model took the end and the revocation as one step and one process at a time",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "worker",
+        "model": "docs/master/D4-durability-cluster-and-workers/models/worker-end",
+        "design_cfg": "End.cfg",
+        "bug_cfgs": [
+          "EndNoLock.cfg",
+          "EndNoSweep.cfg",
+          "EndNoCompare.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "packages/naive/src/engine/agents/workers.ts",
+      "packages/naive/src/platform/worker-tokens.ts",
+      "packages/naive/src/platform/graph/admit.ts",
+      "packages/naive/src/router/router.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "End.tla TokenUnrevokedOnlyBeforeEnd",
+        "case": "a person ends the worker by writing its record through the router: no unrevoked token and no unrevoked key is left",
+        "test": "packages/naive/src/interfaces/tests/worker-end-test.ts"
+      },
+      {
+        "source": "End.tla TokenUnrevokedOnlyBeforeEnd",
+        "case": "a token issued while the worker ends does not outlive it",
+        "test": "packages/naive/src/interfaces/tests/worker-end-test.ts"
+      },
+      {
+        "source": "End.tla KilledCanFinish",
+        "case": "an end killed after the record and before the revocation is finished by naive workers expire",
+        "test": "packages/naive/src/interfaces/tests/worker-end-test.ts"
+      },
+      {
+        "source": "End.tla EveryTokenIsListed",
+        "case": "four processes issuing at once lose no token from the list",
+        "test": "packages/naive/src/interfaces/tests/worker-end-test.ts"
+      },
+      {
+        "source": "End.tla EndedStaysEnded",
+        "case": "an older copy of the record, judged while the worker was active, is refused after it ended",
+        "test": "packages/naive/src/interfaces/tests/worker-end-test.ts"
+      },
+      {
+        "source": "SigningKey.tla",
+        "case": "a key a person writes while the worker ends is not written over",
+        "test": "packages/naive/src/interfaces/tests/worker-end-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/worker-end-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/worker-end-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}

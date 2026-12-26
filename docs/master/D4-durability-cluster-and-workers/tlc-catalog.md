@@ -2,7 +2,7 @@
 
 Parent view: [D4 Durability: cluster and workers](README.md)
 
-All 27 [TLA+](ref:tla-plus) configurations across the five model folders of D4 were verified with TLC (16 via `node packages/daedalus/scripts/tla.ts`, and 11 via direct pinned `tla2tools-1.7.4.jar` where config filenames do not share a module prefix with their `.tla` file in multi-module folders):
+All 31 [TLA+](ref:tla-plus) configurations across the six model folders of D4 were verified with TLC (20 via `node packages/daedalus/scripts/tla.ts`, and 11 via direct pinned `tla2tools-1.7.4.jar` where config filenames do not share a module prefix with their `.tla` file in multi-module folders):
 
 | Folder / Model | Config | Result |
 |---|---|---|
@@ -33,6 +33,10 @@ All 27 [TLA+](ref:tla-plus) configurations across the five model folders of D4 w
 | | [TeamBug.cfg](models/team-seat/TeamBug.cfg) | breaks `SeatKept` (12 states) |
 | | [TeamBugRename.cfg](models/team-seat/TeamBugRename.cfg) | breaks `RenameKept` (13 states) |
 | | [TeamSeatOnly.cfg](models/team-seat/TeamSeatOnly.cfg) | breaks `SeatKept` (12 states) |
+| [End.tla](models/worker-end/End.tla) | [End.cfg](models/worker-end/End.cfg) | holds (171 distinct states) |
+| | [EndNoLock.cfg](models/worker-end/EndNoLock.cfg) | breaks `EveryTokenIsListed` (73 states) |
+| | [EndNoSweep.cfg](models/worker-end/EndNoSweep.cfg) | breaks `KilledCanFinish` (7 states) |
+| | [EndNoCompare.cfg](models/worker-end/EndNoCompare.cfg) | breaks `EndedStaysEnded` (19 states) |
 
 ## 3.1 Model
 
@@ -74,3 +78,12 @@ The onewait bug path replayed on main's runner before this change: after one ret
 | [Fixed](models/hosted-worker/Fixed.cfg) (resume deletes the stopped sandbox it replaces, and a create that fails part way deletes its own sandbox) | no error, 295 distinct states |
 | [Worker](models/hosted-worker/Worker.cfg) (the code before the fix) | `EveryLiveSandboxIsLogged` breaks in 3 steps: propose, activate, and the create makes a sandbox and then fails, so the sandbox runs and is not logged |
 | [Resume](models/hosted-worker/Resume.cfg) (the code before the fix, no failed create) | `EndedLeavesNoSandbox` breaks in 9 steps: propose, activate, suspend, resume, end, then sync creates, stops, creates generation 2 and deletes only generation 2, so the stopped generation 1 sandbox outlives the ended worker |
+
+`Worker.tla` takes the end and the revocation as one step. [`End.tla`](models/worker-end/End.tla) takes them apart, with a kill between them, two issues at once and an older copy of the record:
+
+| Config | Result |
+|---|---|
+| [End](models/worker-end/End.cfg) (the code as it is) | no error, 171 distinct states |
+| [EndNoLock](models/worker-end/EndNoLock.cfg) (no lock on the tokens) | `EveryTokenIsListed` breaks in 4 steps: two issues read one list, and the second write drops the first one's token |
+| [EndNoSweep](models/worker-end/EndNoSweep.cfg) (nothing finishes a killed end) | `KilledCanFinish` breaks in 2 steps: the record says ended, and the process is killed before it revokes |
+| [EndNoCompare](models/worker-end/EndNoCompare.cfg) (the router writes over any version) | `EndedStaysEnded` breaks in 3 steps: a copy is judged while the worker is active, the worker ends, and the copy is written |
