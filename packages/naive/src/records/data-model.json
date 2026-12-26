@@ -3247,7 +3247,7 @@
       "layer": "purpose",
       "function": "finance",
       "level": "venture",
-      "data": "master",
+      "data": "derived",
       "schema": "packages/naive/src/records/money-summary.schema.json",
       "paths": [
         "instance/**/money/_summary.json",
