@@ -2,10 +2,14 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e8_3_3 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
+import { dangers, news, repairs, training, verdicts } from "./parts.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
 
 export const program = process(e8_3_3, {
   title: "Control IT risk, compliance, and security",
@@ -34,44 +38,19 @@ export const program = process(e8_3_3, {
       exit: unchecked,
       tasks: {},
     }),
-    "8.3.3.5": activity({
-      title: "Develop and deploy risk management training",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.3.3.5": asSpecified(...training),
     "8.3.3.6": activity({
       title: "Establish risk reporting capabilities and responsibilities",
       entry: unwritten,
       exit: unchecked,
       tasks: {},
     }),
-    "8.3.3.7": activity({
-      title: "Establish communication standards",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "8.3.3.8": activity({
-      title: "Conduct IT risk and threat assessments",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "8.3.3.9": activity({
-      title: "Monitor and manage IT activity risk",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "8.3.3.10": activity({
-      title: "Identify, supervise and monitor IT risk mitigation measures",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.3.3.7": asSpecified(...news),
+    "8.3.3.8": asSpecified(...dangers),
+    "8.3.3.9": asSpecified(...verdicts),
+    "8.3.3.10": asSpecified(...repairs),
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection],
+  writes: [DecisionRecord, Connection, Request, TrainingPlan],
 });
