@@ -362,7 +362,6 @@ export const InfrastructureRequest = owed("infrastructure", "request", "a reques
 export const InitialRunMonitoring = owed("initial-run-monitoring", "record-type", "a derived record type with no module yet");
 export const InitialRunMonitoringComputation = owed("initial-run-monitoring", "computation", "a computation with no module yet");
 export const InitiativeChanged = owed("initiative-changed", "trigger", "an event with no module yet", "a strategic initiative changes");
-export const InitiativePerformance = owed("initiative-performance", "record-type", "a derived record type with no module yet");
 export const InitiativePerformanceComputation = owed("initiative-performance", "computation", "a computation with no module yet");
 export const IntakeFinished = owed("intake-finished", "trigger", "an event with no module yet", "the intake of a new business is finished");
 export const InternalCommunicationRequest = owed("internal-communication", "request", "a request kind with no module yet", "internal communication");
