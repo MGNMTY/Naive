@@ -4,6 +4,10 @@
 //
 //   requestIdFor(PolicyException)                                      wants-policy-exception
 //   requestIdFor(PolicyException, { type: Policy, id: "expenses" })    wants-policy-exception--policy--expenses
+//   requestIdFor(IpAsset, { type: IpAsset, id: "mark" }, "2027-03-31")  wants-ip-asset--2027-03-31--ip-asset--mark
+//
+// The last is for what falls due again. A request is written once under its name and an answered one is never opened
+// again, so without the day a right renewed once would not be asked about the next time (EE-600).
 
 import { Refused } from "../../core/effect/errors.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
@@ -15,8 +19,8 @@ import { ownersOf } from "./subject.ts";
 type Named = Pick<RecordHandle, "id">;
 /** The record a want is about, as a program names its own subject: its type and its id. */
 export type About = { readonly type: Named; readonly id: string };
-/** What a request's name says: the record type wanted, and the record it is about, or null when any record of the type will do. */
-export type Want = { readonly wants: string; readonly about: { readonly type: string; readonly id: string } | null };
+/** What a request's name says: the record type wanted, and the record it is about, or null when any record of the type will do, and the day it falls due when it falls due again. */
+export type Want = { readonly wants: string; readonly about: { readonly type: string; readonly id: string } | null; readonly due?: string };
 
 /**
  * The parts of a name are held apart by two hyphens. A record type's id never has two together, and one alone would not do:
@@ -26,8 +30,8 @@ const BETWEEN = "--";
 const TYPE = "[a-z][a-z0-9]*(?:-[a-z0-9]+)*";
 const NAME = new RegExp(`^wants-(${TYPE})(?:${BETWEEN}(${TYPE})${BETWEEN}(.+))?$`);
 
-/** The id of the one request for a record type, about a record when one is named. A person is never named: a request about somebody names the record that is about them. Pure. */
-export const requestIdFor = (type: Named, about?: About): string => {
+/** The id of the one request for a record type, about a record when one is named. A person is never named: a request about somebody names the record that is about them. `due` is the day it falls due, given only for what falls due again. Pure. */
+export const requestIdFor = (type: Named, about?: About, due?: string | null): string => {
   if (about?.type.id === People.id) throw new Refused({ rule: "program-definition", message: `a request for ${type.id} is about a person, and a person's id may be their name: name the record that is about them` });
   return [`wants-${type.id}`, ...(about ? [about.type.id, about.id] : [])].join(BETWEEN);
 };
