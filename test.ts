@@ -443,6 +443,7 @@ export const steps: Step[] = [
   ["page layout: the container catalog holds against the marketing matrix, messages land in their containers in sitemap order, loose words, refused kinds, doubled slots and a second h1 are named, and a container source with a forbidden framework or a raw colour is refused (EE-280)", "node", ["packages/naive/src/roles/web-and-digital-interface-designer/layout-test.ts"]],
   ["every library role's program runs clean with no venture (EE-237)", "node", ["packages/naive/src/checks/role-check.ts", "--all"]],
   ["delegation: template (grants within the grantor's, chains reach the founder, no self-verification)", "node", ["packages/naive/src/checks/check-delegation.ts"]],
+  ["a role merges only inside its grant's scope, whichever of the decision or its chosen candidate names the files (EE-211)", "node", ["packages/naive/src/interfaces/tests/grant-scope-merge-test.ts"]],
   ["delegation and the verification substrate (cases that must fail)", "node", ["packages/naive/src/interfaces/tests/delegation-test.ts"]],
   ["docs claim only what is built (commands, flags, files and routes in the docs, master docs and skills)", "node", ["packages/daedalus/src/checks/docs-claims-test.ts"]],
   ["ci paths: a plan edit (JSON under docs/master/ or docs/decisions/) runs the suite but stays docs for the preflight", "node", ["packages/daedalus/scripts/ci-plan-data-test.ts"]],
