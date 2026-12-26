@@ -12,6 +12,7 @@ import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_3_8, {
   title: "Manage IT user identity and authorization",
+  behind: true,
   activities: {
     "8.3.8.1": activity({
       title: "Support integration of identity and authorization policies",

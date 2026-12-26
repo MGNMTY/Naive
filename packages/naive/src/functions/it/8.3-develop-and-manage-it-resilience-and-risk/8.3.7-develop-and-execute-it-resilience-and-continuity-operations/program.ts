@@ -13,13 +13,14 @@ import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_3_7, {
   title: "Develop and execute IT resilience and continuity operations",
+  behind: true,
   activities: {
     "8.3.7.1": asSpecified(...resilienceProjects),
     "8.3.7.2": asSpecified(...recoveryPlans),
     "8.3.7.3": asSpecified(...changeControl),
     "8.3.7.4": asSpecified(...providerRehearsals),
-    // Its lessons taken can only be named from the training plan it writes first, and its acceptance test looks for one before
-    // there is a plan. No input says either who took a lesson and how they did, which only a person can say.
+    // A lesson taken can only be named from the plan written first, and its acceptance test puts a record of one there before
+    // there is a plan and asks that it be told when a field of it is left out. No activity that keeps the rule can do that.
     "8.3.7.5": activity({
       title: "Provide IT resilience training",
       entry: unwritten,

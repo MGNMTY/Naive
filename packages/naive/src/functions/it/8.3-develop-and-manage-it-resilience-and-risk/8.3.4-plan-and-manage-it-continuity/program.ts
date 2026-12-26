@@ -12,6 +12,7 @@ import { Service } from "../../../../records/types/service.record.ts";
 
 export const program = process(e8_3_4, {
   title: "Plan and manage IT continuity",
+  behind: true,
   activities: {
     "8.3.4.1": asSpecified(...losses),
     "8.3.4.2": activity({

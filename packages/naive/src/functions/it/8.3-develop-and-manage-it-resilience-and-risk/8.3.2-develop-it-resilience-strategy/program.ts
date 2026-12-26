@@ -13,6 +13,7 @@ import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_3_2, {
   title: "Develop IT resilience strategy",
+  behind: true,
   activities: {
     "8.3.2.1": asSpecified(...stayingUp),
     "8.3.2.2": activity({

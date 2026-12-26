@@ -13,6 +13,7 @@ import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e8_3_6, {
   title: "Conduct and analyze IT compliance assessments",
+  behind: true,
   activities: {
     "8.3.6.1": asSpecified(...repairProjects),
     "8.3.6.2": asSpecified(...controlRounds),
