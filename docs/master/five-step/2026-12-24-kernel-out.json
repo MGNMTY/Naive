@@ -1,7 +1,7 @@
 {
   "id": "2026-12-24-kernel-out",
   "date": "2026-12-24",
-  "about": "Five-step pass that plans taking the shared kernel out of main (EE-539). Preflight reads a build's five-step lines from main, so this entry lands first. Question: which parts of the kernel does anything outside it use? A walk of the imports found 19 files, and one of those only for one function. Delete: the door, the timeline port, durable work, hosts, reads, the kind registry and the relation kind, with their tests and the seven views that describe them, which the kernel's own repository, MGNMTY/naive-kernel, holds byte for byte on its branch naive-main. Simplify: what stays is two flat packages, each in the lowest folder that holds both of its users. Accelerate: one script moves the files and rewrites every import. Automate: the dependency rules fail either package when it imports a product.",
+  "about": "Five-step pass that plans taking the shared kernel out of main (EE-539). Preflight reads a build's five-step lines from main, so this entry lands first. Question: which parts of the kernel does anything outside it use? A walk of the imports found 19 files, and one of those only for one function. Delete: the door, the timeline port, durable work, hosts, reads, the kind registry and the relation kind, with their tests and the seven views that describe them, which go to the kernel's own repository. Simplify: what stays is two flat packages, each in the lowest folder that holds both of its users. Accelerate: one script moves the files and rewrites every import. Automate: the dependency rules fail either package when it imports a product.",
   "lines": [
     {
       "paths": "packages/kernel/**",
