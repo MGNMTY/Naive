@@ -55,7 +55,7 @@ const GATE: Record<RoadmapState, string | null> = {
   undecided: "every decision it needs is in force",
   gapped: "every covered view has its gap table",
   building: "every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes",
-  built: "every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted",
+  built: "every covered view's not-built lines are closed and its stage is implemented and verified, every output it names is accepted, and the recorded use of every build it lists goes as it should",
   done: null,
   standing: "it is the standing item, which never ends",
 };
@@ -84,7 +84,7 @@ export function roadmapItemState(depends: (edge: EdgeKind) => readonly Effective
     ["undecided", open("decision/")],
     ["gapped", at("gapped")],
     ["building", [...open("build/"), ...open("tested/"), ...at("building")]],
-    ["built", [...at("built"), ...open("acceptance/")]],
+    ["built", [...at("built"), ...open("acceptance/"), ...open("used/")]],
   ];
   for (const [s, failing] of rest) if (failing.length > 0) return { s, data: { gate: GATE[s], failing } };
   return { s: "done", data: { gate: null, failing: [] } };
