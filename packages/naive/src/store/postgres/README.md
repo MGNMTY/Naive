@@ -11,8 +11,8 @@ A business's records on Postgres, for the hosted Naive platform (EE-546). Every 
 | Path | Holds |
 |---|---|
 | [`tables.sql`](./tables.sql) | The tables and their rules: each version of each record, the drafts that wait for a person, the open runs and what they wait on. The code signs in as `naive_app`, which owns nothing and reaches a record only through `sign_in`, `change`, `decide` and `withdraw`. |
-| [`person-moves.json`](./person-moves.json) | Which moves of a record are a person's, for each of the 94 record types that have one: made by [`importers/person-moves.ts`](../../../importers/person-moves.ts) from the kinds the files' door asks, and never edited by hand. An assistant's or a program's write that makes such a move, rewords what a person approved or says who said yes waits as a draft. |
-| [`person-moves-test.ts`](./person-moves-test.ts) | Tries every move of every one of these types with plain SQL, and holds the answer to the files' door. |
+| [`person-moves.json`](./person-moves.json) | Every record type the tables know, and which moves of a record, or of a part of a list inside it, are a person's: made by [`importers/person-moves.ts`](../../../importers/person-moves.ts) from the kinds the files' door asks, and never edited by hand. Run it when a record type is added or a lifecycle changes: the full test run fails while the file is stale. An assistant's or a program's write that makes such a move, rewords what a person approved or says who said yes waits as a draft, and one of a type that is not listed is refused. An assistant with its own key may do less than a program that speaks for a person, as on files. |
+| [`person-moves-test.ts`](./person-moves-test.ts) | Tries every move of every one of these types with plain SQL, as an assistant and as a program, and holds the answer to the files' door. |
 | [`tables.ts`](./tables.ts) | `makeTables` makes them, and `found` puts a new business in with its people, their rights and their keys. |
 | [`records.ts`](./records.ts) | `Records`: reading, changing and deciding as one signed-in person or as the assistant that speaks for them. A value is checked against its record type's schema, and one that names another business is refused. |
 | [`jobs.ts`](./jobs.ts) | The engine that remembers which steps of a run are finished, Effect's own, in a schema that the records' role cannot read. |
@@ -37,4 +37,4 @@ A decision a person settles in a run is signed as on files: who, when, in which 
 
 - It has never run on Neon ([running on Neon](../../../../../docs/master/D13-hosted-platform/running-on-neon.md)).
 - A write is not refused here while the process that makes it is blocked, as it is in a folder: not built.
-- Not built: the text of a raw source, which functions a business has switched off, what is due for a process that runs once for each record, refusing a move no lifecycle has when a person makes it, and holding the moves inside a record's lists, such as a meeting's agenda or the parts of a target.
+- Not built: the text of a raw source, which functions a business has switched off, what is due for a process that runs once for each record, and refusing a move no lifecycle has when a person makes it.
