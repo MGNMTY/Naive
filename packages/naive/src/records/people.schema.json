@@ -91,6 +91,21 @@
               "null"
             ],
             "description": "Another person's id, or null when the org link is unknown (EE-193). A string that names nobody, or a cycle, fails the check."
+          },
+          "mentor": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The person here who helps them find their way while they are new, by id; not the one they report to"
+          },
+          "onboarded_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day this person and the one they report to agreed that what was planned for the first weeks was done; left out while it goes on"
+          },
+          "confirmed_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day this person last read their own entry here and said it was right"
           }
         }
       }

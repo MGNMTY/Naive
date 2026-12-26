@@ -90,6 +90,10 @@
           },
           "billable": {
             "type": "boolean"
+          },
+          "org_unit": {
+            "type": "string",
+            "description": "The org unit the work was done for, when it is not the one the person sits in"
           }
         }
       }
@@ -114,6 +118,11 @@
     "note": {
       "type": "string",
       "description": "Gaps and corrections stated plainly, because estimating hours from memory is not a record"
+    },
+    "confirmed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the person whose hours these are said the record is complete and correct"
     },
     "updated": {
       "type": "string",

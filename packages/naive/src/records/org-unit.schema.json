@@ -101,6 +101,35 @@
           },
           "note": {
             "type": "string"
+          },
+          "reports_to": {
+            "type": "string",
+            "description": "The seat this one reports to, by its id in this unit; left out when it reports to the head of the unit"
+          },
+          "hours_per_week": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The hours a week the seat takes, whoever holds it"
+          },
+          "backup": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Who does this seat's work while its holder is away: a person of the business, a role, or both",
+            "properties": {
+              "person": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              }
+            }
+          },
+          "speaks_for": {
+            "enum": [
+              "business",
+              "employees"
+            ],
+            "description": "On a committee with two sides, the side the seat speaks for; it never says whether a person belongs to a union"
           }
         }
       }
@@ -112,6 +141,87 @@
     "reports_to": {
       "type": "string",
       "description": "The unit or role this one reports into when that is not its parent"
+    },
+    "serves_markets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The markets the unit serves, in the business's own words"
+    },
+    "keeps": {
+      "type": "array",
+      "description": "The work that stays in this unit when the rest is brought together, and why",
+      "items": {
+        "type": "object",
+        "required": [
+          "work"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "work": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The work that stays"
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it is not brought together with the rest"
+          }
+        }
+      }
+    },
+    "remit": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How far a committee or a board may go",
+      "properties": {
+        "settles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What it may settle by itself"
+        },
+        "recommends": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What it may only recommend, for others to decide"
+        },
+        "leaves_out": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What it leaves alone, such as pay talks or one person's complaint"
+        }
+      }
+    },
+    "meets": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The standing rules of its meetings; each meeting has a record of its own",
+      "properties": {
+        "how_often": {
+          "type": "string",
+          "description": "How often it meets"
+        },
+        "enough": {
+          "type": "string",
+          "description": "How many must be there before it goes ahead, and from which side"
+        },
+        "chair": {
+          "type": "string",
+          "description": "Who runs the meetings and how that passes from one to another"
+        }
+      }
+    },
+    "review_due": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the unit is next judged on whether it still does what it is for"
     },
     "updated": {
       "type": "string",

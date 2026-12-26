@@ -110,6 +110,56 @@
                 }
               }
             }
+          },
+          "serves": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The goals this role is needed for, by goal id, so a role that serves no goal can be seen"
+          },
+          "needed_when": {
+            "type": "string",
+            "description": "What has to happen before the role is needed, such as a number of employees or hours a week; finer than the phase in needed_by"
+          },
+          "gap": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "For a role nobody fills yet: how the gap was found and how it will be closed",
+            "properties": {
+              "found_by": {
+                "type": "string",
+                "description": "What was looked at to see that somebody is missing"
+              },
+              "risk": {
+                "type": "string",
+                "description": "What goes wrong for the business while the role stays open"
+              },
+              "close_by": {
+                "enum": [
+                  "hire",
+                  "contract",
+                  "train",
+                  "agent",
+                  "move",
+                  "wait"
+                ],
+                "description": "Hire a person, buy the work in, teach somebody already here, give it to an agent, move somebody, or wait"
+              },
+              "owner": {
+                "type": "string",
+                "description": "The person who sees to it, by people record id"
+              },
+              "by": {
+                "type": "string",
+                "format": "date",
+                "description": "The day it should be closed"
+              },
+              "good_when": {
+                "type": "string",
+                "description": "What shows that closing it worked"
+              }
+            }
           }
         }
       }
@@ -152,6 +202,66 @@
           }
         }
       }
+    },
+    "reviews": {
+      "type": "array",
+      "description": "Each time the plan was read against the goals and the work",
+      "items": {
+        "type": "object",
+        "required": [
+          "on",
+          "by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was read"
+          },
+          "by": {
+            "type": "string",
+            "description": "The person who led the review, by people record id"
+          },
+          "around": {
+            "type": "string",
+            "description": "What changed around the plan since the review before, such as a goal, the headcount or a law"
+          },
+          "heard": {
+            "type": "array",
+            "description": "What people said about the plan and what was done with it",
+            "items": {
+              "type": "object",
+              "required": [
+                "said"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "said": {
+                  "type": "string",
+                  "description": "What was said, with no name when the person asked for none"
+                },
+                "done": {
+                  "type": "string",
+                  "description": "What was done with it, or why nothing was"
+                }
+              }
+            }
+          },
+          "changed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Each change made to the plan because of it"
+          }
+        }
+      }
+    },
+    "review_due": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the plan is next read against the goals and the work"
     }
   }
 }
