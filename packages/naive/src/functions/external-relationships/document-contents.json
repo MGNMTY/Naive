@@ -2557,7 +2557,7 @@
      "item": "Who asked, who answers, the date and what it is about",
      "state": "absent",
      "fix": "other-record",
-     "note": "no field of legal-matter says who asked; advice-given, drafted and not yet on main, holds the question, the advisor and heard_on, and its draft does not say who asked",
+     "note": "no field of legal-matter says who asked; legal-opinion, drafted and not yet on main, holds asked_by, given_by, given_on and question",
      "fields": [],
      "holder": null
     },
@@ -2565,7 +2565,7 @@
      "item": "The question, narrow enough to answer, with the law and the place it turns on",
      "state": "absent",
      "fix": "other-record",
-     "note": "legal-matter.name is a label; legal-brief, drafted and not yet on main, holds question and turns_on, and its draft has no place whose law applies",
+     "note": "legal-matter.name is a label; legal-opinion, drafted and not yet on main, holds question and laws, and its draft has no place whose law applies",
      "fields": [],
      "holder": null
     },
@@ -2573,7 +2573,7 @@
      "item": "The short answer, and how sure it is",
      "state": "absent",
      "fix": "other-record",
-     "note": "legal-matter.outcome is how a matter ended; advice-given, drafted and not yet on main, holds the answer in said, and its draft does not say how sure the advisor is",
+     "note": "legal-matter.outcome is how a matter ended; legal-opinion, drafted and not yet on main, holds answer and sureness",
      "fields": [],
      "holder": null
     },
@@ -2581,7 +2581,7 @@
      "item": "The facts the answer rests on",
      "state": "absent",
      "fix": "other-record",
-     "note": "no field of legal-matter holds facts; legal-brief, drafted and not yet on main, holds them in facts",
+     "note": "no field of legal-matter holds facts; legal-opinion, drafted and not yet on main, holds them in facts, one in each line",
      "fields": [],
      "holder": null
     },
@@ -2589,7 +2589,7 @@
      "item": "The rule that applies, with the statutes and cases it comes from",
      "state": "absent",
      "fix": "other-record",
-     "note": "obligation.basis cites law only once a duty is registered; legal-brief, drafted and not yet on main, holds the laws in turns_on",
+     "note": "obligation.basis cites law only once a duty is registered; legal-opinion, drafted and not yet on main, holds each law and what it asks in laws",
      "fields": [],
      "holder": null
     },
@@ -2597,7 +2597,7 @@
      "item": "How the rule applies to these facts, with the best argument against the answer",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.reasons holds claims about a choice, not a reading of the law; advice-given, drafted and not yet on main, holds it all in said, and its draft does not keep the argument against apart",
+     "note": "decision-record.reasons holds claims about a choice, not a reading of the law; legal-opinion, drafted and not yet on main, holds it in answer and not_settled, and its draft does not keep the argument against apart",
      "fields": [],
      "holder": null
     }
