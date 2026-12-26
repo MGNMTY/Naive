@@ -1,6 +1,6 @@
-// The hosted box: one Durable Object with its own SQLite (docs/master/D13-hosted-platform/README.md, section 1), one
-// act at a time, large content in the object store. Its volume is a stream inside the object's 10 GB, a hard edge
-// because splitting a box across objects is not designed.
+// The hosted box: rows that carry its id, in Neon Postgres (EE-546, docs/master/D13-hosted-platform/README.md,
+// section 1), one act at a time in one transaction, with large content in the object store. Its volume is a stream.
+// How large one box may grow has not been measured on Neon.
 //
 // These values are proposals: the storage need page reads them from the hosted platform view, and they hold until
 // this module is written against the vendored source (EE-486).
