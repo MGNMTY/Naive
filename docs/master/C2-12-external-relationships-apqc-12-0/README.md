@@ -301,6 +301,42 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 11 | open | not built (owner F-master): a relationship ended part way, such as a facility repaid or a director leaving mid term, and what its obligations are left as |
 | 12 | answered | a person approves, signs, decides and sends; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
+### Gap table for the `advice-given` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): what happens when one question is put to the same adviser a second time, and which of the two answers counts |
+
+### Gap table for the `counsel-work` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): what happens when the same work is asked of the same lawyer twice on one matter, and how the second is told from a new piece of work |
+
+### Gap table for the `engagement-program` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): one plan serves one relationship, and what happens to a second plan written for the same relationship |
+
+### Gap table for the `interest-declaration` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): what happens when one person declares the same interest in the same matter again, and whether the earlier declaration is closed |
+
+### Gap table for the `ip-use` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | open | not built (owner F-master): what happens when the same use of the same right by the same party is found again, and whether the second finding joins the first |
+
+### Gap table for the `matter-budget` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | two budgets from one firm for one matter are two versions, told apart by `version`; the one a person agreed to stays until the newer one is agreed ([the specification of the types](../../../packages/naive/src/functions/external-relationships/new-types.ts), `matter-budget`) |
+
 ## Open work
 
 - Not built; owner F-master: record schemas for `meeting-obligation`, `engagement-program` and 12's part of the out log, the relationship's investor and board member roles, and retiring the stored `stakeholder-update` and `press-release` with a migration.
