@@ -1,6 +1,9 @@
-// Proves the force: `version` obeys its policies for every role, the owner included, so a stolen owner password reads
-// no business record and counts no hidden row. The engine still reads what it must, because its write path marks
-// itself for the length of its own transaction.
+// Proves what the force on `version` does, and what it does not. With it on, a connection made as the table's owner
+// obeys the policies: it reads no business record, counts no hidden row and rewrites nothing it cannot see, while the
+// engine still reads what it must because its write path marks itself for the length of its own transaction.
+// It is NOT a defence against someone holding the owner's password: the last two cases prove that such a person can
+// turn the force off, or set the mark by hand. Measured 2026-12-26 on Postgres 18.7. What keeps that password out of
+// reach is where it lives: the running engine connects as naive_app, and the owner's password stays off that machine.
 //   node packages/naive/src/store/postgres/forced-test.ts
 import { PgClient } from "@effect/sql-pg";
 import { Effect, Layer, ManagedRuntime, Redacted } from "effect";
@@ -59,6 +62,16 @@ const cases: readonly (readonly [string, () => Promise<boolean>, string])[] = [
     const after = await asOwnerMarked("select value ->> 'who' as who from version where type = 'icp'");
     return after[0]?.who === "Test customer";
   }, "what it cannot read, it cannot quietly rewrite"],
+  ["what it does not stop: the owner can turn the force off in one statement", async () => {
+    await asOwner("alter table version no force row level security");
+    const seen = await asOwner("select count(*)::int as n from version");
+    await asOwner("alter table version force row level security");
+    return seen.some((r) => (r.n as number) > 0);
+  }, "so the force holds our own code to the policies; it does not hold a stolen password"],
+  ["what it does not stop: the owner can set the engine's mark by hand", async () => {
+    const seen = await asOwnerMarked("select count(*)::int as n from version");
+    return seen.some((r) => (r.n as number) > 0);
+  }, "the mark is a signal, not a lock"],
 ];
 
 let held = 0;
