@@ -1,17 +1,14 @@
-// Departments (EE-047): the catalog, and the department folders a venture holds. A department
+// Departments (EE-047): the department folders a venture holds. The functions themselves are in ./function-list.ts. A department
 // folder is any folder under <layer>/departments/ that holds a department.json; it may sit under
 // an optional grouping folder named for its place in the value chain (primary/ or support/).
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ventureFile } from "../core/venture-paths.ts";
-import type { Department, DepartmentCatalog } from "../records/types/records.d.ts";
+import type { Department } from "../records/types/records.d.ts";
 
-const root = new URL("../../../..", import.meta.url).pathname;
 export const LAYERS = ["governance", "operations"];
 export const GROUPS = ["primary", "support"];
-
-export const catalog = (): DepartmentCatalog["departments"] => JSON.parse(readFileSync(join(root, "packages/naive/src/functions/departments.json"), "utf8")).departments;
 
 /** One department folder in a venture: path is its logical path, tag its department.json when it has one. */
 export type DepartmentFolder = { layer: string; path: string; folder: string; group: string | null; tag: Department | null };

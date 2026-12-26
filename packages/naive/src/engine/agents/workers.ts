@@ -63,7 +63,7 @@ import { validateValue } from "../../records/validate.ts";
 import { writeRecordEffect } from "../../store/record-write.ts";
 import { KEYS, readIdentity } from "../../core/identity.ts";
 import { blobSha } from "../../store/connectors/contract.ts";
-import { catalog } from "../departments.ts";
+import { functionList } from "../function-list.ts";
 import { approve, decisionFile, founderName, merge, notVenturePerson, propose, refusedPerson } from "../decisions.ts";
 import { functionAgent, naivePath } from "./function-spec.ts";
 import { WORKERS, derivedReach, deployerReach, functionOfAgent, narrowWrites, portfolioOf, readWorker, roleReach, workerOfAgent, workerReach } from "./reach.ts";
@@ -471,7 +471,7 @@ const isPerson = (dir: string, by: string): boolean => !workerOfAgent(by) && !fu
 
 /** The skills a role may load: a function agent's module skills, or those of the function a role serves. */
 const skillsOf = (role: string, r: Role | undefined): string[] => {
-  const fn = functionOfAgent(role) ?? (r?.function && catalog().some((d) => d.id === r.function) ? r.function : null);
+  const fn = functionOfAgent(role) ?? (r?.function && functionList().some((d) => d.id === r.function) ? r.function : null);
   return fn ? functionAgent(fn).skills.map((s) => s.name) : [];
 };
 
@@ -678,7 +678,7 @@ export function rolePlan(input: RoleInput, ctx: RoleContext): Plan<Role> {
   const base = { id, name: input.name?.trim() || id.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" "), kind: "agent" as const, status: "temporary" as const, proposed_by: by, created_at: at,
     grantable_classes: [], default_tier: "workhorse" as const, lint_suites: [], verified_by: ctx.portfolio ? by : "founder" };
   if (fn) {
-    if (!catalog().some((d) => d.id === fn)) return no("function", `${fn} is not an id in packages/naive/src/functions/departments.json`);
+    if (!functionList().some((d) => d.id === fn)) return no("function", `${fn} is not an id in packages/naive/src/functions/departments.json`);
     if (ctx.portfolio && !ctx.portfolio.includes(fn)) return no("never-wider", `${fn} is outside ${by}'s portfolio (${ctx.portfolio.join(", ")}), and a lead's role is never wider than its portfolio`);
     return { ok: true, record: { ...base, function: fn, description: input.description?.trim() || `A temporary role ${by} wrote for the ${fn} function.`, skill: `packages/naive/src/roles/${fn}-agent/SKILL.md` } };
   }

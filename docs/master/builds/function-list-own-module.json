@@ -27,7 +27,7 @@
     "acceptance": [
       "packages/naive/src/engine/function-list-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "ae96aa001d6561753b24ff7e216f32eeec16b494",
     "frozen": [
       "packages/naive/src/engine/function-list-test.ts"
     ],

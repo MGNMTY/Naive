@@ -24,7 +24,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { actionScope } from "../core/action-scope.ts";
-import { catalog } from "./departments.ts";
+import { functionList } from "./function-list.ts";
 import { isVentureDir, logicalFiles, ventureFile } from "../core/venture-paths.ts";
 import { scale } from "./canonical.ts";
 import { readDataModel, venturePaths } from "../records/index.ts";
@@ -184,7 +184,7 @@ export function needNow(dir: string) {
     // other row keeps the order the priors file gave it.
     .sort((a, b) => rank(a.type) - rank(b.type));
   // Departments are imported one by one (EE-047, EE-048), each with its own priors in the catalog.
-  const departments = catalog().map((d: Prior & { id: string }) => {
+  const departments = functionList().map((d: Prior & { id: string }) => {
     const now = probability(d, phase, f), soon = next ? probability(d, next, f) : now;
     const status = (v.departments ?? []).includes(d.id) ? "held" : now >= N.suggest ? "suggest now" : soon >= N.suggest ? "coming soon" : "hold back";
     return { type: `department:${d.id}`, layer: "operations", now, next: soon, status, why: d.why, needed_by: null };

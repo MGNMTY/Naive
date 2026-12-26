@@ -34,7 +34,7 @@ import { join } from "node:path";
 import type { AgentCapability, DecisionRights, LeadPlan, TeamPlan, Venture, Worker, WorkerMemory } from "../records/types/records.d.ts";
 import { isPersonRole, knownRoles, loadRoles } from "../roles/roles.ts";
 import { readTeams, teamErrors, workerTeamErrors } from "../engine/agents/teams.ts";
-import { catalog } from "../engine/departments.ts";
+import { functionList } from "../engine/function-list.ts";
 import { readDataModel } from "../records/index.ts";
 
 const dir = process.argv[2];
@@ -71,7 +71,7 @@ for (const c of caps.capabilities) if (c.status === "not-allowed" && !c.basis.so
 const cap = new Map(caps.capabilities.map((c) => [c.id, c]));
 
 // What the team rules read once: the functions, the record types and every layer's reference ids.
-const functionIds = new Set(catalog().map((d) => d.id));
+const functionIds = new Set(functionList().map((d) => d.id));
 const recordTypes = new Set(readDataModel().records.map((r: { id: string }) => r.id));
 const LAYERS = join(repo, "packages/naive/src/records/layers");
 const references = new Set(readdirSync(LAYERS).flatMap((l) => {
