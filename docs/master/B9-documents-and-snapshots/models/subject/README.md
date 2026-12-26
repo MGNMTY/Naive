@@ -4,7 +4,7 @@ Up: [Documents and snapshots](../../README.md), [a section's records](../../sect
 
 ## What this is
 
-Proposed and not built. One document kind written for someone outside the business, with one section that gathers a record type about a party. The model has two parties, A and B, and two records, one about each to begin with. A record may be written again about the other party at any moment.
+One document kind written for someone outside the business, with one section that gathers a record type about a party. The model has two parties, A and B, and two records, one about each to begin with. A record may be written again about the other party at any moment.
 
 The catalog says how the section is bound: to the document's subject, open to everyone with a reason, or not at all. The document's own record names its subject, the one party it is for, and only a person of the business writes that. A reader asks for a render and may name any party in the request.
 
@@ -37,15 +37,15 @@ Run on TLC 1.7.4 on 2026-12-26.
 
 ## The code that follows it
 
-No action has code yet. Each is one empty function of the proposed shape, and the pins below hold the signatures.
+The pins below hold the signatures. [`document-selection-render-test.ts`](../../../../../packages/naive/src/engine/document-selection-render-test.ts) tries each bug path below on a real render, and each is refused or shows nothing of the other party.
 
 | Action | The function |
 |---|---|
-| `PersonNamesSubject`, and `who` | [`subjectOf` reads the subject from the document's own record](../../../../../packages/naive/src/engine/document-selection.ts#L91), and [only it can make a `Subject`](../../../../../packages/naive/src/engine/document-selection.ts#L77) |
-| `Unlawful` | [`findingsFor` holds a catalog's selecting sections to the rules](../../../../../packages/naive/src/engine/document-selection.ts#L183-L188) |
-| `RenderRefuses` | [`refusalFor` refuses a render with no subject or with a finding](../../../../../packages/naive/src/engine/document-selection.ts#L200) |
-| `Matching` | [`asksOf` gives the questions for the store, and none at all for a bound section with no subject](../../../../../packages/naive/src/engine/document-selection.ts#L144) |
-| `Select` with `Atomic` | [`selected` asks the store inside one transaction](../../../../../packages/naive/src/engine/document-selection.ts#L222) |
+| `PersonNamesSubject`, and `who` | [`subjectOf` reads the subject from the document's own record](../../../../../packages/naive/src/engine/document-selection.ts#L80), and [only it can make a `Subject`](../../../../../packages/naive/src/engine/document-selection.ts#L63) |
+| `Unlawful` | [`findingsFor` holds a catalog's selecting sections to the rules](../../../../../packages/naive/src/engine/document-selection.ts#L221-L226) |
+| `RenderRefuses` | [`refusalFor` refuses a render with no subject or with a finding](../../../../../packages/naive/src/engine/document-selection.ts#L271) |
+| `Matching` | [`asksOf` gives the questions for the store, and none at all for a bound section with no subject](../../../../../packages/naive/src/engine/document-selection.ts#L178) |
+| `Select` with `Atomic` | [`selected` asks the store inside one transaction](../../../../../packages/naive/src/engine/document-selection.ts#L303) |
 
 `RecordMoves`, `ReaderAsks` and `Again` are the world's and the caller's, and have no function of their own.
 

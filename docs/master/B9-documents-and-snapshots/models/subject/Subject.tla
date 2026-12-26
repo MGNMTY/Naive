@@ -1,5 +1,5 @@
 ---- MODULE Subject ----
-\* Render a document for a subject. Proposed and not built: the shape is packages/naive/src/engine/document-selection.ts.
+\* Render a document for a subject. The code that follows it is packages/naive/src/engine/document-selection.ts.
 \*
 \* One document kind written for someone outside the business, with one section that gathers a record type about a
 \* party. Two parties, A and B, and two records, one about each to begin with. The catalog says how the section is

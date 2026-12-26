@@ -1,12 +1,12 @@
 {
   "id": "2026-12-26-section-filter",
   "date": "2026-12-26",
-  "about": "Specifies, and does not build, which records a section of a document reads. Question: does each of the four threads that met the gap need its own filter, or would one do? One does: each asks for records of one type picked by its own columns, and privacy adds only that one of the values is the party the document is for. Delete: nothing is deleted; no section states a condition yet, so nothing old stands in the way. Simplify: one list of conditions on the section, each an equality the store's only already answers, and one rule for a document that goes outside. Accelerate: the measure, the shape, the model and the failing tests land before the owner chooses, so each choice is weighed against a path that breaks. Automate: a check lists every outside section that gathers a record type about a party, against a baseline that may only shrink.",
+  "about": "Builds which records a section of a document reads. Question: does each of the four threads that met the gap need its own filter, or would one do? One does: each asks for records of one type picked by its own columns, and privacy adds only that one of the values is the party the document is for. Delete: the not-built error and the red-by-design row of this build go, and two of the three lines of the exposure baseline. Simplify: one list of conditions on the section, each an equality the store's only already answers, and one rule for a document that goes outside, asked by both renders and by the check. Accelerate: the measure, the model and the failing tests were agreed first, so the bodies were filled against them. Automate: a check lists every outside section that gathers a record type about a party, against a baseline that may only shrink and that --fix lowers.",
   "lines": [
     {
       "paths": "packages/naive/src/engine/document-selection*",
       "verdict": "add",
-      "why": "The types and the pure signatures, with bodies that fail as not built, and the frozen acceptance tests."
+      "why": "The types and the pure rules, the one question to the store that needs a transaction, the frozen acceptance tests, and a test of each bug of the model on a real render."
     },
     {
       "paths": "packages/naive/src/checks/check-document-exposure*",
@@ -16,7 +16,7 @@
     {
       "paths": "packages/naive/src/checks/README.md",
       "verdict": "keep",
-      "why": "Names the new check and its test."
+      "why": "Names the check, its test and its fix flag."
     },
     {
       "paths": "packages/naive/src/terms/bypass-guard-test.ts",
@@ -39,11 +39,6 @@
       "why": "Names the rule and its test."
     },
     {
-      "paths": "packages/daedalus/scripts/quick-check-test.ts",
-      "verdict": "keep",
-      "why": "Copies the rule beside test.ts, which now imports it."
-    },
-    {
       "paths": "test.ts",
       "verdict": "keep",
       "why": "Names the new tests."
@@ -56,17 +51,77 @@
     {
       "paths": "docs/master/B9-documents-and-snapshots/**",
       "verdict": "keep",
-      "why": "The proposal as a page beside the view that owns documents, its model, and a short pointer in the view."
+      "why": "The page that says how the filter works and what is left, its model, and a short pointer in the view."
     },
     {
       "paths": "docs/debt/not-built/**",
       "verdict": "keep",
-      "why": "Owns the lines that say the proposal is not built."
+      "why": "Owns the lines that say what the filter leaves not built."
     },
     {
       "paths": "doc-claims.lock.json",
       "verdict": "keep",
       "why": "Pins the model's actions to the signatures they name."
+    },
+    {
+      "paths": "packages/naive/src/engine/render-document*",
+      "verdict": "keep",
+      "why": "The folder render refuses, takes the subject from the document's own record and prints what a section selects."
+    },
+    {
+      "paths": "packages/naive/src/engine/document-records*",
+      "verdict": "keep",
+      "why": "The database render does the same through the store."
+    },
+    {
+      "paths": "packages/naive/src/engine/documents*",
+      "verdict": "keep",
+      "why": "The renderer hands a reader the section that asks, says none is on record, and leaves nothing of a record withheld whole from someone outside."
+    },
+    {
+      "paths": "packages/naive/src/engine/document-sources.ts",
+      "verdict": "keep",
+      "why": "A * no longer gathers a record's visibility file as a record."
+    },
+    {
+      "paths": "packages/naive/src/engine/README.md",
+      "verdict": "keep",
+      "why": "Points at the filter."
+    },
+    {
+      "paths": "packages/naive/src/functions/documents.json",
+      "verdict": "keep",
+      "why": "Two sections state why everyone may see what they read."
+    },
+    {
+      "paths": "packages/naive/src/records/document-catalog.schema.json",
+      "verdict": "keep",
+      "why": "A section may carry where, everyone and because."
+    },
+    {
+      "paths": "packages/naive/src/records/types/records.d.ts",
+      "verdict": "keep",
+      "why": "Generated from the schema."
+    },
+    {
+      "paths": "packages/naive/src/router/orchestration/**",
+      "verdict": "keep",
+      "why": "A disclosure is the record of the copy it sends, so its party is the subject and an unsafe document is refused."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/disclose-refused-test.ts",
+      "verdict": "add",
+      "why": "The partner program refused for one test partner, end to end."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/README.md",
+      "verdict": "keep",
+      "why": "Names the new test."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/render-sections-test.ts",
+      "verdict": "keep",
+      "why": "A gathered record withheld whole reads as if it was never recorded."
     }
   ]
 }

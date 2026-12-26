@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B9-documents-and-snapshots/section-records.md",
+  "anchor": "273ee7b8a292c94c",
+  "owner": "F-master",
+  "text": "| 4 | open | A bound section with no subject refuses the render and reads no record ([the model](models/subject/README.md), `NoSubjectNoDocument`). An opportunity does not name the partner who referred it, so the partner program's referrals cannot be bound and that document is refused for a partner. The field is not built, and whether to add it or drop the section is a person's choice. |"
+}
