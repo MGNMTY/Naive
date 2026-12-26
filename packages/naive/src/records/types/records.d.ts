@@ -2077,6 +2077,10 @@ export type CustomerJourney = {
     as_of?: string;
     /** What breaks here, as observed rather than as feared */
     pain?: string;
+    /** Whether this stage decides if the customer stays */
+    moment_that_matters?: boolean;
+    /** What the customer thinks and feels here */
+    thinks_and_feels?: string;
   }[];
   /** How the journey was checked: walked as a buyer, watched, or counted from records, and when */
   evaluation?: string;
@@ -7519,6 +7523,8 @@ export type Metric = {
   };
   /** What reading would make the business do something different (ISO/IEC 15939 decision criteria). A metric with none is dropped */
   decision_criteria?: string;
+  /** What moves the number, in plain words */
+  drivers?: string[];
   /** The goal it serves, as a goal id or <goal>/<measure> */
   goal?: string;
   /** The person or role who answers for the definition and the reading */
@@ -8605,6 +8611,8 @@ export type OrgUnit = {
   classification?: "company" | "division" | "department" | "team" | "board" | "committee";
   /** The function of the 13 this unit carries, when it carries one */
   function?: string;
+  /** The segment ids this unit or place serves */
+  markets?: string[];
   /** Who answers for the unit (org:headOf): a person of the business, a role, or both */
   head?: {
     person?: string;

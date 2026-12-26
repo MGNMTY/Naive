@@ -35,7 +35,7 @@
     "acceptance": [
       "packages/naive/src/records/strategy-document-fields-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "9f9d9c4d63ab099d095957a6a3bf6740a007cee7",
     "frozen": [
       "packages/naive/src/records/strategy-document-fields-test.ts"
     ],
