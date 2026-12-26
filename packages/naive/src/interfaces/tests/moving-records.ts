@@ -41,6 +41,7 @@ export function business(folder: string) {
   const args = (rec: Rec, agent?: string) => ({ venture: "v", workspace: ws, route: `${folder}/${rec.id}`, action: "write", ...(agent ? { actor_id: agent } : { actor: "person" as const }), input: rec });
   let runs = 0;
   return {
+    dir,
     write: (rec: Rec, agent?: string): Promise<Result> => call(args(rec, agent)) as Promise<Result>,
     stored: (id: string): Rec | null => (existsSync(join(dir, folder, `${id}.json`)) ? JSON.parse(readFileSync(join(dir, folder, `${id}.json`), "utf8")) as Rec : null),
     /** How many lines the provenance log holds for one record. */
