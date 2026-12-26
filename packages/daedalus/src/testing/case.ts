@@ -101,11 +101,14 @@ export function tlcArgs(jar: string, meta: string, cfg: string, module: string):
   return ["-XX:+UseParallelGC", `-Djava.io.tmpdir=${meta}`, "-cp", jar, "tlc2.TLC", "-workers", "1", "-metadir", meta, "-config", cfg, module];
 }
 
-/** Reads TLC's output: no error is a pass, a broken invariant, property or deadlock a fail naming it. Pure. */
+/**
+ * Reads TLC's output: no error is a pass, a broken invariant, property or deadlock a fail naming it. TLC names a broken
+ * action property, one of the form `[][A]_vars`, with a small p ("Action property PastKept is violated"). Pure.
+ */
 export function readTlc(status: number | null, stdout: string): Observed {
   if (status === 0) return { verdict: "pass", text: "holds" };
   const rule = /Error: Deadlock reached/.test(stdout) ? "deadlock"
-    : /(?:Invariant|Property) (\w+) is violated/.exec(stdout)?.[1] ?? (/Temporal properties were violated/.test(stdout) ? "a temporal property" : undefined);
+    : /(?:Invariant|[Pp]roperty) (\w+) is violated/.exec(stdout)?.[1] ?? (/Temporal properties were violated/.test(stdout) ? "a temporal property" : undefined);
   return rule !== undefined && status !== null && status >= 10 && status <= 14
     ? { verdict: "fail", text: `breaks ${rule}` }
     : { verdict: "cannot-run", text: stdout.trim().split("\n").slice(-5).join(" | ") };

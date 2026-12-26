@@ -1,0 +1,111 @@
+[
+  {
+    "id": "model-component-component",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "Component.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "Component.cfg"
+    ],
+    "about": "component/Component.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-component-componentderived",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentDerived.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentDerived.cfg"
+    ],
+    "about": "component/ComponentDerived.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-component-componentfromnothing",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentFromNothing.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentFromNothing.cfg"
+    ],
+    "about": "component/ComponentFromNothing.cfg is a bug config: TLC must find HeldOnSomething broken.",
+    "expect": "fail",
+    "says": "breaks HeldOnSomething"
+  },
+  {
+    "id": "model-component-componentloose",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentLoose.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentLoose.cfg"
+    ],
+    "about": "component/ComponentLoose.cfg is a bug config: TLC must find NaiveOnlyWithinItsLimit broken.",
+    "expect": "fail",
+    "says": "breaks NaiveOnlyWithinItsLimit"
+  },
+  {
+    "id": "model-component-componentnostale",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentNoStale.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentNoStale.cfg"
+    ],
+    "about": "component/ComponentNoStale.cfg is a bug config: TLC must find NothingHeldOnAMovedFact broken.",
+    "expect": "fail",
+    "says": "breaks NothingHeldOnAMovedFact"
+  },
+  {
+    "id": "model-component-componentpinned",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentPinned.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentPinned.cfg"
+    ],
+    "about": "component/ComponentPinned.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-component-componentpinnedgoesstale",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentPinnedGoesStale.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentPinnedGoesStale.cfg"
+    ],
+    "about": "component/ComponentPinnedGoesStale.cfg is a bug config: TLC must find NothingHeldOnAMovedFact broken.",
+    "expect": "fail",
+    "says": "breaks NothingHeldOnAMovedFact"
+  }
+]

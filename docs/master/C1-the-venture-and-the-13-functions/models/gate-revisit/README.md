@@ -48,6 +48,19 @@ Nothing failed and nothing was lost. The business simply now holds a false recor
 what a person agreed to, which is why the gate carries the version it showed and the
 confirm is about that version.
 
+## What each action stands for
+
+This model is a design only. No action of the revisit has code, so each pin below is on the code that stands today
+where the action would act, and each row says what is missing.
+
+| Action | Code |
+|---|---|
+| `Present` | no code yet. Today [the gate scores each item from its record](../../../../../packages/naive/src/engine/phase-gate.ts#L279-L291) and puts no record in front of a person. The records a gate reads are its items in [the gate policies](../../../../../packages/naive/src/phases/gate-policies.json#L9-L14) |
+| `WrittenMeanwhile` | any write of the record through the door while the founder reads. The gate keeps no version it showed, so nothing compares one with the write |
+| `Confirm`, `Skip` | no code yet. Nothing records an answer |
+| `Supersede` | the write is [the dated master record](../../../B7-ownership-and-master-records/models/dated-master-record/README.md)'s own. Recording it as the answer to a revisit has no code yet |
+| `NextPhase` | [an advance of one phase passes the `gate` guard](../../../../../packages/naive/src/engine/kinds/phase.ts#L90), which [holds when the gate is passed or a person overrides it](../../../../../packages/naive/src/engine/kinds/phase.ts#L111). What blocks the gate today is [exit criteria, gate strength, proof and gaps](../../../../../packages/naive/src/engine/lifecycle.ts#L126-L138). An unanswered revisit is not among them, which is the `Silence` mistake, and no skip is read, so nothing can make the `Blocking` one |
+
 ## Run it
 
 ```
