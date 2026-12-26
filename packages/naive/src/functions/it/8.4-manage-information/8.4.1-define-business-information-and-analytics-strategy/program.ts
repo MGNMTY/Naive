@@ -5,26 +5,27 @@ import { e8_4_1 } from "./element.ts";
 import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
-import { dataRequestAnswers, dataRights } from "./parts.ts";
+import { dataGoals, dataRequestAnswers } from "./parts.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { Goal } from "../../../../records/types/goal.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 
 export const program = process(e8_4_1, {
   title: "Define business information and analytics strategy",
+  behind: true,
   activities: {
-    "8.4.1.1": activity({
-      title: "Establish data, information, and analytic objectives",
+    "8.4.1.1": asSpecified(...dataGoals),
+    "8.4.1.2": activity({
+      title: "Establish data, information, and analytic governance",
       entry: unwritten,
       exit: unchecked,
       tasks: {},
     }),
-    "8.4.1.2": asSpecified(...dataRights),
     "8.4.1.3": asSpecified(...dataRequestAnswers),
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection, Handoff, DecisionRights, ServiceRequest],
+  writes: [DecisionRecord, Connection, Handoff, Goal, ServiceRequest],
 });

@@ -3,33 +3,47 @@
 import { valuesAt } from "../../../../core/field-path.ts";
 import { placeOf } from "../../../../engine/program/acts.ts";
 import type { Facts, Rec } from "../../../../engine/program/program.ts";
-import { onlyIdOf } from "../../../../engine/program/records.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
-import { People } from "../../../../records/types/people.record.ts";
+import { Goal } from "../../../../records/types/goal.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
+import { Requirement } from "../../../../records/types/requirement.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
 import type { How, Item, Read } from "../../as-specified.ts";
-import { E8_4_1_2, E8_4_1_3 } from "../../handles.ts";
+import { E8_4_1_1, E8_4_1_3 } from "../../handles.ts";
 import { specOf } from "../../spec-of.ts";
 import type { Writing } from "../../writing.ts";
 import { writing } from "./what-it-writes.ts";
 
-const RIGHTS = onlyIdOf(placeOf(DecisionRights)) ?? "decision-rights";
 /** What a field says, as words. Nothing where the record does not say. */
 const says = (r: Rec, path: string): readonly string[] => valuesAt(r.value, path).filter((x): x is string => typeof x === "string" && x !== "");
 /** The records whose state is one of these. A record that names no state counts as in use. */
 const inState = (rs: readonly Rec[], ...states: readonly string[]): readonly Rec[] => rs.filter((r) => says(r, "status").every((s) => states.includes(s)));
 const models = (read: Read): Item["from"][number] => [VentureDataModel, inState(read(VentureDataModel), "draft", "in-review", "approved")];
 
-export const dataRights: readonly [Writing, How] = [specOf(writing, E8_4_1_2), {
-  title: "Establish data, information, and analytic governance",
+/** The goals a record serves. `goal/measure` serves the goal and its measure, so either name of it matches. */
+const serves = (r: Rec, path: string): readonly string[] => says(r, path).flatMap((x) => [x, ...x.split("/")]);
+/** The measures in use that answer to one of the goals a need comes from. A measure or a need that names no goal is not narrowed. */
+const measuresFor = (need: Rec, read: Read): readonly Rec[] => {
+  const goals = serves(need, "derives_from[]");
+  return inState(read(Metric), "active").filter((m) => { const own = serves(m, "goal"); return !own.length || !goals.length || own.some((g) => goals.includes(g)); });
+};
+
+export const dataGoals: readonly [Writing, How] = [specOf(writing, E8_4_1_1), {
+  title: "Establish data, information, and analytic objectives",
   parts: {
-    [DecisionRights.id]: {
-      prompt: "The business keeps one list of who may decide what. Add to it one line for each sort of decision about data: what a term means, who may see a record, how long it is kept, whether records about people may be put to a new use, and what a model may be trained on. Do not change a line about anything else.",
-      items: (read) => [{ about: RIGHTS, from: [[DecisionRights, read(DecisionRights)], models(read), [People, read(People)]] }],
-      question: "For each of these decisions about your records, which one role has the last word? May they decide alone, and when must they come to you first?",
+    [Goal.id]: {
+      prompt: "Draft one goal for the business's data. Where the inputs hold a written need, the goal is about what that need wants the data to make possible. An id that starts with data-guarded asks for the goal of keeping records safe while they move between systems. Do not set the figure, the day or the owner.",
+      items: (read) => {
+        // A need that binds named functions and not this one is no need of the data work.
+        const needs = inState(read(Requirement), "active").filter((r) => { const on = says(r, "constrains[]"); return !on.length || on.includes("it"); });
+        const wanted: readonly Item[] = needs.length
+          ? needs.map((r) => ({ about: `data-goal-for-${r.id}`, from: [[Requirement, [r]], models(read), [Metric, measuresFor(r, read)]], settled: { kind: "function" } }))
+          : [{ about: "data-goal-of-the-founder", from: [models(read), [Metric, inState(read(Metric), "active")]], settled: { kind: "function" } }];
+        return [...wanted, { about: "data-guarded-between-systems", from: [models(read)], settled: { kind: "function" } }];
+      },
+      question: "What should your records let you know or keep safe? Say which goal of the business this helps, what it costs you today, the figure to reach, the day to judge it, and who answers for it.",
     },
   },
 }];
