@@ -29,7 +29,7 @@
     "acceptance": [
       "packages/naive/src/engine/recipes/sandbox-linked-packages-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2e1f7da08747804e7469466d0a4821fd28fd06ef",
     "frozen": [
       "packages/naive/src/engine/recipes/sandbox-linked-packages-test.ts"
     ],
