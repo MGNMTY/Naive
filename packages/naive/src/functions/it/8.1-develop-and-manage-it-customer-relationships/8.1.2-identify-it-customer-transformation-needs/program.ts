@@ -3,33 +3,26 @@
 
 import { e8_1_2 } from "./element.ts";
 import { developItVisioningRule } from "./8.1.2.3-develop-it-visioning/past-validation-or-four-paid-systems.ts";
-import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, asWhen, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
+import { aimsForSystems, needsOfTheBusiness } from "./parts.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Goal } from "../../../../records/types/goal.record.ts";
+import { Requirement } from "../../../../records/types/requirement.record.ts";
 
 export const program = process(e8_1_2, {
   title: "Identify IT customer transformation needs",
   activities: {
-    "8.1.2.1": activity({
-      title: "Understand business requirements for IT capabilities",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "8.1.2.1": asSpecified(...needsOfTheBusiness),
     "8.1.2.2": activity({
       title: "Understand IT landscape",
       entry: unwritten,
       exit: unchecked,
       tasks: {},
     }),
-    "8.1.2.3": activity({
-      title: "Develop IT visioning",
-      entry: unwritten,
-      exit: unchecked,
-      when: [asWhen(developItVisioningRule)],
-      tasks: {},
-    }),
+    "8.1.2.3": { ...asSpecified(...aimsForSystems), when: [asWhen(developItVisioningRule)] },
     "8.1.2.4": activity({
       title: "Outline IT service expectations",
       entry: unwritten,
@@ -39,5 +32,5 @@ export const program = process(e8_1_2, {
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Connection],
+  writes: [DecisionRecord, Connection, Goal, Requirement],
 });
