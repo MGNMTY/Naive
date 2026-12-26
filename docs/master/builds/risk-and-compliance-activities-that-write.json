@@ -18,7 +18,7 @@
       "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-run-test.ts",
       "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-spec-test.ts"
     ],
-    "skeleton": "a51796e4678cc73b108b0cefa2a9dced0f4472e9",
+    "skeleton": "a1c275b85856f660637bae3770a33f08da0f04b1",
     "frozen": [
       "packages/naive/src/functions/risk-and-compliance/what-an-activity-writes.ts",
       "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-values.ts",

@@ -1,10 +1,12 @@
-// What activity 11.1.2.7 writes. The specification waits for a person to agree it. Not built: the body refuses.
+// What activity 11.1.2.7 writes: a request a quarter to each function that carries a live risk, to look at its risks again.
 
 import { Effect } from "effect";
 import { Request } from "../../../../../records/types/request.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
 import { E11_1_2_7 } from "../../../handles.ts";
-import { notBuilt, writing, type WhatItWrites } from "../../../what-an-activity-writes.ts";
+import { writing, type WhatItWrites } from "../../../what-an-activity-writes.ts";
+import { nothing, quarterOf, requests } from "../../../what-the-rules-share.ts";
+import { liveRisks } from "../what-the-findings-share.ts";
 
 export const askEachFunctionForItsRisks: WhatItWrites = {
   element: E11_1_2_7,
@@ -17,5 +19,14 @@ export const askEachFunctionForItsRisks: WhatItWrites = {
     changed: "A risk moved to another function counts there from the next quarter. The request already raised is not rewritten.",
     taken_back: "A closed risk is left out, and a function left with none is not asked.",
   },
-  work: () => Effect.fail(notBuilt(E11_1_2_7)),
+  work: Effect.fnUntraced(function* (facts) {
+    const live = yield* liveRisks(facts), quarter = yield* quarterOf(facts.today);
+    const functions = [...new Set(live.flatMap((r) => r.functions ?? []))];
+    if (functions.length < 2) return yield* nothing(`${functions.length ? `only ${functions.join()} carries` : "no function carries"} a live risk, so there is nothing to coordinate`);
+    return yield* requests(facts, E11_1_2_7, functions.map((name) => {
+      const its = live.filter((r) => r.functions?.includes(name));
+      return { wants: Risk.id, subject: `${name}-${quarter}`, basis: its.map((r) => `risk/${r.id}`),
+        about: `Look again at the ${its.length} live risk${its.length === 1 ? "" : "s"} of the ${name} function for ${quarter}, and say what has changed.` };
+    }));
+  }),
 };
