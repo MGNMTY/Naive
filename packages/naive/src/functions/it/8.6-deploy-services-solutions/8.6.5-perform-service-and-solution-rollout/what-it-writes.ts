@@ -27,6 +27,7 @@ export const writing: ProcessWriting = {
         {
           record: TrainingPlan, enough: { fields: ["needs[].people", "needs[].competency", "actions[].practised_on", "evaluation"], says: "The plan says who learns what, on which task, and what counts as having learned it" },
           calls: { "status": "approved" },
+          shows: { "actions[].need": "test-value" },
           missing: { does: "wait", says: "A session needs people and a task, and the plan for the change is what names them" },
           weak: { does: "wait", says: "Without a real task to try the session would be a talk, so whoever owns the plan names one first" },
           changed: { does: "keep", says: "Sessions already held stay as they were, and those still to come follow the new plan" },
@@ -34,6 +35,7 @@ export const writing: ProcessWriting = {
         },
         {
           record: SoftwareRelease, enough: { fields: ["name", "environment", "status"], says: "The changed system is running somewhere people can try it" },
+          shows: { "status": "completed" },
           missing: { does: "go on", says: "The change is in a bought system and no software of the business went out, so people learn in that system, and the title names the plan alone" },
           weak: { does: "go on", says: "When it is unclear whether the copy is the real one, only made-up customers and figures are used in the session" },
           changed: { does: "open again", says: "If the system no longer works the way it was shown, those people get a short second session" },
