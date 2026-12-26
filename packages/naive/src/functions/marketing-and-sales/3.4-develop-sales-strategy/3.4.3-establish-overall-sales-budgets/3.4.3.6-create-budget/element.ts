@@ -6,6 +6,8 @@ import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } fro
 import { BudgetVarianceComputation, MarketingAndSalesAgent, SalesBudgetLineRequest, SalesBudgetProposal, SalesBudgetProposalComputation, SalesForecast } from "../../../../shared/owed.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
+import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 
 // APQC PCF 8.0, element 10147, name: "Create budget"
 // APQC PCF 8.0, element 10147, definition: "Creating a plan in measurable terms for the financial outlay that best captures resource allocation for the sales forecast. Consider the outlay of capital, HR, raw materials, and provisions needed to reach sales targets."
@@ -26,12 +28,14 @@ export const e3_4_3_6: Element = {
   outputs: proposed([
     { record: SalesBudgetProposal, type: "computed", place: "inside", by: SalesBudgetProposalComputation },
     { record: SalesBudgetLineRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["computed","stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: SalesBudgetProposal, place: "inside" },
     { record: SalesForecast, place: "inside" },
     { record: Budget, place: "inside" },
+    { record: SalesOrder, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: DecisionRights, source: E3_4_3 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
