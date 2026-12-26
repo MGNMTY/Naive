@@ -16,7 +16,7 @@ import { startPostgres } from "../../store/postgres/postgres-for-tests.ts";
 import { Records, RecordsLive } from "../../store/postgres/records.ts";
 import { found, makeRecordTables, makeTables } from "../../store/postgres/tables.ts";
 
-const DB = `naive_hc_docs_${process.pid}`, OWNER = "naive_hc_docs_owner", B = "test-business", KEY = "test-key-founder";
+const DB = `naive_hc_docs_${process.pid}`, OWNER = "naive_hc_docs_owner", B = "test-business", KEY = "test-key-founder", OTHER = "test-key-other";
 const unit = {
   id: "test-unit", name: "TEST ONLY unit", status: "active", purpose: "TEST ONLY what it is for", unit_of: "test-whole", review_due: "2027-06-30", head: { person: "test-head-person", role: "test-head" },
   posts: [{ id: "test-seat", role: "test-role", person: "test-holder", reports_to: "test-lead", hours_per_week: 13, backup: { person: "test-stand-in", role: "test-stand-in-role" } }],
@@ -30,8 +30,15 @@ const plan = {
   reviews: [{ on: "2027-01-15", by: "test-founder", around: "TEST ONLY around", changed: ["TEST ONLY changed"] }],
 };
 
+/** The same records with none of the fields the added sections are about: a unit with no remit, a role with no gap. */
+const { remit: _remit, meets: _meets, posts: _posts, ...bareUnit } = unit;
+const { needed_by: _needed, ...bareSkill } = skill;
+const barePlan = { ...plan, roles: plan.roles.map(({ gap: _gap, ...role }) => role), reviews: [] };
+/** A second unit that settles nothing, beside the one that does. */
+const quiet = { ...bareUnit, id: "test-quiet-unit", name: "TEST ONLY quiet unit" };
+
 type Copies = Readonly<Record<"org-chart" | "role-descriptions" | "hiring-plan", Made>>;
-let empty: Copies, full: Copies, stop = async (): Promise<void> => {};
+let empty: Copies, bare: Copies, full: Copies, unread: Copies, beside: Copies, stop = async (): Promise<void> => {};
 
 before(async () => {
   const pg = await startPostgres();
@@ -45,25 +52,32 @@ before(async () => {
   await owner.runPromise(makeRecordTables);
   await owner.runPromise(found({
     business: { id: B, name: "Test business" },
-    people: [{ id: `${B}-founder`, name: "Test founder", role: "owner", key: KEY, aiKey: "test-key-ai" }],
-    rights: { owner: { "*": ["read", "write", "approve"] } }, gated: [],
+    people: [{ id: `${B}-founder`, name: "Test founder", role: "owner", key: KEY, aiKey: "test-key-ai" }, { id: `${B}-other`, name: "Test reader", role: "reader", key: OTHER, aiKey: "test-key-other-ai" }],
+    rights: { owner: { "*": ["read", "write", "approve"] }, reader: { constraints: ["read"] } }, gated: [],
   }));
   const app = ManagedRuntime.make(RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: Redacted.make(pg.url("naive_app", DB)) }))));
   stop = async () => { await app.dispose(); await owner.dispose(); await server.dispose(); pg.stop(); };
-  const copy = (id: string) => app.runPromise(Effect.gen(function* () {
-    const s = yield* (yield* Records).connect(KEY);
+  const copy = (id: string, key: string) => app.runPromise(Effect.gen(function* () {
+    const s = yield* (yield* Records).connect(key);
     return yield* documentFrom(s, id, { at: "2027-01-15T10:00:00Z", business: "Test business" });
   }));
-  const copies = async (): Promise<Copies> => ({ "org-chart": await copy("org-chart"), "role-descriptions": await copy("role-descriptions"), "hiring-plan": await copy("hiring-plan") });
-  const write = (type: RecordHandle, id: string, value: object) => app.runPromise(Effect.gen(function* () {
+  const copies = async (key = KEY): Promise<Copies> => ({ "org-chart": await copy("org-chart", key), "role-descriptions": await copy("role-descriptions", key), "hiring-plan": await copy("hiring-plan", key) });
+  const write = (type: RecordHandle, id: string, value: object, base = 0) => app.runPromise(Effect.gen(function* () {
     const r = yield* Records, s = yield* r.connect(KEY);
-    yield* r.change(s, { type: type.id, id, base: 0, value: value as never, reads: [], task: "write" });
+    yield* r.change(s, { type: type.id, id, base, value: value as never, reads: [], task: "write" });
   }));
   empty = await copies();
-  await write(OrgUnit, unit.id, unit);
-  await write(Skill, skill.id, skill);
-  await write(TeamPlan, "ours", plan);
+  await write(OrgUnit, unit.id, bareUnit);
+  await write(Skill, skill.id, bareSkill);
+  await write(TeamPlan, "ours", barePlan);
+  bare = await copies();
+  await write(OrgUnit, unit.id, unit, 1);
+  await write(Skill, skill.id, skill, 1);
+  await write(TeamPlan, "ours", plan, 1);
   full = await copies();
+  unread = await copies(OTHER);
+  await write(OrgUnit, quiet.id, quiet);
+  beside = await copies();
 });
 after(() => stop());
 
@@ -92,4 +106,27 @@ test("the hiring plan shows what each role waits for, how its gap is closed and 
   holds("hiring-plan", "Roles and when they are needed", [{ Role: "test-role", Title: "TEST ONLY title", "Person or agent": "person", "Needed by": "validation", "What has to happen first": "TEST ONLY ten customers", Status: "open", Why: "TEST ONLY why the role is there" }]);
   holds("hiring-plan", "Gaps and how each is closed", [{ Role: "test-role", "Who found it": "TEST ONLY count", "What goes wrong if it stays open": "TEST ONLY risk", "How it is closed": "hire", "Who closes it": "test-founder", By: "2027-03-01" }]);
   holds("hiring-plan", "When the plan was reviewed", [{ On: "2027-01-15", By: "test-founder", Around: "TEST ONLY around", "What changed": "TEST ONLY changed" }]);
+});
+
+/** Every section this change adds, and the document it stands in. */
+const ADDED: readonly (readonly [keyof Copies, string])[] = [
+  ["org-chart", "Units"], ["org-chart", "Seats in each unit"], ["org-chart", "What each group may decide"],
+  ["role-descriptions", "Skills each role needs"], ["hiring-plan", "Gaps and how each is closed"], ["hiring-plan", "When the plan was reviewed"],
+];
+const has = (copy: Made, title: string): boolean => copy.markdown.includes(`## ${title}\n`);
+
+test("a section is left out when no record holds anything for it", () => {
+  for (const [kind, title] of ADDED) {
+    assert.ok(has(full[kind], title), title);
+    assert.ok(!has(empty[kind], title), `${title}, with no record`);
+    if (title !== "Units") assert.ok(!has(bare[kind], title), `${title}, with records that say nothing about it`);
+  }
+});
+test("a unit that settles nothing gets no empty row beside one that does", () => {
+  assert.deepEqual(rowsOf(beside["org-chart"], "What each group may decide"), rowsOf(full["org-chart"], "What each group may decide"));
+  assert.equal(rowsOf(beside["org-chart"], "Units").length, 2);
+});
+test("somebody who may not read the records sees none of the sections and none of the words", () => {
+  for (const [kind, title] of ADDED) assert.ok(!has(unread[kind], title), title);
+  for (const copy of Object.values(unread)) assert.doesNotMatch(copy.markdown, /TEST ONLY|test-(?:holder|head|role|founder)/);
 });

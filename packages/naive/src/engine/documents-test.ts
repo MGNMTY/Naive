@@ -161,6 +161,11 @@ t("with markers each section's Markdown is wrapped", renderSections(c, "plan", r
 const opt = withKind([{ id: "t", title: "T", from: "people/people.json", as: "table", optional: true, columns: [{ title: "Name", field: "name" }] }, { id: "l", title: "L", from: "finance/budget/2027.json", as: "list", items: "nowhere", field: "label", optional: true }]);
 t("an optional table or list with nothing to show leaves the section out", !/## T\b|## L\b/.test(renderMarkdown(opt, "plan", read(true), { at: "x" })), renderMarkdown(opt, "plan", read(true), { at: "x" }));
 
+// A table may say which fields make a row worth showing (`holding`): a row with none of them is left out, and with no row left, so is the section.
+const kept = (holding: string[]): string => renderMarkdown(withKind([{ id: "t", title: "T", from: "service-delivery/offers/*.json", as: "table", optional: true, holding, columns: [{ title: "Offer", field: "name" }] }]), "plan", read(true), { at: "x" });
+t("a table shows only the rows that hold one of the fields it asks for", /\| Coaching/.test(kept(["nowhere", "tags"])) && !/\| Plan/.test(kept(["nowhere", "tags"])), kept(["nowhere", "tags"]));
+t("a table with no row that holds one leaves the section out", !/## T\b/.test(kept(["nowhere"])), kept(["nowhere"]));
+
 // Every shipped kind renders, with sections made from the same lines as the copy.
 for (const k of base.kinds) {
   const copy = renderMarkdown(base, k.id, () => [], { at: "2026-12-01T00:00:00Z" });
