@@ -5,6 +5,7 @@
 //   nothing raised yet                     the record is written
 //   raised, still open, an input changed   its words and what it rests on are written again, under the same id
 //   raised, still open, its cause is gone  a person is asked whether to withdraw it, and a no is kept on the record
+//   withdrawn that way, its cause is back   it is raised anew, as `<id>-again`, because the withdrawn one is closed
 //   answered by a person                   it is left as it stands
 //
 // A request is named `wants-<record type>-<what it is about>`, never after the activity that asks, so two activities that
@@ -43,20 +44,33 @@ export interface Decisions extends Part { readonly raises: "decisions"; readonly
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 /** What a person said when they kept a record whose cause was gone. It stays until the cause is there again. */
 const KEPT = "kept by a person";
+/** What is kept on a record a person withdrew because its cause was gone, so a cause that comes back is told from a person who turned it down. */
+const GONE = "withdrawn because nothing called for it";
+const marked = (r: Rec, mark: string): boolean => r.value["note"] === mark || (r.value["basis"] as readonly string[] | undefined ?? []).includes(mark);
+/** The id a record with this name has now: its name, or its name again when the one before was withdrawn because its cause was gone. */
+export const idNow = (f: Facts, type: RecordHandle, name: string): string => {
+  const closed = new Set(all(f, type).filter((r) => r.value["status"] === "withdrawn" && marked(r, GONE)).map((r) => r.id));
+  let id = name;
+  for (let n = 1; closed.has(id); n++) id = `${name}-again${n > 1 ? `-${n}` : ""}`;
+  return id;
+};
 const cites = (r: Reason) => ({ claim: r.claim, kind: r.kind, ...(r.from.length ? { citations: r.from.map((x) => ({ ref: x })) } : {}) });
 
 /** One part's records as the store holds them, how to tell an open one, and the fields an open one is rewritten in. */
 const kindOf = (at: string, p: Requests | Decisions) => p.raises === "requests"
   ? { type: Request, open: "requested", rewrites: ["about", "basis"] as const,
-      records: (f: Facts): readonly Rec[] => p.wanted(f).map((w) => { const id = requestId(w.wants.id, w.subject); return { id, value: { id, wants: w.wants.id, about: w.about, from: at, basis: [...w.basis], raised: f.today, status: "requested" } }; }) }
+      records: (f: Facts): readonly Rec[] => p.wanted(f).map((w) => { const id = idNow(f, Request, requestId(w.wants.id, w.subject)); return { id, value: { id, wants: w.wants.id, about: w.about, from: at, basis: [...w.basis], raised: f.today, status: "requested" } }; }) }
   : { type: DecisionRecord, open: "open", rewrites: ["question", "options", "reasons"] as const,
-      records: (f: Facts): readonly Rec[] => p.wanted(f).map((w) => ({ id: w.id, value: { id: w.id, question: w.question, options: [...w.options], reasons: w.reasons.map(cites), class: w.class, status: "open" } })) };
+      records: (f: Facts): readonly Rec[] => p.wanted(f).map((w) => ({ ...w, id: idNow(f, DecisionRecord, w.id) })).map((w) => ({ id: w.id, value: { id: w.id, question: w.question, options: [...w.options], reasons: w.reasons.map(cites), class: w.class, status: "open" } })) };
 
-/** The three tasks of one part, and its check. */
+/**
+ * The three tasks of one part, and its check. The runner always shows a task what stands at the place it writes, so that
+ * is not named as a read: named, every decision anybody writes would start each of these processes again.
+ */
 const tasksOf = (at: string, n: number, p: Requests | Decisions) => {
-  const { type, open, rewrites, records } = kindOf(at, p), mayRead = [...(p.mayRead ?? []), type], ids = { ids: p.names };
+  const { type, open, rewrites, records } = kindOf(at, p), mayRead = p.mayRead ?? [], ids = { ids: p.names };
   const live = (f: Facts): readonly Rec[] => all(f, type).filter((r) => p.names.some((x) => r.id.startsWith(x)));
-  const isKept = (r: Rec): boolean => p.raises === "requests" ? (r.value["basis"] as readonly string[] | undefined ?? []).includes(KEPT) : r.value["note"] === KEPT;
+  const also = (r: Rec, mark: string): readonly string[] => [...(r.value["basis"] as readonly string[] | undefined ?? []), mark];
   // A request another activity raised is joined and never rewritten or withdrawn from here.
   const mine = (r: Rec): boolean => p.raises === "decisions" || r.value["from"] === at;
   const compute = {
@@ -66,7 +80,7 @@ const tasksOf = (at: string, n: number, p: Requests | Decisions) => {
       return w && mine(r) && r.value["status"] === open && rewrites.some((k) => !same(r.value[k], w[k])) ? [{ id: r.id, value: { ...r.value, ...Object.fromEntries(rewrites.map((k) => [k, w[k]])) } }] : [];
     }); },
   };
-  const gone = (r: Rec, f: Facts): boolean => mine(r) && r.value["status"] === open && !isKept(r) && p.names.some((x) => r.id.startsWith(x)) && !records(f).some((w) => w.id === r.id);
+  const gone = (r: Rec, f: Facts): boolean => mine(r) && r.value["status"] === open && !marked(r, KEPT) && p.names.some((x) => r.id.startsWith(x)) && !records(f).some((w) => w.id === r.id);
   const says = (r: Rec): string => String(r.value[p.raises === "requests" ? "about" : "question"]);
   const asks = { id: `${at}.N${n + 2}.withdraw`, text: "The records this was raised from no longer call for it. Yes withdraws it. No keeps it open." };
   const common = { reads: p.needs, mayRead };
@@ -74,13 +88,13 @@ const tasksOf = (at: string, n: number, p: Requests | Decisions) => {
     ? { [`${at}.N${n}`]: task.code.compute({ title: p.title, act: create(Request, "id", ids), ...common, compute: compute.missing }),
         [`${at}.N${n + 1}`]: task.code.compute({ title: `${p.title}, again when a record it rests on changed`, act: { ...modify(Request, ["about", "basis"], ids), raisedHere: true }, ...common, compute: compute.moved }),
         [`${at}.N${n + 2}`]: task.person({ title: "Withdraw a request nothing calls for any more", act: { ...modify(Request, ["status", "basis"], ids), raisedHere: true }, reads: [], mayRead: [...p.needs, ...mayRead], asks, only: gone, shows: says,
-          confirm: { status: "withdrawn" }, reject: (_why, r) => ({ basis: [...(r.value["basis"] as readonly string[] | undefined ?? []), KEPT] }) }) }
+          confirm: (r) => ({ status: "withdrawn", basis: also(r, GONE) }), reject: (_why, r) => ({ basis: also(r, KEPT) }) }) }
     : { [`${at}.N${n}`]: task.code.compute({ title: p.title, act: create(DecisionRecord, "id", ids), ...common, compute: compute.missing }),
         [`${at}.N${n + 1}`]: task.code.compute({ title: `${p.title}, again when a record it rests on changed`, act: modify(DecisionRecord, ["question", "options", "reasons"], ids), ...common, compute: compute.moved }),
         [`${at}.N${n + 2}`]: task.person({ title: "Withdraw a decision nothing calls for any more", act: modify(DecisionRecord, ["status", "note"], ids), reads: [], mayRead: [...p.needs, ...mayRead], asks, only: gone, shows: says,
           // Who withdrew it and when is written by the door.
-          confirm: { status: "withdrawn" }, reject: () => ({ note: KEPT }) }) };
-  return { tasks, place: placeOf(type), lacks: (f: Facts) => compute.missing(f).map((r) => r.id), wanted: (f: Facts) => records(f).map((r) => r.id) };
+          confirm: { status: "withdrawn", note: GONE }, reject: () => ({ note: KEPT }) }) };
+  return { tasks, lacks: (f: Facts) => compute.missing(f).map((r) => r.id), wanted: (f: Facts) => records(f).map((r) => r.id) };
 };
 
 /**
@@ -90,7 +104,7 @@ const tasksOf = (at: string, n: number, p: Requests | Decisions) => {
  */
 export const raising = (at: string, title: string, parts: readonly [Requests | Decisions, ...(Requests | Decisions)[]], leftOut: (_f: Facts) => readonly string[] = () => []): Activity => {
   const built = parts.map((p, i) => tasksOf(at, i * 3 + 1, p)), needs = [...new Set(parts.flatMap((p) => p.needs))];
-  const reads = [...new Set([...needs, ...parts.flatMap((p) => p.mayRead ?? [])].map(placeOf).concat(built.map((b) => b.place)))];
+  const reads = [...new Set([...needs, ...parts.flatMap((p) => p.mayRead ?? [])].map(placeOf))];
   return activity({
     title, entry: has(...needs.map(placeOf)),
     exit: { says: "everything the records call for is asked for or put to a person", reads, check: (f) => {

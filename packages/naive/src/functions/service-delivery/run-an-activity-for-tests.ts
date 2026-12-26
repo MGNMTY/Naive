@@ -22,7 +22,7 @@ export type Rec = Readonly<Record<string, unknown>>;
 /** Records by type. */
 export type Records = Readonly<Record<string, readonly Rec[]>>;
 /** A record a run has to leave: every field it has and no other, and for a text in the activity's own words the phrases it has to hold. */
-export interface Leaf { readonly record: string; readonly value: Rec & { readonly id: string }; readonly says?: Readonly<Record<string, readonly string[]>> }
+export interface Leaf { readonly record: string; readonly value: Rec & { readonly id: string }; readonly says?: Readonly<Record<string, readonly string[]>>; /** For the same texts, what they must not hold. */ readonly never?: Readonly<Record<string, readonly string[]>> }
 /** The records of one type set aside, or put in place of the ones with their ids, and what the run then has to leave. */
 export interface Turn { readonly record: string; readonly put: readonly Rec[] | null; readonly leaves: readonly Leaf[]; /** What the run has to say. */ readonly said?: string }
 export interface Case {
@@ -56,6 +56,8 @@ type Answer = "yes" | "no" | null;
 interface Step { readonly put?: Records; readonly away?: readonly string[]; readonly set?: readonly (readonly [string, Rec])[]; readonly answer?: Answer }
 interface After { readonly files: Files; readonly trace: RunTrace; readonly asked: readonly string[]; readonly modelAsked: number }
 
+/** What raises.ts keeps on a record withdrawn because its cause was gone. */
+const GONE = "withdrawn because nothing called for it";
 /** What the practice person says with a no. A yes takes the record as it stands, so it carries no words. */
 const SAID = "The person says so";
 
@@ -104,8 +106,8 @@ const same = (a: unknown, b: unknown): boolean => Array.isArray(a) && Array.isAr
   : isObj(a) && isObj(b) ? Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => k in b && same(a[k], b[k])) : a === b;
 /** Everything in the folder that is not as it was given or as a leaf has it: a record too many, one too few, or a field that is wrong, missing or uncalled for. */
 const unlike = (got: Files, given: Files, leaves: readonly Leaf[], wants: string | null = null): readonly string[] => {
-  const want = new Map<string, Leaf["value"] | Rec>(given), says = new Map<string, NonNullable<Leaf["says"]>>();
-  for (const l of leaves) { const f = fileOf(l.record, l.value.id); want.set(f, l.value); if (l.says) says.set(f, l.says); }
+  const want = new Map<string, Leaf["value"] | Rec>(given), says = new Map<string, NonNullable<Leaf["says"]>>(), never = new Map<string, NonNullable<Leaf["never"]>>();
+  for (const l of leaves) { const f = fileOf(l.record, l.value.id); want.set(f, l.value); if (l.says) says.set(f, l.says); if (l.never) never.set(f, l.never); }
   const out: string[] = [];
   let asked = false;
   for (const f of new Set([...want.keys(), ...got.keys()])) {
@@ -115,6 +117,7 @@ const unlike = (got: Files, given: Files, leaves: readonly Leaf[], wants: string
     if (!a) { out.push(`${f} was written, and nothing asks for it`); continue; }
     if (!b) { out.push(`${f} is not there`); continue; }
     const phrases = says.get(f) ?? {};
+    for (const [k, bad] of Object.entries(never.get(f) ?? {})) { const held = bad.filter((p) => JSON.stringify(b[k] ?? "").includes(p)); if (held.length) out.push(`${f}: ${k} says ${held.join(", ")}, which has no place in it`); }
     for (const k of new Set([...Object.keys(a), ...Object.keys(b), ...Object.keys(phrases)])) {
       if (phrases[k]) { const text = JSON.stringify(b[k] ?? ""), left = phrases[k].filter((p) => !text.includes(p)); if (left.length) out.push(`${f}: ${k} does not say ${left.join(", ")}: ${text}`); }
       else if (!same(a[k], b[k])) out.push(`${f}: ${k} is ${JSON.stringify(b[k]) ?? "not there"} and not ${JSON.stringify(a[k]) ?? "left out"}`);
@@ -169,10 +172,13 @@ export const problemsOf = async (program: Program, activity: string, c: Case, re
     const [, silent] = await runs(program, activity, [{ put: c.given }, step(t)]);
     // Questions are put one after another, so until the first is answered only it is asked.
     hold(`${when} and nobody answered`, silent!, now, c.leaves, silent!.asked.length && silent!.asked.every((id) => about.includes(id)) ? silent!.asked : about);
-    const [, yes, later] = await runs(program, activity, [{ put: c.given }, step(t, "yes"), {}]);
-    const withdrawn = (l: Leaf): Leaf => ({ ...l, value: { ...l.value, status: "withdrawn", ...(l.record === "decision-record" ? { withdrawn_by: "practice-person", withdrawn_at: "2026-12-01T09:00:00Z" } : {}) } });
+    const [, yes, later, back] = await runs(program, activity, [{ put: c.given }, step(t, "yes"), {}, { away: [t.record], put: { [t.record]: c.given[t.record] ?? [] } }]);
+    const withdrawn = (l: Leaf): Leaf => ({ ...l, value: { ...l.value, status: "withdrawn", ...(l.record === "decision-record" ? { note: GONE, withdrawn_by: "practice-person", withdrawn_at: "2026-12-01T09:00:00Z" } : { basis: [...(l.value["basis"] as readonly string[]), GONE] }) } });
     hold(`${when} and a person withdrew it`, yes!, now, [...stay, ...t.leaves.map(withdrawn)], about);
     hold(`${when}, a person withdrew it, and it ran again`, later!, now, [...stay, ...t.leaves.map(withdrawn)]);
+    // The cause is back, and the withdrawn record is closed, so it is raised anew beside it.
+    const again = (l: Leaf): Leaf => ({ ...l, value: { ...l.value, ...(l.value["basis"] ? { basis: (l.value["basis"] as readonly string[]).map((b) => about.some((id) => b.endsWith(`/${id}`)) ? `${b}-again` : b) } : {}), id: `${l.value.id}-again` } });
+    hold(`${when}, a person withdrew it, and its cause came back`, back!, given, [...stay, ...t.leaves.map(withdrawn), ...c.leaves.filter((l) => about.includes(l.value.id)).map(again)]);
     const [, no, then] = await runs(program, activity, [{ put: c.given }, step(t, "no"), {}]);
     const kept = (l: Leaf): Leaf => ({ ...l, value: { ...l.value, ...(l.record === "request" ? { basis: [...(l.value["basis"] as readonly string[]), "kept by a person"] } : { note: "kept by a person" }) } });
     hold(`${when} and a person kept it`, no!, now, [...stay, ...t.leaves.map(kept)], about);

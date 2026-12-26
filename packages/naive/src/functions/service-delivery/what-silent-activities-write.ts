@@ -17,7 +17,7 @@
 //   running engagement a service-engagement whose status is active
 //   the quarter ahead  the calendar quarter after the one today is in, written 2027-q1
 //   hours assigned     the hours_per_week of each assignment with a holder, on running engagements, whose days touch the
-//                      period. An assignment with no starts or ends takes the engagement's
+//                      period, and for a period that is over, on engagements closed since as well. An assignment with no starts or ends takes the engagement's
 //   demand line        a line of a demand forecast whose measure is "delivery hours a week"
 //   ends or changes    its end falls in the quarter, or it holds a change nobody has approved or refused yet
 

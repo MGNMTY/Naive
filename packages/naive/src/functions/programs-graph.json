@@ -4163,9 +4163,30 @@
       "steps": [
         {
           "id": "5.1.1.1.N1",
-          "do": "not written: intake carried from service-delivery/intake; tasks not written yet",
+          "do": "Ask who governs the delivery of the services offered",
           "engine": "code",
-          "activity": "5.1.1.1"
+          "activity": "5.1.1.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.1.1.1.N2",
+          "do": "Ask who governs the delivery of the services offered, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.1.1.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.1.1.1.N3",
+          "do": "Withdraw a decision nothing calls for any more",
+          "engine": "person",
+          "activity": "5.1.1.1",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "5.1.1.2.N0",
@@ -4174,10 +4195,31 @@
           "activity": "5.1.1.2"
         },
         {
-          "id": "5.1.1.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.1.1.3.N1",
+          "do": "Ask where each service whose review has come, or whose customers were asked, should go",
           "engine": "code",
-          "activity": "5.1.1.3"
+          "activity": "5.1.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.1.1.3.N2",
+          "do": "Ask where each service whose review has come, or whose customers were asked, should go, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.1.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.1.1.3.N3",
+          "do": "Withdraw a decision nothing calls for any more",
+          "engine": "person",
+          "activity": "5.1.1.3",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "5.1.1.4.N1",
@@ -4283,16 +4325,85 @@
           "activity": "5.2.1.2"
         },
         {
-          "id": "5.2.1.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.1.3.N1",
+          "do": "Ask for the hours customers expect",
           "engine": "code",
-          "activity": "5.2.1.3"
+          "activity": "5.2.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "5.2.1.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.1.3.N2",
+          "do": "Ask for the hours customers expect, again when a record it rests on changed",
           "engine": "code",
-          "activity": "5.2.1.4"
+          "activity": "5.2.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.3.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.1.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.4.N1",
+          "do": "Ask how many hours to plan for",
+          "engine": "code",
+          "activity": "5.2.1.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.4.N2",
+          "do": "Ask how many hours to plan for, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.1.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.4.N3",
+          "do": "Withdraw a decision nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.1.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.4.N4",
+          "do": "Ask for the forecast of what is agreed",
+          "engine": "code",
+          "activity": "5.2.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.4.N5",
+          "do": "Ask for the forecast of what is agreed, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.4.N6",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.1.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "5.2.1.5.N0",
@@ -4301,16 +4412,58 @@
           "activity": "5.2.1.5"
         },
         {
-          "id": "5.2.1.6.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.1.6.N1",
+          "do": "Ask for a revised demand line",
           "engine": "code",
-          "activity": "5.2.1.6"
+          "activity": "5.2.1.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "5.2.1.7.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.1.6.N2",
+          "do": "Ask for a revised demand line, again when a record it rests on changed",
           "engine": "code",
-          "activity": "5.2.1.7"
+          "activity": "5.2.1.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.6.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.1.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.7.N1",
+          "do": "Ask whether to change the method",
+          "engine": "code",
+          "activity": "5.2.1.7",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.7.N2",
+          "do": "Ask whether to change the method, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.1.7",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.2.1.7.N3",
+          "do": "Withdraw a decision nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.1.7",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "5.2.1.8.N0",
@@ -4330,10 +4483,31 @@
       "reads": [],
       "steps": [
         {
-          "id": "5.2.2.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.2.1.N1",
+          "do": "Ask for each skill an offer needs and the register does not hold",
           "engine": "code",
-          "activity": "5.2.2.1"
+          "activity": "5.2.2.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.2.1.N2",
+          "do": "Ask for each skill an offer needs and the register does not hold, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.2.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.2.1.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.2.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "5.2.2.2.N0",
@@ -4342,16 +4516,58 @@
           "activity": "5.2.2.2"
         },
         {
-          "id": "5.2.2.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.2.3.N1",
+          "do": "Put each place nobody holds to a person",
           "engine": "code",
-          "activity": "5.2.2.3"
+          "activity": "5.2.2.3",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "5.2.2.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.2.3.N2",
+          "do": "Put each place nobody holds to a person, again when a record it rests on changed",
           "engine": "code",
-          "activity": "5.2.2.4"
+          "activity": "5.2.2.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.2.2.3.N3",
+          "do": "Withdraw a decision nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.2.3",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.2.2.4.N1",
+          "do": "Ask for a supplier for each place a person decided to subcontract",
+          "engine": "code",
+          "activity": "5.2.2.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.2.4.N2",
+          "do": "Ask for a supplier for each place a person decided to subcontract, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.2.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.2.4.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.2.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "5.2.2.5.N0",
@@ -4360,10 +4576,31 @@
           "activity": "5.2.2.5"
         },
         {
-          "id": "5.2.2.6.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.2.6.N1",
+          "do": "Ask for shifts for each person assigned more hours than they give",
           "engine": "code",
-          "activity": "5.2.2.6"
+          "activity": "5.2.2.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.2.6.N2",
+          "do": "Ask for shifts for each person assigned more hours than they give, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.2.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.2.6.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.2.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -4377,34 +4614,139 @@
       "reads": [],
       "steps": [
         {
-          "id": "5.2.3.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.3.1.N1",
+          "do": "Ask for a plan to teach each skill nobody holds well enough",
           "engine": "code",
-          "activity": "5.2.3.1"
+          "activity": "5.2.3.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "5.2.3.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.3.1.N2",
+          "do": "Ask for a plan to teach each skill nobody holds well enough, again when a record it rests on changed",
           "engine": "code",
-          "activity": "5.2.3.2"
+          "activity": "5.2.3.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "5.2.3.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "5.2.3.3"
+          "id": "5.2.3.1.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.3.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "5.2.3.4.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.3.2.N1",
+          "do": "Ask for material that teaches each service's procedure",
           "engine": "code",
-          "activity": "5.2.3.4"
+          "activity": "5.2.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "5.2.3.5.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.2.3.2.N2",
+          "do": "Ask for material that teaches each service's procedure, again when a record it rests on changed",
           "engine": "code",
-          "activity": "5.2.3.5"
+          "activity": "5.2.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.2.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.3.N1",
+          "do": "Ask for a day for each training that has none",
+          "engine": "code",
+          "activity": "5.2.3.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.3.N2",
+          "do": "Ask for a day for each training that has none, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.3.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.3.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.3.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.4.N1",
+          "do": "Ask for the record of each training that has started",
+          "engine": "code",
+          "activity": "5.2.3.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.4.N2",
+          "do": "Ask for the record of each training that has started, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.3.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.4.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.3.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.5.N1",
+          "do": "Ask for the record of each training that has started",
+          "engine": "code",
+          "activity": "5.2.3.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.5.N2",
+          "do": "Ask for the record of each training that has started, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.2.3.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.2.3.5.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.2.3.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "5.2.3.6.N0",
@@ -4588,10 +4930,31 @@
           "activity": "5.4.3.1"
         },
         {
-          "id": "5.4.3.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.4.3.2.N1",
+          "do": "Ask for the invoice of the final amount of each job whose work is all accepted",
           "engine": "code",
-          "activity": "5.4.3.2"
+          "activity": "5.4.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.4.3.2.N2",
+          "do": "Ask for the invoice of the final amount of each job whose work is all accepted, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.4.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.4.3.2.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.4.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "5.4.3.3.N0",
