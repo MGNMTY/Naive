@@ -13,7 +13,7 @@ import { Connection } from "../../../../../records/types/connection.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
 import { all, numbersIn, says } from "../../what-the-records-say.ts";
 
-const AT = "3.2.4.5", IDS = "channel-tool-";
+const AT = "3.2.4.5", IDS = "wants-connection-";
 /** The forms in which people meet the business in person. */
 const IN_PERSON: readonly string[] = ["shop", "flagship-shop", "small-shop", "shop-in-shop", "kiosk", "pop-up", "market-stall", "showroom", "mobile-unit"];
 
@@ -53,11 +53,11 @@ const ceiling = (u: Used, f: Facts): number | undefined => !u.tool ? undefined :
 const beyond = (u: Used, f: Facts): readonly number[] => { const most = ceiling(u, f); return u.tool && most === undefined ? [] : u.needs.filter((n) => most === undefined || n > most); };
 const isShort = (u: Used, f: Facts): boolean => !u.tool || beyond(u, f).length > 0;
 
-/** One request a channel is owed: the one nobody has answered, or a new one. */
+/** One request a channel is owed: the one nobody has answered, or a new one, with the day at the end of its id when an answered one has the name. */
 type Ask = { readonly u: Used; readonly id: string; readonly waits: Request | undefined };
 const askedFor = (r: Request, u: Used): number => numbersIn(r.about, [u.channel.name])[0] ?? 0;
 const asks = (f: Facts): readonly Ask[] => sized(f).filter((u) => isShort(u, f)).flatMap((u): readonly Ask[] => {
-  const start = `${IDS}${u.channel.id}-`, mine = all(f, Request).filter((r) => r.id.startsWith(start) && /^\d{4}-\d{2}-\d{2}$/.test(r.id.slice(start.length))), waits = mine.find((r) => r.status === "requested"), id = waits?.id ?? `${start}${f.today}`;
+  const first = `${IDS}${u.channel.id}`, mine = all(f, Request).filter((r) => r.id === first || (r.id.startsWith(`${first}-`) && /^\d{4}-\d{2}-\d{2}$/.test(r.id.slice(first.length + 1)))), waits = mine.find((r) => r.status === "requested"), id = waits?.id ?? (mine.length ? `${first}-${f.today}` : first);
   const answered = mine.filter((r) => r.status !== "requested"), more = answered.every((r) => (beyond(u, f)[0] ?? 0) > askedFor(r, u));
   return waits || (more && !mine.some((r) => r.id === id)) ? [{ u, id, waits }] : [];
 });
@@ -70,7 +70,7 @@ const misworded = (u: Used, about: string, f: Facts): string | null => {
   if (u.tool && (isOurs(u, f) ? !said.includes(most ?? NaN) : !said.some((n) => u.offers.includes(n) && n < said[0]!))) return `it does not say how much ${u.tool.id} carries today`;
   return null;
 };
-const stale = (a: Ask, f: Facts): string | null => a.waits ? misworded(a.u, a.waits.about, f) ?? (JSON.stringify(a.waits.basis) === JSON.stringify(basisOf(a.u)) ? null : "it rests on another tool than the channel has") : null;
+const stale = (a: Ask, f: Facts): string | null => a.waits?.from === AT ? misworded(a.u, a.waits.about, f) ?? (JSON.stringify(a.waits.basis) === JSON.stringify(basisOf(a.u)) ? null : "it rests on another tool than the channel has") : null;
 
 const namesUnknown = (f: Facts): string => used(f).flatMap((u) => u.unknown === null ? [] : [u.unknown]).join("; ");
 export const sizable: Guard = {
