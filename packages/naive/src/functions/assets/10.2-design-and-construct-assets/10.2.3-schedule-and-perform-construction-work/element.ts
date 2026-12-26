@@ -4,8 +4,9 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ProjectTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { AssetsAgent, CapitalPlan, ConstructionPlan, ObtainResourcesRequest, RetireReplacedAssetRequest } from "../../../shared/owed.ts";
+import { AssetsAgent, CapitalPlan, ObtainResourcesRequest, RetireReplacedAssetRequest } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { ConstructionPlan } from "../../../../records/types/construction-plan.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Permit } from "../../../../records/types/permit.record.ts";

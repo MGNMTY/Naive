@@ -3,7 +3,8 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ApproveBuildDecision, AssetsAgent, CapitalPlan, ConstructionPlan, ConstructionProgressComputation } from "../../../../shared/owed.ts";
+import { ApproveBuildDecision, AssetsAgent, CapitalPlan, ConstructionProgressComputation } from "../../../../shared/owed.ts";
+import { ConstructionPlan } from "../../../../../records/types/construction-plan.record.ts";
 import { Lease } from "../../../../../records/types/lease.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";

@@ -4,6 +4,7 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { IssueTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { AssetsAgent, LicensedWorkOnlyByALicensedSupplierControl, RepairSpendDecision } from "../../../../shared/owed.ts";
+import { AssetCondition } from "../../../../../records/types/asset-condition.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
 import { WorkOrder } from "../../../../../records/types/work-order.record.ts";
@@ -11,7 +12,7 @@ import { WorkOrder } from "../../../../../records/types/work-order.record.ts";
 // APQC PCF 8.0, element 19255, name: "Perform corrective asset maintenance and repairs"
 // APQC PCF 8.0, element 19255, definition: "Repairing or correcting faults that occur with an asset. This could be a break or other repairable damage."
 // Ours, printed from the slots below, name: "Repair each issue with an asset that has broken down"
-// Ours, printed from the slots below, definition: "Repair each issue with an asset that has broken down, so that what has gone wrong with an asset that has broken down is put right, and does not come back. What went wrong is stated by the work order record. Whom it harms, and how badly, is stated by the work order record. Why it happened is stated by the work order record. What puts it right is stated by the work order record and the repair spend decision. Who answers for it is stated by the work order record. That it is over is shown by the work order record. It starts when a work order is scheduled or a fault is reported. It reads the work order and fixed asset records. It is held to the decision rights record and the rule that only a licensed supplier does licensed work. The assets agent performs it. It writes the work order record. It records the repair spend decision."
+// Ours, printed from the slots below, definition: "Repair each issue with an asset that has broken down, so that what has gone wrong with an asset that has broken down is put right, and does not come back. What went wrong is stated by the work order record. Whom it harms, and how badly, is stated by the work order record. Why it happened is stated by the work order record. What puts it right is stated by the work order record and the repair spend decision. Who answers for it is stated by the work order record. That it is over is shown by the work order record. It starts when a work order is scheduled or a fault is reported. It reads the work order and fixed asset records. It is held to the decision rights record and the rule that only a licensed supplier does licensed work. The assets agent performs it. It writes the work order and asset condition records. It records the repair spend decision."
 export const e10_3_3_3: Element = {
   id: "10.3.3.3", level: 4, parent: E10_3_3,
   pcf_id: 19255,
@@ -27,6 +28,7 @@ export const e10_3_3_3: Element = {
   outputs: proposed([
     { record: WorkOrder, type: "stored", place: "inside" },
     { record: RepairSpendDecision, type: "stored", place: "inside" },
+    { record: AssetCondition, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([

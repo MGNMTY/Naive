@@ -9,11 +9,12 @@ import { DecisionRights } from "../../../../../records/types/decision-rights.rec
 import { Lease } from "../../../../../records/types/lease.record.ts";
 import { PropertyOption } from "../../../../../records/types/property-option.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
+import { SiteSurvey } from "../../../../../records/types/site-survey.record.ts";
 
 // APQC PCF 8.0, element 10960, name: "Select property"
 // APQC PCF 8.0, element 10960, definition: "Assessing and choosing the appropriate property. Analyze the property requirements. Review the available property options. Finalize the most suitable option."
 // Ours, printed from the slots below, name: "Make the decision about which place on the shortlist to take"
-// Ours, printed from the slots below, definition: "Make the decision about which place on the shortlist to take, so that the choice about which place on the shortlist to take is made once, by the one who may make it, for reasons that can be read later. The question is stated by the property strategy record. What could be chosen is stated by the property option record. The options are judged by the property strategy record and the budget record. What is known about each option is stated by the property option record and the risk record. Who may decide is stated by the decision rights record. What follows from it is stated by the lease record. It starts when the property strategy record is written. It reads the property option, property strategy and risk records. It is held to the decision rights record. The founder performs it. It writes the property option record. It records the property selection decision."
+// Ours, printed from the slots below, definition: "Make the decision about which place on the shortlist to take, so that the choice about which place on the shortlist to take is made once, by the one who may make it, for reasons that can be read later. The question is stated by the property strategy record. What could be chosen is stated by the property option record. The options are judged by the property strategy record and the budget record. What is known about each option is stated by the property option record and the risk record. Who may decide is stated by the decision rights record. What follows from it is stated by the lease record. It starts when the property strategy record is written. It reads the property option, property strategy and risk records. It is held to the decision rights record. The founder performs it. It writes the property option and site survey records. It records the property selection decision."
 export const e10_1_2_3: Element = {
   id: "10.1.2.3", level: 4, parent: E10_1_2,
   pcf_id: 10960,
@@ -29,6 +30,7 @@ export const e10_1_2_3: Element = {
   outputs: proposed([
     { record: PropertyOption, type: "stored", place: "inside" },
     { record: PropertySelectionDecision, type: "stored", place: "inside" },
+    { record: SiteSurvey, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([

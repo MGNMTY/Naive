@@ -5,11 +5,12 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { InformationTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { AssetDispositionDecision, AssetsAgent, TakeBackRoute } from "../../../shared/owed.ts";
+import { AssetDispositionDecision, AssetsAgent } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { TakeBackRoute } from "../../../../records/types/take-back-route.record.ts";
 
 const ProductTakeBackRequest = owed("product-take-back", "request", "a request kind with no module yet", "product take-back");
 const AssetTakeBackDecided = owed("asset-take-back-decided", "trigger", "an event with no module yet", "a disposition decision names take-back");

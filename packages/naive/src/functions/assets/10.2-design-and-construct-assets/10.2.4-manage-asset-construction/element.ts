@@ -6,9 +6,10 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ControlTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { AssetsAgent, ConstructionPlan, ConstructionProgress, ConstructionProgressComputation, ReportHazardRequest, WorkOrderFinished } from "../../../shared/owed.ts";
+import { AssetsAgent, ConstructionProgress, ConstructionProgressComputation, ReportHazardRequest, WorkOrderFinished } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { AccessGrant } from "../../../../records/types/access-grant.record.ts";
+import { ConstructionPlan } from "../../../../records/types/construction-plan.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Permit } from "../../../../records/types/permit.record.ts";

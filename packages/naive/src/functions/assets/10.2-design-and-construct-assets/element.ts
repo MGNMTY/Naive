@@ -3,7 +3,8 @@ import { controlsOfItsProcesses, inputsFromOutside, outputsOfItsProcesses, reade
 import { type Element, derived, objectOf, proposed } from "../../metamodel/element.ts";
 import { AssetTemplate } from "../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
-import { CapitalPlan, ConstructionPlan, RetireReplacedAssetRequest } from "../../shared/owed.ts";
+import { CapitalPlan, RetireReplacedAssetRequest } from "../../shared/owed.ts";
+import { ConstructionPlan } from "../../../records/types/construction-plan.record.ts";
 import { FixedAsset } from "../../../records/types/fixed-asset.record.ts";
 import { MaintenancePlan } from "../../../records/types/maintenance-plan.record.ts";
 import { WorkOrder } from "../../../records/types/work-order.record.ts";

@@ -6,10 +6,11 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { InformationTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_2_2 } from "../../../risk-and-compliance/handles.ts";
-import { AssetReturnDocument, AssetsAgent, PartDisposition } from "../../../shared/owed.ts";
+import { AssetReturnDocument, AssetsAgent } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
+import { PartDisposition } from "../../../../records/types/part-disposition.record.ts";
 
 const PartRecorded = owed("part-recorded", "trigger", "an event with no module yet", "a part is recorded");
 const PartUsed = owed("part-used", "trigger", "an event with no module yet", "a part is used");

@@ -58,6 +58,77 @@
         "proceeds": { "type": "number", "minimum": 0 }
       }
     },
+    "in_use_on": { "type": "string", "format": "date", "description": "The day it was put to use, which can be months after it was bought" },
+    "moves": {
+      "type": "array",
+      "description": "Each time it went to another place. location says where it is now",
+      "items": {
+        "type": "object",
+        "required": ["on", "to"],
+        "additionalProperties": false,
+        "properties": {
+          "on": { "type": "string", "format": "date", "description": "The day it was moved" },
+          "from": { "type": "string", "minLength": 1, "description": "The place it left" },
+          "to": { "type": "string", "minLength": 1, "description": "The place it went to" },
+          "why": { "type": "string", "minLength": 1, "description": "Why it was moved" }
+        }
+      },
+      "minItems": 1
+    },
+    "worth": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["amount", "as_of", "basis"],
+        "additionalProperties": false,
+        "properties": {
+          "amount": { "type": "number", "minimum": 0, "description": "What it would fetch, or a new valuation, in the asset's own currency" },
+          "as_of": { "type": "string", "format": "date", "description": "The day of that figure" },
+          "basis": { "type": "string", "minLength": 1, "description": "How it is known, such as an offer, an appraisal or a price list" },
+          "by": { "type": "string", "minLength": 1, "description": "Who gave it" }
+        },
+        "description": "One figure"
+      },
+      "description": "What it was found to be worth, oldest first"
+    },
+    "spread": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["for", "method"],
+        "additionalProperties": false,
+        "properties": {
+          "for": { "enum": ["books", "tax"], "description": "Whether this line is for the books or for tax" },
+          "method": { "type": "string", "minLength": 1, "description": "How the cost is spread, such as straight-line, or the name the tax rule gives it" },
+          "life_months": { "type": "integer", "minimum": 1, "description": "The life tax sets. The life in the books stays in useful_life_months and is not repeated" },
+          "end_worth": { "type": "number", "minimum": 0, "description": "What it should still fetch at the end, in the asset's own currency" },
+          "tax_class": { "type": "string", "minLength": 1, "description": "The class tax puts it in" },
+          "business_share": { "type": "number", "minimum": 0, "maximum": 100, "description": "How much of its use is business, in percent" },
+          "first_year": { "type": "number", "minimum": 0, "description": "The part of the cost deducted in the first year, in the asset's own currency" }
+        },
+        "description": "One line"
+      },
+      "description": "How its cost is spread, one line for the books and one for tax"
+    },
+    "changes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["kind", "on", "amount", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": { "enum": ["improvement", "valuation", "correction"], "description": "What changed its cost. A move is a line of moves, which Assets keeps" },
+          "on": { "type": "string", "format": "date", "description": "The day its cost changed" },
+          "amount": { "type": "number", "description": "By how much, in the asset's own currency; below zero when it fell" },
+          "why": { "type": "string", "minLength": 1, "description": "Why" }
+        },
+        "description": "One change"
+      },
+      "description": "Each change of its cost, oldest first"
+    },
     "note": { "type": "string" }
   },
   "if": { "properties": { "status": { "const": "disposed" } }, "required": ["status"] },
