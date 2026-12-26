@@ -18,15 +18,15 @@ import { found, makeRecordTables, makeTables } from "../../store/postgres/tables
 
 const DB = `naive_hc_docs_${process.pid}`, OWNER = "naive_hc_docs_owner", B = "test-business", KEY = "test-key-founder";
 const unit = {
-  id: "test-unit", name: "TEST ONLY unit", status: "active", purpose: "TEST ONLY what it is for", review_due: "2027-06-30", head: { role: "test-head" },
-  posts: [{ id: "test-seat", role: "test-role", reports_to: "test-head", hours_per_week: 13, backup: { person: "test-stand-in", role: "test-stand-in-role" } }],
+  id: "test-unit", name: "TEST ONLY unit", status: "active", purpose: "TEST ONLY what it is for", unit_of: "test-whole", review_due: "2027-06-30", head: { person: "test-head-person", role: "test-head" },
+  posts: [{ id: "test-seat", role: "test-role", person: "test-holder", reports_to: "test-lead", hours_per_week: 13, backup: { person: "test-stand-in", role: "test-stand-in-role" } }],
   remit: { settles: ["TEST ONLY settles"], recommends: ["TEST ONLY recommends"], leaves_out: ["TEST ONLY leaves out"] },
   meets: { how_often: "TEST ONLY each month", enough: "TEST ONLY two", chair: "test-chair" },
 };
 const skill = { id: "test-skill", name: "TEST ONLY skill", status: "active", needed_by: [{ role: "test-role", level: 2, why: "TEST ONLY why it is needed" }] };
 const plan = {
   venture: B,
-  roles: [{ id: "test-role", occupant: "person", needed_by: "validation", status: "open", needed_when: "TEST ONLY ten customers", gap: { found_by: "TEST ONLY count", risk: "TEST ONLY risk", close_by: "hire", owner: "test-founder", by: "2027-03-01" } }],
+  roles: [{ id: "test-role", occupant: "person", needed_by: "validation", status: "open", name: "TEST ONLY title", why: "TEST ONLY why the role is there", needed_when: "TEST ONLY ten customers", gap: { found_by: "TEST ONLY count", risk: "TEST ONLY risk", close_by: "hire", owner: "test-founder", by: "2027-03-01" } }],
   reviews: [{ on: "2027-01-15", by: "test-founder", around: "TEST ONLY around", changed: ["TEST ONLY changed"] }],
 };
 
@@ -67,24 +67,29 @@ before(async () => {
 });
 after(() => stop());
 
-/** The text of one section, from its heading to the next. */
-const section = (copy: Made, title: string): string => copy.markdown.split(`## ${title}\n`)[1]?.split("\n## ")[0] ?? "";
-const holds = (kind: keyof Copies, title: string, values: readonly string[]): void => {
-  const text = section(full[kind], title);
-  assert.deepEqual(values.filter((v) => !text.includes(v)), [], `not in "${title}": ${text}`);
-  assert.deepEqual(values.filter((v) => section(empty[kind], title).includes(v)), [], "said with no record behind it");
+type Row = Readonly<Record<string, string>>;
+/** The rows of the table in one section, each cell under its heading, without the marks that name the source. */
+const rowsOf = (copy: Made, title: string): readonly Row[] => {
+  const text = copy.markdown.split(`## ${title}\n`)[1]?.split("\n## ")[0] ?? "";
+  const [heads = [], , ...rows] = text.split("\n").filter((l) => l.startsWith("|")).map((l) => l.split("|").slice(1, -1).map((c) => c.replace(/\s*\[\^\d+\]/g, "").trim()));
+  return rows.map((cells) => Object.fromEntries(heads.map((h, i) => [h, cells[i] ?? ""])));
+};
+/** A section shows exactly these rows, each value under its own heading, and no row while there is no record. */
+const holds = (kind: keyof Copies, title: string, rows: readonly Row[]): void => {
+  assert.deepEqual(rowsOf(full[kind], title), rows, title);
+  assert.deepEqual(rowsOf(empty[kind], title), [], "said with no record behind it");
 };
 
 test("the organization chart shows each unit, its seats and what each group may decide", () => {
-  holds("org-chart", "Units", ["TEST ONLY unit", "TEST ONLY what it is for", "test-head", "2027-06-30"]);
-  holds("org-chart", "Seats in each unit", ["TEST ONLY unit", "test-seat", "test-role", "test-head", "13", "test-stand-in", "test-stand-in-role"]);
-  holds("org-chart", "What each group may decide", ["TEST ONLY settles", "TEST ONLY recommends", "TEST ONLY leaves out", "TEST ONLY each month", "test-chair"]);
+  holds("org-chart", "Units", [{ Unit: "TEST ONLY unit", "What it is for": "TEST ONLY what it is for", "Part of": "test-whole", Head: "test-head-person", "Head's role": "test-head", "Next review": "2027-06-30" }]);
+  holds("org-chart", "Seats in each unit", [{ Unit: "TEST ONLY unit", Seat: "test-seat", Role: "test-role", Person: "test-holder", "Reports to": "test-lead", "Hours a week": "13", "Person who stands in": "test-stand-in", "Role that stands in": "test-stand-in-role" }]);
+  holds("org-chart", "What each group may decide", [{ Group: "TEST ONLY unit", Settles: "TEST ONLY settles", Recommends: "TEST ONLY recommends", "Leaves out": "TEST ONLY leaves out", Meets: "TEST ONLY each month", Chair: "test-chair" }]);
 });
 test("the role descriptions show the skills each role needs, by name", () => {
-  holds("role-descriptions", "Skills each role needs", ["TEST ONLY skill", "test-role", "TEST ONLY why it is needed"]);
+  holds("role-descriptions", "Skills each role needs", [{ Skill: "TEST ONLY skill", Role: "test-role", Level: "2", Why: "TEST ONLY why it is needed" }]);
 });
 test("the hiring plan shows what each role waits for, how its gap is closed and when the plan was reviewed", () => {
-  holds("hiring-plan", "Roles and when they are needed", ["TEST ONLY ten customers"]);
-  holds("hiring-plan", "Gaps and how each is closed", ["TEST ONLY count", "TEST ONLY risk", "hire", "test-founder", "2027-03-01"]);
-  holds("hiring-plan", "When the plan was reviewed", ["2027-01-15", "test-founder", "TEST ONLY around", "TEST ONLY changed"]);
+  holds("hiring-plan", "Roles and when they are needed", [{ Role: "test-role", Title: "TEST ONLY title", "Person or agent": "person", "Needed by": "validation", "What has to happen first": "TEST ONLY ten customers", Status: "open", Why: "TEST ONLY why the role is there" }]);
+  holds("hiring-plan", "Gaps and how each is closed", [{ Role: "test-role", "Who found it": "TEST ONLY count", "What goes wrong if it stays open": "TEST ONLY risk", "How it is closed": "hire", "Who closes it": "test-founder", By: "2027-03-01" }]);
+  holds("hiring-plan", "When the plan was reviewed", [{ On: "2027-01-15", By: "test-founder", Around: "TEST ONLY around", "What changed": "TEST ONLY changed" }]);
 });
