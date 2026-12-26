@@ -3,9 +3,10 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ProcessTemplate, ProgramTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { AllianceProgramDecision, Founder, PartnerAgreement, PartnerResultsComputation } from "../../../../shared/owed.ts";
+import { AllianceProgramDecision, Founder, PartnerResultsComputation } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Partner } from "../../../../../records/types/partner.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
@@ -36,7 +37,7 @@ export const e3_4_2_2: Element = {
       uses: proposed([{ record: Relationship }, { record: Segment }, { record: Channel }], TEMPLATE_DRAFT),
       steps: proposed({ decision: AllianceProgramDecision }, TEMPLATE_DRAFT),
       rules: proposed({ decision: AllianceProgramDecision }, TEMPLATE_DRAFT),
-      result: proposed([{ record: Relationship }, { record: PartnerAgreement }], TEMPLATE_DRAFT),
+      result: proposed([{ record: Relationship }, { record: Contract }], TEMPLATE_DRAFT),
       watched: proposed({ computed: PartnerResultsComputation, from: E3_5_5_3 }, TEMPLATE_DRAFT),
       owner: proposed({ record: Partner }, TEMPLATE_DRAFT),
     }),

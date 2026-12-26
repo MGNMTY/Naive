@@ -3,8 +3,9 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { AgreementTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { ContactingAPartyIsAPersonsActControl, CustomerContract, Founder } from "../../../../../shared/owed.ts";
+import { ContactingAPartyIsAPersonsActControl, Founder } from "../../../../../shared/owed.ts";
 import { owed } from "../../../../../../records/record-type.ts";
+import { Contract } from "../../../../../../records/types/contract.record.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
 import { Interaction } from "../../../../../../records/types/interaction.record.ts";
 import { Obligation } from "../../../../../../records/types/obligation.record.ts";
@@ -25,9 +26,9 @@ export const e3_5_1_8_4: Element = {
     parties: proposed([{ record: Opportunity }, { record: Relationship }], TEMPLATE_DRAFT),
     promises: proposed({ record: Interaction }, TEMPLATE_DRAFT),
     signed: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
-    term: proposed({ record: CustomerContract }, TEMPLATE_DRAFT),
+    term: proposed({ record: Contract }, TEMPLATE_DRAFT),
     kept: proposed([{ record: SalesOrder }, { record: Obligation }], TEMPLATE_DRAFT),
-    broken: proposed({ record: CustomerContract }, TEMPLATE_DRAFT),
+    broken: proposed({ record: Contract }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([{ record: Interaction, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),

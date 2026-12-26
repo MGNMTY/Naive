@@ -4,12 +4,14 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { RelationshipTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { AllianceProgramDecision, CustomerAccount, MarketingAndSalesAgent, PartnerAgreement, TradeCalendarDocument } from "../../../shared/owed.ts";
+import { AllianceProgramDecision, MarketingAndSalesAgent, TradeCalendarDocument } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { Campaign } from "../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../records/types/channel.record.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
@@ -33,14 +35,14 @@ export const e3_4_2: Element = {
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.44), content: proposed("build", TEMPLATE_DRAFT) },
   object: proposed(objectOf(RelationshipTemplate, { of: Relationship, words: "new sales partners and major resellers" }, {
     party: proposed([{ record: Relationship }, { record: CustomerAccount }], TEMPLATE_DRAFT),
-    gives: proposed({ record: PartnerAgreement }, TEMPLATE_DRAFT),
-    owed: proposed([{ record: PartnerAgreement }, { decision: AllianceProgramDecision }], TEMPLATE_DRAFT),
+    gives: proposed({ record: Contract }, TEMPLATE_DRAFT),
+    owed: proposed([{ record: Contract }, { decision: AllianceProgramDecision }], TEMPLATE_DRAFT),
     contact: proposed({ record: Partner }, TEMPLATE_DRAFT),
     history: proposed({ record: Interaction }, TEMPLATE_DRAFT),
     health: proposed([{ record: Relationship }, { record: CustomerAccount }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
-    { record: PartnerAgreement, type: "stored", place: "inside" },
+    { record: Contract, type: "stored", place: "inside" },
     { record: Relationship, type: "stored", place: "inside" },
     { record: CustomerAccount, type: "stored", place: "inside" },
     { record: Campaign, type: "stored", place: "inside" },

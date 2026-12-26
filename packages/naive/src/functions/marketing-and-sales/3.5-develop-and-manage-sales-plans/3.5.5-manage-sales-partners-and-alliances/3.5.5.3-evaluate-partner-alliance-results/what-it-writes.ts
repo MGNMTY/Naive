@@ -1,12 +1,12 @@
 // What 3.5.5.3 "Evaluate partner/alliance results" is to write. It is specified and not built: the results stay worked out
 // from the sales, but what to do about a partner is a choice, and nothing asks it or keeps the reason.
+// The targets are read from the terms of the contract. The figure and the day of each goal in its selling_together are not read yet.
 import { create } from "../../../../../engine/program/acts.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { Partner } from "../../../../../records/types/partner.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
-import { PartnerAgreement } from "../../../../shared/owed.ts";
 import { E3_5_5_3 } from "../../../handles.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
@@ -66,7 +66,6 @@ export const specification: Specification = {
       takenBack: { answer: "go-on", says: "A void order does not count for the partner." },
     }),
   ],
-  notYet: [{ input: PartnerAgreement, meanwhile: "The targets are read from the terms of the contract the partner names. Later the signed term is read from the partner agreement, and the figure and the day from each goal it lists. This activity writes neither." }],
   writes: [writes(create(DecisionRecord, "id", { ids: ["partner-review-"] }), DecisionRecord, {
     id: { by: "code", from: ["partner.party"], says: "It starts with partner-review, then the partner, the year and the quarter, so each review asks once." },
     question: { by: "code", from: ["partner.party"], says: "The same question each time, with the partner in it: what we change until the next review." },

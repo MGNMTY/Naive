@@ -5,9 +5,11 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { RequestTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CustomerContract, IssueQuoteDecision, MarketingAndSalesAgent, OfferRequirementOrStaffingRequest, Profitability, ProposalDocument, QuotesValidityTimerMovesItToExpiredControl } from "../../../shared/owed.ts";
+import { IssueQuoteDecision, MarketingAndSalesAgent, OfferRequirementOrStaffingRequest, Profitability, ProposalDocument, QuotesValidityTimerMovesItToExpiredControl } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
@@ -43,10 +45,11 @@ export const e3_5_3: Element = {
   outputs: proposed([
     { record: Quote, type: "stored", place: "inside" },
     { record: Opportunity, type: "stored", place: "inside" },
-    { record: CustomerContract, type: "stored", place: "inside" },
+    { record: Contract, type: "stored", place: "inside" },
     { record: ProposalDocument, type: "compiled", place: "inside" },
     { record: IssueQuoteDecision, type: "stored", place: "inside" },
     { record: OfferRequirementOrStaffingRequest, type: "stored", place: "inside" },
+    { record: CustomerAccount, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","compiled"], VIEW_DRAFT),
   inputs: proposed([

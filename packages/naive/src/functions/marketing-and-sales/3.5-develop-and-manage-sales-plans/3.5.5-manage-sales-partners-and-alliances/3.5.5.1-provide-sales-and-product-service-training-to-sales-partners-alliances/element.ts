@@ -3,9 +3,11 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { TrainingTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { Founder, MarketingContent, PartnerAgreement, PartnerResultsComputation } from "../../../../shared/owed.ts";
+import { Founder, MarketingContent, PartnerResultsComputation } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
+import { PartnerCourse } from "../../../../../records/types/partner-course.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
@@ -20,15 +22,18 @@ export const e3_5_5_1: Element = {
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.55), content: proposed("give", TEMPLATE_DRAFT) },
   object: proposed(objectOf(TrainingTemplate, { of: Relationship, words: "selling the business's products as a partner" }, {
     gap: proposed({ none: "no record says what a partner cannot do yet" }, TEMPLATE_DRAFT),
-    who: proposed([{ record: Relationship }, { record: PartnerAgreement }], TEMPLATE_DRAFT),
+    who: proposed([{ record: Relationship }, { record: Contract }], TEMPLATE_DRAFT),
     content: proposed({ record: MarketingContent }, TEMPLATE_DRAFT),
     when: proposed({ record: Interaction }, TEMPLATE_DRAFT),
     worked: proposed({ computed: PartnerResultsComputation, from: E3_5_5_3 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Interaction, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [
+    { record: Interaction, type: "stored", place: "inside" },
+    { record: PartnerCourse, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: PartnerAgreement, place: "inside" },
+    { record: Contract, place: "inside" },
     { record: Relationship, place: "inside" },
     { record: MarketingContent, place: "inside" },
   ], CONTRACT_CHOICE),

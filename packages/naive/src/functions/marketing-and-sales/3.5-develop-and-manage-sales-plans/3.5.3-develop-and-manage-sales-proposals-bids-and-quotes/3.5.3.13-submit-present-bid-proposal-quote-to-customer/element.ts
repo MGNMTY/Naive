@@ -3,7 +3,8 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { CommunicationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CustomerContract, Founder, IssueQuoteDecision, ProposalDocument, QuotesValidityTimerMovesItToExpiredControl } from "../../../../shared/owed.ts";
+import { Founder, IssueQuoteDecision, ProposalDocument, QuotesValidityTimerMovesItToExpiredControl } from "../../../../shared/owed.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
@@ -34,7 +35,7 @@ export const e3_5_3_13: Element = {
     { record: Quote, place: "inside" },
     { record: IssueQuoteDecision, place: "inside" },
     { record: Opportunity, place: "inside" },
-    { record: CustomerContract, place: "inside" },
+    { record: Contract, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([
     { ref: DecisionRights, source: E3_5_3 },

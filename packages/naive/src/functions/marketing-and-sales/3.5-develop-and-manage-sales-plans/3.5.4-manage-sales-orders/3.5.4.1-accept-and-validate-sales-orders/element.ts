@@ -3,9 +3,11 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { OrderTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CustomerContract, Founder, OnlyAPersonAcceptsAnOrderOrCommitsARelationshipControl } from "../../../../shared/owed.ts";
+import { Founder, OnlyAPersonAcceptsAnOrderOrCommitsARelationshipControl } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { LoyaltyEntry } from "../../../../../records/types/loyalty-entry.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { Quote } from "../../../../../records/types/quote.record.ts";
@@ -28,17 +30,18 @@ export const e3_5_4_1: Element = {
     price: proposed([{ record: SalesOrder }, { record: Quote }], TEMPLATE_DRAFT),
     delivery: proposed({ record: SalesOrder }, TEMPLATE_DRAFT),
     state: proposed({ record: SalesOrder }, TEMPLATE_DRAFT),
-    short: proposed([{ record: CustomerContract }, { record: ReturnAuthorisation }], TEMPLATE_DRAFT),
+    short: proposed([{ record: Contract }, { record: ReturnAuthorisation }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: SalesOrder, type: "stored", place: "inside" },
     { record: Relationship, type: "stored", place: "inside" },
+    { record: LoyaltyEntry, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Quote, place: "inside" },
     { record: Opportunity, place: "inside" },
-    { record: CustomerContract, place: "inside" },
+    { record: Contract, place: "inside" },
     { record: Relationship, place: "inside" },
     { record: Obligation, place: "inside" },
   ], CONTRACT_CHOICE),

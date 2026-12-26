@@ -3,8 +3,10 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { AccessAndRetentionDecision, CustomerAccount, CustomerContract, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { AccessAndRetentionDecision, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 
@@ -19,19 +21,19 @@ export const e3_5_4_2: Element = {
   pcf_id: 10195,
   verb: { generic: proposed("combine", TEMPLATE_DRAFT), content: proposed("collect and keep", TEMPLATE_DRAFT) },
   object: proposed(objectOf(InformationTemplate, { of: CustomerAccount, words: "each customer's account and what they bought" }, {
-    holds: proposed([{ record: CustomerAccount }, { record: CustomerContract }, { record: SalesOrder }], TEMPLATE_DRAFT),
-    source: proposed([{ record: Relationship }, { record: CustomerContract }, { record: SalesOrder }], TEMPLATE_DRAFT),
+    holds: proposed([{ record: CustomerAccount }, { record: Contract }, { record: SalesOrder }], TEMPLATE_DRAFT),
+    source: proposed([{ record: Relationship }, { record: Contract }, { record: SalesOrder }], TEMPLATE_DRAFT),
     used_for: proposed([{ record: SalesOrder }, { record: SupportCase }], TEMPLATE_DRAFT),
     correct: proposed({ none: "nothing checks an account's details against the customer yet" }, TEMPLATE_DRAFT),
     access: proposed({ decision: AccessAndRetentionDecision }, TEMPLATE_DRAFT),
     kept_until: proposed({ decision: AccessAndRetentionDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CustomerAccount, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: CustomerAccount, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CustomerAccount, place: "inside" },
     { record: Relationship, place: "inside" },
-    { record: CustomerContract, place: "inside" },
+    { record: Contract, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),

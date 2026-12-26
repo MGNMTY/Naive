@@ -5,8 +5,9 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { ProjectTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_1_1_2, E5_4 } from "../../handles.ts";
-import { BillFinalAmountRequest, CloseSubcontractOrdersRequest, CustomerContract, EngagementCloseReportDocument, EngagementMargin, EngagementMarginComputation, FunctionSwitchControl, HarvestKnowledgeRequest, ServiceDeliveryAgent, UpdateCustomerRequest } from "../../../shared/owed.ts";
+import { BillFinalAmountRequest, CloseSubcontractOrdersRequest, EngagementCloseReportDocument, EngagementMargin, EngagementMarginComputation, FunctionSwitchControl, HarvestKnowledgeRequest, ServiceDeliveryAgent, UpdateCustomerRequest } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Invoice } from "../../../../records/types/invoice.record.ts";
 import { PurchaseOrder } from "../../../../records/types/purchase-order.record.ts";
@@ -25,7 +26,7 @@ export const e5_4_3: Element = {
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.63), content: proposed("close", TEMPLATE_DRAFT) },
   object: proposed(objectOf(ProjectTemplate, { of: ServiceEngagement, words: "a service the customer has accepted" }, {
     result: proposed([{ record: ServiceEngagement }, { record: EngagementCloseReportDocument }], TEMPLATE_DRAFT),
-    scope: proposed([{ record: ServiceEngagement }, { record: CustomerContract }], TEMPLATE_DRAFT),
+    scope: proposed([{ record: ServiceEngagement }, { record: Contract }], TEMPLATE_DRAFT),
     dates: proposed({ record: ServiceEngagement }, TEMPLATE_DRAFT),
     cost: proposed([{ record: ServiceEngagement }, { computed: EngagementMarginComputation, from: E5_1_1_2 }], TEMPLATE_DRAFT),
     people: proposed({ record: ServiceEngagement }, TEMPLATE_DRAFT),
@@ -46,7 +47,7 @@ export const e5_4_3: Element = {
     { record: EngagementMargin, place: "inside" },
     { record: Invoice, place: "inside" },
     { record: PurchaseOrder, place: "inside" },
-    { record: CustomerContract, place: "inside" },
+    { record: Contract, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: FunctionSwitchControl, source: BUSINESS },

@@ -3,8 +3,9 @@ import { controlsOfItsProcesses, inputsFromOutside, outputsOfItsProcesses, reade
 import { type Element, derived, objectOf, proposed } from "../../metamodel/element.ts";
 import { PlanTemplate } from "../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
-import { CustomerAccount, PipelineComputation, SalesForecastComputation, SalesResourceAllocationDecision } from "../../shared/owed.ts";
+import { PipelineComputation, SalesForecastComputation, SalesResourceAllocationDecision } from "../../shared/owed.ts";
 import { Budget } from "../../../records/types/budget.record.ts";
+import { CustomerAccount } from "../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../records/types/goal.record.ts";
 import { Opportunity } from "../../../records/types/opportunity.record.ts";

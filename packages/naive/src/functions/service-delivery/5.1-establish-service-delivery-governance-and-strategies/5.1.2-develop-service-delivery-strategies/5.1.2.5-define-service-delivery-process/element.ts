@@ -3,7 +3,8 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { ProcessTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_1_2, E5_3_4 } from "../../../handles.ts";
-import { CustomerContract, CustomerExperienceStrategy, ServiceDeliveryAgent, ServicePerformanceComputation, StakeholderProfile } from "../../../../shared/owed.ts";
+import { CustomerExperienceStrategy, ServiceDeliveryAgent, ServicePerformanceComputation, StakeholderProfile } from "../../../../shared/owed.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
@@ -19,7 +20,7 @@ export const e5_1_2_5: Element = {
   pcf_id: 20037,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.83, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
   object: proposed(objectOf(ProcessTemplate, { of: ServiceOffer, words: "delivering a service" }, {
-    start: proposed([{ record: CustomerContract }, { record: SalesOrder }], TEMPLATE_DRAFT),
+    start: proposed([{ record: Contract }, { record: SalesOrder }], TEMPLATE_DRAFT),
     uses: proposed({ record: ServiceOffer }, TEMPLATE_DRAFT),
     steps: proposed({ record: ServiceOffer }, TEMPLATE_DRAFT),
     rules: proposed([{ record: ServiceLevel }, { record: Policy }], TEMPLATE_DRAFT),

@@ -1,12 +1,12 @@
-// What 3.2.7.2 "Acquire members to customer loyalty program" is to write. It is specified and not built: the element
-// names a customer account that is not in the data model, so today nobody is invited and no member is written down.
+// What 3.2.7.2 "Acquire members to customer loyalty program" is to write. It is specified and not built, so today nobody is
+// invited. Who joins is kept on the customer account; what this activity fills there is in record-types-to-come/customer-account.ts.
 import { create } from "../../../../../engine/program/acts.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { LoyaltyProgram } from "../../../../../records/types/loyalty-program.record.ts";
 import { Segment } from "../../../../../records/types/segment.record.ts";
-import { CustomerAccount } from "../../../../shared/owed.ts";
 import { E3_2_7_2 } from "../../../handles.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
@@ -25,7 +25,7 @@ const noPlace: Campaign = { ...drive, channels: undefined, budget: undefined };
 
 export const specification: Specification = {
   activity: E3_2_7_2,
-  says: "For a loyalty program that is ready, Naive drafts a campaign that invites customers to join, with whom it goes to, what it promises, where and when, how many members it should bring and what it may cost, and a person starts it; who has joined cannot be kept yet.",
+  says: "For a loyalty program that is ready, Naive drafts a campaign that invites customers to join, with whom it goes to, what it promises, where and when, how many members it should bring and what it may cost, and a person starts it; who has joined is then kept on the customer account.",
   inputs: [
     input(LoyaltyProgram, ["id", "name", "who_can_join", "earns", "redeems", "starts", "owner", "status"], {
       missing: { answer: "stop", says: "Many businesses never have a loyalty program, and then there is nothing to join. It starts by itself once 3.2.7.1 has made one." },
@@ -47,7 +47,7 @@ export const specification: Specification = {
     }),
   ],
   notYet: [
-    { input: CustomerAccount, meanwhile: "Nobody can read who is a member already, so the invitation goes to the whole group." },
+    { input: CustomerAccount, meanwhile: "It does not read yet who is a member already, so the invitation goes to the whole group." },
     { input: owed("consent", "record-type", "a type to come that another function owns"), meanwhile: "What a member agreed to about the use of their details is kept there and is never written by this activity." },
     { input: owed("relationship", "record-type", "the function views name it; its schema is not built"), meanwhile: "The group of buyers stands in for the customers the business already has." },
   ],
@@ -68,7 +68,6 @@ export const specification: Specification = {
     fields: ["name", "audience", "channels", "offer", "owner", "starts", "ends", "targets", "budget"], until: "a person has started it",
     after: { beside: "A new campaign with the day it is drafted in its id, so the one that runs keeps its promise." },
   })],
-  stillNeeds: [{ type: "customer-account", says: "Each member's registration: the member number, and the day and the channel they joined through." }],
   closes: [
     "How many members to enroll and by when",
     "The invitation: why join now, where it is made and when",

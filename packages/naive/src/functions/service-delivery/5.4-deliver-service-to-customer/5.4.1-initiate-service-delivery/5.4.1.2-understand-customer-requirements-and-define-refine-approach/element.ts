@@ -3,8 +3,9 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { RequirementTemplate, StrategyTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_4_1 } from "../../../handles.ts";
-import { CustomerContract, ProceedWithChangeDecision, ServiceDeliveryAgent } from "../../../../shared/owed.ts";
+import { ProceedWithChangeDecision, ServiceDeliveryAgent } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
@@ -21,7 +22,7 @@ export const e5_4_1_2: Element = {
   verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.63), content: proposed("settle", TEMPLATE_DRAFT) },
   object: proposed(objectOf(RequirementTemplate, { of: ServiceEngagement, words: "a customer's service" }, {
     must_hold: proposed({ record: ServiceEngagement }, TEMPLATE_DRAFT),
-    asked_by: proposed([{ record: CustomerContract }, { record: Relationship }], TEMPLATE_DRAFT),
+    asked_by: proposed([{ record: Contract }, { record: Relationship }], TEMPLATE_DRAFT),
     met_by: proposed({ record: ServiceEngagement }, TEMPLATE_DRAFT),
     due: proposed({ record: ServiceEngagement }, TEMPLATE_DRAFT),
     check: proposed({ record: ServiceEngagement }, TEMPLATE_DRAFT),
@@ -42,7 +43,7 @@ export const e5_4_1_2: Element = {
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ServiceEngagement, place: "inside" },
-    { record: CustomerContract, place: "inside" },
+    { record: Contract, place: "inside" },
     { record: Relationship, place: "inside" },
     { record: ServiceOffer, place: "inside" },
   ], CONTRACT_CHOICE),

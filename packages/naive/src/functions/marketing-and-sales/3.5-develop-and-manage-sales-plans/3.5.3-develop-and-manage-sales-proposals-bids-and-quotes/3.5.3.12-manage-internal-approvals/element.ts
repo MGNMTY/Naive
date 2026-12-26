@@ -3,7 +3,8 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { DecisionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CustomerContract, Founder, IssueQuoteDecision } from "../../../../shared/owed.ts";
+import { Founder, IssueQuoteDecision } from "../../../../shared/owed.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
@@ -23,10 +24,10 @@ export const e3_5_3_12: Element = {
     criteria: proposed([{ record: Obligation }, { record: Opportunity }], TEMPLATE_DRAFT),
     evidence: proposed([{ decision: IssueQuoteDecision }, { record: Quote }], TEMPLATE_DRAFT),
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
-    consequences: proposed([{ decision: IssueQuoteDecision }, { record: CustomerContract }], TEMPLATE_DRAFT),
+    consequences: proposed([{ decision: IssueQuoteDecision }, { record: Contract }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
-    { record: CustomerContract, type: "stored", place: "inside" },
+    { record: Contract, type: "stored", place: "inside" },
     { record: IssueQuoteDecision, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),

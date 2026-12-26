@@ -3,8 +3,9 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { AccessAndRetentionDecision, MarketingAndSalesAgent, PartnerAgreement, PartnerResultsComputation } from "../../../../shared/owed.ts";
+import { AccessAndRetentionDecision, MarketingAndSalesAgent, PartnerResultsComputation } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
 import { Partner } from "../../../../../records/types/partner.record.ts";
 import { Party } from "../../../../../records/types/party.record.ts";
 
@@ -19,18 +20,21 @@ export const e3_5_5_4: Element = {
   pcf_id: 14209,
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.82, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   object: proposed(objectOf(InformationTemplate, { of: Relationship, words: "each sales partner" }, {
-    holds: proposed([{ record: Relationship }, { record: PartnerAgreement }, { record: Partner }], TEMPLATE_DRAFT),
-    source: proposed([{ record: Relationship }, { record: PartnerAgreement }], TEMPLATE_DRAFT),
-    used_for: proposed([{ computed: PartnerResultsComputation, from: E3_5_5_3 }, { record: PartnerAgreement }], TEMPLATE_DRAFT),
+    holds: proposed([{ record: Relationship }, { record: Contract }, { record: Partner }], TEMPLATE_DRAFT),
+    source: proposed([{ record: Relationship }, { record: Contract }], TEMPLATE_DRAFT),
+    used_for: proposed([{ computed: PartnerResultsComputation, from: E3_5_5_3 }, { record: Contract }], TEMPLATE_DRAFT),
     correct: proposed({ record: Party }, TEMPLATE_DRAFT),
     access: proposed({ decision: AccessAndRetentionDecision }, TEMPLATE_DRAFT),
     kept_until: proposed({ decision: AccessAndRetentionDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Relationship, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: Relationship, type: "stored", place: "inside" },
+    { record: Contract, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Relationship, place: "inside" },
-    { record: PartnerAgreement, place: "inside" },
+    { record: Contract, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),

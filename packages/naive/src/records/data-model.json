@@ -4119,6 +4119,16 @@
           "field": "outcome.competitor",
           "to": "competitor",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "rivals[].competitor",
+          "to": "competitor",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "service",
+          "to": "service-offer",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One potential sale in the pipeline, from lead to won or lost (APQC PCF 3.5.1), with MEDDIC qualification and a win-loss reason once closed. Owned by the sales package and the marketing and sales function; only the marketing and sales agent (marketing-and-sales-agent) or a person writes it (writer function). Leads and win-loss reasons are the function's first research patterns"

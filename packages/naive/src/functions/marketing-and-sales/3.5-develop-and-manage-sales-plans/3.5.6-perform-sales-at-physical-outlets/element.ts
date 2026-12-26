@@ -7,10 +7,12 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { OrderTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CustomerAccount, Founder } from "../../../shared/owed.ts";
+import { Founder } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
+import { LoyaltyEntry } from "../../../../records/types/loyalty-entry.record.ts";
 import { PriceList } from "../../../../records/types/price-list.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { ReturnAuthorisation } from "../../../../records/types/return-authorisation.record.ts";
@@ -35,10 +37,11 @@ export const e3_5_6: Element = {
     state: proposed({ record: SalesOrder }, TEMPLATE_DRAFT),
     short: proposed({ record: ReturnAuthorisation }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: SalesOrder, type: "stored", place: "inside" },
     { record: Interaction, type: "stored", place: "inside" },
-  ], VIEW_DRAFT),
+    { record: LoyaltyEntry, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: PriceList, place: "inside" },

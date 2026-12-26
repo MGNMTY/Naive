@@ -1,11 +1,13 @@
-// What 3.4.2.12 "Communicate planning information to customer teams" is to write. It is specified and not built: the
-// element names the customer account, a type that does not exist yet, so nothing shows which customer was told what.
+// What 3.4.2.12 "Communicate planning information to customer teams" is to write. It is specified and not built,
+// so nothing shows which customer was told what. Whom to tell at the customer is kept on the customer account; what this
+// activity fills there is in record-types-to-come/customer-account.ts.
 import { create } from "../../../../../engine/program/acts.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { Customer } from "../../../../../records/types/customer.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
-import { CustomerAccount, TradeCalendarDocument } from "../../../../shared/owed.ts";
+import { TradeCalendarDocument } from "../../../../shared/owed.ts";
 import { E3_4_2_12 } from "../../../handles.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
@@ -33,7 +35,7 @@ export const specification: Specification = {
     }),
   ],
   notYet: [
-    { input: CustomerAccount, meanwhile: "The customers told are the ones the trade program names under who it is open to. Which organization each is comes from the customer record, a read the design narrows to the relationship and the customer account once those types exist." },
+    { input: CustomerAccount, meanwhile: "The customers told are the ones the trade program names under who it is open to. Which organization each is comes from the customer record, a read the design narrows to the relationship and the customer account once the relationship type exists." },
     { input: owed("relationship", "record-type", "the function views name it; its schema is not built"), meanwhile: "The customer record is read for who the customer is." },
     { input: TradeCalendarDocument, meanwhile: "The days are read from the trade programs themselves, which the calendar is drawn from." },
   ],
@@ -49,7 +51,6 @@ export const specification: Specification = {
     channel: { by: "person", from: [], says: "The channel it really went out on." },
     by: { by: "person", from: [], says: "Who sent it, which need not be whoever answers for the program." },
   })],
-  stillNeeds: [{ type: "customer-account", says: "The people on the customer's team who have to be told." }],
   closes: ["What was sent, to whom and when"],
   example: {
     now: "2026-08-25T09:00:00Z",

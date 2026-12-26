@@ -1,13 +1,13 @@
 // Loyalty entry: one dated earning, gift, redemption, lapse or correction of one loyalty member's credit.
-// Not built: a person has not agreed the type yet, and nothing reads or writes it.
 import { E3_2_7_3, E3_2_7_4, E3_5_4_1, E3_5_6, E3_5_8 } from "../handles.ts";
-import type { TypeToCome } from "./shape.ts";
+import { AGREED, type TypeToCome } from "./shape.ts";
 
 const id = (description: string) => ({ type: "string", description, pattern: "^[a-z0-9-]+$" });
 const text = (description: string) => ({ type: "string", description, minLength: 1 });
 
 export const type: TypeToCome = {
-  agreed: "not agreed yet",
+  agreed: AGREED,
+  owner: "marketing-and-sales",
   entry: {
     id: "loyalty-entry",
     title: "Loyalty entry",

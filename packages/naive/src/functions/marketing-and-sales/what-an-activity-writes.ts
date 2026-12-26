@@ -89,8 +89,11 @@ export type Specification = {
   /** One plain sentence a person can agree to. */
   readonly says: string;
   readonly inputs: readonly Input[];
-  /** Inputs the element names that nobody can read yet, and what the activity reads or does in the meantime. */
-  readonly notYet?: readonly { readonly input: Owed<string>; readonly meanwhile: string }[];
+  /**
+   * Inputs the element names that this activity does not read yet, and what it reads or does in the meantime. An owed name has
+   * no record type to read. A record type that is there now may wait too, until the activity is specified to read it.
+   */
+  readonly notYet?: readonly { readonly input: Owed<string> | RecordHandle; readonly meanwhile: string }[];
   readonly writes: readonly Writes[];
   /**
    * What else the activity should write once it can: `type` names a record type that is not in the data model yet, or, as

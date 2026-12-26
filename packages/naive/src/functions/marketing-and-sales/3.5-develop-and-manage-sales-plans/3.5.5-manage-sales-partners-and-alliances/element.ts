@@ -6,10 +6,12 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { RelationshipTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { MarketingAndSalesAgent, MarketingContent, PartnerAgreement, PartnerResults, PartnerResultsComputation } from "../../../shared/owed.ts";
+import { MarketingAndSalesAgent, MarketingContent, PartnerResults, PartnerResultsComputation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
+import { PartnerCourse } from "../../../../records/types/partner-course.record.ts";
 import { Partner } from "../../../../records/types/partner.record.ts";
 import { Party } from "../../../../records/types/party.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
@@ -31,7 +33,7 @@ export const e3_5_5: Element = {
   object: proposed(objectOf(RelationshipTemplate, { of: Relationship, words: "companies that already sell for the business" }, {
     party: proposed([{ record: Relationship }, { record: Party }], TEMPLATE_DRAFT),
     gives: proposed([{ record: SalesOrder }, { computed: PartnerResultsComputation, from: E3_5_5_3 }], TEMPLATE_DRAFT),
-    owed: proposed({ record: PartnerAgreement }, TEMPLATE_DRAFT),
+    owed: proposed({ record: Contract }, TEMPLATE_DRAFT),
     contact: proposed({ record: Partner }, TEMPLATE_DRAFT),
     history: proposed({ record: Interaction }, TEMPLATE_DRAFT),
     health: proposed([{ computed: PartnerResultsComputation, from: E3_5_5_3 }, { record: Relationship }], TEMPLATE_DRAFT),
@@ -40,10 +42,12 @@ export const e3_5_5: Element = {
     { record: Relationship, type: "stored", place: "inside" },
     { record: Interaction, type: "stored", place: "inside" },
     { record: PartnerResults, type: "computed", place: "inside", by: PartnerResultsComputation },
+    { record: PartnerCourse, type: "stored", place: "inside" },
+    { record: Contract, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
-    { record: PartnerAgreement, place: "inside" },
+    { record: Contract, place: "inside" },
     { record: Relationship, place: "inside" },
     { record: MarketingContent, place: "inside" },
     { record: PublishTerms, place: "inside" },

@@ -3,7 +3,8 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { TransactionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_4_3, E5_4_3_2 } from "../../../handles.ts";
-import { BillFinalAmountRequest, CustomerContract, ServiceDeliveryAgent } from "../../../../shared/owed.ts";
+import { BillFinalAmountRequest, ServiceDeliveryAgent } from "../../../../shared/owed.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Invoice } from "../../../../../records/types/invoice.record.ts";
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
@@ -21,7 +22,7 @@ export const e5_4_3_2: Element = {
   object: proposed(objectOf(TransactionTemplate, { of: Invoice, words: "a finished service" }, {
     parties: proposed({ record: Invoice }, TEMPLATE_DRAFT),
     amount: proposed([{ request: BillFinalAmountRequest, raised_by: E5_4_3_2 }, { record: Invoice }], TEMPLATE_DRAFT),
-    reason: proposed([{ record: CustomerContract }, { record: ServiceEngagement }], TEMPLATE_DRAFT),
+    reason: proposed([{ record: Contract }, { record: ServiceEngagement }], TEMPLATE_DRAFT),
     date: proposed([{ record: Invoice }, { record: Payment }], TEMPLATE_DRAFT),
     approved_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     booked: proposed({ record: JournalEntry }, TEMPLATE_DRAFT),

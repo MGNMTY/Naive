@@ -1,6 +1,6 @@
-// The shape of a record type Marketing and Sales needs and does not have. Nothing here is in the data model: a type is
-// written into ../record-types.json once a person agrees it, and its acceptance test in ../record-types-to-come-acceptance-test.ts
-// fails until then.
+// The shape of a record type Marketing and Sales asked for. A person agreed each one, and it is built: a type of ours is in
+// ../record-types.json, and one the whole business owns is in ../../shared/record-types.json.
+// ../record-types-to-come-acceptance-test.ts holds what is built to what is written here.
 import type { ElementId } from "../../../core/element-id.ts";
 import type { CatalogEntry } from "../../../records/record-catalog.ts";
 import type { Answer } from "../what-an-activity-writes.ts";
@@ -9,7 +9,7 @@ import type { Answer } from "../what-an-activity-writes.ts";
 export type Writer = {
   readonly activity: ElementId;
   readonly fills: readonly string[];
-  /** The records it reads, each by its type. A type still to come is named too. */
+  /** The records it reads, each by its type. */
   readonly reads: readonly string[];
   readonly missing: Answer;
   readonly notGoodEnough: Answer;
@@ -20,10 +20,17 @@ export type Writer = {
 /** One content of a document in ../document-contents.json, and the fields of this type that would hold it. */
 export type Closes = { readonly activity: ElementId; readonly item: string; readonly fields: readonly string[] };
 
+/** A person's yes: who gave it, on which day, and the message that holds it. */
+export type Agreement = { readonly who: string; readonly on: string; readonly message: string };
+/** The yes to every type and field in this folder. */
+export const AGREED: Agreement = { who: "Torian", on: "2026-12-26", message: "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA" };
+
 export type TypeToCome = {
   /** Set by a person's yes and by nothing else. */
-  readonly agreed: "not agreed yet";
-  /** The type as ../record-types.json would hold it. */
+  readonly agreed: Agreement;
+  /** Who owns the type, as the data model says it: our function, or null for the whole business. */
+  readonly owner: "marketing-and-sales" | null;
+  /** The type as its catalog holds it. */
   readonly entry: CatalogEntry;
   /** Why it is a fact the business asserts, and not a document, a part of one or something worked out from other records. */
   readonly aFactBecause: string;
@@ -37,4 +44,17 @@ export type TypeToCome = {
   readonly dropped: readonly { readonly what: string; readonly why: string }[];
   /** Two test records with made-up values: one just begun, and one filled. */
   readonly examples: readonly [Readonly<Record<string, unknown>>, Readonly<Record<string, unknown>>];
+};
+
+/** What a drafted type would have held, once all of it is on fields of a record type that exists. */
+export type HeldOn = { readonly type: string; readonly writers: readonly Writer[]; readonly closes: readonly Closes[] };
+
+/** A drafted type that did not become one, and where its contents belong. */
+export type NoType = {
+  readonly id: string;
+  readonly because: string;
+  /** Fields the contents are on, each on a record type that exists or that another function brings. */
+  readonly insteadOn: readonly { readonly type: string; readonly field: string; readonly holds: string; readonly forActivities: readonly ElementId[] }[];
+  /** Who writes those fields and which contents of our documents they hold, for a draft whose whole specification moved to one type. */
+  readonly heldOn?: HeldOn;
 };

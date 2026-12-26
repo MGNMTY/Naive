@@ -1,5 +1,7 @@
 // What 3.5.2.4 "Manage customer relationships" is to write. It is specified and not built: how each customer stands belongs
-// on the relationship, which is not in the data model yet, and what passes between the two sides is kept nowhere.
+// on the relationship, which is not in the data model yet, and what passes between the two sides is kept nowhere. Whom to reach and
+// how is on the customer account, and notice to end a contract is on the contract; what this activity fills there is in
+// record-types-to-come/customer-account.ts and on-the-contract.ts.
 import { create } from "../../../../../engine/program/acts.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
@@ -71,7 +73,6 @@ export const specification: Specification = {
   })],
   stillNeeds: [
     { type: "relationship", says: "How each customer stands, since when, each move of it, which only a person makes, and who on our side holds the relationship." },
-    { type: "customer-account", says: "Whom to reach on which subject, how each likes to be reached, and how often they are to be seen." },
   ],
   closes: ["A dated line for every contact, with what was said", "What was promised in a contact and whether it was done"],
   example: {

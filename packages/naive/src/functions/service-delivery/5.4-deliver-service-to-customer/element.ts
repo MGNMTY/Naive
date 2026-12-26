@@ -3,7 +3,7 @@ import { type Element, derived, objectOf, proposed } from "../../metamodel/eleme
 import { ProjectTemplate } from "../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
 import { E5 } from "../handles.ts";
-import { CustomerContract } from "../../shared/owed.ts";
+import { Contract } from "../../../records/types/contract.record.ts";
 import { ServiceEngagement } from "../../../records/types/service-engagement.record.ts";
 
 // APQC PCF 8.0, element 20058, name: "Deliver service to customer"
@@ -16,7 +16,7 @@ export const e5_4: Element = {
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.44), content: proposed("carry out", TEMPLATE_DRAFT) },
   object: proposed(objectOf(ProjectTemplate, { of: ServiceEngagement, words: "each customer's agreed service" }, {
     result: proposed({ record: ServiceEngagement }, TEMPLATE_DRAFT),
-    scope: proposed([{ record: ServiceEngagement }, { record: CustomerContract }], TEMPLATE_DRAFT),
+    scope: proposed([{ record: ServiceEngagement }, { record: Contract }], TEMPLATE_DRAFT),
     dates: proposed({ record: ServiceEngagement }, TEMPLATE_DRAFT),
     cost: proposed({ record: ServiceEngagement }, TEMPLATE_DRAFT),
     people: proposed({ record: ServiceEngagement }, TEMPLATE_DRAFT),

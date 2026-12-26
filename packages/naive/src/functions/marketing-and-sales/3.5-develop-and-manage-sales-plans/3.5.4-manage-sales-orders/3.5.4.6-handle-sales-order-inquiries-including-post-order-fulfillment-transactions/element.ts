@@ -3,7 +3,9 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { RequestTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CustomerAccount, CustomerContract, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
@@ -21,7 +23,7 @@ export const e3_5_4_6: Element = {
   object: proposed(objectOf(RequestTemplate, { of: SalesOrder, words: "help or news about an order" }, {
     asker: proposed({ record: Interaction }, TEMPLATE_DRAFT),
     asked: proposed({ record: Interaction }, TEMPLATE_DRAFT),
-    entitled: proposed([{ record: SalesOrder }, { record: CustomerContract }], TEMPLATE_DRAFT),
+    entitled: proposed([{ record: SalesOrder }, { record: Contract }], TEMPLATE_DRAFT),
     answered_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     due: proposed({ record: SupportPolicy }, TEMPLATE_DRAFT),
     answer: proposed([{ record: Interaction }, { record: SalesOrder }], TEMPLATE_DRAFT),
@@ -35,7 +37,7 @@ export const e3_5_4_6: Element = {
     { record: SalesOrder, place: "inside" },
     { record: Interaction, place: "inside" },
     { record: CustomerAccount, place: "inside" },
-    { record: CustomerContract, place: "inside" },
+    { record: Contract, place: "inside" },
     { record: ServiceEngagement, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: DecisionRights, source: E3_5_4 }], CONTRACT_CHOICE),

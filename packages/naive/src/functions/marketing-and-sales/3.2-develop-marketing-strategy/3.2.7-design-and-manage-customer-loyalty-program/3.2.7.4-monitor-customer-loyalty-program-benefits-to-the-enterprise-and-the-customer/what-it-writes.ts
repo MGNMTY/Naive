@@ -1,13 +1,14 @@
 // What 3.2.7.4 "Monitor customer loyalty program benefits to the enterprise and the customer" is to write. It is specified
 // and not built: the element still works the figures out and writes nothing, so nobody is asked what to change.
 import { create } from "../../../../../engine/program/acts.ts";
-import { owed } from "../../../../../records/record-type.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
+import { LoyaltyEntry } from "../../../../../records/types/loyalty-entry.record.ts";
 import { LoyaltyProgram } from "../../../../../records/types/loyalty-program.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { SurveyResponse } from "../../../../../records/types/survey-response.record.ts";
-import { CustomerAccount, CustomerMeasures } from "../../../../shared/owed.ts";
+import { CustomerMeasures } from "../../../../shared/owed.ts";
 import { E3_2_7_4 } from "../../../handles.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
@@ -59,8 +60,8 @@ export const specification: Specification = {
     }),
   ],
   notYet: [
-    { input: CustomerAccount, meanwhile: "Nobody can read who is a member, so it looks at every customer an order names and says so in the reasons." },
-    { input: owed("loyalty-entry", "record-type", "a type to come, one for each time credit is earned, used, lapsed or put right"), meanwhile: "The credit members hold is the sum of these entries. It cannot be worked out yet, so nothing is said of it. This activity will read them and write none." },
+    { input: CustomerAccount, meanwhile: "It does not read yet who is a member, so it looks at every customer an order names and says so in the reasons." },
+    { input: LoyaltyEntry, meanwhile: "The credit members hold is the sum of these entries. It does not add them up yet, so nothing is said of it. This activity will read them and write none." },
     { input: CustomerMeasures, meanwhile: "It counts orders by customer itself, which is what the measures are worked out from." },
   ],
   writes: [writes(create(DecisionRecord, "id", { ids: ["loyalty-change-"] }), DecisionRecord, {

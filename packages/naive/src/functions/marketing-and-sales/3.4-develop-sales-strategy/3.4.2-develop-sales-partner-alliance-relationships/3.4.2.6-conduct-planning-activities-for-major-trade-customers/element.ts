@@ -3,9 +3,10 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CustomerAccount, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { MarketingAndSalesAgent } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 
@@ -22,7 +23,7 @@ export const e3_4_2_6: Element = {
   object: proposed(objectOf(PlanTemplate, { of: CustomerAccount, words: "supply and promotion with each major reseller" }, {
     result: proposed({ record: CustomerAccount }, TEMPLATE_DRAFT),
     work: proposed([{ record: CustomerAccount }, { record: Campaign }], TEMPLATE_DRAFT),
-    who: proposed({ none: "no record says which side does each part of a reseller's plan" }, TEMPLATE_DRAFT),
+    who: proposed({ record: CustomerAccount }, TEMPLATE_DRAFT),
     dates: proposed([{ record: CustomerAccount }, { record: Campaign }], TEMPLATE_DRAFT),
     cost: proposed({ record: Campaign }, TEMPLATE_DRAFT),
     assumptions: proposed({ none: "no record says what a reseller's plan takes for granted" }, TEMPLATE_DRAFT),

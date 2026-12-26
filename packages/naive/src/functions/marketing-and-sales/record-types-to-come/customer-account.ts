@@ -1,7 +1,7 @@
 // Customer account: what the business keeps in order to look after one customer, beside the relationship that says who it is.
-// Not built: a person has not agreed the type yet, and nothing reads or writes it.
+// The whole business owns it, because Customer Service writes its contact points too.
 import { E3_2_7_2, E3_2_7_4, E3_3_5_5, E3_4_2_4, E3_4_2_6, E3_4_2_11, E3_4_2_12, E3_5_2_1, E3_5_2_2, E3_5_2_3, E3_5_2_4, E3_5_2_5, E3_5_3_6, E3_5_4_2 } from "../handles.ts";
-import type { TypeToCome } from "./shape.ts";
+import { AGREED, type TypeToCome } from "./shape.ts";
 
 const id = (description: string) => ({ type: "string", description, pattern: "^[a-z0-9-]+$" });
 const text = (description: string) => ({ type: "string", description, minLength: 1 });
@@ -14,11 +14,12 @@ const money = (description: string) => ({
 const PLAN = (description: string) => ({ enum: ["long-term", "period", "key-account"], description: `${description}. long-term: the strategy of several years with a reseller. period: the sales plan of one period. key-account: the plan for keeping and growing a key customer` });
 
 export const type: TypeToCome = {
-  agreed: "not agreed yet",
+  agreed: AGREED,
+  owner: null,
   entry: {
     id: "customer-account",
     title: "Customer account",
-    description: "What the business keeps in order to look after one customer: how closely it is looked after, whom to deal with there, where its contact details are kept, the goals and actions planned with it and its loyalty memberships. Who the customer is, who holds the relationship and where it stands are on the relationship it names. While a customer merge that nobody has taken back names an account as joined, that account keeps its state and is not worked: its planned contacts, reviews, goals, actions and memberships are looked after on the account that stays, so the customer is visited once. Billing terms and the credit limit are Finance's.",
+    description: "What the business keeps in order to look after one customer: how closely it is looked after, whom to deal with there, where its contact details are kept, the goals and actions planned with it and its loyalty memberships. Who the customer is, who holds the relationship and where it stands are on the relationship it names. While a customer merge that nobody has taken back names an account as joined, that account keeps its state and is not worked: its planned contacts, reviews, goals, actions and memberships are looked after on the account that stays, so the customer is visited once. Customer Service writes its contact points too, when a customer registers a product (6.3.1), and nothing else on it. Billing terms and the credit limit are Finance's.",
     folder: "customers/customer-accounts",
     data: "master",
     lifecycle: "register",
@@ -99,7 +100,7 @@ export const type: TypeToCome = {
         },
       },
       contact_points: {
-        type: "array", description: "Where each address, phone number and email of the customer is kept. The detail itself stays in the outside system",
+        type: "array", description: "Where each address, phone number and email of the customer is kept. The detail itself stays in the outside system. Customer Service may write these too, when a customer registers a product",
         items: {
           type: "object", required: ["kind", "system", "reference"], additionalProperties: false,
           properties: {
@@ -205,7 +206,7 @@ export const type: TypeToCome = {
   },
   aFactBecause: "The business itself chose how closely to look after this customer, agreed goals and actions with it, enrolled it in a program and was told whom to speak to and how. None of that can be worked out from orders or exchanges, and the printed account plan is drawn from it.",
   nearest: [
-    { type: "customer", differs: "customer holds only a name, a summary and a party, in a schema shared with two other types. Need N1 of the contract page renames customer to this type. When it is built, customer is gone and each customer keeps its id here. Its name and party are read from the relationship, and its summary is not carried over, because it is loose text. The twelve types with a reference to customer then point here, in the same field: interaction, opportunity, quote and sales-order, which are ours, and invoice, return-authorisation, service-engagement (client), service-level, shipment, support-case, survey-response and timesheet (entries[].customer), which other functions own and must agree to." },
+    { type: "customer", differs: "customer holds only a name, a summary and a party, in a schema shared with two other types. It is still in use beside this type, and taking it away is a later step. Each customer then keeps its id here, its name and party are read from the relationship, and its summary is not carried over, because it is loose text. The twelve types with a reference to customer then point here, in the same field: interaction, opportunity, quote and sales-order, which are ours, and invoice, return-authorisation, service-engagement (client), service-level, shipment, support-case, survey-response and timesheet (entries[].customer), which other functions own and must agree to." },
     { type: "account", differs: "account says that a party is a client, a member or a partner and whether that is active. The relationship is to say that. account has no plan, no people, no care level and no membership, and the contract page keeps it for a login account." },
     { type: "partner", differs: "partner is an organization the business works with and may pay a fee to. It holds no goals, no memberships and no place for contact details, and a private customer is no partner." },
     { type: "opportunity", differs: "opportunity holds the people, the strategy and the actions of one sale and ends with it. This holds what lasts from one sale to the next." },

@@ -1,12 +1,13 @@
-// What 3.5.2.3 "Manage sales/key account plan" is to write. It is specified and not built: the plan belongs on the customer
-// account, which is not in the data model yet, and the review held with the customer is kept nowhere.
+// What 3.5.2.3 "Manage sales/key account plan" is to write. It is specified and not built, so the review held with
+// the customer is kept nowhere. The plan is on the customer account; what this activity fills there is in
+// record-types-to-come/customer-account.ts.
 import { create } from "../../../../../engine/program/acts.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
-import { CustomerAccount } from "../../../../shared/owed.ts";
 import { E3_5_2_3 } from "../../../handles.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
@@ -59,7 +60,7 @@ export const specification: Specification = {
       takenBack: { answer: "go-on", says: "A lost sale is not brought up again." },
     }),
   ],
-  notYet: [{ input: CustomerAccount, meanwhile: "Nothing says yet who is a key customer or what was planned with them, so the review is held on the orders, the work, the cases and the open sales of the customer." }],
+  notYet: [{ input: CustomerAccount, meanwhile: "It does not read yet who is a key customer or what was planned with them, so the review is held on the orders, the work, the cases and the open sales of the customer." }],
   writes: [writes(create(Interaction, "id", { ids: ["account-review-"] }), Interaction, {
     id: { by: "code", from: ["sales-order.customer"], says: "It starts with account-review, then the customer and the day, so one review is kept once and the next one has its own." },
     happened_at: { by: "code", from: [], says: "The time the note is opened for the review. Whoever held it puts another time there if it was held at another. A note with no outcome counts as no review held." },
@@ -74,7 +75,6 @@ export const specification: Specification = {
     outcome: { by: "person", from: [], says: "What was said and agreed, in the customer's own words where there are any." },
     follow_up: { by: "person", from: [], says: "What we promised, each with who does it and by when. Code refuses a promise with no day." },
   })],
-  stillNeeds: [{ type: "customer-account", says: "The actions of both sides kept from one review to the next with what became of each, what the review changed in the plan, and the day of the next review." }],
   closes: ["Which account was reviewed, when, and who came from each side", "What has changed at the customer since the last review"],
   example: {
     now: "2026-05-12T14:00:00Z",

@@ -3,7 +3,9 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { InformationTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { AccessAndRetentionDecision, CustomerAccount, CustomerContract, MarketingAndSalesAgent } from "../../../../../shared/owed.ts";
+import { AccessAndRetentionDecision, MarketingAndSalesAgent } from "../../../../../shared/owed.ts";
+import { Contract } from "../../../../../../records/types/contract.record.ts";
+import { CustomerAccount } from "../../../../../../records/types/customer-account.record.ts";
 import { SalesOrder } from "../../../../../../records/types/sales-order.record.ts";
 
 // APQC PCF 8.0, element 10201, name: "Administer key account details"
@@ -15,10 +17,10 @@ export const e3_5_4_2_1: Element = {
   pcf_id: 10201,
   verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.51), content: proposed("keep", TEMPLATE_DRAFT) },
   object: proposed(objectOf(InformationTemplate, { of: CustomerAccount, words: "the terms and key facts of each customer account" }, {
-    holds: proposed([{ record: CustomerAccount }, { record: CustomerContract }], TEMPLATE_DRAFT),
-    source: proposed({ record: CustomerContract }, TEMPLATE_DRAFT),
+    holds: proposed([{ record: CustomerAccount }, { record: Contract }], TEMPLATE_DRAFT),
+    source: proposed({ record: Contract }, TEMPLATE_DRAFT),
     used_for: proposed({ record: SalesOrder }, TEMPLATE_DRAFT),
-    correct: proposed({ record: CustomerContract }, TEMPLATE_DRAFT),
+    correct: proposed({ record: Contract }, TEMPLATE_DRAFT),
     access: proposed({ decision: AccessAndRetentionDecision }, TEMPLATE_DRAFT),
     kept_until: proposed({ decision: AccessAndRetentionDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
@@ -26,7 +28,7 @@ export const e3_5_4_2_1: Element = {
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CustomerAccount, place: "inside" },
-    { record: CustomerContract, place: "inside" },
+    { record: Contract, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),

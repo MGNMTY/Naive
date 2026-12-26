@@ -4,10 +4,10 @@
  "function": "marketing-and-sales",
  "baseline": {
   "items": 1132,
-  "held": 299,
-  "partly": 84,
-  "absent": 749,
-  "noHolder": 103,
+  "held": 343,
+  "partly": 83,
+  "absent": 706,
+  "noHolder": 58,
   "uncovered": 0
  },
  "rows": [
@@ -2195,7 +2195,7 @@
      "item": "Each partner's sales force, territory and facilities",
      "state": "absent",
      "fix": "add-field",
-     "note": "channel.intermediaries names the partner and does not describe it. partner.kind, partner.purpose and partner.tier say nothing of staff, area covered or premises. The drafted partner-agreement type holds it only for the regions it may sell in. How many sellers and which premises a partner has can be a finding of the drafted relationship type.",
+     "note": "channel.intermediaries names the partner and does not describe it. partner.kind, partner.purpose and partner.tier say nothing of staff, area covered or premises. contract.selling_together.regions holds only the regions it may sell in. How many sellers and which premises a partner has can be a finding of the drafted relationship type.",
      "fields": [],
      "holder": null
     },
@@ -3619,13 +3619,15 @@
    "alternative": "Enrollment form with the member register it fills",
    "basis": "sourced",
    "source": "https://www.ena.org/sites/default/files/2026-07/MemberMarketingPlanTemplate.docx",
-   "writes": [],
+   "writes": [
+    "customer-account"
+   ],
    "contents": [
     {
      "item": "How many members to enroll and by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. The enrollment drive is a campaign: campaign.targets[].measure, campaign.targets[].target and campaign.targets[].by hold what is counted, the number and the day.",
+     "note": "The enrollment drive is a campaign: campaign.targets[].measure, campaign.targets[].target and campaign.targets[].by hold what is counted, the number and the day.",
      "fields": [],
      "holder": "campaign"
     },
@@ -3633,7 +3635,7 @@
      "item": "Which customers to invite and how many are in each group",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. loyalty-program.who_can_join says who is allowed in, not whom to approach first. segment.definition holds each group and segment.size.buyers how many are in it.",
+     "note": "loyalty-program.who_can_join says who is allowed in, not whom to approach first. segment.definition holds each group and segment.size.buyers how many are in it.",
      "fields": [],
      "holder": "segment"
     },
@@ -3641,7 +3643,7 @@
      "item": "The invitation: why join now, where it is made and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. campaign.offer holds the reason to join in the buyer's words, campaign.channels where it is made, and campaign.starts and campaign.ends when.",
+     "note": "campaign.offer holds the reason to join in the buyer's words, campaign.channels where it is made, and campaign.starts and campaign.ends when.",
      "fields": [],
      "holder": "campaign"
     },
@@ -3649,7 +3651,7 @@
      "item": "Who answers for the drive and who makes each approach",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. campaign.owner answers for the whole drive and campaign.schedule[].owner names who prepares each approach.",
+     "note": "campaign.owner answers for the whole drive and campaign.schedule[].owner names who prepares each approach.",
      "fields": [],
      "holder": "campaign"
     },
@@ -3657,17 +3659,21 @@
      "item": "What the enrollment drive may cost",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. campaign.budget.value is what the drive may cost, and what is spent stays with Finance.",
+     "note": "campaign.budget.value is what the drive may cost, and what is spent stays with Finance.",
      "fields": [],
      "holder": "campaign"
     },
     {
      "item": "Each member's registration: member number, date joined and where they signed up",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "customer defines only id, name, summary and party. The definition of loyalty-program says a member's standing is kept on the customer record, and no field there holds it. The drafted customer-account type holds it under memberships, without the place they signed up beyond the channel.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.memberships[].number holds the member number, customer-account.memberships[].joined_on the day, customer-account.memberships[].joined_through the channel and customer-account.memberships[].joined_at where in it they signed up.",
+     "fields": [
+      "customer-account.memberships[].number",
+      "customer-account.memberships[].joined_on",
+      "customer-account.memberships[].joined_through",
+      "customer-account.memberships[].joined_at"
+     ]
     },
     {
      "item": "The member's agreement to the program holding and using their details",
@@ -3688,7 +3694,8 @@
    "basis": "sourced",
    "source": "https://www.pmi.org/-/media/pmi/documents/public/pdf/microsites/north-america-lim/onboarding-and-engaging-new-chapter-members.pdf?rev=833740525a1c4f62935053539c760090",
    "writes": [
-    "interaction"
+    "interaction",
+    "loyalty-entry"
    ],
    "contents": [
     {
@@ -3766,18 +3773,18 @@
     {
      "item": "Who joined, through which channel, and who has left",
      "state": "absent",
-     "fix": "add-field",
-     "note": "The activity writes no record, and customer has no membership entry, so nobody can count who joined, how or who left. The drafted customer-account type holds it under memberships, with the day joined, the channel and the day left.",
+     "fix": "other-record",
+     "note": "This activity writes no record of it. customer-account.memberships[].joined_on, customer-account.memberships[].joined_through and customer-account.memberships[].left_on hold the day each member joined, the channel they came through and the day they left.",
      "fields": [],
-     "holder": null
+     "holder": "customer-account"
     },
     {
      "item": "Credit earned, redeemed, lapsed and still owed to members",
      "state": "absent",
-     "fix": "add-field",
-     "note": "loyalty-program.credit holds the rules and sales-order.total what earned the credit. The drafted customer-account type holds what a member has not spent yet. No type in use or drafted holds one dated earning, redemption, lapse or correction, so a new type is needed for that.",
+     "fix": "other-record",
+     "note": "This activity writes no record of it. Each change is one loyalty entry: loyalty-entry.kind says what happened, loyalty-entry.units how much and loyalty-entry.happened_on when, for the member in loyalty-entry.member under the rules of loyalty-entry.program. What is still owed is added up from them.",
      "fields": [],
-     "holder": null
+     "holder": "loyalty-entry"
     },
     {
      "item": "Whether members buy more often than before they joined, and than customers who did not join",
@@ -4400,7 +4407,7 @@
      "item": "The distributor's signed acceptance of the terms",
      "state": "absent",
      "fix": "other-record",
-     "note": "price-list names no counterparty and no signature. contract.counterparty and contract.signed_on hold them, on a contract whose contract.contract_type is reseller.",
+     "note": "price-list names no counterparty and no signature. contract.counterparty names the distributor, contract.terms[].text holds the terms, contract.signed_on the day it signed and contract.document where the signed copy is kept, on a contract whose contract.contract_type is reseller.",
      "fields": [],
      "holder": "contract"
     }
@@ -5865,10 +5872,10 @@
     {
      "item": "Customers grouped by when they first bought and by segment",
      "state": "absent",
-     "fix": "add-field",
-     "note": "The first purchase is read from sales-order.issue_date. The customer record holds customer.id, customer.name, customer.summary and customer.party, and nothing places a customer in a segment. The drafted customer-account type is where it belongs, and it still lacks the segment.",
+     "fix": "other-record",
+     "note": "The first purchase is read from sales-order.issue_date. segment.definition says which buyers a group takes in, so code places each customer from what is on record about it. customer-account keeps no segment, because a customer can fit several.",
      "fields": [],
-     "holder": null
+     "holder": "segment"
     },
     {
      "item": "What each customer has spent so far",
@@ -5949,10 +5956,10 @@
     {
      "item": "The revenue split by customer segment",
      "state": "absent",
-     "fix": "add-field",
-     "note": "sales-order.customer leads to the customer record, which holds only customer.id, customer.name, customer.summary and customer.party. With no segment there, sales cannot be added up by segment. The drafted customer-account type is where it belongs, and it still lacks the segment.",
+     "fix": "other-record",
+     "note": "sales-order.total is added up for the customer in sales-order.customer. segment.definition says which buyers a group takes in, so code places each customer from what is on record about it. customer-account keeps no segment, because a customer can fit several.",
      "fields": [],
-     "holder": null
+     "holder": "segment"
     },
     {
      "item": "Which channel each sale came through",
@@ -6010,7 +6017,7 @@
      "item": "Which customers left, and when",
      "state": "absent",
      "fix": "add-field",
-     "note": "account.closed dates the end of a relationship only for a business that keeps accounts. The customer record holds customer.id, customer.name, customer.summary and customer.party, and no end. The drafted customer-account type is where it belongs, and it still lacks the day the customer left.",
+     "note": "account.closed dates the end of a relationship only for a business that keeps accounts. The customer record holds customer.id, customer.name, customer.summary and customer.party, and no end. The drafted relationship type is where it belongs, as the day the relationship ended.",
      "fields": [],
      "holder": null
     },
@@ -6018,7 +6025,7 @@
      "item": "Why each one left, by choice or through a failed payment, and where they went",
      "state": "absent",
      "fix": "add-field",
-     "note": "opportunity.outcome.reason says why a sale was lost before the first purchase. The customer record holds customer.summary in free text and no reason for leaving. The drafted customer-account type is where it belongs, and it still lacks the reason a customer left.",
+     "note": "opportunity.outcome.reason says why a sale was lost before the first purchase. The customer record holds customer.summary in free text and no reason for leaving. The drafted relationship type is where it belongs, beside the day the relationship ended.",
      "fields": [],
      "holder": null
     },
@@ -6101,10 +6108,10 @@
     {
      "item": "How the picture differs between kinds of customer",
      "state": "absent",
-     "fix": "add-field",
-     "note": "survey-response.customer and support-case.customer both name the customer, and the customer record holds only customer.id, customer.name, customer.summary and customer.party. It has no segment to group them by. The drafted customer-account type is where it belongs, and it still lacks the segment.",
+     "fix": "other-record",
+     "note": "survey-response.customer and support-case.customer both name the customer. segment.definition says which buyers a group takes in, so code places each customer from what is on record about it. customer-account keeps no segment, because a customer can fit several.",
      "fields": [],
-     "holder": null
+     "holder": "segment"
     },
     {
      "item": "What customers say should improve, in their own words",
@@ -6141,7 +6148,8 @@
    "basis": "sourced",
    "source": "https://www.performance.gov/cx/assets/files/2022%20CX%20Action%20Plan%20Template%20for%20HISPs.docx",
    "writes": [
-    "marketing-plan"
+    "marketing-plan",
+    "customer-account"
    ],
    "contents": [
     {
@@ -6775,9 +6783,9 @@
      "item": "The pack's form, size, material and how it opens",
      "state": "absent",
      "fix": "add-field",
-     "note": "inventory-item.kind has the value packaging and inventory-item.product names the product it goes on. No field holds a size, a material or a closure. The drafted package-design type holds it as size, materials and opening.",
+     "note": "inventory-item.kind has the value packaging and inventory-item.product names the product it goes on. No field holds a size, a material or a closure. The item needs a field for the pack, and Supply Chain, which owns it, is asked for one.",
      "fields": [],
-     "holder": null
+     "holder": "inventory-item"
     },
     {
      "item": "What the law says must be printed on it",
@@ -6815,7 +6823,7 @@
      "item": "The day units start being made with the new pack, and which version it replaces",
      "state": "absent",
      "fix": "other-record",
-     "note": "The pack is an item on the bill of materials. bill-of-materials.effective_from holds the day units start being made to a revision and bill-of-materials.supersedes the revision it replaces. The drafted package-design type names the pack it replaces.",
+     "note": "The pack is an item on the bill of materials. bill-of-materials.effective_from holds the day units start being made to a revision and bill-of-materials.supersedes the revision it replaces.",
      "fields": [],
      "holder": "bill-of-materials"
     }
@@ -6843,7 +6851,7 @@
      "item": "The package as it is and as it would become",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.decides.path names the record that shows the package as it is. decision-record.candidates[].patch[].field and decision-record.candidates[].patch[].value hold each proposed change to it. The drafted package-design type keeps each version of the pack and what changed.",
+     "note": "decision-record.decides.path names the record that shows the package as it is. decision-record.candidates[].patch[].field and decision-record.candidates[].patch[].value hold each proposed change to it.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -7670,15 +7678,19 @@
    "alternative": "Category plan for one customer",
    "basis": "sourced",
    "source": "https://www.nacds.org/pdfs/about/resources/NACDS_Industry_Report_JBP.pdf",
-   "writes": [],
+   "writes": [
+    "customer-account"
+   ],
    "contents": [
     {
      "item": "How deeply this customer is planned with, from the basics to joint investment, and why",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "This activity writes no record yet. customer.summary is loose text, and no field holds a level of planning or the reason for it. The drafted customer-account type holds it under key, as the level of care and the reason.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.planning.depth holds how deeply the two plan together and customer-account.planning.reason why.",
+     "fields": [
+      "customer-account.planning.depth",
+      "customer-account.planning.reason"
+     ]
     },
     {
      "item": "What end buyers in this customer's stores or channel want and how they buy",
@@ -7690,35 +7702,47 @@
     },
     {
      "item": "Where the two businesses stand together: strengths, weaknesses, openings and threats seen from both sides",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "customer.summary is loose text, and a swot record covers the business as a whole. No field holds a point about one customer or which side sees it. The drafted customer-account type is where it belongs, and it still lacks points for and against seen from each side.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.joint_view[].kind says whether it is a strength, a weakness, an opening or a threat, customer-account.joint_view[].seen_by which side sees it and customer-account.joint_view[].point what it is.",
+     "fields": [
+      "customer-account.joint_view[].kind",
+      "customer-account.joint_view[].seen_by",
+      "customer-account.joint_view[].point"
+     ]
     },
     {
      "item": "The role each product category plays for the customer, such as drawing visits or earning margin",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "customer has no field for a product category or for the role it plays there, and no other record holds one. The drafted customer-account type holds it under plan, as the brand's part in the category.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.category_roles[].category names the category and customer-account.category_roles[].role what it does for the customer.",
+     "fields": [
+      "customer-account.category_roles[].category",
+      "customer-account.category_roles[].role"
+     ]
     },
     {
      "item": "The long-term objectives for the customer, each with a measure, a target and a date",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "goal.statement and goal.measures[].target hold objectives of the business and cannot name a customer. customer has no field for one. The drafted customer-account type holds it under plan, as goals with a figure, a metric and a day.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.goals[].statement holds each objective, with customer-account.goals[].measure, a figure in customer-account.goals[].target or customer-account.goals[].target_amount and the day in customer-account.goals[].by.",
+     "fields": [
+      "customer-account.goals[].statement",
+      "customer-account.goals[].measure",
+      "customer-account.goals[].target",
+      "customer-account.goals[].target_amount",
+      "customer-account.goals[].by"
+     ]
     },
     {
      "item": "The strategies chosen to reach them, and what will not be done",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "customer has no field for a strategy, for the objective it serves or for what was ruled out. The drafted customer-account type is where it belongs, and it still lacks the strategy behind the goals.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.goals[].strategy holds the way chosen to reach each goal and customer-account.not_doing what was ruled out, with the reason.",
+     "fields": [
+      "customer-account.goals[].strategy",
+      "customer-account.not_doing"
+     ]
     },
     {
      "item": "The scorecard both sides agree to be judged on, with how each figure is worked out",
@@ -7840,13 +7864,15 @@
    "alternative": "Joint review meeting minutes",
    "basis": "sourced",
    "source": "https://procurementjourney.scot/sites/default/files/Performance%20Review%20Meeting%20Example%20Agenda.docx",
-   "writes": [],
+   "writes": [
+    "customer-account"
+   ],
    "contents": [
     {
      "item": "Who attends from each side",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record yet. interaction.attendees[].side, interaction.attendees[].person, interaction.attendees[].party and interaction.attendees[].role hold everyone on both sides. meeting.attendees[].id takes only our own people and roles.",
+     "note": "interaction.attendees[].side, interaction.attendees[].person, interaction.attendees[].party and interaction.attendees[].role hold everyone on both sides. meeting.attendees[].id takes only our own people and roles.",
      "fields": [],
      "holder": "interaction"
     },
@@ -7892,11 +7918,15 @@
     },
     {
      "item": "Each action agreed, which side holds it, when it is due and whether it is done",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "interaction.follow_up[].action holds the promises of one exchange, with no side and no word on whether each was kept. No field keeps the actions of one customer from one meeting to the next. The drafted customer-account type holds them under plan, as steps with a side, an owner, a day due and a day done.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.actions[].what holds each action, customer-account.actions[].side which side does it, customer-account.actions[].due the day it is due and customer-account.actions[].done_on the day it was done.",
+     "fields": [
+      "customer-account.actions[].what",
+      "customer-account.actions[].side",
+      "customer-account.actions[].due",
+      "customer-account.actions[].done_on"
+     ]
     },
     {
      "item": "The date of the next session",
@@ -7916,15 +7946,19 @@
    "alternative": "Relationship management plan (ISO 44001:2017, Annex B)",
    "basis": "sourced",
    "source": "https://www.handicap.dk/files/media/document/Guide%20to%20partnership%20engagement.pdf",
-   "writes": [],
+   "writes": [
+    "contract"
+   ],
    "contents": [
     {
      "item": "Where the partnership is headed: the stages ahead and what must be true to move to the next",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "This activity writes no record yet. partner.tier and partner.renews_on say how it stands now and when it is up for renewal. No field holds the stages ahead or their conditions. The drafted partner-agreement type is where it belongs, and it still lacks the stages ahead and what opens each.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "contract.selling_together.stages[].stage holds each stage ahead and contract.selling_together.stages[].opens_when what must be true to move to it.",
+     "fields": [
+      "contract.selling_together.stages[].stage",
+      "contract.selling_together.stages[].opens_when"
+     ]
     },
     {
      "item": "The early signs that a partnership is weakening, and who watches for them",
@@ -7960,11 +7994,14 @@
     },
     {
      "item": "How the partnership would be wound down: what sets it off, and what happens to shared customers and assets",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "contract.renewal and contract.notice_days hold the legal way out. No field on partner says what sets off a wind-down or what becomes of shared customers, stock and materials. The drafted partner-agreement type is where it belongs, and it still lacks what sets off a wind-down and what becomes of shared customers and stock.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "contract.selling_together.wind_down.set_off_by says what sets it off, contract.selling_together.wind_down.customers what happens to shared customers and contract.selling_together.wind_down.assets what happens to shared assets.",
+     "fields": [
+      "contract.selling_together.wind_down.set_off_by",
+      "contract.selling_together.wind_down.customers",
+      "contract.selling_together.wind_down.assets"
+     ]
     }
    ]
   },
@@ -7976,15 +8013,20 @@
    "alternative": "Partnership scorecard",
    "basis": "sourced",
    "source": "https://www.osha.gov/alliances/templates/work-plan-sample-template_1",
-   "writes": [],
+   "writes": [
+    "contract"
+   ],
    "contents": [
     {
      "item": "Which partner the goals are set with, or that they are for the alliance as a whole",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "This activity writes no record yet. goal.kind, goal.parent and goal.owner place a goal inside the business. No field names a partner. The drafted partner-agreement type holds it by keeping the goals on the agreement with one partner.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "contract.counterparty names the partner. contract.selling_together.goals[].goal names each goal and contract.selling_together.goals[].set_for whether it is for the partner or for the alliance as a whole.",
+     "fields": [
+      "contract.counterparty",
+      "contract.selling_together.goals[].goal",
+      "contract.selling_together.goals[].set_for"
+     ]
     },
     {
      "item": "Each objective, such as revenue, share of market or visits to a site",
@@ -8020,11 +8062,13 @@
     },
     {
      "item": "The places and customer groups the partner is to cover",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "channel.segment_fit[].segment names the segments a channel serves. partner has no field for the places or the groups agreed with it. The drafted partner-agreement type holds it as the regions and segments it may sell to.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "contract.selling_together.regions holds the places and contract.selling_together.segments the customer groups.",
+     "fields": [
+      "contract.selling_together.regions",
+      "contract.selling_together.segments"
+     ]
     },
     {
      "item": "The activities that will deliver each objective, with who leads each",
@@ -8044,13 +8088,15 @@
    "alternative": "Memorandum of understanding, where nothing binding is meant yet",
    "basis": "sourced",
    "source": "https://edepot.wur.nl/690894",
-   "writes": [],
+   "writes": [
+    "contract"
+   ],
    "contents": [
     {
      "item": "The parties, and the person who speaks for each",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record yet. partner.party names the organization, partner.contacts[].party and partner.contacts[].role its people, and partner.owner who speaks for us.",
+     "note": "partner.party names the organization, partner.contacts[].party and partner.contacts[].role its people, and partner.owner who speaks for us.",
      "fields": [],
      "holder": "partner"
     },
@@ -8064,11 +8110,14 @@
     },
     {
      "item": "What each side must do, may do and may not do",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "contract.terms[].text holds each term, contract.terms[].kind whether it obliges, permits or forbids, and contract.terms[].on which side it binds.",
-     "fields": [],
-     "holder": "contract"
+     "fields": [
+      "contract.terms[].text",
+      "contract.terms[].kind",
+      "contract.terms[].on"
+     ]
     },
     {
      "item": "How the money is shared, such as a commission or a margin",
@@ -8080,35 +8129,49 @@
     },
     {
      "item": "How joint decisions are taken and how a dispute is settled before it reaches a court",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "contract.governing_law names the law and the court. contract.terms[].on binds one side to a term, so a procedure both sides follow has no field. The drafted partner-agreement type is where it belongs, and it still lacks how joint decisions are taken and disputes settled.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "contract.selling_together.joint_decisions[].about and contract.selling_together.joint_decisions[].how say what is decided together and how. contract.selling_together.dispute_steps[].step and contract.selling_together.dispute_steps[].days hold the steps before a court.",
+     "fields": [
+      "contract.selling_together.joint_decisions[].about",
+      "contract.selling_together.joint_decisions[].how",
+      "contract.selling_together.dispute_steps[].step",
+      "contract.selling_together.dispute_steps[].days"
+     ]
     },
     {
      "item": "Rules on confidential information, copyright and the use of each other's name and logo",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "Each rule is a term: contract.terms[].kind is permission or prohibition, contract.terms[].text holds the rule and contract.terms[].on the side it binds.",
-     "fields": [],
-     "holder": "contract"
+     "fields": [
+      "contract.terms[].kind",
+      "contract.terms[].text",
+      "contract.terms[].on"
+     ]
     },
     {
      "item": "How long it runs, when it is reviewed and how either side can leave",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "contract.starts, contract.ends, contract.renewal and contract.notice_days hold the run and the way out. A review is a term with a date in contract.terms[].due.",
-     "fields": [],
-     "holder": "contract"
+     "fields": [
+      "contract.starts",
+      "contract.ends",
+      "contract.renewal",
+      "contract.notice_days",
+      "contract.terms[].due"
+     ]
     },
     {
      "item": "The signed copy and the date it was signed",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "contract.document says where the signed file is kept and contract.signed_on holds the date.",
-     "fields": [],
-     "holder": "contract"
+     "fields": [
+      "contract.document",
+      "contract.signed_on"
+     ]
     }
    ]
   },
@@ -8188,15 +8251,20 @@
    "alternative": "Key account action plan",
    "basis": "sourced",
    "source": "https://www.smartsheet.com/content/account-planning-templates",
-   "writes": [],
+   "writes": [
+    "customer-account"
+   ],
    "contents": [
     {
      "item": "The people at the customer who decide and influence, and who on our side knows each",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "This activity writes no record yet. opportunity.buying_roles[].role holds the people in one sale. customer has no field for its people or for who on our side knows them. The drafted customer-account type holds it under contacts, without who on our side knows each.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.contacts[].party names each person, customer-account.contacts[].buying_role the part they play and customer-account.contacts[].known_by who on our side knows them.",
+     "fields": [
+      "customer-account.contacts[].party",
+      "customer-account.contacts[].buying_role",
+      "customer-account.contacts[].known_by"
+     ]
     },
     {
      "item": "What the customer buys today and what it has been worth",
@@ -8216,35 +8284,44 @@
     },
     {
      "item": "The sales objectives for this customer, near and long term, each with a number and a date",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "opportunity.value.amount and opportunity.expected_close cover one sale, and marketing-plan.objectives[].target cannot name a customer. customer has no field for a target. The drafted customer-account type holds it under plan, as goals with a figure and a day.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.goals[].statement holds each objective, with a figure in customer-account.goals[].target or customer-account.goals[].target_amount and the day in customer-account.goals[].by.",
+     "fields": [
+      "customer-account.goals[].statement",
+      "customer-account.goals[].target",
+      "customer-account.goals[].target_amount",
+      "customer-account.goals[].by"
+     ]
     },
     {
      "item": "The strategy for reaching each objective",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "opportunity.win_plan.strategy covers one sale. customer has no field for a strategy or the objective it serves. The drafted customer-account type is where it belongs, and it still lacks the strategy behind the goals.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.goals[].strategy holds the way chosen to reach each goal.",
+     "fields": [
+      "customer-account.goals[].strategy"
+     ]
     },
     {
      "item": "The actions this period, each with an owner and a due date",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "opportunity.win_plan.actions[].what holds the actions that move one sale. customer has no field for actions across the account. The drafted customer-account type holds it under plan, as steps with an owner and a day.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.actions[].what holds each action and customer-account.actions[].due the day. customer-account.actions[].owner names who does it on our side and customer-account.actions[].contact on theirs.",
+     "fields": [
+      "customer-account.actions[].what",
+      "customer-account.actions[].owner",
+      "customer-account.actions[].contact",
+      "customer-account.actions[].due"
+     ]
     },
     {
      "item": "The money set aside for the account",
      "state": "absent",
-     "fix": "add-field",
-     "note": "budget.lines[].category, budget.lines[].period and budget.lines[].amount hold planned money. No field on a line names the customer it is for. The drafted customer-account type holds it under plan, as the money each side gives.",
+     "fix": "other-record",
+     "note": "budget.lines[].amount holds a planned cost by budget.lines[].category and budget.lines[].period, and budget.lines[].source can name the account it is for. Finance owns the budget.",
      "fields": [],
-     "holder": null
+     "holder": "budget"
     },
     {
      "item": "How progress is checked, how often and by whom",
@@ -8264,23 +8341,27 @@
    "alternative": "Invitation and briefing note for one event",
    "basis": "sourced",
    "source": "https://admin.artsci.washington.edu/sites/default/files/inline-files/Event%20Communications%20Plan%20Template.docx",
-   "writes": [],
+   "writes": [
+    "customer-account"
+   ],
    "contents": [
     {
      "item": "The event or plan being announced, and when it takes place",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record yet. campaign.name, campaign.kind, campaign.starts and campaign.ends hold the event, and campaign.schedule[].place where it happens.",
+     "note": "campaign.name, campaign.kind, campaign.starts and campaign.ends hold the event, and campaign.schedule[].place where it happens.",
      "fields": [],
      "holder": "campaign"
     },
     {
      "item": "Who has to be told at each customer",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "customer.party names the organization. No field lists the people on the customer's team. The drafted customer-account type holds it under contacts.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.contacts[].party names each person and customer-account.contacts[].about the subjects they are told about.",
+     "fields": [
+      "customer-account.contacts[].party",
+      "customer-account.contacts[].about"
+     ]
     },
     {
      "item": "The invitation or briefing itself",
@@ -9523,7 +9604,9 @@
    "alternative": "Two-by-two matrix of account attractiveness against our standing with the account",
    "basis": "sourced",
    "source": "https://umbrex.com/resources/key-account-management-playbook/key-account-identification-and-segmentation/",
-   "writes": [],
+   "writes": [
+    "customer-account"
+   ],
    "contents": [
     {
      "item": "The criteria every account is judged on, with the weight of each",
@@ -9537,7 +9620,7 @@
      "item": "The score of each candidate account on each criterion, with what the score rests on",
      "state": "absent",
      "fix": "add-field",
-     "note": "customer.summary is one loose line, and no field holds a score or its evidence. segment.priority ranks a group of buyers and not one account. The drafted customer-account type is where it belongs, and it still lacks a score for each criterion, unless the candidates are scored in the drafted ranking type.",
+     "note": "customer-account.care.reason gives the reason for the level in one line, and no score. The drafted ranking type holds it, as a score for each account on each criterion with what it rests on.",
      "fields": [],
      "holder": null
     },
@@ -9551,11 +9634,13 @@
     },
     {
      "item": "The tier the account was put in and the one-line reason",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "customer has only customer.name, customer.summary and customer.party. account.status says whether the relationship is active, not how much the account matters. The drafted customer-account type holds it under key, as the level and the reason.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.care.level holds the level of care and customer-account.care.reason the reason in one line.",
+     "fields": [
+      "customer-account.care.level",
+      "customer-account.care.reason"
+     ]
     },
     {
      "item": "The level of service the account will get",
@@ -9575,11 +9660,14 @@
     },
     {
      "item": "Who sponsors the account, when the choice is next reviewed and what would end it",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No field of customer or account names a sponsor, a review date or an exit rule. service-level.review_cycle covers the service promise and not the choice of account. The drafted customer-account type holds it only in part: who looks after the customer and when the plan is reviewed, and not a sponsor or what would end it.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.care.sponsor names who stands behind the account, customer-account.care.review_on the day the choice is looked at again and customer-account.care.ends_if what would end it.",
+     "fields": [
+      "customer-account.care.sponsor",
+      "customer-account.care.review_on",
+      "customer-account.care.ends_if"
+     ]
     }
    ]
   },
@@ -9591,23 +9679,30 @@
    "alternative": "One-page account plan",
    "basis": "sourced",
    "source": "https://www.publicpower.org/system/files/documents/Key%20Accounts%20-%20Customer%20Action%20Plan%20Guide.pdf",
-   "writes": [],
+   "writes": [
+    "customer-account"
+   ],
    "contents": [
     {
      "item": "What the customer's business is, how it makes money and the issues that matter most to it, in order",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "customer.summary is one loose line and account.profile is free text. Neither ranks the customer's issues or says what drives them. The drafted customer-account type is where it belongs, and it still lacks the customer's business and what matters most to it.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.customer_business.does holds what the business does, customer-account.customer_business.earns_by how it makes money and customer-account.customer_business.issues what matters most to it, in order.",
+     "fields": [
+      "customer-account.customer_business.does",
+      "customer-account.customer_business.earns_by",
+      "customer-account.customer_business.issues"
+     ]
     },
     {
      "item": "The people at the customer who matter to the plan and the part each plays in a decision",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "customer names no people. opportunity.buying_roles[].party and opportunity.buying_roles[].role hold the buyer's people for one sale only, and are lost to the account when it closes. The drafted customer-account type holds it under contacts, with whether each has a say in what is bought.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.contacts[].party names each person and customer-account.contacts[].buying_role the part they play in a decision.",
+     "fields": [
+      "customer-account.contacts[].party",
+      "customer-account.contacts[].buying_role"
+     ]
     },
     {
      "item": "How the relationship stands, what must change in it and what it should become",
@@ -9619,11 +9714,14 @@
     },
     {
      "item": "The goals for the account, short and long, and why each is good for the customer",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "goal.statement and goal.due can hold the goal itself, but no field ties a goal to a customer or says what the customer gains from it. The drafted customer-account type holds it under plan, as goals, without what the customer gains from each.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.goals[].statement holds each goal, customer-account.goals[].by the day and customer-account.goals[].good_for_customer what the customer gains from it.",
+     "fields": [
+      "customer-account.goals[].statement",
+      "customer-account.goals[].by",
+      "customer-account.goals[].good_for_customer"
+     ]
     },
     {
      "item": "The sales being pursued in the account and the offers they compete with",
@@ -9635,11 +9733,15 @@
     },
     {
      "item": "What is done next for the account as a whole, by whom and by when",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "opportunity.win_plan.actions[].what holds actions for one sale only. No field lists the actions of the account plan. The drafted customer-account type holds it under plan, as steps.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.actions[].what holds each action and customer-account.actions[].due the day. customer-account.actions[].owner names who does it on our side and customer-account.actions[].contact on theirs.",
+     "fields": [
+      "customer-account.actions[].what",
+      "customer-account.actions[].owner",
+      "customer-account.actions[].contact",
+      "customer-account.actions[].due"
+     ]
     },
     {
      "item": "The money the plan needs",
@@ -9667,7 +9769,9 @@
    "alternative": "Quarterly business review pack",
    "basis": "sourced",
    "source": "https://www.find-tender.service.gov.uk/Notice/Attachment/A-6535",
-   "writes": [],
+   "writes": [
+    "customer-account"
+   ],
    "contents": [
     {
      "item": "Which account was reviewed, when, and who came from each side",
@@ -9679,11 +9783,17 @@
     },
     {
      "item": "The actions agreed, each with an owner, a due date and what became of it",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "interaction.follow_up[].action holds the promises of one exchange, with no side and no word on whether each was kept. No field keeps the actions of one customer from one meeting to the next. The drafted customer-account type holds them under plan, as steps with a side, an owner, a day due and a day done.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.actions[].what holds each action and customer-account.actions[].due the day, with customer-account.actions[].owner or customer-account.actions[].contact doing it. customer-account.actions[].done_on and customer-account.actions[].result say what became of it.",
+     "fields": [
+      "customer-account.actions[].what",
+      "customer-account.actions[].owner",
+      "customer-account.actions[].contact",
+      "customer-account.actions[].due",
+      "customer-account.actions[].done_on",
+      "customer-account.actions[].result"
+     ]
     },
     {
      "item": "Progress against the plan's goals and the promised service levels, as measured",
@@ -9727,11 +9837,15 @@
     },
     {
      "item": "What the review changed in the plan and when the next one is due",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "customer holds no account plan, so it has no place for a change to one or a next review date. service-level.review_cycle gives a rhythm for one service promise only. The drafted customer-account type holds it under plan, as its changes and its next review.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.changes[].on, customer-account.changes[].what and customer-account.changes[].why hold each change to a plan, and customer-account.next_review the day of the next review.",
+     "fields": [
+      "customer-account.changes[].on",
+      "customer-account.changes[].what",
+      "customer-account.changes[].why",
+      "customer-account.next_review"
+     ]
     }
    ]
   },
@@ -9743,7 +9857,10 @@
    "alternative": "Customer communication plan",
    "basis": "sourced",
    "source": "https://www.publicpower.org/system/files/documents/example_company_customer_action_plan_pdf.pdf",
-   "writes": [],
+   "writes": [
+    "customer-account",
+    "contract"
+   ],
    "contents": [
     {
      "item": "Which customers we have a relationship with, whether each is active and since when",
@@ -9757,17 +9874,22 @@
      "item": "The one person on our side who holds the relationship",
      "state": "absent",
      "fix": "add-field",
-     "note": "Neither customer nor account names an owner. opportunity.owner is who works one sale. The drafted customer-account type holds it as its owner.",
+     "note": "Neither customer nor account names an owner. opportunity.owner is who works one sale. The drafted relationship type holds it, and customer-account names no owner so that the two cannot disagree.",
      "fields": [],
      "holder": null
     },
     {
      "item": "Whom to contact at the customer on which subject, and how each likes to be reached",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "customer names no people. interaction.party names one person for one past exchange and does not say what they should be contacted about. The drafted customer-account type holds it under contacts and contact wishes.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.contacts[].party names each person and customer-account.contacts[].about the subjects. customer-account.contacts[].reach.ways, customer-account.contacts[].reach.when and customer-account.contacts[].reach.language say how each likes to be reached.",
+     "fields": [
+      "customer-account.contacts[].party",
+      "customer-account.contacts[].about",
+      "customer-account.contacts[].reach.ways",
+      "customer-account.contacts[].reach.when",
+      "customer-account.contacts[].reach.language"
+     ]
     },
     {
      "item": "The regular messages a whole group of customers gets, such as a newsletter, on which channel and how often",
@@ -9779,11 +9901,14 @@
     },
     {
      "item": "The visits and calls planned with each customer, how often and by whom",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "interaction.happened_at records an exchange that took place, and channel.segment_fit[].contact_rate is for a segment. No field holds a planned rhythm of contact with one customer. The drafted customer-account type is where it belongs, and it still lacks how often each customer is to be seen.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.contact_rhythm[].kind, customer-account.contact_rhythm[].every_days and customer-account.contact_rhythm[].by hold what is planned, how often and by whom.",
+     "fields": [
+      "customer-account.contact_rhythm[].kind",
+      "customer-account.contact_rhythm[].every_days",
+      "customer-account.contact_rhythm[].by"
+     ]
     },
     {
      "item": "A dated line for every contact, with what was said",
@@ -9819,7 +9944,10 @@
    "alternative": "Data steward's customer data quality report",
    "basis": "sourced",
    "source": "https://odga.ko.virginia.gov/media/governorvirginiagov/chief-data-officer/Data-Stewardship-Policy-Template.docx",
-   "writes": [],
+   "writes": [
+    "customer-account",
+    "customer-merge"
+   ],
    "contents": [
     {
      "item": "Which facts are kept about a customer, what each one means and which system holds it",
@@ -9855,11 +9983,13 @@
     },
     {
      "item": "Which records turned out to be the same customer, and which one was kept",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "customer.party lets code find two records for one party, but no field says that a record was merged or into which one. The drafted customer-merge type holds it as the records joined and the one that stays.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-merge.joined names the accounts that were joined and customer-merge.kept the one that stays.",
+     "fields": [
+      "customer-merge.joined",
+      "customer-merge.kept"
+     ]
     },
     {
      "item": "What customer data may be used for, and what it may not",
@@ -10073,7 +10203,7 @@
      "item": "Whether we meet each one fully, partly or not at all",
      "state": "absent",
      "fix": "add-field",
-     "note": "This activity writes no record, and no record type in use holds it. The drafted bid-review type holds it as one answer for each requirement: fully, partly or not.",
+     "note": "This activity writes no record, and no record type in use holds it. The drafted service-solution type is where it belongs, as one answer for each requirement: fully, partly or not. Service Delivery owns that type and is asked for the field.",
      "fields": [],
      "holder": null
     },
@@ -10081,7 +10211,7 @@
      "item": "The reason for each partial answer, with the passage it concerns",
      "state": "absent",
      "fix": "add-field",
-     "note": "This activity writes no record, and no record type in use holds it. The drafted bid-review type holds it as what in the offer is missing for each requirement.",
+     "note": "This activity writes no record, and no record type in use holds it. The drafted service-solution type is where it belongs, as what is missing for each requirement, with the passage it rests on. Service Delivery owns that type and is asked for the field.",
      "fields": [],
      "holder": null
     },
@@ -10089,7 +10219,7 @@
      "item": "The gaps that would get our offer thrown out",
      "state": "absent",
      "fix": "add-field",
-     "note": "This activity writes no record, and no record type in use holds it. The drafted bid-review type holds it as the answers marked not met, read beside the requirements that must be met.",
+     "note": "This activity writes no record, and no record type in use holds it. The drafted service-solution type is where it belongs, as the requirements it does not meet, read beside the ones that must be met. Service Delivery owns that type and is asked for the field.",
      "fields": [],
      "holder": null
     },
@@ -10097,7 +10227,7 @@
      "item": "The capability that answers each requirement, and whether it is live yet",
      "state": "absent",
      "fix": "add-field",
-     "note": "This activity writes no record. product-capability.status says whether a capability is live, and nothing ties it to a requirement. The drafted bid-review type holds it as the product capability that answers it.",
+     "note": "This activity writes no record. product-capability.status says whether a capability is live, and nothing ties it to a requirement. The drafted service-solution type is where it belongs, as the capability that meets each requirement. Service Delivery owns that type and is asked for the field.",
      "fields": [],
      "holder": null
     },
@@ -10127,37 +10257,48 @@
    "alternative": "Bidder comparison matrix scored against the customer's criteria",
    "basis": "sourced",
    "source": "https://umbrex.com/resources/the-price-to-win-playbook-the-market-based-approach-to-winning-government-contracts/appendix-practical-tools-and-templates/",
-   "writes": [],
+   "writes": [
+    "opportunity"
+   ],
    "contents": [
     {
      "item": "Who else is likely to bid, how likely, and which one holds the work now",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "This activity writes no record, and no record type in use holds it. The drafted bid-review type holds it as its list of rivals, without how likely each is to bid or which one holds the work.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "opportunity.rivals[].competitor or opportunity.rivals[].name says who, opportunity.rivals[].likely.chance how likely it is to bid and opportunity.rivals[].holds_the_work.now whether it holds the work.",
+     "fields": [
+      "opportunity.rivals[].competitor",
+      "opportunity.rivals[].name",
+      "opportunity.rivals[].likely.chance",
+      "opportunity.rivals[].holds_the_work.now"
+     ]
     },
     {
      "item": "How each rival's offer compares with ours in the customer's eyes",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "This activity writes no record, and no record type in use holds it. The drafted bid-review type holds it as where our offer is stronger and weaker than each rival.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "opportunity.rivals[].against_ours[].point holds each point the customer compares and opportunity.rivals[].against_ours[].rival_is whether the rival is stronger or weaker on it.",
+     "fields": [
+      "opportunity.rivals[].against_ours[].point",
+      "opportunity.rivals[].against_ours[].rival_is"
+     ]
     },
     {
      "item": "The price range each rival is likely to offer",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "This activity writes no record. competitor.price.text is a published price and not what a rival would ask for this one sale. The drafted bid-review type lists the rivals and has no price for them, so it needs one.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "opportunity.rivals[].price.lowest, opportunity.rivals[].price.highest and opportunity.rivals[].price.currency hold the range expected for this one sale. The rival's published prices are on its competitor record.",
+     "fields": [
+      "opportunity.rivals[].price.lowest",
+      "opportunity.rivals[].price.highest",
+      "opportunity.rivals[].price.currency"
+     ]
     },
     {
      "item": "Each rival's published prices and rates, with where they were read",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record. competitor.price.text holds the published price in the page's own words, competitor.price.url the address and competitor.price.read the date it was read.",
+     "note": "competitor.price.text holds the published price in the page's own words, competitor.price.url the address and competitor.price.read the date it was read.",
      "fields": [],
      "holder": "competitor"
     },
@@ -10165,17 +10306,21 @@
      "item": "Similar work each rival has won, and at what price",
      "state": "absent",
      "fix": "add-field",
-     "note": "This activity writes no record. competitor.does lists what a rival does and has no contract won or price paid for it. The competitor record needs a list of awards, each with the buyer, the price and the source.",
+     "note": "competitor.does lists what a rival does and has no contract won or price paid for it. The competitor record needs a list of awards, each with the buyer, the price and the source.",
      "fields": [],
      "holder": "competitor"
     },
     {
      "item": "Which of these judgements are known and which are guesses",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "This activity writes no record, and no record type in use holds it. The drafted bid-review type holds it as a mark on each rival and a list of every guess.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "Each judgment carries its own mark, known or guess: opportunity.rivals[].likely.basis, opportunity.rivals[].holds_the_work.basis, opportunity.rivals[].against_ours[].basis and opportunity.rivals[].price.basis.",
+     "fields": [
+      "opportunity.rivals[].likely.basis",
+      "opportunity.rivals[].holds_the_work.basis",
+      "opportunity.rivals[].against_ours[].basis",
+      "opportunity.rivals[].price.basis"
+     ]
     }
    ]
   },
@@ -10209,9 +10354,9 @@
      "item": "What the work is expected to cost and earn, and what that assumes",
      "state": "absent",
      "fix": "add-field",
-     "note": "This activity writes no record. forecast.lines[].amount.value holds cost and revenue by period and forecast.assumptions what they rest on, but no field says which opportunity a forecast is for. The drafted bid-review type holds what a yes is expected to earn and what is a guess.",
+     "note": "This activity writes no record. forecast.lines[].amount.value holds cost and revenue by period and forecast.assumptions what they rest on, but no field says which opportunity a forecast is for. Finance owns the forecast and is asked for a field that names the sale.",
      "fields": [],
-     "holder": null
+     "holder": "forecast"
     },
     {
      "item": "Cash in and out over the contract, with the tightest month",
@@ -10264,24 +10409,27 @@
    "basis": "sourced",
    "source": "https://www.cdt.ca.gov/wp-content/uploads/2026/01/A.3-Stage-1-Business-Analysis-01082026.docx",
    "writes": [
-    "opportunity"
+    "opportunity",
+    "customer-account"
    ],
    "contents": [
     {
      "item": "What the customer's business does and whom it serves",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "opportunity.account only points to the account, and account.profile is a string with no stated meaning. This fact outlives one sale, so the account needs a described field for it.",
-     "fields": [],
-     "holder": "account"
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.customer_business.does holds it on the account and not on the sale, because it outlives one sale.",
+     "fields": [
+      "customer-account.customer_business.does"
+     ]
     },
     {
      "item": "The goals of the customer's own that the purchase serves",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "opportunity.qualification.metrics is the gain expected from this purchase, not the customer's wider goals. The account has no field for them, and every sale to that customer would read the same ones.",
-     "fields": [],
-     "holder": "account"
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.customer_business.goals holds the customer's own goals, which every sale to it reads. opportunity.qualification.metrics is only the gain expected from this purchase.",
+     "fields": [
+      "customer-account.customer_business.goals"
+     ]
     },
     {
      "item": "How the customer does the work today, at what scale and with which supplier",
@@ -10690,13 +10838,15 @@
    "alternative": "Approval matrix with a logged sign-off for each bid",
    "basis": "sourced",
    "source": "https://vpresearch.louisiana.edu/sites/research/files/RoutingFormInstructions_FINAL_PUBLISH_091525.pdf",
-   "writes": [],
+   "writes": [
+    "contract"
+   ],
    "contents": [
     {
      "item": "The bid in brief: customer, what is offered, price and how long it stands",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record. quote.party names the customer, quote.lines[].description what is offered, quote.total the price and quote.valid_until the last day it holds.",
+     "note": "quote.party names the customer, quote.lines[].description what is offered, quote.total the price and quote.valid_until the last day it holds.",
      "fields": [],
      "holder": "quote"
     },
@@ -10704,7 +10854,7 @@
      "item": "The margin and any cost the business would carry itself",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record. Margin is computed: metric-reading.value holds it and metric-reading.entity can name the quote. A cost we carry ourselves shows up as a lower margin.",
+     "note": "Margin is computed: metric-reading.value holds it and metric-reading.entity can name the quote. A cost we carry ourselves shows up as a lower margin.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -10712,7 +10862,7 @@
      "item": "Every departure from our standard price or terms, and the case for it",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record. quote.terms states a term that is not standard but gives no case for it. decision-record.reasons[].claim and decision-record.reasons[].kind hold each argument for and against.",
+     "note": "quote.terms states a term that is not standard but gives no case for it. decision-record.reasons[].claim and decision-record.reasons[].kind hold each argument for and against.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -10720,7 +10870,7 @@
      "item": "The people and time the bid promises, agreed by whoever manages them",
      "state": "absent",
      "fix": "add-field",
-     "note": "This activity writes no record. team-plan.roles covers the whole business. The engagement has no list of the team for one job, with the time each role gives and the manager's agreement. The drafted service-solution type holds it as the roles and days it takes, without the manager's agreement.",
+     "note": "team-plan.roles covers the whole business. The engagement has no list of the team for one job, with the time each role gives and the manager's agreement. The drafted service-solution type holds it as the roles and days it takes, without the manager's agreement.",
      "fields": [],
      "holder": null
     },
@@ -10728,7 +10878,7 @@
      "item": "Laws, licences and other duties the work would bring with it",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record. obligation.title holds the duty, obligation.basis the law or clause it comes from and obligation.owner who answers for it.",
+     "note": "obligation.title holds the duty, obligation.basis the law or clause it comes from and obligation.owner who answers for it.",
      "fields": [],
      "holder": "obligation"
     },
@@ -10736,7 +10886,7 @@
      "item": "Any personal interest someone on the bid has in the customer or a supplier",
      "state": "absent",
      "fix": "add-field",
-     "note": "This activity writes no record. people.people[].role and people.people[].hats say what a person does, and no field holds an interest they have declared. The drafted interest-declaration type holds it.",
+     "note": "people.people[].role and people.people[].hats say what a person does, and no field holds an interest they have declared. The drafted interest-declaration type holds it.",
      "fields": [],
      "holder": null
     },
@@ -10744,7 +10894,7 @@
      "item": "Who has to approve a bid of this kind",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record. decision-rights.classes[].owner and decision-rights.classes[].level say who decides each kind of decision, and decision-rights.classes[].condition what raises it.",
+     "note": "decision-rights.classes[].owner and decision-rights.classes[].level say who decides each kind of decision, and decision-rights.classes[].condition what raises it.",
      "fields": [],
      "holder": "decision-rights"
     },
@@ -10752,7 +10902,7 @@
      "item": "The approver's answer, the date and any conditions",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record. decision-record.answer holds the choice, decision-record.decided_by who made it and decision-record.decided_at when. A condition is written in decision-record.note.",
+     "note": "decision-record.answer holds the choice, decision-record.decided_by who made it and decision-record.decided_at when. A condition is written in decision-record.note.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -10816,13 +10966,13 @@
     },
     {
      "item": "Any point where we do not accept the customer's requirements or contract",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "quote.terms states a term of ours that is not standard, but not which of the customer's points it declines. The drafted bid-review type holds it as the answers not met and the terms we could not accept.",
+     "state": "held",
+     "fix": null,
+     "note": "quote.exceptions[].point holds each requirement or clause we do not accept and quote.exceptions[].instead what we offer in its place.",
      "fields": [
-      "quote.terms"
-     ],
-     "holder": null
+      "quote.exceptions[].point",
+      "quote.exceptions[].instead"
+     ]
     },
     {
      "item": "The price and how long the offer stands",
@@ -10937,7 +11087,8 @@
    "basis": "sourced",
    "source": "https://help.deltek.com/Product/Costpoint/8.2/GA/CTMOPP_Post-Award_Debrief_Tab.html",
    "writes": [
-    "opportunity"
+    "opportunity",
+    "contract"
    ],
    "contents": [
     {
@@ -10991,11 +11142,14 @@
     },
     {
      "item": "If we won, the signed contract and its start date",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "opportunity.customer names the new customer and not the agreement. contract.document says where the signed file sits, contract.signed_on when it was signed and contract.starts when it begins.",
-     "fields": [],
-     "holder": "contract"
+     "state": "held",
+     "fix": null,
+     "note": "contract.document says where the signed file sits, contract.signed_on when it was signed and contract.starts when it begins. External Relationships owns the contract.",
+     "fields": [
+      "contract.document",
+      "contract.signed_on",
+      "contract.starts"
+     ]
     },
     {
      "item": "What happens next with this customer, won or lost",
@@ -11017,7 +11171,8 @@
    "basis": "sourced",
    "source": "https://docs.peppol.eu/poacc/upgrade-3/profiles/28-ordering/",
    "writes": [
-    "sales-order"
+    "sales-order",
+    "loyalty-entry"
    ],
    "contents": [
     {
@@ -11110,45 +11265,58 @@
    "alternative": "New or changed customer request form",
    "basis": "sourced",
    "source": "https://www.uwo.ca/finance/forms/docs/treasury/CustomerRequestform.pdf",
-   "writes": [],
+   "writes": [
+    "customer-account"
+   ],
    "contents": [
     {
      "item": "The customer's name, legal name and registration numbers",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record. party.name, party.legal_name and party.identifiers[].value are the one home of these for every function, and customer.party points at that record.",
+     "note": "party.name, party.legal_name and party.identifiers[].value are the one home of these for every function, and customer.party points at that record.",
      "fields": [],
      "holder": "party"
     },
     {
      "item": "Where the addresses, phone numbers and emails are kept",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "This activity writes no record. customer.party leads to a record that keeps no contact detail, and no field of customer says which outside system holds the address or the customer's number in it. The drafted customer-account type holds it under contact points, each with the system that holds the detail.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.contact_points[].kind says what sort of detail it is, customer-account.contact_points[].system which outside system holds it and customer-account.contact_points[].reference its id there. customer-account.contact_points[].person says whose it is and customer-account.contact_points[].uses what it is for.",
+     "fields": [
+      "customer-account.contact_points[].kind",
+      "customer-account.contact_points[].system",
+      "customer-account.contact_points[].reference",
+      "customer-account.contact_points[].person",
+      "customer-account.contact_points[].uses"
+     ]
     },
     {
      "item": "The people to deal with there and what each is for",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "This activity writes no record. customer.summary is free text and no field lists the people to deal with. partner.contacts holds the same thing for partners. The drafted customer-account type holds it under contacts.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-account.contacts[].party names each person and customer-account.contacts[].about what each is for.",
+     "fields": [
+      "customer-account.contacts[].party",
+      "customer-account.contacts[].about"
+     ]
     },
     {
      "item": "How the customer wants to be written to, and what it has agreed to receive",
-     "state": "absent",
+     "state": "partly",
      "fix": "add-field",
-     "note": "This activity writes no record. customer.summary is free text, and no field holds a preferred channel, a language or a permission given or withdrawn. The drafted customer-account type holds how they wish to be reached, and the drafted consent type holds what they agreed to receive.",
-     "fields": [],
+     "note": "customer-account.contacts[].reach.ways, customer-account.contacts[].reach.when and customer-account.contacts[].reach.language hold how each person wants to be written to. The drafted consent type holds what they agreed to receive.",
+     "fields": [
+      "customer-account.contacts[].reach.ways",
+      "customer-account.contacts[].reach.when",
+      "customer-account.contacts[].reach.language"
+     ],
      "holder": null
     },
     {
      "item": "The credit limit and the usual payment terms",
      "state": "absent",
      "fix": "add-field",
-     "note": "This activity writes no record. sales-order.payment_terms and invoice.payment_terms are set for one document. No field of customer holds its usual terms or the credit limit finance allows it. The drafted customer-account type is where it belongs, and it still lacks the usual payment terms. The drafted credit-review type holds the credit limit.",
+     "note": "sales-order.payment_terms and invoice.payment_terms are set for one document. customer-account holds neither, because Finance answers for both. The drafted credit-review type holds the credit limit, and nothing holds the usual payment terms yet.",
      "fields": [],
      "holder": null
     },
@@ -11156,7 +11324,7 @@
      "item": "What it has bought",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record. sales-order.customer names the buyer, sales-order.issue_date the day and sales-order.lines what was bought, so the history is read from the orders and not copied.",
+     "note": "sales-order.customer names the buyer, sales-order.issue_date the day and sales-order.lines what was bought, so the history is read from the orders and not copied.",
      "fields": [],
      "holder": "sales-order"
     },
@@ -11164,7 +11332,7 @@
      "item": "What it has sent back, and how each return was settled",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record. return-authorisation.lines[].item holds what came back, return-authorisation.reason why and return-authorisation.resolution how it was settled, for the customer in return-authorisation.customer.",
+     "note": "return-authorisation.lines[].item holds what came back, return-authorisation.reason why and return-authorisation.resolution how it was settled, for the customer in return-authorisation.customer.",
      "fields": [],
      "holder": "return-authorisation"
     },
@@ -11172,7 +11340,7 @@
      "item": "What the business has committed to do for it",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record. contract.terms[].text holds each term, contract.terms[].on which side it binds and contract.terms[].due when it is owed, against the customer's party in contract.counterparty.",
+     "note": "This activity reads it and writes none of it. contract.terms[].text holds each term, contract.terms[].on which side it binds and contract.terms[].due when it is owed, against the customer's party in contract.counterparty.",
      "fields": [],
      "holder": "contract"
     }
@@ -11583,7 +11751,8 @@
    "basis": "sourced",
    "source": "https://www.salesenablementcollective.com/content/files/2025/06/Partner-enablement-plan-template-.pdf",
    "writes": [
-    "interaction"
+    "interaction",
+    "partner-course"
    ],
    "contents": [
     {
@@ -11598,13 +11767,14 @@
     },
     {
      "item": "The topics the partner must learn, such as the product, how to sell it and how to answer objections, and which are required",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "interaction.about says in one line what a session covered. training-plan.needs[].people takes only people of the business. The drafted partner-course type holds it as what a person can do after it, without which topics are required.",
+     "state": "held",
+     "fix": null,
+     "note": "partner-course.topics[].topic holds each topic, partner-course.topics[].product the product it is about and partner-course.topics[].required whether it is required.",
      "fields": [
-      "interaction.about"
-     ],
-     "holder": null
+      "partner-course.topics[].topic",
+      "partner-course.topics[].product",
+      "partner-course.topics[].required"
+     ]
     },
     {
      "item": "Each session, workshop or group event, with its date, its place and who ran it",
@@ -11629,15 +11799,15 @@
     },
     {
      "item": "Who from the partner attended and who finished the required training",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "interaction.attendees[].party names each person who came from their side, but not who finished. The drafted partner-course type holds it as who signed up, came and passed.",
+     "state": "held",
+     "fix": null,
+     "note": "partner-course.sessions names each session, and who came is on the interaction it names. partner-course.finished_when says what it takes to finish, partner-course.finished[].person who did and partner-course.finished[].on when.",
      "fields": [
-      "interaction.party",
-      "interaction.attendees[].party",
-      "interaction.attendees[].side"
-     ],
-     "holder": null
+      "partner-course.sessions",
+      "partner-course.finished_when",
+      "partner-course.finished[].person",
+      "partner-course.finished[].on"
+     ]
     },
     {
      "item": "What the partner said and what was agreed next",
@@ -11759,7 +11929,7 @@
      "item": "The sales targets in the partner's agreement that its results are read against",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[].text holds each target, contract.terms[].on that it binds the partner, contract.terms[].measured_by the record its figure comes from and contract.terms[].due when it is tested. External Relationships owns this record. The drafted partner-agreement type keeps each target with its figure and day.",
+     "note": "contract.selling_together.goals[].goal names each goal agreed with the partner and contract.selling_together.goals[].term the term that binds it to the goal. contract.terms[].text holds the target, contract.terms[].on that it binds the partner, contract.terms[].measured_by the record its figure comes from and contract.terms[].due when it is tested. External Relationships owns this record.",
      "fields": [],
      "holder": "contract"
     },
@@ -11789,7 +11959,9 @@
    "alternative": "Partner profile questionnaire",
    "basis": "sourced",
    "source": "https://webarchive.library.unt.edu/eot2008/20090507202615id_/http://www.buyusa.gov/utah/28.pdf",
-   "writes": [],
+   "writes": [
+    "contract"
+   ],
    "contents": [
     {
      "item": "Registered name, country and registration numbers",
@@ -11817,10 +11989,12 @@
     },
     {
      "item": "The territory it covers and the other product lines it sells, including rival ones",
-     "state": "absent",
+     "state": "partly",
      "fix": "add-field",
-     "note": "partner.topics is what a body decides or sets standards for, and no field holds a sales territory or the other lines carried. External Relationships owns this record. The drafted partner-agreement type holds it only for the territory. The other lines carried belong on the drafted relationship type, as what else the partner is tied to.",
-     "fields": [],
+     "note": "contract.selling_together.regions holds the places the partner agreed to cover. No field holds the other lines it carries. They belong on the drafted relationship type, as what else the partner is tied to.",
+     "fields": [
+      "contract.selling_together.regions"
+     ],
      "holder": null
     },
     {
@@ -11867,7 +12041,8 @@
    "source": "https://policies.wsu.edu/prf/index/manuals/30-00-contents/30-59-cash-registers",
    "writes": [
     "sales-order",
-    "interaction"
+    "interaction",
+    "loyalty-entry"
    ],
    "contents": [
     {
@@ -12044,7 +12219,8 @@
    "basis": "sourced",
    "source": "https://www.gov.uk/online-and-distance-selling-for-businesses/print",
    "writes": [
-    "sales-order"
+    "sales-order",
+    "loyalty-entry"
    ],
    "contents": [
     {

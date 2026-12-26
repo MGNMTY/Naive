@@ -3,8 +3,9 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ResourceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { Founder, MarketingContent, PartnerAgreement } from "../../../../shared/owed.ts";
+import { Founder, MarketingContent } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
 import { PublishTerms } from "../../../../../records/types/publish-terms.record.ts";
 
@@ -19,7 +20,7 @@ export const e3_5_5_2: Element = {
   pcf_id: 18641,
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.58), content: proposed("send", TEMPLATE_DRAFT) },
   object: proposed(objectOf(ResourceTemplate, { of: MarketingContent, words: "partners' own marketing" }, {
-    what: proposed({ record: PartnerAgreement }, TEMPLATE_DRAFT),
+    what: proposed({ record: Contract }, TEMPLATE_DRAFT),
     have: proposed({ record: MarketingContent }, TEMPLATE_DRAFT),
     when: proposed({ none: "no record says when a partner needs its material" }, TEMPLATE_DRAFT),
     from: proposed({ record: MarketingContent }, TEMPLATE_DRAFT),
@@ -31,7 +32,7 @@ export const e3_5_5_2: Element = {
   inputs: proposed([
     { record: MarketingContent, place: "inside" },
     { record: PublishTerms, place: "inside" },
-    { record: PartnerAgreement, place: "inside" },
+    { record: Contract, place: "inside" },
     { record: Relationship, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: PublicationPolicy, source: E3_5_5 }], CONTRACT_CHOICE),

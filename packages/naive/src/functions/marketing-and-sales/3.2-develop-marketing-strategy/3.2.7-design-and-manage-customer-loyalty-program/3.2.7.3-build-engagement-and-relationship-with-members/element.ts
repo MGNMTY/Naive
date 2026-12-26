@@ -3,9 +3,11 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { RelationshipTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CustomerAccount, Founder, LoyaltyPerformanceComputation } from "../../../../shared/owed.ts";
+import { Founder, LoyaltyPerformanceComputation } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
+import { LoyaltyEntry } from "../../../../../records/types/loyalty-entry.record.ts";
 import { LoyaltyProgram } from "../../../../../records/types/loyalty-program.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
@@ -28,7 +30,10 @@ export const e3_2_7_3: Element = {
     history: proposed({ record: Interaction }, TEMPLATE_DRAFT),
     health: proposed({ computed: LoyaltyPerformanceComputation, from: E3_2_7_4 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Interaction, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [
+    { record: Interaction, type: "stored", place: "inside" },
+    { record: LoyaltyEntry, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: LoyaltyProgram, place: "inside" },

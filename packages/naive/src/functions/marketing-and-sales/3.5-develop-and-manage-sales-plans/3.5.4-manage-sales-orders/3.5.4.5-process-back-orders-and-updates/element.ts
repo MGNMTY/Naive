@@ -3,7 +3,8 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { OrderTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { Availability, AvailabilityComputation, CustomerContract, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { Availability, AvailabilityComputation, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
 import { ReturnAuthorisation } from "../../../../../records/types/return-authorisation.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
@@ -22,7 +23,7 @@ export const e3_5_4_5: Element = {
     price: proposed({ record: SalesOrder }, TEMPLATE_DRAFT),
     delivery: proposed([{ record: SalesOrder }, { computed: AvailabilityComputation, from: E3_5_4_3 }], TEMPLATE_DRAFT),
     state: proposed({ record: SalesOrder }, TEMPLATE_DRAFT),
-    short: proposed([{ record: CustomerContract }, { record: ReturnAuthorisation }], TEMPLATE_DRAFT),
+    short: proposed([{ record: Contract }, { record: ReturnAuthorisation }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([{ record: SalesOrder, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),

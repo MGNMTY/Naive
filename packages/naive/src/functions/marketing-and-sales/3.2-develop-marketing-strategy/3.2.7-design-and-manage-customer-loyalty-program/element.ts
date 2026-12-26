@@ -5,10 +5,12 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ProgramTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CustomerAccount, CustomerMeasures, LoyaltyPerformance, LoyaltyPerformanceComputation, MarketingAndSalesAgent, RecordObligationRequest } from "../../../shared/owed.ts";
+import { CustomerMeasures, LoyaltyPerformance, LoyaltyPerformanceComputation, MarketingAndSalesAgent, RecordObligationRequest } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
+import { LoyaltyEntry } from "../../../../records/types/loyalty-entry.record.ts";
 import { LoyaltyProgram } from "../../../../records/types/loyalty-program.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
@@ -43,6 +45,7 @@ export const e3_2_7: Element = {
     { record: Interaction, type: "stored", place: "inside" },
     { record: LoyaltyPerformance, type: "computed", place: "inside", by: LoyaltyPerformanceComputation },
     { record: RecordObligationRequest, type: "stored", place: "inside" },
+    { record: LoyaltyEntry, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([

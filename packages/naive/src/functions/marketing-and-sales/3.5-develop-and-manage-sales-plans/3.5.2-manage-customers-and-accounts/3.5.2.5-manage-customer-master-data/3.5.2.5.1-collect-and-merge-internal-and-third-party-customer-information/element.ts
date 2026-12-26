@@ -3,8 +3,10 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { InformationTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { AccessAndRetentionDecision, CustomerAccount, MarketingAndSalesAgent } from "../../../../../shared/owed.ts";
+import { AccessAndRetentionDecision, MarketingAndSalesAgent } from "../../../../../shared/owed.ts";
 import { owed } from "../../../../../../records/record-type.ts";
+import { CustomerAccount } from "../../../../../../records/types/customer-account.record.ts";
+import { CustomerMerge } from "../../../../../../records/types/customer-merge.record.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
 import { Party } from "../../../../../../records/types/party.record.ts";
 import { SalesOrder } from "../../../../../../records/types/sales-order.record.ts";
@@ -23,7 +25,7 @@ export const e3_5_2_5_1: Element = {
     holds: proposed({ record: CustomerAccount }, TEMPLATE_DRAFT),
     source: proposed([{ record: Relationship }, { record: SalesOrder }, { record: Party }], TEMPLATE_DRAFT),
     used_for: proposed({ record: CustomerAccount }, TEMPLATE_DRAFT),
-    correct: proposed({ none: "nothing says which source is right when two disagree about a customer" }, TEMPLATE_DRAFT),
+    correct: proposed({ record: CustomerMerge }, TEMPLATE_DRAFT),
     access: proposed({ decision: AccessAndRetentionDecision }, TEMPLATE_DRAFT),
     kept_until: proposed({ decision: AccessAndRetentionDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),

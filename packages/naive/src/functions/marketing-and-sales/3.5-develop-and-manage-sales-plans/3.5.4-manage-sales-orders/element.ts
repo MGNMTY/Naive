@@ -7,11 +7,14 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { OrderTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_4_2, E5_4_3 } from "../../../service-delivery/handles.ts";
-import { Availability, AvailabilityComputation, CustomerAccount, CustomerContract, FulfilOrderRequest, MarketingAndSalesAgent, OnlyAPersonAcceptsAnOrderOrCommitsARelationshipControl } from "../../../shared/owed.ts";
+import { Availability, AvailabilityComputation, FulfilOrderRequest, MarketingAndSalesAgent, OnlyAPersonAcceptsAnOrderOrCommitsARelationshipControl } from "../../../shared/owed.ts";
 import { E4_1_4, E4_3_1, E4_3_2, E4_4_3, E4_4_4 } from "../../../supply-chain/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
+import { LoyaltyEntry } from "../../../../records/types/loyalty-entry.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
@@ -39,7 +42,7 @@ export const e3_5_4: Element = {
     price: proposed({ record: SalesOrder }, TEMPLATE_DRAFT),
     delivery: proposed({ record: SalesOrder }, TEMPLATE_DRAFT),
     state: proposed([{ record: SalesOrder }, { record: ServiceEngagement }], TEMPLATE_DRAFT),
-    short: proposed([{ record: CustomerContract }, { record: ReturnAuthorisation }], TEMPLATE_DRAFT),
+    short: proposed([{ record: Contract }, { record: ReturnAuthorisation }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: SalesOrder, type: "stored", place: "inside" },
@@ -48,12 +51,13 @@ export const e3_5_4: Element = {
     { record: Interaction, type: "stored", place: "inside" },
     { record: Availability, type: "computed", place: "inside", by: AvailabilityComputation },
     { record: FulfilOrderRequest, type: "stored", place: "inside" },
+    { record: LoyaltyEntry, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
     { record: Quote, place: "inside" },
     { record: Opportunity, place: "inside" },
-    { record: CustomerContract, place: "inside" },
+    { record: Contract, place: "inside" },
     { record: CustomerAccount, place: "inside" },
     { record: Product, place: "inside" },
     { record: ServiceOffer, place: "inside" },

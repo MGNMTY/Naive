@@ -5,8 +5,9 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { ProjectTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_4 } from "../../handles.ts";
-import { CustomerContract, FunctionSwitchControl, ServiceDeliveryAgent, ServiceSystem } from "../../../shared/owed.ts";
+import { FunctionSwitchControl, ServiceDeliveryAgent, ServiceSystem } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
@@ -29,9 +30,9 @@ export const e5_4_1: Element = {
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.97, ["stable"]), content: proposed("open", TEMPLATE_DRAFT) },
   object: proposed(objectOf(ProjectTemplate, { of: ServiceEngagement, words: "a service a customer has just agreed to" }, {
     result: proposed([{ record: ServiceEngagement }, { record: SalesOrder }], TEMPLATE_DRAFT),
-    scope: proposed([{ record: CustomerContract }, { record: ServiceOffer }], TEMPLATE_DRAFT),
+    scope: proposed([{ record: Contract }, { record: ServiceOffer }], TEMPLATE_DRAFT),
     dates: proposed({ record: ServiceEngagement }, TEMPLATE_DRAFT),
-    cost: proposed([{ record: ServiceEngagement }, { record: CustomerContract }], TEMPLATE_DRAFT),
+    cost: proposed([{ record: ServiceEngagement }, { record: Contract }], TEMPLATE_DRAFT),
     people: proposed([{ record: People }, { record: ServiceEngagement }], TEMPLATE_DRAFT),
     risks: proposed({ none: "no record says what could stop one customer's service" }, TEMPLATE_DRAFT),
     accepted_by: proposed({ record: ServiceEngagement }, TEMPLATE_DRAFT),
@@ -39,7 +40,7 @@ export const e5_4_1: Element = {
   outputs: proposed([{ record: ServiceEngagement, type: "stored", place: "inside" }], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
-    { record: CustomerContract, place: "inside" },
+    { record: Contract, place: "inside" },
     { record: SalesOrder, place: "inside" },
     { record: ServiceOffer, place: "inside" },
     { record: ServiceLevel, place: "inside" },

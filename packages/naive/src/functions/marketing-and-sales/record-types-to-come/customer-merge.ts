@@ -1,13 +1,13 @@
 // Customer merge: one time the business decided that several customer accounts were the same customer, and which one stays.
-// Not built: a person has not agreed the type yet, and nothing reads or writes it.
 import { E3_5_2_5 } from "../handles.ts";
-import type { TypeToCome } from "./shape.ts";
+import { AGREED, type TypeToCome } from "./shape.ts";
 
 const id = (description: string) => ({ type: "string", description, pattern: "^[a-z0-9-]+$" });
 const text = (description: string) => ({ type: "string", description, minLength: 1 });
 
 export const type: TypeToCome = {
-  agreed: "not agreed yet",
+  agreed: AGREED,
+  owner: "marketing-and-sales",
   entry: {
     id: "customer-merge",
     title: "Customer merge",

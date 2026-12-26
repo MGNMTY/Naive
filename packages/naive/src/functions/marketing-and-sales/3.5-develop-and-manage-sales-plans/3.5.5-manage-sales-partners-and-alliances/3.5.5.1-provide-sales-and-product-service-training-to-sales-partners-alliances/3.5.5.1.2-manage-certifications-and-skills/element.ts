@@ -3,8 +3,9 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { CompetenceTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { MarketingAndSalesAgent, MarketingContent, PartnerAgreement } from "../../../../../shared/owed.ts";
+import { MarketingAndSalesAgent, MarketingContent } from "../../../../../shared/owed.ts";
 import { owed } from "../../../../../../records/record-type.ts";
+import { Contract } from "../../../../../../records/types/contract.record.ts";
 import { Interaction } from "../../../../../../records/types/interaction.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
@@ -30,7 +31,7 @@ export const e3_5_5_1_2: Element = {
   inputs: proposed([
     { record: Interaction, place: "inside" },
     { record: Relationship, place: "inside" },
-    { record: PartnerAgreement, place: "inside" },
+    { record: Contract, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),

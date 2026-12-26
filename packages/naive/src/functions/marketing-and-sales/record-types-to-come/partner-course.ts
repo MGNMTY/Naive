@@ -1,13 +1,13 @@
 // One course the business gives to people at its sales partners: the topics they must learn and who has finished it.
-// It is specified here and not built: a person agrees it before it goes into the data model.
 import { E3_5_5_1 } from "../handles.ts";
-import type { TypeToCome } from "./shape.ts";
+import { AGREED, type TypeToCome } from "./shape.ts";
 
 const ID = "^[a-z0-9-]+$";
 const TEXT = { type: "string", minLength: 1 } as const;
 
 export const type: TypeToCome = {
-  agreed: "not agreed yet",
+  agreed: AGREED,
+  owner: "marketing-and-sales",
   entry: {
     id: "partner-course",
     title: "Partner course",
@@ -76,7 +76,7 @@ export const type: TypeToCome = {
     {
       activity: E3_5_5_1,
       fills: ["title", "relationships", "topics", "finished_when", "sessions", "finished", "replaces"],
-      reads: ["partner-agreement", "relationship", "product", "interaction"],
+      reads: ["contract", "relationship", "product", "interaction"],
       missing: { answer: "wait", days: 14, says: "Until a partner has signed, nobody there sells for the business, so it waits and asks after 14 days. Before the first session the course has topics and no finishers." },
       notGoodEnough: { answer: "ask-its-maker", days: 7, says: "The topics start from the products the agreement names, or from everything the business sells when it names none. When it is not clear which of them the partner means to sell first, whoever drew it up is asked." },
       changed: { answer: "start-again", says: "A changed product or agreement means a new draft course that names the old one in replaces and waits for a person. The course already running stays as it is, and its sessions and finishers are still added to it with no new yes, since they are what happened and not what a person approved." },

@@ -3,7 +3,8 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PerformanceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { MarketingAndSalesAgent, PartnerAgreement, PartnerResults, PartnerResultsComputation } from "../../../../shared/owed.ts";
+import { MarketingAndSalesAgent, PartnerResults, PartnerResultsComputation } from "../../../../shared/owed.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 
@@ -15,8 +16,8 @@ export const e3_5_5_3: Element = {
   id: "3.5.5.3", level: 4, parent: E3_5_5,
   pcf_id: 10214,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.91, ["stable"]), content: proposed("evaluate", NAME_PARSE, null, ["grounded"]) },
-  object: proposed(objectOf(PerformanceTemplate, { of: PartnerAgreement, words: "each sales partner" }, {
-    expected: proposed({ record: PartnerAgreement }, TEMPLATE_DRAFT),
+  object: proposed(objectOf(PerformanceTemplate, { of: Contract, words: "each sales partner" }, {
+    expected: proposed({ record: Contract }, TEMPLATE_DRAFT),
     happened: proposed([{ record: SalesOrder }, { record: Opportunity }], TEMPLATE_DRAFT),
     gap: proposed({ computed: PartnerResultsComputation, from: E3_5_5_3 }, TEMPLATE_DRAFT),
     causes: proposed({ none: "no record says why a partner sells more or less than agreed" }, TEMPLATE_DRAFT),
@@ -25,7 +26,7 @@ export const e3_5_5_3: Element = {
   outputs: proposed([{ record: PartnerResults, type: "computed", place: "inside", by: PartnerResultsComputation }], CONTRACT_CHOICE),
   output_types: proposed(["computed"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: PartnerAgreement, place: "inside" },
+    { record: Contract, place: "inside" },
     { record: Opportunity, place: "inside" },
     { record: SalesOrder, place: "inside" },
   ], CONTRACT_CHOICE),

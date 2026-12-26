@@ -3,8 +3,10 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { RelationshipTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CommitAndEndAreAPersonsActsControl, CustomerContract, Founder } from "../../../../shared/owed.ts";
+import { CommitAndEndAreAPersonsActsControl, Founder } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { Party } from "../../../../../records/types/party.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
@@ -24,12 +26,16 @@ export const e3_5_2_4: Element = {
   object: proposed(objectOf(RelationshipTemplate, { of: Relationship, words: "each customer" }, {
     party: proposed([{ record: Relationship }, { record: Party }], TEMPLATE_DRAFT),
     gives: proposed({ record: SalesOrder }, TEMPLATE_DRAFT),
-    owed: proposed([{ record: CustomerContract }, { record: ServiceEngagement }], TEMPLATE_DRAFT),
-    contact: proposed({ none: "no record says who speaks to each customer, or how often" }, TEMPLATE_DRAFT),
+    owed: proposed([{ record: Contract }, { record: ServiceEngagement }], TEMPLATE_DRAFT),
+    contact: proposed({ record: CustomerAccount }, TEMPLATE_DRAFT),
     history: proposed([{ record: Interaction }, { record: SupportCase }], TEMPLATE_DRAFT),
     health: proposed({ record: Relationship }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Relationship, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: Relationship, type: "stored", place: "inside" },
+    { record: CustomerAccount, type: "stored", place: "inside" },
+    { record: Contract, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Relationship, place: "inside" },

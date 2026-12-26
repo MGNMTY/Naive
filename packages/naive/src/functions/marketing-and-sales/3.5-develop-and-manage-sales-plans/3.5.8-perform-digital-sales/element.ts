@@ -10,6 +10,7 @@ import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from ".
 import { MarketingAndSalesAgent, MarketingContent, PublishGateControl } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { CustomerJourney } from "../../../../records/types/customer-journey.record.ts";
+import { LoyaltyEntry } from "../../../../records/types/loyalty-entry.record.ts";
 import { MarketingMessage } from "../../../../records/types/marketing-message.record.ts";
 import { MarketingSitemap } from "../../../../records/types/marketing-sitemap.record.ts";
 import { PriceList } from "../../../../records/types/price-list.record.ts";
@@ -39,7 +40,10 @@ export const e3_5_8: Element = {
     state: proposed({ record: SalesOrder }, TEMPLATE_DRAFT),
     short: proposed([{ record: ReturnAuthorisation }, { record: SupportCase }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: SalesOrder, type: "stored", place: "inside" }], VIEW_DRAFT),
+  outputs: [
+    { record: SalesOrder, type: "stored", place: "inside" },
+    { record: LoyaltyEntry, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: CustomerJourney, place: "inside" },

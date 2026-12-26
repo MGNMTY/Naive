@@ -3,7 +3,8 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { AgreementTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_4_1 } from "../../../handles.ts";
-import { CustomerContract, ServiceDeliveryAgent } from "../../../../shared/owed.ts";
+import { ServiceDeliveryAgent } from "../../../../shared/owed.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
@@ -18,18 +19,18 @@ export const e5_4_1_1: Element = {
   id: "5.4.1.1", level: 4, parent: E5_4_1,
   pcf_id: 20060,
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.74, ["stable"]), content: proposed("review", NAME_PARSE, null, ["grounded"]) },
-  object: proposed(objectOf(AgreementTemplate, { of: CustomerContract, words: "what a customer will receive and pay" }, {
-    parties: proposed({ record: CustomerContract }, TEMPLATE_DRAFT),
-    promises: proposed([{ record: CustomerContract }, { record: ServiceLevel }, { record: Obligation }], TEMPLATE_DRAFT),
+  object: proposed(objectOf(AgreementTemplate, { of: Contract, words: "what a customer will receive and pay" }, {
+    parties: proposed({ record: Contract }, TEMPLATE_DRAFT),
+    promises: proposed([{ record: Contract }, { record: ServiceLevel }, { record: Obligation }], TEMPLATE_DRAFT),
     signed: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
-    term: proposed({ record: CustomerContract }, TEMPLATE_DRAFT),
+    term: proposed({ record: Contract }, TEMPLATE_DRAFT),
     kept: proposed({ record: ServiceEngagement }, TEMPLATE_DRAFT),
-    broken: proposed([{ record: CustomerContract }, { record: ServiceLevel }], TEMPLATE_DRAFT),
+    broken: proposed([{ record: Contract }, { record: ServiceLevel }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([{ record: ServiceEngagement, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
-    { record: CustomerContract, place: "inside" },
+    { record: Contract, place: "inside" },
     { record: SalesOrder, place: "inside" },
     { record: ServiceLevel, place: "inside" },
     { record: Obligation, place: "inside" },

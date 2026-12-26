@@ -49,7 +49,6 @@ export const specification: Specification = {
   }, { fields: ["about", "basis"], until: "the owner of the team plan has answered it", after: { beside: "The same id with the day the new one is raised at its end." } })],
   stillNeeds: [
     { type: "service-solution", says: "Every role the work needs with its hours by week or month (takes.people[].role, takes.people[].spread[]), and what the staffing numbers assume (assumptions[])." },
-    { type: "opportunity.service", says: "Which service the sale led to, so that the people assigned to it can be read from there." },
   ],
   closes: ["The vacancies left, and whether to hire or contract for each"],
   example: {

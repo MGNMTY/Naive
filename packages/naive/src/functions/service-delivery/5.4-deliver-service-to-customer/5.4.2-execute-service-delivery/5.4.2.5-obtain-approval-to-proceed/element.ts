@@ -3,7 +3,8 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { DecisionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_4_2 } from "../../../handles.ts";
-import { CustomerContract, Founder, ProceedWithChangeDecision } from "../../../../shared/owed.ts";
+import { Founder, ProceedWithChangeDecision } from "../../../../shared/owed.ts";
+import { Contract } from "../../../../../records/types/contract.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
 
@@ -18,7 +19,7 @@ export const e5_4_2_5: Element = {
   object: proposed(objectOf(DecisionTemplate, { of: ServiceEngagement, words: "whether to go ahead with a changed piece of work" }, {
     question: proposed({ decision: ProceedWithChangeDecision }, TEMPLATE_DRAFT),
     options: proposed({ decision: ProceedWithChangeDecision }, TEMPLATE_DRAFT),
-    criteria: proposed([{ record: CustomerContract }, { record: ServiceEngagement }], TEMPLATE_DRAFT),
+    criteria: proposed([{ record: Contract }, { record: ServiceEngagement }], TEMPLATE_DRAFT),
     evidence: proposed({ record: ServiceEngagement }, TEMPLATE_DRAFT),
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     consequences: proposed([{ decision: ProceedWithChangeDecision }, { record: ServiceEngagement }], TEMPLATE_DRAFT),

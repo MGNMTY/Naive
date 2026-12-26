@@ -4,8 +4,11 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { CustomerTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CommitAndEndAreAPersonsActsControl, CustomerAccount, CustomerContract, CustomerMeasures, CustomerMeasuresComputation, MarketingAndSalesAgent, SalesOrderAccepted, StakeholderProfile } from "../../../shared/owed.ts";
+import { CommitAndEndAreAPersonsActsControl, CustomerMeasures, CustomerMeasuresComputation, MarketingAndSalesAgent, SalesOrderAccepted, StakeholderProfile } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
+import { CustomerMerge } from "../../../../records/types/customer-merge.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
@@ -30,11 +33,13 @@ export const e3_5_2: Element = {
     bought: proposed({ record: SalesOrder }, TEMPLATE_DRAFT),
     worth: proposed([{ computed: CustomerMeasuresComputation, from: E3_3_5 }, { record: SalesOrder }], TEMPLATE_DRAFT),
     content: proposed([{ computed: CustomerMeasuresComputation, from: E3_3_5 }, { record: SupportCase }], TEMPLATE_DRAFT),
-    promised: proposed({ record: CustomerContract }, TEMPLATE_DRAFT),
+    promised: proposed({ record: Contract }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: CustomerAccount, type: "stored", place: "inside" },
     { record: Relationship, type: "stored", place: "inside" },
+    { record: CustomerMerge, type: "stored", place: "inside" },
+    { record: Contract, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

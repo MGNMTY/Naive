@@ -4,6 +4,7 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { NeedTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 
@@ -24,7 +25,10 @@ export const e3_5_3_6: Element = {
     evidence: proposed({ record: Interaction }, TEMPLATE_DRAFT),
     met_when: proposed({ record: Opportunity }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Opportunity, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [
+    { record: Opportunity, type: "stored", place: "inside" },
+    { record: CustomerAccount, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([{ record: Opportunity, place: "inside" }], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
