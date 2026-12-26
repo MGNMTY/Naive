@@ -8,12 +8,17 @@ so that a question an element asks can be filtered, joined, counted and indexed 
   in step by hand. A scalar field becomes a column; an object or a list of objects waits in `rest`, a
   `jsonb` column, so nothing is dropped. A field named after one of Postgres's own words, such as `for`,
   gets a trailing underscore.
-- Every row carries the business, the version it came from, and both clocks. `known` is when we learned
-  the fact, kept by the database. `during` is when the fact itself holds, which a person can date. The
-  key is `primary key (business, id, during without overlaps)`, so Postgres itself refuses two rows for
-  one record that cover the same day. That is application time, in core since Postgres 18, and it needs
-  the `btree_gist` extension, which Neon offers on every version from 14.
-- Nothing loads these tables yet, and no element reads them: `not built`, owned in `docs/debt/not-built/`.
+- Every row carries the business, the version it came from, and `known`, when we learned the fact, kept
+  by the database. A record type whose fact a person can date also carries `during`, when the fact itself
+  holds, and is keyed `primary key (business, id, during without overlaps)`, so Postgres itself refuses
+  two rows for one record that cover the same day. That is application time, in core since Postgres 18,
+  and it needs the `btree_gist` extension, which Neon offers on every version from 14. `makeRecordTables`
+  loads every table undated today, so no table in a business has `during` yet.
+- `makeRecordTables` in [`../tables.ts`](../tables.ts) loads them, as a step of its own and not inside
+  `makeTables`, because erasing a person has to vacuum these tables and the erase test's vacuum loop is
+  frozen. An element asks them a question through `only` and `tally` in [`../records.ts`](../records.ts):
+  a field with a column of its own can be matched and counted in the database, and a field kept whole in
+  `rest` is refused by name rather than searched for silently.
 
 Run its test: `node packages/naive/src/store/postgres/shape/table-from-schema-test.ts`.
 
