@@ -40,7 +40,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/side-by-side-on-postgres-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "5623edec75fdcd6848f970203937072af22c3fda",
     "frozen": [
       "packages/naive/src/interfaces/tests/side-by-side-on-postgres-test.ts"
     ],
