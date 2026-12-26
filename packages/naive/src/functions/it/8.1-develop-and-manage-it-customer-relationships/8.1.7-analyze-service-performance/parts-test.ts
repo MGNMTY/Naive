@@ -4,14 +4,16 @@ import { test } from "node:test";
 import { placeOf } from "../../../../engine/program/acts.ts";
 import type { Facts, Rec } from "../../../../engine/program/program.ts";
 import type { RecordHandle } from "../../../../records/record-type.ts";
+import { Artifact } from "../../../../records/types/artifact.record.ts";
 import { CorrectiveAction } from "../../../../records/types/corrective-action.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Incident } from "../../../../records/types/incident.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import type { Item, Read } from "../../as-specified.ts";
-import { hurt, late, misses, promised } from "./parts.ts";
+import { hurt, late, misses, promised, reports } from "./parts.ts";
 
 const rec = (id: string, value: Rec["value"] = {}): Rec => ({ id, value });
 /** What an activity reads and the business as code sees it, from the same test records. */
@@ -50,4 +52,19 @@ test("a failure that lasts into the hours of a service hurts it, in the service'
   const service = rec("mail", { operating_schedule: { days: ["monday"], from: "09:00", to: "17:00", timezone: "America/Chicago" } });
   assert.equal(hurt(rec("early", { reported_at: "2026-02-16T10:00:00Z", resolved_at: "2026-02-16T11:00:00Z" }), service, "2026-03-02"), false);
   assert.equal(hurt(rec("lasts", { reported_at: "2026-02-16T10:00:00Z", resolved_at: "2026-02-16T16:00:00Z" }), service, "2026-03-02"), true);
+});
+
+test("a report is for the last month that is over in which anything was recorded, and shows nothing of another month", () => {
+  const items = (...readings: readonly Rec[]) => reports[1].parts[Artifact.id]!.items(...business(
+    [Service, [MAIL, rec("ended", { status: "retired" }), rec("planned", { status: "proposed" })]], [MetricReading, readings],
+    [Incident, [rec("in-january", { reported_at: "2026-01-16T10:00:00Z" }), rec("this-month", { reported_at: "2026-03-01T10:00:00Z" }), rec("never-was", { reported_at: "2026-02-01T10:00:00Z", status: "withdrawn" })]],
+  )).map((i) => [i.about, linksTo(i, Service), linksTo(i, MetricReading), linksTo(i, Incident)]);
+  const february = rec("february", { as_of: "2026-02-28" }), planned = rec("planned-figure", { as_of: "2026-02-28", scenario: "budget" });
+  assert.deepEqual(items(february, planned), [["it-report-2026-02", ["mail", "ended"], ["february"], []]]);
+  assert.deepEqual(items(planned), [["it-report-2026-01", ["mail", "ended"], [], ["in-january"]]]);
+});
+
+test("where nothing was ever recorded, the report is for the month that has just ended", () => {
+  const [item] = reports[1].parts[Artifact.id]!.items(...business([Service, [MAIL]]));
+  assert.deepEqual([item?.about, (item?.settled?.["built_from"] as readonly { readonly record: string }[]).map((x) => x.record)], ["it-report-2026-02", ["mail"]]);
 });

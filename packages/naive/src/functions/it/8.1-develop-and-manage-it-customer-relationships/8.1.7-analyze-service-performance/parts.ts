@@ -1,17 +1,19 @@
-// What 8.1.7's own activity adds to what a person agreed it writes (./what-it-writes.ts): which records the work calls
-// for, what the model is asked, and what a person is asked. ../../as-specified.ts makes the activity from the two.
+// What 8.1.7's own activities add to what a person agreed they write (./what-it-writes.ts): which records the work calls
+// for, what the model is asked, and what a person is asked. ../../as-specified.ts makes the activities from the two.
 import type { Facts, Rec } from "../../../../engine/program/program.ts";
+import { Artifact } from "../../../../records/types/artifact.record.ts";
 import { CorrectiveAction } from "../../../../records/types/corrective-action.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Incident } from "../../../../records/types/incident.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import type { How, Item, Read } from "../../as-specified.ts";
-import { E8_1_7_2 } from "../../handles.ts";
+import { E8_1_7_2, E8_1_7_4 } from "../../handles.ts";
 import { specOf } from "../../spec-of.ts";
 import type { Writing } from "../../writing.ts";
-import { every, inUse, isInside, said, servicesOf, stands } from "../which-records.ts";
+import { builtFrom, every, inUse, isInside, said, saysOr, servicesOf, stands } from "../which-records.ts";
 import { writing } from "./what-it-writes.ts";
 
 const HOUR = 3_600_000;
@@ -97,6 +99,34 @@ export const misses: readonly [Writing, How] = [specOf(writing, E8_1_7_2), {
     [CorrectiveAction.id]: {
       prompt: "The founder chose to fix the cause of this miss. Ask for a plan that does it: what let the service fall short, what will be done so that it does not happen again, and who does each step by which day. Name a condition as the cause and never a person.",
       items: (read, f) => missed(read, f).filter((m) => every(f, DecisionRecord).some((d) => d.id === missId(m.service) && said(d, "status").includes("decided") && said(d, "answer").some((x) => /^fix\b/i.test(x)))).map((m) => ({ about: missId(m.service), from: restsOn(m) })),
+    },
+  },
+}];
+
+/** The last month that is over, as a report covers a month nothing more can be added to. */
+export const monthBefore = (day: string): string => { const [y, m] = day.split("-").map(Number) as [number, number]; return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`; };
+
+/** The figures of what came out, and not of what was planned or expected. */
+const results = (read: Read): readonly Rec[] => read(MetricReading).filter((r) => saysOr(r, "scenario", "actual"));
+/** The month to report on: the last one that is over in which something was measured or failed, or simply the last one where nothing ever was. */
+export const reported = (read: Read, f: Facts): string => {
+  const last = monthBefore(f.today), days = [...results(read).flatMap((r) => said(r, "as_of")), ...read(Incident).filter(stands).flatMap((i) => said(i, "reported_at"))];
+  return days.map((d) => d.slice(0, 7)).filter((m) => m <= last).toSorted().at(-1) ?? last;
+};
+
+export const reports: readonly [Writing, How] = [specOf(writing, E8_1_7_4), {
+  title: "Synthesize and distribute IT performance information",
+  parts: {
+    [Artifact.id]: {
+      prompt: "Prepare the report on how the services did in the month its id names, and name that month in the title. Set each result beside the line that was promised, or say that no level was agreed. List a failure whose cause is not known as unknown, and where no failure was recorded, say that this is not the same as none. Do not use a figure from another month.",
+      items: (read, f) => {
+        const month = reported(read, f), within = (r: Rec, path: string): boolean => said(r, path).some((d) => d.startsWith(month));
+        // A service that has ended since still ran in that month, so it stays in the report.
+        const services = read(Service).filter((s) => !said(s, "status").includes("proposed"));
+        const from: Item["from"] = [[Service, services], [ServiceLevel, read(ServiceLevel).filter(isInside)], [MetricReading, results(read).filter((r) => within(r, "as_of"))], [Incident, read(Incident).filter((i) => stands(i) && within(i, "reported_at"))]];
+        return services.length ? [{ about: `it-report-${month}`, from, settled: { function: "it", built_from: builtFrom(from) } }] : [];
+      },
+      question: "Have you read this report, who should get it, and may it be handed out?",
     },
   },
 }];
