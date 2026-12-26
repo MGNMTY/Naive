@@ -25,7 +25,7 @@ export type Proposal = {
   readonly reuse: readonly (Place & { readonly type: string; readonly field: string })[];
   readonly asks: readonly (Place & { readonly type: string; readonly owner: string; readonly field: string; readonly why: string })[];
   readonly worked_out: readonly (Place & { readonly from: string })[]; readonly waits: readonly (Place & { readonly why: string })[];
-  readonly elsewhere: readonly (Place & { readonly type: string; readonly owner: string })[];
+  readonly elsewhere: readonly (Place & { readonly type: string; readonly owner: string; readonly lacks?: string })[];
 };
 
 export const proposal: Proposal = {
@@ -1636,6 +1636,14 @@ export const proposal: Proposal = {
   }
  ],
  "elsewhere": [
+  {"activity": "13.3.4.6", "item": "How good quality work is noticed and rewarded", "type": "people-program", "owner": "shared"},
+  {"activity": "13.4.1.3", "item": "How champions are thanked, and who takes over when one leaves", "type": "people-program", "owner": "shared"},
+  {"activity": "13.4.1.12", "item": "What follows when people do their part and when they do not", "type": "people-program", "owner": "shared", "lacks": "nothing for the reward. What follows when a person does not do their part is a rule or a matter for their manager, and no reward"},
+  {"activity": "13.4.2.6", "item": "What the rewards are meant to bring about", "type": "people-program", "owner": "shared"},
+  {"activity": "13.4.2.6", "item": "Who can earn one and who cannot", "type": "people-program", "owner": "shared"},
+  {"activity": "13.4.2.6", "item": "What somebody must do to earn one", "type": "people-program", "owner": "shared"},
+  {"activity": "13.4.2.6", "item": "What is given, money or otherwise, and what each is worth", "type": "people-program", "owner": "shared", "lacks": "what each thing given is worth"},
+  {"activity": "13.4.2.6", "item": "How often and when rewards are given", "type": "people-program", "owner": "shared", "lacks": "how often or when each thing is given"},
   {"activity": "13.3.4.4", "item": "The lower and upper limits each process must stay within", "type": "process-baseline", "owner": "strategy"},
   {
    "activity": "13.4.2.4",

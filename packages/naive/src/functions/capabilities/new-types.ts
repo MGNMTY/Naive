@@ -8,7 +8,6 @@
 //             person already approved is not settled here
 //   FOLDED    a draft that gets no type, and where its facts go
 //   DROPPED   a field of a draft that is not stored, and why
-//   CHOICES   both answers work, so a person picks
 //
 // new-types-test.ts holds this page to the register and the record schemas, and fails for each type until it is agreed and built.
 
@@ -168,6 +167,7 @@ export const FOLDED: Readonly<Record<string, { readonly into: string; readonly w
   "published-practice": { into: "benchmark-comparison", why: "It is known only as what the better performers in one comparison do. Its source is a reference." },
   "quality-plan": { into: "quality-characteristic, project-step, policy and decision-record", why: "A quality plan is a document. What it asserts is one trait and its limits at a time. The dates are steps of a project, the scope and standards are a policy, and the way chosen is a decision." },
   "readiness-check": { into: "survey, survey-response, metric, metric-reading, decision-record", why: "The survey holds the statements, scale, audience and dates. A response may leave the customer out, so staff can answer without a name, and each area or group has its own dated reading with how many answered. The metric's bands hold the line below which an area is not ready, and the advice to go or wait is a decision." },
+  "reward-plan": { into: "people-program and reward-given", why: "Both are shared drafts. A reward program starts, ends and is approved on its own, which people-program holds, and each reward given is a record of its own. It still lacks what each thing given is worth, and how often or when it is given." },
   "tool-or-template": { into: "knowledge-article", why: "A template in use already has a title, a use, an owner and a review date there. A tool is a configuration-item." },
 };
 
@@ -334,27 +334,5 @@ export const DROPPED: Readonly<Record<string, Readonly<Record<string, string>>>>
     "matters_to": "What somebody asked for is on the stakeholder entry and in the decision on which requests are met.",
     "judged_on": "The store keeps the day.",
     "metrics": "No waiting content asks for the link. A statement finds the figures through the metrics themselves.",
-  },
-};
-
-export const CHOICES: Readonly<Record<string, {
-  readonly question: string; readonly either: string; readonly or: string; readonly recommend: string;
-  readonly contents: readonly { readonly activity: string; readonly item: string }[];
-}>> = {
-  "reward-plan": {
-    question: "Is what the business pays, reward programs included, one compensation plan or several records?",
-    either: "One compensation plan for the business. Each reward program, such as thanking the champions of one change, is an entry in it, so everything the business pays is approved in one place.",
-    or: "One record for each reward program, pointing at the change or project it serves, beside the records of regular pay. The compensation plan is a document drawn from them.",
-    recommend: "Several records. A program starts, ends and is approved on its own, and often covers one change, while regular pay goes on. A plan of everything paid can still be drawn from the records. Whichever is chosen, what follows when a person does not do their part is a rule or a matter for their manager and not a reward.",
-    contents: [
-      { activity: "13.3.4.6", item: "How good quality work is noticed and rewarded" },
-      { activity: "13.4.1.3", item: "How champions are thanked, and who takes over when one leaves" },
-      { activity: "13.4.1.12", item: "What follows when people do their part and when they do not" },
-      { activity: "13.4.2.6", item: "What the rewards are meant to bring about" },
-      { activity: "13.4.2.6", item: "Who can earn one and who cannot" },
-      { activity: "13.4.2.6", item: "What somebody must do to earn one" },
-      { activity: "13.4.2.6", item: "What is given, money or otherwise, and what each is worth" },
-      { activity: "13.4.2.6", item: "How often and when rewards are given" },
-    ],
   },
 };

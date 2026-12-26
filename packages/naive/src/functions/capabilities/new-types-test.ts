@@ -16,7 +16,7 @@ import { type Catalog, type CatalogEntry, catalogProblems, schemaOf, type Shapes
 import { type Json, registryOf, type Schema, Validator } from "../../records/validate.ts";
 import { elements } from "./elements.ts";
 import { type Closes, type Place, proposal } from "./new-record-types.ts";
-import { CHOICES, DROPPED, FACTS, FOLDED, INPUTS } from "./new-types.ts";
+import { DROPPED, FACTS, FOLDED, INPUTS } from "./new-types.ts";
 
 type Item = { readonly state: string; readonly fields: readonly string[]; readonly holder?: string | null; readonly note?: string | null };
 type Node = Readonly<Record<string, unknown>>;
@@ -95,9 +95,9 @@ const VALUES: readonly string[] = ["service-request.kind"];
 const short = (all: readonly string[]): string => `${all.slice(0, 3).join("; ")}${all.length > 3 ? `; and ${all.length - 3} more` : ""}`;
 
 describe("the proposal", () => {
-  test("every content no record type can hold is settled once: by a type, a field, a record on main, code, another draft, a choice, or a reason to wait", () => {
+  test("every content no record type can hold is settled once: by a type, a field, a record on main, code, another draft, or a reason to wait", () => {
     const { reuse, asks, worked_out, waits, elsewhere } = proposal;
-    const listed = [Object.values(proposal.closes).flat(), proposal.adds.flatMap((a) => a.closes), reuse, asks, worked_out, waits, elsewhere, Object.values(CHOICES).flatMap((c) => c.contents)].flat().map(named);
+    const listed = [Object.values(proposal.closes).flat(), proposal.adds.flatMap((a) => a.closes), reuse, asks, worked_out, waits, elsewhere].flat().map(named);
     assert.equal(new Set(listed).size, listed.length, "a content is listed twice");
     const open = register.rows.flatMap((r) => r.contents.filter((i) => i.state !== "held" && !i.holder).map((i) => named({ activity: r.activity, item: i.item })));
     assert.deepEqual(listed.toSorted(), open.toSorted());
@@ -105,7 +105,7 @@ describe("the proposal", () => {
   test("every type has a reason to be a fact and an answer for each input that is not as it should be, and none is judged twice", () => {
     assert.deepEqual(Object.keys(FACTS).toSorted(), NEW.toSorted());
     assert.deepEqual(Object.keys(INPUTS).toSorted(), NEW.toSorted());
-    const all = [FACTS, FOLDED, CHOICES].flatMap((l) => Object.keys(l));
+    const all = [FACTS, FOLDED].flatMap((l) => Object.keys(l));
     assert.equal(new Set(all).size, all.length);
   });
   test("a field said not to be stored is not on the type", () => {
@@ -187,9 +187,12 @@ describe("the repository", () => {
     const m = proposal.reuse.filter((r) => { const i = contentOf(r.activity, r.item); return i?.holder !== r.type && !i?.fields.some((f) => f.startsWith(`${r.type}.`)); }).map(named);
     assert.ok(!m.length, short(m));
   });
-  // Either answer to a choice settles its contents, so this asks only that some record type that exists holds each one.
-  for (const [id, c] of Object.entries(CHOICES)) test(`${id}: ${c.question} Its ${c.contents.length} contents have a holder`, () => {
-    const open = c.contents.filter((x) => { const i = contentOf(x.activity, x.item); return i?.state !== "held" && !(i?.holder && onMain.has(i.holder)); });
-    assert.ok(!open.length, short(open.map(named)));
-  });
+  const fieldOf = (a: { readonly type: string; readonly field: string }): string => `${a.type}.${a.field}`;
+  for (const field of new Set(proposal.asks.map(fieldOf))) {
+    const asks = proposal.asks.filter((a) => fieldOf(a) === field);
+    test(`${field}, asked of ${asks[0]?.owner}, holds ${asks.length} contents`, () => {
+      const m = asks.filter((a) => { const i = contentOf(a.activity, a.item); return !definesPath(a.type, a.field) || (i?.holder !== a.type && !i?.fields.some((f) => f.startsWith(`${a.type}.`))); }).map(named);
+      assert.ok(!m.length, short(m));
+    });
+  }
 });
