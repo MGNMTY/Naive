@@ -76,12 +76,14 @@ export const requestId = (wants: RecordHandle, about: string): string => `wants-
 
 /** The states that say a record was taken back, across the types IT reads. */
 const TAKEN_BACK: ReadonlySet<string> = new Set(["retired", "withdrawn", "cancelled", "dropped", "superseded", "deleted", "revoked", "void", "disposed", "suspended", "not-applicable"]);
-/** The types of the inputs a record of this activity rests on that have changed since, or are gone, where the specification says that this opens the work again. */
-const movedUnder = (s: Writing, item: Item, f: Facts, place: string, id: string): readonly string[] => (f.behind ?? []).flatMap((b) => {
+/**
+ * The types of the inputs a record of this activity rests on that have changed since, or are gone, where the specification says that this
+ * opens the work again. The activity's own change to an input opens nothing, or its work would call for itself again. Work that was
+ * already done again on the newer version isn't done once more, though the person whose words rest on the older one is still asked.
+ */
+const movedUnder = (s: Writing, item: Item, f: Facts, place: string, id: string, who: "worker" | "person"): readonly string[] => (f.behind ?? []).flatMap((b) => {
   const i = b.element === s.activity && b.place === place && b.id === id ? s.inputs.find((x) => placeOf(x.record) === b.record) : undefined;
-  // The runner names the versions and not who made the newer one. An input this activity changes itself opens nothing, or its
-  // own work would call for itself again. Not built: opening the work when somebody else changed that input.
-  if (i === undefined || s.writes.some((x) => x.act === "modify" && x.record.id === i.record.id)) return [];
+  if (i === undefined || b.by === s.activity || (who === "worker" && b.redone)) return [];
   const stands = of(f, i.record).find((r) => r.id === b.input), back = b.now === null || TAKEN_BACK.has(String(stands?.value["status"]));
   // The runner names every record of a type that was read. Where this work rests on others of the type, one it leaves out opens nothing.
   const rests = item.from.flatMap(([t, rs]) => t.id === i.record.id ? rs : []);
@@ -291,7 +293,7 @@ export const asSpecified = (s: Writing, how: How): Activity => {
     const left = lacksOf(w, item, r, f, by), own = w.act === "ask" ? undefined : by === "worker" ? partOf(w).written : partOf(w).said;
     return left.length || !own || own(r, item) ? left : [by === "worker" ? "word yet of what this work adds" : "word yet from a person"];
   };
-  const due = (w: Write, item: Item, f: Facts): boolean => { const r = standing(w, item, f); return r === undefined || movedUnder(s, item, f, placeOf(kept(w)), r.id).length > 0 || leftOf(w, item, r, f, "worker").length > 0; };
+  const due = (w: Write, item: Item, f: Facts): boolean => { const r = standing(w, item, f); return r === undefined || movedUnder(s, item, f, placeOf(kept(w)), r.id, "worker").length > 0 || leftOf(w, item, r, f, "worker").length > 0; };
 
   const tasks: Record<string, Task> = {}, add = (t: Task): void => { tasks[`${s.activity}.N${Object.keys(tasks).length + 1}`] = t; };
   for (const w of s.writes) {
@@ -325,7 +327,7 @@ export const asSpecified = (s: Writing, how: How): Activity => {
       // The states in which it still waits for them: the first one, and the one that called for the work.
       const waits = new Set<unknown>([firstOf(w.record, "status"), ...(w.act === "modify" ? [s.inputs.find((i) => i.record.id === w.record.id)?.calls?.["status"]] : [])]);
       // What only they can say is asked again when what it rests on has changed.
-      const again = (item: Item, r: Rec, f: Facts): boolean => movedUnder(s, item, f, placeOf(w.record), r.id).some((type) => theirs.some((p) => p !== "status" && w.fields[p]!.from.some((x) => x.startsWith(`${type}.`))));
+      const again = (item: Item, r: Rec, f: Facts): boolean => movedUnder(s, item, f, placeOf(w.record), r.id, "person").some((type) => theirs.some((p) => p !== "status" && w.fields[p]!.from.some((x) => x.startsWith(`${type}.`))));
       const question = {
         title: `Ask a person about the ${w.record.id}`, fill,
         asks: { id: `it/${s.activity}/${w.record.id}`, text: part.question ?? `Only you can say this about the ${w.record.id}: ${theirs.map((p) => w.fields[p]!.says).join(". ")}.` },

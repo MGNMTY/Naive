@@ -28,7 +28,7 @@ import { A_PERSON, THE_CLOCK, THE_RUN, type InputRule, type Write, type Writing 
 // The router and the agents' reach are found by path, as the engine's own tests find them, so this unit does not import a later one.
 const SRC = new URL("../../", import.meta.url).pathname;
 await import(join(SRC, "router/router.ts"));
-const { functionWrites } = (await import(join(SRC, "engine/agents/reach.ts"))) as { readonly functionWrites: (fn: string) => string[] };
+const { functionWrites } = (await import(join(SRC, "engine/agents/reach.ts"))) as { readonly functionWrites: (_fn: string) => string[] };
 
 /** The person who answers in every run. */
 export const PERSON = "test-founder";
@@ -114,8 +114,9 @@ const dayFor = (s: Node, today: string): Json | undefined => {
 /**
  * The record a write is to leave, as one of the two stand-ins would give it. `clean` is the model's second answer, once
  * the first was refused: the reference and the day are right, and what only a person can say is left out where the record can be kept without it.
+ * Where the refusal lists the ids a reference may name (`may`), it takes one of those.
  */
-const offered = (w: Write, giver: "model" | "clean" | "person", round: Round, business: readonly Record$[], today: string): Record<string, Json> => {
+const offered = (w: Write, giver: "model" | "clean" | "person", round: Round, business: readonly Record$[], today: string, may: readonly string[] = []): Record<string, Json> => {
   const type = w.record.id;
   const say = (round: Round): Say => (at, s) => {
     const rule = ruleAt(w, at);
@@ -128,7 +129,8 @@ const offered = (w: Write, giver: "model" | "clean" | "person", round: Round, bu
     if (by === "worker") return said(type, "model", round)(at, s);
     if (by === "person") return said(type, giver === "person" ? "person" : "nobody", round)(at, s);
     if (giver === "model") return by === "reference" ? "test-nowhere" : said(type, "nobody", round)(at, s);
-    return by === "reference" ? idsFrom(rule[1], business)[0] ?? (at.endsWith("citations[].ref") ? business[0]?.id : undefined) : dayFor(s, today);
+    const ids = by === "reference" ? idsFrom(rule[1], business) : [];
+    return by === "reference" ? ids.find((x) => may.some((y) => y === x)) ?? ids[0] ?? (at.endsWith("citations[].ref") ? business[0]?.id : undefined) : dayFor(s, today);
   };
   const paths = Object.keys(w.fields), sample = sampleOf(w.record, paths, say(round));
   // Another word of a list may ask for fields the specification does not name, so there the first word stays.
@@ -197,7 +199,7 @@ export const runAlone = async (s: Writing, a: Activity, runs: readonly [Run, ...
     const wanted = /Write only the one record whose id is \\+"(.*?)\\+"/.exec(last)?.[1], asks = s.writes.filter((w) => w.act === "ask");
     if (last.includes(`JSON array of ${placeOf(Request)} records`)) return { text: JSON.stringify(asks.filter((w) => wanted === undefined || asks.length === 1 || wanted.endsWith(w.record.id) || w === asks.filter((x) => wanted.startsWith(`wants-${x.record.id}-`)).toSorted((x, y) => y.record.id.length - x.record.id.length)[0]).slice(0, wanted === undefined ? asks.length : 1).map((w) => ({ ...requested(w, now.round), ...(wanted === undefined ? {} : { id: wanted }) }))), calls: [], usage: null, model: "stand-in" };
     const answers = own.filter((w) => last.includes(`JSON array of ${placeOf(w.record)} records`)).map((w) => {
-      const v = offered(w, last.includes("Your last answer was refused:") ? "clean" : "model", now.round, now.business, now.now);
+      const v = offered(w, last.includes("Your last answer was refused:") ? "clean" : "model", now.round, now.business, now.now, /it may name only ([a-z0-9, -]+)/.exec(last)?.[1]?.split(", ") ?? []);
       const about = /Write only the one record whose (\w+) is \\+"(.*?)\\+"/.exec(last);
       const id = about?.[1] === "id" ? about[2]! : w.act === "modify" ? idOf(w.record) : `test-new-${w.record.id}`;
       const kept = { ...v, ...("id" in v || (about && onlyIdOf(placeOf(w.record)) === null) ? { id } : {}), ...(about && about[1] !== "id" ? { [about[1]!]: about[2]! } : {}) };

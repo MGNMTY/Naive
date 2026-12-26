@@ -1308,23 +1308,28 @@
    "alternative": "Business case workbook for an IT project",
    "basis": "sourced",
    "source": "https://www.its.ms.gov/sites/default/files/ServicesPDFs/IT-Project-Business-Case-Workbook.pdf",
-   "writes": [],
+   "writes": [
+    "project",
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "The situation today and why it cannot stay as it is",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.reasons[].claim with the kind context holds the situation the choice rests on, and its citations point to the readings and incidents behind it.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.reasons[].claim"
+     ]
     },
     {
      "item": "What would be delivered if the money is spent",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project.deliverables[] lists what the work will produce, on a project that stays proposed until the case is approved.",
-     "fields": [],
-     "holder": "project"
+     "fields": [
+      "project.deliverables[]"
+     ]
     },
     {
      "item": "The other ways to solve it and why each was turned down",
@@ -1336,11 +1341,12 @@
     },
     {
      "item": "What it costs to put in",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project.budget.value holds the sum asked for, which finance's budget then carries by month.",
-     "fields": [],
-     "holder": "project"
+     "fields": [
+      "project.budget.value"
+     ]
     },
     {
      "item": "What it costs to keep running each year after that",
@@ -1352,11 +1358,12 @@
     },
     {
      "item": "The benefits, each with the measure that would show it",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project.benefits[].metric and project.benefits[].target tie each benefit to a number somebody can read later.",
-     "fields": [],
-     "holder": "project"
+     "fields": [
+      "project.benefits[].target"
+     ]
     },
     {
      "item": "What each benefit is worth in money, so the payback time can be worked out",
@@ -1368,11 +1375,12 @@
     },
     {
      "item": "Who said yes or no, and when",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.decided_at and decision-record.provenance.approved_by record the person and the day, and the project points back to the decision.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.provenance.approved_by"
+     ]
     }
    ]
   },
@@ -4052,7 +4060,10 @@
    "alternative": "Service level requirements, one page per service",
    "basis": "sourced",
    "source": "https://wiki.en.it-processmaps.com/index.php/Checklist_Service_Level_Requirements_(SLR)",
-   "writes": [],
+   "writes": [
+    "service",
+    "requirement"
+   ],
    "contents": [
     {
      "item": "Who uses the service and which of their work stops without it",
@@ -4064,11 +4075,12 @@
     },
     {
      "item": "The days and hours the service has to be up",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "service.operating_schedule.days with its from, to and timezone holds the hours, and its note says what happens outside them.",
-     "fields": [],
-     "holder": "service"
+     "fields": [
+      "service.operating_schedule.days"
+     ]
     },
     {
      "item": "How much downtime and how slow an answer the users can live with",
@@ -4817,7 +4829,9 @@
    "alternative": "Benefit achievement plan with yearly results",
    "basis": "sourced",
    "source": "https://aqua.kingcounty.gov/council/clerk/OldOrdsMotions/Motion%2014006.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "The main gain each project was started for",
@@ -4877,11 +4891,12 @@
     },
     {
      "item": "Whether the reason for funding it proved true",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.outcomes[].result marks the outcome expected when the money was approved as met, partly met or missed.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.outcomes[].result"
+     ]
     }
    ]
   },
@@ -5420,7 +5435,10 @@
    "alternative": "Review outcome for a troubled project or service",
    "basis": "sourced",
    "source": "https://webarchive.library.unt.edu/web/20120915082322id_/http://www.cio.gov/documents/H-Corrective-Action-Plan.docx",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "project"
+   ],
    "contents": [
     {
      "item": "The warning that brought the project or service up for review",
@@ -5432,27 +5450,30 @@
     },
     {
      "item": "The facts read before deciding: value, cost, dates, new technology",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.candidates[].evidence[] lists the records each option rests on, and what is newly possible can be among them.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.candidates[].evidence[]"
+     ]
     },
     {
      "item": "The ways open: go on, reshape, pause or stop",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.candidates[].why lets each way be argued in its proposer's words before one is taken.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.candidates[].why"
+     ]
     },
     {
      "item": "What was decided and why",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.answer names the way taken and the reasons beside it say why; only a person can settle it, which fits a choice to stop spending.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.answer"
+     ]
     },
     {
      "item": "Which budget lines and project dates change because of it",
@@ -5480,11 +5501,12 @@
     },
     {
      "item": "What should be better afterwards and when that is looked at",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.outcomes[].by sets the day the expected change should be visible, after which the result is owed.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.outcomes[].by"
+     ]
     }
    ]
   },
@@ -5792,7 +5814,10 @@
    "alternative": "Trial findings report",
    "basis": "sourced",
    "source": "https://www.gov.uk/government/publications/ai-coding-assistant-trial/ai-coding-assistant-trial-uk-public-sector-findings-report",
-   "writes": [],
+   "writes": [
+    "pre-registration",
+    "research-synthesis"
+   ],
    "contents": [
     {
      "item": "Each result beside the line it had to pass",
@@ -5804,19 +5829,21 @@
     },
     {
      "item": "How the evidence was gathered and from how many people or runs",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "research-synthesis.population and methods[] say who was studied and how, which is what gives the result its weight.",
-     "fields": [],
-     "holder": "research-synthesis"
+     "fields": [
+      "research-synthesis.population"
+     ]
     },
     {
      "item": "What the people who tried it said",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "research-synthesis.findings[].supported_by[] ties what users reported to the interviews or counts behind it.",
-     "fields": [],
-     "holder": "research-synthesis"
+     "fields": [
+      "research-synthesis.findings[].supported_by[]"
+     ]
     },
     {
      "item": "What the trial really cost, licences and hours included",
@@ -5828,11 +5855,12 @@
     },
     {
      "item": "What the trial cannot tell, and why",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "research-synthesis.limitations is one field for just this, such as a missing month of data or guessed time savings.",
-     "fields": [],
-     "holder": "research-synthesis"
+     "fields": [
+      "research-synthesis.limitations"
+     ]
     },
     {
      "item": "What spoke against the idea, side effects included",
@@ -5844,19 +5872,21 @@
     },
     {
      "item": "The verdict and what was done because of it",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "pre-registration.verdict.action_taken says whether the business went on, changed course or stopped, with a why.",
-     "fields": [],
-     "holder": "pre-registration"
+     "fields": [
+      "pre-registration.verdict.action_taken"
+     ]
     },
     {
      "item": "What was learned that other work can use, whichever way it went",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "research-synthesis.conclusion is what the business takes from all of it in plain words, so a trial that failed still leaves something others can use.",
-     "fields": [],
-     "holder": "research-synthesis"
+     "fields": [
+      "research-synthesis.conclusion"
+     ]
     }
    ]
   },
@@ -11582,7 +11612,10 @@
    "alternative": "Technology investment plan",
    "basis": "sourced",
    "source": "https://watech.wa.gov/sites/default/files/2023-11/121appendix-May-30-2018.docx",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "project"
+   ],
    "contents": [
     {
      "item": "The problem to solve and what is in and out",
@@ -11594,19 +11627,21 @@
     },
     {
      "item": "The approach chosen and the ones turned down",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.options[] keeps every approach considered beside decision-record.answer, so a later reader sees what was refused.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.answer"
+     ]
     },
     {
      "item": "The phases, with what each one hands over",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project.milestones[].name and milestones[].due hold the phases and their dates, and project.deliverables[] what the work will produce.",
-     "fields": [],
-     "holder": "project"
+     "fields": [
+      "project.milestones[].name"
+     ]
     },
     {
      "item": "What it will cost to build",
@@ -11650,7 +11685,10 @@
    "alternative": "Software lifecycle plan",
    "basis": "sourced",
    "source": "https://www.oregon.gov/eis/Documents/107-004-010_software_PR_draft%2020260406%20for%20comment.pdf",
-   "writes": [],
+   "writes": [
+    "configuration-item",
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "What is in use today",
@@ -11678,11 +11716,12 @@
     },
     {
      "item": "The day it is to be switched off and what takes its place",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "configuration-item.planned_retirement holds the date it is to be switched off and the item that replaces it; its status can only say retired once that has happened.",
-     "fields": [],
-     "holder": "configuration-item"
+     "fields": [
+      "configuration-item.planned_retirement"
+     ]
     },
     {
      "item": "What each replacement will cost and what the figure rests on",
@@ -11710,11 +11749,12 @@
     },
     {
      "item": "Why a solution moves from one stage to the next",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.reasons[].claim holds the reason a person moved a solution on, such as cost or the end of support.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.reasons[].claim"
+     ]
     }
    ]
   },
@@ -12430,7 +12470,10 @@
    "alternative": "Delivery plan for one build",
    "basis": "sourced",
    "source": "https://swehb.nasa.gov/display/SWEHBVD/5.08+-+SDP-SMP+-+Software+Development+-+Management+Plan",
-   "writes": [],
+   "writes": [
+    "handoff",
+    "change-request"
+   ],
    "contents": [
     {
      "item": "What this version will and will not carry",
@@ -12442,11 +12485,13 @@
     },
     {
      "item": "The work cut into pieces, each with who holds it",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "handoff.role names the role that holds one piece of work and handoff.inputs[] what it needs before it can start.",
-     "fields": [],
-     "holder": "handoff"
+     "fields": [
+      "handoff.role",
+      "handoff.inputs[]"
+     ]
     },
     {
      "item": "The stages the work goes through",
@@ -12474,11 +12519,12 @@
     },
     {
      "item": "How each piece is checked and by whom",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "handoff.done_criteria[].check holds the command or the question that settles each piece, and done_criteria[].reviewer who answers it.",
-     "fields": [],
-     "holder": "handoff"
+     "fields": [
+      "handoff.done_criteria[].check"
+     ]
     },
     {
      "item": "What the checks showed",
@@ -12506,7 +12552,10 @@
    "alternative": "Maintenance and patching schedule",
    "basis": "sourced",
    "source": "https://www.nrc.gov/docs/ML1032/ML103230386.pdf",
-   "writes": [],
+   "writes": [
+    "handoff",
+    "change-request"
+   ],
    "contents": [
     {
      "item": "The software under maintenance and which version is in use",
@@ -12526,11 +12575,12 @@
     },
     {
      "item": "Why each change is made, to put a fault right, follow a change outside, improve what works or prevent a fault",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "change-request.reason says why the change is worth doing now, which is where a reader tells a repair from an improvement.",
-     "fields": [],
-     "holder": "change-request"
+     "fields": [
+      "change-request.reason"
+     ]
     },
     {
      "item": "Which faults have been put right, and in which version",
@@ -12542,11 +12592,12 @@
     },
     {
      "item": "How each fix is tested before it goes back into use",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "handoff.done_criteria[].kind has self-proof, the change exercised for real, and conformance, an objective check, so a fix carries its own test.",
-     "fields": [],
-     "holder": "handoff"
+     "fields": [
+      "handoff.done_criteria[].kind"
+     ]
     },
     {
      "item": "How often parts are updated and looked over",
