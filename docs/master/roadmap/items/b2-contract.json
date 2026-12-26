@@ -19,6 +19,7 @@
     "printed-definition",
     "owed-names-count",
     "process-contracts",
-    "record-schemas"
+    "record-schemas",
+    "strategy-document-fields"
   ]
 }
