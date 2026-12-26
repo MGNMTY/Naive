@@ -148,7 +148,7 @@
     "acceptance": [
       "packages/naive/src/checks/needed-record-types-strategy-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2ddb396a06991943a2fe61c3e10730a397ac2a01",
     "frozen": [
       "packages/naive/src/checks/needed-record-types-strategy-test.ts",
       "packages/naive/src/checks/needed-record-types.ts",
