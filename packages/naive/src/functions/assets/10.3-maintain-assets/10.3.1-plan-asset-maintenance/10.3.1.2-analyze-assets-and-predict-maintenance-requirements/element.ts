@@ -24,8 +24,11 @@ export const e10_3_1_2: Element = {
     sure: proposed({ none: "no record says how sure the forecast is" }, TEMPLATE_DRAFT),
     error: proposed({ record: WorkOrder }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: MaintenanceForecast, type: "computed", place: "inside", by: MaintenanceForecastComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: MaintenanceForecast, type: "computed", place: "inside", by: MaintenanceForecastComputation },
+    { record: MaintenancePlan, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored","computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: FixedAsset, place: "inside" },
     { record: WorkOrder, place: "inside" },
