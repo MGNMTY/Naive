@@ -4,7 +4,7 @@ Up: [store](../README.md)
 
 ## What this is
 
-A business's records on Postgres, for the hosted Naive platform. Each business has a database of its own, and the tables decide who is asking and what they may see and change, so a mistake in our own code cannot show one business to another. Naive's processes run on it through [`postgres-keeper.ts`](../../engine/program/README.md).
+A business's records on Postgres, for the hosted Naive platform (EE-546). Each business is to have a database of its own (EE-559), and in any database the tables decide who is asking and what they may see and change, so a mistake in our own code cannot show one business to another. Naive's processes run on it through [`postgres-keeper.ts`](../../engine/program/README.md).
 
 ## Where things are
 
