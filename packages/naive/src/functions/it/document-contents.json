@@ -4,9 +4,9 @@
  "function": "it",
  "baseline": {
   "items": 1826,
-  "held": 220,
+  "held": 340,
   "partly": 77,
-  "absent": 1529,
+  "absent": 1409,
   "noHolder": 229,
   "uncovered": 0
  },
@@ -175,24 +175,28 @@
    "basis": "sourced",
    "source": "https://arcgisportal.baltimorepolice.org/gisunit/pdfs/Business_Needs_Statement.pdf",
    "writes": [
-    "it-customer-need"
+    "it-customer-need",
+    "requirement"
    ],
    "contents": [
     {
      "item": "The business goal each need comes from",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "requirement.derives_from[] takes goal ids and measure ids, so a need with no goal behind it shows up as an empty list.",
-     "fields": [],
-     "holder": "requirement"
+     "fields": [
+      "requirement.derives_from[]"
+     ]
     },
     {
      "item": "What the systems must let the business do, and how anyone would check it",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "requirement.statement holds the thing that must be true and requirement.verified_by.kind says whether a check, evidence or a person proves it.",
-     "fields": [],
-     "holder": "requirement"
+     "fields": [
+      "requirement.statement",
+      "requirement.verified_by.kind"
+     ]
     },
     {
      "item": "Which functions and roles need it",
@@ -325,23 +329,28 @@
    "alternative": "Vision section of the IT strategic plan",
    "basis": "sourced",
    "source": "https://www.oregon.gov/eis/Documents/EIS-Agency-IT-Strategic-Plan-Template-and-Guide.pdf",
-   "writes": [],
+   "writes": [
+    "goal"
+   ],
    "contents": [
     {
      "item": "What is true of the business's IT when the vision is reached, and by what year",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "goal.end_state and goal.horizon hold it on a goal of kind function, while the vision record is the one statement for the whole business.",
-     "fields": [],
-     "holder": "goal"
+     "fields": [
+      "goal.end_state",
+      "goal.horizon"
+     ]
     },
     {
      "item": "The business goals that drive it",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "goal.parent ties the IT goal to the business goal it serves, so the drivers are a link and not a copied list.",
-     "fields": [],
-     "holder": "goal"
+     "fields": [
+      "goal.parent"
+     ]
     },
     {
      "item": "The rules every later choice of system is held to",
@@ -353,11 +362,12 @@
     },
     {
      "item": "The few measures that would show it is getting closer",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "goal.measures[].target gives each measure its line to reach, which is what turns the picture into something checkable.",
-     "fields": [],
-     "holder": "goal"
+     "fields": [
+      "goal.measures[].target"
+     ]
     },
     {
      "item": "What IT will not build, buy or hand to an agent",
@@ -637,47 +647,56 @@
    "alternative": "IT scorecard",
    "basis": "sourced",
    "source": "https://opb.georgia.gov/document/publication/performance-measure-template/download",
-   "writes": [],
+   "writes": [
+    "metric"
+   ],
    "contents": [
     {
      "item": "The question each indicator answers and what a bad reading would make the business do",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "metric.information_need holds the question and metric.decision_criteria the reading that would change a decision.",
-     "fields": [],
-     "holder": "metric"
+     "fields": [
+      "metric.information_need",
+      "metric.decision_criteria"
+     ]
     },
     {
      "item": "The sum behind each figure, such as IT cost over revenue, upkeep over new work, or hours down",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "metric.measurement_function is written so that a reader could work the figure out again from the records.",
-     "fields": [],
-     "holder": "metric"
+     "fields": [
+      "metric.measurement_function"
+     ]
     },
     {
      "item": "The records each figure is read from",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "metric.sources[] lists record routes, so spend, incidents and services can each be named as an input.",
-     "fields": [],
-     "holder": "metric"
+     "fields": [
+      "metric.sources[]"
+     ]
     },
     {
      "item": "The target and the readings that count as a warning and as a breach",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "metric.target.value, metric.bands.warning and metric.bands.breach hold the three lines and which way is better.",
-     "fields": [],
-     "holder": "metric"
+     "fields": [
+      "metric.target.value"
+     ]
     },
     {
      "item": "How often each is read and who answers for it",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "metric.frequency runs from every run to yearly, and metric.owner answers for both the definition and the reading.",
-     "fields": [],
-     "holder": "metric"
+     "fields": [
+      "metric.frequency",
+      "metric.owner"
+     ]
     },
     {
      "item": "What the figure leaves out or gets wrong",
@@ -849,7 +868,9 @@
    "alternative": "Modernization action plan",
    "basis": "sourced",
    "source": "https://howardcountymd.gov/resource/2015itstrategicplandtcs",
-   "writes": [],
+   "writes": [
+    "strategic-initiative"
+   ],
    "contents": [
     {
      "item": "What was found wrong with how IT runs today, with the proof",
@@ -893,11 +914,12 @@
     },
     {
      "item": "What the change will cost and which budget pays",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "strategic-initiative.budget.amount and strategic-initiative.budget.source give the sum and the budget it is drawn from.",
-     "fields": [],
-     "holder": "strategic-initiative"
+     "fields": [
+      "strategic-initiative.budget.amount"
+     ]
     },
     {
      "item": "The old systems to switch off, the date and what replaces each",
@@ -1069,7 +1091,9 @@
    "alternative": "IT project scorecard",
    "basis": "sourced",
    "source": "https://pace.edu/sites/default/files/files/ITS/pmo/PMO%20Rubric%20v5.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "Each opportunity, what pointed to it and what could be done",
@@ -1137,7 +1161,9 @@
    "alternative": "Alternatives analysis and target architecture",
    "basis": "sourced",
    "source": "https://watech.wa.gov/sites/default/files/2026-03/Future%20State%20Alternatives%20Analysis%20and%20Target%20Architecture%20Template%20v1.0.docx",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "What any design has to satisfy",
@@ -1149,11 +1175,12 @@
     },
     {
      "item": "The designs on the table, buying one and changing nothing among them",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.candidates[].label and its evidence hold each option, whether a person or an agent put it forward.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.candidates[].label"
+     ]
     },
     {
      "item": "The tests the designs are compared on",
@@ -1507,7 +1534,8 @@
    "basis": "sourced",
    "source": "https://wiki.en.it-processmaps.com/index.php/Checklist_Service_Level_Requirements_(SLR)",
    "writes": [
-    "it-customer-need"
+    "it-customer-need",
+    "requirement"
    ],
    "contents": [
     {
@@ -1528,11 +1556,12 @@
     },
     {
      "item": "The goal that makes each requirement worth paying for",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "requirement.derives_from[] lists the goal or measure ids the requirement comes from, so a need with no goal behind it shows at once",
-     "fields": [],
-     "holder": "requirement"
+     "fields": [
+      "requirement.derives_from[]"
+     ]
     },
     {
      "item": "What the business loses when the service is poor or down",
@@ -1578,7 +1607,9 @@
    "alternative": "Capacity plan with the demand forecast as its first part",
    "basis": "sourced",
    "source": "https://wiki.en.it-processmaps.com/index.php/Checklist_Capacity_Plan",
-   "writes": [],
+   "writes": [
+    "forecast"
+   ],
    "contents": [
     {
      "item": "How much each service is used today, counted and not guessed",
@@ -1598,11 +1629,12 @@
     },
     {
      "item": "The hires, launches and customer growth the figures take for granted",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "forecast.assumptions[] holds what has to be true for the figures to hold, one plain sentence each",
-     "fields": [],
-     "holder": "forecast"
+     "fields": [
+      "forecast.assumptions[]"
+     ]
     },
     {
      "item": "The records, outside research and user feedback the figures were drawn from",
@@ -1738,7 +1770,9 @@
    "alternative": "Service level chapter inside each catalog entry",
    "basis": "sourced",
    "source": "https://www.oregon.gov/eis/data-center-services/Documents/eis-ss-enterprise-technology-services-service-level-agreement.pdf",
-   "writes": [],
+   "writes": [
+    "service-level"
+   ],
    "contents": [
     {
      "item": "Which IT service the levels are for",
@@ -1750,27 +1784,30 @@
     },
     {
      "item": "Each thing that is measured and the line it must reach",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "service-level.targets[].target holds the line as it is written to whoever was promised it, beside measures and window",
-     "fields": [],
-     "holder": "service-level"
+     "fields": [
+      "service-level.targets[].target"
+     ]
     },
     {
      "item": "How each figure is worked out and from which tool or record",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "service-level.targets[].method is defined as how the target is measured and from which record or tool",
-     "fields": [],
-     "holder": "service-level"
+     "fields": [
+      "service-level.targets[].method"
+     ]
     },
     {
      "item": "What is left out of the sum, such as agreed maintenance",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "service-level.exclusions[] lists what does not count against a target and names planned maintenance as its first example",
-     "fields": [],
-     "holder": "service-level"
+     "fields": [
+      "service-level.exclusions[]"
+     ]
     },
     {
      "item": "What the service reached before the target was set",
@@ -1798,11 +1835,12 @@
     },
     {
      "item": "How often the results are put in front of whoever decides",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "service-level.review_cycle holds how often performance is reviewed with whoever it was promised to, from monthly to yearly",
-     "fields": [],
-     "holder": "service-level"
+     "fields": [
+      "service-level.review_cycle"
+     ]
     }
    ]
   },
@@ -2118,7 +2156,9 @@
    "alternative": "Interview notes confirmed by the head of the group",
    "basis": "sourced",
    "source": "https://www.oregon.gov/eis/Documents/EIS-Agency-IT-Strategic-Plan-Template-and-Guide.pdf",
-   "writes": [],
+   "writes": [
+    "requirement"
+   ],
    "contents": [
     {
      "item": "What the group means to reach, in its own words",
@@ -2146,11 +2186,12 @@
     },
     {
      "item": "What each aim will ask of the business's systems",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "requirement.statement holds what must be true, with derives_from[] pointing at the aim and constrains[] at the IT function",
-     "fields": [],
-     "holder": "requirement"
+     "fields": [
+      "requirement.statement"
+     ]
     },
     {
      "item": "The day each of those things is needed",
@@ -2254,7 +2295,9 @@
    "alternative": "Short talk at a team meeting with one page left behind",
    "basis": "sourced",
    "source": "https://www.admin.sc.gov/sites/admin/files/Documents/PMOOTIS/IT_Shared_Services_Overview.pdf",
-   "writes": [],
+   "writes": [
+    "artifact"
+   ],
    "contents": [
     {
      "item": "What IT is trying to do and which business goal each aim serves",
@@ -2306,11 +2349,12 @@
     },
     {
      "item": "Which groups the briefing is written for",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "artifact.audience[] lists who a made document is for, from the one audience vocabulary",
-     "fields": [],
-     "holder": "artifact"
+     "fields": [
+      "artifact.audience[]"
+     ]
     },
     {
      "item": "Who it reached, by what route and on which day",
@@ -2474,7 +2518,9 @@
    "alternative": "Corrective action report written for each serious breach",
    "basis": "sourced",
    "source": "https://www.contractsfinder.service.gov.uk/Notice/Attachment/957b21e8-05a2-48d7-977f-8d6635c22351",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "Each missed target and by how much it was missed",
@@ -2518,11 +2564,12 @@
     },
     {
      "item": "The choice for each breach: fix the cause, live with it or change the promise",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.answer holds what a person chose from options[], which is the breach decision this activity was designed to write",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.answer"
+     ]
     },
     {
      "item": "The steps that put it right, each with one name and a date",
@@ -2618,7 +2665,9 @@
    "alternative": "Standing page read before each review meeting",
    "basis": "sourced",
    "source": "https://wiki.en.it-processmaps.com/index.php/Checklist_Service_Level_Report",
-   "writes": [],
+   "writes": [
+    "artifact"
+   ],
    "contents": [
     {
      "item": "Who the report is for",
@@ -2830,7 +2879,10 @@
    "alternative": "Digital strategy with its yearly action plan",
    "basis": "sourced",
    "source": "https://www.undp.org/sites/g/files/zskgke326/files/2023-10/mapa_puta_eng.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "strategic-initiative"
+   ],
    "contents": [
     {
      "item": "How work and customers will be served once software and agents carry most of it",
@@ -2850,19 +2902,21 @@
     },
     {
      "item": "The few areas to change first and the business goal each one serves",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "strategic-initiative.serves[] lists the goal ids, so an area of change with no goal under it is visible",
-     "fields": [],
-     "holder": "strategic-initiative"
+     "fields": [
+      "strategic-initiative.serves[]"
+     ]
     },
     {
      "item": "The stages of the change with what will be true at the end of each and by when",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "strategic-initiative.milestones[].name is worded as what is true when it is reached, and the due date sits next to it",
-     "fields": [],
-     "holder": "strategic-initiative"
+     "fields": [
+      "strategic-initiative.milestones[].name"
+     ]
     },
     {
      "item": "The figure each change starts from, beside the figure it must reach",
@@ -2906,7 +2960,9 @@
    "alternative": "Goals cascade from business goals to IT objectives",
    "basis": "sourced",
    "source": "https://texashistory.unt.edu/ark:/67531/metapth1030396/m2/1/high_res_d/Agency_Strategic_Plan_FY2011-15.pdf",
-   "writes": [],
+   "writes": [
+    "strategic-initiative"
+   ],
    "contents": [
     {
      "item": "The business goal that a piece of IT work is there to help",
@@ -2918,11 +2974,12 @@
     },
     {
      "item": "What the IT work changes so that the goal becomes easier to reach",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "strategic-initiative.why says in one sentence what the work changes, which is the contribution when it is written in business words",
-     "fields": [],
-     "holder": "strategic-initiative"
+     "fields": [
+      "strategic-initiative.why"
+     ]
     },
     {
      "item": "The person on the business side who shares the result with whoever runs the IT work",
@@ -2950,11 +3007,12 @@
     },
     {
      "item": "What would show, before the end, that the work is helping",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "strategic-initiative.milestones[].evidence_route points at the record that proves a stage was reached, so progress is not a matter of opinion",
-     "fields": [],
-     "holder": "strategic-initiative"
+     "fields": [
+      "strategic-initiative.milestones[].evidence_route"
+     ]
     },
     {
      "item": "What has been taken for granted and would undo the plan if it were false",
@@ -3052,7 +3110,10 @@
    "alternative": "IT strategic plan progress report",
    "basis": "sourced",
    "source": "https://www.oregon.gov/eis/Documents/EIS-Agency-IT-Strategic-Plan-Template-and-Guide.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "strategic-initiative"
+   ],
    "contents": [
     {
      "item": "How far each piece of planned IT work has come and which stages were missed",
@@ -3104,11 +3165,12 @@
     },
     {
      "item": "What will be changed in the plan for the coming year, and why",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.reasons[].claim gives the grounds for each change of course, which a note on the initiative would lose at the next edit",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.reasons[].claim"
+     ]
     }
    ]
   },
@@ -3838,7 +3900,9 @@
    "alternative": "Architecture compliance review",
    "basis": "sourced",
    "source": "https://interoperable-europe.ec.europa.eu/sites/default/files/document/2018-10/ESS_Enterprise%20Architecture%20Reference%20Framework_Version%201.0_A7_Compliance%20review.docx",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "What the project sets out to deliver, as the reviewer understood it",
@@ -3914,31 +3978,37 @@
    "alternative": "IT service strategy on one page",
    "basis": "sourced",
    "source": "https://www.oregon.gov/employ/Agency/Documents/2026/2023-2027%20IT%20Services%20Strategic%20Plan.pdf",
-   "writes": [],
+   "writes": [
+    "goal"
+   ],
    "contents": [
     {
      "item": "What the business wants its IT services to be like in a few years",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "goal.end_state says what is true once a goal is reached, so the picture of the services to aim at has a home on a function goal.",
-     "fields": [],
-     "holder": "goal"
+     "fields": [
+      "goal.end_state"
+     ]
     },
     {
      "item": "Each service goal with the figure that shows it is met and the day it is due",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "goal.measures[].target holds the figure and goal.due the day, which is all a service goal needs to be checked.",
-     "fields": [],
-     "holder": "goal"
+     "fields": [
+      "goal.measures[].target",
+      "goal.due"
+     ]
     },
     {
      "item": "The business goal each service goal helps to reach",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "goal.parent names the goal this one serves, so a service goal with no business reason shows up as a root.",
-     "fields": [],
-     "holder": "goal"
+     "fields": [
+      "goal.parent"
+     ]
     },
     {
      "item": "Where the services are strong and weak today, with proof",
@@ -4050,39 +4120,45 @@
    "alternative": "Service catalog entry, one sheet per service",
    "basis": "sourced",
    "source": "https://events.educause.edu/sites/default/files/library/presentations/EC151/SESS22/EDUCAUSE_service_offering_template.docx",
-   "writes": [],
+   "writes": [
+    "service"
+   ],
    "contents": [
     {
      "item": "What each service does, in the words of the people who use it",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "service.description is written in plain words for the people who use the service, which is the heart of a catalog entry.",
-     "fields": [],
-     "holder": "service"
+     "fields": [
+      "service.description"
+     ]
     },
     {
      "item": "Who may ask for it and on what condition",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "service.eligibility holds who may ask for the service and on what condition.",
-     "fields": [],
-     "holder": "service"
+     "fields": [
+      "service.eligibility"
+     ]
     },
     {
      "item": "How to ask for it and where to go when it does not work",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "service.support says how a person gets help and where a request for the service goes, so one field answers both.",
-     "fields": [],
-     "holder": "service"
+     "fields": [
+      "service.support"
+     ]
     },
     {
      "item": "How long an ordinary request takes until it can be used",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "service.request_time holds how long an ordinary request takes to fulfil; service-request.fulfilled_at only shows how long past ones took.",
-     "fields": [],
-     "holder": "service"
+     "fields": [
+      "service.request_time"
+     ]
     },
     {
      "item": "What each service costs the business per month or year",
@@ -4102,11 +4178,12 @@
     },
     {
      "item": "What the service leaves out, so nobody expects it",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "service.excludes holds what the service does not cover, one each; service-offer.excludes says this only for things sold to clients.",
-     "fields": [],
-     "holder": "service"
+     "fields": [
+      "service.excludes"
+     ]
     },
     {
      "item": "Which other services it needs in order to run",
@@ -4194,7 +4271,9 @@
    "alternative": "Service management rollout plan",
    "basis": "sourced",
    "source": "https://committee.iso.org/files/live/sites/jtc1sc40/files/SM%20Plan%20template%20SC40-2%20202501",
-   "writes": [],
+   "writes": [
+    "project"
+   ],
    "contents": [
     {
      "item": "Which services the plan brings under proper management",
@@ -4230,11 +4309,12 @@
     },
     {
      "item": "The steps to put it in place, with the day each should be done",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project.milestones[].due and met show the planned and the real day of each step, under the project kind for system work.",
-     "fields": [],
-     "holder": "project"
+     "fields": [
+      "project.milestones[].due"
+     ]
     },
     {
      "item": "What each outside provider has to do for the services",
@@ -4270,7 +4350,9 @@
    "alternative": "Service desk run book",
    "basis": "sourced",
    "source": "https://its.yale.edu/sites/default/files/IncidentManagementProcessDocument_v02.pdf",
-   "writes": [],
+   "writes": [
+    "change-request"
+   ],
    "contents": [
     {
      "item": "What starts each kind of support work: a fault, a request or a question",
@@ -4314,11 +4396,12 @@
     },
     {
      "item": "How the way of working reaches its users, group by group",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "change-request.rollout_groups[].who sets out who starts first and hold_if says what would stop the spread.",
-     "fields": [],
-     "holder": "change-request"
+     "fields": [
+      "change-request.rollout_groups[].who"
+     ]
     },
     {
      "item": "Ready answers for trouble that keeps coming back",
@@ -4414,55 +4497,66 @@
    "alternative": "Measure definition card, one per figure",
    "basis": "sourced",
    "source": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-55v1.pdf",
-   "writes": [],
+   "writes": [
+    "metric"
+   ],
    "contents": [
     {
      "item": "The question each measure answers for the business",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "metric.information_need is that question in one sentence and metric.goal names the goal behind it.",
-     "fields": [],
-     "holder": "metric"
+     "fields": [
+      "metric.information_need",
+      "metric.goal"
+     ]
     },
     {
      "item": "The sum each figure is worked out by, plain enough to repeat",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "metric.measurement_function is written so that a reader can recompute the figure from the named sources.",
-     "fields": [],
-     "holder": "metric"
+     "fields": [
+      "metric.measurement_function"
+     ]
     },
     {
      "item": "Which records or tools the numbers are taken from",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "metric.sources[] lists the record routes the figure is computed from, so no number rests on memory.",
-     "fields": [],
-     "holder": "metric"
+     "fields": [
+      "metric.sources[]"
+     ]
     },
     {
      "item": "How often it is read and who answers for it",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "metric.frequency and metric.owner hold both, and the definition says to match the pace to how fast the figure can move.",
-     "fields": [],
-     "holder": "metric"
+     "fields": [
+      "metric.frequency",
+      "metric.owner"
+     ]
     },
     {
      "item": "The value to reach and the line that calls for action",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "metric.bands.breach marks the line and metric.decision_criteria says what the business does when it is crossed.",
-     "fields": [],
-     "holder": "metric"
+     "fields": [
+      "metric.decision_criteria"
+     ]
     },
     {
      "item": "How the single index of all service measures is put together, with the weight of each part",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "for an index, metric.measurement_function writes out the parts and what each one counts for, and metric.kind says derived because it is made from other measures.",
-     "fields": [],
-     "holder": "metric"
+     "fields": [
+      "metric.measurement_function",
+      "metric.kind"
+     ]
     },
     {
      "item": "What proves that a reported figure is real",
@@ -4799,7 +4893,9 @@
    "alternative": "People, agents and tools by IT service and project",
    "basis": "sourced",
    "source": "https://smartsheet.com/file/ic-it-resource-planning-9260pdfpdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "The people and agents who can do IT work and the tasks each can take",
@@ -4851,11 +4947,12 @@
     },
     {
      "item": "Why hands or money were moved from one piece of work to another",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.reasons[].claim keeps the grounds for a shift, which the new figures in the budget or the plan cannot show.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.reasons[].claim"
+     ]
     },
     {
      "item": "Who steps in when the only person or agent for a job is away",
@@ -5027,7 +5124,10 @@
    "alternative": "Alternatives analysis for a monitoring or reporting tool",
    "basis": "sourced",
    "source": "https://www.cdt.ca.gov/wp-content/uploads/policy/simm/SIMM-19B.2-Stage-2-Alternatives-Analysis-Template.docx",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "change-request"
+   ],
    "contents": [
     {
      "item": "What the tool has to be able to show, and how that will be checked",
@@ -5039,11 +5139,12 @@
     },
     {
      "item": "The tools looked at, with those already paid for among them",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.candidates[].label keeps every option on the table, the unused feature of a present tool included.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.candidates[].label"
+     ]
     },
     {
      "item": "How each option did on the same tests of fit, cost and safety",
@@ -5055,11 +5156,12 @@
     },
     {
      "item": "Which tool was taken and why",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.answer names the chosen option and the claims for and against it stay beside it.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.answer"
+     ]
     },
     {
      "item": "Which systems feed it and the least it must be allowed to read",
@@ -5071,11 +5173,12 @@
     },
     {
      "item": "How it is brought in without upsetting the systems it watches",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "change-request.rollback says how the new tool is taken out again if it slows or breaks what it measures.",
-     "fields": [],
-     "holder": "change-request"
+     "fields": [
+      "change-request.rollback"
+     ]
     },
     {
      "item": "What a reading must show before somebody acts on it",
@@ -5247,7 +5350,9 @@
    "alternative": "What technology did for the business this year",
    "basis": "sourced",
    "source": "https://oit.alabama.gov/wp-content/uploads/2026/08/FY2025_Annual-Report_FINAL.pdf",
-   "writes": [],
+   "writes": [
+    "artifact"
+   ],
    "contents": [
     {
      "item": "What technology did for each business goal",
@@ -5763,7 +5868,9 @@
    "alternative": "Case for taking a proven trial into use",
    "basis": "sourced",
    "source": "https://www.nice.org.uk/media/default/About/what-we-do/Into-practice/HTAP/HTAPBuildingaBusinessCaseResource.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "What was tried and the result that makes it worth taking up",
@@ -5799,11 +5906,12 @@
     },
     {
      "item": "The other ways to meet the same need, doing nothing among them, and why this one is better",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.candidates[].why keeps the case for every way on the table, so the one put forward is seen beside the rest.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.candidates[].why"
+     ]
     },
     {
      "item": "Whether it would still work with every user and every record",
@@ -5823,11 +5931,13 @@
     },
     {
      "item": "What is asked for, from whom and by what day",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.assigned_to and decision-record.due put the ask in front of the one who can say yes.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.assigned_to",
+      "decision-record.due"
+     ]
     }
    ]
   },
@@ -5839,15 +5949,18 @@
    "alternative": "IT capital plan",
    "basis": "sourced",
    "source": "https://bos.ocgov.com/finance/SFP2020/PDF/10.PDF",
-   "writes": [],
+   "writes": [
+    "project"
+   ],
    "contents": [
     {
      "item": "Each planned investment, marked as new or already going",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project.starts and its status proposed or active tell a new investment from one carried over.",
-     "fields": [],
-     "holder": "project"
+     "fields": [
+      "project.starts"
+     ]
     },
     {
      "item": "What each one needs in each year of the plan",
@@ -6231,31 +6344,37 @@
    "alternative": "Internal control plan",
    "basis": "sourced",
    "source": "https://public.powerdms.com/MAComptroller/documents/2669333",
-   "writes": [],
+   "writes": [
+    "goal"
+   ],
    "contents": [
     {
      "item": "Each compliance objective, worded so it can be shown true or false",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "goal.statement holds the objective. The kind function fits, since it is an end one function works to and not an end of the whole business.",
-     "fields": [],
-     "holder": "goal"
+     "fields": [
+      "goal.statement"
+     ]
     },
     {
      "item": "The law, contract or promise that makes the objective necessary",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "goal.why holds the reason in words, where the duty can be named. There is no typed link from a goal to an obligation.",
-     "fields": [],
-     "holder": "goal"
+     "fields": [
+      "goal.why"
+     ]
     },
     {
      "item": "The measure and the level that counts as met",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "goal.measures[].target holds the level and goal.measures[].unit what it is counted in.",
-     "fields": [],
-     "holder": "goal"
+     "fields": [
+      "goal.measures[].target",
+      "goal.measures[].unit"
+     ]
     },
     {
      "item": "What could stop the objective being reached",
@@ -6764,7 +6883,9 @@
    "alternative": "Security improvement plan",
    "basis": "sourced",
    "source": "https://www.nsw.gov.au/sites/default/files/2023-06/Risk_Management_Resource_FINAL.pdf",
-   "writes": [],
+   "writes": [
+    "project"
+   ],
    "contents": [
     {
      "item": "The risks each planned safeguard answers",
@@ -6784,19 +6905,21 @@
     },
     {
      "item": "The money the work may use",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project.budget.value holds it when the work is large enough to be a project. A changed setting needs none.",
-     "fields": [],
-     "holder": "project"
+     "fields": [
+      "project.budget.value"
+     ]
     },
     {
      "item": "The dates by which each safeguard is to be working",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project.milestones[].due holds each date and project.milestones[].met the day it was really reached.",
-     "fields": [],
-     "holder": "project"
+     "fields": [
+      "project.milestones[].due"
+     ]
     },
     {
      "item": "When each one is switched on and how it is undone if it breaks something",
@@ -7118,15 +7241,19 @@
    "alternative": "Security awareness program plan",
    "basis": "sourced",
    "source": "https://www.oregon.gov/eis/cyber-security-services/Documents/eis-css-HRM-ISAT-Program-Plan.pdf",
-   "writes": [],
+   "writes": [
+    "training-plan"
+   ],
    "contents": [
     {
      "item": "What each group has to be able to do, from everybody to whoever runs the systems",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "training-plan.needs[].competency holds the ability and training-plan.needs[].people[] who lacks it.",
-     "fields": [],
-     "holder": "training-plan"
+     "fields": [
+      "training-plan.needs[].competency",
+      "training-plan.needs[].people[]"
+     ]
     },
     {
      "item": "The live risks each lesson is built on, such as fake invoices",
@@ -7138,11 +7265,13 @@
     },
     {
      "item": "How it is taught and the real task it is tried on",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "training-plan.actions[].method and training-plan.actions[].practised_on hold both. On the job is a fair answer in a team of two.",
-     "fields": [],
-     "holder": "training-plan"
+     "fields": [
+      "training-plan.actions[].method",
+      "training-plan.actions[].practised_on"
+     ]
     },
     {
      "item": "How often it comes round again, and what calls for it sooner",
@@ -7162,19 +7291,22 @@
     },
     {
      "item": "How the business will know that people act differently",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "training-plan.evaluation names the measure read before and after, such as the share of trick messages that get reported.",
-     "fields": [],
-     "holder": "training-plan"
+     "fields": [
+      "training-plan.evaluation"
+     ]
     },
     {
      "item": "The time and money put aside for it",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "training-plan.hours_allowed and training-plan.budget.value set the ceiling for the whole plan.",
-     "fields": [],
-     "holder": "training-plan"
+     "fields": [
+      "training-plan.hours_allowed",
+      "training-plan.budget.value"
+     ]
     }
    ]
   },
@@ -7186,7 +7318,9 @@
    "alternative": "Risk report matrix",
    "basis": "sourced",
    "source": "https://www.nsw.gov.au/departments-and-agencies/nsw-treasury/documents-library/risk-management-toolkit/appendices",
-   "writes": [],
+   "writes": [
+    "saved-view"
+   ],
    "contents": [
     {
      "item": "Each risk report and who receives it",
@@ -7206,11 +7340,13 @@
     },
     {
      "item": "What each report shows, such as the largest risks and the treatments running late",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "saved-view.fields[] and saved-view.filters[] fix what is shown from the risk register, so the report is always drawn from the live records.",
-     "fields": [],
-     "holder": "saved-view"
+     "fields": [
+      "saved-view.fields[]",
+      "saved-view.filters[]"
+     ]
     },
     {
      "item": "Which way the risks are moving since the last report",
@@ -7390,7 +7526,9 @@
    "alternative": "Shadow IT review",
    "basis": "sourced",
    "source": "https://www.mangoapps.com/templates/inspections/shadow-it-application-discovery-review",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "Every tool and AI service in use, with the ones nobody approved",
@@ -7426,11 +7564,13 @@
     },
     {
      "item": "The verdict for each: allow, limit, replace or stop",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.answer holds the verdict and decision-record.reasons[].claim why, dated and signed by a person.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.answer",
+      "decision-record.reasons[].claim"
+     ]
     },
     {
      "item": "Which are allowed for a trial, and when that ends",
@@ -7994,7 +8134,9 @@
    "alternative": "Quarterly list of who can reach what, with each entry kept, cut or closed",
    "basis": "sourced",
    "source": "https://www.rit.edu/security/sites/rit.edu.security/files/documents/AccountManagement-checklist-2019.pdf",
-   "writes": [],
+   "writes": [
+    "configuration-item"
+   ],
    "contents": [
     {
      "item": "Every sign-in account with its one holder, shared and administrator ones too, and whether it is still needed",
@@ -8030,11 +8172,12 @@
     },
     {
      "item": "How data is scrambled in each store and on the way to it, and where it is not",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "configuration-item.encryption holds how the item protects data at rest and in transit.",
-     "fields": [],
-     "holder": "configuration-item"
+     "fields": [
+      "configuration-item.encryption"
+     ]
     },
     {
      "item": "Which guards were tried in this review, how, and what the trial showed",
@@ -8291,7 +8434,9 @@
    "alternative": "Plan of action and milestones, one line per weakness",
    "basis": "sourced",
    "source": "https://it.nc.gov/media/568/open",
-   "writes": [],
+   "writes": [
+    "project"
+   ],
    "contents": [
     {
      "item": "The failed controls, findings and risks this project is there to close",
@@ -8303,27 +8448,30 @@
     },
     {
      "item": "What will be different in the systems when it is finished",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project.deliverables[] is what it will produce and what says it is finished.",
-     "fields": [],
-     "holder": "project"
+     "fields": [
+      "project.deliverables[]"
+     ]
     },
     {
      "item": "The dates promised, and the day each was really met",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project.milestones[].due stands beside milestones[].met, so a slip shows without rewriting the promise.",
-     "fields": [],
-     "holder": "project"
+     "fields": [
+      "project.milestones[].due"
+     ]
     },
     {
      "item": "The money set aside and what has gone so far",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project.budget.value and cost_to_date.value hold the two sums; the bills themselves stay with finance.",
-     "fields": [],
-     "holder": "project"
+     "fields": [
+      "project.budget.value"
+     ]
     },
     {
      "item": "Steps that wait on an outside supplier, and the day it promised",
@@ -8655,7 +8803,9 @@
    "alternative": "Resilience improvement backlog, one line per gap with its fix",
    "basis": "sourced",
    "source": "https://privacy.wa.gov/sites/default/files/2023-12/PM-01-02-S%20IT%20Project%20Charter.pdf",
-   "writes": [],
+   "writes": [
+    "project"
+   ],
    "contents": [
     {
      "item": "The weak point it removes, and the outage, failed test or risk that showed it",
@@ -8667,11 +8817,12 @@
     },
     {
      "item": "How fast or how completely the service must come back once it is done, as a figure",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project.benefits[].target holds the number and benefits[].metric names the metric, such as hours to restore, that would show it.",
-     "fields": [],
-     "holder": "project"
+     "fields": [
+      "project.benefits[].target"
+     ]
     },
     {
      "item": "Which systems the work leaves as they are",
@@ -8683,27 +8834,30 @@
     },
     {
      "item": "The dated stages, ending in a real recovery test",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project.milestones[].due dates each stage and milestones[].met records the day the recovery test was passed.",
-     "fields": [],
-     "holder": "project"
+     "fields": [
+      "project.milestones[].due"
+     ]
     },
     {
      "item": "What it may cost in spare capacity, tools or a second supplier",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project.budget.value holds the sum set aside, with cost_to_date beside it.",
-     "fields": [],
-     "holder": "project"
+     "fields": [
+      "project.budget.value"
+     ]
     },
     {
      "item": "The one person who answers for the service being harder to knock over",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project.sponsor is the one person accountable for the benefits, and manager is kept apart from it.",
-     "fields": [],
-     "holder": "project"
+     "fields": [
+      "project.sponsor"
+     ]
     },
     {
      "item": "What it takes for granted, such as a host keeping its own promises",
@@ -9734,15 +9888,18 @@
    "alternative": "Data use case list, one line per question worth answering",
    "basis": "sourced",
    "source": "https://www.in.gov/mph/cdo/files/State-of-Indiana-OCDO-Data-Strategy-Development-Guidance-Template.pdf",
-   "writes": [],
+   "writes": [
+    "goal"
+   ],
    "contents": [
     {
      "item": "What the business wants its data to make possible",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "goal.statement says it in one sentence, and parent ties it to the business goal it serves.",
-     "fields": [],
-     "holder": "goal"
+     "fields": [
+      "goal.statement"
+     ]
     },
     {
      "item": "The questions the numbers have to answer",
@@ -9754,11 +9911,12 @@
     },
     {
      "item": "How anyone will see that the aim was reached",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "goal.measures[].target sets the figure to reach, with due for the date.",
-     "fields": [],
-     "holder": "goal"
+     "fields": [
+      "goal.measures[].target"
+     ]
     },
     {
      "item": "What the business will never do with the data it holds",
@@ -9862,7 +10020,10 @@
    "alternative": "Data use agreement for one approved request",
    "basis": "sourced",
    "source": "https://www.qmul.ac.uk/pctu/media/pragmatic-clinical-trials-pctu/events-page/documents/PCTU_TEM_IG_02_Data-Access-Request-template_v1.0.docx",
-   "writes": [],
+   "writes": [
+    "decision-record",
+    "service-request"
+   ],
    "contents": [
     {
      "item": "Which records, which fields and which years are wanted",
@@ -9898,27 +10059,30 @@
     },
     {
      "item": "The rules it was held against, and which it met",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.reasons[].citations[].ref names the policy or law behind each reason for or against, so a reader sees which rules the request was held against.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.reasons[].citations[].ref"
+     ]
     },
     {
      "item": "Yes, no or yes within limits, with the reason",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.answer holds what was settled, and its provenance keeps the reasons and who approved.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.answer"
+     ]
     },
     {
      "item": "When access stops and what becomes of any copies",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "service-request.access_ends holds the last day the data may be used, after which copies are deleted; needed_by is only when it should start.",
-     "fields": [],
-     "holder": "service-request"
+     "fields": [
+      "service-request.access_ends"
+     ]
     }
    ]
   },
@@ -10243,7 +10407,9 @@
    "alternative": "Map of where each record lives now and where it is going",
    "basis": "sourced",
    "source": "https://ets.hawaii.gov/wp-content/uploads/2012/09/EA_5.0.pdf",
-   "writes": [],
+   "writes": [
+    "change-request"
+   ],
    "contents": [
     {
      "item": "Which system each kind of record is kept in today",
@@ -10279,11 +10445,12 @@
     },
     {
      "item": "How a move is undone if records go missing",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "change-request.rollback says how the switch is reversed and the point after which it cannot be.",
-     "fields": [],
-     "holder": "change-request"
+     "fields": [
+      "change-request.rollback"
+     ]
     },
     {
      "item": "What anyone adding a new tool must respect",
@@ -10761,7 +10928,9 @@
    "alternative": "Business case with the build and buy options",
    "basis": "sourced",
    "source": "https://science.osti.gov/-/media/SCMS/Management-Systems/ITM/OIM-Template-Alternative-Analysis.docx",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "The need the solution must answer",
@@ -10773,11 +10942,12 @@
     },
     {
      "item": "The options compared, build, buy, reuse and do nothing",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.candidates[].label names each idea on the table while the choice is open, so build, buy, reuse and do nothing are four candidates of one decision.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.candidates[].label"
+     ]
     },
     {
      "item": "The criteria the options are judged on and how much each counts",
@@ -10789,11 +10959,12 @@
     },
     {
      "item": "What speaks for and against each option",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.reasons[].kind marks each claim as for, against or context and carries its citations, which holds the comparison in words.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.reasons[].kind"
+     ]
     },
     {
      "item": "What each option would cost to start and to run",
@@ -10813,11 +10984,12 @@
     },
     {
      "item": "The option chosen, by whom and when",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.answer holds the chosen option, and decided_by and decided_at beside it hold who settled it and when.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.answer"
+     ]
     }
    ]
   },
@@ -10905,7 +11077,9 @@
    "alternative": "Development tool shortlist with trial results",
    "basis": "sourced",
    "source": "https://www.gov.uk/government/publications/ai-coding-assistant-trial/ai-coding-assistant-trial-uk-public-sector-findings-report",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "What the tool or method must do, and how much each point counts",
@@ -10917,11 +11091,12 @@
     },
     {
      "item": "The tools and methods on the shortlist",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.candidates[].label names each tool under trial, with candidates[].why for the case its proposer makes.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.candidates[].label"
+     ]
     },
     {
      "item": "What was tried in the trial and what it showed",
@@ -10941,11 +11116,12 @@
     },
     {
      "item": "The tool chosen and the reason",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.answer holds the pick once a person makes it, and the reasons beside it are frozen when it is approved.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.answer"
+     ]
     },
     {
      "item": "Who has to learn it and on what real task",
@@ -11635,7 +11811,9 @@
    "alternative": "Capacity analysis of the architecture",
    "basis": "sourced",
    "source": "https://ncifrederick.cancer.gov/programs/itg/media/documents/eplc_capacity_planning_template.doc",
-   "writes": [],
+   "writes": [
+    "configuration-item"
+   ],
    "contents": [
     {
      "item": "The systems looked at and what each rests on",
@@ -11655,11 +11833,12 @@
     },
     {
      "item": "The most each system can take",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "configuration-item.capacity_limit holds the most the item can take before it slows or refuses work, with its unit, such as a plan's request quota.",
-     "fields": [],
-     "holder": "configuration-item"
+     "fields": [
+      "configuration-item.capacity_limit"
+     ]
     },
     {
      "item": "How much is used today",
@@ -11711,7 +11890,9 @@
    "alternative": "Constraints section of the requirements",
    "basis": "sourced",
    "source": "https://www.cs.uic.edu/~i440/VolereTemplate.pdf",
-   "writes": [],
+   "writes": [
+    "requirement"
+   ],
    "contents": [
     {
      "item": "What the solution must not do or must use, and why",
@@ -11763,11 +11944,12 @@
     },
     {
      "item": "How anyone can tell a constraint is kept",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "requirement.verified_by.ref names the check, evidence or person that shows the limit holds, once the limit is written as a requirement.",
-     "fields": [],
-     "holder": "requirement"
+     "fields": [
+      "requirement.verified_by.ref"
+     ]
     }
    ]
   },
@@ -11880,7 +12062,9 @@
    "alternative": "Feasibility and cost of reusing a component",
    "basis": "sourced",
    "source": "https://joinup.ec.europa.eu/sites/default/files/sc73_d02.03_reusability_factsheet_v4.00.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "The need that something already owned might meet",
@@ -11900,11 +12084,12 @@
     },
     {
      "item": "How well each part fits the need and what is missing",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.candidates[].why holds the case for reusing one part, and candidates[].evidence[] the records it rests on.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.candidates[].why"
+     ]
     },
     {
      "item": "Whether the licence and terms allow the new use",
@@ -11948,15 +12133,18 @@
    "alternative": "Communication plan for the architecture",
    "basis": "sourced",
    "source": "https://docs.google.com/document/d/1vLSJzk_Xt-SDrGU556-TJaD1AcW__Rx2/export?format=pdf",
-   "writes": [],
+   "writes": [
+    "project-stakeholder-register"
+   ],
    "contents": [
     {
      "item": "Who has to build on the architecture and where they stand",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project-stakeholder-register.attitude records where each person or firm stands today, judged from what they have done.",
-     "fields": [],
-     "holder": "project-stakeholder-register"
+     "fields": [
+      "project-stakeholder-register.attitude"
+     ]
     },
     {
      "item": "The few things they need to know, with the reason",
@@ -11968,11 +12156,12 @@
     },
     {
      "item": "How each party is told and how often",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "project-stakeholder-register.engagement says whether a party is told, asked or worked with, and frequency how often.",
-     "fields": [],
-     "holder": "project-stakeholder-register"
+     "fields": [
+      "project-stakeholder-register.engagement"
+     ]
     },
     {
      "item": "The files that carry it to the agents that write the code",
@@ -13077,15 +13266,20 @@
    "alternative": "One-page how-to for the people affected",
    "basis": "sourced",
    "source": "https://www.cms.gov/Research-Statistics-Data-and-Systems/CMS-Information-Technology/TLC/Downloads/Training-Plan.docx",
-   "writes": [],
+   "writes": [
+    "training-plan"
+   ],
    "contents": [
     {
      "item": "Who must learn what, and the level their work needs",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "training-plan.needs[].people[], training-plan.needs[].competency and training-plan.needs[].level name the person, the skill and the level.",
-     "fields": [],
-     "holder": "training-plan"
+     "fields": [
+      "training-plan.needs[].people[]",
+      "training-plan.needs[].competency",
+      "training-plan.needs[].level"
+     ]
     },
     {
      "item": "What those people can do with the system today",
@@ -13097,11 +13291,13 @@
     },
     {
      "item": "How each need is met, by trying it, coaching or a course, and on which real task",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "training-plan.actions[].method gives the way of learning and training-plan.actions[].practised_on gives the task.",
-     "fields": [],
-     "holder": "training-plan"
+     "fields": [
+      "training-plan.actions[].method",
+      "training-plan.actions[].practised_on"
+     ]
     },
     {
      "item": "Which deployment it is for, so that people learn before it reaches them",
@@ -14526,7 +14722,9 @@
    "alternative": "Training session record",
    "basis": "sourced",
    "source": "https://www.england.nhs.uk/wp-content/uploads/2018/11/training-plan-template.docx",
-   "writes": [],
+   "writes": [
+    "training-record"
+   ],
    "contents": [
     {
      "item": "The new system or release the training is about",
@@ -14578,11 +14776,13 @@
     },
     {
      "item": "Who finished it and whether they could do the task afterwards",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "One record per person holds training-record.completed_on and training-record.result.success.",
-     "fields": [],
-     "holder": "training-record"
+     "fields": [
+      "training-record.completed_on",
+      "training-record.result.success"
+     ]
     }
    ]
   },
@@ -15223,7 +15423,9 @@
    "alternative": "Environments and locations diagram",
    "basis": "standard",
    "source": "TOGAF Standard, Architecture Content, architectural artifacts: the Location catalog and the Application and User Location diagram",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "Where the people who use each service are: office, home, shop or a customer's site",
@@ -15275,11 +15477,12 @@
     },
     {
      "item": "Why these places were chosen over others",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "Speed, price and law are the reasons, one each at decision-record.reasons[].claim, with the losers in decision-record.options.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.reasons[].claim"
+     ]
     },
     {
      "item": "What happens if one place cannot be used",
@@ -15299,7 +15502,9 @@
    "alternative": "Delivery model assessment",
    "basis": "standard",
    "source": "UK Government Sourcing Playbook, delivery model assessments guidance note of May 2021, steps 2 to 8: from defining the service and its delivery options, through weighted criteria and whole life cost, to the recommendation and a pilot",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "The service in question and who provides it now",
@@ -15311,11 +15516,12 @@
     },
     {
      "item": "The ways it could be provided: do it, buy a cloud tool, hire a contractor or use an agent",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "Each way is a candidate at decision-record.candidates[].label, and any number may stand while the choice is open.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.candidates[].label"
+     ]
     },
     {
      "item": "What the options are scored on and how much each point counts",
@@ -15335,11 +15541,12 @@
     },
     {
      "item": "The case for and against each source",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.reasons[].kind marks a point as for, against or context.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.reasons[].kind"
+     ]
     },
     {
      "item": "How hard it would be to leave or replace the source",
@@ -15351,19 +15558,23 @@
     },
     {
      "item": "The source picked and how easily it can be undone",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The pick is decision-record.answer, and decision-record.door says whether it is a one-way or two-way door.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.answer",
+      "decision-record.door"
+     ]
     },
     {
      "item": "What a trial or the first months should show if the pick was right",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.outcomes[].projected and decision-record.outcomes[].by set the expectation and the date to look back.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.outcomes[].projected",
+      "decision-record.outcomes[].by"
+     ]
     }
    ]
   },
@@ -15435,23 +15646,27 @@
    "alternative": "Support service catalogue",
    "basis": "sourced",
    "source": "https://wiki.en.it-processmaps.com/index.php/Checklist_Service_Portfolio",
-   "writes": [],
+   "writes": [
+    "service"
+   ],
    "contents": [
     {
      "item": "Each kind of help on offer, such as remote help or cloud account help, and what the asker ends up with",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "Each kind of help can be a service of its own, described in service.description.",
-     "fields": [],
-     "holder": "service"
+     "fields": [
+      "service.description"
+     ]
     },
     {
      "item": "Whether each kind of help is planned, running or ended",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The register lifecycle in service.status already tells planned help from running and ended help.",
-     "fields": [],
-     "holder": "service"
+     "fields": [
+      "service.status"
+     ]
     },
     {
      "item": "Which systems each kind of help covers",
@@ -15503,7 +15718,9 @@
    "alternative": "Support responsibility chart",
    "basis": "sourced",
    "source": "https://uwaterloo.ca/ist-project-management-office/sites/default/files/uploads/documents/service_management_plan_2.docx",
-   "writes": [],
+   "writes": [
+    "service"
+   ],
    "contents": [
     {
      "item": "The levels of help, from a help page to an agent, the founder and the supplier, and what each settles",
@@ -15523,11 +15740,12 @@
     },
     {
      "item": "The hours in which somebody or something answers",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "Opening hours for a service are set in service.operating_schedule.from and the closing time beside it.",
-     "fields": [],
-     "holder": "service"
+     "fields": [
+      "service.operating_schedule.from"
+     ]
     },
     {
      "item": "The point at which a problem leaves one level, and what goes along with it",
@@ -15571,7 +15789,9 @@
    "alternative": "Make or buy business case",
    "basis": "sourced",
    "source": "https://www.sandiego.gov/it/pdf/110314sourcingstratreport.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "The parts of support that could be given to somebody else, and the parts that must stay",
@@ -15583,11 +15803,12 @@
     },
     {
      "item": "The ways each part could be done: founder, agent, a tool or a paid helper",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The rival ways of working are the entries named in decision-record.candidates[].label while the choice is open.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.candidates[].label"
+     ]
     },
     {
      "item": "The tests the ways are judged by, and how much each test counts",
@@ -15631,11 +15852,12 @@
     },
     {
      "item": "The way chosen for each part and why it won",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The winning way of giving support is the text of decision-record.answer, with the case for it in the reasons list.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.answer"
+     ]
     }
    ]
   },
@@ -15707,7 +15929,9 @@
    "alternative": "Support tool requirements list",
    "basis": "sourced",
    "source": "https://canadabuys.canada.ca/documents/pub/att/2019/01/24/37311c8ec7a880dab16a734b402e86e8/itsm_attach_4.1_en.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "The must-haves that rule a tool out",
@@ -15727,11 +15951,12 @@
     },
     {
      "item": "The tools compared, with the shared inbox in use today as one of them",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "Each tool in the running is an entry named in decision-record.candidates[].label.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.candidates[].label"
+     ]
     },
     {
      "item": "How each tool scored on every test, including a trial with real requests",
@@ -15767,11 +15992,13 @@
     },
     {
      "item": "The tool chosen and the date the choice is looked at again",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The pick is recorded in decision-record.answer, and decision-record.outcomes[].by is the day its result is looked at.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.answer",
+      "decision-record.outcomes[].by"
+     ]
     }
    ]
   },
@@ -15862,7 +16089,9 @@
    "alternative": "Infrastructure roadmap",
    "basis": "sourced",
    "source": "https://www.nwleics.gov.uk/files/documents/foi_1217a/1217a.pdf",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "The business goals the hosting, network and devices have to carry",
@@ -15890,11 +16119,12 @@
     },
     {
      "item": "The directions turned down, such as running an own server, and why",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "Arguments against a turned-down direction are kept as claims in decision-record.reasons[].claim, each marked for or against.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.reasons[].claim"
+     ]
     },
     {
      "item": "The moves from today's setup to the wanted one, in order, with dates",
@@ -16006,7 +16236,10 @@
    "alternative": "Capacity plan",
    "basis": "sourced",
    "source": "https://smartsheet.com/sites/default/files/2021-10/IC-ITIL-Capacity-and-Performance-Management-Planning-11201.pdf",
-   "writes": [],
+   "writes": [
+    "metric",
+    "requirement"
+   ],
    "contents": [
     {
      "item": "The most each system or cloud plan can take, such as storage, users, messages a day or model calls a minute",
@@ -16034,27 +16267,30 @@
     },
     {
      "item": "The level of use at which to act, well before the limit",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The level that calls for action is the warning edge in metric.bands.warning.",
-     "fields": [],
-     "holder": "metric"
+     "fields": [
+      "metric.bands.warning"
+     ]
     },
     {
      "item": "What to do at that level: move up a plan, clear old data or slow the agents",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "What follows from a reading is stated beforehand in metric.decision_criteria.",
-     "fields": [],
-     "holder": "metric"
+     "fields": [
+      "metric.decision_criteria"
+     ]
     },
     {
      "item": "What growth needs that no system in use can do at all",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "A missing ability is a need stated in requirement.statement, as it is not a question of size.",
-     "fields": [],
-     "holder": "requirement"
+     "fields": [
+      "requirement.statement"
+     ]
     },
     {
      "item": "The day the maker stops supporting each system or version",
@@ -16074,15 +16310,18 @@
    "alternative": "Infrastructure change proposal",
    "basis": "sourced",
    "source": "https://www.weber.edu/wsuimages/ITDivision/replacement-plans/Financial%20Services%20IT%20Equipment%20and%20Replacement%20Plan.pdf",
-   "writes": [],
+   "writes": [
+    "change-request"
+   ],
    "contents": [
     {
      "item": "Each system or device to be replaced or upgraded, and the shortage that forces it",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "Why a system must change is change-request.reason, beside the list of the items it touches.",
-     "fields": [],
-     "holder": "change-request"
+     "fields": [
+      "change-request.reason"
+     ]
     },
     {
      "item": "The working life expected of each device, set against its age",
@@ -16110,11 +16349,12 @@
     },
     {
      "item": "The order of the changes and the hours in which each may be done",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The slot for each change starts at change-request.window.starts, and sorting the slots gives the order.",
-     "fields": [],
-     "holder": "change-request"
+     "fields": [
+      "change-request.window.starts"
+     ]
     },
     {
      "item": "What each replacement will cost and the month the money is needed",
@@ -16150,7 +16390,9 @@
    "alternative": "Licence position statement",
    "basis": "sourced",
    "source": "https://spreadsheetdaddy.com/templates/software-license-tracking",
-   "writes": [],
+   "writes": [
+    "forecast"
+   ],
    "contents": [
     {
      "item": "How many seats, or how much metered use, each licence has paid for",
@@ -16178,11 +16420,12 @@
     },
     {
      "item": "How many will be needed in each coming month, with new hires and new agents counted",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The number expected per month is a line in forecast.lines[].quantity.",
-     "fields": [],
-     "holder": "forecast"
+     "fields": [
+      "forecast.lines[].quantity"
+     ]
     },
     {
      "item": "The price of each licence and the day it renews",
@@ -16354,7 +16597,9 @@
    "alternative": "Knowledge article",
    "basis": "sourced",
    "source": "https://it.ucf.edu/wp-content/uploads/sites/7/2019/06/UCF-IT-Knowledge-Management-Policy-and-Procedure.pdf",
-   "writes": [],
+   "writes": [
+    "knowledge-article"
+   ],
    "contents": [
     {
      "item": "The articles each service should have, and those not yet written",
@@ -16366,11 +16611,12 @@
     },
     {
      "item": "Each problem in the words the asker used, with the steps that settle it",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The steps are kept in order in knowledge-article.resolution, beside the issue in the asker's own words.",
-     "fields": [],
-     "holder": "knowledge-article"
+     "fields": [
+      "knowledge-article.resolution"
+     ]
     },
     {
      "item": "The requests and failures each article was written from",
@@ -16382,27 +16628,30 @@
     },
     {
      "item": "Who keeps each article true",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "One person or role answers for an article in knowledge-article.owner.",
-     "fields": [],
-     "holder": "knowledge-article"
+     "fields": [
+      "knowledge-article.owner"
+     ]
     },
     {
      "item": "Who may read each article, and which must stay inside because they show how systems are guarded",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The choice of internal, customer or public is knowledge-article.audience.",
-     "fields": [],
-     "holder": "knowledge-article"
+     "fields": [
+      "knowledge-article.audience"
+     ]
     },
     {
      "item": "When each article is read again or taken down",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The day it must be read again or retired is knowledge-article.review_due.",
-     "fields": [],
-     "holder": "knowledge-article"
+     "fields": [
+      "knowledge-article.review_due"
+     ]
     },
     {
      "item": "Which articles really settle questions, and which nobody opens",
@@ -16422,7 +16671,9 @@
    "alternative": "Support skills test record",
    "basis": "sourced",
    "source": "https://doit.maryland.gov/MITDP-Oversight/Documents/Training%20Plan.docx",
-   "writes": [],
+   "writes": [
+    "training-plan"
+   ],
    "contents": [
     {
      "item": "The new system, repeated failure or new helper that makes the learning needed",
@@ -16434,27 +16685,30 @@
     },
     {
      "item": "Who lacks which support skill, and the level the work asks for",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The level asked for is training-plan.needs[].level, beside the list of people with the gap.",
-     "fields": [],
-     "holder": "training-plan"
+     "fields": [
+      "training-plan.needs[].level"
+     ]
     },
     {
      "item": "How each skill is learned, and the real request or repair it is practised on",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The live task used for practice is training-plan.actions[].practised_on.",
-     "fields": [],
-     "holder": "training-plan"
+     "fields": [
+      "training-plan.actions[].practised_on"
+     ]
     },
     {
      "item": "The date each lesson starts, set before the new system goes live",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "A lesson's start day is training-plan.actions[].starts, to be held against the go-live date kept elsewhere.",
-     "fields": [],
-     "holder": "training-plan"
+     "fields": [
+      "training-plan.actions[].starts"
+     ]
     },
     {
      "item": "The test each helper must pass before answering alone",
@@ -16474,11 +16728,12 @@
     },
     {
      "item": "The working hours and money the learning may take",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The cap on hours is training-plan.hours_allowed, with the money in the budget field.",
-     "fields": [],
-     "holder": "training-plan"
+     "fields": [
+      "training-plan.hours_allowed"
+     ]
     }
    ]
   },
@@ -16632,23 +16887,28 @@
    "alternative": "Support resource budget",
    "basis": "sourced",
    "source": "https://asa.washington.edu/wp-content/uploads/sites/13/2022/11/project_support-plan.docx",
-   "writes": [],
+   "writes": [
+    "shift-schedule",
+    "service"
+   ],
    "contents": [
     {
      "item": "Who answers for support in each stretch of the week",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The person on duty in each stretch is shift-schedule.shifts[].person; an agent on duty can be named by its role.",
-     "fields": [],
-     "holder": "shift-schedule"
+     "fields": [
+      "shift-schedule.shifts[].person"
+     ]
     },
     {
      "item": "The ways people can reach support for each service",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "service.support says how a person gets help with the service and where a request for it goes, and the channels in support-policy are for customers.",
-     "fields": [],
-     "holder": "service"
+     "fields": [
+      "service.support"
+     ]
     },
     {
      "item": "The tools each helper must be able to open",
@@ -16862,23 +17122,27 @@
    "alternative": "Service desk scorecard",
    "basis": "sourced",
    "source": "https://wiki.en.it-processmaps.com/index.php/ITIL_KPIs_Service_Operation",
-   "writes": [],
+   "writes": [
+    "metric"
+   ],
    "contents": [
     {
      "item": "The few measures support is judged by, and how each is worked out",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The way each figure is worked out is metric.measurement_function, so it is computed the same way every month.",
-     "fields": [],
-     "holder": "metric"
+     "fields": [
+      "metric.measurement_function"
+     ]
     },
     {
      "item": "The line each measure has to meet",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The line is metric.target.value, with whether up or down is better beside it.",
-     "fields": [],
-     "holder": "metric"
+     "fields": [
+      "metric.target.value"
+     ]
     },
     {
      "item": "This month's figure for each, and the number of cases it rests on",
@@ -16922,11 +17186,12 @@
     },
     {
      "item": "How often the figures are read, set by how fast they can move",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "The rhythm of reading is metric.frequency, from every run to once a year.",
-     "fields": [],
-     "holder": "metric"
+     "fields": [
+      "metric.frequency"
+     ]
     }
    ]
   },
@@ -17070,7 +17335,9 @@
    "alternative": "Weekly workload and coverage report",
    "basis": "sourced",
    "source": "https://wiki.en.it-processmaps.com/index.php/Checklist_Capacity_Plan",
-   "writes": [],
+   "writes": [
+    "decision-record"
+   ],
    "contents": [
     {
      "item": "How much work each service brings in a usual week and in its busiest one",
@@ -17114,11 +17381,12 @@
     },
     {
      "item": "What was moved, delayed, automated or bought to fit the work in, and why",
-     "state": "absent",
-     "fix": "other-record",
+     "state": "held",
+     "fix": null,
      "note": "decision-record.answer holds the choice, with its options and reasons beside it.",
-     "fields": [],
-     "holder": "decision-record"
+     "fields": [
+      "decision-record.answer"
+     ]
     },
     {
      "item": "Who covers which service on which days",
