@@ -7,7 +7,7 @@ Up: [the master design](../README.md)
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Serves | FD4 (APQC levels and contracts), FD3 (only a person commits the business), FD1 (one live model of the business) |
+| Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Case, Run, Request, Document and Register lifecycle shapes |
 | Evidence | the three pages beside this file; [`kinds/`](kinds/), one build contract per kind |
@@ -82,7 +82,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | The business's systems serve its goals, stay secure and recover. | Goals and weights from Strategy, read as records: `C2.1:goal`. |
 | Function | 44 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person approves each change and release, signs each connection and revocation, moves each system of record and widens each permission. | Decisions and their states: `B6:decision`. |
+| Authority | A person approves each change and release, signs each connection and revocation, moves each system of record and widens each permission. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | Lifecycles of the nine kinds under Build contracts, in five shapes. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 13 record types owned at a process group or at 8.0, and three at the venture (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. The connection port: `C5:connection`. |
 | Derivation | Computed: IT compliance status, service performance, the deployment schedule's state. Compiled: the IT service catalog, the IT performance report, the transformation roadmap. | Budget and spend, both Finance's. |
