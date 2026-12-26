@@ -43,8 +43,8 @@
     },
     {
       "view": "C3",
-      "rule": "No contact details stored in the box",
-      "why": "C3 keeps contact details outside the box; D5 chat adapters send exclusively through the founder's connection."
+      "rule": "No contact details stored in a record",
+      "why": "C3 keeps contact details in one table and out of every record (EE-563); D5 chat adapters send exclusively through the founder's connection."
     },
     {
       "view": "D1",

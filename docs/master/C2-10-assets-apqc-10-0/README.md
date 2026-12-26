@@ -35,7 +35,7 @@ Not built; owner F-master: the re-derived contract of Assets. The code today hol
 |---|---|
 | The founder | Signing each lease, each build and each sale, knowing what the business holds and what is due, and never having an agent commit the business to a place or dispose of a thing. |
 | People who hold equipment or enter a site | Custody and access are recorded once, with a start and an end. |
-| Landlords, builders, maintainers and carriers | Each is a supplier or a counterparty of a lease, named on the record that concerns them, with no contact detail kept inside the box. |
+| Landlords, builders, maintainers and carriers | Each is a supplier or a counterparty of a lease, named on the record that concerns them, which holds no contact detail (EE-563). |
 | Regulators | Permits, hazardous substances and waste manifests are on record with their evidence, and a return is compiled from them. |
 | The Assets agent and its workers | Knowing which record each process writes and what to ask another function for. |
 | Authors of the other function views | A fixed list of what Assets owns and what it asks of them. |

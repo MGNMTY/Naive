@@ -23,7 +23,7 @@ Naive never touches a person or an event directly. Every contact is a **party**,
 | Stakeholder | Concern |
 |---|---|
 | Business people (founders, operators, customers) | Switch freely across Claude, Codex, Cursor, Slack, email, and SMS without losing conversation context or re-authenticating inside every tool. |
-| Security and compliance owners | No raw email addresses, phone numbers, or provider credentials enter the box; only operated channels carry consent, retention, and legal rules (CAN-SPAM, TCPA, GDPR). |
+| Security and compliance owners | No raw email addresses, phone numbers, or provider credentials enter a record; only operated channels carry consent, retention, and legal rules (CAN-SPAM, TCPA, GDPR). |
 | Harness and plugin builders | One thin MCP server, one plugin bundle format (`.claude-plugin` / Agent Plugins 1.0), and one `naive agent setup` command so integrations stay current across vendors. |
 | Naive platform operators | Safety lives on the server at the door, never in an uncontrolled harness; every supported harness and version would get a probe (What ships per harness). |
 
@@ -188,7 +188,7 @@ Against [ISO/IEC 25010](ref:iso-iec-25010):
 | Characteristic | Promise | How it is shown |
 |---|---|---|
 | Compatibility: interoperability | Uncontrolled harnesses and models receive only typed allowed moves and cannot bypass server-side invariants. | Remote MCP server gating (Models and AI) and per-harness probes (What ships per harness). |
-| Security: confidentiality | Raw email addresses, phone numbers, and provider OAuth credentials never enter the box. | Door address stripping, keyed handle hashes, and Nango connection pointers (section 5.1, [Channels, activities, conversations, identity and connections](../C5-channels-activities-conversations-identity-and-con/README.md)). |
+| Security: confidentiality | Provider OAuth credentials never enter the box, and raw email addresses and phone numbers never enter a record (EE-563). | Door address stripping, keyed handle hashes, and Nango connection pointers (section 5.1, [Channels, activities, conversations, identity and connections](../C5-channels-activities-conversations-identity-and-con/README.md)). |
 | Portability: installability | One setup command and common plugin bundles (`.claude-plugin`, Agent Plugins 1.0) install cleanly across harnesses with MCP+skills fallback. | `Setup.tla` (`Setup.cfg` holds) and `claude plugin validate`. |
 
 ### Conditions
@@ -196,7 +196,7 @@ Against [ISO/IEC 25010](ref:iso-iec-25010):
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
 | A4-1 | The channel of an act is the last hop that delivered it to the door; only operated channels carry policy, consent, and threading rules. | person's act | `B6:decision` (decided rule in section 5.2) |
-| A4-2 | If an inbound message enters through a channel bridge or harness relay, then the door resolves handles to keyed hashes and strips raw addresses before writing to the box. | code predicate | `packages/daedalus/src/checks/check-contact-details.ts` |
+| A4-2 | If an inbound message enters through a channel bridge or harness relay, then the door resolves handles to keyed hashes and strips raw addresses before writing a record. | code predicate | `packages/daedalus/src/checks/check-contact-details.ts` |
 | A4-3 | If `naive agent setup` detects installed harnesses, then it installs the marketplace plugin where one exists and falls back to remote MCP plus skills without losing setup invariants. | model invariant | `docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/setup/Setup.cfg` |
 | A4-4 | If a tool on the remote MCP server is read-only, then it carries `readOnlyHint` and uses OAuth 2.1 (CIMD/DCR) or CI bearer auth rather than fixed API keys or custom headers. | code predicate | `packages/naive/src/interfaces/mcp/server.ts` |
 
@@ -214,6 +214,7 @@ Against [ISO/IEC 25010](ref:iso-iec-25010):
 
 - 2026-12-14 04:10Z (Torian): go-to-market is a plugin inside harnesses people already use, not Naive's own harness first.
 - 2026-12-14 10:21Z, 10:43Z (Torian): box versus Naive platform versus harness boundary; pointers only inside the box, never credentials or contact details.
+- 2026-12-25 21:03Z (Torian, EE-563): contact details are kept in one table of the business's own database and in no record. This replaces their part of the line above.
 - 2026-12-15 04:43Z (Torian): verified the fold pass; confirmed that `naive agent setup` is written as decided design, with its build status not stated in the source.
 - [EE-406](../../decisions/EE-406.json): 13-section complete view standard applied to this rewrite.
 
@@ -228,13 +229,13 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 3 | answered | Channel connections start via Nango connection pointers ([Channels, activities, conversations, identity and connections](../C5-channels-activities-conversations-identity-and-con/README.md)) and harnesses attach via `naive agent setup` ([section 7.3](#73-developer-installs-naive-into-existing-harnesses-naive-agent-setup)); implementation is tracked in [section 13](#13-open-work). |
 | 4 | answered | Inbound messages on operated channels that require work create `Request` and `Obligation` nodes routed by the door ([Inputs, import, fail, request](../B8-inputs-import-fail-request/README.md)). |
 | 5 | answered | Uncontrolled harnesses only see allowed moves; draft actions wait at the door's gate until a person signs them ([Authority and threat model](../B12-authority-and-threat-model/README.md)). |
-| 6 | answered | Inbound acts are attributed by last hop at the door ([section 5.2](#52-the-channel), [section 8](#8-models)) and deduplicated by act id; raw addresses are stripped before entering the box. |
+| 6 | answered | Inbound acts are attributed by last hop at the door ([section 5.2](#52-the-channel), [section 8](#8-models)) and deduplicated by act id; raw addresses are stripped before a record is written. |
 | 7 | answered | A wrong grade is caught at the door: a grade of original requires a fetch, so a second relay cannot upgrade a paraphrase to fact ([section 8](#8-models), `BugGradeByRelay`). |
 | 8 | open | not built (owner F-master): a bound on the cost and time of a bridge delivery or a harness call. |
 | 9 | answered | Outbound sends leave only through Naive platform channel bridges governed by per-function channel policy, consent, and legal rules ([section 5.2](#52-the-channel)). |
 | 10 | answered | Concurrent acts from multiple harnesses and operated channels serialize through the box's single door ([section 7.1](#71-inbound-message-on-an-operated-channel-email-or-slack)). |
 | 11 | answered | Retiring a harness or plugin version follows `Retire.tla` ([section 8](#8-models): freeze new runs and guard in-flight work). |
-| 12 | answered | Safety lives on the server at the door ([Authority and threat model](../B12-authority-and-threat-model/README.md)), never in the harness; no credentials or raw contact details enter the box. |
+| 12 | answered | Safety lives on the server at the door ([Authority and threat model](../B12-authority-and-threat-model/README.md)), never in the harness; no credentials enter the box and no raw contact details enter a record (EE-563). |
 
 ## 13. Open work
 

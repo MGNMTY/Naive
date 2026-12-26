@@ -20,7 +20,7 @@ Up: [the master design](../README.md)
 
 | Stakeholder | Concern |
 |---|---|
-| Founders and function leads | Recording every inbound and outbound communication across email, Slack, SMS, and social channels without leaking raw contact details into the box, never treating harness relays as facts, and gating all outbound sends and connections on signed person acts. |
+| Founders and function leads | Recording every inbound and outbound communication across email, Slack, SMS, and social channels without leaking raw contact details into a record, never treating harness relays as facts, and gating all outbound sends and connections on signed person acts. |
 | Customer service and External relationships owners | Routing inbound messages by relationship or channel policy, surfacing asks and obligations with deadlines, and keeping frequent-questions loops owned in [C2.6](../C2-6-customer-service-apqc-6-0/README.md). |
 | Builders of Naive | Implementing the connection port, Nango token vault, bridge, probe, and sweep on the Naive platform, plus graph kinds for `delivery`, `ask`, `obligation`, `handle-link`, `channel-policy`, and `consent`. |
 | Auditors | Proving with [TLA+](ref:tla-plus) that relayed text never upgrades to original without a fetch, cross-party conversation joins require a person, consent is rechecked at delivery, and revoking a connection writes the box before deleting tokens. |
@@ -44,7 +44,7 @@ The entity of interest is the venture's communication, identity-linking, and ext
 | Function | Ingest immutable inbound activities (`original`, `relayed`, `stated`), derive conversations across legs, link handles via HMAC hashes, apply per-function channel policies, manage `delivery`, `ask`, `obligation`, `handle-link`, `consent`, and `connection` lifecycles. |
 | Authority | Only a person approves outbound deliveries, joins conversations across different parties, confirms probabilistic handle links, moves obligation due dates, and declares, connects, or revokes a connection. Only the external party grants consent. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). Connecting a tool stays a person's ([reaching an outside tool](reaching-an-outside-tool.md)). |
 | Behavior | Inbound activities are immutable; grade improves only via corroboration. Deliveries move `drafted -> approved -> sending -> sent|delivered|failed|withdrawn` (with `stale` on input change). Connections move `declared -> connected <-> failing -> revoked` (absorbing, box-first revoke). |
-| Structure | One connection per business per system; HMAC link nodes keep zero raw addresses in the box; outbound delivery is one shared kind (including [C4](../C4-meetings-and-scheduling/README.md) pre-meeting sends); inbound requests are named `ask` to stay distinct from [B8](../B8-inputs-import-fail-request/README.md) requests. |
+| Structure | One connection per business per system; HMAC link nodes keep zero raw addresses; outbound delivery is one shared kind (including [C4](../C4-meetings-and-scheduling/README.md) pre-meeting sends); inbound requests are named `ask` to stay distinct from [B8](../B8-inputs-import-fail-request/README.md) requests. |
 | Derivation | Conversations (`waiting on us`, `waiting on them`, `active`, `dormant`, `closed`) and question clusters are Computed ([B4](../B4-output-types-and-derivation/README.md)) on read and stored nowhere, so they carry no T8 owner conflict. |
 | Effects | Inbound asks above the judge's yes line open immediately and trigger [B8](../B8-inputs-import-fail-request/README.md) requests to owning functions; overdue causes propagate from asks to conversations and relationships; revoked connections trigger Naive platform token deletion and sweep. |
 | Observation | Verified by eight [TLA+](ref:tla-plus) models across 39 configs (`OutsideTool.tla`, `FounderEmail.tla`, `Channels.tla`, `Connection.tla`, `Obligation.tla`, `HandleLink.tla`, `Consent.tla`, and `QuestionCluster.tla`), plus [kinds/connection.json](kinds/connection.json). |
@@ -305,7 +305,7 @@ The bug configs are guards that were left out on purpose, so each rule is shown 
 
 | Property | Target | How enforced |
 |---|---|---|
-| Zero raw contact details in the box | Raw addresses never persist past the door | Door resolves handles against HMAC link nodes and strips raw addresses; token vault stays on the Naive platform. |
+| No raw contact detail in a record | A raw address that comes in never persists past the door, and one that a business writes to is only in the table `contact_detail` (EE-563) | Door resolves handles against HMAC link nodes and strips raw addresses; token vault stays on the Naive platform. |
 | Provenance integrity | Harness relays never count as facts | `grade` field ([W3C PROV](ref:prov-o)) and pointer-then-fetch (`OriginalOnlyIfFetched`). |
 | Crash-safe revocation | Box never shows connected when token is gone, and bridge never uses a revoked token | Box-first revoke write, bridge box-status check, and background sweep (`Connection.tla`). |
 | Consent and delivery safety | Outbound sends never fire without valid consent and target approval | Recheck consent and target binding at both intent and delivery (`Consent.tla`, [C4](../C4-meetings-and-scheduling/README.md)). |
@@ -317,7 +317,7 @@ The bug configs are guards that were left out on purpose, so each rule is shown 
 | C5-1 | Only a person may grant or revoke consent, verify a handle link, or renegotiate an obligation. | model invariant | `Consent.cfg`, `HandleLink.cfg`, `Obligation.cfg` |
 | C5-2 | If an outbound delivery is queued, then consent is rechecked at delivery time, not only at intent time, and no revoked consent may be silently re-granted by an agent. | model invariant | `Consent.cfg` |
 | C5-3 | If a handle link maps an external handle to a party, then each handle maps to at most one party and no guessed link is auto-verified without a person's act. | model invariant | `HandleLink.cfg` |
-| C5-4 | If an inbound activity enters the box, then raw email addresses, phone numbers, and provider credentials are stripped at the door and only keyed hashes and connection pointers enter the box. | code predicate | contact-details check (D5) |
+| C5-4 | If an inbound activity enters the box, then raw email addresses, phone numbers, and provider credentials are stripped at the door and only keyed hashes and connection pointers enter its records. | code predicate | contact-details check (D5) |
 
 ## Standards
 

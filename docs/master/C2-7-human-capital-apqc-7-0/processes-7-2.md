@@ -56,7 +56,7 @@ Definition: Finds people who could fill an open seat, a cofounder included, and 
 | Primary output | relationship |
 | Outputs | relationship (Stored); job-requisition (Stored); channel yield (Computed); request: recruitment vendor (Request) |
 | Inputs | job-requisition (own); stakeholder-profile (boundary); party (venture); marketing-brand (boundary); budget (boundary) |
-| Controls | publication policy; no contact details in the box (C3) |
+| Controls | publication policy; no contact details in any record (C3, EE-563) |
 | Mechanisms | human capital agent (generate, judge); code (store, compute, compile); the founder or a person the delegation names (decide, person store) |
 | Measures | candidates per requisition; cost per candidate reaching interview |
 | Done conditions | every candidate cites a public source or a referral [code: reference check]; only a person accepts a proposed candidate [person: signed act] |
