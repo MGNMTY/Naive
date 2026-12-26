@@ -7712,6 +7712,10 @@
       "reason": "The files outside the router that still write to disk without the shared record writer, each with its reason, read by packages/naive/src/platform/check-direct-writes.ts; repository tooling, not a record"
     },
     {
+      "path": "packages/naive/src/functions/*/document-contents.json",
+      "reason": "A function's document control register as data: per activity, the document it produces, the contents that document must hold with the field of a record that holds each, and the published template or named method each content item came from. Read by packages/naive/src/checks/check-document-contents.ts, which holds it against the records each activity writes; the register is a claim about documents, not a record of a business"
+    },
+    {
       "path": "packages/naive/src/functions/metamodel/proposals.json",
       "reason": "Slot proposals for every APQC element from the evidence of 2026-12-15, each naming its source, read by packages/naive/importers/generate-pcf-elements.ts (EE-337); evidence, not a record"
     },

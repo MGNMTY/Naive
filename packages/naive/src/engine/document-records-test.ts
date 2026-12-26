@@ -30,7 +30,7 @@ await owner.runPromise(found({
 }));
 
 const app = ManagedRuntime.make(RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: Redacted.make(pg.url("naive_app", DB)) }))));
-type Needs = "naive/BusinessRecords";
+type Needs = "naive/BusinessRecords" | SqlClient.SqlClient;
 const as = <A, E>(key: string, work: (r: typeof Records.Service, s: Session) => Effect.Effect<A, E, Needs>) => app.runPromise(Effect.gen(function* () {
   const r = yield* Records;
   const s = yield* r.connect(key);
