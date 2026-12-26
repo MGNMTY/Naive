@@ -19,7 +19,7 @@ import { SupportCase } from "../../records/types/support-case.record.ts";
 import { allows, create, modify, isOwnRecord, modifyRaised, own, ownRaised, placeOf, raisedElsewhere, type Act, type OwnRecords } from "./acts.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { call, creatorsOf } from "./call.ts";
-import { activity, every, handedTo, has, process, task } from "./program.ts";
+import { activity, every, handedTo, has, ofOwn, process, task, type Facts } from "./program.ts";
 import { programLayer, runProgram } from "./run.ts";
 
 const case3 = { id: "c3", opened: "2026-12-20T10:00:00Z", channel: "email", kind: "question", summary: "Asks for the team plan", status: "open" };
@@ -162,6 +162,13 @@ test("an act that says how its records are named is refused any other, so nothin
   } finally { await rt.dispose(); await b.rt.dispose(); }
 });
 
+test("a guard and a check held to what their own process raised see no request of another process, and say what is lacking of their own", () => {
+  const place = placeOf(Request), g = ofOwn("9.2.2", has(place), ownRaised(Request)), c = ofOwn("9.2.2", every(place, "open", (r) => (r.value["state"] === "open" ? null : "closed")), ownRaised(Request));
+  const f = (...from: readonly string[]): Facts => ({ today: "2026-12-26", met: new Set(), verdicts: new Map(), records: new Map([[place, from.map((by, i) => ({ id: `r${i}`, value: { from: by, state: by.startsWith("9.2.2.") ? "open" : "done" } }))]]) });
+  assert.deepEqual([g.holds(f("9.2.21.4")), g.holds(f("9.2.21.4", "9.2.2.4"))], [false, true]);
+  assert.match(g.lacks?.(f("9.2.21.4")) ?? "", /exists/);
+  assert.deepEqual([c.check(f("9.2.21.4")).ok, c.check(f("9.2.21.4", "9.2.2.4")).ok], [false, true]);
+});
 test("a task that reads back only its own is handed no record another process named, and a type it also reads in full stays whole", async () => {
   const seen: Record<string, readonly string[]> = {};
   const looks = (id: string, reads: readonly RecordHandle[], mayRead: readonly (RecordHandle | OwnRecords)[]) => ({ [id]: task.code.compute({ title: "Look", act: create(Opportunity), reads, mayRead, compute: (f) => { seen[id] = (f.records.get("support/cases") ?? []).map((r) => r.id); return []; } }) });

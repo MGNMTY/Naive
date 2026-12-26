@@ -33,7 +33,7 @@ import type { CauseEdge } from "../engine/action-effects.ts";
 import type { CodeStep } from "../engine/program/code.ts";
 import { readsWhole } from "../engine/program/facts.ts";
 import { isVentureView } from "../engine/venture-views.ts";
-import { holesOf, stepsOf, unchecked, unwritten, writesOfTask, type Program } from "../engine/program/program.ts";
+import { holesOf, stepsOf, unchecked, unwritten, writesOfTask, type Check, type Guard, type Program } from "../engine/program/program.ts";
 import { partsOf, type Part } from "../engine/program/intake.ts";
 import { canName } from "../engine/program/subject.ts";
 import { isRecordRef } from "../records/record-type.ts";
@@ -233,20 +233,22 @@ const idsOf = (p: Program, type: string, typed: (places: readonly string[]) => s
 
 /**
  * The places a program works from, so that another program's record there gives it something new to do. Two reads are left
- * out, because they see only what the program wrote itself: a task that reads back its own records (`own` and
- * `ownRaised` in ../engine/program/acts.ts, which the runner holds it to), and an exit check that looks whether the records its own
+ * out, because they see only what the program wrote itself: a task, a guard or a check that reads back its own process's
+ * records (`own` and `ownRaised` in ../engine/program/acts.ts, which `ofOwn` and the runner hold it to), and an exit check that looks whether the records its own
  * activity's tasks write stand. Pure.
  */
-const worksFrom = (p: Program): readonly string[] => placesOf({
-  ...p,
-  activities: Object.fromEntries(Object.entries(p.activities).map(([id, a]) => {
+const worksFrom = (p: Program): readonly string[] => {
+  // A guard that names another process as its own is counted in full, because what it sees is not this program's.
+  const others = (g: Guard | Check): readonly string[] => (g.ownOf?.process === p.id ? g.reads.filter((place) => !g.ownOf?.places.has(place)) : g.reads);
+  const activities = Object.fromEntries(Object.entries(p.activities).map(([id, a]) => {
     const written = new Set(Object.values(a.tasks).flatMap(writesOfTask));
     return [id, {
-      ...a, exit: { ...a.exit, reads: a.exit.reads.filter((place) => !written.has(place)) },
+      ...a, entry: { ...a.entry, reads: others(a.entry) }, exit: { ...a.exit, reads: others(a.exit).filter((place) => !written.has(place)) },
       tasks: Object.fromEntries(Object.entries(a.tasks).map(([tid, t]) => [tid, t.kind === "compute" && t.ownOf ? { ...t, reads: t.reads.filter((place) => !t.ownOf?.has(place)) } : t])),
     }];
-  })),
-}).reads;
+  }));
+  return placesOf({ ...p, activities }).reads;
+};
 
 /**
  * Every program as the controls over what one action sets off read it (../engine/action-controls.ts): the record types it

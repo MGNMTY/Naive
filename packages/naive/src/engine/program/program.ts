@@ -79,14 +79,16 @@ export type Facts = {
 export type Searched = { readonly task: string; readonly query: string; readonly where: string; readonly on: string; readonly results: number };
 
 /** An entry guard: pure, over facts, with the sentence it stands for, the record types it reads and the activities it needs met. `lacks` says only the part that does not hold yet, for a guard with more than one part. */
-export type Guard = { readonly says: string; readonly lacks?: (_f: Facts) => string; readonly reads: readonly string[]; readonly needs?: readonly string[]; readonly holds: (_f: Facts) => boolean };
+export type Guard = { readonly says: string; readonly lacks?: (_f: Facts) => string; readonly reads: readonly string[]; readonly needs?: readonly string[]; readonly holds: (_f: Facts) => boolean; readonly ownOf?: OwnReads };
 /**
  * What an exit check answers. `lowers`, on a passing verdict, says the activity is met on a weaker footing (none found,
  * an optional input missing), which grades the run lower (B16 section 5).
  */
 export type Verdict = { readonly ok: boolean; readonly why: string; readonly lowers?: string };
 /** An exit check: pure, over facts, with the sentence it stands for and the record types it reads. */
-export type Check = { readonly says: string; readonly reads: readonly string[]; readonly check: (_f: Facts) => Verdict };
+export type Check = { readonly says: string; readonly reads: readonly string[]; readonly check: (_f: Facts) => Verdict; readonly ownOf?: OwnReads };
+/** Of which places a guard or a check looks only at the records one process wrote, and which process (`ofOwn`). */
+export type OwnReads = { readonly process: string; readonly places: ReadonlyMap<string, OwnRecords> };
 
 const recordsOf = (f: Facts, type: string): readonly Rec[] => f.records.get(type) ?? [];
 
@@ -170,6 +172,20 @@ export const anyOf = (...checks: readonly Check[]): Check => ({
     return { ok: false, why: vs.map((v) => v.why).join("; or ") };
   },
 });
+
+/**
+ * A guard or a check that looks only at what its own process wrote of the types named (`own` and `ownRaised` in
+ * ./acts.ts), so another process that writes one of them gives it nothing new to do. Wrap the whole guard or check: one
+ * joined with others by `both`, `allOf` or `anyOf` afterwards still sees only its own, but counts as reading them all. Pure.
+ */
+export const ofOwn = <T extends Guard | Check>(process: string, g: T, first: OwnRecords, ...more: readonly OwnRecords[]): T => {
+  const places = new Map([first, ...more].map((o) => [placeOf(o.own), o]));
+  const seen = (f: Facts): Facts => ({ ...f, records: new Map([...f.records].map(([place, rs]) => { const o = places.get(place); return [place, o ? rs.filter((r) => isOwnRecord(o, r, process)) : rs]; })) });
+  const ownOf: OwnReads = { process, places };
+  if ("check" in g) return { ...g, ownOf, check: (f: Facts) => g.check(seen(f)) };
+  const { lacks } = g;
+  return { ...g, ownOf, ...(lacks ? { lacks: (f: Facts) => lacks(seen(f)) } : {}), holds: (f: Facts) => g.holds(seen(f)) };
+};
 
 /** The check that passes when every one of the given checks passes. Its reason is the first failure, else every pass. */
 export const allOf = (...checks: readonly Check[]): Check => ({
