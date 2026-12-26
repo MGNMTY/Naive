@@ -1,0 +1,44 @@
+[
+  {
+    "id": "done-holds",
+    "check": "daedalus:done",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "What is open is listed, and every other item, test and check holds.",
+    "expect": "pass"
+  },
+  {
+    "id": "done-item-claimed",
+    "check": "daedalus:done",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "An item with nothing built comes off the list, as if it were finished.",
+    "edits": [
+      {
+        "replace": "packages/daedalus/src/done/open.json",
+        "from": "\"items\": [\n    1,",
+        "to": "\"items\": ["
+      }
+    ],
+    "expect": "fail",
+    "says": "item 1 (Agreement before the call) is not done and is not listed as open"
+  },
+  {
+    "id": "done-test-nobody-runs",
+    "check": "daedalus:done",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A test is written and no step runs it.",
+    "edits": [
+      {
+        "write": "packages/daedalus/src/done/forgotten-test.ts",
+        "text": "export {};\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "packages/daedalus/src/done/forgotten-test.ts: never runs"
+  }
+]

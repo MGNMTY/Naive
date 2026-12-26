@@ -12,7 +12,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import type { Actor, Instant, NodeState } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, Instant, NodeState } from "../../../../statechart/src/machine.ts";
 import type { Decision, OntologyMetamodel, Standard } from "../../records/types/records.d.ts";
 import { checkUpper } from "../../terms/upper-test.ts";
 import { EMPTY, catalogFindings, nounState, textHash, transition } from "./noun.ts";
