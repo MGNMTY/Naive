@@ -4,7 +4,6 @@
 import { e7_7_8 } from "./element.ts";
 import { activity, changed, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { Artifact } from "../../../../records/types/artifact.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { ResearchSynthesis } from "../../../../records/types/research-synthesis.record.ts";
 import { E7_1_1, E7_7_8_3 } from "../../handles.ts";
 import { needs, writesOneRecord, type Given } from "../../writes-one-record.ts";
@@ -41,5 +40,4 @@ export const program = process(e7_7_8, {
   },
   triggers: [{ kind: "request" }, changed(ResearchSynthesis, ["question", "status"])],
   requires: { meetings: [E7_1_1] },
-  writes: [DecisionRecord],
 });

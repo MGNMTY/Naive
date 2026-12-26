@@ -39,5 +39,4 @@ export const program = process(e7_3_2, {
   },
   triggers: [{ kind: "request" }, changed(People, ["people"]), changed(Meeting, ["outcome", "status"]), changed(OrgUnit, ["name", "status"])],
   requires: { meetings: [E7_1_1] },
-  writes: [People],
 });

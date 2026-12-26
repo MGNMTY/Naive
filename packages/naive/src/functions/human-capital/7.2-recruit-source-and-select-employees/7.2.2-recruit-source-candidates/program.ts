@@ -4,7 +4,6 @@
 import { e7_2_2 } from "./element.ts";
 import { activity, changed, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
@@ -54,5 +53,4 @@ export const program = process(e7_2_2, {
   },
   triggers: [{ kind: "request" }, changed(TeamPlan, ["roles"]), changed(Budget, ["lines"]), changed(People, ["people"])],
   requires: { meetings: [E7_1_1] },
-  writes: [DecisionRecord],
 });

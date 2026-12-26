@@ -15,7 +15,7 @@ const TO_WHOM = "Write for the person who has to act on it. Use plain, whole sen
 /** Asks the function that owns a record type for one. `which` says which one, by a name that is fixed or worked out from the inputs. */
 export const asksFor = (element: ElementId, ask: { readonly title: string; readonly wants: RecordHandle; readonly which: string | ((_g: Given) => string); readonly from: From; readonly told: string }): Activity => {
   const { which } = ask, named = `${requestIdFor(ask.wants)}-${typeof which === "string" ? which : ""}`;
-  return writesOneRecord<Request>(element, {
+  return writesOneRecord<Request>(element.split(".").length === 3 ? `${element}.N1` : element, {
     title: ask.title, writes: Request, named, from: ask.from,
     settled: (g) => ({ id: typeof which === "string" ? named : `${named}${which(g)}`, wants: ask.wants.id, from: element, status: "requested", basis: [...g.routes], raised: g.today }),
     renews: ["basis"],
