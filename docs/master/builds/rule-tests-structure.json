@@ -1,0 +1,83 @@
+{
+  "id": "rule-tests-structure",
+  "realizes": [
+    "A5",
+    "B1",
+    "B11",
+    "B12"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-348",
+    "EE-558"
+  ],
+  "no_design": "Tests of rules the kind contracts already state. No code under test changes, so there is nothing to design.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-348",
+        "case": "gap GapOnAcceptedPart: a gap is read only on an accepted part",
+        "test": "packages/naive/src/engine/gap-state-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "gap DecidedByPerson: only a person's decision takes a gap off open",
+        "test": "packages/naive/src/engine/gap-state-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "element-slot DeclaredByPerson: a declared or verified value was declared by a person",
+        "test": "packages/naive/src/engine/kinds/element-slot-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "element-slot ElementVerifiedOnlyWhenAll: an element is verified only when every slot is",
+        "test": "packages/naive/src/engine/kinds/element-slot-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "element-slot ElementHoleWhenAnyAbsent: an element is a hole when any slot is absent",
+        "test": "packages/naive/src/engine/kinds/element-slot-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "element ElementVerifiedOnlyWhenAll: an element is verified only when every slot is",
+        "test": "packages/naive/src/engine/kinds/element-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "element ElementHoleWhenAnyAbsent: an element is a hole when any slot is absent",
+        "test": "packages/naive/src/engine/kinds/element-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "extension-install Safe: safe: a known state, and no move while off",
+        "test": "packages/naive/src/engine/kinds/extension-install-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "signing-key ActsSignedByHolder: an act is signed by its holder's key",
+        "test": "packages/naive/src/engine/kinds/signing-key-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "extension-install Safe: safe: a known state, and no move while off",
+        "test": "packages/naive/src/platform/extensions/extension-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/gap-state-test.ts",
+      "packages/naive/src/engine/kinds/element-slot-test.ts",
+      "packages/naive/src/engine/kinds/element-test.ts",
+      "packages/naive/src/engine/kinds/extension-install-test.ts",
+      "packages/naive/src/engine/kinds/signing-key-test.ts",
+      "packages/naive/src/platform/extensions/extension-test.ts"
+    ],
+    "skeleton": "d6b362efdba0007c0c3ee3818f879dd73f0de2d1",
+    "frozen": [],
+    "agreed_by": "not agreed yet"
+  }
+}
