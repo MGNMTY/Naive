@@ -59,7 +59,7 @@ const wants: Wants = (f) => {
   });
 };
 const decide = heldTo(deciding({
-  title: "Put to a person how a build is contracted", reads: [MaintenancePlan], mayRead: [Supplier, Risk, Lease, DecisionRecord], wants, ids: CONTRACT,
+  title: "Put to a person how a build is contracted", reads: [MaintenancePlan], mayRead: [Supplier, Risk, Lease], wants, ids: CONTRACT,
   words: "Give one candidate for each of the ways shown, with the way's own id, proposed by the agent assets-agent. Where one builder does the work, name the builders shown who could, and say of each one that is not approved yet that it is not. Give a reason for what the build costs and the day it is needed, one for each risk with how it is handled, and one for each lease with what the space may be used for, each citing the record it comes from. Where no risk or no lease is on record, say so in the words shown. Add nothing that is not shown, and choose nothing.",
 }), Object.keys(WAYS), wants);
 

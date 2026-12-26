@@ -45,7 +45,7 @@ const wants: Wants = (f) => {
   });
 };
 const decide = heldTo(deciding({
-  title: "Put to a person how a purchase is paid for", reads: [MaintenancePlan, Budget], mayRead: [DecisionRecord], wants, ids: PAY,
+  title: "Put to a person how a purchase is paid for", reads: [MaintenancePlan, Budget], mayRead: [], wants, ids: PAY,
   words: "Give one candidate for each of the ways shown, with the way's own id, proposed by the agent assets-agent. Each says in `why` what that way costs, and names no price, rate or fee that is not shown. Give a reason for what the purchase costs, citing the plan, and one for what the budget opens with and what it leaves for this purchase, citing the budget. Write each sum as it is shown. Add nothing that is not shown, and choose nothing.",
 }), Object.keys(WAYS), wants);
 

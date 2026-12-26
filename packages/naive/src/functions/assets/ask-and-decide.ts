@@ -90,7 +90,7 @@ export const settledDecision = (question: string, kind: string, due: string | un
 export const entryOf = (says: string, reads: readonly RecordHandle[], lacks: (_f: Facts) => string | null): Guard => ({ says, reads: reads.map(placeOf), holds: (f) => lacks(f) === null, lacks: (f) => lacks(f) ?? says });
 /** The exit check: every part is finished. */
 export const exitOf = (says: string, reads: readonly RecordHandle[], ...parts: readonly Part[]): Check => ({
-  says, reads: [...new Set([...reads, Request, DecisionRecord].map(placeOf))],
+  says, reads: [...new Set(reads.map(placeOf))],
   check: (f) => parts.every((p) => p.finished(f)) ? { ok: true, why: says } : { ok: false, why: `not yet: ${says}` },
 });
 /** The parts' tasks under the activity's own number. */
