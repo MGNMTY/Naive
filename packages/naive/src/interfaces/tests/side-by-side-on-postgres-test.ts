@@ -107,8 +107,10 @@ describe("two processes at once, on Postgres", { concurrency: 2 }, () => {
 
   test("while a model is asked, the database holds no open transaction, and no lock but the run's own", async () => {
     const b = await business(), run = await b.stuck("13.2.2");
-    assert.equal(await b.one(`${HERE} and state like 'idle in transaction%'`), 0);
-    assert.equal(await b.one("select count(*) as n from pg_locks l join pg_stat_activity a using (pid) where a.datname = current_database() and a.pid <> pg_backend_pid() and l.locktype <> 'advisory' and a.state = 'idle'"), 0);
+    // The engine looks for work in transactions of a few milliseconds. Every lock but an advisory one ends with its
+    // transaction, so one that is open for the AI call shows as a transaction that is older than those.
+    await soon(1500);
+    assert.equal(await b.one(`${HERE} and xact_start < clock_timestamp() - interval '1 second'`), 0);
     // One says that a command has this run, and one that a copy of the engine does.
     assert.equal(await b.one("select count(*) as n from pg_locks l join pg_stat_activity a using (pid) where a.datname = current_database() and l.locktype = 'advisory' and l.granted"), 2);
     b.ai.held.clear();
