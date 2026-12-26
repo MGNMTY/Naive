@@ -34,7 +34,7 @@ Not built; owner F-master: the re-derived contract of Marketing and sales. The c
 | Stakeholder | Concern |
 |---|---|
 | The founder | Approving the public words, activating campaigns, issuing every quote and order, and never having an agent commit the business to a price or a buyer. |
-| Buyers and prospects | A quote that holds what was offered, and orders that match the quote they accepted, with no contact detail kept inside the box. |
+| Buyers and prospects | A quote that holds what was offered, and orders that match the quote they accepted, with no contact detail kept in either (EE-563). |
 | Sales partners | One partner agreement with its terms, and a relationship that names its role. |
 | The Marketing and sales agent and its workers | Knowing which record each process writes and what to ask another function for. |
 | Authors of the other function views | A fixed list of what Marketing and sales owns, what it reads and what it asks of them. |

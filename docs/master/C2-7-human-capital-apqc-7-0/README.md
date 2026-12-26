@@ -35,7 +35,7 @@ Not built; owner F-master: the re-derived contract of Human capital. The code to
 |---|---|
 | The founder | Knowing who holds which seat, deciding each hire, each separation and each reward, and never having an agent commit the business to a person. |
 | People who work on the business | Their record holds names, seat and status only; reviews, pay terms and cases are separate records with their own readers. |
-| Candidates and cofounders | Their relationship is recorded once, with a role, and no contact detail is kept inside the box. |
+| Candidates and cofounders | Their relationship is recorded once, with a role, and no contact detail is kept in the record (EE-563). |
 | The Human capital agent and its workers | Knowing which record each process writes and what to ask another function for. |
 | Authors of the other function views | A fixed list of what Human capital owns and what it asks of them. |
 | Builders of Naive | One contract row per process and one build contract per kind. |

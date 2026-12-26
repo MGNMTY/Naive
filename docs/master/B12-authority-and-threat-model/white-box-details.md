@@ -77,7 +77,7 @@ Status: designed (in a verified view), built (code exists), gap (neither).
 | Door | Denial of service: one business floods its door | per-business serialized inbox with a mailbox limit (D4); rate limits on calls out (D5) | designed |
 | Timeline | Tampering: an edit to history at rest | hash chain plus signed acts; any deployment verifies on load (A1) | built (hash chains, signatures) |
 | Timeline | Repudiation: "I never approved that" | every person act is signed and on the timeline | built |
-| Timeline | Information disclosure: export leaks contact details or secrets | none are stored (part 5.3); the published subset passes the publication policy | designed; policy built |
+| Timeline | Information disclosure: export leaks contact details or secrets | no record holds one (part 5.3); the published subset passes the publication policy | designed; policy built |
 | Token vault | Information disclosure: tokens reach a box, a log or a model | vault is a Naive platform service; calls go through its proxy so the token never leaves it (C5) | designed |
 | Token vault | Elevation: a revoked connection keeps working | revoke is written box-first, then the vault connection is deleted, and a sweep removes strays (C5) | designed |
 | Harness adapter | Spoofing or tampering: relayed content poses as the original | pointer, then fetch: the harness passes an id, Naive fetches the bytes; unfetched stays relayed and never becomes a fact | designed (C5 model) |
