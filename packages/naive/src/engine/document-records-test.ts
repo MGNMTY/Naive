@@ -9,6 +9,7 @@ import { startPostgres } from "../store/postgres/postgres-for-tests.ts";
 import { found, makeRecordTables, makeTables } from "../store/postgres/tables.ts";
 import * as SqlClient from "effect/sql/SqlClient";
 import { documentFrom, pathOf, recordsFor } from "./document-records.ts";
+import { catalog, type Section } from "./documents.ts";
 
 const DB = `naive_docs_${process.pid}`, OWNER = "naive_docs_owner", B = "magnanimity";
 const AT = "2026-12-26T03:00:00Z";
@@ -127,6 +128,42 @@ ok("it still cites that version, not the draft", pending.cited.some((c) => c.typ
 await write("value-proposition", "second", 0, { statement: "Another statement", advantage: "Another advantage" });
 const both = await tried("test-key-founder", (_r, s) => recordsFor(s, "competitive-analysis"));
 ok("two records at one path are refused", both._tag === "Failure" && JSON.stringify(both.cause).includes("two-records-at-one-path"), both._tag === "Failure" ? JSON.stringify(both.cause).slice(0, 300) : both);
+
+// The section filter (docs/master/builds/section-filter.json) on real tables: a section bound to the document's subject
+// reads the one party's records its own artifact record names. Every party is a test party and says so in its name.
+const A = "Test Client A (a test party)", OTHER = "Test Client B (a test party)";
+for (const [x, name] of [["a", A], ["b", OTHER]] as const) {
+  await write("party", `test-client-${x}`, 0, { id: `test-client-${x}`, kind: "organization", name });
+  await write("customer", `test-client-${x}-customer`, 0, { id: `test-client-${x}-customer`, name, party: `test-client-${x}` });
+  await write("service-engagement", `test-engagement-${x}`, 0, { id: `test-engagement-${x}`, client: `test-client-${x}-customer`, title: `Work for ${name}`, status: "active",
+    deliverables: [{ id: "test-deliverable", description: "A test deliverable", acceptance: "A test", status: "planned" }] });
+}
+const agreement = (sections: readonly Partial<Section>[]) => {
+  const c = catalog();
+  c.kinds.push({ ...c.kinds.find((k) => k.id === "memo")!, id: "test-agreement", title: "Test agreement", audience: ["customer"],
+    sections: sections.map((s) => ({ id: "engagement", title: "Engagement", from: "service-delivery/engagements/*.json", field: "title", ...s }) as Section) });
+  return c;
+};
+const bound = { where: [{ field: "client", subject: true as const }] };
+const forCustomer = (sections: readonly Partial<Section>[], key = "test-key-founder") => tried(key, (_r, s) =>
+  documentFrom(s, "test-agreement", { at: AT, business: "Magnanimity", from: agreement(sections), audience: { id: "customer", title: "Customer", clearance: "partner", levelOf: () => "partner" } }));
+const ruleOf = (e: Awaited<ReturnType<typeof forCustomer>>): string | undefined => (e._tag === "Failure" ? /"rule":"([a-z-]+)"/.exec(JSON.stringify(e.cause))?.[1] : undefined);
+const madeOf = (e: Awaited<ReturnType<typeof forCustomer>>) => (e._tag === "Success" ? e.value : undefined);
+
+ok("a document whose own record is not written yet is refused for want of a subject", ruleOf(await forCustomer([bound])) === "no-subject", await forCustomer([bound]));
+ok("a section for someone outside that is tied to nobody is refused", ruleOf(await forCustomer([{}])) === "unbound-outside-section", await forCustomer([{}]));
+const named = (base: number, readers: readonly string[]) => write("artifact", "test-agreement-reading-copy-for-customer", base,
+  { id: "test-agreement-reading-copy-for-customer", kind: "document", title: "Test agreement", document_kind: "test-agreement", audience: ["customer"], readers, built_at: AT, built_from: [{ record: "venture.json" }] });
+await named(0, ["parties/test-client-a.json"]);
+const forA = madeOf(await forCustomer([bound]));
+ok("the copy for one client shows that client's engagement and no other's", forA?.markdown.includes(`Work for ${A}`) === true && !forA.markdown.includes(OTHER) && !forA.markdown.includes("test-engagement-b"), forA ?? await forCustomer([bound]));
+ok("and it is made of that one record", JSON.stringify(forA?.cited.map((c) => `${c.type} ${c.id}`)) === '["service-engagement test-engagement-a"]', forA?.cited);
+await named(1, ["parties/test-client-a.json", "parties/test-client-b.json"]);
+ok("a document for two parties has no one subject and is refused", ruleOf(await forCustomer([bound])) === "no-subject", await forCustomer([bound]));
+await named(2, ["parties/test-client-b.json"]);
+const picked = madeOf(await forCustomer([{ id: "closed", title: "Closed work", where: [{ field: "status", is: "cancelled" }], everyone: true, because: "A test reason." }]));
+ok("a section that selected nothing says so, and is neither missing nor withheld", picked?.markdown.includes("_None on record._") === true && picked.missing.length === 0 && picked.withheld.length === 0, picked ?? "refused");
+ok("a person with no right to the records a bound section reaches through reads none of them", !JSON.stringify(await forCustomer([bound], "test-key-watcher")).includes("Work for"), await forCustomer([bound], "test-key-watcher"));
 
 console.log(`${pass} passed, ${fail} failed`);
 await app.dispose(); await owner.dispose(); await server.dispose(); pg.stop();

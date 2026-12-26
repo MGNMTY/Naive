@@ -18,6 +18,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseFieldPath, valueAt } from "../core/field-path.ts";
+import { whenEmpty } from "./document-selection.ts";
 import { passagePath, sourceOf } from "./document-sources.ts";
 import type { DocumentCatalog } from "../records/types/records.d.ts";
 import { visibleTo, type Clearance, type Level } from "./visibility.ts";
@@ -36,10 +37,17 @@ export type Requires = { records: string[]; meetings: string[]; decisions: strin
 /** The catalog Naive ships. */
 export const catalog = (at: string = root): DocumentCatalog => JSON.parse(readFileSync(join(at, CATALOG), "utf8"));
 
+/** The audience catalog's entries, as the file holds them. */
+const audiencesIn = (at: string): readonly { id?: unknown; title?: unknown; clearance?: unknown }[] =>
+  (JSON.parse(readFileSync(join(at, AUDIENCES), "utf8")) as { audiences?: { id?: unknown; title?: unknown; clearance?: unknown }[] }).audiences ?? [];
+
+/** Each audience with its clearance, which says who is outside the business. */
+export const audienceClearances = (at: string = root): readonly { readonly id: string; readonly clearance: string }[] =>
+  audiencesIn(at).flatMap((a) => (typeof a.id === "string" && typeof a.clearance === "string" ? [{ id: a.id, clearance: a.clearance }] : []));
+
 /** The audience catalog's titles, by id. An id it does not name is shown as the id. */
 export function audienceTitles(at: string = root): Map<string, string> {
-  const cat = JSON.parse(readFileSync(join(at, AUDIENCES), "utf8")) as { audiences?: { id?: unknown; title?: unknown }[] };
-  return new Map((cat.audiences ?? []).flatMap((a) => (typeof a.id === "string" && typeof a.title === "string" ? [[a.id, a.title] as const] : [])));
+  return new Map(audiencesIn(at).flatMap((a) => (typeof a.id === "string" && typeof a.title === "string" ? [[a.id, a.title] as const] : [])));
 }
 
 /** "A and B", or "A, B and C". One name is itself. */
@@ -103,7 +111,7 @@ export const outputPath = (kindId: string, rungId: string, ext: string, audience
 
 const SECTION = /<!-- naive:section ([a-z0-9-]+) -->\n([\s\S]*?)<!-- naive:end -->/g;
 /** A line a render writes that is not the person's words: a placeholder for what is missing, or a citation. */
-const MACHINE = /^(_(Not recorded|To write|Still to prepare|Not written yet|To be written from|Withheld for)[^_]*_|Source: .*|\[\^\d+\]: .*)$/;
+const MACHINE = /^(_(None on record|Not recorded|To write|Still to prepare|Not written yet|To be written from|Withheld for)[^_]*_|Source: .*|\[\^\d+\]: .*)$/;
 
 /**
  * Each marked section of a Markdown document, by id, as the person's words: the heading, placeholders, citations and
@@ -138,8 +146,11 @@ export function passagesMarkdown(c: DocumentCatalog, kindId: string, passages: R
   return lines.join("\n");
 }
 
-/** A record as the render reads it: its logical path and its parsed body, or null when the record is missing. */
-export type Read = (_path: string) => { path: string; body: unknown }[];
+/**
+ * A record as the render reads it: its logical path and its parsed body, or null when the record is missing. The
+ * section that asks is given too, so a reader that applies a section's `where` answers with the records it selects.
+ */
+export type Read = (_path: string, _section?: Section) => { path: string; body: unknown }[];
 type Found = { path: string; body: unknown };
 
 /** One table cell as the record holds it: a number stays a number. */
@@ -175,8 +186,12 @@ export type RenderOptions = { markers?: boolean | "sections"; link?: (_path: str
  * cited field, which the caller reads from the records' visibility sidecars. A record that is confidential as a whole
  * gives confidential for every field. A bound field whose value sits above the clearance is shown as "Withheld for
  * <title>", keeping its citation; a written section or a hole is the person's words for this kind and is shown.
+ *
+ * A section that gathers records leaves nothing of one that is withheld whole from someone outside the business (a
+ * clearance other than `internal`): no row, no file name in a footnote and no count, because each of those tells the
+ * reader that the record exists. A record of the business that is one of its kind keeps its marker and its citation.
  */
-export type Audience = { title: string; clearance: Clearance; levelOf: (_path: string, _field: string) => Level };
+export type Audience = { /** Its id, which names the copy's own record. */ id?: string; title: string; clearance: Clearance; levelOf: (_path: string, _field: string) => Level };
 /** The marker a withheld value shows, without the italics. */
 export const withheld = (a: Audience): string => `Withheld for ${a.title}`;
 
@@ -215,6 +230,15 @@ const rowsOf = (s: Section, found: Found[]): { path: string; item?: number; row:
     const list = valueAt(body, s.items);
     return Array.isArray(list) ? list.map((row, item) => ({ path, item, row, record: body })) : [];
   });
+
+/** What a section prints of one record: each value it shows and the field that cites it, blanks left out. */
+const printed = (s: Section, record: Found): { field: string; value: unknown }[] => {
+  const name = s.field ?? "";
+  const all = s.as === "table" ? rowsOf(s, [record]).flatMap((r) => (s.columns ?? []).map((c) => ({ field: columnCite(s, c.field), value: cell(columnValue(c.field, r)) as unknown })))
+    : s.as === "list" && s.field ? rowsOf(s, [record]).map((r) => ({ field: s.items ? `${s.items}.${name}` : name, value: valueAt(r.row, name) }))
+    : s.field ? [{ field: name, value: valueAt(record.body, name) }] : [];
+  return all.filter(({ value }) => value !== null && value !== undefined && value !== "" && !(Array.isArray(value) && value.length === 0));
+};
 
 /** The text of a passage the person wrote for one section, or null when documents/<kind>.md holds none. */
 const passageOf = (read: Read, kindId: string, id: string): string | null => {
@@ -256,16 +280,27 @@ function section(s: Section, kindId: string, read: Read, opts: RenderOptions): M
     const lines = text !== null ? [...head, text, "", cite([at.path], [at.field]), ""] : [...head, missingLine(s), ""];
     return { id: s.id, title: s.title, kind, as, sources: [at], value: text, lines, ...(text === null ? { missing: s.hole !== undefined ? firstSentence(s.hole) : "not written yet" } : {}) };
   }
-  const found = src === null ? [] : read(src.from);
   const who = opts.audience;
   /** Whether the value at this record's field sits above the audience's clearance. */
   const hidden = (path: string, field: string): boolean => who !== undefined && !visibleTo(who.levelOf(path, field), who.clearance);
+  /** Whether a gathered record is withheld whole from someone outside, so that nothing of it may be left. */
+  const gone = (r: Found): boolean => {
+    if (who === undefined || who.clearance === "internal" || src?.gathers !== true) return false;
+    const shown = printed(s, r);
+    return shown.length > 0 && shown.every(({ field }) => hidden(r.path, field));
+  };
+  const found = src === null ? [] : read(src.from, s).filter((r) => !gone(r));
   const mark = who ? `_${withheld(who)}_` : "";
   const markLine = who ? `_${withheld(who)}._` : "";
   const made = (lines: string[], sources: SectionSource[], value: RenderedSection["value"], missing?: string): Made =>
     ({ id: s.id, title: s.title, kind: "bound", as, sources, value, lines: lines.length ? [...head, ...lines] : [], ...(missing && lines.length ? { missing } : {}) });
   const what = s.from === undefined ? "its record" : `the ${noun(s.from)}${s.field && as !== "table" ? `${noun(s.from).endsWith("s") ? "'" : "'s"} ${humanize(leafName(s.field)).toLowerCase()}` : ""}`;
-  const gap = (): [string[], SectionSource[], null, string] => [s.optional ? [] : [`_Still to prepare: ${what}._`, ""], [], null, what];
+  const gap = (): [string[], SectionSource[], null, string?] => {
+    if (s.where === undefined) return [s.optional ? [] : [`_Still to prepare: ${what}._`, ""], [], null, what];
+    // A section that selects its records and found none owes nothing, so it is not listed as still to prepare.
+    const empty = whenEmpty(s);
+    return [empty._tag === "Says" ? [empty.line, ""] : [], [], null];
+  };
   if (!found.length) return made(...gap());
 
   if (as === "table") {

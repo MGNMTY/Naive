@@ -16,20 +16,25 @@
 // cites the record it came from; a record that is missing is shown as missing and never filled in. A written section,
 // or a hole a person filled, shows the passage kept in documents/<kind>.md and cites it (EE-282).
 //
+// It fails closed on who a copy is for: a copy for someone outside the business is refused when a section reads every
+// record about a party without being tied to the reader or saying why everyone may see it, and a document with a
+// section tied to its reader is refused when its own record names no one party (./document-selection.ts).
+//
 // It fails closed on the ladder: a format above the reading copy is refused until the rung below it is a live
 // artifact a person approved, and the live rung also needs what the catalog's rung requires (EE-217). Rendering is
 // the agent's work; approving is a person's, through the gate, and this command never approves.
 
 import { createHash } from "node:crypto";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { Effect } from "effect";
-import { Refused } from "../core/effect/errors.ts";
+import { Refused, type NaiveError } from "../core/effect/errors.ts";
 import { readJson, VentureFs } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import { ventureFile } from "../core/venture-paths.ts";
-import { AUDIENCES, artifactPath, catalog, climbTo, kind, outputPath, prerequisites, rung, format as formatOf, renderMarkdown, type Requires } from "./documents.ts";
+import { AUDIENCES, CATALOG, artifactPath, audienceClearances, catalog, climbTo, firstRung, kind, outputPath, prerequisites, rung, format as formatOf, renderMarkdown, type Requires } from "./documents.ts";
 import { confidentialIn, fieldVisibility, personIn, type Level, type SidecarField } from "./visibility.ts";
-import { passagePath, readsOf } from "./document-sources.ts";
+import { keeps, outsideOf, recordModel, refusalOf, relatedAsks, selectionOf, subjectOf, type DocumentRecord, type Model, type Subject } from "./document-selection.ts";
+import { passagePath, readsOf, recordPaths, recordTypesOf, type Section } from "./document-sources.ts";
 import { decisionFiles } from "./decisions.ts";
 import { gatherFacts, judge, requirementsIn } from "./prerequisites.ts";
 import { globRegExp, readDataModel, venturePaths } from "../records/index.ts";
@@ -124,7 +129,8 @@ export const pathsOf = Effect.fnUntraced(function* (venture: string, from: strin
 });
 
 /** Every record a section's `from` reads: one for a plain path, all of them for a path with *. */
-const readSection = Effect.fnUntraced(function* (venture: string, from: string) {
+type Found = { path: string; body: unknown };
+const readSection = Effect.fnUntraced(function* (venture: string, from: string): Effect.fn.Return<Found[], NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   if (!from.includes("*")) {
     const file = ventureFile(venture, from);
@@ -175,11 +181,39 @@ const unmet = Effect.fnUntraced(function* (venture: string, kindId: string, belo
   return out;
 });
 
+/**
+ * The records a section with a `where` selects out of the ones its `from` read. Each file was read once, so the body
+ * that is judged is the body that is printed. The relationship records that name the subject are read first.
+ */
+const selectedIn = Effect.fnUntraced(function* (venture: string, s: Section, read: readonly Found[], subject: Subject | null, model: Model): Effect.fn.Return<Found[], NaiveError, "kernel/Files"> {
+  const types = recordPaths();
+  const keep = new Map<string, (body: unknown) => boolean>();
+  for (const type of recordTypesOf(s.from ?? "", types)) {
+    const selection = selectionOf(s, type, model);
+    if (selection === null) continue;
+    const related: Record<string, readonly string[]> = {};
+    for (const ask of subject === null ? [] : relatedAsks(selection, subject)) {
+      const ids: string[] = [];
+      for (const pattern of types.find((t) => t.id === ask.type)?.paths ?? [])
+        for (const { path, body } of yield* readSection(venture, pattern)) {
+          const record = body as Readonly<Record<string, unknown>> | null;
+          if (record !== null && Object.entries(ask.match).every(([field, is]) => record[field] === is))
+            ids.push(typeof record["id"] === "string" ? record["id"] : basename(path, ".json"));
+        }
+      related[ask.type] = ids;
+    }
+    keep.set(type, (body) => keeps(selection, subject, related, body));
+  }
+  return read.filter((r) => {
+    const of = recordTypesOf(r.path, types);
+    return of.length > 0 && of.every((type) => keep.get(type)?.(r.body) ?? false);
+  });
+});
+
 type Audience = Pick<AudienceCatalog["audiences"][number], "id" | "title" | "clearance">;
 
 /** The catalog's kind, format, rung and audience for one render, or a refusal with what stands in the way, the ladder included. */
-const plan = Effect.fnUntraced(function* (venture: string, kindId: string, want: string, audienceId?: string) {
-  const c: DocumentCatalog = catalog();
+const plan = Effect.fnUntraced(function* (venture: string, kindId: string, want: string, audienceId: string | undefined, c: DocumentCatalog) {
   const k = kind(c, kindId);
   if (!k) return yield* Effect.fail(new Refused({ rule: "unknown-document-kind", message: `no document kind ${kindId}`, hint: `the catalog has ${c.kinds.map((x) => x.id).join(", ")}; a new kind is a pull request against packages/naive/src/functions/documents.json` }));
   // A copy for one audience: an id from the audience catalog that this kind is written for.
@@ -204,20 +238,55 @@ const plan = Effect.fnUntraced(function* (venture: string, kindId: string, want:
   return { c, k, f, r, audience };
 });
 
-/** The reading copy's bytes and every record they cite, read once, so the document cites exactly those bytes. Writes nothing. */
-const readingCopy = Effect.fnUntraced(function* (venture: string, c: DocumentCatalog, k: DocumentCatalog["kinds"][number], at: string, readers: readonly string[] | undefined, audience?: Audience) {
+/**
+ * The subject of one render, or a refusal before any record a section reads is read. The subject comes from the
+ * document's own record: the artifact record of the reading copy, or `sent`, the record of the copy that is being
+ * sent to a party. A copy leaves the business when it is sent, when its audience is outside, or, with no audience
+ * named, when the kind is written for anyone outside.
+ */
+const subjectFor = Effect.fnUntraced(function* (venture: string, c: DocumentCatalog, k: DocumentCatalog["kinds"][number], model: Model, audience?: Audience, sent?: DocumentRecord) {
   const fs = yield* VentureFs;
-  const found = new Map<string, { path: string; body: unknown }[]>();
-  for (const s of k.sections) if (s.from !== undefined && !found.has(s.from)) found.set(s.from, yield* readSection(venture, s.from));
+  const path = sent?.path ?? artifactPath(k.id, firstRung(c)?.id ?? "reading-copy", audience?.id);
+  let own: DocumentRecord | null = sent ?? null;
+  if (sent === undefined && (yield* fs.exists(ventureFile(venture, path)))) {
+    const body = (yield* readJson(ventureFile(venture, path)).pipe(Effect.orElseSucceed(() => null))) as Artifact | null;
+    own = body === null ? null : { path, ...(Array.isArray(body.readers) ? { readers: body.readers } : {}) };
+  }
+  const outside = outsideOf(audienceClearances());
+  const goesOutside = sent !== undefined || (audience ? [audience.id] : k.audience).some((a) => outside.includes(a));
+  const subject = subjectOf(own);
+  const refusal = refusalOf(k, subject, goesOutside, outside, model);
+  if (refusal !== null) {
+    const inside = k.audience.find((a) => !outside.includes(a));
+    return yield* new Refused({ ...refusal, hint: refusal.rule === "no-subject"
+      ? `A person names the one party it is for, as parties/<id>.json, in readers on ${path}.`
+      : `Tie the section to the reader with where, or state everyone and because, in ${CATALOG}.${goesOutside && inside && sent === undefined ? ` The business's own copy is naive render ${k.id} --audience ${inside}.` : ""}` });
+  }
+  return subject._tag === "Subject" ? subject.subject : null;
+});
+
+/** The reading copy's bytes and every record they cite, read once, so the document cites exactly those bytes. Writes nothing. */
+const readingCopy = Effect.fnUntraced(function* (venture: string, c: DocumentCatalog, k: DocumentCatalog["kinds"][number], at: string, readers: readonly string[] | undefined, subject: Subject | null, model: Model, audience?: Audience) {
+  const fs = yield* VentureFs;
+  // What each path holds, read once. A section with a `where` prints the ones it selects, and no other is cited.
+  const read = new Map<string, Found[]>();
+  const found = new Map<string, Found[]>();
+  const keyOf = (from: string, s?: Section): string => (s?.where === undefined ? from : `${from}#${s.id}`);
+  for (const s of k.sections) {
+    if (s.from === undefined || found.has(keyOf(s.from, s))) continue;
+    const all = read.get(s.from) ?? (yield* readSection(venture, s.from));
+    read.set(s.from, all);
+    found.set(keyOf(s.from, s), s.where === undefined ? all : yield* selectedIn(venture, s, all, subject, model));
+  }
   // The document's own passages (EE-282): the written sections and the holes a person filled, read when any section is one.
   if (k.sections.some((s) => s.write !== undefined || s.hole !== undefined)) found.set(passagePath(k.id), yield* readSection(venture, passagePath(k.id)));
   const profile = (yield* fs.exists(ventureFile(venture, "venture.json"))) ? (yield* readJson(ventureFile(venture, "venture.json"))) as { name?: unknown } : {};
   const levelOf = audience ? yield* levelsOf(venture, [...found.values()].flat()) : null;
-  const md = renderMarkdown(c, k.id, (from) => found.get(from) ?? [], {
+  const md = renderMarkdown(c, k.id, (from, s) => found.get(keyOf(from, s)) ?? [], {
     at,
     ...(typeof profile.name === "string" ? { business: profile.name } : {}),
     ...(readers?.length ? { readers } : {}),
-    ...(audience && levelOf ? { audience: { title: audience.title, clearance: audience.clearance, levelOf } } : {}),
+    ...(audience && levelOf ? { audience: { id: audience.id, title: audience.title, clearance: audience.clearance, levelOf } } : {}),
   });
   const cited = new Map([...found.values()].flat().map((s) => [s.path, s.body] as const));
   return { md, cited };
@@ -226,16 +295,22 @@ const readingCopy = Effect.fnUntraced(function* (venture: string, c: DocumentCat
 /**
  * The reading copy of one document kind as `naive render` builds it, refused where `naive render` refuses, with the
  * date and the reader names given, so the same records give the same bytes. Writes nothing: naive disclose keeps the
- * bytes in the blob store and compares a later render with them (EE-334).
+ * bytes in the blob store and compares a later render with them (EE-334). `sent` is the record of a copy sent to a
+ * party: such a copy always leaves the business, and its subject is the party that record names. `readers` are names
+ * for the title block and choose no record.
  */
-export const compose = Effect.fn("compose")(function* (venture: string, kindId: string, { at, readers, audience: audienceId }: { at: string; readers?: readonly string[]; audience?: string }) {
-  const { c, k, audience } = yield* plan(venture, kindId, "md", audienceId);
-  return { kind: k.id, ...(yield* readingCopy(venture, c, k, at, readers, audience)) };
+export const compose = Effect.fn("compose")(function* (venture: string, kindId: string, { at, readers, audience: audienceId, sent, from = catalog() }: { at: string; readers?: readonly string[]; audience?: string; sent?: DocumentRecord; from?: DocumentCatalog }) {
+  const { c, k, audience } = yield* plan(venture, kindId, "md", audienceId, from);
+  const model = recordModel();
+  const subject = yield* subjectFor(venture, c, k, model, audience, sent);
+  return { kind: k.id, ...(yield* readingCopy(venture, c, k, at, readers, subject, model, audience)) };
 });
 
 /** Renders one document kind in one format, or refuses with what stands in the way. */
-export const render = Effect.fn("render")(function* (venture: string, kindId: string, want: string, { now = nowIso(), audience: audienceId }: { now?: string; audience?: string } = {}) {
-  const { c, k, f, r, audience } = yield* plan(venture, kindId, want, audienceId);
+export const render = Effect.fn("render")(function* (venture: string, kindId: string, want: string, { now = nowIso(), audience: audienceId, from = catalog() }: { now?: string; audience?: string; from?: DocumentCatalog } = {}) {
+  const { c, k, f, r, audience } = yield* plan(venture, kindId, want, audienceId, from);
+  const model = recordModel();
+  const subject = yield* subjectFor(venture, c, k, model, audience);
 
   // Only the reading copy is rendered here. Every other format is the harness's, so this prints its instructions.
   if (f.renderer !== "naive")
@@ -249,7 +324,7 @@ export const render = Effect.fn("render")(function* (venture: string, kindId: st
 
   const file = artifactPath(k.id, r.id, audience?.id);
   const prior = yield* readerNames(venture, file);
-  const { md, cited } = yield* readingCopy(venture, c, k, now, prior?.names, audience);
+  const { md, cited } = yield* readingCopy(venture, c, k, now, prior?.names, subject, model, audience);
 
   const out = outputPath(k.id, r.id, "md", audience?.id);
   const agent = programWriter("naive-render");
