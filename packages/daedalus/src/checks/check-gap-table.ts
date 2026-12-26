@@ -8,6 +8,9 @@
 //   - every node kind of the venture graph (KINDS in ../engine/kinds/index.ts), as `kind:<id>`;
 //   - each view's README.md. A heading whose text holds "Gap table" starts a table. If the heading names a kind in
 //     backticks, the table is that kind's; otherwise it is the view's own. The first markdown table under it is read.
+//   - a record type built from its schema's lifecycle answers only its own rows, numbered as asked. The other answers
+//     are written once, in docs/master/README.md under "Shared gap table for record types", and each counts for a type
+//     only while its rule in shared-gap-rows.ts holds for that type;
 //   - every page under a view (a Markdown file beside its README), as `page:<view id>/<file>` (EE-485). A page has
 //     its own table (a "Gap table" heading that names no kind), or the one line
 //     `Gap table: covered by [the view's table](README.md#<anchor>)`. That line does not count on a page that
@@ -17,7 +20,8 @@
 //     the pages that do not meet the page rule yet;
 //   - the not-built ledger (docs/debt/not-built/), for the owner of each open row.
 //
-// A table has the header `| # | State | Answer |` and the rows 1 to 12 in order. Each row's state is one of:
+// A table has the header `| # | State | Answer |` and the rows 1 to 12 in order, or a record type's own rows
+// in order. Each row's state is one of:
 //   answered        the answer holds a markdown link to the section or model that answers it;
 //   not applicable  the answer is the reason;
 //   open            the row says `not built` in plain text, so check-not-built.ts holds the line to the ledger, and
@@ -37,9 +41,9 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { readMembers, writeMembers } from "../baseline-shards.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
-import { KINDS } from "../../../naive/src/engine/kinds/index.ts";
+import { BLOCK_KINDS, KINDS } from "../../../naive/src/engine/kinds/index.ts";
 import { anchorOf, entryId, LEDGER } from "./check-not-built.ts";
-import { type OwnRow } from "./shared-gap-rows.ts";
+import { ownRows, SHARED_HEADING, type OwnRow } from "./shared-gap-rows.ts";
 import { designPages, MASTER, tablesIn, viewFolders, type Page, type Subject, type Table } from "./gap-tables.ts";
 
 export { coveringLine, describesBehavior, pageOf, tablesIn, viewId, type Page, type Row, type Subject, type Table } from "./gap-tables.ts";
@@ -57,18 +61,33 @@ export const HEADER = ["#", "State", "Answer"] as const;
 /** The shrink-only list of pages that do not meet the page rule yet, one shard per page (EE-485). */
 export const PAGES_MISSING = "packages/daedalus/src/checks/gap-table-pages";
 
+/** Where the answers every record type shares are written, under SHARED_HEADING. */
+const SHARED = `${MASTER}/README.md`;
+
 export interface Missing { readonly says?: string; readonly missing: readonly string[] }
 
 /** True when the line says `not built` outside a code span, which is what check-not-built.ts counts. */
 const saysNotBuilt = (line: string): boolean => /\bnot built\b/i.test(line.replace(/`[^`]*`/g, ""));
 const hasLink = (text: string): boolean => /\[[^\]]+\]\([^)\s]+\)/.test(text);
 
-/** What one table breaks. `ledger` holds the entry ids of the not-built ledger. Pure. */
-export function tableErrors(t: Table, ledger: ReadonlySet<string>): string[] {
+/** What is wrong with the row numbers: 1 to 12 for a subject that answers all, each once and in order with every own row for a record type. */
+function rowNumberErrors(at: string, rows: readonly number[], own: readonly OwnRow[] | null): string[] {
+  const found = rows.map((n) => n || "?").join(", ") || "none";
+  if (own === null) return rows.length === QUESTIONS && rows.every((n, i) => n === i + 1) ? [] : [`${at}: the rows must be 1 to ${QUESTIONS} in order, found ${found}`];
+  const out = rows.every((n, i) => Number.isInteger(n) && n >= 1 && n <= QUESTIONS && (i === 0 || n > rows[i - 1]!)) ? [] : [`${at}: the rows must be numbers from 1 to ${QUESTIONS}, each once and in order, found ${found}`];
+  for (const o of own) if (!rows.includes(o.n)) out.push(`${at}: row ${o.n} is the type's own to answer and is not there, because ${o.why}`);
+  return out;
+}
+
+/**
+ * What one table breaks. `ledger` holds the entry ids of the not-built ledger. `own` holds the rows a record type
+ * answers itself, or null for a subject that answers all 12. Pure.
+ */
+export function tableErrors(t: Table, ledger: ReadonlySet<string>, own: readonly OwnRow[] | null = null): string[] {
   const at = `${t.file} "${t.heading}"`;
   if (t.header.join("|") !== HEADER.join("|")) return [`${at}: the table's header must be | ${HEADER.join(" | ")} |, found | ${t.header.join(" | ")} |`];
   const out: string[] = [];
-  if (t.rows.length !== QUESTIONS || t.rows.some((r, i) => r.n !== i + 1)) out.push(`${at}: the rows must be 1 to ${QUESTIONS} in order, found ${t.rows.map((r) => r.n || "?").join(", ") || "none"}`);
+  out.push(...rowNumberErrors(at, t.rows.map((r) => r.n), own));
   for (const r of t.rows) {
     const row = `${at} row ${r.n}`;
     if (!(STATES as readonly string[]).includes(r.state)) out.push(`${row}: the state must be one of ${STATES.join(", ")}, found "${r.state}"`);
@@ -106,19 +125,26 @@ export function pagesKept(pages: readonly Page[], viewsWithTable: ReadonlySet<st
   return listed.missing.filter((s) => meets.get(s) === false);
 }
 
-/** Every finding over the whole repository, pure, so the test can break each rule on a copy. */
-export function gapErrors(subjects: readonly Subject[], kinds: readonly string[], tables: readonly Table[], listed: Missing, ledger: ReadonlySet<string>, _own: ReadonlyMap<string, readonly OwnRow[]> = new Map()): string[] {
+/** Every finding over the whole repository, pure, so the test can break each rule on a copy. `own` holds, for each
+ *  record type the shared table answers for, the rows it still answers itself; a kind that is not there answers all 12. */
+export function gapErrors(subjects: readonly Subject[], kinds: readonly string[], tables: readonly Table[], listed: Missing, ledger: ReadonlySet<string>, own: ReadonlyMap<string, readonly OwnRow[]> = new Map()): string[] {
   const out: string[] = [];
   const all = new Set<string>(subjects), known = new Set(kinds), missing = new Set(listed.missing);
   const seen = new Map<string, Table>();
+  const ownOf = (s: string): readonly OwnRow[] | null => (s.startsWith("kind:") ? own.get(s.slice(5)) ?? null : null);
   for (const t of tables) {
     const first = seen.get(t.subject);
     if (first) out.push(`${t.subject}: two gap tables, in ${first.file} and ${t.file}; keep one`);
     seen.set(t.subject, t);
     if (t.subject.startsWith("kind:") && !known.has(t.subject.slice(5))) out.push(`${t.file} "${t.heading}": ${t.subject.slice(5)} is not a kind in engine/kinds/index.ts`);
-    out.push(...tableErrors(t, ledger));
+    out.push(...tableErrors(t, ledger, ownOf(t.subject)));
   }
-  for (const s of subjects) if (!seen.has(s) && !missing.has(s)) out.push(`${s}: no gap table. Write one (docs/master/README.md, Gap table), or list it in ${MISSING} until it has one`);
+  for (const s of subjects) {
+    const rows = ownOf(s);
+    if (seen.has(s) || missing.has(s)) continue;
+    const owes = rows === null ? "" : `, and the shared answers leave it ${rows.map((r) => `row ${r.n}, because ${r.why}`).join("; ")}`;
+    out.push(`${s}: no gap table${owes}. Write one (docs/master/README.md, Gap table), or list it in ${MISSING} until it has one`);
+  }
   for (const s of missing) {
     if (!all.has(s)) out.push(`${s}: listed in ${MISSING} but no longer exists; remove it (the list only shrinks, --fix does it)`);
     else if (seen.has(s)) out.push(`${s}: listed in ${MISSING} but has a gap table now; remove it (--fix does it)`);
@@ -127,8 +153,11 @@ export function gapErrors(subjects: readonly Subject[], kinds: readonly string[]
 }
 
 /** The one table every record type shares, and what is wrong with it: null when it is missing or broken. Pure. */
-export function sharedIn(_text: string, _ledger: ReadonlySet<string>): { readonly table: Table | null; readonly errors: readonly string[] } {
-  return { table: null, errors: [] };
+export function sharedIn(text: string, ledger: ReadonlySet<string>): { readonly table: Table | null; readonly errors: readonly string[] } {
+  const table = tablesIn(SHARED, "", text).find((t) => t.heading === SHARED_HEADING);
+  if (!table) return { table: null, errors: [`${SHARED}: no table under "${SHARED_HEADING}", so no shared answer counts`] };
+  const errors = tableErrors(table, ledger);
+  return { table: errors.length ? null : table, errors };
 }
 
 /** The subjects, the tables and the ledger as the repository holds them now. */
@@ -149,8 +178,10 @@ export const checkGapTable = Effect.gen(function* () {
   subjects.push(...kinds.map((k): Subject => `kind:${k}`));
   const ledger = new Set((yield* fs.list(join(root, LEDGER)).pipe(Effect.mapError(cannot(LEDGER)))).map((f) => f.replace(/\.json$/, "")));
   const viewsWithTable = new Set(tables.filter((t) => t.subject.startsWith("view:")).map((t) => t.subject.slice(5)));
-  const shared: Table | null = null as Table | null, own: ReadonlyMap<string, readonly OwnRow[]> = new Map();
-  return { subjects, kinds, tables, shared, own, listed, pages, pagesListed, viewsWithTable, errors: [...gapErrors(subjects, kinds, tables, listed, ledger), ...pageErrors(pages, viewsWithTable, pagesListed, ledger)] };
+  const text = (path: string) => fs.readText(join(root, path)).pipe(Effect.mapError(cannot(path)));
+  const { table: shared, errors: sharedErrors } = sharedIn(yield* text(SHARED), ledger);
+  const own = shared === null ? new Map<string, readonly OwnRow[]>() : new Map(BLOCK_KINDS.map((k) => [k.id as string, ownRows(k)]));
+  return { subjects, kinds, tables, shared, own, listed, pages, pagesListed, viewsWithTable, errors: [...sharedErrors, ...gapErrors(subjects, kinds, tables, listed, ledger, own), ...pageErrors(pages, viewsWithTable, pagesListed, ledger)] };
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {

@@ -5,7 +5,8 @@
   ],
   "five_step": "2026-12-23-first-functions",
   "decisions": [
-    "EE-341"
+    "EE-341",
+    "EE-603"
   ],
   "no_design": "It adds no part of its own: the gap table check reads one shared table for the record types built from a schema's lifecycle, and asks each type only for the questions its own lifecycle leaves open.",
   "spec": {
@@ -44,10 +45,10 @@
     "acceptance": [
       "packages/daedalus/src/checks/shared-gap-rows-test.ts"
     ],
-    "skeleton": "SKELETON",
+    "skeleton": "f630698828e9b3dbdfa9b336514d1b55f019ba1c",
     "frozen": [
       "packages/daedalus/src/checks/shared-gap-rows-test.ts"
     ],
-    "agreed_by": "not agreed yet"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn"
   }
 }
