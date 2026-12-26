@@ -43,6 +43,7 @@ const HOME: Readonly<Record<string, string>> = {
   "service-system": "service-delivery/service-systems", "service-run": "service-delivery/service-runs",
   forecast: "finance/forecasts", invoice: "finance/invoices", budget: "finance/budget", skill: "people/skills", "training-plan": "people/training-plans", "training-record": "people/training-records",
   opportunity: "sales/opportunities", supplier: "supply-chain/suppliers", "fixed-asset": "assets/register", goal: "strategy/goals", survey: "support/surveys",
+  "sales-order": "sales/orders", customer: "customers", "support-case": "support/cases", obligation: "legal/obligations", connection: "it/connections", lease: "assets/leases",
   request: "operations/requests", "decision-record": "decisions",
 };
 export const fileOf = (type: string, id: string): string => {
@@ -69,8 +70,8 @@ const alone = (p: Program, activity: string): Program => {
   return { ...rest, activities: { [activity]: one } };
 };
 
-/** Runs the activity once per step, each on the business the step before it left. */
-export const runs = async (program: Program, activity: string, steps: readonly Step[]): Promise<readonly After[]> => {
+/** Runs the activity once per step, each on the business the step before it left. A program that runs once for each record of a type is run for the one `subject` names. */
+export const runs = async (program: Program, activity: string, steps: readonly Step[], subject?: string): Promise<readonly After[]> => {
   const dir = mkdtempSync(join(tmpdir(), "naive-service-delivery-")), only = alone(program, activity), out: After[] = [];
   const put = (rel: string, v: unknown) => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), `${JSON.stringify(v, null, 2)}\n`); };
   const files = (): Files => new Map(readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".json") && f !== "venture.json" && !f.startsWith(".naive")).toSorted().map((f) => [f, JSON.parse(readFileSync(join(dir, f), "utf8")) as Rec]));
@@ -78,7 +79,7 @@ export const runs = async (program: Program, activity: string, steps: readonly S
   let modelAsked = 0;
   const model = ModelFake(() => { modelAsked++; return { text: "[]", calls: [], usage: null, model: "stand-in" }; });
   const rt = ManagedRuntime.make(programLayer(only, dir, { model }, layerMemory));
-  const run = (more = {}): Promise<RunTrace> => rt.runPromise(runProgram(only, dir, more).pipe(Effect.timeout("20 seconds")));
+  const run = (more = {}): Promise<RunTrace> => rt.runPromise(runProgram(only, dir, subject === undefined ? more : { ...more, subject }).pipe(Effect.timeout("20 seconds")));
   try {
     for (const s of steps) {
       for (const type of s.away ?? []) for (const f of files().keys()) if (f === fileOf("people", "") ? type === "people" : type !== "people" && f.startsWith(`${dirname(fileOf(type, "x"))}/`)) rmSync(join(dir, f));
