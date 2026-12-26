@@ -168,7 +168,7 @@
       },
       "refs": [
         { "field": "issued_to", "to": "partner" },
-        { "field": "attachments", "to": "artifact", "checked_by": "packages/naive/src/checks/check-record-references.ts" },
+        { "field": "attachments", "to": "artifact" },
         { "field": "publication", "to": "publications" },
         { "field": "approval", "to": "decision-record" }
       ],
@@ -679,16 +679,16 @@
         { "field": "counterparty", "to": "party" },
         { "field": "document", "to": "artifact" },
         { "field": "obligations", "to": "obligation" },
-        { "field": "ip_assets", "to": "ip-asset", "checked_by": "packages/naive/src/checks/check-record-references.ts" },
-        { "field": "option.leads_to", "to": "contract", "checked_by": "packages/naive/src/checks/check-record-references.ts" },
-        { "field": "lines[].item", "to": "inventory-item", "checked_by": "packages/naive/src/checks/check-record-references.ts" },
-        { "field": "quote", "to": "quote", "checked_by": "packages/naive/src/checks/check-record-references.ts" },
-        { "field": "allowed_by", "to": "decision-record", "checked_by": "packages/naive/src/checks/check-record-references.ts" },
-        { "field": "amends", "to": "contract", "checked_by": "packages/naive/src/checks/check-record-references.ts" },
-        { "field": "replaces", "to": "contract", "checked_by": "packages/naive/src/checks/check-record-references.ts" },
-        { "field": "selling_together.goals[].goal", "to": "goal", "checked_by": "packages/naive/src/checks/check-record-references.ts" },
-        { "field": "selling_together.products", "to": "product", "checked_by": "packages/naive/src/checks/check-record-references.ts" },
-        { "field": "selling_together.segments", "to": "segment", "checked_by": "packages/naive/src/checks/check-record-references.ts" }
+        { "field": "ip_assets", "to": "ip-asset" },
+        { "field": "option.leads_to", "to": "contract" },
+        { "field": "lines[].item", "to": "inventory-item" },
+        { "field": "quote", "to": "quote" },
+        { "field": "allowed_by", "to": "decision-record" },
+        { "field": "amends", "to": "contract" },
+        { "field": "replaces", "to": "contract" },
+        { "field": "selling_together.goals[].goal", "to": "goal" },
+        { "field": "selling_together.products", "to": "product" },
+        { "field": "selling_together.segments", "to": "segment" }
       ],
       "still_open": { "issued": ["ending", "review_due"], "disputed": ["ending", "review_due"] },
       "decision_class": "legal-or-terms",
@@ -817,7 +817,7 @@
         { "field": "counsel", "to": "party" },
         { "field": "counterparty", "to": "party" },
         { "field": "risk", "to": "risk" },
-        { "field": "contract", "to": "contract", "checked_by": "packages/naive/src/checks/check-record-references.ts" }
+        { "field": "contract", "to": "contract" }
       ],
       "decision_class": "legal-or-terms",
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.4, "platform": 0.5 },
@@ -886,7 +886,7 @@
       },
       "refs": [
         { "field": "holder", "to": "party" },
-        { "field": "co_holders[].party", "to": "party", "checked_by": "packages/naive/src/checks/check-record-references.ts" },
+        { "field": "co_holders[].party", "to": "party" },
         { "field": "products", "to": "product" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
