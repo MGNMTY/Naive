@@ -112,6 +112,7 @@ export const steps: Step[] = [
   ["program sources: a task that hashes what a record cites writes only the field it owns", "node", ["packages/naive/src/engine/program/sources-act-test.ts"]],
   ["program call: one task runs on its own for the record it creates, and nothing else of its process runs", "node", ["packages/naive/src/engine/program/call-test.ts"]],
   ["program ask first: a new record that lacks what only a person can say is asked about before it is written, and a no leaves none", "node", ["packages/naive/src/engine/program/ask-first-test.ts"]],
+  ["program ask first, several at once: one answer speaks for the records it names, and what is worked out again is asked about anew (EE-582)", "node", ["packages/naive/src/engine/program/ask-first-several-test.ts"]],
   ["a program run out of tries goes on once a person writes the record by hand, tries once for each thing a person does, and is never woken by another run's write", "node", ["packages/naive/src/engine/program/out-of-tries-test.ts"]],
   ["the subject of a run: what belongs to it, when it has ended and which activities a run owes", "node", ["packages/naive/src/engine/program/subject-test.ts"]],
   ["program run crash: a run whose workflow fails drops its record schema pin and closes, and the next request starts a new run", "node", ["packages/naive/src/engine/program/run-crash-test.ts"]],

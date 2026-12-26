@@ -145,7 +145,7 @@ All 13 end-to-end runtime scenarios and their Mermaid sequence diagrams live in 
 | 12. One order, one question | [held-chain](models/held-chain/README.md) | one yes for the whole; bug paths `hc-unseen.cfg`, `hc-early.cfg`, `hc-orphan.cfg`, `hc-anyone.cfg`, `hc-counted.cfg` and `hc-asis.cfg` |
 | 13. One task called alone | [work-that-runs-alone.md](work-that-runs-alone.md) | it writes only its record; bug paths `otc-all.cfg`, `otc-noclaim.cfg`, `otc-norefuse.cfg`, `otc-silent.cfg` and `otc-cut.cfg` |
 | 14. A harness searches by itself | [searching-the-web.md](searching-the-web.md#6-runtime-view-a-founder-asks-for-competitors-and-the-harness-searches-by-itself) | its links are refused; bug paths `ws-harness.cfg`, `ws-switch.cfg`, `ws-silent.cfg`, `ws-spend.cfg` and `ws-word.cfg` |
-| 15. A record that needs a person's words first (proposed) | [asking-before-a-record-exists.md](asking-before-a-record-exists.md#runtime-view-a-project-needs-a-sponsor) | nothing is written until they answer; bug paths `af-gap.cfg`, `af-stale.cfg`, `af-over.cfg`, `af-afterno.cfg`, `af-forgets.cfg` and `af-twice.cfg` |
+| 15. A record that needs a person's words first | [asking-before-a-record-exists.md](asking-before-a-record-exists.md#runtime-view-a-project-needs-a-sponsor) | nothing is written until they answer; bug paths `af-gap.cfg`, `af-stale.cfg`, `af-over.cfg`, `af-afterno.cfg`, `af-forgets.cfg` and `af-twice.cfg` |
 
 ### 8.1 A run is pinned to the program version it started on
 

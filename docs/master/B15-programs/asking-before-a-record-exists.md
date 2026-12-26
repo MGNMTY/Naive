@@ -1,17 +1,17 @@
 # Asking a person before a record exists
 
 Some new records need a field that only a person can say, such as who answers for a project. This page says how a run asks for it before there is a record.
-It is part of [Programs](README.md). It is a proposal: none of it is built, and a person has not agreed it. The shape is in [`ask-first.ts`](../../../packages/naive/src/engine/program/ask-first.ts), its bodies refuse, and eight of the nine cases in [`ask-first-test.ts`](../../../packages/naive/src/engine/program/ask-first-test.ts) fail until it is built.
+It is part of [Programs](README.md), agreed in [EE-582](../../decisions/EE-582.json) and built. The pure parts are in [`ask-first.ts`](../../../packages/naive/src/engine/program/ask-first.ts), the runner keeps and asks in [`run.ts`](../../../packages/naive/src/engine/program/run.ts), and [`ask-first-test.ts`](../../../packages/naive/src/engine/program/ask-first-test.ts) and [`ask-first-several-test.ts`](../../../packages/naive/src/engine/program/ask-first-several-test.ts) run it on a folder.
 
-## The gap, as the runner showed it
+## The gap it closes
 
 Tried on 2026-12-26 on the real runner, the real door and a folder. A step works out a project and leaves its sponsor to a person.
 
-1. The door refuses the project, because `sponsor` is a required property.
-2. The person task after it finds no project, so it asks nobody.
-3. The run stops and asks a person to try again, to write the record by hand, or to end it. Trying again does the same.
+1. The door refused the project, because `sponsor` is a required property.
+2. The person task after it found no project, so it asked nobody.
+3. The run stopped and asked a person to try again, to write the record by hand, or to end it. Trying again did the same.
 
-A second gap has the same cause. A record that lacks nothing goes live before the person is asked about it, and their no leaves it there.
+A second gap had the same cause. A record that lacks nothing went live before the person was asked about it, and their no left it there. A step that does not say it leaves something to a person still works that way.
 
 A run can already ask for a record it reads and does not have ([`lacks.ts`](../../../packages/naive/src/engine/program/lacks.ts)). It asks for the first record of a place and for nothing a step makes itself.
 
@@ -38,8 +38,7 @@ What the other eight write, mostly a request or an open decision, is complete be
 | A no | leaves nothing | leaves a draft somebody has to end | leaves a decided decision |
 | Cost | The runner learns one word, `leaves`. | The door must take an incomplete draft, and every reader must pass over it. Both wait on pull request 1577. | One more decision record for each question. The answer is text, so a figure has to be read out of it. |
 
-**Recommended: A.** It is the only one that covers every case, writes nothing nobody has agreed to, and closes the second gap too. EE-496 stands as it is: a person or an agent may still write an unfinished idea as a draft. What a run is still asking about is not an idea to keep, so it is not written.
-Until A is built, an activity that cannot wait can use C.
+**Chosen: A** ([EE-582](../../decisions/EE-582.json)). It is the only one that covers every case, writes nothing nobody has agreed to, and closes the second gap too. EE-496 stands as it is: a person or an agent may still write an unfinished idea as a draft. What a run is still asking about is not an idea to keep, so it is not written.
 
 ## Rules
 
@@ -54,13 +53,11 @@ Until A is built, an activity that cannot wait can use C.
 | AF-7 | The model never says a field that is left to a person. If it does, the value is dropped. | none | the model writes its part once |
 | AF-8 | The rest is worked out once, however many programs carry the run, and again only when an input changed. | `af-twice` | the model writes its part once |
 
-How a program says it is in the test: the step that makes the project says which fields it leaves, and the person task after it asks for them and creates the same record type.
+A program says it with `leaving(task, fields)` around the step that makes the record. The person task after it in the same activity asks for those fields and creates the same record type. [`check-programs.ts`](../../../packages/naive/src/checks/check-programs.ts) refuses a program that leaves a field nobody asks for.
 
-## Questions a person has to answer
+After a no the activity is not met, and the run asks as it does for any activity that is not met: try again, write it by hand, or end. The same words are not put to the person again before that. A reason they gave goes to the step that writes the record again.
 
-1. Which way? Recommended: A.
-2. Does AF-5 hold here as well? It is the same choice as for [a run that stands at any question](run-lifecycle.md#85-every-wait-on-a-person-is-a-person-step), which waits on the same person. Recommended: yes, put the work right first and then ask.
-3. After a no, does the activity end or ask what to do instead? Recommended: it is not met, and the run asks as it does for any activity that is not met: try again, write it by hand, or end.
+A [call for one record](work-that-runs-alone.md) runs the person task too, so the caller gets the whole record.
 
 ## Statechart and model
 
@@ -98,7 +95,7 @@ The model leaves out several records in one question, a model that fails, and a 
 
 ## Runtime view: a project needs a sponsor
 
-Trigger: the activity opens. Nothing here is built. The run is a row of the table `run` on Postgres, or a file of the folder.
+Trigger: the activity opens. The run is a row of the table `run` on Postgres, or a file of the folder. It was run on a folder; it was not run on Postgres.
 
 ```mermaid
 sequenceDiagram
