@@ -9180,10 +9180,13 @@
           "activity": "9.5.1.1"
         },
         {
-          "id": "9.5.1.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "9.5.1.2"
+          "id": "9.5.1.2.N1",
+          "do": "Approve the hours",
+          "engine": "person",
+          "activity": "9.5.1.2",
+          "writes": [
+            "people/timesheets/[id]"
+          ]
         },
         {
           "id": "9.5.1.3.N0",
@@ -9269,21 +9272,54 @@
       "function": "finance",
       "title": "Manage and process payroll taxes",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
         {
-          "id": "9.5.3.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "9.5.3.1"
+          "id": "9.5.3.1.N1",
+          "do": "Ask which savings on payroll tax to use",
+          "engine": "generate",
+          "activity": "9.5.3.1",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "9.5.3.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "9.5.3.1.N2",
+          "do": "Ask which savings on payroll tax to use, as it now stands",
+          "engine": "generate",
+          "activity": "9.5.3.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "9.5.3.1.N3",
+          "do": "Take a date nothing calls for off the open question",
           "engine": "code",
-          "activity": "9.5.3.2"
+          "activity": "9.5.3.1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "9.5.3.2.N1",
+          "do": "Write what each saving has brought so far",
+          "engine": "code",
+          "activity": "9.5.3.2",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "9.5.3.2.N2",
+          "do": "Propose a change where a saving lags",
+          "engine": "generate",
+          "activity": "9.5.3.2",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "9.5.3.3.N0",
@@ -9298,10 +9334,22 @@
           "activity": "9.5.3.4"
         },
         {
-          "id": "9.5.3.5.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "9.5.3.5.N1",
+          "do": "Ask for the payroll tax return to be signed and filed",
           "engine": "code",
-          "activity": "9.5.3.5"
+          "activity": "9.5.3.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.5.3.5.N2",
+          "do": "Ask for the payroll tax return to be signed and filed, as it now stands",
+          "engine": "code",
+          "activity": "9.5.3.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         }
       ]
     },
@@ -9310,7 +9358,7 @@
       "function": "finance",
       "title": "Process accounts payable (AP)",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -9321,10 +9369,22 @@
           "activity": "9.6.1.1"
         },
         {
-          "id": "9.6.1.2.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "9.6.1.2.N1",
+          "do": "Ask for a link that brings bills in",
           "engine": "code",
-          "activity": "9.6.1.2"
+          "activity": "9.6.1.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.6.1.2.N2",
+          "do": "Ask for a link that brings bills in, as it now stands",
+          "engine": "code",
+          "activity": "9.6.1.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "9.6.1.3.N0",
@@ -9351,10 +9411,40 @@
           "activity": "9.6.1.6"
         },
         {
-          "id": "9.6.1.7.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "9.6.1.7.N1",
+          "do": "Set the order, the delivery and the bill side by side",
           "engine": "code",
-          "activity": "9.6.1.7"
+          "activity": "9.6.1.7",
+          "writes": [
+            "finance/invoices/[id]"
+          ]
+        },
+        {
+          "id": "9.6.1.7.N2",
+          "do": "Dispute the bill or take it as it is",
+          "engine": "person",
+          "activity": "9.6.1.7",
+          "writes": [
+            "finance/invoices/[id]"
+          ]
+        },
+        {
+          "id": "9.6.1.7.N3",
+          "do": "Ask for the exchange with the supplier to be put on record",
+          "engine": "code",
+          "activity": "9.6.1.7",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.6.1.7.N4",
+          "do": "Ask for the exchange with the supplier to be put on record, as it now stands",
+          "engine": "code",
+          "activity": "9.6.1.7",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "9.6.1.8.N0",
@@ -9363,10 +9453,22 @@
           "activity": "9.6.1.8"
         },
         {
-          "id": "9.6.1.9.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "9.6.1.9"
+          "id": "9.6.1.9.N1",
+          "do": "Answer the supplier",
+          "engine": "generate",
+          "activity": "9.6.1.9",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.6.1.9.N2",
+          "do": "Answer the supplier, as it now stands",
+          "engine": "generate",
+          "activity": "9.6.1.9",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "9.6.1.10.N0",
@@ -9428,7 +9530,7 @@
       "function": "finance",
       "title": "Manage corporate credit cards",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -9439,10 +9541,22 @@
           "activity": "9.6.3.1"
         },
         {
-          "id": "9.6.3.2.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "9.6.3.2"
+          "id": "9.6.3.2.N1",
+          "do": "Ask whether a card is granted",
+          "engine": "generate",
+          "activity": "9.6.3.2",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "9.6.3.2.N2",
+          "do": "Ask whether a card is granted, as it now stands",
+          "engine": "generate",
+          "activity": "9.6.3.2",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "9.6.3.3.N0",
@@ -10047,10 +10161,29 @@
       "function": "finance",
       "title": "Monitor currency exposure/hedge currency",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "9.10.3.N1.N1",
+          "do": "Ask how much of an open currency to cover",
+          "engine": "generate",
+          "activity": "9.10.3.N1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "9.10.3.N1.N2",
+          "do": "Ask how much of an open currency to cover, as it now stands",
+          "engine": "generate",
+          "activity": "9.10.3.N1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "9.10.4",
@@ -10087,10 +10220,47 @@
       "function": "finance",
       "title": "Classify products",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "9.11.3.N1.N1",
+          "do": "Ask which customs code the goods go under",
+          "engine": "generate",
+          "activity": "9.11.3.N1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "9.11.3.N1.N2",
+          "do": "Ask which customs code the goods go under, as it now stands",
+          "engine": "generate",
+          "activity": "9.11.3.N1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "9.11.3.N1.N3",
+          "do": "Ask for the settled code to be put on the product",
+          "engine": "code",
+          "activity": "9.11.3.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.11.3.N1.N4",
+          "do": "Ask for the settled code to be put on the product, as it now stands",
+          "engine": "code",
+          "activity": "9.11.3.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "9.11.4",
