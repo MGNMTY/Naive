@@ -87,8 +87,8 @@ type ComputedSpec = { count?: string; read?: string; item?: string };
 /** When a step is asked: a condition on one computed value. */
 type When = { computed: string; equals?: unknown; in?: unknown[]; gte?: number; lte?: number };
 /**
- * A checked model step, with the package or kit that declares it. A package's use_model has no JSON
- * Schema (package.json is not a record type), so its shape is written here.
+ * A checked model step, with the package or kit that declares it. A package's use_model is a part of
+ * venture-packages.schema.json, and this is its shape as this module reads it.
  */
 export type Step = {
   package: string; step: string; kind: string; question: string; inputs?: string[]; computed?: Record<string, ComputedSpec>;

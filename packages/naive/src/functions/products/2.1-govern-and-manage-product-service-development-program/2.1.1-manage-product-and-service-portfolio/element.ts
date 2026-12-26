@@ -4,8 +4,9 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { InvestmentPortfolio } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E2, E2_1, E2_1_1_1, E2_1_1_2, E2_1_1_4 } from "../../handles.ts";
-import { AnatomyAnswers, AnatomyInput, BudgetForTargetsRequest, ConceptSelectionDecision, ContinueChangeOrStopDecision, IntakeFinished, OpenProjectRequest, PortfolioAlignment, PortfolioAlignmentComputation, PortfolioReviewDue, ProductPerformance, ProductPerformanceComputation, ProductsAgent, StakeholderProfile, VenturePhaseControl } from "../../../shared/owed.ts";
+import { AnatomyInput, BudgetForTargetsRequest, ConceptSelectionDecision, ContinueChangeOrStopDecision, IntakeFinished, OpenProjectRequest, PortfolioAlignment, PortfolioAlignmentComputation, PortfolioReviewDue, ProductPerformance, ProductPerformanceComputation, ProductsAgent, StakeholderProfile, VenturePhaseControl } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { AnatomyAnswers } from "../../../../records/types/anatomy-answers.record.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { Bug } from "../../../../records/types/bug.record.ts";
 import { BusinessModel } from "../../../../records/types/business-model.record.ts";

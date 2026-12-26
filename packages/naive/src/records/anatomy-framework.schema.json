@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "anatomy-framework.schema.json",
+  "title": "Product Anatomy framework",
+  "description": "The Product Anatomy Matrix's weights in each phase (the Succession Matrix), at packages/naive/src/engine/product-anatomy.json. The columns the weights name are the slots of a product's target architecture (packages/naive/src/engine/target.ts, EE-266). The phases themselves, their questions and their gates are the phase modules (EE-012, EE-126). Changing a weight never needs a product scored again. Version 0.x, ours and unevaluated.",
+  "type": "object",
+  "required": [
+    "weights"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "The version of the weights. 0.x means they are unevaluated"
+    },
+    "note": {
+      "type": "string",
+      "description": "What the file holds, the scale the weights use and where they come from"
+    },
+    "weights": {
+      "type": "object",
+      "required": [
+        "validation",
+        "beachhead",
+        "scale",
+        "platform"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "validation": {
+          "$ref": "#/$defs/weights",
+          "description": "The weights in the validation phase"
+        },
+        "beachhead": {
+          "$ref": "#/$defs/weights",
+          "description": "The weights in the beachhead phase"
+        },
+        "scale": {
+          "$ref": "#/$defs/weights",
+          "description": "The weights in the scale phase"
+        },
+        "platform": {
+          "$ref": "#/$defs/weights",
+          "description": "The weights in the platform phase"
+        }
+      },
+      "description": "How much each column counts in each phase. Discovery has none, because no product is ranked before the core product exists"
+    },
+    "must_hold": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "flagship": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "promise_delivery_at_least": {
+              "type": "number",
+              "description": "The lowest promise_delivery score a flagship may have"
+            },
+            "promise_breach_below": {
+              "type": "number",
+              "description": "The promise_breach answer a flagship must stay below"
+            },
+            "allowed_in_phase": {
+              "type": "boolean",
+              "description": "Named by the file as something a flagship must hold. No design or code says how it is judged"
+            }
+          },
+          "description": "What a flagship must meet"
+        },
+        "revenue_engine": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "revenue_at_least": {
+              "type": "number",
+              "description": "The lowest revenue score a revenue engine may have (EE-017)"
+            }
+          },
+          "description": "What a revenue engine must meet"
+        }
+      },
+      "description": "What a product must score to hold a portfolio role, by role"
+    },
+    "tie": {
+      "type": "number",
+      "description": "A tie value the file keeps beside the weights. No design or code says how it is applied"
+    }
+  },
+  "$defs": {
+    "weights": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "description": "1 low, 2 medium, 3 high"
+      },
+      "description": "One phase's weights, keyed by column id: the columns of the Product Anatomy Matrix, which a product target's slot names (target-architecture.schema.json)"
+    }
+  }
+}

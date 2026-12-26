@@ -23,7 +23,7 @@ import type { NaiveConfig, NaiveConfigRule } from "../records/types/records.d.ts
 
 /** The resolved config: naive.config.json over the defaults, so the sections the defaults hold are always there. */
 export type ResolvedConfig = NaiveConfig & Required<Pick<NaiveConfig, "gate" | "owners" | "checks" | "thresholds" | "packages" | "acting">>;
-/** A venture package as written (packages/naive/library/packages/<name>/package.json, which has no schema), and as
+/** A venture package as written (packages/naive/library/packages/<name>/package.json, venture-packages.schema.json), and as
  *  packageDefs gives it, with its folder and version. */
 export type PackageFile = {
   name: string; version?: string; department?: string; required?: string[]; optional?: string[]; records?: string[];

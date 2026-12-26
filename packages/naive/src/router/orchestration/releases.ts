@@ -51,8 +51,8 @@ import type { DecisionRecord, Venture } from "../../records/types/records.d.ts";
 import type { Entry } from "../../core/provenance.ts";
 import { now as clockNow, nowMs } from "../../platform/clock.ts";
 
-// The release (release.json, card.json) has no JSON Schema (its data model entry has schema null): this
-// module writes it, so its shapes are written here.
+// This module writes the release (release.json, card.json). Its shapes are written here, and
+// release.schema.json is what a file it wrote is checked against.
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => !!x && typeof x === "object";
 type Key = { framework: string; packages: string; model: string | null };

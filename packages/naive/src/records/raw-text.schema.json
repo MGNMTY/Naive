@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "raw-text.schema.json",
+  "title": "Raw source text",
+  "description": "The text of one source the founder supplied, at <business>/raw/sources/<id>/text.md. Where it came from, and the sha256 of this text, are in the raw-source record beside it (EE-070, EE-192). It is never rewritten.",
+  "type": "object",
+  "required": [
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The source's text, as it was fetched or supplied"
+    }
+  }
+}

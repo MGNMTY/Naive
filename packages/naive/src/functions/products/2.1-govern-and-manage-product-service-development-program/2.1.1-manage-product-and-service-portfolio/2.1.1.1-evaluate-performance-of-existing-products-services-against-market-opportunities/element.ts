@@ -3,8 +3,9 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { PerformanceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E2_1_1, E2_1_1_1, E2_1_1_6 } from "../../../handles.ts";
-import { AnatomyAnswers, AnatomyInput, ConceptSelectionDecision, OpenProjectRequest, ProductPerformance, ProductPerformanceComputation, ProductsAgent, StakeholderProfile } from "../../../../shared/owed.ts";
+import { AnatomyInput, ConceptSelectionDecision, OpenProjectRequest, ProductPerformance, ProductPerformanceComputation, ProductsAgent, StakeholderProfile } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
+import { AnatomyAnswers } from "../../../../../records/types/anatomy-answers.record.ts";
 import { Bug } from "../../../../../records/types/bug.record.ts";
 import { Competitor } from "../../../../../records/types/competitor.record.ts";
 import { MarketAnalysis } from "../../../../../records/types/market-analysis.record.ts";
