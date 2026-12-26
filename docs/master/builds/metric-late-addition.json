@@ -12,12 +12,12 @@
     "effect": [],
     "edge_cases": [
       {
-        "source": "EE-594",
+        "source": "B17 section 6",
         "case": "If a record is added to a metric's source after its latest reading, then the state reads stale and names the added record",
         "test": "packages/naive/src/engine/kinds/metric-state-test.ts"
       },
       {
-        "source": "EE-594",
+        "source": "B17 section 6",
         "case": "If a record a reading was computed from is gone, then the state reads stale and names it",
         "test": "packages/naive/src/engine/kinds/metric-state-test.ts"
       }

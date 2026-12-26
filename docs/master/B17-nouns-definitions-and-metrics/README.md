@@ -287,7 +287,7 @@ Each condition this view states, with its test ([the conditions rule](../daedalu
 | NM-3 | If a noun is retired, then every use moved to a replacement that is admitted. | model invariant | [design.cfg](./models/noun/design.cfg) `ReplacementLive`, `DesignUsesLive` |
 | NM-4 | If a definition names a state, then that state is a declared state of its noun. | code predicate | `none: not built` |
 | NM-5 | If a child element needs a noun its parent did not declare, then it raises a request to the parent. | code predicate | `none: not built` |
-| NM-6 | If a source of a metric changed, was added or went away after its last reading, then its state reads stale until recomputed. | code predicate | [the metric state kind](../../../packages/naive/src/engine/kinds/metric-state.ts) `metricState` |
+| NM-6 | If a source of a metric changed after its last reading, then its state reads stale until recomputed. | code predicate | [the metric state kind](../../../packages/naive/src/engine/kinds/metric-state.ts) `metricState` |
 | NM-7 | If a metric has fewer readings than its minimum count, then its state reads insufficient and never a figure of 0. | code predicate | [the metric state kind](../../../packages/naive/src/engine/kinds/metric-state.ts) `metricState` |
 | NM-8 | If a metric is in breach, then exactly one request is open until it recovers or a person acknowledges it. | model invariant | [MetricBreach.cfg](./models/metric/MetricBreach.cfg) `OneRequest` |
 | NM-9 | If a customer interaction is raised, then exactly one element owns it. | model invariant | [CustomerInteractions.cfg](./models/customer-interactions/CustomerInteractions.cfg) `EveryInteractionOwned` |
