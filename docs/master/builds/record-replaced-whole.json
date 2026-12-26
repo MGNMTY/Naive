@@ -30,7 +30,7 @@
     "acceptance": [
       "packages/naive/src/store/record-write-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "3884ccad3ea55d5fc437f91bdd33726137ca2788",
     "frozen": [
       "packages/naive/src/store/record-write-test.ts"
     ],

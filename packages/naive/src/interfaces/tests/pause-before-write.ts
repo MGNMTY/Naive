@@ -2,7 +2,8 @@
 // The door reads what it reads, then stops at its first write inside the business, a file it writes or the lock file
 // it creates before writing, until the test lets it go. RACE_DIR names the business and RACE_GATE the path of the
 // two signal files: this process writes <gate>.ready (holding the path it stopped at) and waits for <gate>.go.
-// With RACE_AT it stops instead at the first write of a path ending in RACE_AT, so a test can kill it there.
+// With RACE_AT it stops instead at the first write of a path ending in RACE_AT, so a test can kill it there. A record is
+// written to a temporary file beside it and renamed into place (replaceFile, core/effect/fs.ts): that write is the record's.
 // decision-race-test.ts uses it to stop one door between its read and its write while another door writes.
 import { createRequire } from "node:module";
 import { syncBuiltinESMExports } from "node:module";
@@ -14,8 +15,9 @@ if (dir && gate) {
   const fs: typeof import("node:fs") = createRequire(import.meta.url)("node:fs");
   const { writeFileSync, openSync, existsSync, renameSync } = fs;
   let paused = false;
-  const pause = (p: unknown): void => {
-    if (paused || typeof p !== "string" || !p.startsWith(`${dir}/`) || (at && !p.endsWith(at))) return;
+  const pause = (path: unknown): void => {
+    const p = typeof path === "string" ? path.replace(/\.tmp-\d+$/, "") : null;
+    if (paused || p === null || !p.startsWith(`${dir}/`) || (at && !p.endsWith(at))) return;
     paused = true;
     // Rename into place so a reader never sees the signal file before its path is in it.
     writeFileSync(`${gate}.ready.tmp`, p);
