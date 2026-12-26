@@ -112,11 +112,47 @@ pin holds the shape to the model until the build fills it.
 - `RunAgain` leaves an approved record standing: [PROPOSED_ON_APPROVED](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L31).
 - `NextPhase` waits for every raised item: [unanswered](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L88-L90).
 
+## What this proposal keeps, and what pull request 1809 covers
+
+Two pull requests meet at a changed record, and each keeps one part.
+
+- **This proposal** keeps the rule: what an input answers when its record changes, for a
+  finished run and for a run that is working.
+- **[Pull request 1809](https://github.com/MGNMTY/Naive/pull/1809)** covers a run standing at a
+  question to a person, and how any run is started again.
+- An input that says run again asks that pull request's mechanism for a rerun from the step
+  that read the record. Its rule today is that only a person asks for a rerun, so who asks
+  in an input's name is for that pull request to say.
+
+Two of the open choices in the build record rest on it.
+
+**(c) What a run started again may do to an approved record.** This is the same question
+that pull request 1809's page leaves open under "Open: a record that a person already
+approved", and the recommendation is the same: the new result waits beside the approved
+one for a person. [EE-543](../../../../decisions/EE-543.json) already says a new version of
+an approved result waits beside it. The owner is asked once, and one answer serves both.
+
+**(e) A run still going when the record changes.** The recommendation, that it finishes on
+the version it read, is limited to a run that is not standing at a question. For a run
+standing at a question it was shown wrong by measurements on the real runner, in pull
+request 1809 on 2026-12-26. Such a run does wake on the change, but it only asks again,
+and the finished steps before the question stay as they were. So a person would approve
+old work: after a supplier changed, the run asked for payment of an order that still named
+the old one. Pull request 1809 covers that case, and it recommends that the steps that rest
+on the changed record are done again, inside the same run, before the person is asked again.
+
+One more measurement there is an edge case for the same choice. A run out of tries, which
+asks a person to retry or end, is not woken by a change to a record its stuck step only
+reads. Only a record the stuck step writes lets it go on by itself.
+
 ## What the model leaves out
 
 - Which elements read a record. The model takes that as given; in the business it comes
   from each element's inputs.
-- A run that is still going when the record changes. The model treats a read as done.
+- A run that is still working when the record changes. The model treats a read as done.
+  Open choice (e) proposes that such a run finishes on the version it read.
+- A run standing at a question to a person. That case is out of this model's scope, and
+  out of this proposal's. Pull request 1809 covers it (below).
 - What starting a run again does inside the run. That belongs to the run mechanism, and
   the model asks only that one change is one run and that an approved record is not replaced.
 - The gate's own three answers, which the gate revisit model checks. Here keep and skip

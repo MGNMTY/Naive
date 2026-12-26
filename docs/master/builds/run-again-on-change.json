@@ -9,6 +9,11 @@
     "EE-543"
   ],
   "no_design": "A specification with the owner's choices still open: the shape, the model and the failing tests are in the repository, and no design module is written until Torian has picked among the open choices below, because each choice changes what the module's finish line is.",
+  "scope": {
+    "keeps": "The rule: what an input answers when its record changes, for a finished run and for a run that is working.",
+    "covered_by_pull_request_1809": "A run standing at a question to a person, and how any run is started again (https://github.com/MGNMTY/Naive/pull/1809).",
+    "asks_of_pull_request_1809": "For an input that says run-again, this build asks that pull request's mechanism for a rerun from the step that read the record: one run for one change, keyed by element, record type and version."
+  },
   "open_choices": [
     {
       "id": "a",
@@ -43,7 +48,8 @@
         "refuse to run again while an approved record stands"
       ],
       "recommended": "write the new result beside the approved one and wait for a person",
-      "why": "EE-543 already says a new version of a result that was approved or sent waits beside it, and the model's Overwrite path shows the other end: the business holds an approval of words that are gone. Refusing to run would leave the stale approved record standing with nothing beside it to compare."
+      "why": "This is the same question as the one pull request 1809 leaves open on its page for running a process again, under \"Open: a record that a person already approved\" (https://github.com/MGNMTY/Naive/pull/1809), and the recommendation is the same as its choice A, so the owner is asked once and one answer serves both. EE-543 already says a new version of a result that was approved or sent waits beside it, and the model's Overwrite path shows the other end: the business holds an approval of words that are gone. Refusing to run would leave the stale approved record standing with nothing beside it to compare.",
+      "same_question_as": "https://github.com/MGNMTY/Naive/pull/1809"
     },
     {
       "id": "d",
@@ -57,14 +63,26 @@
     },
     {
       "id": "e",
-      "question": "What happens to a run that is still going when the record it read changes?",
+      "question": "What happens to a run that is still working, and is not standing at a question to a person, when the record it read changes?",
       "options": [
         "it finishes on the version it read, and the input's answer applies to it as to a finished run",
         "it is stopped and started again from the step that read the record",
         "it is stopped and waits for a person"
       ],
       "recommended": "it finishes on the version it read, and the input's answer applies as to a finished run",
-      "why": "A run pinned to what it read is the rule runs already follow for a contract change (B1 version pin). Stopping part way belongs to the run mechanism the other thread is building, and this specification should not ask more of it than one run on the new version."
+      "why": "A run pinned to what it read is the rule runs already follow for a contract change (B1 version pin). This choice is limited to a run that is not standing at a question. For a run standing at a question, the same recommendation was shown wrong by measurements on the real runner in pull request 1809 (https://github.com/MGNMTY/Naive/pull/1809, 2026-12-26): the run does wake on the change but only asks again, and the finished steps before the question stay as they were, so a person would approve old work. After a supplier changed, the run asked for payment of an order that still named the old one. That case is covered by pull request 1809, whose recommendation is to redo the steps that rest on the changed record, inside the same run, before asking again.",
+      "covered_elsewhere": [
+        {
+          "case": "a run standing at a question to a person when a record it read changes",
+          "by": "https://github.com/MGNMTY/Naive/pull/1809",
+          "recommended_there": "the steps that rest on the changed record are done again inside the same run, and then the person is asked"
+        },
+        {
+          "case": "edge case, measured on the runner in pull request 1809: a run out of tries that asks a person to retry or end is not woken by a change to a record its stuck step only reads; only a record the stuck step writes lets it go on by itself",
+          "by": "https://github.com/MGNMTY/Naive/pull/1809",
+          "recommended_there": "a run out of tries goes on when a person changed what its stuck step reads, and never on a write by a program's run"
+        }
+      ]
     },
     {
       "id": "f",
