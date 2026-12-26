@@ -61,7 +61,8 @@ export const pathOf = (pattern: string, id: string): string => pattern.includes(
  */
 export const recordsFor = Effect.fn("recordsFor")(function* (who: Session, kindId: string, c: DocumentCatalog = catalog(), subject: Subject | null = null, model: Model = recordModel()) {
   const k = kind(c, kindId);
-  if (!k) return { entries: [], chosen: new Map(), unreadable: [], closed: [] } satisfies Gathered;
+  const none: Gathered = { entries: [], chosen: new Map(), unreadable: [], closed: [] };
+  if (!k) return none;
   const types = recordPaths();
   const wanted = [...new Set(k.sections.flatMap((s) => (s.from === undefined || s.where !== undefined ? [] : recordTypesOf(s.from, types))))].sort();
   const definitions = new Map(readDataModel().records.map((r) => [r.id, r] as const));

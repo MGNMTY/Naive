@@ -135,8 +135,8 @@ export function selectionOf(section: SelectingSection, type: string, model: Mode
   const fixed: { field: string; among: readonly Is[] }[] = [];
   const bound: { field: string; reach: Reach }[] = [];
   for (const c of section.where) {
-    if ("is" in c) { fixed.push({ field: c.field, among: [c.is] }); continue; }
-    if ("in" in c) { fixed.push({ field: c.field, among: c.in }); continue; }
+    if ("is" in c && c.is !== undefined) { fixed.push({ field: c.field, among: [c.is] }); continue; }
+    if ("in" in c && c.in !== undefined) { fixed.push({ field: c.field, among: c.in }); continue; }
     const reach = reachOf(type, c.field, model);
     if (reach === null) fixed.push({ field: c.field, among: [] });
     else bound.push({ field: c.field, reach });
@@ -246,7 +246,7 @@ export function findingsFor(
       for (const c of s.where) {
         if (!columns.includes(c.field)) out.push(found(type, "kept-whole", `${c.field} is not a column of ${type}, so the database cannot be asked about it`));
         else if ("subject" in c && reachOf(type, c.field, model) === null) out.push(found(type, "subject-field-not-a-party", `${c.field} of ${type} points at neither a party nor a record that names one`));
-        else if ("in" in c && c.in.length === 0) out.push(found(type, "empty-list", `${c.field} is given a list with no value, which no record can match`));
+        else if ("in" in c && c.in?.length === 0) out.push(found(type, "empty-list", `${c.field} is given a list with no value, which no record can match`));
       }
     }
     return out;
