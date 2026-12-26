@@ -398,7 +398,7 @@ grant select (document, business, title, reader, body, sha256, reads, person, vi
 alter table version force row level security;
 create policy written_by_the_functions on version for insert with check (true);
 -- The engine's own write path marks itself for the length of its transaction, so it can read across a business while
--- an ordinary read stays held to what the person signed in may see. The mark grants nothing on its own: naive_app
--- holds no select on this table and reads only through the functions.
-create policy the_engine_reading on version for select using (current_setting('naive.engine', true) = 'yes');
+-- an ordinary read stays held to what the person signed in may see. Anyone can set the mark, and naive_app may select
+-- from this table, so the policy is only for the role that owns the tables, which the functions run as.
+create policy the_engine_reading on version for select to current_user using (current_setting('naive.engine', true) = 'yes');
 create policy changed_by_the_functions on version for update using (true) with check (true);
