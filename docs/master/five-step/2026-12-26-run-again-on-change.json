@@ -24,6 +24,11 @@
       "why": "Names the rule and its test."
     },
     {
+      "paths": "packages/daedalus/scripts/quick-check-test.ts",
+      "verdict": "keep",
+      "why": "Copies the rule beside test.ts, which now imports it."
+    },
+    {
       "paths": "packages/naive/src/checks/check-inputs-on-change*",
       "verdict": "add",
       "why": "Counts the inputs that state nothing against a baseline that may only shrink."

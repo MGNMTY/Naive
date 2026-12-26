@@ -137,7 +137,7 @@ test("the real step holds on the skeleton as it is: all 12 tests fail, each by t
 });
 
 test("the real step goes red on a wrong body: owedOnChange telling every reading to run again and overwrite", async () => {
-  const empty = /(export function owedOnChange\([^)]*\): readonly Owed\[\] \{\n)  throw notBuilt\(\);\n/;
+  const empty = /(export function owedOnChange\([^)]*\): readonly Owed\[\] \{\n) {2}throw notBuilt\(\);\n/;
   const wrong = "  return readings.map((r) => ({ _tag: \"RunAgain\" as const, element: r.element, record: change.record, version: change.version, key: `${r.element}:${change.record}:${change.version}`, approved: \"overwrite\" as const }));\n";
   let swapped = false;
   const got = await runCopy((s) => s.replace(empty, (_, open: string) => { swapped = true; return open + wrong; }));
