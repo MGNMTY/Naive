@@ -44,5 +44,72 @@
     "status": { "enum": ["draft", "reviewed", "closed"], "description": "draft: written by the agent. reviewed: a person reviewed it. closed: every action is done or dropped" },
     "reviewed_by": { "type": "string" },
     "note": { "type": "string" }
-  }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Where one postmortem stands. A person reviews it before it closes.",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "reviewed": {
+          "stage": "open"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "draft": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as a draft."
+        },
+        "review": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reviews {id}."
+        },
+        "send-back": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person sends {id} back to be written again."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, once every action is done or dropped."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "draft",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "review",
+          "to": "reviewed"
+        },
+        {
+          "from": "reviewed",
+          "on": "send-back",
+          "to": "draft"
+        },
+        {
+          "from": "reviewed",
+          "on": "close",
+          "to": "closed"
+        }
+      ]
+    }
+  ]
 }

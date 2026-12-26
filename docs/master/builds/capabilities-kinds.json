@@ -1,0 +1,71 @@
+{
+  "id": "capabilities-kinds",
+  "realizes": [
+    "C2.13"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-300",
+    "EE-305",
+    "EE-348"
+  ],
+  "no_design": "the Capabilities view names the process record and the postmortem as records whose lifecycle model and contract are open work; this adds them on the one way every other record type is put on the graph, and adds no port, table or screen",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "process",
+        "model": "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+        "design_cfg": "Process-design.cfg",
+        "bug_cfgs": [
+          "Process-anyone.cfg",
+          "Process-norecheck.cfg",
+          "Process-logfirst.cfg"
+        ]
+      },
+      {
+        "kind": "postmortem",
+        "model": "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+        "design_cfg": "Postmortem-design.cfg",
+        "bug_cfgs": [
+          "Postmortem-anyone.cfg",
+          "Postmortem-norecheck.cfg",
+          "Postmortem-logfirst.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "Process-anyone.cfg, Postmortem-anyone.cfg",
+        "case": "an agent makes none of a person's moves: its write waits for a person",
+        "test": "packages/naive/src/engine/kinds/capabilities-kinds-test.ts"
+      },
+      {
+        "source": "the tables of Build contracts",
+        "case": "every pair of states the table does not allow is refused for a person too",
+        "test": "packages/naive/src/engine/kinds/capabilities-kinds-test.ts"
+      },
+      {
+        "source": "Postmortem-norecheck.cfg",
+        "case": "a postmortem somebody closed is not reopened, and a retired process is not adopted, by a write judged before",
+        "test": "packages/naive/src/interfaces/tests/capabilities-door-test.ts"
+      },
+      {
+        "source": "Postmortem-logfirst.cfg",
+        "case": "a process killed between the record and its timeline line leaves a state the table has, and the next move goes on from it",
+        "test": "packages/naive/src/interfaces/tests/capabilities-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/capabilities-kinds-test.ts",
+      "packages/naive/src/interfaces/tests/capabilities-door-test.ts"
+    ],
+    "skeleton": "3235876353900c5234570c08b62ebdea6798e31a",
+    "frozen": [
+      "packages/naive/src/engine/kinds/capabilities-kinds-test.ts",
+      "packages/naive/src/interfaces/tests/capabilities-door-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}

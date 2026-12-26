@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-13-capabilities-apqc-13-0/README.md",
+  "anchor": "87bde9376d3afb41",
+  "owner": "F-master",
+  "text": "6. Failure: the process dies between the record and its timeline line. The record stands at the new state with no line for it, and the next move goes on from there. Were the line written first (Process-logfirst.cfg, Postmortem-logfirst.cfg), the timeline would say a move happened that the record does not hold. Not built (owner F-master): finding the missing line and writing it."
+}
