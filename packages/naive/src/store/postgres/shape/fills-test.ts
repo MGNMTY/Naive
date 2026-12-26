@@ -1,0 +1,94 @@
+// A record written through the door fills its own table, with real columns, on a real Postgres.
+//   node packages/naive/src/store/postgres/shape/fills-test.ts
+import { PgClient } from "@effect/sql-pg";
+import { Effect, Layer, ManagedRuntime, Redacted } from "effect";
+import * as SqlClient from "effect/sql/SqlClient";
+import { NodeFs } from "../../../core/effect/fs.ts";
+import { Records, RecordsLive } from "../records.ts";
+import { startPostgres } from "../postgres-for-tests.ts";
+import { found, makeTables } from "../tables.ts";
+import { copyStatements, tableFor, tableSql } from "./table-from-schema.ts";
+import { readFileSync } from "node:fs";
+
+type Row = Record<string, unknown>;
+const DB = `naive_fills_${process.pid}`, OWNER = "naive_fills_owner", B = "magnanimity";
+const pg = await startPostgres();
+const server = ManagedRuntime.make(PgClient.layer({ url: Redacted.make(pg.url("owner", "postgres")) }));
+const admin = (q: string) => server.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe(q)));
+await admin(`do $$ begin if not exists (select 1 from pg_roles where rolname = '${OWNER}') then create role ${OWNER}; end if; end $$`);
+await admin(`create database ${DB} owner ${OWNER}`);
+const owner = ManagedRuntime.make(Layer.merge(PgClient.layer({ url: Redacted.make(pg.url("owner", DB)), startupParameters: { role: OWNER } }), NodeFs));
+const asOwner = (q: string) => owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe<Row>(q)));
+/** `version` is forced, so a look at the history marks itself as the engine, as the write path does. */
+const history = (q: string) => owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) =>
+  sql.withTransaction(Effect.flatMap(sql.unsafe("select set_config('naive.engine', 'yes', true)"), () => sql.unsafe<Row>(q)))));
+await owner.runPromise(makeTables);
+await owner.runPromise(found({ business: { id: B, name: "Magnanimity" }, people: [{ id: `${B}-ada`, name: "Test founder", role: "owner", key: "test-key-ada" }], rights: { owner: { "*": ["read", "write", "approve"] } }, gated: [] }));
+
+const schema = JSON.parse(readFileSync(new URL("../../../records/competitor.schema.json", import.meta.url), "utf8"));
+const table = tableFor("competitor", schema);
+await asOwner(tableSql(table));
+for (const statement of copyStatements(table)) await asOwner(statement);
+await asOwner(`grant select on ${table.name} to naive_app`);
+await asOwner(`alter table ${table.name} enable row level security`);
+await asOwner(`create policy see on ${table.name} for select using (business = (select here()) and (select types('read')) && array['competitor', '*'])`);
+
+const app = ManagedRuntime.make(RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: Redacted.make(pg.url("naive_app", DB)) }))));
+const write = (id: string, base: number, value: Record<string, unknown>) => app.runPromise(Effect.gen(function* () {
+  const r = yield* Records;
+  const s = yield* r.connect("test-key-ada");
+  return yield* r.change(s, { type: "competitor", id, base, value: value as never, reads: [], task: "t" });
+}).pipe(Effect.orDie));
+const read = (q: string) => app.runPromise(Effect.gen(function* () {
+  const r = yield* Records, sql = yield* SqlClient.SqlClient;
+  const s = yield* r.connect("test-key-ada");
+  return yield* r.as(s, sql.unsafe<Row>(q));
+}).pipe(Effect.orDie));
+
+const rival = (name: string, basis: "interview" | "public-source" | "guess", more: Record<string, unknown> = {}) =>
+  ({ id: "rival", name, kind: "competitor", basis, offering: "Test offering", does: ["one thing", "another"], price: { text: "$20 a seat a month" }, ...more });
+
+const cases: readonly (readonly [string, () => Promise<boolean>, string])[] = [
+  ["a record written through the door becomes a row with real columns", async () => {
+    await write("a", 0, rival("Test rival", "public-source"));
+    const rows = await asOwner(`select name, basis, does, rest from ${table.name} where id = 'a'`);
+    return rows[0]?.name === "Test rival" && rows[0]?.basis === "public-source" && Array.isArray(rows[0]?.does) && (rows[0]?.does as string[])[1] === "another";
+  }, "the copy should have filled it"],
+  ["what has no column of its own is kept whole, not dropped", async () => {
+    const rows = await asOwner(`select rest -> 'price' ->> 'text' as price_text from ${table.name} where id = 'a'`);
+    return String(rows[0]?.price_text).includes("$20");
+  }, "price is an object, so it waits in rest"],
+  ["a second version replaces the row and keeps its version number", async () => {
+    await write("a", 1, rival("Test rival", "interview"));
+    const rows = await asOwner(`select n, basis, count(*) over () as rows from ${table.name} where id = 'a'`);
+    return rows[0]?.basis === "interview" && Number(rows[0]?.n) === 2 && Number(rows[0]?.rows) === 1;
+  }, "one row per record, at the newest version"],
+  ["the history is still whole", async () => {
+    const rows = await history("select count(*)::int as n from version where type = 'competitor'");
+    return Number(rows[0]?.n) === 2;
+  }, "`version` keeps every version, the table only what is true now"],
+  ["the founder's own connection reads the table through the same rights", async () => {
+    const rows = await read(`select name from ${table.name} where id = 'a'`);
+    return rows.length === 1 && rows[0]?.name === "Test rival";
+  }, "row rights on the table, not just on the history"],
+  ["the question an element asks is answered in SQL, not in JSON", async () => {
+    await write("b", 0, rival("Second rival", "guess", { for: "solo founder" }));
+    const rows = await read(`select basis, count(*)::int as n from ${table.name} group by 1 order by 1`);
+    return rows.length === 2 && rows.every((r) => Number(r.n) === 1);
+  }, "counting and grouping on a column"],
+  ["nothing but the copy may write the table", async () => {
+    const out = await app.runPromise(Effect.exit(Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe(`insert into ${table.name} (business, id, n, name) values ('${B}', 'z', 1, 'Made up')`))));
+    return out._tag === "Failure";
+  }, "naive_app holds select alone"],
+];
+
+let held = 0;
+for (const [says, run, why] of cases) {
+  try { const ok = await run(); if (ok) { held += 1; console.log(`pass  ${says}`); } else console.log(`FAIL  ${says}\n      ${why}`); }
+  catch (e) { console.log(`FAIL  ${says}\n      ${(e as Error).message}`); }
+}
+console.log(`${held} of ${cases.length} hold`);
+await app.dispose(); await owner.dispose();
+await admin(`drop database ${DB} (force)`).catch(() => undefined);
+await server.dispose(); await pg.stop();
+if (held !== cases.length) process.exitCode = 1;

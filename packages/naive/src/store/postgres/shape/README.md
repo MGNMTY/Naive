@@ -22,3 +22,15 @@ What the same question costs either way, measured on a real Postgres 18.7 with 5
 counting the rivals that chase one customer on one basis took 49 ms as JSON and 2.8 ms as columns;
 grouping them by basis took 52.6 ms and 6.7 ms. The typed table was 21 MB against the JSON table's 23 MB,
 so the columns cost no more room.
+
+## How a table is filled
+
+`copyStatements` makes the copy: a trigger on `version` that fires after a version of that type is kept and writes the
+record's newest value into the table, one row per record. Nothing else may write it, so what is true now can never
+disagree with the history. A version that is older than the row leaves it alone (`n <= excluded.n`), so events arriving
+out of order cannot move a record backwards. The table carries its own row rights, because a reader reads it directly.
+
+Proved end to end on a real Postgres: `node packages/naive/src/store/postgres/shape/fills-test.ts` writes a competitor
+through the door and checks the row, what waits in `rest`, the second version replacing it, the history still whole, the
+founder's own connection reading it under the same rights, a question answered by grouping on a column, and the app's
+role refused when it tries to write the table by hand. 7 of 7 hold.

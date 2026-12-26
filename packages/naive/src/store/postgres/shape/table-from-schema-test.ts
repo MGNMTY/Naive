@@ -1,7 +1,7 @@
 /** The table a record type gets is worked out from its schema, and nothing is dropped. */
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
-import { needsExtensions, tableFor, tableSql } from "./table-from-schema.ts";
+import { copySql, needsExtensions, tableFor, tableSql } from "./table-from-schema.ts";
 
 const schema = (name: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../records/${name}.schema.json`, import.meta.url), "utf8"));
@@ -32,19 +32,33 @@ const cases: readonly (readonly [string, () => void])[] = [
     assert.equal(t.columns.find((c) => c.field === "name")?.required, true);
     assert.equal(t.columns.find((c) => c.field === "domain")?.required, false);
   }],
-  ["the table carries the business, the version and both clocks", () => {
-    const sql = tableSql(tableFor("competitor", schema("competitor") as never));
-    for (const part of ["business text not null", "n bigint not null", "known tstzrange", "during daterange"]) {
+  ["the table carries the business, the version and when we learned it", () => {
+    const sql = tableSql(tableFor("competitor", schema("competitor") as never), true);
+    for (const part of ["business text not null", "n bigint not null", "known timestamptz", "during daterange"]) {
       assert.ok(sql.includes(part), `${part} is missing`);
     }
   }],
-  ["two rows for one record can never cover the same day", () => {
+  ["an undated table has a plain key, so a plain foreign key can point at it", () => {
     const sql = tableSql(tableFor("competitor", schema("competitor") as never));
+    assert.ok(sql.includes("primary key (business, id)"));
+    assert.ok(!sql.includes("during"), "no second clock unless it is asked for");
+  }],
+  ["a dated table's two rows for one record can never cover the same day", () => {
+    const sql = tableSql(tableFor("competitor", schema("competitor") as never), true);
     assert.ok(sql.includes("primary key (business, id, during without overlaps)"));
     assert.ok(needsExtensions.includes("btree_gist"), "that key needs btree_gist");
   }],
   ["a hyphen in a record type is not a hyphen in a table name", () => {
     assert.equal(tableFor("competitor-signals", { properties: {} }).name, "competitor_signals");
+  }],
+  ["the copy reads a list of words as a list, and keeps the rest", () => {
+    const sql = copySql(tableFor("competitor", schema("competitor") as never));
+    assert.ok(sql.includes("jsonb_array_elements_text"), "a list of words");
+    assert.ok(sql.includes("'price'"), "price is kept in rest");
+    assert.ok(sql.includes("after insert on version for each row when (new.type = 'competitor')"));
+  }],
+  ["the copy never goes backwards", () => {
+    assert.ok(copySql(tableFor("competitor", schema("competitor") as never)).includes("n <= excluded.n"));
   }],
   ["a schema with nothing in it still makes a table", () => {
     const sql = tableSql(tableFor("empty", {}));

@@ -76,25 +76,65 @@ export const tableFor = (type: string, schema: Schema): Table => {
 };
 
 /**
- * The SQL for a table. Every row carries the business (the second lock, kept even with one database
- * per business), the version it came from, and both clocks: `known` is when we learned it, kept by
- * the database; `during` is when the fact itself holds, which a person can date. `during` is an
- * application-time period, so two rows for one record can never cover the same day: Postgres itself
- * refuses the overlap. That needs btree_gist, which Neon offers on every version from 14.
+ * The SQL for a table. Every row carries the business (the second lock, kept even with one database per business),
+ * the version it came from, and when we learned it, which the database keeps.
+ *
+ * `dated` adds the second clock: `during`, when the fact itself holds, which a person can date. It is an
+ * application-time period, so two rows for one record can never cover the same day: Postgres itself refuses the
+ * overlap. It needs btree_gist, and Postgres 18, and a plain foreign key cannot point at a table that has it, which is
+ * why only a record type whose fact a person dates asks for it.
  */
-export const tableSql = (t: Table): string => {
+export const tableSql = (t: Table, dated = false): string => {
   const lines = [
     "  business text not null",
     "  , id text not null",
     "  , n bigint not null",
-    "  , known tstzrange not null default tstzrange(now(), null)",
-    "  , during daterange not null default daterange(null, null)",
+    "  , known timestamptz not null default now()",
+    ...(dated ? ["  , during daterange not null default daterange(null, null)"] : []),
     ...t.columns.map((c) => `  , ${c.name} ${c.type}${c.required ? " not null" : ""}`),
     "  , rest jsonb not null default '{}'::jsonb",
-    "  , primary key (business, id, during without overlaps)",
+    dated ? "  , primary key (business, id, during without overlaps)" : "  , primary key (business, id)",
   ];
   return `create table if not exists ${t.name} (\n${lines.join("\n")}\n);`;
 };
 
-/** Everything a reader needs before the tables load. */
+/** Everything a dated table needs before it loads. */
 export const needsExtensions: readonly string[] = ["btree_gist"];
+
+/** How a field of the record's value is read back out of it, for the copy that fills the table. */
+export const readsField = (c: Column): string => {
+  const at = `to_jsonb(new.value) -> ${quote(c.field)}`;
+  if (c.type === "text[]") return `(select array_agg(x) from jsonb_array_elements_text(${at}) x)`;
+  const out = `to_jsonb(new.value) ->> ${quote(c.field)}`;
+  return c.type === "text" ? out : `(${out})::${c.type}`;
+};
+
+const quote = (s: string): string => `'${s.replace(/'/g, "''")}'`;
+
+/**
+ * The copy that fills the table: after a version of this type is kept, its newest value becomes the row. The table is
+ * never written by anything else, so what is true now can never disagree with the history.
+ */
+export const copyStatements = (t: Table): readonly string[] => {
+  const names = t.columns.map((c) => c.name);
+  const values = t.columns.map((c) => readsField(c));
+  const rest = t.inRest.length === 0 ? "'{}'::jsonb" : `coalesce((select jsonb_object_agg(k, v) from jsonb_each(to_jsonb(new.value)) as e(k, v) where k in (${t.inRest.map(quote).join(", ")})), '{}'::jsonb)`;
+  return [
+    [
+    `create or replace function copy_${t.name}() returns trigger language plpgsql security definer set search_path = public, pg_temp as $copy$`,
+    "begin",
+    "  perform set_config('naive.engine', 'yes', true);",
+    `  insert into ${t.name} (business, id, n, known, ${names.join(", ")}, rest)`,
+    `  values (new.business, new.id, new.n, now(), ${values.join(", ")}, ${rest})`,
+    `  on conflict (business, id) do update set n = excluded.n, known = excluded.known, rest = excluded.rest${names.map((n) => `, ${n} = excluded.${n}`).join("")}`,
+    `  where ${t.name}.n <= excluded.n;`,
+    "  return new;",
+    "end $copy$;",
+  ].join("\n"),
+    `drop trigger if exists fill_${t.name} on version;`,
+    `create trigger fill_${t.name} after insert on version for each row when (new.type = ${quote(t.type)}) execute function copy_${t.name}();`,
+  ];
+};
+
+/** The same, as one piece of text to read or to put in a migration file. */
+export const copySql = (t: Table): string => copyStatements(t).join("\n");
