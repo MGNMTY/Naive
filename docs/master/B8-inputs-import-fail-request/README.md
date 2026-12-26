@@ -64,7 +64,7 @@ How a missing record or an unusable tool reaches a person, and how the run goes 
 - **Person waits (R1):** A request for a person-only record becomes a decision card, which is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)). The waiting run races its own deadline (EE-338), so the wait shows in the run event stream.
 - **Endings (R3):** A request keeps the list of imports waiting on it, and is withdrawn ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla)) when the last of them ends. A request whose owner's run ends before writing the record goes back to requested, with the reason, and stays in the stream.
 
-### 4.3 How a request is named (EE-599)
+### 4.3 How a request is named (EE-609)
 
 A request is named after the record wanted and what it is about, never after the activity that asks. Two activities with one want then name one request, and one activity with two wants names two.
 
@@ -209,7 +209,7 @@ stateDiagram-v2
 - **Code decides, skills stay words (2026-12-14 12:45Z):** process programs and kind tables decide failures, routing, and waits; skills serve process guidance on demand.
 - **Platform-independent separation:** Effect import calls and tagged error classes live in [D2](../D2-element-and-record-type-modules-in-effect/README.md); this view keeps the domain rules and error fields.
 - **A run that lacks a record or a tool asks the founder where they work (EE-544, 2026-12-25):** [what a run lacks](what-a-run-lacks.md). A circle between elements starts with what the founder states, and is no longer refused.
-- **A request is named after the record wanted and what it is about (EE-599, 2026-12-26):** [section 4.3](#43-how-a-request-is-named-ee-599). It replaces names made from the asker, a date, a count or a model.
+- **A request is named after the record wanted and what it is about (EE-609, 2026-12-26):** [section 4.3](#43-how-a-request-is-named-ee-599). It replaces names made from the asker, a date, a count or a model.
 - **Proposed EE: Define outside-visibility and delivery channels for requests (row 9).** Specify how requests reach outside parties on the visibility ladder of [B12](../B12-authority-and-threat-model/README.md) so gap-table row 9 closes.
 
 ## 12. Gap table
