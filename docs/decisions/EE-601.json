@@ -11,13 +11,9 @@
   "affects": [
     {
       "kind": "path",
-      "target": "packages/naive/src/engine/program/postgres-keeper.ts",
+      "target": "packages/naive/src/engine/decisions.ts",
       "root": "repo",
       "expect": "exists"
     }
-  ],
-  "enforcer": {
-    "kind": "test",
-    "target": "packages/naive/src/engine/program/signed-on-postgres-test.ts"
-  }
+  ]
 }
