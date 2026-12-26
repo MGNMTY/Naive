@@ -31,9 +31,9 @@ for (const n of all) {
   });
 }
 
-test("no type is specified twice, and none is in the data model yet", () => {
+test("no type is specified twice, and each is in the data model with the class it is specified to have", () => {
   assert.equal(new Set(all.map((n) => n.id)).size, all.length);
-  assert.deepEqual(all.filter((n) => known.has(n.id)).map((n) => n.id), []);
+  assert.deepEqual(all.map((n) => [n.id, readDataModel().records.find((t) => t.id === n.id)?.data]), all.map((n) => [n.id, n.data]));
 });
 
 // The field paths the vetting pages and the build records name, so a change to a shape that drops one is seen.
