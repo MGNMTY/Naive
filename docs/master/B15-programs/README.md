@@ -235,7 +235,7 @@ What each of the 22 models checks is in [the models of this view](run-lifecycle.
 - models/missing-records: `mr-design.cfg` holds.
 - models/retire: `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break.
 - models/workflow-run: `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg` and `WorkflowWaitSkip.cfg` break.
-- models/loop: `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg` and `LoopRetryAnyFailure.cfg` break.
+- models/loop: `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg`, `LoopRetryAnyFailure.cfg` and `LoopTrustsExit.cfg` break.
 - models/recipe: `Chart.cfg` and `Recipe.cfg` hold; `ShippedGate.cfg`, `ShippedMask.cfg` and `ShippedRollback.cfg` break.
 - models/work-instruction: `WorkInstruction-design.cfg` holds; `WorkInstruction-nopin.cfg` and `WorkInstruction-agentapproves.cfg` break.
 - models/subject-runs: `sr-design.cfg` and `sr-chart.cfg` hold.

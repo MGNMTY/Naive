@@ -8,25 +8,29 @@
 \* A start is three steps here, because the loop learns the outcome after it asks the harness: the tick writes the
 \* occurrence to its journal (.naive/loop-watch.json) and asks the harness to start the workflow; the run ends and
 \* records itself; the tick clears its journal entry. A start that did not run (exit 3) is tried again inside the
-\* tick, at most Attempts times, and then recorded failed by the tick itself. The process may stop between any two
+\* tick, at most Attempts times, and then recorded failed by the tick itself. A run that stopped part way recorded
+\* nothing, so the tick looks in the run log once the start returns, and records it failed. The process may stop between any two
 \* steps, and when it starts again it recovers what its journal holds: an occurrence whose run recorded nothing is
 \* recorded failed, and the entry is dropped either way. Nothing in the journal is ever started again.
 \*
-\* Two constants switch a bug on, each with a configuration of its own, so the path stays checked:
+\* Three constants switch a bug on, each with a configuration of its own, so the path stays checked:
 \*   Journal = FALSE          the loop keeps no journal, so a start the process did not live to settle is lost
 \*                            (LoopNoJournal.cfg violates NoneLost).
 \*   RetryAnyFailure = TRUE   the tick tries again after a run that ran and failed, not only after one that did not
 \*                            run (LoopRetryAnyFailure.cfg violates NoDoubleRun).
-\* Gran = 2 is the third (Loop.cfg violates EachAnswerActsOnce), the coarse key the shipped askId replaced.
+\*   SettlesByLog = FALSE     the tick takes a run that returned as recorded, without looking in the run log, so a run
+\*                            that stopped part way is cleared from the journal with no outcome (LoopTrustsExit.cfg
+\*                            violates NoneLost).
+\* Gran = 2 is the fourth (Loop.cfg violates EachAnswerActsOnce), the coarse key the shipped askId replaced.
 EXTENDS Naturals, FiniteSets
 
-CONSTANTS Gran, T, Attempts, Journal, RetryAnyFailure
+CONSTANTS Gran, T, Attempts, Journal, RetryAnyFailure, SettlesByLog
 
 VARIABLES t, lastWrite, lastDone, lastRun, lastFailed, decisions, used,
-          inflight, startedAt, tries, pending, didNotRun, ran, begun, settled, down
+          inflight, startedAt, tries, pending, didNotRun, ran, begun, settled, down, stopped
 
 vars == <<t, lastWrite, lastDone, lastRun, lastFailed, decisions, used,
-          inflight, startedAt, tries, pending, didNotRun, ran, begun, settled, down>>
+          inflight, startedAt, tries, pending, didNotRun, ran, begun, settled, down, stopped>>
 
 None == 99
 \* The empty journal, which is not a key: Key(None) is None, the key of the occurrence before any run.
@@ -41,7 +45,7 @@ Init == /\ t = 0 /\ lastWrite = None /\ lastDone = None /\ lastRun = None /\ las
         /\ decisions = [k \in {} |-> "open"] /\ used = [k \in {} |-> 0]
         /\ inflight = NoEntry /\ startedAt = NoEntry /\ tries = 0 /\ ran = [k \in {} |-> 0]
         /\ pending = FALSE /\ didNotRun = FALSE
-        /\ begun = {} /\ settled = {} /\ down = FALSE
+        /\ begun = {} /\ settled = {} /\ down = FALSE /\ stopped = FALSE
 
 Answer(k) == IF k \in DOMAIN decisions THEN decisions[k] ELSE "none"
 Use(k) == used' = Incr(used, k)
@@ -52,15 +56,15 @@ Idle == ~down /\ inflight = NoEntry
 
 SomeoneWrites == /\ lastWrite = None \/ t > lastWrite
                  /\ lastWrite' = t
-                 /\ UNCHANGED <<t, lastDone, lastRun, lastFailed, decisions, used, inflight, startedAt, tries, pending, didNotRun, ran, begun, settled, down>>
+                 /\ UNCHANGED <<t, lastDone, lastRun, lastFailed, decisions, used, inflight, startedAt, tries, pending, didNotRun, ran, begun, settled, down, stopped>>
 
 TheLoopAsks == /\ Idle /\ Due /\ Answer(Key(Occ)) = "none"
                /\ decisions' = [x \in DOMAIN decisions \cup {Key(Occ)} |-> IF x = Key(Occ) THEN "open" ELSE decisions[x]]
-               /\ UNCHANGED <<t, lastWrite, lastDone, lastRun, lastFailed, used, inflight, startedAt, tries, pending, didNotRun, ran, begun, settled, down>>
+               /\ UNCHANGED <<t, lastWrite, lastDone, lastRun, lastFailed, used, inflight, startedAt, tries, pending, didNotRun, ran, begun, settled, down, stopped>>
 
 APersonAnswers == \E k \in DOMAIN decisions : decisions[k] = "open" /\ \E a \in {"start", "skip"} :
                     /\ decisions' = [decisions EXCEPT ![k] = a]
-                    /\ UNCHANGED <<t, lastWrite, lastDone, lastRun, lastFailed, used, inflight, startedAt, tries, pending, didNotRun, ran, begun, settled, down>>
+                    /\ UNCHANGED <<t, lastWrite, lastDone, lastRun, lastFailed, used, inflight, startedAt, tries, pending, didNotRun, ran, begun, settled, down, stopped>>
 
 \* The tick writes the occurrence to its journal and asks the harness to start the workflow.
 TheLoopStarts == /\ Idle /\ Due /\ Answer(Key(Occ)) = "start" /\ t < T
@@ -68,7 +72,7 @@ TheLoopStarts == /\ Idle /\ Due /\ Answer(Key(Occ)) = "start" /\ t < T
                  /\ inflight' = Key(Occ) /\ startedAt' = t /\ tries' = 0
                  /\ pending' = TRUE /\ didNotRun' = FALSE
                  /\ begun' = begun \cup {Key(Occ)}
-                 /\ UNCHANGED <<t, lastWrite, lastDone, lastRun, lastFailed, decisions, ran, settled, down>>
+                 /\ UNCHANGED <<t, lastWrite, lastDone, lastRun, lastFailed, decisions, ran, settled, down, stopped>>
 
 \* The attempt ran the workflow, which recorded itself, done or failed. The journal entry is still there.
 TheRunEnds == /\ ~down /\ pending /\ t < T
@@ -77,22 +81,36 @@ TheRunEnds == /\ ~down /\ pending /\ t < T
               /\ t' = t + 1 /\ lastRun' = t + 1
               /\ \E ok \in BOOLEAN : /\ lastFailed' = ~ok
                                      /\ lastDone' = IF ok THEN t + 1 ELSE lastDone
-              /\ UNCHANGED <<lastWrite, decisions, used, inflight, startedAt, tries, begun, down>>
+              /\ UNCHANGED <<lastWrite, decisions, used, inflight, startedAt, tries, begun, down, stopped>>
 
 \* The harness refused the attempt (exit 3): nothing ran, and nothing was recorded.
 TheStartDoesNotRun == /\ ~down /\ pending
                       /\ pending' = FALSE /\ didNotRun' = TRUE
-                      /\ UNCHANGED <<t, lastWrite, lastDone, lastRun, lastFailed, decisions, used, inflight, startedAt, tries, ran, begun, settled, down>>
+                      /\ UNCHANGED <<t, lastWrite, lastDone, lastRun, lastFailed, decisions, used, inflight, startedAt, tries, ran, begun, settled, down, stopped>>
 
 \* The tick sees the run recorded and clears its journal entry.
 TheLoopClears == /\ ~down /\ inflight # NoEntry /\ ~pending /\ ~didNotRun
                  /\ inflight' = NoEntry /\ startedAt' = NoEntry /\ tries' = 0
+                 /\ (stopped => ~SettlesByLog) /\ stopped' = FALSE
                  /\ UNCHANGED <<t, lastWrite, lastDone, lastRun, lastFailed, decisions, used, pending, didNotRun, ran, begun, settled, down>>
+
+\* The attempt ran part of the workflow and its process ended before the run recorded itself.
+TheRunStops == /\ ~down /\ pending
+               /\ ran' = Incr(ran, inflight)
+               /\ pending' = FALSE /\ didNotRun' = FALSE /\ stopped' = TRUE
+               /\ UNCHANGED <<t, lastWrite, lastDone, lastRun, lastFailed, decisions, used, inflight, startedAt, tries, begun, settled, down>>
+
+\* The start returned and the run log holds no line for it: the tick records it failed and clears its journal entry.
+TheLoopRecordsTheStop == /\ ~down /\ inflight # NoEntry /\ stopped /\ SettlesByLog /\ t < T
+                         /\ settled' = settled \cup {inflight}
+                         /\ lastRun' = t + 1 /\ lastFailed' = TRUE /\ t' = t + 1
+                         /\ inflight' = NoEntry /\ startedAt' = NoEntry /\ tries' = 0 /\ stopped' = FALSE
+                         /\ UNCHANGED <<lastWrite, lastDone, decisions, used, pending, didNotRun, ran, begun, down>>
 
 \* An attempt the harness refused is tried again after a wait, at most Attempts times. A run that ran and failed is
 \* never tried again: that is what the didNotRun guard says, and RetryAnyFailure drops it.
 TheStartIsRetried == /\ ~down /\ inflight # NoEntry /\ ~pending /\ (didNotRun \/ RetryAnyFailure) /\ tries < Attempts /\ t < T
-                     /\ tries' = tries + 1 /\ t' = t + 1 /\ pending' = TRUE /\ didNotRun' = FALSE
+                     /\ tries' = tries + 1 /\ t' = t + 1 /\ pending' = TRUE /\ didNotRun' = FALSE /\ stopped' = FALSE
                      /\ UNCHANGED <<lastWrite, lastDone, lastRun, lastFailed, decisions, used, inflight, startedAt, ran, begun, settled, down>>
 
 \* Every attempt was refused by the harness: the tick records a failed run itself and clears its journal entry.
@@ -100,20 +118,20 @@ TheStartGivesUp == /\ ~down /\ inflight # NoEntry /\ ~pending /\ didNotRun /\ tr
                    /\ settled' = settled \cup {inflight}
                    /\ lastRun' = t + 1 /\ lastFailed' = TRUE /\ t' = t + 1
                    /\ inflight' = NoEntry /\ startedAt' = NoEntry /\ tries' = 0 /\ didNotRun' = FALSE
-                   /\ UNCHANGED <<lastWrite, lastDone, decisions, used, pending, ran, begun, down>>
+                   /\ UNCHANGED <<lastWrite, lastDone, decisions, used, pending, ran, begun, down, stopped>>
 
 \* A skip is recorded at the tick's time and settles the occurrence.
 TheLoopSkips == /\ Idle /\ Due /\ Answer(Key(Occ)) = "skip" /\ (lastRun = None \/ t > lastRun)
                 /\ Use(Key(Occ))
                 /\ lastDone' = t /\ lastRun' = t /\ lastFailed' = FALSE
-                /\ UNCHANGED <<t, lastWrite, decisions, inflight, startedAt, tries, pending, didNotRun, ran, begun, settled, down>>
+                /\ UNCHANGED <<t, lastWrite, decisions, inflight, startedAt, tries, pending, didNotRun, ran, begun, settled, down, stopped>>
 
 \* The watch stops, at any moment.
 ItStops == /\ ~down /\ down' = TRUE
-           /\ UNCHANGED <<t, lastWrite, lastDone, lastRun, lastFailed, decisions, used, inflight, startedAt, tries, pending, didNotRun, ran, begun, settled>>
+           /\ UNCHANGED <<t, lastWrite, lastDone, lastRun, lastFailed, decisions, used, inflight, startedAt, tries, pending, didNotRun, ran, begun, settled, stopped>>
 
 \* It runs again and recovers what its journal holds, before it plans anything.
-ItRestarts == /\ down /\ down' = FALSE /\ tries' = 0 /\ pending' = FALSE /\ didNotRun' = FALSE
+ItRestarts == /\ down /\ down' = FALSE /\ stopped' = FALSE /\ tries' = 0 /\ pending' = FALSE /\ didNotRun' = FALSE
               /\ \/ /\ inflight = NoEntry
                     /\ UNCHANGED <<t, lastDone, lastRun, lastFailed, inflight, startedAt, settled>>
                  \/ /\ Recorded
@@ -130,12 +148,12 @@ ItRestarts == /\ down /\ down' = FALSE /\ tries' = 0 /\ pending' = FALSE /\ didN
               /\ UNCHANGED <<lastWrite, decisions, used, ran, begun>>
 
 TimePasses == /\ t < T /\ t' = t + 1
-              /\ UNCHANGED <<lastWrite, lastDone, lastRun, lastFailed, decisions, used, inflight, startedAt, tries, pending, didNotRun, ran, begun, settled, down>>
+              /\ UNCHANGED <<lastWrite, lastDone, lastRun, lastFailed, decisions, used, inflight, startedAt, tries, pending, didNotRun, ran, begun, settled, down, stopped>>
 
 Done == t = T /\ UNCHANGED vars
 
 Next == SomeoneWrites \/ TheLoopAsks \/ APersonAnswers \/ TheLoopStarts \/ TheRunEnds \/ TheStartDoesNotRun
-          \/ TheLoopClears \/ TheStartIsRetried \/ TheStartGivesUp \/ TheLoopSkips \/ ItStops \/ ItRestarts
+          \/ TheRunStops \/ TheLoopRecordsTheStop \/ TheLoopClears \/ TheStartIsRetried \/ TheStartGivesUp \/ TheLoopSkips \/ ItStops \/ ItRestarts
           \/ TimePasses \/ Done
 
 Spec == Init /\ [][Next]_vars
