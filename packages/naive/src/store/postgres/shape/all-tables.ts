@@ -1,7 +1,7 @@
 // Every record type's table, worked out from the data model, and the statements that make them.
 //   node packages/naive/src/store/postgres/shape/all-tables.ts          what it would make, and what it cannot
-import { readDataModel, readSchema } from "../../../records/index.ts";
-import { copyStatements, type Table, tableFor, tableSql } from "./table-from-schema.ts";
+import { dataOf, readDataModel, readSchema } from "../../../records/index.ts";
+import { copyStatements, datedCopyStatements, datedRefillStatements, refillStatements, type Table, tableFor, tableSql } from "./table-from-schema.ts";
 
 /** A record type that cannot have a table yet, and why. Nothing is skipped quietly. */
 export type Owed = { readonly type: string; readonly why: string };
@@ -29,8 +29,21 @@ export const shapeOfRecords = (): Shape => {
   return { tables, owed };
 };
 
+/**
+ * Whether a record type's table keeps a period for each version. A master record is a lasting fact that is edited, so
+ * what it said before must stay readable at the date it said it; its class is the reason, and
+ * ../../../checks/check-record-obligations.ts is where the obligation is read. An event is never dated, because an event
+ * does not get a later version of itself, and a list and a computed record are not edited this way either.
+ */
+export const isDated = (type: string): boolean => dataOf(type) === "master";
+
+/** The statements that make every row of one table again from the history alone. */
+export const refillFor = (t: Table, dated = isDated(t.type)): readonly string[] =>
+  dated ? datedRefillStatements(t) : refillStatements(t);
+
 /** The statements that make one table and its copy, in the order they must run. */
-export const statementsFor = (t: Table, dated = false): readonly string[] => [tableSql(t, dated), ...copyStatements(t)];
+export const statementsFor = (t: Table, dated = isDated(t.type)): readonly string[] =>
+  [tableSql(t, dated), ...(dated ? datedCopyStatements(t) : copyStatements(t))];
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { tables, owed } = shapeOfRecords();

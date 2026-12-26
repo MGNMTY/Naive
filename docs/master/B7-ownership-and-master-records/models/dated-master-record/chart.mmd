@@ -1,0 +1,16 @@
+stateDiagram-v2
+    [*] --> absent
+    absent --> current : first version written, period opens from today
+    current --> current : a person confirms at a phase gate (no new version)
+    current --> current : a second write on the same day replaces today's value
+    current --> superseded : a later version is written
+    superseded --> current : the new version holds from today
+    current --> ended : taken back, the period closes and none opens
+    ended --> [*]
+
+    note right of superseded
+        the old period closes at today
+        and the new one opens from today,
+        so no date is uncovered and none
+        is covered twice
+    end note

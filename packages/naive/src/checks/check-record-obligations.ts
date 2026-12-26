@@ -28,15 +28,15 @@ import { Effect } from "effect";
 import { runMain } from "../core/effect/run.ts";
 import { CLASSES, type DataClass, type Known, type Owed, unkept } from "../records/obligations.ts";
 import { readDataModel } from "../records/index.ts";
-import { shapeOfRecords } from "../store/postgres/shape/all-tables.ts";
+import { isDated, shapeOfRecords } from "../store/postgres/shape/all-tables.ts";
 
 /**
- * Today's gap, which may only shrink (EE-409). `dated-versions` falls as master record types gain application time;
+ * Today's gap, which may only shrink (EE-409). `dated-versions` is kept by every master record type, because its table is dated;
  * `a-retention-period` and `an-owner-of-the-list` fall only once a field holds them; `stored-nowhere` is eight
  * derived types with a table of their own, each a fact kept twice.
  */
 export const BASELINE: Readonly<Record<Owed, number>> & { readonly unclassed: number } = {
-  "dated-versions": 114,
+  "dated-versions": 0,
   "never-dated": 0,
   "a-retention-period": 236,
   "an-owner-of-the-list": 16,
@@ -91,9 +91,9 @@ export const checkRecordObligations = Effect.fn("checkRecordObligations")(functi
   const model = readDataModel();
   const shape = shapeOfRecords();
   const stored = new Set(shape.tables.map((t) => t.type));
-  // No record table is dated yet: makeRecordTables calls statementsFor without the flag, so application time is
-  // worked out and never loaded. That is why every master record type leaves dated-versions unkept today.
-  const known = (type: string): Known => ({ stored: stored.has(type), dated: false, retained: false, owned: false });
+  // A master record type's table keeps a period for each version, so what it said before stays readable at the date it
+  // said it (../store/postgres/shape/all-tables.ts, isDated).
+  const known = (type: string): Known => ({ stored: stored.has(type), dated: isDated(type), retained: false, owned: false });
   const rows = rowsFor(model.records as readonly { readonly id: string; readonly data?: string }[], known);
   const counts = countsOf(rows);
   return { rows, counts, failures: failures(rows), keptTwice: keptTwice(rows), over: over(counts), tables: shape.tables.length };

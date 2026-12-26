@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Serves | FD1, FD3, FD4 |
 | Verification method | analysis |
-| Evidence | [models/master-record](models/master-record/MasterRecord.tla), [models/owner-migration](models/owner-migration/OwnerMigration.tla), [models/prereq-lock](models/prereq-lock/PrereqLock.tla), [route](kinds/route.json) |
+| Evidence | [models/master-record](models/master-record/MasterRecord.tla), [models/dated-master-record](models/dated-master-record/README.md), [models/owner-migration](models/owner-migration/OwnerMigration.tla), [models/prereq-lock](models/prereq-lock/PrereqLock.tla), [route](kinds/route.json) |
 | Encoded as schema | partial (route kind encoded) |
 | Implemented | partial (route kind and per-file door built) |
 | Sources | 16 s5; 20 s1, s2, s4; T5 decision 12-14 05:12Z; EE-184; EE-305; EE-390; R1 and R3 gap triage 2026-12-15 |
@@ -129,6 +129,25 @@ Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
 1. A section held for a person's acceptance is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)). The person may save that same section while the agent's draft is held: the save supersedes the held draft, which is rejected with the reason and shown to the agent.
 2. Removing a section or a keyed entry (a competitor dropped, an objective retired) is a retire ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla)), never a delete. Its history stays on the timeline, a reference to it resolves to the retired entry with a mark, and the door refuses new references to it.
 
+### 4.8 A master record keeps the period each version held
+
+A master record is the one class of record that is edited, so an edit must not destroy what it said
+before. A founder revisiting the problem statement at a phase gate reads what it said when the interviews
+that shaped it were run, and a report whose figures rest on the version that held in March still finds
+that version in June.
+
+So a write does not overwrite. The period the current version held closes on the day of the write and the
+new one opens from that day; two writes on one day leave one version, the day's last. The record type's
+own class decides which tables work this way: `master` is dated, an event, a list and a computed record
+are not. [The dated master record](models/dated-master-record/README.md) model-checks what that has to
+mean, and its three sabotage configs are the three ways to get it wrong. In Postgres 18 the invariant is
+the database's own: `primary key (business, id, during without overlaps)`
+([the shape](../../../packages/naive/src/store/postgres/shape/README.md)).
+
+Backdating a fact to the day it really started is not built (owner F-master): it needs a date on the
+write, and `version` has no field for one, so a record holds from the day it was written. Reading a record
+as it stood on an earlier date is not built either, though every period is there for it.
+
 ## 5. White box
 
 | Aspect | Internal design and binding (platform-independent) |
@@ -179,6 +198,23 @@ The four runtime views moved word for word to [runtime-scenarios.md](runtime-sce
 | `fileLock.cfg` | NoCrossBlock violated | an agent drafts the mission, the draft is held, and the person's save to the values is refused |
 | `noBase.cfg` | NoLostUpdate violated | two saves from one earlier read: the second overwrites the first without showing it |
 
+### 8.2 DatedMasterRecord model check
+
+[The dated master record](models/dated-master-record/README.md) is one master record over application
+time: a first version, later versions that supersede, a second write on the same day, a person confirming
+at a phase gate, and a take-back. Checked on TLC 1.7.4 over three dates and two values.
+
+| Config | Result | Rule |
+|---|---|---|
+| `DatedMasterRecord.cfg` (the design) | no error | NoOverlap, OneCurrent, NoHoles, ConfirmedWasReadable, PastKept |
+| `DatedMasterRecordOverwrite.cfg` | PastKept violated | a write replaces the current version in place, so a date that said one thing a moment ago says another |
+| `DatedMasterRecordTwoOpen.cfg` | NoOverlap violated | a write opens a new period without closing the old, so one fact holds two ways on one day |
+| `DatedMasterRecordGap.cfg` | NoHoles violated | the new period starts the day after the old closes, leaving a date nothing covers |
+
+The overwrite path is the failure scenario, because it breaks nothing a test of the current value would
+notice: four states, no constraint broken and no row deleted, and day one says `a` before the write and
+`b` after it.
+
 ```mermaid
 stateDiagram-v2
   [*] --> current
@@ -189,7 +225,7 @@ stateDiagram-v2
   note right of held: other sections stay writable
 ```
 
-### 8.2 OwnerMigration model check
+### 8.3 OwnerMigration model check
 
 In [OwnerMigration](models/owner-migration/OwnerMigration.tla), a process group owns record type t, and an amendment moves its owner to the function. Meanwhile a step may write t, an agent may draft t for a person, and an import may miss t and raise a request. Checked with pstack's statechart script on TLC 1.8.0. Rules: `RecordsWithOwner` (every stored section of t is in its current owner's master record), `DraftWithOwner` and `RequestToOwner`.
 
@@ -199,7 +235,7 @@ In [OwnerMigration](models/owner-migration/OwnerMigration.tla), a process group 
 | [om-nomigration](models/owner-migration/om-nomigration.cfg) (the owner changes with no migration) | all three break in 2 steps: a step writes t, then the owner moves and the section is left in the old master record |
 | [om-partial](models/owner-migration/om-partial.cfg) (the migration moves sections only) | `RecordsWithOwner` breaks in 3 steps: an agent drafts t and it is held, the owner moves, the person accepts the draft and it is written to the old place |
 
-### 8.3 PrereqLock model check: a route locked behind itself
+### 8.4 PrereqLock model check: a route locked behind itself
 
 [PrereqLock](models/prereq-lock/PrereqLock.tla) has the telos route with two writers, intake and process 1.1.4. Process 1.1.4 requires intake to be closed, and intake closes only once the telos exists. Rule: `NoDeadlock` (some step can always run, until the telos is written and intake is closed). Checked on TLC 1.8.0 on 2026-12-16.
 
@@ -208,11 +244,11 @@ In [OwnerMigration](models/owner-migration/OwnerMigration.tla), a process group 
 | [PrereqLock.cfg](models/prereq-lock/PrereqLock.cfg) (intake declares its telos write) | holds, 3 distinct states |
 | [PrereqLockOnlyProcess.cfg](models/prereq-lock/PrereqLockOnlyProcess.cfg) (only process 1.1.4 declares the telos write) | `NoDeadlock` breaks in the first state: the route is locked behind itself |
 
-### 8.4 StorageNeed model check
+### 8.5 StorageNeed model check
 
 [StorageNeed](models/storage-need/StorageNeed.tla) checks [what a record type needs from storage](storage-needs.md) ([EE-486](../../decisions/EE-486.json)): `sn-design.cfg` holds in 15 states, and `sn-nowrite.cfg`, `sn-nopin.cfg` and `sn-mutable.cfg` each break `HeldMeansFits` in 3 steps.
 
-### 8.5 RecordDraft model check
+### 8.6 RecordDraft model check
 
 [RecordDraft](models/record-draft/RecordDraft.tla) checks [a record in draft](record-draft.md) ([EE-496](../../decisions/EE-496.json)): `rd-design.cfg` holds in 42 states. With one rule left out each, `rd-noguard.cfg`, `rd-early.cfg`, `rd-silent.cfg` and `rd-replay.cfg` break `LiveIsComplete`, `rd-anyread.cfg` breaks `ReadIsLive` and `rd-agent.cfg` breaks `LiveIsAccepted`.
 

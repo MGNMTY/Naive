@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/store/postgres/shape/README.md",
+  "anchor": "5051a78a355bd6ea",
+  "owner": "F-master",
+  "text": "an earlier date is not built, though the rows are there for it: `during @> <date>`."
+}

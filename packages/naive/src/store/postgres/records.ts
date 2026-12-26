@@ -9,7 +9,7 @@ import { SqlError } from "effect/sql/SqlError";
 import { Refused, SchemaInvalid } from "../../core/effect/errors.ts";
 import { readDataModel } from "../../records/index.ts";
 import * as Statement from "effect/sql/Statement";
-import { shapeOfRecords } from "./shape/all-tables.ts";
+import { isDated, shapeOfRecords } from "./shape/all-tables.ts";
 import type { Table } from "./shape/table-from-schema.ts";
 import { asksForVenture, type Json, registryOf, Validator } from "../../records/validate.ts";
 
@@ -120,6 +120,9 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
   const mayRead = Effect.fnUntraced(function* (who: Session, type: string) {
     if (!(yield* sql<{ ok: boolean }>`select i_can('read', ${type}) as ok`)[0]?.ok) return yield* refuse("no-right", `${who.person} may not read ${type} records`);
   });
+  // A master record's table keeps a row per version, each holding its own period, so a question about the record now
+  // asks for the period that covers today. Reading a record as it stood on an earlier date is not built.
+  const nowOnly = (t: Table, of = "") => isDated(t.type) ? sql`${sql.literal(of + "during")} @> current_date` : sql`true`;
   const matching = Effect.fnUntraced(function* (t: Table, match: Readonly<Record<string, Is>>, of = "") {
     const parts: Statement.Fragment[] = [];
     for (const [field, is] of Object.entries(match)) {
@@ -134,7 +137,7 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
     const t = yield* ownTable(type);
     // One statement, not two. Finding the ids first and reading them after would let a change in between
     // return a record that no longer matches the question.
-    const where = yield* matching(t, match, "t.");
+    const where = sql.and([yield* matching(t, match, "t."), nowOnly(t, "t.")]);
     const rows = yield* sql<Omit<Kept, "shaken">>`select * from (
       select distinct on (v.id) v.type, v.id, v.n, v.value, v.person, v.via, v.approved, v.alone, v.at::text as at
       from version v join ${sql.literal(t.name)} t on t.business = v.business and t.id = v.id
@@ -146,7 +149,7 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
     yield* mayRead(who, type);
     const t = yield* ownTable(type);
     const c = yield* columnOf(t, by);
-    const where = yield* matching(t, match);
+    const where = sql.and([yield* matching(t, match), nowOnly(t)]);
     const rows = yield* sql<{ is: Is; n: number }>`
       select ${sql.literal(c.name)} as is, count(*)::int as n from ${sql.literal(t.name)}
       where ${where} and not gone(${type}, id, n::int) group by 1 order by 2 desc, 1`;

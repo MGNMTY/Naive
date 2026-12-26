@@ -9,18 +9,34 @@ so that a question an element asks can be filtered, joined, counted and indexed 
   `jsonb` column, so nothing is dropped. A field named after one of Postgres's own words, such as `for`,
   gets a trailing underscore.
 - Every row carries the business, the version it came from, and `known`, when we learned the fact, kept
-  by the database. A record type whose fact a person can date also carries `during`, when the fact itself
-  holds, and is keyed `primary key (business, id, during without overlaps)`, so Postgres itself refuses
-  two rows for one record that cover the same day. That is application time, in core since Postgres 18,
-  and it needs the `btree_gist` extension, which Neon offers on every version from 14. `makeRecordTables`
-  loads every table undated today, so no table in a business has `during` yet.
+  by the database. A **master** record type also carries `during`, when the fact itself holds, and is
+  keyed `primary key (business, id, during without overlaps)`, so Postgres itself refuses two rows for
+  one record that cover the same day. That is application time, in core since Postgres 18, and it needs
+  the `btree_gist` extension, which Neon offers on every version from 14.
+- **The record type's class decides it** (`isDated` in [`all-tables.ts`](./all-tables.ts)). A master
+  record is a lasting fact that is edited, so what it said before must stay readable at the date it said
+  it; that is the obligation [`check-record-obligations.ts`](../../../checks/README.md) holds it to. An
+  event is never dated, because an event does not get a later version of itself, and a list and a computed
+  record are not edited this way either. So a master type's table keeps one row per version, each holding
+  its own period, and every other table keeps one row per record.
+- A later version of a master record does not overwrite the row. `datedCopyStatements` closes the period
+  the version before it held on the day of the write and opens the new one from that day, so no date is
+  left uncovered and none is covered twice. Two writes on one day leave one row, the later one, because a
+  period is a day. `datedRefillStatements` rebuilds every period from the history alone. What that has to
+  mean is model-checked in
+  [the dated master record](../../../../../../docs/master/B7-ownership-and-master-records/models/dated-master-record/README.md),
+  whose three sabotage configs are the three ways to get it wrong. Backdating a fact to the day it really
+  started is not built: it needs a date on the write, which `version` has no field for.
+- `only` and `tally` ask a dated table for the period that covers today. Reading a record as it stood on
+  an earlier date is not built, though the rows are there for it: `during @> <date>`.
 - `makeRecordTables` in [`../tables.ts`](../tables.ts) loads them, as a step of its own and not inside
   `makeTables`, because erasing a person has to vacuum these tables and the erase test's vacuum loop is
   frozen. An element asks them a question through `only` and `tally` in [`../records.ts`](../records.ts):
   a field with a column of its own can be matched and counted in the database, and a field kept whole in
   `rest` is refused by name rather than searched for silently.
 
-Run its test: `node packages/naive/src/store/postgres/shape/table-from-schema-test.ts`.
+Run its test: `node packages/naive/src/store/postgres/shape/table-from-schema-test.ts`. The periods of a
+master record on a real Postgres: `node packages/naive/src/store/postgres/shape/dated-test.ts`.
 
 What the same question costs either way, measured on a real Postgres 18.7 with 50,000 competitors
 (`value json` exactly as `version` keeps it today, against the generated table with one index):
