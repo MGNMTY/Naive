@@ -43,6 +43,7 @@ export const writing: ProcessWriting = {
       inputs: [
         {
           record: ConfigurationItem, enough: { fields: ["name", "version", "owner"], says: "The software is on the list with the version in use and who looks after it" },
+          shows: { "venture": "test-business" },
           missing: { does: "wait", says: "There is no software in use yet, so there is none to keep in repair" },
           weak: { does: "wait", says: "A repair made to the wrong version does harm, so the version in use is looked up first" },
           changed: { does: "open again", says: "The repair is tried again on the version that is now in use" },
@@ -58,6 +59,7 @@ export const writing: ProcessWriting = {
         },
         {
           record: SupportCase, enough: { fields: ["summary"], says: "The customer's trouble is told in a sentence" },
+          shows: { "bug": "test-bug" },
           missing: { does: "go on", says: "The reason rests on what the team found itself, and says no customer has complained" },
           weak: { does: "go on", says: "A complaint with no words is counted as one more person troubled and is not used to describe the fault" },
           changed: { does: "open again", says: "What the customer adds is held against the repair while it is still in hand" },

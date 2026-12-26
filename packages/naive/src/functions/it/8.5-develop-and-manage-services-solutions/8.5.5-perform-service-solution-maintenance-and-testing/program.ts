@@ -2,28 +2,21 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e8_5_5 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { process } from "../../../../engine/program/program.ts";
+import { asSpecified } from "../../as-specified.ts";
 import { E8_1_1 } from "../../handles.ts";
+import { keepingInRepair } from "./parts.ts";
+import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 
 export const program = process(e8_5_5, {
   title: "Perform service/solution maintenance and testing",
+  behind: true,
   activities: {
-    "8.5.5.1": activity({
-      title: "Execute IT service/solution maintenance lifecycle",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {
-        "8.5.5.1.1": task.hole("Assess IT remediation", "not written yet"),
-        "8.5.5.1.2": task.hole("Modify service/solution design", "not written yet"),
-        "8.5.5.1.3": task.hole("Perform IT service/solution remediation", "not written yet"),
-        "8.5.5.1.4": task.hole("Manage service/solution operations", "not written yet"),
-        "8.5.5.1.5": task.hole("Prepare fixed/enhanced service/solution packaging", "not written yet"),
-      },
-    }),
+    "8.5.5.1": asSpecified(...keepingInRepair),
   },
   triggers: [{ kind: "request" }],
   requires: { meetings: [E8_1_1] },
-  writes: [DecisionRecord, Handoff],
+  writes: [DecisionRecord, Handoff, ChangeRequest],
 });
