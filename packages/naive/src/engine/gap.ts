@@ -57,9 +57,8 @@
 // decision doors in packages/naive/src/engine/decisions.ts write the decisions.
 
 import { createHash } from "node:crypto";
-import { Effect, Option } from "effect";
-import { readBlobEffect } from "../core/blobs.ts";
-import { CannotRun, ParseError, Refused, type NaiveError } from "../core/effect/errors.ts";
+import { Effect } from "effect";
+import { CannotRun, Refused, type NaiveError } from "../core/effect/errors.ts";
 import { VentureFs, readJson } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import { entriesEffect, type Entry } from "../core/provenance.ts";
@@ -69,18 +68,17 @@ import { nowIso } from "../platform/clock.ts";
 import type { Instant } from "../../../statechart/src/machine.ts";
 import { readDataModel, venturePaths } from "../records/index.ts";
 import { addCandidate, decisionFile, propose } from "./decisions.ts";
-import { draftFile } from "./gate-drafts.ts";
 import { CHANGE_THE_TARGET, CHANGE_THE_THING, normalize, readValues, type GapDecision, type Reading } from "./gap-state.ts";
 import { gapStateOf, holds, type GapState } from "./kinds/gap.ts";
 import { CANVAS } from "./lean-canvas.ts";
+import { ownReasons } from "./own-reasons.ts";
 import { filesFor } from "./phase-gate.ts";
 import { SETTLES } from "./phase-proof.ts";
-import { reasonGivers } from "./reasons.ts";
 import { TELOS_ROUTE, telosRecord } from "./telos-record.ts";
 import { productTargets, readTarget, where, type Level } from "./target.ts";
 import { isAccepted, partsById, slotText, unaccepted, type Part } from "./target-parts.ts";
 import { cellNamesOf, definitionEffect, recordsOf } from "./venture-anatomy.ts";
-import type { DecisionRecord, People, VentureAnatomy } from "../records/types/records.d.ts";
+import type { DecisionRecord, VentureAnatomy } from "../records/types/records.d.ts";
 
 /** Who drafts the gap decisions, and the class they carry: the target says what the venture is for. */
 const DRAFTER = "strategy-agent";
@@ -268,36 +266,12 @@ const baselineOf = Effect.fnUntraced(function* (ctx: Ctx, p: Part, level: Level)
   return { target, ...valueBaseline(p.value, look) };
 });
 
-/** The activities whose person wrote what the line's version says. A baseline or a move takes the words as they stood. */
-const WROTE = new Set(["write", "create", "accept"]);
-
-/** The claims a version of a decision holds, from the bytes a provenance line names, or null when they are gone. */
-const claimsAt = Effect.fnUntraced(function* (dir: string, sha256: string) {
-  const bytes = yield* Effect.option(readBlobEffect(dir, sha256));
-  if (Option.isNone(bytes)) return null;
-  const rec = yield* Effect.orElseSucceed(Effect.try({ try: () => JSON.parse(bytes.value.toString("utf8")) as Partial<DecisionRecord>, catch: (cause) => new ParseError({ path: sha256, cause }) }), () => null);
-  return rec && (rec.reasons ?? []).map((r) => r.claim);
-});
-
-/** A decision with only the reasons the person who decided it gave as their own, as the provenance log tells it: an approval keeps an agent's reasons on the record beside the person's, and the record does not say whose each is. */
-const ownReasons = Effect.fnUntraced(function* (ctx: Ctx, file: string, d: Partial<DecisionRecord>) {
-  const by = d.provenance?.approved_by;
-  if (!d.reasons?.length || !by) return d;
-  const lines = ctx.lines.filter((l) => l.entity === file || l.entity.startsWith(draftFile(file)));
-  const givers = reasonGivers(yield* Effect.forEach(lines, (l) => Effect.map(claimsAt(ctx.dir, l.sha256), (claims) => ({ by: WROTE.has(l.activity) ? l.agent : undefined, claims, given: l.reasons_given }))));
-  const people = (yield* readRecord(ctx.dir, "people/people.json")) as Partial<People> | null;
-  const them = people?.people?.find((p) => p.id === by || p.name === by);
-  // A person's line may name no one (a write at the keyboard): it is a person's all the same.
-  const names = ["", by, ...(them ? [them.id, them.name] : [])];
-  return { ...d, reasons: d.reasons.filter((r) => names.some((n) => givers.get(r.claim)?.has(n))) };
-});
-
 /** The gap decision filed for a part, with the reasons its person gave, or null. */
 const readDecision = Effect.fnUntraced(function* (ctx: Ctx, id: string) {
   const file = decisionFile(ctx.dir, id);
   if (!file) return null;
   const rec = yield* readRecord(ctx.dir, file);
-  return isObject(rec) ? yield* ownReasons(ctx, file, rec as Partial<DecisionRecord>) : null;
+  return isObject(rec) ? yield* ownReasons(ctx.dir, file, rec as Partial<DecisionRecord>, ctx.lines) : null;
 });
 
 /** One target's gaps against the gate's record types. */

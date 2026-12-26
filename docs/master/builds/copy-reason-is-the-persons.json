@@ -36,7 +36,7 @@
     "acceptance": [
       "packages/naive/src/functions/marketing-and-sales/marketing/copy-reason-test.ts"
     ],
-    "skeleton": "set by the next commit",
+    "skeleton": "830103dcce0165224d711709ca07ee0f7b67bb0a",
     "frozen": [
       "packages/naive/src/functions/marketing-and-sales/marketing/copy-reason-test.ts"
     ],
