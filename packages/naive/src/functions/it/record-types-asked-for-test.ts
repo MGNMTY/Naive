@@ -93,8 +93,10 @@ const lacks = (t: AskedFor, now: Written | null = written(t)): readonly string[]
     if (k === "day" && !wrongs(recordOf(t, { set: [f, "last week"] })).length) out.push(`${f} takes what is not a day`);
   }
   for (const w of t.writers) if (!now.writers.includes(w)) out.push(`${w} does not name it among its outputs`);
+  // An activity that writes the type holds the content itself. Another one reads it there, and its row says where.
   for (const h of t.holds) {
     const item = itemOf(h, now.rows);
+    if (!t.writers.includes(h.activity)) { if (item?.fix !== "other-record" || item.holder !== t.type) out.push(`${named(h)} does not say that ${t.type} holds it`); continue; }
     if (item?.state !== "held") out.push(`${named(h)} is not held`);
     for (const f of h.fields) if (!item?.fields.includes(`${t.type}.${f}`)) out.push(`${named(h)} does not name ${f}`);
   }
@@ -162,7 +164,8 @@ const nodeAt = (schema: SchemaFragment, path: string): { readonly holder: Record
 };
 let faults = 0;
 for (const t of ASKED_FOR) {
-  const rows = register.rows.map((r) => ({ ...r, contents: r.contents.map((x, at): Item => { const h = t.holds.find((y) => y.activity === r.activity && y.at === at); return h ? { ...x, state: "held", fix: null, fields: h.fields.map((f) => `${t.type}.${f}`) } : x; }) }));
+  const rows = register.rows.map((r) => ({ ...r, contents: r.contents.map((x, at): Item => { const h = t.holds.find((y) => y.activity === r.activity && y.at === at); return !h ? x : t.writers.includes(h.activity) ? { ...x, state: "held", fix: null, fields: h.fields.map((f) => `${t.type}.${f}`) } : { ...x, state: "absent", fix: "other-record", holder: t.type, fields: [] }; }) }));
+  const waits = rows.map((r) => ({ ...r, contents: r.contents.map((x, at): Item => t.holds.some((y) => y.activity === r.activity && y.at === at) ? { ...x, state: "absent", fix: "add-field", holder: null, fields: [] } : x) }));
   const right: Written = { entry: { data: t.class, function: "it", route: t.folder, refs: refsOf(t) }, schema: schemaFor(t, shapes), writers: t.writers, rows };
   const missing = lacks(t, right);
   if (missing.length) bad.push(`${t.type} written as specified is refused: ${missing.join("; ")}`);
@@ -189,7 +192,7 @@ for (const t of ASKED_FOR) {
   wrong("as another function's", { entry: { ...right.entry, function: "finance" } });
   wrong("in another folder", { entry: { ...right.entry, route: "it/test-folder" } });
   for (const w of t.writers) wrong(`though ${w} does not write it`, { writers: t.writers.filter((x) => x !== w) });
-  wrong("while its contents still wait", { rows: register.rows });
+  wrong("while its contents still wait", { rows: waits });
 }
 
 // 5. What is written is said to be written, and stays so.

@@ -15,7 +15,7 @@ import { pcfElements } from "../metamodel/pcf-elements.ts";
 import { filled, inputWrong, lacks } from "./accept-writing.ts";
 import { builtFrom, elementFor } from "./built-to-writing-for-tests.ts";
 import { programs } from "./programs.ts";
-import { BUILT } from "./built.ts";
+import { BUILT, WRITTEN } from "./built.ts";
 import { wrongsOf } from "./run-writing-for-tests.ts";
 import { sampleOf, stepsIn } from "./samples.ts";
 import { WRITING } from "./what-it-writes.ts";
@@ -51,7 +51,8 @@ const types = new Map(readDataModel().records.map((r) => [r.id, r] as const));
 
 // 1. Every activity of the register that writes no record is specified or left out with a reason, once.
 const register = JSON.parse(readFileSync(new URL("./document-contents.json", import.meta.url), "utf8")) as Register;
-const silent = register.rows.filter((r) => r.writes.length === 0).map((r) => r.activity);
+// A type agreed with these specifications gives an activity something to write, and what is said here is owed all the same.
+const silent = register.rows.filter((r) => r.writes.every((w) => WRITTEN.includes(w))).map((r) => r.activity);
 const said = [...specs.map((s) => s.activity as string), ...leftOut.map((l) => l.activity as string)];
 for (const a of silent) if (!said.includes(a) && !BUILT.some((b) => b === a)) bad.push(`${a} writes no record, and nothing says what it is to write or why it is left out`);
 for (const a of new Set(said)) {
@@ -60,7 +61,7 @@ for (const a of new Set(said)) {
 }
 for (const l of leftOut) {
   if (l.because === "no record type yet" && !l.type) bad.push(`${l.activity} is left out for a record type it does not name`);
-  if (l.type && types.has(l.type)) bad.push(`${l.activity} is left out for want of ${l.type}, which exists`);
+  if (l.type && types.has(l.type) && !WRITTEN.includes(l.type)) bad.push(`${l.activity} is left out for want of ${l.type}, which exists`);
 }
 
 // 2. Every type and field named is real, and every value says where it comes from.
