@@ -1,0 +1,48 @@
+{
+  "id": "decision-names-a-person",
+  "realizes": [
+    "B6"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-306"
+  ],
+  "no_design": "a fix: the rule and its model are on main (docs/master/B6-decisions/models/decision/Decision.tla, ByPerson), naive decide already refuses a role and a name nobody here has, and the router's own write of a decided decision asked only that some name be there",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/router/router.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "Decision.tla ByPerson",
+        "case": "a decided decision approved by a role, or by a name that is nobody in the business, is refused with nothing written",
+        "test": "packages/naive/src/engine/kinds/decision-by-person-test.ts"
+      },
+      {
+        "source": "Decision.tla ByPerson",
+        "case": "a decided decision keeps its answer when a later write names nobody of the business",
+        "test": "packages/naive/src/engine/kinds/decision-by-person-test.ts"
+      },
+      {
+        "source": "EE-058",
+        "case": "a person's yes to an agent's draft that names the agent as approver decides nothing",
+        "test": "packages/naive/src/engine/kinds/decision-by-person-test.ts"
+      },
+      {
+        "source": "EE-306",
+        "case": "a business that records no one yet takes a name, as naive decide does, and still refuses a role",
+        "test": "packages/naive/src/engine/kinds/decision-by-person-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/decision-by-person-test.ts"
+    ],
+    "skeleton": "cb11dc56c09d4ab6830c5d530a125f9ef9be7943",
+    "frozen": [
+      "packages/naive/src/engine/kinds/decision-by-person-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
