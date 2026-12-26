@@ -1,0 +1,24 @@
+{
+ "id": "EE-561",
+ "date": "2026-12-25",
+ "decision": "AI reads what a guest replied. A clear no takes effect at once: nobody writes to that person again. Anything else, a yes and a later included, waits for the founder to confirm what the AI read. The AI's reading is kept as the AI's. Not built.",
+ "why": "Torian agreed on 2026-12-25 at 22:32Z (cmsg_01TRojivaFzywKqAKrsycdv8U9x6kYDX5euXyr4o9CQuDC), to the second of four choices put to him at 22:11Z (cmsg_01TRojivaFzywKqAKrsycdv88G4f2VyRqmoyADZiqsyrXC). A no that was read wrongly costs one invitation. A no that waited costs a mail to somebody who asked for none.",
+ "status": "in-force",
+ "related": [
+  "EE-542",
+  "EE-555"
+ ],
+ "affects": [
+  {
+   "kind": "path",
+   "target": "docs/master/C5-channels-activities-conversations-identity-and-con/email-for-a-founder.md",
+   "root": "repo",
+   "expect": "exists"
+  }
+ ],
+ "enforcer": {
+  "kind": "needs-judgment",
+  "breaks": "A reply other than a clear no that counts before the founder confirmed it, or a clear no that waits for anybody.",
+  "owner": "F-master"
+ }
+}
