@@ -1,6 +1,6 @@
 # A founder puts a service live, runs it for a customer and hears of a promise that was broken
 
-Who: a founder with one service to sell. Code at `96cd6a871e`, with changes not committed, on 2026-12-26. 7 of 18 steps did not go as they should.
+Who: a founder with one service to sell. Code at `9e36c750c1`, with changes not committed, on 2026-12-26. Every step went as it should.
 
 ## 1. I start my business
 
@@ -44,7 +44,7 @@ $ env -C magnanimity sh -c 'at="$1"; what="$2"; shift 2; printf %s "$what" | "$@
   "written": "service-delivery/offers/test-sessions.json",
   "draft": false,
   "gate": null,
-  "provenance": "759870339922095a744561a3a9da6a8946f830526d3106a91609a5234851c5da",
+  "provenance": "baff7cfa44784ce78fdc271b63577ba61d98f9c49995bf2fbb23cab4ae5d4805",
   "note": "written",
   "changed": {
     "record": {
@@ -85,7 +85,7 @@ $ env -C magnanimity sh -c 'at="$1"; what="$2"; shift 2; printf %s "$what" | "$@
   "written": "service-delivery/service-systems/test-system.json",
   "draft": false,
   "gate": null,
-  "provenance": "2cc415e1af7bdc57461faa8c71c53e1d79e4af0740aa909abfcff87be93429f2",
+  "provenance": "0483ce3ad4c92da91d6141af93db51e2adb048377596d3c96bfe3f3cbbb1ea7e",
   "note": "written",
   "changed": {
     "record": {
@@ -122,7 +122,7 @@ Layers: harness, work-catalogue, rules. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 5.3.2
-Question 8r55w. Perform service delivery system startup (5.3.2), for service system "TEST system". Asked on 26 December 2026.
+Question arv2a. Perform service delivery system startup (5.3.2), for service system "TEST system". Asked on 26 December 2026.
 
   Run the offer's own procedure once on a test case. Yes takes what you put in trial: the day (on), the test case and what should come out (tried), whether it did (passed), what was seen (evidence), and the part that failed, if one did (failed_part). No leaves it for later.
 
@@ -132,8 +132,8 @@ Question 8r55w. Perform service delivery system startup (5.3.2), for service sys
   With a yes you may fill in:
     trial (needed)
 
-  naive process yes 8r55w --by <you> --set trial="..."
-  naive process no 8r55w --by <you>
+  naive process yes arv2a --by <you> --set trial="..."
+  naive process no arv2a --by <you>
 (exit 5)
 ```
 
@@ -142,10 +142,10 @@ Question 8r55w. Perform service delivery system startup (5.3.2), for service sys
 Layers: rules. As it should be.
 
 ```
-$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes 8r55w --by Founder --set 'trial={"on":"2026-12-26","tried":"TEST one practice session","passed":true}'
+$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes arv2a --by Founder --set 'trial={"on":"2026-12-26","tried":"TEST one practice session","passed":true}'
 Your yes was not taken: the trial has no evidence, so say what was seen. What you gave for trial is kept. You are asked again.
 
-Question bf3ck. Perform service delivery system startup (5.3.2), for service system "TEST system". Asked on 26 December 2026.
+Question zwybt. Perform service delivery system startup (5.3.2), for service system "TEST system". Asked on 26 December 2026.
 
   Run the offer's own procedure once on a test case. Yes takes what you put in trial: the day (on), the test case and what should come out (tried), whether it did (passed), what was seen (evidence), and the part that failed, if one did (failed_part). No leaves it for later.
 
@@ -159,34 +159,48 @@ Question bf3ck. Perform service delivery system startup (5.3.2), for service sys
   With a yes you may fill in:
     trial: change a part with trial.<part>=<value>, where the parts are on, tried, passed
 
-  naive process yes bf3ck --by <you> --set trial="..."
-  naive process no bf3ck --by <you>
+  naive process yes zwybt --by <you> --set trial="..."
+  naive process no zwybt --by <you>
 (exit 5)
 ```
 
 ## 6. I say what was seen, and Naive asks whether to put it live
 
-Layers: harness, decisions. Missing: exit 5, and it was 2; the words "Put this system live?"; the words "It passed"; live, which a later step needs.
+Layers: harness, decisions. As it should be.
 
 ```
-$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes 8r55w --by Founder --set 'trial={"on":"2026-12-26","tried":"TEST one practice session","passed":true,"evidence":"TEST it was held"}'
-No question 8r55w waits for an answer. It was answered already, or what it asks about has changed. naive process lists what is asked now.
-(exit 2)
+$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes zwybt --by Founder --set 'trial={"on":"2026-12-26","tried":"TEST one practice session","passed":true,"evidence":"TEST it was held"}'
+Your yes is recorded, Founder.
+
+Question t4te6. Perform service delivery system startup (5.3.2), for service system "TEST system". Asked on 26 December 2026.
+
+  Put this system live? Yes serves customers on it from today and records your decision as a record of its own. No holds it, with your reason.
+
+  Service system "TEST system"
+    TEST system, for TEST sessions. tried on 2026-12-26: TEST one practice session. It passed: TEST it was held. no record shows these: TEST guide
+
+  naive process yes t4te6 --by <you>
+  naive process no t4te6 --by <you> --why "..."
+(exit 5)
 ```
 
 ## 7. I put it live, and my decision is kept as a record of its own
 
-Layers: harness, decisions. Missing: exit 0, and it was 2; the words "Should TEST system go live?".
+Layers: harness, decisions. As it should be.
 
 ```
-$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes '{live}' --by Founder
-No question {live} waits for an answer. It was answered already, or what it asks about has changed. naive process lists what is asked now.
-(exit 2)
+$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes t4te6 --by Founder
+Your yes is recorded, Founder.
+Done: Perform service delivery system startup (5.3.2).
+  It wrote:
+  - service system "TEST system" (service-delivery/service-systems/test-system)
+  - decision record "Should TEST system go live?" (decisions/go-live-test-system)
+(exit 0)
 ```
 
 ## 8. I look at the system, and it is live since today
 
-Layers: records, state. Missing: the words ""status": "live""; the words ""live_since": "2026-12-26"".
+Layers: records, state. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts service-delivery/service-systems/test-system read
@@ -194,7 +208,7 @@ $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts service-del
   "id": "test-system",
   "name": "TEST system",
   "offer": "test-sessions",
-  "status": "starting",
+  "status": "live",
   "owner": "Founder",
   "capacity": {
     "amount": 2,
@@ -211,7 +225,14 @@ $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts service-del
       ]
     }
   ],
-  "updated": "2026-12-26"
+  "updated": "2026-12-26",
+  "trial": {
+    "on": "2026-12-26",
+    "tried": "TEST one practice session",
+    "passed": true,
+    "evidence": "TEST it was held"
+  },
+  "live_since": "2026-12-26"
 }
 (exit 0)
 ```
@@ -226,7 +247,7 @@ $ env -C magnanimity sh -c 'at="$1"; what="$2"; shift 2; printf %s "$what" | "$@
   "written": "sales/orders/test-order.json",
   "draft": false,
   "gate": "legal-or-terms",
-  "provenance": "c670e2b1b88b046f5a10d8ed74ad251a1416f929ff09bd8695109d3319a45109",
+  "provenance": "5c13fbdf10220f60501ac27ae3234410d20fbc2e85d566b92d5e83c92136c060",
   "note": "written",
   "changed": {
     "record": {
@@ -269,85 +290,87 @@ Nothing to do now: 5.3.3 runs once for each service run, and there is none yet.
 
 ## 11. I say when it starts
 
-Layers: decisions. Missing: exit 0, and it was 1; the words ""status": "decided"".
+Layers: decisions. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decide service-runs-test-order--one--1 --by Founder --answer 2026-12-24T09:00:00Z --confirm service-runs-test-order--one--1
-no decision record service-runs-test-order--one--1 in magnanimity
-(exit 1)
+{
+  "decided": "service-runs-test-order--one--1",
+  "wording": "own",
+  "phase": "discovery",
+  "provenance": "f328a25b72b4377f6ea0b1b0ad34cc116d876b1f00cd36aedf503d27f2d4a683",
+  "unlocks": [],
+  "reasons": 2,
+  "cites": [
+    "sales-order/test-order",
+    "service-offer/test-sessions",
+    "service-system/test-system"
+  ]
+}
+(exit 0)
 ```
 
 ## 12. The session is planned, its day is over, and Naive asks me whether it was held
 
-Layers: harness, work-catalogue. Missing: exit 5, and it was 0; the words "The day of this run is over. Was it delivered?"; the words "test-order"; held, which a later step needs.
+Layers: harness, work-catalogue. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 5.3.3
-Nothing to do now: 5.3.3 runs once for each service run, and there is none yet.
-(exit 0)
+Question m87dk. Operate service delivery system (5.3.3), for service run test-order--one--1. Asked on 26 December 2026.
+
+  The day of this run is over. Was it delivered? Yes needs who did it, when it began and when it was over, and takes what shows it as evidence. No asks next whether it was missed or stopped part way.
+
+  Service run test-order--one--1
+    TEST sessions for test-customer, due at 2026-12-24T09:00:00Z, on order test-order.
+
+  With a yes you may fill in:
+    started_at (needed)
+    ended_at (needed)
+    performers
+    supplier
+    evidence
+    steps_done
+    confirmed_by
+    confirmed_on
+    note
+
+  naive process yes m87dk --by <you> --set started_at="..." --set ended_at="..."
+  naive process no m87dk --by <you>
+(exit 5)
 ```
 
 ## 13. I say it was, by whom and from when to when
 
-Layers: decisions. Missing: the words "Your yes is recorded, Founder.".
+Layers: decisions. As it should be.
 
 ```
-$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes '{held}' --by Founder --set started_at=2026-12-24T09:00:00Z --set ended_at=2026-12-24T10:00:00Z --set 'performers=["founder"]'
-No question {held} waits for an answer. It was answered already, or what it asks about has changed. naive process lists what is asked now.
-(exit 2)
+$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes m87dk --by Founder --set started_at=2026-12-24T09:00:00Z --set ended_at=2026-12-24T10:00:00Z --set 'performers=["founder"]'
+Your yes is recorded, Founder.
+Done: Operate service delivery system (5.3.3).
+  It wrote:
+  - service run test-order--one--1 (service-delivery/service-runs/test-order--one--1)
+(exit 0)
 ```
 
 ## 14. I look at the session, and it is done
 
-Layers: records, state. Missing: the words ""status": "done""; the words ""started_at": "2026-12-24T09:00:00Z"".
+Layers: records, state. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts service-delivery/service-runs/test-order--one--1 read
 {
-  "ok": true,
-  "result": null,
-  "not_found": {
-    "note": "no service-run record yet",
-    "template": null,
-    "schema": "packages/naive/src/records/service-run.schema.json",
-    "need_now": {
-      "phase": "discovery",
-      "status": "layer off",
-      "now": 0,
-      "next": 0.1,
-      "why": "Without a record of each visit or session, a missed one is only known when the customer complains, and no service level can be worked out"
-    },
-    "skills": []
-  },
-  "params": {
-    "id": "test-order--one--1"
-  },
-  "metadata": {
-    "venture": {
-      "id": "magnanimity",
-      "name": "magnanimity",
-      "phase": "discovery",
-      "status": "active"
-    },
-    "record": {
-      "type": "service-run",
-      "route": "service-delivery/service-runs/test-order--one--1",
-      "schema": "packages/naive/src/records/service-run.schema.json",
-      "form": "json"
-    },
-    "derived": {
-      "phase": "discovery",
-      "function": "service-delivery",
-      "owner": "the founder",
-      "package": "service-delivery",
-      "by": "code"
-    }
-  },
-  "resolved_by": "not-found",
-  "acting": {
-    "kind": "agent",
-    "role": null
-  }
+  "id": "test-order--one--1",
+  "status": "done",
+  "offer": "test-sessions",
+  "system": "test-system",
+  "customer": "test-customer",
+  "sales_order": "test-order",
+  "due": "2026-12-24T09:00:00Z",
+  "started_at": "2026-12-24T09:00:00Z",
+  "ended_at": "2026-12-24T10:00:00Z",
+  "performers": [
+    "founder"
+  ]
 }
 (exit 0)
 ```
@@ -362,7 +385,7 @@ $ env -C magnanimity sh -c 'at="$1"; what="$2"; shift 2; printf %s "$what" | "$@
   "written": "service-delivery/engagements/test-job.json",
   "draft": false,
   "gate": null,
-  "provenance": "57a8d54b87ffeb6fc6cce1e9fcf17c2d246c5fca562da0f530773b72b605857e",
+  "provenance": "83dabb38ca8bb39fbbd965d9ffb2d4a318d6cbbc97bc8334b94689d8afc2398e",
   "note": "written",
   "changed": {
     "record": {

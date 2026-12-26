@@ -61,11 +61,11 @@ test("5.3.3.N1 asks when each run a line bought starts, and does with each input
   }, []), []);
 });
 
-test("5.3.3.N1 begins nothing without an order, an offer or a system, and a person is asked for the one that is missing", async () => {
+test("5.3.3.N1 begins nothing without an order, an offer or a system, and a person is asked for the one that is missing, less a system, which 5.3.1 plans", async () => {
   for (const [type, place] of [["sales-order", "sales/orders"], ["service-offer", "service-delivery/offers"], ["service-system", "service-delivery/service-systems"]] as const) await on(business(program, "5.3.3.N1", without(GIVEN as Rec, type) as Records), async (b) => {
     const t = await b.run(), q = b.asks().question;
     assert.equal(t.outcome, "waiting");
-    assert.deepEqual(q?.kind === "lacks" ? q.records.map((r) => r.place) : q, [place]);
+    assert.deepEqual(q?.kind === "lacks" ? q.records.map((r) => r.place) : [], type === "service-system" ? [] : [place]);
     // The engine's own request for it is the only thing that may be written.
     assert.deepEqual(b.touched().filter((f) => f !== fileOf("request", `wants-${type}`)), []);
   });

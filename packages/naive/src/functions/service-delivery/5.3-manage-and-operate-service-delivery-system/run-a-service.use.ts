@@ -34,17 +34,17 @@ export const use = {
     },
     {
       _tag: "Type", says: "I tried it and say it passed, with nothing to show for it, and that is not enough", at: ["rules"], command: inside("process", "yes", "{trial}", "--by", "Founder", "--set", 'trial={"on":"2026-12-26","tried":"TEST one practice session","passed":true}'),
-      sees: { words: ["no evidence"] },
+      sees: { exit: 5, words: ["the trial has no evidence, so say what was seen"] }, keep: { name: "again", from: YES },
     },
     {
-      _tag: "Type", says: "I say what was seen, and Naive asks whether to put it live", at: ["harness", "decisions"], command: inside("process", "yes", "{trial}", "--by", "Founder", "--set", 'trial={"on":"2026-12-26","tried":"TEST one practice session","passed":true,"evidence":"TEST it was held"}'),
+      _tag: "Type", says: "I say what was seen, and Naive asks whether to put it live", at: ["harness", "decisions"], command: inside("process", "yes", "{again}", "--by", "Founder", "--set", 'trial={"on":"2026-12-26","tried":"TEST one practice session","passed":true,"evidence":"TEST it was held"}'),
       sees: { exit: 5, words: ["Put this system live?", "It passed"] }, keep: { name: "live", from: YES },
     },
     { _tag: "Type", says: "I put it live, and my decision is kept as a record of its own", at: ["harness", "decisions"], command: inside("process", "yes", "{live}", "--by", "Founder"), sees: { exit: 0, words: ["Should TEST system go live?"] } },
     { _tag: "Type", says: "I look at the system, and it is live since today", at: ["records", "state"], command: inside("service-delivery/service-systems/test-system", "read"), sees: { exit: 0, words: ['"status": "live"', '"live_since": "2026-12-26"'] } },
     { _tag: "Type", says: "A customer buys one session", at: ["harness", "records"], command: writeDown("sales/orders/test-order", ORDER), sees: written },
     { _tag: "Type", says: "I run the service, which puts a question to me: the order does not say when", at: ["work-catalogue", "rules"], command: inside("process", "5.3.3"), sees: { exit: 0, not: ["is blocked"] } },
-    { _tag: "Type", says: "I say when it starts", at: ["decisions"], command: inside("decide", RUNS, "--by", "Founder", "--answer", "2026-12-24T09:00:00Z", "--confirm", RUNS), sees: { exit: 0, words: ['"status": "decided"'] } },
+    { _tag: "Type", says: "I say when it starts", at: ["decisions"], command: inside("decide", RUNS, "--by", "Founder", "--answer", "2026-12-24T09:00:00Z", "--confirm", RUNS), sees: { exit: 0, words: ['"decided"'] } },
     {
       _tag: "Type", says: "The session is planned, its day is over, and Naive asks me whether it was held", at: ["harness", "work-catalogue"], command: inside("process", "5.3.3"),
       sees: { exit: 5, words: ["The day of this run is over. Was it delivered?", "test-order"] }, keep: { name: "held", from: YES },

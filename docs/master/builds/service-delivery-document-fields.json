@@ -15,7 +15,7 @@
       },
       {
         "source": "C2.5",
-        "case": "WrongShape: if a record of a proposed type leaves out what its contents rest on, then it is refused",
+        "case": "WrongShape: if a record of a new type leaves out what its contents rest on, then it is refused",
         "test": "packages/naive/src/functions/service-delivery/record-types-test.ts"
       }
     ],
@@ -26,6 +26,6 @@
     ],
     "skeleton": "91b7829f5da486b44772744e24c27e4e17cfc17b",
     "frozen": [],
-    "agreed_by": "not agreed yet"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
   }
 }

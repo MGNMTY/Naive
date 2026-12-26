@@ -59,7 +59,8 @@ test("import 2: a missing required record fails with RecordMissing and writes th
 test("a request for a missing type names the process when the activity that needs it has no APQC number", async () => {
   const calls = door();
   missing(await run(importRecord(DIR, ValidationProblem, { ...importer, element: "5.3.3.N1" }, required)));
-  assert.deepEqual([calls[0]!.input["from"], calls[0]!.input["basis"]], ["5.3.3", ["5.3.3.N1@r1"]]);
+  const { from, basis } = calls[0]!.input as Readonly<Record<string, unknown>>;
+  assert.deepEqual([from, basis], ["5.3.3", ["5.3.3.N1@r1"]]);
 });
 test("import 3: a second importer joins the one request, basis names both, and what the first wrote is kept (NoDedupe)", async () => {
   const calls = door();

@@ -29,7 +29,7 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. The four processes that manage and operate the delivery system have no APQC activities, so they write at level 3. The process group that manages delivery resources stores nothing: every result of it is computed, a decision or a request.
 
-Not built; owner F-master: the re-derived contract of Service delivery. The code today holds the three kinds listed under Build contracts, and no workflow writes a service system or a service run.
+Not built; owner F-master: the re-derived contract of Service delivery. The code today holds the three kinds listed under Build contracts, and the programs of 5.3.1 to 5.3.4 write service systems and service runs.
 
 ## Stakeholders and concerns
 
@@ -197,7 +197,7 @@ sequenceDiagram
 
 ### Scenario 3: a service system is started and put live (5.3.2)
 
-Trigger: a person agreed the plan of a service system, so it is planned and its parts are named. Where: the hosted working copy. Node: `service-system:<id>` (route service-delivery/service-systems). Not one step of this scenario is in a program; the record's own table refuses the wrong moves today.
+Trigger: a person agreed the plan of a service system, so it is planned and its parts are named. Where: the hosted working copy. Node: `service-system:<id>` (route service-delivery/service-systems). [The program of 5.3.2](../../../packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.2-perform-service-delivery-system-startup/program.ts) walks it, and the record's own table refuses the wrong moves.
 
 ```mermaid
 sequenceDiagram
@@ -227,7 +227,7 @@ sequenceDiagram
 
 ### Scenario 4: a run is missed and the cause is written on it (5.3.3 and 5.3.4)
 
-Trigger: the day of a run that is due. Where: the hosted working copy. Node: `service-run:<id>` (route service-delivery/service-runs). Not one step of this scenario is in a program.
+Trigger: the day of a run that is due. Where: the hosted working copy. Node: `service-run:<id>` (route service-delivery/service-runs). [The programs of 5.3.3](../../../packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.3-operate-service-delivery-system/program.ts) and [5.3.4](../../../packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.4-assure-service-delivery-system-service/program.ts) walk it.
 
 ```mermaid
 sequenceDiagram
@@ -359,7 +359,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | a new plan for an offer already served is a second record beside the live one, named in `replaces` ([the contract](kinds/service-system.json)) |
-| 2 | open | not built (owner F-master): a connection, asset or supplier it is made of stops working while the system is live, and nothing holds it |
+| 2 | answered | 5.3.2 looks at every part each day, holds a system whose part failed and starts it again once the part is right, to be tried anew ([its program](../../../packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.2-perform-service-delivery-system-startup/program.ts), N4) |
 | 3 | answered | 5.3.2 starts it, and it never puts itself live ([Scenario 3](#scenario-3-a-service-system-is-started-and-put-live-532), step 4) |
 | 4 | answered | a part that is not in place holds it, with the reason ([Scenario 3](#scenario-3-a-service-system-is-started-and-put-live-532), step 3) |
 | 5 | answered | until a person acts it stays starting, and no table row takes it live ([Scenario 3](#scenario-3-a-service-system-is-started-and-put-live-532), step 4) |
@@ -376,10 +376,10 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | a run names the system and the offer it was made from, and its table changes only by a Naive pull request ([the contract](kinds/service-run.json)) |
-| 2 | open | not built (owner F-master): the order or the system behind a run that is due is cancelled or held |
+| 2 | open | not built (owner F-master): the system behind a run that is due is held. When its order is voided, 5.3.3 asks a person whether to close the run |
 | 3 | open | not built (owner F-master): no program makes the runs of an order that repeats |
 | 4 | open | not built (owner F-master): a run is due and its performer or its place is not named |
-| 5 | open | not built (owner F-master): the day passes and nobody says whether the run was done |
+| 5 | answered | 5.3.3 asks a person once the day is over, and again on every look until they say ([its program](../../../packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.3-operate-service-delivery-system/program.ts), N2) |
 | 6 | answered | a second `finish` finds no row from done and is refused ([the contract](kinds/service-run.json)) |
 | 7 | answered | an outcome is never rewritten; what fell short is added to the run beside it ([Scenario 4](#scenario-4-a-run-is-missed-and-the-cause-is-written-on-it-533-and-534), steps 3 and 4) |
 | 8 | answered | its process is bounded by the budget rule of [the programs view](../B15-programs/README.md) |

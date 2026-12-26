@@ -2,9 +2,9 @@
   "use": "run-a-service",
   "who": "a founder with one service to sell",
   "wants": "A founder puts a service live, runs it for a customer and hears of a promise that was broken",
-  "commit": "96cd6a871e650382c1f9f652e29510075ea5325f",
+  "commit": "9e36c750c16f74f66357a5b5d380c1b7b8ca1eab",
   "changed": true,
-  "at": "2026-12-26T17:40:44.530Z",
+  "at": "2026-12-26T17:46:11.421Z",
   "steps": [
     {
       "step": "Type",
@@ -27,7 +27,7 @@
       ],
       "did": "env -C magnanimity sh -c 'at=\"$1\"; what=\"$2\"; shift 2; printf %s \"$what\" | \"$@\" \"$at\" write --input /dev/stdin --as person --by Founder' sh service-delivery/offers/test-sessions '{\"id\":\"test-sessions\",\"name\":\"TEST sessions\",\"outcome\":\"TEST the customer has had a session\",\"includes\":[\"TEST one session\"],\"price_model\":\"fixed\",\"product\":\"test-session\",\"runbook\":\"TEST steps on one page\",\"status\":\"offered\"}' node packages/naive/src/interfaces/cli/naive.ts",
       "exit": 0,
-      "saw": "{\n  \"written\": \"service-delivery/offers/test-sessions.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"759870339922095a744561a3a9da6a8946f830526d3106a91609a5234851c5da\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"service-offer\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"service-delivery\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"service-offer\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "saw": "{\n  \"written\": \"service-delivery/offers/test-sessions.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"baff7cfa44784ce78fdc271b63577ba61d98f9c49995bf2fbb23cab4ae5d4805\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"service-offer\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"service-delivery\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"service-offer\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
       "missing": []
     },
     {
@@ -39,7 +39,7 @@
       ],
       "did": "env -C magnanimity sh -c 'at=\"$1\"; what=\"$2\"; shift 2; printf %s \"$what\" | \"$@\" \"$at\" write --input /dev/stdin --as person --by Founder' sh service-delivery/service-systems/test-system '{\"id\":\"test-system\",\"name\":\"TEST system\",\"offer\":\"test-sessions\",\"status\":\"planned\",\"owner\":\"Founder\",\"capacity\":{\"amount\":2,\"unit\":\"sessions\",\"per\":\"week\"},\"parts\":[{\"id\":\"guide\",\"kind\":\"role\",\"role\":\"TEST guide\",\"needed_for\":[\"TEST one session\"]}]}' node packages/naive/src/interfaces/cli/naive.ts",
       "exit": 0,
-      "saw": "{\n  \"written\": \"service-delivery/service-systems/test-system.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"2cc415e1af7bdc57461faa8c71c53e1d79e4af0740aa909abfcff87be93429f2\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"service-system\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"service-delivery\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"service-system\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "saw": "{\n  \"written\": \"service-delivery/service-systems/test-system.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"0483ce3ad4c92da91d6141af93db51e2adb048377596d3c96bfe3f3cbbb1ea7e\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"service-system\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"service-delivery\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"service-system\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
       "missing": []
     },
     {
@@ -52,7 +52,7 @@
       ],
       "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 5.3.2",
       "exit": 5,
-      "saw": "Question 8r55w. Perform service delivery system startup (5.3.2), for service system \"TEST system\". Asked on 26 December 2026.\n\n  Run the offer's own procedure once on a test case. Yes takes what you put in trial: the day (on), the test case and what should come out (tried), whether it did (passed), what was seen (evidence), and the part that failed, if one did (failed_part). No leaves it for later.\n\n  Service system \"TEST system\"\n    TEST system, for TEST sessions. its procedure is TEST steps on one page. no record shows these, so see that they are there: TEST guide\n\n  With a yes you may fill in:\n    trial (needed)\n\n  naive process yes 8r55w --by <you> --set trial=\"...\"\n  naive process no 8r55w --by <you>",
+      "saw": "Question arv2a. Perform service delivery system startup (5.3.2), for service system \"TEST system\". Asked on 26 December 2026.\n\n  Run the offer's own procedure once on a test case. Yes takes what you put in trial: the day (on), the test case and what should come out (tried), whether it did (passed), what was seen (evidence), and the part that failed, if one did (failed_part). No leaves it for later.\n\n  Service system \"TEST system\"\n    TEST system, for TEST sessions. its procedure is TEST steps on one page. no record shows these, so see that they are there: TEST guide\n\n  With a yes you may fill in:\n    trial (needed)\n\n  naive process yes arv2a --by <you> --set trial=\"...\"\n  naive process no arv2a --by <you>",
       "missing": []
     },
     {
@@ -61,9 +61,9 @@
       "at": [
         "rules"
       ],
-      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes 8r55w --by Founder --set 'trial={\"on\":\"2026-12-26\",\"tried\":\"TEST one practice session\",\"passed\":true}'",
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes arv2a --by Founder --set 'trial={\"on\":\"2026-12-26\",\"tried\":\"TEST one practice session\",\"passed\":true}'",
       "exit": 5,
-      "saw": "Your yes was not taken: the trial has no evidence, so say what was seen. What you gave for trial is kept. You are asked again.\n\nQuestion bf3ck. Perform service delivery system startup (5.3.2), for service system \"TEST system\". Asked on 26 December 2026.\n\n  Run the offer's own procedure once on a test case. Yes takes what you put in trial: the day (on), the test case and what should come out (tried), whether it did (passed), what was seen (evidence), and the part that failed, if one did (failed_part). No leaves it for later.\n\n  Service system \"TEST system\"\n    TEST system, for TEST sessions. its procedure is TEST steps on one page. no record shows these, so see that they are there: TEST guide\n\n  The last answer was not taken: the trial has no evidence, so say what was seen\n\n  Founder gave trial, and a yes takes that too. To take it back, answer with --set trial= and nothing after the =.\n\n  With a yes you may fill in:\n    trial: change a part with trial.<part>=<value>, where the parts are on, tried, passed\n\n  naive process yes bf3ck --by <you> --set trial=\"...\"\n  naive process no bf3ck --by <you>",
+      "saw": "Your yes was not taken: the trial has no evidence, so say what was seen. What you gave for trial is kept. You are asked again.\n\nQuestion zwybt. Perform service delivery system startup (5.3.2), for service system \"TEST system\". Asked on 26 December 2026.\n\n  Run the offer's own procedure once on a test case. Yes takes what you put in trial: the day (on), the test case and what should come out (tried), whether it did (passed), what was seen (evidence), and the part that failed, if one did (failed_part). No leaves it for later.\n\n  Service system \"TEST system\"\n    TEST system, for TEST sessions. its procedure is TEST steps on one page. no record shows these, so see that they are there: TEST guide\n\n  The last answer was not taken: the trial has no evidence, so say what was seen\n\n  Founder gave trial, and a yes takes that too. To take it back, answer with --set trial= and nothing after the =.\n\n  With a yes you may fill in:\n    trial: change a part with trial.<part>=<value>, where the parts are on, tried, passed\n\n  naive process yes zwybt --by <you> --set trial=\"...\"\n  naive process no zwybt --by <you>",
       "missing": []
     },
     {
@@ -73,15 +73,10 @@
         "harness",
         "decisions"
       ],
-      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes 8r55w --by Founder --set 'trial={\"on\":\"2026-12-26\",\"tried\":\"TEST one practice session\",\"passed\":true,\"evidence\":\"TEST it was held\"}'",
-      "exit": 2,
-      "saw": "No question 8r55w waits for an answer. It was answered already, or what it asks about has changed. naive process lists what is asked now.",
-      "missing": [
-        "exit 5, and it was 2",
-        "the words \"Put this system live?\"",
-        "the words \"It passed\"",
-        "live, which a later step needs"
-      ]
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes zwybt --by Founder --set 'trial={\"on\":\"2026-12-26\",\"tried\":\"TEST one practice session\",\"passed\":true,\"evidence\":\"TEST it was held\"}'",
+      "exit": 5,
+      "saw": "Your yes is recorded, Founder.\n\nQuestion t4te6. Perform service delivery system startup (5.3.2), for service system \"TEST system\". Asked on 26 December 2026.\n\n  Put this system live? Yes serves customers on it from today and records your decision as a record of its own. No holds it, with your reason.\n\n  Service system \"TEST system\"\n    TEST system, for TEST sessions. tried on 2026-12-26: TEST one practice session. It passed: TEST it was held. no record shows these: TEST guide\n\n  naive process yes t4te6 --by <you>\n  naive process no t4te6 --by <you> --why \"...\"",
+      "missing": []
     },
     {
       "step": "Type",
@@ -90,13 +85,10 @@
         "harness",
         "decisions"
       ],
-      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes '{live}' --by Founder",
-      "exit": 2,
-      "saw": "No question {live} waits for an answer. It was answered already, or what it asks about has changed. naive process lists what is asked now.",
-      "missing": [
-        "exit 0, and it was 2",
-        "the words \"Should TEST system go live?\""
-      ]
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes t4te6 --by Founder",
+      "exit": 0,
+      "saw": "Your yes is recorded, Founder.\nDone: Perform service delivery system startup (5.3.2).\n  It wrote:\n  - service system \"TEST system\" (service-delivery/service-systems/test-system)\n  - decision record \"Should TEST system go live?\" (decisions/go-live-test-system)",
+      "missing": []
     },
     {
       "step": "Type",
@@ -107,11 +99,8 @@
       ],
       "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts service-delivery/service-systems/test-system read",
       "exit": 0,
-      "saw": "{\n  \"id\": \"test-system\",\n  \"name\": \"TEST system\",\n  \"offer\": \"test-sessions\",\n  \"status\": \"starting\",\n  \"owner\": \"Founder\",\n  \"capacity\": {\n    \"amount\": 2,\n    \"unit\": \"sessions\",\n    \"per\": \"week\"\n  },\n  \"parts\": [\n    {\n      \"id\": \"guide\",\n      \"kind\": \"role\",\n      \"role\": \"TEST guide\",\n      \"needed_for\": [\n        \"TEST one session\"\n      ]\n    }\n  ],\n  \"updated\": \"2026-12-26\"\n}",
-      "missing": [
-        "the words \"\"status\": \"live\"\"",
-        "the words \"\"live_since\": \"2026-12-26\"\""
-      ]
+      "saw": "{\n  \"id\": \"test-system\",\n  \"name\": \"TEST system\",\n  \"offer\": \"test-sessions\",\n  \"status\": \"live\",\n  \"owner\": \"Founder\",\n  \"capacity\": {\n    \"amount\": 2,\n    \"unit\": \"sessions\",\n    \"per\": \"week\"\n  },\n  \"parts\": [\n    {\n      \"id\": \"guide\",\n      \"kind\": \"role\",\n      \"role\": \"TEST guide\",\n      \"needed_for\": [\n        \"TEST one session\"\n      ]\n    }\n  ],\n  \"updated\": \"2026-12-26\",\n  \"trial\": {\n    \"on\": \"2026-12-26\",\n    \"tried\": \"TEST one practice session\",\n    \"passed\": true,\n    \"evidence\": \"TEST it was held\"\n  },\n  \"live_since\": \"2026-12-26\"\n}",
+      "missing": []
     },
     {
       "step": "Type",
@@ -122,7 +111,7 @@
       ],
       "did": "env -C magnanimity sh -c 'at=\"$1\"; what=\"$2\"; shift 2; printf %s \"$what\" | \"$@\" \"$at\" write --input /dev/stdin --as person --by Founder' sh sales/orders/test-order '{\"id\":\"test-order\",\"customer\":\"test-customer\",\"status\":\"issued\",\"issue_date\":\"2026-12-21\",\"lines\":[{\"id\":\"one\",\"product\":\"test-session\",\"description\":\"TEST session\",\"quantity\":1}]}' node packages/naive/src/interfaces/cli/naive.ts",
       "exit": 0,
-      "saw": "{\n  \"written\": \"sales/orders/test-order.json\",\n  \"draft\": false,\n  \"gate\": \"legal-or-terms\",\n  \"provenance\": \"c670e2b1b88b046f5a10d8ed74ad251a1416f929ff09bd8695109d3319a45109\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"sales-order\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"sales\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"sales-order\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "saw": "{\n  \"written\": \"sales/orders/test-order.json\",\n  \"draft\": false,\n  \"gate\": \"legal-or-terms\",\n  \"provenance\": \"5c13fbdf10220f60501ac27ae3234410d20fbc2e85d566b92d5e83c92136c060\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"sales-order\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"sales\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"sales-order\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
       "missing": []
     },
     {
@@ -144,12 +133,9 @@
         "decisions"
       ],
       "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decide service-runs-test-order--one--1 --by Founder --answer 2026-12-24T09:00:00Z --confirm service-runs-test-order--one--1",
-      "exit": 1,
-      "saw": "no decision record service-runs-test-order--one--1 in magnanimity",
-      "missing": [
-        "exit 0, and it was 1",
-        "the words \"\"status\": \"decided\"\""
-      ]
+      "exit": 0,
+      "saw": "{\n  \"decided\": \"service-runs-test-order--one--1\",\n  \"wording\": \"own\",\n  \"phase\": \"discovery\",\n  \"provenance\": \"f328a25b72b4377f6ea0b1b0ad34cc116d876b1f00cd36aedf503d27f2d4a683\",\n  \"unlocks\": [],\n  \"reasons\": 2,\n  \"cites\": [\n    \"sales-order/test-order\",\n    \"service-offer/test-sessions\",\n    \"service-system/test-system\"\n  ]\n}",
+      "missing": []
     },
     {
       "step": "Type",
@@ -159,14 +145,9 @@
         "work-catalogue"
       ],
       "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 5.3.3",
-      "exit": 0,
-      "saw": "Nothing to do now: 5.3.3 runs once for each service run, and there is none yet.",
-      "missing": [
-        "exit 5, and it was 0",
-        "the words \"The day of this run is over. Was it delivered?\"",
-        "the words \"test-order\"",
-        "held, which a later step needs"
-      ]
+      "exit": 5,
+      "saw": "Question m87dk. Operate service delivery system (5.3.3), for service run test-order--one--1. Asked on 26 December 2026.\n\n  The day of this run is over. Was it delivered? Yes needs who did it, when it began and when it was over, and takes what shows it as evidence. No asks next whether it was missed or stopped part way.\n\n  Service run test-order--one--1\n    TEST sessions for test-customer, due at 2026-12-24T09:00:00Z, on order test-order.\n\n  With a yes you may fill in:\n    started_at (needed)\n    ended_at (needed)\n    performers\n    supplier\n    evidence\n    steps_done\n    confirmed_by\n    confirmed_on\n    note\n\n  naive process yes m87dk --by <you> --set started_at=\"...\" --set ended_at=\"...\"\n  naive process no m87dk --by <you>",
+      "missing": []
     },
     {
       "step": "Type",
@@ -174,12 +155,10 @@
       "at": [
         "decisions"
       ],
-      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes '{held}' --by Founder --set started_at=2026-12-24T09:00:00Z --set ended_at=2026-12-24T10:00:00Z --set 'performers=[\"founder\"]'",
-      "exit": 2,
-      "saw": "No question {held} waits for an answer. It was answered already, or what it asks about has changed. naive process lists what is asked now.",
-      "missing": [
-        "the words \"Your yes is recorded, Founder.\""
-      ]
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes m87dk --by Founder --set started_at=2026-12-24T09:00:00Z --set ended_at=2026-12-24T10:00:00Z --set 'performers=[\"founder\"]'",
+      "exit": 0,
+      "saw": "Your yes is recorded, Founder.\nDone: Operate service delivery system (5.3.3).\n  It wrote:\n  - service run test-order--one--1 (service-delivery/service-runs/test-order--one--1)",
+      "missing": []
     },
     {
       "step": "Type",
@@ -190,11 +169,8 @@
       ],
       "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts service-delivery/service-runs/test-order--one--1 read",
       "exit": 0,
-      "saw": "{\n  \"ok\": true,\n  \"result\": null,\n  \"not_found\": {\n    \"note\": \"no service-run record yet\",\n    \"template\": null,\n    \"schema\": \"packages/naive/src/records/service-run.schema.json\",\n    \"need_now\": {\n      \"phase\": \"discovery\",\n      \"status\": \"layer off\",\n      \"now\": 0,\n      \"next\": 0.1,\n      \"why\": \"Without a record of each visit or session, a missed one is only known when the customer complains, and no service level can be worked out\"\n    },\n    \"skills\": []\n  },\n  \"params\": {\n    \"id\": \"test-order--one--1\"\n  },\n  \"metadata\": {\n    \"venture\": {\n      \"id\": \"magnanimity\",\n      \"name\": \"magnanimity\",\n      \"phase\": \"discovery\",\n      \"status\": \"active\"\n    },\n    \"record\": {\n      \"type\": \"service-run\",\n      \"route\": \"service-delivery/service-runs/test-order--one--1\",\n      \"schema\": \"packages/naive/src/records/service-run.schema.json\",\n      \"form\": \"json\"\n    },\n    \"derived\": {\n      \"phase\": \"discovery\",\n      \"function\": \"service-delivery\",\n      \"owner\": \"the founder\",\n      \"package\": \"service-delivery\",\n      \"by\": \"code\"\n    }\n  },\n  \"resolved_by\": \"not-found\",\n  \"acting\": {\n    \"kind\": \"agent\",\n    \"role\": null\n  }\n}",
-      "missing": [
-        "the words \"\"status\": \"done\"\"",
-        "the words \"\"started_at\": \"2026-12-24T09:00:00Z\"\""
-      ]
+      "saw": "{\n  \"id\": \"test-order--one--1\",\n  \"status\": \"done\",\n  \"offer\": \"test-sessions\",\n  \"system\": \"test-system\",\n  \"customer\": \"test-customer\",\n  \"sales_order\": \"test-order\",\n  \"due\": \"2026-12-24T09:00:00Z\",\n  \"started_at\": \"2026-12-24T09:00:00Z\",\n  \"ended_at\": \"2026-12-24T10:00:00Z\",\n  \"performers\": [\n    \"founder\"\n  ]\n}",
+      "missing": []
     },
     {
       "step": "Type",
@@ -205,7 +181,7 @@
       ],
       "did": "env -C magnanimity sh -c 'at=\"$1\"; what=\"$2\"; shift 2; printf %s \"$what\" | \"$@\" \"$at\" write --input /dev/stdin --as person --by Founder' sh service-delivery/engagements/test-job '{\"id\":\"test-job\",\"client\":\"test-customer\",\"title\":\"TEST job\",\"status\":\"active\",\"deliverables\":[{\"id\":\"report\",\"description\":\"TEST report\",\"acceptance\":\"TEST it was read\",\"due\":\"2026-12-01\",\"status\":\"delivered\",\"delivered_on\":\"2026-12-03\"}]}' node packages/naive/src/interfaces/cli/naive.ts",
       "exit": 0,
-      "saw": "{\n  \"written\": \"service-delivery/engagements/test-job.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"57a8d54b87ffeb6fc6cce1e9fcf17c2d246c5fca562da0f530773b72b605857e\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"service-engagement\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"service-delivery\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"service-engagement\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "saw": "{\n  \"written\": \"service-delivery/engagements/test-job.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"83dabb38ca8bb39fbbd965d9ffb2d4a318d6cbbc97bc8334b94689d8afc2398e\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"service-engagement\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"service-delivery\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"service-engagement\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
       "missing": []
     },
     {

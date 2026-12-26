@@ -10,6 +10,6 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B8-inputs
 
 - `Ask` for a record: [what nobody can make goes to a person as one question](../../../../../packages/naive/src/engine/program/run.ts#L1323-L1324).
 - `Ask` for a tool: [a task whose tool cannot be used does not begin](../../../../../packages/naive/src/engine/program/run.ts#L1065-L1066), and joins that question.
-- `Ask` a second time, which `JOIN` decides: [a second importer joins the one request](../../../../../packages/naive/src/engine/program/import.ts#L63-L68), once a run calls it.
+- `Ask` a second time, which `JOIN` decides: [a second importer joins the one request](../../../../../packages/naive/src/engine/program/import.ts#L66-L71), once a run calls it.
 - `Answer` and `GoOn`: [the person's words are written as theirs](../../../../../packages/naive/src/engine/program/run.ts#L1287-L1288), and the run looks again.
 - `Make` and `Stop`: not built.
