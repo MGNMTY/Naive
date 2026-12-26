@@ -104,6 +104,8 @@ The weak place is the link. Whoever can read the invitation can answer it, and t
 | It went to the wrong person | it cannot be taken back, and Naive says so. It offers one line of apology |
 | Maybe sent | [looked up in the mailbox, never sent again to be safe](reaching-an-outside-tool.md#3-how-a-call-can-end) |
 
+AI reads which of these a reply is. A clear no counts at once. Anything else waits for the founder to confirm what the AI read ([EE-561](../../decisions/EE-561.json)).
+
 Every invitation says who writes, why this person, and that a no is enough. It says that an assistant helped to write it when the business's rules want that. It is sent inside the guest's working hours when the place is known, and the founder's when it is not. In the United States a mail that sells something needs [a postal address and a way out that is honoured within 10 working days](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business), between businesses too. A post office box counts. Naive does not send a campaign before the business has given one. Which law covers a mail to another country is a question for a lawyer, and Naive says so.
 
 ## 6. When somebody leaves, or an account goes
