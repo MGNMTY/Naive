@@ -612,25 +612,6 @@
       "note": "A rename through the term pipeline, not a deletion. The record and its fields stay. Whether market anatomy is renamed with it is not decided."
     },
     {
-      "id": "demo-of-a-scripted-agent",
-      "group": "used",
-      "what": "The hackathon demo: a scripted agent and a live agent.",
-      "replaced_by": [
-        "EE-581"
-      ],
-      "paths": [
-        "packages/naive/src/interfaces/demo/decision-harness.ts",
-        "packages/naive/src/interfaces/demo/live-agent.ts"
-      ],
-      "passages": [],
-      "names": [],
-      "used_by": [
-        "test.ts"
-      ],
-      "pulls": [],
-      "note": "test.ts runs the scripted agent, and nothing runs the live one. board.ts in the same folder is not old: `naive dev` serves it."
-    },
-    {
       "id": "kernel-code-left-in-naive",
       "group": "safe",
       "what": "Code designed for the shared kernel that stayed when the kernel left: sealing old lines of the timeline, messages between two models, and the kernel's own goal. With it, its tests and three models.",
@@ -657,60 +638,6 @@
       "note": "Nothing but its own tests uses it. The kernel's own repository holds a copy of every file."
     },
     {
-      "id": "use-model-label",
-      "group": "used",
-      "what": "A list of the steps in a package that call a model, from October.",
-      "replaced_by": [
-        "EE-581"
-      ],
-      "paths": [
-        "packages/naive/src/engine/use-model.ts"
-      ],
-      "passages": [],
-      "names": [],
-      "used_by": [
-        "packages/naive/src/interfaces/tests/design-additions-test.ts"
-      ],
-      "pulls": [],
-      "note": "Only one test uses it. EE-073, which asked for it, was never agreed."
-    },
-    {
-      "id": "connectors-as-a-service",
-      "group": "safe",
-      "what": "An Effect service that names where a business's records live.",
-      "replaced_by": [
-        "EE-581"
-      ],
-      "paths": [
-        "packages/naive/src/store/connectors/service.ts",
-        "packages/naive/src/store/connectors/service-test.ts"
-      ],
-      "passages": [],
-      "names": [],
-      "used_by": [],
-      "pulls": [
-        1709
-      ],
-      "note": "Only its own test uses it. The router was to move onto it (EE-161) and never did. The Postgres base in pull request 1709 has a store port of its own."
-    },
-    {
-      "id": "old-relation-names",
-      "group": "safe",
-      "what": "A one-time tool that renames three relation names in idea records.",
-      "replaced_by": [
-        "EE-581"
-      ],
-      "paths": [
-        "packages/naive/src/engine/rename-relations.ts",
-        "packages/naive/src/engine/rename-relations-test.ts"
-      ],
-      "passages": [],
-      "names": [],
-      "used_by": [],
-      "pulls": [],
-      "note": "Written on 2026-11-07 and used by nothing but its own test."
-    },
-    {
       "id": "method-scorer-benchmarks",
       "group": "used",
       "what": "Benchmarks of a small judge against a large model at picking a method, from October.",
@@ -727,24 +654,6 @@
       ],
       "pulls": [],
       "note": "No test and no program opens them. One line of the data model gives the folder."
-    },
-    {
-      "id": "operator-console-page",
-      "group": "used",
-      "what": "A page about a console for founders that was paused in May.",
-      "replaced_by": [
-        "EE-581"
-      ],
-      "paths": [
-        "packages/naive/src/interfaces/operator-console/"
-      ],
-      "passages": [],
-      "names": [],
-      "used_by": [
-        "packages/naive/src/records/layers/interface/tooling/integrations.json"
-      ],
-      "pulls": [],
-      "note": "It holds a README and no code. The Web app view now covers what a founder sees."
     },
     {
       "id": "design-page-record-types",

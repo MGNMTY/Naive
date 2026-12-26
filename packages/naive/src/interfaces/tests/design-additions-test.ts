@@ -2,20 +2,12 @@
 // Layout, private and typegen are tested beside the router and check-private.
 
 import { readFileSync } from "node:fs";
-import { provenanceOf } from "../../engine/use-model.ts";
 import { hold, packageGates } from "../../engine/gate.ts";
 import { judge } from "../../router/router.ts";
 
 let failed = 0;
 const t = (name: string, fn: () => void): void => { try { fn(); console.log(`ok   ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}: ${(e as Error).message}`); } };
 const ok = (c: unknown, m?: string): void => { if (!c) throw new Error(m ?? "assertion failed"); };
-
-t("a record downstream of use_model stays agent until a person confirms it or its checks pass", () => {
-  ok(provenanceOf({ use_model: ["draft"], confirmed: false, checksPass: false }) === "agent");
-  ok(provenanceOf({ use_model: ["draft"], confirmed: true, checksPass: false }) === "clear");
-  ok(provenanceOf({ use_model: ["draft"], confirmed: false, checksPass: true }) === "clear");
-  ok(provenanceOf({ use_model: [], confirmed: false, checksPass: false }) === "clear");
-});
 
 t("the gate holds a fail-closed write as a draft and makes no model or network call", () => {
   ok(hold({ fail_closed: ["strategy"] }, "strategy/problem", "agent")?.hold === "draft");

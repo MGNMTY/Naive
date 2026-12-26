@@ -49,7 +49,6 @@
     "packages/naive/src/engine/structure.ts": "knowledge",
     "packages/naive/src/engine/upgrade-venture.ts": "knowledge",
     "packages/naive/src/engine/upgrades.ts": "knowledge",
-    "packages/naive/src/engine/use-model.ts": "knowledge",
     "packages/naive/src/engine/view-draft.ts": "knowledge",
     "packages/naive/src/engine/workspace.ts": "knowledge",
     "packages/naive/src/engine/adapters.ts": "business",

@@ -89,24 +89,5 @@
     "interface_kind": "agent-harness",
     "status": "candidate",
     "reason": "Named by the owner as Grokbot; which xAI product is meant, and its reach, to confirm"
-  },
-  {
-    "id": "operator-console",
-    "name": "Operator console",
-    "layer": "interface",
-    "role": "local viewer over the records",
-    "interfaces": [
-      "app"
-    ],
-    "status": "candidate",
-    "reason": "packages/naive/src/interfaces/operator-console",
-    "reach": [
-      "purpose",
-      "knowledge",
-      "operations",
-      "evidence",
-      "governance"
-    ],
-    "interface_kind": "custom"
   }
 ]

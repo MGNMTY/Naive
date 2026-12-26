@@ -38,7 +38,6 @@
     "packages/naive/src/functions/strategy": "orphan",
     "packages/naive/src/functions/supply-chain": "orphan",
     "packages/naive/src/interfaces": "orphan",
-    "packages/naive/src/interfaces/operator-console": "orphan",
     "packages/naive/src/interfaces/tests": "orphan",
     "packages/naive/src/phases": "orphan",
     "packages/naive/src/platform": "orphan",
