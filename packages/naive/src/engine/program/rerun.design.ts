@@ -1,6 +1,6 @@
 // Running a process again from one of its steps (docs/master/B15-programs/run-again.md). Whether a requirement holds is
-// not said here: run its proof. What a rerun should do with records the run before already made is open with Torian, so
-// it is no requirement here, and `write` in ./run.ts is where it would go.
+// not said here: run its proof. What a rerun does with records the run before already made is agreed in EE-597 and not
+// built, so it is no requirement here. The place for it is `write` in ./run.ts.
 // The product imports nothing of the build kit (EE-420), so the checks hold this file to the design's shape when they load it.
 
 const HERE = "packages/naive/src/engine/program", IN_FOLDER = `${HERE}/rerun-test.ts`;
