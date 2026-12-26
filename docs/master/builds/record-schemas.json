@@ -42,7 +42,7 @@
       "packages/naive/src/records/record-schemas-test.ts",
       "packages/naive/src/engine/text-records-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "ef01404eee31579df5d850e4f1c58d636bc217f7",
     "frozen": [
       "packages/naive/src/records/record-schemas-test.ts",
       "packages/naive/src/engine/text-records-test.ts"
