@@ -1,0 +1,61 @@
+{
+  "id": "other-source-hold",
+  "realizes": [
+    "B6"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-306",
+    "EE-300",
+    "EE-210"
+  ],
+  "no_design": "a fix: the rule and its model are on main (docs/master/B6-decisions/models/decision/Decision.tla, OnlyPersonDecides; the gate and each kind's own table for every other record), and the router skipped every hold for a record type the business keeps in another source, so an agent's write there landed as if a person had said yes",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/router/router.ts",
+      "packages/naive/src/router/gate-hooks.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "Decision.tla OnlyPersonDecides",
+        "case": "an agent decides, revises, reopens or withdraws a decision kept in another source: refused, with nothing written",
+        "test": "packages/naive/src/interfaces/tests/other-source-hold-test.ts"
+      },
+      {
+        "source": "Decision.tla OnlyPersonDecides",
+        "case": "an agent still proposes and rewords an open question there, and a person decides and revises",
+        "test": "packages/naive/src/interfaces/tests/other-source-hold-test.ts"
+      },
+      {
+        "source": "EE-300",
+        "case": "an agent approves a requisition kept in another source: refused, and the person who approves it is not",
+        "test": "packages/naive/src/interfaces/tests/other-source-hold-test.ts"
+      },
+      {
+        "source": "EE-300",
+        "case": "a move the kind has no row for is refused there for a person too",
+        "test": "packages/naive/src/interfaces/tests/other-source-hold-test.ts"
+      },
+      {
+        "source": "EE-210",
+        "case": "an agent settles a goal kept in another source: refused",
+        "test": "packages/naive/src/interfaces/tests/other-source-hold-test.ts"
+      },
+      {
+        "source": "EE-306",
+        "case": "two answers at once to a decision kept in another source are compared, so neither is written over unseen",
+        "test": "packages/naive/src/interfaces/tests/other-source-hold-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/other-source-hold-test.ts"
+    ],
+    "skeleton": "set by the next commit",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/other-source-hold-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
