@@ -1,0 +1,79 @@
+{
+  "id": "writers-compared",
+  "realizes": [
+    "B7"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-300",
+    "EE-305"
+  ],
+  "no_design": "a fix: the rule and its model are on main for decision records (docs/master/B6-decisions/models/decision-merge/DecisionRace.tla), build record-move-compared holds the router's records to it, and these are the commands that write a record outside the router and left the same compare out",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/store/record-write.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "DecisionRace.tla Routers",
+        "case": "a goal one person dropped is not then met by a command that read it before",
+        "test": "packages/naive/src/interfaces/tests/writer-race-test.ts"
+      },
+      {
+        "source": "DecisionRace.tla NoLostDecision",
+        "case": "a part of the target a person accepted stays accepted when an accept of another part lands after it",
+        "test": "packages/naive/src/interfaces/tests/writer-race-test.ts"
+      },
+      {
+        "source": "DecisionRace.tla NoLostDecision",
+        "case": "both of two exit criteria stated at once, or marked met at once, are kept",
+        "test": "packages/naive/src/interfaces/tests/writer-race-test.ts"
+      },
+      {
+        "source": "DecisionRace.tla NoLostDecision",
+        "case": "the founder's words and a phase change that land in venture.json at once are both kept, or the later one is refused",
+        "test": "packages/naive/src/interfaces/tests/writer-race-test.ts"
+      },
+      {
+        "source": "DecisionRace.tla NoLostDecision",
+        "case": "two channels published at once are both on the manifest, and marking a page stale keeps a publication made meanwhile",
+        "test": "packages/naive/src/interfaces/tests/writer-race-test.ts"
+      },
+      {
+        "source": "DecisionRace.tla Routers",
+        "case": "of two publishes of one channel, the one judged before the other went out is refused and puts nothing on the host",
+        "test": "packages/naive/src/interfaces/tests/writer-race-test.ts"
+      },
+      {
+        "source": "DecisionRace.tla NoLostDecision",
+        "case": "a page built while an earlier one goes out keeps its own artifact record, and a build keeps the mark that the page was published",
+        "test": "packages/naive/src/interfaces/tests/writer-race-test.ts"
+      },
+      {
+        "source": "DecisionRace.tla NoLostDecision",
+        "case": "both of two fields whose visibility is approved at once stay approved",
+        "test": "packages/naive/src/interfaces/tests/writer-race-test.ts"
+      },
+      {
+        "source": "DecisionRace.tla Routers",
+        "case": "a page of prose is not written over when the version its writer read has moved",
+        "test": "packages/naive/src/interfaces/tests/writer-race-test.ts"
+      },
+      {
+        "source": "EE-305",
+        "case": "a command killed as it writes changes nothing, and the next one goes on",
+        "test": "packages/naive/src/interfaces/tests/writer-race-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/writer-race-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/writer-race-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
