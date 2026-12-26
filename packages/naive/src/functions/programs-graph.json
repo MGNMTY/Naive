@@ -8608,7 +8608,16 @@
         },
         {
           "id": "9.1.5.4.N2",
-          "do": "Bring an open request up to date, and withdraw one that no longer holds",
+          "do": "Ask the owner of the products to make the best one first, as it now stands",
+          "engine": "code",
+          "activity": "9.1.5.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "9.1.5.4.N3",
+          "do": "Take back each request that is no longer needed",
           "engine": "code",
           "activity": "9.1.5.4",
           "writes": [
@@ -9124,8 +9133,8 @@
       "steps": [
         {
           "id": "9.3.1.1.N1",
-          "do": "Take back each request that is no longer needed",
-          "engine": "code",
+          "do": "Ask each finance provider for a written promise",
+          "engine": "generate",
           "activity": "9.3.1.1",
           "writes": [
             "operations/requests/[id]"
@@ -9133,7 +9142,7 @@
         },
         {
           "id": "9.3.1.1.N2",
-          "do": "Ask for each record that is needed",
+          "do": "Bring an open request for the promise up to date",
           "engine": "generate",
           "activity": "9.3.1.1",
           "writes": [
@@ -9142,8 +9151,8 @@
         },
         {
           "id": "9.3.1.1.N3",
-          "do": "Bring each open request up to date",
-          "engine": "generate",
+          "do": "Take back a request for the promise that is no longer needed",
+          "engine": "code",
           "activity": "9.3.1.1",
           "writes": [
             "operations/requests/[id]"
@@ -9163,7 +9172,7 @@
         },
         {
           "id": "9.3.1.4.N1",
-          "do": "Take back each request that is no longer needed",
+          "do": "Ask for each record that is needed",
           "engine": "code",
           "activity": "9.3.1.4",
           "writes": [
@@ -9172,7 +9181,7 @@
         },
         {
           "id": "9.3.1.4.N2",
-          "do": "Ask for each record that is needed",
+          "do": "Ask for each record that is needed, as it now stands",
           "engine": "code",
           "activity": "9.3.1.4",
           "writes": [
@@ -9181,7 +9190,7 @@
         },
         {
           "id": "9.3.1.4.N3",
-          "do": "Bring each open request up to date",
+          "do": "Take back each request that is no longer needed",
           "engine": "code",
           "activity": "9.3.1.4",
           "writes": [
@@ -9190,8 +9199,8 @@
         },
         {
           "id": "9.3.1.5.N1",
-          "do": "Take back each request that is no longer needed",
-          "engine": "code",
+          "do": "Ask for the tools that settle which source is official",
+          "engine": "generate",
           "activity": "9.3.1.5",
           "writes": [
             "operations/requests/[id]"
@@ -9199,7 +9208,7 @@
         },
         {
           "id": "9.3.1.5.N2",
-          "do": "Ask for each record that is needed",
+          "do": "Bring an open request for the tools up to date",
           "engine": "generate",
           "activity": "9.3.1.5",
           "writes": [
@@ -9208,8 +9217,8 @@
         },
         {
           "id": "9.3.1.5.N3",
-          "do": "Bring each open request up to date",
-          "engine": "generate",
+          "do": "Take back a request for the tools that is no longer needed",
+          "engine": "code",
           "activity": "9.3.1.5",
           "writes": [
             "operations/requests/[id]"
@@ -9299,15 +9308,6 @@
         },
         {
           "id": "9.3.3.2.N1",
-          "do": "Take back each request that is no longer needed",
-          "engine": "code",
-          "activity": "9.3.3.2",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "9.3.3.2.N2",
           "do": "Ask for each record that is needed",
           "engine": "code",
           "activity": "9.3.3.2",
@@ -9316,8 +9316,17 @@
           ]
         },
         {
+          "id": "9.3.3.2.N2",
+          "do": "Ask for each record that is needed, as it now stands",
+          "engine": "code",
+          "activity": "9.3.3.2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
           "id": "9.3.3.2.N3",
-          "do": "Bring each open request up to date",
+          "do": "Take back each request that is no longer needed",
           "engine": "code",
           "activity": "9.3.3.2",
           "writes": [
@@ -9356,15 +9365,6 @@
         },
         {
           "id": "9.3.3.8.N1",
-          "do": "Take back each request that is no longer needed",
-          "engine": "code",
-          "activity": "9.3.3.8",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "9.3.3.8.N2",
           "do": "Ask for each record that is needed",
           "engine": "code",
           "activity": "9.3.3.8",
@@ -9373,8 +9373,17 @@
           ]
         },
         {
+          "id": "9.3.3.8.N2",
+          "do": "Ask for each record that is needed, as it now stands",
+          "engine": "code",
+          "activity": "9.3.3.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
           "id": "9.3.3.8.N3",
-          "do": "Bring each open request up to date",
+          "do": "Take back each request that is no longer needed",
           "engine": "code",
           "activity": "9.3.3.8",
           "writes": [
@@ -9424,7 +9433,7 @@
         },
         {
           "id": "9.3.4.5.N1",
-          "do": "Take back each request that is no longer needed",
+          "do": "Ask for each record that is needed",
           "engine": "code",
           "activity": "9.3.4.5",
           "writes": [
@@ -9433,7 +9442,7 @@
         },
         {
           "id": "9.3.4.5.N2",
-          "do": "Ask for each record that is needed",
+          "do": "Ask for each record that is needed, as it now stands",
           "engine": "code",
           "activity": "9.3.4.5",
           "writes": [
@@ -9442,7 +9451,7 @@
         },
         {
           "id": "9.3.4.5.N3",
-          "do": "Bring each open request up to date",
+          "do": "Take back each request that is no longer needed",
           "engine": "code",
           "activity": "9.3.4.5",
           "writes": [
@@ -9451,7 +9460,7 @@
         },
         {
           "id": "9.3.4.6.N1",
-          "do": "Take back each request that is no longer needed",
+          "do": "Ask for each record that is needed",
           "engine": "code",
           "activity": "9.3.4.6",
           "writes": [
@@ -9460,7 +9469,7 @@
         },
         {
           "id": "9.3.4.6.N2",
-          "do": "Ask for each record that is needed",
+          "do": "Ask for each record that is needed, as it now stands",
           "engine": "code",
           "activity": "9.3.4.6",
           "writes": [
@@ -9469,7 +9478,7 @@
         },
         {
           "id": "9.3.4.6.N3",
-          "do": "Bring each open request up to date",
+          "do": "Take back each request that is no longer needed",
           "engine": "code",
           "activity": "9.3.4.6",
           "writes": [
@@ -9478,15 +9487,6 @@
         },
         {
           "id": "9.3.4.7.N1",
-          "do": "Take back each request that is no longer needed",
-          "engine": "code",
-          "activity": "9.3.4.7",
-          "writes": [
-            "operations/requests/[id]"
-          ]
-        },
-        {
-          "id": "9.3.4.7.N2",
           "do": "Ask for each record that is needed",
           "engine": "code",
           "activity": "9.3.4.7",
@@ -9495,8 +9495,17 @@
           ]
         },
         {
+          "id": "9.3.4.7.N2",
+          "do": "Ask for each record that is needed, as it now stands",
+          "engine": "code",
+          "activity": "9.3.4.7",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
           "id": "9.3.4.7.N3",
-          "do": "Bring each open request up to date",
+          "do": "Take back each request that is no longer needed",
           "engine": "code",
           "activity": "9.3.4.7",
           "writes": [
@@ -9552,7 +9561,7 @@
         },
         {
           "id": "9.4.1.3.N3",
-          "do": "Ask for each record that is needed",
+          "do": "Ask for each approved project to be opened",
           "engine": "code",
           "activity": "9.4.1.3",
           "writes": [
@@ -9561,7 +9570,7 @@
         },
         {
           "id": "9.4.1.3.N4",
-          "do": "Bring each open request up to date",
+          "do": "Ask for each approved project to be opened, as it now stands",
           "engine": "code",
           "activity": "9.4.1.3",
           "writes": [
@@ -10185,7 +10194,7 @@
         },
         {
           "id": "9.7.2.8.N2",
-          "do": "Bring that request up to date",
+          "do": "Ask for the talk with the bank to be put on record, as it now stands",
           "engine": "code",
           "activity": "9.7.2.8",
           "writes": [
@@ -10327,7 +10336,7 @@
         },
         {
           "id": "9.7.4.2.N4",
-          "do": "Bring that request up to date",
+          "do": "Ask for the firm to be put on record as proposed, as it now stands",
           "engine": "code",
           "activity": "9.7.4.2",
           "writes": [

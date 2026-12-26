@@ -10291,14 +10291,7 @@
           ]
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]",
-        "finance/spend/[id]",
-        "governance/ownership",
-        "money/[id]",
-        "purpose/money/summary"
-      ],
+      "writes": [],
       "asks_model": [
         "intake",
         "subject"
@@ -10349,8 +10342,7 @@
         }
       ],
       "writes": [
-        "finance/budget/[id]",
-        "purpose/money/summary"
+        "finance/budget/[id]"
       ],
       "needs": [
         "finance/budget",
@@ -10659,10 +10651,7 @@
         }
       ],
       "writes": [
-        "finance/budget/[id]",
-        "finance/spend/[id]",
-        "money/[id]",
-        "purpose/money/summary"
+        "finance/spend/[id]"
       ],
       "needs": [
         "capabilities/metric-readings",
@@ -10713,7 +10702,8 @@
           "title": "Optimize customer and product mix",
           "tasks": [
             "9.1.5.4.N1",
-            "9.1.5.4.N2"
+            "9.1.5.4.N2",
+            "9.1.5.4.N3"
           ],
           "written": true
         },
@@ -10908,8 +10898,6 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "finance/budget/[id]",
         "operations/requests"
       ],
       "needs": [
@@ -10971,11 +10959,7 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]",
-        "money/[id]",
-        "purpose/money/summary"
-      ],
+      "writes": [],
       "needs": [
         "finance/invoices",
         "finance/payments"
@@ -10994,6 +10978,13 @@
         {
           "kind": "schedule",
           "every": "daily"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
+          ]
         }
       ],
       "requires": {
@@ -11107,6 +11098,19 @@
         {
           "kind": "schedule",
           "every": "daily"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "state": "created",
+          "where": {}
         }
       ],
       "requires": {
@@ -11162,7 +11166,6 @@
       ],
       "writes": [
         "decisions",
-        "finance/budget/[id]",
         "operations/meeting",
         "operations/requests"
       ],
@@ -11331,10 +11334,7 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "finance/spend/[id]",
-        "money/[id]"
-      ],
+      "writes": [],
       "needs": [
         "finance/accounts",
         "finance/journal"
@@ -11655,8 +11655,7 @@
         }
       ],
       "writes": [
-        "decisions",
-        "finance/spend/[id]"
+        "decisions"
       ],
       "needs": [
         "capabilities/metric-readings",
@@ -11931,7 +11930,6 @@
       ],
       "writes": [
         "decisions",
-        "finance/budget/[id]",
         "operations/requests"
       ],
       "needs": [
@@ -11965,6 +11963,26 @@
         {
           "kind": "schedule",
           "every": "daily"
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/invoices",
+          "state": "issued",
+          "where": {
+            "direction": [
+              "received"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "customers/interactions",
+          "state": "created",
+          "where": {
+            "direction": [
+              "inbound"
+            ]
+          }
         }
       ],
       "requires": {
@@ -12044,10 +12062,7 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
         "finance/invoices",
-        "finance/spend/[id]",
-        "money/[id]",
         "operations/requests"
       ],
       "needs": [
@@ -12177,7 +12192,6 @@
       ],
       "writes": [
         "decisions",
-        "finance/spend/[id]",
         "money/[id]"
       ],
       "needs": [
@@ -12258,7 +12272,6 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
         "operations/requests"
       ],
       "needs": [
@@ -12348,9 +12361,7 @@
       ],
       "writes": [
         "decisions",
-        "finance/budget/[id]",
         "finance/invoices",
-        "finance/spend/[id]",
         "money/[id]",
         "operations/requests",
         "purpose/money/summary"
@@ -12431,9 +12442,7 @@
           "written": true
         }
       ],
-      "writes": [
-        "decisions/[id]"
-      ],
+      "writes": [],
       "needs": [
         "finance/accounts",
         "finance/journal",
@@ -12513,9 +12522,8 @@
       ],
       "writes": [
         "decisions",
-        "money/[id]",
-        "operations/requests",
-        "purpose/money/summary"
+        "governance/ownership",
+        "operations/requests"
       ],
       "needs": [
         "finance/instruments",
@@ -12609,9 +12617,7 @@
           "tasks": []
         }
       ],
-      "writes": [
-        "decisions/[id]"
-      ],
+      "writes": [],
       "needs": [
         "decisions",
         "finance/accounts",
@@ -12713,7 +12719,6 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
         "operations/requests"
       ],
       "needs": [
@@ -12890,7 +12895,6 @@
       ],
       "writes": [
         "decisions",
-        "finance/budget/[id]",
         "operations/requests"
       ],
       "needs": [
@@ -12987,7 +12991,6 @@
       ],
       "writes": [
         "decisions",
-        "finance/budget/[id]",
         "operations/requests"
       ],
       "needs": [
