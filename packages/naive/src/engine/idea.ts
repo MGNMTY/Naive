@@ -29,8 +29,8 @@
 //
 // A person confirms exactly the words they were shown. `show` and `next` print the confirm command of each waiting
 // reading, whose --reading names its value and the words it was read from (readingId). A confirm that names another
-// reading than the slot holds is refused with the words it holds now, and writes nothing. At a terminal a confirm that
-// names no reading is refused the same way. Elsewhere it confirms what the slot holds and prints those words.
+// reading than the slot holds is refused with the words it holds now, and writes nothing. A confirm that names no
+// reading is refused the same way, at a terminal or away from one.
 //
 // Code decides and the model only answers. `listen` asks the judge seam (judge in caching.ts) one request with a
 // Choice over the industry sectors, a Choice of customer type, a Choice of ambition tier and a Noul that the business
@@ -215,7 +215,7 @@ export const locateIdea = Effect.fn("locateIdea")(function* (ws: string, idea: s
 export interface Acted { readonly slot: SlotName; readonly from: SlotStatus; readonly to: SlotStatus; readonly profile: string; readonly provenance: string | null; readonly shown?: string }
 
 /** The input of one act on one slot. `by` names the person for set, confirm and clear. */
-export interface ActInput { readonly idea: string; readonly slot: string; readonly event: SlotEvent; readonly value?: unknown; readonly words?: string; readonly confidence?: number; readonly source?: "inferred" | "person"; readonly by?: string; /** The reading a confirm is of (readingId). Empty names none, and is refused. */ readonly reading?: string; readonly now?: Date; readonly agent?: { readonly id: string; readonly model?: string | null } }
+export interface ActInput { readonly idea: string; readonly slot: string; readonly event: SlotEvent; readonly value?: unknown; readonly words?: string; readonly confidence?: number; readonly source?: "inferred" | "person"; readonly by?: string; /** The reading a confirm is of (readingId). A confirm that names none is refused. */ readonly reading?: string; readonly now?: Date; readonly agent?: { readonly id: string; readonly model?: string | null } }
 
 const isSlot = (s: string): s is SlotName => (ASK_ORDER as readonly string[]).includes(s);
 
@@ -237,8 +237,8 @@ export const actOnSlot = Effect.fn("actOnSlot")(function* (ws: string, o: ActInp
   const payload: Partial<ReadPayload> = { source: o.source ?? "inferred", confidence: o.confidence, ...(o.words ? { words: o.words } : {}) };
   const step = transition(from, o.event, agentId ? "agent" : "person", payload, agentId ?? o.by ?? "person");
   if (step.refused) return yield* new Refused({ rule: step.refused.refuse_rule ?? `idea-slot-${step.refused.rule}`, message: `${o.slot}: ${step.refused.why}` });
-  if (o.event === "confirm" && held && o.reading !== undefined && o.reading !== readingId(held) && !(o.reading === "" && from === "confirmed")) {
-    const why = o.reading === "" ? "a confirm names the reading you were shown (--reading)" : "the slot no longer holds the words you were shown";
+  if (o.event === "confirm" && held && o.reading !== readingId(held) && (o.reading || from !== "confirmed")) {
+    const why = !o.reading ? "a confirm names the reading you were shown (--reading)" : "the slot no longer holds the words you were shown";
     const now = from === "confirmed" ? `You have already confirmed ${shownWords(held)}` : `It holds ${shownWords(held)}\nto confirm these words: ${confirmCommand(loc, o.slot, held)}`;
     return yield* new Refused({ rule: "idea-words-shown", message: `${o.slot}: ${why}, so nothing was written. ${now}` });
   }
@@ -390,9 +390,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const raw = flag("--value"), conf = flag("--confidence"), said = flag("--source");
     const source = said === "inferred" || said === "person" ? said : undefined;
     if (said !== undefined && !source) return yield* new CannotRun({ message: "--source is inferred or person" });
-    // A person at a terminal who names no reading is shown the words first.
-    const reading = argv.includes("--reading") || process.stdin.isTTY ? flag("--reading") ?? "" : undefined;
-    const out = yield* actOnSlot(root, { idea, slot, event: cmd as SlotEvent, value: raw === undefined ? undefined : parseValue(raw), words: flag("--words"), confidence: conf === undefined ? undefined : Number(conf), source, by: flag("--by"), reading });
+    const out = yield* actOnSlot(root, { idea, slot, event: cmd as SlotEvent, value: raw === undefined ? undefined : parseValue(raw), words: flag("--words"), confidence: conf === undefined ? undefined : Number(conf), source, by: flag("--by"), reading: flag("--reading") });
     say(out, out.provenance ? `${out.slot}: ${out.from} to ${out.to} (${out.profile})${out.shown ? `\nconfirmed: ${out.shown}` : ""}` : `${out.slot}: ${out.to} already, nothing written`);
   }));
 }
