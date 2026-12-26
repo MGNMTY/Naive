@@ -55,7 +55,7 @@ export const PAGE = `<!doctype html>
       <label for="given">First name</label><input id="given" type="text" autocomplete="given-name" maxlength="120">
       <label for="middle">Middle name or initial <span class="soft">(if you have one)</span></label><input id="middle" type="text" autocomplete="additional-name" maxlength="120">
       <label for="family">Last name <span class="soft">(empty if you have only one name)</span></label><input id="family" type="text" autocomplete="family-name" maxlength="120">
-      <label for="business">What your business is called</label><p class="soft means" id="business-means">A working name will do, your own too. You can change it later.</p><input id="business" type="text" autocomplete="organization" maxlength="200" aria-describedby="business-means">
+      <label for="business">What your business is called</label><p class="soft means" id="business-means">A working name will do, your own too.</p><input id="business" type="text" autocomplete="organization" maxlength="200" aria-describedby="business-means">
       <button class="act">Go on</button>
     </form>
   </section>

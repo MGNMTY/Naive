@@ -10,7 +10,7 @@ create table sign_in.mailed (address text not null, at timestamptz not null defa
 create index on sign_in.mailed (at);
 
 -- A business that began here, so that its first process is started once, also when the page stopped before it could.
-create table sign_in.begun (business text primary key references public.business);
+create table sign_in.begun (business text primary key references public.business, started timestamptz);
 
 create function sign_in.hashed(words text) returns text language sql immutable as $f$ select encode(sha256(convert_to(words, 'UTF8')), 'hex') $f$;
 create function sign_in.has_passkey(whose text) returns boolean language sql stable security definer set search_path = public, pg_temp as $f$
@@ -73,13 +73,21 @@ create function sign_in.join_page(who_ text, called text, whose text, their_busi
   insert into sign_in."user" ("id", "name", "email", "emailVerified") values (who_, called, whose, true);
   insert into sign_in.begun (business) values (their_business)
 $f$;
--- The businesses of the person a browser is signed in as that began here and in which nothing ever ran.
-create function sign_in.unstarted(session_token text) returns setof text language sql stable security definer set search_path = public, pg_temp as $f$
-  select g.business from sign_in.begun g join member m on m.business = g.business join sign_in."session" s on s."userId" = m.person
-  where s."token" = session_token and s."expiresAt" > clock_timestamp() and (m.until is null or m.until > clock_timestamp()) and not exists (select 1 from run r where r.business = g.business)
+-- The businesses of the person a browser is signed in as that began here and have asked nothing yet. Whoever asks first is told to start one (`due`).
+-- One that asked nothing for two minutes is due again, as after a server that stopped.
+create function sign_in.unasked(session_token text) returns table (business text, due boolean) language plpgsql security definer set search_path = public, pg_temp as $f$
+  declare b text;
+  begin
+    for b in select g.business from sign_in.begun g join member m on m.business = g.business join sign_in."session" s on s."userId" = m.person
+      where s."token" = session_token and s."expiresAt" > clock_timestamp() and (m.until is null or m.until > clock_timestamp()) and not exists (select 1 from version v where v.business = g.business and v.type = 'request')
+    loop
+      update sign_in.begun g set started = clock_timestamp() where g.business = b and (g.started is null or g.started < clock_timestamp() - interval '2 minutes');
+      business := b; due := found; return next;
+    end loop;
+  end
 $f$;
 
 revoke execute on all functions in schema sign_in from public;
 grant usage on schema sign_in to naive_begin;
-grant execute on function sign_in.code_for(text, uuid), sign_in.prove(uuid, text), sign_in.about(text, text, text, text), sign_in.comer(text), sign_in.unstarted(text) to naive_page;
+grant execute on function sign_in.code_for(text, uuid), sign_in.prove(uuid, text), sign_in.about(text, text, text, text), sign_in.comer(text), sign_in.unasked(text) to naive_page;
 grant execute on function sign_in.take(text), sign_in.join_page(text, text, text, text) to naive_begin;

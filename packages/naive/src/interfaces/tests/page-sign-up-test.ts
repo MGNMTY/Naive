@@ -35,17 +35,23 @@ const world = async (mail: "terminal" | "none" = "terminal") => {
   await pg.sql(db, makeTables.pipe(Effect.andThen(makeBegin), Effect.andThen(makePageTables), Effect.provide(NodeFs)));
   await Effect.runPromise(makeJobTables(Redacted.make(pg.url("owner", db))));
   const env = { ...ENV, NAIVE_DATABASE_URL: pg.url("naive_app", db), NAIVE_JOBS_URL: pg.url("naive_jobs", db), NAIVE_PAGE_URL: origin, NAIVE_PAGE_DATABASE_URL: pg.url("naive_page", db), NAIVE_BEGIN_DATABASE_URL: pg.url("naive_begin", db), NAIVE_SIGN_IN_SECRET: "for-this-test-only-and-nowhere-else", ...(mail === "terminal" ? { NAIVE_MAIL: "terminal" } : {}) };
-  const child = spawn(process.execPath, [at("../page/serve.ts"), "--port", String(port)], { env, stdio: ["ignore", "pipe", "inherit"] });
-  running.push(child);
   let heard = "";
+  const serve = async (): Promise<ChildProcess> => {
+    const child = spawn(process.execPath, [at("../page/serve.ts"), "--port", String(port)], { env, stdio: ["ignore", "pipe", "inherit"] });
+    running.push(child);
   child.stdout.setEncoding("utf8").on("data", (x: string) => {
     heard += x;
     for (let m = /--- a letter to (\S+) ---\n([^]*?)\n--- end ---\n/.exec(heard); m; m = /--- a letter to (\S+) ---\n([^]*?)\n--- end ---\n/.exec(heard)) { letters.push({ to: m[1]!, text: m[2]! }); heard = heard.slice(m.index + m[0].length); }
   });
   for (let i = 0; !(await fetch(origin).then((r) => r.ok, () => false)); i++) { if (i > 200) throw new Error("the page was not served in time"); await new Promise((r) => setTimeout(r, 100)); }
+    return child;
+  };
+  let child = await serve();
   const letter = async (n: number): Promise<Letter> => { for (let i = 0; i < 100; i++) { const l = letters[n]; if (l) return l; await new Promise((r) => setTimeout(r, 50)); } throw new Error(`there is no letter ${n + 1}`); };
   return {
-    origin, letters, letter, code: async (n: number): Promise<string> => { const c = /\b(\d{6})\b/.exec((await letter(n)).text)?.[1]; assert.ok(c, "the letter holds six digits"); return c; },
+    origin, letters, letter,
+    dies: async () => { const gone = new Promise((r) => child.once("exit", r)); child.kill("SIGKILL"); await gone; }, back: async () => { child = await serve(); },
+    code: async (n: number): Promise<string> => { const c = /\b(\d{6})\b/.exec((await letter(n)).text)?.[1]; assert.ok(c, "the letter holds six digits"); return c; },
     owner: <A extends object>(q: string) => pg.sql(db, Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe<A>(q))),
     as: (role: string, q: string) => Effect.runPromise(sqlAs(role, db, q)),
     post: (path: string, body: unknown, from = origin) => fetch(`${origin}${path}`, { method: "POST", headers: { "content-type": "application/json", origin: from }, body: JSON.stringify(body) }).then(async (r) => ({ status: r.status, said: await r.json() as Record<string, unknown> })),
@@ -76,6 +82,10 @@ const ADDRESS = "test-founder@example.com";
 const askCode = async (w: World, page: Page, address = ADDRESS): Promise<void> => { await page.goto(`${w.origin}/sign-up`); await page.getByLabel("Your email address").fill(address); await press(page, "Mail me a code"); await heading(page, "Type the code from your mail"); };
 const typeCode = async (page: Page, code: string): Promise<void> => { await page.getByLabel("The six digits").fill(code); await press(page, "Go on"); };
 const about = async (page: Page, business = "Test Business"): Promise<void> => { await heading(page, "You and your business"); await page.getByLabel("First name").fill("Test"); await page.getByLabel("Last name").fill("Founder"); await page.getByLabel("What your business is called").fill(business); await press(page, "Go on"); };
+/** A server that takes over from a dead one waits until that one's lock on the jobs has run out. */
+const firstQuestion = (page: Page, timeout = 20_000) => page.getByRole("link", { name: /Test Business/ }).first().waitFor({ timeout });
+/** Every question that was written twice with the same words. One that a further step asks gets a new version, with that step in its basis. */
+const askedTwice = (w: World) => w.owner("select id, value::jsonb as asks from version where type = 'request' group by 1, 2 having count(*) > 1");
 const businesses = (w: World) => w.owner<{ id: string; name: string }>("select id, name from business");
 
 describe("a founder with nothing signs up", () => {
@@ -194,5 +204,48 @@ describe("a founder with nothing signs up", () => {
     const closed = await world("none"); await page.goto(closed.origin); await heading(page, "Naive needs you");
     assert.equal(await page.getByRole("link", { name: "Sign up" }).count(), 0);
     assert.equal((await closed.post("/api/sign-up/code", { address: ADDRESS, instead: null })).status, 503);
+  });
+
+  test("the connection drops at a step: the page says so, and the same button works when it is back", async () => {
+    const w = await world(), { page } = await person(), online = (is: boolean) => page.context().setOffline(!is);
+    await page.goto(`${w.origin}/sign-up`); await page.getByLabel("Your email address").fill(ADDRESS);
+    await online(false); await press(page, "Mail me a code"); await trouble(page, /could not be reached/);
+    await online(true); await press(page, "Mail me a code"); await heading(page, "Type the code from your mail");
+    await page.getByLabel("The six digits").fill(await w.code(0));
+    await online(false); await press(page, "Go on"); await trouble(page, /could not be reached/);
+    await online(true); await press(page, "Go on"); await about(page); await heading(page, "Add your passkey");
+    await online(false); await press(page, "Add my passkey"); await trouble(page, /could not be reached/);
+    await online(true); await press(page, "Add my passkey"); await heading(page, "Your passkey is added");
+    assert.deepEqual([w.letters.length, (await businesses(w)).length], [1, 1]);
+  });
+
+  test("a code after its ten minutes and a proved address after its half hour open nothing", async () => {
+    const w = await world(), { page } = await person(), late = () => w.owner("update sign_in.coming set until = clock_timestamp() - interval '1 second'");
+    await askCode(w, page); await late(); await typeCode(page, await w.code(0)); await trouble(page, /new code/);
+    await press(page, "Mail me a new code"); await typeCode(page, await w.code(1)); await about(page); await heading(page, "Add your passkey");
+    await late(); await press(page, "Add my passkey"); await page.getByRole("alert").waitFor();
+    assert.deepEqual([await businesses(w), await w.owner('select 1 from sign_in."user"')], [[], []]);
+  });
+
+  test("the first process starts once, however often and at once the page asks for it", async () => {
+    const w = await world(), { page } = await person();
+    await askCode(w, page); await typeCode(page, await w.code(0)); await about(page); await press(page, "Add my passkey"); await heading(page, "Your passkey is added");
+    await page.route("**/api/sign-up/start", (r) => r.abort()); await press(page, "Use my passkey"); await heading(page, "What waits for you"); await page.unroute("**/api/sign-up/start");
+    const said = await page.evaluate("Promise.all([1, 2, 3, 4, 5].map(() => fetch('/api/sign-up/start', { method: 'POST' }).then((r) => r.status)))") as number[];
+    assert.deepEqual(said, [200, 200, 200, 200, 200]);
+    await page.goto(w.origin); await firstQuestion(page); await page.waitForTimeout(3000); // Long enough for a second run to have asked again.
+    assert.deepEqual([(await w.owner("select 1 from run")).length, await askedTwice(w)], [1, []]);
+  });
+
+  test("the server dies while the first process starts: the page opened again gets its questions", async () => {
+    const w = await world(), { page } = await person();
+    await askCode(w, page); await typeCode(page, await w.code(0)); await about(page); await press(page, "Add my passkey"); await heading(page, "Your passkey is added");
+    await press(page, "Use my passkey"); await heading(page, "What waits for you");
+    for (let i = 0; i < 200 && !(await w.owner("select 1 from run")).length; i++) await page.waitForTimeout(20);
+    await w.dies(); const asked = (await w.owner("select 1 from version where type = 'request'")).length;
+    assert.equal(asked, 0, "it died before the first question");
+    await w.owner("update sign_in.begun set started = started - interval '3 minutes'"); // As if two minutes went by.
+    await w.back(); await page.goto(w.origin); await firstQuestion(page, 60_000);
+    assert.deepEqual([(await w.owner("select 1 from run where closed is null")).length, await askedTwice(w)], [1, []]);
   });
 });

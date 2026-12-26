@@ -161,13 +161,15 @@ const signIn = Effect.gen(function* () {
   if (location.pathname === "/first") location.replace("/"); else { if (location.pathname === "/sign-up") history.replaceState(null, "", "/"); yield* begin; }
   yield* started;
 });
-/** A business that has just begun asks its first question in a moment, so the page waits for it. */
-const started = Effect.suspend(() => ask<{ readonly starting: boolean }>("/api/sign-up/start", {})).pipe(Effect.flatMap(({ starting }) => Effect.gen(function* () {
-  if (!starting || !all) return;
+/** A business that has just begun asks its first question in a moment, so the list of what waits looks for it. */
+const started = Effect.suspend(() => at("list").hidden || at("sign-out").hidden ? Effect.void : Effect.gen(function* () {
+  const { starting } = yield* ask<{ readonly starting: boolean }>("/api/sign-up/start", {});
+  // The questions may have come between the page's first look and this answer.
+  if (!starting) { if (at("more").hidden) drawMore(yield* rest, null); return; }
   at("none").hidden = true; at("starting").hidden = false;
   for (let more: readonly Waiting[] = [], n = 0; more.length === 0 && n < 60; n++) { yield* Effect.sleep("1 second"); more = yield* rest; drawMore(more, null); }
   at("starting").hidden = true; at("none").hidden = !at("more").hidden;
-})));
+}));
 /** What stands at this address, once somebody is signed in. */
 const begin: Effect.Effect<void> = location.pathname === "/accounts/gmail" ? accounts.pipe(Effect.catch((e) => Effect.sync(() => { if (e.why === "signed-out") show("sign-in"); else trouble(e.message); }))) : look;
 const first = Effect.fnUntraced(function* (secret: string) {
@@ -222,4 +224,4 @@ if (location.pathname === "/first") {
   }));
   onPress("add", () => first(secret));
   show("address");
-} else Effect.runFork(begin);
+} else Effect.runFork(begin.pipe(Effect.andThen(started), Effect.catch((e) => Effect.sync(() => { trouble(e.message); }))));

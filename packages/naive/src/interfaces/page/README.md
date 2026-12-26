@@ -42,6 +42,36 @@ stateDiagram-v2
     gone --> [*]
 ```
 
+Somebody with no account signs up here, at `/sign-up`, and their business begins.
+Nothing of a business is written until the passkey is made, and then all of it is written at once: the business, its founder, and [the business's own record](../../store/postgres/begin.ts) in Discovery.
+
+```mermaid
+sequenceDiagram
+    participant F as Founder's browser
+    participant S as Page's server, as naive_page
+    participant B as naive_begin
+    participant R as Process 1.1.1
+    F->>S: an address
+    S-->>F: a letter with six digits, or that the address has an account
+    F->>S: the digits, then a name and the business's name
+    F->>S: a new passkey
+    S->>B: let them in
+    alt the half hour is over, or the address signed up elsewhere
+        B-->>F: why, and nothing is written
+    else
+        B->>B: business, founder and record, in one write
+        F->>S: a touch, to sign in
+        S->>R: start, once
+        R-->>F: the first questions
+    end
+```
+
+The page answers the same for an address that has an account, so nobody learns from it who is here.
+A sign-up that stops after the business began goes on with a new code to the same address.
+The first process is started once, and again after two minutes if it asked nothing, as after a server that stopped.
+The time zone comes from the browser.
+The country is asked with the business's legal details.
+
 ## Where things are
 
 | Path | Holds |
@@ -55,6 +85,8 @@ stateDiagram-v2
 | [`mails.ts`](./mails.ts) | `/m/<mail>`: a person reads a mail that waits in their own Gmail as its reader will get it, and says yes or no to exactly that. |
 | [`signing.ts`](./signing.ts) | A touch of the passkey on one exact statement, for an answer, for an account and for a mail. |
 | [`server.ts`](./server.ts), [`serve.ts`](./serve.ts) | The routes, and the command that serves them. |
+| [`sign-up.ts`](./sign-up.ts), [`sign-up.sql`](./sign-up.sql) | Signing up: the code, who is coming, letting them in, and starting the first process. |
+| [`post.ts`](./post.ts) | The letters that signing up sends, and where they go. |
 | [`first-passkey.ts`](./first-passkey.ts) | Gives a person the link that adds their first passkey. |
 | [`browser/`](./browser) | The one HTML page, its style and its script. |
 
@@ -62,6 +94,7 @@ stateDiagram-v2
 
 - `node packages/naive/src/interfaces/page/serve.ts` serves the page.
   It reads `NAIVE_PAGE_URL`, `NAIVE_PAGE_DATABASE_URL` (as `naive_page`), `NAIVE_SIGN_IN_SECRET`, `NAIVE_DATABASE_URL` (as `naive_app`) and `NAIVE_JOBS_URL` (as `naive_jobs`).
+  For people to sign up it also reads `NAIVE_BEGIN_DATABASE_URL` (as `naive_begin`, which can begin a business and do nothing else) and `NAIVE_MAIL`.
   To connect Gmail it also reads `NANGO_API_KEY`.
   `NAIVE_PAGE_DATABASE_URL` can act as anybody, so it stays on the server and no assistant gets it.
 - `node packages/naive/src/interfaces/page/first-passkey.ts` prints a person's link, from their own `NAIVE_KEY`.
@@ -72,7 +105,9 @@ stateDiagram-v2
 - `node packages/naive/src/interfaces/tests/page-mail-test.ts` reads, agrees to and turns down mails on the page, with the same stand-in.
   It plays the run that writes a draft and sends it.
   No real mailbox has been read here yet.
-- `node test.ts` runs none of the three, because CI has no Postgres.
+- `node packages/naive/src/interfaces/tests/page-sign-up-test.ts` signs founders up on an empty Naive, up to the first question and its answer.
+  The mail is a stand-in: the server prints each letter.
+- `node test.ts` runs none of the four, because CI has no Postgres.
 
 ## How it connects
 
@@ -83,7 +118,12 @@ stateDiagram-v2
 
 ## Not built
 
-- Whoever holds a person's own key before they have a passkey can add the first one: not built is a code to their email that proves it is them, as the hosted sign-up does.
+- A code to their email when a person adds a first passkey with their own key, so whoever holds that key can add it: not built.
+- Mailing the letters of signing up: not built, so nobody can sign up on a server where `NAIVE_MAIL` is not `terminal`.
+- A limit on how many codes one network may ask for, and a share of the day's mail kept for people with an account: not built.
+  One address gets five an hour, and all of them together 900 a day.
+- Choosing where a business's records are kept, and a database of its own for each: not built.
+- Renaming a business on the page, and a second business for the same person: not built.
 - A second passkey, and a way back when the only one is lost: not built.
 - Telling the founder that somebody else opened the link, and the email after 15 minutes: not built.
 - A limit on how often one browser may ask: not built.

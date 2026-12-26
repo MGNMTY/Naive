@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/interfaces/page/README.md",
+  "anchor": "0f2e5f00afb4f6ba",
+  "owner": "F-master",
+  "text": "- Mailing the letters of signing up: not built, so nobody can sign up on a server where `NAIVE_MAIL` is not `terminal`."
+}

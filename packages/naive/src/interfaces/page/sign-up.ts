@@ -89,11 +89,11 @@ export const SignUpLive = (site: Site) => Layer.effect(SignUp, Effect.gen(functi
     return null;
   });
   const start: SignUpShape["start"] = Effect.fn("page.start")(function* (who) {
-    const program = programOf(FIRST), begun = (yield* sql<{ business: string }>`select unstarted as business from sign_in.unstarted(${who.token})`).map((b) => b.business);
-    if (!program || !begun.length) return { starting: false };
-    const fresh = (yield* keys(who, "12 hours")).filter((k) => begun.includes(k.business));
+    const program = programOf(FIRST), unasked = yield* sql<{ business: string; due: boolean }>`select * from sign_in.unasked(${who.token})`, due = unasked.filter((b) => b.due).map((b) => b.business);
+    if (!program || !unasked.length) return { starting: false };
+    const fresh = due.length ? (yield* keys(who, "12 hours")).filter((k) => due.includes(k.business)) : [];
     for (const k of fresh) yield* signedInWith(Redacted.make(k.key), (dir) => startRun(program, dir)).pipe(Effect.provideContext(services), Effect.catch((e) => Effect.logError("the first process of a business did not start", e)), Effect.forkIn(scope));
-    return { starting: fresh.length > 0 };
+    return { starting: true };
   });
   return { code, prove, about, start };
 }));

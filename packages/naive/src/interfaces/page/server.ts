@@ -20,12 +20,12 @@
 import { createServer } from "node:http";
 import { NodeHttpServer } from "@effect/platform-node";
 import { PgClient } from "@effect/sql-pg";
-import { ByteSize, Effect, Layer, ManagedRuntime, type Redacted, Result, Schema } from "effect";
+import { ByteSize, Context, Effect, Layer, type Redacted, Schema } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import { MaxBodySize } from "effect/http/HttpIncomingMessage";
 import type { ServeError } from "effect/http/HttpServerError";
 import type { SqlError } from "effect/sql/SqlError";
-import { type CannotRun, Refused } from "../../core/effect/errors.ts";
+import { CannotRun, Refused } from "../../core/effect/errors.ts";
 import type { VentureServices } from "../../core/effect/runtime.ts";
 import { ConnectionsLive, type Outside } from "../../engine/connections/port.ts";
 import { NangoLive } from "../../engine/connections/nango.ts";
@@ -115,9 +115,8 @@ export type Serving = { readonly origin: string; readonly port: number; readonly
 export const ServerLive = (o: Serving, vendor: Layer.Layer<Outside> = NangoLive, mail: Layer.Layer<"naive/PagePost"> = NoPost): Layer.Layer<never, CannotRun | SqlError | ServeError, VentureServices> => Layer.unwrap(Effect.gen(function* () {
   const site = siteOf(o.origin), gmail = Layer.merge(AccountsLive(site), MailsLive(site)).pipe(Layer.provide(Layer.provideMerge(ConnectionsLive.pipe(Layer.provide(vendor)), RecordsLive).pipe(Layer.provide(PgClient.layer({ url: o.records, maxConnections: 4 })))));
   const post: PostShape = yield* Effect.provide(Post, o.begins ? mail : NoPost), services = yield* Effect.context<VentureServices>();
-  const begins = o.begins ? yield* Effect.acquireRelease(Effect.sync(() => ManagedRuntime.make(PgClient.layer({ url: o.begins!, maxConnections: 2 }))), (r) => r.disposeEffect) : null;
-  // Better Auth asks for this in the middle of adding a passkey, and it knows no Effect.
-  const letIn: LetIn = (secret) => begins === null ? Promise.resolve(Result.fail(new Refused({ rule: "link-ended", message: "LINK_ENDED" }))) : begins.runPromise(beginFor(secret).pipe(Effect.provideContext(services), Effect.result, Effect.flatMap((r) => Result.isFailure(r) && !(r.failure instanceof Refused) ? Effect.die(r.failure) : Effect.succeed(r as Result.Result<string, Refused>))));
+  const begins = o.begins ? yield* Layer.build(PgClient.layer({ url: o.begins, maxConnections: 2 })) : null;
+  const letIn: LetIn = (secret) => begins === null ? Effect.fail(new Refused({ rule: "link-ended", message: "LINK_ENDED" })) : beginFor(secret).pipe(Effect.provideContext(Context.merge(services, begins)), Effect.mapError((e) => e instanceof Refused ? e : new CannotRun({ message: "the business could not begin just now", cause: e })));
   return HttpRouter.serve(Routes(site, yield* pageScript, post.open), { disableLogger: true, disableListenLog: true }).pipe(
     Layer.provide(AnswersLive(site)), Layer.provide(gmail), Layer.provide(SignUpLive(site).pipe(Layer.provide(Layer.succeed(Post, post)))), Layer.provide(SignInLive(site, o.secret, o.database, letIn)), Layer.provide(PgClient.layer({ url: o.database, maxConnections: 4 })),
     Layer.provide(Layer.succeed(MaxBodySize, ByteSize.bytes(262_144))),
