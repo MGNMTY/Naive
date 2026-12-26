@@ -1,0 +1,42 @@
+{
+  "id": "unused-record-types",
+  "realizes": [
+    "B2",
+    "B18"
+  ],
+  "five_step": "2026-12-26-unused-record-types",
+  "decisions": [
+    "EE-581"
+  ],
+  "no_design": "It deletes two record types nothing writes and four files nothing opens, and adds no behavior. The type of those files stays until a record type can be retired, which is not built, and packages/daedalus/src/deletions.json lists it as pending.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-581",
+        "case": "UR-1: if design-document or term-list comes back to the data model, then the test fails and names it",
+        "test": "packages/naive/src/records/unused-record-types-test.ts"
+      },
+      {
+        "source": "EE-581",
+        "case": "UR-2: if the October benchmark outputs come back, then the test fails",
+        "test": "packages/naive/src/records/unused-record-types-test.ts"
+      },
+      {
+        "source": "EE-581",
+        "case": "UR-3: if the architect's role reads or makes a record type that left, then the test fails and names it",
+        "test": "packages/naive/src/records/unused-record-types-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/records/unused-record-types-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/records/unused-record-types-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}
