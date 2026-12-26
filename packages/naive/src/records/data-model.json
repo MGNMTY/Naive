@@ -7636,6 +7636,312 @@
         }
       ],
       "note": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them."
+    },
+    {
+      "id": "service-system",
+      "layer": "operations",
+      "function": "service-delivery",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/service-system.schema.json",
+      "generator": "packages/naive/src/engine/generators/service-system.ts",
+      "route": "service-delivery/service-systems",
+      "catalog": "packages/naive/src/functions/service-delivery/record-types.json",
+      "paths": [
+        "instance/**/service-delivery/service-systems/*.json",
+        "packages/naive/src/records/examples/**/service-delivery/service-systems/*.json"
+      ],
+      "refs": [
+        {
+          "field": "offer",
+          "to": "service-offer",
+          "checked_by": null
+        },
+        {
+          "field": "parts[].connection",
+          "to": "connection",
+          "checked_by": null
+        },
+        {
+          "field": "parts[].fixed_asset",
+          "to": "fixed-asset",
+          "checked_by": null
+        },
+        {
+          "field": "parts[].lease",
+          "to": "lease",
+          "checked_by": null
+        },
+        {
+          "field": "parts[].supplier",
+          "to": "supplier",
+          "checked_by": null
+        },
+        {
+          "field": "replaces",
+          "to": "service-system",
+          "checked_by": null
+        }
+      ],
+      "note": "What one service offer is delivered on: the tools, assets, places, suppliers and people it needs, who owns each part, whether each part is in place, and how much it can carry. A person puts it live after it was tried, and a run is only made on a live one. A new plan for an offer that is already served is a second record beside the live one, so customers are served while it is made ready.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "service-run",
+      "layer": "operations",
+      "function": "service-delivery",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/service-run.schema.json",
+      "generator": "packages/naive/src/engine/generators/service-run.ts",
+      "route": "service-delivery/service-runs",
+      "catalog": "packages/naive/src/functions/service-delivery/record-types.json",
+      "paths": [
+        "instance/**/service-delivery/service-runs/*.json",
+        "packages/naive/src/records/examples/**/service-delivery/service-runs/*.json"
+      ],
+      "refs": [
+        {
+          "field": "offer",
+          "to": "service-offer",
+          "checked_by": null
+        },
+        {
+          "field": "system",
+          "to": "service-system",
+          "checked_by": null
+        },
+        {
+          "field": "customer",
+          "to": "customer",
+          "checked_by": null
+        },
+        {
+          "field": "sales_order",
+          "to": "sales-order",
+          "checked_by": null
+        },
+        {
+          "field": "supplier",
+          "to": "supplier",
+          "checked_by": null
+        },
+        {
+          "field": "shortfall.service_level",
+          "to": "service-level",
+          "checked_by": null
+        },
+        {
+          "field": "confirmed_by",
+          "to": "party",
+          "checked_by": null
+        }
+      ],
+      "note": "One delivery of a service that is delivered again and again, such as a visit, a session or a job: when it is due, for which customer, on which service system, who did it, what stopped it, and why it fell short when it did. Work delivered once, with its own deliverables, is a service engagement.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "customer-requirement",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/customer-requirement.schema.json",
+      "generator": "packages/naive/src/engine/generators/customer-requirement.ts",
+      "route": "business/customer-requirements",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/customer-requirements/*.json",
+        "packages/naive/src/records/examples/**/business/customer-requirements/*.json"
+      ],
+      "refs": [
+        {
+          "field": "voice",
+          "to": "party",
+          "checked_by": null
+        },
+        {
+          "field": "opportunity",
+          "to": "opportunity",
+          "checked_by": null
+        },
+        {
+          "field": "engagement",
+          "to": "service-engagement",
+          "checked_by": null
+        },
+        {
+          "field": "source.interaction",
+          "to": "interaction",
+          "checked_by": null
+        },
+        {
+          "field": "source.document",
+          "to": "artifact",
+          "checked_by": null
+        },
+        {
+          "field": "questions[].interaction",
+          "to": "interaction",
+          "checked_by": null
+        },
+        {
+          "field": "agreed.by",
+          "to": "party",
+          "checked_by": null
+        },
+        {
+          "field": "agreed.interaction",
+          "to": "interaction",
+          "checked_by": null
+        },
+        {
+          "field": "replaces",
+          "to": "customer-requirement",
+          "checked_by": null
+        },
+        {
+          "field": "party",
+          "to": "party",
+          "checked_by": null
+        }
+      ],
+      "note": "One thing a customer asks the business to meet, in clear words the customer agreed to: what is to be delivered and what is not, by when, what it must be like, whether it is a must or a wish, how it will be judged, the terms on it and what is still open. Approving it says the business has checked that it can meet it.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "service-solution",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/service-solution.schema.json",
+      "generator": "packages/naive/src/engine/generators/service-solution.ts",
+      "route": "business/service-solutions",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/service-solutions/*.json",
+        "packages/naive/src/records/examples/**/business/service-solutions/*.json"
+      ],
+      "refs": [
+        {
+          "field": "replaces",
+          "to": "service-solution",
+          "checked_by": null
+        },
+        {
+          "field": "opportunity",
+          "to": "opportunity",
+          "checked_by": null
+        },
+        {
+          "field": "engagement",
+          "to": "service-engagement",
+          "checked_by": null
+        },
+        {
+          "field": "meets[].requirement",
+          "to": "customer-requirement",
+          "checked_by": null
+        },
+        {
+          "field": "setting[].obligation",
+          "to": "obligation",
+          "checked_by": null
+        },
+        {
+          "field": "parts[].process",
+          "to": "process",
+          "checked_by": null
+        },
+        {
+          "field": "parts[].configuration_item",
+          "to": "configuration-item",
+          "checked_by": null
+        },
+        {
+          "field": "steps[].role",
+          "to": "role",
+          "checked_by": null
+        },
+        {
+          "field": "steps[].person",
+          "to": "people",
+          "checked_by": null
+        },
+        {
+          "field": "steps[].skill",
+          "to": "skill",
+          "checked_by": null
+        },
+        {
+          "field": "takes.people[].role",
+          "to": "role",
+          "checked_by": null
+        },
+        {
+          "field": "takes.agreed[].by",
+          "to": "people",
+          "checked_by": null
+        },
+        {
+          "field": "takes.suppliers[]",
+          "to": "supplier",
+          "checked_by": null
+        },
+        {
+          "field": "assumptions[].owner",
+          "to": "people",
+          "checked_by": null
+        },
+        {
+          "field": "previews[].artifact",
+          "to": "artifact",
+          "checked_by": null
+        },
+        {
+          "field": "shortfalls[].evidence",
+          "to": "evidence",
+          "checked_by": null
+        },
+        {
+          "field": "shortfalls[].owner",
+          "to": "people",
+          "checked_by": null
+        },
+        {
+          "field": "shortfalls[].decision",
+          "to": "decision-record",
+          "checked_by": null
+        },
+        {
+          "field": "party",
+          "to": "party",
+          "checked_by": null
+        },
+        {
+          "field": "parts[].requisition",
+          "to": "requisition",
+          "checked_by": null
+        },
+        {
+          "field": "parts[].handoff",
+          "to": "handoff",
+          "checked_by": null
+        },
+        {
+          "field": "rests_on[].artifact",
+          "to": "artifact",
+          "checked_by": null
+        },
+        {
+          "field": "takes.people[].skill",
+          "to": "skill",
+          "checked_by": null
+        }
+      ],
+      "note": "One version of the solution worked out for one customer, or for the business's own staff when the customer is inside: what it must work within, what it does and does not do, its parts and how far each has come, the steps, cost, people and time it takes, and what fell short and is to be changed. A new version replaces the old one.",
+      "source_role": "of-record"
     }
   ],
   "ignore": [

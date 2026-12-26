@@ -1,0 +1,423 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "service-system.schema.json",
+  "title": "Service delivery system",
+  "description": "What one service offer is delivered on: the tools, assets, places, suppliers and people it needs, who owns each part, whether each part is in place, and how much it can carry. A person puts it live after it was tried, and a run is only made on a live one. A new plan for an offer that is already served is a second record beside the live one, so customers are served while it is made ready. At <business>/service-delivery/service-systems/<id>.json (ISO/IEC 20000-1:2018 service management system).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "offer",
+    "parts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "planned",
+        "turned-down",
+        "starting",
+        "live",
+        "held",
+        "retired"
+      ],
+      "description": "Where it stands in the system lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "description": "What people call it",
+      "minLength": 1
+    },
+    "offer": {
+      "type": "string",
+      "description": "The service offer id it delivers"
+    },
+    "parts": {
+      "type": "array",
+      "description": "What the offer cannot be delivered without, one line per part",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "needed_for",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "needed_for": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "What the offer promises that this part is there for, each in the offer's own words"
+          },
+          "kind": {
+            "enum": [
+              "connection",
+              "fixed-asset",
+              "lease",
+              "supplier",
+              "role",
+              "other"
+            ],
+            "description": "What sort of part it is"
+          },
+          "connection": {
+            "type": "string",
+            "description": "The connection id, when it is a tool or an account"
+          },
+          "fixed_asset": {
+            "type": "string",
+            "description": "The fixed asset id, when the business owns it"
+          },
+          "lease": {
+            "type": "string",
+            "description": "The lease id, when it is rented"
+          },
+          "supplier": {
+            "type": "string",
+            "description": "The supplier id, when someone outside provides it"
+          },
+          "role": {
+            "type": "string",
+            "description": "The role that must be filled, when it is a person's work"
+          },
+          "other": {
+            "type": "string",
+            "description": "What it is, in plain words, when no record holds it yet"
+          },
+          "owner": {
+            "type": "string",
+            "description": "The person or role who answers for it, when it is not whoever answers for the whole system"
+          },
+          "ready_by": {
+            "type": "string",
+            "description": "When it must be in place",
+            "format": "date"
+          },
+          "check": {
+            "type": "object",
+            "description": "The last look at whether it is in place and can be reached",
+            "required": [
+              "passed",
+              "on"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "passed": {
+                "type": "boolean"
+              },
+              "on": {
+                "type": "string",
+                "description": "The day it was checked",
+                "format": "date"
+              },
+              "evidence": {
+                "type": "string",
+                "description": "What was checked and what was seen, or the evidence record id"
+              }
+            }
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "considered": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What the business had in use when the parts were last chosen, as type/id. Code writes it, so something new is looked at once"
+    },
+    "capacity": {
+      "type": "object",
+      "description": "The most it can carry as planned. The demand it is held against is computed and never written here",
+      "required": [
+        "amount",
+        "unit",
+        "per"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "description": "What is counted, such as visits, sessions or jobs",
+          "minLength": 1
+        },
+        "per": {
+          "enum": [
+            "day",
+            "week",
+            "month"
+          ],
+          "description": "The period it is counted over"
+        },
+        "limited_by": {
+          "type": "string",
+          "description": "The id of the part that is reached first"
+        }
+      }
+    },
+    "turned_down": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why a person last turned the plan down, in their words"
+    },
+    "changed": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the plan was last written again and what is no longer in it, in plain words. Code writes it, and the person asked to agree reads it"
+    },
+    "gap": {
+      "type": "string",
+      "description": "What is known to be missing or too small, in plain words, when the plan does not cover the demand"
+    },
+    "trial": {
+      "type": "object",
+      "description": "The last run of the offer's own procedure on a test case, before customers depend on it",
+      "required": [
+        "on",
+        "tried",
+        "passed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "on": {
+          "type": "string",
+          "description": "The day it was tried",
+          "format": "date"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "evidence": {
+          "type": "string",
+          "description": "What was seen, or the evidence record id"
+        },
+        "failed_part": {
+          "type": "string",
+          "description": "The id of the part that failed, when one did"
+        },
+        "tried": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The test case it was tried on: what was asked of the service, and what should come out"
+        }
+      }
+    },
+    "held_because": {
+      "type": "string",
+      "description": "What failed or is missing, while it is held"
+    },
+    "live_since": {
+      "type": "string",
+      "description": "The day a person put it live",
+      "format": "date"
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The service system id this one takes over from"
+    },
+    "owner": {
+      "type": "string",
+      "description": "The person or role who answers for the whole system"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Service delivery system follows the system lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "planned": {
+          "stage": "open",
+          "still_open": [
+            "considered"
+          ]
+        },
+        "turned-down": {
+          "stage": "proposed"
+        },
+        "starting": {
+          "stage": "open"
+        },
+        "live": {
+          "stage": "done"
+        },
+        "held": {
+          "stage": "open"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "agree": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person agrees the plan for {id}, because they answer for its parts and what it can carry."
+        },
+        "turn-down": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person turns the plan for {id} down, and says why."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person opens {id} for change again before it is started up: its plan was turned down, or what it must deliver changed. A person then agrees it anew."
+        },
+        "start": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only code or a person starts {id} up, and an agent's try waits for a person: its parts are checked and it is tried on a test case."
+        },
+        "go-live": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} live, because customers rely on it from then on."
+        },
+        "hold": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only code or a person holds {id} when a part fails, so nothing more is run on it. An agent's try waits for a person."
+        },
+        "restart": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only code or a person starts {id} up again once the failing part is put right. It is checked and tried again before a person puts it live."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of use for good."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "agree",
+          "to": "planned"
+        },
+        {
+          "from": "draft",
+          "on": "turn-down",
+          "to": "turned-down"
+        },
+        {
+          "from": "turned-down",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "planned",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "planned",
+          "on": "start",
+          "to": "starting"
+        },
+        {
+          "from": "starting",
+          "on": "go-live",
+          "to": "live"
+        },
+        {
+          "from": "starting",
+          "on": "hold",
+          "to": "held"
+        },
+        {
+          "from": "live",
+          "on": "hold",
+          "to": "held"
+        },
+        {
+          "from": "held",
+          "on": "restart",
+          "to": "starting"
+        },
+        {
+          "from": "planned",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "turned-down",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "starting",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "live",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "held",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}
