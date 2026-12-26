@@ -50,7 +50,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/openshell-sync-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "84e029010259d69d16c9ccfde824eb9d170aa51d",
     "frozen": [
       "packages/naive/src/interfaces/tests/openshell-sync-test.ts",
       "packages/naive/src/interfaces/tests/openshell-stand-in.ts"
