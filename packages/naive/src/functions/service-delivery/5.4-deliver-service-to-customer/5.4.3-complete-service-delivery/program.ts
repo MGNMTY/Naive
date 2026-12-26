@@ -3,12 +3,8 @@
 
 import { e5_4_3 } from "./element.ts";
 import { activity, process, unchecked, unwritten, type Rec } from "../../../../engine/program/program.ts";
-import { E5_1_1 } from "../../handles.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Invoice } from "../../../../records/types/invoice.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
-import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
 import { all, raising, ref } from "../../raises.ts";
 
 /** The states of an invoice its customer has been sent. A draft has not gone out, and a void one asks for nothing. */
@@ -74,6 +70,5 @@ export const program = process(e5_4_3, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E5_1_1] },
-  writes: [DecisionRecord, Handoff, ServiceEngagement, ServiceOffer],
+  writes: [ServiceEngagement],
 });

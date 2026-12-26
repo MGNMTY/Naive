@@ -10,9 +10,9 @@
 //   N4  to held, and back      code holds a system whose part failed and starts it again once the part is right. What a
 //                              person held, or a part that failed in the trial, a person says is right again
 //
-// The door lets code change little of what a person agreed: it may move the status along and fill in a field that is empty,
-// and never write over one (../../../../engine/kinds/approved-edit.ts). So code that starts a system again leaves the old
-// reason and the old trial on it, and that is how the old trial is known: while `held_because` or `live_since` is there, a
+// The door lets code change little of what a person agreed: it may move the status along, fill in a field that is empty and
+// write why the system is held (`still_open` in ../../record-types.json). So code that starts a system again leaves the old
+// trial and the reason it was held on it, and that is how the old trial is known: while `held_because` or `live_since` is there, a
 // starting system has not been tried since. The person's next trial takes them off.
 //
 // It runs once for each service system: a trial may take days, and until it is answered no other system may go unlooked at.
@@ -20,7 +20,6 @@ import { e5_3_2 } from "./element.ts";
 import { broken, lookAt, partsOf, saidWrong, startedAgain, systemOf, unseen, warnings } from "./parts.ts";
 import { create, modify, placeOf } from "../../../../engine/program/acts.ts";
 import { activity, has, process, reaches, task, type Check, type Facts, type Rec } from "../../../../engine/program/program.ts";
-import { E5_1_1 } from "../../handles.ts";
 import { all } from "../../raises.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
@@ -56,12 +55,10 @@ const wrong = (f: Facts, r: Rec): boolean => broken(f, r).length > 0 || saidWron
 /** Why a system is held now, in words that name each part. */
 const because = (f: Facts, r: Rec): string => { const seen = broken(f, r); return `${seen.length ? BY_CHECK : ""}${[...seen, ...saidWrong(r)].join("; ")}`; };
 const heldByCheck = (r: Rec): boolean => String(r.value["held_because"] ?? "").startsWith(BY_CHECK);
-/**
- * The systems to hold. Code may not write a new reason over one that is there. A live system is held whatever it carries,
- * because customers are served on it. One that was started again and not tried serves nobody, so it is held only when the
- * reason it carries is still the true one, and otherwise the run says what is wrong.
- */
-const toHold = (f: Facts): readonly Rec[] => systems(f, "starting", "live").filter((r) => wrong(f, r) && (r.value["status"] === "live" || (r.value["held_because"] ?? because(f, r)) === because(f, r)));
+/** The systems to hold: a part of one that is starting or live is not right. */
+const toHold = (f: Facts): readonly Rec[] => systems(f, "starting", "live").filter((r) => wrong(f, r));
+/** A system held by the check of its parts whose reason is no longer the true one. What a person said stays as they said it. */
+const toSayAgain = (f: Facts): readonly Rec[] => systems(f, "held").filter((r) => heldByCheck(r) && broken(f, r).length > 0 && r.value["held_because"] !== because(f, r));
 const toRestart = (f: Facts): readonly Rec[] => systems(f, "held").filter((r) => heldByCheck(r) && !wrong(f, r));
 /** A held system only a person can release: code sees nothing wrong with its parts, and the hold is not one code made. */
 const forAPerson = (r: Rec, f: Facts): boolean => r.value["status"] === "held" && !broken(f, r).length && (!heldByCheck(r) || saidWrong(r).length > 0);
@@ -162,10 +159,11 @@ export const program = process(e5_3_2, {
     "5.3.2.N4": activity({
       title: "Hold and restart",
       entry,
-      exit: settled("no system runs or starts with a part that is not right, and each that is held says why", ["starting", "held"], (f) => [...toHold(f), ...toRestart(f)],
+      exit: settled("no system runs or starts with a part that is not right, and each that is held says why", ["starting", "held"], (f) => [...toHold(f), ...toSayAgain(f), ...toRestart(f)],
         (r, f) => [...(r.value["status"] === "held" ? [`is held: ${systemOf(r).held_because ?? "nobody said why"}`] : []), ...(wrong(f, r) && r.value["held_because"] !== because(f, r) ? [`what is wrong now: ${[...broken(f, r), ...saidWrong(r)].join("; ")}`] : [])]),
       tasks: {
-        "5.3.2.N4.N1": task.code.compute({ title: "Hold a system whose part failed or is gone", act: modify(ServiceSystem, ["status", "held_because", "updated"]), reads, mayRead, compute: (f) => toHold(f).map((r) => moved(f, r, { status: "held", held_because: r.value["held_because"] ?? because(f, r) })) }),
+        "5.3.2.N4.N1": task.code.compute({ title: "Hold a system whose part failed or is gone", act: modify(ServiceSystem, ["status", "held_because", "updated"]), reads, mayRead, compute: (f) => toHold(f).map((r) => moved(f, r, { status: "held", held_because: because(f, r) })) }),
+        "5.3.2.N4.N4": task.code.compute({ title: "Say what holds a system now, when that changed", act: modify(ServiceSystem, ["held_because", "updated"]), reads, mayRead, compute: (f) => toSayAgain(f).map((r) => moved(f, r, { held_because: because(f, r) })) }),
         "5.3.2.N4.N2": task.code.compute({ title: "Start a held system again once its parts are right", act: modify(ServiceSystem, ["status", "updated"]), reads, mayRead, compute: (f) => toRestart(f).map((r) => moved(f, r, { status: "starting" })) }),
         "5.3.2.N4.N3": task.person({
           title: "Say that what held a system is put right", act: modify(ServiceSystem, ["status", "parts", "trial", "held_because", "live_since", "updated"]), reads, mayRead,
@@ -180,5 +178,4 @@ export const program = process(e5_3_2, {
   },
   // An asset, a lease or a supplier that is lost starts nothing, so a daily look finds it.
   triggers: [{ kind: "request" }, reaches(ServiceSystem, "planned", {}), reaches(Connection, "failing", {}), reaches(Connection, "connected", {}), { kind: "schedule", every: "daily" }],
-  requires: { meetings: [E5_1_1] },
 });

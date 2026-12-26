@@ -101,7 +101,7 @@ const plannedFor = (f: Facts, b: Bought): Planned => {
 const questionsIn = (f: Facts): readonly Decide[] => boughtIn(f).bought.flatMap((b): readonly Decide[] => {
   const { ask } = plannedFor(f, b), { order, line, offer, system, count } = b;
   if (!ask) return [];
-  const what = `${line.quantity} ${line.unit ?? "runs"}`, left = count === null ? 0 : count - ask.from + 1, { promised_by, requested_by } = order.delivery ?? {};
+  const what = `${line.quantity} ${line.unit ?? (line.quantity === 1 ? "run" : "runs")}`, left = count === null ? 0 : count - ask.from + 1, { promised_by, requested_by } = order.delivery ?? {};
   const days = [...(promised_by ? [`promised by ${promised_by}`] : []), ...(requested_by ? [`wanted by ${requested_by}`] : [])];
   return [{
     id: ask.id, class: "set-priorities",

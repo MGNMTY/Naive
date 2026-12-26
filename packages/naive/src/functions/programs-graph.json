@@ -4767,10 +4767,81 @@
       "function": "service-delivery",
       "title": "Perform service delivery system planning",
       "trigger": {
-        "kind": "request"
+        "kind": "event",
+        "route": "service-delivery/offers"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "5.3.1.N1.N1",
+          "do": "Ask for the equipment an offer needs and the register does not hold",
+          "engine": "code",
+          "activity": "5.3.1.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.1.N1.N2",
+          "do": "Ask for the equipment an offer needs and the register does not hold, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.3.1.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.1.N1.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.3.1.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.1.N2.N1",
+          "do": "Draft what the offer is delivered on",
+          "engine": "generate",
+          "activity": "5.3.1.N2",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.1.N2.N2",
+          "do": "Write the plan again when something it rests on changed",
+          "engine": "generate",
+          "activity": "5.3.1.N2",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.1.N2.N3",
+          "do": "Agree what the offer is delivered on",
+          "engine": "person",
+          "activity": "5.3.1.N2",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.1.N3.N1",
+          "do": "Ask for each part the business does not have",
+          "engine": "code",
+          "activity": "5.3.1.N3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.1.N3.N2",
+          "do": "not written: service demand is computed by 5.2.1.2, which is not written, and no record holds what a part costs",
+          "engine": "code",
+          "activity": "5.3.1.N3"
+        }
+      ]
     },
     {
       "id": "5.3.2",
@@ -4780,7 +4851,71 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "5.3.2.N1.N1",
+          "do": "Start a planned system whose parts are all in place",
+          "engine": "code",
+          "activity": "5.3.2.N1",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.2.N2.N1",
+          "do": "Run the offer's own procedure on a test case",
+          "engine": "person",
+          "activity": "5.3.2.N2",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.2.N3.N1",
+          "do": "Put a system that passed its trial live",
+          "engine": "person",
+          "activity": "5.3.2.N3",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.2.N4.N1",
+          "do": "Hold a system whose part failed or is gone",
+          "engine": "code",
+          "activity": "5.3.2.N4",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.2.N4.N4",
+          "do": "Say what holds a system now, when that changed",
+          "engine": "code",
+          "activity": "5.3.2.N4",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.2.N4.N2",
+          "do": "Start a held system again once its parts are right",
+          "engine": "code",
+          "activity": "5.3.2.N4",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        },
+        {
+          "id": "5.3.2.N4.N3",
+          "do": "Say that what held a system is put right",
+          "engine": "person",
+          "activity": "5.3.2.N4",
+          "writes": [
+            "service-delivery/service-systems/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "5.3.3",
@@ -4790,7 +4925,80 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "5.3.3.N1.N1",
+          "do": "Ask when each run a customer has bought starts",
+          "engine": "code",
+          "activity": "5.3.3.N1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.3.3.N1.N2",
+          "do": "Ask when each run a customer has bought starts, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.3.3.N1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.3.3.N1.N3",
+          "do": "Say on a question nothing calls for any more that it can be withdrawn",
+          "engine": "code",
+          "activity": "5.3.3.N1",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "5.3.3.N1.N4",
+          "do": "Make each run a person gave a start for",
+          "engine": "code",
+          "activity": "5.3.3.N1",
+          "writes": [
+            "service-delivery/service-runs/[id]"
+          ]
+        },
+        {
+          "id": "5.3.3.N2.N1",
+          "do": "Close a run whose order was voided",
+          "engine": "person",
+          "activity": "5.3.3.N2",
+          "writes": [
+            "service-delivery/service-runs/[id]"
+          ]
+        },
+        {
+          "id": "5.3.3.N2.N2",
+          "do": "Say whether a run was done",
+          "engine": "person",
+          "activity": "5.3.3.N2",
+          "writes": [
+            "service-delivery/service-runs/[id]"
+          ]
+        },
+        {
+          "id": "5.3.3.N2.N3",
+          "do": "Say whether a run was missed",
+          "engine": "person",
+          "activity": "5.3.3.N2",
+          "writes": [
+            "service-delivery/service-runs/[id]"
+          ]
+        },
+        {
+          "id": "5.3.3.N2.N4",
+          "do": "Say whether a run was stopped part way",
+          "engine": "person",
+          "activity": "5.3.3.N2",
+          "writes": [
+            "service-delivery/service-runs/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "5.3.4",
@@ -4800,7 +5008,80 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "5.3.4.N1.N1",
+          "do": "Ask for the remedy of each broken promise",
+          "engine": "code",
+          "activity": "5.3.4.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.4.N1.N2",
+          "do": "Ask for the remedy of each broken promise, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.3.4.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.4.N1.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.3.4.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.4.N2.N1",
+          "do": "Ask for the customer to be told of each broken promise",
+          "engine": "code",
+          "activity": "5.3.4.N2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.4.N2.N2",
+          "do": "Ask for the customer to be told of each broken promise, again when a record it rests on changed",
+          "engine": "code",
+          "activity": "5.3.4.N2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.4.N2.N3",
+          "do": "Withdraw a request nothing calls for any more",
+          "engine": "person",
+          "activity": "5.3.4.N2",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "5.3.4.N3.N1",
+          "do": "Say why a run fell short",
+          "engine": "person",
+          "activity": "5.3.4.N3",
+          "writes": [
+            "service-delivery/service-runs/[id]"
+          ]
+        },
+        {
+          "id": "5.3.4.N3.N2",
+          "do": "Ask for the remedy of each broken promise",
+          "engine": "code",
+          "activity": "5.3.4.N3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "5.4.1",

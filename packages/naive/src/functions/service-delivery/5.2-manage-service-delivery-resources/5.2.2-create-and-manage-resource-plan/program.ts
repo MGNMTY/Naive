@@ -3,7 +3,6 @@
 
 import { e5_2_2 } from "./element.ts";
 import { activity, process, unchecked, unwritten, type Facts, type Rec } from "../../../../engine/program/program.ts";
-import { E5_1_1 } from "../../handles.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
@@ -102,5 +101,4 @@ export const program = process(e5_2_2, {
     }], (f) => people(f).filter((p) => p.hours_per_week === undefined).map((p) => `${p.name} is not judged, because the hours they give are ${NOT_KNOWN}`)),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E5_1_1] },
 });

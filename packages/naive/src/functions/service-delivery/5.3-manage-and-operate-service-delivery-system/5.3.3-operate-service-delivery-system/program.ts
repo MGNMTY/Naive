@@ -5,9 +5,9 @@
 // intake and runs for the whole business. APQC names no activity under this process, so its activities are numbered N1 and N2.
 
 import { e5_3_3 } from "./element.ts";
-import { process } from "../../../../engine/program/program.ts";
+import { changed, process } from "../../../../engine/program/program.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { ServiceRun } from "../../../../records/types/service-run.record.ts";
-import { E5_1_1 } from "../../handles.ts";
 import { planRuns } from "./plan-runs.ts";
 import { recordRuns } from "./record-runs.ts";
 
@@ -21,6 +21,6 @@ export const program = process(e5_3_3, {
     "5.3.3.N2": recordRuns,
   },
   // Daily, because no record changes on the day a run falls due.
-  triggers: [{ kind: "request" }, { kind: "schedule", every: "daily" }],
-  requires: { meetings: [E5_1_1] },
+  // A person's answer on when each run starts is a decision, and it makes the runs at once.
+  triggers: [{ kind: "request" }, changed(DecisionRecord, ["answer"]), { kind: "schedule", every: "daily" }],
 });

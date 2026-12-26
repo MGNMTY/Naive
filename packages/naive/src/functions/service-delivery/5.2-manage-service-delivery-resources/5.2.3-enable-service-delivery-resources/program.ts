@@ -3,7 +3,6 @@
 
 import { e5_2_3 } from "./element.ts";
 import { activity, process, unchecked, unwritten, type Activity, type Facts, type Rec } from "../../../../engine/program/program.ts";
-import { E5_1_1 } from "../../handles.ts";
 import { KnowledgeArticle } from "../../../../records/types/knowledge-article.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
@@ -86,5 +85,4 @@ export const program = process(e5_2_3, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E5_1_1] },
 });

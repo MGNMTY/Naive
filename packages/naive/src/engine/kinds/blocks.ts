@@ -7701,13 +7701,22 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "stage": "proposed"
       },
       "starting": {
-        "stage": "open"
+        "stage": "open",
+        "still_open": [
+          "held_because"
+        ]
       },
       "live": {
-        "stage": "done"
+        "stage": "done",
+        "still_open": [
+          "held_because"
+        ]
       },
       "held": {
-        "stage": "open"
+        "stage": "open",
+        "still_open": [
+          "held_because"
+        ]
       },
       "retired": {
         "stage": "gone",

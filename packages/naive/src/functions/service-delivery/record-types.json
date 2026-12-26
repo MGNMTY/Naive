@@ -70,7 +70,7 @@
       "folder": "service-delivery/service-systems",
       "data": "master",
       "lifecycle": "system",
-      "still_open": { "planned": ["considered"] },
+      "still_open": { "planned": ["considered"], "starting": ["held_because"], "live": ["held_because"], "held": ["held_because"] },
       "source_role": "of-record",
       "standard": "ISO/IEC 20000-1:2018 service management system",
       "required": ["name", "offer", "parts"],

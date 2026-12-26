@@ -110,10 +110,11 @@ test("5.3.4.N1 asks for the remedy of a missed run by the same rules, once its c
 }, []), []));
 
 test("5.3.4.N2 asks for the customer of a missed run to be told, whoever caused it, and not when the order was voided", async () => assert.deepEqual(await problemsOf(program, "5.3.4.N2", {
-  given: RUNS, leaves: [RUN_TELL], without: [{ record: "service-level", put: null, leaves: [RUN_TELL] }],
+  // An engagement that is on time, so the process still begins when the run is gone.
+  given: { ...RUNS, "service-engagement": [job({}, { delivered_on: "2026-11-10" })] }, leaves: [RUN_TELL], without: [{ record: "service-level", put: null, leaves: [RUN_TELL] }],
   notGoodEnough: [{ record: "service-run", put: [UNSAID], leaves: [RUN_TELL] }, { record: "service-run", put: [ran({ caused_by: "customer" })], leaves: [RUN_TELL] }, { record: "service-run", put: [ran({ what: VOIDED, caused_by: "other" })], leaves: [] }],
   changed: [{ record: "service-run", put: [{ ...RUN, due: "2026-11-13T09:00:00Z" }], leaves: [{ ...RUN_TELL, says: { about: ["2026-11-13T09:00:00Z"] } }] }],
-  takenBack: [{ record: "service-run", put: null, leaves: [] }],
+  takenBack: [{ record: "service-run", put: null, leaves: [RUN_TELL] }],
 }, []), []));
 
 test("5.3.4.N1 and N2 begin nothing with neither an engagement nor a run, and a person is asked for the engagement", async () => {

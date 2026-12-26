@@ -14,7 +14,6 @@ import { activity, allOf, process, reaches, task, type Activity, type Guard, typ
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
 import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
 import { ServiceRun } from "../../../../records/types/service-run.record.ts";
-import { E5_1_1 } from "../../handles.ts";
 import { all, raising, ref, type Requests } from "../../raises.ts";
 import { runOf, SHORTFALL, shortfallProblem } from "../5.3.3-operate-service-delivery-system/what-a-run-says.ts";
 import { performanceIn } from "./performance.ts";
@@ -65,5 +64,4 @@ export const program = process(e5_3_4, {
   },
   unplaced: [tellTheClientRule],
   triggers: [{ kind: "request" }, reaches(ServiceRun, "missed", {})],
-  requires: { meetings: [E5_1_1] },
 });

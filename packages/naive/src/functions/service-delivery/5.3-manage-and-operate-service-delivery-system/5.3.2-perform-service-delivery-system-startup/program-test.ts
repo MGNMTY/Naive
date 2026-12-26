@@ -123,12 +123,13 @@ for (const status of ["draft", "turned-down", "retired"]) test(`a system that is
     assert.deepEqual([r.is, r.asked, r.made], [s, [], []], a);
   }
 });
-test("with no service system the run waits for one and writes nothing", async () => {
+test("with no service system the run waits for one and asks for it once, in the name of the process", async () => {
   const { "service-system": _none, ...rest } = given(system("planned"));
   const [got] = await runs(whole, "5.3.2.N1", [{ put: rest }]);
   assert.equal(got!.trace.outcome, "waiting");
   assert.ok(said(got!.trace).includes("service-delivery/service-systems"), said(got!.trace));
-  assert.equal(got!.files.size, Object.values(rest).flat().length);
+  const asked = got!.files.get(fileOf("request", "wants-service-system"));
+  assert.deepEqual([asked?.["wants"], asked?.["from"], got!.files.size], ["service-system", "5.3.2", Object.values(rest).flat().length + 1]);
 });
 
 /** A whole business and the real process on it, one system at a time, where a person can give words and fields with an answer. */
@@ -270,18 +271,16 @@ test("N4 once every part is right the system starts again, and nobody is asked t
   assert.deepEqual((await once("5.3.2.N3", given(again))).asked, []);
   assert.deepEqual((await once("5.3.2.N2", given(again))).asked, [SYSTEM]);
 });
-test("N4 a held system whose trouble changed stays held, and the run says what is wrong now", async () => {
-  const r = await once("5.3.2.N4", given(system("held", WAS_LIVE), REPAIR));
-  assert.deepEqual([r.is, r.asked], [system("held", WAS_LIVE), []]);
-  assert.ok(r.says.includes("what is wrong now: part kit: fixed-asset/practice-kit is in-repair"), r.says);
-});
-test("N4 a system started again is held again for the reason it carries, and for another one it is not tried and the run says why", async () => {
+test("N4 a system started again is held again, for what is wrong now", async () => {
   const s = system("starting", WAS_LIVE);
   assert.deepEqual((await once("5.3.2.N4", given(s, FAILING))).is, system("held", { ...WAS_LIVE, updated: TODAY }));
-  const r = await once("5.3.2.N4", given(s, REPAIR));
-  assert.deepEqual(r.is, s);
-  assert.ok(r.says.includes("part kit: fixed-asset/practice-kit is in-repair"), r.says);
-  assert.deepEqual((await once("5.3.2.N2", given(s, REPAIR))).asked, []);
+  assert.deepEqual((await once("5.3.2.N4", given(s, REPAIR))).is, system("held", { ...WAS_LIVE, held_because: "Held by the check of its parts: part kit: fixed-asset/practice-kit is in-repair", updated: TODAY }));
+});
+test("N4 a held system says what holds it now when another part fails, and keeps a person's own reason", async () => {
+  const s = system("held", WAS_LIVE);
+  assert.deepEqual((await once("5.3.2.N4", given(s, REPAIR))).is, system("held", { ...WAS_LIVE, held_because: "Held by the check of its parts: part kit: fixed-asset/practice-kit is in-repair", updated: TODAY }));
+  const theirs = system("held", { trial: TRIAL, held_because: "The price is not agreed" });
+  assert.deepEqual((await once("5.3.2.N4", given(theirs, REPAIR))).is, theirs);
 });
 const FAILED = { ...TRIAL, passed: false, failed_part: "guide", evidence: "Nobody knew the steps" };
 test("N4 a part that failed in the trial holds the system, and a person says when it is right again", async () => {
@@ -310,10 +309,9 @@ test("N4 a live system whose parts are all in place is left alone", async () => 
   assert.deepEqual([r.is, r.asked, r.made], [s, [], []]);
 });
 
-test("N4 a live system is held even when it carries an old reason, and the run says what is wrong now", async () => {
+test("N4 a live system that carries an old reason is held for what is wrong now", async () => {
   const old = { trial: OLD, live_since: BEFORE, held_because: "The price is not agreed" }, r = await once("5.3.2.N4", given(system("live", old), FAILING));
-  assert.deepEqual([r.is, r.asked], [system("held", { ...old, updated: TODAY }), []]);
-  assert.ok(r.says.includes("what is wrong now: part tool: connection/practice-tool is failing"), r.says);
+  assert.deepEqual([r.is, r.asked], [system("held", { ...old, held_because: HELD, updated: TODAY }), []]);
 });
 
 // The whole process, one system at a time.
