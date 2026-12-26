@@ -67,7 +67,7 @@
       "packages/naive/src/engine/program/request-id-test.ts",
       "packages/naive/src/checks/check-request-names-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "9d14bbc1ab5326bd2ec6d663c73fd47262170d7d",
     "frozen": [
       "packages/naive/src/engine/program/request-id-test.ts",
       "packages/naive/src/checks/check-request-names-test.ts"
