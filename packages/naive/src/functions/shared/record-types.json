@@ -207,7 +207,10 @@
               "requirement": { "type": "string", "description": "The customer requirement id", "pattern": "^[a-z0-9-]+$" },
               "how": { "type": "string", "description": "What in the solution answers it", "minLength": 1 },
               "deliverable": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The id of the deliverable on the service engagement that answers the need" },
-              "met": { "enum": ["yes", "partly", "no"], "description": "Whether the solution as designed meets the need. A need with no answer has not been judged" }
+              "met": { "enum": ["yes", "partly", "no"], "description": "Whether the solution as designed meets the need. A need with no answer has not been judged" },
+              "missing": { "type": "string", "minLength": 1, "description": "What the need asks for that the solution does not give, when it is met partly or not" },
+              "passage": { "type": "string", "minLength": 1, "description": "The passage of the customer's document the judgment rests on, with the document's name and the place in it" },
+              "capability": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The product capability id that meets the need" }
             }
           }
         },
@@ -431,6 +434,7 @@
         { "field": "opportunity", "to": "opportunity" },
         { "field": "engagement", "to": "service-engagement" },
         { "field": "meets[].requirement", "to": "customer-requirement" },
+        { "field": "meets[].capability", "to": "product-capability" },
         { "field": "setting[].obligation", "to": "obligation" },
         { "field": "parts[].process", "to": "process" },
         { "field": "parts[].configuration_item", "to": "configuration-item" },

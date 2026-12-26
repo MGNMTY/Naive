@@ -7862,6 +7862,11 @@
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
+          "field": "meets[].capability",
+          "to": "product-capability",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
           "field": "setting[].obligation",
           "to": "obligation",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"

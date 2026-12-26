@@ -13155,6 +13155,12 @@ export type ServiceSolution = {
     deliverable?: string;
     /** Whether the solution as designed meets the need. A need with no answer has not been judged */
     met?: "yes" | "partly" | "no";
+    /** What the need asks for that the solution does not give, when it is met partly or not */
+    missing?: string;
+    /** The passage of the customer's document the judgment rests on, with the document's name and the place in it */
+    passage?: string;
+    /** The product capability id that meets the need */
+    capability?: string;
   }[];
   /** Where things stand now, and why that is not good enough */
   today?: string;

@@ -87,6 +87,21 @@
               "no"
             ],
             "description": "Whether the solution as designed meets the need. A need with no answer has not been judged"
+          },
+          "missing": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the need asks for that the solution does not give, when it is met partly or not"
+          },
+          "passage": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The passage of the customer's document the judgment rests on, with the document's name and the place in it"
+          },
+          "capability": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "The product capability id that meets the need"
           }
         }
       }
