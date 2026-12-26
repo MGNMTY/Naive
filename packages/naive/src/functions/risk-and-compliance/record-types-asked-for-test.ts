@@ -1,8 +1,9 @@
 // The record types this function asks for (record-types-asked-for.ts), as acceptance tests.
 //   node packages/naive/src/functions/risk-and-compliance/record-types-asked-for-test.ts
 //
-// Every case fails today, because no type is written: a person agrees the specification first. A type has to have the whole
+// A type has to have the whole
 // schema the specification writes out, so one whose fields are there by name but take anything does not pass.
+// Two cases fail until another function's type is written: a drill of an emergency plan, and who may declare a crisis.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -13,7 +14,7 @@ import { schemaOf, validate } from "../../engine/generators/generate.ts";
 import { ROOT } from "../../records/index.ts";
 import { blockOf, statesOf, type SchemaFragment, type Shapes } from "../../records/record-catalog.ts";
 import { elements } from "./elements.ts";
-import { ASKED_FOR, CHANGES, type Change } from "./record-types-asked-for.ts";
+import { ASKED_FOR, CHANGES, CHOICES, type Change } from "./record-types-asked-for.ts";
 import { itemOf, named, plain, pointsAt, readRegister, recordOf, typeOf, wholeSchema, wrongOf } from "./record-types-asked-for-values.ts";
 
 const register = runSync(readRegister);
@@ -109,6 +110,15 @@ test(`policy has to take the topic quality: ${CHANGES.a_policy_on_quality.change
   assert.deepEqual([...topics].toSorted(), [...TOPICS_TODAY, "quality"].toSorted(), "the topics are today's and quality");
 });
 
+test(`policy has to say which kind of risk a limit is for: ${CHANGES.the_kind_of_risk_a_limit_is_for.change}`, () => {
+  const { kind, ...rest } = (schemaOf("policy").properties["limits"]?.items?.properties ?? {});
+  const limits = wholeSchema(CHANGES.the_kind_of_risk_a_limit_is_for)["properties"] as { readonly limits: { readonly items: { readonly properties: { readonly kind: unknown } } } };
+  assert.deepEqual(plain(kind), limits.limits.items.properties.kind);
+  assert.deepEqual(kind?.enum, schemaOf("risk").properties["category"]?.enum, "a limit's kinds are the kinds a risk has");
+  assert.deepEqual(Object.keys(rest).toSorted(), ["amount", "basis", "id", "name", "text"], "the rest of a limit is as it was");
+  assert.deepEqual([...(schemaOf("policy").properties["limits"]?.items?.required ?? [])].toSorted(), ["id", "name"], "a limit asks for what it asks for today");
+});
+
 test(`control has to say how long its proof is kept: ${CHANGES.how_long_proof_is_kept.change}`, () => {
   adds(CHANGES.how_long_proof_is_kept, ["id", "name", "objective", "kind", "owner"]);
 });
@@ -116,3 +126,17 @@ test(`control has to say how long its proof is kept: ${CHANGES.how_long_proof_is
 test(`audit has to say what it could not see: ${CHANGES.what_an_audit_could_not_see.change}`, () => {
   adds(CHANGES.what_an_audit_could_not_see, ["id", "title", "kind", "objective", "scope"]);
 });
+
+for (const c of Object.values(CHANGES)) for (const at of c.closes) {
+  test(`${c.type} has to close ${named(at)} of the register`, () => {
+    const item = itemOf(register, at);
+    assert.equal(item.state, "held", item.item);
+    for (const f of Object.keys(c.fields)) assert.ok(item.fields.includes(`${c.type}.${f}`), `it names ${c.type}.${f}`);
+  });
+}
+for (const c of CHOICES) if (c.holder !== null) {
+  test(`${c.holder} has to hold what this choice gives it: ${c.question}`, () => {
+    assert.ok(typeOf(c.holder!), `${c.holder} is a record type`);
+    for (const at of c.contents) assert.equal(itemOf(register, at).holder, c.holder, `${named(at)}: ${itemOf(register, at).item}`);
+  });
+}

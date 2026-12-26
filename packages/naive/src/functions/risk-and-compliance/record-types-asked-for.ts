@@ -1,8 +1,10 @@
-// The record types this function asks for, before any of them exists. The document control register (document-contents.json)
+// The record types this function asks for, written before any of them existed. The document control register (document-contents.json)
 // has contents that no record can hold. Each type here says which of them it closes, what one record of it asserts, which
 // activity writes it, and every field it has. `record-types-asked-for-test.ts` fails until the types are written.
 //
-// Agreed by: nobody yet. Not built: no type here is in record-types.json, and none goes there before a person agrees it.
+// Agreed by Torian on 2026-12-26: the six types, the changes to types that exist, and the recommended way of each choice.
+// Two parts wait for another function's type: `exercise.emergency_plan` for Capabilities' emergency-plan (pull request
+// 1847), and who may declare a crisis for IT's crisis-arrangement (pull request 1789).
 //
 // A record is a fact the business asserts. What can be worked out from records already held is left out and named in
 // `computed`, and a paper drawn from records gets no type.
@@ -347,7 +349,11 @@ export const OWNED_ELSEWHERE: readonly (NotAsked & { readonly owner: string })[]
 ];
 
 /** A real choice between two ways, which a person makes. Nothing here is built either way. */
-export type Choice = { readonly question: string; readonly ways: readonly [string, string]; readonly recommended: 0 | 1; readonly why: string; readonly contents: readonly Content[] };
+export type Choice = {
+  readonly question: string; readonly ways: readonly [string, string]; readonly recommended: 0 | 1; readonly why: string; readonly contents: readonly Content[];
+  /** The record type that holds these contents the recommended way, or null when a changed type holds them (CHANGES). */
+  readonly holder: string | null;
+};
 
 export const CHOICES: readonly Choice[] = [
   {
@@ -355,42 +361,44 @@ export const CHOICES: readonly Choice[] = [
     ways: ["Add the kind to each limit of the risk policy", "Add a record of what each part of the business can bear (unit-risk-tolerance)"],
     recommended: 0,
     why: "One field closes the gap. A business of one or a few people has no units to ask, and the record can still come when it has.",
-    contents: [{ activity: "11.1.1.1", at: 2 }],
+    contents: [{ activity: "11.1.1.1", at: 2 }], holder: null,
   },
   {
     question: "Where is harm to a place written down when a repair plan starts?",
     ways: ["In the damage study, which opens with the harm and finds the cause later", "In a record of its own for each contaminated place (contaminated-site)"],
     recommended: 0,
     why: "The study holds what was harmed, where and how far it spread. A record for the place earns its keep only once a business owns polluted ground.",
-    contents: [{ activity: "11.3.1", at: 0 }],
+    contents: [{ activity: "11.3.1", at: 0 }], holder: "damage-study",
   },
   {
     question: "Where is it written who may declare a crisis, who is told, and where the plan is kept?",
     ways: ["In one crisis arrangement for the whole business, which IT's draft owns (crisis-arrangement)", "In each continuity plan"],
     recommended: 0,
     why: "It is the same answer for every plan, so writing it in each one stores it many times.",
-    contents: [2, 6, 7].map((at) => ({ activity: "11.4.2", at })),
+    contents: [2, 6, 7].map((at) => ({ activity: "11.4.2", at })), holder: "crisis-arrangement",
   },
 ];
 
-/** A change to a record type this function has today, asked for by a document that cannot say what it must. Not agreed, not built. */
+/** A change to a record type this function has today, asked for by a document that cannot say what it must. */
 export type Change = {
   readonly type: string; readonly asked_by: string; readonly change: string; readonly why: string;
   /** The fields it adds, and which of them a record must have, read as an asked-for type's are. */
   readonly fields: AskedFor["fields"]; readonly required: readonly string[];
+  /** The contents of this register it lets a document hold. */
+  readonly closes: readonly Content[];
 };
 
 export const CHANGES = {
   drills_of_an_emergency_plan: {
     type: "exercise", asked_by: "capabilities",
     change: "Add `emergency_plan`, and require either it or `plan`",
-    fields: { "emergency_plan": [{ id: "emergency-plan" }, "The emergency plan the drill tests"] }, required: [],
+    fields: { "emergency_plan": [{ id: "emergency-plan" }, "The emergency plan the drill tests"] }, required: [], closes: [],
     why: "A fire drill tests the emergency plan of a place and not a continuity plan. The catalog cannot say `one of these two` yet, so `record-catalog.ts` has to learn it first. It waits for the emergency-plan type, which Capabilities specifies in pull request 1847.",
   },
   a_policy_on_quality: {
     type: "policy", asked_by: "capabilities",
     change: "Add `quality` to the topics",
-    fields: {}, required: [],
+    fields: {}, required: [], closes: [],
     why: "The policy on how quality work is done can only be filed under `other` today, where nobody finds it by topic.",
   },
   what_an_audit_could_not_see: {
@@ -400,8 +408,16 @@ export const CHANGES = {
       "limitations.taken_for_granted": ["texts", "What was taken as true and not checked"],
       "limitations.not_looked_at": ["texts", "What could not be looked at, and why"],
       "limitations.sureness": [{ one_of: ["high", "medium", "low"] }, "How sure the assessors are of what they found"],
-    }, required: [],
+    }, required: [], closes: [],
     why: "A reader cannot tell how far to trust a finding without it. With it, IT needs no record type of its own for a threat assessment.",
+  },
+  the_kind_of_risk_a_limit_is_for: {
+    type: "policy", asked_by: "risk-and-compliance",
+    change: "Add `kind` to each limit, in the words a risk's own category has",
+    fields: {
+      "limits[].kind": [{ one_of: ["legal", "regulatory", "financial", "operational", "security", "privacy", "strategic", "reputational", "hazard"] }, "The kind of risk the limit is for. Left out when the limit holds for every kind, or is not about risk"],
+    }, required: [], closes: [{ activity: "11.1.1.1", at: 2 }],
+    why: "A limit's name is free text, so no rule can hold a risk against the limit for its kind.",
   },
   how_long_proof_is_kept: {
     type: "control", asked_by: "risk-and-compliance",
@@ -409,7 +425,7 @@ export const CHANGES = {
     fields: {
       "evidence_kept_for.years": ["years", "How many years the proof is kept"],
       "evidence_kept_for.rule": ["text", "The rule that asks for it, cited, or the obligation as a record route"],
-    }, required: ["evidence_kept_for.years", "evidence_kept_for.rule"],
+    }, required: ["evidence_kept_for.years", "evidence_kept_for.rule"], closes: [{ activity: "11.2.2.1", at: 5 }],
     why: "It closes the one content that regulatory-record was drafted for.",
   },
 } as const satisfies Readonly<Record<string, Change>>;

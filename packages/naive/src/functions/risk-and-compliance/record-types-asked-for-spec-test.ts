@@ -1,6 +1,6 @@
 // The specification of the record types this function asks for (record-types-asked-for.ts), held to the register, the data
-// model and itself. It passes before any type is written, and stands apart from record-types-asked-for-test.ts, which is
-// red until they are, so that a break here is seen.
+// model and itself. It stands apart from record-types-asked-for-test.ts, which holds the written types to the
+// specification, so that a break here is seen.
 //   node packages/naive/src/functions/risk-and-compliance/record-types-asked-for-spec-test.ts
 
 import { test } from "node:test";
