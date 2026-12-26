@@ -103,7 +103,7 @@ export function rulesOf(file: string, contract: KindContract, tests: ReadonlyMap
     return {
       id: `${view}/${contract.kind}/${rule.tla}`, view, from: file, says: rule.name, absent,
       files: [...new Set([...homes, ...paths])].sort(),
-      proof: naming.length > 0 ? { run: naming.map((p) => ["node", p]) } : { missing: `no test its contract lists names ${rule.tla}` },
+      proof: naming.length > 0 ? { run: naming.map((p) => ["node", p]), ...(rule.stands_in_for === undefined ? {} : { standsInFor: rule.stands_in_for }) } : { missing: `no test its contract lists names ${rule.tla}` },
     };
   });
 }

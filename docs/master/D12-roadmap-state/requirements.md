@@ -174,7 +174,7 @@ End state: no run is ever filed under code it did not run on, and the next `--ru
 - That an id really came from the service. A proof that makes one up reads as real, so a reader looks at the proof.
 - That a stand-in under a name nobody would expect is one: [`stand-ins.ts`](../../../packages/daedalus/src/standard/stand-ins.ts) says what it looks for.
 - That a line of the run log is honest. A person who edits their own log can fool their own clone, and nobody else's.
-- That a rule of a kind contract met the real service: a contract has no place to say its test uses a stand-in, so none reads stand-in only. A design written as code says it.
+- That a rule of a kind contract met the real service. The rule's `stands_in_for` names the service its tests met only a stand-in of, and it then reads stand-in only. Nothing finds a contract that leaves it out (not built).
 - Anything about a fresh clone before `--run`: the log is local, and main's own runs are not published to it (not built).
 
 ## The eight aspects

@@ -165,7 +165,8 @@
     {
       "name": "connect only by a person",
       "tla": "ConnectOnlyByPerson",
-      "predicate": "connection.events.connect.by is { who: person } with agent refuse, grants-reach; mayFire in platform/graph/machine.ts refuses a system actor"
+      "predicate": "connection.events.connect.by is { who: person } with agent refuse, grants-reach; mayFire in platform/graph/machine.ts refuses a system actor",
+      "stands_in_for": "the tool it connects, through Nango"
     },
     {
       "name": "deleted in Nango only after revoked",

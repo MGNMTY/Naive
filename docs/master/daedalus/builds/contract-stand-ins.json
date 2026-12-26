@@ -34,7 +34,7 @@
     "acceptance": [
       "packages/daedalus/scripts/requirement-state-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "4e3839e4b5bdc546a2ba6f9039704b6f5b50c71e",
     "frozen": [
       "packages/daedalus/scripts/requirement-state-test.ts"
     ],
