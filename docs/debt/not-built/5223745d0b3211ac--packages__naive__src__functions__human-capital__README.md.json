@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/human-capital/README.md",
+  "anchor": "5223745d0b3211ac",
+  "owner": "F-workflows",
+  "text": "| [silent-activities.ts](./silent-activities.ts) | A proposal, not agreed yet: what each activity that writes no record should write, from which inputs, and what it does without each one. The activities it specifies are not built, so [`silent-activities-test.ts`](./silent-activities-test.ts) fails until their programs are written. |"
+}
