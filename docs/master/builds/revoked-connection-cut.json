@@ -1,0 +1,66 @@
+{
+  "id": "revoked-connection-cut",
+  "realizes": [
+    "C5",
+    "D4"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-300",
+    "EE-305"
+  ],
+  "no_design": "a fix: the rule is on main for the connection kind (docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/connection/Connection.tla), whose model has every call read the connection first and has no running sandbox",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "connection",
+        "model": "docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/running-sandbox",
+        "design_cfg": "Cut.cfg",
+        "bug_cfgs": [
+          "CutNoRecheck.cfg",
+          "CutStaysOpen.cfg",
+          "CutLateLog.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "packages/naive/src/engine/agents/openshell-bridge.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "Cut.tla UsedOnlyWhenConnected",
+        "case": "a person revokes a connection a running sandbox reaches: the next sync gives it a policy without it",
+        "test": "packages/naive/src/interfaces/tests/connection-revoked-test.ts"
+      },
+      {
+        "source": "Cut.tla UsedOnlyWhenConnected",
+        "case": "the host or the prover refuses the narrower policy: the sandbox is deleted, and a later sync makes a new one",
+        "test": "packages/naive/src/interfaces/tests/connection-revoked-test.ts"
+      },
+      {
+        "source": "Cut.tla UsedOnlyWhenConnected",
+        "case": "a sync killed after the host took a wider policy: the next sync gives the policy again",
+        "test": "packages/naive/src/interfaces/tests/connection-revoked-test.ts"
+      },
+      {
+        "source": "Cut.tla UsedOnlyWhenConnected",
+        "case": "a sandbox an older bridge made, with no policy on its log lines, is cut off too",
+        "test": "packages/naive/src/interfaces/tests/connection-revoked-test.ts"
+      },
+      {
+        "source": "Cut.tla UsedOnlyWhenConnected",
+        "case": "a host that cannot change a policy gets a new sandbox in place of the old one",
+        "test": "packages/naive/src/interfaces/tests/connection-revoked-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/connection-revoked-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/connection-revoked-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
