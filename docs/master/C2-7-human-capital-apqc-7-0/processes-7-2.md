@@ -54,7 +54,7 @@ Definition: Finds people who could fill an open seat, a cofounder included, and 
 | Trigger | a requisition is approved, or the founder seeks a cofounder (the cofounder stakeholder profile) |
 | End state | a pool per requisition, each candidate matched to the role's stakeholder profile |
 | Primary output | relationship |
-| Outputs | relationship (Stored); job-requisition (Stored); channel yield (Computed); request: recruitment vendor (Request) |
+| Outputs | relationship (Stored); job-requisition (Stored); channel yield (Computed); request: recruitment vendor (Request); recruiting-event (Stored) |
 | Inputs | job-requisition (own); stakeholder-profile (boundary); party (venture); marketing-brand (boundary); budget (boundary) |
 | Controls | publication policy; no contact details in the box (C3) |
 | Mechanisms | human capital agent (generate, judge); code (store, compute, compile); the founder or a person the delegation names (decide, person store) |
@@ -79,7 +79,7 @@ Definition: Judges candidates with tools chosen in advance, interviews and tests
 | Trigger | a candidate is accepted into the pool |
 | End state | each candidate selected or rejected with evidence |
 | Primary output | decision: selection |
-| Outputs | decision: selection (Decision); relationship (Stored); job-requisition (Stored) |
+| Outputs | decision: selection (Decision); relationship (Stored); job-requisition (Stored); assessment-tool (Stored); candidate-assessment (Stored) |
 | Inputs | job-requisition (own); relationship (venture); role (function); skill (function); meeting (venture) |
 | Controls | selection tools fixed before the first interview |
 | Mechanisms | human capital agent (generate, judge); code (store, compute, compile); the founder or a person the delegation names (decide, person store) |
@@ -128,7 +128,7 @@ Definition: Keeps what the business knows about applicants lawful and current, a
 | Trigger | a candidate enters the pool, or a retention date passes |
 | End state | every applicant's information has a source and a retention date |
 | Primary output | relationship |
-| Outputs | relationship (Stored) |
+| Outputs | relationship (Stored); background-check (Stored); job-requisition (Stored) |
 | Inputs | relationship (venture); obligation (boundary); connection (boundary) |
 | Controls | no personal data beyond what consent allows |
 | Mechanisms | code (store, compute, compile); human capital agent (generate, judge); the founder or a person the delegation names (decide, person store) |

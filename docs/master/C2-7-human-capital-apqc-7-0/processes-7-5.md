@@ -54,7 +54,7 @@ Definition: Enrolls people in the benefits the business chose, through the provi
 | Trigger | a person joins, a life event, or the enrollment window opens |
 | End state | every eligible person enrolled or declined, and the period reconciled |
 | Primary output | benefit-enrollment |
-| Outputs | benefit-enrollment (Stored); benefit reconciliation (Computed); request: pay benefits (Request) |
+| Outputs | benefit-enrollment (Stored); benefit reconciliation (Computed); request: pay benefits (Request); benefit-claim (Stored) |
 | Inputs | compensation-plan (function); people (function); connection (boundary); money-summary (boundary) |
 | Controls | decision rights |
 | Mechanisms | code (store, compute, compile); human capital agent (generate, judge); the founder or a person the delegation names (decide, person store) |

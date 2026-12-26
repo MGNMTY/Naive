@@ -42,7 +42,7 @@ Definition: Records leave, retirement and separation, closes access and settles 
 | Trigger | a person asks to leave, a leave starts, or a separation is decided |
 | End state | the people record ended or paused, access closed and final pay requested |
 | Primary output | people |
-| Outputs | people (Stored); decision: separation (Decision); request: revoke access (Request); request: end sponsored workers (Request); request: final pay (Request) |
+| Outputs | people (Stored); decision: separation (Decision); request: revoke access (Request); request: end sponsored workers (Request); request: final pay (Request); departure (Stored); leave-of-absence (Stored) |
 | Inputs | people (function); employment-contract (function); connection (boundary); obligation (boundary); money-summary (boundary) |
 | Controls | decision rights; delegation |
 | Mechanisms | human capital agent (generate, judge); code (store, compute, compile); the founder or a person the delegation names (decide, person store) |
@@ -64,7 +64,7 @@ Definition: Moves people to new places or assignments, inside the country or abr
 | Trigger | a person decides a relocation or assignment |
 | End state | the assignment recorded with its dates and the duties of the new place requested |
 | Primary output | people |
-| Outputs | people (Stored); request: employment obligation (Request) |
+| Outputs | people (Stored); request: employment obligation (Request); work-assignment (Stored) |
 | Inputs | people (function); obligation (boundary); budget (boundary) |
 | Controls | decision rights |
 | Mechanisms | human capital agent (generate, judge); the founder or a person the delegation names (decide, person store) |

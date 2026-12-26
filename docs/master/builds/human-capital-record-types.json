@@ -1,6 +1,8 @@
 {
   "id": "human-capital-record-types",
-  "realizes": ["C2.7"],
+  "realizes": [
+    "C2.7"
+  ],
   "five_step": "2026-12-23-first-functions",
   "decisions": [],
   "spec": {
@@ -8,8 +10,10 @@
     "kinds": [],
     "effect": [],
     "edge_cases": [],
-    "acceptance": ["packages/naive/src/functions/human-capital/new-types-acceptance-test.ts"],
-    "skeleton": "a41ebd02ef3b2693415a2d137428315e7b35c0b5",
+    "acceptance": [
+      "packages/naive/src/functions/human-capital/new-types-acceptance-test.ts"
+    ],
+    "skeleton": "123e0a52f2d8662c655f342d4cc149efd226a06c",
     "frozen": [
       "packages/naive/src/functions/human-capital/new-types-acceptance-test.ts",
       "packages/naive/src/functions/human-capital/new-types-test.ts",
@@ -17,6 +21,6 @@
       "packages/naive/src/functions/human-capital/new-types.ts",
       "packages/naive/src/functions/human-capital/new-record-types.json"
     ],
-    "agreed_by": "not agreed yet"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
   }
 }

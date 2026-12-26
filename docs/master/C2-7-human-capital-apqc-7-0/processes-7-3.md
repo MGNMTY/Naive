@@ -73,7 +73,7 @@ Definition: Sets what the business will fund for learning, lays out career paths
 | Trigger | a review names a development need, or the team plan names a successor |
 | End state | a training plan accepted by a person, within budget |
 | Primary output | training-plan |
-| Outputs | training-plan (Stored) |
+| Outputs | training-plan (Stored); career-plan (Stored); succession-plan (Stored) |
 | Inputs | people (function); skill (function); team-plan (function); performance-review (own); budget (boundary) |
 | Controls | decision rights |
 | Mechanisms | human capital agent (generate, judge); code (store, compute, compile); the founder or a person the delegation names (decide, person store) |
@@ -101,7 +101,7 @@ Definition: Finds the training the business needs, plans and runs it, records wh
 | Trigger | a training plan is adopted, or a certificate nears expiry |
 | End state | every planned action has a training record, and expiring certificates are flagged |
 | Primary output | training-record |
-| Outputs | training-record (Stored); training-plan (Stored); development needs (Computed); learning evaluation (Computed) |
+| Outputs | training-record (Stored); training-plan (Stored); development needs (Computed); learning evaluation (Computed); employee-certificate (Stored) |
 | Inputs | skill (function); people (function); process (boundary); postmortem (boundary); goal (boundary); obligation (boundary) |
 | Controls | none |
 | Mechanisms | human capital agent (generate, judge); code (store, compute, compile); the founder or a person the delegation names (decide, person store) |

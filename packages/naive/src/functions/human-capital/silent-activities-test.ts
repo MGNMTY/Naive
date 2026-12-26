@@ -6,10 +6,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { definesPath } from "../../checks/check-document-contents.ts";
+import { readDataModel } from "../../records/index.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { type Json, registryOf, type Schema, Validator } from "../../records/validate.ts";
 import { FIRST, type Row, answered, changed, expected, seedOf, valuesAt } from "./run-one-activity-for-tests.ts";
-import { SILENT, WAITING, WORKED_OUT } from "./silent-activities.ts";
+import { NEXT, SILENT, WAITING, WORKED_OUT } from "./silent-activities.ts";
 
 const registry = registryOf(), validator = new Validator(registry);
 const schemaOf = (type: RecordHandle): Schema => {
@@ -22,11 +23,16 @@ const problemsOf = (type: RecordHandle, value: Row): readonly string[] => valida
 test("every silent activity of the register is in one list, and in one list only", () => {
   const register = JSON.parse(readFileSync(new URL("./document-contents.json", import.meta.url), "utf8")) as { readonly rows: readonly { readonly activity: string; readonly writes: readonly string[] }[] };
   const silent = register.rows.filter((r) => r.writes.length === 0).map((r) => r.activity);
-  const writes = new Set(SILENT.map((s) => String(s.activity)));
-  const listed = [...SILENT.map((s) => String(s.activity)), ...Object.keys(WORKED_OUT), ...Object.keys(WAITING)];
+  const listed = [...SILENT.map((s) => String(s.activity)), ...Object.keys(WORKED_OUT), ...Object.keys(NEXT), ...Object.keys(WAITING)];
   assert.equal(new Set(listed).size, listed.length, "an activity is listed twice");
   assert.deepEqual(silent.filter((a) => !listed.includes(a)), [], "a silent activity is in no list");
-  assert.deepEqual(listed.filter((a) => !silent.includes(a) && !writes.has(a)), [], "an activity that writes a record is still listed as silent");
+  assert.deepEqual(Object.keys(WORKED_OUT).filter((a) => !silent.includes(a)), [], "an activity that writes a record is listed as right to write nothing");
+});
+
+test("an activity comes next once every type it writes is built, and waits while one is not", () => {
+  const built = new Set(readDataModel().records.map((r) => r.id));
+  for (const [a, types] of Object.entries(NEXT)) assert.deepEqual(types.filter((t) => !built.has(t)), [], `${a} is next`);
+  for (const [a, types] of Object.entries(WAITING)) assert.ok(types.some((t) => !built.has(t)), `${a} waits for nothing`);
 });
 
 test("an activity writes only a record of Human Capital or of no function, and asks for every other", () => {

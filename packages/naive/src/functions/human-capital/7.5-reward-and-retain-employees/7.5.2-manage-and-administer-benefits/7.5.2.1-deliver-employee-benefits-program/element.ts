@@ -3,9 +3,11 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ProgramTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { BenefitEnrollment, BenefitReconciliationComputation, CompensationPlan, HumanCapitalAgent, PayBenefitsRequest } from "../../../../shared/owed.ts";
+import { BenefitReconciliationComputation, HumanCapitalAgent, PayBenefitsRequest } from "../../../../shared/owed.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { BenefitEnrollment } from "../../../../../records/types/benefit-enrollment.record.ts";
+import { CompensationPlan } from "../../../../../records/types/compensation-plan.record.ts";
 
 // APQC PCF 8.0, element 10504, name: "Deliver employee benefits program"
 // APQC PCF 8.0, element 10504, definition: "Implementing the programs that specify employee benefits, other than salary provided, such as those concerning medical care, death, and disability."
