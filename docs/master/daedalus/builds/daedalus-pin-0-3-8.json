@@ -23,7 +23,7 @@
     "acceptance": [
       "packages/daedalus/src/testing/release-pin-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "849eefa065c8b268f61f4eb51aec9f0d86509246",
     "frozen": [
       "packages/daedalus/src/testing/release-pin-test.ts"
     ],
