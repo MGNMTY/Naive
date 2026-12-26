@@ -1135,6 +1135,7 @@
       "layer": "purpose",
       "function": "products",
       "level": "method",
+      "data": "reference",
       "schema": "packages/naive/src/records/anatomy-framework.schema.json",
       "form": "json",
       "paths": [
@@ -1790,6 +1791,7 @@
       "layer": "system",
       "function": "strategy",
       "level": "method",
+      "data": "reference",
       "schema": "packages/naive/src/records/business-models.schema.json",
       "form": "json",
       "paths": [
@@ -1852,6 +1854,7 @@
       "layer": "system",
       "function": null,
       "level": "method",
+      "data": "reference",
       "schema": "packages/naive/src/records/scaffold.schema.json",
       "form": "json",
       "paths": [
@@ -2290,6 +2293,7 @@
       "layer": "evidence",
       "function": "capabilities",
       "level": "method",
+      "data": "reference",
       "schema": "packages/naive/src/records/design-documents-registry.schema.json",
       "form": "json",
       "paths": [
@@ -2302,6 +2306,7 @@
       "layer": "evidence",
       "function": null,
       "level": "method",
+      "data": "transactional",
       "schema": "packages/naive/src/records/benchmark.schema.json",
       "form": "json",
       "paths": [
@@ -2592,6 +2597,7 @@
       "layer": "operations",
       "function": "marketing-and-sales",
       "level": "method",
+      "data": "reference",
       "schema": "packages/naive/src/records/marketing-matrix.schema.json",
       "form": "json",
       "paths": [
@@ -2678,6 +2684,7 @@
       "layer": "system",
       "function": null,
       "level": "method",
+      "data": "reference",
       "schema": "packages/naive/src/records/need-now.schema.json",
       "form": "json",
       "paths": [
@@ -2697,6 +2704,7 @@
       "layer": "system",
       "function": null,
       "level": "method",
+      "data": "reference",
       "schema": "packages/naive/src/records/venture-packages.schema.json",
       "form": "json",
       "paths": [

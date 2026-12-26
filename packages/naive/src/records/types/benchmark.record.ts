@@ -6,7 +6,7 @@ import type { Benchmark as Record } from "./records.d.ts";
 export const Benchmark = recordType<Record>()({
   id: "benchmark",
   function: null,
-  data: null,
+  data: "transactional",
   route: null,
   paths: [],
   schema: "benchmark.schema.json",

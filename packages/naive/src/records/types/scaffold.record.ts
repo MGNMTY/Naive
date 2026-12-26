@@ -6,7 +6,7 @@ import type { Scaffold as Record } from "./records.d.ts";
 export const Scaffold = recordType<Record>()({
   id: "scaffold",
   function: null,
-  data: null,
+  data: "reference",
   route: null,
   paths: [],
   schema: "scaffold.schema.json",

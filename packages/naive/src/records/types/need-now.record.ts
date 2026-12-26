@@ -6,7 +6,7 @@ import type { NeedNow as Record } from "./records.d.ts";
 export const NeedNow = recordType<Record>()({
   id: "need-now",
   function: null,
-  data: null,
+  data: "reference",
   route: null,
   paths: [],
   schema: "need-now.schema.json",

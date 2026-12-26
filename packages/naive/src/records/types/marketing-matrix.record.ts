@@ -6,7 +6,7 @@ import type { MarketingMatrix as Record } from "./records.d.ts";
 export const MarketingMatrix = recordType<Record>()({
   id: "marketing-matrix",
   function: "marketing-and-sales",
-  data: null,
+  data: "reference",
   route: null,
   paths: [],
   schema: "marketing-matrix.schema.json",

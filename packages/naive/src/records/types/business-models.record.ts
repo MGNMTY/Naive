@@ -6,7 +6,7 @@ import type { BusinessModels as Record } from "./records.d.ts";
 export const BusinessModels = recordType<Record>()({
   id: "business-models",
   function: "strategy",
-  data: null,
+  data: "reference",
   route: null,
   paths: [],
   schema: "business-models.schema.json",

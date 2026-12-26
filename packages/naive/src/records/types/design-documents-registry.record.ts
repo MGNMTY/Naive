@@ -6,7 +6,7 @@ import type { DesignDocumentsRegistry as Record } from "./records.d.ts";
 export const DesignDocumentsRegistry = recordType<Record>()({
   id: "design-documents-registry",
   function: "capabilities",
-  data: null,
+  data: "reference",
   route: null,
   paths: [],
   schema: "design-documents-registry.schema.json",

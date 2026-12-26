@@ -6,7 +6,7 @@ import type { AnatomyFramework as Record } from "./records.d.ts";
 export const AnatomyFramework = recordType<Record>()({
   id: "anatomy-framework",
   function: "products",
-  data: null,
+  data: "reference",
   route: null,
   paths: [],
   schema: "anatomy-framework.schema.json",

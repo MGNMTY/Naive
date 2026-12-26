@@ -6,7 +6,7 @@ import type { VenturePackages as Record } from "./records.d.ts";
 export const VenturePackages = recordType<Record>()({
   id: "venture-packages",
   function: null,
-  data: null,
+  data: "reference",
   route: null,
   paths: [],
   schema: "venture-packages.schema.json",
