@@ -1,10 +1,9 @@
 /** The table a record type gets is worked out from its schema, and nothing is dropped. */
 import assert from "node:assert";
-import { readFileSync } from "node:fs";
+import { readSchema } from "../../../records/index.ts";
 import { copySql, needsExtensions, tableFor, tableSql } from "./table-from-schema.ts";
 
-const schema = (name: string): unknown =>
-  JSON.parse(readFileSync(new URL(`../../../records/${name}.schema.json`, import.meta.url), "utf8"));
+const schema = (name: string): unknown => readSchema(name);
 
 const cases: readonly (readonly [string, () => void])[] = [
   ["every field of the schema becomes a column or waits in rest", () => {

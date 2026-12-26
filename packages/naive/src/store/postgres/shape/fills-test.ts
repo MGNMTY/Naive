@@ -9,6 +9,7 @@ import { startPostgres } from "../postgres-for-tests.ts";
 import { found, makeRecordTables, makeTables } from "../tables.ts";
 import { addedColumns, refillStatements, tableFor } from "./table-from-schema.ts";
 import { readFileSync } from "node:fs";
+import { readSchema } from "../../../records/index.ts";
 
 type Row = Record<string, unknown>;
 const DB = `naive_fills_${process.pid}`, OWNER = "naive_fills_owner", B = "magnanimity";
@@ -27,8 +28,8 @@ await owner.runPromise(makeRecordTables);
 await owner.runPromise(found({ business: { id: B, name: "Magnanimity" }, people: [{ id: `${B}-ada`, name: "Test founder", role: "owner", key: "test-key-ada" }], rights: { owner: { "*": ["read", "write", "approve"] } }, gated: [] }));
 
 // makeTables has already made every record type's table and its copy; this one is the competitor's.
-const schema = JSON.parse(readFileSync(new URL("../../../records/competitor.schema.json", import.meta.url), "utf8"));
-const table = tableFor("competitor", schema);
+const schema = readSchema("competitor");
+const table = tableFor("competitor", schema as never);
 
 const app = ManagedRuntime.make(RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: Redacted.make(pg.url("naive_app", DB)) }))));
 const write = (id: string, base: number, value: Record<string, unknown>) => app.runPromise(Effect.gen(function* () {
