@@ -1,0 +1,61 @@
+{
+  "id": "opportunity-kinds",
+  "realizes": [
+    "C2.3"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-300",
+    "EE-305",
+    "EE-348"
+  ],
+  "no_design": "the Marketing and sales view names the opportunity as a record whose lifecycle model and contract are open work; this adds it on the one way every other record type is put on the graph, and adds no port, table or screen",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "opportunity",
+        "model": "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+        "design_cfg": "Opportunity-design.cfg",
+        "bug_cfgs": [
+          "Opportunity-anyone.cfg",
+          "Opportunity-norecheck.cfg",
+          "Opportunity-logfirst.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "Opportunity-anyone.cfg",
+        "case": "an agent makes none of a person's moves: its write waits for a person",
+        "test": "packages/naive/src/engine/kinds/opportunity-kinds-test.ts"
+      },
+      {
+        "source": "the tables of Build contracts",
+        "case": "every pair of states the table does not allow is refused for a person too",
+        "test": "packages/naive/src/engine/kinds/opportunity-kinds-test.ts"
+      },
+      {
+        "source": "Opportunity-norecheck.cfg",
+        "case": "an opportunity somebody recorded as lost is not won by a write judged before it was lost",
+        "test": "packages/naive/src/interfaces/tests/opportunity-door-test.ts"
+      },
+      {
+        "source": "Opportunity-logfirst.cfg",
+        "case": "a process killed between the record and its timeline line leaves a state the table has, and the next move goes on from it",
+        "test": "packages/naive/src/interfaces/tests/opportunity-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/opportunity-kinds-test.ts",
+      "packages/naive/src/interfaces/tests/opportunity-door-test.ts"
+    ],
+    "skeleton": "set by the next commit",
+    "frozen": [
+      "packages/naive/src/engine/kinds/opportunity-kinds-test.ts",
+      "packages/naive/src/interfaces/tests/opportunity-door-test.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}
