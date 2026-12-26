@@ -1,0 +1,321 @@
+// What the silent activities of 13.10.1 "Develop sustainability capability" are to write.
+// A specification for a person to agree (../../specified.ts). No element or program reads it yet.
+
+import { Contract } from "../../../../records/types/contract.record.ts";
+import { Control } from "../../../../records/types/control.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Goal } from "../../../../records/types/goal.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
+import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
+import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { Policy } from "../../../../records/types/policy.record.ts";
+import { Process } from "../../../../records/types/process.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
+import { ProjectStakeholderRegister } from "../../../../records/types/project-stakeholder-register.record.ts";
+import { Supplier } from "../../../../records/types/supplier.record.ts";
+import { asks, type Specifications, type Unspecified } from "../../specified.ts";
+
+/** A duty the law sets, as test values. Each activity below reads it for a different reason. */
+const testDuty = {
+  id: "test-duty", title: "Test duty: report packaging used each year", kind: "report", authority: "Test authority", basis: "Test rule 2",
+  recurrence: "annual", due_date: "2026-03-31", prep_days: 10, owner: "test-founder", status: "upcoming",
+};
+/** The decision 13.10.1.3 writes, as test values. */
+const testPromises = {
+  id: "what-we-promise-about-people-and-the-environment", question: "What do we promise about people and the environment?",
+  answer: "Test value: we use no packaging that cannot be recycled, and we pay everyone a fair wage", decided_by: "test-founder", decided_at: "2026-01-05T10:00:00Z", status: "decided",
+};
+
+export const writes: Specifications = {
+  "13.10.1.1": {
+    leaves: "Each law, contract or standard on people and the environment that binds the business is asked for as a duty with its source and its proof, and when somebody asks for more than that, one decision says which of those requests will be met too.",
+    writes: [
+      asks({
+        from: "13.10.1.1", wants: Obligation, closes: [1, 6],
+        drawn: ["obligation.title", "contract.terms[].text", "contract.counterparty", "process.name", "process.purpose", "supplier.supplies"], basis: ["contract/test-supply-agreement", "process/test-packing"],
+        saying: "each requirement not yet on record: its name, the law, contract or standard it comes from, who sets it, and the licence or record that would prove it is met. When none is missing, the request says so and asks for that to be confirmed",
+        about: "Test value: the test customer's contract asks for packaging that can be recycled. The proof is the supplier's data sheet. Please also check which packaging law covers a business that packs its own goods.",
+      }),
+      {
+        record: DecisionRecord, act: "create", one: "one decision on the requests that bind nobody by law or contract. It closes no content, because the register lists none for it. It is written all the same: the element says this activity records a decision, and a small business cannot meet every request it gets",
+        only_when: "somebody asked for something that no law or contract requires",
+        fields: {
+          id: { set: "which-requests-we-meet-by-choice" }, question: { set: "Which requests about people and the environment do we meet, though no law or contract makes us?" },
+          options: { written: ["contract.counterparty", "contract.terms[].text", "supplier.name", "process.name"], saying: "each such request, who makes it and which work it would change" },
+          answer: { asked: "Has a customer, lender or neighbour asked for something no contract holds you to? Which of these will you meet?" },
+          reasons: { asked: "Why these, and why not the others?" },
+          decided_by: { asked: "Who made this decision?" }, decided_at: { set: "when the person answered" }, status: { set: "decided" },
+        },
+        example: {
+          id: "which-requests-we-meet-by-choice", question: "Which requests about people and the environment do we meet, though no law or contract makes us?",
+          options: ["Test value: answer the test customer's yearly questions on energy use", "Test value: follow a published standard on reporting", "None for now"],
+          answer: "Test value: answer the test customer's yearly questions on energy use", reasons: [{ claim: "Test value: it takes two hours and the customer buys a third of what we sell", kind: "for" }],
+          decided_by: "test-founder", decided_at: "2026-01-05T10:00:00Z", status: "decided",
+        },
+        closes: [],
+      },
+    ],
+    reads: [
+      {
+        record: Process, for: "what the business does, which decides which laws reach it", needed: true,
+        missing: { wait: "Which laws bind a business depends on what it does. It opens once one process is on record." },
+        good: { id: "test-packing", name: "Test packing", purpose: "Test value: goods reach the customer whole", trigger: "An order is paid", owner: "test-founder", status: "active" },
+        poor: { when: "every process is retired", like: { status: "retired" }, then: { wait: "It opens once the business has one process in use." } },
+        changed: { propose_again: "A process that brings new work, such as handling food or goods from abroad, is checked for new duties. A reworded step is not." },
+        taken_back: { mark: "The duties asked for because of that work are marked. The function that keeps them says whether they still bind." },
+      },
+      {
+        record: Contract, for: "what customers, lenders and partners have written into their contracts", needed: false,
+        missing: { go_on: "Only the law is searched, and the request says that no contract was read." },
+        good: {
+          id: "test-supply-agreement", title: "Test supply agreement", counterparty: "test-customer", contract_type: "supply", status: "issued",
+          terms: [{ id: "packaging", kind: "obligation", text: "All packaging can be recycled", on: "us" }],
+        },
+        poor: { when: "the contract is not signed yet", like: { status: "draft" }, then: { go_on: "Its terms are left out, because they bind nobody until it is signed." } },
+        changed: { propose_again: "A new or changed term on people or the environment is asked for as a duty of its own." },
+        taken_back: { mark: "A duty that came only from that contract is marked, and may end with it." },
+      },
+      {
+        record: Obligation, for: "the duties already on record, so none is asked for twice", needed: false,
+        missing: { go_on: "Every requirement found is asked for, since none is on record yet." },
+        good: testDuty,
+        poor: { when: "it was judged not to apply", like: { status: "not-applicable" }, then: { go_on: "It is not asked for again, unless what the business does has changed since." } },
+        changed: { go_on: "The function that keeps the duty changed it, and there is nothing to ask for." },
+        taken_back: { propose_again: "The requirement is checked at its source once more, and asked for again only if it still binds." },
+      },
+      {
+        record: Supplier, for: "what is bought in, since some duties fall on the business for its suppliers' work", needed: false,
+        missing: { go_on: "Only the business's own work is checked, and the request says so." },
+        good: { id: "test-box-maker", name: "Test box maker", supplies: ["packaging"], status: "approved" },
+        poor: { when: "nothing is bought from them any more", like: { status: "retired" }, then: { go_on: "What they supplied is left out." } },
+        changed: { propose_again: "When they start to supply something new, the duties on that thing are looked for." },
+        taken_back: { mark: "A duty asked for because of that supplier is marked." },
+      },
+    ],
+    left: [
+      { contents: [2, 3, 4, 7], why: "A duty has no field yet for what it asks in plain words, how strongly it binds, whom and what it covers, or when it was last checked against its source. The request says the first three in words." },
+      { contents: [5], why: "It waits for a record of a sustainability subject that lists the duties under it." },
+    ],
+  },
+  "13.10.1.2": {
+    leaves: "For each promise on people and the environment, a goal with a figure, a date, yearly steps and one owner is asked of the strategy function.",
+    writes: [
+      asks({
+        from: "13.10.1.2", wants: Goal, closes: [1, 2, 4, 5, 6, 7], drawn: ["decision-record.answer", "decision-record.id", "obligation.title", "obligation.due_date", "goal.statement"],
+        basis: ["decision-record/what-we-promise-about-people-and-the-environment", "obligation/test-duty"],
+        saying: "for each promise: what will be true, the figure or finished work that shows it, the day it is due, one smaller goal for each year when it takes several, who answers for it, the promise or duty it answers, and the larger goal it serves",
+        about: "Test value: all packaging can be recycled by December 31, 2027. By the end of 2026, half of it by weight. The founder answers for it. It answers our promise on packaging and the test duty to report it.",
+      }),
+    ],
+    reads: [
+      {
+        record: DecisionRecord, for: "what the business has promised, which 13.10.1.3 records", needed: true,
+        missing: { wait: "It opens once 13.10.1.3 has recorded what the business promises. A goal with no promise behind it serves nobody." },
+        good: testPromises,
+        poor: { when: "nobody has answered it yet", like: { status: "open" }, then: { wait: "It opens on the day a person settles the promises." } },
+        changed: { propose_again: "A new or reworded promise brings a new request for its own goal. Goals on the other promises are left alone." },
+        taken_back: { mark: "The request for the goal of that promise is marked. A person says whether the goal is dropped." },
+      },
+      {
+        record: Obligation, for: "the duties a goal helps to meet, and the dates they fix", needed: false,
+        missing: { go_on: "Dates come from what the business can do, and the request says that no duty sets one." },
+        good: testDuty,
+        poor: { when: "the duty does not apply to the business", like: { status: "not-applicable" }, then: { go_on: "No goal is tied to it." } },
+        changed: { mark: "A goal that is due after the duty's new date is marked, because it would come too late." },
+        taken_back: { mark: "A goal that named only that duty is marked. It may still be worth reaching." },
+      },
+      {
+        record: Goal, for: "the larger goals of the business, so each new one serves one of them and none stands twice", needed: false,
+        missing: { go_on: "The goals are asked for with no larger goal above them, and the request says so." },
+        good: { id: "test-main-goal", statement: "Test value: sell to 100 shops by the end of 2027", kind: "venture", status: "active" },
+        poor: { when: "the larger goal was dropped", like: { status: "dropped" }, then: { go_on: "Nothing new is placed under it." } },
+        changed: { go_on: "A new figure in the larger goal does not change what was promised about people and the environment." },
+        taken_back: { mark: "The goals under it are marked, since they need another one to serve." },
+      },
+    ],
+    left: [{ contents: [3], why: "The measure does not exist yet. 13.10.1.4 defines it, and it can do so only once these goals are asked for. 13.10.1.5 then takes the first reading and names it on the measure as the starting point. This function owns measures, so it asks nobody for one." }],
+  },
+  "13.10.1.3": {
+    leaves: "One signed decision says what the business promises about people and the environment, the policy that holds it is asked of risk and compliance, and where people must work differently or a promise could be broken unseen, a short process and a check follow.",
+    writes: [
+      {
+        record: DecisionRecord, act: "create", one: "one decision, signed by the person who may bind the business",
+        fields: {
+          id: { set: "what-we-promise-about-people-and-the-environment" }, question: { set: "What do we promise about people and the environment?" },
+          options: { written: ["obligation.title", "obligation.authority", "goal.statement"], saying: "the promises the business could make, first what the law asks anyway, then what goes further" },
+          answer: { asked: "Which promises do you make? Choose only what you can keep and show." },
+          reasons: { asked: "Why these? What did you leave out, and why?" },
+          decided_by: { asked: "What is your name?" }, decision_maker: { asked: "In what position do you approve this?" },
+          decided_at: { set: "when the person answered" }, status: { set: "decided" },
+        },
+        example: { ...testPromises, options: ["Test value: only what the law asks", "Test value: that, no packaging that cannot be recycled, and a fair wage for everyone"], decision_maker: "founder", reasons: [{ claim: "Test value: customers ask about packaging every week", kind: "for" }] },
+        closes: [8],
+      },
+      {
+        record: Process, act: "create", one: "one process for keeping the promises, added to the work people already do",
+        only_when: "a promise is kept only if people work differently from today",
+        fields: {
+          id: { set: "keep-our-promises" }, name: { set: "Keep our promises on people and the environment" },
+          purpose: { set: "What we promise is what we do" },
+          trigger: { asked: "When does this come up: with every order, every new supplier, or once a month?" },
+          steps: { asked: "What will people do differently to keep these promises, and who does each thing?" },
+          owner: { asked: "Who sees to it that this is done?" }, status: { set: "draft" },
+        },
+        example: {
+          id: "keep-our-promises", name: "Keep our promises on people and the environment", purpose: "What we promise is what we do", trigger: "Test value: before any new packaging is ordered",
+          steps: [{ id: "check-label", do: "Test value: check that the packaging can be recycled", by: "test-operations" }, { id: "keep-proof", do: "Test value: keep the maker's data sheet", by: "test-operations" }], owner: "test-founder", status: "draft",
+        },
+        closes: [4],
+      },
+      asks({
+        from: "13.10.1.3", wants: Policy, closes: [1, 2, 3, 7], drawn: ["obligation.title", "obligation.basis", "policy.title", "policy.rules[].text"], basis: ["decision-record/what-we-promise-about-people-and-the-environment", "obligation/test-duty"],
+        saying: "a policy of one page that holds the promises just signed: what it is for, whom it covers and whether subcontractors are among them, one rule for each promise with the law behind it, and the day it is read again. When a policy already covers the subject, it asks for a new version of that one",
+        about: "Test value: a one page policy on people and the environment for staff and subcontractors. Rule 1: no packaging that cannot be recycled. Rule 2: a fair wage for everyone. To be read again in a year.",
+      }),
+      asks({
+        from: "13.10.1.3", wants: Control, only_when: "a promise could be broken without anyone noticing", closes: [6], drawn: ["obligation.title", "obligation.evidence"], basis: ["decision-record/what-we-promise-about-people-and-the-environment"],
+        saying: "one check for each promise that could be broken without anyone noticing: what is looked at, how often, by whom and what it leaves behind",
+        about: "Test value: once a quarter, someone other than the buyer checks that a data sheet is kept for every kind of packaging on the shelf.",
+      }),
+    ],
+    reads: [
+      {
+        record: Obligation, for: "what the law asks anyway, so no promise falls short of it", needed: false,
+        missing: { go_on: "The founder may promise more than the law asks at any time. The policy request says that no duty was read, and asks for the law to be checked before anyone signs." },
+        good: { ...testDuty, evidence: "Test value: the receipt for last year's report" },
+        poor: { when: "the duty does not apply to the business", like: { status: "not-applicable" }, then: { go_on: "It is not put forward as something the law asks." } },
+        changed: { mark: "The decision is marked when the law now asks for more than was promised." },
+        taken_back: { go_on: "The promise was the business's own as well, and it stands until a person withdraws it." },
+      },
+      {
+        record: Goal, for: "what the business means to become, so its promises do not pull against it", needed: false,
+        missing: { go_on: "The promises rest on the law and on what the founder holds to be right, and the result says that no goal was read." },
+        good: { id: "test-main-goal", statement: "Test value: sell to 100 shops by the end of 2027", kind: "venture", status: "active" },
+        poor: { when: "the goal was dropped", like: { status: "dropped" }, then: { go_on: "No promise is drawn from it." } },
+        changed: { mark: "The decision is marked when the new goal could not be reached without breaking a promise. A person chooses between them." },
+        taken_back: { go_on: "A promise to people outside does not end because a goal inside did." },
+      },
+      {
+        record: Policy, for: "the rules already in force, such as those on safety, so two policies never say different things", needed: false,
+        missing: { go_on: "A first policy is asked for." },
+        good: {
+          id: "test-safety-policy", title: "Test safety policy", topic: "other", purpose: "Test value: nobody is hurt at work", scope: "Test value: everyone who works on site", owner: "test-founder",
+          rules: [{ id: "stop-work", text: "Anyone may stop work that looks unsafe" }], effective_from: "2026-01-01", review_date: "2027-01-01", status: "approved",
+        },
+        poor: { when: "the policy is no longer in force", like: { status: "retired" }, then: { go_on: "Its rules are not counted, and a new policy is asked for." } },
+        changed: { mark: "The decision is marked when a changed rule now says something else than a promise does." },
+        taken_back: { mark: "The promises that leaned on that rule are marked, because nothing written holds staff to them now." },
+      },
+    ],
+    left: [{ contents: [5], why: "A policy names one owner and has no field yet for what each role must do under it. A process written here names who does each step until then." }],
+  },
+  "13.10.1.5": {
+    leaves: "Each goal on people and the environment has a reading of where the business stands today, and when it takes real work to reach, a proposed project with its cost and what it should bring, and an entry for each team or supplier it touches.",
+    writes: [
+      {
+        record: MetricReading, act: "create", one: "one reading for each goal, taken before the work starts",
+        fields: {
+          id: { set: "the measure and the day" }, metric: { copied: "metric.id" }, as_of: { set: "the day the figure is for" }, unit: { copied: "metric.unit" },
+          value: { asked: "Where do you stand on this today, as a figure?" }, source: { asked: "What does that figure come from? Say so if it is a guess." },
+        },
+        example: { id: "packaging-recycled-2025-12-31", metric: "packaging-recycled", as_of: "2025-12-31", unit: "percent", value: 30, source: "Test value: weighed over one week in December" },
+        closes: [2],
+      },
+      {
+        record: Metric, act: "modify", one: "the measure 13.10.1.4 defined for the goal, now naming the reading written above as its starting point. It closes no content here: it holds the starting figure that 13.10.1.2 could not give, because the measure did not exist yet",
+        only_when: "the measure names no starting point yet",
+        fields: { baseline: { set: "the reading written above, and why that one" } },
+        example: { baseline: { reading: "packaging-recycled-2025-12-31", why: "Test value: it is the last figure from before the work starts" } },
+        closes: [],
+      },
+      {
+        record: Project, act: "create", one: "one project for each goal that needs one",
+        only_when: "the work already done will not reach the goal, and more than one small act is needed",
+        fields: {
+          id: { set: "reach and the goal" }, name: { written: ["goal.statement"], saying: "the goal in a few words" },
+          purpose: { written: ["goal.statement", "decision-record.answer"], saying: "what the business gets from reaching the goal, and which promise it keeps" },
+          serves: { computed: ["goal.id", "goal.sources"], by: "the goal, and each policy or duty the goal names as its source" },
+          sponsor: { copied: "goal.owner" }, ends: { copied: "goal.due" },
+          budget: { asked: "How much money may this take? This is what the business has now, and what is left over each month." },
+          benefits: { computed: ["goal.measures", "goal.due", "metric.id"], by: "one line for each measure of the goal, with its target, its day and the metric that shows it. A saving in money is added only when a person names one" },
+          status: { set: "proposed" },
+        },
+        example: {
+          id: "reach-test-packaging-goal", name: "Packaging that can be recycled", purpose: "Test value: keep our promise on packaging, and keep the customers who ask for it",
+          serves: ["test-packaging-goal", "test-people-and-environment-policy"], sponsor: "test-founder", ends: "2026-12-31", budget: { value: 1500, currency: "USD" },
+          benefits: [{ what: "Half of our packaging can be recycled", metric: "packaging-recycled", target: 50, for: "customer", due: "2026-12-31" }], status: "proposed",
+        },
+        closes: [1, 6, 7],
+      },
+      {
+        record: ProjectStakeholderRegister, act: "create", one: "one entry for each team or supplier the project touches",
+        only_when: "the project changes the work of a team or a supplier",
+        fields: {
+          id: { set: "the project and the team or supplier" }, name: { copied: "supplier.name" }, project: { set: "the project written above" },
+          role: { written: ["supplier.supplies"], saying: "what they are to this work" },
+          interest: { asked: "What do they stand to gain or lose by it, as they would say it?" },
+          needs: { asked: "What must they know or be able to do before it starts?" },
+          engagement: { asked: "Do you tell them, ask them, or work on it with them?" }, frequency: { asked: "How often will they hear from you?" },
+          owner: { asked: "Who talks to them?" }, status: { set: "proposed" },
+        },
+        example: {
+          id: "reach-test-packaging-goal-test-box-maker", name: "Test box maker", project: "reach-test-packaging-goal", role: "Supplies the packaging", interest: "Test value: they may lose the order or sell us a better box",
+          needs: "Test value: the weight and the material we want", engagement: "involve", frequency: "once a month", owner: "test-founder", status: "proposed",
+        },
+        closes: [8],
+      },
+    ],
+    reads: [
+      {
+        record: Goal, for: "the goal to reach, its figure, its day and who answers for it", needed: true,
+        missing: { wait: "It opens once a goal asked for by 13.10.1.2 stands. A plan with no goal is only a list of things to do." },
+        good: {
+          id: "test-packaging-goal", statement: "Test value: half of our packaging can be recycled", kind: "function", status: "active", due: "2026-12-31", owner: "test-founder",
+          measures: [{ id: "share", statement: "Share of packaging that can be recycled", target: 50, unit: "percent" }], sources: ["policy/test-people-and-environment-policy"],
+        },
+        poor: { when: "no person has taken the goal on yet", like: { status: "proposed" }, then: { wait: "It opens when a person makes the goal active, so no work is planned for a goal nobody chose." } },
+        changed: { mark: "The project is marked when the figure or the day moved. A person says whether the plan can still reach it." },
+        taken_back: { mark: "The project is marked before more is spent on it, because its reason is gone." },
+      },
+      {
+        record: Metric, for: "how the goal is measured, which 13.10.1.4 defines", needed: true,
+        missing: { wait: "It opens once 13.10.1.4 has defined the measure. Without it nobody can say where the business stands." },
+        good: { id: "packaging-recycled", name: "Packaging that can be recycled", information_need: "Test value: how much of our packaging can be recycled?", kind: "derived", attribute: "share by weight", unit: "percent", status: "active" },
+        poor: { when: "the measure is retired", like: { status: "retired" }, then: { ask: "Which measure takes its place for this goal?" } },
+        changed: { propose_again: "Where the business stands is read again by the new definition. The old reading is kept and not compared with it." },
+        taken_back: { mark: "The first reading and the project's targets are marked, since nothing measures them now." },
+      },
+      {
+        record: DecisionRecord, for: "the promise that the goal keeps", needed: false,
+        missing: { go_on: "The purpose rests on the goal alone, and the result says that no promise was read." },
+        good: testPromises,
+        poor: { when: "nobody has settled it yet", like: { status: "open" }, then: { go_on: "The purpose does not call it a promise." } },
+        changed: { mark: "The purpose is marked when the promise it names was reworded. The work may go on." },
+        taken_back: { mark: "The project is marked, so a person says whether the goal is still worth its cost." },
+      },
+      {
+        record: MoneySummary, for: "what the business can pay, shown beside the question on cost", needed: false,
+        missing: { go_on: "The cost is asked for without it, and the result says that nobody checked whether the business can pay." },
+        good: { source: "records", as_of: "2025-12-31T00:00:00Z", cash: { amount: 2000000, currency: "USD" }, runway_months: 9 },
+        poor: { when: "the money runs out within three months", like: { runway_months: 2 }, then: { go_on: "The project is still written, and the question on cost says how few months of money are left." } },
+        changed: { go_on: "The money allowed was a person's choice. When it runs short, finance raises it, not this plan." },
+        taken_back: { go_on: "The person chose the amount, and it does not rest on that summary alone." },
+      },
+      {
+        record: Supplier, for: "whose goods or work the project would change", needed: false,
+        missing: { go_on: "The entries cover only the business's own teams, named by the person asked, and the result says that no supplier was read." },
+        good: { id: "test-box-maker", name: "Test box maker", supplies: ["packaging"], status: "approved" },
+        poor: { when: "the business has stopped ordering from them", like: { status: "suspended" }, then: { go_on: "No entry is written for them while orders are stopped." } },
+        changed: { mark: "Their entry is marked when they no longer supply what the project changes." },
+        taken_back: { mark: "Their entry is marked, and the project is too when it depends on them." },
+      },
+    ],
+    left: [
+      { contents: [3], why: "The goal already holds its target and its day, asked for by 13.10.1.2. The project points at the goal, and asking for it twice would make two." },
+      { contents: [4, 5], why: "They wait for a record of a project's plan, with each step, its day and who does it." },
+    ],
+  },
+};
+
+export const unspecified: readonly Unspecified[] = [];
