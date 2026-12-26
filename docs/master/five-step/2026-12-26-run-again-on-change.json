@@ -102,6 +102,11 @@
       "paths": "docs/decisions/EE-582.json",
       "verdict": "add",
       "why": "Torian's yes to the six choices, a seventh answer beside EE-543's six among them."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/registry.ts",
+      "verdict": "keep",
+      "why": "Registers the counting check beside the others the canary runs."
     }
   ]
 }
