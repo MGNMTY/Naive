@@ -15,10 +15,10 @@
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect, Schema } from "effect";
-import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { Files, readJson, writeJson } from "../../../kernel/src/ports/fs.ts";
-import { runProcess } from "../../../kernel/src/ports/process.ts";
-import { describe, runMain } from "../../../kernel/src/ports/run.ts";
+import { CannotRun } from "../../../effect-base/src/errors.ts";
+import { Files, readJson, writeJson } from "../../../effect-base/src/fs.ts";
+import { runProcess } from "../../../effect-base/src/process.ts";
+import { describe, runMain } from "../../../effect-base/src/run.ts";
 import { dispatchRule } from "../rules/dispatch.ts";
 import { RULES } from "../rules/registry.ts";
 import { loadCorpus } from "../testing/runner.ts";
