@@ -1,0 +1,88 @@
+{
+  "id": "openshell-documented-commands",
+  "realizes": [
+    "D4",
+    "C5"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-300",
+    "EE-305"
+  ],
+  "no_design": "a fix: the worker kind and its sandbox rules are on main (docs/master/D4-durability-cluster-and-workers/kinds/worker.json), and the commands that carry them out did not exist in the OpenShell version the policies are written for",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "worker",
+        "model": "docs/master/D4-durability-cluster-and-workers/models/sandbox-sync",
+        "design_cfg": "Sync.cfg",
+        "bug_cfgs": [
+          "SyncNoLock.cfg",
+          "SyncLateLog.cfg",
+          "SyncNoWait.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "packages/naive/src/engine/agents/openshell-bridge.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs.nvidia.com/openshell/v0.1.11/how-it-works/sandboxes/overview",
+        "case": "a command or a flag the documentation does not have is refused, by the stand-in as by the real command line",
+        "test": "packages/naive/src/engine/agents/openshell-bridge-test.ts"
+      },
+      {
+        "source": "Sync.tla EveryLiveSandboxIsLogged",
+        "case": "a create that fails after OpenShell made the sandbox leaves none, because its name was logged first",
+        "test": "packages/naive/src/engine/agents/openshell-bridge-test.ts"
+      },
+      {
+        "source": "Sync.tla AtMostOneRunning",
+        "case": "a sync killed while OpenShell is still asked for the sandbox: what arrives later is deleted by the next sync",
+        "test": "packages/naive/src/interfaces/tests/openshell-sync-test.ts"
+      },
+      {
+        "source": "docs.nvidia.com/openshell/v0.1.11/how-it-works/providers/profiles",
+        "case": "a policy change attaches the provider of a tool a person connected and detaches the one of a tool they revoked",
+        "test": "packages/naive/src/interfaces/tests/connection-revoked-test.ts"
+      },
+      {
+        "source": "docs.nvidia.com/openshell/v0.1.11/how-it-works/policies/advisor",
+        "case": "a new policy drops an approved rule and leaves it approved: the rule is rejected and approved again",
+        "test": "packages/naive/src/interfaces/tests/connection-revoked-test.ts"
+      },
+      {
+        "source": "docs.nvidia.com/openshell/v0.1.11/how-it-works/policies/advisor",
+        "case": "an agent writes lines into its rationale that look like OpenShell's own: that rule, or the whole listing, is refused",
+        "test": "packages/naive/src/engine/agents/openshell-proposals-test.ts"
+      },
+      {
+        "source": "docs.nvidia.com/openshell/v0.1.11/how-it-works/policies/advisor",
+        "case": "a rule that changed after a person allowed it is not approved",
+        "test": "packages/naive/src/engine/agents/openshell-proposals-test.ts"
+      },
+      {
+        "source": "docs.nvidia.com/openshell/v0.1.11/how-it-works/policies/advisor",
+        "case": "a gateway that approves rules by itself keeps no sandbox of ours",
+        "test": "packages/naive/src/engine/agents/openshell-proposals-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/agents/openshell-bridge-test.ts",
+      "packages/naive/src/engine/agents/openshell-proposals-test.ts",
+      "packages/naive/src/interfaces/tests/openshell-sync-test.ts",
+      "packages/naive/src/interfaces/tests/connection-revoked-test.ts"
+    ],
+    "skeleton": "50faa25bbcc78b7aff29af68bc485e51a950d583",
+    "frozen": [
+      "packages/naive/src/engine/agents/openshell-bridge-test.ts",
+      "packages/naive/src/engine/agents/openshell-proposals-test.ts",
+      "packages/naive/src/interfaces/tests/openshell-sync-test.ts",
+      "packages/naive/src/interfaces/tests/connection-revoked-test.ts",
+      "packages/naive/src/engine/agents/openshell-for-tests.ts"
+    ],
+    "agreed_by": "not agreed yet"
+  }
+}

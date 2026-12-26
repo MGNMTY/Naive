@@ -48,7 +48,7 @@ SyncCreate == /\ pending # <<>> /\ Head(pending) = "create" /\ nextId <= MaxIds
               /\ logged' = logged \cup {nextId} /\ current' = nextId /\ nextId' = nextId + 1
               /\ pending' = Tail(pending) /\ UNCHANGED <<status, token>>
 
-\* openshell sandbox create succeeds, then policy apply or provider attach fails.
+\* openshell makes the sandbox, and its create then fails, or the settings it answers are not ones a worker may start under.
 \* The hook throws, nothing is logged, and the action stays pending for the next sync.
 SyncCreateHalfFails == /\ pending # <<>> /\ Head(pending) = "create" /\ nextId <= MaxIds
               \* The fix: the hook deletes the sandbox it made before it reports the failure.

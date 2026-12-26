@@ -46,7 +46,7 @@ Built (each checked against this base; file and line):
 
 The head comment of kinds/connection.ts listed it as not built, and that is corrected.
 
-Missing before the lock was built (items 1 to 3 are now built, and 4 to 7 are not):
+Missing before the lock was built (items 1 to 3 and 7 are now built, and 4 to 6 are not):
 
 1. Three states (built: `toolStandings`). `toolFills` counts only `connected` as filled, and [anatomy/business.ts](../../../packages/naive/src/engine/anatomy/business.ts) line 154 folds `failing` into `declared`, so nothing tells bound from degraded.
 2. A function from an element to its tool state (built: `toolLocksOf`). Nothing read an element's mechanism to find its role's tools.
@@ -54,7 +54,7 @@ Missing before the lock was built (items 1 to 3 are now built, and 4 to 7 are no
 4. An element module that names a role by handle, as EE-483 asks of every reference.
 5. Anything that fires `fail` or `recover` on a connection: the kind has no timers (its own comment, line 22), and no caller was found.
 6. A widening that asks for tooling through its own block: the permission kind lists it as not built (line 47).
-7. A policy read again when its inputs change. `policyFor` runs when the bridge creates a sandbox ([openshell-bridge.ts](../../../packages/naive/src/engine/agents/openshell-bridge.ts), line 555, applied once with `policy apply`, line 376) and when it builds the boundary for pending proposals (line 849). Nothing reads it again when a connection fails or is revoked, or when tooling narrows, so a running sandbox keeps the policy it was created with. Found by reading the code, not by a run.
+7. A policy read again when its inputs change (built: `settlePolicy` in [openshell-bridge.ts](../../../packages/naive/src/engine/agents/openshell-bridge.ts)). `policyFor` ran only when the bridge created a sandbox and when it built the boundary for pending proposals, so a running sandbox kept the policy it was created with. Each `naive workers sandbox sync` now asks it again, and `openshell policy set` gives the sandbox the new policy.
 
 ## 3. Two shapes
 

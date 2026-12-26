@@ -2,11 +2,11 @@
 // openshell-bridge.ts reads the pending rules, files the decisions and applies a person's answer.
 //
 //   proposalClass(target, connections)   the decision class for one blocked request
-//   parsePending(stdout)                  the rules `openshell rule get --status pending` printed
+//   parsePending(stdout)                  the rules `openshell rule get <sandbox>` printed
 //   decisionIdFor(worker, hash)           sandbox-<worker>-<hash>
 //   proposalNote(evidence, rule)          the decision note: the prover verdict, then the rule
 //   applyChoice(decision)                 approve, reject, wait or skip
-//   automaticApprovalOn(stdout)           whether this OpenShell approves rules by itself
+//   approvalIsManual(stdout)              whether `openshell settings get <sandbox>` says a person approves each rule
 //
 // The class is spend-money for a payment host or a payment action, public-commitment for a send,
 // post or publish, and legal-or-terms for a signature or a terms acceptance. Anything else is
@@ -14,13 +14,15 @@
 // Where a connection's endpoints name the host, the class is that connection's action instead.
 // The connection record stores endpoints (EE-304). This function reads them.
 //
+// `rule get` prints text and has no JSON form. The agent writes the rationale in it, line breaks included, so a rule is
+// read only when the count in the first line and one of each field hold, and a listing an agent has written fields into
+// is refused whole. A rule names one host here: one that names more is left for a person to answer in OpenShell.
+//
 // A pending rule is a REST rule (an action and a path) or an MCP rule (protocol mcp, an MCP method and, for
-// tools/call, a tool name). An MCP rule's tool is read as words too, so a tool named send_email is a
+// tools/call, a tool name when OpenShell prints one). An MCP rule's tool is read as words too, so a tool named send_email is a
 // public-commitment, and its candidate policy for the prover is an mcp endpoint allowing that method and tool.
 //
 // An approved rule widens network reach only. Nothing here changes worker.writes.
-
-import { createHash } from "node:crypto";
 
 /** Widening permissions. governance/decision-rights.json, class security-loosening. */
 export const REACH_CLASS = "security-loosening";
@@ -47,17 +49,21 @@ export type ConnectionForClass = {
 };
 
 export type PendingRule = {
+  /** OpenShell's id of the rule, its `Chunk`, which approve and reject take. */
   readonly hash: string;
+  readonly status: string;
   readonly host: string;
-  /** rest for an HTTP rule, mcp for an MCP rule (OpenShell's `protocol: mcp`). */
+  readonly port: number;
+  /** rest for an HTTP rule or a plain connection, mcp for an MCP rule (OpenShell's `protocol: mcp`). */
   readonly protocol: "rest" | "mcp";
-  /** The HTTP method of a rest rule, or the MCP method of an mcp rule, such as tools/call. */
+  /** The HTTP method of a rule that allows one, the MCP method of an mcp rule, or what OpenShell printed of the rest. */
   readonly action: string;
   readonly path: string;
-  /** The tool an mcp tools/call rule names, else empty. */
+  /** The tool an mcp tools/call rule names, else empty. OpenShell drops a tool an agent names and lists the rule for any tool. */
   readonly tool: string;
+  /** Everything the rule allows, as OpenShell printed it: the host, the requests and the programs. */
   readonly rule: string;
-  readonly yaml: string | null;
+  readonly binaries: readonly string[];
 };
 
 export type ApplyChoice =
@@ -130,10 +136,6 @@ function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function hashOf(value: unknown): string {
-  return createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 16);
-}
-
 function slug(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "");
 }
@@ -143,45 +145,52 @@ export function decisionIdFor(worker: string, hash: string): string {
   return `sandbox-${worker}-${slug(hash)}`;
 }
 
-function oneRule(value: unknown, index: number): PendingRule | string {
-  if (!isRecord(value)) return `pending rule ${index} is not an object`;
-  const host = text(value.host);
-  if (!host) return `pending rule ${index} names no host`;
-  const protocol = text(value.protocol).toLowerCase() === "mcp" ? "mcp" : "rest";
-  const action = text(value.action) || text(value.method) || (protocol === "mcp" ? "tools/call" : "get");
-  const path = text(value.path);
-  const params = isRecord(value.params) ? value.params : {};
-  const tool = protocol === "mcp" ? text(value.tool) || text(params.name) : "";
-  const rule = text(value.rule) || (protocol === "mcp" ? `mcp ${action}${tool ? ` ${tool}` : ""} ${host}${path}` : `${action} ${host}${path}`);
-  const yaml = text(value.yaml) || null;
-  const given = text(value.hash) || text(value.id);
-  // A rest rule hashes as it always did, so a rule filed before MCP rules keeps its decision id.
-  const hash = given ? slug(given).slice(0, 64) : hashOf(protocol === "mcp" ? { host, protocol, action, path, tool, rule } : { host, action, path, rule });
-  if (!hash) return `pending rule ${index} has no hash`;
-  return { hash, host, protocol, action, path, tool, rule, yaml };
+const FIELD = /^ {2}(Chunk|Status|Rule|Endpoints|Binaries): (.*)$/;
+/** An action that is a plain connection, whose requests OpenShell does not read. */
+const ANY_REQUEST = "any request";
+
+/** One rule of a listing, or why it cannot be read. `id` is its chunk and `fields` its other lines. */
+function ruleOf(id: string, fields: ReadonlyMap<string, readonly string[]>): PendingRule | string {
+  const one = (name: string): string | null => (fields.get(name)?.length === 1 ? fields.get(name)?.[0] ?? null : null);
+  const status = one("Status"), endpoints = one("Endpoints"), binaries = one("Binaries");
+  if (!/^[0-9a-f-]{1,64}$/.test(id) || status === null || one("Rule") === null || endpoints === null || binaries === null) return `network rule ${id} does not read as one rule: an agent may have written into it. Read it with openshell rule get`;
+  const only = /\], \S+:\d+ \[/.test(endpoints) ? null : /^(\S+):(\d+) \[(.*)\]$/.exec(endpoints);
+  if (!only) return `network rule ${id} does not name one host: ${endpoints}. Answer it with openshell rule approve or reject`;
+  const [, host = "", port = "", allows = ""] = only;
+  const [, kind = "", said = ""] = /^(L4|L7 [a-z-]+|mcp)(?:, (.*))?$/.exec(allows) ?? [], mcp = kind === "mcp";
+  const request = (mcp ? /^allow (\S+) ([^\s,]+)$/ : /^allow ([A-Z]+) (\/[^\s,]*)$/).exec(said);
+  return {
+    hash: id, status, host, port: Number(port), protocol: mcp ? "mcp" : "rest",
+    action: request?.[1] ?? (kind === "L4" ? ANY_REQUEST : said || allows), path: mcp ? "" : request?.[2] ?? "", tool: mcp && request?.[2] !== "*" ? request?.[2] ?? "" : "",
+    rule: `${endpoints} for ${binaries}`, binaries: binaries.split(", "),
+  };
 }
 
-/** The pending rules a `openshell rule get --status pending` printed, or why it could not be read. */
-export function parsePending(stdout: string): { ok: true; rules: PendingRule[] } | { ok: false; error: string } {
-  const trimmed = stdout.trim();
-  if (!trimmed) return { ok: true, rules: [] };
-  let parsed: unknown;
-  try { parsed = JSON.parse(trimmed); } catch { return { ok: false, error: "pending rules are not JSON" }; }
-  const rows = Array.isArray(parsed) ? parsed : [parsed];
-  const rules: PendingRule[] = [];
-  for (let i = 0; i < rows.length; i++) {
-    const rule = oneRule(rows[i], i);
-    if (typeof rule === "string") return { ok: false, error: rule };
-    rules.push(rule);
+/**
+ * The rules `openshell rule get <sandbox>` printed, with or without --status, and a line for each it holds that cannot be
+ * read as one rule. A listing whose own count does not match its rules is refused whole.
+ */
+export function parsePending(stdout: string): { ok: true; rules: PendingRule[]; unread: string[] } | { ok: false; error: string } {
+  const [first = "", ...lines] = stdout.trimEnd().split("\n");
+  if (first.startsWith("No network rules for sandbox ")) return { ok: true, rules: [], unread: [] };
+  const count = /^Network Rules:\s+\(version \d+, (\d+) chunks?\)$/.exec(first)?.[1];
+  if (count === undefined) return { ok: false, error: `openshell rule get printed no list of rules: ${JSON.stringify(first.slice(0, 80))}` };
+  const blocks: { id: string; fields: Map<string, string[]> }[] = [];
+  for (const line of lines) {
+    const [, name = "", value = ""] = FIELD.exec(line) ?? [];
+    if (name === "Chunk") blocks.push({ id: value, fields: new Map() });
+    else if (name) blocks.at(-1)?.fields.set(name, [...blocks.at(-1)?.fields.get(name) ?? [], value]);
   }
-  return { ok: true, rules };
+  if (blocks.length !== Number(count)) return { ok: false, error: `openshell rule get says it lists ${count} network rules and ${blocks.length} read as one: an agent may have written into the list, so none is taken from it` };
+  const read = blocks.map((b) => ruleOf(b.id, b.fields));
+  return { ok: true, rules: read.filter((r) => typeof r !== "string"), unread: read.filter((r) => typeof r === "string") };
 }
 
 const RULE_MARK = "Rule: ";
 
 /** The note a filed decision carries: the prover verdict on the first line, then the rule. */
 export function proposalNote(evidence: string, rule: PendingRule): string {
-  const body = { hash: rule.hash, host: rule.host, ...(rule.protocol === "mcp" ? { protocol: rule.protocol, tool: rule.tool } : {}), action: rule.action, path: rule.path, rule: rule.rule };
+  const body = { hash: rule.hash, host: rule.host, port: rule.port, ...(rule.protocol === "mcp" ? { protocol: rule.protocol, tool: rule.tool } : {}), action: rule.action, path: rule.path, rule: rule.rule, binaries: rule.binaries };
   return `Evidence: ${evidence}\n${RULE_MARK}${JSON.stringify(body)}`;
 }
 
@@ -197,8 +206,12 @@ export function ruleFromNote(note: string): PendingRule | null {
   if (!line) return null;
   let parsed: unknown;
   try { parsed = JSON.parse(line.slice(RULE_MARK.length)); } catch { return null; }
-  const rule = oneRule(parsed, 0);
-  return typeof rule === "string" ? null : rule;
+  if (!isRecord(parsed) || !text(parsed.hash) || !text(parsed.host)) return null;
+  return {
+    hash: text(parsed.hash), status: "pending", host: text(parsed.host), port: typeof parsed.port === "number" ? parsed.port : 443,
+    protocol: parsed.protocol === "mcp" ? "mcp" : "rest", action: text(parsed.action), path: text(parsed.path), tool: text(parsed.tool), rule: text(parsed.rule),
+    binaries: Array.isArray(parsed.binaries) ? parsed.binaries.filter((b) => typeof b === "string") : [],
+  };
 }
 
 /** What the bridge does with a decision. A recorded one is skipped. An open one waits. */
@@ -225,55 +238,25 @@ export function proverEvidence(verdict: string | null | undefined): string {
   return text ? text : "not checked";
 }
 
-/**
- * Whether this stdout says OpenShell will approve a rule with no person.
- * Anything else, including an empty answer and a command that failed, is off.
- */
-export function automaticApprovalOn(stdout: string): boolean {
-  const text = stdout.trim().toLowerCase();
-  if (text === "true" || text === "on" || text === "yes") return true;
-  try {
-    const parsed: unknown = JSON.parse(stdout);
-    if (parsed === true) return true;
-    if (!isRecord(parsed)) return false;
-    const value = parsed.automatic_approval ?? parsed.auto_approve;
-    return value === true || value === "true" || value === "on";
-  } catch {
-    return false;
-  }
+/** Whether `openshell settings get <sandbox>` says that a person approves each network rule. Anything it does not say is no. */
+export function approvalIsManual(stdout: string): boolean {
+  const modes = [...stdout.matchAll(/^\s*proposal_approval_mode = (\S+) \(/gm)].map((m) => m[1]);
+  return modes.length === 1 && (modes[0] === "manual" || modes[0] === "<unset>");
 }
 
-/** A candidate policy for the prover when the rule did not bring its own YAML. */
-export function candidateYaml(rule: PendingRule): string {
-  if (rule.yaml) return rule.yaml.endsWith("\n") ? rule.yaml : `${rule.yaml}\n`;
-  if (rule.protocol === "mcp") return [
-    "version: 1",
-    "network_policies:",
-    "  proposed:",
-    "    endpoints:",
-    `      - host: ${JSON.stringify(rule.host)}`,
-    ...(rule.path ? [`        path: ${JSON.stringify(rule.path)}`] : []),
-    "        protocol: mcp",
-    "        enforcement: enforce",
-    "        rules:",
-    "          - allow:",
-    `              method: ${JSON.stringify(rule.action)}`,
-    ...(rule.tool ? [`              tool: ${JSON.stringify(rule.tool)}`] : []),
-    "",
-  ].join("\n");
+/** A policy with this rule alone, for the prover, or null for a rule whose requests are not one method and path. */
+export function candidateYaml(rule: PendingRule): string | null {
+  const allow = rule.protocol === "mcp"
+    ? ["        rules:", "          - allow:", `              method: ${JSON.stringify(rule.action)}`, ...(rule.tool ? [`              tool: ${JSON.stringify(rule.tool)}`] : [])]
+    : ["        rules:", "          - allow:", `              method: ${JSON.stringify(rule.action)}`, `              path: ${JSON.stringify(rule.path)}`];
+  const access = /^access=([a-z-]+)$/.exec(rule.action)?.[1];
+  const read = [`        protocol: ${rule.protocol}`, "        enforcement: enforce"];
+  const requests = rule.action === ANY_REQUEST ? [] : access ? [...read, `        access: ${access}`] : rule.path || (rule.protocol === "mcp" && !/\s/.test(rule.action)) ? [...read, ...allow] : null;
+  if (!requests) return null;
   return [
-    "version: 1",
-    "network_policies:",
-    "  proposed:",
-    "    endpoints:",
-    `      - host: ${JSON.stringify(rule.host)}`,
-    "        protocol: rest",
-    "        enforcement: enforce",
-    "        rules:",
-    "          - allow:",
-    `              method: ${JSON.stringify(rule.action || "GET")}`,
-    `              path: ${JSON.stringify(rule.path || "/")}`,
-    "",
+    "version: 1", "network_policies:", "  proposed:", "    endpoints:", `      - host: ${JSON.stringify(rule.host)}`, `        port: ${rule.port}`,
+    ...requests,
+    ...(rule.binaries.length ? ["    binaries:", ...rule.binaries.map((b) => `      - path: ${JSON.stringify(b)}`)] : []), "",
   ].join("\n");
 }
 

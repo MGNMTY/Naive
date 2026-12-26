@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
-  "anchor": "2a3e6be79488516d",
-  "owner": "F-sandbox-mcp",
-  "text": "- **Not built:** finding a sandbox whose sync was killed while OpenShell was still making it, because its id was never printed. That needs the bridge to choose the sandbox's name."
-}
