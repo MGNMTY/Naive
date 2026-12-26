@@ -1,20 +1,16 @@
 // What each input says its element does when the record it read gets a new version, counted.
 //   node packages/naive/src/checks/check-inputs-on-change.ts [--json]
 //
-// EE-543 asks every input to say beside itself what its element does when the input is changed. The proposed shape is
-// `changed` on an input (../functions/metamodel/element.ts, InputOnChange): raise it at the next phase gate, run again
-// at once, or leave it alone. This check reads every input an element's own inputs slot states, declared, proposed or
-// verified, and counts the ones that state nothing. An input a rule works out is not counted, because its element
-// states none.
+// EE-543 asks every input to say beside itself what its element does when the input is changed. It says so in
+// `changed` (../functions/metamodel/element.ts, Input, EE-582): raise it at the next phase gate, run again at once, or
+// leave it alone. An input that states nothing is raised at the next phase gate. This check reads every input an
+// element's own inputs slot states, declared, proposed or verified, and counts the ones that state nothing. An input a
+// rule works out is not counted, because its element states none.
 //
 // It fails when:
 //   - an input states an answer that is not one of the three;
-//   - the count of inputs that state nothing is above the baseline below, once an element can state an answer.
-//
-// It does not fail a higher count today. The proposal is not built, so Input has no `changed` field and no element can
-// lower the count; a baseline nobody can lower would refuse every pull request that fills an element's inputs. So the
-// count is reported, as check-record-obligations.ts reports the retention period no field holds yet. From the change
-// that puts `changed` on Input the baseline is held and may only shrink (EE-409).
+//   - the count of inputs that state nothing is above the baseline below, which may only shrink (EE-409). So a new
+//     input says what its element does. The count is held only while Input carries `changed`.
 //
 // What it does not prove: that an answer an input states is the right one for that input.
 
@@ -23,7 +19,7 @@ import { CannotRun } from "../core/effect/errors.ts";
 import { runMain } from "../core/effect/run.ts";
 import { Input, ON_CHANGE, valueOf, type Element, type InputOnChange, type OnChange } from "../functions/metamodel/element.ts";
 
-/** The inputs that stated nothing when this check started (2026-12-26). It may only shrink once an element can state an answer. */
+/** The inputs that stated nothing when this check started (2026-12-26). It may only shrink. */
 export const BASELINE = 6276;
 
 /** The inputs an element's own inputs slot states: declared, proposed or verified. A hole or a rule states none. Pure. */

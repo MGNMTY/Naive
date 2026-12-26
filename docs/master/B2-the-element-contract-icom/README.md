@@ -202,11 +202,11 @@ Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its l
 1. A parse waiting for a person's confirmation, and an arrow reported for a person to confirm against its default kind, are person waits ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)). The element builds against its last confirmed version meanwhile.
 2. Two amendments to one contract at once: the first to land wins, and the second is rebased on it and checked again before it lands.
 
-### When a record an element read changes (proposed)
+### When a record an element read changes
 
-Proposed, not agreed: the open choices are in [the build record](../builds/run-again-on-change.json) (`open_choices`). A master record keeps dated versions ([B7 4.8](../B7-ownership-and-master-records/README.md#48-a-master-record-keeps-the-period-each-version-held)), so the store can say an element read version 1 of a record now at version 2. Each input would say what its element does then ([EE-543](../../decisions/EE-543.json)), as `changed`: `raise-at-gate` (a person sees it at the next phase gate, [C1 3.1](../C1-the-venture-and-the-13-functions/README.md#31-revisiting-a-record-at-a-phase-gate); the proposed default), `run-again` (one run for one change, only where a stale fact costs money or breaks a commitment) or `leave` (a snapshot by design, recorded as an answer). Starting the run belongs to the run mechanism ([B15](../B15-programs/README.md)). A run standing at a question, and how a run starts again, are [#1809](https://github.com/MGNMTY/Naive/pull/1809)'s.
+Each input says what its element does when its record gets a new version, as `changed` ([EE-582](../../decisions/EE-582.json)): `raise-at-gate` (a person sees it at the next phase gate, [C1 3.1](../C1-the-venture-and-the-13-functions/README.md#31-revisiting-a-record-at-a-phase-gate)), `run-again` (one run for one change, only where a person wrote it) or `leave` (a snapshot by design, recorded as an answer). An input that states nothing takes `raise-at-gate`. Built: [record-changed.ts](../../../packages/naive/src/functions/metamodel/record-changed.ts), one answer for every element that read the record and the raised items no person answered; `naive sets-off --write <record type>` prints the answers, and `check-inputs-on-change` holds the 6,276 inputs that state nothing to a count that may only shrink.
 
-Not built (owner F-master): `changed` on an element's input, and the answers it gives. The shape is [record-changed.ts](../../../packages/naive/src/functions/metamodel/record-changed.ts) with failing tests beside it; `check-inputs-on-change` counts 6,276 inputs that state nothing.
+Not built (owner F-master): asking for the answers when a record is written, raising an item at a gate ([C1](../C1-the-venture-and-the-13-functions/gate-revisit.md)) and starting the run ([B15](../B15-programs/README.md)). A run standing at a question, and how a run starts again, are [#1809](https://github.com/MGNMTY/Naive/pull/1809)'s.
 
 ## 6. Relationships
 
@@ -258,7 +258,7 @@ sequenceDiagram
 
 Person decisions: Human capital's suspension, and later a person accepts or rejects the draft. Failure path: without the door's check (MechanismBinding-nodoorcheck) Ada's write lands after her holding was suspended, the trace of 4 steps in the model's README. End state: the task is done by a held actor, and every admitted act names a holding that was held when it arrived. A second failure, the MechanismBinding-anyholder bug path: if the door admitted a decide act from any holder, the worker W, which holds the role, could settle the budget in 3 steps; the door admits a decide act only from a person holder, so W's decide is held as a draft for Ada or another person holder.
 
-Proposed scenario ([record-changed](models/record-changed/README.md)): element b read version 1 of a record and a person writes version 2. Each mistake is one bug path. b's input states nothing and nothing is recorded (`RecordChangedSilence.cfg`). The ask arrives twice and b runs twice (`RecordChangedTwice.cfg`). b's run replaces a result a person approved (`RecordChangedOverwrite.cfg`). b wrote version 2 itself and is asked to run for it (`RecordChangedSelfStart.cfg`). The phase is left with b's item unanswered (`RecordChangedLostAtGate.cfg`). End state as proposed: b has one recorded answer and at most one run, and an approved result stands with the new one beside it.
+Second scenario ([record-changed](models/record-changed/README.md)): element b read version 1 of a record and a person writes version 2. Each mistake is one bug path. b's input states nothing and nothing is recorded (`RecordChangedSilence.cfg`). The ask arrives twice and b runs twice (`RecordChangedTwice.cfg`). b's run replaces a result a person approved (`RecordChangedOverwrite.cfg`). b wrote version 2 itself and is asked to run for it (`RecordChangedSelfStart.cfg`). The phase is left with b's item unanswered (`RecordChangedLostAtGate.cfg`). End state: b has one recorded answer and at most one run, and an approved result stands with the new one beside it.
 
 ## 8. Models
 
@@ -267,7 +267,7 @@ Proposed scenario ([record-changed](models/record-changed/README.md)): element b
 | [version-pin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla) | A contract change never reaches a run part way (Contract versions) | as its README says |
 | [person-wait](../B15-programs/models/person-wait/PersonWait.tla) | A parse waiting for a person has a deadline and a delegate (Waits and endings) | as its README says |
 | [mechanism-binding](models/mechanism-binding/README.md) | A performer is an actor with a held holding at the act, and only a person decides (Mechanism) | design holds (60 distinct states); nodoorcheck breaks in 4 steps and anyholder breaks in 3 steps |
-| [record-changed](models/record-changed/README.md) | Proposed: every reader of a changed record has one answer, one change is one run, an approved result is not replaced | `RecordChanged.cfg` holds (68,160 distinct states); five sabotage configs break, walked in the Runtime view |
+| [record-changed](models/record-changed/README.md) | Every reader of a changed record has one answer, one change is one run, an approved result is not replaced | `RecordChanged.cfg` holds (68,160 distinct states); five sabotage configs break, walked in the Runtime view |
 
 ## 9. Quality
 
@@ -298,6 +298,7 @@ Proposed scenario ([record-changed](models/record-changed/README.md)): element b
 | Torian, 2026-12-21 05:31Z (message cmsg_01TRojivaFzywKqAKrsycdv8CRXHhHFHXcD5wNKhJqZSyK) | A connection requirement's state is derived from the `connection` kind, never stored; the vendor choice is a decision record. | none yet ([Open work](#13-open-work)) |
 | EE-483 | Every element is rewritten with our own name, definition and object; only APQC's id stays as data ([the rewritten element](the-rewritten-element.md)). | `check-pcf-elements` (the name and the definition printed from the slots, EL-3 to EL-8 but EL-6, which the types hold) |
 | EE-411 | A mechanism names a role; an actor holds it. | bug paths MechanismBinding-nodoorcheck and MechanismBinding-anyholder |
+| EE-582 | An input says what its element does when its record changes; the default is the next phase gate. | `check-inputs-on-change` and the record-changed tests |
 
 ## 12. Gap table
 
@@ -324,7 +325,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 - Contract versions in the program hash and the recheck on a record-type change (Contract versions). Not built; owner F-master.
 - The parsed definition, encoded as a schema. Not built; owner F-master.
 - The derived state of a connection requirement (The explicit element). Not built; owner F-master.
-- What an input says when the record it read changes (proposed). Not built; owner F-master.
+- What an input says when its record changes: asking for the answers, the gate and the run ([above](#when-a-record-an-element-read-changes)). Not built; owner F-master.
 
 ## Folded out of this view
 

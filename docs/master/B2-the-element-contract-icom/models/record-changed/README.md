@@ -1,9 +1,8 @@
 # A record an element read gets a new version
 
-Proposed. The owner has not chosen the default, which inputs run again at once, or what a
-run started again may do to an approved record. The choices are listed in
-[the build record](../../../builds/run-again-on-change.json) and this model checks the
-proposal as written, so each choice can be weighed against a path that breaks.
+Torian settled the default, which inputs run again at once and what a run started again may
+do to an approved record on 2026-12-26 ([EE-582](../../../../decisions/EE-582.json)). The six
+choices and their options are in [the build record](../../../builds/run-again-on-change.json).
 
 A master record is kept as dated versions
 ([B7 4.8](../../../B7-ownership-and-master-records/README.md#48-a-master-record-keeps-the-period-each-version-held)),
@@ -101,22 +100,28 @@ element has not read the version current now. An element that is up to date has 
 run again for, and the person keeps or skips. This is a rule the build must carry, and it
 is in the build record's edge cases.
 
-## Where the code will hold it
+## Where the code holds it
 
-Each body fails with the error `not built (run-again-on-change)` today, so these lines are the shape and not yet the behaviour. Each
-pin holds the shape to the model until the build fills it.
+- The three answers an input may state: [ON_CHANGE](../../../../../packages/naive/src/functions/metamodel/element.ts#L150).
+- An unstated input takes the default, the model's `unstated`: [DEFAULT_ANSWER](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L22).
+- `Answer`, what an element that read the record is owed: [settledBy and owedTo](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L74-L91).
+- `RunAgain` leaves an approved record standing: [ON_APPROVED](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L28).
+- `NextPhase` waits for every raised item: [unanswered](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L109-L111).
 
-- The three answers an input may state: [ON_CHANGE](../../../../../packages/naive/src/functions/metamodel/element.ts#L151).
-- An unstated input takes the default, the model's `unstated`: [PROPOSED_DEFAULT](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L23).
-- `NewVersion` records one answer for every element that read the record: [owedOnChange](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L72-L74).
-- `RunAgain` leaves an approved record standing: [PROPOSED_ON_APPROVED](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L31).
-- `NextPhase` waits for every raised item: [unanswered](../../../../../packages/naive/src/functions/metamodel/record-changed.ts#L88-L90).
+[record-changed-walk-test.ts](../../../../../packages/naive/src/functions/metamodel/record-changed-walk-test.ts)
+walks this model with those functions in place of `Answer` and the guard of `NextPhase`.
+Every reachable state keeps the five rules, and each of the five mistakes, put in place of
+the real function, breaks its own rule.
 
-## What this proposal keeps, and what pull request 1809 covers
+The model names a version by a number and compares with `<`. The code compares only same or
+different, because a run keeps what it read as the hash of its value and a hash has no order.
+So the caller asks about the version the record holds now, never about an older one.
+
+## What this build keeps, and what pull request 1809 covers
 
 Two pull requests meet at a changed record, and each keeps one part.
 
-- **This proposal** keeps the rule: what an input answers when its record changes, for a
+- **This build** keeps the rule: what an input answers when its record changes, for a
   finished run and for a run that is working.
 - **[Pull request 1809](https://github.com/MGNMTY/Naive/pull/1809)** covers a run standing at a
   question to a person, and how any run is started again.
@@ -124,22 +129,21 @@ Two pull requests meet at a changed record, and each keeps one part.
   that read the record. Its rule today is that only a person asks for a rerun, so who asks
   in an input's name is for that pull request to say.
 
-Two of the open choices in the build record rest on it.
+Two of the six choices rest on it.
 
-**(c) What a run started again may do to an approved record.** This is the same question
-that pull request 1809's page leaves open under "Open: a record that a person already
-approved", and the recommendation is the same: the new result waits beside the approved
-one for a person. [EE-543](../../../../decisions/EE-543.json) already says a new version of
-an approved result waits beside it. The owner is asked once, and one answer serves both.
+**(c) What a run started again may do to an approved record.** The new result waits beside
+the approved one for a person. [EE-543](../../../../decisions/EE-543.json) says the same of a
+new version of any approved result. An answer says what was approved when it was asked for, and
+a person may approve after that, so the run mechanism asks again as it starts the run.
 
-**(e) A run still going when the record changes.** The recommendation, that it finishes on
-the version it read, is limited to a run that is not standing at a question. For a run
-standing at a question it was shown wrong by measurements on the real runner, in pull
-request 1809 on 2026-12-26. Such a run does wake on the change, but it only asks again,
-and the finished steps before the question stay as they were. So a person would approve
-old work: after a supplier changed, the run asked for payment of an order that still named
-the old one. Pull request 1809 covers that case, and it recommends that the steps that rest
-on the changed record are done again, inside the same run, before the person is asked again.
+**(e) A run still going when the record changes.** It finishes on the version it read. This
+is limited to a run that is not standing at a question. For a run standing at a question it
+was shown wrong by measurements on the real runner, in pull request 1809 on 2026-12-26. Such
+a run does wake on the change, but it only asks again, and the finished steps before the
+question stay as they were. So a person would approve old work: after a supplier changed, the
+run asked for payment of an order that still named the old one. Pull request 1809 covers that
+case, and it recommends that the steps that rest on the changed record are done again, inside
+the same run, before the person is asked again.
 
 One more measurement there is an edge case for the same choice. A run out of tries, which
 asks a person to retry or end, is not woken by a change to a record its stuck step only
@@ -149,10 +153,15 @@ reads. Only a record the stuck step writes lets it go on by itself.
 
 - Which elements read a record. The model takes that as given; in the business it comes
   from each element's inputs.
-- A run that is still working when the record changes. The model treats a read as done.
-  Open choice (e) proposes that such a run finishes on the version it read.
+- A run that is still working when the record changes. The model treats a read as done, and
+  such a run finishes on the version it read (choice (e)).
 - A run standing at a question to a person. That case is out of this model's scope, and
-  out of this proposal's. Pull request 1809 covers it (below).
+  out of this build's. Pull request 1809 covers it (above).
+- Which record of a type changed. The model has one record. The key of a run names the
+  element, the record type and the version, as the acceptance tests fix it, so two records of
+  one type that reach the same version give one key.
+- A value that comes back. Named by its hash, a record that goes A, B, A, B holds the same
+  version twice, so the second change to B has the key, and the gate answer, of the first.
 - What starting a run again does inside the run. That belongs to the run mechanism, and
   the model asks only that one change is one run and that an approved record is not replaced.
 - The gate's own three answers, which the gate revisit model checks. Here keep and skip

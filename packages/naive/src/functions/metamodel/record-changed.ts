@@ -34,7 +34,7 @@ export type OnApproved = typeof ON_APPROVED;
  */
 export type Version = number | string;
 
-/** A record got a new version: which record type, which version it holds now, and who wrote it. */
+/** A record got a new version: which record type, which version it holds now (never an older one), and who wrote it. */
 export interface RecordChange {
   readonly record: string;
   readonly version: Version;
@@ -61,7 +61,8 @@ export type LeftWhy = "declared" | "own-write" | "never-read" | "already-read";
  * - RaiseAtGate: an item for the next phase gate. `declared` is false when the input stated nothing and the default answered.
  * - RunAgain: asks the run mechanism for one run on the new version. `key` names the element, the record type and the
  *   version, so the same change asked twice is one run. `approved` is what that run may do to a record a person
- *   approved, or null when the last run wrote none.
+ *   approved, or null when the last run wrote none. It holds as of the ask, and a person may approve after it, so the
+ *   run mechanism asks again as it starts the run.
  * - LeftAlone: nothing is done, and `why` says which of the four reasons holds.
  */
 export type Owed =
