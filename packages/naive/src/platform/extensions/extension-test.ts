@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-structure names for this file");
 // Acceptance tests of the extension SDK (EE-353, A5 section 6): Extension.make decodes a definition and refuses a bad
 // one, each of rules E1 to E4 breaks on a broken copy, and the nomigrate bug path of
 // docs/master/daedalus/models/extension (5 steps) is replayed against the code: an upgrade that drops a state with no

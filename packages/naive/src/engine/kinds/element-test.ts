@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-structure names for this file");
 // The element kind (B1, D2): derived from its slot nodes, the weakest slot wins, and it refuses every event.
 import { test } from "node:test";
 import assert from "node:assert/strict";

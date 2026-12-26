@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-structure names for this file");
 // Tests the gap kind and the baseline rules (EE-267, EE-269, EE-300; kinds/gap.ts, gap-state.ts and the pure half of
 // gap.ts) over every state and event: the table holds, only a person's decision leaves open, changing the target
 // needs a reason, target_changed is absorbing, met reopens only on differing evidence; the state a decision and the

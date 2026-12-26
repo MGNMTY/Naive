@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-structure names for this file");
 // The element slot kind (EE-302, B1): only the judge proposes, a proposal never lands over a choice, only a person
 // declares, clears or confirms, a proof verifies only a declared value below level 1, and a proof that stops holding
 // never takes back a person's confirmation. Each guard here is one the TLC model

@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-structure names for this file");
 // Tests the signing-key kind (signing-key.ts) over every state, event and actor, and its door: the rules of
 // docs/master/B12-authority-and-threat-model/models/identity/SigningKey.tla (BootstrapOnlyByRoot, ActivatedByAPerson, NeverReopens), each guard as
 // the TLC bug path that leaving it out produced, and the fields a key is never changing.

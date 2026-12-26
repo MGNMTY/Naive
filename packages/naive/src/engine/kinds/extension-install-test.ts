@@ -1,3 +1,4 @@
+throw new Error("not written yet: the rules build rule-tests-structure names for this file");
 // Acceptance tests of the extension-install kind and the door's enabled gate (EE-353, A5 sections 6 and 7): the
 // lifecycle available, enabled, upgrading, disabled, retired; that only a person enables, upgrades, disables or retires
 // an extension; and the nogate bug path of docs/master/daedalus/models/extension (1 step) replayed against the door: an event
