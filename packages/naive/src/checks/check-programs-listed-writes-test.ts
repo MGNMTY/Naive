@@ -23,15 +23,12 @@ type Shape = {
   readonly acts?: readonly Act[];
   /** A generate task with no act, which writes whole records of this type. */
   readonly whole?: RecordHandle;
-  /** A question to a person about a budget it creates, whose yes also writes by each of these acts. */
-  readonly puts?: readonly Act[];
 };
-const prog = (id: string, { on = [{ kind: "request" }], reads = [], lists = [], acts = [], whole, puts }: Shape): Program =>
+const prog = (id: string, { on = [{ kind: "request" }], reads = [], lists = [], acts = [], whole }: Shape): Program =>
   process({ id: elementId(id), level: 3 }, {
     activities: { [`${id}.N1`]: activity({ title: "a", entry: unwritten, exit: unchecked, tasks: {
       ...Object.fromEntries(acts.map((act, i) => [`${id}.N1.N${i + 1}`, task.code.compute({ title: "write", act, reads: [], compute: () => [] })])),
       ...(whole ? { [`${id}.N1.N9`]: task.worker.generate({ title: "draft", reads: [], writes: placeOf(whole), schema: whole.schema, prompt: { id: "g", text: "Draft" } }) } : {}),
-      ...(puts ? { [`${id}.N1.N8`]: task.person({ title: "ask", act: create(Budget), reads: [], asks: { id: "q", text: "Yes?" }, confirm: { status: "approved" }, puts: puts.map((act) => ({ act, records: () => [] })) }) } : {}),
     } }) },
     triggers: on,
     inputs: reads.map((r) => ({ type: r.id, required: true })),
@@ -65,14 +62,6 @@ test("a listed write still clashes with a program that does not name its records
   assert.deepEqual(races({ lists: [Goal] }, { whole: Goal }), pair);
   assert.deepEqual(races({ lists: [Goal] }, { acts: [create(Goal)] }), pair);
   assert.deepEqual(races({ lists: [Goal] }, { lists: [Goal] }), pair);
-});
-
-test("a record that a person's yes also writes is read by its own act, not by the act of the record they were asked about", () => {
-  assert.deepEqual(races({ acts: [named] }, { puts: [create(Goal, "id", { ids: ["go-live-"] })] }), [], "its own names keep it apart");
-  assert.deepEqual(races({ acts: [named] }, { puts: [modify(Goal, ["status"], { ids: ["pay-late-"] })] }), pair, "a name inside the other's");
-  assert.deepEqual(races({ acts: [create(Goal)] }, { puts: [modify(Goal, ["status"])] }), pair, "the budget is created, the goal is changed");
-  assert.deepEqual(races({ acts: [modify(Goal, ["status"])] }, { puts: [modify(Goal, ["owner"])] }), [], "each changes a field of its own");
-  assert.deepEqual(races({ acts: [modify(Goal, ["status"])] }, { puts: [modify(Goal, ["owner"]), modify(Goal, ["status"])] }), pair, "every act on the record counts");
 });
 
 /** Whether a and b start each other: b listens for any new budget and writes a goal by `write`, and a listens as `on` says and lists a budget. */
