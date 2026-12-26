@@ -49,7 +49,7 @@
     "acceptance": [
       "packages/naive/src/engine/loop-killed-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "80f8ff2f6ba0653983dade1215309e4ebc485232",
     "frozen": [
       "packages/naive/src/engine/loop-killed-test.ts"
     ],
