@@ -8,8 +8,9 @@ import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
 import { readJson, VentureFs } from "../../core/effect/fs.ts";
 import { asProgramRun, runSession } from "../../core/effect/program-run.ts";
 import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
-import { entriesEffect, lockFile, recordEffect } from "../../core/provenance.ts";
+import { entriesEffect, lockFile, recordEffect, withoutVersion } from "../../core/provenance.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
+import { versionOf } from "../../store/records.ts";
 import { lacksRight, notListedPerson, personMeant, signed } from "../decisions.ts";
 import { knownKeys, recordRun } from "../due.ts";
 import { BUILT_ON_DRAFT, draftFile, outOfDate, settle, sidecar } from "../gate-drafts.ts";
@@ -65,6 +66,34 @@ const movedSince = Effect.fnUntraced(function* (dir: string, type: string, id: s
   return false;
 });
 
+/** The route of the record a file keeps, when it is kept at one of these places. */
+const routeAmong = (places: readonly string[], file: string): string | undefined => {
+  for (const place of places) for (const [before = "", after] of filesOf(place).map((p) => p.split("*"))) {
+    if (after === undefined ? file === before : file.startsWith(before) && file.endsWith(after) && !file.slice(before.length, file.length - after.length).includes("/")) return routeOf(place, idOfFile(file));
+  }
+  return undefined;
+};
+
+/**
+ * The live records of a type whose last write names a version of a record at one of these places that is no longer the
+ * live one, by the log. A record that went live by a person's yes was written from what its draft names. What a record
+ * said before is no news to it.
+ */
+const shakenOf = Effect.fnUntraced(function* (dir: string, type: string, places: readonly string[]) {
+  const fs = yield* VentureFs, out = new Map<string, readonly [string, ...string[]]>(), recs = yield* readType(dir, type);
+  if (!recs.length) return out;
+  const log = yield* logged(dir), last = (entity: string) => log.findLast((l) => l.entity === entity && l.derived_from !== undefined)?.derived_from ?? [];
+  for (const r of recs) for (const own of filesOf(type).map((p) => p.replace("*", r.id))) {
+    const from = new Set(last(own).flatMap((d) => (d.startsWith("_drafts/") ? last(withoutVersion(d)) : [d])));
+    const [one, ...more] = (yield* Effect.forEach(from, Effect.fnUntraced(function* (d) {
+      const file = withoutVersion(d), at = ventureFile(dir, file), route = file === own || file === d ? undefined : routeAmong(places, file);
+      return route !== undefined && (!(yield* fs.exists(at)) || `${file}@${versionOf(yield* readJson(at))}` !== d) ? [route] : [];
+    }))).flat();
+    if (one !== undefined) out.set(r.id, [one, ...more]);
+  }
+  return out;
+});
+
 /**
  * Settles the draft a person's live write answers: it, its variants and its sidecar go (../gate-drafts.ts). A draft the
  * run takes back became no record, so the log says it was withdrawn before the file goes: a draft that is gone with no
@@ -116,6 +145,7 @@ const mayStart = Effect.fnUntraced(function* (dir: string, key: string, fn: stri
 export const folderKeeper = (dir: string): KeeperShape => ({
   read: (type) => readType(dir, type),
   held: (type, run) => heldOf(dir, type, run),
+  shaken: (type, places) => shakenOf(dir, type, places),
   moved: (type, id) => movedSince(dir, type, id),
   answers: (type, id) => Effect.filter(draftsOf(type, id), (f) => VentureFs.pipe(Effect.flatMap((fs) => fs.exists(ventureFile(dir, f))))),
   rivalled: (draft) => (sidecar(dir, draft)?.variants.length ?? 1) >= 2,

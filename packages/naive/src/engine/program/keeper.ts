@@ -35,6 +35,8 @@ export type KeeperShape = {
   readonly read: (_type: string) => Does<readonly Rec[]>;
   /** The records of a type that wait for a person, or with a run only those that run was the last to write. */
   readonly held: (_type: string, _run?: string) => Does<readonly Rec[]>;
+  /** The live records of a type written from a record kept at one of these places that has changed or gone since, by id, each with the routes of those records. */
+  readonly shaken: (_type: string, _places: readonly string[]) => Does<ReadonlyMap<string, readonly [string, ...string[]]>>;
   /** Whether the live record changed after its waiting draft was written. */
   readonly moved: (_type: string, _id: string) => Does<boolean>;
   /** The names of the drafts of one record that a person's yes answers. */

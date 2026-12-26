@@ -19,7 +19,7 @@ import { RecordMissing, requestFor } from "./import.ts";
 import { Keeper, type KeeperShape, type Writer, type Written, type Wrote } from "./keeper.ts";
 import { type Saw, sawOf, type Seen, seenOf } from "./open-runs.ts";
 import type { Rec } from "./program.ts";
-import { onlyIdOf, typeAt } from "./records.ts";
+import { onlyIdOf, routeOf, typeAt } from "./records.ts";
 import { isLive } from "./subject.ts";
 
 const REQUESTS = Request.route ?? "operations/requests";
@@ -103,6 +103,11 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
       }))),
     // Nobody types a name here: whoever holds the key is who answers.
     meant: (name) => Effect.succeed(person.via !== null ? { why: `an assistant is signed in here for ${person.person}` } : name === person.person ? { by: name } : { why: `${name} is not who is signed in here` }),
+    // Only what it was written from itself: what changed further beneath shows on the record in between.
+    shaken: (type, places) => records.list(run, typeAt(type)).pipe(Effect.mapError(told), Effect.map((ks) => new Map(ks.flatMap((k) => {
+      const [one, ...more] = k.shaken.filter((s) => s.steps === 1 && !(s.type === k.type && s.id === k.id)).flatMap((s) => places.filter((p) => typeAt(p) === s.type).map((p) => routeOf(p, s.id)));
+      return one === undefined ? [] : [[k.id, [one, ...more] as const] as const];
+    })))),
     held: (place, by) => Effect.map(waiting(place), (ds) => ds.filter((d) => by === undefined || d.task?.startsWith(`run:${by}/`) === true).map((d): Rec => ({ id: d.id, value: d.value, held: d.draft }))),
     moved: (place, id) => Effect.gen(function* () {
       const d = (yield* waiting(place)).find((x) => x.id === id);

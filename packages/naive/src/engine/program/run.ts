@@ -69,7 +69,7 @@ import {
   DEFAULT_TRIES, activityState, allOf, mergeOwned, placesOf, stepsOf, typesOf, unwritten,
   type Activity as ProgramActivity, type Facts, type GenerateTask, type JudgeTask, type LabelTask, type PersonTask, type Program, type Rec, type RepositoryTask, type SourcesTask, type Step, type Task,
   type Brief, type Guard,
-  type Searched, lackOf,
+  type Searched, lackOf, writesOfTask,
 } from "./program.ts";
 import { RepositoryReader, RepositoryReaderLive, sourceIdOf, type RepositoryRead } from "./repository.ts";
 import { DEFAULT_SERVICE, Found, SERVICES, serviceNames, WebSearch, WebSearchLive, type Search } from "./search.ts";
@@ -305,6 +305,8 @@ type Carried = {
   whys: Map<string, ReadonlyMap<string, string>>;
   /** The searches of this run in order, as a record names them. */
   searched: Searched[];
+  /** The records this run drew up again and found the same, as `place/id`: what they rest on is settled for this run. */
+  stands: Set<string>;
   /** The tools this run cannot use, and the activities each holds back, until a person says it is seen to. */
   tools: Map<ToolLack["tool"], { readonly lack: ToolLack; readonly held: Set<string> }>;
   /** What a person said they do not have yet, by place or tool, with the day they said it. */
@@ -442,12 +444,12 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const { dir, run, call } = payload, keeper = (yield* Keeper)(dir);
   const version = versionOf(p);
   const actor = `${functionOf(p)}-agent`;
-  const types = typesOf(p);
+  const types = typesOf(p), renewed = new Set(Object.values(p.activities).flatMap((a) => (a.renews ? Object.values(a.tasks).flatMap(writesOfTask) : [])));
   const max = p.maxTries ?? DEFAULT_TRIES;
   const today = yield* Activity.make({ name: "today", success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
   const lines: TraceLine[] = [];
   live.set(run, lines);
-  const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), given: new Map(), back: new Map(), undrafted: new Map(), found: new Map(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
+  const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), given: new Map(), back: new Map(), undrafted: new Map(), found: new Map(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], stands: new Set(), lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
     ...(p.subject && payload.subject && !call ? { subject: { type: p.subject, place: placeOf(p.subject), id: payload.subject, others: [] } } : {}) };
   const ruleOf = (step: string) => ({ dir, workflow: programKey(p), run, step, ...(payload.subject ? { subject: payload.subject } : {}) });
   let lacks = 0, tools = 0, reads = 0, helds = 0, asks = 0, labels = 0, writes = 0, fetches = 0, looks = 0, days = 0, settled = 0, rules = 0;
@@ -459,10 +461,15 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const readOnce = Effect.fnUntraced(function* () {
     const got = yield* Activity.make({
       name: `read/${reads++}`, success: Facts$, error: Schema.String,
-      execute: Effect.forEach(types, (t) => Effect.zipWith(keeper.read(t), keeper.held(t, run), (rs, held) => [t, [...rs, ...held]] as const)).pipe(
+      execute: Effect.forEach(types, Effect.fnUntraced(function* (t) {
+        const shaken = renewed.has(t) ? yield* keeper.shaken(t, types.filter((other) => other !== t)) : null;
+        const live = (yield* keeper.read(t)).map((r): Rec => { const by = shaken?.get(r.id); return by ? { ...r, shaken: by } : r; });
+        return [t, [...live, ...yield* keeper.held(t, run)]] as const;
+      })).pipe(
         Effect.mapError((e) => e.message)),
     });
-    const all = new Map(got as readonly (readonly [string, readonly Rec[]])[]);
+    // A record this run drew up again and found the same is settled for this run, though its last write names what stood before.
+    const all = new Map((got as readonly (readonly [string, readonly Rec[]])[]).map(([place, rs]) => [place, rs.map(({ shaken, ...r }): Rec => (shaken && !c.stands.has(`${place}/${r.id}`) ? { ...r, shaken } : r))] as const));
     // What it saw is the live records, as whoever looks for news reads them (newsSince). Its own drafts are no news.
     seen.set(run, seenOf(new Map([...all].map(([place, rs]) => [place, rs.filter((r) => r.held === undefined)] as const)), p.subject && payload.subject ? { type: p.subject.id, id: payload.subject } : undefined));
     return all;
@@ -639,6 +646,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         return got;
       }).pipe(Effect.scoped, Effect.catch((e) => Effect.succeed({ ok: false, error: e.message }))),
     });
+    if (w.there && act?.act === "modify") c.stands.add(`${type}/${rec.id}`);
     if (person === undefined && w.draft !== undefined) {
       const had = c.drafts.get(w.draft);
       c.drafts.set(w.draft, { activity, task, type, id: rec.id, value: rec.value, asks: w.waits !== true,

@@ -6362,6 +6362,35 @@
         },
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/budget",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/constraints",
+          "fields": [
+            "must_not"
+          ]
         }
       ],
       "requires": {},
@@ -6391,12 +6420,20 @@
         {
           "id": "7.1.1.5",
           "title": "Determine HR costs",
-          "tasks": []
+          "tasks": [
+            "7.1.1.5.N1",
+            "7.1.1.5.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.1.6",
           "title": "Establish HR measures",
-          "tasks": []
+          "tasks": [
+            "7.1.1.6.N1",
+            "7.1.1.6.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.1.7",
@@ -6406,7 +6443,11 @@
         {
           "id": "7.1.1.8",
           "title": "Develop strategy for HR systems/technologies/tools",
-          "tasks": []
+          "tasks": [
+            "7.1.1.8.N1",
+            "7.1.1.8.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.1.9",
@@ -6421,8 +6462,21 @@
       ],
       "writes": [
         "decisions/[id]",
+        "operations/requests",
         "people",
         "people/founders/[id]"
+      ],
+      "needs": [
+        "finance/budget",
+        "people/team-plan",
+        "strategy/constraints",
+        "strategy/goals"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",

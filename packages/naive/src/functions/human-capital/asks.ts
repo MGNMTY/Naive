@@ -1,0 +1,33 @@
+// The two ways a Human Capital activity asks. A record another function owns is asked for with a request, named after the
+// record wanted and which one it is, never after who asks: another activity that wants the same record joins the request.
+// What only the founder decides is put to them as an open question: Naive words the options and never the answer.
+import type { ElementId } from "../../core/element-id.ts";
+import { requestIdFor } from "../../engine/program/import.ts";
+import type { Activity } from "../../engine/program/program.ts";
+import type { RecordHandle } from "../../records/record-type.ts";
+import { DecisionRecord } from "../../records/types/decision-record.record.ts";
+import { Request } from "../../records/types/request.record.ts";
+import { type Given, type Reads, writesOneRecord } from "./writes-one-record.ts";
+
+type From = readonly [Reads, ...Reads[]];
+const TO_WHOM = "Write for the person who has to act on it. Use plain, whole sentences. Say only what the records shown say: name no figure, name or date that is not in them, and where one is missing, say that it is missing.";
+
+/** Asks the function that owns a record type for one. `which` says which one, by a name that is fixed or worked out from the inputs. */
+export const asksFor = (element: ElementId, ask: { readonly title: string; readonly wants: RecordHandle; readonly which: string | ((_g: Given) => string); readonly from: From; readonly told: string }): Activity => {
+  const { which } = ask, named = `${requestIdFor(ask.wants)}-${typeof which === "string" ? which : ""}`;
+  return writesOneRecord<Request>(element, {
+    title: ask.title, writes: Request, named, from: ask.from,
+    settled: (g) => ({ id: typeof which === "string" ? named : `${named}${which(g)}`, wants: ask.wants.id, from: element, status: "requested", basis: [...g.routes], raised: g.today }),
+    renews: ["basis"],
+    worded: { fields: ["about"], told: `${ask.told}\n${TO_WHOM}` },
+    open: (r) => r.status === "requested",
+  });
+};
+
+/** Puts a question to the founder, with the options worded and no answer. */
+export const asksTheFounder = (element: ElementId, ask: { readonly title: string; readonly id: string; readonly question: string; readonly from: From; readonly told: string }): Activity => writesOneRecord<DecisionRecord>(element, {
+  title: ask.title, writes: DecisionRecord, named: ask.id, from: ask.from,
+  settled: () => ({ id: ask.id, question: ask.question, status: "open" }),
+  worded: { fields: ["options"], told: `${ask.told}\nWrite two to four options in \`options\`. Each is one thing the founder could choose, whole in itself, with what it would cost or ask of them where the records say so. Favor none, and do not say which to take.\n${TO_WHOM}` },
+  open: (d) => d.status === "open",
+});

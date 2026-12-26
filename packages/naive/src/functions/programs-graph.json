@@ -5295,16 +5295,40 @@
           "activity": "7.1.1.4"
         },
         {
-          "id": "7.1.1.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.1.1.5"
+          "id": "7.1.1.5.N1",
+          "do": "Word the request",
+          "engine": "generate",
+          "activity": "7.1.1.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "7.1.1.6.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.1.1.6"
+          "id": "7.1.1.5.N2",
+          "do": "Word the request again when an input changed",
+          "engine": "generate",
+          "activity": "7.1.1.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "7.1.1.6.N1",
+          "do": "Word the request",
+          "engine": "generate",
+          "activity": "7.1.1.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "7.1.1.6.N2",
+          "do": "Word the request again when an input changed",
+          "engine": "generate",
+          "activity": "7.1.1.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "7.1.1.7.N0",
@@ -5313,10 +5337,22 @@
           "activity": "7.1.1.7"
         },
         {
-          "id": "7.1.1.8.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.1.1.8"
+          "id": "7.1.1.8.N1",
+          "do": "Word the request",
+          "engine": "generate",
+          "activity": "7.1.1.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "7.1.1.8.N2",
+          "do": "Word the request again when an input changed",
+          "engine": "generate",
+          "activity": "7.1.1.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "7.1.1.9.N0",

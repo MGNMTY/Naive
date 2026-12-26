@@ -43,9 +43,10 @@ import { placeOf, type Act, type CreateAct, type FieldOf, type ModifyAct, type T
  * One record as a program reads it: its id and its value. `held` names the draft file it waits in when this run wrote it
  * and the door holds it, so it is not live. Only a task sees such a record, and only of a type it names; a guard and an
  * exit check see what is live. `asked` is what the record said when a person was asked about it, before they filled anything
- * in, so a rule can tell their words from the ones they were shown.
+ * in, so a rule can tell their words from the ones they were shown. `shaken` names what it was written from that has
+ * changed or gone since, on a record an activity that `renews` writes; it is unset when nothing has.
  */
-export type Rec = { readonly id: string; readonly value: Readonly<Record<string, unknown>>; readonly held?: string; readonly asked?: Readonly<Record<string, unknown>> };
+export type Rec = { readonly id: string; readonly value: Readonly<Record<string, unknown>>; readonly held?: string; readonly asked?: Readonly<Record<string, unknown>>; readonly shaken?: readonly [string, ...string[]] };
 
 /**
  * What guards and checks read: the business's date, the records of every type the program names, the activities
@@ -500,6 +501,8 @@ export type Activity = {
   readonly exit: Check;
   /** Hand-written tests (./code.ts): the activity is needed only while every one holds. */
   readonly when?: readonly (CodeStep & { readonly kind: "test"; readonly run: Test })[];
+  /** The activity writes a record of its own again when what it was written from changes, so the runner looks for that (`shaken` on `Rec`). */
+  readonly renews?: true;
   readonly tasks: Readonly<Record<string, Task>>;
 };
 
