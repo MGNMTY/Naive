@@ -1,0 +1,77 @@
+{
+  "id": "request-names",
+  "realizes": [
+    "B8"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-345",
+    "EE-409",
+    "EE-483"
+  ],
+  "no_design": "one naming rule Torian agreed on 2026-12-26 (question 9 of cmsg_01TRojivaFzywKqAKrsycdv8EcXsHxiu4J2iq53r7YixY3): the request keeps its states, its lifecycle and its model (docs/master/B8-inputs-import-fail-request/models/import-request/ImportRequest.tla, OneRequest), and no record type or kind is added",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "ImportRequest.tla OneRequest",
+        "case": "two wants of one type about different records are two requests, and the same want is one, whoever asks",
+        "test": "packages/naive/src/engine/program/request-id-test.ts"
+      },
+      {
+        "source": "B8 4.3",
+        "case": "no two wants share a name for any record type there is, and a name says what it wants",
+        "test": "packages/naive/src/engine/program/request-id-test.ts"
+      },
+      {
+        "source": "B8 4.3",
+        "case": "two records with one id, of different types, are two subjects",
+        "test": "packages/naive/src/engine/program/request-id-test.ts"
+      },
+      {
+        "source": "B12",
+        "case": "a person is no subject of a request, and the schema refuses an email in its id",
+        "test": "packages/naive/src/engine/program/request-id-test.ts"
+      },
+      {
+        "source": "EE-544",
+        "case": "a person who states a missing record approves the open requests it answers, and a request about another record, one already answered and one named another way stay as they are",
+        "test": "packages/naive/src/engine/program/request-id-test.ts"
+      },
+      {
+        "source": "EE-483",
+        "case": "a name made from the asker, a count, a helper or by hand is found, and one requestIdFor makes is not",
+        "test": "packages/naive/src/checks/check-request-names-test.ts"
+      },
+      {
+        "source": "EE-483",
+        "case": "a task whose model names the request is found by its id",
+        "test": "packages/naive/src/checks/check-request-names-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "a listed name passes, one more fails, mending one makes no room for another, and a name that is gone fails until the list is lowered",
+        "test": "packages/naive/src/checks/check-request-names-test.ts"
+      },
+      {
+        "source": "B8 4.3",
+        "case": "Strategy 1.1.5 names its request for the ownership record after the deal",
+        "test": "packages/naive/src/checks/check-request-names-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/request-id-test.ts",
+      "packages/naive/src/checks/check-request-names-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/program/request-id-test.ts",
+      "packages/naive/src/checks/check-request-names-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}
